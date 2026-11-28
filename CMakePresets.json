@@ -27,14 +27,15 @@
             "inherits":["core"],
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "MinSizeRel",
-                "ENABLE_NETWORK_INSTALL": true
+                "ENABLE_NETWORK_INSTALL": true,
+                "KEFIR_PACKAGE_DIR": "/mnt/d/git/dev/_kefir/kefir"
             }
         },
         {
             "name": "DocsDemo",
             "displayName": "DocsDemo (docs screenshots, fictional content)",
             "inherits":["ReleaseWithInstall"],
-            "cacheVariables": { "DOCS_DEMO": true }
+            "cacheVariables": { "DOCS_DEMO": true, "KEFIR_PACKAGE_DIR": "" }
         },
         {
             "name": "Debug",

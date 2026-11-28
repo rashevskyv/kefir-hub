@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — every ReleaseWithInstall build refreshes the Kefir package
+CMake option `KEFIR_PACKAGE_DIR` (preset ReleaseWithInstall: `/mnt/d/git/dev/_kefir/kefir`) copies kefir-hub.nro there as hbmenu.nro after each build; DocsDemo turns it off. Kefir hbmenu.nro now = 0.14.446.
+
 ## v0.14.446 — the opened background box (auto backup) shows the overall bar
 The expanded badge box now has the pair of bars (current item, whole job) like the modal box; it was hidden for a detached box.
 host tests: not run | nro: built | switch: pending

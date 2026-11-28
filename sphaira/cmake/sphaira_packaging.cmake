@@ -82,5 +82,17 @@ add_custom_command(
         ${CMAKE_BINARY_DIR}/switch/kefir-hub/kefir-hub.nro
 )
 
+# the Kefir package carries Hub only as kefir/hbmenu.nro: every shipped build refreshes it
+set(KEFIR_PACKAGE_DIR "" CACHE PATH "Kefir package folder; kefir-hub.nro is copied there as hbmenu.nro")
+if (KEFIR_PACKAGE_DIR AND EXISTS "${KEFIR_PACKAGE_DIR}")
+    add_custom_command(
+        TARGET sphaira_nro POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy
+            ${CMAKE_BINARY_DIR}/kefir-hub.nro
+            ${KEFIR_PACKAGE_DIR}/hbmenu.nro
+    )
+    message(STATUS "copying nro to: ${KEFIR_PACKAGE_DIR}/hbmenu.nro")
+endif()
+
 message(STATUS "generating nro in: ${CMAKE_BINARY_DIR}/kefir-hub.nro")
 message(STATUS "run nxlink -s ${CMAKE_BINARY_DIR}/kefir-hub.nro")
