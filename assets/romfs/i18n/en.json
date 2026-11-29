@@ -2917,6 +2917,8 @@
   "Saves backed up: ": "Saves backed up: ",
   "Auto backup of changed saves": "Auto backup of changed saves",
   "Auto backup of saves is running. Wait until it ends.": "Auto backup of saves is running. Wait until it ends.",
+  "Looking for changed saves": "Looking for changed saves",
+  "Waiting for the clock sync": "Waiting for the clock sync",
   "Auto backup of saves is running.": "Auto backup of saves is running.",
   "Wait until it ends": "Wait until it ends",
   "Stop auto backup": "Stop auto backup",

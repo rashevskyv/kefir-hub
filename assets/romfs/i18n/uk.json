@@ -2914,6 +2914,8 @@
   "Saves backed up: ": "Збережень скопійовано: ",
   "Auto backup of changed saves": "Автобекап змінених збережень",
   "Auto backup of saves is running. Wait until it ends.": "Триває автобекап збережень. Дочекайтеся його завершення.",
+  "Looking for changed saves": "Шукаю змінені збереження",
+  "Waiting for the clock sync": "Чекаю синхронізації годинника",
   "Auto backup of saves is running.": "Триває автобекап збережень.",
   "Wait until it ends": "Дочекатися завершення",
   "Stop auto backup": "Зупинити автобекап",

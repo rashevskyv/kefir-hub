@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.448 — auto backup: no doubled title, no wait when nothing changed
+The box no longer shows its name twice; the line under it says "Looking for changed saves", then "Waiting for the clock sync". The clock wait (up to 40 s) now comes after the scan and only when a save needs a copy.
+host tests: not run (libnx code) | nro: built | switch: pending — start Hub with and without changed saves, open the badge.
+
 ## v0.14.447 — auto backup leaves out saves without data
 After the user partition is formatted (a compressed emuMMC) the save records stay but the data is gone; the auto backup now checks that first (the same check as the Saves page offer) and copies nothing for them.
 host tests: not run (libnx code) | nro: built | switch: pending — fresh compressed emuMMC, first start: no auto backup of the old saves.

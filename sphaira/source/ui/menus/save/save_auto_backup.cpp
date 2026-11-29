@@ -122,14 +122,8 @@ auto Menu::AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>&
     auto states = LoadStates();
     const auto exclusions = LoadExclusions();
     const auto limit = SizeLimit().Get();
-    pbox->SetTitle("Auto backup of changed saves"_i18n);
-
-    // the copies are named by the clock, and the time server corrects it a few seconds after the network comes up:
-    // wait for that (up to 40 s; an offline console never gets it), else the archives get a wrong date.
-    for (int i = 0; i < 400 && App::GetNtpEnable() && !ntp::IsSynced() && !g_stop.load(); i++) {
-        R_TRY(pbox->ShouldExitResult());
-        svcSleepThread(100'000'000);
-    }
+    // the box title already names the job: the line under it says what the job does now
+    pbox->NewTransfer("Looking for changed saves"_i18n);
 
     // first the changed saves (a quick read of each save's commit id), so the badge can show "N / total"
     struct Job { Entry e; u64 commit; std::string old; };
@@ -159,6 +153,17 @@ auto Menu::AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>&
         const bool exists = old == EMPTY || (!old.empty() && sd.FileExists(old.c_str()));
         if (autobackup::NeedsCopy(states, e.save_data_id, extra.commit_id, exists)) {
             jobs.push_back(Job{e, extra.commit_id, exists ? std::move(old) : std::string{}});
+        }
+    }
+
+    // the copies are named by the clock, and the time server corrects it a few seconds after the network comes up:
+    // wait for that (up to 40 s; an offline console never gets it), else the archives get a wrong date.
+    // Only when there is something to copy: nothing changed = no wait.
+    if (!jobs.empty() && App::GetNtpEnable() && !ntp::IsSynced()) {
+        pbox->NewTransfer("Waiting for the clock sync"_i18n);
+        for (int i = 0; i < 400 && !ntp::IsSynced() && !g_stop.load(); i++) {
+            R_TRY(pbox->ShouldExitResult());
+            svcSleepThread(100'000'000);
         }
     }
 
