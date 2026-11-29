@@ -11,7 +11,6 @@
 #include "threaded_file_transfer.hpp"
 #include "ui/list.hpp"
 
-#include <deko3d.hpp>
 #include <sstream>
 #include <algorithm>
 #include <cctype>

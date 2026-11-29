@@ -48,7 +48,8 @@ target_compile_options(sphaira PRIVATE
     --embed-dir=${CMAKE_BINARY_DIR}/hbl
 )
 
-# add nanovg shaders to romfs
+# add nanovg shaders to romfs (deko3d only; the Switch 2 GLES renderer compiles its own)
+if (NOT NINTENDO_SWITCH2)
 dkp_install_assets(sphaira_romfs
     DESTINATION shaders
     TARGETS
@@ -56,6 +57,7 @@ dkp_install_assets(sphaira_romfs
         fill_fsh
         fill_vsh
 )
+endif()
 
 # create nacp
 nx_generate_nacp(

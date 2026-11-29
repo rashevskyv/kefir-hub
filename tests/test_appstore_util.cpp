@@ -32,6 +32,41 @@ int main() {
     AppendSourceList("", sources);
     assert(sources.size() == 4);
 
+    // Switch 2 catalogs: a source that is a catalog file is fetched as is
+    assert(RepoUrl(SOURCE_FORTHEUSERS) == std::string(SOURCE_FORTHEUSERS) + "/repo.json");
+    assert(RepoUrl(SOURCE_BREWSTORE) == SOURCE_BREWSTORE);
+    assert(RepoUrl(SOURCE_CHEESE) == SOURCE_CHEESE);
+
+    assert(CatalogTarget("", "ftpd") == "/switch/ftpd");
+    assert(CatalogTarget("sdmc:/switch/x/", "ftpd") == "/switch/x");
+    assert(CatalogTarget("sdmc:/", "ftpd") == "/");
+
+    assert(StripCatalogPrefix("pkg/switch/a.nro", "pkg/") == "switch/a.nro");
+    assert(StripCatalogPrefix("other/a.nro", "pkg").empty());
+    assert(StripCatalogPrefix("pkgx/a.nro", "pkg").empty());
+    assert(StripCatalogPrefix("pkg/dir/", "pkg").empty());
+    assert(StripCatalogPrefix("../evil", "").empty());
+    assert(StripCatalogPrefix("a/b.txt", "") == "a/b.txt");
+
+    assert(CatalogCategory("Games") == "game" && CatalogCategory("Utilities") == "tool");
+    assert(CatalogCategory("Emulators") == "emu" && CatalogCategory("Misc") == "misc");
+
+    const auto apps = ParseCheeseTsv(
+        "IZSTORE3\r\n"
+        "app\tfoo\tnro\t1.2\tFoo App\tme\tTools\tdoes foo\r\n"
+        "repository\thttps://github.com/me/foo\r\n"
+        "file\t1024\tabcd\tfoo.nro\r\n"
+        "file\t9\tzzzz\tfoo2.nro\r\n"
+        "github\thttps://github.com/me/foo/releases/download/v1/foo.nro\r\n"
+        "app\tbar\tiza\t1\tBar\tme\tGames\tplatform only\n"
+        "github\thttps://x/bar.iza\n"
+        "app\tnodl\tnro\t1\tNo DL\tme\tGames\tno link\n");
+    assert(apps.size() == 1);
+    assert(apps[0].name == "foo" && apps[0].version == "1.2" && apps[0].category == "tool");
+    assert(apps[0].binary == "/switch/foo/foo.nro" && apps[0].size == 1024 && apps[0].sha256 == "abcd");
+    assert(apps[0].download == "https://github.com/me/foo/releases/download/v1/foo.nro");
+    assert(ParseCheeseTsv("{\"packages\":[]}").empty());
+
     std::cout << "test_appstore_util passed\n";
     return 0;
 }

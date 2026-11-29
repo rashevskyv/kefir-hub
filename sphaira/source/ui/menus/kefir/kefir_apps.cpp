@@ -135,7 +135,7 @@ void AppsTab::Refresh() {
         return true;
     };
     for (u32 i = 0; i < sources.size(); i++) {
-        curl::Api().ToFileAsync(curl::Url{sources[i] + "/repo.json"}, curl::Path{appstore::BuildRepoCachePath(i)},
+        curl::Api().ToFileAsync(curl::Url{appstore::RepoUrl(sources[i])}, curl::Path{appstore::BuildRepoCachePath(i)},
             curl::Flags{curl::Flag_Cache}, curl::StopToken{this->GetToken()}, curl::OnComplete{done});
     }
     for (const auto& [url, path] : {std::pair{HUB_RELEASE_URL, HUB_RELEASE_CACHE}, std::pair{DBI_RELEASE_URL, DBI_RELEASE_CACHE}}) {

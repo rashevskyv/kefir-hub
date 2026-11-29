@@ -88,7 +88,7 @@ void App::PollUsbStorage() {
             std::unique_ptr<yati::source::Usb> source;
             std::vector<std::string> names;
             usb_probe::Finish(source, names);
-#if ENABLE_NETWORK_INSTALL
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__) // Switch 2: no game install, the port goes to MTP
             if (source) {
                 // the PC answered: ask before taking the screen. "No" frees the port and starts MTP.
                 log_write("[USB] install host answered; asking before PC Install (USB)\n");

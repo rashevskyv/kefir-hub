@@ -36,6 +36,10 @@ using namespace web::detail;
 } // namespace
 
 void HandleUploadManifest(Socket sock, const std::string& req) {
+#ifdef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
+    SendResponse(sock, "403 Forbidden", "text/plain", "Game install is not available on Switch 2");
+    return;
+#endif
     const auto length_str = HeaderValue(req, "content-length");
     if (length_str.empty()) {
         SendResponse(sock, "411 Length Required", "text/plain", "Missing Content-Length");
@@ -187,6 +191,9 @@ void HandleUploadManifest(Socket sock, const std::string& req) {
 
 auto RunDirectInstall(const std::string& name, s64 content_length, const std::string& item_id,
                       const std::function<std::unique_ptr<yati::source::Stream>()>& make_source) -> DirectInstallResult {
+#ifdef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
+    return {"403 Forbidden", "Game install is not available on Switch 2"};
+#endif
     std::shared_ptr<ui::menu::dbi::InstallSession> session = App::GetActiveInstallSession();
     if (session && session->GetOrigin() != ui::menu::dbi::TransportOrigin::Web) {
         return {"409 Conflict", "Another transport installation is in progress"};

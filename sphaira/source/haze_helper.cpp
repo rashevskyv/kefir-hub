@@ -382,7 +382,7 @@ bool Init() {
         }
     });
 
-#if ENABLE_NETWORK_INSTALL
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__) // Switch 2: no game install
     // the install drive, unless the install folders sit in the Games drive
     storage_defs.push_back({
         App::GetMtpShowInstall() && !App::GetMtpInstallInGames(),

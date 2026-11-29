@@ -15,11 +15,27 @@ FetchContent_Declare(libhaze
     PATCH_COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_libhaze.cmake
 )
 
+if (NINTENDO_SWITCH2)
+    # Switch 2 (libounce toolchain): deko3d drives only the Switch 1 GPU. Take nanovg.c from
+    # the fork, render through upstream nanovg_gl.h (GLES3 on OunceVK's EGL); target below.
+    FetchContent_Declare(nanovg
+        GIT_REPOSITORY https://github.com/ITotalJustice/nanovg-deko3d.git
+        GIT_TAG 845c9fc
+        SOURCE_SUBDIR NONE
+    )
+    FetchContent_Declare(nanovg_gl
+        GIT_REPOSITORY https://github.com/memononen/nanovg.git
+        GIT_TAG ce3bf745eb2d2dbc14a50bf2446783f691ac4353
+        SOURCE_SUBDIR NONE
+    )
+    FetchContent_MakeAvailable(nanovg_gl)
+else()
 FetchContent_Declare(nanovg
     GIT_REPOSITORY https://github.com/ITotalJustice/nanovg-deko3d.git
     GIT_TAG 845c9fc
     PATCH_COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_nanovg.cmake
 )
+endif()
 
 FetchContent_Declare(stb
     GIT_REPOSITORY https://github.com/nothings/stb.git
@@ -73,6 +89,9 @@ FetchContent_Declare(libnfs
 set(USE_NEW_ZSTD ON)
 # has issues with some homebrew and game icons (oxenfree, overwatch2).
 set(USE_NVJPG ON)
+if (NINTENDO_SWITCH2)
+    set(USE_NVJPG OFF) # Tegra X1 hardware jpeg decoder
+endif()
 
 set(ZSTD_BUILD_STATIC ON)
 set(ZSTD_BUILD_SHARED OFF)
@@ -173,6 +192,7 @@ if (NOT libhaze_patch_result EQUAL 0)
     message(FATAL_ERROR "failed to patch libhaze: ${libhaze_patch_result}")
 endif()
 
+if (NOT NINTENDO_SWITCH2)
 execute_process(
     COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_nanovg.cmake
     WORKING_DIRECTORY ${nanovg_SOURCE_DIR}
@@ -180,6 +200,7 @@ execute_process(
 )
 if (NOT nanovg_patch_result EQUAL 0)
     message(FATAL_ERROR "failed to patch nanovg: ${nanovg_patch_result}")
+endif()
 endif()
 
 if (USE_NVJPG)
@@ -234,6 +255,21 @@ target_include_directories(ftpsrv_helper PUBLIC ${ftpsrv_SOURCE_DIR}/src/platfor
 
 add_library(stb INTERFACE)
 target_include_directories(stb INTERFACE ${stb_SOURCE_DIR})
+
+if (NINTENDO_SWITCH2)
+    add_library(nanovg
+        ${nanovg_SOURCE_DIR}/source/nanovg.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/source/nanovg_gles.c
+    )
+    target_include_directories(nanovg PUBLIC ${nanovg_SOURCE_DIR}/include)
+    target_include_directories(nanovg PRIVATE ${nanovg_SOURCE_DIR}/include/nanovg)
+    # upstream nanovg/src also has an old stb_image.h: give its directory only to the two GLES files.
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/source/nanovg_gles.c ${CMAKE_CURRENT_SOURCE_DIR}/source/app_gles.cpp
+        PROPERTIES INCLUDE_DIRECTORIES ${nanovg_gl_SOURCE_DIR}/src)
+    target_compile_definitions(nanovg PRIVATE STBI_NO_BMP STBI_NO_PSD STBI_NO_TGA STBI_NO_GIF STBI_NO_HDR STBI_NO_PIC STBI_NO_PNM)
+    target_link_libraries(nanovg PRIVATE stb)
+    set_target_properties(nanovg PROPERTIES C_STANDARD 99 C_EXTENSIONS ON)
+endif()
 
 add_library(libnxtc
     ${libnxtc_SOURCE_DIR}/source/nxtc.c

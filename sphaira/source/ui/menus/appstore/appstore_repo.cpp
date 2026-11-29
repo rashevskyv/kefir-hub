@@ -83,7 +83,11 @@ auto BuildScreensCachePath(const Entry& e, u8 num) -> fs::FsPath {
 
 // use appstore path in order to maintain compat with appstore
 auto BuildPackageCachePath(const Entry& e) -> fs::FsPath {
+#ifdef __SWITCH2__
+    return fs::FsPath{CACHE_PATH} + "/packages/" + e.name;
+#else
     return "/switch/appstore/.get/packages/" + e.name;
+#endif
 }
 
 auto BuildInfoCachePath(const Entry& e) -> fs::FsPath {
@@ -119,15 +123,79 @@ void from_json(yyjson_val* json, Entry& e) {
         JSON_SET_STR(md5);
         JSON_SET_STR(download);
         JSON_SET_STR(icon);
+        JSON_SET_STR(download_url);
+        JSON_SET_STR(sha256);
+        JSON_SET_STR(asset);
+        JSON_SET_STR(target);
+        JSON_SET_STR(stripPrefix);
+        JSON_SET_UINT(size);
     );
 }
 
-void from_json(const fs::FsPath& path, std::vector<appstore::Entry>& e) {
-    yyjson_read_err err;
-    JSON_INIT_VEC_FILE(path, nullptr, &err);
+namespace {
+
+// brewstore: the app is the release asset itself; an .nro goes to <target>/<asset>.
+void NormalizeDirectEntry(Entry& e) {
+    e.direct = true;
+    e.download = e.download_url;
+    e.target = CatalogTarget(e.target, e.name);
+    e.filesize = e.size / 1024;
+    if (e.title.empty()) {
+        e.title = e.name;
+    }
+    if (e.asset.ends_with(".nro")) {
+        e.binary = e.target + "/" + e.asset;
+    }
+}
+
+void FromCheeseTsv(std::string_view text, std::vector<Entry>& out) {
+    for (auto& a : ParseCheeseTsv(text)) {
+        Entry e;
+        e.name = a.name; e.title = a.title; e.author = a.author; e.category = a.category;
+        e.description = a.description; e.version = a.version; e.url = a.url;
+        e.download = a.download; e.sha256 = a.sha256; e.size = a.size; e.filesize = a.size / 1024;
+        e.binary = a.binary; e.asset = a.name + ".nro"; e.target = "/switch/" + a.name;
+        e.direct = true;
+        out.emplace_back(std::move(e));
+    }
+}
+
+} // namespace
+
+namespace {
+
+void FromRepoJson(const std::vector<u8>& data, std::vector<appstore::Entry>& e) {
+    JSON_INIT_VEC(data, nullptr);
     JSON_OBJ_ITR(
         JSON_SET_ARR_OBJ2(packages, e);
     );
+}
+
+} // namespace
+
+// a source's cache file (repo_N.json) holds whatever the source serves: hbstore/brewstore JSON or Cheese TSV.
+void from_json(const fs::FsPath& path, std::vector<appstore::Entry>& e) {
+    std::vector<u8> data;
+    if (R_FAILED(fs::read_entire_file(path, data))) {
+        return;
+    }
+    const std::string_view text{(const char*)data.data(), data.size()};
+    if (text.starts_with("IZSTORE")) {
+        FromCheeseTsv(text, e);
+    } else {
+        FromRepoJson(data, e);
+        for (auto& entry : e) {
+            if (!entry.download_url.empty()) {
+                NormalizeDirectEntry(entry);
+            }
+        }
+    }
+    // each console lists only its own apps: Switch 2 catalogs on Switch 2, hbstore repos on Switch 1.
+#ifdef __SWITCH2__
+    std::erase_if(e, [](const Entry& entry) { return !entry.direct; });
+#else
+    std::erase_if(e, [](const Entry& entry) { return entry.direct; });
+#endif
 }
 
 auto ParseManifest(std::span<const char> view) -> ManifestEntries {

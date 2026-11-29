@@ -186,9 +186,16 @@ auto TileItems() -> std::vector<ToolItem> {
         { "Updater"_i18n, "Update Kefir and firmware packages."_i18n, 0, [](){
             App::Push<ui::menu::kefir::Menu>();
         }},
+#ifdef __SWITCH2__
+        // Switch 2: DBI and the mod tools do not run, so the tile opens the App Store (Switch 2 catalogs) itself.
+        { "App Store"_i18n, "Homebrew for Switch 2 from brewstore and IZ2S Cheese."_i18n, 0, [](){
+            App::Push<ui::menu::appstore::Menu>(MenuFlag_None);
+        }},
+#else
         { "Software"_i18n, "App Store, DBI and mod utilities."_i18n, 0, [](){
             App::Push<ui::menu::settings::SoftwareMenu>();
         }},
+#endif
         { "Tools"_i18n, "System tools and sysmodule manager."_i18n, 0, [](){
             App::Push<SystemToolsMenu>();
         }},
@@ -229,6 +236,13 @@ Menu::Menu() : MenuBase{"Tools"_i18n, MenuFlag_Tab} {
             return item.label == "Kefir Settings"_i18n;
         });
     }
+#ifdef __SWITCH2__
+    // Switch 2 (kaiHEN): no Kefir/Atmosphère, no HOS themes, Switch 1 homebrew and sysmodules do not run.
+    std::erase_if(m_items, [](const auto& item) {
+        return item.label == "Themes"_i18n || item.label == "Updater"_i18n ||
+               item.label == "Tools"_i18n || item.label == "Kefir Settings"_i18n;
+    });
+#endif
     SetIndex(0);
 }
 
@@ -361,7 +375,7 @@ void Menu::DisplayConnectionOptions() {
 }
 
 auto GameToolItems() -> std::vector<ToolItem> {
-    return {
+    std::vector<ToolItem> items{
         { "Games"_i18n, "View, launch and manage installed games."_i18n, 0, [](){
             App::Push<ui::menu::game::Menu>(MenuFlag_None);
         }},
@@ -378,6 +392,13 @@ auto GameToolItems() -> std::vector<ToolItem> {
             App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
         }},
     };
+#ifdef __SWITCH2__
+    // Switch 2: no dmnt cheats, Switch 1 emulators do not run, shops only install games.
+    std::erase_if(items, [](const auto& item) {
+        return item.label == "Cheats"_i18n || item.label == "Emulators"_i18n || item.label == "Shops"_i18n;
+    });
+#endif
+    return items;
 }
 
 GameToolsMenu::GameToolsMenu() : MenuBase{"Game Tools"_i18n, MenuFlag_None} {

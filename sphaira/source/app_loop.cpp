@@ -160,7 +160,9 @@ void App::Loop() {
             m_scale = fb.scale;
             this->destroyFramebufferResources();
             this->createFramebufferResources();
+#ifndef __SWITCH2__
             renderer->UpdateViewSize(s_width, s_height);
+#endif
         }
 
         this->Poll();

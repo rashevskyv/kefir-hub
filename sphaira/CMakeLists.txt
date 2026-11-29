@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.448)
+set(sphaira_VERSION 0.14.449)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -40,6 +40,7 @@ add_executable(sphaira
     source/ui/menus/appstore.cpp
     source/ui/menus/appstore/appstore_repo.cpp
     source/ui/menus/appstore/appstore_ops.cpp
+    source/ui/menus/appstore/appstore_direct.cpp
     source/ui/menus/appstore/appstore_entry_menu.cpp
     source/ui/menus/appstore/appstore_filter.cpp
     source/ui/menus/file_viewer.cpp
@@ -601,6 +602,11 @@ endif()
 if (USE_NVJPG)
     target_link_libraries(sphaira PRIVATE nvjpg)
     target_compile_definitions(sphaira PRIVATE USE_NVJPG)
+endif()
+
+if (NINTENDO_SWITCH2)
+    target_sources(sphaira PRIVATE source/app_gles.cpp)
+    target_link_libraries(sphaira PRIVATE EGL) # OunceVK: EGL + GLES3, the nanovg renderer
 endif()
 
 target_include_directories(sphaira PRIVATE

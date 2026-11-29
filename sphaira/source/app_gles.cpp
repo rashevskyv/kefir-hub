@@ -1,0 +1,95 @@
+// Switch 2 only (libounce + OunceVK): nanovg draws through GLES3 on EGL, in place of deko3d.
+// The EGL sequence follows ounce-devkit's examples/gles-triangle.
+#include "app.hpp"
+#include "log.hpp"
+
+#include <GLES3/gl3.h>
+#define NANOVG_GLES3
+#include "nanovg_gl.h"
+
+namespace sphaira {
+
+namespace {
+
+EGLConfig g_egl_config{};
+
+} // namespace
+
+void App::GlesInit() {
+    egl_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+    if (!eglInitialize(egl_display, nullptr, nullptr)) {
+        log_write("[GLES] eglInitialize failed 0x%x\n", eglGetError());
+        return;
+    }
+    eglBindAPI(EGL_OPENGL_ES_API);
+
+    // nanovg fills paths through the stencil buffer (NVG_STENCIL_STROKES).
+    const EGLint config_attributes[] = {
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+        EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+        EGL_STENCIL_SIZE, 8,
+        EGL_NONE,
+    };
+    EGLint config_count{};
+    if (!eglChooseConfig(egl_display, config_attributes, &g_egl_config, 1, &config_count) || !config_count) {
+        log_write("[GLES] eglChooseConfig failed 0x%x\n", eglGetError());
+        return;
+    }
+
+    const EGLint context_attributes[] = { EGL_CONTEXT_MAJOR_VERSION, 3, EGL_NONE };
+    egl_context = eglCreateContext(egl_display, g_egl_config, EGL_NO_CONTEXT, context_attributes);
+    if (egl_context == EGL_NO_CONTEXT) {
+        log_write("[GLES] eglCreateContext failed 0x%x\n", eglGetError());
+        return;
+    }
+
+    createFramebufferResources();
+    this->vg = nvgCreateGLES3(NVG_ANTIALIAS | NVG_STENCIL_STROKES);
+}
+
+// The window surface follows the NWindow size, so a dock/undock recreates it at the new size.
+void App::createFramebufferResources() {
+    nwindowSetDimensions(nwindowGetDefault(), s_width, s_height);
+    egl_surface = eglCreateWindowSurface(egl_display, g_egl_config, nwindowGetDefault(), nullptr);
+    if (egl_surface == EGL_NO_SURFACE) {
+        log_write("[GLES] eglCreateWindowSurface failed 0x%x\n", eglGetError());
+        return;
+    }
+    eglMakeCurrent(egl_display, egl_surface, egl_surface, egl_context);
+}
+
+void App::destroyFramebufferResources() {
+    if (egl_surface == EGL_NO_SURFACE) {
+        return;
+    }
+    glFinish();
+    // keep the context current (surfaceless) so nanovg can still free its textures.
+    eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, egl_context);
+    eglDestroySurface(egl_display, egl_surface);
+    egl_surface = EGL_NO_SURFACE;
+}
+
+void App::GlesBeginFrame() {
+    glViewport(0, 0, s_width, s_height);
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+}
+
+void App::GlesEndFrame() {
+    eglSwapBuffers(egl_display, egl_surface);
+}
+
+void App::GlesExit() {
+    if (this->vg) {
+        nvgDeleteGLES3(this->vg);
+        this->vg = nullptr;
+    }
+    destroyFramebufferResources();
+    eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    if (egl_context != EGL_NO_CONTEXT) {
+        eglDestroyContext(egl_display, egl_context);
+    }
+    eglTerminate(egl_display);
+}
+
+} // namespace sphaira

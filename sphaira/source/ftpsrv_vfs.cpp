@@ -439,6 +439,9 @@ extern "C" int ftp_root_write_router(const char* path) {
 }
 
 void InitInstallMode(OnInstallStart on_start, OnInstallWrite on_write, OnInstallClose on_close) {
+#ifdef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys; FTP install stays off
+    return;
+#endif
     SCOPED_MUTEX(&g_shared_data.mutex);
     g_shared_data.on_start = on_start;
     g_shared_data.on_write = on_write;

@@ -140,6 +140,9 @@ auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
 // 3. parse manifest and unzip everything to placeholder
 // 4. move everything from placeholder to normal location
 auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
+    if (entry.direct) {
+        return InstallDirectApp(pbox, entry);
+    }
     const bool is_retroarch = IsRetroArchPackage(entry);
     const fs::FsPath zip_out = is_retroarch ? "/switch/sphaira/cache/appstore/temp.7z" : "/switch/sphaira/cache/appstore/temp.zip";
     std::vector<u8> buf(1024 * 512); // 512KiB

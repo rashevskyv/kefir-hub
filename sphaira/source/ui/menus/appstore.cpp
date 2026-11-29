@@ -141,7 +141,7 @@ Menu::Menu(u32 flags) : grid::Menu{"AppStore"_i18n, flags} {
     m_repo_download_state = ImageDownloadState::Progress;
     for (u32 i = 0; i < m_sources.size(); i++) {
         curl::Api().ToFileAsync(
-            curl::Url{m_sources[i] + "/repo.json"},
+            curl::Url{RepoUrl(m_sources[i])},
             curl::Path{BuildRepoCachePath(i)},
             curl::Flags{curl::Flag_Cache},
             curl::StopToken{this->GetToken()},

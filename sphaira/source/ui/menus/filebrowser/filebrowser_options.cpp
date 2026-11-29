@@ -170,6 +170,7 @@ void FsView::DisplayOptions() {
         return true;
     };
 
+#ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
     if (m_entries_current.size()) {
         if (check_all_ext(INSTALL_EXTENSIONS)) {
             options->Add<SidebarEntryCallback>("Install"_i18n, [this](){
@@ -184,6 +185,7 @@ void FsView::DisplayOptions() {
         }
 #endif
     }
+#endif
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
         const auto new_path = GetNewPathCurrent();

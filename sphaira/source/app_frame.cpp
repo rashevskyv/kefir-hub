@@ -268,10 +268,15 @@ void App::Update() {
 
 void App::Draw() {
     const TimeStamp ts_wait;
+#ifdef __SWITCH2__
+    GlesBeginFrame();
+    m_frame_wait_accum_ms += (double)ts_wait.GetNs() / 1e+6;
+#else
     const auto slot = this->queue.acquireImage(this->swapchain);
     m_frame_wait_accum_ms += (double)ts_wait.GetNs() / 1e+6;
     this->queue.submitCommands(this->framebuffer_cmdlists[slot]);
     this->queue.submitCommands(this->render_cmdlist);
+#endif
     nvgBeginFrame(this->vg, s_width, s_height, 1.f);
     nvgScale(vg, m_scale.x, m_scale.y);
 
@@ -399,7 +404,11 @@ void App::Draw() {
 
     nvgResetTransform(vg);
     nvgEndFrame(this->vg);
+#ifdef __SWITCH2__
+    GlesEndFrame();
+#else
     this->queue.presentImage(this->swapchain, slot);
+#endif
 }
 
 } // namespace sphaira

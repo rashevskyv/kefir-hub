@@ -4424,5 +4424,7 @@
   "Linked to another account: unlink it first": "Linked to another account: unlink it first",
   "Nextendo (link status cannot be read now)": "Nextendo (link status cannot be read now)",
   "Link status cannot be read": "Link status cannot be read",
-  "update %s: update Kefir Hub": "update %s: update Kefir Hub"
+  "update %s: update Kefir Hub": "update %s: update Kefir Hub",
+  "Checking SHA-256": "Checking SHA-256",
+  "Homebrew for Switch 2 from brewstore and IZ2S Cheese.": "Homebrew for Switch 2 from brewstore and IZ2S Cheese."
 }

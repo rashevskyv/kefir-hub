@@ -13,9 +13,16 @@ namespace sphaira::ui {
 
 namespace sphaira::ui::menu::appstore {
 
+// Switch 2 keeps its own catalog cache, source list and install records, so a card that moves
+// between consoles never mixes the two stores.
+#ifdef __SWITCH2__
+inline constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/appstore_sw2"};
+inline const std::string SOURCES_PATH = paths::DATA_ROOT + "/appstore_sources_sw2.txt";
+#else
 inline constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/appstore"};
 // extra sources added by the user, see AppendSourceList().
 inline const std::string SOURCES_PATH = paths::DATA_ROOT + "/appstore_sources.txt";
+#endif
 inline constexpr auto URL_POST_FEEDBACK = "http://switchbru.com/appstore/feedback";
 inline constexpr auto URL_GET_FEEDACK = "http://switchbru.com/appstore/feedback";
 
@@ -102,5 +109,6 @@ auto IsRetroArchPackage(const Entry& e) -> bool;
 auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, const fs::FsPath& dest_path) -> Result;
 auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result;
 auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result;
+auto InstallDirectApp(ProgressBox* pbox, const Entry& entry) -> Result; // Switch 2 catalogs, appstore_direct.cpp
 
 } // namespace sphaira::ui::menu::appstore

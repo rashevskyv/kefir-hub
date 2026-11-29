@@ -275,6 +275,7 @@ auto InstallShareItems() -> std::vector<ConsoleTransferItem> {
             App::Notify(App::GetFtpEnable() ? "FTP started"_i18n : "FTP stopped"_i18n);
         }},
     };
+#ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
 #if ENABLE_NETWORK_INSTALL
     items.push_back({"PC Install (USB)"_i18n, "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n, [](){
         App::ConfirmInstall([](){ App::Push<ui::menu::dbi::Menu>(MenuFlag_None); });
@@ -283,6 +284,7 @@ auto InstallShareItems() -> std::vector<ConsoleTransferItem> {
     items.push_back({"Ownfoil"_i18n, "Browse and install titles from a self-hosted Ownfoil server."_i18n, [](){
         App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
     }});
+#endif
     return items;
 }
 
@@ -384,23 +386,27 @@ void AddInstallShareOptions(Sidebar* options) {
         }
     }, "Toggle the MTP responder to browse SD card files on PC."_i18n);
 
-#if ENABLE_NETWORK_INSTALL
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
     options->Add<SidebarEntryCallback>("PC Install (USB)"_i18n, [](){
         App::ConfirmInstall([](){ App::Push<ui::menu::dbi::Menu>(MenuFlag_None); });
     }, "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n);
 #endif
 
+#ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
     options->Add<SidebarEntryCallback>("Ownfoil"_i18n, [](){
         App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
     }, "Browse and install titles from a self-hosted Ownfoil server."_i18n);
+#endif
 }
 
 void AddSettingsOption(Sidebar* options) {
     options->Add<SidebarEntryHeader>("SETTINGS"_i18n);
 
+#ifndef __SWITCH2__ // Switch 2: a forwarder is an installed NSP, which needs Switch 1 keys
     options->Add<SidebarEntryCallback>("Install Title Mode forwarder"_i18n, [](){
         InstallTitleModeForwarder();
     }, "Install a HOME Menu icon for the current Kefir Hub NRO. Confirmation is required."_i18n);
+#endif
 
     options->Add<SidebarEntryCallback>("Settings"_i18n, [](){
         App::Push<ui::menu::settings::Menu>();

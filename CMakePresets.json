@@ -38,6 +38,16 @@
             "cacheVariables": { "DOCS_DEMO": true, "KEFIR_PACKAGE_DIR": "" }
         },
         {
+            "name": "Switch2",
+            "displayName": "Switch2 (libounce + OunceVK, kaiHEN)",
+            "inherits":["core"],
+            "toolchainFile": "/opt/devkitpro/libounce/cmake/Switch2.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "MinSizeRel",
+                "ENABLE_NETWORK_INSTALL": true
+            }
+        },
+        {
             "name": "Debug",
             "displayName": "Debug",
             "inherits":["core"],
@@ -58,6 +68,11 @@
         {
             "name": "DocsDemo",
             "configurePreset": "DocsDemo",
+            "jobs": 16
+        },
+        {
+            "name": "Switch2",
+            "configurePreset": "Switch2",
             "jobs": 16
         },
         {

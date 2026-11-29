@@ -28,7 +28,9 @@
 #include "utils/devoptab_curl_thread.hpp"
 #include "zero_fill.hpp"
 
+#ifndef __SWITCH2__
 extern "C" NVGcontext* nvgCreateDk(nvg::DkRenderer* renderer, int flags);
+#endif
 #include <minIni.h>
 #if DOCS_DEMO
 #include "demo/demo_scene.hpp"
@@ -51,6 +53,7 @@ bool LoadThemeMeta(const fs::FsPath& path, ThemeMeta& meta);
 
 namespace {
 
+#ifndef __SWITCH2__
 void deko3d_error_cb(void* userData, const char* context, DkResult result, const char* message) {
     switch (result) {
         case DkResult_Success:
@@ -102,6 +105,7 @@ void deko3d_error_cb(void* userData, const char* context, DkResult result, const
             break;
     }
 }
+#endif
 
 void on_applet_focus_state(App* app) {
     switch (appletGetFocusState()) {
@@ -434,6 +438,7 @@ App::App(const char* argv0) {
     // the boot notice "open Kefir Hub" stays until it is tapped: the Hub is open now, so it goes
     account_restore::DismissShownReopenHint();
 
+#ifndef __SWITCH2__ // Switch 2: no exosphère secure monitor, no emuMMC
     // get emummc config.
     alignas(0x1000) AmsEmummcPaths paths{};
     SecmonArgs args{};
@@ -466,9 +471,11 @@ App::App(const char* argv0) {
         log_write("[emummc] file based path: %s\n", m_emummc_paths.file_based_path);
         log_write("[emummc] nintendo path: %s\n", m_emummc_paths.nintendo);
     }
+#else
+    m_is_emummc = false;
+#endif
 
-
-
+#ifndef __SWITCH2__ // Switch 2: Nextendo edits Atmosphère hosts and PRODINFO
     // Nextendo: bring hosts, the PRODINFO key and the dns_mitm keys in line with the settings (no network here)
     {
         bool changed{};
@@ -477,6 +484,7 @@ App::App(const char* argv0) {
             log_write("[nextendo] reconcile failed: 0x%X\n", rc);
         }
     }
+#endif
 
     mark("config + emummc");
 
@@ -536,6 +544,9 @@ App::App(const char* argv0) {
     s_height = fb.size.y;
     m_scale = fb.scale;
 
+#ifdef __SWITCH2__
+    GlesInit();
+#else
     // Create the deko3d device
     this->device = dk::DeviceMaker{}
         .setCbDebug(deko3d_error_cb)
@@ -561,6 +572,7 @@ App::App(const char* argv0) {
 
     this->renderer.emplace(s_width, s_height, this->device, this->queue, *this->pool_images, *this->pool_code, *this->pool_data);
     this->vg = nvgCreateDk(&*this->renderer, NVG_ANTIALIAS | NVG_STENCIL_STROKES);
+#endif
 
     // not sure if these are meant to be deleted or not...
     // A Chinese UI language takes the Chinese shared font as the main face so that

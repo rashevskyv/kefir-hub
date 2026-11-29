@@ -38,7 +38,9 @@
 #include "usb_install_probe.hpp"
 #include <sys/statvfs.h>
 
+#ifndef __SWITCH2__
 #include <nanovg_dk.h>
+#endif
 #include <minIni.h>
 #include <algorithm>
 #include <atomic>
@@ -320,9 +322,11 @@ App::~App() {
     // viewer still holding a raw Fs* into the file browser under it would
     // call IsNative() on a freed object (2168-0001 at a null vtable slot)
     // when nxlink (or SELECT) exits with the viewer open.
+#ifndef __SWITCH2__
     if (this->swapchain) {
         this->queue.waitIdle();
     }
+#endif
 
     m_active_transfer_pbox.reset();
     {
@@ -346,8 +350,12 @@ App::~App() {
 
     mark("i18n + curl + theme");
 
+#ifdef __SWITCH2__
+    GlesExit();
+#else
     nvgDeleteDk(this->vg);
     this->renderer.reset();
+#endif
 
 #ifdef USE_NVJPG
     m_decoder.finalize();
@@ -444,6 +452,7 @@ auto App::IsVersionNewer(const char* current, const char* new_version) -> u32 {
     return version::IsNewer(current, new_version) ? 1 : 0;
 }
 
+#ifndef __SWITCH2__ // Switch 2: app_gles.cpp
 void App::createFramebufferResources() {
     this->swapchain = nullptr;
 
@@ -533,6 +542,7 @@ void App::recordStaticCommands() {
 
     this->render_cmdlist = this->cmdbuf.finishList();
 }
+#endif
 
 auto App::GetAccountList() -> std::vector<AccountProfileBase> {
     std::vector<AccountProfileBase> out;

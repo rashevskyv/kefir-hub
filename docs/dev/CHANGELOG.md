@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.449 — Switch 2 build (ounce-devkit, kaiHEN) with its own App Store
+New `Switch2` preset: nanovg on GLES3/EGL instead of deko3d; Kefir, themes, Updater, Tools, cheats, emulators, shops and every game install path (file browser, USB, MTP, FTP, web, Ownfoil, forwarder) are off on Switch 2. The App Store tile on Switch 2 lists brewstore + IZ2S Cheese catalogs, installs .nro/.zip with a SHA-256 check, keeps its own cache, sources and records; Switch 1 store unchanged.
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Switch 2 under kaiHEN: start, App Store list, install/update/remove one .nro and one .zip app.
+
 ## v0.14.448 — auto backup: no doubled title, no wait when nothing changed
 The box no longer shows its name twice; the line under it says "Looking for changed saves", then "Waiting for the clock sync". The clock wait (up to 40 s) now comes after the scan and only when a save needs a copy.
 host tests: not run (libnx code) | nro: built | switch: pending — start Hub with and without changed saves, open the badge.

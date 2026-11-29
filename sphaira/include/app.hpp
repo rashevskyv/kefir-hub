@@ -1,7 +1,11 @@
 #pragma once
 
 #include "nanovg.h"
+#ifdef __SWITCH2__
+#include <EGL/egl.h>
+#else
 #include "nanovg/dk_renderer.hpp"
+#endif
 #include "ui/widget.hpp"
 #include "ui/notification.hpp"
 #include "ui/screensaver.hpp"
@@ -598,6 +602,16 @@ private: // from nanovg decko3d example by adubbz
     static constexpr unsigned StaticCmdSize = 0x1000;
     unsigned s_width{1280};
     unsigned s_height{720};
+#ifdef __SWITCH2__
+    // Switch 2: GLES3 through OunceVK's EGL on the default NWindow; app_gles.cpp.
+    EGLDisplay egl_display{EGL_NO_DISPLAY};
+    EGLContext egl_context{EGL_NO_CONTEXT};
+    EGLSurface egl_surface{EGL_NO_SURFACE};
+    void GlesInit();
+    void GlesBeginFrame();
+    void GlesEndFrame();
+    void GlesExit();
+#else
     dk::UniqueDevice device;
     dk::UniqueQueue queue;
     std::optional<CMemPool> pool_images;
@@ -612,6 +626,7 @@ private: // from nanovg decko3d example by adubbz
     dk::UniqueSwapchain swapchain;
     DkCmdList render_cmdlist;
     std::optional<nvg::DkRenderer> renderer;
+#endif
     void createFramebufferResources();
     void destroyFramebufferResources();
     void recordStaticCommands();

@@ -64,6 +64,15 @@ struct Entry {
     std::string icon{}; // optional direct icon url, else <base_url>/packages/<name>/icon.png
     std::string base_url{}; // source this entry came from
 
+    // Switch 2 catalogs (brewstore JSON, Cheese TSV): one direct file per app, see appstore_direct.cpp.
+    std::string download_url{}; // brewstore key, moved to download
+    std::string sha256{};
+    std::string asset{};        // file name of the download: .nro, or an archive extracted to target
+    std::string target{};       // brewstore "sdmc:/switch/x", normalized to "/switch/x"
+    std::string stripPrefix{};  // brewstore key: folder inside the archive that maps to target
+    u64 size{};                 // bytes
+    bool direct{};
+
     LazyImage image{};
     u32 updated_num{};
     EntryStatus status{EntryStatus::Get};

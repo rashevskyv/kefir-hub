@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -38,8 +39,126 @@ constexpr const char* SOURCE_FORTHEUSERS = "https://switch.cdn.fortheusers.org";
 // (repository emuradar-store; the packages are the NRO of each port, hosted as release assets).
 constexpr const char* SOURCE_EMURADAR_PORTS = "https://raw.githubusercontent.com/rashevskyv/emuradar-store/main";
 
+// Switch 2 (kaiHEN) catalogs. A source is a catalog file, not a base url: each app is one direct file
+// (an .nro or an archive) with its SHA-256. brewstore: {"packages":[...]} JSON. IZ2S Cheese: IZSTORE TSV.
+constexpr const char* SOURCE_BREWSTORE = "https://raw.githubusercontent.com/HerXayah/brewstore-repo/main/catalog.json";
+constexpr const char* SOURCE_CHEESE = "https://raw.githubusercontent.com/dadadush/switch2-homebrew-catalog/main/catalog/catalog-new.tsv";
+
 inline auto DefaultSources() -> std::vector<std::string> {
+#ifdef __SWITCH2__
+    return {SOURCE_BREWSTORE, SOURCE_CHEESE};
+#else
     return {SOURCE_FORTHEUSERS, SOURCE_EMURADAR_PORTS};
+#endif
+}
+
+inline auto IsCatalogFileUrl(std::string_view source) -> bool {
+    return source.ends_with(".json") || source.ends_with(".tsv");
+}
+
+inline auto RepoUrl(std::string_view source) -> std::string {
+    return IsCatalogFileUrl(source) ? std::string(source) : std::string(source) + "/repo.json";
+}
+
+// "sdmc:/switch/x" -> "/switch/x"; an empty target is "/switch/<name>" (brewstore's default).
+inline auto CatalogTarget(std::string_view target, std::string_view name) -> std::string {
+    if (target.empty()) {
+        return "/switch/" + std::string(name);
+    }
+    if (target.starts_with("sdmc:")) {
+        target.remove_prefix(5);
+    }
+    while (target.size() > 1 && target.back() == '/') {
+        target.remove_suffix(1);
+    }
+    return std::string(target);
+}
+
+// a zip entry below the catalog's stripPrefix, relative; empty when the entry is outside it (or a folder).
+inline auto StripCatalogPrefix(std::string_view entry, std::string_view prefix) -> std::string_view {
+    while (!prefix.empty() && prefix.front() == '/') {
+        prefix.remove_prefix(1);
+    }
+    while (!prefix.empty() && prefix.back() == '/') {
+        prefix.remove_suffix(1);
+    }
+    if (!prefix.empty()) {
+        if (!entry.starts_with(prefix) || entry.size() <= prefix.size() || entry[prefix.size()] != '/') {
+            return {};
+        }
+        entry.remove_prefix(prefix.size() + 1);
+    }
+    if (entry.empty() || entry.back() == '/' || entry.find("..") != std::string_view::npos) {
+        return {};
+    }
+    return entry;
+}
+
+// the store's filter names from a catalog's free-text category ("Games", "Tools", "Emulators").
+inline auto CatalogCategory(std::string_view label) -> std::string {
+    std::string l;
+    for (const char c : label) {
+        l += (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c;
+    }
+    if (l == "games" || l == "game") return "game";
+    if (l == "tools" || l == "tool" || l == "utilities") return "tool";
+    if (l == "emulators" || l == "emulator") return "emu";
+    if (l == "ports" || l == "port") return "port";
+    return l;
+}
+
+struct CatalogApp {
+    std::string name, title, author, category, description, version, url, download, sha256, binary;
+    unsigned long long size{};
+};
+
+// IZ2S Cheese TSV (IZSTORE1..3): "app" ID kind version title author category description, then "repository",
+// "file" size sha256 name and "github" url rows. Only .nro builds are kept (.iza needs IZ2S Platform);
+// Cheese on kaiHEN installs them to /switch/<id>/<id>.nro.
+inline auto ParseCheeseTsv(std::string_view text) -> std::vector<CatalogApp> {
+    std::vector<CatalogApp> out;
+    if (!text.starts_with("IZSTORE")) {
+        return out;
+    }
+    bool in_nro = false;
+    while (!text.empty()) {
+        const auto nl = text.find('\n');
+        auto line = text.substr(0, nl);
+        text = nl == std::string_view::npos ? std::string_view{} : text.substr(nl + 1);
+        if (!line.empty() && line.back() == '\r') {
+            line.remove_suffix(1);
+        }
+
+        std::vector<std::string_view> f;
+        while (true) {
+            const auto tab = line.find('\t');
+            f.emplace_back(line.substr(0, tab));
+            if (tab == std::string_view::npos) break;
+            line.remove_prefix(tab + 1);
+        }
+
+        if (f[0] == "app") {
+            in_nro = f.size() >= 8 && f[2] == "nro";
+            if (in_nro) {
+                CatalogApp a;
+                a.name = f[1]; a.version = f[3]; a.title = f[4]; a.author = f[5];
+                a.category = CatalogCategory(f[6]); a.description = f[7];
+                a.binary = "/switch/" + a.name + "/" + a.name + ".nro";
+                out.emplace_back(std::move(a));
+            }
+        } else if (!in_nro) {
+            continue;
+        } else if (f[0] == "repository" && f.size() >= 2) {
+            out.back().url = f[1];
+        } else if (f[0] == "file" && f.size() >= 4 && out.back().sha256.empty()) {
+            out.back().size = std::strtoull(std::string(f[1]).c_str(), nullptr, 10);
+            out.back().sha256 = f[2];
+        } else if (f[0] == "github" && f.size() >= 2) {
+            out.back().download = f[1];
+        }
+    }
+    std::erase_if(out, [](const auto& a) { return a.download.empty(); });
+    return out;
 }
 
 // user file: one base url per line, '#' starts a comment, a trailing '/' is dropped.
