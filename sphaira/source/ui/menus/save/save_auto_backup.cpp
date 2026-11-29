@@ -6,6 +6,7 @@
 #include "ui/menus/save/save_auto_backup_state.hpp"
 #include "ui/menus/save/save_locations.hpp"
 #include "ui/menus/save/save_menu_detail.hpp"
+#include "ui/menus/save/save_orphans.hpp"
 #include "ui/menus/save/save_paths.hpp"
 #include "ui/menus/settings/settings_internal.hpp"
 #include "ui/option_box.hpp"
@@ -133,7 +134,19 @@ auto Menu::AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>&
     // first the changed saves (a quick read of each save's commit id), so the badge can show "N / total"
     struct Job { Entry e; u64 commit; std::string old; };
     std::vector<Job> jobs;
-    for (auto& e : ListSaves(uids)) {
+    auto saves = ListSaves(uids);
+    // a formatted user partition (a compressed emuMMC) keeps the records but not the data: nothing to copy there
+    std::set<u64> without_data;
+    for (const auto& info : FindRecordsWithoutData(std::vector<FsSaveDataInfo>(saves.begin(), saves.end()))) {
+        without_data.insert(info.save_data_id);
+    }
+    if (!without_data.empty()) {
+        log_write("[AUTOBACKUP] %zu saves without data left out\n", without_data.size());
+    }
+    for (auto& e : saves) {
+        if (without_data.contains(e.save_data_id)) {
+            continue;
+        }
         if (autobackup::IsExcluded(exclusions, e.application_id, e.save_data_type) || autobackup::TooBig(e.size, limit)) {
             continue;
         }
