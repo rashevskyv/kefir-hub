@@ -4,7 +4,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.447 — auto backup leaves out saves without data
 After the user partition is formatted (a compressed emuMMC) the save records stay but the data is gone; the auto backup now checks that first (the same check as the Saves page offer) and copies nothing for them.
-host tests: not run (libnx code) | nro: building | switch: pending — fresh compressed emuMMC, first start: no auto backup of the old saves.
+host tests: not run (libnx code) | nro: built | switch: pending — fresh compressed emuMMC, first start: no auto backup of the old saves.
 
 ## unreleased — every ReleaseWithInstall build refreshes the Kefir package
 CMake option `KEFIR_PACKAGE_DIR` (preset ReleaseWithInstall: `/mnt/d/git/dev/_kefir/kefir`) copies kefir-hub.nro there as hbmenu.nro after each build; DocsDemo turns it off. Kefir hbmenu.nro now = 0.14.446.
