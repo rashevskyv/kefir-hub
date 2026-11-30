@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.461 — Switch 2: no Kefir Updater tile and no update guide
+The homebrew list no longer adds the Kefir Updater stub tile on Switch 2, so its "how to update" guide cannot start there either (Switch 1 unchanged).
+host tests: pass | nro: built (Switch2; Switch 1 not rebuilt, the change is a Switch 2 constant) | switch: pending — tile gone.
+
 ## v0.14.460 — Switch 2 dump the KaiDump way (extracted or NUP); Dump acts on the selection
 Game details: one Dump for the ticked Content rows (or the cursor row), the whole game on other tabs (both consoles; Switch 1 NSP dump keeps only those rows). Switch 2: Dump in the games list and details asks Extracted or NUP; ExeFS via fsp-ldr OpenCodeFileSystem (update registered in the LR registered location for the open), RomFS via OpenFileSystemWithId / WithPatch; output /dumps/<ASCII title> [APPID]/{base,game,dlc/<ID>/0}/{exefs,romfs} or one .nup (new sw2_dump.cpp, nup_layout.hpp + host test). Not yet: DLC update, multi-program index, es license prepare, NUP meta blocks.
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Hollow Knight DLC, a base game, SmileBASIC update; both formats.

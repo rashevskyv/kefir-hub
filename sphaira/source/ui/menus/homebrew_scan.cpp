@@ -290,7 +290,13 @@ void Menu::ScanHomebrew() {
 
     // Kefir no longer ships Kefir Updater: keep its tile, A shows the way to the Hub's own updater page.
     // Gone after that guide ran once or after "Remove" in its options.
-    if (!m_updater_stub_hidden.Get() && std::ranges::none_of(m_entries, [](const auto& entry) {
+    // Switch 2: no Kefir there, so no tile and no guide.
+#ifdef __SWITCH2__
+    constexpr bool updater_stub = false;
+#else
+    constexpr bool updater_stub = true;
+#endif
+    if (updater_stub && !m_updater_stub_hidden.Get() && std::ranges::none_of(m_entries, [](const auto& entry) {
         return IsKefirUpdaterEntry(entry);
     })) {
         NroEntry entry{};
