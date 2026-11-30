@@ -24,6 +24,7 @@
 #include "hats_version.hpp"
 #include "zero_fill.hpp"
 #include "system_cleanup.hpp"
+#include "switchfox.hpp"
 #include "ui/menus/system_info_menu.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
@@ -98,6 +99,12 @@ constexpr const u8 ICON_ADVANCED_OPTIONS[]{
 constexpr const u8 ICON_NETWORK[]{
     #embed <icons/network.png>
 };
+
+#ifdef __SWITCH2__
+constexpr const u8 ICON_BROWSER[]{
+    #embed <icons/browser.png>
+};
+#endif
 
 auto LoadIcon(NVGcontext* vg, const u8* data, std::size_t size) -> int {
     int width{};
@@ -201,6 +208,8 @@ auto TileItems() -> std::vector<ToolItem> {
         { "App Store"_i18n, "Homebrew for Switch 2 from brewstore and IZ2S Cheese."_i18n, 0, [](){
             App::Push<ui::menu::appstore::Menu>(MenuFlag_None);
         }},
+        // Switch 2 has no Tools tile, so the browser is a tile of its own (on Switch 1 it is a Tools row).
+        { "Firefox (experimental)"_i18n, "The Firefox browser as a homebrew (SwitchFox). Needs the full memory."_i18n, 0, switchfox::Open },
 #else
         { "Software"_i18n, "App Store, DBI and mod utilities."_i18n, 0, [](){
             App::Push<ui::menu::settings::SoftwareMenu>();
@@ -347,6 +356,9 @@ void Menu::LoadIcons() {
         { ICON_THEMES, sizeof(ICON_THEMES) },
         { ICON_UPDATER, sizeof(ICON_UPDATER) },
         { ICON_SOFTWARE, sizeof(ICON_SOFTWARE) },
+#ifdef __SWITCH2__
+        { ICON_BROWSER, sizeof(ICON_BROWSER) }, // the Firefox tile follows App Store (TileItems)
+#endif
         { ICON_ADVANCED_OPTIONS, sizeof(ICON_ADVANCED_OPTIONS) },
         { ICON_KEFIR_SETTINGS, sizeof(ICON_KEFIR_SETTINGS) },
         { ICON_SETTINGS, sizeof(ICON_SETTINGS) },

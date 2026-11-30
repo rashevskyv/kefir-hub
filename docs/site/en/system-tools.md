@@ -274,7 +274,7 @@ The emuMMC is one container: the list has a line [[emuMMC]] with the sum, and it
 ### [[Firefox (experimental)]] { #firefox }
 
 <!-- draft
-- row [[Firefox (experimental)]] in Tools, Settings group, right under [[Web browser]]; it replaces the former Chromium row; it starts SwitchFox (github.com/ipungsx/SwitchFox), the Firefox (Gecko) browser as a homebrew, a successor of Chromium NX; experimental: it may be slow or not start at all
+- Switch 1: row [[Firefox (experimental)]] in Tools, Settings group, right under [[Web browser]]; it replaces the former Chromium row; Switch 2 (no Tools tile there): a tile [[Firefox (experimental)]] with a globe icon on the Tools tab, right after [[App Store]]; it starts SwitchFox (github.com/ipungsx/SwitchFox), the Firefox (Gecko) browser as a homebrew, a successor of Chromium NX; experimental: it may be slow or not start at all
 - in Applet Mode (from the album) it does not start: Kefir Hub shows how to enter Title Mode (Firefox needs the full memory)
 - in Title Mode **A** shows a warning first: experimental, takes the full memory (start Kefir Hub from a game, hold **R**), on the first start it downloads its own files (about 490 MB); [[Back]] or [[Start]]
 - [[Start]]: when `/switch/SwitchFox/SwitchFox.nro` is missing, Kefir Hub downloads it (about 28 MB) from the latest GitHub release, then Kefir Hub closes and SwitchFox starts
