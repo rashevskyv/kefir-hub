@@ -404,9 +404,11 @@ void DbiDetailsMenu::ShowCurrentActions() {
                 auto options = std::make_unique<Sidebar>("Save Actions"_i18n, Sidebar::Side::RIGHT);
                 ON_SCOPE_EXIT(App::Push(std::move(options)));
 
+#ifndef __SWITCH2__ // save create/extend and NCA access are not tested on Switch 2 (no keys)
                 options->Add<SidebarEntryCallback>("Create save slot"_i18n, [this](){
                     PromptCreateSaveSlot(CurrentEntry().app_id, CurrentEntry().GetName(), m_saves, [this](){ LoadGame(); });
                 }, "Create a new save data slot for a local user."_i18n)->SetIcon(ActionIcon::Save);
+#endif
 
                 options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id = CurrentEntry().app_id](){
                     save::OpenWhenAutoBackupEnds([app_id](){ App::Push<save::Menu>(MenuFlag_None, app_id); });
@@ -418,6 +420,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
             const auto component = m_components[m_row_index];
             auto options = std::make_unique<Sidebar>("Component Actions"_i18n, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
+#ifndef __SWITCH2__
             options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
                 OpenComponentInBrowser(component);
             }, "Mount this component's NCA files and browse them in the file browser."_i18n);
@@ -439,6 +442,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
                     ConfirmDeleteComponents({component});
                 }, true, "Delete this installed component. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
             }
+#endif
 
             options->Add<SidebarEntryCallback>("Content information"_i18n, [component](){
                 char message[512];
@@ -466,6 +470,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
                 save::OpenWhenAutoBackupEnds([app_id](){ App::Push<save::Menu>(MenuFlag_None, app_id); });
             }, "Open the saves menu showing only this game."_i18n);
 
+#ifndef __SWITCH2__
             options->Add<SidebarEntryCallback>("Increase save size"_i18n, [this, row](){
                 PromptIncreaseSaveSize(CurrentEntry().GetName(), row, [this](){ LoadGame(); });
             }, "Increase the allocated data size for this save slot."_i18n)->SetIcon(ActionIcon::Move);
@@ -473,6 +478,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
             options->Add<SidebarEntryCallback>("Create save slot"_i18n, [this](){
                 PromptCreateSaveSlot(CurrentEntry().app_id, CurrentEntry().GetName(), m_saves, [this](){ LoadGame(); });
             }, "Create a new save data slot for a local user."_i18n)->SetIcon(ActionIcon::Save);
+#endif
 
             options->Add<SidebarEntryCallback>("Save information"_i18n, [row](){
                 App::Push<OptionBox>(FormatSaveInfoMessage(row), "OK"_i18n);

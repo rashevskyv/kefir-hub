@@ -4426,5 +4426,6 @@
   "Link status cannot be read": "Link status cannot be read",
   "update %s: update Kefir Hub": "update %s: update Kefir Hub",
   "Checking SHA-256": "Checking SHA-256",
-  "Homebrew for Switch 2 from brewstore and IZ2S Cheese.": "Homebrew for Switch 2 from brewstore and IZ2S Cheese."
+  "Homebrew for Switch 2 from brewstore and IZ2S Cheese.": "Homebrew for Switch 2 from brewstore and IZ2S Cheese.",
+  "Games cannot be installed on Switch 2.": "Games cannot be installed on Switch 2."
 }

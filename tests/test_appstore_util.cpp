@@ -41,6 +41,10 @@ int main() {
     assert(CatalogTarget("", "ftpd") == "/switch/ftpd");
     assert(CatalogTarget("sdmc:/switch/x/", "ftpd") == "/switch/x");
     assert(CatalogTarget("sdmc:/", "ftpd") == "/");
+    assert(CatalogTarget("switch/x", "ftpd") == "/switch/x");
+    assert(CatalogTarget("sdmc:/switch/../..", "ftpd").empty());
+    assert(IsSafeCatalogName("ftpd") && IsSafeCatalogName("KaiDump.nro"));
+    assert(!IsSafeCatalogName("") && !IsSafeCatalogName("..") && !IsSafeCatalogName("a/b") && !IsSafeCatalogName("a\\b") && !IsSafeCatalogName("../x"));
 
     assert(StripCatalogPrefix("pkg/switch/a.nro", "pkg/") == "switch/a.nro");
     assert(StripCatalogPrefix("other/a.nro", "pkg").empty());

@@ -228,6 +228,7 @@ void FsView::DisplayOptions() {
         }
     }
 
+#ifndef __SWITCH2__ // forwarders need install; payloads need hekate: neither exists on Switch 2
     if (IsSd() && m_entries_current.size() && !m_selected_count) {
         if (GetEntry().IsFile() && (path::EqualsIC(GetEntry().GetExtension(), "nro") || !m_menu->FindFileAssocFor().empty())) {
             options->Add<SidebarEntryCallback>("Install Forwarder"_i18n, [this](){
@@ -254,6 +255,7 @@ void FsView::DisplayOptions() {
             launch_entry->SetIcon(ActionIcon::Launch);
         }
     }
+#endif
 
     if ((IsSd() || m_fs_entry.type == FsType::Network) && m_entries_current.size() && !m_selected_count) {
         if (check_all_ext(VIDEO_EXTENSIONS) || check_all_ext(AUDIO_EXTENSIONS)) {

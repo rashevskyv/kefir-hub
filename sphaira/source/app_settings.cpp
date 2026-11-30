@@ -103,6 +103,11 @@ auto App::GetReplaceHbmenuEnable() -> bool {
 }
 
 void App::ConfirmInstall(std::function<void()> run) {
+#ifdef __SWITCH2__
+    // every game install path ends here: Switch 2 has no keys to install with.
+    App::Notify("Games cannot be installed on Switch 2."_i18n);
+    return;
+#endif
     if (IsEmummc() || !g_app->m_install_ban_warning.Get()) {
         run();
         return;

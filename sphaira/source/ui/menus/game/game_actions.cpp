@@ -248,6 +248,15 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
     if (!e) {
         return;
     }
+#ifdef __SWITCH2__
+    // Switch 2: repack, compress, mods, language and restrictions need keys or Atmosphere.
+    options->Add<SidebarEntryCallback>("List meta records"_i18n, [entries, app_id](){
+        if (auto* e = Find(entries, app_id)) {
+            ShowMetaRecords(*e);
+        }
+    }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
+    return;
+#endif
     ProbeModsFolder(*e);
     const auto name = e->GetName();
 

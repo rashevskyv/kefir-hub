@@ -279,6 +279,10 @@ void App::OfferOpenUsbDrive(std::string name, std::string mount, u32 flags) {
 }
 
 void App::OfferPcInstallSwitch() {
+#ifdef __SWITCH2__
+    DeletePcInstallMarker(); // no game install on Switch 2: do not offer PC Install
+    return;
+#endif
     if (ui::FirstStartActive()) {
         return;
     }

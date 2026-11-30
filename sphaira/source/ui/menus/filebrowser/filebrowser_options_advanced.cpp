@@ -273,10 +273,12 @@ void FsView::DisplayAdvancedOptions() {
             options->Add<SidebarEntryCallback>("View Image"_i18n, [this](){
                 OpenImageViewer();
             }, "Open the selected image in the built-in viewer."_i18n);
+#ifndef __SWITCH2__ // home menu themes are not patched on Switch 2
             auto theme_entry = options->Add<SidebarEntryCallback>("Create Switch Theme"_i18n, [this](){
                 App::Push<theme_creator::Menu>(GetNewPathCurrent());
             }, "Use the selected image to create a custom Switch theme."_i18n);
             theme_entry->SetHasSubmenu(true);
+#endif
         }
     }
 

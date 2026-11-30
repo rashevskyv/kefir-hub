@@ -398,6 +398,9 @@ auto PointHubForwarderAtHbmenu() -> bool {
 }
 
 void StartCheck() {
+#ifdef __SWITCH2__
+    return; // the HOME menu forwarder is an installed title: no install on Switch 2
+#endif
     if (g_thread_created.exchange(true)) {
         return;
     }

@@ -302,6 +302,8 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
             if (R_SUCCEEDED(rc = nsGetApplicationControlData(NsApplicationControlSource_Storage, app_id, control.get(), sizeof(NsApplicationControlData), &actual_size))) {
                 log_write("\t\t[ns control storage] time taken: %.2fs %zums\n", ts.GetSecondsD(), ts.GetMs());
             }
+            // the icon is actual_size - NACP: keep the size inside the buffer.
+            actual_size = std::clamp<u64>(actual_size, sizeof(NacpStruct), sizeof(NsApplicationControlData));
         }
 
         if (R_FAILED(rc)) {

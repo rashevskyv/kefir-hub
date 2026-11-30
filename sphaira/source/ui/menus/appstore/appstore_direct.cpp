@@ -40,19 +40,21 @@ auto InstallDirectApp(ProgressBox* pbox, const Entry& entry) -> Result {
     }
     R_UNLESS(api_result.success, Result_AppstoreFailedZipDownload);
 
-    // every catalog entry carries a SHA-256; a missing one is accepted only because Cheese may omit it.
-    if (!entry.sha256.empty()) {
-        pbox->NewTransfer("Checking SHA-256"_i18n);
-        std::string hash_out;
-        R_TRY(hash::Hash(pbox, hash::Type::Sha256, &fs, temp, hash_out));
-        if (hash_out.size() != entry.sha256.size() || strncasecmp(hash_out.c_str(), entry.sha256.c_str(), hash_out.size())) {
-            log_write("[APPSTORE] bad sha256: %s vs %s\n", hash_out.c_str(), entry.sha256.c_str());
-            R_THROW(Result_AppstoreFailedMd5);
-        }
+    // from_json drops entries without a SHA-256, so every download is checked.
+    pbox->NewTransfer("Checking SHA-256"_i18n);
+    std::string hash_out;
+    R_TRY(hash::Hash(pbox, hash::Type::Sha256, &fs, temp, hash_out));
+    if (hash_out.size() != entry.sha256.size() || strncasecmp(hash_out.c_str(), entry.sha256.c_str(), hash_out.size())) {
+        log_write("[APPSTORE] bad sha256: %s vs %s\n", hash_out.c_str(), entry.sha256.c_str());
+        R_THROW(Result_AppstoreFailedMd5);
     }
 
     // the previous install's files go first, so files dropped by the new version do not stay behind.
-    for (const auto& old : LoadAndParseManifest(entry)) {
+    // info.json and the manifest go before them: a failed update then shows the app as not installed.
+    const auto old_files = LoadAndParseManifest(entry);
+    fs.DeleteFile(BuildInfoCachePath(entry));
+    fs.DeleteFile(BuildManifestCachePath(entry));
+    for (const auto& old : old_files) {
         fs.DeleteFile(fs::AppendPath("/", old.path));
     }
 

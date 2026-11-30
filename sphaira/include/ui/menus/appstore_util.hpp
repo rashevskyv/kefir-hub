@@ -60,7 +60,13 @@ inline auto RepoUrl(std::string_view source) -> std::string {
     return IsCatalogFileUrl(source) ? std::string(source) : std::string(source) + "/repo.json";
 }
 
+// a catalog app name or asset is one path part: uninstall deletes folders built from it.
+inline auto IsSafeCatalogName(std::string_view name) -> bool {
+    return !name.empty() && name != "." && name.find_first_of("/\\") == std::string_view::npos && name.find("..") == std::string_view::npos;
+}
+
 // "sdmc:/switch/x" -> "/switch/x"; an empty target is "/switch/<name>" (brewstore's default).
+// "sdmc:/" is the SD root ("/"); empty when the target leaves the SD ("..").
 inline auto CatalogTarget(std::string_view target, std::string_view name) -> std::string {
     if (target.empty()) {
         return "/switch/" + std::string(name);
@@ -68,10 +74,13 @@ inline auto CatalogTarget(std::string_view target, std::string_view name) -> std
     if (target.starts_with("sdmc:")) {
         target.remove_prefix(5);
     }
-    while (target.size() > 1 && target.back() == '/') {
+    while (!target.empty() && target.back() == '/') {
         target.remove_suffix(1);
     }
-    return std::string(target);
+    if (target.find("..") != std::string_view::npos) {
+        return {};
+    }
+    return "/" + std::string(target.starts_with('/') ? target.substr(1) : target);
 }
 
 // a zip entry below the catalog's stripPrefix, relative; empty when the entry is outside it (or a folder).

@@ -56,11 +56,15 @@ auto BuildMtpStorageItems() -> std::vector<SettingsItem> {
     std::vector<SettingsItem> items;
 
     items.emplace_back(MakeBoolItem("Show microSD card"_i18n, "Enable or disable microSD card storage in MTP."_i18n, App::GetMtpShowSd, App::SetMtpShowSd));
+#ifndef __SWITCH2__ // no game install and no raw NAND access on Switch 2
     items.emplace_back(MakeBoolItem("Show Install folder"_i18n, "Enable or disable Install folder in MTP."_i18n, App::GetMtpShowInstall, App::SetMtpShowInstall));
     items.emplace_back(MakeBoolItem("Install folders in Games"_i18n, "Off: game files are installed from the Install drive. On: the Games drive has the folders Install to SD and Install to NAND instead, and the Install drive is hidden."_i18n, App::GetMtpInstallInGames, App::SetMtpInstallInGames));
+#endif
     items.emplace_back(MakeBoolItem("Show Saves"_i18n, "Show a drive with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once."_i18n, App::GetMtpShowSaves, App::SetMtpShowSaves));
+#ifndef __SWITCH2__
     items.emplace_back(MakeBoolItem("Show NAND Saves (USER:/save)"_i18n, "Show a read/write drive with raw NAND user save files (DISA containers)."_i18n, App::GetMtpShowRawSaves, App::SetMtpShowRawSaves));
     items.emplace_back(MakeBoolItem("Show NAND System Saves (SYSTEM:/save)"_i18n, "Show a read/write drive with raw NAND system save files."_i18n, App::GetMtpShowRawSystemSaves, App::SetMtpShowRawSystemSaves));
+#endif
     items.emplace_back(MakeBoolItem("Show Games"_i18n, "Show a drive with installed games, updates and DLC as NSP files. Copying one to the PC dumps it. Deleting a game there removes it from the console; its saves stay."_i18n, App::GetMtpShowGames, App::SetMtpShowGames));
 
     items.emplace_back(SettingsItem{
@@ -344,7 +348,7 @@ s64 UploadConnsIndex(long val) {
 }
 
 void Menu::BuildCategories() {
-    auto* app = App::GetApp();
+    [[maybe_unused]] auto* app = App::GetApp(); // only the Switch 1 Install and Dump lists use it
 
     m_categories = {
         {
@@ -394,7 +398,9 @@ void Menu::BuildCategories() {
             "Homebrew search paths and application options."_i18n,
             {
                 MakeFolderItem("Homebrew Search Paths"_i18n, "Manage custom folders scanned for homebrew applications."_i18n, BuildHomebrewSearchPathsItems),
+#ifndef __SWITCH2__ // forwarders are installed titles: no install on Switch 2
                 MakeFolderItem("Forwarders"_i18n, "Defaults baked into forwarders you create: address space, profile selection, capture and svcDebug."_i18n, BuildForwarderItems),
+#endif
                 MakeBoolItem("Replace hbmenu on exit"_i18n, "Replace /hbmenu.nro with Kefir Hub on exit."_i18n, App::GetReplaceHbmenuEnable, App::SetReplaceHbmenuEnable),
             }
         },
@@ -434,7 +440,9 @@ void Menu::BuildCategories() {
                 MakeFolderItem("FTP settings"_i18n, "Login, anonymous access and port."_i18n, BuildFtpItems),
                 MakeBoolItem("MTP"_i18n, "Run the MTP server in the background. Shares the USB port with USB storage, so turning this on turns USB storage off."_i18n, App::GetMtpEnable, App::SetMtpEnable),
                 MakeFolderItem("MTP storages"_i18n, "Configure which folders are visible over MTP and their names."_i18n, BuildMtpStorageItems),
+#ifndef __SWITCH2__
                 MakeBoolItem("PC Install on connect"_i18n, "When a computer is plugged in, look for a USB install app (DBI Backend, ns-usbloader, Goldleaf) for a few seconds and open PC Install (USB) if one answers. Otherwise MTP starts as usual."_i18n, App::GetUsbInstallOnConnect, App::SetUsbInstallOnConnect),
+#endif
                 MakeBoolItem("Nxlink"_i18n, "Receive .nro files from a PC."_i18n, App::GetNxlinkEnable, App::SetNxlinkEnable),
                 { "Upload connections"_i18n, "Web server: send one file over several connections at once. Auto lets the page pick the number that is fastest, up to 6. Off = one connection. Applies to the next upload."_i18n, [](){
                     return UploadConnsLabel(UploadConnsChoices()[UploadConnsIndex(WebUploadConnsOption().Get())]);
@@ -456,6 +464,7 @@ void Menu::BuildCategories() {
             "Storage and network locations to browse and install from."_i18n,
             BuildSourcesCategoryItems(this)
         },
+#ifndef __SWITCH2__ // Switch 2: no game install and no game dump
         {
             "Install"_i18n,
             "Install behavior and safety switches."_i18n,
@@ -568,6 +577,7 @@ void Menu::BuildCategories() {
                 MakeOptionItem("Convert ticket on dump"_i18n, "Convert a personalized ticket to a common one while dumping."_i18n, app->m_dump_convert_to_common_ticket),
             }
         },
+#endif
     };
 }
 

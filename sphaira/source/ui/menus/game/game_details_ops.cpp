@@ -221,6 +221,14 @@ void DbiDetailsMenu::ShowGameActions() {
         auto options = std::make_unique<Sidebar>("Game Actions"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         options->Add<SidebarEntryCallback>("Launch"_i18n, [this](){ LaunchEntry(CurrentEntry()); }, "Launch this game."_i18n)->SetIcon(ActionIcon::Launch);
+#ifdef __SWITCH2__
+        // Switch 2: no keys, no ES, no Atmosphere. Only what reads ncm works; the rest stays hidden
+        // until it is tested on the console (mods: kaiHEN reads /kaihen/contents, not /atmosphere).
+        options->Add<SidebarEntryCallback>("List meta records"_i18n, [this](){
+            ShowMetaRecords(CurrentEntry());
+        }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
+        return;
+#endif
         AddEditGameEntries(options.get(), m_entries, CurrentEntry().app_id);
 
         const auto& entry = CurrentEntry();

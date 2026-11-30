@@ -73,8 +73,8 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
 
             if (m_entries.size()) {
                 auto targets = GetSelectedEntries();
-                u32 common_flags = title::ContentFlag_All;
-                bool all_have_content = !targets.empty();
+                [[maybe_unused]] u32 common_flags = title::ContentFlag_All; // unused on Switch 2: its entries are hidden
+                [[maybe_unused]] bool all_have_content = !targets.empty();
                 for (const auto& target : targets) {
                     const auto entry = std::ranges::find_if(m_entries, [&target](const auto& candidate){
                         return candidate.app_id == target.app_id;
@@ -183,11 +183,16 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                     std::to_string(targets.size()) + " " + "selected"_i18n);
 
                 if (targets.size() == 1) {
+#ifndef __SWITCH2__
                     AddEditGameEntries(options.get(), &m_entries, targets.front().app_id);
+#endif
                     AddGameToolEntries(options.get(), &m_entries, targets.front().app_id,
                         [this](Entry e, u32 flags){ CreateRepack(e, flags); }, [this](){ m_dirty = true; });
                 }
 
+                // Switch 2: dump, move, transfer, mods, save create, archive and delete need keys, ES,
+                // Atmosphere or ns calls that fail there; they stay hidden until tested on the console.
+#ifndef __SWITCH2__
                 if (all_have_content) {
                     auto dump_entry = options->Add<SidebarEntryCallback>("Dump"_i18n, [this, common_flags](){
                     auto options = std::make_unique<Sidebar>("Select content to dump"_i18n, Sidebar::Side::RIGHT);
@@ -324,15 +329,18 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                         App::Push<OptionBox>(buf, "Back"_i18n, "Delete"_i18n, 0, on_pick, targets.front().image);
                     }
                 }, true, "Permanently delete all selected games and their data."_i18n)->SetIcon(ActionIcon::Delete);
+#endif
             }
 
             auto advanced_entry = options->Add<SidebarEntryCallback>("Advanced options"_i18n, [this](){
                 auto options = std::make_unique<Sidebar>("Advanced Options"_i18n, Sidebar::Side::RIGHT);
                 ON_SCOPE_EXIT(App::Push(std::move(options)));
 
+#ifndef __SWITCH2__
                 options->Add<SidebarEntryCallback>("Dump options"_i18n, [this](){
                     App::DisplayDumpOptions(false);
                 }, "Configure dump output settings such as folder structure and ticket handling."_i18n)->SetIcon(ActionIcon::Dump);
+#endif
 
                 options->Add<SidebarEntryCallback>("Refresh"_i18n, [this](){
                     m_dirty = true;

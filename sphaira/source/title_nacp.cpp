@@ -5,6 +5,7 @@
 #include "ui/types.hpp"
 #include "yati/nx/nca.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <cstdio>
 #include <vector>
@@ -101,8 +102,137 @@ bool TryParseNacpV2(const u8* raw_nacp, size_t raw_size, char* out_name, char* o
     return out_name[0] != '\0';
 }
 
+#ifdef __SWITCH2__
+namespace {
+
+// Switch 2: there are no keys, so the console's own fs opens the Control NCA (the way KaiDump does).
+Result ReadFsFile(FsFileSystem& fs, const char* path, std::vector<u8>& out) {
+    FsFile file;
+    R_TRY(fsFsOpenFile(&fs, path, FsOpenMode_Read, &file));
+    ON_SCOPE_EXIT(fsFileClose(&file));
+    s64 size{};
+    R_TRY(fsFileGetSize(&file, &size));
+    out.resize(size);
+    u64 read{};
+    R_TRY(fsFileRead(&file, 0, out.data(), out.size(), FsReadOption_None, &read));
+    out.resize(read);
+    R_SUCCEED();
+}
+
+// the icon of the first language the title has, American English first.
+void ReadFsIcon(FsFileSystem& fs, std::vector<u8>& icon) {
+    if (R_SUCCEEDED(ReadFsFile(fs, "/icon_AmericanEnglish.dat", icon)) && !icon.empty()) return;
+    FsDir dir;
+    if (R_FAILED(fsFsOpenDirectory(&fs, "/", FsDirOpenMode_ReadFiles, &dir))) return;
+    ON_SCOPE_EXIT(fsDirClose(&dir));
+    std::vector<FsDirectoryEntry> entries(32);
+    s64 total{};
+    if (R_FAILED(fsDirRead(&dir, &total, entries.size(), entries.data()))) return;
+    for (s64 i = 0; i < total; i++) {
+        if (!std::strncmp(entries[i].name, "icon_", 5)) {
+            char path[FS_MAX_PATH];
+            std::snprintf(path, sizeof(path), "/%s", entries[i].name);
+            if (R_SUCCEEDED(ReadFsFile(fs, path, icon)) && !icon.empty()) return;
+        }
+    }
+}
+
+// fsp-srv 206 (OpenDataStorageByPath), the path KaiDump uses when OpenFileSystemWithId is refused.
+Result OpenDataStorageByPath(FsStorage* out, const char* path, u8 attributes) {
+    const struct { u8 attributes; u8 pad[3]; u32 type; } in{attributes, {}, 3};
+    char send_path[FS_MAX_PATH]{};
+    std::snprintf(send_path, sizeof(send_path), "%s", path);
+    auto fsp = fsGetServiceSession();
+    return serviceDispatchIn(fsp, 206, in,
+        .buffer_attrs = { SfBufferAttr_HipcPointer | SfBufferAttr_In },
+        .buffers = { { send_path, sizeof(send_path) } },
+        .out_num_objects = 1,
+        .out_objects = &out->s,
+    );
+}
+
+Result ReadRomfsControl(FsStorage storage, NacpStruct& nacp, std::vector<u8>& icon) {
+    static Mutex mutex{};
+    mutexLock(&mutex);
+    ON_SCOPE_EXIT(mutexUnlock(&mutex));
+    R_TRY(romfsMountFromStorage(storage, 0, "hubctl"));
+    ON_SCOPE_EXIT(romfsUnmount("hubctl"));
+    auto f = std::fopen("hubctl:/control.nacp", "rb");
+    R_UNLESS(f, Result_GameEmptyMetaEntries);
+    const auto read = std::fread(&nacp, 1, sizeof(nacp), f);
+    std::fclose(f);
+    R_UNLESS(read == sizeof(nacp), Result_GameEmptyMetaEntries);
+    for (const char* name : {"hubctl:/icon_AmericanEnglish.dat", "hubctl:/icon_BritishEnglish.dat", "hubctl:/icon_Japanese.dat"}) {
+        if (auto fi = std::fopen(name, "rb")) {
+            std::fseek(fi, 0, SEEK_END);
+            icon.resize(std::max(0L, std::ftell(fi)));
+            std::fseek(fi, 0, SEEK_SET);
+            icon.resize(std::fread(icon.data(), 1, icon.size(), fi));
+            std::fclose(fi);
+            if (!icon.empty()) break;
+        }
+    }
+    R_SUCCEED();
+}
+
+Result LoadControlFs(u64 program_id, const fs::FsPath& path, NacpStruct& nacp, std::vector<u8>& icon) {
+    FsFileSystem fs;
+    Result rc = fsOpenFileSystemWithId(&fs, program_id, FsFileSystemType_ContentControl, path, FsContentAttributes_All);
+    if (R_SUCCEEDED(rc)) {
+        ON_SCOPE_EXIT(fsFsClose(&fs));
+        std::vector<u8> data;
+        rc = ReadFsFile(fs, "/control.nacp", data);
+        if (R_SUCCEEDED(rc) && data.size() >= sizeof(nacp)) {
+            std::memcpy(&nacp, data.data(), sizeof(nacp));
+            ReadFsIcon(fs, icon);
+            log_write("\t\t[sw2 control] fs ok icon %zu\n", icon.size());
+            R_SUCCEED();
+        }
+    }
+    log_write("\t\t[sw2 control] fs rc 0x%X\n", rc);
+
+    FsStorage storage;
+    rc = OpenDataStorageByPath(&storage, path, FsContentAttributes_All);
+    if (R_SUCCEEDED(rc)) {
+        rc = ReadRomfsControl(storage, nacp, icon); // romfs owns the storage now
+    }
+    log_write("\t\t[sw2 control] storage rc 0x%X icon %zu\n", rc, icon.size());
+    return rc;
+}
+
+} // namespace
+#endif
+
 Result LoadControlManual(u64 id, NacpStruct& nacp, ThreadResultData* data) {
     TimeStamp ts;
+
+#ifdef __SWITCH2__
+    // ns content status fails on Switch 2 (0x9B6EE202): ask ncm on each storage directly.
+    Result rc = Result_GameEmptyMetaEntries;
+    for (auto storage : {NcmStorageId_SdCard, NcmStorageId_BuiltInUser, NcmStorageId_GameCard}) {
+        auto& db = GetNcmDb(storage);
+        auto& cs = GetNcmCs(storage);
+        NcmContentMetaKey key;
+        NcmContentId content_id;
+        if (R_FAILED(rc = ncmContentMetaDatabaseGetLatestContentMetaKey(&db, &key, id))) continue; // not on this storage
+        rc = ncmContentMetaDatabaseGetContentIdByType(&db, &content_id, &key, NcmContentType_Control);
+        log_write("\t\t[sw2 control] %016lX storage %u type %u ver %u control id rc 0x%X\n", id, storage, key.type, key.version, rc);
+        if (R_FAILED(rc)) continue;
+        // the program id is optional: the fs open below works without it (KaiDump passes none to cmd 206).
+        u64 program_id = id;
+        const Result prc = ncmContentStorageGetProgramId(&cs, &program_id, &content_id, FsContentAttributes_All);
+        fs::FsPath path;
+        rc = ncmContentStorageGetPath(&cs, path.s, sizeof(path), &content_id);
+        log_write("\t\t[sw2 control] program id rc 0x%X path rc 0x%X %s\n", prc, rc, R_SUCCEEDED(rc) ? path.s : "");
+        if (R_FAILED(rc)) continue;
+        if (R_SUCCEEDED(rc = LoadControlFs(program_id, path, nacp, data->icon))) {
+            log_write("\t\t[manual control] time taken: %.2fs %zums\n", ts.GetSecondsD(), ts.GetMs());
+            R_SUCCEED();
+        }
+    }
+    log_write("\t\t[sw2 control] %016lX failed rc 0x%X\n", id, rc);
+    return rc;
+#endif
 
     MetaEntries entries;
     R_TRY(GetMetaEntries(id, entries, ContentFlag_Nacp));

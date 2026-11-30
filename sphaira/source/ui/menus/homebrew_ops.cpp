@@ -453,6 +453,7 @@ void Menu::DisplayOptions() {
 
             AddAppFolderOptions(options.get()); // its own section: the folders are tags, not part of the app
 
+#ifndef __SWITCH2__ // forwarders are installed titles: no install on Switch 2
             if (targets.size() == 1 && m_selected_count == 0) {
                 options->Add<SidebarEntryHeader>("FORWARDER"_i18n);
 
@@ -467,6 +468,7 @@ void Menu::DisplayOptions() {
                     App::DisplayForwarderOptions(false);
                 }, "Defaults baked into forwarders you create."_i18n);
             }
+#endif
         }
     };
 

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.452 — Switch 2: hide what cannot work, safer App Store, game names from ncm
+Switch 2 hides game install, dump, move, delete, edit, mods, forwarders, PC Install, Install and Dump settings, MTP install and NAND drives, theme creation and payload launch; Switch 1 is unchanged. App Store on Switch 2 needs a SHA-256 and a safe name and target for every entry. Game names on Switch 2 try control data from ncm content paths (logged as `[sw2 control]`).
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — game menus show only Launch and meta records; names; settings lists.
+
 ## v0.14.450 — Switch 2: one entry per app, Cheese icons, no save auto backup
 Switch 2 App Store lists an app once when brewstore and Cheese both have it (brewstore wins: 158 → 120) and shows Cheese icons from its artwork.bin (icons 35 → 83). Save auto backup and its settings folder are off on Switch 2. Games and saves still show "Corrupted" on Switch 2: ns gives no control data there (open).
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — App Store: no doubles, icons; Hub start does not back up saves.

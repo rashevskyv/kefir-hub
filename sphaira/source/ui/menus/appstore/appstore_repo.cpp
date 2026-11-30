@@ -144,7 +144,7 @@ void NormalizeDirectEntry(Entry& e) {
         e.title = e.name;
     }
     if (e.asset.ends_with(".nro")) {
-        e.binary = e.target + "/" + e.asset;
+        e.binary = (e.target == "/" ? std::string{} : e.target) + "/" + e.asset;
     }
 }
 
@@ -192,7 +192,12 @@ void from_json(const fs::FsPath& path, std::vector<appstore::Entry>& e) {
     }
     // each console lists only its own apps: Switch 2 catalogs on Switch 2, hbstore repos on Switch 1.
 #ifdef __SWITCH2__
-    std::erase_if(e, [](const Entry& entry) { return !entry.direct; });
+    // catalogs are untrusted: a name, asset or target that is not a plain path would let uninstall delete
+    // outside the app's folder; an app without a SHA-256 cannot be checked after download.
+    std::erase_if(e, [](const Entry& entry) {
+        return !entry.direct || !IsSafeCatalogName(entry.name) || entry.target.empty() || entry.sha256.size() != 64 ||
+            (!entry.asset.empty() && !IsSafeCatalogName(entry.asset));
+    });
 #else
     std::erase_if(e, [](const Entry& entry) { return entry.direct; });
 #endif
