@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.464 — Firefox (SwitchFox) replaces Chromium NX in Tools
+Tools → Settings: the row Chromium (experimental) is now Firefox (experimental). It downloads /switch/SwitchFox/SwitchFox.nro from github.com/ipungsx/SwitchFox and starts it; SwitchFox gets its image switchfox.ext4 (about 490 MB) itself. The old /switch/chromium-nx/ folder is not deleted. An L button set to Chromium now has no target.
+host tests: quick pass (full run: the same 3 failures as v0.14.463 — EN/UK key parity, archive.org http fixture, [[WEB]]/[[B]] doc labels), nro: not built, switch: pending (Switch 1 and Switch 2)
+
 ## v0.14.463 — Switch 2 app store: icons, changelog, installed apps and size from the GitHub release
 Switch 2 catalogs have no icon or changelog: the icon is read from the installed .nro, else cut from the release .nro (range requests); the changelog is the GitHub release text. An app put on the card by hand (e.g. /switch/dusklight.nro) is found by file or app name and shows as installed. Size = download size.
 host tests: pass, nro: built (Switch 1 + Switch 2), switch: pending

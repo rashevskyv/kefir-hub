@@ -44,7 +44,7 @@ inline constexpr Target TARGETS[] = {
     {"system", "Fan curve"},
     {"system", "Wi-Fi"},
     {"system", "Web browser"},
-    {"system", "Chromium (experimental)"},
+    {"system", "Firefox (experimental)"},
     {"system", "Users"},
     {"system", "Battery calibration"},
     {"system", "Battery"},
