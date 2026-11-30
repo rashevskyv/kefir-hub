@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.467 — Switch 2: the Firefox tile fetches SwitchFox2.nro, not the Switch 1 build
+On Switch 2 the tile downloads /switch/SwitchFox/SwitchFox2.nro (the name SwitchFox's own Switch 2 updater uses). SwitchFox does not publish it yet, so the download fails with "It may have no Switch 2 build yet." Switch 1 unchanged. New key in en/uk only; the other 24 languages need tools/i18n-translate before a deploy.
+host tests: quick pass, nro: not built, switch: pending
+
 ## v0.14.466 — Self-update per console: kefir-hub.nro (Switch 1), hub-switch2.nro (Switch 2)
 A Switch 2 build updates only from the release asset hub-switch2.nro and offers no update when a release has none (robot releases); a Switch 1 build never takes it. Older Switch 1 clients still pick kefir-hub.nro: the Switch 2 name has no "kefir"/"sphaira", so their unchanged ScoreAsset ranks it lower (test_auto_update_asset). Deploy skill builds and attaches both.
 host tests: quick pass, nro: built (Switch 1 + Switch 2), switch: pending (Switch 2 self-update from a release with both assets)

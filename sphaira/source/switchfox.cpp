@@ -13,9 +13,17 @@
 namespace sphaira::switchfox {
 namespace {
 
+// Switch 2 takes its own build, under the name SwitchFox's own updater uses there (gx/launcher/update.h).
+// SwitchFox does not publish it yet (2026-11-30): the download then fails and says so.
+#ifdef __SWITCH2__
+constexpr const char* NRO_PATH = "/switch/SwitchFox/SwitchFox2.nro";
+constexpr const char* NRO_PART = "/switch/SwitchFox/SwitchFox2_new.nro";
+constexpr const char* NRO_URL = "https://github.com/ipungsx/SwitchFox/releases/latest/download/SwitchFox2.nro";
+#else
 constexpr const char* NRO_PATH = "/switch/SwitchFox/SwitchFox.nro";
 constexpr const char* NRO_PART = "/switch/SwitchFox/SwitchFox_new.nro";
 constexpr const char* NRO_URL = "https://github.com/ipungsx/SwitchFox/releases/latest/download/SwitchFox.nro";
+#endif
 
 void Launch() {
     if (R_FAILED(nro_launch(NRO_PATH))) {
@@ -36,7 +44,11 @@ void DownloadAndLaunch() {
         if (R_SUCCEEDED(rc)) {
             Launch();
         } else if (rc != Result_TransferCancelled) {
+#ifdef __SWITCH2__
+            App::PushErrorBox(rc, "SwitchFox download failed! It may have no Switch 2 build yet."_i18n);
+#else
             App::PushErrorBox(rc, "SwitchFox download failed!"_i18n);
+#endif
         }
     });
 }

@@ -4325,6 +4325,7 @@
   "SwitchFox could not start.": "Не вдалося запустити SwitchFox.",
   "Downloading SwitchFox...": "Завантаження SwitchFox...",
   "SwitchFox download failed!": "Не вдалося завантажити SwitchFox!",
+  "SwitchFox download failed! It may have no Switch 2 build yet.": "Не вдалося завантажити SwitchFox! Можливо, збірки для Switch 2 ще немає.",
   "SwitchFox is experimental: it may be slow or not start at all. It takes the full memory of the console, so start Kefir Hub from a game (hold R while launching it). On its first start it downloads its own files (about 490 MB).": "SwitchFox — експериментальний: він може працювати повільно або не запуститися взагалі. Він займає всю пам'ять консолі, тож запустіть Kefir Hub із гри (утримуйте R під час її запуску). Під час першого запуску він сам завантажує свої файли (близько 490 МБ).",
   "Show a drive with installed games, updates and DLC as NSP files. Copying one to the PC dumps it. Deleting a game there removes it from the console; its saves stay.": "Показує диск з встановленими іграми, оновленнями та DLC у вигляді файлів NSP. Копіювання одного на ПК створює його дамп. Видалення гри там видаляє її з консолі; її збереження залишаються.",
   "Show Games": "Показати ігри",

@@ -4325,6 +4325,7 @@
   "SwitchFox could not start.": "SwitchFox could not start.",
   "Downloading SwitchFox...": "Downloading SwitchFox...",
   "SwitchFox download failed!": "SwitchFox download failed!",
+  "SwitchFox download failed! It may have no Switch 2 build yet.": "SwitchFox download failed! It may have no Switch 2 build yet.",
   "SwitchFox is experimental: it may be slow or not start at all. It takes the full memory of the console, so start Kefir Hub from a game (hold R while launching it). On its first start it downloads its own files (about 490 MB).": "SwitchFox is experimental: it may be slow or not start at all. It takes the full memory of the console, so start Kefir Hub from a game (hold R while launching it). On its first start it downloads its own files (about 490 MB).",
   "Install to SD": "Install to SD",
   "Install to NAND": "Install to NAND",
