@@ -242,6 +242,26 @@ void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
     }
 }
 
+void AddDumpEntries(Sidebar* options, u32 flags, std::function<void(u32)> dump) {
+    auto dump_entry = options->Add<SidebarEntryCallback>("Dump"_i18n, [flags, dump](){
+        auto sub = std::make_unique<Sidebar>("Select content to dump"_i18n, Sidebar::Side::RIGHT);
+        ON_SCOPE_EXIT(App::Push(std::move(sub)));
+
+        const auto add = [&](u32 flag, const std::string& label, const std::string& hint){
+            if (flag == title::ContentFlag_All || (flags & flag)) {
+                sub->Add<SidebarEntryCallback>(label, [dump, flag](){ dump(flag); }, true, hint)->SetIcon(ActionIcon::Dump);
+            }
+        };
+        add(title::ContentFlag_All, "Dump All"_i18n, "Dump all content: base game, updates, and DLC."_i18n);
+        add(title::ContentFlag_Application, "Dump Application"_i18n, "Dump the base application NSP only."_i18n);
+        add(title::ContentFlag_Patch, "Dump Patch"_i18n, "Dump the game update/patch NSP only."_i18n);
+        add(title::ContentFlag_AddOnContent, "Dump AddOnContent"_i18n, "Dump downloadable content (DLC) NSP only."_i18n);
+        add(title::ContentFlag_DataPatch, "Dump DataPatch"_i18n, "Dump data patch NSP only."_i18n);
+    }, true, "Export content shared by all selected games as NSP files."_i18n);
+    dump_entry->SetIcon(ActionIcon::Dump);
+    dump_entry->SetHasSubmenu(true);
+}
+
 void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_id,
     std::function<void(Entry, u32)> on_repack, std::function<void()> on_changed) {
     Entry* const e = Find(entries, app_id);

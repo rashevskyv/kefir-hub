@@ -132,11 +132,19 @@ void Menu::DumpEntries(std::vector<Entry> targets, u32 flags, bool clear_selecti
     }
 
     auto source = std::make_shared<NspSource>(nsp_entries);
-    dump::Dump(source, paths, [this, clear_selection](Result rc){
+    const auto on_done = [this, clear_selection](Result rc){
         if (clear_selection) {
             ClearSelection();
         }
-    });
+    };
+#ifdef __SWITCH2__
+    // only the SD card is tested there: no location picker (USB, network targets).
+    dump::DumpLocation location{};
+    location.entry = {dump::DumpLocationType_SdCard, 0};
+    dump::Dump(source, location, paths, on_done);
+#else
+    dump::Dump(source, paths, on_done);
+#endif
 }
 
 namespace {

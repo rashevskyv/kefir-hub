@@ -121,10 +121,23 @@ Result BuildNspEntryFromInfoEntries(const char* name, const fs::FsPath& path, st
             added_rights_ids.push_back(rights_id);
 
             TikEntry entry{rights_id, key_gen};
+#ifdef __SWITCH2__
+            // probe: es and keys are unproven there. A failed ticket leaves the NSP without it (logged).
+            if (const Result rc = GetTicketAndCert(rights_id, entry); R_FAILED(rc)) {
+                log_write("[NSP sw2] ticket %s gen %u: 0x%X, dumped without ticket\n", utils::hexIdToStr(rights_id).str, key_gen, rc);
+                continue;
+            }
+            if (const Result rc = es::PatchTicket(entry.tik_data, entry.cert_data, key_gen, keys, App::GetApp()->m_dump_convert_to_common_ticket.Get()); R_FAILED(rc)) {
+                log_write("[NSP sw2] ticket %s patch: 0x%X, kept as read\n", utils::hexIdToStr(rights_id).str, rc);
+            } else {
+                log_write("[NSP sw2] ticket %s gen %u: ok (%zu bytes)\n", utils::hexIdToStr(rights_id).str, key_gen, entry.tik_data.size());
+            }
+#else
             R_TRY(GetTicketAndCert(rights_id, entry));
 
             // patch fake ticket / convert personalised to common if needed.
             R_TRY(es::PatchTicket(entry.tik_data, entry.cert_data, key_gen, keys, App::GetApp()->m_dump_convert_to_common_ticket.Get()));
+#endif
 
             char tik_name[0x200];
             std::snprintf(tik_name, sizeof(tik_name), "%s%s", utils::hexIdToStr(rights_id).str, ".tik");
@@ -190,6 +203,7 @@ Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentIn
         // Switch 2 fs rejects the All mask (InvalidArgument); it wants the content's own attributes.
         // tickets are not shown there, so a failed read only leaves the rights id empty.
         if (R_FAILED(ncmContentStorageGetRightsIdFromContentId(std::addressof(cs), std::addressof(ncm_rights_id), std::addressof(info_out.content_id), static_cast<FsContentAttributes>(info_out.attr & 0x0F)))) {
+            log_write("[NSP sw2] rights id of %016lX not readable, no ticket\n", status.application_id);
             ncm_rights_id = {};
         }
 #else
@@ -256,7 +270,15 @@ Result NspEntry::Read(void* buf, s64 off, s64 size, u64* bytes_read) {
                 });
                 R_UNLESS(it != nca_storage.end(), Result_GameBadReadForDump);
                 auto& cs = GetNcmCs(it->storage_id);
+#ifdef __SWITCH2__
+                const Result rc = ncmContentStorageReadContentIdFile(&cs, buf, size, &id, off);
+                if (R_FAILED(rc) || off == 0) {
+                    log_write("[NSP sw2] read %s storage %u off %ld: 0x%X\n", collection.name.c_str(), it->storage_id, off, rc);
+                }
+                return rc;
+#else
                 return ncmContentStorageReadContentIdFile(&cs, buf, size, &id, off);
+#endif
             } else if (collection.name.ends_with(".tik") || collection.name.ends_with(".cert")) {
                 FsRightsId id;
                 keys::parse_hex_key(&id, collection.name.c_str());
@@ -280,14 +302,25 @@ Result NspEntry::Read(void* buf, s64 off, s64 size, u64* bytes_read) {
 
 Result BuildNspEntries(u64 app_id, const char* name, u32 flags, bool app_folder, std::vector<NspEntry>& out) {
     // tickets come from es; the MTP drive builds NSPs without any menu having opened it first.
+#ifdef __SWITCH2__
+    // probe: log and go on, the ticket step below then fails per rights id and is logged there.
+    const Result es_rc = es::Initialize();
+    log_write("[NSP sw2] es init 0x%X\n", es_rc);
+    ON_SCOPE_EXIT(if (R_SUCCEEDED(es_rc)) es::Exit());
+#else
     R_TRY(es::Initialize());
     ON_SCOPE_EXIT(es::Exit());
+#endif
 
     MetaEntries meta_entries;
     R_TRY(GetMetaEntries(app_id, meta_entries, flags));
 
     keys::Keys keys;
+#ifdef __SWITCH2__
+    log_write("[NSP sw2] keys 0x%X\n", keys::parse_keys(keys, true));
+#else
     R_TRY(keys::parse_keys(keys, true));
+#endif
 
     Result first_rc = 0;
     for (const auto& status : meta_entries) {

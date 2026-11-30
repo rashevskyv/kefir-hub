@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.459 — Dump submenu (base, update, DLC) in game options and game details; Switch 2 dump probe
+Game options and Game details → Game actions both show Dump with All / Application / Patch / DLC / DLC update (only what the game has); on Switch 1 this replaces "Dump all components". Switch 2: Dump and the Content tab's Dump NSP are shown, write to SD /dumps/NSP only, and log es, keys, tickets and NCA reads instead of stopping (a missing ticket gives an NSP without it).
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — dump of a small DLC/update, ticket log.
+
 ## v0.14.458 — Content tab finds DLC updates; Switch 2 details show version and languages
 The Content tab searched a DLC update (DataPatch) under its own id instead of its game's id and failed (0x59F9); it now uses the game's id (this list only, both consoles). Switch 2: when ns has no control data, game details read version, languages and save sizes from the installed Control NCA (title::LoadNacp).
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Hollow Knight DLC update, version/languages.

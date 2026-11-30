@@ -82,6 +82,8 @@ void ShowCreateSave(u64 app_id, std::function<void()> on_done);
 // on_done runs only after a success: the caller leaves screens that hold the entry.
 void ConfirmArchiveGame(const Entry& entry, std::function<void()> on_done);
 void ConfirmDeleteGame(Entry entry, std::function<void()> on_done);
+// "Dump" with a submenu: all content, or only base / update / DLC / DLC update (those in flags).
+void AddDumpEntries(Sidebar* options, u32 flags, std::function<void(u32)> dump);
 // Game Options of one game: repack, compress, mods, language, restrictions, meta records.
 void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_id,
     std::function<void(Entry, u32)> on_repack, std::function<void()> on_changed);

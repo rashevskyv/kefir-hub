@@ -73,8 +73,8 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
 
             if (m_entries.size()) {
                 auto targets = GetSelectedEntries();
-                [[maybe_unused]] u32 common_flags = title::ContentFlag_All; // unused on Switch 2: its entries are hidden
-                [[maybe_unused]] bool all_have_content = !targets.empty();
+                u32 common_flags = title::ContentFlag_All;
+                bool all_have_content = !targets.empty();
                 for (const auto& target : targets) {
                     const auto entry = std::ranges::find_if(m_entries, [&target](const auto& candidate){
                         return candidate.app_id == target.app_id;
@@ -190,41 +190,13 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                         [this](Entry e, u32 flags){ CreateRepack(e, flags); }, [this](){ m_dirty = true; });
                 }
 
-                // Switch 2: dump, move, transfer, mods, save create, archive and delete need keys, ES,
+                if (all_have_content) {
+                    AddDumpEntries(options.get(), common_flags, [this](u32 flags){ DumpGames(flags); });
+                }
+
+                // Switch 2: move, transfer, mods, save create, archive and delete need keys, ES,
                 // Atmosphere or ns calls that fail there; they stay hidden until tested on the console.
 #ifndef __SWITCH2__
-                if (all_have_content) {
-                    auto dump_entry = options->Add<SidebarEntryCallback>("Dump"_i18n, [this, common_flags](){
-                    auto options = std::make_unique<Sidebar>("Select content to dump"_i18n, Sidebar::Side::RIGHT);
-                    ON_SCOPE_EXIT(App::Push(std::move(options)));
-
-                    options->Add<SidebarEntryCallback>("Dump All"_i18n, [this](){
-                        DumpGames(title::ContentFlag_All);
-                    }, true, "Dump all content: base game, updates, and DLC."_i18n)->SetIcon(ActionIcon::Dump);
-                    if (common_flags & title::ContentFlag_Application) {
-                        options->Add<SidebarEntryCallback>("Dump Application"_i18n, [this](){
-                            DumpGames(title::ContentFlag_Application);
-                        }, true, "Dump the base application NSP only."_i18n)->SetIcon(ActionIcon::Dump);
-                    }
-                    if (common_flags & title::ContentFlag_Patch) {
-                        options->Add<SidebarEntryCallback>("Dump Patch"_i18n, [this](){
-                            DumpGames(title::ContentFlag_Patch);
-                        }, true, "Dump the game update/patch NSP only."_i18n)->SetIcon(ActionIcon::Dump);
-                    }
-                    if (common_flags & title::ContentFlag_AddOnContent) {
-                        options->Add<SidebarEntryCallback>("Dump AddOnContent"_i18n, [this](){
-                            DumpGames(title::ContentFlag_AddOnContent);
-                        }, true, "Dump downloadable content (DLC) NSP only."_i18n)->SetIcon(ActionIcon::Dump);
-                    }
-                    if (common_flags & title::ContentFlag_DataPatch) {
-                        options->Add<SidebarEntryCallback>("Dump DataPatch"_i18n, [this](){
-                            DumpGames(title::ContentFlag_DataPatch);
-                        }, true, "Dump data patch NSP only."_i18n)->SetIcon(ActionIcon::Dump);
-                    }
-                    }, true, "Export content shared by all selected games as NSP files."_i18n);
-                    dump_entry->SetIcon(ActionIcon::Dump);
-                    dump_entry->SetHasSubmenu(true);
-                }
 
                 // same rule as the single-game menu: a direction is only offered
                 // when at least one selected title actually has something there

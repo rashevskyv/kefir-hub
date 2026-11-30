@@ -231,6 +231,7 @@ void DbiDetailsMenu::ShowGameActions() {
 #ifdef __SWITCH2__
         // Switch 2: no keys, no ES, no Atmosphere. Only what reads ncm works; the rest stays hidden
         // until it is tested on the console (mods: kaiHEN reads /kaihen/contents, not /atmosphere).
+        AddDumpEntries(options.get(), CurrentEntry().content_flags, [this](u32 flags){ m_dump_callback(CurrentEntry(), flags); });
         options->Add<SidebarEntryCallback>("List meta records"_i18n, [this](){
             ShowMetaRecords(CurrentEntry());
         }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
@@ -306,9 +307,7 @@ void DbiDetailsMenu::ShowGameActions() {
             games_transfer::Send({app_id});
         }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
 
-        options->Add<SidebarEntryCallback>("Dump all components"_i18n, [this](){
-            m_dump_callback(CurrentEntry(), title::ContentFlag_All);
-        }, true, "Export base, updates, DLC and data patches."_i18n)->SetIcon(ActionIcon::Dump);
+        AddDumpEntries(options.get(), entry.content_flags, [this](u32 flags){ m_dump_callback(CurrentEntry(), flags); });
         options->Add<SidebarEntryCallback>("Create repack"_i18n, [this](){
             ShowCreateRepackSidebar();
         }, true, "Export selected installed components as one merged NSP."_i18n)->SetIcon(ActionIcon::Compress);

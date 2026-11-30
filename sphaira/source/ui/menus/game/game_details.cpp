@@ -433,13 +433,13 @@ void DbiDetailsMenu::ShowCurrentActions() {
             const auto component = m_components[m_row_index];
             auto options = std::make_unique<Sidebar>("Component Actions"_i18n, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
+            options->Add<SidebarEntryCallback>("Dump NSP"_i18n, [this, component](){
+                m_dump_callback(CurrentEntry(), ContentFlagFromMetaType(component.status.meta_type));
+            }, true, "Export only this installed component as an NSP."_i18n);
 #ifndef __SWITCH2__
             options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
                 OpenComponentInBrowser(component);
             }, "Mount this component's NCA files and browse them in the file browser."_i18n);
-            options->Add<SidebarEntryCallback>("Dump NSP"_i18n, [this, component](){
-                m_dump_callback(CurrentEntry(), ContentFlagFromMetaType(component.status.meta_type));
-            }, true, "Export only this installed component as an NSP."_i18n);
             if (component.status.storageID == NcmStorageId_BuiltInUser || component.status.storageID == NcmStorageId_SdCard) {
                 const auto target = component.status.storageID == NcmStorageId_BuiltInUser
                     ? NcmStorageId_SdCard : NcmStorageId_BuiltInUser;
