@@ -30,6 +30,10 @@ Games with no installed content or unreadable data also appear, unless you turn 
 <!-- shot: games-online-badge | Games list on a console with Nextendo on: a supported game with the green "Online 16" badge under Base / Update -->
 
 ## Launch a game
+<!-- draft
+- since v0.14.469: a game that asks "update the game?" although its update is installed (the system raised the needed version after going online or a firmware update) stops asking after the next Kefir Hub start; the Hub sets it back at start-up, nothing to press
+-->
+
 1. Focus the game.
 2. Press **L3** (press the left stick in).
 

@@ -30,6 +30,10 @@
 <!-- shot: games-online-badge | Games list on a console with Nextendo on: a supported game with the green "Online 16" badge under Base / Update -->
 
 ## Запустити гру
+<!-- draft
+- since v0.14.469: a game that asks "update the game?" although its update is installed (the system raised the needed version after going online or a firmware update) stops asking after the next Kefir Hub start; the Hub sets it back at start-up, nothing to press
+-->
+
 1. Наведіть на гру.
 2. Натисніть **L3** (натисніть лівий стік).
 
