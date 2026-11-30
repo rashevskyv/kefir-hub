@@ -175,9 +175,9 @@ Result ReadRomfsControl(FsStorage storage, NacpStruct& nacp, std::vector<u8>& ic
     R_SUCCEED();
 }
 
-Result LoadControlFs(u64 program_id, const fs::FsPath& path, NacpStruct& nacp, std::vector<u8>& icon) {
+Result LoadControlFs(u64 program_id, const fs::FsPath& path, u8 attr, NacpStruct& nacp, std::vector<u8>& icon) {
     FsFileSystem fs;
-    Result rc = fsOpenFileSystemWithId(&fs, program_id, FsFileSystemType_ContentControl, path, FsContentAttributes_All);
+    Result rc = fsOpenFileSystemWithId(&fs, program_id, FsFileSystemType_ContentControl, path, static_cast<FsContentAttributes>(attr));
     if (R_SUCCEEDED(rc)) {
         ON_SCOPE_EXIT(fsFsClose(&fs));
         std::vector<u8> data;
@@ -192,7 +192,7 @@ Result LoadControlFs(u64 program_id, const fs::FsPath& path, NacpStruct& nacp, s
     log_write("\t\t[sw2 control] fs rc 0x%X\n", rc);
 
     FsStorage storage;
-    rc = OpenDataStorageByPath(&storage, path, FsContentAttributes_All);
+    rc = OpenDataStorageByPath(&storage, path, attr);
     if (R_SUCCEEDED(rc)) {
         rc = ReadRomfsControl(storage, nacp, icon); // romfs owns the storage now
     }
@@ -218,14 +218,25 @@ Result LoadControlManual(u64 id, NacpStruct& nacp, ThreadResultData* data) {
         rc = ncmContentMetaDatabaseGetContentIdByType(&db, &content_id, &key, NcmContentType_Control);
         log_write("\t\t[sw2 control] %016lX storage %u type %u ver %u control id rc 0x%X\n", id, storage, key.type, key.version, rc);
         if (R_FAILED(rc)) continue;
+        // fs wants the content's own attributes: the All mask gives InvalidArgument (0x2EE202) there.
+        u8 attr = 0;
+        NcmContentInfo infos[16];
+        s32 count = 0;
+        if (R_SUCCEEDED(ncmContentMetaDatabaseListContentInfo(&db, &count, infos, 16, &key, 0))) {
+            for (s32 i = 0; i < count; i++) {
+                if (!std::memcmp(&infos[i].content_id, &content_id, sizeof(content_id))) {
+                    attr = infos[i].attr & 0x0F;
+                }
+            }
+        }
         // the program id is optional: the fs open below works without it (KaiDump passes none to cmd 206).
         u64 program_id = id;
-        const Result prc = ncmContentStorageGetProgramId(&cs, &program_id, &content_id, FsContentAttributes_All);
+        const Result prc = ncmContentStorageGetProgramId(&cs, &program_id, &content_id, static_cast<FsContentAttributes>(attr));
         fs::FsPath path;
         rc = ncmContentStorageGetPath(&cs, path.s, sizeof(path), &content_id);
-        log_write("\t\t[sw2 control] program id rc 0x%X path rc 0x%X %s\n", prc, rc, R_SUCCEEDED(rc) ? path.s : "");
+        log_write("\t\t[sw2 control] attr %u infos %d program id rc 0x%X path rc 0x%X %s\n", attr, count, prc, rc, R_SUCCEEDED(rc) ? path.s : "");
         if (R_FAILED(rc)) continue;
-        if (R_SUCCEEDED(rc = LoadControlFs(program_id, path, nacp, data->icon))) {
+        if (R_SUCCEEDED(rc = LoadControlFs(program_id, path, attr, nacp, data->icon))) {
             log_write("\t\t[manual control] time taken: %.2fs %zums\n", ts.GetSecondsD(), ts.GetMs());
             R_SUCCEED();
         }

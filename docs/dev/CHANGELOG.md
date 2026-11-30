@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.453 — Switch 2: control data opened with the content's own attributes
+Switch 2 game names: fs refused the All attributes mask with InvalidArgument (0x2EE202); Hub now reads the Control content's attributes from ncm (as KaiDump does) and passes them to fs.
+host tests: not run (Switch 2 only code) | nro: built (Switch2) | switch: pending — game names and icons.
+
 ## v0.14.452 — Switch 2: hide what cannot work, safer App Store, game names from ncm
 Switch 2 hides game install, dump, move, delete, edit, mods, forwarders, PC Install, Install and Dump settings, MTP install and NAND drives, theme creation and payload launch; Switch 1 is unchanged. App Store on Switch 2 needs a SHA-256 and a safe name and target for every entry. Game names on Switch 2 try control data from ncm content paths (logged as `[sw2 control]`).
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — game menus show only Launch and meta records; names; settings lists.
