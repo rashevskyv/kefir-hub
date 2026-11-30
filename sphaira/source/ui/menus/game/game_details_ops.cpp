@@ -224,6 +224,20 @@ void DbiDetailsMenu::MoveComponentRows(std::vector<GameComponentRow> rows, NcmSt
     }, 1, PRIO_PREEMPTIVE, 1024*128, false);
 }
 
+// Content tab: the ticked rows, or the row under the cursor. Other tabs: the whole game.
+void DbiDetailsMenu::AddDumpSelected(Sidebar* options) {
+    std::vector<u64> ids;
+    if (m_tab == Tab::Content && CurrentCount()) {
+        for (const auto& row : DeleteTargets()) {
+            ids.push_back(row.status.application_id);
+        }
+    }
+    const auto label = ids.empty() ? "Dump"_i18n : "Dump"_i18n + " (" + std::to_string(ids.size()) + ")";
+    options->Add<SidebarEntryCallback>(label, [this, ids](){
+        m_dump_callback(CurrentEntry(), ids);
+    }, true, "Dump the selected content: the ticked rows, or the whole game."_i18n)->SetIcon(ActionIcon::Dump);
+}
+
 void DbiDetailsMenu::ShowGameActions() {
         auto options = std::make_unique<Sidebar>("Game Actions"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
@@ -231,7 +245,7 @@ void DbiDetailsMenu::ShowGameActions() {
 #ifdef __SWITCH2__
         // Switch 2: no keys, no ES, no Atmosphere. Only what reads ncm works; the rest stays hidden
         // until it is tested on the console (mods: kaiHEN reads /kaihen/contents, not /atmosphere).
-        AddDumpEntries(options.get(), CurrentEntry().content_flags, [this](u32 flags){ m_dump_callback(CurrentEntry(), flags); });
+        AddDumpSelected(options.get());
         options->Add<SidebarEntryCallback>("List meta records"_i18n, [this](){
             ShowMetaRecords(CurrentEntry());
         }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
@@ -307,7 +321,7 @@ void DbiDetailsMenu::ShowGameActions() {
             games_transfer::Send({app_id});
         }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
 
-        AddDumpEntries(options.get(), entry.content_flags, [this](u32 flags){ m_dump_callback(CurrentEntry(), flags); });
+        AddDumpSelected(options.get());
         options->Add<SidebarEntryCallback>("Create repack"_i18n, [this](){
             ShowCreateRepackSidebar();
         }, true, "Export selected installed components as one merged NSP."_i18n)->SetIcon(ActionIcon::Compress);

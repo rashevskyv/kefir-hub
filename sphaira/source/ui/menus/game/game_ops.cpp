@@ -10,7 +10,10 @@
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
 #include "repack/repack.hpp"
+#include "sw2_dump.hpp"
+#include "ui/option_box.hpp"
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -109,16 +112,42 @@ void Menu::DeleteGames(bool with_mods) {
 }
 
 void Menu::DumpGames(u32 flags) {
-    DumpEntries(GetSelectedEntries(), flags, true);
+    DumpEntries(GetSelectedEntries(), flags, {}, true);
 }
 
-void Menu::DumpEntries(std::vector<Entry> targets, u32 flags, bool clear_selection) {
+void Menu::DumpEntries(std::vector<Entry> targets, u32 flags, std::vector<u64> ids, bool clear_selection) {
+#ifdef __SWITCH2__
+    // no NSP there (no keys, no tickets): the system decrypts, the files are copied out.
+    std::vector<sw2dump::Job> jobs;
+    for (auto& e : targets) {
+        LoadControlEntry(e);
+        jobs.push_back({e.app_id, e.GetName(), ids});
+    }
+    const auto image = targets.size() == 1 ? targets.front().image : 0;
+    App::Push<OptionBox>("Dump format"_i18n + "\n" + "Extracted: ExeFS and RomFS files. NUP: one archive."_i18n,
+        "Back"_i18n, "Extracted"_i18n, "NUP"_i18n, 1, [this, jobs, clear_selection](auto op_index){
+            if (!op_index || !*op_index) {
+                return;
+            }
+            sw2dump::Dump(jobs, *op_index == 2 ? sw2dump::Format::Nup : sw2dump::Format::Extracted);
+            if (clear_selection) {
+                ClearSelection();
+            }
+        }, image);
+    return;
+#endif
     std::vector<NspEntry> nsp_entries;
     for (auto& e : targets) {
         if (const auto rc = BuildNspEntries(e, flags, nsp_entries); R_FAILED(rc)) {
             App::PushErrorBox(rc, "Failed to prepare NSP dump"_i18n);
             return;
         }
+    }
+    // the details Content tab passes the ticked rows; keep only those.
+    if (!ids.empty()) {
+        std::erase_if(nsp_entries, [&ids](const NspEntry& e){
+            return std::ranges::find(ids, e.status.application_id) == ids.end();
+        });
     }
 
     if (nsp_entries.empty()) {

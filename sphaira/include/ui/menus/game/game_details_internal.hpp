@@ -17,7 +17,7 @@ struct DbiDetailsMenu final : MenuBase {
     enum class Tab : u8 { Content, Tickets, Saves };
 
     DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
-        std::function<void(Entry, u32)> dump_callback,
+        std::function<void(Entry, std::vector<u64>)> dump_callback,
         std::function<void(Entry, u32)> repack_callback,
         std::function<void(s64)> selection_callback);
 
@@ -44,6 +44,7 @@ struct DbiDetailsMenu final : MenuBase {
     void SyncSelectActions();
     auto MarkedCount() const -> size_t;
     auto DeleteTargets() const -> std::vector<GameComponentRow>;
+    void AddDumpSelected(Sidebar* options);
     void ConfirmDeleteComponents(std::vector<GameComponentRow> rows);
     void MoveComponentRows(std::vector<GameComponentRow> rows, NcmStorageId target);
     auto CurrentCount() const -> size_t;
@@ -62,7 +63,7 @@ struct DbiDetailsMenu final : MenuBase {
     std::vector<u8> m_marked{}; // ticked rows of m_components
     std::vector<GameTicketRow> m_tickets{};
     std::vector<GameSaveRow> m_saves{};
-    std::function<void(Entry, u32)> m_dump_callback{};
+    std::function<void(Entry, std::vector<u64>)> m_dump_callback{};
     std::function<void(Entry, u32)> m_repack_callback{};
     std::function<void(s64)> m_selection_callback{};
     Result m_load_result{};

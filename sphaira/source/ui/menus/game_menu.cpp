@@ -51,10 +51,10 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
             }
             auto& entry = m_entries[m_index];
             LoadControlEntry(entry, true);
-            OpenGameDetails(&m_entries, m_index, [this](Entry entry, u32 flags) mutable {
+            OpenGameDetails(&m_entries, m_index, [this](Entry entry, std::vector<u64> ids) mutable {
                 std::vector<Entry> targets;
                 targets.emplace_back(entry);
-                DumpEntries(std::move(targets), flags, false);
+                DumpEntries(std::move(targets), title::ContentFlag_All, std::move(ids), false);
             }, [this](Entry entry, u32 flags) {
                 CreateRepack(entry, flags);
             }, [this](s64 index) {
@@ -73,7 +73,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
 
             if (m_entries.size()) {
                 auto targets = GetSelectedEntries();
-                u32 common_flags = title::ContentFlag_All;
+                [[maybe_unused]] u32 common_flags = title::ContentFlag_All;
                 bool all_have_content = !targets.empty();
                 for (const auto& target : targets) {
                     const auto entry = std::ranges::find_if(m_entries, [&target](const auto& candidate){
@@ -191,7 +191,13 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                 }
 
                 if (all_have_content) {
+#ifdef __SWITCH2__
+                    // the dump covers what is selected; the format is asked next.
+                    options->Add<SidebarEntryCallback>("Dump"_i18n, [this](){ DumpGames(title::ContentFlag_All); },
+                        true, "Dump the selected games: base, update and DLC."_i18n)->SetIcon(ActionIcon::Dump);
+#else
                     AddDumpEntries(options.get(), common_flags, [this](u32 flags){ DumpGames(flags); });
+#endif
                 }
 
                 // Switch 2: move, transfer, mods, save create, archive and delete need keys, ES,

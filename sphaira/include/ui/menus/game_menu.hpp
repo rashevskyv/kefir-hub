@@ -124,7 +124,7 @@ private:
     void DeleteGames(bool with_mods);
     void ArchiveGames();
     void DumpGames(u32 flags);
-    void DumpEntries(std::vector<Entry> targets, u32 flags, bool clear_selection);
+    void DumpEntries(std::vector<Entry> targets, u32 flags, std::vector<u64> ids, bool clear_selection);
     void CreateRepack(Entry entry, u32 flags);
     void CreateSaves(AccountUid uid);
     void ToggleCurrentSelection();

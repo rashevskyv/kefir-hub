@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.460 — Switch 2 dump the KaiDump way (extracted or NUP); Dump acts on the selection
+Game details: one Dump for the ticked Content rows (or the cursor row), the whole game on other tabs (both consoles; Switch 1 NSP dump keeps only those rows). Switch 2: Dump in the games list and details asks Extracted or NUP; ExeFS via fsp-ldr OpenCodeFileSystem (update registered in the LR registered location for the open), RomFS via OpenFileSystemWithId / WithPatch; output /dumps/<ASCII title> [APPID]/{base,game,dlc/<ID>/0}/{exefs,romfs} or one .nup (new sw2_dump.cpp, nup_layout.hpp + host test). Not yet: DLC update, multi-program index, es license prepare, NUP meta blocks.
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Hollow Knight DLC, a base game, SmileBASIC update; both formats.
+
 ## v0.14.459 — Dump submenu (base, update, DLC) in game options and game details; Switch 2 dump probe
 Game options and Game details → Game actions both show Dump with All / Application / Patch / DLC / DLC update (only what the game has); on Switch 1 this replaces "Dump all components". Switch 2: Dump and the Content tab's Dump NSP are shown, write to SD /dumps/NSP only, and log es, keys, tickets and NCA reads instead of stopping (a missing ticket gives an NSP without it).
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — dump of a small DLC/update, ticket log.

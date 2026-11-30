@@ -12,7 +12,7 @@ namespace sphaira::ui::menu::game {
 void OpenGameDetails(
     std::vector<Entry>* entries,
     s64 index,
-    std::function<void(Entry, u32)> dump_callback,
+    std::function<void(Entry, std::vector<u64>)> dump_callback,
     std::function<void(Entry, u32)> repack_callback,
     std::function<void(s64)> selection_callback);
 

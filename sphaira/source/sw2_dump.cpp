@@ -1,0 +1,460 @@
+#ifdef __SWITCH2__
+
+#include "sw2_dump.hpp"
+#include "nup_layout.hpp"
+
+#include "app.hpp"
+#include "defines.hpp"
+#include "fs.hpp"
+#include "i18n.hpp"
+#include "log.hpp"
+#include "title_info.hpp"
+#include "ui/progress_box.hpp"
+
+#include <algorithm>
+#include <cstring>
+#include <memory>
+
+// Access order follows KaiDump's docs (spec only, no code taken):
+// ExeFS through fsp-ldr OpenCodeFileSystem (kaiHEN gives the Hub that session),
+// RomFS through fsp-srv OpenFileSystemWithId / WithPatch as a file system.
+// ponytail: no es license prepare (es is dead on this console: 0xF601), no program
+// index map (multi-program games dump program 0 only), no DLC update. Each is logged.
+
+namespace sphaira::sw2dump {
+namespace {
+
+constexpr u64 BufSize = 1 << 20;
+constexpr auto FsType_Rom = static_cast<FsFileSystemType>(1);
+
+struct Part {
+    NsApplicationContentMetaStatus status{};
+    nup::Kind kind{};
+    std::string folder;           // extracted layout: base, game, dlc/<ID>/0
+    FsFileSystem exefs{}, romfs{};
+    bool has_exefs{}, has_romfs{};
+    nup::Node exefs_tree{"exefs", true}, romfs_tree{"romfs", true};
+
+    ~Part() {
+        if (has_exefs) fsFsClose(&exefs);
+        if (has_romfs) fsFsClose(&romfs);
+    }
+};
+
+struct Progress {
+    ui::ProgressBox* pbox{};
+    s64 done{}, total{};
+};
+
+std::string Hex16(u64 v) {
+    char buf[17];
+    std::snprintf(buf, sizeof(buf), "%016lX", v);
+    return buf;
+}
+
+// the SD card on Switch 2 only takes ASCII names.
+std::string AsciiTitle(const std::string& name, u64 app_id) {
+    char buf[221]{};
+    std::snprintf(buf, sizeof(buf), "%s", name.c_str());
+    title::utilsReplaceIllegalCharacters(buf, true);
+    std::string s = buf;
+    while (!s.empty() && (s.back() == ' ' || s.back() == '.' || s.back() == '_')) {
+        s.pop_back();
+    }
+    return (s.empty() ? std::string{"Title"} : s) + " [" + Hex16(app_id) + "]";
+}
+
+// the content of the given type: for a Program, the one whose id_offset is the platform's.
+Result FindContent(const NsApplicationContentMetaStatus& st, u8 type, NcmContentInfo& out) {
+    auto& db = title::GetNcmDb(st.storageID);
+    NcmContentMetaKey key{};
+    key.id = st.application_id;
+    key.version = st.version;
+    key.type = st.meta_type;
+    key.install_type = NcmContentInstallType_Full;
+
+    NcmContentInfo infos[32];
+    s32 count{};
+    R_TRY(ncmContentMetaDatabaseListContentInfo(&db, &count, infos, 32, &key, 0));
+
+    u8 platform = 0;
+    const bool has_platform = type == NcmContentType_Program
+        && R_SUCCEEDED(ncmContentMetaDatabaseGetPlatform(&db, &platform, &key));
+    const NcmContentInfo* first = nullptr;
+    for (s32 i = 0; i < count; i++) {
+        if (infos[i].content_type != type) {
+            continue;
+        }
+        if (!first) {
+            first = &infos[i];
+        }
+        if (has_platform && infos[i].id_offset == platform) {
+            first = &infos[i];
+            break;
+        }
+    }
+    if (!first) {
+        R_THROW(FsError_NotImplemented);
+    }
+    out = *first;
+    R_SUCCEED();
+}
+
+Result ContentPath(const NsApplicationContentMetaStatus& st, const NcmContentInfo& info, char (&path)[FS_MAX_PATH]) {
+    std::memset(path, 0, sizeof(path));
+    return ncmContentStorageGetPath(&title::GetNcmCs(st.storageID), path, sizeof(path), &info.content_id);
+}
+
+// RegisteredLocationResolver, raw: libnx has no owner-aware register call.
+struct RegLr {
+    LrRegisteredLocationResolver lr{};
+    bool open{};
+    ~RegLr() { if (open) serviceClose(&lr.s); }
+};
+
+Result RegResolve(Service* s, u64 id, char (&out)[FS_MAX_PATH]) {
+    u8 attrs[16]{};
+    return serviceDispatchInOut(s, 0, id, attrs,
+        .buffer_attrs = { SfBufferAttr_HipcPointer | SfBufferAttr_Out | SfBufferAttr_FixedSize },
+        .buffers = { { out, FS_MAX_PATH } });
+}
+
+Result RegRegister(Service* s, u64 id, u64 owner, u8 attr, const char (&path)[FS_MAX_PATH]) {
+    const struct { u64 id; u64 owner; u8 attrs[16]; } in{id, owner, {attr}};
+    return serviceDispatchIn(s, 1, in,
+        .buffer_attrs = { SfBufferAttr_HipcPointer | SfBufferAttr_In | SfBufferAttr_FixedSize },
+        .buffers = { { path, FS_MAX_PATH } });
+}
+
+Result RegUnregister(Service* s, u64 id) {
+    return serviceDispatchIn(s, 2, id);
+}
+
+// ExeFS: fsp-ldr opens the Program the registered location points at.
+// An update is registered there for the open and the old entry is put back after.
+Result OpenExefs(Part& p, const NsApplicationContentMetaStatus* base) {
+    NcmContentInfo info;
+    R_TRY(FindContent(p.status, NcmContentType_Program, info));
+    char path[FS_MAX_PATH];
+    R_TRY(ContentPath(p.status, info, path));
+    const auto attr = static_cast<FsContentAttributes>(info.attr & 0x0F);
+
+    u64 runtime_id = 0;
+    const Result pid_rc = ncmContentStorageGetProgramId(&title::GetNcmCs(p.status.storageID), &runtime_id, &info.content_id, attr);
+    const u64 app_id = base ? base->application_id : p.status.application_id;
+    if (R_FAILED(pid_rc) || !runtime_id) {
+        runtime_id = app_id;
+    }
+    log_write("[sw2dump] exefs %016lX runtime %016lX (0x%X) path %s\n", p.status.application_id, runtime_id, pid_rc, path);
+
+    RegLr reg;
+    char old_path[FS_MAX_PATH]{};
+    bool had_old = false, registered = false;
+    const bool need_reg = base || runtime_id != app_id;
+    const Result lr_rc = need_reg ? lrInitialize() : 0;
+    ON_SCOPE_EXIT(if (need_reg && R_SUCCEEDED(lr_rc)) lrExit());
+    if (need_reg) {
+        Result rc = R_SUCCEEDED(lr_rc) ? lrOpenRegisteredLocationResolver(&reg.lr) : lr_rc;
+        reg.open = R_SUCCEEDED(rc);
+        if (reg.open) {
+            const Result old_rc = RegResolve(&reg.lr.s, runtime_id, old_path);
+            had_old = R_SUCCEEDED(old_rc);
+            rc = RegRegister(&reg.lr.s, runtime_id, app_id, info.attr & 0x0F, path);
+            registered = R_SUCCEEDED(rc);
+            log_write("[sw2dump] reg lr old 0x%X register 0x%X\n", old_rc, rc);
+        } else {
+            log_write("[sw2dump] reg lr open 0x%X\n", rc);
+        }
+    }
+    ON_SCOPE_EXIT(
+        if (registered) {
+            const Result rc = had_old ? RegRegister(&reg.lr.s, runtime_id, app_id, 0, old_path) : RegUnregister(&reg.lr.s, runtime_id);
+            log_write("[sw2dump] reg lr restore 0x%X\n", rc);
+        }
+    );
+
+    FsCodeInfo code_info{};
+    const auto storage = static_cast<NcmStorageId>(base ? base->storageID : p.status.storageID);
+    const Result rc = fsldrOpenCodeFileSystem(&code_info, runtime_id, storage, "", attr, &p.exefs);
+    log_write("[sw2dump] exefs open 0x%X\n", rc);
+    R_TRY(rc);
+    p.has_exefs = true;
+    R_SUCCEED();
+}
+
+Result OpenRomfs(Part& p) {
+    Result rc;
+    if (p.status.meta_type == NcmContentMetaType_Patch) {
+        // the base RomFS with this update applied.
+        rc = fsOpenFileSystemWithPatch(&p.romfs, p.status.application_id & ~u64{0x800}, FsType_Rom);
+    } else {
+        const bool dlc = p.status.meta_type == NcmContentMetaType_AddOnContent;
+        NcmContentInfo info;
+        R_TRY(FindContent(p.status, dlc ? NcmContentType_Data : NcmContentType_Program, info));
+        char path[FS_MAX_PATH];
+        R_TRY(ContentPath(p.status, info, path));
+        rc = fsOpenFileSystemWithId(&p.romfs, p.status.application_id, dlc ? FsFileSystemType_ContentData : FsType_Rom,
+            path, static_cast<FsContentAttributes>(info.attr & 0x0F));
+    }
+    log_write("[sw2dump] romfs %016lX type %u open 0x%X\n", p.status.application_id, p.status.meta_type, rc);
+    R_TRY(rc);
+    p.has_romfs = true;
+    R_SUCCEED();
+}
+
+bool ValidName(const char* n) {
+    return n[0] && std::strcmp(n, ".") && std::strcmp(n, "..") && !std::strchr(n, '/') && !std::strchr(n, '\\');
+}
+
+// readdir order is kept: the NUP indices follow it.
+Result Scan(FsFileSystem* fs, const std::string& path, nup::Node& dir, s64& total) {
+    FsDir d;
+    R_TRY(fsFsOpenDirectory(fs, path.c_str(), FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d));
+    ON_SCOPE_EXIT(fsDirClose(&d));
+    std::vector<FsDirectoryEntry> buf(64);
+    for (;;) {
+        s64 n{};
+        R_TRY(fsDirRead(&d, &n, buf.size(), buf.data()));
+        if (!n) {
+            break;
+        }
+        for (s64 i = 0; i < n; i++) {
+            if (!ValidName(buf[i].name)) {
+                continue;
+            }
+            nup::Node node{buf[i].name, buf[i].type == FsDirEntryType_Dir};
+            if (!node.dir) {
+                node.size = buf[i].file_size;
+                total += node.size;
+            }
+            dir.children.emplace_back(std::move(node));
+        }
+    }
+    for (auto& c : dir.children) {
+        if (c.dir) {
+            R_TRY(Scan(fs, path + c.name + "/", c, total));
+        }
+    }
+    R_SUCCEED();
+}
+
+// copies one file into out at out_off and hashes it.
+Result CopyData(FsFileSystem* fs, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr) {
+    FsFile in;
+    R_TRY(fsFsOpenFile(fs, path.c_str(), FsOpenMode_Read, &in));
+    ON_SCOPE_EXIT(fsFileClose(&in));
+    Sha256Context sha;
+    sha256ContextCreate(&sha);
+    for (s64 off = 0; off < static_cast<s64>(file.size);) {
+        if (pr.pbox->ShouldExit()) {
+            R_THROW(Result_TransferCancelled);
+        }
+        u64 read{};
+        R_TRY(fsFileRead(&in, off, buf.data(), std::min<u64>(buf.size(), file.size - off), FsReadOption_None, &read));
+        if (!read) {
+            R_THROW(FsError_NotImplemented);
+        }
+        sha256ContextUpdate(&sha, buf.data(), read);
+        R_TRY(fsFileWrite(out, out_off + off, buf.data(), read, FsWriteOption_None));
+        off += read;
+        pr.done += read;
+        pr.pbox->UpdateTransfer(pr.done, pr.total);
+    }
+    sha256ContextGetHash(&sha, file.sha.data());
+    R_SUCCEED();
+}
+
+FsFileSystem* Sd() {
+    return fsdevGetDeviceFileSystem("sdmc:");
+}
+
+// extracted: one file per file. Names the SD card refuses are counted, not fatal.
+Result Extract(FsFileSystem* fs, const std::string& src, const std::string& dst, nup::Node& dir, std::vector<u8>& buf, Progress& pr, u32& refused) {
+    fs::CreateDirectoryRecursively(Sd(), fs::FsPath{dst});
+    for (auto& c : dir.children) {
+        const auto out_path = dst + "/" + c.name;
+        if (c.dir) {
+            R_TRY(Extract(fs, src + c.name + "/", out_path, c, buf, pr, refused));
+            continue;
+        }
+        pr.pbox->NewTransfer(c.name);
+        fsFsDeleteFile(Sd(), out_path.c_str());
+        if (R_FAILED(fsFsCreateFile(Sd(), out_path.c_str(), c.size, 0))) {
+            log_write("[sw2dump] cannot create %s\n", out_path.c_str());
+            refused++;
+            pr.done += c.size;
+            continue;
+        }
+        FsFile out;
+        R_TRY(fsFsOpenFile(Sd(), out_path.c_str(), FsOpenMode_Write, &out));
+        ON_SCOPE_EXIT(fsFileClose(&out));
+        R_TRY(CopyData(fs, src + c.name, c, &out, 0, buf, pr));
+    }
+    R_SUCCEED();
+}
+
+Result WriteZeros(FsFile* out, s64 from, s64 to) {
+    static const u8 zeros[16]{};
+    for (s64 off = from; off < to; off += 16) {
+        R_TRY(fsFileWrite(out, off, zeros, std::min<s64>(16, to - off), FsWriteOption_None));
+    }
+    R_SUCCEED();
+}
+
+nup::Hash Sha(const void* data, size_t size) {
+    nup::Hash h;
+    sha256CalculateHash(h.data(), data, size);
+    return h;
+}
+
+Result WriteNup(std::vector<std::unique_ptr<Part>>& parts, const std::string& out_path, std::vector<u8>& buf, Progress& pr) {
+    std::vector<nup::Package> pkgs;
+    for (auto& p : parts) {
+        nup::Package pkg;
+        pkg.title_id = p->status.application_id;
+        pkg.version = p->status.version;
+        pkg.kind = p->kind;
+        if (p->has_exefs) pkg.root.children.push_back(p->exefs_tree);
+        if (p->has_romfs) pkg.root.children.push_back(p->romfs_tree);
+        pkgs.emplace_back(std::move(pkg));
+    }
+    const auto layout = nup::Plan(pkgs);
+
+    fsFsDeleteFile(Sd(), out_path.c_str());
+    R_TRY(fsFsCreateFile(Sd(), out_path.c_str(), layout.file_size, 0));
+    FsFile out;
+    R_TRY(fsFsOpenFile(Sd(), out_path.c_str(), FsOpenMode_Write, &out));
+    ON_SCOPE_EXIT(fsFileClose(&out));
+
+    // files in index order (the same pre-order walk as Plan), so the offsets only grow.
+    struct Src { nup::Node* node; FsFileSystem* fs; std::string path; };
+    std::vector<Src> files;
+    const auto walk = [&files](auto& self, nup::Node& dir, FsFileSystem* fs, const std::string& path) -> void {
+        for (auto& c : dir.children) {
+            if (c.dir) {
+                self(self, c, fs, path + c.name + "/");
+            } else {
+                files.push_back({&c, fs, path + c.name});
+            }
+        }
+    };
+    for (size_t i = 0; i < pkgs.size(); i++) {
+        for (auto& top : pkgs[i].root.children) {
+            walk(walk, top, top.name == "exefs" ? &parts[i]->exefs : &parts[i]->romfs, "/");
+        }
+    }
+
+    s64 cur = layout.blob_offset;
+    for (auto& f : files) {
+        if (!f.node->size) {
+            static const u8 empty{};
+            sha256CalculateHash(f.node->sha.data(), &empty, 0);
+            continue;
+        }
+        pr.pbox->NewTransfer(f.node->name);
+        R_TRY(WriteZeros(&out, cur, f.node->offset));
+        R_TRY(CopyData(f.fs, f.path, *f.node, &out, f.node->offset, buf, pr));
+        cur = f.node->offset + f.node->size;
+    }
+
+    const auto toc = nup::BuildToc(pkgs, layout);
+    const auto header = nup::BuildHeader(pkgs, layout, toc, Sha);
+    R_TRY(fsFileWrite(&out, 0, header.data(), header.size(), FsWriteOption_None));
+    R_TRY(fsFileWrite(&out, nup::HeaderSize, toc.data(), toc.size(), FsWriteOption_None));
+    R_TRY(WriteZeros(&out, nup::HeaderSize + toc.size(), layout.blob_offset));
+    return fsFileFlush(&out);
+}
+
+Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refused) {
+    title::MetaEntries metas;
+    R_TRY(title::GetMetaEntries(job.app_id, metas, title::ContentFlag_All));
+
+    const NsApplicationContentMetaStatus* base = nullptr;
+    for (const auto& m : metas) {
+        if (m.meta_type == NcmContentMetaType_Application) base = &m;
+    }
+
+    std::vector<std::unique_ptr<Part>> parts;
+    Progress pr{pbox};
+    for (const auto& m : metas) {
+        if (!job.ids.empty() && std::ranges::find(job.ids, m.application_id) == job.ids.end()) {
+            continue;
+        }
+        auto p = std::make_unique<Part>();
+        p->status = m;
+        switch (m.meta_type) {
+            case NcmContentMetaType_Application: p->kind = nup::Kind_Base; p->folder = "base"; break;
+            case NcmContentMetaType_Patch: p->kind = nup::Kind_Update; p->folder = "game"; break;
+            case NcmContentMetaType_AddOnContent: p->kind = nup::Kind_Addon; p->folder = "dlc/" + Hex16(m.application_id) + "/0"; break;
+            default:
+                log_write("[sw2dump] %016lX type %u not supported yet, skipped\n", m.application_id, m.meta_type);
+                continue;
+        }
+        pbox->NewTransfer("Reading "_i18n + p->folder);
+        if (m.meta_type != NcmContentMetaType_AddOnContent) {
+            const Result rc = OpenExefs(*p, m.meta_type == NcmContentMetaType_Patch ? base : nullptr);
+            if (R_SUCCEEDED(rc)) {
+                R_TRY(Scan(&p->exefs, "/", p->exefs_tree, pr.total));
+            }
+        }
+        if (R_SUCCEEDED(OpenRomfs(*p))) {
+            R_TRY(Scan(&p->romfs, "/", p->romfs_tree, pr.total));
+        }
+        if (!p->has_exefs && !p->has_romfs) {
+            log_write("[sw2dump] %016lX nothing readable, skipped\n", m.application_id);
+            continue;
+        }
+        parts.emplace_back(std::move(p));
+    }
+    if (parts.empty()) {
+        R_THROW(FsError_NotImplemented);
+    }
+
+    std::vector<u8> buf(BufSize);
+    const auto title = AsciiTitle(job.name, job.app_id);
+    fs::CreateDirectoryRecursively(Sd(), fs::FsPath{"/dumps"});
+    if (format == Format::Nup) {
+        return WriteNup(parts, "/dumps/" + title + ".nup", buf, pr);
+    }
+    for (auto& p : parts) {
+        const auto root = "/dumps/" + title + "/" + p->folder;
+        if (p->has_exefs) R_TRY(Extract(&p->exefs, "/", root + "/exefs", p->exefs_tree, buf, pr, refused));
+        if (p->has_romfs) R_TRY(Extract(&p->romfs, "/", root + "/romfs", p->romfs_tree, buf, pr, refused));
+    }
+    R_SUCCEED();
+}
+
+} // namespace
+
+void Dump(std::vector<Job> jobs, Format format) {
+    const bool kaihen = hosversionIsKaiHEN();
+    const Result ldr_rc = fsldrInitialize();
+    log_write("[sw2dump] kaiHEN %d fsldr 0x%X\n", kaihen, ldr_rc);
+    if (R_FAILED(ldr_rc)) {
+        App::PushErrorBox(ldr_rc, "Dump needs kaiHEN (fsp-ldr is not available)."_i18n);
+        return;
+    }
+
+    auto refused = std::make_shared<u32>(0);
+    App::Push<ui::ProgressBox>(0, "Dumping"_i18n, "", [jobs, format, refused](auto pbox) -> Result {
+        for (const auto& job : jobs) {
+            pbox->SetTitle(job.name);
+            R_TRY(DumpJob(job, format, pbox, *refused));
+        }
+        R_SUCCEED();
+    }, [refused](Result rc){
+        fsldrExit();
+        App::PushErrorBox(rc, "Dump failed!"_i18n);
+        if (R_SUCCEEDED(rc)) {
+            if (*refused) {
+                App::Notify(std::to_string(*refused) + " " + "files skipped: the SD card refused their names"_i18n);
+            } else {
+                App::Notify("Dump successful!"_i18n);
+            }
+        }
+    });
+}
+
+} // namespace sphaira::sw2dump
+
+#endif // __SWITCH2__

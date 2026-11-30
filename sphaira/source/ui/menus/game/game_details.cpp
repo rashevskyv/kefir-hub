@@ -27,7 +27,7 @@ using title::ContentInfoEntry;
 using title::BuildContentEntry;
 
 DbiDetailsMenu::DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
-        std::function<void(Entry, u32)> dump_callback,
+        std::function<void(Entry, std::vector<u64>)> dump_callback,
         std::function<void(Entry, u32)> repack_callback,
         std::function<void(s64)> selection_callback)
     : MenuBase{"Game Details"_i18n, MenuFlag_None}
@@ -433,9 +433,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
             const auto component = m_components[m_row_index];
             auto options = std::make_unique<Sidebar>("Component Actions"_i18n, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
-            options->Add<SidebarEntryCallback>("Dump NSP"_i18n, [this, component](){
-                m_dump_callback(CurrentEntry(), ContentFlagFromMetaType(component.status.meta_type));
-            }, true, "Export only this installed component as an NSP."_i18n);
+            AddDumpSelected(options.get());
 #ifndef __SWITCH2__
             options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
                 OpenComponentInBrowser(component);
@@ -576,7 +574,7 @@ auto DbiDetailsMenu::HeaderItemHint(u8 item) -> std::string {
 void OpenGameDetails(
     std::vector<Entry>* entries,
     s64 index,
-    std::function<void(Entry, u32)> dump_callback,
+    std::function<void(Entry, std::vector<u64>)> dump_callback,
     std::function<void(Entry, u32)> repack_callback,
     std::function<void(s64)> selection_callback)
 {
