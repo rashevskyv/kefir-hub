@@ -74,6 +74,16 @@ void Menu::ScanHomebrew() {
         // ponytail: names are assumed unique across sources (cache and install dirs are keyed by name).
         m_entries.insert(m_entries.end(), std::make_move_iterator(part.begin()), std::make_move_iterator(part.end()));
     }
+#ifdef __SWITCH2__
+    // brewstore and Cheese list many of the same apps; show each once (brewstore, the first source, wins).
+    DropDuplicateApps(m_entries);
+    // Cheese ships its icons in one file next to its catalog
+    std::vector<u8> art;
+    m_artwork.clear();
+    if (R_SUCCEEDED(fs::read_entire_file(BuildArtworkCachePath(), art))) {
+        m_artwork.assign((const char*)art.data(), art.size());
+    }
+#endif
 
     fs::FsNativeSd fs;
     if (R_FAILED(fs.GetFsOpenResult())) {

@@ -305,7 +305,9 @@ auto BuildSavesCategoryItems() -> std::vector<SettingsItem> {
         }
     });
     items.emplace_back(MakeBoolItem("Compress backup"_i18n, "Save backups as compressed ZIP archives to reduce disk space."_i18n, App::GetSaveCompressBackup, App::SetSaveCompressBackup));
+#ifndef __SWITCH2__ // Switch 2: no auto backup (save_auto_backup.cpp)
     items.emplace_back(MakeFolderItem("Auto backup"_i18n, "Copy changed saves on each Hub start, upload them, size limit and excluded games."_i18n, BuildAutoBackupItems));
+#endif
     items.emplace_back(MakeBoolItem("Auto backup on restore"_i18n, "ZIP restores always create a verified SD recovery archive regardless of this setting. RAW container restore is unsupported."_i18n, App::GetSaveAutoBackupOnRestore, App::SetSaveAutoBackupOnRestore));
     items.emplace_back(MakeFolderItem("Save Backup Search Paths"_i18n, "Manage custom folders scanned for save backups."_i18n, BuildSaveBackupSearchPathsItems));
 

@@ -193,6 +193,7 @@ private:
     static constexpr inline const char* INI_SECTION = "appstore";
 
     std::vector<std::string> m_sources{}; // base urls, index = repo cache file number
+    std::string m_artwork{}; // Switch 2: Cheese artwork.bin (icons), see FindArtworkIcon()
     std::vector<Entry> m_entries{};
     std::vector<EntryMini> m_entries_index[Filter_MAX]{};
     std::vector<EntryMini> m_entries_index_author{};

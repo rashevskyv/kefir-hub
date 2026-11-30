@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.450 — Switch 2: one entry per app, Cheese icons, no save auto backup
+Switch 2 App Store lists an app once when brewstore and Cheese both have it (brewstore wins: 158 → 120) and shows Cheese icons from its artwork.bin (icons 35 → 83). Save auto backup and its settings folder are off on Switch 2. Games and saves still show "Corrupted" on Switch 2: ns gives no control data there (open).
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — App Store: no doubles, icons; Hub start does not back up saves.
+
 ## v0.14.449 — Switch 2 build (ounce-devkit, kaiHEN) with its own App Store
 New `Switch2` preset: nanovg on GLES3/EGL instead of deko3d; Kefir, themes, Updater, Tools, cheats, emulators, shops and every game install path (file browser, USB, MTP, FTP, web, Ownfoil, forwarder) are off on Switch 2. The App Store tile on Switch 2 lists brewstore + IZ2S Cheese catalogs, installs .nro/.zip with a SHA-256 check, keeps its own cache, sources and records; Switch 1 store unchanged.
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Switch 2 under kaiHEN: start, App Store list, install/update/remove one .nro and one .zip app.

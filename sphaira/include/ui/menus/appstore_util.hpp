@@ -161,6 +161,57 @@ inline auto ParseCheeseTsv(std::string_view text) -> std::vector<CatalogApp> {
     return out;
 }
 
+// the same app listed by two catalogs: a later entry whose name or title matches an earlier one
+// (case-insensitive) is dropped, so the first source wins.
+template <typename T>
+void DropDuplicateApps(std::vector<T>& apps) {
+    const auto lower = [](std::string_view s) {
+        std::string l;
+        for (const char c : s) {
+            l += (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c;
+        }
+        return l;
+    };
+    std::vector<std::string> seen;
+    std::erase_if(apps, [&](const T& a) {
+        const auto name = lower(a.name), title = lower(a.title);
+        for (const auto& s : seen) {
+            if (s == name || (!title.empty() && s == title)) {
+                return true;
+            }
+        }
+        seen.emplace_back(name);
+        seen.emplace_back(title);
+        return false;
+    });
+}
+
+// IZ2S Cheese artwork.bin, next to its catalog: "IZART1\n", u8 count, then per app a 48-byte
+// zero-padded name and a 96x96 RGBA icon.
+constexpr unsigned ARTWORK_SIDE = 96;
+constexpr unsigned long ARTWORK_PIXELS = ARTWORK_SIDE * ARTWORK_SIDE * 4;
+
+inline auto ArtworkUrl(std::string_view catalog_url) -> std::string {
+    const auto slash = catalog_url.rfind('/');
+    return slash == std::string_view::npos ? std::string{} : std::string(catalog_url.substr(0, slash + 1)) + "artwork.bin";
+}
+
+// the RGBA icon of app `name`, or nullptr.
+inline auto FindArtworkIcon(std::string_view bin, std::string_view name) -> const unsigned char* {
+    constexpr unsigned long NAME = 48, RECORD = NAME + ARTWORK_PIXELS, HEADER = 8;
+    if (!bin.starts_with("IZART1\n") || bin.size() < HEADER || name.empty() || name.size() >= NAME) {
+        return nullptr;
+    }
+    const unsigned long count = (unsigned char)bin[7];
+    for (unsigned long i = 0; i < count && HEADER + (i + 1) * RECORD <= bin.size(); i++) {
+        const auto rec = bin.substr(HEADER + i * RECORD, RECORD);
+        if (rec.substr(0, name.size()) == name && rec[name.size()] == '\0') {
+            return (const unsigned char*)rec.data() + NAME;
+        }
+    }
+    return nullptr;
+}
+
 // user file: one base url per line, '#' starts a comment, a trailing '/' is dropped.
 // lines that are not http(s) or that repeat an earlier source are ignored.
 inline void AppendSourceList(std::string_view text, std::vector<std::string>& out) {

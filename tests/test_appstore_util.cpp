@@ -1,5 +1,6 @@
 #include "ui/menus/appstore_util.hpp"
 #include <cassert>
+#include <cstring>
 #include <iostream>
 
 int main() {
@@ -66,6 +67,31 @@ int main() {
     assert(apps[0].binary == "/switch/foo/foo.nro" && apps[0].size == 1024 && apps[0].sha256 == "abcd");
     assert(apps[0].download == "https://github.com/me/foo/releases/download/v1/foo.nro");
     assert(ParseCheeseTsv("{\"packages\":[]}").empty());
+
+    // the same app in two catalogs is listed once, the first source wins
+    std::vector<CatalogApp> dup(4);
+    dup[0].name = "chromium-nx"; dup[0].title = "Chromium NX";
+    dup[1].name = "Chromium-NX"; dup[1].title = "Chromium NX (Switch 2)";   // same name
+    dup[2].name = "chocolate-doom"; dup[2].title = "chromium nx";           // same title
+    dup[3].name = "kaidump"; dup[3].title = "KaiDump";
+    DropDuplicateApps(dup);
+    assert(dup.size() == 2 && dup[0].title == "Chromium NX" && dup[1].name == "kaidump");
+
+    // Cheese artwork.bin: header, count, 48-byte name + 96x96 RGBA per app
+    assert(ArtworkUrl(SOURCE_CHEESE) == "https://raw.githubusercontent.com/dadadush/switch2-homebrew-catalog/main/catalog/artwork.bin");
+    std::string art = "IZART1\n";
+    art += char(2);
+    for (const char* n : {"foo", "foobar"}) {
+        std::string rec(48 + ARTWORK_PIXELS, '\0');
+        rec.replace(0, std::strlen(n), n);
+        rec[48] = n[3] ? 'B' : 'A'; // first pixel tells the records apart
+        art += rec;
+    }
+    assert(FindArtworkIcon(art, "foo") && FindArtworkIcon(art, "foo")[0] == 'A');
+    assert(FindArtworkIcon(art, "foobar") && FindArtworkIcon(art, "foobar")[0] == 'B');
+    assert(!FindArtworkIcon(art, "fo") && !FindArtworkIcon(art, "bar"));
+    assert(!FindArtworkIcon(art.substr(0, art.size() - 1), "foobar")); // truncated file
+    assert(!FindArtworkIcon("IZSTORE3\n", "foo"));
 
     std::cout << "test_appstore_util passed\n";
     return 0;

@@ -250,6 +250,9 @@ auto Menu::AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>&
 }
 
 void StartAutoBackup() {
+#ifdef __SWITCH2__ // Switch 2: how its saves behave is not known yet, so nothing copies them on its own
+    return;
+#endif
     if (!Enabled().Get() || App::HasActiveTransfer() || App::GetProgressActive()) {
         return;
     }

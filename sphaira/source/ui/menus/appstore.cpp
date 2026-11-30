@@ -139,6 +139,25 @@ Menu::Menu(u32 flags) : grid::Menu{"AppStore"_i18n, flags} {
     m_sources = LoadSources();
     m_repo_pending = m_sources.size();
     m_repo_download_state = ImageDownloadState::Progress;
+#ifdef __SWITCH2__
+    // Cheese icons: one file next to its catalog; the list waits for it so the first scan has the icons.
+    m_repo_pending++;
+    curl::Api().ToFileAsync(
+        curl::Url{ArtworkUrl(SOURCE_CHEESE)},
+        curl::Path{BuildArtworkCachePath()},
+        curl::Flags{curl::Flag_Cache},
+        curl::StopToken{this->GetToken()},
+        curl::OnComplete{[this](auto&){
+            if (--m_repo_pending) {
+                return;
+            }
+            m_repo_download_state = m_repo_any_ok ? ImageDownloadState::Done : ImageDownloadState::Failed;
+            if (m_repo_any_ok && HasFocus()) {
+                ScanHomebrew();
+            }
+        }
+    });
+#endif
     for (u32 i = 0; i < m_sources.size(); i++) {
         curl::Api().ToFileAsync(
             curl::Url{RepoUrl(m_sources[i])},
@@ -269,9 +288,20 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         // try and load cached image.
         if (image_load_count < image_load_max && !image.image && !image.tried_cache) {
             image.tried_cache = true;
-            image.cached = EntryLoadImageFile(BuildIconCachePath(e), image);
-            if (image.cached) {
-                image_load_count++;
+            if (e.direct && e.icon.empty()) {
+                // Switch 2 catalogs: no icon url; Cheese's artwork.bin may have one, else the default icon
+                if (const auto px = FindArtworkIcon(m_artwork, e.name)) {
+                    image.w = image.h = ARTWORK_SIDE;
+                    std::memcpy(image.first_pixel, px, sizeof(image.first_pixel));
+                    image.image = nvgCreateImageRGBA(vg, ARTWORK_SIDE, ARTWORK_SIDE, 0, px);
+                    image_load_count++;
+                }
+                image.state = ImageDownloadState::Failed;
+            } else {
+                image.cached = EntryLoadImageFile(BuildIconCachePath(e), image);
+                if (image.cached) {
+                    image_load_count++;
+                }
             }
         }
 

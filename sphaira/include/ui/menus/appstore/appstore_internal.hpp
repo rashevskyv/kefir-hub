@@ -75,6 +75,7 @@ auto BuildZipUrl(const Entry& e) -> std::string;
 // Sources
 auto LoadSources() -> std::vector<std::string>; // defaults + SOURCES_PATH
 auto BuildRepoCachePath(u32 source) -> fs::FsPath; // repo.json of source N
+inline auto BuildArtworkCachePath() -> fs::FsPath { return fs::FsPath{CACHE_PATH} + "/artwork.bin"; }
 
 // Cache path builders
 auto BuildIconCachePath(const Entry& e) -> fs::FsPath;
