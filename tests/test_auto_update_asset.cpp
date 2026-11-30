@@ -110,7 +110,28 @@ static int test_release_notes_between() {
     return 0;
 }
 
+// one release, two consoles: each build takes its own NRO; older Switch 1 clients (ScoreAsset with no
+// console filter) still rank kefir-hub.nro first, whatever the asset order and the name they run as
+static int test_per_console_assets() {
+    const std::string sw2{auto_update::SWITCH2_ASSET};
+    const std::vector<auto_update::ReleaseAsset> both = {
+        { .name = sw2, .browser_download_url = "https://example.com/sw2", .content_type = "", .size = 0 },
+        { .name = "kefir-hub.nro", .browser_download_url = "https://example.com/sw1", .content_type = "", .size = 0 },
+    };
+    const std::vector<auto_update::ReleaseAsset> sw1_only = { both[1] };
+    for (const char* exe : {"/hbmenu.nro", "/switch/kefir-hub/kefir-hub.nro", "/switch/sphaira/sphaira.nro", ""}) {
+        CHECK(auto_update::SelectBestAsset(both, exe, false) == 1);
+        CHECK(auto_update::SelectBestAsset(both, exe, true) == 0);
+        CHECK(auto_update::SelectBestAsset(sw1_only, exe, true) == -1);
+        const auto base = auto_update::GetBasename(exe);
+        CHECK(auto_update::ScoreAsset("kefir-hub.nro", base) > auto_update::ScoreAsset(sw2, base));
+    }
+    CHECK(auto_update::SelectBestAsset(both, "/hbmenu.nro") == 1); // the host build is a Switch 1 build
+    return 0;
+}
+
 int main() {
+    if (test_per_console_assets() != 0) return 1;
     if (test_release_notes_between() != 0) return 1;
     if (test_empty_assets() != 0) return 1;
     if (test_exact_nro_match() != 0) return 1;

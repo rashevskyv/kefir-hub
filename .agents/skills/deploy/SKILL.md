@@ -2,7 +2,8 @@
 name: deploy
 description: >
   Ship Kefir Hub to GitHub as a new release: English changelog, git push,
-  tag without a leading v, gh release with kefir-hub.nro. Not nxlink, not
+  tag without a leading v, gh release with kefir-hub.nro (Switch 1) and
+  hub-switch2.nro (Switch 2). Not nxlink, not
   a console send. Use when the user says деплой, deploy, GitHub release,
   залий на гітхаб, зроби реліз, or runs /deploy.
 ---
@@ -28,15 +29,25 @@ Tag and title: `0.13.X` and `Kefir Hub 0.13.X`. Never `v0.13.X` — old 563–56
 4. Run `python3 tests/test_i18n_deployment_contract.py`; stop if any shipped language is missing or incomplete.
 5. Last GitHub release: `gh release view --repo rashevskyv/kefir-hub` (or `gh release list`). Changelog covers **that tag → HEAD**, not only the last commit.
 
-## Build the NRO
+## Build the NROs (one per console)
 
-Need `build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro` matching this version.
+Need both, matching this version:
+- Switch 1: `build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro` (preset `ReleaseWithInstall`)
+- Switch 2: `build/Switch2/kefir-hub.nro` (preset `Switch2`, libounce), copied to `build/Switch2/hub-switch2.nro`
 
-WSL, from `/mnt/d/git/dev/kefir-hub`. Quote the bash script so PowerShell does not expand `$(nproc)`:
+Build from `/home/xhr/dev/kefir-hub` (the build caches are configured from that mount) with DEVKITPRO set.
+Quote the bash script so PowerShell does not expand `$(nproc)`:
 
 ```
-wsl bash -lc 'cd /mnt/d/git/dev/kefir-hub; cmake --preset ReleaseWithInstall; cmake --build --preset ReleaseWithInstall --parallel $(nproc)'
+wsl bash -lc 'export DEVKITPRO=/opt/devkitpro; cd /home/xhr/dev/kefir-hub && for p in ReleaseWithInstall Switch2; do cmake --preset $p && cmake --build --preset $p --parallel $(nproc) || exit 1; done && cp build/Switch2/kefir-hub.nro build/Switch2/hub-switch2.nro'
 ```
+
+Check that both files carry the version string `0.13.X`.
+
+Asset names are a contract (`auto_update::SWITCH2_ASSET`, `tests/test_auto_update_asset.cpp`):
+`kefir-hub.nro` is what every Switch 1 client (old and new) installs; a Switch 2 build installs only
+`hub-switch2.nro` and offers no update for a release without it. Never rename either. Never give the
+Switch 2 asset a name with "kefir" or "sphaira" in it: older Switch 1 clients would then rank it equal to theirs.
 
 Do not `make nxlink`. Do not copy to `_kefir`.
 
@@ -62,12 +73,15 @@ Sections only for what actually changed (Tools, Games, Text editor, USB and MTP,
 ```
 git push origin dev
 git push origin dev:master
-gh release create 0.13.X --repo rashevskyv/kefir-hub --title "Kefir Hub 0.13.X" --notes-file build/release_notes_0.13.X.md build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro
+gh release create 0.13.X --repo rashevskyv/kefir-hub --title "Kefir Hub 0.13.X" --notes-file build/release_notes_0.13.X.md build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro build/Switch2/hub-switch2.nro
 ```
 
-`dev:master` must be a fast-forward (step 1b makes it one); if git refuses it, run step 1b again, never force. Attach the NRO so the asset name is `kefir-hub.nro`.
+`dev:master` must be a fast-forward (step 1b makes it one); if git refuses it, run step 1b again, never force. Attach both NROs so the asset names are `kefir-hub.nro` and `hub-switch2.nro`.
 
-Verify: `gh release view 0.13.X --repo rashevskyv/kefir-hub` — tag, title, notes, asset.
+Verify: `gh release view 0.13.X --repo rashevskyv/kefir-hub` — tag, title, notes, both assets.
+
+The Prelude robot (`prelude-sync.yml`) releases `kefir-hub.nro` only: Switch 2 Hubs skip those releases
+until the next manual deploy brings `hub-switch2.nro`.
 
 ## Tell the user
 

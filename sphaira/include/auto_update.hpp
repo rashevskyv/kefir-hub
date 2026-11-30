@@ -195,12 +195,27 @@ inline int ScoreAsset(std::string_view asset_name, std::string_view running_exe_
     return 0;
 }
 
-inline int SelectBestAsset(std::span<const ReleaseAsset> assets, std::string_view running_exe_path) {
+// A release carries one NRO per console: kefir-hub.nro (Switch 1, the name every older client looks for)
+// and SWITCH2_ASSET (the libounce build). The Switch 2 name has no "kefir" or "sphaira" in it, so
+// ScoreAsset, which older Switch 1 clients run unchanged, always ranks kefir-hub.nro above it.
+inline constexpr std::string_view SWITCH2_ASSET = "hub-switch2.nro";
+#ifdef __SWITCH2__
+inline constexpr bool SWITCH2_BUILD = true;
+#else
+inline constexpr bool SWITCH2_BUILD = false;
+#endif
+
+// switch2: a Switch 2 build takes only SWITCH2_ASSET (-1 when the release has none, e.g. a robot release
+// built for Switch 1 alone); a Switch 1 build never takes it.
+inline int SelectBestAsset(std::span<const ReleaseAsset> assets, std::string_view running_exe_path, bool switch2 = SWITCH2_BUILD) {
     const std::string_view basename = GetBasename(running_exe_path);
     int best_index = -1;
     int best_score = 0;
 
     for (size_t i = 0; i < assets.size(); ++i) {
+        if ((ToLower(assets[i].name) == SWITCH2_ASSET) != switch2) {
+            continue;
+        }
         const int score = ScoreAsset(assets[i].name, basename);
         if (score > best_score) {
             best_score = score;

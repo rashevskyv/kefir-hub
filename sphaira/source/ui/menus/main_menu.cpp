@@ -171,7 +171,10 @@ void MainMenu::CheckForUpdate() {
                 }
 
                 if (url.empty()) {
-                    auto_update::SetJobState(auto_update::JobState::Failed);
+                    // no NRO for this console in the release (a Switch 2 build and a Switch 1-only release): no update
+                    log_write("[UpdateCheck] %s has no asset for this console\n", version);
+                    auto_update::SetJobState(auto_update::JobState::Idle);
+                    m_update_state = UpdateState::None;
                     return true;
                 }
 

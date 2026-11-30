@@ -48,7 +48,8 @@ Please include:
 
 Copy `kefir-hub.nro` from the
 [latest release](https://github.com/rashevskyv/kefir-hub/releases/latest) to `/switch/kefir-hub/kefir-hub.nro` on the microSD card
-and launch it from the Homebrew Menu. Later releases are installed automatically in the background
+and launch it from the Homebrew Menu. On a Switch 2 (kaiHEN) take `hub-switch2.nro` from the same release
+instead: each console updates only from its own file. Later releases are installed automatically in the background
 (**Settings -> General -> Auto-update**, see [Automatic Silent Update](docs/wiki/System-and-Tools.md#8-automatic-silent-update--about)).
 
 ## Features

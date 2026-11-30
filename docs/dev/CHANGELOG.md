@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.466 — Self-update per console: kefir-hub.nro (Switch 1), hub-switch2.nro (Switch 2)
+A Switch 2 build updates only from the release asset hub-switch2.nro and offers no update when a release has none (robot releases); a Switch 1 build never takes it. Older Switch 1 clients still pick kefir-hub.nro: the Switch 2 name has no "kefir"/"sphaira", so their unchanged ScoreAsset ranks it lower (test_auto_update_asset). Deploy skill builds and attaches both.
+host tests: quick pass, nro: built (Switch 1 + Switch 2), switch: pending (Switch 2 self-update from a release with both assets)
+
 ## v0.14.465 — Switch 2: Firefox (SwitchFox) tile on the Tools tab
 Switch 2 has no Tools tile, so Firefox (experimental) is a tile of its own after App Store (new globe icon assets/embed/icons/browser.png). It downloads SwitchFox.nro and starts it, as the Switch 1 Tools row does.
 host tests: quick pass, nro: built (Switch 1 + Switch 2), switch: pending (Switch 2 launch of SwitchFox is untested)
