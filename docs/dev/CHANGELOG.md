@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.457 — Switch 2: Content tab reads the game's files
+Switch 2: the content list read each file's rights id with the All attribute mask, which Switch 2 fs rejects (0x2EE202), so every game showed an error badge and an empty Content tab. It now passes the file's own attributes, and a failed rights id read no longer drops the entry (tickets are not shown there).
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Content tab rows, badges.
+
 ## v0.14.456 — Switch 2: game details read base, update and DLC from ncm
 Switch 2: ns cannot list a game's content, so the content list comes from the ncm database of each storage (Game Card, NAND, SD). Game details show Content and Saves tabs (no Tickets); the badges (Base, Update, DLC, SD, NAND, GC) now come from ncm.
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Content tab, badges, sizes.

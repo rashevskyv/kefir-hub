@@ -182,7 +182,15 @@ Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentIn
 
         // check if we need to fetch tickets.
         NcmRightsId ncm_rights_id;
+#ifdef __SWITCH2__
+        // Switch 2 fs rejects the All mask (InvalidArgument); it wants the content's own attributes.
+        // tickets are not shown there, so a failed read only leaves the rights id empty.
+        if (R_FAILED(ncmContentStorageGetRightsIdFromContentId(std::addressof(cs), std::addressof(ncm_rights_id), std::addressof(info_out.content_id), static_cast<FsContentAttributes>(info_out.attr & 0x0F)))) {
+            ncm_rights_id = {};
+        }
+#else
         R_TRY(ncmContentStorageGetRightsIdFromContentId(std::addressof(cs), std::addressof(ncm_rights_id), std::addressof(info_out.content_id), FsContentAttributes_All));
+#endif
 
         if (isRightsIdValid(ncm_rights_id.rights_id)) {
             const auto it = std::ranges::find_if(out.ncm_rights_id, [&ncm_rights_id](auto& e){
