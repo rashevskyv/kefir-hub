@@ -274,4 +274,9 @@ Result LoadControlManual(u64 id, NacpStruct& nacp, ThreadResultData* data) {
     R_SUCCEED();
 }
 
+Result LoadNacp(u64 app_id, NacpStruct& out) {
+    ThreadResultData scratch{};
+    return LoadControlManual(app_id, out, &scratch);
+}
+
 } // namespace sphaira::title

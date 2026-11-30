@@ -151,7 +151,11 @@ Result BuildNspEntryFromInfoEntries(const char* name, const fs::FsPath& path, st
 Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentInfoEntry& out) {
     auto& cs = GetNcmCs(status.storageID);
     auto& db = GetNcmDb(status.storageID);
-    const auto app_id = ncm::GetAppId(status.meta_type, status.application_id);
+    // ncm::GetAppId leaves a DLC update (DataPatch) id as is: its game is the DLC's game,
+    // so the search below found nothing (0x59F9, Hollow Knight on v0.14.457).
+    const u64 app_id = status.meta_type == NcmContentMetaType_DataPatch
+        ? ((status.application_id & ~u64{0xFFF}) ^ 0x1000)
+        : ncm::GetAppId(status.meta_type, status.application_id);
 
     auto id_min = status.application_id;
     auto id_max = status.application_id;

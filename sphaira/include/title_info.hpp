@@ -70,6 +70,9 @@ auto GetAsync(u64 app_id) -> ThreadResultData*;
 // single threaded title info fetch.
 auto Get(u64 app_id, bool* cached = nullptr) -> ThreadResultData*;
 
+// reads the game's NACP from its installed Control NCA (Switch 2: ns has no control data for most games).
+Result LoadNacp(u64 app_id, NacpStruct& out);
+
 auto GetNcmCs(u8 storage_id) -> NcmContentStorage&;
 auto GetNcmDb(u8 storage_id) -> NcmContentMetaDatabase&;
 

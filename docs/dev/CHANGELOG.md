@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.458 — Content tab finds DLC updates; Switch 2 details show version and languages
+The Content tab searched a DLC update (DataPatch) under its own id instead of its game's id and failed (0x59F9); it now uses the game's id (this list only, both consoles). Switch 2: when ns has no control data, game details read version, languages and save sizes from the installed Control NCA (title::LoadNacp).
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Hollow Knight DLC update, version/languages.
+
 ## v0.14.457 — Switch 2: Content tab reads the game's files
 Switch 2: the content list read each file's rights id with the All attribute mask, which Switch 2 fs rejects (0x2EE202), so every game showed an error badge and an empty Content tab. It now passes the file's own attributes, and a failed rights id read no longer drops the entry (tickets are not shown there).
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Content tab rows, badges.

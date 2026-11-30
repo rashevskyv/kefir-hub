@@ -99,7 +99,14 @@ void DbiDetailsMenu::LoadGame() {
 
         auto control = std::make_unique<NsApplicationControlData>();
         u64 actual_size{};
-        if (R_SUCCEEDED(nsGetApplicationControlData(NsApplicationControlSource_Storage, entry.app_id, control.get(), sizeof(*control), &actual_size))) {
+        bool have_nacp = R_SUCCEEDED(nsGetApplicationControlData(NsApplicationControlSource_Storage, entry.app_id, control.get(), sizeof(*control), &actual_size));
+#ifdef __SWITCH2__
+        // ns gives control data for few games there; read the installed Control NCA instead.
+        if (!have_nacp) {
+            have_nacp = R_SUCCEEDED(title::LoadNacp(entry.app_id, control->nacp));
+        }
+#endif
+        if (have_nacp) {
             std::snprintf(m_display_version, sizeof(m_display_version), "%s", control->nacp.display_version);
             m_save_size = control->nacp.user_account_save_data_size;
             m_save_journal_size = control->nacp.user_account_save_data_journal_size;
