@@ -81,6 +81,15 @@ int main() {
     DropDuplicateApps(dup);
     assert(dup.size() == 2 && dup[0].title == "Chromium NX" && dup[1].name == "kaidump");
 
+    // the same file under other names (brewstore "cemu", Cheese "cemu-nx2") is listed once
+    std::vector<CatalogApp> same_file(3);
+    same_file[0].name = "cemu"; same_file[0].title = "Cemu"; same_file[0].sha256 = "2E3F";
+    same_file[1].name = "cemu-nx2"; same_file[1].title = "Cemu-NX2"; same_file[1].sha256 = "2e3f";
+    same_file[2].name = "other"; same_file[2].title = "Other";  // no hash: never matches another empty one
+    same_file.push_back(same_file[2]); same_file[3].name = "other2"; same_file[3].title = "Other2";
+    DropDuplicateApps(same_file);
+    assert(same_file.size() == 3 && same_file[0].name == "cemu" && same_file[2].name == "other2");
+
     // Cheese artwork.bin: header, count, 48-byte name + 96x96 RGBA per app
     assert(ArtworkUrl(SOURCE_CHEESE) == "https://raw.githubusercontent.com/dadadush/switch2-homebrew-catalog/main/catalog/artwork.bin");
     std::string art = "IZART1\n";

@@ -183,14 +183,16 @@ void DropDuplicateApps(std::vector<T>& apps) {
     };
     std::vector<std::string> seen;
     std::erase_if(apps, [&](const T& a) {
-        const auto name = lower(a.name), title = lower(a.title);
+        // the same file is the same app even under other names ("cemu" vs "cemu-nx2")
+        const auto name = lower(a.name), title = lower(a.title), hash = "#" + lower(a.sha256);
         for (const auto& s : seen) {
-            if (s == name || (!title.empty() && s == title)) {
+            if (s == name || (!title.empty() && s == title) || (hash.size() > 1 && s == hash)) {
                 return true;
             }
         }
         seen.emplace_back(name);
         seen.emplace_back(title);
+        seen.emplace_back(hash);
         return false;
     });
 }

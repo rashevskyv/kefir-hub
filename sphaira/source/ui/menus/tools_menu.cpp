@@ -177,9 +177,19 @@ auto TileItems() -> std::vector<ToolItem> {
         { "File Browser"_i18n, "Browse and manage SD card files."_i18n, 0, [](){
             App::Push<ui::menu::filebrowser::Menu>(MenuFlag_None);
         }},
+#ifdef __SWITCH2__
+        // Switch 2: Game Tools would hold only these two, so they are tiles of their own.
+        { "Games"_i18n, "View, launch and manage installed games."_i18n, 0, [](){
+            App::Push<ui::menu::game::Menu>(MenuFlag_None);
+        }},
+        { "Saves"_i18n, "Backup and restore save data."_i18n, 0, [](){
+            ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
+        }},
+#else
         { "Game Tools"_i18n, "Games, saves and cheats."_i18n, 0, [](){
             App::Push<GameToolsMenu>();
         }},
+#endif
         { "Themes"_i18n, "Download and install theme packs."_i18n, 0, [](){
             App::Push<ui::menu::settings::ThemesMenu>();
         }},
@@ -261,6 +271,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
 
     // a tour over the tiles: the names are on screen, so each stop frames one tile and says what is inside it.
+#ifndef __SWITCH2__ // the tour names tiles that Switch 2 does not have
     if (hint::TakeFirst(FirstRunHint::Tools)) {
         const auto tile = [this](const std::string& label) { return TileFrame(label); };
         App::Push<HintBox>(std::vector<HintStep>{
@@ -270,6 +281,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
             {"Many system tools: sysmodules, clean-up, console info and more."_i18n, tile("Tools"_i18n)},
         });
     }
+#endif
 
     m_list->OnUpdate(controller, touch, m_index, m_items.size(), [this](bool touch, auto i) {
         if (touch && m_index == i) {
@@ -329,6 +341,9 @@ void Menu::LoadIcons() {
     constexpr IconData icons[] = {
         { ICON_FILE_BROWSER, sizeof(ICON_FILE_BROWSER) },
         { ICON_GAMES, sizeof(ICON_GAMES) },
+#ifdef __SWITCH2__
+        { ICON_SAVES, sizeof(ICON_SAVES) }, // the Saves tile follows Games (TileItems)
+#endif
         { ICON_THEMES, sizeof(ICON_THEMES) },
         { ICON_UPDATER, sizeof(ICON_UPDATER) },
         { ICON_SOFTWARE, sizeof(ICON_SOFTWARE) },

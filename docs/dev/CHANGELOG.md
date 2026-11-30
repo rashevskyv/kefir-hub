@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.455 — Switch 2: Games and Saves tiles, kaiHEN mods folder, only the Saves tab, one Cemu
+Switch 2: the Tools page has Games and Saves tiles instead of Game Tools; the mods folder is /kaihen/contents/<id> (kaiHEN LayeredFS); game details show only the Saves tab (Components and Tickets read "-"). App Store lists an app once when two catalogs ship the same file (same SHA-256) under other names.
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — tiles, Zelda mods folder, details tabs, one Cemu.
+
 ## v0.14.454 — Switch 2: game names from compressed NACP titles; update-only games
 Switch 2 NACPs keep titles deflated in lang_data ({u16 size; data}, TitlesDataFormat 1); Hub decoded them at a guessed offset 0x3215 and showed the title id. A game with only its update installed takes the control data of the update.
 host tests: not run (Switch 2 only code) | nro: built (Switch2) | switch: pending — names in Games and game details.

@@ -239,8 +239,13 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
 
         // Block 4: Right column, lower group (Components, Tickets, Saves, Save quota)
         draw_stat_block(810.f, {STAT_ROW_Y[0], STAT_ROW_Y[1], STAT_ROW_Y[2], STAT_ROW_Y[3]}, 425.f, {
+#ifdef __SWITCH2__ // not readable on Switch 2: a dash, not a false 0
+            StatItem{"Components"_i18n, "-", false, false, 6},
+            StatItem{"Tickets"_i18n, "-", false, false, 7},
+#else
             StatItem{"Components"_i18n, std::to_string(m_components.size()), true, false, 6},
             StatItem{"Tickets"_i18n, std::to_string(m_tickets.size()), true, false, 7},
+#endif
             StatItem{"Saves"_i18n, saves_str, true, false, 8},
             StatItem{"Save quota"_i18n, FormatBytes(m_save_size) + " + " + FormatBytes(m_save_journal_size), false, false, 9}
         });
@@ -269,7 +274,12 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         constexpr float tab_w = TAB_W;
         for (size_t i = 0; i < tab_names.size(); i++) {
             const bool selected = i == static_cast<size_t>(m_tab);
+#ifdef __SWITCH2__
+            if (!selected) continue; // only the Saves tab, in the first place
+            const float x = BAR_X;
+#else
             const float x = BAR_X + i * (tab_w + TAB_GAP);
+#endif
             const float y = selected ? TAB_TOP : TAB_TOP + 5.f;
             const float h = body_top - y; // flat bottom always meets the panel edge.
             gfx::drawRectVarying(vg, Vec4{x, y, tab_w, h}, selected ? surface : recessed, radius, radius, 0.f, 0.f);
@@ -500,6 +510,9 @@ void DbiDetailsMenu::ChangeTab(s64 delta) {
     }
 
 void DbiDetailsMenu::SetTab(Tab tab) {
+#ifdef __SWITCH2__
+        tab = Tab::Saves;
+#endif
         m_tab = tab;
         m_row_index = 0;
         m_list->SetYoff(0);
@@ -545,7 +558,11 @@ void DbiDetailsMenu::SyncActionHint() {
 auto DbiDetailsMenu::HeaderItemHint(u8 item) -> std::string {
         switch (item) {
             case HeaderItem_Languages: return "Choose the language this game starts in"_i18n;
+#ifdef __SWITCH2__
+            case HeaderItem_Mods: return "Open /kaihen/contents/<Title ID>, where kaiHEN loads mods from"_i18n;
+#else
             case HeaderItem_Mods: return "Open /atmosphere/contents/<Title ID>, where LayeredFS loads mods from"_i18n;
+#endif
             case HeaderItem_Components: return "Show the installed base, updates and DLC"_i18n;
             case HeaderItem_Tickets: return "Show the rights IDs and tickets of this game"_i18n;
             default: return "Show the save data of this game"_i18n;
