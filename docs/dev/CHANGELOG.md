@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.454 — Switch 2: game names from compressed NACP titles; update-only games
+Switch 2 NACPs keep titles deflated in lang_data ({u16 size; data}, TitlesDataFormat 1); Hub decoded them at a guessed offset 0x3215 and showed the title id. A game with only its update installed takes the control data of the update.
+host tests: not run (Switch 2 only code) | nro: built (Switch2) | switch: pending — names in Games and game details.
+
 ## v0.14.453 — Switch 2: control data opened with the content's own attributes
 Switch 2 game names: fs refused the All attributes mask with InvalidArgument (0x2EE202); Hub now reads the Control content's attributes from ncm (as KaiDump does) and passes them to fs.
 host tests: not run (Switch 2 only code) | nro: built (Switch2) | switch: pending — game names and icons.

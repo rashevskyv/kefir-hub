@@ -6,6 +6,7 @@
 #include "yati/nx/nca.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstring>
 #include <cstdio>
 #include <vector>
@@ -30,7 +31,20 @@ bool TryParseNacpV2(const u8* raw_nacp, size_t raw_size, char* out_name, char* o
     constexpr size_t kEntryCount = kDecompSize / kEntrySize;
     static_assert(kEntryCount * kEntrySize == kDecompSize);
 
-    if (raw_size <= kOffset) {
+    // where the deflate stream starts and how long it is
+    size_t in_offset = kOffset;
+    size_t in_size = raw_size > kOffset ? raw_size - kOffset : 0;
+#ifdef __SWITCH2__
+    // TitlesDataFormat 1 (FW 21+): lang_data is {u16 buffer_size; u8 buffer[0x2FFE]} (libounce nacp.h).
+    if (raw_size >= sizeof(NacpStruct)) {
+        const auto* nacp = reinterpret_cast<const NacpStruct*>(raw_nacp);
+        if (nacp->titles_data_format == 1) {
+            in_offset = offsetof(NacpStruct, lang_data.compressed_data.buffer);
+            in_size = std::min<size_t>(nacp->lang_data.compressed_data.buffer_size, sizeof(nacp->lang_data.compressed_data.buffer));
+        }
+    }
+#endif
+    if (!in_size) {
         return false;
     }
 
@@ -38,8 +52,8 @@ bool TryParseNacpV2(const u8* raw_nacp, size_t raw_size, char* out_name, char* o
     std::vector<u8> decompressed(kDecompSize);
 
     z_stream zs{};
-    zs.next_in   = const_cast<Bytef*>(raw_nacp + kOffset);
-    zs.avail_in  = static_cast<uInt>(raw_size - kOffset);
+    zs.next_in   = const_cast<Bytef*>(raw_nacp + in_offset);
+    zs.avail_in  = static_cast<uInt>(in_size);
     zs.next_out  = decompressed.data();
     zs.avail_out = static_cast<uInt>(kDecompSize);
 
@@ -209,12 +223,14 @@ Result LoadControlManual(u64 id, NacpStruct& nacp, ThreadResultData* data) {
 #ifdef __SWITCH2__
     // ns content status fails on Switch 2 (0x9B6EE202): ask ncm on each storage directly.
     Result rc = Result_GameEmptyMetaEntries;
+    // the update has its own control: it also covers a game whose base is not installed.
+    for (const u64 meta_id : {id, id | 0x800})
     for (auto storage : {NcmStorageId_SdCard, NcmStorageId_BuiltInUser, NcmStorageId_GameCard}) {
         auto& db = GetNcmDb(storage);
         auto& cs = GetNcmCs(storage);
         NcmContentMetaKey key;
         NcmContentId content_id;
-        if (R_FAILED(rc = ncmContentMetaDatabaseGetLatestContentMetaKey(&db, &key, id))) continue; // not on this storage
+        if (R_FAILED(rc = ncmContentMetaDatabaseGetLatestContentMetaKey(&db, &key, meta_id))) continue; // not on this storage
         rc = ncmContentMetaDatabaseGetContentIdByType(&db, &content_id, &key, NcmContentType_Control);
         log_write("\t\t[sw2 control] %016lX storage %u type %u ver %u control id rc 0x%X\n", id, storage, key.type, key.version, rc);
         if (R_FAILED(rc)) continue;
