@@ -4321,7 +4321,7 @@
   "Cannot write the files to the SD card": "Файлдарды SD картаға жазу мүмкін емес",
   "Cannot make the cover image": "Мұқаба суретін жасау мүмкін емес",
   "SwitchFox": "SwitchFox",
-  "Firefox (experimental)": "Firefox (экспериментальды)",
+  "Firefox": "Firefox",
   "This game was not added by the Hub": "Бұл ойын Hub арқылы қосылмаған",
   "SwitchFox could not start.": "SwitchFox іске қосыла алмады.",
   "The Firefox browser as a homebrew (SwitchFox). Needs the full memory.": "Homebrew ретіндегі Firefox браузері (SwitchFox). Толық жадты қажет етеді.",

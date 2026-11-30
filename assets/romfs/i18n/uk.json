@@ -4329,7 +4329,7 @@
   "Only this file": "Тільки цей файл",
   "Download the listed files one by one": "Завантажити файли зі списку по одному",
   "Download the archive as one packed file": "Завантажити архів одним запакованим файлом",
-  "Firefox (experimental)": "Firefox (експериментально)",
+  "Firefox": "Firefox",
   "The Firefox browser as a homebrew (SwitchFox). Needs the full memory.": "Браузер Firefox як homebrew (SwitchFox). Потребує повної пам'яті.",
   "SwitchFox": "SwitchFox",
   "SwitchFox could not start.": "Не вдалося запустити SwitchFox.",

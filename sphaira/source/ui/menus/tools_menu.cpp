@@ -213,7 +213,7 @@ auto TileItems() -> std::vector<ToolItem> {
             App::Push<ui::menu::appstore::Menu>(MenuFlag_None);
         }},
         // Switch 2 has no Tools tile, so the browser is a tile of its own (on Switch 1 it is a Tools row).
-        { "Firefox (experimental)"_i18n, "The Firefox browser as a homebrew (SwitchFox). Needs the full memory."_i18n, 0, switchfox::Open },
+        { "Firefox"_i18n, "The Firefox browser as a homebrew (SwitchFox). Needs the full memory."_i18n, 0, switchfox::Open },
 #else
         { "Software"_i18n, "App Store, DBI and mod utilities."_i18n, 0, [](){
             App::Push<ui::menu::settings::SoftwareMenu>();

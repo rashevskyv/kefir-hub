@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.471 — MTP: Switch 2 no longer drops the PC; the Firefox label fits
+MTP is stopped for a Detached USB port only after the link was up once (or when the cable is out): on the Switch 2 the port reads Detached for ~0.5 s after MTP starts, and the Hub took that for an unplugged PC. The tool is called "Firefox" (the "(experimental)" did not fit the tile; the warning before start still says so).
+host tests: quick pass, nro: built (Switch 1 + Switch 2), switch: 0.14.471 starts on the Switch 2; pending (MTP on the Switch 2 at 192.168.0.179; MTP on the OLED still connects; an L-button shortcut saved as "Firefox (experimental)" must be set again)
+
 ## v0.14.470 — Switch 2: NUP games (Games → R) start through NX2 BreRun
 Games → R lists the NUP games in BreRun's folders and /dumps (split parts as one game); A starts BreRun with `--nup=<hex path>`, and downloads it to /switch/nx2-brerun/ first when it is missing. Default loader room only (a room set in BreRun's own settings is not passed).
 host tests: quick pass (test_nup_launch), nro: built (Switch 2), switch: pending (A on a NUP starts the game; download of BreRun; ldr:ro in the Hub session)

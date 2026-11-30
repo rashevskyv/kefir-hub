@@ -271,10 +271,10 @@ The emuMMC is one container: the list has a line [[emuMMC]] with the sum, and it
 
 [[Web browser]] (Tools, Settings group): a page with [[Enter an address]] and the [[Favourites]]; the address comes from the console keyboard or is sent from a phone or a computer (the QR page, as in other text fields; "https://" is added when missing); [[Add to favourites]] sits above the list; on a favourite **A** opens it in the console's own browser (the same applet BrowseNX starts), **X** [[Select]]s it and **Y** [[Invert]]s the marks, as in the File Browser; **START** ([[Options]]) offers [[Open]], [[Add to favourites]] and [[Remove]] for the marked favourites, or for the one under the cursor when none is marked; the favourites are kept in `/config/kefir/web_favorites.txt`; it needs the full memory, so start Kefir Hub from a game (hold **R** while launching it); on firmware 20.0.0 to 22.5.0 the system browser asks for a system update and opens no page, so the row only says that firmware 23.0.1 or newer is needed ([[The browser needs firmware 23.0.1 or newer. Update the firmware in the Updater first.]]).
 
-### [[Firefox (experimental)]] { #firefox }
+### [[Firefox]] { #firefox }
 
 <!-- draft
-- Switch 1: row [[Firefox (experimental)]] in Tools, Settings group, right under [[Web browser]]; it replaces the former Chromium row; Switch 2 (no Tools tile there): a tile [[Firefox (experimental)]] with a globe icon on the Tools tab, right after [[App Store]]; it starts SwitchFox (github.com/ipungsx/SwitchFox), the Firefox (Gecko) browser as a homebrew, a successor of Chromium NX; experimental: it may be slow or not start at all
+- Switch 1: row [[Firefox]] in Tools, Settings group, right under [[Web browser]]; it replaces the former Chromium row; Switch 2 (no Tools tile there): a tile [[Firefox]] with a globe icon on the Tools tab, right after [[App Store]]; it starts SwitchFox (github.com/ipungsx/SwitchFox), the Firefox (Gecko) browser as a homebrew, a successor of Chromium NX; experimental: it may be slow or not start at all
 - in Applet Mode (from the album) it does not start: Kefir Hub shows how to enter Title Mode (Firefox needs the full memory)
 - in Title Mode **A** shows a warning first: experimental, takes the full memory (start Kefir Hub from a game, hold **R**), on the first start it downloads its own files (about 490 MB); [[Back]] or [[Start]]
 - [[Start]]: when `/switch/SwitchFox/SwitchFox.nro` is missing, Kefir Hub downloads it (about 28 MB) from the latest GitHub release, then Kefir Hub closes and SwitchFox starts

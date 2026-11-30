@@ -4326,7 +4326,7 @@
   "Cannot write the files to the SD card": "SDカードにファイルを書き込めません",
   "Cannot make the cover image": "カバー画像を作成できません",
   "SwitchFox": "SwitchFox",
-  "Firefox (experimental)": "Firefox（実験的）",
+  "Firefox": "Firefox",
   "This game was not added by the Hub": "このゲームはHubによって追加されていません",
   "SwitchFox could not start.": "SwitchFox を起動できませんでした。",
   "The Firefox browser as a homebrew (SwitchFox). Needs the full memory.": "自作ソフトとしてのFirefoxブラウザ（SwitchFox）。フルメモリが必要です。",

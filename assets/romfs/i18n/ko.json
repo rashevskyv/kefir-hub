@@ -4326,7 +4326,7 @@
   "Cannot write the files to the SD card": "SD 카드에 파일을 기록할 수 없습니다",
   "Cannot make the cover image": "표지 이미지를 만들 수 없습니다",
   "SwitchFox": "SwitchFox",
-  "Firefox (experimental)": "Firefox (실험적)",
+  "Firefox": "Firefox",
   "This game was not added by the Hub": "이 게임은 Hub에 의해 추가되지 않았습니다",
   "SwitchFox could not start.": "SwitchFox을(를) 시작할 수 없습니다.",
   "The Firefox browser as a homebrew (SwitchFox). Needs the full memory.": "홈브류 버전 Firefox 브라우저(SwitchFox). 전체 메모리가 필요합니다.",

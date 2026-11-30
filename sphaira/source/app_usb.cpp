@@ -42,6 +42,9 @@ constexpr u64 PC_ANSWER_SECONDS = 20;
 constexpr u64 PC_ANSWER_MAX_SECONDS = 60;
 std::atomic<bool> g_mtp_waiting_for_pc{false};
 TimeStamp g_mtp_wait_ts{};
+// usb:ds reads Detached right after MTP enables it, until the PC resets the bus (Switch 2: up to
+// ~0.5 s). Only a Detached after the link was up means the PC went away.
+std::atomic<bool> g_mtp_link_seen{false};
 
 void DeletePcInstallMarker() {
     fs::FsPath marker;
@@ -164,10 +167,18 @@ void App::PollUsbStorage() {
     // as a physical disconnect unless the cable is genuinely unplugged.
     const bool is_recovering = haze::IsRecovering();
     const bool genuinely_unplugged = (charger == PsmChargerType_Unconnected);
-    if (haze::IsRunning() && (!is_recovering || genuinely_unplugged) && (!usbds_up || usb_state == UsbState_Detached)) {
+    const bool link_down = !usbds_up || usb_state == UsbState_Detached;
+    if (!haze::IsRunning()) {
+        g_mtp_link_seen = false;
+    } else if (!link_down) {
+        g_mtp_link_seen = true;
+    }
+    if (haze::IsRunning() && (!is_recovering || genuinely_unplugged) && link_down
+        && (g_mtp_link_seen || genuinely_unplugged)) {
         log_write("[USB] MTP session gone (state=%u recovering=%d unplugged=%d); releasing port to host\n",
             static_cast<unsigned>(usb_state), is_recovering ? 1 : 0, genuinely_unplugged ? 1 : 0);
         haze::Exit();
+        g_mtp_link_seen = false;
     }
 
     const bool host_up = usbHsFsGetStatusChangeUserEvent();
