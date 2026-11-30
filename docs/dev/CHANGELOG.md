@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.469 — No "update the game?" prompt for a game whose update is already installed
+At start-up the Hub resets (avm launch version 0) every game whose launch-required version is above its newest installed base or update: the system raises it by itself (version list after going online, a firmware update). Log: [launch version].
+host tests: quick pass, nro: built (Switch 1), switch: pending (a game that asks to update after a firmware update: start the Hub, then the game)
+
 ## v0.14.468 — Compress game: engine 1.5.6, key, firmware and free-space checks
 Engine hacBrewPackLZ re-pinned 1.4.2 -> 1.5.6; the bridge now uses its 1.5.6 options (copy read back and checked) and skips parts that stay as they are. Before reading a game: firmware 12.0.0+ and good prod.keys, else the key-dump offer (also for an engine keys error); after the estimate: free space on the game's storage = new copy + 2% (min 64 MB), else needed/free/how much to free (hbp_checks.hpp, test_hbp_checks).
 host tests: quick pass, nro: built (Switch 1), switch: pending (game without update, with update, with DLC; no-room box; dump offer without prod.keys)

@@ -9,6 +9,8 @@
 #include "yati/nx/ncm.hpp"
 #include "yati/nx/ns.hpp"
 #include "ui/progress_box.hpp"
+
+#include <algorithm>
 #include "utils/utils.hpp"
 
 #include <cstring>
@@ -375,6 +377,45 @@ Result DeleteComponent(const NsApplicationContentMetaStatus& status) {
         avmExit();
     }
     R_SUCCEED();
+}
+
+int ResetRaisedLaunchVersions() {
+#if DOCS_DEMO
+    return 0;
+#endif
+    if (hosversionBefore(6,0,0) || R_FAILED(nsInitialize())) {
+        return 0;
+    }
+    ON_SCOPE_EXIT(nsExit());
+    if (R_FAILED(avmInitialize())) {
+        return 0;
+    }
+    ON_SCOPE_EXIT(avmExit());
+
+    int reset{};
+    ForEachApplicationRecord([&](std::span<const NsApplicationRecord> records) {
+        for (const auto& record : records) {
+            u32 required{};
+            if (R_FAILED(avmGetLaunchRequiredVersion(record.application_id, &required)) || !required) {
+                continue;
+            }
+            MetaEntries metas;
+            if (R_FAILED(GetMetaEntries(record.application_id, metas, ContentFlag_Application | ContentFlag_Patch)) || metas.empty()) {
+                continue;
+            }
+            u32 installed{};
+            for (const auto& meta : metas) {
+                installed = std::max(installed, meta.version);
+            }
+            if (required <= installed) {
+                continue;
+            }
+            const auto rc = avmPushLaunchVersion(record.application_id, 0);
+            log_write("[launch version] %016lX required %u > installed %u: reset 0x%X\n", record.application_id, required, installed, rc);
+            reset += R_SUCCEEDED(rc);
+        }
+    });
+    return reset;
 }
 
 Result MoveComponents(const std::vector<NsApplicationContentMetaStatus>& statuses, NcmStorageId target_storage, ui::ProgressBox* pbox) {

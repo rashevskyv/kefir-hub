@@ -121,6 +121,11 @@ Result MoveComponents(const std::vector<NsApplicationContentMetaStatus>& statuse
 Result DeleteComponent(const NsApplicationContentMetaStatus& status);
 Result MoveApplication(u64 app_id, NcmStorageId target_storage, ui::ProgressBox* pbox = nullptr);
 
+// at start-up: a game whose launch-required version (avm) is above its newest installed base or update asks
+// "update the game?" at every launch. The system raises it on its own (a version list after going online or a
+// firmware update); set it back to 0, as an install does. Returns how many games were reset.
+int ResetRaisedLaunchVersions();
+
 inline bool IsPlaceholderName(const char* name) {
     return name && (__builtin_strcmp(name, "Corrupted") == 0);
 }

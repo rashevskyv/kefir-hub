@@ -2,6 +2,7 @@
 #include "app.hpp"
 #include "fancontrol_cleanup.hpp"
 #include "hbp_bridge.hpp"
+#include "title_info.hpp"
 #include "battery_page.hpp"
 #include "account/account_restore.hpp"
 #include "nextendo_apply.hpp"
@@ -526,6 +527,12 @@ App::App(const char* argv0) {
     if (const auto err = hbp::RecoverIfNeeded(); !err.empty()) {
         log_write("[hbp] recover failed: %s\n", err.c_str());
     }
+
+    // games the system marked as needing a newer update than the installed one: no "update the game?" prompt.
+    if (const auto reset = title::ResetRaisedLaunchVersions()) {
+        log_write("[launch version] reset for %d games\n", reset);
+    }
+    mark("launch versions");
 
     curl::Init();
     nextendo::RefreshServerIpsAsync(); // only while Nextendo is active, once a day
