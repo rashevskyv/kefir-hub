@@ -514,6 +514,29 @@ auto GetNcmDb(u8 storage_id) -> NcmContentMetaDatabase& {
 }
 
 Result GetMetaEntries(u64 id, MetaEntries& out, u32 flags) {
+#ifdef __SWITCH2__
+    // ns refuses the content status on Switch 2 (InvalidArgument); ncm lists the same records:
+    // every meta (base, update, DLC) whose application id is this game, on each storage.
+    for (const u8 storage : {NcmStorageId_GameCard, NcmStorageId_BuiltInUser, NcmStorageId_SdCard}) {
+        NcmContentMetaKey keys[64];
+        s32 total{}, written{};
+        if (R_FAILED(ncmContentMetaDatabaseList(&GetNcmDb(storage), &total, &written, keys, std::size(keys),
+                NcmContentMetaType_Unknown, id, 0, UINT64_MAX, NcmContentInstallType_Full))) {
+            continue; // no game card, or the storage is not there
+        }
+        for (s32 i = 0; i < written; i++) {
+            NsApplicationContentMetaStatus status{};
+            status.meta_type = keys[i].type;
+            status.storageID = storage;
+            status.version = keys[i].version;
+            status.application_id = keys[i].id;
+            if (flags & ContentMetaTypeToContentFlag(status.meta_type)) {
+                out.emplace_back(status);
+            }
+        }
+    }
+    R_SUCCEED();
+#endif
     for (s32 i = 0; ; i++) {
         s32 count;
         NsApplicationContentMetaStatus status;

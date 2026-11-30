@@ -84,7 +84,11 @@ void DbiDetailsMenu::Update(Controller* controller, TouchInfo* touch) {
 
             if (touch->in_range(TAB_BAR)) {
                 const auto tab = std::clamp<s64>((touch->cur.x - BAR_X) / (TAB_W + TAB_GAP), 0, 2);
+#ifdef __SWITCH2__
+                SetTab(tab ? Tab::Saves : Tab::Content); // two tabs: Content, Saves
+#else
                 SetTab(static_cast<Tab>(tab));
+#endif
                 return;
             }
         }
@@ -239,11 +243,10 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
 
         // Block 4: Right column, lower group (Components, Tickets, Saves, Save quota)
         draw_stat_block(810.f, {STAT_ROW_Y[0], STAT_ROW_Y[1], STAT_ROW_Y[2], STAT_ROW_Y[3]}, 425.f, {
-#ifdef __SWITCH2__ // not readable on Switch 2: a dash, not a false 0
-            StatItem{"Components"_i18n, "-", false, false, 6},
+            StatItem{"Components"_i18n, std::to_string(m_components.size()), true, false, 6},
+#ifdef __SWITCH2__ // tickets are not readable on Switch 2: a dash, not a false 0
             StatItem{"Tickets"_i18n, "-", false, false, 7},
 #else
-            StatItem{"Components"_i18n, std::to_string(m_components.size()), true, false, 6},
             StatItem{"Tickets"_i18n, std::to_string(m_tickets.size()), true, false, 7},
 #endif
             StatItem{"Saves"_i18n, saves_str, true, false, 8},
@@ -275,8 +278,8 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         for (size_t i = 0; i < tab_names.size(); i++) {
             const bool selected = i == static_cast<size_t>(m_tab);
 #ifdef __SWITCH2__
-            if (!selected) continue; // only the Saves tab, in the first place
-            const float x = BAR_X;
+            if (i == static_cast<size_t>(Tab::Tickets)) continue; // no tickets on Switch 2: Content, then Saves
+            const float x = BAR_X + (i ? 1 : 0) * (tab_w + TAB_GAP);
 #else
             const float x = BAR_X + i * (tab_w + TAB_GAP);
 #endif
@@ -511,7 +514,7 @@ void DbiDetailsMenu::ChangeTab(s64 delta) {
 
 void DbiDetailsMenu::SetTab(Tab tab) {
 #ifdef __SWITCH2__
-        tab = Tab::Saves;
+        if (tab == Tab::Tickets) tab = m_tab == Tab::Content ? Tab::Saves : Tab::Content; // no tickets on Switch 2: step over it
 #endif
         m_tab = tab;
         m_row_index = 0;

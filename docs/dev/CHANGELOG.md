@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.456 — Switch 2: game details read base, update and DLC from ncm
+Switch 2: ns cannot list a game's content, so the content list comes from the ncm database of each storage (Game Card, NAND, SD). Game details show Content and Saves tabs (no Tickets); the badges (Base, Update, DLC, SD, NAND, GC) now come from ncm.
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — Content tab, badges, sizes.
+
 ## v0.14.455 — Switch 2: Games and Saves tiles, kaiHEN mods folder, only the Saves tab, one Cemu
 Switch 2: the Tools page has Games and Saves tiles instead of Game Tools; the mods folder is /kaihen/contents/<id> (kaiHEN LayeredFS); game details show only the Saves tab (Components and Tickets read "-"). App Store lists an app once when two catalogs ship the same file (same SHA-256) under other names.
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — tiles, Zelda mods folder, details tabs, one Cemu.

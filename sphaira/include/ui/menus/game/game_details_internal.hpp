@@ -56,11 +56,7 @@ struct DbiDetailsMenu final : MenuBase {
     std::vector<Entry>* m_entries{};
     s64 m_game_index{};
     s64 m_row_index{};
-#ifdef __SWITCH2__
-    Tab m_tab{Tab::Saves}; // Switch 2: ns gives no content or ticket list, so Saves is the only tab
-#else
     Tab m_tab{};
-#endif
     std::unique_ptr<List> m_list{};
     std::vector<GameComponentRow> m_components{};
     std::vector<u8> m_marked{}; // ticked rows of m_components
