@@ -1,0 +1,63 @@
+#include "nup_launch.hpp"
+
+#include <cstdio>
+
+static int g_checks = 0;
+
+#define CHECK(expr)                                                           \
+    do {                                                                      \
+        ++g_checks;                                                           \
+        if (!(expr)) {                                                        \
+            std::printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #expr);       \
+            return 1;                                                         \
+        }                                                                     \
+    } while (0)
+
+using namespace sphaira::nup_launch;
+
+// mirror of BreRun boot.c iz_decode_path: lowercase hex only, no zero byte, must give "sdmc:/..."
+static bool Decode(const std::string& arg, std::string& out) {
+    if (arg.rfind("--nup=", 0) != 0) return false;
+    const auto hex = arg.substr(6);
+    if (hex.empty() || hex.size() % 2 || hex.size() < 12) return false;
+    auto digit = [](char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; };
+    out.clear();
+    for (size_t i = 0; i < hex.size(); i += 2) {
+        const int a = digit(hex[i]), b = digit(hex[i + 1]);
+        if (a < 0 || b < 0 || !(a || b)) return false;
+        out += char(a * 16 + b);
+    }
+    return out.rfind("sdmc:/", 0) == 0;
+}
+
+int main() {
+    std::string path;
+    CHECK(Decode(LaunchArg("/Games/Zelda Tears.nup"), path));
+    CHECK(path == "sdmc:/Games/Zelda Tears.nup");
+    CHECK(Decode(LaunchArg("sdmc:/Games/A/00"), path));
+    CHECK(path == "sdmc:/Games/A/00");
+    CHECK(LaunchArg("/Z") == "--nup=73646d633a2f5a"); // lowercase hex
+
+    const uint8_t nup[]{'N', 'U', 'P', 1, 0};
+    const uint8_t part2[]{0x28, 0xb5, 0x2f, 0xfd};
+    CHECK(IsNupHeader(nup));
+    CHECK(!IsNupHeader(part2));
+    CHECK(!IsNupHeader(std::span<const uint8_t>{nup, 3}));
+
+    CHECK(DisplayName("/Games/Zelda.nup") == "Zelda");
+    CHECK(DisplayName("/Games/Zelda.nup.001") == "Zelda");
+    CHECK(DisplayName("/Games/Zelda.nup.aa") == "Zelda");
+    CHECK(DisplayName("/Games/Zelda.part1.nup") == "Zelda");
+    CHECK(DisplayName("/Games/Zelda.001.nup") == "Zelda");
+    CHECK(DisplayName("/Games/Zelda.nu0") == "Zelda");
+    CHECK(DisplayName("/Games/Mario Kart World/00") == "Mario Kart World");
+    CHECK(DisplayName("/Games/Mario Kart World/001") == "Mario Kart World");
+    CHECK(DisplayName("/dumps/Donkey Kong v1.0.nup") == "Donkey Kong v1.0");
+
+    CHECK(SkipFolder("nup-0100000000001000"));
+    CHECK(SkipFolder(".nxbrerun"));
+    CHECK(!SkipFolder("Switch1"));
+
+    std::printf("test_nup_launch: %d checks passed\n", g_checks);
+    return 0;
+}

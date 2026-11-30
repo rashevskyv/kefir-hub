@@ -25,6 +25,7 @@
 #include "zero_fill.hpp"
 #include "system_cleanup.hpp"
 #include "switchfox.hpp"
+#include "ui/menus/nup_games.hpp"
 #include "ui/menus/system_info_menu.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
@@ -187,7 +188,10 @@ auto TileItems() -> std::vector<ToolItem> {
 #ifdef __SWITCH2__
         // Switch 2: Game Tools would hold only these two, so they are tiles of their own.
         { "Games"_i18n, "View, launch and manage installed games."_i18n, 0, [](){
-            App::Push<ui::menu::game::Menu>(MenuFlag_None);
+            // R opens the NUP games (run through NX2 BreRun); it replaces the list's R page jump here.
+            auto games = std::make_unique<ui::menu::game::Menu>(MenuFlag_None);
+            games->SetAction(Button::R, Action{"NUP games"_i18n, ui::menu::nup_games::Open});
+            App::Push(std::move(games));
         }},
         { "Saves"_i18n, "Backup and restore save data."_i18n, 0, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });

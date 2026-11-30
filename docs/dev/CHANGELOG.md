@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.470 — Switch 2: NUP games (Games → R) start through NX2 BreRun
+Games → R lists the NUP games in BreRun's folders and /dumps (split parts as one game); A starts BreRun with `--nup=<hex path>`, and downloads it to /switch/nx2-brerun/ first when it is missing. Default loader room only (a room set in BreRun's own settings is not passed).
+host tests: quick pass (test_nup_launch), nro: built (Switch 2), switch: pending (A on a NUP starts the game; download of BreRun; ldr:ro in the Hub session)
+
 ## v0.14.469 — No "update the game?" prompt for a game whose update is already installed
 At start-up the Hub resets (avm launch version 0) every game whose launch-required version is above its newest installed base or update: the system raises it by itself (version list after going online, a firmware update). Log: [launch version].
 host tests: quick pass, nro: built (Switch 1), switch: pending (a game that asks to update after a firmware update: start the Hub, then the game)
