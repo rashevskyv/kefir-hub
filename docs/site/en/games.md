@@ -213,6 +213,13 @@ The installed size of the game (base game, updates and DLC on the memory card, s
 <!-- draft
 - one game focused or selected: **+** on the Games list also has [[Create repack]], [[Compress game]], [[Open mods folder]] (or [[Create mods folder]]), [[Pack into romfs.bin]] and [[Delete mods]] when the game has mods, [[Force language]] and [[Restrictions]], the same as Game Actions on the details screen
 -->
+
+<!-- draft
+- [[Compress game]] checks before it reads the game: firmware 12.0.0+ (else [[Compressed games need firmware 12.0.0 or newer. Update the console first.]]); console keys /switch/prod.keys present and good (else [[The console keys (prod.keys) are missing, outdated or do not fit this console. Kefir Hub needs them to read and rebuild the game.]] and the offer [[Yes, dump the keys]]: the console restarts, Lockpick_RCM dumps the keys, the console starts again by itself; no Lockpick_RCM.bin in /bootloader/payloads = says so)
+- after the estimate it checks free space on the game's storage (microSD or console memory): the new copy + 2% of the storage (at least 64 MB); not enough = [[Not enough free space to compress this game.]] with needed / free / how much to free, nothing is written
+- an engine error about keys during the estimate or the compress also gives the dump offer; other errors show [[Compress failed!]] with the engine's words
+- engine hacBrewPackLZ 1.5.6
+-->
 In **+** (and **+** → [[Advanced options]]):
 
 | Option | What it does | Default |

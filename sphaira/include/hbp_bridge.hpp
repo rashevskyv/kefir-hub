@@ -19,6 +19,10 @@ struct Estimate {
     bool already_compressed{};
     // an update is installed: it becomes part of the game.
     bool has_update{};
+    // the storage the game is on: free and total bytes (hbp_checks.hpp RoomNeeded), and whether it is the SD card.
+    s64 free{};
+    s64 total{};
+    bool on_sd{true};
 };
 
 // label, done, total. Returns false to stop.

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <mutex>
+#include <optional>
 #include <set>
 
 namespace sphaira::hbp {
@@ -66,13 +67,24 @@ ConvertOptions Options() {
     ConvertOptions options;
     options.threads = sys::workerCount();
     options.tempDir = Folder + "/temp";
-    // ponytail: the engine's spareMemory() assumes it owns the heap; Kefir Hub holds its UI too, so cap it.
-    // Raise the cap once a big game is seen to run fine with more.
-    options.holdInMemory = std::min<i64>(sys::spareMemory(), 512LL << 20);
-    options.keepSmallSections = std::min<i64>(options.holdInMemory, 256LL << 20);
-    // the engine's own default: the firmware still reads game data back through the new copy before the swap.
-    options.checkResult = false;
+    // as the engine's own app (v1.5.6 app_saved.cpp convertOptions): the new copy is read back from the card and
+    // checked (checkResult stays on); holding it in memory broke the heap up.
+    options.holdInMemory = 0;
+    options.keepSmallSections = std::min<i64>(sys::spareMemory(), 256LL << 20);
     return options;
+}
+
+// what compressing leaves as it is (the engine's app_work.cpp compressInstalled, ownDlcStays): a base already
+// compressed or with nothing to gain; a DLC the same, or compressed beside a base that stays, or made by this engine.
+bool BaseStays(const TitleSet& set, const ConvertOptions& options) {
+    return std::any_of(set.jobs.begin(), set.jobs.end(), [&](const TitleJob& job) { return job.isBaseGame() && staysAsItIs(job, options, false, false); });
+}
+
+bool Stays(const TitleJob& job, const ConvertOptions& options, bool base_stays) {
+    if (job.isBaseGame()) {
+        return staysAsItIs(job, options, false, false);
+    }
+    return staysAsItIs(job, options, base_stays, false) || (isMadeByThisTool(job) && allCompressedAsItIs(job, options));
 }
 
 struct Loaded {
@@ -155,9 +167,14 @@ std::string EstimateGame(u64 app_id, Estimate& out, const ProgressFn& progress) 
 
         out = {};
         out.already_compressed = true;
+        const auto storage = StorageOf(loaded->game);
+        out.on_sd = storage == Storage::Sd;
+        out.free = console->freeBytes(storage);
+        out.total = console->totalBytes(storage);
+        const bool base_stays = BaseStays(*loaded->set, options);
         for (auto& job : loaded->set->jobs) {
             out.has_update |= job.update != nullptr;
-            if (isAlreadyCompressed(job, options)) {
+            if (Stays(job, options, base_stays)) {
                 out.now += job.inputBytes;
                 out.after += job.inputBytes;
                 continue;
@@ -183,8 +200,13 @@ std::string CompressGame(u64 app_id, s64& before, s64& after, const ProgressFn& 
         before = console->describe(app_id).totalBytes();
         // a title at a time, reading the console afresh each time, as the last one changed what is there.
         std::set<u64> done;
+        // whether the base stays as it is, judged once, before anything is replaced.
+        std::optional<bool> base_stays;
         while (true) {
             auto loaded = LoadGame(*console, keyset, app_id);
+            if (!base_stays) {
+                base_stays = BaseStays(*loaded->set, options);
+            }
             const TitleJob* job{};
             for (auto& candidate : loaded->set->jobs) {
                 if (!done.count(candidate.main->meta.titleId)) {
@@ -196,7 +218,7 @@ std::string CompressGame(u64 app_id, s64& before, s64& after, const ProgressFn& 
                 break;
             }
             done.insert(job->main->meta.titleId);
-            if (isAlreadyCompressed(*job, options)) {
+            if (Stays(*job, options, *base_stays)) {
                 continue;
             }
 

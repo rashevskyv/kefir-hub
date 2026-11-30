@@ -6,8 +6,11 @@
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "hbp_bridge.hpp"
+#include "hbp_checks.hpp"
+#include "keys_dump.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "fs.hpp"
 #include "i18n.hpp"
 
 #include <memory>
@@ -40,10 +43,48 @@ auto ResultOf(const std::string& error) -> Result {
     return error == hbp::Stopped ? Result_TransferCancelled : Result_CompressFailed;
 }
 
+constexpr const char* KeysProblem = "The console keys (prod.keys) are missing, outdated or do not fit this console. Kefir Hub needs them to read and rebuild the game.";
+
+// keys errors get the dump offer; the rest the engine's own words.
 void ShowError(Result rc, const std::string& error) {
-    if (rc != Result_TransferCancelled) {
-        App::PushErrorBox(rc, "Compress failed!"_i18n + "\n" + error);
+    if (rc == Result_TransferCancelled) {
+        return;
     }
+    if (hbp::IsKeysProblem(error)) {
+        keys_dump::OfferDump(i18n::get(KeysProblem) + "\n" + error);
+        return;
+    }
+    App::PushErrorBox(rc, "Compress failed!"_i18n + "\n" + error);
+}
+
+// checks that need no game read: firmware and keys. False = said why, stop.
+bool CanStart() {
+    if (hosversionBefore(12, 0, 0)) {
+        App::Push<OptionBox>("Compressed games need firmware 12.0.0 or newer. Update the console first."_i18n, "OK"_i18n);
+        return false;
+    }
+    fs::FsNativeSd sd;
+    if (keys_dump::KeysBad() || (!sd.FileExists("/switch/prod.keys") && !sd.FileExists("/prod.keys"))) {
+        keys_dump::OfferDump(i18n::get(KeysProblem));
+        return false;
+    }
+    return true;
+}
+
+// the new copy goes beside the old one: refuse before anything is written. True = there is room.
+bool HasRoom(const hbp::Estimate& e) {
+    const auto needed = hbp::RoomNeeded(e.after, e.total);
+    if (e.free >= needed) {
+        return true;
+    }
+    const auto where = e.on_sd ? "the microSD card"_i18n : "the console memory"_i18n;
+    std::string msg = "Not enough free space to compress this game."_i18n + "\n\n";
+    msg += "Needed on"_i18n + " " + where + ": " + grid::FormatBytes(needed) + "\n";
+    msg += "Free now"_i18n + ": " + grid::FormatBytes(e.free) + "\n";
+    msg += "Free up at least"_i18n + " " + grid::FormatBytes(needed - e.free) + ".\n\n";
+    msg += "The new copy is written next to the game before the old one is deleted, and 2% of the storage always stays free."_i18n;
+    App::Push<OptionBox>(msg, "OK"_i18n);
+    return false;
 }
 
 auto BuildSummary(const hbp::Estimate& e) -> std::string {
@@ -82,6 +123,9 @@ void StartCompress(u64 app_id, const std::string& name, std::function<void()> on
 } // namespace
 
 void ShowCompressGame(u64 app_id, const std::string& name, std::function<void()> on_done) {
+    if (!CanStart()) {
+        return;
+    }
     auto state = std::make_shared<CompressState>();
     App::Push<ProgressBox>(0, "Estimating"_i18n, name, [app_id, state](auto pbox) -> Result {
         state->error = hbp::EstimateGame(app_id, state->estimate, ProgressInto(pbox));
@@ -93,6 +137,9 @@ void ShowCompressGame(u64 app_id, const std::string& name, std::function<void()>
         }
         if (state->estimate.already_compressed) {
             App::Notify("This game is already compressed"_i18n);
+            return;
+        }
+        if (!HasRoom(state->estimate)) {
             return;
         }
         App::Push<OptionBox>(BuildSummary(state->estimate), "Back"_i18n, "Compress"_i18n, 1, [app_id, name, on_done](auto op_index) {

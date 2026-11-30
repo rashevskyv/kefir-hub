@@ -7,6 +7,7 @@
 // and hekate boots the console as usual.
 
 #include <cstdint>
+#include <string>
 
 namespace sphaira::keys_dump {
 
@@ -85,6 +86,10 @@ constexpr StartupNotice DecideStartup(bool dump_requested, KeysState s) {
 void CheckAtStartup();
 // any thread: the start-up check found the keys missing, outdated or wrong. Does not change in a session.
 bool KeysBad();
+
+// main thread: a feature that needs the keys (Game Actions > Compress game) found them bad. Says `problem`, then
+// offers the reboot for a dump, as the start-up does, even after "Not now" there: the user asked for this one.
+void OfferDump(const std::string& problem);
 
 // any thread: remembers a keys error from an install or dump result (rc is a libnx Result).
 void NoteKeysResult(std::uint32_t rc);

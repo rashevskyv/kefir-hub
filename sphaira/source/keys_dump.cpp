@@ -194,18 +194,11 @@ void RebootToDump() {
     }
 }
 
-// one question per start: after "Not now" the Hub does not ask again until the next start.
-void AskToDump() {
-    if (g_asked) {
-        return;
-    }
-    g_asked = true;
-
-    const std::string problem = "The console keys are missing, outdated or do not fit this console. Without them Kefir Hub cannot dump games (the Games folder over MTP stays empty) and cannot install some games."_i18n;
+void ShowOffer(const std::string& problem) {
     fs::FsNativeSd sd;
     switch (Decide(true, false, sd.FileExists(LOCKPICK_PATH), sd.FileExists(AUTOKEYS_DISABLE_PATH))) {
         case Offer::NoPayload:
-            App::Push<ui::OptionBox>(problem + "\n\n" + "Lockpick_RCM.bin is not in /bootloader/payloads, so the Hub cannot dump the keys. Copy it there, then install again."_i18n, "OK"_i18n);
+            App::Push<ui::OptionBox>(problem + "\n\n" + "Lockpick_RCM.bin is not in /bootloader/payloads, so the Hub cannot dump the keys. Copy it there, then try again."_i18n, "OK"_i18n);
             break;
         case Offer::Disabled:
             App::Push<ui::OptionBox>(problem + "\n\n" + "Automatic key dump is turned off: /config/autokeys.disable is on the microSD. Delete it to dump the keys."_i18n, "OK"_i18n);
@@ -222,6 +215,15 @@ void AskToDump() {
         default:
             break;
     }
+}
+
+// one question per start: after "Not now" the Hub does not ask again until the next start.
+void AskToDump() {
+    if (g_asked) {
+        return;
+    }
+    g_asked = true;
+    ShowOffer("The console keys are missing, outdated or do not fit this console. Without them Kefir Hub cannot dump games (the Games folder over MTP stays empty) and cannot install some games."_i18n);
 }
 
 void ShowStartupNotice() {
@@ -262,6 +264,10 @@ void CheckAtStartup() {
 
 bool KeysBad() {
     return g_keys_bad.load();
+}
+
+void OfferDump(const std::string& problem) {
+    ShowOffer(problem);
 }
 
 void NoteKeysResult(std::uint32_t rc) {
