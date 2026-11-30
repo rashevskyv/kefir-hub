@@ -182,6 +182,10 @@ auto Menu::OfferDeleteHubCopy(const NroEntry& e) -> bool {
     if (!strcasecmp(e.path.s, "/hbmenu.nro") || !strcasecmp(e.path.s, App::GetExePath().s)) {
         return false;
     }
+    // a newer build (a test upload) just starts: it is what the user wants to run.
+    if (App::IsVersionNewer(APP_VERSION, e.nacp.display_version)) {
+        return false;
+    }
     NacpStruct hbmenu_nacp{};
     if (R_FAILED(nro_get_nacp("/hbmenu.nro", hbmenu_nacp)) || !IsKefirHubNacp(hbmenu_nacp)) {
         return false;
@@ -253,7 +257,8 @@ void OfferDeleteHubNro() {
     std::vector<fs::FsPath> copies;
     for (const char* p : {"/switch/kefir-hub.nro", "/switch/kefir-hub/kefir-hub.nro"}) {
         NacpStruct nacp{};
-        if (R_FAILED(nro_get_nacp(p, nacp)) || !IsKefirHubNacp(nacp)) {
+        // a newer copy is a build the user put there to run: never offer to delete it.
+        if (R_FAILED(nro_get_nacp(p, nacp)) || !IsKefirHubNacp(nacp) || App::IsVersionNewer(APP_VERSION, nacp.display_version)) {
             continue;
         }
         // a HOME tile made for this very file would stop working: say nothing (as OfferDeleteHubCopy).

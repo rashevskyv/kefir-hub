@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.462 — A newer Kefir Hub copy in the apps list is launched, not offered for delete
+A on a Kefir Hub copy newer than the running Hub launches it; the startup "second copy" prompt also skips newer copies (both consoles).
+host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — launch 0.14.462 from /switch/kefir-hub while an older /hbmenu.nro runs.
+
 ## v0.14.461 — Switch 2: no Kefir Updater tile and no update guide
 The homebrew list no longer adds the Kefir Updater stub tile on Switch 2, so its "how to update" guide cannot start there either (Switch 1 unchanged).
 host tests: pass | nro: built (Switch2; Switch 1 not rebuilt, the change is a Switch 2 constant) | switch: pending — tile gone.
