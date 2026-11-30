@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.462)
+set(sphaira_VERSION 0.14.463)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -41,6 +41,7 @@ add_executable(sphaira
     source/ui/menus/appstore/appstore_repo.cpp
     source/ui/menus/appstore/appstore_ops.cpp
     source/ui/menus/appstore/appstore_direct.cpp
+    source/ui/menus/appstore/appstore_github.cpp
     source/ui/menus/appstore/appstore_entry_menu.cpp
     source/ui/menus/appstore/appstore_filter.cpp
     source/ui/menus/file_viewer.cpp

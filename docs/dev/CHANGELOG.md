@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.463 — Switch 2 app store: icons, changelog, installed apps and size from the GitHub release
+Switch 2 catalogs have no icon or changelog: the icon is read from the installed .nro, else cut from the release .nro (range requests); the changelog is the GitHub release text. An app put on the card by hand (e.g. /switch/dusklight.nro) is found by file or app name and shows as installed. Size = download size.
+host tests: pass, nro: built (Switch 1 + Switch 2), switch: pending
+
 ## v0.14.462 — A newer Kefir Hub copy in the apps list is launched, not offered for delete
 A on a Kefir Hub copy newer than the running Hub launches it; the startup "second copy" prompt also skips newer copies (both consoles).
 host tests: pass | nro: built (Switch2 + Switch 1 check) | switch: pending — launch 0.14.462 from /switch/kefir-hub while an older /hbmenu.nro runs.

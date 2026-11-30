@@ -14,6 +14,7 @@
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include "ui/menus/homebrew.hpp"
+#include "nro.hpp"
 #include <switch.h>
 #include <algorithm>
 #include <cstdio>
@@ -289,14 +290,32 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         if (image_load_count < image_load_max && !image.image && !image.tried_cache) {
             image.tried_cache = true;
             if (e.direct && e.icon.empty()) {
-                // Switch 2 catalogs: no icon url; Cheese's artwork.bin may have one, else the default icon
-                if (const auto px = FindArtworkIcon(m_artwork, e.name)) {
+                // Switch 2 catalogs: no icon url. Order: cache, the installed .nro, Cheese's artwork.bin,
+                // then the release .nro on GitHub (only its icon bytes are read).
+                image.state = ImageDownloadState::Failed;
+                const auto cache = BuildIconCachePath(e);
+                if (!EntryLoadImageFile(cache, image) && !e.binary.empty()) {
+                    const auto icon = nro_get_icon(e.binary);
+                    fs::FsNativeSd sd;
+                    sd.CreateDirectoryRecursivelyWithPath(cache);
+                    if (!icon.empty() && R_SUCCEEDED(sd.write_entire_file(cache, icon))) {
+                        EntryLoadImageFile(cache, image);
+                    }
+                }
+                if (image.image) {
+                    image.cached = false;
+                    image_load_count++;
+                } else if (const auto px = FindArtworkIcon(m_artwork, e.name)) {
                     image.w = image.h = ARTWORK_SIDE;
                     std::memcpy(image.first_pixel, px, sizeof(image.first_pixel));
                     image.image = nvgCreateImageRGBA(vg, ARTWORK_SIDE, ARTWORK_SIDE, 0, px);
                     image_load_count++;
+                } else if (e.asset.ends_with(".nro")) {
+                    image.state = ImageDownloadState::Progress;
+                    FetchNroIconAsync(e.download, cache, GetToken(), [&image](bool ok) {
+                        image.state = ok ? ImageDownloadState::Done : ImageDownloadState::Failed;
+                    });
                 }
-                image.state = ImageDownloadState::Failed;
             } else {
                 image.cached = EntryLoadImageFile(BuildIconCachePath(e), image);
                 if (image.cached) {

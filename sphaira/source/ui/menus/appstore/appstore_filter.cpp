@@ -9,6 +9,7 @@
 #include "nro.hpp"
 #include "nacp_util.hpp"
 #include "version_compare.hpp"
+#include "ui/menus/homebrew.hpp"
 #include <switch.h>
 #include <algorithm>
 #include <cstdio>
@@ -91,6 +92,11 @@ void Menu::ScanHomebrew() {
         return;
     }
 
+#ifdef __SWITCH2__
+    // the catalogs guess the install folder (/switch/<name>/); an app put on the card by hand lives elsewhere.
+    const auto installed_nros = homebrew::ScanInstalledNros();
+#endif
+
     // pre-allocate the max size, can shrink later if needed
     for (auto& index : m_entries_index) {
         index.reserve(m_entries.size());
@@ -127,6 +133,20 @@ void Menu::ScanHomebrew() {
         e.updated_num += std::atoi(e.updated.c_str() + 6) * 100 * 100; // year
 
         e.status = EntryStatus::Get;
+#ifdef __SWITCH2__
+        if (e.direct && (e.binary.empty() || !fs.FileExists(e.binary))) {
+            // the same file name as the release asset, or the same app name in the NACP.
+            const auto it = std::ranges::find_if(installed_nros, [&e](const NroEntry& nro) {
+                const char* file = std::strrchr(nro.path.s, '/');
+                file = file ? file + 1 : nro.path.s;
+                return (!e.asset.empty() && !strcasecmp(file, e.asset.c_str())) ||
+                    !strcasecmp(nro.GetName(), e.title.c_str()) || !strcasecmp(nro.GetName(), e.name.c_str());
+            });
+            if (it != installed_nros.end()) {
+                e.binary = it->path.toString();
+            }
+        }
+#endif
         // if binary is present, check for it, if not avalible, report as not installed
         // if there is not a binary path, then we have to trust the info.json
         // this can result in applications being shown as installed even though they

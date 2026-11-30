@@ -77,6 +77,12 @@ auto LoadSources() -> std::vector<std::string>; // defaults + SOURCES_PATH
 auto BuildRepoCachePath(u32 source) -> fs::FsPath; // repo.json of source N
 inline auto BuildArtworkCachePath() -> fs::FsPath { return fs::FsPath{CACHE_PATH} + "/artwork.bin"; }
 
+// Switch 2 catalogs have no icon or changelog: read them from the app's GitHub release (appstore_github.cpp).
+// the icon is cut out of the release .nro with range requests and written to cache.
+void FetchNroIconAsync(const std::string& nro_url, const fs::FsPath& cache, std::stop_token token, std::function<void(bool)> done);
+// the release body of the tag in a github.com/<owner>/<repo>/releases/download/<tag>/ url.
+void FetchReleaseNotesAsync(const std::string& download, std::stop_token token, std::function<void(std::string)> done);
+
 // Cache path builders
 auto BuildIconCachePath(const Entry& e) -> fs::FsPath;
 auto BuildBannerCachePath(const Entry& e) -> fs::FsPath;

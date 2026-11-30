@@ -117,6 +117,17 @@ EntryMenu::EntryMenu(Entry& entry, const LazyImage& default_icon, Menu& menu)
 
     m_details = std::make_unique<ScrollableText>(m_entry.details, 0, 374, 250, 768, 18, true);
     m_changelog = std::make_unique<ScrollableText>(m_entry.changelog, 0, 374, 250, 768, 18, true);
+    if (m_entry.direct && m_entry.changelog.empty()) {
+        // Switch 2 catalogs: the changelog is the GitHub release text of that version.
+        FetchReleaseNotesAsync(m_entry.download, GetToken(), [this](std::string text) {
+            m_entry.changelog = std::move(text);
+            const bool shown = m_detail_changelog == m_changelog.get();
+            m_changelog = std::make_unique<ScrollableText>(m_entry.changelog, 0, 374, 250, 768, 18, true);
+            if (shown) {
+                m_detail_changelog = m_changelog.get();
+            }
+        });
+    }
 
     m_show_changlog ^= 1;
     ShowChangelogAction();

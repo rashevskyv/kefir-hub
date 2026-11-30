@@ -140,6 +140,7 @@ void NormalizeDirectEntry(Entry& e) {
     e.download = e.download_url;
     e.target = CatalogTarget(e.target, e.name);
     e.filesize = e.size / 1024;
+    e.extracted = e.filesize; // the catalogs give only the download size
     if (e.title.empty()) {
         e.title = e.name;
     }
@@ -153,7 +154,7 @@ void FromCheeseTsv(std::string_view text, std::vector<Entry>& out) {
         Entry e;
         e.name = a.name; e.title = a.title; e.author = a.author; e.category = a.category;
         e.description = a.description; e.version = a.version; e.url = a.url;
-        e.download = a.download; e.sha256 = a.sha256; e.size = a.size; e.filesize = a.size / 1024;
+        e.download = a.download; e.sha256 = a.sha256; e.size = a.size; e.filesize = a.size / 1024; e.extracted = e.filesize;
         e.binary = a.binary; e.asset = a.name + ".nro"; e.target = "/switch/" + a.name;
         e.direct = true;
         out.emplace_back(std::move(e));
