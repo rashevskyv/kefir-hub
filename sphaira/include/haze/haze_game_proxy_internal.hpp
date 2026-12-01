@@ -25,6 +25,9 @@
 #include <string>
 #include <functional>
 #include <haze.h>
+#ifdef __SWITCH2__
+#include "sw2_dump.hpp"
+#endif
 
 namespace sphaira::haze {
 
@@ -97,6 +100,11 @@ private:
         u64 app_id{};
         std::vector<title::NspEntry> entries{};
         std::vector<FsDirectoryEntry> listing{};
+#ifdef __SWITCH2__
+        // a .nup in Merged (listing[0]): served from the NUP hash cache, opened on the first read.
+        bool is_nup{};
+        std::shared_ptr<sw2dump::NupFile> nup{};
+#endif
     };
 
     // open handles hold their own reference, so a cache flush never pulls the

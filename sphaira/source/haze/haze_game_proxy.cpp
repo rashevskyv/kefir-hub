@@ -242,6 +242,12 @@ Result FsGameProxy::GetFileSize(FsFile *file, s64 *out_size) {
         *out_size = static_cast<s64>(h->info.size());
         R_SUCCEED();
     }
+#ifdef __SWITCH2__
+    if (h->nsp->is_nup) {
+        *out_size = h->nsp->listing[0].file_size;
+        R_SUCCEED();
+    }
+#endif
     *out_size = h->nsp->entries[h->index].nsp_size;
     R_SUCCEED();
 }
@@ -265,6 +271,21 @@ Result FsGameProxy::ReadFile(FsFile *file, s64 off, void *buf, u64 read_size, u3
         R_SUCCEED();
     }
 
+#ifdef __SWITCH2__
+    if (h->nsp->is_nup) {
+        // one NupFile per game for the session: the drive opens and closes the file per request.
+        std::shared_ptr<sw2dump::NupFile> nup;
+        {
+            SCOPED_MUTEX(&m_cache_mutex);
+            if (!h->nsp->nup) {
+                h->nsp->nup = sw2dump::OpenNup(h->nsp->app_id);
+            }
+            nup = h->nsp->nup;
+        }
+        R_UNLESS(nup, FsError_PathNotFound);
+        return sw2dump::NupRead(*nup, off, buf, read_size, out_bytes_read);
+    }
+#endif
     const auto rc = h->nsp->entries[h->index].Read(buf, off, read_size, out_bytes_read);
     if (m_is_file_based_emummc) {
         svcSleepThread(2e+6); // 2ms, same throttle the sd card dump uses.

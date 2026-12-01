@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.475 — Switch 2: NUP hash cache and .nup on the MTP Games drive
+A badge hashes every game in the background (only while MTP and its Games drive are on) into /config/kefir/nup; the Merged folder then lists <game>.nup built from the cache, without reading the game first. NUP dump writes the same cache. Host tests: pass; nro: built (both consoles); switch: pending (upload failed, console off).
+
 ## v0.14.474 — shops: speak as a CyberFoil client, show the shop's own refusal
 Shop requests (Ownfoil page fallback: AeroFoil sections, Tinfoil index) send User-Agent "cyberfoil", so CyberFoil-compatible shops answer JSON instead of their web panel. A refused connect now shows the shop's {"error"} text (e.g. Ghost eShop "Invalid hauth" → "This shop accepts only Tinfoil-signed clients") instead of the Ownfoil handshake error. Ghost eShop still cannot open: it needs a Tinfoil HAUTH signature from a closed blob that CyberFoil does not publish.
 host tests: quick pass, nro: not built, switch: pending (Ghost eShop shows the hauth message; a plain CyberFoil shop lists files)

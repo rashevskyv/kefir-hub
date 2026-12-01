@@ -104,6 +104,20 @@ Result FsGameProxy::BuildMergedCacheIfNeeded() {
 }
 
 void FsGameProxy::AddMergedEntry(const std::string& dir_name, const GameRec& rec) {
+#ifdef __SWITCH2__
+    // the game as one .nup, once the hash collector (or a NUP dump) has hashed every part.
+    if (const auto size = sw2dump::NupSize(rec.app_id); size > 0) {
+        auto nup = std::make_shared<GameNsp>();
+        nup->app_id = rec.app_id;
+        nup->is_nup = true;
+        FsDirectoryEntry fe{};
+        std::snprintf(fe.name, sizeof(fe.name), "%s.nup", dir_name.c_str());
+        fe.type = FsDirEntryType_File;
+        fe.file_size = size;
+        nup->listing.emplace_back(fe);
+        m_merged_cache.emplace(fe.name, std::move(nup));
+    }
+#endif
     title::NspEntry entry;
     const auto rc = title::BuildMergedNspEntry(rec.app_id, rec.name.c_str(), entry);
     if (R_FAILED(rc)) {

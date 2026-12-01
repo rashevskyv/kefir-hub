@@ -6,6 +6,9 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#ifdef __SWITCH2__
+#include "sw2_dump.hpp"
+#endif
 #include <usbhsfs.h>
 #include <switch.h>
 #include <string>
@@ -123,6 +126,14 @@ auto App::GetMtpFolders() -> std::vector<std::string> {
 
 void App::SetMtpEnable(bool enable) {
     g_app->ApplyMtpEnable(enable, true);
+#ifdef __SWITCH2__
+    // the NUP hash collector follows the Games drive (Show Games restarts MTP through here).
+    if (enable) {
+        sphaira::sw2dump::StartNupHasher();
+    } else {
+        sphaira::sw2dump::StopNupHasher();
+    }
+#endif
 }
 
 void App::ApplyMtpEnable(bool enable, bool notify_conflict) {

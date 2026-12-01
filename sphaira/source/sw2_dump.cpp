@@ -1,7 +1,8 @@
 #ifdef __SWITCH2__
 
 #include "sw2_dump.hpp"
-#include "nup_layout.hpp"
+#include "sw2_dump_internal.hpp"
+#include "nup_cache.hpp"
 
 #include "app.hpp"
 #include "defines.hpp"
@@ -26,25 +27,6 @@ namespace {
 
 constexpr u64 BufSize = 1 << 20;
 constexpr auto FsType_Rom = static_cast<FsFileSystemType>(1);
-
-struct Part {
-    NsApplicationContentMetaStatus status{};
-    nup::Kind kind{};
-    std::string folder;           // extracted layout: base, game, dlc/<ID>/0
-    FsFileSystem exefs{}, romfs{};
-    bool has_exefs{}, has_romfs{};
-    nup::Node exefs_tree{"exefs", true}, romfs_tree{"romfs", true};
-
-    ~Part() {
-        if (has_exefs) fsFsClose(&exefs);
-        if (has_romfs) fsFsClose(&romfs);
-    }
-};
-
-struct Progress {
-    ui::ProgressBox* pbox{};
-    s64 done{}, total{};
-};
 
 std::string Hex16(u64 v) {
     char buf[17];
@@ -133,6 +115,9 @@ Result RegUnregister(Service* s, u64 id) {
 // ExeFS: fsp-ldr opens the Program the registered location points at.
 // An update is registered there for the open and the old entry is put back after.
 Result OpenExefs(Part& p, const NsApplicationContentMetaStatus* base) {
+    // the hash collector and the MTP drive may both open one: the resolver entry is shared.
+    static Mutex mutex{};
+    SCOPED_MUTEX(&mutex);
     NcmContentInfo info;
     R_TRY(FindContent(p.status, NcmContentType_Program, info));
     char path[FS_MAX_PATH];
@@ -238,7 +223,8 @@ Result Scan(FsFileSystem* fs, const std::string& path, nup::Node& dir, s64& tota
     R_SUCCEED();
 }
 
-// copies one file into out at out_off and hashes it.
+} // namespace
+
 Result CopyData(FsFileSystem* fs, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr) {
     FsFile in;
     R_TRY(fsFsOpenFile(fs, path.c_str(), FsOpenMode_Read, &in));
@@ -246,7 +232,7 @@ Result CopyData(FsFileSystem* fs, const std::string& path, nup::Node& file, FsFi
     Sha256Context sha;
     sha256ContextCreate(&sha);
     for (s64 off = 0; off < static_cast<s64>(file.size);) {
-        if (pr.pbox->ShouldExit()) {
+        if (pr.pbox && pr.pbox->ShouldExit()) {
             R_THROW(Result_TransferCancelled);
         }
         u64 read{};
@@ -255,10 +241,14 @@ Result CopyData(FsFileSystem* fs, const std::string& path, nup::Node& file, FsFi
             R_THROW(FsError_NotImplemented);
         }
         sha256ContextUpdate(&sha, buf.data(), read);
-        R_TRY(fsFileWrite(out, out_off + off, buf.data(), read, FsWriteOption_None));
+        if (out) {
+            R_TRY(fsFileWrite(out, out_off + off, buf.data(), read, FsWriteOption_None));
+        }
         off += read;
         pr.done += read;
-        pr.pbox->UpdateTransfer(pr.done, pr.total);
+        if (pr.pbox) {
+            pr.pbox->UpdateTransfer(pr.done, pr.total);
+        }
     }
     sha256ContextGetHash(&sha, file.sha.data());
     R_SUCCEED();
@@ -310,13 +300,7 @@ nup::Hash Sha(const void* data, size_t size) {
 Result WriteNup(std::vector<std::unique_ptr<Part>>& parts, const std::string& out_path, std::vector<u8>& buf, Progress& pr) {
     std::vector<nup::Package> pkgs;
     for (auto& p : parts) {
-        nup::Package pkg;
-        pkg.title_id = p->status.application_id;
-        pkg.version = p->status.version;
-        pkg.kind = p->kind;
-        if (p->has_exefs) pkg.root.children.push_back(p->exefs_tree);
-        if (p->has_romfs) pkg.root.children.push_back(p->romfs_tree);
-        pkgs.emplace_back(std::move(pkg));
+        pkgs.emplace_back(ToPackage(*p));
     }
     const auto layout = nup::Plan(pkgs);
 
@@ -327,20 +311,10 @@ Result WriteNup(std::vector<std::unique_ptr<Part>>& parts, const std::string& ou
     ON_SCOPE_EXIT(fsFileClose(&out));
 
     // files in index order (the same pre-order walk as Plan), so the offsets only grow.
-    struct Src { nup::Node* node; FsFileSystem* fs; std::string path; };
     std::vector<Src> files;
-    const auto walk = [&files](auto& self, nup::Node& dir, FsFileSystem* fs, const std::string& path) -> void {
-        for (auto& c : dir.children) {
-            if (c.dir) {
-                self(self, c, fs, path + c.name + "/");
-            } else {
-                files.push_back({&c, fs, path + c.name});
-            }
-        }
-    };
     for (size_t i = 0; i < pkgs.size(); i++) {
         for (auto& top : pkgs[i].root.children) {
-            walk(walk, top, top.name == "exefs" ? &parts[i]->exefs : &parts[i]->romfs, "/");
+            Walk(top, top.name == "exefs" ? &parts[i]->exefs : &parts[i]->romfs, "/", files);
         }
     }
 
@@ -362,22 +336,45 @@ Result WriteNup(std::vector<std::unique_ptr<Part>>& parts, const std::string& ou
     R_TRY(fsFileWrite(&out, 0, header.data(), header.size(), FsWriteOption_None));
     R_TRY(fsFileWrite(&out, nup::HeaderSize, toc.data(), toc.size(), FsWriteOption_None));
     R_TRY(WriteZeros(&out, nup::HeaderSize + toc.size(), layout.blob_offset));
-    return fsFileFlush(&out);
+    R_TRY(fsFileFlush(&out));
+    // every file is hashed now: the MTP Games drive can serve this game without reading it first.
+    for (size_t i = 0; i < pkgs.size(); i++) {
+        SaveCache(parts[i]->status, pkgs[i].root);
+    }
+    R_SUCCEED();
 }
 
-Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refused) {
+nup::Package ToPackage(const Part& p) {
+    nup::Package pkg;
+    pkg.title_id = p.status.application_id;
+    pkg.version = p.status.version;
+    pkg.kind = p.kind;
+    if (p.has_exefs) pkg.root.children.push_back(p.exefs_tree);
+    if (p.has_romfs) pkg.root.children.push_back(p.romfs_tree);
+    return pkg;
+}
+
+void Walk(nup::Node& dir, FsFileSystem* fs, const std::string& path, std::vector<Src>& out) {
+    for (auto& c : dir.children) {
+        if (c.dir) {
+            Walk(c, fs, path + c.name + "/", out);
+        } else {
+            out.push_back({&c, fs, path + c.name});
+        }
+    }
+}
+
+Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector<std::unique_ptr<Part>>& parts, Progress& pr) {
     title::MetaEntries metas;
-    R_TRY(title::GetMetaEntries(job.app_id, metas, title::ContentFlag_All));
+    R_TRY(title::GetMetaEntries(app_id, metas, title::ContentFlag_All));
 
     const NsApplicationContentMetaStatus* base = nullptr;
     for (const auto& m : metas) {
         if (m.meta_type == NcmContentMetaType_Application) base = &m;
     }
 
-    std::vector<std::unique_ptr<Part>> parts;
-    Progress pr{pbox};
     for (const auto& m : metas) {
-        if (!job.ids.empty() && std::ranges::find(job.ids, m.application_id) == job.ids.end()) {
+        if (!ids.empty() && std::ranges::find(ids, m.application_id) == ids.end()) {
             continue;
         }
         auto p = std::make_unique<Part>();
@@ -390,14 +387,16 @@ Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refuse
                 log_write("[sw2dump] %016lX type %u not supported yet, skipped\n", m.application_id, m.meta_type);
                 continue;
         }
-        pbox->NewTransfer("Reading "_i18n + p->folder);
+        if (pr.pbox) {
+            pr.pbox->NewTransfer("Reading "_i18n + p->folder);
+        }
         if (m.meta_type != NcmContentMetaType_AddOnContent) {
             const Result rc = OpenExefs(*p, m.meta_type == NcmContentMetaType_Patch ? base : nullptr);
-            if (R_SUCCEEDED(rc)) {
+            if (R_SUCCEEDED(rc) && scan) {
                 R_TRY(Scan(&p->exefs, "/", p->exefs_tree, pr.total));
             }
         }
-        if (R_SUCCEEDED(OpenRomfs(*p))) {
+        if (R_SUCCEEDED(OpenRomfs(*p)) && scan) {
             R_TRY(Scan(&p->romfs, "/", p->romfs_tree, pr.total));
         }
         if (!p->has_exefs && !p->has_romfs) {
@@ -409,6 +408,13 @@ Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refuse
     if (parts.empty()) {
         R_THROW(FsError_NotImplemented);
     }
+    R_SUCCEED();
+}
+
+Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refused) {
+    std::vector<std::unique_ptr<Part>> parts;
+    Progress pr{pbox};
+    R_TRY(OpenParts(job.app_id, job.ids, true, parts, pr));
 
     std::vector<u8> buf(BufSize);
     const auto title = AsciiTitle(job.name, job.app_id);
@@ -423,8 +429,6 @@ Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refuse
     }
     R_SUCCEED();
 }
-
-} // namespace
 
 void Dump(std::vector<Job> jobs, Format format) {
     const bool kaihen = hosversionIsKaiHEN();

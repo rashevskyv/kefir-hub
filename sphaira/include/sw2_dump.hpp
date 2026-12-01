@@ -6,6 +6,7 @@
 // NUP: one archive /dumps/<title> [<APPID>].nup (layout in nup_layout.hpp).
 
 #include <switch.h>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -21,5 +22,18 @@ struct Job {
 
 // pushes a progress box; base, update and DLC are supported (no DLC update yet).
 void Dump(std::vector<Job> jobs, Format format);
+
+// NUP hash cache (sw2_nup.cpp). The collector is a corner badge that hashes every game
+// without a cache; it runs only while MTP and its Games drive are on.
+void StartNupHasher();
+void StopNupHasher();
+
+// a game's .nup for the MTP Games drive, built from the cache; the game is opened on the first data read.
+struct NupFile;
+// 0 while any part of the game has no cache yet.
+auto NupSize(u64 app_id) -> s64;
+auto OpenNup(u64 app_id) -> std::shared_ptr<NupFile>;
+// short reads at file boundaries: callers loop on *read.
+Result NupRead(NupFile& f, s64 off, void* buf, u64 size, u64* read);
 
 } // namespace sphaira::sw2dump

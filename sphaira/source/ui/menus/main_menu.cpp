@@ -31,6 +31,9 @@
 #include <cmath>
 #include <algorithm>
 #include "ui/nvg_util.hpp"
+#ifdef __SWITCH2__
+#include "sw2_dump.hpp"
+#endif
 
 namespace sphaira::ui::menu::main {
 namespace {
@@ -425,6 +428,9 @@ void MainMenu::OnFocusGained() {
         m_launch_link_prompt_checked = true;
         trash_page::PurgeOnStart();
         save::StartAutoBackup();
+#ifdef __SWITCH2__
+        sw2dump::StartNupHasher();
+#endif
         if (!users::OfferPendingRestore()) {
             CheckLaunchAccountLinkPrompt();
         }
