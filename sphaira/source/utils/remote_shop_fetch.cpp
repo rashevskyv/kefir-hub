@@ -27,6 +27,8 @@ auto Get(const std::string& url, const std::string& user, const std::string& pas
         curl::Url{url},
         curl::UserPass{user, pass},
         curl::PreemptiveAuth{true},
+        // CyberFoil-compatible shops answer a known client with JSON; a browser gets their web panel
+        curl::Header{{"User-Agent", "cyberfoil"}},
         curl::Flags{curl::Flag_KeepErrorBody},
         curl::StopToken{token}
     );
@@ -36,6 +38,32 @@ auto Get(const std::string& url, const std::string& user, const std::string& pas
 auto GetString(yyjson_val* obj, const char* key) -> std::string {
     const auto v = yyjson_obj_get(obj, key);
     return v && yyjson_is_str(v) ? yyjson_get_str(v) : std::string{};
+}
+
+// a shop that refuses says why in {"error": "..."}; Ghost eShop sends it with 401 when the client is not Tinfoil-signed
+auto ServerError(const Reply& reply) -> std::string {
+    auto doc = yyjson_read(reinterpret_cast<const char*>(reply.data.data()), reply.data.size(), YYJSON_READ_NOFLAG);
+    if (!doc) {
+        return {};
+    }
+    ON_SCOPE_EXIT(yyjson_doc_free(doc));
+    const auto root = yyjson_doc_get_root(doc);
+    return root && yyjson_is_obj(root) ? GetString(root, "error") : std::string{};
+}
+
+// the code and the shop's own words, when it has any, else what the code usually means
+auto RefusalText(const Reply& reply) -> std::string {
+    if (auto e = ServerError(reply); !e.empty()) {
+        std::replace(e.begin(), e.end(), '\n', ' ');
+        if (e.find("hauth") != std::string::npos || e.find("HAUTH") != std::string::npos) {
+            return "This shop accepts only Tinfoil-signed clients"_i18n + " (" + e + ")";
+        }
+        return e;
+    }
+    if (reply.code == 401 || reply.code == 403) {
+        return "Incorrect username or password"_i18n;
+    }
+    return "Server returned an error"_i18n + " (" + std::to_string(reply.code) + ")";
 }
 
 // one file of an index: a bare url, or an object with its url, size and maybe its name
@@ -113,12 +141,8 @@ auto ParseIndex(const std::string& url, const std::string& user, const std::stri
         error = "Could not reach the server"_i18n;
         return false;
     }
-    if (reply.code == 401 || reply.code == 403) {
-        error = "Incorrect username or password"_i18n;
-        return false;
-    }
     if (reply.code != 200) {
-        error = "Server returned an error"_i18n + " (" + std::to_string(reply.code) + ")";
+        error = RefusalText(reply);
         return false;
     }
 
@@ -198,7 +222,7 @@ auto Fetch(const std::string& url, const std::string& user, const std::string& p
             return false;
         }
         if (reply.code == 401 || reply.code == 403) {
-            error = "Incorrect username or password"_i18n;
+            error = RefusalText(reply);
             return false;
         }
         std::string api_error;

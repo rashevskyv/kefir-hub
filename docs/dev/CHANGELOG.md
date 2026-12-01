@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.474 — shops: speak as a CyberFoil client, show the shop's own refusal
+Shop requests (Ownfoil page fallback: AeroFoil sections, Tinfoil index) send User-Agent "cyberfoil", so CyberFoil-compatible shops answer JSON instead of their web panel. A refused connect now shows the shop's {"error"} text (e.g. Ghost eShop "Invalid hauth" → "This shop accepts only Tinfoil-signed clients") instead of the Ownfoil handshake error. Ghost eShop still cannot open: it needs a Tinfoil HAUTH signature from a closed blob that CyberFoil does not publish.
+host tests: quick pass, nro: not built, switch: pending (Ghost eShop shows the hauth message; a plain CyberFoil shop lists files)
+
 ## v0.14.472 — Switch 2: USB 3.0 switch in Settings → Network
 Switch 2 only: row "USB 3.0" in place of "PC Install on connect". It reads and writes the console's own system flag Usb30DeviceEnableFlag (set:sys, no Atmosphère there); Off = the USB port links to a PC at USB 2.0 only; asks to reboot.
 host tests: quick pass, nro: built (Switch 2), switch: 0.14.472 starts; pending (the row shows the real flag, the write is allowed, after a reboot the PC link is USB 2.0: log "[USBDS] speed: 3")

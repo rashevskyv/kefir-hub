@@ -2726,6 +2726,7 @@
   "Could not reach the server": "Не вдалося зв'язатися з сервером",
   "Incorrect username or password": "Невірне ім'я користувача або пароль",
   "Server returned an error": "Сервер повернув помилку",
+  "This shop accepts only Tinfoil-signed clients": "Цей магазин пускає лише клієнтів із підписом Tinfoil",
   "The server rejected the request": "Сервер відхилив запит",
   "Unexpected response from the server": "Неочікувана відповідь від сервера",
   "The shop has no details for this title": "У магазині немає відомостей про цю гру",

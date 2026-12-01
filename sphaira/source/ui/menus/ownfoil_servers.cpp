@@ -183,9 +183,9 @@ void Menu::ConnectTo(const sphaira::ownfoil::Config& config) {
 
         // something answered that is not an Ownfoil server: an AeroFoil shop or an ordinary Tinfoil one is read instead
         std::shared_ptr<const sphaira::shop::Listing> shop_listing;
+        std::string shop_error; // why the shop refused: told instead of the Ownfoil handshake's error
         if (!connect_result.success && connect_result.reached && !connect_result.refused && !connect_result.reached_url.empty()) {
             auto listing = std::make_shared<sphaira::shop::Listing>();
-            std::string shop_error;
             if (sphaira::shop::Fetch(connect_result.reached_url, config.user, config.pass, token, *listing, shop_error)) {
                 shop_listing = std::move(listing);
             } else {
@@ -244,7 +244,7 @@ void Menu::ConnectTo(const sphaira::ownfoil::Config& config) {
         evman::push(evman::CallbackEventData{
             [this, config, connect_result = std::move(connect_result), connected_config = std::move(connected_config),
                 saved_changed, fetched = std::move(fetched), fetch_error = std::move(fetch_error), total, base_url = std::move(base_url),
-                shop_listing = std::move(shop_listing)]() mutable {
+                shop_listing = std::move(shop_listing), shop_error = std::move(shop_error)]() mutable {
                 m_connecting = false;
 
                 if (shop_listing) {
@@ -255,7 +255,7 @@ void Menu::ConnectTo(const sphaira::ownfoil::Config& config) {
                 }
 
                 if (!connect_result.success) {
-                    App::Notify(config.name + ": " + connect_result.error);
+                    App::Notify(config.name + ": " + (shop_error.empty() ? connect_result.error : shop_error));
                     return;
                 }
 

@@ -2729,6 +2729,7 @@
   "Could not reach the server": "Could not reach the server",
   "Incorrect username or password": "Incorrect username or password",
   "Server returned an error": "Server returned an error",
+  "This shop accepts only Tinfoil-signed clients": "This shop accepts only Tinfoil-signed clients",
   "The server rejected the request": "The server rejected the request",
   "Unexpected response from the server": "Unexpected response from the server",
   "The shop has no details for this title": "The shop has no details for this title",
