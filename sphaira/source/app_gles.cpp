@@ -3,11 +3,15 @@
 #include "app.hpp"
 #include "log.hpp"
 
+#include <atomic>
+
 #include <GLES3/gl3.h>
 #define NANOVG_GLES3
 #include "nanovg_gl.h"
 
 namespace sphaira {
+
+extern std::atomic<int> g_loop_stage;
 
 namespace {
 
@@ -76,7 +80,9 @@ void App::GlesBeginFrame() {
 }
 
 void App::GlesEndFrame() {
+    g_loop_stage = 4;
     eglSwapBuffers(egl_display, egl_surface);
+    g_loop_stage = 3;
 }
 
 void App::GlesExit() {
