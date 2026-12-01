@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.476 — Switch 2: no exit lock, as the Homebrew Launcher
+The Hub no longer calls appletLockExit/appletUnlockExit on Switch 2 (Switch 1 unchanged), to find out if the lock hung the console when the host game was closed from HOME after the Hub had started a program. host tests: not run | nro: built (Switch2) | switch: pending — start Hub from the launcher, start a program, go HOME, close the host game.
+
 ## v0.14.475 — Switch 2: NUP hash cache and .nup on the MTP Games drive
 A badge hashes every game in the background (only while MTP and its Games drive are on) into /config/kefir/nup; the Merged folder then lists <game>.nup built from the cache, without reading the game first. NUP dump writes the same cache. Host tests: pass; nro: built (both consoles); switch: pending (upload failed, console off).
 

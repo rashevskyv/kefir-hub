@@ -161,8 +161,12 @@ void userAppInit(void) {
     const auto socket_config = is_application ? socket_config_application : socket_config_applet;
 
     Result rc;
+#ifndef __SWITCH2__
+    // Switch 2: no exit lock, as the Homebrew Launcher: a program started from the Hub, or the game that hosts the Hub,
+    // must close freely (the console hung when the host game was closed from HOME).
     if (R_FAILED(rc = appletLockExit()))
         diagAbortWithResult(rc);
+#endif
     if (R_FAILED(rc = socketInitialize(&socket_config)))
         diagAbortWithResult(rc);
     if (R_FAILED(rc = plInitialize(PlServiceType_User)))
@@ -224,7 +228,9 @@ void userAppExit(void) {
 
     sphaira::App::SetBoostMode(false);
     svcSleepThread(50'000'000);
+#ifndef __SWITCH2__
     appletUnlockExit();
+#endif
 }
 
 } // extern "C"
