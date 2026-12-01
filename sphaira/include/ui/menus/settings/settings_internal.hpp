@@ -51,5 +51,8 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem>;
 auto BuildMtpStorageItems() -> std::vector<SettingsItem>;
 auto BuildFtpItems() -> std::vector<SettingsItem>;
 auto BuildThemeOptionItems() -> std::vector<SettingsItem>;
+#ifdef __SWITCH2__
+auto MakeUsb30DeviceItem() -> SettingsItem; // settings_kefir.cpp
+#endif
 
 } // namespace sphaira::ui::menu::settings

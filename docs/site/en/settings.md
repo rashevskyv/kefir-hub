@@ -157,6 +157,12 @@ Servers that let a PC reach the console. Details: [Share files with a PC](sharin
 - web server only: the browser sends one file in 1 MB parts over several connections at once (can be faster over Wi-Fi); [[Off]] = one connection, as before; takes effect on the next upload; a game installed directly from the browser uses the same connections: its parts are read in order while they arrive
 -->
 
+<!-- draft (v0.14.472): Switch 2 USB 3.0
+- Switch 2 only: row [[USB 3.0]] in [[Settings]] → [[Network]], in place of [[PC Install on connect]] (no game install on Switch 2); a switch, default = the console's own setting (On)
+- it sets the console's own system flag for the USB port (not Atmosphère, which the Switch 2 does not have); Off = the port connects to a PC at USB 2.0 only, for MTP problems with some cables and ports
+- after the change: [[USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?]] with [[Later]] or [[Reboot]]
+-->
+
 ## [[Sources]] {#sources}
 
 Network locations and USB drives you browse and install from. Details: [File browser](file-browser.md).

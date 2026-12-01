@@ -442,6 +442,8 @@ void Menu::BuildCategories() {
                 MakeFolderItem("MTP storages"_i18n, "Configure which folders are visible over MTP and their names."_i18n, BuildMtpStorageItems),
 #ifndef __SWITCH2__
                 MakeBoolItem("PC Install on connect"_i18n, "When a computer is plugged in, look for a USB install app (DBI Backend, ns-usbloader, Goldleaf) for a few seconds and open PC Install (USB) if one answers. Otherwise MTP starts as usual."_i18n, App::GetUsbInstallOnConnect, App::SetUsbInstallOnConnect),
+#else
+                MakeUsb30DeviceItem(),
 #endif
                 MakeBoolItem("Nxlink"_i18n, "Receive .nro files from a PC."_i18n, App::GetNxlinkEnable, App::SetNxlinkEnable),
                 { "Upload connections"_i18n, "Web server: send one file over several connections at once. Auto lets the page pick the number that is fastest, up to 6. Off = one connection. Applies to the next upload."_i18n, [](){

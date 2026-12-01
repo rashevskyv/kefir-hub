@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.472 — Switch 2: USB 3.0 switch in Settings → Network
+Switch 2 only: row "USB 3.0" in place of "PC Install on connect". It reads and writes the console's own system flag Usb30DeviceEnableFlag (set:sys, no Atmosphère there); Off = the USB port links to a PC at USB 2.0 only; asks to reboot.
+host tests: quick pass, nro: built (Switch 2), switch: 0.14.472 starts; pending (the row shows the real flag, the write is allowed, after a reboot the PC link is USB 2.0: log "[USBDS] speed: 3")
+
 ## v0.14.471 — MTP: Switch 2 no longer drops the PC; the Firefox label fits
 MTP is stopped for a Detached USB port only after the link was up once (or when the cable is out): on the Switch 2 the port reads Detached for ~0.5 s after MTP starts, and the Hub took that for an unplugged PC. The tool is called "Firefox" (the "(experimental)" did not fit the tile; the warning before start still says so).
 host tests: quick pass, nro: built (Switch 1 + Switch 2), switch: 0.14.471 starts on the Switch 2; pending (MTP on the Switch 2 at 192.168.0.179; MTP on the OLED still connects; an L-button shortcut saved as "Firefox (experimental)" must be set again)

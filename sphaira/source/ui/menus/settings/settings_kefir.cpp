@@ -12,6 +12,7 @@
 #include "app.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 #include "ui/hold_confirm_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
@@ -137,6 +138,40 @@ auto MakePackageAction(PackageAction action) -> SettingsItem {
     };
 }
 
+#ifdef __SWITCH2__
+// No Atmosphère on Switch 2: its own system flag says whether the USB port may link at USB 3.0.
+auto MakeUsb30DeviceItem() -> SettingsItem {
+    return MakeBoolItem("USB 3.0"_i18n,
+        "Let the USB port connect to a PC at USB 3.0 speed. Off = USB 2.0 only, for MTP problems with some cables and ports. Takes effect after a restart."_i18n,
+        [](){
+            bool on = true;
+            if (R_SUCCEEDED(setsysInitialize())) {
+                setsysGetUsb30DeviceEnableFlag(&on);
+                setsysExit();
+            }
+            return on;
+        },
+        [](bool on){
+            Result rc = setsysInitialize();
+            if (R_SUCCEEDED(rc)) {
+                rc = setsysSetUsb30DeviceEnableFlag(on);
+                setsysExit();
+            }
+            log_write("[USB] usb30 device flag -> %d: 0x%X\n", on ? 1 : 0, rc);
+            if (R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Failed to apply Kefir setting"_i18n);
+                return;
+            }
+            App::Push<OptionBox>(
+                "USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?"_i18n,
+                "Later"_i18n, "Reboot"_i18n, 0, [](auto op_index){
+                    if (op_index && *op_index == 1) {
+                        detail::RebootAfterSetting();
+                    }
+                });
+        });
+}
+#endif
 
 namespace {
 
