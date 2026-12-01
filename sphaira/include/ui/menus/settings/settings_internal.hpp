@@ -53,6 +53,7 @@ auto BuildFtpItems() -> std::vector<SettingsItem>;
 auto BuildThemeOptionItems() -> std::vector<SettingsItem>;
 #ifdef __SWITCH2__
 auto MakeUsb30DeviceItem() -> SettingsItem; // settings_kefir.cpp
+auto Usb30DeviceEnabled() -> bool; // the console's own flag (set:sys); the status bar shows it too
 #endif
 
 } // namespace sphaira::ui::menu::settings

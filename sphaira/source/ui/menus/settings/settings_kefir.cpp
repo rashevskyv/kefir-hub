@@ -140,17 +140,19 @@ auto MakePackageAction(PackageAction action) -> SettingsItem {
 
 #ifdef __SWITCH2__
 // No Atmosphère on Switch 2: its own system flag says whether the USB port may link at USB 3.0.
+auto Usb30DeviceEnabled() -> bool {
+    bool on = true;
+    if (R_SUCCEEDED(setsysInitialize())) {
+        setsysGetUsb30DeviceEnableFlag(&on);
+        setsysExit();
+    }
+    return on;
+}
+
 auto MakeUsb30DeviceItem() -> SettingsItem {
     return MakeBoolItem("USB 3.0"_i18n,
         "Let the USB port connect to a PC at USB 3.0 speed. Off = USB 2.0 only, for MTP problems with some cables and ports. Takes effect after a restart."_i18n,
-        [](){
-            bool on = true;
-            if (R_SUCCEEDED(setsysInitialize())) {
-                setsysGetUsb30DeviceEnableFlag(&on);
-                setsysExit();
-            }
-            return on;
-        },
+        Usb30DeviceEnabled,
         [](bool on){
             Result rc = setsysInitialize();
             if (R_SUCCEEDED(rc)) {

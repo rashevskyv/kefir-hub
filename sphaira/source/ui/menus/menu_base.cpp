@@ -8,6 +8,7 @@
 #include "web.hpp"
 #include "hats_version.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
+#include "ui/menus/settings/settings_internal.hpp"
 #include "ui/menus/menu_base.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
@@ -120,7 +121,11 @@ auto MenuBase::GetPolledData(bool force_refresh) -> PolledData {
         static bool s_cached_usb3_enabled = false;
         static bool s_usb3_loaded = false;
         if (!s_usb3_loaded || force_refresh) {
+#ifdef __SWITCH2__ // no Atmosphère: the same flag as the USB 3.0 row in Settings → Network
+            s_cached_usb3_enabled = settings::Usb30DeviceEnabled();
+#else
             s_cached_usb3_enabled = !settings::detail::IniValueEquals("/atmosphere/config/system_settings.ini", "usb", "usb30_force_enabled", "u8!0x0");
+#endif
             s_usb3_loaded = true;
         }
         data.usb3_enabled = s_cached_usb3_enabled;
