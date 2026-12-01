@@ -52,8 +52,7 @@ static void LoopWatch() {
         still = (beat == last) ? still + 1 : 0;
         last = beat;
         if (still >= 2 && still <= 60) {
-            log_write("[watch] main thread stands still %d.%d s in %s
-", still / 2, (still % 2) * 5, names[g_loop_stage.load()]);
+            log_write("[watch] main thread stands still %d.%d s in %s\n", still / 2, (still % 2) * 5, names[g_loop_stage.load()]);
         }
     }
 }
