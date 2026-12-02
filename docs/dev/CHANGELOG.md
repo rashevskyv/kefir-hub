@@ -2,8 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.486 — web server: saves: paths are refused while "Saves in web server" is Off
+The saves: device stays mounted for FTP, so web_fs OpenFs now sends a saves: path to the card fs (which rejects it) when the web option is Off.
+host tests: pass (quick) | nro: built (Switch 1) | switch: pending (web option Off + FTP Show Saves On: a direct saves:/ URL in the web manager fails)
+
 ## v0.14.485 — FTP and web server: saves section (Switch 1)
-New devoptab device "saves:" (saves:/<game>/<type>/<files>, same tree as the MTP Saves drive): read, write, replace, rename, delete; each closed write is committed; mounts are shared with the MTP proxy (released and retried on conflict). FTP lists `saves` with Network → FTP → Show Saves; the web file manager lists Saves with Network → Saves in web server (both default Off). Web delete falls back to DeleteDirectory for stdio folders. The version bump and the CMakeLists source line landed in 4a8cfa83 (a concurrent commit on the shared index).
+New devoptab device "saves:" (saves:/<game>/<type>/<files>, same tree as the MTP Saves drive): read, write, replace, rename, delete; each closed write is committed; mounts are shared with the MTP proxy (released and retried on conflict). FTP lists `saves` with Network → FTP → Show Saves; the web file manager lists Saves with Network → Saves in web server (both default Off). Web delete falls back to DeleteDirectory for stdio folders.
 host tests: pass (test_save_tree_path) | nro: built (Switch 1) | switch: pending (FTP/web list, upload/replace/delete/rename in a save, commit seen in game, MTP connected at the same time, FTP restart on toggle)
 
 ## v0.14.484 — Switch 2: NUP tab gets options (layout, sort, search, default launcher, delete); the fit pill no longer covers RM/SR

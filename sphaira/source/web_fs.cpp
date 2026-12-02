@@ -101,9 +101,11 @@ auto SourceNameFor(const std::string& root) -> std::string {
 }
 
 // a devoptab prefix ("ums0:/…") names a mounted source and is served through
-// stdio; everything else is a plain microSD path.
+// stdio; everything else is a plain microSD path. "saves:" stays mounted for
+// FTP, so with the web option off it goes to the card, which rejects the path.
 auto OpenFs(std::string_view path) -> std::unique_ptr<fs::Fs> {
-    if (path.find(':') != std::string_view::npos) {
+    const bool saves_off = path.starts_with("saves:") && !App::GetWebShowSaves();
+    if (!saves_off && path.find(':') != std::string_view::npos) {
         return std::make_unique<fs::FsStdio>();
     }
     return std::make_unique<fs::FsNativeSd>();
