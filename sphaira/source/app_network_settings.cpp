@@ -82,6 +82,14 @@ auto App::GetFtpAnon() -> bool {
     return g_app->m_ftp_anon.Get();
 }
 
+auto App::GetFtpShowSaves() -> bool {
+    return g_app->m_ftp_show_saves.Get();
+}
+
+auto App::GetWebShowSaves() -> bool {
+    return g_app->m_web_show_saves.Get();
+}
+
 auto App::GetFtpUser() -> std::string {
     return g_app->m_ftp_user.Get();
 }
@@ -181,6 +189,19 @@ void App::SetFtpAnon(bool enable) {
         g_app->m_ftp_anon.Set(enable);
         RestartFtpIfRunning();
     }
+}
+
+// the FTP root device list is built once per server start.
+void App::SetFtpShowSaves(bool enable) {
+    if (App::GetFtpShowSaves() != enable) {
+        g_app->m_ftp_show_saves.Set(enable);
+        RestartFtpIfRunning();
+    }
+}
+
+// the web root list is built per request, so no restart.
+void App::SetWebShowSaves(bool enable) {
+    g_app->m_web_show_saves.Set(enable);
 }
 
 void App::SetFtpUser(std::string value) {

@@ -142,10 +142,13 @@ All of them are explained on the [Saves](saves.md) page.
 
 Servers that let a PC reach the console. Details: [Share files with a PC](sharing.md).
 
+<!-- draft (v0.14.485): [[Network]] has a new option [[Saves in web server]] (default Off, Switch 1); [[FTP settings]] has a new option [[Show Saves]] (default Off, Switch 1). Details: sharing.md#ftp-settings and sharing.md#web-page -->
+
 | Option | What it does | Default |
 |---|---|---|
 | [[FTP]] | Runs the FTP server in the background. | Off |
 | [[FTP settings]] | Sub-page: [[Anonymous (no login)]] (default On), [[Username]], [[Password]], [[Port]] (default 5000). See [Sharing](sharing.md). | |
+
 | [[MTP]] | Runs the MTP server (USB cable to a PC) in the background. Turning it on turns [[USB storage]] off, because both need the USB port. | On |
 | [[MTP storages]] | Sub-page: which drives the PC sees over MTP, their names, the game dump format and extra folders. See [Sharing](sharing.md). | |
 | [[PC Install on connect]] | When a computer is plugged in, Kefir Hub first asks for a USB install app (DBI Backend, ns-usbloader, Goldleaf) for a few seconds and opens [[PC Install (USB)]] if one answers. Otherwise MTP starts as before. See [PC Install over USB](install/usb.md#auto-open). | On |

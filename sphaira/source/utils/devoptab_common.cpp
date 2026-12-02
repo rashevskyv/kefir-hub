@@ -316,7 +316,8 @@ void UmountAllNeworkDevices() {
     SCOPED_RWLOCK(&g_rwlock, true);
 
     for (auto& entry : g_entries) {
-        if (!entry) {
+        // "keep" devices (saves:) belong to the FTP / web servers, not the browser.
+        if (!entry || entry->device.config.extra.contains("keep")) {
             continue;
         }
 

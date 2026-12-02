@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.484)
+set(sphaira_VERSION 0.14.485)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -427,6 +427,7 @@ add_executable(sphaira
     source/utils/devoptab_mtp_usb.cpp
     source/utils/devoptab_mtp_proto.cpp
     source/utils/devoptab_mtp_ops.cpp
+    source/utils/devoptab_saves.cpp
     source/utils/ownfoil.cpp
     source/utils/ownfoil_discovery.cpp
     source/utils/ownfoil_api.cpp

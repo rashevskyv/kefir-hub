@@ -47,6 +47,9 @@ void CancelTransfer();
 // the MTP "Saves" storage keeps the saves a PC browsed mounted, and a mounted save cannot be
 // opened again for a restore. Closes those mounts; false if the PC has one of them open right now.
 // (MTP itself keeps running; true as well when MTP or that storage is off.)
+// also false while FTP or the web server has a save open (the "saves:" device).
 bool ReleaseSaveMounts();
+// the MTP part of the above only, for the "saves:" device itself.
+bool ReleaseMtpSaveMounts();
 
 } // namespace sphaira::haze

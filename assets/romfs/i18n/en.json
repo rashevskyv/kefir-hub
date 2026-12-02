@@ -4462,5 +4462,9 @@
   "update %s: update Kefir Hub": "update %s: update Kefir Hub",
   "Checking SHA-256": "Checking SHA-256",
   "Homebrew for Switch 2 from brewstore and IZ2S Cheese.": "Homebrew for Switch 2 from brewstore and IZ2S Cheese.",
-  "Games cannot be installed on Switch 2.": "Games cannot be installed on Switch 2."
+  "Games cannot be installed on Switch 2.": "Games cannot be installed on Switch 2.",
+  "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.",
+  "Saves in web server": "Saves in web server",
+  "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.",
+  "A save file was not written": "A save file was not written"
 }

@@ -437,6 +437,9 @@ void Menu::BuildCategories() {
             {
                 MakeBoolItem("FTP"_i18n, "Run the FTP server in the background."_i18n, App::GetFtpEnable, App::SetFtpEnable),
                 MakeBoolItem("Web server"_i18n, "Run the web server in the background, like FTP: open the console's address in a browser to send or download files. Off = it runs only while its window is open."_i18n, App::GetWebBackground, App::SetWebBackground),
+#ifndef __SWITCH2__
+                MakeBoolItem("Saves in web server"_i18n, "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once."_i18n, App::GetWebShowSaves, App::SetWebShowSaves),
+#endif
                 MakeFolderItem("FTP settings"_i18n, "Login, anonymous access and port."_i18n, BuildFtpItems),
                 MakeBoolItem("MTP"_i18n, "Run the MTP server in the background. Shares the USB port with USB storage, so turning this on turns USB storage off."_i18n, App::GetMtpEnable, App::SetMtpEnable),
                 MakeFolderItem("MTP storages"_i18n, "Configure which folders are visible over MTP and their names."_i18n, BuildMtpStorageItems),

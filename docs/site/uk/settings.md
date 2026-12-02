@@ -151,6 +151,8 @@ Kefir Hub перевіряє наявність нової версії один
 
 Сервери, через які комп'ютер бачить консоль. Докладно: [Обмін файлами з ПК](sharing.md).
 
+<!-- draft (v0.14.485): [[Network]] has a new option [[Saves in web server]] (default Off, Switch 1); [[FTP settings]] has a new option [[Show Saves]] (default Off, Switch 1). Details: sharing.md#ftp-settings and sharing.md#web-page -->
+
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[FTP]] | Запускає FTP-сервер у фоні. | Вимк. |

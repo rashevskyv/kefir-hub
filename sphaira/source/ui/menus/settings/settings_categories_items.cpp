@@ -199,6 +199,9 @@ auto BuildFtpItems() -> std::vector<SettingsItem> {
     std::vector<SettingsItem> items;
 
     items.emplace_back(MakeBoolItem("Anonymous (no login)"_i18n, "Allow connecting without a username or password."_i18n, App::GetFtpAnon, App::SetFtpAnon));
+#ifndef __SWITCH2__
+    items.emplace_back(MakeBoolItem("Show Saves"_i18n, "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once."_i18n, App::GetFtpShowSaves, App::SetFtpShowSaves));
+#endif
 
     items.emplace_back(SettingsItem{
         "Username"_i18n,

@@ -13,6 +13,7 @@
 #include "ui/menus/save/save_paths.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/progress_box.hpp"
+#include "utils/devoptab_saves.hpp"
 #include <usbhsfs.h>
 
 #include <algorithm>
@@ -428,9 +429,13 @@ std::shared_ptr<::haze::FileSystemProxyImpl> MakeFsSaveProxy(const char* name, c
     return std::make_shared<FsSaveProxy>(name, display_name);
 }
 
-bool ReleaseSaveMounts() {
+bool ReleaseMtpSaveMounts() {
     SCOPED_MUTEX(&g_save_proxy_mutex);
     return !g_save_proxy || g_save_proxy->ReleaseMounts();
+}
+
+bool ReleaseSaveMounts() {
+    return !devoptab::saves::IsBusy() && ReleaseMtpSaveMounts();
 }
 
 } // namespace sphaira::haze

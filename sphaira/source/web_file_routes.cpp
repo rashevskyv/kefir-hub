@@ -435,7 +435,8 @@ void HandleDelete(Socket sock, const std::string& query) {
     auto& sd = *sdp;
     if (sd.DirExists(path)) {
         log_write("Web UI deleting directory recursively: %s\n", path.c_str());
-        if (R_FAILED(sd.DeleteDirectoryRecursively(path))) {
+        // stdio has no recursive delete; on saves:/ a plain rmdir is recursive.
+        if (R_FAILED(sd.DeleteDirectoryRecursively(path)) && R_FAILED(sd.DeleteDirectory(path))) {
             SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not delete folder recursively");
             return;
         }

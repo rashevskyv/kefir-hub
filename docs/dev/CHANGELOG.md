@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.485 — FTP and web server: saves section (Switch 1)
+New devoptab device "saves:" (saves:/<game>/<type>/<files>, same tree as the MTP Saves drive): read, write, replace, rename, delete; each closed write is committed; mounts are shared with the MTP proxy (released and retried on conflict). FTP lists `saves` with Network → FTP → Show Saves; the web file manager lists Saves with Network → Saves in web server (both default Off). Web delete falls back to DeleteDirectory for stdio folders. The version bump and the CMakeLists source line landed in 4a8cfa83 (a concurrent commit on the shared index).
+host tests: pass (test_save_tree_path) | nro: built (Switch 1) | switch: pending (FTP/web list, upload/replace/delete/rename in a save, commit seen in game, MTP connected at the same time, FTP restart on toggle)
+
 ## v0.14.484 — Switch 2: NUP tab gets options (layout, sort, search, default launcher, delete); the fit pill no longer covers RM/SR
 START opens the options as in installed games: List/Icon/Grid/HB Menu layouts, sort by name/size/fit and order, search, a default launcher (Ask / N Launcher / NX2 BreRun; A uses it, Y always asks), delete (the NUP and every part of a split one, nup_launch::SameDump). In the List row RM/SR stand left of the Fits pill.
 host tests: pass (test_nup_launch 31) | nro: built (Switch2) | switch: pending (layouts under the tab row, delete of a split NUP, default launcher)

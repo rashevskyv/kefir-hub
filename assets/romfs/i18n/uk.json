@@ -4461,5 +4461,9 @@
   "Linked to another account: unlink it first": "Прив'язано до іншого акаунта: спершу відв'яжіть",
   "Nextendo (link status cannot be read now)": "Nextendo (стан прив'язки зараз не прочитати)",
   "Link status cannot be read": "Стан прив'язки не прочитати",
-  "update %s: update Kefir Hub": "оновлення %s: оновіть Kefir Hub"
+  "update %s: update Kefir Hub": "оновлення %s: оновіть Kefir Hub",
+  "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Показати папку saves з розшифрованими збереженнями ігор. Копіюйте файли збережень на ПК і назад; кожна зміна одразу зберігається на консолі.",
+  "Saves in web server": "Збереження у вебсервері",
+  "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Показати розділ Saves у файловому менеджері вебсервера з розшифрованими збереженнями ігор. Завантажуйте, вивантажуйте, замінюйте й видаляйте файли збережень; кожна зміна одразу зберігається на консолі.",
+  "A save file was not written": "Файл збереження не записано"
 }

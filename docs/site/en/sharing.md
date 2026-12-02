@@ -58,6 +58,15 @@ and **sd** (the microSD card) to choose from.
 
 The page is in English only.
 
+<!-- draft (v0.14.485): Saves section on the web page (Switch 1)
+- new option [[Saves in web server]] in [[Settings]] → [[Network]], default Off
+- On: the start page lists a source `Saves` (Game saves) next to `sd`; inside it game → save type → files, as on the MTP `Saves` drive
+- inside a save: download, upload, replace and delete files and folders; each change is saved on the console at once; the game and save-type folders cannot be changed
+- the option takes effect on the next page load, no restart
+- with the option on (and no shared folder), the page opens on the source list instead of the microSD card
+- back up the save first (see [Saves](saves.md))
+-->
+
 ### Screenshots and videos {#album}
 
 Click **Screenshots** on the page. The page **Kefir Hub Album** shows the console's album: `/Nintendo/Album` on
@@ -120,6 +129,18 @@ System storage (NAND) is not shown over FTP.
 To require a login, set [[Username]] and [[Password]], then turn [[Anonymous (no login)]] off. If both are empty,
 the server still lets anyone in, so you cannot lock yourself out. Each change restarts a running server; connect the
 FTP program again.
+
+<!-- draft (v0.14.485): saves folder over FTP (Switch 1)
+- new option [[Show Saves]] on the [[FTP settings]] page, default Off
+- On: the FTP root lists a folder `saves` next to `sdmc`; inside it one folder per game, then one folder per save type (same names as the MTP `Saves` drive), then the save files
+- inside a save: read, upload, replace, rename and delete files and folders; each change is saved on the console at once; the game and save-type folders cannot be changed
+- a rename or move works only inside one save
+- changing the option restarts a running FTP server; connect the FTP program again
+- the game list is read again each time the `saves` folder itself is opened
+- a save file larger than the save's journal fails while it is written (same limit as MTP)
+- when a save file cannot be written, the console shows [[A save file was not written]]
+- back up the save first (see [Saves](saves.md))
+-->
 
 ## Connect over MTP {#mtp}
 

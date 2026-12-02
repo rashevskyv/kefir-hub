@@ -8,6 +8,7 @@
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/dbi_menu.hpp"
 #include "ui/menus/install_stream_menu_base.hpp"
+#include "utils/devoptab_saves.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -95,7 +96,27 @@ void UpdateFtpVisibleDevices() {
     for (const auto& m : g_ftp_mounts) {
         visible.push_back(m.name.c_str());
     }
+#ifndef __SWITCH2__
+    if (App::GetFtpShowSaves()) {
+        visible.push_back("saves");
+    }
+#endif
     vfs_nx_set_visible_devices(visible.data(), visible.size());
+}
+
+// the "saves:" devoptab device as a root folder. stdio type: ftpsrv calls plain
+// open/read/stat on it (newlib -> devoptab), unlike the fsdev-backed FS type.
+void MountSavesDevice() {
+#ifndef __SWITCH2__
+    if (!App::GetFtpShowSaves()) {
+        return;
+    }
+    if (!devoptab::saves::Mount()) {
+        log_write("[FTP] cannot mount saves\n");
+        return;
+    }
+    vfs_nx_add_device("saves", VFS_TYPE_STDIO);
+#endif
 }
 
 // adds the mounted folder as its own root device. must run *after* vfs_nx_init:
@@ -311,6 +332,7 @@ bool Init() {
 #endif
 
     MountFolderDevices();
+    MountSavesDevice();
 
     for (const auto& a : THREAD_ATTEMPTS) {
         Result rc = threadCreate(&g_thread, loop, nullptr, nullptr, 1024*16, a.prio, a.core);
@@ -430,7 +452,7 @@ auto MakeMountName(const std::string& clean, const std::vector<Mount>& taken) ->
 
     // a device name that collides with a built-in would shadow it in the root
     // listing (or be shadowed by it, depending on lookup order).
-    if (name == "sd" || name == "sdmc" || name == "install") {
+    if (name == "sd" || name == "sdmc" || name == "install" || name == "saves") {
         name += "_folder";
     }
 

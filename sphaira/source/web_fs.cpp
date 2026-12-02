@@ -3,6 +3,7 @@
 #include "app.hpp"
 #include "location.hpp"
 #include "path_util.hpp"
+#include "utils/devoptab_saves.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -63,6 +64,12 @@ auto GetRootSources() -> std::vector<RootSource> {
     for (const auto& e : location::GetMtpHostDevices(false)) {
         out.push_back({e.mount + "/", e.name, "MTP device"});
     }
+
+#ifndef __SWITCH2__
+    if (App::GetWebShowSaves() && devoptab::saves::Mount()) {
+        out.push_back({devoptab::saves::MOUNT, "Saves", "Game saves"});
+    }
+#endif
 
     out.push_back({"/", "sd", "microSD Card"});
     return out;

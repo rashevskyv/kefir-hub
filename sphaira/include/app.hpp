@@ -159,6 +159,8 @@ public:
     static auto GetFtpEnable() -> bool;
     static auto GetWebBackground() -> bool;
     static auto GetFtpAnon() -> bool;
+    static auto GetFtpShowSaves() -> bool;
+    static auto GetWebShowSaves() -> bool;
     static auto GetFtpUser() -> std::string;
     static auto GetFtpPass() -> std::string;
     static auto GetFtpPort() -> long;
@@ -264,6 +266,8 @@ public:
     static void SetFtpEnable(bool enable);
     static void SetWebBackground(bool enable);
     static void SetFtpAnon(bool enable);
+    static void SetFtpShowSaves(bool enable);
+    static void SetWebShowSaves(bool enable);
     static void SetFtpUser(std::string value);
     static void SetFtpPass(std::string value);
     static void SetFtpPort(long port);
@@ -492,6 +496,9 @@ public:
     option::OptionBool m_ftp_enabled{INI_SECTION, "ftp_enabled", true};
     option::OptionBool m_web_background{INI_SECTION, "web_background", false};
     option::OptionBool m_ftp_anon{INI_SECTION, "ftp_anon", true};
+    // a writable "saves" folder over the network; off by default (FTP is anonymous by default).
+    option::OptionBool m_ftp_show_saves{INI_SECTION, "ftp_show_saves", false};
+    option::OptionBool m_web_show_saves{INI_SECTION, "web_show_saves", false};
     option::OptionString m_ftp_user{INI_SECTION, "ftp_user", ""};
     option::OptionString m_ftp_pass{INI_SECTION, "ftp_pass", ""};
     option::OptionLong m_ftp_port{INI_SECTION, "ftp_port", 5000};
