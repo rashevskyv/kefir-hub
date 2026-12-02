@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.478 — Switch 2: exit hang gone (bisect build)
+On Switch 2 the Hub skips: CPU boost, usb:hs host stack, haze/MTP at boot, FTP/nxlink/HDD servers, NTP and server-IP refresh, update check; nifm:u only; the exit lock is back. The console no longer hangs when the host game is closed (user-verified). Cause is one of the skipped items: re-enable them one by one. host tests: not run | nro: built (Switch2) | switch: verified (no hang)
+
 ## v0.14.477 — Switch 2: watcher for the main thread (hang hunt)
 A watcher thread logs `[watch] main thread stands still ... in <stage>` (appletMainLoop, poll, update, draw, swap) when the main loop stops for 1 s or more. Switch 2 only. host tests: not run | nro: built (Switch2) | switch: pending — start the Hub, close the host game from HOME, read /config/kefir/log.txt.
 

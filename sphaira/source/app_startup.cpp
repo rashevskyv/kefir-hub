@@ -495,7 +495,12 @@ App::App(const char* argv0) {
     // before MTP and FTP start: the MTP Games readme says when the keys are bad.
     keys_dump::CheckAtStartup();
 
+#ifdef __SWITCH2__
+    // hang hunt v0.14.478: no FTP, nxlink, USB host or NTP at boot on Switch 2 (see CHANGELOG)
+    if (false) {
+#else
     if (App::GetFtpEnable()) {
+#endif
         ftpsrv::Init();
         // enables background install for files dropped into the FTP "install" folder.
         ui::menu::stream::BackgroundInstaller::RegisterMtpCallbacks();
@@ -503,7 +508,11 @@ App::App(const char* argv0) {
 
     mark("ftp");
 
+#ifdef __SWITCH2__
+    if (false) {
+#else
     if (App::GetNxlinkEnable()) {
+#endif
         nxlinkInitialize(nxlink_callback);
     }
 
@@ -517,7 +526,11 @@ App::App(const char* argv0) {
 
     mark("nxlink");
 
+#ifdef __SWITCH2__
+    if (false) {
+#else
     if (App::GetHddEnable()) {
+#endif
         usbHsFsInitialize(1);
     }
 
@@ -535,7 +548,9 @@ App::App(const char* argv0) {
     mark("launch versions");
 
     curl::Init();
+#ifndef __SWITCH2__
     nextendo::RefreshServerIpsAsync(); // only while Nextendo is active, once a day
+#endif
 
 #ifdef USE_NVJPG
     // this has to be init before deko3d.
@@ -695,7 +710,9 @@ App::App(const char* argv0) {
     mark("default image");
 
     // background clock sync & forwarder check: start after graphics initialization
+#ifndef __SWITCH2__
     ntp::Start();
+#endif
     forwarder_auto::StartCheck();
 
     App::Push<ui::menu::main::MainMenu>();

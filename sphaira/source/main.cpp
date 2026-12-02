@@ -161,12 +161,9 @@ void userAppInit(void) {
     const auto socket_config = is_application ? socket_config_application : socket_config_applet;
 
     Result rc;
-#ifndef __SWITCH2__
-    // Switch 2: no exit lock, as the Homebrew Launcher: a program started from the Hub, or the game that hosts the Hub,
-    // must close freely (the console hung when the host game was closed from HOME).
+    // the Switch 2 hbmenu holds the exit lock too (checked in its source), so it is back.
     if (R_FAILED(rc = appletLockExit()))
         diagAbortWithResult(rc);
-#endif
     if (R_FAILED(rc = socketInitialize(&socket_config)))
         diagAbortWithResult(rc);
     if (R_FAILED(rc = plInitialize(PlServiceType_User)))
@@ -177,7 +174,11 @@ void userAppInit(void) {
     // the network is started offline (see net::TryConnect). it is not granted
     // everywhere sphaira runs, so nifm:u stays the fallback -- every other nifm
     // call we make is available on both.
+#ifdef __SWITCH2__
+    if (true) { // hang hunt: nifm:u only, as hbmenu
+#else
     if (R_FAILED(nifmInitialize(NifmServiceType_Admin))) {
+#endif
         if (R_FAILED(rc = nifmInitialize(NifmServiceType_User)))
             diagAbortWithResult(rc);
     }
@@ -228,9 +229,7 @@ void userAppExit(void) {
 
     sphaira::App::SetBoostMode(false);
     svcSleepThread(50'000'000);
-#ifndef __SWITCH2__
     appletUnlockExit();
-#endif
 }
 
 } // extern "C"

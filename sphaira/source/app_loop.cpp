@@ -95,11 +95,20 @@ void App::Loop() {
             // first USB poll asks the PC for an install app (the cable may have
             // been in before Kefir Hub was started) and starts MTP only when no
             // app answers.
+#ifdef __SWITCH2__
+            (void)charger; // hang hunt v0.14.478: no USB at boot on Switch 2
+            if (false) {
+#else
             if (App::GetMtpEnable() && charger == PsmChargerType_LowPower && !App::GetUsbInstallOnConnect()) {
+#endif
                 haze::Init();
                 ui::menu::stream::BackgroundInstaller::RegisterMtpCallbacks();
             }
+#ifdef __SWITCH2__
+            if (false) {
+#else
             if (!haze::IsRunning() && !usbHsFsGetStatusChangeUserEvent()) {
+#endif
                 if (App::GetWriteProtect()) {
                     usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
                 }
