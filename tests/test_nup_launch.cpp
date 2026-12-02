@@ -58,6 +58,15 @@ int main() {
     CHECK(SkipFolder(".nxbrerun"));
     CHECK(!SkipFolder("Switch1"));
 
+    CHECK(DisplayName("/nx2-flow/games/Splatoon Raiders [0400380020056000][v65536].nup") == "Splatoon Raiders");
+    CHECK(DisplayName("/Games/[0400380020056000].nup") == "[0400380020056000]");
+
+    CHECK(NLauncherArgs("/nx2-flow/games/A b.nup", "/switch/n-launcher.nro") ==
+          "\"sdmc:/nx2-flow/games/A b.nup\" \"menu=sdmc:/switch/n-launcher.nro\"");
+    CHECK(NLauncherArgs("/Games/a\"b.nup", "/x.nro").empty());
+    CHECK(NLauncherGamesFolder("language=en\r\ngames=/nx2-flow/games\r\n") == "/nx2-flow/games");
+    CHECK(NLauncherGamesFolder("games=\nlanguage=en").empty());
+
     std::printf("test_nup_launch: %d checks passed\n", g_checks);
     return 0;
 }

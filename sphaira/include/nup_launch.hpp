@@ -9,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace sphaira::nup_launch {
 
@@ -62,6 +63,11 @@ inline std::string DisplayName(std::string_view path) {
          detail::PartSuffix(name.substr(dot + 1)); dot = name.find_last_of('.')) {
         name = name.substr(0, dot);
     }
+    // "Splatoon Raiders [0400380020056000][v65536]": the id and version tags are shown on their own
+    while (name.ends_with(']') && name.find_last_of('[') != std::string_view::npos && name.find_last_of('[') > 0) {
+        name = name.substr(0, name.find_last_of('['));
+        while (name.ends_with(' ')) name.remove_suffix(1);
+    }
     if (name.empty() || detail::AllDigits(name)) {
         const auto up = parent.find_last_of('/');
         const auto folder = up == std::string_view::npos ? parent : parent.substr(up + 1);
@@ -81,6 +87,43 @@ inline std::string LaunchArg(std::string_view sd_path) {
         out += HEX[c & 15];
     }
     return out;
+}
+
+// N Launcher (github.com/davidkalil10/n-launcher). It decompresses a NUP's code into its own cache first,
+// then hands off to its game loader; the Hub can open N Launcher, or hand off to that loader directly once
+// N Launcher has installed it (gui_switch.cpp install_runtime).
+inline constexpr const char* NLAUNCHER_PATHS[]{
+    "/switch/n-launcher.nro", "/switch/n-launcher/n-launcher.nro",
+};
+inline constexpr const char* NLAUNCHER_LOADER = "/switch/n-launcher/.runtime/n-launcher-game.nro";
+inline constexpr const char* NLAUNCHER_CFG = "/switch/n-launcher/menu.cfg";
+
+// the loader's arguments after argv[0], as N Launcher builds them (profile.cpp launch_arguments): the
+// quoted NUP and menu=<the NRO to return to>. Empty when a path cannot be quoted.
+inline std::string NLauncherArgs(std::string_view nup, std::string_view menu) {
+    std::string out;
+    for (auto [prefix, s] : {std::pair{"", nup}, std::pair{"menu=", menu}}) {
+        if (s.empty() || s.find_first_of("\"\r\n") != std::string_view::npos) return {};
+        out += out.empty() ? "\"" : " \"";
+        out += prefix;
+        out += s.starts_with("sdmc:") ? "" : "sdmc:";
+        out += s;
+        out += '"';
+    }
+    return out;
+}
+
+// "games=/nx2-flow/games" from N Launcher's menu.cfg: its NUP folder, scanned too
+inline std::string NLauncherGamesFolder(std::string_view cfg) {
+    while (!cfg.empty()) {
+        const auto end = cfg.find('\n');
+        auto line = cfg.substr(0, end);
+        while (line.ends_with('\r')) line.remove_suffix(1);
+        if (line.starts_with("games=") && line.size() > 6) return std::string{line.substr(6)};
+        if (end == std::string_view::npos) break;
+        cfg.remove_prefix(end + 1);
+    }
+    return {};
 }
 
 } // namespace sphaira::nup_launch

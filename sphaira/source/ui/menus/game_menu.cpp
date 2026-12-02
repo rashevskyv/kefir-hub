@@ -405,7 +405,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         char title_id[33];
         std::snprintf(title_id, sizeof(title_id), "%016lX", e.app_id);
         DrawHbMenuHeader(vg, theme, e.image, e.GetName(), e.GetAuthor(), title_id, e.GetAuthor());
-        const Vec4 header_cover{80.f, 120.f, 200.f, 200.f};
+        const Vec4 header_cover{80.f, 120.f + HeaderShift(), 200.f, 200.f};
         if (e.on_gamecard) {
             DrawGameCardOutline(vg, header_cover);
         }

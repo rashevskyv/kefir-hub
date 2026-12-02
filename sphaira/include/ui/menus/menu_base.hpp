@@ -2,14 +2,32 @@
 
 #include "ui/widget.hpp"
 #include "ui/scrolling_text.hpp"
+#include <functional>
+#include <span>
 #include <string>
+#include <vector>
 
 namespace sphaira::ui::menu {
 
 enum MenuFlag {
     MenuFlag_None = 0,
     MenuFlag_Tab = 1 << 1,
+    // a row of tabs under the header (SetTabBar); the grid layouts move down to make room.
+    MenuFlag_TabBar = 1 << 2,
 };
+
+// the tab row the saves screen and the Switch 2 games screen share
+namespace tab_bar {
+inline constexpr float X = 40.f;
+inline constexpr float W = 1200.f;
+inline constexpr float TOP = 94.f;
+inline constexpr float H = 44.f;
+inline constexpr float GAP = 4.f;
+inline constexpr float BOTTOM = TOP + H;
+void Draw(NVGcontext* vg, Theme* theme, std::span<const std::string> names, s64 selected);
+// the tab under a tap, -1 when the tap is not on the row
+auto Hit(const TouchInfo* touch, size_t count) -> s64;
+} // namespace tab_bar
 
 struct PolledData {
     struct tm tm{};
@@ -103,6 +121,13 @@ struct MenuBase : Widget {
         return m_flags & MenuFlag_Tab;
     }
 
+    auto HasTabBar() const -> bool {
+        return m_flags & MenuFlag_TabBar;
+    }
+
+    // needs MenuFlag_TabBar. L / R and a tap call on_select with the tab to go to.
+    void SetTabBar(std::vector<std::string> names, s64 selected, std::function<void(s64)> on_select);
+
     static auto GetPolledData(bool force_refresh = false) -> PolledData;
 
 private:
@@ -134,6 +159,10 @@ private:
     bool m_show_storage{true};
 
     u32 m_flags{};
+
+    std::vector<std::string> m_tabs{};
+    s64 m_tab{};
+    std::function<void(s64)> m_on_tab{};
 };
 
 } // namespace sphaira::ui::menu

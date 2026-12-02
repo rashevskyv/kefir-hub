@@ -1,0 +1,127 @@
+#include "nup_preview.hpp"
+
+#include <cstdio>
+#include <vector>
+
+static int g_checks = 0;
+
+#define CHECK(expr)                                                           \
+    do {                                                                      \
+        ++g_checks;                                                           \
+        if (!(expr)) {                                                        \
+            std::printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #expr);       \
+            return 1;                                                         \
+        }                                                                     \
+    } while (0)
+
+using namespace sphaira;
+using Bytes = std::vector<uint8_t>;
+
+static void Put(Bytes& b, size_t at, uint64_t v, int n) {
+    for (int i = 0; i < n; i++) b[at + i] = uint8_t(v >> (8 * i));
+}
+
+static Bytes Npdm(uint32_t rm_mib, uint32_t sr_mib) {
+    Bytes h(0x80, 0);
+    std::memcpy(h.data(), "META", 4);
+    Put(h, 16, uint64_t(rm_mib) << 20, 4);
+    Put(h, 20, uint64_t(sr_mib) << 20, 4);
+    return h;
+}
+
+static void Fact(Bytes& meta, unsigned kind, const Bytes& data) {
+    const size_t at = meta.size();
+    meta.resize(at + 8 + data.size());
+    Put(meta, at, kind, 2);
+    Put(meta, at + 4, data.size(), 4);
+    std::memcpy(meta.data() + at + 8, data.data(), data.size());
+}
+
+static Bytes Str(const char* s) {
+    return Bytes(s, s + std::strlen(s));
+}
+
+struct Pack {
+    uint64_t id;
+    uint32_t version;
+    uint8_t kind;
+    Bytes meta;
+};
+
+// header, TOC with only the package table, a data byte, then each package's meta block
+static Bytes Build(const std::vector<Pack>& packs) {
+    const uint64_t toc = 0x80, toc_size = 48 + 64 * packs.size(), data_at = toc + toc_size;
+    Bytes f(data_at + 16, 0);
+    std::memcpy(f.data(), "NUP\1", 4);
+    Put(f, 8, toc, 8);
+    Put(f, 16, toc_size, 8);
+    Put(f, 56, data_at, 8);
+    Put(f, 72, packs.size(), 4);
+    std::memcpy(f.data() + toc, "TOC\1", 4);
+    Put(f, toc + 4, packs.size(), 4);
+    for (size_t i = 0; i < packs.size(); i++) {
+        const size_t p = toc + 48 + 64 * i;
+        Put(f, p, packs[i].id, 8);
+        Put(f, p + 20, packs[i].version, 4);
+        f[p + 24] = packs[i].kind;
+        Put(f, p + 32, f.size(), 8);
+        Put(f, p + 40, packs[i].meta.size(), 4);
+        f.insert(f.end(), packs[i].meta.begin(), packs[i].meta.end());
+    }
+    Put(f, 64, f.size(), 8); // declared size
+    return f;
+}
+
+static nup_preview::ReadFn Reader(const Bytes& f, uint64_t limit) {
+    return [&f, limit](uint64_t at, void* out, size_t n) {
+        if (at > limit || n > limit - at) return false;
+        std::memcpy(out, f.data() + at, n);
+        return true;
+    };
+}
+
+int main() {
+    Bytes base, update;
+    Fact(base, 0, Npdm(64, 0));
+    Fact(base, 4, Str("Splatoon Raiders"));
+    Fact(base, 3, Str("1.0.0"));
+    Fact(update, 0, Npdm(128, 20));
+    Fact(update, 3, Str("1.0.1"));
+    Fact(update, 2, Bytes{0xff, 0xd8, 0xff, 0xe0, 1, 2, 3});
+    // the update is listed first: the order in the file does not matter, the version does
+    const auto f = Build({{0x0400380020056800, 65536, 1, update}, {0x0400380020056000, 0, 0, base}});
+
+    const auto p = nup_preview::Read(Reader(f, f.size()), f.size());
+    CHECK(p.ok);
+    CHECK(p.title_id == 0x0400380020056000);
+    CHECK(p.title == "Splatoon Raiders");     // only the base has one
+    CHECK(p.version == "1.0.1");              // the update's wins
+    CHECK(p.memory.ok && p.memory.rm_mib == 128 && p.memory.sr_mib == 20);
+    CHECK(p.icon_size == 7 && f[p.icon_at] == 0xff);
+
+    // a split NUP: the meta blocks are at the end, past the first part. The header still reads.
+    const auto cut = nup_preview::Read(Reader(f, f.size() - update.size() - base.size()), f.size());
+    CHECK(cut.ok && cut.title.empty() && !cut.memory.ok && !cut.icon_size);
+
+    auto bad = f;
+    bad[3] = 2;
+    CHECK(!nup_preview::Read(Reader(bad, bad.size()), bad.size()).ok);
+    CHECK(!nup_preview::Read(Reader(f, 0x40), 0x40).ok);
+
+    // older BreRun builds numbered the facts from 1
+    Bytes old;
+    Fact(old, 1, Npdm(48, 0));
+    Fact(old, 5, Str("Old"));
+    const auto o = Build({{0x0400000000001000, 0, 0, old}});
+    const auto po = nup_preview::Read(Reader(o, o.size()), o.size());
+    CHECK(po.memory.ok && po.memory.rm_mib == 48 && po.title == "Old");
+
+    using nup_preview::Fit;
+    const npdm::Memory donor{true, 192, 64}, small{true, 64, 0}, none{};
+    CHECK(nup_preview::Fits(p.memory, donor) == Fit::Fits);
+    CHECK(nup_preview::Fits(p.memory, small) == Fit::TooSmall);
+    CHECK(nup_preview::Fits(p.memory, none) == Fit::Unknown);
+
+    std::printf("test_nup_preview: %d checks passed\n", g_checks);
+    return 0;
+}

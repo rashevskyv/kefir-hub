@@ -185,7 +185,61 @@ MenuBase::~MenuBase() {
 
 void MenuBase::Update(Controller* controller, TouchInfo* touch) {
     Widget::Update(controller, touch);
+    if (m_on_tab && touch->is_clicked) {
+        if (const auto tab = tab_bar::Hit(touch, m_tabs.size()); tab >= 0 && tab != m_tab) {
+            m_on_tab(tab);
+        }
+    }
 }
+
+void MenuBase::SetTabBar(std::vector<std::string> names, s64 selected, std::function<void(s64)> on_select) {
+    m_tabs = std::move(names);
+    m_tab = selected;
+    m_on_tab = std::move(on_select);
+    if (m_tab > 0) {
+        SetAction(Button::L, Action{"Previous tab"_i18n, [this]() { m_on_tab(m_tab - 1); }});
+    }
+    if (m_tab + 1 < static_cast<s64>(m_tabs.size())) {
+        SetAction(Button::R, Action{"Next tab"_i18n, [this]() { m_on_tab(m_tab + 1); }});
+    }
+}
+
+namespace tab_bar {
+
+void Draw(NVGcontext* vg, Theme* theme, std::span<const std::string> names, s64 selected) {
+    const float item_w = (W - GAP * (names.size() - 1)) / names.size();
+    const float body_top = BOTTOM;
+    const float radius = 8.f;
+
+    for (size_t i = 0; i < names.size(); i++) {
+        if (static_cast<s64>(i) == selected) {
+            continue;
+        }
+        const float x = X + i * (item_w + GAP);
+        const float y = TOP + 5.f;
+        gfx::drawRectVarying(vg, Vec4{x, y, item_w, body_top - y}, theme->GetColour(ThemeEntryID_GRID), radius, radius, 0.f, 0.f);
+        gfx::drawText(vg, x + item_w * 0.5f, (y + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), names[i].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+    }
+
+    gfx::drawRect(vg, X, body_top, W, 1.f, theme->GetColour(ThemeEntryID_LINE));
+
+    if (selected >= 0 && selected < static_cast<s64>(names.size())) {
+        const float x = X + selected * (item_w + GAP);
+        gfx::drawRectVarying(vg, Vec4{x, TOP, item_w, body_top - TOP + 1.f}, theme->GetColour(ThemeEntryID_POPUP), radius, radius, 0.f, 0.f);
+        gfx::drawRectVarying(vg, Vec4{x, TOP, item_w, 3.f}, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), radius, radius, 0.f, 0.f);
+        gfx::drawTextBold(vg, x + item_w * 0.5f, (TOP + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT), names[selected].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+    }
+}
+
+auto Hit(const TouchInfo* touch, size_t count) -> s64 {
+    if (!count || !touch->in_range(Vec4{X, TOP, W, H})) {
+        return -1;
+    }
+    const float item_w = (W - GAP * (count - 1)) / count;
+    return std::clamp<s64>((touch->cur.x - X) / (item_w + GAP), 0, count - 1);
+}
+
+} // namespace tab_bar
 
 void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
     DrawElement(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
@@ -247,6 +301,9 @@ void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
         draw_wave(695.f, 8.f, 0.005f, 1.6f, col1);
     }
 
+    if (!m_tabs.empty()) {
+        tab_bar::Draw(vg, theme, m_tabs, m_tab);
+    }
 }
 
 

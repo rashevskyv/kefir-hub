@@ -550,39 +550,7 @@ void Menu::DrawCategoryTabs(NVGcontext* vg, Theme* theme) {
         default:                  selected_tab = -1; break;
     }
 
-    const float body_top = TAB_BAR_TOP + TAB_BAR_H;
-    const float radius = 8.f;
-
-    const auto surface = theme->GetColour(ThemeEntryID_POPUP);
-    const auto recessed = theme->GetColour(ThemeEntryID_GRID);
-    const auto accent = theme->GetColour(ThemeEntryID_HIGHLIGHT_1);
-    const auto line = theme->GetColour(ThemeEntryID_LINE);
-
-    for (size_t i = 0; i < tab_names.size(); i++) {
-        if (static_cast<s64>(i) == selected_tab) {
-            continue;
-        }
-        const float x = TAB_BAR_X + i * (TAB_ITEM_W + TAB_BAR_GAP);
-        const float y = TAB_BAR_TOP + 5.f;
-        const float h = body_top - y;
-        gfx::drawRectVarying(vg, Vec4{x, y, TAB_ITEM_W, h}, recessed, radius, radius, 0.f, 0.f);
-        const auto label_colour = theme->GetColour(ThemeEntryID_TEXT_INFO);
-        const float text_y = (y + body_top) * 0.5f;
-        gfx::drawText(vg, x + TAB_ITEM_W * 0.5f, text_y, 20.f, label_colour, tab_names[i].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-    }
-
-    gfx::drawRect(vg, TAB_BAR_X, body_top, TAB_BAR_W, 1.f, line);
-
-    if (selected_tab >= 0 && selected_tab < static_cast<s64>(tab_names.size())) {
-        const float x = TAB_BAR_X + selected_tab * (TAB_ITEM_W + TAB_BAR_GAP);
-        const float y = TAB_BAR_TOP;
-        const float h = body_top - y + 1.f;
-        gfx::drawRectVarying(vg, Vec4{x, y, TAB_ITEM_W, h}, surface, radius, radius, 0.f, 0.f);
-        gfx::drawRectVarying(vg, Vec4{x, y, TAB_ITEM_W, 3.f}, accent, radius, radius, 0.f, 0.f);
-        const auto label_colour = theme->GetColour(ThemeEntryID_TEXT);
-        const float text_y = (y + body_top) * 0.5f;
-        gfx::drawTextBold(vg, x + TAB_ITEM_W * 0.5f, text_y, 20.f, label_colour, tab_names[selected_tab].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-    }
+    tab_bar::Draw(vg, theme, tab_names, selected_tab);
 }
 
 } // namespace sphaira::ui::menu::save

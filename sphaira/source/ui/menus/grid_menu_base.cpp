@@ -226,24 +226,26 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
 
     // Keep list touch and clipping bounds between the persistent header/footer.
     // SELECTION_OUTLINE_PAD expands this to exactly x=30..1250, y=87..646.
-    const Vec4 content_pos{40, 97, 1200, 539};
+    // a tab row (MenuFlag_TabBar) takes the top of the content band: everything moves down by `dy`
+    const float dy = HeaderShift();
+    const Vec4 content_pos{40, 97 + dy, 1200, 539 - dy};
 
     switch (layout) {
         case LayoutType_List: {
             const Vec2 pad{0, 2};
-            const Vec4 v{75, 110, 1130, 70};
-            list = std::make_unique<List>(1, 7, content_pos, v, pad);
+            const Vec4 v{75, 110 + dy, 1130, 70};
+            list = std::make_unique<List>(1, dy ? 6 : 7, content_pos, v, pad);
         }   break;
 
         case LayoutType_Grid: {
             const Vec2 pad{10, 10};
-            const Vec4 v{93, 186, 174, 174};
+            const Vec4 v{93, 186 + dy, 174, 174};
             list = std::make_unique<List>(6, 6*2, content_pos, v, pad);
         }   break;
 
         case LayoutType_GridDetail: {
             const Vec2 pad{10, 10};
-            const Vec4 v{75, 110, 370, 155};
+            const Vec4 v{75, 110 + dy, 370, 155};
             list = std::make_unique<List>(3, 3*3, content_pos, v, pad);
         }   break;
 
@@ -261,7 +263,8 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
 
 void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char* name, const char* author, const char* version, const char* description) {
     // Large icon on the left
-    const Vec4 icon_rect{80.f, 120.f, 200.f, 200.f};
+    const float dy = HeaderShift();
+    const Vec4 icon_rect{80.f, 120.f + dy, 200.f, 200.f};
     
     // Draw outline border first (with animation glow)
     gfx::drawRectOutline(vg, theme, 4.f, icon_rect, 10.f);
@@ -273,7 +276,7 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
     const float text_x = 310.f;
 
     // Title
-    gfx::drawText(vg, text_x, 130.f, 32.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED), name, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+    gfx::drawText(vg, text_x, 130.f + dy, 32.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED), name, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
     // Author
     float bounds[4]{};
@@ -281,7 +284,7 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
     nvgFontSize(vg, 20.f);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     
-    const float author_y = 195.f;
+    const float author_y = 195.f + dy;
     const char* author_prefix = "Author: ";
     nvgTextBounds(vg, text_x, author_y, author_prefix, nullptr, bounds);
     float author_val_x = bounds[2] + 10.f;
@@ -297,7 +300,7 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
 
     // Version
     if (version && strlen(version) > 0) {
-        const float version_y = 225.f;
+        const float version_y = 225.f + dy;
         const char* version_prefix = "Version: ";
         nvgTextBounds(vg, text_x, version_y, version_prefix, nullptr, bounds);
         float version_val_x = bounds[2] + 10.f;

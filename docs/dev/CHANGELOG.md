@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.483 — Switch 2: Games has tabs (Installed | NUP); NUP rows show icon, path, RM/SR vs the donor; choose the launcher
+Shared tab row (MenuBase::SetTabBar, MenuFlag_TabBar; saves draw the same tab_bar::Draw), the grid layouts move down under it. The NUP tab reads each NUP's title, icon and main.npdm from its raw meta facts (nup_preview.hpp, ported from BreRun's nup_preview) and marks Fits / Too big against the donor (the game the Hub runs in; SR rule from BreRun lfs_donor.h). A asks: N Launcher direct start (its .runtime loader, once N Launcher prepared the game), Open N Launcher, or NX2 BreRun. N Launcher's games= folder is scanned too.
+host tests: pass (test_nup_preview, test_nup_launch) | nro: built (Switch2) | switch: pending (tabs L/R/tap, icons, Fits pill, N Launcher direct start; split NUPs show "-" for RM/SR)
+
 ## v0.14.482 — Switch 2: game details show RM and SR (memory sizes from main.npdm)
 The Memory row of an installed game (it replaces the Tickets dash on Switch 2) reads the two sizes at +0x10 and +0x14 of main.npdm (the update's if installed): "RM 128 MiB · SR 64 MiB". The meaning of RM/SR is inferred from NX2 BreRun's code.
 host tests: test_npdm_memory pass | nro: built (Switch2) | switch: pending (open a game's details: Memory row, compare with the owner's list)

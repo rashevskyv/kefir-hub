@@ -460,10 +460,10 @@ void Dump(std::vector<Job> jobs, Format format) {
     });
 }
 
-auto MemoryText(u64 app_id) -> std::string {
+auto Memory(u64 app_id) -> npdm::Memory {
     title::MetaEntries metas;
     if (R_FAILED(title::GetMetaEntries(app_id, metas, title::ContentFlag_All))) {
-        return "-";
+        return {};
     }
     // the update's ExeFS is what runs, so its header wins over the base game's
     const NsApplicationContentMetaStatus* base = nullptr;
@@ -474,11 +474,11 @@ auto MemoryText(u64 app_id) -> std::string {
     }
     const auto* use = patch ? patch : base;
     if (!use) {
-        return "-";
+        return {};
     }
     const Result ldr_rc = fsldrInitialize();
     if (R_FAILED(ldr_rc)) {
-        return "-";
+        return {};
     }
     ON_SCOPE_EXIT(fsldrExit());
 
@@ -489,13 +489,17 @@ auto MemoryText(u64 app_id) -> std::string {
     FsFile file;
     if (R_FAILED(OpenExefs(p, patch ? base : nullptr)) ||
         R_FAILED(fsFsOpenFile(&p.exefs, "/main.npdm", FsOpenMode_Read, &file))) {
-        return "-";
+        return {};
     }
     ON_SCOPE_EXIT(fsFileClose(&file));
     if (R_FAILED(fsFileRead(&file, 0, head, sizeof(head), FsReadOption_None, &read))) {
-        return "-";
+        return {};
     }
-    return npdm::Describe(npdm::ParseMemory({head, static_cast<size_t>(read)}));
+    return npdm::ParseMemory({head, static_cast<size_t>(read)});
+}
+
+auto MemoryText(u64 app_id) -> std::string {
+    return npdm::Describe(Memory(app_id));
 }
 
 } // namespace sphaira::sw2dump

@@ -28,6 +28,10 @@ struct Menu : MenuBase {
 
 protected:
     void OnLayoutChange(std::unique_ptr<List>& list, int layout);
+    // how far the layouts move down under a tab row (MenuFlag_TabBar)
+    auto HeaderShift() const -> float {
+        return HasTabBar() ? tab_bar::BOTTOM - 92.f : 0.f;
+    }
     // `marked` is multi-select, not the cursor: a list row draws it as a tinted
     // band, which has to happen here because this is what fills the row.
     Vec4 DrawEntry(NVGcontext* vg, Theme* theme, int layout, const Vec4& v, bool selected, int image, const char* name, const char* author, const char* version, bool marked = false, float extra_right = 0.f);

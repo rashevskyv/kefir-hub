@@ -6,6 +6,7 @@
 // NUP: one archive /dumps/<title> [<APPID>].nup (layout in nup_layout.hpp).
 
 #include <switch.h>
+#include "npdm_memory.hpp"
 #include <memory>
 #include <string>
 #include <vector>
@@ -25,6 +26,7 @@ void Dump(std::vector<Job> jobs, Format format);
 
 // "RM 128 MiB · SR 64 MiB" from the game's main.npdm (the update's when one is installed), "-" when unreadable.
 auto MemoryText(u64 app_id) -> std::string;
+auto Memory(u64 app_id) -> npdm::Memory;
 
 // NUP hash cache (sw2_nup.cpp). The collector is a corner badge that hashes every game
 // without a cache; it runs only while MTP and its Games drive are on.
