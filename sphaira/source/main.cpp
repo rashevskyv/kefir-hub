@@ -175,7 +175,8 @@ void userAppInit(void) {
     // everywhere sphaira runs, so nifm:u stays the fallback -- every other nifm
     // call we make is available on both.
 #ifdef __SWITCH2__
-    if (true) { // hang hunt: nifm:u only, as hbmenu
+    // Switch 2: nifm:u only, as the stock hbmenu. Airplane mode is not cleared there.
+    if (true) {
 #else
     if (R_FAILED(nifmInitialize(NifmServiceType_Admin))) {
 #endif

@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.481 — Switch 2: no CPU boost (cause of the exit hang)
+The console hung when the host game was closed after the Hub ran. Cause: the CPU boost request (appletSetCpuBoostMode) stays active on Switch 2. `App::SetBoostMode` is now a no-op there. Everything else (FTP, nxlink, HDD/USB host, MTP, NTP, update check, nifm:a) is back and follows the settings; 0.14.481 also uses nifm:u only on Switch 2. host tests: not run | nro: built (Switch2) | switch: 0.14.480 verified (no hang, with nifm:a); 0.14.481 pending
+
 ## v0.14.478 — Switch 2: exit hang gone (bisect build)
 On Switch 2 the Hub skips: CPU boost, usb:hs host stack, haze/MTP at boot, FTP/nxlink/HDD servers, NTP and server-IP refresh, update check; nifm:u only; the exit lock is back. The console no longer hangs when the host game is closed (user-verified). Cause is one of the skipped items: re-enable them one by one. host tests: not run | nro: built (Switch2) | switch: verified (no hang)
 

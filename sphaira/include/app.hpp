@@ -386,7 +386,7 @@ public:
 
     static void SetBoostMode(bool enable, bool force = false) {
 #ifdef __SWITCH2__
-        // hang hunt: on Switch 2 "Normal" (cmd 66, mode 0) keeps the boost request alive; hbmenu never asks for boost.
+        // Switch 2: CPU boost is not researched there and "Normal" (cmd 66) keeps the request alive.
         (void)enable; (void)force;
         return;
 #endif

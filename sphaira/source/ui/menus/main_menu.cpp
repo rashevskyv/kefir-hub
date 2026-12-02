@@ -107,9 +107,6 @@ void CheckLaunchAccountLinkPrompt() {
 
 // one look at the newest GitHub release; at the start, and again when the console gets a network after being offline
 void MainMenu::CheckForUpdate() {
-#ifdef __SWITCH2__
-    return; // hang hunt v0.14.478: no network at boot on Switch 2
-#endif
     const auto update_mode = static_cast<auto_update::Mode>(App::GetAutoUpdateMode());
     if (update_mode != auto_update::Mode::Off) {
         auto_update::SetJobState(auto_update::JobState::Checking);
