@@ -6,7 +6,11 @@
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
+#include "ui/sidebar.hpp"
 #include "app.hpp"
+#include "defines.hpp"
+#include "option.hpp"
+#include "swkbd.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
@@ -17,6 +21,7 @@
 #include "title_info.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <memory>
 
 namespace sphaira::ui::menu::nup_games {
@@ -27,6 +32,7 @@ using nup_preview::Fit;
 
 constexpr int MAX_DEPTH = 4; // Games/<series>/<game>/<parts>
 constexpr float FIT_PILL_W = 150.f;
+constexpr float MEMORY_W = 240.f; // "RM 1024 MiB · SR 128 MiB" at 18 px
 
 struct Game {
     std::string path;
@@ -139,6 +145,58 @@ void LaunchNLauncher(const std::string& nlauncher, const Game& game, bool direct
     }
 }
 
+enum Launcher { Launcher_Ask, Launcher_NLauncher, Launcher_BreRun };
+enum SortBy { SortBy_Name, SortBy_Size, SortBy_Fit };
+
+// starts `game` with the default launcher; false when there is none (or it is not on the card): then A asks
+bool StartWithDefault(s64 launcher, const Game& game) {
+    if (launcher == Launcher_NLauncher) {
+        const auto nlauncher = FindFirst(NLAUNCHER_PATHS);
+        if (nlauncher.empty()) {
+            return false;
+        }
+        LaunchNLauncher(nlauncher, game, fs::FsNativeSd{}.FileExists(fs::FsPath{NLAUNCHER_LOADER}));
+        return true;
+    }
+    if (launcher == Launcher_BreRun) {
+        if (const auto brerun = FindFirst(BRERUN_PATHS); !brerun.empty()) {
+            LaunchBreRun(brerun, game);
+        } else {
+            DownloadBreRun(game);
+        }
+        return true;
+    }
+    return false;
+}
+
+// the game file and the later parts of a split one beside it
+auto DumpFiles(fs::FsNativeSd& sd, const std::string& path) -> std::vector<std::string> {
+    std::vector<std::string> out{path};
+    const auto slash = path.find_last_of('/');
+    const auto prefix = path.substr(0, slash + 1);
+    fs::Dir d;
+    std::vector<FsDirectoryEntry> entries;
+    if (R_FAILED(sd.OpenDirectory(fs::FsPath{slash ? path.substr(0, slash) : "/"}, FsDirOpenMode_ReadFiles, &d)) || R_FAILED(d.ReadAll(entries))) {
+        return out;
+    }
+    d.Close();
+    for (const auto& e : entries) {
+        const auto other = prefix + e.name;
+        if (!SameDump(path, other)) {
+            continue;
+        }
+        fs::File f;
+        u8 head[4]{};
+        u64 got{};
+        if (R_SUCCEEDED(sd.OpenFile(fs::FsPath{other}, FsOpenMode_Read, &f)) &&
+            R_SUCCEEDED(f.Read(0, head, sizeof(head), FsReadOption_None, &got)) && IsNupHeader({head, got})) {
+            continue; // a NUP of its own
+        }
+        out.push_back(other);
+    }
+    return out;
+}
+
 void ChooseLauncher(const Game& game) {
     const auto nlauncher = FindFirst(NLAUNCHER_PATHS);
     const bool loader = !nlauncher.empty() && fs::FsNativeSd{}.FileExists(fs::FsPath{NLAUNCHER_LOADER});
@@ -174,8 +232,8 @@ void ChooseLauncher(const Game& game) {
 
 struct Menu final : grid::Menu {
     Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, std::string donor_name)
-    : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_entries{std::move(entries)}, m_donor{donor} {
-        for (auto& g : m_entries) {
+    : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor} {
+        for (auto& g : m_all) {
             g.fit = nup_preview::Fits(g.info.memory, m_donor);
         }
         if (m_donor.ok) {
@@ -191,16 +249,22 @@ struct Menu final : grid::Menu {
             SetPop();
         }});
         SetAction(Button::A, Action{"Start"_i18n, [this]() {
-            if (!m_entries.empty()) {
-                ChooseLauncher(m_entries[m_index]);
+            if (!m_view.empty() && !StartWithDefault(m_launcher.Get(), Current())) {
+                ChooseLauncher(Current());
             }
         }});
-        OnLayoutChange(m_list, grid::LayoutType_List);
-        SetIndex(0);
+        SetAction(Button::Y, Action{"Start with"_i18n, [this]() {
+            if (!m_view.empty()) {
+                ChooseLauncher(Current());
+            }
+        }});
+        SetAction(Button::START, Action{"Options"_i18n, [this]() { Options(); }});
+        OnLayoutChange(m_list, m_layout.Get());
+        Refresh();
     }
 
     ~Menu() override {
-        for (const auto& g : m_entries) {
+        for (const auto& g : m_all) {
             if (g.image) {
                 nvgDeleteImage(App::GetVg(), g.image);
             }
@@ -211,7 +275,7 @@ struct Menu final : grid::Menu {
 
     void Update(Controller* controller, TouchInfo* touch) override {
         MenuBase::Update(controller, touch);
-        m_list->OnUpdate(controller, touch, m_index, m_entries.size(), [this](bool touch, auto i) {
+        m_list->OnUpdate(controller, touch, m_index, m_view.size(), [this](bool touch, auto i) {
             if (touch && m_index == i) {
                 FireAction(Button::A);
             } else {
@@ -223,24 +287,46 @@ struct Menu final : grid::Menu {
 
     void Draw(NVGcontext* vg, Theme* theme) override {
         MenuBase::Draw(vg, theme);
-        if (m_entries.empty()) {
+        if (m_view.empty() && !m_all.empty()) { // the search hides every game
+            gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, (tab_bar::BOTTOM + 646.f) / 2.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Empty..."_i18n.c_str());
+            return;
+        }
+        if (m_view.empty()) {
             const float cx = SCREEN_WIDTH / 2.f, cy = (tab_bar::BOTTOM + 646.f) / 2.f;
             gfx::drawTextArgs(vg, cx, cy - 20.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%s", "No NUP games found"_i18n.c_str());
             gfx::drawTextArgs(vg, cx, cy + 20.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Put .nup files (or all parts of a split one) in /Games on the card."_i18n.c_str());
             return;
         }
 
+        const auto layout = m_layout.Get();
+        if (layout == grid::LayoutType_HbMenu) {
+            const auto& g = Current();
+            DrawHbMenuHeader(vg, theme, g.image, g.name.c_str(), npdm::Describe(g.info.memory).c_str(), grid::FormatBytes(g.size).c_str(), g.path.c_str());
+        }
+
         bool loaded_icon = false; // one icon per frame: each is a read from the card
-        m_list->Draw(vg, theme, m_entries.size(), m_index, [this, &loaded_icon](auto* vg, auto* theme, auto v, auto pos) {
-            auto& g = m_entries[pos];
+        m_list->Draw(vg, theme, m_view.size(), m_index, [this, layout, &loaded_icon](auto* vg, auto* theme, auto v, auto pos) {
+            auto& g = m_all[m_view[pos]];
             if (!g.icon_tried && !loaded_icon) {
                 g.icon_tried = loaded_icon = true;
                 g.image = LoadIcon(vg, g);
             }
-            const auto path_line = g.path + "  \xC2\xB7  " + grid::FormatBytes(g.size);
             const auto memory = npdm::Describe(g.info.memory);
-            DrawEntry(vg, theme, grid::LayoutType_List, v, pos == m_index, g.image, g.name.c_str(), path_line.c_str(), memory.c_str(), false, FIT_PILL_W);
-            DrawFit(vg, theme, v, g.fit);
+            if (layout == grid::LayoutType_List) {
+                const auto path_line = g.path + "  \xC2\xB7  " + grid::FormatBytes(g.size);
+                // the right side is ours: the fit pill at the edge, RM / SR left of it (DrawEntry's own
+                // right column sits at the edge, under the pill)
+                DrawEntry(vg, theme, layout, v, pos == m_index, g.image, g.name.c_str(), path_line.c_str(), nullptr, false, FIT_PILL_W + MEMORY_W);
+                DrawFit(vg, theme, v, g.fit, memory);
+                return;
+            }
+            const auto icon = DrawEntry(vg, theme, layout, v, pos == m_index, g.image, g.name.c_str(), memory.c_str(), grid::FormatBytes(g.size).c_str());
+            if (g.fit != Fit::Unknown) { // the fit as a dot in the icon's corner
+                nvgBeginPath(vg);
+                nvgCircle(vg, icon.x + icon.w - 16.f, icon.y + 16.f, 10.f);
+                nvgFillColor(vg, g.fit == Fit::Fits ? nvgRGB(30, 130, 60) : nvgRGB(170, 45, 45));
+                nvgFill(vg);
+            }
         });
     }
 
@@ -261,38 +347,149 @@ private:
     }
 
     // green "Fits" / red "Too big" against the donor, at the right end of the row
-    void DrawFit(NVGcontext* vg, Theme* theme, const Vec4& v, Fit fit) const {
+    void DrawFit(NVGcontext* vg, Theme* theme, const Vec4& v, Fit fit, const std::string& memory) const {
+        const Vec4 pill{v.x + v.w - FIT_PILL_W, v.y + v.h / 2.f - 15.f, FIT_PILL_W - 15.f, 30.f};
+        gfx::drawTextArgs(vg, pill.x - 12.f, pill.y + pill.h / 2.f, 18.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", memory.c_str());
         if (fit == Fit::Unknown) {
             return;
         }
         const bool ok = fit == Fit::Fits;
-        const Vec4 pill{v.x + v.w - FIT_PILL_W + 10.f, v.y + v.h / 2.f - 15.f, FIT_PILL_W - 20.f, 30.f};
         gfx::drawRect(vg, pill, ok ? nvgRGB(30, 130, 60) : nvgRGB(170, 45, 45), 15.f);
         gfx::drawTextArgs(vg, pill.x + pill.w / 2.f, pill.y + pill.h / 2.f, 18.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, nvgRGB(255, 255, 255), "%s",
                           ok ? "Fits"_i18n.c_str() : "Too big"_i18n.c_str());
     }
 
+    auto Current() -> Game& { return m_all[m_view[m_index]]; }
+
+    // the shown games: the search filter, then the sort
+    void Refresh() {
+        auto query = m_query;
+        std::ranges::transform(query, query.begin(), ::tolower);
+        m_view.clear();
+        for (size_t i = 0; i < m_all.size(); i++) {
+            auto name = m_all[i].name;
+            std::ranges::transform(name, name.begin(), ::tolower);
+            if (name.find(query) != std::string::npos) {
+                m_view.push_back(i);
+            }
+        }
+        const auto sort = m_sort.Get();
+        const bool descending = m_order.Get() == 1;
+        std::ranges::stable_sort(m_view, [&](size_t x, size_t y) {
+            const auto& a = m_all[x];
+            const auto& b = m_all[y];
+            // fits first, then the unknown ones, then too big
+            const auto rank = [](Fit f) { return f == Fit::Fits ? 0 : f == Fit::Unknown ? 1 : 2; };
+            int c = sort == SortBy_Size ? (a.size > b.size) - (a.size < b.size)
+                  : sort == SortBy_Fit ? rank(a.fit) - rank(b.fit) : 0;
+            if (!c) {
+                c = a.name.compare(b.name);
+            }
+            return descending ? c > 0 : c < 0;
+        });
+        SetIndex(0);
+    }
+
+    void Options() {
+        auto options = std::make_unique<Sidebar>("NUP games"_i18n, Sidebar::Side::RIGHT);
+        ON_SCOPE_EXIT(App::Push(std::move(options)));
+        options->Add<SidebarEntryHeader>("VIEW"_i18n);
+        const SidebarEntryArray::Items layouts{"List"_i18n, "Icon"_i18n, "Grid"_i18n, "HB Menu"_i18n};
+        options->Add<SidebarEntryArray>("Layout"_i18n, layouts, [this](s64& i) {
+            m_layout.Set(i);
+            OnLayoutChange(m_list, i);
+            SetIndex(0);
+        }, m_layout.Get(), "Choose how games are displayed on screen."_i18n)->SetIcon(ActionIcon::Layout);
+        const SidebarEntryArray::Items sorts{"Alphabetical"_i18n, "Size"_i18n, "Fits"_i18n};
+        options->Add<SidebarEntryArray>("Sort"_i18n, sorts, [this](s64& i) {
+            m_sort.Set(i);
+            Refresh();
+        }, m_sort.Get(), "Select which field to sort games by."_i18n)->SetIcon(ActionIcon::Sort);
+        const SidebarEntryArray::Items orders{"Ascending"_i18n, "Descending"_i18n};
+        options->Add<SidebarEntryArray>("Order"_i18n, orders, [this](s64& i) {
+            m_order.Set(i);
+            Refresh();
+        }, m_order.Get())->SetIcon(ActionIcon::Sort);
+        options->Add<SidebarEntryCallback>("Search"_i18n, [this]() {
+            std::string out;
+            if (R_SUCCEEDED(swkbd::ShowText(out, "Search games"_i18n.c_str(), m_query.c_str(), 0, 128))) {
+                m_query = out;
+                Refresh();
+            }
+        }, m_query.empty() ? "Show only games whose name contains what you type."_i18n : "Searching for: "_i18n + m_query)->SetIcon(ActionIcon::Search);
+        if (!m_query.empty()) {
+            options->Add<SidebarEntryCallback>("Clear search"_i18n, [this]() {
+                m_query.clear();
+                Refresh();
+            }, "Show every game again."_i18n)->SetIcon(ActionIcon::Delete);
+        }
+        const SidebarEntryArray::Items launchers{"Ask every time"_i18n, "N Launcher"_i18n, "NX2 BreRun"_i18n};
+        options->Add<SidebarEntryArray>("Default launcher"_i18n, launchers, [this](s64& i) {
+            m_launcher.Set(i);
+        }, m_launcher.Get(), "What A starts a game with. Y always asks."_i18n);
+        if (!m_view.empty()) {
+            options->Add<SidebarEntryCallback>("Delete"_i18n, [this]() { Delete(); }, true,
+                "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
+        }
+    }
+
+    void Delete() {
+        const auto& g = Current();
+        const auto path = g.path;
+        App::Push<OptionBox>("Are you sure you want to delete "_i18n + g.name + "?", "Back"_i18n, "Delete"_i18n, 0, [this, path](auto op) {
+            if (!op || !*op) {
+                return;
+            }
+            fs::FsNativeSd sd;
+            Result rc{};
+            for (const auto& file : DumpFiles(sd, path)) {
+                log_write("[NUP] delete %s\n", file.c_str());
+                if (const auto r = sd.DeleteFile(fs::FsPath{file}); R_FAILED(r)) {
+                    rc = r;
+                }
+            }
+            if (R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Could not delete the game."_i18n);
+            }
+            const auto it = std::ranges::find_if(m_all, [&path](const Game& e) { return e.path == path; });
+            if (it != m_all.end() && R_SUCCEEDED(rc)) {
+                if (it->image) {
+                    nvgDeleteImage(App::GetVg(), it->image);
+                }
+                m_all.erase(it);
+                Refresh();
+            }
+        }, g.image);
+    }
+
     void SetIndex(s64 index) {
-        m_index = m_entries.empty() ? 0 : std::clamp<s64>(index, 0, m_entries.size() - 1);
+        m_index = m_view.empty() ? 0 : std::clamp<s64>(index, 0, m_view.size() - 1);
         if (!m_index) {
             m_list->SetYoff(0);
         }
-        if (m_entries.empty()) {
+        if (m_view.empty()) {
             SetTitleSubHeading(m_donor_text);
+            this->SetSubHeading("0 / 0");
             return;
         }
-        const auto& g = m_entries[m_index];
         char id[17];
-        std::snprintf(id, sizeof(id), "%016lX", g.info.title_id);
+        std::snprintf(id, sizeof(id), "%016lX", Current().info.title_id);
         SetTitleSubHeading(m_donor_text.empty() ? std::string{id} : m_donor_text);
-        this->SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(m_entries.size()));
+        this->SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(m_view.size()));
     }
 
-    std::vector<Game> m_entries;
+    static constexpr const char* INI_SECTION = "nup_games";
+    std::vector<Game> m_all;
+    std::vector<size_t> m_view; // indexes into m_all
+    std::string m_query;
     npdm::Memory m_donor;
     std::string m_donor_text;
     s64 m_index{};
     std::unique_ptr<List> m_list{};
+    option::OptionLong m_layout{INI_SECTION, "layout", grid::LayoutType_List};
+    option::OptionLong m_sort{INI_SECTION, "sort", SortBy_Name};
+    option::OptionLong m_order{INI_SECTION, "order", 0};
+    option::OptionLong m_launcher{INI_SECTION, "launcher", Launcher_Ask};
 };
 
 } // namespace

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.484 — Switch 2: NUP tab gets options (layout, sort, search, default launcher, delete); the fit pill no longer covers RM/SR
+START opens the options as in installed games: List/Icon/Grid/HB Menu layouts, sort by name/size/fit and order, search, a default launcher (Ask / N Launcher / NX2 BreRun; A uses it, Y always asks), delete (the NUP and every part of a split one, nup_launch::SameDump). In the List row RM/SR stand left of the Fits pill.
+host tests: pass (test_nup_launch 31) | nro: built (Switch2) | switch: pending (layouts under the tab row, delete of a split NUP, default launcher)
+
 ## v0.14.483 — Switch 2: Games has tabs (Installed | NUP); NUP rows show icon, path, RM/SR vs the donor; choose the launcher
 Shared tab row (MenuBase::SetTabBar, MenuFlag_TabBar; saves draw the same tab_bar::Draw), the grid layouts move down under it. The NUP tab reads each NUP's title, icon and main.npdm from its raw meta facts (nup_preview.hpp, ported from BreRun's nup_preview) and marks Fits / Too big against the donor (the game the Hub runs in; SR rule from BreRun lfs_donor.h). A asks: N Launcher direct start (its .runtime loader, once N Launcher prepared the game), Open N Launcher, or NX2 BreRun. N Launcher's games= folder is scanned too.
 host tests: pass (test_nup_preview, test_nup_launch) | nro: built (Switch2) | switch: pending (tabs L/R/tap, icons, Fits pill, N Launcher direct start; split NUPs show "-" for RM/SR)

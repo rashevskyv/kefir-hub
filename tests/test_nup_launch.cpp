@@ -45,6 +45,12 @@ int main() {
     CHECK(!IsNupHeader(std::span<const uint8_t>{nup, 3}));
 
     CHECK(DisplayName("/Games/Zelda.nup") == "Zelda");
+    // delete takes the later parts too, and nothing from another folder or game
+    CHECK(SameDump("/Games/Zelda.nup.001", "/Games/Zelda.nup.002"));
+    CHECK(SameDump("/Games/Zelda/00", "/Games/Zelda/01"));
+    CHECK(!SameDump("/Games/Zelda.nup.001", "/Games/Zelda.nup.001"));
+    CHECK(!SameDump("/Games/Zelda.nup", "/Games/Mario.nup"));
+    CHECK(!SameDump("/Games/Zelda.nup", "/Games/Old/Zelda.nup"));
     CHECK(DisplayName("/Games/Zelda.nup.001") == "Zelda");
     CHECK(DisplayName("/Games/Zelda.nup.aa") == "Zelda");
     CHECK(DisplayName("/Games/Zelda.part1.nup") == "Zelda");

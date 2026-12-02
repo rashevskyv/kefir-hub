@@ -76,6 +76,13 @@ inline std::string DisplayName(std::string_view path) {
     return std::string{name};
 }
 
+// `other` can be a later part of the split dump that starts at `first`: same folder, same name once part
+// suffixes and tags are gone. The caller still keeps files that are NUPs of their own (an update beside its base).
+inline bool SameDump(std::string_view first, std::string_view other) {
+    const auto a = first.find_last_of('/'), b = other.find_last_of('/');
+    return first != other && first.substr(0, a) == other.substr(0, b) && DisplayName(first) == DisplayName(other);
+}
+
 // BreRun's launch argument: "--nup=" and the "sdmc:/..." path as lowercase hex (boot.c iz_decode_path)
 inline std::string LaunchArg(std::string_view sd_path) {
     static constexpr char HEX[] = "0123456789abcdef";
