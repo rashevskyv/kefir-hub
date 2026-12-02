@@ -2,6 +2,9 @@
 #include "ui/menus/game_menu.hpp"
 #include "ui/menus/console_games_transfer.hpp"
 #include "forced_language.hpp"
+#ifdef __SWITCH2__
+#include "sw2_dump.hpp"
+#endif
 #include "romfs_pack.hpp"
 #include "repack/repack.hpp"
 #include "control_patch.hpp"
@@ -96,6 +99,9 @@ void DbiDetailsMenu::LoadGame() {
         }
         m_save_size = 0;
         m_save_journal_size = 0;
+#ifdef __SWITCH2__
+        m_memory = sw2dump::MemoryText(entry.app_id);
+#endif
 
         auto control = std::make_unique<NsApplicationControlData>();
         u64 actual_size{};

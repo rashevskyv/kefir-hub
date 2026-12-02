@@ -79,6 +79,7 @@ struct DbiDetailsMenu final : MenuBase {
     u64 m_save_journal_size{};
     u64 m_save_allocated_size{};
     s64 m_mods_size{};
+    std::string m_memory{}; // Switch 2: "RM 128 MiB · SR 64 MiB" from main.npdm
     // NACP indexes of the game's languages, and the Atmosphère override if one is set.
     std::vector<int> m_language_idx{};
     std::string m_forced_language{};

@@ -23,6 +23,9 @@ struct Job {
 // pushes a progress box; base, update and DLC are supported (no DLC update yet).
 void Dump(std::vector<Job> jobs, Format format);
 
+// "RM 128 MiB · SR 64 MiB" from the game's main.npdm (the update's when one is installed), "-" when unreadable.
+auto MemoryText(u64 app_id) -> std::string;
+
 // NUP hash cache (sw2_nup.cpp). The collector is a corner badge that hashes every game
 // without a cache; it runs only while MTP and its Games drive are on.
 void StartNupHasher();

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.482 — Switch 2: game details show RM and SR (memory sizes from main.npdm)
+The Memory row of an installed game (it replaces the Tickets dash on Switch 2) reads the two sizes at +0x10 and +0x14 of main.npdm (the update's if installed): "RM 128 MiB · SR 64 MiB". The meaning of RM/SR is inferred from NX2 BreRun's code.
+host tests: test_npdm_memory pass | nro: built (Switch2) | switch: pending (open a game's details: Memory row, compare with the owner's list)
+
 ## v0.14.481 — Switch 2: no CPU boost (cause of the exit hang)
 The console hung when the host game was closed after the Hub ran. Cause: the CPU boost request (appletSetCpuBoostMode) stays active on Switch 2. `App::SetBoostMode` is now a no-op there. Everything else (FTP, nxlink, HDD/USB host, MTP, NTP, update check, nifm:a) is back and follows the settings; 0.14.481 also uses nifm:u only on Switch 2. host tests: not run | nro: built (Switch2) | switch: 0.14.480 verified (no hang, with nifm:a); 0.14.481 pending
 

@@ -244,8 +244,8 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         // Block 4: Right column, lower group (Components, Tickets, Saves, Save quota)
         draw_stat_block(810.f, {STAT_ROW_Y[0], STAT_ROW_Y[1], STAT_ROW_Y[2], STAT_ROW_Y[3]}, 425.f, {
             StatItem{"Components"_i18n, std::to_string(m_components.size()), true, false, 6},
-#ifdef __SWITCH2__ // tickets are not readable on Switch 2: a dash, not a false 0
-            StatItem{"Tickets"_i18n, "-", false, false, 7},
+#ifdef __SWITCH2__ // tickets are not readable on Switch 2: this row shows the game's memory sizes instead
+            StatItem{"Memory"_i18n, m_memory.empty() ? "-" : m_memory, false, false, 7},
 #else
             StatItem{"Tickets"_i18n, std::to_string(m_tickets.size()), true, false, 7},
 #endif
