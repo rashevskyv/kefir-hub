@@ -69,34 +69,30 @@ struct TikCollection {
 };
 
 struct Yati;
+inline bool IsStreamSource(const Yati* yati); // defined after Yati
 
-const u64 INFLATE_BUFFER_MAX = 1024*1024*4;
-
+// buffers are not reserved up front: in applet mode 8 slots of 4 MiB ran out of memory (Fire 1.1.2).
 struct ThreadBuffer {
-    ThreadBuffer() {
-        buf.reserve(INFLATE_BUFFER_MAX);
-    }
-
-    std::vector<u8> buf;
-    s64 off;
+    std::vector<u8> buf{};
+    s64 off{};
 };
 
-template<std::size_t Size>
 struct RingBuf {
 private:
-    ThreadBuffer buf[Size]{};
+    std::vector<ThreadBuffer> buf{};
     unsigned r_index{};
     unsigned w_index{};
 
-    static_assert((sizeof(RingBuf::buf) & (sizeof(RingBuf::buf) - 1)) == 0, "Must be power of 2!");
-
 public:
+    // capacity must be a power of 2 (the index wraps at 2 * capacity).
+    explicit RingBuf(unsigned capacity) : buf(capacity) {}
+
     void ringbuf_reset() {
         this->r_index = this->w_index;
     }
 
     unsigned ringbuf_capacity() const {
-        return sizeof(this->buf) / sizeof(this->buf[0]);
+        return static_cast<unsigned>(this->buf.size());
     }
 
     unsigned ringbuf_size() const {
@@ -126,7 +122,9 @@ public:
 
 struct ThreadData {
     ThreadData(Yati* _yati, std::span<TikCollection> _tik, NcaCollection* _nca)
-    : yati{_yati}, tik{_tik}, nca{_nca} {
+    : yati{_yati}, tik{_tik}, nca{_nca}
+    , read_buffers{(App::IsApplication() && !IsStreamSource(_yati)) ? 4U : 2U}
+    , write_buffers{App::IsApplication() ? 4U : 2U} {
         mutexInit(std::addressof(read_mutex));
         mutexInit(std::addressof(write_mutex));
 
@@ -142,14 +140,10 @@ struct ThreadData {
         // this will be updated with the actual size from nca header.
         write_size = nca->size;
 
-        // reduce buffer size to preve
-        if (App::IsFileBaseEmummc()) {
-            read_buffer_size = 1024 * 512;
-        } else {
-            read_buffer_size = 1024*1024*4;
-        }
-
-        max_buffer_size = std::max(read_buffer_size, INFLATE_BUFFER_MAX);
+        // applet mode has little memory: 1 MiB buffers there, 4 MiB as an application.
+        const u64 big = App::IsApplication() ? 1024ULL * 1024 * 4 : 1024ULL * 1024;
+        inflate_buffer_size = big;
+        read_buffer_size = App::IsFileBaseEmummc() ? 1024ULL * 512 : big;
     }
 
     auto GetResults() volatile -> Result;
@@ -235,7 +229,8 @@ struct ThreadData {
             if (!decompress_running) {
                 R_SUCCEED();
             }
-            R_TRY(condvarWait(std::addressof(can_read), std::addressof(read_mutex)));
+            // timed: a peer clears its running flag without the mutex, so a wake can be lost.
+            condvarWaitTimeout(std::addressof(can_read), std::addressof(read_mutex), WAIT_TIMEOUT_NS);
         }
 
         R_TRY(GetResults());
@@ -252,7 +247,7 @@ struct ThreadData {
                 buf_out.resize(0);
                 R_SUCCEED();
             }
-            R_TRY(condvarWait(std::addressof(can_decompress), std::addressof(read_mutex)));
+            condvarWaitTimeout(std::addressof(can_decompress), std::addressof(read_mutex), WAIT_TIMEOUT_NS);
         }
 
         R_TRY(GetResults());
@@ -273,7 +268,7 @@ struct ThreadData {
             if (!write_running) {
                 R_SUCCEED();
             }
-            R_TRY(condvarWait(std::addressof(can_decompress_write), std::addressof(write_mutex)));
+            condvarWaitTimeout(std::addressof(can_decompress_write), std::addressof(write_mutex), WAIT_TIMEOUT_NS);
         }
 
         R_TRY(GetResults());
@@ -290,7 +285,7 @@ struct ThreadData {
                 buf_out.resize(0);
                 R_SUCCEED();
             }
-            R_TRY(condvarWait(std::addressof(can_write), std::addressof(write_mutex)));
+            condvarWaitTimeout(std::addressof(can_write), std::addressof(write_mutex), WAIT_TIMEOUT_NS);
         }
 
         R_TRY(GetResults());
@@ -315,8 +310,10 @@ struct ThreadData {
     UEvent m_uevent_done{};
     UEvent m_uevent_progres{};
 
-    RingBuf<4> read_buffers{};
-    RingBuf<4> write_buffers{};
+    static constexpr u64 WAIT_TIMEOUT_NS = 100'000'000; // 100 ms
+
+    RingBuf read_buffers;
+    RingBuf write_buffers;
 
     ncz::BlockHeader ncz_block_header{};
     std::vector<ncz::Section> ncz_sections{};
@@ -324,8 +321,8 @@ struct ThreadData {
 
     Sha256Context sha256{};
 
+    u64 inflate_buffer_size{};
     u64 read_buffer_size{};
-    u64 max_buffer_size{};
 
     // these are shared between threads
     std::atomic<s64> read_offset{};
@@ -381,6 +378,10 @@ struct Yati {
     Config config{};
     keys::Keys keys{};
 };
+
+inline bool IsStreamSource(const Yati* yati) {
+    return yati->source && yati->source->IsStream();
+}
 
 Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const container::Collections& collections, const ConfigOverride& override);
 Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, container::Collections collections, const ConfigOverride& override);

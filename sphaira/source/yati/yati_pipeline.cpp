@@ -102,7 +102,10 @@ Result ThreadData::Read(void* buf, s64 size, u64* bytes_read) {
 // read thread reads all data from the source, it also handles
 // parsing ncz headers, sections and reading ncz blocks
 Result Yati::readFuncInternal(ThreadData* t) {
-    ON_SCOPE_EXIT( t->read_running = false; );
+    ON_SCOPE_EXIT(
+        t->read_running = false;
+        condvarWakeAll(std::addressof(t->can_decompress));
+    );
 
     // the main buffer which data is read into.
     std::vector<u8> buf;
@@ -110,33 +113,38 @@ Result Yati::readFuncInternal(ThreadData* t) {
     // would seek back to the offset, however this is not possible in stream
     // mode, so we instead store the data to the temp buffer and pre-pend it.
     std::vector<u8> temp_buf;
-    buf.reserve(t->max_buffer_size);
-    temp_buf.reserve(t->max_buffer_size);
+    buf.reserve(t->read_buffer_size);
 
-    while (t->read_offset < t->nca->size && R_SUCCEEDED(t->GetResults())) {
-        const auto buffer_offset = t->read_offset.load();
+    // temp_buf can still hold data when the nca is fully read (a tiny ncz).
+    while ((t->read_offset < t->nca->size || !temp_buf.empty()) && R_SUCCEEDED(t->GetResults())) {
+        const auto buffer_offset = t->read_offset.load() - static_cast<s64>(temp_buf.size());
 
         // read more data
         s64 read_size = t->read_buffer_size;
-        if (!t->read_offset) {
+        if (!t->read_offset && temp_buf.empty()) {
             read_size = NCZ_SECTION_OFFSET;
         }
 
         s64 buf_offset = 0;
         if (!temp_buf.empty()) {
-            buf = temp_buf;
-            read_size -= temp_buf.size();
-            buf_offset = temp_buf.size();
+            buf = std::move(temp_buf);
+            read_size -= static_cast<s64>(buf.size());
+            buf_offset = static_cast<s64>(buf.size());
             temp_buf.clear();
         }
 
         u64 bytes_read{};
-        buf.resize(buf_offset + read_size);
-        R_TRY(t->Read(buf.data() + buf_offset, read_size, std::addressof(bytes_read)));
-        auto buf_size = buf_offset + bytes_read;
+        if (t->read_offset < t->nca->size && read_size > 0) {
+            buf.resize(buf_offset + read_size);
+            R_TRY(t->Read(buf.data() + buf_offset, read_size, std::addressof(bytes_read)));
+        }
+        auto buf_size = buf_offset + static_cast<s64>(bytes_read);
+        if (!buf_size) {
+            break;
+        }
 
         // read enough bytes for ncz, check magic
-        if (t->read_offset == NCZ_SECTION_OFFSET) {
+        if (buffer_offset == 0 && t->read_offset == NCZ_SECTION_OFFSET) {
             // check for ncz section header.
             ncz::Header header{};
             std::memcpy(std::addressof(header), buf.data() + 0x4000, sizeof(header));
@@ -150,11 +158,13 @@ Result Yati::readFuncInternal(ThreadData* t) {
                 R_TRY(t->Read(t->ncz_sections.data(), t->ncz_sections.size() * sizeof(ncz::Section), std::addressof(bytes_read)));
 
                 // check for ncz block header.
+                t->ncz_block_header = {};
                 R_TRY(t->Read(std::addressof(t->ncz_block_header), sizeof(t->ncz_block_header), std::addressof(bytes_read)));
-                if (t->ncz_block_header.magic != NCZ_BLOCK_MAGIC) {
-                    // didn't find block, keep the data we just read in the temp buffer.
-                    temp_buf.resize(sizeof(t->ncz_block_header));
-                    std::memcpy(temp_buf.data(), std::addressof(t->ncz_block_header), temp_buf.size());
+                if (bytes_read != sizeof(t->ncz_block_header) || t->ncz_block_header.magic != NCZ_BLOCK_MAGIC) {
+                    // didn't find block, keep the exact data we just read in the temp buffer
+                    // (Read clips at the end of the nca, so it can be less than a header).
+                    temp_buf.resize(bytes_read);
+                    std::memcpy(temp_buf.data(), std::addressof(t->ncz_block_header), bytes_read);
                     log_write("storing temp data of size: %zu\n", temp_buf.size());
                 } else {
                     // validate block header.
@@ -187,11 +197,19 @@ Result Yati::readFuncInternal(ThreadData* t) {
 // decompress thread handles decrypting / modifying the nca header, decompressing ncz
 // and calculating the running sha256.
 Result Yati::decompressFuncInternal(ThreadData* t) {
-    ON_SCOPE_EXIT( t->decompress_running = false; );
+    ON_SCOPE_EXIT(
+        t->decompress_running = false;
+        condvarWakeAll(std::addressof(t->can_read));
+        condvarWakeAll(std::addressof(t->can_write));
+    );
 
-    // only used for ncz files.
-    auto dctx = ZSTD_createDCtx();
-    ON_SCOPE_EXIT(ZSTD_freeDCtx(dctx));
+    // only created for ncz files: it holds up to a 1 GiB window of memory.
+    ZSTD_DCtx* dctx{};
+    ON_SCOPE_EXIT(
+        if (dctx) {
+            ZSTD_freeDCtx(dctx);
+        }
+    );
     const auto chunk_size = ZSTD_DStreamOutSize();
     const ncz::Section* ncz_section{};
     const ncz::BlockInfo* ncz_block{};
@@ -200,12 +218,10 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
     s64 inflate_offset{};
     Aes128CtrContext ctx{};
     std::vector<u8> inflate_buf{};
-    inflate_buf.reserve(t->max_buffer_size);
 
     s64 written{};
     s64 block_offset{};
     std::vector<u8> buf{};
-    buf.reserve(t->max_buffer_size);
 
     // encrypts the nca and passes the buffer to the write thread.
     const auto ncz_flush = [&](s64 size) -> Result {
@@ -234,7 +250,7 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
 
                 if (ncz_section->crypto_type >= nca::EncryptionType_AesCtr) {
                     const auto swp = std::byteswap(u64(written) >> 4);
-                    u8 counter[0x16];
+                    u8 counter[0x10];
                     std::memcpy(counter + 0x0, ncz_section->counter, 0x8);
                     std::memcpy(counter + 0x8, &swp, 0x8);
                     aes128CtrContextCreate(&ctx, ncz_section->key, counter);
@@ -242,14 +258,14 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
             }
 
             const auto total_size = ncz_section->offset + ncz_section->size;
-            const auto chunk_size = std::min<u64>(total_size - written, size - off);
+            const auto sec_chunk_size = std::min<u64>(total_size - written, size - off);
 
             if (ncz_section->crypto_type >= nca::EncryptionType_AesCtr) {
-                aes128CtrCrypt(&ctx, inflate_buf.data() + off, inflate_buf.data() + off, chunk_size);
+                aes128CtrCrypt(&ctx, inflate_buf.data() + off, inflate_buf.data() + off, sec_chunk_size);
             }
 
-            written += chunk_size;
-            off += chunk_size;
+            written += sec_chunk_size;
+            off += sec_chunk_size;
         }
 
         R_TRY(t->SetWriteBuf(inflate_buf, size, config.skip_nca_hash_verify));
@@ -257,7 +273,7 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
 
         // restore remaining data to the swapped buffer.
         if (!temp_vector.empty()) {
-            inflate_buf = temp_vector;
+            inflate_buf = std::move(temp_vector);
         }
 
         R_SUCCEED();
@@ -274,6 +290,12 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
         if (!is_ncz && !t->ncz_sections.empty()) {
             log_write("YES IT FOUND NCZ\n");
             is_ncz = true;
+            dctx = ZSTD_createDCtx();
+            R_UNLESS(dctx != nullptr, Result_YatiInvalidNczZstdError);
+            if (App::IsApplication()) {
+                ZSTD_DCtx_setParameter(dctx, ZSTD_d_windowLogMax, 30);
+            }
+            inflate_buf.reserve(t->inflate_buffer_size + chunk_size);
         }
 
         // if we don't have a ncz or it's before the ncz header, pass buffer directly to write
@@ -384,7 +406,7 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
                     // exponent goes up to 32, so this must not be a 32bit shift.
                     u64 decompressedBlockSize = 1ULL << t->ncz_block_header.block_size_exponent;
                     // special handling for the last block to check it's actually compressed
-                    if (ncz_block->offset == t->ncz_blocks.back().offset) {
+                    if (ncz_block == std::addressof(t->ncz_blocks.back())) {
                         // https://github.com/nicoboss/nsz/issues/210
                         // a zero remainder means the last block is a full block,
                         // not an empty one (nsz PR #211).
@@ -402,13 +424,18 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
                     buffer = buffer.subspan(0, size);
                 }
 
+                const auto flush_size = static_cast<s64>(t->inflate_buffer_size);
                 if (compressed) {
+                    // the last part of a block: its zstd frame must end here.
+                    const bool block_finished = !t->ncz_blocks.empty() &&
+                        static_cast<u64>(block_offset) + buffer.size() == ncz_block->size;
                     ZSTD_inBuffer input = { buffer.data(), buffer.size(), 0 };
-                    while (input.pos < input.size) {
+                    while (true) {
                         R_TRY(t->GetResults());
 
                         inflate_buf.resize(inflate_offset + chunk_size);
                         ZSTD_outBuffer output = { inflate_buf.data() + inflate_offset, chunk_size, 0 };
+                        const auto prev_in_pos = input.pos;
                         const auto res = ZSTD_decompressStream(dctx, std::addressof(output), std::addressof(input));
                         if (ZSTD_isError(res)) {
                             log_write("[NCZ] ZSTD_decompressStream() pos: %zu size: %zu res: %zd msg: %s\n", input.pos, input.size, res, ZSTD_getErrorName(res));
@@ -417,9 +444,36 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
 
                         t->decompress_offset += output.pos;
                         inflate_offset += output.pos;
-                        if (inflate_offset >= INFLATE_BUFFER_MAX) {
-                            R_TRY(ncz_flush(INFLATE_BUFFER_MAX));
+                        while (inflate_offset >= flush_size) {
+                            R_TRY(ncz_flush(flush_size));
                         }
+
+                        if (input.pos < input.size) {
+                            if (input.pos == prev_in_pos && !output.pos) {
+                                log_write("[NCZ] ZSTD_decompressStream() stalled at %zu / %zu\n", input.pos, input.size);
+                                R_THROW(Result_YatiInvalidNczZstdError);
+                            }
+                            continue;
+                        }
+
+                        // all input is used, but zstd can still hold output: drain it,
+                        // or the end of the last block is lost.
+                        if (output.pos == output.size && res > 0) {
+                            continue;
+                        }
+
+                        if (block_finished && res > 0) {
+                            if (output.pos) {
+                                continue;
+                            }
+                            log_write("[NCZ] block ended inside a zstd frame (res: %zu)\n", res);
+                            R_THROW(Result_YatiInvalidNczZstdError);
+                        }
+                        break;
+                    }
+
+                    if (block_finished) {
+                        ZSTD_DCtx_reset(dctx, ZSTD_reset_session_only);
                     }
                 } else {
                     inflate_buf.resize(inflate_offset + buffer.size());
@@ -427,8 +481,8 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
 
                     t->decompress_offset += buffer.size();
                     inflate_offset += buffer.size();
-                    if (inflate_offset >= INFLATE_BUFFER_MAX) {
-                        R_TRY(ncz_flush(INFLATE_BUFFER_MAX));
+                    while (inflate_offset >= flush_size) {
+                        R_TRY(ncz_flush(flush_size));
                     }
                 }
 
@@ -455,10 +509,13 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
 
 // write thread writes data to the nca placeholder.
 Result Yati::writeFuncInternal(ThreadData* t) {
-    ON_SCOPE_EXIT( t->write_running = false; );
+    ON_SCOPE_EXIT(
+        t->write_running = false;
+        condvarWakeAll(std::addressof(t->can_decompress_write));
+        condvarWakeAll(std::addressof(t->can_read));
+    );
 
     std::vector<u8> buf;
-    buf.reserve(t->max_buffer_size);
     const auto is_file_based_emummc = App::IsFileBaseEmummc();
 
     while (t->write_offset < t->write_size && R_SUCCEEDED(t->GetResults())) {

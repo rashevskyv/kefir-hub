@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.501 — NSZ/XCZ install: last zstd output no longer lost, less memory in applet mode, no lost-wakeup hang (from Fire 1.1.2)
+The decompressor now drains output zstd still holds after the input ends (the end of the last block could be dropped: hash mismatch or short NCA), fails on a block that ends inside a frame and resets per block. Applet mode uses 2 ring slots and 1 MiB buffers, and the zstd context is made only for NCZ (it reserved ~40 MiB up front). Pipeline waits time out after 100 ms and threads wake their peers on exit; a tiny NCZ with no block header near the end keeps its last bytes.
+host tests: not run | nro: not built | switch: pending (NSZ and XCZ install as app and as applet, MTP NSZ install)
+
 ## v0.14.500 — Switch 2: game delete, archive, move and save create/extend shown; save auto backup can be turned on
 Games and game details on Switch 2 now offer Delete, Archive, Move to SD/NAND (game and components), mods folder, Create save, Create save slot and Increase save size (Fire 1.1.2 runs delete, archive and save create there). Still hidden there: edit, send to another console, repack, compress, force language, restrictions, romfs.bin packing, Open in file browser (keys, ES, sigpatches or Atmosphere). Save auto backup runs on Switch 2 when turned on; Settings → Saves → Auto backup is shown and off by default there.
 host tests: not run (menu gates only) | nro: not built | switch: pending (delete, archive, move, create/extend save, auto backup)
