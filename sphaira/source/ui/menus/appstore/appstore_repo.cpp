@@ -191,6 +191,12 @@ void from_json(const fs::FsPath& path, std::vector<appstore::Entry>& e) {
             }
         }
     }
+    // Switch 2 catalogs (brewstore, Cheese) have only "description"; the entry page shows "details".
+    for (auto& entry : e) {
+        if (entry.details.empty()) {
+            entry.details = entry.description;
+        }
+    }
     // each console lists only its own apps: Switch 2 catalogs on Switch 2, hbstore repos on Switch 1.
 #ifdef __SWITCH2__
     // catalogs are untrusted: a name, asset or target that is not a plain path would let uninstall delete

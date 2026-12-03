@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.490 — App store (Switch 2): the app page shows the catalog description
+brewstore and Cheese catalogs have only "description"; the page body read "details", so it was empty for every Switch 2 app. An empty "details" now takes "description". host tests: not run, nro: built (Switch2), switch: pending.
+
 ## v0.14.489 — Games: Switch 2 games go into the title cache (a card game keeps its name and icon with the card out)
 libnxtc refused icons over 128 KiB; Switch 2 icons are ~200 KiB, so no Switch 2 game was ever cached and a card game showed "Corrupted" with its card out. The cap is 512 KiB now (configure-time patch in sphaira_dependencies.cmake).
 host tests: not run (no logic change) | nro: built (Switch2) | switch: pending
