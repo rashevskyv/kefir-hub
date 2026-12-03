@@ -178,6 +178,11 @@ To change or remove a saved server, highlight it, press **X** and select [[Edit 
 <!-- shot: network-ownfoil-catalog | Ownfoil catalog in Icon view, New games selected, page counter visible -->
 <!-- shot: network-ownfoil-install-panel | Install panel of a game: Install options, Version, Add-on content, Install -->
 
+<!-- draft (v0.14.503)
+- catalog cards (every view and category) show the tag [[Installed]] when the console holds that base game or add-on; an update card has no tag
+- installing the same files again while they wait or install in the queue is refused with [[Already in the install queue]]
+-->
+
 ### Catalog options {#ownfoil-options}
 
 Press **X** ([[Options]]) in the catalog.

@@ -95,6 +95,10 @@ When you cancel on the console, Windows shows no error: the copy window closes.
 
 The other drives on this page (saves, games) are described in [Sharing](../sharing.md). If every drive is turned off, MTP does not start and you see [[No MTP storages enabled]].
 
+<!-- draft (v0.14.504)
+- a file that fails during an MTP, FTP or browser install no longer opens an error box that waits for **A**: a notification shows [[Install failed!]] and the file name, the error code goes to the install log, and the next file continues
+-->
+
 ## Problems {#problems}
 
 **The console does not appear on the PC.** MTP starts by itself only in handheld mode and only when no USB drive is mounted. Start it with [[Mount MTP]]. MTP is also off while [PC Install (USB)](usb.md) is open.

@@ -179,6 +179,11 @@ Ownfoil — це сервер бібліотеки ігор, який ви за�
 <!-- shot: network-ownfoil-catalog | Ownfoil catalog in Icon view, New games selected, page counter visible -->
 <!-- shot: network-ownfoil-install-panel | Install panel of a game: Install options, Version, Add-on content, Install -->
 
+<!-- draft (v0.14.503)
+- catalog cards (every view and category) show the tag [[Installed]] when the console holds that base game or add-on; an update card has no tag
+- installing the same files again while they wait or install in the queue is refused with [[Already in the install queue]]
+-->
+
 ### Параметри каталогу {#ownfoil-options}
 
 Натисніть **X** ([[Options]]) у каталозі.

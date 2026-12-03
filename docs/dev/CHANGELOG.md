@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — docs drafts for the Fire 1.1.2 port (v0.14.500-505)
+Drafts on games, saves, Ownfoil and MTP pages (EN+UK): USB export to a PC, Switch 2 game actions, Switch 2 auto backup off, Installed tag and queue refusal, failed file as a notification.
+
 ## v0.14.505 — USB export to a PC with tools/usb/usb_export.py, --library skips titles the PC has; Switch 2 USB registration (from Fire 1.1.2)
 New dump location "USB export to PC (usb_export.py)": the console announces each file with its size, the PC script writes it as .temp and renames it when complete; with `--library DIR` the script answers "skip" for a title id and version (or newer) it already has. MTP is turned off during the export. Switch 2: usb:ds interface and endpoints are registered by hand (command 6 for config data), which PC install over USB and the export need there. Script, tests and README in tools/usb/.
 host tests: not run (tools/usb tests: 11 pass) | nro: not built | switch: pending (export a game to a PC on Switch 1 and 2, --library skip, PC install over USB on Switch 2)

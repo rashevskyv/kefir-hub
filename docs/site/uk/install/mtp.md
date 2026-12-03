@@ -93,6 +93,10 @@ MTP і USB-накопичувачі використовують той сами
 
 Інші диски з цієї сторінки (збереження, ігри) описано в розділі [Спільний доступ](../sharing.md). Якщо вимкнути всі диски, MTP не запуститься, і з'явиться [[No MTP storages enabled]].
 
+<!-- draft (v0.14.504)
+- a file that fails during an MTP, FTP or browser install no longer opens an error box that waits for **A**: a notification shows [[Install failed!]] and the file name, the error code goes to the install log, and the next file continues
+-->
+
 ## Проблеми {#problems}
 
 **Консоль не з'являється на ПК.** MTP запускається сам лише в портативному режимі й лише тоді, коли не підключено USB-накопичувач. Запустіть його через [[Mount MTP]]. Також MTP вимкнений, поки відкрито [встановлення з ПК через USB](usb.md).

@@ -111,6 +111,19 @@
     - [[/dev/null (Speed Test)]] — дані читаються й відкидаються, щоб перевірити швидкість;
     - тут також з'являються налаштовані мережеві розташування й USB-накопичувачі.
 
+<!-- draft (v0.14.505): USB export to a PC
+- new place in [[Select dump location]]: [[USB export to PC (usb_export.py)]] — sends the NSP files to a PC over the USB cable
+- on the PC: Python 3, `pip install pyusb crc32c`, on Windows the libusbK driver (Zadig); run `python usb_export.py <folder>` from `tools/usb/` of the Kefir Hub repo
+- `--library <folder>` (more than once allowed): a file whose title id and version (or newer) is already there or in the export folder is skipped; the progress shows [[Skipped, already on the PC]]
+- the console waits with [[Waiting for USB connection...]] until the script runs; MTP is off during the export and on again after it
+- a file arrives as `.temp` and gets its name when it is complete
+-->
+
+<!-- draft (v0.14.500): Switch 2 game actions
+- Switch 2 now shows: move to microSD/NAND (whole game and single components), delete components, delete the game, archive, create save, mods folder and delete mods
+- still hidden on Switch 2 (they need keys or sigpatches): edit game data, send to another console, create repack, compress, force language, restrictions, pack into romfs.bin, open the content in the file browser
+-->
+
 З екрана подробиць: **+** → [[Dump all components]], або на вкладці [[Content]] **A** → [[Dump NSP]] для однієї частини.
 
 Налаштування дампів — у **+** → [[Advanced options]] → [[Dump options]] (див. [Параметри дампу](#dump-options)).

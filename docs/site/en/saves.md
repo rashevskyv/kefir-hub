@@ -239,6 +239,11 @@ Deleting backups removes the ZIP files from the microSD card, including DBI back
 - (v0.14.397) while it runs, opening a saves list ([[Installed Games]], [[Deleted Games]], [[Backups]], [[Tools]] → [[Saves]], or [[Backup and restore]] of a game) shows a box [[Auto backup of changed saves]]: [[Auto backup of saves is running. Wait until it ends.]] The list opens by itself when the auto backup ends; **B** closes the box and the list does not open. Before, a backup or restore started then failed
 -->
 
+<!-- draft (v0.14.500): Switch 2
+- on Switch 2 [[Auto backup of changed saves]] is available too, but off by default there (not tested on Switch 2 yet); Switch 1 keeps on by default
+- on Switch 2 the save actions create save and increase save size are no longer hidden
+-->
+
 ## Sync backups with WebDAV
 You need a WebDAV network location. Add one in [[Tools]] → [[Settings]] → [[Saves]] → [[Save sync location]] → [[+ Add network location]], or in the file browser (see [File browser](file-browser.md)).
 
