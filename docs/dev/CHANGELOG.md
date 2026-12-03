@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.509 — browser check line needs no console restart
+After the Hub writes the `bvc-hac-lp1.cdn.nintendo.net` line, it calls sfdnsres 65000 (Atmosphère `AtmosphereReloadHostsFile`), so dns_mitm reads the new hosts at once. Only a failed reload asks for a restart. Log: `[nextendo] <file>: browser check line written, dns_mitm reload 0x…`.
+host tests: not run | nro: built | switch: verified 23.0.1 (empty default.txt → line written, reload 0x0)
+
 ## v0.14.508 — build fix: ProgressBox cancel events
 v0.14.505 (USB export) called `ProgressBox::AddCancelEvent`/`RemoveCancelEvent`, which the fork did not have, so ReleaseWithInstall did not compile. Restored from upstream fd67da05: `RequestExit` also signals the registered events, so B stops a USB write blocked with no timeout.
 host tests: not run | nro: built (ReleaseWithInstall) | switch: pending

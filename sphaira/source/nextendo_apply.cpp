@@ -261,7 +261,17 @@ auto EnsureBrowserCheckLine(bool& changed) -> Result {
         R_SUCCEED();
     }
     R_TRY(WriteText(path, wanted));
-    changed = true;
+    // dns_mitm re-reads the hosts file on sfdnsres 65000 (AtmosphereReloadHostsFile): no console restart then.
+    Service sfdnsres;
+    Result rc = smGetService(&sfdnsres, "sfdnsres");
+    if (R_SUCCEEDED(rc)) {
+        rc = serviceDispatch(&sfdnsres, 65000);
+        serviceClose(&sfdnsres);
+    }
+    log_write("[nextendo] %s: browser check line written, dns_mitm reload 0x%X\n", path, rc);
+    if (R_FAILED(rc)) {
+        changed = true;
+    }
     R_SUCCEED();
 }
 
