@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.495 — Switch 2: the NUP hash collector finds the games again, so the MTP Games drive lists .nup files
+The collector starts with the Hub, before any menu opens ns and ncm, so it found "0 games to hash" and no .nup was ever listed (only Mods). It now holds title::Init itself. Host tests: not run; nro: built (Switch 2); switch: pending.
+
 ## v0.14.494 — Switch 2 card game keeps its name with the card out; GC badge replaces Base for card content
 The Switch 2 control read walks every base and update that ncm lists for the game (the update id is not always id|0x800), so a card game with only its update installed keeps its name and icon. Base, Update and DLC badges count only microSD and NAND content; the card's own content is the GC badge. A failed title cache write is logged. Host tests: pass (quick); nro: built; switch: verified on Switch 2 (Zelda card out).
 

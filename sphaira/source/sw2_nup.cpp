@@ -120,6 +120,9 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
 
 Result HashAll(ui::ProgressBox* pbox) {
     pbox->NewTransfer("Looking for games"_i18n);
+    // it starts with the Hub, before any menu opens ns and ncm: without them the list is empty ("0 games")
+    R_TRY(title::Init());
+    ON_SCOPE_EXIT(title::Exit());
     std::vector<std::pair<u64, std::string>> games;
     std::vector<NsApplicationRecord> records(1000);
     for (s32 offset = 0;;) {
