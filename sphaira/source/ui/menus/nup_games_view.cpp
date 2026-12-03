@@ -205,7 +205,7 @@ void ShowInfo(const Game& g, const std::string& donor_text) {
     row("Content"_i18n, has);
     row("Memory"_i18n, npdm::Describe(g.info.memory));
     if (!donor_text.empty()) {
-        const auto fit = g.fit == Fit::Unknown ? std::string{} : (g.fit == Fit::Fits ? "Fits"_i18n : "Too big"_i18n) + " Â· ";
+        const auto fit = g.fit == Fit::Unknown ? std::string{} : (g.fit == Fit::Fits ? "Fits"_i18n : "Too big"_i18n) + " · ";
         row("Donor"_i18n, fit + donor_text);
     }
 
