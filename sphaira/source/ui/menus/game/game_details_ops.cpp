@@ -248,16 +248,11 @@ void DbiDetailsMenu::ShowGameActions() {
         auto options = std::make_unique<Sidebar>("Game Actions"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         options->Add<SidebarEntryCallback>("Launch"_i18n, [this](){ LaunchEntry(CurrentEntry()); }, "Launch this game."_i18n)->SetIcon(ActionIcon::Launch);
-#ifdef __SWITCH2__
-        // Switch 2: no keys, no ES, no Atmosphere. Only what reads ncm works; the rest stays hidden
-        // until it is tested on the console (mods: kaiHEN reads /kaihen/contents, not /atmosphere).
-        AddDumpSelected(options.get());
-        options->Add<SidebarEntryCallback>("List meta records"_i18n, [this](){
-            ShowMetaRecords(CurrentEntry());
-        }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
-        return;
-#endif
+        // Switch 2: no keys, ES, sigpatches or Atmosphere, so edit, send, repack, compress,
+        // language, restrictions and romfs.bin packing stay hidden there.
+#ifndef __SWITCH2__
         AddEditGameEntries(options.get(), m_entries, CurrentEntry().app_id);
+#endif
 
         const auto& entry = CurrentEntry();
 
@@ -323,20 +318,25 @@ void DbiDetailsMenu::ShowGameActions() {
         add_move(NcmStorageId_SdCard, "Move to SD"_i18n, "Move game components from NAND to SD card."_i18n);
         add_move(NcmStorageId_BuiltInUser, "Move to NAND"_i18n, "Move game components from SD card to NAND system memory."_i18n);
 
+#ifndef __SWITCH2__
         options->Add<SidebarEntryCallback>("Send to another console"_i18n, [app_id = entry.app_id](){
             games_transfer::Send({app_id});
         }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
+#endif
 
         AddDumpSelected(options.get());
+#ifndef __SWITCH2__
         options->Add<SidebarEntryCallback>("Create repack"_i18n, [this](){
             ShowCreateRepackSidebar();
         }, true, "Export selected installed components as one merged NSP."_i18n)->SetIcon(ActionIcon::Compress);
         options->Add<SidebarEntryCallback>("Compress game"_i18n, [this](){
             ShowCompressGame(CurrentEntry().app_id, CurrentEntry().GetName(), [this](){ LoadGame(); });
         }, true, "Estimate the saving, then store the game data LZ4-compressed. The game plays the same and takes less space."_i18n)->SetIcon(ActionIcon::Compress);
+#endif
         options->Add<SidebarEntryCallback>(CurrentEntry().mods_folder ? "Open mods folder"_i18n : "Create mods folder"_i18n, [this](){
             OpenModsFolder();
         }, "LayeredFS uses this Atmosphere folder to replace game files with mods. Creating an empty folder does not install a mod."_i18n)->SetIcon(ActionIcon::Folder);
+#ifndef __SWITCH2__
         if (!m_language_idx.empty()) {
             options->Add<SidebarEntryCallback>("Force language"_i18n, [this](){
                 ShowForceLanguage();
@@ -353,6 +353,7 @@ void DbiDetailsMenu::ShowGameActions() {
                 });
             }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n)->SetIcon(ActionIcon::Compress);
         }
+#endif
         if (CurrentEntry().layeredfs) {
             options->Add<SidebarEntryCallback>("Delete mods"_i18n, [this](){
                 ConfirmDeleteMods(CurrentEntry().app_id, CurrentEntry().GetName(), [this](){

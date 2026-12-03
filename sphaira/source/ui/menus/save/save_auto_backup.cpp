@@ -42,7 +42,11 @@ std::atomic<bool> g_stop{false}; // an install over MTP or the network asks the 
 std::atomic<s64> g_done{0}, g_total{0}; // the job's overall progress, shown by the waiting box and its screensaver
 
 auto Enabled() -> option::OptionBool& {
+#ifdef __SWITCH2__ // not tested on Switch 2 yet: off until turned on in Settings
+    static option::OptionBool opt{"saves", "auto_backup_changed", false};
+#else
     static option::OptionBool opt{"saves", "auto_backup_changed", true};
+#endif
     return opt;
 }
 
@@ -250,9 +254,6 @@ auto Menu::AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>&
 }
 
 void StartAutoBackup() {
-#ifdef __SWITCH2__ // Switch 2: how its saves behave is not known yet, so nothing copies them on its own
-    return;
-#endif
     if (!Enabled().Get() || App::HasActiveTransfer() || App::GetProgressActive()) {
         return;
     }

@@ -183,7 +183,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                     std::to_string(targets.size()) + " " + "selected"_i18n);
 
                 if (targets.size() == 1) {
-#ifndef __SWITCH2__
+#ifndef __SWITCH2__ // editing the control data needs sigpatches
                     AddEditGameEntries(options.get(), &m_entries, targets.front().app_id);
 #endif
                     AddGameToolEntries(options.get(), &m_entries, targets.front().app_id,
@@ -199,10 +199,6 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                     AddDumpEntries(options.get(), common_flags, [this](u32 flags){ DumpGames(flags); });
 #endif
                 }
-
-                // Switch 2: move, transfer, mods, save create, archive and delete need keys, ES,
-                // Atmosphere or ns calls that fail there; they stay hidden until tested on the console.
-#ifndef __SWITCH2__
 
                 // same rule as the single-game menu: a direction is only offered
                 // when at least one selected title actually has something there
@@ -244,11 +240,13 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                 add_move(NcmStorageId_SdCard, "Move to SD"_i18n, "Move all selected games to SD card."_i18n);
                 add_move(NcmStorageId_BuiltInUser, "Move to NAND"_i18n, "Move all selected games to NAND system memory."_i18n);
 
+#ifndef __SWITCH2__ // sending reads tickets through ES, which Switch 2 does not give
                 options->Add<SidebarEntryCallback>("Send to another console"_i18n, [targets](){
                     std::vector<u64> ids;
                     for (const auto& e : targets) ids.push_back(e.app_id);
                     games_transfer::Send(std::move(ids));
                 }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
+#endif
 
                 options->Add<SidebarEntryCallback>("Create mods folders"_i18n, [this](){
                     CreateContentsFolders();
@@ -307,7 +305,6 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                         App::Push<OptionBox>(buf, "Back"_i18n, "Delete"_i18n, 0, on_pick, targets.front().image);
                     }
                 }, true, "Permanently delete all selected games and their data."_i18n)->SetIcon(ActionIcon::Delete);
-#endif
             }
 
             auto advanced_entry = options->Add<SidebarEntryCallback>("Advanced options"_i18n, [this](){

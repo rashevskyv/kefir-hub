@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.500 — Switch 2: game delete, archive, move and save create/extend shown; save auto backup can be turned on
+Games and game details on Switch 2 now offer Delete, Archive, Move to SD/NAND (game and components), mods folder, Create save, Create save slot and Increase save size (Fire 1.1.2 runs delete, archive and save create there). Still hidden there: edit, send to another console, repack, compress, force language, restrictions, romfs.bin packing, Open in file browser (keys, ES, sigpatches or Atmosphere). Save auto backup runs on Switch 2 when turned on; Settings → Saves → Auto backup is shown and off by default there.
+host tests: not run (menu gates only) | nro: not built | switch: pending (delete, archive, move, create/extend save, auto backup)
+
 ## v0.14.499 — Progress box: time and "Done" under the job bar
 With two bars ("Done: N / M" job), the time left, the speed and "Done:" now sit on one line under the job bar ("Done:" left, time right). In a box opened from a background job (NUP hashing) the time line overlapped the job bar.
 host tests: not run (draw code only) | nro: not built | switch: pending
