@@ -1,0 +1,2 @@
+pyusb
+crc32c

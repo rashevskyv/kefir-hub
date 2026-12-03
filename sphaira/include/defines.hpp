@@ -289,6 +289,9 @@ enum class SphairaResult : Result {
     // compressing an installed game (hbp engine) failed; the engine's text says why.
     CompressFailed,
     IconTooLarge,
+    // usb export to pc (tools/usb_export.py).
+    UsbBadPacketCrc,
+    UsbRemoteError,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -443,6 +446,8 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(ArchivePassword),
     MAKE_SPHAIRA_RESULT_ENUM(CompressFailed),
     MAKE_SPHAIRA_RESULT_ENUM(IconTooLarge),
+    MAKE_SPHAIRA_RESULT_ENUM(UsbBadPacketCrc),
+    MAKE_SPHAIRA_RESULT_ENUM(UsbRemoteError),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

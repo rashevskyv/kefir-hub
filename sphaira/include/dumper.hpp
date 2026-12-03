@@ -21,6 +21,8 @@ enum DumpLocationType {
     DumpLocationType_Stdio,
     // dump to custom locations found in locations.ini.
     DumpLocationType_Network,
+    // dump to a pc running tools/usb_export.py.
+    DumpLocationType_Usb,
 };
 
 enum DumpLocationFlag {
@@ -29,7 +31,8 @@ enum DumpLocationFlag {
     DumpLocationFlag_DevNull = 1 << DumpLocationType_DevNull,
     DumpLocationFlag_Stdio = 1 << DumpLocationType_Stdio,
     DumpLocationFlag_Network = 1 << DumpLocationType_Network,
-    DumpLocationFlag_All = DumpLocationFlag_SdCard | DumpLocationFlag_UsbS2S | DumpLocationFlag_DevNull | DumpLocationFlag_Stdio | DumpLocationFlag_Network,
+    DumpLocationFlag_Usb = 1 << DumpLocationType_Usb,
+    DumpLocationFlag_All = DumpLocationFlag_SdCard | DumpLocationFlag_UsbS2S | DumpLocationFlag_DevNull | DumpLocationFlag_Stdio | DumpLocationFlag_Network | DumpLocationFlag_Usb,
 };
 
 struct DumpEntry {

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.504)
+set(sphaira_VERSION 0.14.505)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -437,6 +437,7 @@ add_executable(sphaira
     source/usb/usbds.cpp
     source/usb/usbhs.cpp
     source/usb/usb_uploader.cpp
+    source/usb/usb_dumper.cpp
 
     source/yati/yati.cpp
     source/yati/yati_analysis.cpp

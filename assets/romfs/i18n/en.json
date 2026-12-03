@@ -4470,5 +4470,8 @@
   "Saves in web server": "Saves in web server",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.",
   "A save file was not written": "A save file was not written",
-  "Already in the install queue": "Already in the install queue"
+  "Already in the install queue": "Already in the install queue",
+  "USB export to PC (usb_export.py)": "USB export to PC (usb_export.py)",
+  "Waiting for USB connection...": "Waiting for USB connection...",
+  "Skipped, already on the PC": "Skipped, already on the PC"
 }

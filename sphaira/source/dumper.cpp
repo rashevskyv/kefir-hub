@@ -18,6 +18,7 @@
 #include "yati/source/stream.hpp"
 
 #include "usb/usb_uploader.hpp"
+#include "usb/usb_dumper.hpp"
 #include "usb/tinfoil.hpp"
 
 namespace sphaira::dump {
@@ -31,6 +32,7 @@ struct DumpLocationEntry {
 constexpr DumpLocationEntry DUMP_LOCATIONS[]{
     { DumpLocationType_SdCard, "microSD card (/dumps/)" },
 #if ENABLE_NETWORK_INSTALL
+    { DumpLocationType_Usb, "USB export to PC (usb_export.py)" },
     { DumpLocationType_UsbS2S, "USB transfer (Switch 2 Switch)" },
 #endif
     { DumpLocationType_DevNull, "/dev/null (Speed Test)" },
@@ -246,6 +248,60 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
 }
 #endif
 
+#if ENABLE_NETWORK_INSTALL
+// to a pc running tools/usb_export.py. usb:ds has one owner, so MTP is off while this runs.
+Result DumpToUsb(ui::ProgressBox* pbox, BaseSource* source, std::span<const fs::FsPath> paths) {
+    const auto was_mtp = App::GetMtpEnable();
+    if (was_mtp) {
+        App::SetMtpEnable(false);
+    }
+    ON_SCOPE_EXIT(if (was_mtp) { App::SetMtpEnable(true); });
+
+    constexpr u64 timeout = UINT64_MAX;
+    auto usb = std::make_unique<usb::dump::Usb>(timeout);
+    R_TRY(usb->GetOpenResult());
+
+    pbox->AddCancelEvent(usb->GetCancelEvent());
+    ON_SCOPE_EXIT(pbox->RemoveCancelEvent(usb->GetCancelEvent()));
+
+    for (const auto& path : paths) {
+        const auto file_size = source->GetSize(path);
+        pbox->SetImage(source->GetIcon(path));
+        pbox->SetTitle(source->GetName(path));
+        pbox->NewTransfer("Waiting for USB connection..."_i18n);
+
+        while (true) {
+            R_TRY(pbox->ShouldExitResult());
+            // a short wait per try, so B is noticed before the pc connects.
+            if (R_SUCCEEDED(usb->WaitForConnection(path.s, file_size, 1e+9))) {
+                break;
+            }
+        }
+
+        // the pc already has this file (usb_export.py --library): nothing to send, nothing to close.
+        if (usb->WasSkipped()) {
+            log_write("[usb export] skipped, already on the pc: %s\n", path.s);
+            pbox->NewTransfer("Skipped, already on the PC"_i18n);
+            continue;
+        }
+
+        pbox->NewTransfer(path);
+        ON_SCOPE_EXIT(usb->CloseFile());
+
+        R_TRY(thread::Transfer(pbox, file_size,
+            [&](void* data, s64 off, s64 size, u64* bytes_read) -> Result {
+                return source->Read(path, data, off, size, bytes_read);
+            },
+            [&](const void* data, s64 off, s64 size) -> Result {
+                return usb->Write(data, off, size);
+            }
+        ));
+    }
+
+    R_SUCCEED();
+}
+#endif
+
 Result DumpToDevNull(ui::ProgressBox* pbox, BaseSource* source, std::span<const fs::FsPath> paths) {
     for (auto path : paths) {
         R_TRY(pbox->ShouldExitResult());
@@ -362,6 +418,10 @@ void Dump(const std::shared_ptr<BaseSource>& source, const DumpLocation& locatio
             R_TRY(DumpToStdio(pbox, location.stdio[location.entry.index], source.get(), paths));
         } else if (location.entry.type == DumpLocationType_SdCard) {
             R_TRY(DumpToFileNative(pbox, source.get(), paths));
+        } else if (location.entry.type == DumpLocationType_Usb) {
+            #if ENABLE_NETWORK_INSTALL
+            R_TRY(DumpToUsb(pbox, source.get(), paths));
+            #endif
         } else if (location.entry.type == DumpLocationType_UsbS2S) {
             #if ENABLE_NETWORK_INSTALL
             R_TRY(DumpToUsbS2S(pbox, source.get(), paths, location.usb_stream.value_or(App::GetApp()->m_dump_usb_transfer_stream.Get())));
