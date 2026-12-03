@@ -2,6 +2,10 @@
 #include "ui/menus/game_menu.hpp"
 
 #include "app.hpp"
+#include "app_paths.hpp"
+#include "card_titles.hpp"
+#include "defines.hpp"
+#include "fs.hpp"
 #include "log.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
@@ -21,8 +25,46 @@
 #include <vector>
 
 namespace sphaira::ui::menu::game {
+namespace {
+
+const auto CARD_TITLES = paths::DATA_ROOT + "/card_titles.txt";
+
+auto LoadCardTitles() -> std::vector<u64> {
+    std::vector<u8> data;
+    if (R_FAILED(fs::FsNativeSd{}.read_entire_file(fs::FsPath{CARD_TITLES}, data))) {
+        return {};
+    }
+    return card_titles::Parse({reinterpret_cast<const char*>(data.data()), data.size()});
+}
+
+} // namespace
+
+void Menu::OnGameCardChanged() {
+    log_write("[games] game card changed\n");
+    for (const auto& e : m_entries) {
+        const auto* t = title::GetAsync(e.app_id);
+        if (e.on_gamecard || e.card_title || (t && t->status == title::NacpLoadStatus::Error)) {
+            title::Forget(e.app_id, false); // read again: from the new card, or from the cache with the card out
+        }
+    }
+    m_dirty = true;
+}
 
 void Menu::AppendGameCardEntries() {
+    // the games on the inserted card are remembered, so the list knows them as card games once the card is out
+    auto known = LoadCardTitles();
+    bool known_changed = false;
+    const auto finish = [&] {
+        if (known_changed) {
+            const auto text = card_titles::Format(known);
+            fs::FsNativeSd{}.write_entire_file(fs::FsPath{CARD_TITLES}, std::vector<u8>(text.begin(), text.end()));
+        }
+        for (auto& e : m_entries) {
+            e.card_title = std::ranges::find(known, e.app_id) != known.end();
+        }
+    };
+    ON_SCOPE_EXIT(finish());
+
 #if DOCS_DEMO
     // titles.json "storage": "gamecard" plays the inserted card (Eden has no game card slot).
     for (auto& e : m_entries) {
@@ -64,6 +106,7 @@ void Menu::AppendGameCardEntries() {
             continue;
         }
 
+        known_changed |= card_titles::Add(known, app_id);
         auto it = std::ranges::find_if(m_entries, [app_id](const Entry& e) {
             return e.app_id == app_id;
         });

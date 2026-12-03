@@ -312,8 +312,8 @@ auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
     std::array<const char*, kMaxGameBadges>& out) -> std::size_t
 {
     auto n = CollectGameBadgeLabels(
-        e.sd_size != 0, e.nand_size != 0, e.on_gamecard,
-        e.content_flags & title::ContentFlag_Application,
+        e.sd_size != 0, e.nand_size != 0, e.on_gamecard || e.card_title,
+        (e.content_flags & title::ContentFlag_Application) || e.CardMissing(), // the base is on the card that is out
         e.content_flags & (title::ContentFlag_Patch | title::ContentFlag_DataPatch),
         e.content_flags & title::ContentFlag_AddOnContent,
         e.layeredfs,
@@ -366,6 +366,9 @@ void DrawGameCardOutline(NVGcontext* vg, const Vec4& v) {
 void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entry) {
     std::array<const char*, kMaxGameBadges> labels{};
     const auto count = CollectEntryBadgeLabels(entry, false, labels);
+    if (entry.CardMissing()) { // its card is out: a dimmed cover, as the home menu shows it
+        gfx::drawRect(vg, image, nvgRGBA(0, 0, 0, 150), 0.f);
+    }
     if (!count) {
         return;
     }

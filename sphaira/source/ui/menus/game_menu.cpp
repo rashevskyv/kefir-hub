@@ -370,6 +370,9 @@ Menu::~Menu() {
 }
 
 void Menu::Update(Controller* controller, TouchInfo* touch) {
+    if (m_card_watch.Changed()) {
+        OnGameCardChanged();
+    }
     if (m_dirty) {
         App::Notify("Updating application record list"_i18n);
         SortAndFindLastFile(true);

@@ -61,7 +61,8 @@ void Exit();
 // clears cache and empties the result array.
 void Clear();
 // drops one game, so its next Get() reads the control data again (after a name or icon change).
-void Forget(u64 app_id);
+// fresh: read it through ns, past the title cache (a name the Hub just changed).
+void Forget(u64 app_id, bool fresh = true);
 
 // adds new entry to queue.
 void PushAsync(u64 app_id);

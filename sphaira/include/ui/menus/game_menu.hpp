@@ -5,6 +5,7 @@
 #include "title_info.hpp"
 #include "fs.hpp"
 #include "option.hpp"
+#include "gamecard_watch.hpp"
 #include <memory>
 #include <vector>
 #include <span>
@@ -26,6 +27,8 @@ struct Entry {
     // this title.
     bool layeredfs{};
     bool on_gamecard{};
+    // seen on a game card before (card_titles.hpp): with its card out it is not archived, it waits for the card
+    bool card_title{};
     // set once the entry is first drawn: asking ns costs an ipc call per entry.
     bool content_loaded{};
     // some content is installed. false for an archived title (see ArchiveGames).
@@ -48,7 +51,12 @@ struct Entry {
     // the record is kept but no content is installed, like the system's "Archive Software".
     // a game card title with nothing installed is not archived, it plays from its card.
     auto IsArchived() const -> bool {
-        return content_loaded && !installed && !on_gamecard;
+        return content_loaded && !installed && !on_gamecard && !card_title;
+    }
+
+    // a game card game whose card is not in the slot
+    auto CardMissing() const -> bool {
+        return card_title && !on_gamecard;
     }
 
     auto GetAuthor() const -> const char* {
@@ -87,6 +95,8 @@ private:
     void SetIndex(s64 index);
     void ScanHomebrew();
     void AppendGameCardEntries();
+    // a card went in or out: drop the names that came from (or failed on) a card, then rescan
+    void OnGameCardChanged();
     // fills last_played from pdm and playtime from the cache, on every scan.
     void LoadPlayStats();
     // queries pdm for total playtime per title and caches it in playlog.ini.
@@ -141,6 +151,7 @@ private:
     s64 m_selected_count{};
     std::unique_ptr<List> m_list{};
     bool m_dirty{};
+    GameCardWatch m_card_watch{}; // a card put in or taken out while the list is open: rescan
     // the application records as one number at the last scan: a game installed, updated or deleted while another
     // screen was on top (the USB install over this list) changes it, and the list rescans when it gets the focus back
     u64 m_records_fp{};

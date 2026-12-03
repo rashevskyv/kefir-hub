@@ -38,7 +38,7 @@ struct ThreadData {
     void Run();
     void Close();
     void Clear();
-    void Forget(u64 app_id);
+    void Forget(u64 app_id, bool fresh);
 
     void PushAsync(u64 id);
     auto GetAsync(u64 app_id) -> ThreadResultData*;
@@ -196,10 +196,12 @@ void ThreadData::Clear() {
     nxtcWipeCache();
 }
 
-void ThreadData::Forget(u64 app_id) {
+void ThreadData::Forget(u64 app_id, bool fresh) {
     SCOPED_MUTEX(&m_mutex_result);
     std::erase_if(m_result, [app_id](const auto& e){ return e->id == app_id; });
-    m_fresh.emplace_back(app_id);
+    if (fresh) {
+        m_fresh.emplace_back(app_id);
+    }
 }
 
 void ThreadData::PushAsync(u64 id) {
@@ -301,6 +303,10 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
             TimeStamp ts;
             if (R_SUCCEEDED(rc = nsGetApplicationControlData(NsApplicationControlSource_Storage, app_id, control.get(), sizeof(NsApplicationControlData), &actual_size))) {
                 log_write("\t\t[ns control storage] time taken: %.2fs %zums\n", ts.GetSecondsD(), ts.GetMs());
+            } else if (!demo_title && R_SUCCEEDED(nsGetApplicationControlData(NsApplicationControlSource_CacheOnly, app_id, control.get(), sizeof(NsApplicationControlData), &actual_size))) {
+                // a game card game with its card out: ns keeps the name and icon the home menu shows
+                log_write("\t\t[ns control cache] %016lX after storage rc 0x%X\n", app_id, rc);
+                rc = 0;
             }
             // the icon is actual_size - NACP: keep the size inside the buffer.
             actual_size = std::clamp<u64>(actual_size, sizeof(NacpStruct), sizeof(NsApplicationControlData));
@@ -329,6 +335,9 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
                     // the cache picks its own entry from the raw NACP, which in v2 is junk: give it the decoded name.
                     if (decoded) {
                         for (auto& entry : control->nacp.lang_data.lang) entry = result->lang;
+#ifdef __SWITCH2__
+                        control->nacp.titles_data_format = 0; // plain entries now: else the cache reads them as deflate
+#endif
                     } else { // not a name at all: show the title id and keep the junk out of the cache
                         std::snprintf(result->lang.name, sizeof(result->lang.name), "%016lX", app_id); valid = false;
                     }
@@ -490,10 +499,10 @@ auto GetAsync(u64 app_id) -> ThreadResultData* {
     return {};
 }
 
-void Forget(u64 app_id) {
+void Forget(u64 app_id, bool fresh) {
     SCOPED_MUTEX(&g_mutex);
     if (g_thread_data) {
-        g_thread_data->Forget(app_id);
+        g_thread_data->Forget(app_id, fresh);
     }
 }
 
