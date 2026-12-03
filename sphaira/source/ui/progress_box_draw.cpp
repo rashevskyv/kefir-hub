@@ -362,6 +362,10 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     const float item_dy = m_detached ? -8.f : -40.f;
     const float overall_dy = m_detached ? 32.f : (prog_bar.h - PAIR_BAR_H) / 2.f;
     const Vec4 item_bar = show_overall ? Vec4{prog_bar.x, prog_bar.y + item_dy, prog_bar.w, PAIR_BAR_H} : prog_bar;
+    // the line under the bars: with the pair it goes under the whole job's bar ("Done:" left, time right).
+    const float info_y = show_overall ? prog_bar.y + overall_dy + PAIR_BAR_H + 8.f : prog_bar.y + prog_bar.h + 8.f;
+    const float info_x = show_overall ? prog_bar.x + prog_bar.w : center_x;
+    const int info_align = (show_overall ? NVG_ALIGN_RIGHT : NVG_ALIGN_CENTER) | NVG_ALIGN_TOP;
 
     nvgSave(vg);
     nvgIntersectScissor(vg, GetX(), GetY(), GetW(), GetH());
@@ -381,7 +385,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         const auto fraction = static_cast<float>(overall_done) / static_cast<float>(overall_total);
         gfx::drawRect(vg, bar, theme->GetColour(ThemeEntryID_PROGRESSBAR_BACKGROUND), 5);
         gfx::drawRect(vg, bar.x, bar.y, bar.w * fraction, bar.h, theme->GetColour(ThemeEntryID_PROGRESSBAR), 5);
-        gfx::drawTextArgs(vg, bar.x, bar.y - 6.f, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT_INFO),
+        gfx::drawTextArgs(vg, bar.x, info_y, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO),
             "%s %lld / %lld", "Done:"_i18n.c_str(), static_cast<long long>(overall_done), static_cast<long long>(overall_total));
         gfx::drawTextArgs(vg, bar.x + bar.w + 15.f, bar.y + bar.h / 2.f, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT),
             "%d%%", static_cast<int>(fraction * 100.f));
@@ -450,9 +454,9 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             }
 
             if (hide_speed) {
-                gfx::drawTextArgs(vg, center_x, prog_bar.y + prog_bar.h + 8.f, 18, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "%s", time_str);
+                gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s", time_str);
             } else {
-                gfx::drawTextArgs(vg, center_x, prog_bar.y + prog_bar.h + 8.f, 18, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "%s (%s)", time_str, speed_str);
+                gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s (%s)", time_str, speed_str);
             }
         }
     } else if (offset > 0) {
@@ -492,9 +496,9 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             } else {
                 std::snprintf(speed_str, sizeof(speed_str), "%.2f KiB/s", (double)speed / 1024.0);
             }
-            gfx::drawTextArgs(vg, center_x, prog_bar.y + prog_bar.h + 8.f, 18, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "%s (%s)", "Receiving..."_i18n.c_str(), speed_str);
+            gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s (%s)", "Receiving..."_i18n.c_str(), speed_str);
         } else {
-            gfx::drawTextArgs(vg, center_x, prog_bar.y + prog_bar.h + 8.f, 18, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "%s", "Receiving..."_i18n.c_str());
+            gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s", "Receiving..."_i18n.c_str());
         }
     }
 

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.499 — Progress box: time and "Done" under the job bar
+With two bars ("Done: N / M" job), the time left, the speed and "Done:" now sit on one line under the job bar ("Done:" left, time right). In a box opened from a background job (NUP hashing) the time line overlapped the job bar.
+host tests: not run (draw code only) | nro: not built | switch: pending
+
 ## v0.14.498 — Web browser works with Nextendo off
 Before the browser opens, nim asks `bvc-hac-lp1.cdn.nintendo.net` for the browser version list. Kefir's dns_mitm sends it to 127.0.0.1 on the emuMMC ("This function is unavailable"); the real CDN answers "update the system"; only the Nextendo server lets the browser in (seen in `dns_mitm_debug.log`, 2026-12-03). With Nextendo off on the emuMMC, the Hub now keeps `<Nextendo IP> bvc-hac-lp1.cdn.nintendo.net` in the hosts file dns_mitm reads (`emummc.txt`, else `default.txt`) and updates the IP with the server refresh. After a hosts change, opening a page offers Restart / Open anyway. `romfs_metadata.bin` (Atmosphère's own LayeredFS cache) is no longer a Nextendo file: the Hub deleted it on every start with Nextendo off and asked for a restart. 2 new strings, all languages.
 host tests: pass (quick) | nro: not built | switch: the hosts line verified by hand on 23.0.1 (browser opens); Hub code pending (Nextendo off: line written, restart box, browser opens after restart)
