@@ -203,6 +203,12 @@ void TitleMenu::Install() {
     }
 
     // the queue runs the install and reports it: it can outlive this page, so nothing here may be captured by it.
+    // the files' urls name the content and its version: the same set queued twice is refused.
+    std::string key{"ownfoil"};
+    for (const auto& target : targets) {
+        key += '\n' + target.download.url;
+    }
+
     App::PopToMenu();
     InstallQueue::Get().Add(GetName(), 0, [config = m_config, targets](ProgressBox* pbox) -> Result {
         for (const auto& target : targets) {
@@ -220,7 +226,7 @@ void TitleMenu::Install() {
     }, []() {
         // even a failed install can have put some of it on the console, so the catalog asks it again either way.
         SignalInstalled();
-    });
+    }, key);
 }
 
 void TitleMenu::ShowAddons(const std::function<void()>& changed) {

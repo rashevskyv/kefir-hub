@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.503 — Ownfoil: "Installed" tag on catalog cards, no duplicate installs in the queue (from Fire 1.1.2)
+Catalog cards (grid, detail and banner views) show an "Installed" tag for a base game or add-on the console holds; All and Search now run the plain console scan too. The install queue takes an optional key (Ownfoil uses the file urls); the same content already waiting or running is refused with "Already in the install queue".
+host tests: not run | nro: not built | switch: pending (tags in each view and category, queue the same game twice)
+
 ## v0.14.502 — WebDAV folders found by PROPFIND; Switch 2 content attributes (from Fire 1.1.2)
 WebDAV stat asks PROPFIND Depth 0 first: a folder without a trailing slash is no longer taken for a file (HEAD answered 200), 404 gives "not found" and 401/403 "no access"; other answers still fall back to HEAD. Ownfoil's control lookup and the ticket cleanup pass the content's own attributes, which Switch 2 fs needs (it rejects the All mask).
 host tests: not run | nro: not built | switch: pending (WebDAV browse into folders, Ownfoil installed list on Switch 2)

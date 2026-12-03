@@ -64,6 +64,7 @@ private:
         sphaira::ownfoil::api::ShopApp app{};
         LazyImage icon{};
         LazyImage banner{};
+        bool installed{}; // the console holds it: tagged on the card.
     };
 
     // one row of the server list: a saved entry, a server discovered on the

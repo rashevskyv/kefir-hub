@@ -26,12 +26,15 @@ public:
         State state{State::Waiting};
         Result rc{};
         u64 id{};
+        // what the job puts on the console; a second job with the same key is refused while one waits or runs.
+        std::string key{};
     };
 
     static auto Get() -> InstallQueue&;
 
     // queues a job, starting it right away when nothing runs.
-    void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {});
+    // a non-empty `key` names what the job installs: the same key already waiting or running is not added twice.
+    void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {}, const std::string& key = {});
 
     // called once per frame by the app: starts the next waiting job when the transfer slot is free.
     void Update();

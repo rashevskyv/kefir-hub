@@ -16,14 +16,24 @@ auto InstallQueue::Get() -> InstallQueue& {
     return queue;
 }
 
-void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished) {
+void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished, const std::string& key) {
     if (m_shutdown) {
         return;
+    }
+
+    if (!key.empty()) {
+        for (const auto& j : m_jobs) {
+            if (j.key == key && (j.state == State::Waiting || j.state == State::Running)) {
+                App::Notify(name + ": " + "Already in the install queue"_i18n);
+                return;
+            }
+        }
     }
 
     const auto busy = IsBusy() || App::HasActiveTransfer();
     auto& job = m_jobs.emplace_back(Job{name, image, callback, finished});
     job.id = m_next_id++;
+    job.key = key;
     log_write("[QUEUE] added %s (id %zu), busy: %u\n", name.c_str(), static_cast<size_t>(job.id), busy);
 
     if (busy) {

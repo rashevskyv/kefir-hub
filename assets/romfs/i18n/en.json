@@ -4469,5 +4469,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.",
   "Saves in web server": "Saves in web server",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.",
-  "A save file was not written": "A save file was not written"
+  "A save file was not written": "A save file was not written",
+  "Already in the install queue": "Already in the install queue"
 }

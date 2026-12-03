@@ -37,17 +37,13 @@ auto Menu::BuildQuery(s64 page) -> sphaira::ownfoil::api::CatalogQuery {
 auto Menu::PrepareQuery(sphaira::ownfoil::api::CatalogQuery& query, const std::string& base_url, const sphaira::ownfoil::Config& config, std::stop_token token, std::string& error) -> bool {
     using Category = sphaira::ownfoil::api::Category;
 
-    // neither asks anything about this console, so the shop answers both alone.
-    if (query.category == Category::All || query.category == Category::Search) {
-        return true;
-    }
-
     std::scoped_lock lock{m_installed_mutex};
 
     // the scan describes the console, so it outlives any one page: done once, and
     // again only when a category needs more of it, or an install changed it.
-    // walking each title's content costs an ns query per title.
-    const auto content = query.category != Category::NewGames;
+    // walking each title's content costs an ns query per title. All and Search
+    // ask the shop nothing about the console: the plain scan only tags the cards.
+    const auto content = query.category != Category::NewGames && query.category != Category::All && query.category != Category::Search;
     const auto installs = g_installs.load();
     const auto rescan = installs != m_installs_scanned;
     if (!m_installed_scanned || rescan || (content && !m_installed_content)) {
@@ -160,8 +156,16 @@ void Menu::ApplyPage(s64 page, std::vector<sphaira::ownfoil::api::ShopApp>& apps
 
     FreeEntries();
     m_entries.reserve(apps.size());
+    // a worker still scanning holds the lock: the page goes up untagged rather than stall the frame.
+    std::unique_lock lock{m_installed_mutex, std::try_to_lock};
     for (auto& app : apps) {
         Entry entry{};
+        // an add-on is known only when the scan walked the content; an update card is never tagged.
+        if (lock.owns_lock() && app.type == sphaira::ownfoil::api::AppType::Base) {
+            entry.installed = std::ranges::any_of(m_installed.titles, [&](const auto& t) { return t.id == app.app_id; });
+        } else if (lock.owns_lock() && app.type == sphaira::ownfoil::api::AppType::Dlc) {
+            entry.installed = std::ranges::find(m_installed.dlc_ids, app.app_id) != m_installed.dlc_ids.end();
+        }
         entry.app = std::move(app);
         m_entries.emplace_back(std::move(entry));
     }
