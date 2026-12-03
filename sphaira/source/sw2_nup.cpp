@@ -45,9 +45,19 @@ bool LoadCache(const NsApplicationContentMetaStatus& st, nup::Node& root) {
     return nup::ParseTree(std::string_view{reinterpret_cast<const char*>(data.data()), data.size()}, root);
 }
 
+bool HasRomfs(const nup::Node& root) {
+    return std::ranges::any_of(root.children, [](const auto& c) { return c.name == "romfs"; });
+}
+
+// a base or DLC is done only with its RomFS: older builds cached the ExeFS alone, and a
+// part the license or the card blocked today is tried again on the next run.
 bool HasCache(const NsApplicationContentMetaStatus& st) {
-    FsDirEntryType type;
-    return R_SUCCEEDED(fsFsGetEntryType(Sd(), CachePath(st).c_str(), &type));
+    if (st.meta_type == NcmContentMetaType_Patch) { // an update RomFS cannot be read (sw2_dump.cpp)
+        FsDirEntryType type;
+        return R_SUCCEEDED(fsFsGetEntryType(Sd(), CachePath(st).c_str(), &type));
+    }
+    nup::Node root{"", true};
+    return LoadCache(st, root) && HasRomfs(root);
 }
 
 // the packages of every NUP part of the game, from the cache only. False if any part has none yet.
@@ -63,7 +73,10 @@ bool LoadPackages(u64 app_id, std::vector<nup::Package>& pkgs, title::MetaEntrie
         if (!LoadCache(m, pkg.root)) {
             return false;
         }
-        if (pkg.root.children.empty()) {
+        if (m.meta_type == NcmContentMetaType_Application && !HasRomfs(pkg.root)) {
+            return false; // no game data: not offered as a dump
+        }
+        if (pkg.root.children.empty() || (m.meta_type == NcmContentMetaType_AddOnContent && !HasRomfs(pkg.root))) {
             continue;
         }
         pkg.title_id = m.application_id;
@@ -98,11 +111,11 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
     std::vector<u8> buf(1 << 20);
     for (auto& p : parts) {
         std::vector<Src> files;
-        if (p->has_exefs) Walk(p->exefs_tree, &p->exefs, "/", files);
-        if (p->has_romfs) Walk(p->romfs_tree, &p->romfs, "/", files);
+        if (p->has_exefs) Walk(p->exefs_tree, p->Exefs(), "/", files);
+        if (p->has_romfs) Walk(p->romfs_tree, p->Romfs(), "/", files);
         for (auto& f : files) {
             pbox->NewTransfer(f.node->name);
-            R_TRY(CopyData(f.fs, f.path, *f.node, nullptr, 0, buf, pr));
+            R_TRY(CopyData(f.src, f.path, *f.node, nullptr, 0, buf, pr));
         }
         SaveCache(p->status, ToPackage(*p).root);
         log_write("[nupcache] %016lX v%u: %zu files hashed\n", p->status.application_id, p->status.version, files.size());
@@ -247,7 +260,7 @@ struct NupFile {
             const auto it = std::ranges::find_if(parts, [&pkg](const auto& p) { return p->status.application_id == pkg.title_id; });
             R_UNLESS(it != parts.end(), FsError_PathNotFound);
             for (auto& top : pkg.root.children) {
-                Walk(top, top.name == "exefs" ? &(*it)->exefs : &(*it)->romfs, "/", all);
+                Walk(top, top.name == "exefs" ? (*it)->Exefs() : (*it)->Romfs(), "/", all);
             }
         }
         for (auto& s : all) {
@@ -308,10 +321,15 @@ Result NupRead(NupFile& f, s64 off, void* buf, u64 size, u64* out_read) {
         R_SUCCEED();
     }
     const auto& s = f.data[hit.index];
+    if (s.src.rom) {
+        R_TRY(RomRead(*s.src.rom, s.path, off - s.node->offset, buf, n));
+        *out_read = n;
+        R_SUCCEED();
+    }
     if (f.cur != hit.index) {
         if (f.cur >= 0) fsFileClose(&f.file);
         f.cur = -1;
-        R_TRY(fsFsOpenFile(s.fs, s.path.c_str(), FsOpenMode_Read, &f.file));
+        R_TRY(fsFsOpenFile(s.src.fs, s.path.c_str(), FsOpenMode_Read, &f.file));
         f.cur = hit.index;
     }
     return fsFileRead(&f.file, off - s.node->offset, buf, n, FsReadOption_None, out_read);

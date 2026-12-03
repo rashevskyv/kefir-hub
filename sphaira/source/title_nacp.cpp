@@ -117,6 +117,19 @@ bool TryParseNacpV2(const u8* raw_nacp, size_t raw_size, char* out_name, char* o
 }
 
 #ifdef __SWITCH2__
+Result OpenDataStorageByPath(FsStorage* out, const char* path, u8 attributes, u32 type) {
+    const struct { u8 attributes; u8 pad[3]; u32 type; } in{attributes, {}, type};
+    char send_path[FS_MAX_PATH]{};
+    std::snprintf(send_path, sizeof(send_path), "%s", path);
+    auto fsp = fsGetServiceSession();
+    return serviceDispatchIn(fsp, 206, in,
+        .buffer_attrs = { SfBufferAttr_HipcPointer | SfBufferAttr_In },
+        .buffers = { { send_path, sizeof(send_path) } },
+        .out_num_objects = 1,
+        .out_objects = &out->s,
+    );
+}
+
 namespace {
 
 // Switch 2: there are no keys, so the console's own fs opens the Control NCA (the way KaiDump does).
@@ -149,20 +162,6 @@ void ReadFsIcon(FsFileSystem& fs, std::vector<u8>& icon) {
             if (R_SUCCEEDED(ReadFsFile(fs, path, icon)) && !icon.empty()) return;
         }
     }
-}
-
-// fsp-srv 206 (OpenDataStorageByPath), the path KaiDump uses when OpenFileSystemWithId is refused.
-Result OpenDataStorageByPath(FsStorage* out, const char* path, u8 attributes) {
-    const struct { u8 attributes; u8 pad[3]; u32 type; } in{attributes, {}, 3};
-    char send_path[FS_MAX_PATH]{};
-    std::snprintf(send_path, sizeof(send_path), "%s", path);
-    auto fsp = fsGetServiceSession();
-    return serviceDispatchIn(fsp, 206, in,
-        .buffer_attrs = { SfBufferAttr_HipcPointer | SfBufferAttr_In },
-        .buffers = { { send_path, sizeof(send_path) } },
-        .out_num_objects = 1,
-        .out_objects = &out->s,
-    );
 }
 
 Result ReadRomfsControl(FsStorage storage, NacpStruct& nacp, std::vector<u8>& icon) {
@@ -206,7 +205,7 @@ Result LoadControlFs(u64 program_id, const fs::FsPath& path, u8 attr, NacpStruct
     log_write("\t\t[sw2 control] fs rc 0x%X\n", rc);
 
     FsStorage storage;
-    rc = OpenDataStorageByPath(&storage, path, attr);
+    rc = OpenDataStorageByPath(&storage, path, attr, FsFileSystemType_ContentControl);
     if (R_SUCCEEDED(rc)) {
         rc = ReadRomfsControl(storage, nacp, icon); // romfs owns the storage now
     }

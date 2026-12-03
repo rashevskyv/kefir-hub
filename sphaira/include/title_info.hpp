@@ -76,6 +76,12 @@ auto Get(u64 app_id, bool* cached = nullptr) -> ThreadResultData*;
 // reads the game's NACP from its installed Control NCA (Switch 2: ns has no control data for most games).
 Result LoadNacp(u64 app_id, NacpStruct& out);
 
+#ifdef __SWITCH2__
+// fsp-srv 206 (OpenDataStorageByPath): the raw data storage of an NCA by its content path.
+// type: 1 = program RomFS, FsFileSystemType_ContentControl, FsFileSystemType_ContentData.
+Result OpenDataStorageByPath(FsStorage* out, const char* path, u8 attributes, u32 type);
+#endif
+
 auto GetNcmCs(u8 storage_id) -> NcmContentStorage&;
 auto GetNcmDb(u8 storage_id) -> NcmContentMetaDatabase&;
 

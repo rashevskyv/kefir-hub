@@ -4,6 +4,7 @@
 #ifdef __SWITCH2__
 
 #include "nup_layout.hpp"
+#include "romfs_index.hpp"
 #include "title_info.hpp"
 #include "ui/progress_box.hpp"
 
@@ -14,18 +15,35 @@
 
 namespace sphaira::sw2dump {
 
+// a RomFS read from a raw data storage: fsp-srv 206 and the data id open give no file system.
+struct RomStorage {
+    FsStorage storage{};
+    romfs::Header header{};
+    romfs::Files files;
+};
+
+// where a file is read: a file system, or a RomFS storage (then fs is null).
+struct Source {
+    FsFileSystem* fs{};
+    RomStorage* rom{};
+};
+
 // one installed component, its file systems open and (after a scan) its trees.
 struct Part {
     NsApplicationContentMetaStatus status{};
     nup::Kind kind{};
     std::string folder;           // extracted layout: base, game, dlc/<ID>/0
     FsFileSystem exefs{}, romfs{};
-    bool has_exefs{}, has_romfs{};
+    RomStorage rom{};
+    bool has_exefs{}, has_romfs{}, rom_storage{};
     nup::Node exefs_tree{"exefs", true}, romfs_tree{"romfs", true};
+
+    Source Exefs() { return {&exefs}; }
+    Source Romfs() { return rom_storage ? Source{nullptr, &rom} : Source{&romfs}; }
 
     ~Part() {
         if (has_exefs) fsFsClose(&exefs);
-        if (has_romfs) fsFsClose(&romfs);
+        if (has_romfs) rom_storage ? fsStorageClose(&rom.storage) : fsFsClose(&romfs);
     }
 };
 
@@ -39,7 +57,10 @@ struct Progress {
 Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector<std::unique_ptr<Part>>& parts, Progress& pr);
 
 // reads one file, hashes it into file.sha and, with out, writes it at out_off. pr.pbox may be null.
-Result CopyData(FsFileSystem* fs, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr);
+Result CopyData(Source src, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr);
+
+// size bytes at off of one file of a RomFS storage.
+Result RomRead(RomStorage& rom, const std::string& path, u64 off, void* buf, u64 size);
 
 nup::Hash Sha(const void* data, size_t size);
 
@@ -47,8 +68,8 @@ nup::Hash Sha(const void* data, size_t size);
 nup::Package ToPackage(const Part& p);
 
 // a file in NUP index order with where to read it.
-struct Src { nup::Node* node; FsFileSystem* fs; std::string path; };
-void Walk(nup::Node& dir, FsFileSystem* fs, const std::string& path, std::vector<Src>& out);
+struct Src { nup::Node* node; Source src; std::string path; };
+void Walk(nup::Node& dir, Source src, const std::string& path, std::vector<Src>& out);
 
 // /config/kefir/nup/<ID>_v<version>.txt: the hashed tree of one part.
 std::string CachePath(const NsApplicationContentMetaStatus& st);

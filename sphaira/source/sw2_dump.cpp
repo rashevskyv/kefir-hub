@@ -18,10 +18,12 @@
 #include <memory>
 
 // Access order follows KaiDump's docs (spec only, no code taken):
-// ExeFS through fsp-ldr OpenCodeFileSystem (kaiHEN gives the Hub that session),
-// RomFS through fsp-srv OpenFileSystemWithId / WithPatch as a file system.
-// ponytail: no es license prepare (es is dead on this console: 0xF601), no program
-// index map (multi-program games dump program 0 only), no DLC update. Each is logged.
+// ExeFS through fsp-ldr OpenCodeFileSystem (kaiHEN gives the Hub that session).
+// RomFS: OpenFileSystemWithId / WithPatch give InvalidArgument (2002-6001) on Switch 2, so the base
+// is the raw data storage of its Program NCA (fsp-srv 206) and a DLC the storage by data id, read
+// through their own RomFS tables. MissingExternalKey (2002-1004) gets an es license first.
+// ponytail: no update RomFS (a patch needs its base merged by fs, which only the running game gets;
+// KaiDump has the same limit), no program index map (program 0 only), no DLC update. Each is logged.
 
 namespace sphaira::sw2dump {
 namespace {
@@ -168,23 +170,135 @@ Result OpenExefs(Part& p, const NsApplicationContentMetaStatus* base) {
     R_SUCCEED();
 }
 
-Result OpenRomfs(Part& p) {
+bool MissingKey(Result rc) {
+    return (rc & 0x3FFFFF) == 0x7D802; // 2002-1004 MissingExternalKey
+}
+
+// es 503 refuses until an export rights context selected the title (0x1491 / 0x691).
+bool NeedsContext(Result rc) {
+    const u32 v = rc & 0x3FFFFF;
+    return v == 0x1491 || v == 0x691;
+}
+
+// es export rights context (2001): select the title, request all accounts, evaluate, then activate.
+Result PrepareContext(Service& es, Service& ctx, u64 title_id) {
+    R_TRY(serviceDispatch(&es, 2001, .out_num_objects = 1, .out_objects = &ctx));
+    u8 tid[8];
+    for (int i = 0; i < 8; i++) tid[i] = static_cast<u8>(title_id >> (8 * i));
+    R_TRY(serviceDispatch(&ctx, 2,
+        .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
+        .buffers = { { tid, sizeof(tid) } }));
+    const u8 all_accounts = 1;
+    u64 no_account = 0;
+    R_TRY(serviceDispatchIn(&ctx, 17, all_accounts,
+        .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In, SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
+        .buffers = { { tid, sizeof(tid) }, { &no_account, sizeof(no_account) } }));
+    return serviceDispatch(&ctx, 3);
+}
+
+Result LicensePrepare(Service& es, const FsRightsId& rights, u32 generation) {
+    return serviceDispatch(&es, 503,
+        .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In, SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
+        .buffers = { { &rights, sizeof(rights) }, { &generation, sizeof(generation) } });
+}
+
+// es makes the content's title key known to fs, so the storage opens after a MissingExternalKey.
+// The contexts stay open: closing one drops the license again.
+Result PrepareLicense(const NsApplicationContentMetaStatus& st, const NcmContentInfo& info, u64 app_id) {
+    static Mutex mutex{};
+    static std::vector<Service> contexts;
+    SCOPED_MUTEX(&mutex);
+
+    NcmRightsId rights{};
+    R_TRY(ncmContentStorageGetRightsIdFromContentId(&title::GetNcmCs(st.storageID), &rights, &info.content_id,
+        static_cast<FsContentAttributes>(info.attr & 0x0F)));
+    Service es{};
+    R_TRY(smGetService(&es, "es"));
+    ON_SCOPE_EXIT(serviceClose(&es));
+    Result rc = LicensePrepare(es, rights.rights_id, rights.key_generation);
+    log_write("[sw2dump] license %016lX prepare 0x%X\n", st.application_id, rc);
+    if (!NeedsContext(rc)) {
+        return rc;
+    }
+    // the title in the rights id first (a digital base), then the game itself (its update, its DLC)
+    u64 rights_title = 0;
+    for (int i = 0; i < 8; i++) rights_title = (rights_title << 8) | rights.rights_id.c[i];
+    for (const u64 tid : {rights_title, app_id}) {
+        Service ctx{};
+        rc = PrepareContext(es, ctx, tid);
+        if (R_SUCCEEDED(rc)) {
+            rc = LicensePrepare(es, rights.rights_id, rights.key_generation);
+            if (R_SUCCEEDED(rc)) {
+                rc = serviceDispatch(&ctx, 102);
+            }
+        }
+        log_write("[sw2dump] license %016lX context %016lX 0x%X\n", st.application_id, tid, rc);
+        if (R_SUCCEEDED(rc)) {
+            contexts.push_back(ctx);
+            return rc;
+        }
+        serviceClose(&ctx);
+        if (tid == app_id) break;
+    }
+    return rc;
+}
+
+// opens the storage; on a MissingExternalKey prepares the license and opens it again.
+template <typename F>
+Result OpenWithLicense(const NsApplicationContentMetaStatus& st, const NcmContentInfo& info, u64 app_id, F open) {
+    Result rc = open();
+    if (MissingKey(rc)) {
+        const Result lrc = PrepareLicense(st, info, app_id);
+        rc = open();
+        log_write("[sw2dump] %016lX after license 0x%X: open 0x%X\n", st.application_id, lrc, rc);
+    }
+    return rc;
+}
+
+// reads the RomFS tables of the storage into p.rom; false when it holds no RomFS
+// (a base whose data is all in its update reads as zeros).
+Result LoadRomStorage(Part& p) {
+    auto& rom = p.rom;
+    u8 head[romfs::HeaderSize];
+    R_TRY(fsStorageRead(&rom.storage, 0, head, sizeof(head)));
+    R_UNLESS(romfs::ParseHeader(head, rom.header), FsError_NotImplemented);
+    std::vector<u8> dirs(rom.header.dir_meta_size), files(rom.header.file_meta_size);
+    R_TRY(fsStorageRead(&rom.storage, rom.header.dir_meta_off, dirs.data(), dirs.size()));
+    R_TRY(fsStorageRead(&rom.storage, rom.header.file_meta_off, files.data(), files.size()));
+    R_UNLESS(romfs::Parse(dirs, files, p.romfs_tree, rom.files), FsError_NotImplemented);
+    R_SUCCEED();
+}
+
+Result OpenRomfs(Part& p, u64 app_id) {
     Result rc;
     if (p.status.meta_type == NcmContentMetaType_Patch) {
-        // the base RomFS with this update applied.
+        // the base RomFS with this update applied: refused on Switch 2 (see the top of the file).
         rc = fsOpenFileSystemWithPatch(&p.romfs, p.status.application_id & ~u64{0x800}, FsType_Rom);
-    } else {
-        const bool dlc = p.status.meta_type == NcmContentMetaType_AddOnContent;
-        NcmContentInfo info;
-        R_TRY(FindContent(p.status, dlc ? NcmContentType_Data : NcmContentType_Program, info));
-        char path[FS_MAX_PATH];
-        R_TRY(ContentPath(p.status, info, path));
-        rc = fsOpenFileSystemWithId(&p.romfs, p.status.application_id, dlc ? FsFileSystemType_ContentData : FsType_Rom,
-            path, static_cast<FsContentAttributes>(info.attr & 0x0F));
+        log_write("[sw2dump] romfs %016lX update open 0x%X\n", p.status.application_id, rc);
+        R_TRY(rc);
+        p.has_romfs = true;
+        R_SUCCEED();
     }
-    log_write("[sw2dump] romfs %016lX type %u open 0x%X\n", p.status.application_id, p.status.meta_type, rc);
+    const bool dlc = p.status.meta_type == NcmContentMetaType_AddOnContent;
+    NcmContentInfo info;
+    R_TRY(FindContent(p.status, dlc ? NcmContentType_Data : NcmContentType_Program, info));
+    char path[FS_MAX_PATH];
+    R_TRY(ContentPath(p.status, info, path));
+    const auto& st = p.status;
+    rc = OpenWithLicense(st, info, app_id, [&]() {
+        return dlc ? fsOpenDataStorageByDataId(&p.rom.storage, st.application_id, static_cast<NcmStorageId>(st.storageID))
+                   : title::OpenDataStorageByPath(&p.rom.storage, path, info.attr & 0x0F, FsType_Rom);
+    });
+    log_write("[sw2dump] romfs %016lX type %u storage 0x%X\n", st.application_id, st.meta_type, rc);
     R_TRY(rc);
-    p.has_romfs = true;
+    if (const Result lrc = LoadRomStorage(p); R_FAILED(lrc)) {
+        log_write("[sw2dump] romfs %016lX tables 0x%X\n", st.application_id, lrc);
+        fsStorageClose(&p.rom.storage);
+        p.romfs_tree.children.clear();
+        p.rom.files.clear();
+        return lrc;
+    }
+    p.has_romfs = p.rom_storage = true;
     R_SUCCEED();
 }
 
@@ -226,18 +340,31 @@ Result Scan(FsFileSystem* fs, const std::string& path, nup::Node& dir, s64& tota
 
 } // namespace
 
-Result CopyData(FsFileSystem* fs, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr) {
-    FsFile in;
-    R_TRY(fsFsOpenFile(fs, path.c_str(), FsOpenMode_Read, &in));
-    ON_SCOPE_EXIT(fsFileClose(&in));
+Result RomRead(RomStorage& rom, const std::string& path, u64 off, void* buf, u64 size) {
+    const auto it = rom.files.find(path);
+    R_UNLESS(it != rom.files.end(), FsError_PathNotFound);
+    R_UNLESS(off + size <= it->second.size, FsError_NotImplemented);
+    return fsStorageRead(&rom.storage, rom.header.data_off + it->second.offset + off, buf, size);
+}
+
+Result CopyData(Source src, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr) {
+    FsFile in{};
+    if (!src.rom) {
+        R_TRY(fsFsOpenFile(src.fs, path.c_str(), FsOpenMode_Read, &in));
+    }
+    ON_SCOPE_EXIT(if (!src.rom) fsFileClose(&in));
     Sha256Context sha;
     sha256ContextCreate(&sha);
     for (s64 off = 0; off < static_cast<s64>(file.size);) {
         if (pr.pbox && pr.pbox->ShouldExit()) {
             R_THROW(Result_TransferCancelled);
         }
-        u64 read{};
-        R_TRY(fsFileRead(&in, off, buf.data(), std::min<u64>(buf.size(), file.size - off), FsReadOption_None, &read));
+        u64 read = std::min<u64>(buf.size(), file.size - off);
+        if (src.rom) {
+            R_TRY(RomRead(*src.rom, path, off, buf.data(), read));
+        } else {
+            R_TRY(fsFileRead(&in, off, buf.data(), read, FsReadOption_None, &read));
+        }
         if (!read) {
             R_THROW(FsError_NotImplemented);
         }
@@ -260,7 +387,7 @@ FsFileSystem* Sd() {
 }
 
 // extracted: one file per file. Names the SD card refuses are counted, not fatal.
-Result Extract(FsFileSystem* fs, const std::string& src, const std::string& dst, nup::Node& dir, std::vector<u8>& buf, Progress& pr, u32& refused) {
+Result Extract(Source fs, const std::string& src, const std::string& dst, nup::Node& dir, std::vector<u8>& buf, Progress& pr, u32& refused) {
     fs::CreateDirectoryRecursively(Sd(), fs::FsPath{dst});
     for (auto& c : dir.children) {
         const auto out_path = dst + "/" + c.name;
@@ -315,7 +442,7 @@ Result WriteNup(std::vector<std::unique_ptr<Part>>& parts, const std::string& ou
     std::vector<Src> files;
     for (size_t i = 0; i < pkgs.size(); i++) {
         for (auto& top : pkgs[i].root.children) {
-            Walk(top, top.name == "exefs" ? &parts[i]->exefs : &parts[i]->romfs, "/", files);
+            Walk(top, top.name == "exefs" ? parts[i]->Exefs() : parts[i]->Romfs(), "/", files);
         }
     }
 
@@ -328,7 +455,7 @@ Result WriteNup(std::vector<std::unique_ptr<Part>>& parts, const std::string& ou
         }
         pr.pbox->NewTransfer(f.node->name);
         R_TRY(WriteZeros(&out, cur, f.node->offset));
-        R_TRY(CopyData(f.fs, f.path, *f.node, &out, f.node->offset, buf, pr));
+        R_TRY(CopyData(f.src, f.path, *f.node, &out, f.node->offset, buf, pr));
         cur = f.node->offset + f.node->size;
     }
 
@@ -355,12 +482,12 @@ nup::Package ToPackage(const Part& p) {
     return pkg;
 }
 
-void Walk(nup::Node& dir, FsFileSystem* fs, const std::string& path, std::vector<Src>& out) {
+void Walk(nup::Node& dir, Source src, const std::string& path, std::vector<Src>& out) {
     for (auto& c : dir.children) {
         if (c.dir) {
-            Walk(c, fs, path + c.name + "/", out);
+            Walk(c, src, path + c.name + "/", out);
         } else {
-            out.push_back({&c, fs, path + c.name});
+            out.push_back({&c, src, path + c.name});
         }
     }
 }
@@ -397,8 +524,12 @@ Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector
                 R_TRY(Scan(&p->exefs, "/", p->exefs_tree, pr.total));
             }
         }
-        if (R_SUCCEEDED(OpenRomfs(*p)) && scan) {
-            R_TRY(Scan(&p->romfs, "/", p->romfs_tree, pr.total));
+        if (R_SUCCEEDED(OpenRomfs(*p, app_id)) && scan) {
+            if (p->rom_storage) {
+                for (const auto& [path, f] : p->rom.files) pr.total += f.size; // the tables gave the tree
+            } else {
+                R_TRY(Scan(&p->romfs, "/", p->romfs_tree, pr.total));
+            }
         }
         if (!p->has_exefs && !p->has_romfs) {
             log_write("[sw2dump] %016lX nothing readable, skipped\n", m.application_id);
@@ -425,8 +556,8 @@ Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refuse
     }
     for (auto& p : parts) {
         const auto root = "/dumps/" + title + "/" + p->folder;
-        if (p->has_exefs) R_TRY(Extract(&p->exefs, "/", root + "/exefs", p->exefs_tree, buf, pr, refused));
-        if (p->has_romfs) R_TRY(Extract(&p->romfs, "/", root + "/romfs", p->romfs_tree, buf, pr, refused));
+        if (p->has_exefs) R_TRY(Extract(p->Exefs(), "/", root + "/exefs", p->exefs_tree, buf, pr, refused));
+        if (p->has_romfs) R_TRY(Extract(p->Romfs(), "/", root + "/romfs", p->romfs_tree, buf, pr, refused));
     }
     R_SUCCEED();
 }

@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.496 — Switch 2 dump and .nup: base and DLC RomFS read through the data storage (the game's data, not only its code)
+OpenFileSystemWithId gives 2002-6001 on Switch 2, so every dump and .nup held the ExeFS only (Metroid .nup: 24 MB). The base RomFS is now the raw storage of its Program NCA (fsp-srv 206), a DLC the storage by data id, both read through their own RomFS tables (romfs_index.hpp + test); 2002-1004 gets an es license first (export rights context as KaiDump documents). An update RomFS still cannot be read (fs merges it only for the running game; KaiDump has the same limit), so a .nup holds the base data and the update ExeFS. A base or DLC cached without RomFS is hashed again; a game whose base has no RomFS is not listed. Host tests: pass (test_romfs_index); nro: built (Switch 2); switch: pending.
+
 ## v0.14.495 — Switch 2: the NUP hash collector finds the games again, so the MTP Games drive lists .nup files
 The collector starts with the Hub, before any menu opens ns and ncm, so it found "0 games to hash" and no .nup was ever listed (only Mods). It now holds title::Init itself. Host tests: not run; nro: built (Switch 2); switch: pending.
 
