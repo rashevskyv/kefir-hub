@@ -311,6 +311,26 @@ auto ProgressBox::SetImageDataConst(std::span<const u8> data) -> ProgressBox& {
 void ProgressBox::RequestExit() {
     m_stop_source.request_stop();
     ueventSignal(GetCancelEvent());
+
+    SCOPED_MUTEX(&m_mutex);
+    for (auto e : m_cancel_events) {
+        ueventSignal(e);
+    }
+}
+
+void ProgressBox::AddCancelEvent(UEvent* event) {
+    if (!event) {
+        return;
+    }
+    SCOPED_MUTEX(&m_mutex);
+    if (std::ranges::find(m_cancel_events, event) == m_cancel_events.end()) {
+        m_cancel_events.emplace_back(event);
+    }
+}
+
+void ProgressBox::RemoveCancelEvent(const UEvent* event) {
+    SCOPED_MUTEX(&m_mutex);
+    std::erase(m_cancel_events, event);
 }
 
 void ProgressBox::SetCancelDeferred(bool deferred) {

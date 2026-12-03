@@ -91,6 +91,10 @@ struct ProgressBox final : Widget, InstallProgress {
     auto ShouldExit() -> bool;
     auto ShouldExitResult() -> Result;
 
+    // extra events RequestExit signals too, e.g. a usb transfer blocked with no timeout.
+    void AddCancelEvent(UEvent* event);
+    void RemoveCancelEvent(const UEvent* event);
+
     // a "detached" box lives outside the widget stack (see App::PushTransfer()):
     // it still runs its worker thread and can be Draw()n, but never receives
     // Update() and thus never blocks input to whatever menu is on screen.
@@ -164,6 +168,7 @@ private:
     std::atomic<bool> m_cancel_no_confirm{false}; // worker may set it, main thread reads
     ThreadData m_thread_data{};
     ProgressBoxDoneCallback m_done{};
+    std::vector<UEvent*> m_cancel_events{};
     ProgressBoxCancelCallback m_cancel_cb{};
 
     // shared data start.

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.508 — build fix: ProgressBox cancel events
+v0.14.505 (USB export) called `ProgressBox::AddCancelEvent`/`RemoveCancelEvent`, which the fork did not have, so ReleaseWithInstall did not compile. Restored from upstream fd67da05: `RequestExit` also signals the registered events, so B stops a USB write blocked with no timeout.
+host tests: not run | nro: built (ReleaseWithInstall) | switch: pending
+
 ## v0.14.507 — Switch 2 NUP tab: game pills (Base / DLC / Update / LayeredFS, RM / SR), A opens Start with, game details
 Pills as on installed games, from the .nup package table (nup_preview: base, newest update, DLC count; an update-only .nup marks its base) and BreRun mod sets (`nup-<tid>/modsets`); RM over SR as pills. List rows are taller with a bigger icon, the size is its own last column. A opens Start with (+ Details), Y / START → Details show id, version, content, memory, donor fit, path, size, mods, save folder and size, last start. "Default launcher" option removed. New nup_badges.hpp + test.
 host tests: pass (nup tests, native g++; tests/run.sh not run: WSL busy) | nro: not built (Switch 2 syntax check of nup_games*.cpp: pass) | switch: pending (pills on all layouts, list row on long names, Details, mods of a BreRun game)
