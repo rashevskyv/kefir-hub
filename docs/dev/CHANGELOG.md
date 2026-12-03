@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.489 — Games: Switch 2 games go into the title cache (a card game keeps its name and icon with the card out)
+libnxtc refused icons over 128 KiB; Switch 2 icons are ~200 KiB, so no Switch 2 game was ever cached and a card game showed "Corrupted" with its card out. The cap is 512 KiB now (configure-time patch in sphaira_dependencies.cmake).
+host tests: not run (no logic change) | nro: built (Switch2) | switch: pending
+
 ## v0.14.488 — Games: a card swap really refreshes the list
 The game card ncm handles opened at start die on a swap (0xE401 in the log), so the rescan saw the old card. Now the card event reopens them (title::ReopenGameCard) and the list rescans again 2 s later, once the new card is mounted.
 host tests: not run (no logic change) | nro: built (Switch2) | switch: pending

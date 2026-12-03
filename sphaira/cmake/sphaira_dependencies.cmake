@@ -171,6 +171,14 @@ if (EXISTS "$ENV{DEVKITPRO}/libnx/include/switch/nacp.h")
     endif()
 endif()
 
+# Switch 2 icons are ~200 KiB: the 128 KiB cap kept every Switch 2 game out of the title
+# cache, so a card game had no name once its card was out. Idempotent.
+file(READ "${libnxtc_SOURCE_DIR}/source/nxtc.c" LIBNXTC_SOURCE)
+string(REPLACE "#define NACP_MAX_ICON_SIZE      0x20000" "#define NACP_MAX_ICON_SIZE      0x80000" LIBNXTC_PATCHED "${LIBNXTC_SOURCE}")
+if (NOT LIBNXTC_PATCHED STREQUAL LIBNXTC_SOURCE)
+    file(WRITE "${libnxtc_SOURCE_DIR}/source/nxtc.c" "${LIBNXTC_PATCHED}")
+endif()
+
 # PATCH_COMMAND only runs when the dependency is (re)populated, so an existing
 # _deps checkout never picks up a newly added patch. the script is idempotent,
 # so just run it again at configure time.
