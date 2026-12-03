@@ -11,6 +11,10 @@
 #include "ui/first_start.hpp"
 #include "ui/option_box.hpp"
 #include "usb_install_probe.hpp"
+#ifdef __SWITCH2__
+#include "gamecard_watch.hpp"
+#include "sw2_dump.hpp"
+#endif
 
 #include <usbhsfs.h>
 #include <switch.h>
@@ -66,6 +70,13 @@ void App::PollUsbStorage() {
     if (ui::FirstStartActive()) {
         return;
     }
+#ifdef __SWITCH2__
+    // a game card put in while MTP runs: hash it, so the Games drive can list its .nup
+    static GameCardWatch card_watch;
+    if (card_watch.Changed() && haze::IsRunning()) {
+        sw2dump::StartNupHasher();
+    }
+#endif
     bool host_changed = false;
     if (auto* ev = usbHsFsGetStatusChangeUserEvent(); ev) {
         host_changed = R_SUCCEEDED(waitSingle(waiterForUEvent(ev), 0));

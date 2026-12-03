@@ -67,6 +67,7 @@ auto BuildMtpStorageItems() -> std::vector<SettingsItem> {
 #endif
     items.emplace_back(MakeBoolItem("Show Games"_i18n, "Show a drive with installed games, updates and DLC as NSP files. Copying one to the PC dumps it. Deleting a game there removes it from the console; its saves stay."_i18n, App::GetMtpShowGames, App::SetMtpShowGames));
 
+#ifndef __SWITCH2__ // Switch 2 has one format there: .nup
     items.emplace_back(SettingsItem{
         "Dump format"_i18n,
         MtpGamesLayoutDescription(App::GetMtpGamesLayout()),
@@ -84,6 +85,7 @@ auto BuildMtpStorageItems() -> std::vector<SettingsItem> {
             }, App::GetMtpGamesLayout());
         }
     });
+#endif
 
     items.emplace_back(SettingsItem{
         "microSD card name"_i18n,

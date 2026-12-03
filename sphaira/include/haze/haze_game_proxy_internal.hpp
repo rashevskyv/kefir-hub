@@ -6,6 +6,7 @@
 #include "haze/haze_internal.hpp"
 #include "app.hpp"
 #include "fs.hpp"
+#include "gamecard_watch.hpp"
 #include "log.hpp"
 #include "evman.hpp"
 #include "i18n.hpp"
@@ -133,6 +134,8 @@ private:
     // one folder per installed title. archived titles (a record with no
     // content) are skipped - there would be nothing to dump.
     void ScanGames();
+    // a game card put in or taken out since the last listing: reopen the card and scan again.
+    void RescanIfCardChanged();
     Result GetNsp(const std::string& game, std::shared_ptr<GameNsp>& out);
     Result BuildMergedCacheIfNeeded();
     Result FindMergedFile(const std::string& filename, std::shared_ptr<GameNsp>& nsp, size_t& index);
@@ -184,6 +187,7 @@ private:
     bool m_forwarder_built{false};
     Mutex m_cache_mutex{};
 
+    GameCardWatch m_card_watch{};
     bool m_has_title{};
     bool m_is_file_based_emummc{};
     sphaira::mtp::GamesLayout m_layout{sphaira::mtp::GamesLayout::Both};

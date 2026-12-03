@@ -4542,5 +4542,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Шифрланбаған ойын сақтаулары бар saves қалтасын көрсету. Сақтау файлдарын ДК-ге және кері көшіріңіз; әр өзгеріс консольде бірден сақталады.",
   "A save file was not written": "Сақтау файлы жазылмады",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Веб-файл менеджерінде шифрі шешілген ойын сақтаулары бар \"Сақтаулар\" бөлімін көрсету. Сақтау файлдарын жүктеп алыңыз, жүктеңіз, ауыстырыңыз және жойыңыз; әрбір өзгеріс консольде бірден сақталады.",
-  "Games cannot be installed on Switch 2.": "Switch 2-ге ойындарды орнату мүмкін емес."
+  "Games cannot be installed on Switch 2.": "Switch 2-ге ойындарды орнату мүмкін емес.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Әрбір .nup файлы — базасы, жаңартуы және DLC-і бар бір ойын. Ойынды дамптау үшін оны ДК-ге көшіріңіз. Бұрыштағы белгіше дайындаған кезде ойын осында пайда болады."
 }

@@ -42,6 +42,23 @@ void FsGameProxy::ScanGames() {
         m_games.size(), m_forwarders.size());
 }
 
+void FsGameProxy::RescanIfCardChanged() {
+    if (!m_card_watch.Changed()) {
+        return;
+    }
+    log_write("[MTP-GAMES] game card changed, scanning again\n");
+    title::ReopenGameCard(); // the old card's ncm handles are stale (0xE401)
+    SCOPED_MUTEX(&m_cache_mutex);
+    m_games.clear();
+    m_forwarders.clear();
+    m_cache.clear();
+    m_merged_cache.clear();
+    m_forwarder_cache.clear();
+    m_merged_built = false;
+    m_forwarder_built = false;
+    ScanGames();
+}
+
 Result FsGameProxy::GetNsp(const std::string& game, std::shared_ptr<GameNsp>& out) {
     const auto it = m_games.find(game);
     R_UNLESS(it != m_games.end(), FsError_PathNotFound);
@@ -95,11 +112,21 @@ Result FsGameProxy::BuildMergedCacheIfNeeded() {
     // ponytail: Merged listing needs exact sizes, so headers/tickets stay cached
     // for this MTP session; add lightweight sizing only if hardware measurements
     // show memory or listing latency is a problem.
+    bool all_listed = true;
     for (const auto& [dir_name, rec] : m_games) {
+#ifdef __SWITCH2__
+        // a game shows up once the hash collector has done it: later listings try the rest again.
+        if (m_merged_cache.contains(dir_name + ".nup")) {
+            continue;
+        }
         AddMergedEntry(dir_name, rec);
+        all_listed = all_listed && m_merged_cache.contains(dir_name + ".nup");
+#else
+        AddMergedEntry(dir_name, rec);
+#endif
     }
 
-    m_merged_built = true;
+    m_merged_built = all_listed;
     R_SUCCEED();
 }
 
@@ -117,6 +144,7 @@ void FsGameProxy::AddMergedEntry(const std::string& dir_name, const GameRec& rec
         nup->listing.emplace_back(fe);
         m_merged_cache.emplace(fe.name, std::move(nup));
     }
+    return; // no NSP there: es and the keys are not usable on Switch 2
 #endif
     title::NspEntry entry;
     const auto rc = title::BuildMergedNspEntry(rec.app_id, rec.name.c_str(), entry);
@@ -219,6 +247,11 @@ auto FsGameProxy::Parse(const char* path) const -> sphaira::mtp::ParsedPath {
 }
 
 auto FsGameProxy::InfoText(std::string_view which) const -> std::string {
+#ifdef __SWITCH2__
+    if (which.empty()) {
+        return "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it."_i18n + "\n";
+    }
+#endif
     // the start-up check result does not change in a session, so the readme size stays right.
     const std::string keys = keys_dump::KeysBad()
         ? "Games may be missing here because the console keys are missing or wrong. Start Kefir Hub and choose \"Yes, dump the keys\": the console restarts and dumps them by itself. Then connect again."_i18n + "\n\n"

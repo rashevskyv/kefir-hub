@@ -95,6 +95,9 @@ auto App::GetMtpShowGames() -> bool {
 }
 
 auto App::GetMtpGamesLayout() -> long {
+#ifdef __SWITCH2__
+    return 0; // no NSP dumps there: one .nup per game at the drive root
+#endif
     const auto layout = g_app->m_mtp_games_layout.Get();
     if (layout < 0 || layout > 2) {
         return 2;

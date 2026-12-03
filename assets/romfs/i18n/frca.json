@@ -4548,5 +4548,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Affiche un dossier de sauvegardes contenant les sauvegardes de jeux déchiffrées. Copiez les fichiers vers le PC et vice versa ; chaque modification est enregistrée sur la console aussitôt.",
   "A save file was not written": "Une sauvegarde n'a pas été écrite",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Afficher une section Sauvegardes dans le gestionnaire de fichiers Web avec les sauvegardes de jeux décryptées. Téléchargez, téléversez, remplacez et supprimez des fichiers de sauvegarde ; chaque modification est enregistrée sur la console immédiatement.",
-  "Games cannot be installed on Switch 2.": "Impossible d'installer des jeux sur Switch 2."
+  "Games cannot be installed on Switch 2.": "Impossible d'installer des jeux sur Switch 2.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Chaque fichier .nup est un jeu avec base, mise à jour et DLC. Copiez-le sur le PC pour dumper le jeu. Un jeu apparaît ici une fois préparé par le badge d'angle."
 }

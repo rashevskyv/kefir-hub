@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.493 — MTP Games drive: game cards follow card swaps; Switch 2 lists only .nup
+The Games drive scans again when a game card goes in or out (GameCardWatch on each listing, ncm card handles reopened), so a card game is listed and dumped like an installed one (Switch 1: NSP in Merged/Separate; Switch 2: .nup). Switch 2: no NSP, Separate, Forwarders or Dump format option; the drive root holds one .nup per game, a game hashed later appears on the next listing, and a card put in while MTP runs starts the hash collector. New readme string in all languages. Host tests: pass (quick); nro: built (both consoles, as 0.14.492 code); switch: pending.
+
 ## v0.14.492 — Tools: Firefox (SwitchFox) removed on Switch 1 and Switch 2; the browsers are App Store apps now
 The Firefox row (Switch 1 Tools) and tile (Switch 2) are gone with switchfox.cpp and the L-button target. SwitchFox and Chromium NX are in the Emu Radar Store (manual.json, category tool) for Switch 1; Chromium NX is in brewstore and Cheese for Switch 2 (SwitchFox has no Switch 2 build).
 host tests: see release | nro: built | switch: pending

@@ -4542,5 +4542,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Паказаць тэчку захаванняў з расшыфраванымі захаваннямі гульняў. Капіруйце файлы захаванняў на ПК і назад; кожная змена адразу захоўваецца на кансолі.",
   "A save file was not written": "Файл захавання не быў запісаны",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Паказваць раздзел «Захаванні» ў вэб-менеджары файлаў з расшыфраванымі гульнявымі захаваннямі. Спампоўвайце, загружайце, замяняйце і выдаляйце файлы захаванняў; кожная змена захоўваецца на кансолі адразу.",
-  "Games cannot be installed on Switch 2.": "Немагчыма ўсталёўваць гульні на Switch 2."
+  "Games cannot be installed on Switch 2.": "Немагчыма ўсталёўваць гульні на Switch 2.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Кожны файл .nup — гэта адна гульня з базай, абнаўленнем і DLC. Скапіруйце яго на ПК, каб зрабіць дамп гульні. Гульня з'явіцца тут, калі яе падрыхтуе кутні значок."
 }

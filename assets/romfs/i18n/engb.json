@@ -4542,5 +4542,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.",
   "A save file was not written": "A save file was not written",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.",
-  "Games cannot be installed on Switch 2.": "Games cannot be installed on Switch 2."
+  "Games cannot be installed on Switch 2.": "Games cannot be installed on Switch 2.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it."
 }

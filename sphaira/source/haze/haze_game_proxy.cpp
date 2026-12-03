@@ -304,6 +304,7 @@ void FsGameProxy::CloseFile(FsFile *file) {
 }
 
 Result FsGameProxy::OpenDirectory(const char *path, u32 mode, FsDir *out_dir) {
+    RescanIfCardChanged();
     const auto pp = Parse(path);
     auto handle = std::make_unique<DirHandle>();
 
@@ -321,7 +322,9 @@ Result FsGameProxy::OpenDirectory(const char *path, u32 mode, FsDir *out_dir) {
                     handle->entries.emplace_back(InfoDirEntry(""));
                 }
                 if (mode & FsDirOpenMode_ReadDirs) {
+#ifndef __SWITCH2__ // forwarders are NSP dumps only
                     handle->entries.emplace_back(MakeVirtualDirEntry(m_names.forwarders));
+#endif
                     handle->entries.emplace_back(MakeVirtualDirEntry(m_names.mods));
                 }
             } else if (m_layout == sphaira::mtp::GamesLayout::Separate) {

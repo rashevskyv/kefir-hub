@@ -4599,5 +4599,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "显示包含已解密游戏存档的 saves 文件夹。可在电脑与主机之间双向复制存档文件，每次修改都会立即保存到主机。",
   "A save file was not written": "未能写入存档文件",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "在网页文件管理器中显示包含解密游戏存档的“存档”部分。下载、上传、替换和删除存档文件；所有更改都会立即保存到主机上。",
-  "Games cannot be installed on Switch 2.": "无法在 Switch 2 上安装游戏。"
+  "Games cannot be installed on Switch 2.": "无法在 Switch 2 上安装游戏。",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "每个 .nup 文件对应一款包含基础版、更新和 DLC 的游戏。将其复制到 PC 即可转储该游戏。角落徽章准备就绪后，游戏会显示在这里。"
 }

@@ -4542,5 +4542,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Näita krüptimata mängusalvestustega salvestuste kausta. Kopeeri salvestusfailid arvutisse ja tagasi; iga muudatus salvestub konsoolis kohe.",
   "A save file was not written": "Salvestusfaili ei kirjutatud",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Näita veebifailihalduris jaotist \"Salvestised\" dekrüpteeritud mängusalvestistega. Laadi alla, laadi üles, asenda ja kustuta salvestusfaile; iga muudatus salvestatakse konsoolil korraga.",
-  "Games cannot be installed on Switch 2.": "Mänge ei saa Switch 2-le paigaldada."
+  "Games cannot be installed on Switch 2.": "Mänge ei saa Switch 2-le paigaldada.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Iga .nup-fail on üks mäng koos baasi, uuenduse ja DLC-ga. Kopeeri see mängu dumpimiseks arvutisse. Mäng ilmub siia, kui nurgamärk on selle ette valmistanud."
 }

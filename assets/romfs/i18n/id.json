@@ -4542,5 +4542,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Tampilkan folder save dengan save game terdekripsi. Salin file save ke PC dan sebaliknya; tiap perubahan langsung tersimpan di konsol.",
   "A save file was not written": "File simpanan tidak ditulis",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Tampilkan bagian Simpanan di pengelola file web dengan simpanan permainan yang didekripsi. Unduh, unggah, ganti, dan hapus file simpanan; setiap perubahan langsung disimpan di konsol.",
-  "Games cannot be installed on Switch 2.": "Game tidak dapat diinstal di Switch 2."
+  "Games cannot be installed on Switch 2.": "Game tidak dapat diinstal di Switch 2.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Tiap file .nup adalah satu game dengan base, update, dan DLC. Salin ke PC untuk dump game. Game muncul di sini saat lencana sudut selesai menyiapkannya."
 }

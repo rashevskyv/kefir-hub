@@ -4548,5 +4548,6 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Zeigt einen Saves-Ordner mit entschlüsselten Spielständen. Kopiere Speicherdaten zum PC und zurück; jede Änderung wird sofort auf der Konsole gespeichert.",
   "A save file was not written": "Spielstand wurde nicht gespeichert",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Zeigt einen Bereich „Spielstände“ im Web-Dateimanager mit entschlüsselten Spielständen an. Lade Spielstände herunter, hoch, ersetze und lösche sie; jede Änderung wird sofort auf der Konsole gespeichert.",
-  "Games cannot be installed on Switch 2.": "Spiele können auf Switch 2 nicht installiert werden."
+  "Games cannot be installed on Switch 2.": "Spiele können auf Switch 2 nicht installiert werden.",
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Jede .nup-Datei ist ein Spiel mit Basis, Update und DLC. Auf den PC kopieren, um das Spiel zu dumpen. Ein Spiel erscheint hier, sobald das Eck-Badge es vorbereitet hat."
 }
