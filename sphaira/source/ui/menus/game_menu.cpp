@@ -372,6 +372,10 @@ Menu::~Menu() {
 void Menu::Update(Controller* controller, TouchInfo* touch) {
     if (m_card_watch.Changed()) {
         OnGameCardChanged();
+        m_card_recheck_tick = armGetSystemTick() + armNsToTicks(2'000'000'000);
+    } else if (m_card_recheck_tick && armGetSystemTick() >= m_card_recheck_tick) {
+        m_card_recheck_tick = 0;
+        OnGameCardChanged();
     }
     if (m_dirty) {
         App::Notify("Updating application record list"_i18n);

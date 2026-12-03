@@ -63,6 +63,8 @@ void Clear();
 // drops one game, so its next Get() reads the control data again (after a name or icon change).
 // fresh: read it through ns, past the title cache (a name the Hub just changed).
 void Forget(u64 app_id, bool fresh = true);
+// the game card ncm handles die when a card goes in or out (0xE401): open them again.
+void ReopenGameCard();
 
 // adds new entry to queue.
 void PushAsync(u64 app_id);

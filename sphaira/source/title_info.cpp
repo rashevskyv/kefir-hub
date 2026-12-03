@@ -506,6 +506,15 @@ void Forget(u64 app_id, bool fresh) {
     }
 }
 
+void ReopenGameCard() {
+    SCOPED_MUTEX(&g_mutex); // the loader thread reads the card under this mutex
+    if (g_ref_count) {
+        auto& e = GetNcmEntry(NcmStorageId_GameCard);
+        e.Close();
+        e.Open();
+    }
+}
+
 auto Get(u64 app_id, bool* cached) -> ThreadResultData* {
     SCOPED_MUTEX(&g_mutex);
     if (g_thread_data) {

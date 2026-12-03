@@ -41,6 +41,7 @@ auto LoadCardTitles() -> std::vector<u64> {
 
 void Menu::OnGameCardChanged() {
     log_write("[games] game card changed\n");
+    title::ReopenGameCard();
     for (const auto& e : m_entries) {
         const auto* t = title::GetAsync(e.app_id);
         if (e.on_gamecard || e.card_title || (t && t->status == title::NacpLoadStatus::Error)) {

@@ -152,6 +152,7 @@ private:
     std::unique_ptr<List> m_list{};
     bool m_dirty{};
     GameCardWatch m_card_watch{}; // a card put in or taken out while the list is open: rescan
+    u64 m_card_recheck_tick{}; // a second rescan: a new card mounts a moment after the event
     // the application records as one number at the last scan: a game installed, updated or deleted while another
     // screen was on top (the USB install over this list) changes it, and the list rescans when it gets the focus back
     u64 m_records_fp{};

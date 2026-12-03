@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.488 — Games: a card swap really refreshes the list
+The game card ncm handles opened at start die on a swap (0xE401 in the log), so the rescan saw the old card. Now the card event reopens them (title::ReopenGameCard) and the list rescans again 2 s later, once the new card is mounted.
+host tests: not run (no logic change) | nro: built (Switch2) | switch: pending
+
 ## v0.14.487 — Games: a game card game with its card out keeps its name and is not "archived"; the list follows card swaps
 Games seen on a card are remembered (/config/kefir/card_titles.txt, card_titles.hpp): with the card out they show GC + Base on a dimmed cover, not the cloud and "-". Names: ns CacheOnly is the fallback when the storage read fails, and a decoded NACP v2 name is cached with titles_data_format 0 on Switch 2 (it was never cached, so every start read the card). The list watches the card event (gamecard_watch.hpp) and rescans on insert/remove.
 host tests: pass (test_card_titles) | nro: built (Switch2) | switch: pending (take the card out, swap it with the list open; Switch 1 as well)
