@@ -52,4 +52,9 @@ bool ReleaseSaveMounts();
 // the MTP part of the above only, for the "saves:" device itself.
 bool ReleaseMtpSaveMounts();
 
+// the installed contents folders (microSD, NAND user, NAND system) as drives.
+// off by default; changing it restarts a running MTP.
+bool GetShowContents();
+void SetShowContents(bool enable);
+
 } // namespace sphaira::haze

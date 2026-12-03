@@ -19,6 +19,7 @@
 #include "i18n.hpp"
 #include "location.hpp"
 #include "swkbd.hpp"
+#include "ftpsrv_helper.hpp"
 
 #include <algorithm>
 #include <array>
@@ -202,6 +203,7 @@ auto BuildFtpItems() -> std::vector<SettingsItem> {
 #ifndef __SWITCH2__
     items.emplace_back(MakeBoolItem("Show Saves"_i18n, "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once."_i18n, App::GetFtpShowSaves, App::SetFtpShowSaves));
 #endif
+    items.emplace_back(MakeBoolItem("Show NAND and contents"_i18n, "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console."_i18n, sphaira::ftpsrv::GetShowSystem, sphaira::ftpsrv::SetShowSystem));
 
     items.emplace_back(SettingsItem{
         "Username"_i18n,

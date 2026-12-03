@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Game tidak dapat diinstal di Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Tiap file .nup adalah satu game dengan base, update, dan DLC. Salin ke PC untuk dump game. Game muncul di sini saat lencana sudut selesai menyiapkannya.",
   "Open anyway": "Tetap buka",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub mengubah pengaturan jaringan. Mulai ulang konsol, atau peramban mungkin tidak terbuka."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub mengubah pengaturan jaringan. Mulai ulang konsol, atau peramban mungkin tidak terbuka.",
+  "Show NAND and contents": "Tampilkan NAND dan konten",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Menampilkan partisi NAND USER dan SYSTEM serta folder konten terpasang. Mengubah file di sana dapat merusak konsol.",
+  "Show contents folders": "Tampilkan folder konten",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Menampilkan drive dengan folder konten terpasang (kartu microSD, NAND user, NAND system). Mengubah file di sana dapat merusak konsol.",
+  "Already in the install queue": "Sudah ada di antrean instalasi",
+  "USB export to PC (usb_export.py)": "Ekspor USB ke PC (usb_export.py)",
+  "Waiting for USB connection...": "Menunggu koneksi USB...",
+  "Skipped, already on the PC": "Dilewati, sudah ada di PC"
 }

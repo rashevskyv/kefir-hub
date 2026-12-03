@@ -430,6 +430,23 @@ bool Init() {
         }
     });
 
+    // read/write, like the NAND saves drives: the PC sees the raw .nca folders.
+    constexpr struct { FsContentStorageId id; const char* internal; const char* name; } CONTENTS[]{
+        { FsContentStorageId_SdCard, "contents_sd", "Contents (microSD card)" },
+        { FsContentStorageId_User, "contents_user", "Contents (NAND user)" },
+        { FsContentStorageId_System, "contents_system", "Contents (NAND system)" },
+    };
+    for (const auto& c : CONTENTS) {
+        storage_defs.push_back({
+            GetShowContents(),
+            "",
+            c.name,
+            [c](const char* display_name) {
+                return MakeFsProxy(std::make_unique<fs::FsNativeContentStorage>(c.id), c.internal, display_name);
+            }
+        });
+    }
+
     // user-configured extra folders (Settings -> Network -> MTP), each exposed
     // as its own storage rooted at that folder. names must be unique so libhaze
     // can address them; display defaults to the folder's leaf name.
@@ -580,6 +597,27 @@ std::string GetPinnedName() {
         out += pin.display_name;
     }
     return out;
+}
+
+namespace {
+auto ShowContentsOption() -> option::OptionBool& {
+    static option::OptionBool opt{"config", "mtp_show_contents", false};
+    return opt;
+}
+} // namespace
+
+bool GetShowContents() {
+    return ShowContentsOption().Get();
+}
+
+void SetShowContents(bool enable) {
+    if (GetShowContents() != enable) {
+        ShowContentsOption().Set(enable);
+        if (App::GetMtpEnable()) {
+            App::SetMtpEnable(false);
+            App::SetMtpEnable(true);
+        }
+    }
 }
 
 } // namespace sphaira::haze

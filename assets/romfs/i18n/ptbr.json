@@ -4576,5 +4576,13 @@
   "Games cannot be installed on Switch 2.": "Não é possível instalar jogos no Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Cada arquivo .nup é um jogo com base, atualização e DLC. Copie-o para o PC para fazer dump do jogo. Um jogo aparece aqui quando o emblema do canto o tiver preparado.",
   "Open anyway": "Abrir mesmo assim",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "O Kefir Hub alterou as configurações de rede. Reinicie o console ou o navegador pode não abrir."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "O Kefir Hub alterou as configurações de rede. Reinicie o console ou o navegador pode não abrir.",
+  "Show NAND and contents": "Mostrar NAND e conteúdos",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Mostra as partições NAND USER e SYSTEM e as pastas dos conteúdos instalados. Alterar arquivos ali pode danificar o console.",
+  "Show contents folders": "Mostrar pastas de conteúdos",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Mostra unidades com as pastas dos conteúdos instalados (cartão microSD, NAND user, NAND system). Alterar arquivos ali pode danificar o console.",
+  "Already in the install queue": "Já está na fila de instalação",
+  "USB export to PC (usb_export.py)": "Exportação USB para o PC (usb_export.py)",
+  "Waiting for USB connection...": "Aguardando conexão USB...",
+  "Skipped, already on the PC": "Ignorado, já está no PC"
 }

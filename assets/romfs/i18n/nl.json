@@ -4550,5 +4550,13 @@
   "Games cannot be installed on Switch 2.": "Games kunnen niet op Switch 2 worden geïnstalleerd.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Elk .nup-bestand is één game met basis, update en DLC. Kopieer het naar de pc om de game te dumpen. Een game verschijnt hier zodra de hoekbadge deze heeft voorbereid.",
   "Open anyway": "Toch openen",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub heeft de netwerkinstellingen gewijzigd. Start de console opnieuw op, anders opent de browser mogelijk niet."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub heeft de netwerkinstellingen gewijzigd. Start de console opnieuw op, anders opent de browser mogelijk niet.",
+  "Show NAND and contents": "NAND en inhoud tonen",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Toont de NAND-partities USER en SYSTEM en de mappen met geïnstalleerde inhoud. Bestanden daar wijzigen kan de console beschadigen.",
+  "Show contents folders": "Inhoudsmappen tonen",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Toont schijven met de mappen van geïnstalleerde inhoud (microSD-kaart, NAND user, NAND system). Bestanden daar wijzigen kan de console beschadigen.",
+  "Already in the install queue": "Staat al in de installatiewachtrij",
+  "USB export to PC (usb_export.py)": "USB-export naar pc (usb_export.py)",
+  "Waiting for USB connection...": "Wachten op USB-verbinding...",
+  "Skipped, already on the PC": "Overgeslagen, staat al op de pc"
 }

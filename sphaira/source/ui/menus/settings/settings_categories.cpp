@@ -22,6 +22,7 @@
 #include "ui/steamgriddb_icon.hpp"
 #include "app.hpp"
 #include "web.hpp"
+#include "haze_helper.hpp"
 #include "auto_update.hpp"
 #include "evman.hpp"
 #include "i18n.hpp"
@@ -61,10 +62,9 @@ auto BuildMtpStorageItems() -> std::vector<SettingsItem> {
     items.emplace_back(MakeBoolItem("Install folders in Games"_i18n, "Off: game files are installed from the Install drive. On: the Games drive has the folders Install to SD and Install to NAND instead, and the Install drive is hidden."_i18n, App::GetMtpInstallInGames, App::SetMtpInstallInGames));
 #endif
     items.emplace_back(MakeBoolItem("Show Saves"_i18n, "Show a drive with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once."_i18n, App::GetMtpShowSaves, App::SetMtpShowSaves));
-#ifndef __SWITCH2__
     items.emplace_back(MakeBoolItem("Show NAND Saves (USER:/save)"_i18n, "Show a read/write drive with raw NAND user save files (DISA containers)."_i18n, App::GetMtpShowRawSaves, App::SetMtpShowRawSaves));
     items.emplace_back(MakeBoolItem("Show NAND System Saves (SYSTEM:/save)"_i18n, "Show a read/write drive with raw NAND system save files."_i18n, App::GetMtpShowRawSystemSaves, App::SetMtpShowRawSystemSaves));
-#endif
+    items.emplace_back(MakeBoolItem("Show contents folders"_i18n, "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console."_i18n, sphaira::haze::GetShowContents, sphaira::haze::SetShowContents));
     items.emplace_back(MakeBoolItem("Show Games"_i18n, "Show a drive with installed games, updates and DLC as NSP files. Copying one to the PC dumps it. Deleting a game there removes it from the console; its saves stay."_i18n, App::GetMtpShowGames, App::SetMtpShowGames));
 
 #ifndef __SWITCH2__ // Switch 2 has one format there: .nup

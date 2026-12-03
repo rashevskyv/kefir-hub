@@ -133,6 +133,14 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 порожні, сервер усе одно пускає будь-кого, тож ви не заблокуєте собі доступ. Кожна зміна перезапускає сервер, що
 працює; підключіть FTP-програму знову.
 
+<!-- draft (Fire 1.1.2 port): NAND and contents over FTP (Switch 1 and Switch 2)
+- new option [[Show NAND and contents]] on the [[FTP settings]] page, default Off
+- On: the FTP root also lists `bis_user` and `bis_system` (the NAND partitions USER and SYSTEM) and `content_user`, `content_system`, `content_sdcard` (the installed contents folders)
+- read and write; changing files there can break the console
+- changing the option restarts a running FTP server; connect the FTP program again
+- the other NAND partitions (calibration, safe mode) are not shown
+-->
+
 <!-- draft (v0.14.485): saves folder over FTP (Switch 1)
 - new option [[Show Saves]] on the [[FTP settings]] page, default Off
 - On: the FTP root lists a folder `saves` next to `sdmc`; inside it one folder per game, then one folder per save type (same names as the MTP `Saves` drive), then the save files
@@ -208,6 +216,14 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 | [[Install folder name]] | Ваша назва для диска для встановлення. | `Install (NSP, XCI, NSZ, XCZ)` |
 | [[Add folder]] | Виберіть папку на карті пам'яті; вона стане окремим диском. | |
 | *кожна додана папка* | Виберіть її й натисніть [[Remove]] у діалозі [[Remove this folder from MTP?]], щоб прибрати. | |
+
+<!-- draft (Fire 1.1.2 port): contents drives over MTP; NAND saves drives on Switch 2
+- new option [[Show contents folders]] on the MTP storages page, default Off
+- On: three more drives: `Contents (microSD card)`, `Contents (NAND user)`, `Contents (NAND system)`, with the raw .nca folders of installed content
+- read and write; changing files there can break the console
+- [[Show NAND Saves (USER:/save)]] and [[Show NAND System Saves (SYSTEM:/save)]] are now on Switch 2 too
+- changing an option restarts MTP; the PC sees the drives again
+-->
 
 Зміна перезапускає MTP-з'єднання, що працює. Якщо всі диски вимкнено, MTP не запускається, і ви бачите
 [[No MTP storages enabled]].

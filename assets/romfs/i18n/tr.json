@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Oyunlar Switch 2'ye yüklenemez.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Her .nup dosyası taban, güncelleme ve DLC içeren tek bir oyundur. Oyunu dump etmek için PC'ye kopyalayın. Köşe rozeti hazırladığında oyun burada görünür.",
   "Open anyway": "Yine de aç",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ağ ayarlarını değiştirdi. Konsolu yeniden başlatın, yoksa tarayıcı açılmayabilir."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ağ ayarlarını değiştirdi. Konsolu yeniden başlatın, yoksa tarayıcı açılmayabilir.",
+  "Show NAND and contents": "NAND ve içerikleri göster",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "NAND bölümleri USER ve SYSTEM ile yüklü içerik klasörlerini gösterir. Oradaki dosyaları değiştirmek konsolu bozabilir.",
+  "Show contents folders": "İçerik klasörlerini göster",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Yüklü içerik klasörlerini sürücü olarak gösterir (microSD kart, NAND user, NAND system). Oradaki dosyaları değiştirmek konsolu bozabilir.",
+  "Already in the install queue": "Zaten yükleme kuyruğunda",
+  "USB export to PC (usb_export.py)": "PC'ye USB dışa aktarma (usb_export.py)",
+  "Waiting for USB connection...": "USB bağlantısı bekleniyor...",
+  "Skipped, already on the PC": "Atlandı, zaten PC'de var"
 }

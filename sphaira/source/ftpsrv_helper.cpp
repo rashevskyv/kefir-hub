@@ -84,6 +84,30 @@ std::vector<Mount> g_ftp_mounts{};
 // matches what the listing advertises.
 constexpr size_t MOUNT_NAME_MAX = 24;
 
+// "Show NAND and contents": ftpsrv mounts the content storages itself; the two
+// bis partitions are mounted in MountSystemDevices(). Switch 2 locks the other
+// bis partitions, so ftpsrv's own mount_bis (which tries all four) is not used.
+constexpr const char* SYSTEM_DEVICES[]{
+    "bis_user", "bis_system", "content_user", "content_system", "content_sdcard",
+};
+
+auto ShowSystemOption() -> option::OptionBool& {
+    static option::OptionBool opt{"config", "ftp_show_system", false};
+    return opt;
+}
+
+void MountSystemDevices() {
+    if (!GetShowSystem()) {
+        return;
+    }
+    if (R_SUCCEEDED(fsdev_wrapMountBis("bis_user", FsBisPartitionId_User))) {
+        vfs_nx_add_device("bis_user", VFS_TYPE_FS);
+    }
+    if (R_SUCCEEDED(fsdev_wrapMountBis("bis_system", FsBisPartitionId_System))) {
+        vfs_nx_add_device("bis_system", VFS_TYPE_FS);
+    }
+}
+
 // the allowlist vfs_nx_add_device() filters against (see patch_ftpsrv.cmake).
 // must be set before vfs_nx_init(), and must already name the mounted folder or
 // its device is dropped on the floor.
@@ -101,6 +125,11 @@ void UpdateFtpVisibleDevices() {
         visible.push_back("saves");
     }
 #endif
+    if (GetShowSystem()) {
+        for (const auto& name : SYSTEM_DEVICES) {
+            visible.push_back(name);
+        }
+    }
     vfs_nx_set_visible_devices(visible.data(), visible.size());
 }
 
@@ -306,6 +335,7 @@ bool Init() {
 
     g_should_exit = false;
     mount_devices = true;
+    mount_bis = false; // MountSystemDevices() mounts the two partitions that work everywhere.
     g_ftpsrv_config.timeout = 0;
 
     if (!g_ftpsrv_config.port) {
@@ -333,6 +363,7 @@ bool Init() {
 
     MountFolderDevices();
     MountSavesDevice();
+    MountSystemDevices();
 
     for (const auto& a : THREAD_ATTEMPTS) {
         Result rc = threadCreate(&g_thread, loop, nullptr, nullptr, 1024*16, a.prio, a.core);
@@ -510,6 +541,21 @@ std::vector<std::string> GetFtpMountedNames() {
         out.push_back(m.name);
     }
     return out;
+}
+
+bool GetShowSystem() {
+    return ShowSystemOption().Get();
+}
+
+// the root device list is built once per server start.
+void SetShowSystem(bool enable) {
+    if (GetShowSystem() != enable) {
+        ShowSystemOption().Set(enable);
+        if (App::GetFtpEnable()) {
+            Exit();
+            Init();
+        }
+    }
 }
 
 } // namespace sphaira::ftpsrv

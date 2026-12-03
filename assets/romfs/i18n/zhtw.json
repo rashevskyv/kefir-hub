@@ -4602,5 +4602,13 @@
   "Games cannot be installed on Switch 2.": "無法在 Switch 2 上安裝遊戲。",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "每個 .nup 檔案對應一款包含基礎版、更新與 DLC 的遊戲。將其複製到 PC 即可傾印該遊戲。角落徽章準備就緒後，遊戲會顯示在這裡。",
   "Open anyway": "仍要開啟",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub 已變更網路設定。請重新啟動主機，否則可能無法開啟瀏覽器。"
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub 已變更網路設定。請重新啟動主機，否則可能無法開啟瀏覽器。",
+  "Show NAND and contents": "顯示 NAND 和內容",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "顯示 NAND 分割區 USER 和 SYSTEM 以及已安裝內容的資料夾。修改其中的檔案可能會損壞主機。",
+  "Show contents folders": "顯示內容資料夾",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "以磁碟機形式顯示已安裝內容的資料夾（microSD 卡、NAND user、NAND system）。修改其中的檔案可能會損壞主機。",
+  "Already in the install queue": "已在安裝佇列中",
+  "USB export to PC (usb_export.py)": "USB 匯出到電腦 (usb_export.py)",
+  "Waiting for USB connection...": "正在等待 USB 連線...",
+  "Skipped, already on the PC": "已略過，電腦上已有"
 }

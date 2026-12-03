@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Mänge ei saa Switch 2-le paigaldada.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Iga .nup-fail on üks mäng koos baasi, uuenduse ja DLC-ga. Kopeeri see mängu dumpimiseks arvutisse. Mäng ilmub siia, kui nurgamärk on selle ette valmistanud.",
   "Open anyway": "Ava siiski",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub muutis võrguseadeid. Taaskäivita konsool, muidu ei pruugi brauser avaneda."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub muutis võrguseadeid. Taaskäivita konsool, muidu ei pruugi brauser avaneda.",
+  "Show NAND and contents": "Näita NAND-i ja sisu",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Näitab NAND-i partitsioone USER ja SYSTEM ning paigaldatud sisu kaustu. Failide muutmine seal võib konsooli rikkuda.",
+  "Show contents folders": "Näita sisu kaustu",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Näitab kettaid paigaldatud sisu kaustadega (microSD-kaart, NAND user, NAND system). Failide muutmine seal võib konsooli rikkuda.",
+  "Already in the install queue": "Juba paigaldusjärjekorras",
+  "USB export to PC (usb_export.py)": "USB-eksport arvutisse (usb_export.py)",
+  "Waiting for USB connection...": "USB-ühenduse ootamine...",
+  "Skipped, already on the PC": "Vahele jäetud, juba arvutis olemas"
 }

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.511 — NAND and contents folders over FTP and MTP (Fire 1.1.2)
+FTP option Show NAND and contents (bis_user, bis_system, content_*); MTP option Show contents folders; MTP NAND saves drives now on Switch 2 too. All default Off.
+i18n: the 8 new Fire-port strings in all 26 languages. host tests: pass (old EN/UK parity + archive.org fixture still fail); nro: built (Switch 1 + Switch 2); switch: pending.
+
 ## v0.14.510 — Switch 2 Joy-Con mouse (Fire 1.1.2)
 A Joy-Con 2 laid on a table moves a cursor; its ZL/ZR taps at the cursor. New module joycon_mouse (no App state); no-op on Switch 1.
 host tests: pass (except the old EN/UK parity and archive.org fixture checks); nro: built (Switch 1 + Switch 2); switch: pending.

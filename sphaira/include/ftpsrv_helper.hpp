@@ -36,4 +36,9 @@ void SetFtpMountedFolders(const std::vector<std::string>& paths);
 void ClearFtpMountedFolders();
 std::vector<std::string> GetFtpMountedNames();
 
+// the NAND (bis_user, bis_system) and content storage folders as root devices.
+// off by default; changing it restarts a running server.
+bool GetShowSystem();
+void SetShowSystem(bool enable);
+
 } // namespace sphaira::ftpsrv

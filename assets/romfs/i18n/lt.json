@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Žaidimų negalima įdiegti į Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Kiekvienas .nup failas yra vienas žaidimas su baze, atnaujinimu ir DLC. Norėdami padaryti žaidimo dumpą, nukopijuokite jį į PC. Žaidimas čia atsiras, kai jį paruoš kampo ženklelis.",
   "Open anyway": "Vis tiek atidaryti",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub pakeitė tinklo nustatymus. Paleiskite konsolę iš naujo, kitaip naršyklė gali neatsidaryti."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub pakeitė tinklo nustatymus. Paleiskite konsolę iš naujo, kitaip naršyklė gali neatsidaryti.",
+  "Show NAND and contents": "Rodyti NAND ir turinį",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Rodo NAND skaidinius USER ir SYSTEM bei įdiegto turinio aplankus. Ten pakeitus failus galima sugadinti konsolę.",
+  "Show contents folders": "Rodyti turinio aplankus",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Rodo diskus su įdiegto turinio aplankais (microSD kortelė, NAND user, NAND system). Ten pakeitus failus galima sugadinti konsolę.",
+  "Already in the install queue": "Jau diegimo eilėje",
+  "USB export to PC (usb_export.py)": "USB eksportas į kompiuterį (usb_export.py)",
+  "Waiting for USB connection...": "Laukiama USB ryšio...",
+  "Skipped, already on the PC": "Praleista, jau yra kompiuteryje"
 }

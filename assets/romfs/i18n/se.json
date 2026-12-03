@@ -4550,5 +4550,13 @@
   "Games cannot be installed on Switch 2.": "Det går inte att installera spel på Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Varje .nup-fil är ett spel med basspel, uppdatering och DLC. Kopiera den till PC för att dumpa spelet. Ett spel visas här när hörnmärket har förberett det.",
   "Open anyway": "Öppna ändå",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ändrade nätverksinställningarna. Starta om konsolen, annars kanske webbläsaren inte öppnas."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ändrade nätverksinställningarna. Starta om konsolen, annars kanske webbläsaren inte öppnas.",
+  "Show NAND and contents": "Visa NAND och innehåll",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Visar NAND-partitionerna USER och SYSTEM och mapparna med installerat innehåll. Att ändra filer där kan skada konsolen.",
+  "Show contents folders": "Visa innehållsmappar",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Visar enheter med mapparna för installerat innehåll (microSD-kort, NAND user, NAND system). Att ändra filer där kan skada konsolen.",
+  "Already in the install queue": "Finns redan i installationskön",
+  "USB export to PC (usb_export.py)": "USB-export till dator (usb_export.py)",
+  "Waiting for USB connection...": "Väntar på USB-anslutning...",
+  "Skipped, already on the PC": "Hoppades över, finns redan på datorn"
 }

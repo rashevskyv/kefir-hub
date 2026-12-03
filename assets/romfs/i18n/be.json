@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Немагчыма ўсталёўваць гульні на Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Кожны файл .nup — гэта адна гульня з базай, абнаўленнем і DLC. Скапіруйце яго на ПК, каб зрабіць дамп гульні. Гульня з'явіцца тут, калі яе падрыхтуе кутні значок.",
   "Open anyway": "Усё адно адкрыць",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub змяніў налады сеткі. Перазапусціце кансоль, інакш браўзер можа не адкрыцца."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub змяніў налады сеткі. Перазапусціце кансоль, інакш браўзер можа не адкрыцца.",
+  "Show NAND and contents": "Паказваць NAND і папкі кантэнту",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Паказваць раздзелы NAND USER і SYSTEM і папкі ўсталяванага кантэнту. Змена файлаў там можа зламаць кансоль.",
+  "Show contents folders": "Паказваць папкі кантэнту",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Паказваць дыскі з папкамі ўсталяванага кантэнту (карта microSD, NAND user, NAND system). Змена файлаў там можа зламаць кансоль.",
+  "Already in the install queue": "Ужо ў чарзе ўсталявання",
+  "USB export to PC (usb_export.py)": "USB-экспарт на ПК (usb_export.py)",
+  "Waiting for USB connection...": "Чаканне USB-злучэння...",
+  "Skipped, already on the PC": "Прапушчана, ужо ёсць на ПК"
 }

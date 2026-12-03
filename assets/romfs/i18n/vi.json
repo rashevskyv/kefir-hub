@@ -4550,5 +4550,13 @@
   "Games cannot be installed on Switch 2.": "Không thể cài đặt trò chơi trên Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Mỗi tệp .nup là một trò chơi gồm bản gốc, bản cập nhật và DLC. Hãy sao chép sang PC để dump trò chơi. Trò chơi sẽ hiện ở đây khi huy hiệu ở góc đã chuẩn bị xong.",
   "Open anyway": "Vẫn mở",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub đã thay đổi cài đặt mạng. Hãy khởi động lại máy, nếu không trình duyệt có thể không mở được."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub đã thay đổi cài đặt mạng. Hãy khởi động lại máy, nếu không trình duyệt có thể không mở được.",
+  "Show NAND and contents": "Hiện NAND và nội dung",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Hiện các phân vùng NAND USER và SYSTEM cùng các thư mục nội dung đã cài. Thay đổi tệp ở đó có thể làm hỏng máy.",
+  "Show contents folders": "Hiện thư mục nội dung",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Hiện các ổ đĩa chứa thư mục nội dung đã cài (thẻ microSD, NAND user, NAND system). Thay đổi tệp ở đó có thể làm hỏng máy.",
+  "Already in the install queue": "Đã có trong hàng đợi cài đặt",
+  "USB export to PC (usb_export.py)": "Xuất qua USB sang PC (usb_export.py)",
+  "Waiting for USB connection...": "Đang chờ kết nối USB...",
+  "Skipped, already on the PC": "Đã bỏ qua, đã có trên PC"
 }

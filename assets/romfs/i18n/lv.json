@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Spēles nevar instalēt Switch 2.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Katrs .nup fails ir viena spēle ar pamata versiju, atjauninājumu un DLC. Kopējiet to uz PC, lai veiktu spēles dumpu. Spēle šeit parādīsies, kad to būs sagatavojusi stūra emblēma.",
   "Open anyway": "Tik un tā atvērt",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub mainīja tīkla iestatījumus. Restartējiet konsoli, citādi pārlūks var neatvērties."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub mainīja tīkla iestatījumus. Restartējiet konsoli, citādi pārlūks var neatvērties.",
+  "Show NAND and contents": "Rādīt NAND un saturu",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "Rāda NAND nodalījumus USER un SYSTEM un instalētā satura mapes. Failu mainīšana tur var sabojāt konsoli.",
+  "Show contents folders": "Rādīt satura mapes",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Rāda diskus ar instalētā satura mapēm (microSD karte, NAND user, NAND system). Failu mainīšana tur var sabojāt konsoli.",
+  "Already in the install queue": "Jau instalēšanas rindā",
+  "USB export to PC (usb_export.py)": "USB eksports uz datoru (usb_export.py)",
+  "Waiting for USB connection...": "Gaida USB savienojumu...",
+  "Skipped, already on the PC": "Izlaists, jau ir datorā"
 }

@@ -4545,5 +4545,13 @@
   "Games cannot be installed on Switch 2.": "Switch 2-ге ойындарды орнату мүмкін емес.",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Әрбір .nup файлы — базасы, жаңартуы және DLC-і бар бір ойын. Ойынды дамптау үшін оны ДК-ге көшіріңіз. Бұрыштағы белгіше дайындаған кезде ойын осында пайда болады.",
   "Open anyway": "Бәрібір ашу",
-  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub желі параметрлерін өзгертті. Консольді қайта іске қосыңыз, әйтпесе браузер ашылмауы мүмкін."
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub желі параметрлерін өзгертті. Консольді қайта іске қосыңыз, әйтпесе браузер ашылмауы мүмкін.",
+  "Show NAND and contents": "NAND мен контентті көрсету",
+  "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console.": "NAND USER және SYSTEM бөлімдерін және орнатылған контент қалталарын көрсетеді. Ондағы файлдарды өзгерту консольді бұзуы мүмкін.",
+  "Show contents folders": "Контент қалталарын көрсету",
+  "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console.": "Орнатылған контент қалталары бар дискілерді көрсетеді (microSD картасы, NAND user, NAND system). Ондағы файлдарды өзгерту консольді бұзуы мүмкін.",
+  "Already in the install queue": "Орнату кезегінде бар",
+  "USB export to PC (usb_export.py)": "ДК-ға USB экспорт (usb_export.py)",
+  "Waiting for USB connection...": "USB қосылымын күту...",
+  "Skipped, already on the PC": "Өткізілді, ДК-да бар"
 }
