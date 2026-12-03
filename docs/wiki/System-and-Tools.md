@@ -85,8 +85,8 @@ Create custom HOME Menu forwarder NSPs for homebrew applications via **Tools -> 
 ## 6. DBI Management & Fan Translations
 
 - **DBI Management & Fan Translations:** Under "Settings -> Software -> DBI", Sphaira provides integrated management for DBI installer builds and translations:
-  - **Pinned Utility Controls:** Primary operations ("Download DBI translations list" / "Update DBI translations list", "Russian latest DBI", and "Reset DBI config") remain pinned at the top of the menu.
-  - **Dynamic List Action:** The translations action dynamically toggles between "Download DBI translations list" and "Update DBI translations list" once package definitions are loaded.
+  - **Pinned Utility Controls:** "Reset DBI config" stays pinned at the top of the menu.
+  - **Automatic List Refresh:** The translations list is fetched each time the page opens; a changed list replaces the saved one, a failed fetch keeps it.
   - **Visual Divider & Alphabetical Ordering:** When translations are downloaded, a clear divider separates the top utility actions from the fan translations list, with entries sorted alphabetically for effortless browsing.
 
 ---

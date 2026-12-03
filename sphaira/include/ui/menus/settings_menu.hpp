@@ -161,6 +161,7 @@ struct DbiMenu final : MenuBase {
 private:
     void SetIndex(s64 index);
     void OnSelect();
+    void Rebuild();
 
 private:
     std::vector<SettingsItem> m_items;

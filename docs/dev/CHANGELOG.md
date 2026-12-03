@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.512 — DBI page: no Russian DBI download; the translations list refreshes itself
+"Russian latest DBI" and the manual "Download/Update DBI translations list" items are gone (7 strings removed from all languages). Opening the DBI page fetches package.ini in the background; a changed, non-empty list replaces the saved one and the page rebuilds, a failed fetch keeps the saved list.
+host tests: pass (quick + i18n contract) | nro: built (Switch 1 + Switch 2) | switch: pending (open DBI page online and offline, list appears without a manual step)
+
 ## v0.14.511 — NAND and contents folders over FTP and MTP (Fire 1.1.2)
 FTP option Show NAND and contents (bis_user, bis_system, content_*); MTP option Show contents folders; MTP NAND saves drives now on Switch 2 too. All default Off.
 i18n: the 8 new Fire-port strings in all 26 languages. host tests: pass (old EN/UK parity + archive.org fixture still fail); nro: built (Switch 1 + Switch 2); switch: pending.

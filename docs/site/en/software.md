@@ -103,13 +103,16 @@ DBI is a separate installer app. This menu only downloads DBI and its files; ins
 
 | Item | What it does |
 |---|---|
-| [[Download DBI translations list]] / [[Update DBI translations list]] | Downloads the list of DBI fan translations. The translations then appear below the line. |
-| [[Russian latest DBI]] | Downloads the latest Russian DBI build to `/switch/DBI/DBI.nro`. |
 | [[Reset DBI config]] | Replaces your DBI config (`/switch/DBI/dbi.config`) with the default Kefir config. Hold **A** to confirm. |
 | *a translation* | Downloads DBI with that fan translation to `/switch/DBI/`. |
 
+<!-- draft v0.14.512
+- The list of translations loads by itself each time the DBI page opens. A changed list replaces the old one; with no network the saved list stays.
+- No "Download/Update DBI translations list" item any more. No "Russian latest DBI" item any more.
+-->
+
 !!! warning
-    [[Russian latest DBI]] and every translation replace `/switch/DBI/DBI.nro`. [[Reset DBI config]] overwrites your DBI settings.
+    Every translation replaces `/switch/DBI/DBI.nro`. [[Reset DBI config]] overwrites your DBI settings.
 
 ## Mod downloaders
 

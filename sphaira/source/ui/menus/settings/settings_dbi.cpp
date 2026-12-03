@@ -7,6 +7,8 @@
 
 #include "app.hpp"
 #include "app_paths.hpp"
+#include "download.hpp"
+#include "fs.hpp"
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
 
@@ -20,41 +22,13 @@ namespace {
 
 using namespace detail;
 
+constexpr const char* DBI_TRANSLATIONS_URL = "https://github.com/rashevskyv/DBI_watcher/raw/main/output/package.ini";
+
 auto BuildDbiItems() -> std::vector<SettingsItem> {
     std::vector<SettingsItem> items;
 
     const auto translations = ParseDbiTranslations(DBI_TRANSLATIONS_PACKAGE);
     const bool has_translations = !translations.empty();
-
-    items.emplace_back(MakePackageAction({
-        has_translations ? "Update DBI translations list"_i18n : "Download DBI translations list"_i18n,
-        "Update the DBI fan translations package list."_i18n,
-        [](auto pbox) -> Result {
-            R_TRY(DownloadFile(
-                pbox,
-                "Downloading list of translations..."_i18n,
-                "https://github.com/rashevskyv/DBI_watcher/raw/main/output/package.ini",
-                paths::DOWNLOADS + "/dbi.package.ini"
-            ));
-            R_TRY(MovePath(paths::DOWNLOADS + "/dbi.package.ini", DBI_TRANSLATIONS_PACKAGE));
-            R_SUCCEED();
-        },
-    }));
-
-    items.emplace_back(MakePackageAction({
-        "Russian latest DBI"_i18n,
-        "Download the latest Russian DBI build."_i18n,
-        [](auto pbox) -> Result {
-            R_TRY(DownloadFile(
-                pbox,
-                "Downloading Russian DBI..."_i18n,
-                "https://github.com/rashevskyv/DBI/releases/latest/download/DBI.nro",
-                "/switch/DBI/DBI_new.nro"
-            ));
-            R_TRY(MovePath("/switch/DBI/DBI_new.nro", "/switch/DBI/DBI.nro"));
-            R_SUCCEED();
-        },
-    }));
 
     items.emplace_back(MakePackageAction({
         "Reset DBI config"_i18n,
@@ -109,26 +83,35 @@ DbiMenu::DbiMenu() : MenuBase{"DBI", MenuFlag_None} {
     m_list->SetLayout(List::Layout::GRID);
     m_list->SetPageJump(false);
     SetIndex(0);
+
+    // the language list is fetched on every open; a changed list replaces the saved one and the page
+    // is rebuilt, a failed fetch keeps the saved list
+    const auto tmp = paths::DOWNLOADS + "/dbi.package.ini";
+    fs::FsNativeSd().CreateDirectoryRecursively(fs::FsPath{paths::DOWNLOADS});
+    curl::Api().ToFileAsync(curl::Url{DBI_TRANSLATIONS_URL}, curl::Path{tmp}, curl::StopToken{this->GetToken()},
+        curl::OnComplete{[this, tmp](auto& result) {
+            if (result.success && !ParseDbiTranslations(tmp).empty() &&
+                ReadTextFile(tmp) != ReadTextFile(DBI_TRANSLATIONS_PACKAGE) && R_SUCCEEDED(MovePath(tmp, DBI_TRANSLATIONS_PACKAGE))) {
+                Rebuild();
+            }
+        }});
 }
 
 DbiMenu::~DbiMenu() = default;
 
 void DbiMenu::OnFocusGained() {
     MenuBase::OnFocusGained();
+    Rebuild();
+}
+
+void DbiMenu::Rebuild() {
     std::string item_label;
     if (!m_items.empty()) {
         item_label = m_items[m_index].label;
     }
     m_items = BuildDbiItems();
     auto it = std::find_if(m_items.cbegin(), m_items.cend(), [&](const auto& item) {
-        if (item.label == item_label) {
-            return true;
-        }
-        if ((item_label == "Download DBI translations list"_i18n || item_label == "Update DBI translations list"_i18n) &&
-            (item.label == "Download DBI translations list"_i18n || item.label == "Update DBI translations list"_i18n)) {
-            return true;
-        }
-        return false;
+        return item.label == item_label;
     });
     SetIndex(it == m_items.cend() ? m_index : std::distance(m_items.cbegin(), it));
 }

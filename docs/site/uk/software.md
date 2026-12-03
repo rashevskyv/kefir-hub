@@ -103,13 +103,16 @@ DBI — окремий застосунок-інсталятор. Це меню 
 
 | Пункт | Що робить |
 |---|---|
-| [[Download DBI translations list]] / [[Update DBI translations list]] | Завантажує список фанатських перекладів DBI. Після цього переклади з'являються під лінією. |
-| [[Russian latest DBI]] | Завантажує найновішу російську збірку DBI в `/switch/DBI/DBI.nro`. |
 | [[Reset DBI config]] | Замінює ваш конфіг DBI (`/switch/DBI/dbi.config`) стандартним конфігом Kefir. Утримуйте **A**, щоб підтвердити. |
 | *переклад* | Завантажує DBI з цим фанатським перекладом у `/switch/DBI/`. |
 
+<!-- draft v0.14.512
+- Список перекладів завантажується сам щоразу, коли відкривається сторінка DBI. Змінений список замінює старий; без мережі лишається збережений.
+- Пунктів «Download/Update DBI translations list» і «Russian latest DBI» більше немає.
+-->
+
 !!! warning
-    [[Russian latest DBI]] і кожен переклад замінюють `/switch/DBI/DBI.nro`. [[Reset DBI config]] перезаписує ваші налаштування DBI.
+    Кожен переклад замінює `/switch/DBI/DBI.nro`. [[Reset DBI config]] перезаписує ваші налаштування DBI.
 
 ## Завантажувачі модів
 
