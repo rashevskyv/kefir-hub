@@ -1,5 +1,6 @@
 #include "app_frame_buffer.hpp"
 #include "app.hpp"
+#include "joycon_mouse.hpp"
 #include "fancontrol_cleanup.hpp"
 #include "hbp_bridge.hpp"
 #include "title_info.hpp"
@@ -669,6 +670,7 @@ App::App(const char* argv0) {
     padConfigureInput(8, HidNpadStyleSet_NpadStandard);
     // padInitializeDefault(&m_pad);
     padInitializeAny(&m_pad);
+    joycon_mouse::Init();
 
 
     const auto loader_info_size = envGetLoaderInfoSize();

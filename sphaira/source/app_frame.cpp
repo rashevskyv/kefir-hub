@@ -5,6 +5,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/install_queue.hpp"
 #include "demo/demo_input.hpp"
+#include "joycon_mouse.hpp"
 
 #include <switch.h>
 
@@ -21,6 +22,7 @@ void App::Poll() {
 
     HidTouchScreenState state{};
     hidGetTouchScreenStates(&state, 1);
+    joycon_mouse::Update(state);
     m_touch_info.touch_count = state.count;
     m_touch_info.is_clicked = false;
     m_touch_info.is_end = false;
@@ -123,9 +125,11 @@ void App::Poll() {
     // todo: better implement this to match hos
     if (!m_touch_info.is_touching && !m_touch_info.is_clicked) {
         padUpdate(&m_pad);
-        m_controller.m_kdown = padGetButtonsDown(&m_pad);
-        m_controller.m_kheld = padGetButtons(&m_pad);
-        m_controller.m_kup = padGetButtonsUp(&m_pad);
+        // while the cursor shows, the mouse joy-con's trigger is the mouse's only.
+        const auto claimed = joycon_mouse::ClaimedButtons();
+        m_controller.m_kdown = padGetButtonsDown(&m_pad) & ~claimed;
+        m_controller.m_kheld = padGetButtons(&m_pad) & ~claimed;
+        m_controller.m_kup = padGetButtonsUp(&m_pad) & ~claimed;
         if (DOCS_DEMO || App::GetScriptInput()) {
             demo::PollInput(m_controller.m_kdown, m_controller.m_kheld, m_controller.m_kup);
         }
@@ -401,6 +405,7 @@ void App::Draw() {
     }
 
     m_notif_manager.Draw(vg, &m_theme);
+    joycon_mouse::Draw(vg);
 
     nvgResetTransform(vg);
     nvgEndFrame(this->vg);

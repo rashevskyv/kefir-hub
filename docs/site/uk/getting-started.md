@@ -84,6 +84,13 @@
 - з 0.14.406: на плитках і в списках із прапорцями позначка — квадратна рамка кольору підсвічування теми; у вибраного елемента всередині менший зафарбований квадрат (раніше була галочка)
 -->
 
+<!-- draft (Fire 1.1.2 port): Joy-Con mouse (Switch 2 only)
+- put a Joy-Con 2 on a table with its side down: it is a mouse; a cursor shows where it points
+- ZL (left Joy-Con) or ZR (right Joy-Con) taps at the cursor; hold and move to scroll
+- the cursor hides 2 s after the Joy-Con stops moving; ZL/ZR then work as normal buttons again
+- the touch screen still works; a finger wins over the mouse
+-->
+
 ## Введення тексту
 Коли Kefir Hub потрібен текст (назва файлу, назва папки, адреса), відкривається клавіатура консолі.
 Введіть текст і підтвердьте.

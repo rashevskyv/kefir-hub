@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.510 — Switch 2 Joy-Con mouse (Fire 1.1.2)
+A Joy-Con 2 laid on a table moves a cursor; its ZL/ZR taps at the cursor. New module joycon_mouse (no App state); no-op on Switch 1.
+host tests: pass (except the old EN/UK parity and archive.org fixture checks); nro: built (Switch 1 + Switch 2); switch: pending.
+
 ## v0.14.509 — browser check line needs no console restart
 After the Hub writes the `bvc-hac-lp1.cdn.nintendo.net` line, it calls sfdnsres 65000 (Atmosphère `AtmosphereReloadHostsFile`), so dns_mitm reads the new hosts at once. Only a failed reload asks for a restart. Log: `[nextendo] <file>: browser check line written, dns_mitm reload 0x…`.
 host tests: not run | nro: built | switch: verified 23.0.1 (empty default.txt → line written, reload 0x0)

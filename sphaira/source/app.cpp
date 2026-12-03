@@ -31,6 +31,7 @@
 #include "version_compare.hpp"
 #include "ftpsrv_helper.hpp"
 #include "haze_helper.hpp"
+#include "joycon_mouse.hpp"
 #include "web.hpp"
 #include "swkbd.hpp"
 #include "utils/devoptab_curl_thread.hpp"
@@ -308,6 +309,9 @@ App::~App() {
 
     mark("usb mass storage");
     log_write_error("[SHUTDOWN] end usb host (%zu ms)", usb_phase.GetMs());
+
+    // the next homebrew runs in this process; hid must stop writing to the mouse memory.
+    joycon_mouse::Exit();
 
     log_write_error("[SHUTDOWN] begin widgets/gpu");
     TimeStamp gpu_phase;

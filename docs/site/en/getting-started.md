@@ -84,6 +84,13 @@ Some dangerous actions ask you to hold **A** until a bar fills up.
 - since 0.14.406: on tiles and in check lists the mark is a square outline in the theme highlight colour; a selected item has a smaller filled square inside it (it was a tick)
 -->
 
+<!-- draft (Fire 1.1.2 port): Joy-Con mouse (Switch 2 only)
+- put a Joy-Con 2 on a table with its side down: it is a mouse; a cursor shows where it points
+- ZL (left Joy-Con) or ZR (right Joy-Con) taps at the cursor; hold and move to scroll
+- the cursor hides 2 s after the Joy-Con stops moving; ZL/ZR then work as normal buttons again
+- the touch screen still works; a finger wins over the mouse
+-->
+
 ## Type text
 When Kefir Hub needs text (a file name, a folder name, an address), the console keyboard opens.
 Type the text and confirm it.
