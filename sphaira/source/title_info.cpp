@@ -355,7 +355,9 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
 
             // add new entry to cache, if valid.
             if (valid && !demo_title) {
-                nxtcAddEntry(app_id, &control->nacp, result->icon.size(), result->icon.data(), true);
+                if (!nxtcAddEntry(app_id, &control->nacp, result->icon.size(), result->icon.data(), true)) {
+                    log_write("[NXTC] %016lX not cached, icon %zu\n", app_id, result->icon.size());
+                }
             }
 
             result->status = NacpLoadStatus::Loaded;

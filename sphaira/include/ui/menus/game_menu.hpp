@@ -34,6 +34,8 @@ struct Entry {
     // some content is installed. false for an archived title (see ArchiveGames).
     bool installed{true};
     u32 content_flags{};
+    // content_flags without the game card's content: the badges show that as GC.
+    u32 installed_flags{};
     u64 nand_size{};
     u64 sd_size{};
     u64 gc_size{};

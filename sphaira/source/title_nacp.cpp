@@ -223,14 +223,21 @@ Result LoadControlManual(u64 id, NacpStruct& nacp, ThreadResultData* data) {
 #ifdef __SWITCH2__
     // ns content status fails on Switch 2 (0x9B6EE202): ask ncm on each storage directly.
     Result rc = Result_GameEmptyMetaEntries;
-    // the update has its own control: it also covers a game whose base is not installed.
-    for (const u64 meta_id : {id, id | 0x800})
-    for (auto storage : {NcmStorageId_SdCard, NcmStorageId_BuiltInUser, NcmStorageId_GameCard}) {
+    // every base and update of the game on each storage, as the Content tab lists them: the update has its
+    // own control, so it also covers a card game with the card out. Its id is not always <id>|0x800 on Switch 2.
+    MetaEntries metas;
+    GetMetaEntries(id, metas, ContentFlag_Nacp);
+    for (const auto& m : metas) {
+        if (m.meta_type != NcmContentMetaType_Application && m.meta_type != NcmContentMetaType_Patch) continue;
+        const auto storage = static_cast<NcmStorageId>(m.storageID);
         auto& db = GetNcmDb(storage);
         auto& cs = GetNcmCs(storage);
-        NcmContentMetaKey key;
+        NcmContentMetaKey key{};
+        key.id = m.application_id; // the meta's own id (GetMetaEntries)
+        key.version = m.version;
+        key.type = m.meta_type;
+        key.install_type = NcmContentInstallType_Full;
         NcmContentId content_id;
-        if (R_FAILED(rc = ncmContentMetaDatabaseGetLatestContentMetaKey(&db, &key, meta_id))) continue; // not on this storage
         rc = ncmContentMetaDatabaseGetContentIdByType(&db, &content_id, &key, NcmContentType_Control);
         log_write("\t\t[sw2 control] %016lX storage %u type %u ver %u control id rc 0x%X\n", id, storage, key.type, key.version, rc);
         if (R_FAILED(rc)) continue;

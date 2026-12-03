@@ -225,6 +225,9 @@ Result LoadGameSummary(Entry& entry) {
         }
 
         entry.content_flags |= ContentFlagFromMetaType(status.meta_type);
+        if (status.storageID != NcmStorageId_GameCard) {
+            entry.installed_flags |= ContentFlagFromMetaType(status.meta_type);
+        }
         u64 size{};
         for (const auto& content : info.content_infos) {
             u64 content_size{};
@@ -313,9 +316,10 @@ auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
 {
     auto n = CollectGameBadgeLabels(
         e.sd_size != 0, e.nand_size != 0, e.on_gamecard || e.card_title,
-        (e.content_flags & title::ContentFlag_Application) || e.CardMissing(), // the base is on the card that is out
-        e.content_flags & (title::ContentFlag_Patch | title::ContentFlag_DataPatch),
-        e.content_flags & title::ContentFlag_AddOnContent,
+        // the card's own base and add-on are the GC badge: Base, Update and DLC are what is installed
+        e.installed_flags & title::ContentFlag_Application,
+        e.installed_flags & (title::ContentFlag_Patch | title::ContentFlag_DataPatch),
+        e.installed_flags & title::ContentFlag_AddOnContent,
         e.layeredfs,
         include_storage, out);
     // Nextendo supports the installed game (nullopt also while Nextendo is off): "Online 16"
