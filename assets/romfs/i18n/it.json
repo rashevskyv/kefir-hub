@@ -4548,5 +4548,7 @@
   "A save file was not written": "Un file di salvataggio non è stato scritto",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Mostra una sezione Salvataggi nel file manager web con salvataggi di gioco decriptati. Scarica, carica, sostituisci ed elimina i file di salvataggio; ogni modifica viene salvata sulla console all'istante.",
   "Games cannot be installed on Switch 2.": "Impossibile installare giochi su Switch 2.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Ogni file .nup è un gioco con base, aggiornamento e DLC. Copialo sul PC per dumpare il gioco. Un gioco appare qui quando il badge nell'angolo lo ha preparato."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Ogni file .nup è un gioco con base, aggiornamento e DLC. Copialo sul PC per dumpare il gioco. Un gioco appare qui quando il badge nell'angolo lo ha preparato.",
+  "Open anyway": "Apri comunque",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ha modificato le impostazioni di rete. Riavvia la console, altrimenti il browser potrebbe non aprirsi."
 }

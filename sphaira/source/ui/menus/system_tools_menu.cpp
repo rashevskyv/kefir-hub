@@ -24,6 +24,8 @@
 #include "swkbd.hpp"
 #include "web.hpp"
 #include "web_favorites.hpp"
+#include "nextendo_apply.hpp"
+#include "utils/utils.hpp"
 #include "fs.hpp"
 #include "ui/remote_input.hpp"
 #include <functional>
@@ -160,10 +162,28 @@ void SaveFavourites(const std::vector<web::Favourite>& list) {
     sd.Commit();
 }
 
-void OpenUrl(const std::string& url) {
+void ShowUrl(const std::string& url) {
     if (R_FAILED(WebShow(url)) && !App::IsApplet()) { // in Applet Mode WebShow already showed the Title Mode help
         App::Push<ui::OptionBox>("The browser could not start. It needs the full memory: start Kefir Hub from a game (hold R while launching it)."_i18n, "OK"_i18n);
     }
+}
+
+void OpenUrl(const std::string& url) {
+    // the Hub changed the hosts file (Nextendo on/off, a new server IP): dns_mitm reads it only at boot, and until
+    // then the browser check host may point nowhere and the browser says "This function is unavailable"
+    if (sphaira::nextendo::RestartNeeded()) {
+        App::Push<ui::OptionBox>(
+            "Kefir Hub changed the network settings. Restart the console, or the browser may not open."_i18n,
+            "Open anyway"_i18n, "Restart"_i18n, 1, [url](auto op) {
+                if (op && *op == 1) {
+                    sphaira::utils::requestForcedReboot();
+                } else if (op) {
+                    ShowUrl(url);
+                }
+            });
+        return;
+    }
+    ShowUrl(url);
 }
 
 // the address from the console's keyboard or sent from a phone or a computer (the QR page); the callback gets it tidied, never empty

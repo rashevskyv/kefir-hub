@@ -29,6 +29,7 @@ using namespace ui::menu::settings::detail;
 
 constexpr const char* HOSTS_EMU = "/atmosphere/hosts/emummc.txt";
 constexpr const char* HOSTS_SYS = "/atmosphere/hosts/sysmmc.txt";
+constexpr const char* HOSTS_DEFAULT = "/atmosphere/hosts/default.txt"; // dns_mitm reads it when emummc.txt is absent
 constexpr const char* BACKUP_EMU = "/switch/prelude_hosts_backup/emummc.txt"; // same place Prelude uses
 constexpr const char* BACKUP_SYS = "/switch/prelude_hosts_backup/sysmmc.txt";
 constexpr const char* SETTINGS_INI = "/atmosphere/config/system_settings.ini";
@@ -247,6 +248,23 @@ auto Backup(const char* hosts, const char* backup) -> Result {
     return CopyFileSimple(hosts, backup);
 }
 
+// Nextendo off on the emuMMC: the browser check host goes to the Nextendo server (see kBrowserCheckHost), in the
+// hosts file dns_mitm reads. A Nextendo file has the line already and is left alone.
+auto EnsureBrowserCheckLine(bool& changed) -> Result {
+    const char* path = fs::FileExists(HOSTS_EMU) ? HOSTS_EMU : HOSTS_DEFAULT;
+    const auto text = ReadHosts(path).value_or("");
+    if (HasMark(text)) {
+        R_SUCCEED();
+    }
+    const auto wanted = WithBrowserCheckLine(text, ServerIpsInUse().main);
+    if (wanted == text) {
+        R_SUCCEED();
+    }
+    R_TRY(WriteText(path, wanted));
+    changed = true;
+    R_SUCCEED();
+}
+
 auto RestoreBackup(const char* hosts, const char* backup) -> Result {
     if (fs::FileExists(hosts) || !fs::FileExists(backup)) {
         R_SUCCEED();
@@ -351,6 +369,9 @@ auto Reconcile(bool& changed) -> Result {
                 R_TRY(EnsureIni(SETTINGS_INI, "atmosphere", "add_defaults_to_dns_hosts", "u8!0x1", changed));
                 break;
         }
+    }
+    if (in.mode == Mode::EmuMMC && !(in.emu_enabled && in.firmware_ok)) {
+        R_TRY(EnsureBrowserCheckLine(changed));
     }
 
     if (changed) {

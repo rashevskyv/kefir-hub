@@ -4548,5 +4548,7 @@
   "A save file was not written": "Een opslagbestand is niet weggeschreven",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Toon een sectie Opslagen in de web-bestandsbeheerder met ontsleutelde spellen. Download, upload, vervang en verwijder opslagbestanden; elke wijziging wordt direct op de console opgeslagen.",
   "Games cannot be installed on Switch 2.": "Games kunnen niet op Switch 2 worden geïnstalleerd.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Elk .nup-bestand is één game met basis, update en DLC. Kopieer het naar de pc om de game te dumpen. Een game verschijnt hier zodra de hoekbadge deze heeft voorbereid."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Elk .nup-bestand is één game met basis, update en DLC. Kopieer het naar de pc om de game te dumpen. Een game verschijnt hier zodra de hoekbadge deze heeft voorbereid.",
+  "Open anyway": "Toch openen",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub heeft de netwerkinstellingen gewijzigd. Start de console opnieuw op, anders opent de browser mogelijk niet."
 }

@@ -75,6 +75,15 @@ int main() {
     assert(!ParseConfigIps("#define NEXTENDO_SERVER_IP_DEFAULT \"1.1.1.1\"\n")); // second IP missing
     assert(!ParseConfigIps("#define NEXTENDO_SERVER_IP_DEFAULT\n\"1.1.1.1\"\n#define NEXTENDO_SERVER_IP_NNCSD2 \"2.2.2.2\"\n"));
 
+    // browser check line: added once at the end, an older IP replaced, a comment and other hosts kept
+    assert(WithBrowserCheckLine("", "1.1.1.1") == "1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
+    const std::string user = "# mine\r\n9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\r\n2.2.2.2 example.com";
+    const auto fixed = WithBrowserCheckLine(user, "1.1.1.1");
+    assert(fixed == "# mine\r\n2.2.2.2 example.com\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
+    assert(WithBrowserCheckLine(fixed, "1.1.1.1") == fixed); // stable: no write on the next start
+    assert(WithBrowserCheckLine("# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n", "1.1.1.1") ==
+           "# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
+
     std::puts("test_nextendo_hosts: ok");
     return 0;
 }

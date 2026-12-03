@@ -46,7 +46,12 @@ IP_ARGS = {"ip": "{IP}", "nncs2_ip": "{IP_NNCS2}", "NEXTENDO_SERVER_IP_NNCSD2": 
 HOSTS_LINE = re.compile(r"^\{IP(?:_NNCS2)?\}[ \t]+[A-Za-z0-9*%.\-]+[ \t]*$")  # Atmosphere: % = environment (lp1)
 PATCH_FILE = re.compile(r"^atmosphere/(exefs_patches|nro_patches)/([A-Za-z0-9_.\-]+)/([0-9A-Fa-f]{16,64})\.ips$")
 BROWSER_FILE = re.compile(r"^atmosphere/contents/0100000000000803/(?!.*\.\.)[A-Za-z0-9_./\-]+$")
-IGNORED = {"rootCA.pem"}  # not read by the console or by Prelude (checked 2026-10-28)
+IGNORED = {
+    "rootCA.pem",  # not read by the console or by Prelude (checked 2026-10-28)
+    # Atmosphere's own LayeredFS cache: it rebuilds it for any romfs in the folder (the interface translation too),
+    # so the Hub found it on every start with Nextendo off, deleted it and asked for a restart
+    "atmosphere/contents/0100000000000803/romfs_metadata.bin",
+}
 TAG = re.compile(r"^v?\d{1,3}\.\d{1,3}\.\d{1,3}$")
 MAX_FILE, MAX_TOTAL = 256 * 1024, 2 * 1024 * 1024
 

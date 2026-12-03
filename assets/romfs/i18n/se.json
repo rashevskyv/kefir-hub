@@ -4548,5 +4548,7 @@
   "A save file was not written": "En sparfil skrevs inte",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Visa en Spara-sektion i webbfilhanteraren med dekrypterade spelsparfiler. Ladda ner, ladda upp, ersätt och ta bort sparfiler; varje ändring sparas på konsolen direkt.",
   "Games cannot be installed on Switch 2.": "Det går inte att installera spel på Switch 2.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Varje .nup-fil är ett spel med basspel, uppdatering och DLC. Kopiera den till PC för att dumpa spelet. Ett spel visas här när hörnmärket har förberett det."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Varje .nup-fil är ett spel med basspel, uppdatering och DLC. Kopiera den till PC för att dumpa spelet. Ett spel visas här när hörnmärket har förberett det.",
+  "Open anyway": "Öppna ändå",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ändrade nätverksinställningarna. Starta om konsolen, annars kanske webbläsaren inte öppnas."
 }

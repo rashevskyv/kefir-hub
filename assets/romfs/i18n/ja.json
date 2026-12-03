@@ -4548,5 +4548,7 @@
   "A save file was not written": "セーブデータが書き込まれませんでした",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "復号化されたゲームセーブデータを含む「セーブデータ」セクションをウェブファイルマネージャーに表示します。セーブデータのダウンロード、アップロード、置き換え、削除を行うことができ、変更は即座に本体に保存されます。",
   "Games cannot be installed on Switch 2.": "Switch 2にはゲームをインストールできません。",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "各.nupファイルはベース、アップデート、DLCを含む1つのゲームです。ゲームをダンプするにはPCにコピーしてください。コーナーバッジの準備ができると、ここにゲームが表示されます。"
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "各.nupファイルはベース、アップデート、DLCを含む1つのゲームです。ゲームをダンプするにはPCにコピーしてください。コーナーバッジの準備ができると、ここにゲームが表示されます。",
+  "Open anyway": "このまま開く",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hubがネットワーク設定を変更しました。本体を再起動しないと、ブラウザが開かない場合があります。"
 }

@@ -4548,5 +4548,7 @@
   "A save file was not written": "Chưa ghi tệp lưu",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Hiển thị phần Lưu trữ trong trình quản lý tệp web với các bản lưu trò chơi đã giải mã. Tải xuống, tải lên, thay thế và xóa các tệp lưu; mọi thay đổi sẽ được lưu trên máy ngay lập tức.",
   "Games cannot be installed on Switch 2.": "Không thể cài đặt trò chơi trên Switch 2.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Mỗi tệp .nup là một trò chơi gồm bản gốc, bản cập nhật và DLC. Hãy sao chép sang PC để dump trò chơi. Trò chơi sẽ hiện ở đây khi huy hiệu ở góc đã chuẩn bị xong."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Mỗi tệp .nup là một trò chơi gồm bản gốc, bản cập nhật và DLC. Hãy sao chép sang PC để dump trò chơi. Trò chơi sẽ hiện ở đây khi huy hiệu ở góc đã chuẩn bị xong.",
+  "Open anyway": "Vẫn mở",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub đã thay đổi cài đặt mạng. Hãy khởi động lại máy, nếu không trình duyệt có thể không mở được."
 }

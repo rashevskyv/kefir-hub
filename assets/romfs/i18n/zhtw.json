@@ -4600,5 +4600,7 @@
   "A save file was not written": "未能寫入存檔檔案",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "在網頁檔案管理器中顯示包含解密遊戲存檔的「存檔」部分。下載、上傳、替換和刪除存檔檔案；所有變更都會立即儲存到主機上。",
   "Games cannot be installed on Switch 2.": "無法在 Switch 2 上安裝遊戲。",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "每個 .nup 檔案對應一款包含基礎版、更新與 DLC 的遊戲。將其複製到 PC 即可傾印該遊戲。角落徽章準備就緒後，遊戲會顯示在這裡。"
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "每個 .nup 檔案對應一款包含基礎版、更新與 DLC 的遊戲。將其複製到 PC 即可傾印該遊戲。角落徽章準備就緒後，遊戲會顯示在這裡。",
+  "Open anyway": "仍要開啟",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub 已變更網路設定。請重新啟動主機，否則可能無法開啟瀏覽器。"
 }

@@ -8,6 +8,7 @@
 
 #include "nextendo_snapshot.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <cstddef>
 #include <optional>
@@ -147,6 +148,38 @@ enum class RemoveAction { Leave, Delete };
 // and so do the PRODINFO and dns keys that go with it (see MakePlan).
 inline auto PlanRemove(FileState s) -> RemoveAction {
     return (s == FileState::Current || s == FileState::Stale) ? RemoveAction::Delete : RemoveAction::Leave;
+}
+
+// The browser check: before the system browser opens, nim asks this host for the browser version list. Kefir's
+// dns_mitm sends every unmatched *nintendo* name to 127.0.0.1 on the emuMMC, so the browser shows "This function is
+// unavailable"; the real CDN answers "update the system". The Nextendo server answers with no limit (its self-signed
+// certificate passes thanks to the ssl patch in disable_ca_verification). So with Nextendo off the Hub keeps this one
+// line, with the current Nextendo IP, in the hosts file dns_mitm reads.
+inline constexpr std::string_view kBrowserCheckHost = "bvc-hac-lp1.cdn.nintendo.net";
+
+// `text` with exactly one "<ip> bvc-hac-lp1.cdn.nintendo.net" line at the end; any older line for that host goes.
+inline auto WithBrowserCheckLine(std::string_view text, std::string_view ip) -> std::string {
+    std::string out;
+    for (std::size_t pos = 0; pos < text.size();) {
+        const auto end = std::min(text.find('\n', pos), text.size());
+        auto line = text.substr(pos, end - pos);
+        pos = end + 1;
+        auto body = line;
+        if (!body.empty() && body.back() == '\r') {
+            body.remove_suffix(1);
+        }
+        const auto space = body.find_last_of(" \t");
+        if (space != std::string_view::npos && body.substr(space + 1) == kBrowserCheckHost && body.front() != '#') {
+            continue;
+        }
+        out.append(line);
+        out.push_back('\n');
+    }
+    out.append(ip);
+    out.push_back(' ');
+    out.append(kBrowserCheckHost);
+    out.push_back('\n');
+    return out;
 }
 
 // Server IPs from the text of nextendo_config.h: the two #define lines NEXTENDO_SERVER_IP_DEFAULT and

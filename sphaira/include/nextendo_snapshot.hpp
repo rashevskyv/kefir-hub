@@ -19,7 +19,6 @@ inline constexpr PatchFile kPatchFiles[] = {
     {"atmosphere/contents/0100000000000803/romfs/0/browser/RootCaSdkAdditional.pem", 20948},
     {"atmosphere/contents/0100000000000803/romfs/browser/RootCaEtc.pem", 12995},
     {"atmosphere/contents/0100000000000803/romfs/browser/RootCaSdkAdditional.pem", 20948},
-    {"atmosphere/contents/0100000000000803/romfs_metadata.bin", 79104},
     {"atmosphere/exefs_patches/nextendo_amongus_no_dtls/19A77A3165441065F8B2B43A54A4F2AB00000000000000000000000000000000.ips", 23},
     {"atmosphere/exefs_patches/nextendo_amongus_no_dtls/CED5DFD4D74B3D43791A73CAAE96651D00000000000000000000000000000000.ips", 23},
     {"atmosphere/exefs_patches/nextendo_bcat_signature/4D80DF3395AEEF4E747EF9733A6AD246C8F384CE000000000000000000000000.ips", 33},

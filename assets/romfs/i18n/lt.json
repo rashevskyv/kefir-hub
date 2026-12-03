@@ -4543,5 +4543,7 @@
   "A save file was not written": "Išsaugojimo failas nebuvo įrašytas",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Žiniatinklio failų tvarkyklėje rodyti skyrių „Išsaugoti žaidimai“ su iššifruotais žaidimų išsaugojimais. Atsisiųskite, įkelkite, pakeiskite ir ištrinkite išsaugojimo failus; kiekvienas pakeitimas iš karto išsaugomas konsolėje.",
   "Games cannot be installed on Switch 2.": "Žaidimų negalima įdiegti į Switch 2.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Kiekvienas .nup failas yra vienas žaidimas su baze, atnaujinimu ir DLC. Norėdami padaryti žaidimo dumpą, nukopijuokite jį į PC. Žaidimas čia atsiras, kai jį paruoš kampo ženklelis."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Kiekvienas .nup failas yra vienas žaidimas su baze, atnaujinimu ir DLC. Norėdami padaryti žaidimo dumpą, nukopijuokite jį į PC. Žaidimas čia atsiras, kai jį paruoš kampo ženklelis.",
+  "Open anyway": "Vis tiek atidaryti",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub pakeitė tinklo nustatymus. Paleiskite konsolę iš naujo, kitaip naršyklė gali neatsidaryti."
 }

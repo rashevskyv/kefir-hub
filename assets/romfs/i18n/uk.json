@@ -4470,5 +4470,7 @@
   "Checking SHA-256": "Перевірка SHA-256",
   "Homebrew for Switch 2 from brewstore and IZ2S Cheese.": "Homebrew для Switch 2 від brewstore і IZ2S Cheese.",
   "Games cannot be installed on Switch 2.": "Неможливо встановлювати ігри на Switch 2.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Кожен файл .nup — це одна гра з базою, оновленням і DLC. Скопіюйте його на ПК, щоб зробити дамп гри. Гра з'явиться тут, коли значок у кутку її підготує."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Кожен файл .nup — це одна гра з базою, оновленням і DLC. Скопіюйте його на ПК, щоб зробити дамп гри. Гра з'явиться тут, коли значок у кутку її підготує.",
+  "Open anyway": "Усе одно відкрити",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub змінив налаштування мережі. Перезапустіть консоль, інакше браузер може не відкритися."
 }

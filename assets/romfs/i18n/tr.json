@@ -4543,5 +4543,7 @@
   "A save file was not written": "Kayıt dosyası yazılmadı",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Web dosya yöneticisinde şifresi çözülmüş oyun kayıtlarıyla birlikte Kayıtlar bölümünü göster. Kayıt dosyalarını indir, yükle, değiştir ve sil; yapılan her değişiklik konsola anında kaydedilir.",
   "Games cannot be installed on Switch 2.": "Oyunlar Switch 2'ye yüklenemez.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Her .nup dosyası taban, güncelleme ve DLC içeren tek bir oyundur. Oyunu dump etmek için PC'ye kopyalayın. Köşe rozeti hazırladığında oyun burada görünür."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Her .nup dosyası taban, güncelleme ve DLC içeren tek bir oyundur. Oyunu dump etmek için PC'ye kopyalayın. Köşe rozeti hazırladığında oyun burada görünür.",
+  "Open anyway": "Yine de aç",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub ağ ayarlarını değiştirdi. Konsolu yeniden başlatın, yoksa tarayıcı açılmayabilir."
 }

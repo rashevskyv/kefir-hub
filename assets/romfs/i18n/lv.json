@@ -4543,5 +4543,7 @@
   "A save file was not written": "Saglabāšanas fails netika ierakstīts",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Tīmekļa failu pārvaldniekā parādīt sadaļu “Saglabātie dati” ar atšifrētiem spēļu saglabājumiem. Lejupielādējiet, augšupielādējiet, aizvietojiet un dzēsiet saglabāšanas failus; katras izmaiņas tiek uzreiz saglabātas konsolē.",
   "Games cannot be installed on Switch 2.": "Spēles nevar instalēt Switch 2.",
-  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Katrs .nup fails ir viena spēle ar pamata versiju, atjauninājumu un DLC. Kopējiet to uz PC, lai veiktu spēles dumpu. Spēle šeit parādīsies, kad to būs sagatavojusi stūra emblēma."
+  "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Katrs .nup fails ir viena spēle ar pamata versiju, atjauninājumu un DLC. Kopējiet to uz PC, lai veiktu spēles dumpu. Spēle šeit parādīsies, kad to būs sagatavojusi stūra emblēma.",
+  "Open anyway": "Tik un tā atvērt",
+  "Kefir Hub changed the network settings. Restart the console, or the browser may not open.": "Kefir Hub mainīja tīkla iestatījumus. Restartējiet konsoli, citādi pārlūks var neatvērties."
 }

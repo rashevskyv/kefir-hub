@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.498 — Web browser works with Nextendo off
+Before the browser opens, nim asks `bvc-hac-lp1.cdn.nintendo.net` for the browser version list. Kefir's dns_mitm sends it to 127.0.0.1 on the emuMMC ("This function is unavailable"); the real CDN answers "update the system"; only the Nextendo server lets the browser in (seen in `dns_mitm_debug.log`, 2026-12-03). With Nextendo off on the emuMMC, the Hub now keeps `<Nextendo IP> bvc-hac-lp1.cdn.nintendo.net` in the hosts file dns_mitm reads (`emummc.txt`, else `default.txt`) and updates the IP with the server refresh. After a hosts change, opening a page offers Restart / Open anyway. `romfs_metadata.bin` (Atmosphère's own LayeredFS cache) is no longer a Nextendo file: the Hub deleted it on every start with Nextendo off and asked for a restart. 2 new strings, all languages.
+host tests: pass (quick) | nro: not built | switch: the hosts line verified by hand on 23.0.1 (browser opens); Hub code pending (Nextendo off: line written, restart box, browser opens after restart)
+
 ## v0.14.496 — Switch 2 dump and .nup: base and DLC RomFS read through the data storage (the game's data, not only its code)
 OpenFileSystemWithId gives 2002-6001 on Switch 2, so every dump and .nup held the ExeFS only (Metroid .nup: 24 MB). The base RomFS is now the raw storage of its Program NCA (fsp-srv 206), a DLC the storage by data id, both read through their own RomFS tables (romfs_index.hpp + test); 2002-1004 gets an es license first (export rights context as KaiDump documents). An update RomFS still cannot be read (fs merges it only for the running game; KaiDump has the same limit), so a .nup holds the base data and the update ExeFS. A base or DLC cached without RomFS is hashed again; a game whose base has no RomFS is not listed. Host tests: pass (test_romfs_index); nro: built (Switch 2); switch: pending.
 
