@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.491 — i18n: 44 new strings in all languages (Switch 2, NUP, saves, compress)
+Filled with tools/i18n-translate before the 0.14.491 release; test_i18n_deployment_contract passes. host tests: i18n contract pass, nro: built, switch: pending.
+
 ## v0.14.490 — App store (Switch 2): the app page shows the catalog description
 brewstore and Cheese catalogs have only "description"; the page body read "details", so it was empty for every Switch 2 app. An empty "details" now takes "description". host tests: not run, nro: built (Switch2), switch: pending.
 

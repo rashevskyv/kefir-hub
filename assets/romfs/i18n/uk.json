@@ -4465,5 +4465,9 @@
   "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once.": "Показати папку saves з розшифрованими збереженнями ігор. Копіюйте файли збережень на ПК і назад; кожна зміна одразу зберігається на консолі.",
   "Saves in web server": "Збереження у вебсервері",
   "Show a Saves section in the web file manager with decrypted game saves. Download, upload, replace and delete save files; each change is saved on the console at once.": "Показати розділ Saves у файловому менеджері вебсервера з розшифрованими збереженнями ігор. Завантажуйте, вивантажуйте, замінюйте й видаляйте файли збережень; кожна зміна одразу зберігається на консолі.",
-  "A save file was not written": "Файл збереження не записано"
+  "A save file was not written": "Файл збереження не записано",
+  "Open /kaihen/contents/<Title ID>, where kaiHEN loads mods from": "Відкрийте /kaihen/contents/<Title ID>, звідки kaiHEN завантажує моди",
+  "Checking SHA-256": "Перевірка SHA-256",
+  "Homebrew for Switch 2 from brewstore and IZ2S Cheese.": "Homebrew для Switch 2 від brewstore і IZ2S Cheese.",
+  "Games cannot be installed on Switch 2.": "Неможливо встановлювати ігри на Switch 2."
 }
