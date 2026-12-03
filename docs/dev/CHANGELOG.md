@@ -3,7 +3,7 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## v0.14.494 — Switch 2 card game keeps its name with the card out; GC badge replaces Base for card content
-The Switch 2 control read walks every base and update that ncm lists for the game (the update id is not always id|0x800), so a card game with only its update installed keeps its name and icon. Base, Update and DLC badges count only microSD and NAND content; the card's own content is the GC badge. A failed title cache write is logged. Host tests: not run; nro: built; switch: pending.
+The Switch 2 control read walks every base and update that ncm lists for the game (the update id is not always id|0x800), so a card game with only its update installed keeps its name and icon. Base, Update and DLC badges count only microSD and NAND content; the card's own content is the GC badge. A failed title cache write is logged. Host tests: pass (quick); nro: built; switch: verified on Switch 2 (Zelda card out).
 
 ## v0.14.493 — MTP Games drive: game cards follow card swaps; Switch 2 lists only .nup
 The Games drive scans again when a game card goes in or out (GameCardWatch on each listing, ncm card handles reopened), so a card game is listed and dumped like an installed one (Switch 1: NSP in Merged/Separate; Switch 2: .nup). Switch 2: no NSP, Separate, Forwarders or Dump format option; the drive root holds one .nup per game, a game hashed later appears on the next listing, and a card put in while MTP runs starts the hash collector. New readme string in all languages. Host tests: pass (quick); nro: built (both consoles, as 0.14.492 code); switch: pending.
