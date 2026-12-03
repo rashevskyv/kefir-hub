@@ -2,7 +2,6 @@
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/menus/game/game_internal.hpp"
 #include "ui/nvg_util.hpp"
-#include "ui/sidebar.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
@@ -11,7 +10,6 @@
 #include "nup_launch.hpp"
 
 #include <algorithm>
-#include <ctime>
 
 namespace sphaira::ui::menu::nup_games {
 namespace {
@@ -72,42 +70,6 @@ float DrawPillRow(NVGcontext* vg, float x, float y, float h, float font, const s
         x += w + 5.f;
     }
     return x;
-}
-
-// ---- the saves and the log of a game, for the info page ----
-
-struct SaveInfo {
-    std::string path;
-    u64 bytes{};
-    u32 files{};
-};
-
-void SumDir(fs::FsNativeSd& sd, const std::string& dir, int depth, SaveInfo& out) {
-    fs::Dir d;
-    std::vector<FsDirectoryEntry> entries;
-    if (depth > 6 || R_FAILED(sd.OpenDirectory(fs::FsPath{dir}, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d)) || R_FAILED(d.ReadAll(entries))) {
-        return;
-    }
-    d.Close();
-    for (const auto& e : entries) {
-        if (e.type == FsDirEntryType_Dir) {
-            SumDir(sd, dir + "/" + e.name, depth + 1, out);
-        } else {
-            out.bytes += e.file_size;
-            out.files++;
-        }
-    }
-}
-
-auto FormatTime(fs::FsNativeSd& sd, const std::string& path) -> std::string {
-    FsTimeStampRaw ts{};
-    if (R_FAILED(sd.GetFileTimeStampRaw(fs::FsPath{path}, &ts)) || !ts.is_valid) {
-        return {};
-    }
-    const auto t = static_cast<time_t>(ts.modified);
-    char out[32];
-    std::strftime(out, sizeof(out), "%Y-%m-%d %H:%M", std::localtime(&t));
-    return out;
 }
 
 } // namespace
@@ -184,64 +146,6 @@ void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g) {
     };
     draw_column(BadgePills(g), icon.y + 5.f, true);
     draw_column(MemoryPills(g, false), icon.y + icon.h - 5.f, false);
-}
-
-void ShowInfo(const Game& g, const std::string& donor_text) {
-    auto sidebar = std::make_unique<Sidebar>("Details"_i18n, Sidebar::Side::RIGHT);
-    ON_SCOPE_EXIT(App::Push(std::move(sidebar)));
-    const auto row = [&sidebar](const std::string& label, std::string value) {
-        sidebar->Add<SidebarEntryTextBase>(label, value.empty() ? "-" : value, []() {});
-    };
-
-    sidebar->Add<SidebarEntryHeader>(g.name);
-    row("Title ID"_i18n, TitleHex(g));
-    row("Version"_i18n, g.info.version);
-    std::string has;
-    const auto add = [&has](const std::string& s) { has += (has.empty() ? "" : ", ") + s; };
-    if (g.info.has_base) add("Base");
-    if (g.info.has_update) add("Update v" + std::to_string(g.info.update_version));
-    else if (g.update_beside) add("Update");
-    if (g.info.dlc_count) add("DLC " + std::to_string(g.info.dlc_count));
-    row("Content"_i18n, has);
-    row("Memory"_i18n, npdm::Describe(g.info.memory));
-    if (!donor_text.empty()) {
-        const auto fit = g.fit == Fit::Unknown ? std::string{} : (g.fit == Fit::Fits ? "Fits"_i18n : "Too big"_i18n) + " · ";
-        row("Donor"_i18n, fit + donor_text);
-    }
-
-    sidebar->Add<SidebarEntryHeader>("LOCATION"_i18n);
-    row("Location"_i18n, g.path);
-    row("Size"_i18n, grid::FormatBytes(g.size) + (g.parts > 1 ? " (" + std::to_string(g.parts) + " " + "files"_i18n + ")" : ""));
-
-    sidebar->Add<SidebarEntryHeader>("Mods"_i18n);
-    std::string mods;
-    for (const auto& m : g.modsets) {
-        mods += (mods.empty() ? "" : ", ") + m;
-    }
-    row("LayeredFS", mods.empty() ? "None"_i18n : mods);
-
-    // saves and the last start, from the folders the launchers keep per game
-    sidebar->Add<SidebarEntryHeader>("Saves"_i18n);
-    fs::FsNativeSd sd;
-    SaveInfo save;
-    std::string started;
-    const auto id = TitleHex(g);
-    for (const bool brerun : {true, false}) {
-        for (const auto& dir : nup_launch::GameFolders(id, brerun)) {
-            if (save.path.empty() && sd.DirExists(dir + "/save")) {
-                save.path = dir + "/save";
-                SumDir(sd, save.path, 0, save);
-            }
-            if (started.empty() && brerun) {
-                started = FormatTime(sd, dir + "/log.txt");
-            }
-        }
-    }
-    row("Folder"_i18n, save.path);
-    if (!save.path.empty()) {
-        row("Size"_i18n, grid::FormatBytes(save.bytes) + " (" + std::to_string(save.files) + " " + "files"_i18n + ")");
-    }
-    row("Last played"_i18n, started);
 }
 
 } // namespace sphaira::ui::menu::nup_games

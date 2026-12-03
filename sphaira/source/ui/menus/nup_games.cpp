@@ -186,7 +186,9 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
     } else {
         choices.push_back({"NX2 BreRun (download)"_i18n, [=] { DownloadBreRun(game); }});
     }
-    choices.push_back({"Details"_i18n, std::move(details)});
+    if (details) {
+        choices.push_back({"Details"_i18n, std::move(details)});
+    }
 
     PopupList::Items items;
     for (const auto& c : choices) {
@@ -390,7 +392,7 @@ private:
 
     void Details() {
         if (!m_view.empty()) {
-            ShowInfo(Current(), m_donor_desc);
+            ShowInfo(Current(), m_donor_desc, [g = Current()] { ChooseLauncher(g, {}); });
         }
     }
 

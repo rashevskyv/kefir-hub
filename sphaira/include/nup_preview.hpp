@@ -31,6 +31,13 @@ struct Preview {
     uint32_t update_version{}; // newest update inside the NUP, 0 when none (an update can have version 0 only by mistake)
     bool has_update{};
     uint32_t dlc_count{};      // add-on packages inside the NUP
+    std::string publisher;
+    struct Part {
+        uint8_t kind{}; // 0 base, 1 update, 2 add-on, 3 add-on update
+        uint64_t id{};
+        uint32_t version{};
+    };
+    std::vector<Part> parts;   // the packages in TOC order
 };
 
 namespace detail {
@@ -143,6 +150,7 @@ inline Preview Read(const ReadFn& read, uint64_t size) {
             out.update_version = std::max(out.update_version, pack.version);
         }
         if (pack.kind == 2) out.dlc_count++;
+        out.parts.push_back({pack.kind, pack.id, pack.version});
     }
     std::ranges::stable_sort(layers, [](const Package& a, const Package& b) {
         return a.kind != b.kind ? a.kind < b.kind : a.version < b.version;
@@ -164,6 +172,7 @@ inline Preview Read(const ReadFn& read, uint64_t size) {
         if (out.version.empty()) out.version = Text(read, f[first + VERSION], 16);
         if (out.version.empty() && IsNacp(f[first + NACP])) out.version = Text(read, {f[first + NACP].at + 0x3060, 16}, 16);
         if (out.title.empty()) out.title = Text(read, f[first + TITLE], 128);
+        if (out.publisher.empty()) out.publisher = Text(read, f[first + PUBLISHER], 128);
         if (!out.icon_size && IsIcon(read, f[first + ICON])) {
             out.icon_at = f[first + ICON].at;
             out.icon_size = f[first + ICON].size;

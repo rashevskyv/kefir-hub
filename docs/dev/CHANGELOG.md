@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.513 — Switch 2 NUP Details is a full-screen card like Game Details
+Details (Y, START, Start with) opens a Game Details card instead of a side panel: cover with pills, publisher, stats in two columns, Content tab lists each package of the .nup, Saves tab lists the launcher save folders. nup_preview reads the package list and publisher.
+host tests: pass (NUP tests, native g++; tests/run.sh not run) | nro: built (Switch2) | switch: pending (open Details on a NUP with update/DLC and with BreRun saves)
+
 ## v0.14.512 — DBI page: no Russian DBI download; the translations list refreshes itself
 "Russian latest DBI" and the manual "Download/Update DBI translations list" items are gone (7 strings removed from all languages). Opening the DBI page fetches package.ini in the background; a changed, non-empty list replaces the saved one and the page rebuilds, a failed fetch keeps the saved list.
 host tests: pass (quick + i18n contract) | nro: built (Switch 1 + Switch 2) | switch: pending (open DBI page online and offline, list appears without a manual step)

@@ -129,6 +129,7 @@ Moving copies the content to the other storage, switches the game over to the ne
 - Icon / Grid layouts: the same pills on the icon (top: Base/DLC/Update/LayeredFS, bottom: RM/SR), the green/red fit dot stays in the corner
 - A opens [[Start with]] (N Launcher / NX2 BreRun / [[Details]]); Y and START → [[Details]] open the details: Title ID, version, content (base, update version, DLC count), RM/SR, donor and fit, path, size (and file count of a split dump), mod set names, BreRun or N Launcher save folder with its size, [[Last played]] (time of BreRun's log.txt of the game)
 - the option "Default launcher" is gone: A always asks
+- (v0.14.513) [[Details]] is a full-screen [[Game Details]] card like the installed games' one, not a side panel: cover with the pills, publisher, Title ID, version (update version), Memory, [[Mods]]; right: [[Last played]], [[Donor]] and fit, [[Components]], [[Size]], [[Saves]] count and size, [[Update]]; the path under them; tabs [[Content]] (each package of the .nup: Application / Patch / AddOnContent with version and Title ID) and [[Saves]] (each launcher save folder with size and file count); L/R switch tabs, A opens [[Start with]], B goes back
 -->
 
 From the details screen: press **+** → [[Dump all components]], or on the [[Content]] tab **A** → [[Dump NSP]] for a single part.

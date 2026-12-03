@@ -6,6 +6,7 @@
 #include "ui/scrolling_text.hpp"
 #include "nup_preview.hpp"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -41,7 +42,7 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
 // pills on a tile's icon: Base / DLC / Update / LayeredFS on top, RM / SR under them
 void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g);
 
-// the full information of a game in a sidebar
-void ShowInfo(const Game& g, const std::string& donor_text);
+// the full-screen card of a game, laid out like the installed games' Game Details; A runs `start`
+void ShowInfo(const Game& g, const std::string& donor_text, std::function<void()> start);
 
 } // namespace sphaira::ui::menu::nup_games
