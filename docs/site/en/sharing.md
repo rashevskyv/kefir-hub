@@ -227,6 +227,14 @@ or delete them, like on the SD card drive. The NSP files next to it stay read-on
 - Copy the whole `Merged` folder to the PC: you get the merged dumps and their mods. Copy it back into the drive `Install (NSP, XCI, NSZ, XCZ)`: the games install and the mods and cheats go back to `/atmosphere/contents/<Title ID>/`. See [Install over MTP](install/mtp.md#install).
 -->
 
+<!-- draft (v0.14.493): game cards and Switch 2 on the Games drive
+- a game on the game card in the slot is listed like an installed game: Switch 1 in `Merged` and `Separate` (NSP), Switch 2 as `.nup`
+- a card put in or taken out while MTP runs: open or refresh the drive on the PC to see the change
+- Switch 2: the drive root has one `<game>.nup` per game (base, update and DLC) and the [[Mods]] folder; no `Separate`, no `Forwarders`, no [[Dump format]] option
+- Switch 2: a game appears when the corner badge [[Preparing games for MTP (NUP)]] has prepared it; a card put in while MTP runs is prepared then
+- (switch: pending)
+-->
+
 <!-- draft (v0.14.344): delete a game over MTP
 - Drive `Games` (was `Games (read-only)`); toggle [[Show Games]] (was "Show Games (read-only)").
 - Delete a game's NSP in the drive root or `Merged`, or a forwarder in `Forwarders`, or a game folder in `Separate`: the Hub removes the game from the console, like Delete in the Games menu. Saves stay.

@@ -230,6 +230,14 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 - Copy the whole `Merged` folder to the PC: you get the merged dumps and their mods. Copy it back into the drive `Install (NSP, XCI, NSZ, XCZ)`: the games install and the mods and cheats go back to `/atmosphere/contents/<Title ID>/`. See [Install over MTP](install/mtp.md#install).
 -->
 
+<!-- draft (v0.14.493): game cards and Switch 2 on the Games drive
+- a game on the game card in the slot is listed like an installed game: Switch 1 in `Merged` and `Separate` (NSP), Switch 2 as `.nup`
+- a card put in or taken out while MTP runs: open or refresh the drive on the PC to see the change
+- Switch 2: the drive root has one `<game>.nup` per game (base, update and DLC) and the [[Mods]] folder; no `Separate`, no `Forwarders`, no [[Dump format]] option
+- Switch 2: a game appears when the corner badge [[Preparing games for MTP (NUP)]] has prepared it; a card put in while MTP runs is prepared then
+- (switch: pending)
+-->
+
 <!-- draft (v0.14.344): видалення гри по MTP
 - Диск `Games` (був `Games (read-only)`); перемикач [[Show Games]] (був "Show Games (read-only)").
 - Видаліть NSP гри в корені диска чи в `Merged`, форвардер у `Forwarders` або папку гри в `Separate`: Hub видаляє гру з консолі, як «Видалити» в меню «Ігри». Збереження лишаються.
