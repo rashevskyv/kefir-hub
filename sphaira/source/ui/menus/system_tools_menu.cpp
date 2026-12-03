@@ -1,6 +1,5 @@
 #include "ui/menus/tools_menu.hpp"
 #include "battery_page.hpp"
-#include "switchfox.hpp"
 #include "parental_controls.hpp"
 
 #include "ui/menus/uninstaller_menu.hpp"
@@ -289,7 +288,6 @@ auto ToolItems() -> std::vector<settings::SettingsItem> {
             App::Push<ui::menu::wifi::Menu>();
         }),
         Tool("Web browser"_i18n, "Open a web page in the console's own browser. Needs the full memory."_i18n, OpenBrowser),
-        Tool("Firefox"_i18n, "The Firefox browser as a homebrew (SwitchFox). Needs the full memory."_i18n, switchfox::Open),
         Tool("Users"_i18n, "Create, rename, backup and link console user profiles."_i18n, [](){
             App::Push<ui::menu::users::Menu>();
         }),

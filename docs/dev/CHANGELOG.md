@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.492 — Tools: Firefox (SwitchFox) removed on Switch 1 and Switch 2; the browsers are App Store apps now
+The Firefox row (Switch 1 Tools) and tile (Switch 2) are gone with switchfox.cpp and the L-button target. SwitchFox and Chromium NX are in the Emu Radar Store (manual.json, category tool) for Switch 1; Chromium NX is in brewstore and Cheese for Switch 2 (SwitchFox has no Switch 2 build).
+host tests: see release | nro: built | switch: pending
+
 ## v0.14.491 — i18n: 44 new strings in all languages (Switch 2, NUP, saves, compress)
 Filled with tools/i18n-translate before the 0.14.491 release; test_i18n_deployment_contract passes. host tests: i18n contract pass, nro: built, switch: pending.
 

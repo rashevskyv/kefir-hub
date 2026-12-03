@@ -254,18 +254,6 @@ Hub завантажує список останніх оновлень ігор
 - Потрібна повна памʼять, тож запускайте Kefir Hub з гри (утримуйте **R** під час запуску).
 - На прошивках від 20.0.0 до 22.5.0 системний браузер просить оновити систему і не відкриває жодної сторінки. Тому рядок лише каже, що потрібна прошивка 23.0.1 або новіша ([[The browser needs firmware 23.0.1 or newer. Update the firmware in the Updater first.]]).
 
-### [[Firefox]] { #firefox }
-
-<!-- draft
-- Switch 1: row [[Firefox]] in Tools, Settings group, right under [[Web browser]]; it replaces the former Chromium row; Switch 2 (no Tools tile there): a tile [[Firefox]] with a globe icon on the Tools tab, right after [[App Store]]; it starts SwitchFox (github.com/ipungsx/SwitchFox), the Firefox (Gecko) browser as a homebrew, a successor of Chromium NX; experimental: it may be slow or not start at all
-- in Applet Mode (from the album) it does not start: Kefir Hub shows how to enter Title Mode (Firefox needs the full memory)
-- in Title Mode **A** shows a warning first: experimental, takes the full memory (start Kefir Hub from a game, hold **R**), on the first start it downloads its own files (about 490 MB); [[Back]] or [[Start]]
-- [[Start]]: when `/switch/SwitchFox/SwitchFox.nro` is missing, Kefir Hub downloads it (about 28 MB) from the latest GitHub release, then Kefir Hub closes and SwitchFox starts
-- SwitchFox itself offers to download its image `switchfox.ext4` (about 490 MB) on the first start and updates itself from its releases; its files (profile, settings, downloads) stay in `/switch/SwitchFox/`
-- controls in SwitchFox: left stick moves the cursor, **A** clicks, right stick scrolls, **Y** opens the keyboard for the address bar, **+** opens its menu (and quits); touch works too
-- an old `/switch/chromium-nx/` folder is not used any more; delete it in the File Browser to free about 460 MB
--->
-
 ## Battery calibration {#battery-calibration}
 
 <!-- draft
