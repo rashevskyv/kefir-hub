@@ -284,6 +284,55 @@ int MountCurlDevice::devoptab_lstat(const char *path, struct stat *st) {
     }
 
     SCOPED_MUTEX(&m_handle_mutex);
+
+    // webdav: PROPFIND Depth 0 tells folder vs file and the size in one request.
+    // HEAD on a folder without a trailing slash answers 200 on many servers and looked like a file.
+    if ((config.url.starts_with("webdav://") || config.url.starts_with("webdavs://")) && m_sphaira_state != SphairaShareState::Detected) {
+        curl_easy_reset(transfer_curl);
+        curl_set_common_options(transfer_curl, url);
+        static const char body[] = "<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>";
+        curl_easy_setopt(transfer_curl, CURLOPT_CUSTOMREQUEST, "PROPFIND");
+        curl_easy_setopt(transfer_curl, CURLOPT_POSTFIELDS, body);
+        struct curl_slist* list = curl_slist_append(nullptr, "Depth: 0");
+        list = curl_slist_append(list, "Content-Type: application/xml");
+        curl_easy_setopt(transfer_curl, CURLOPT_HTTPHEADER, list);
+        ON_SCOPE_EXIT(curl_slist_free_all(list));
+        std::vector<char> response_data;
+        curl_easy_setopt(transfer_curl, CURLOPT_WRITEFUNCTION, write_memory_callback);
+        curl_easy_setopt(transfer_curl, CURLOPT_WRITEDATA, &response_data);
+
+        long code{};
+        if (curl_perform_cancellable(transfer_curl) == CURLE_OK) {
+            curl_easy_getinfo(transfer_curl, CURLINFO_RESPONSE_CODE, &code);
+        }
+        if (code == 404) {
+            return -ENOENT;
+        }
+        if (code == 401 || code == 403) {
+            return -EACCES;
+        }
+        if (code == 207) {
+            std::string lc(response_data.begin(), response_data.end());
+            std::transform(lc.begin(), lc.end(), lc.begin(), [](unsigned char c) { return std::tolower(c); });
+            st->st_nlink = 1;
+            // "collection" must sit inside <resourcetype>...</resourcetype>: a file name may hold the word too.
+            const auto rt = lc.find("resourcetype");
+            const auto rt_end = rt == std::string::npos ? rt : lc.find("resourcetype", rt + 12);
+            if (rt != std::string::npos && lc.find("collection", rt) < rt_end) {
+                st->st_mode = S_IFDIR | S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IROTH;
+                return 0;
+            }
+            st->st_mode = S_IFREG | S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+            if (const auto p = lc.find("getcontentlength"); p != std::string::npos) {
+                if (const auto gt = lc.find('>', p); gt != std::string::npos) {
+                    st->st_size = std::strtoll(lc.c_str() + gt + 1, nullptr, 10);
+                }
+            }
+            return 0;
+        }
+        // any other answer: try HEAD below, as for plain http.
+    }
+
     curl_easy_reset(transfer_curl);
     curl_set_common_options(transfer_curl, url);
     curl_easy_setopt(transfer_curl, CURLOPT_NOBODY, 1L);

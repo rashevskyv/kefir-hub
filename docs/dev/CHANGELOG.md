@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.502 — WebDAV folders found by PROPFIND; Switch 2 content attributes (from Fire 1.1.2)
+WebDAV stat asks PROPFIND Depth 0 first: a folder without a trailing slash is no longer taken for a file (HEAD answered 200), 404 gives "not found" and 401/403 "no access"; other answers still fall back to HEAD. Ownfoil's control lookup and the ticket cleanup pass the content's own attributes, which Switch 2 fs needs (it rejects the All mask).
+host tests: not run | nro: not built | switch: pending (WebDAV browse into folders, Ownfoil installed list on Switch 2)
+
 ## v0.14.501 — NSZ/XCZ install: last zstd output no longer lost, less memory in applet mode, no lost-wakeup hang (from Fire 1.1.2)
 The decompressor now drains output zstd still holds after the input ends (the end of the last block could be dropped: hash mismatch or short NCA), fails on a block that ends inside a frame and resets per block. Applet mode uses 2 ring slots and 1 MiB buffers, and the zstd context is made only for NCZ (it reserved ~40 MiB up front). Pipeline waits time out after 100 ms and threads wake their peers on exit; a tiny NCZ with no block header near the end keeps its last bytes.
 host tests: not run | nro: not built | switch: pending (NSZ and XCZ install as app and as applet, MTP NSZ install)

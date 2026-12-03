@@ -255,7 +255,7 @@ Result DeleteUnusedTickets(ui::ProgressBox* pbox, std::span<Storage*> storages, 
             }
             for (const auto& info : infos) {
                 NcmRightsId rid{};
-                if (R_SUCCEEDED(ncmContentStorageGetRightsIdFromContentId(&st->cs, &rid, &info.content_id, FsContentAttributes_All))) {
+                if (R_SUCCEEDED(ncmContentStorageGetRightsIdFromContentId(&st->cs, &rid, &info.content_id, static_cast<FsContentAttributes>(info.attr & FsContentAttributes_All)))) {
                     used.emplace(ToId(&rid.rights_id));
                 }
             }

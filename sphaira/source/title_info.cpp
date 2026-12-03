@@ -609,10 +609,14 @@ Result GetControlPath(NcmContentMetaDatabase* db, NcmContentStorage* cs, u64 id,
     NcmContentMetaKey key;
     R_TRY(ncmContentMetaDatabaseGetLatestContentMetaKey(db, &key, id));
 
-    NcmContentId content_id;
-    R_TRY(ncmContentMetaDatabaseGetContentIdByType(db, &content_id, &key, NcmContentType_Control));
+    // Switch 2 fs rejects the All mask: pass the content's own attributes.
+    std::vector<NcmContentInfo> infos;
+    R_TRY(ncm::GetContentInfos(db, &key, infos));
+    const auto it = std::find_if(infos.begin(), infos.end(), [](const auto& e) { return e.content_type == NcmContentType_Control; });
+    R_UNLESS(it != infos.end(), Result_YatiNcaNotFound);
+    const auto content_id = it->content_id;
 
-    R_TRY(ncmContentStorageGetProgramId(cs, out_program_id, &content_id, FsContentAttributes_All));
+    R_TRY(ncmContentStorageGetProgramId(cs, out_program_id, &content_id, static_cast<FsContentAttributes>(it->attr & FsContentAttributes_All)));
 
     R_TRY(ncmContentStorageGetPath(cs, out_path->s, sizeof(*out_path), &content_id));
     R_SUCCEED();
