@@ -91,6 +91,21 @@ int main() {
     CHECK(tail.index == -1);
     CHECK(tail.len == size - files[2]->offset - 17);
 
+    // progress of a part: finished files survive a stop; a line cut by the stop is dropped.
+    std::string part;
+    DoneFile main_file{100, {}};
+    main_file.sha.fill(0xab);
+    FormatDone("exefs/main", main_file, part);
+    FormatDone("romfs/dir/name with space.bin", DoneFile{0, {}}, part);
+    const auto whole = ParseDone(part);
+    CHECK(whole.size() == 2);
+    CHECK(whole.at("exefs/main").size == 100 && whole.at("exefs/main").sha == main_file.sha);
+    CHECK(whole.at("romfs/dir/name with space.bin").size == 0);
+    const auto cut = ParseDone(part.substr(0, part.size() - 5));
+    CHECK(cut.size() == 1 && cut.count("exefs/main"));
+    CHECK(ParseDone("12 zz\n5\n\n").empty());
+    CHECK(ParseDone("").empty());
+
     std::printf("test_nup_cache: %d checks ok\n", g_checks);
     return 0;
 }

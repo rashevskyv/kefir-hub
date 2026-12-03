@@ -111,14 +111,48 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
     std::vector<u8> buf(1 << 20);
     for (auto& p : parts) {
         std::vector<Src> files;
+        size_t exefs_count = 0;
         if (p->has_exefs) Walk(p->exefs_tree, p->Exefs(), "/", files);
+        exefs_count = files.size();
         if (p->has_romfs) Walk(p->romfs_tree, p->Romfs(), "/", files);
-        for (auto& f : files) {
-            pbox->NewTransfer(f.node->name);
-            R_TRY(CopyData(f.src, f.path, *f.node, nullptr, 0, buf, pr));
+
+        // a stop (Hub closed, card out) keeps the finished files in "<cache>.part": the next run goes on from there.
+        const auto part_path = CachePath(p->status) + ".part";
+        std::vector<u8> part_data;
+        nup::DoneFiles done;
+        if (R_SUCCEEDED(fs::read_entire_file(Sd(), fs::FsPath{part_path}, part_data))) {
+            done = nup::ParseDone(std::string_view{reinterpret_cast<const char*>(part_data.data()), part_data.size()});
         }
+        std::string done_text;
+        u64 last_save = armGetSystemTick();
+        const auto save_part = [&] {
+            fs::write_entire_file(Sd(), fs::FsPath{part_path}, std::vector<u8>(done_text.begin(), done_text.end()));
+            last_save = armGetSystemTick();
+        };
+        bool finished = false;
+        ON_SCOPE_EXIT(if (!finished && !done_text.empty()) save_part());
+
+        size_t reused = 0;
+        for (size_t i = 0; i < files.size(); i++) {
+            auto& f = files[i];
+            const auto key = (i < exefs_count ? "exefs" : "romfs") + f.path;
+            if (const auto it = done.find(key); it != done.end() && it->second.size == f.node->size) {
+                f.node->sha = it->second.sha;
+                pr.done += f.node->size;
+                reused++;
+            } else {
+                pbox->NewTransfer(f.node->name);
+                R_TRY(CopyData(f.src, f.path, *f.node, nullptr, 0, buf, pr));
+            }
+            nup::FormatDone(key, {f.node->size, f.node->sha}, done_text);
+            if (armTicksToNs(armGetSystemTick() - last_save) >= 10'000'000'000ULL) {
+                save_part();
+            }
+        }
+        finished = true;
         SaveCache(p->status, ToPackage(*p).root);
-        log_write("[nupcache] %016lX v%u: %zu files hashed\n", p->status.application_id, p->status.version, files.size());
+        fsFsDeleteFile(Sd(), part_path.c_str());
+        log_write("[nupcache] %016lX v%u: %zu files hashed, %zu from .part\n", p->status.application_id, p->status.version, files.size(), reused);
     }
     // a part with nothing readable gets an empty cache, so it is not tried again on every start.
     for (const auto& m : metas) {

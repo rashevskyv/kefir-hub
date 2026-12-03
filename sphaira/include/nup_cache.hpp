@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string_view>
+#include <unordered_map>
 
 namespace sphaira::nup {
 
@@ -101,6 +102,57 @@ inline bool ParseTree(std::string_view text, Node& root) {
         stack.push_back(&parent.children.back());
     }
     return true;
+}
+
+// progress of a part that is still being hashed ("<cache>.part"): one line per finished file,
+// "<size> <sha hex> <key>". A stop can cut the last line: a bad line is skipped, not fatal.
+struct DoneFile {
+    uint64_t size{};
+    Hash sha{};
+};
+using DoneFiles = std::unordered_map<std::string, DoneFile>;
+
+inline void FormatDone(const std::string& key, const DoneFile& f, std::string& out) {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%llu ", static_cast<unsigned long long>(f.size));
+    out += buf;
+    for (auto b : f.sha) {
+        std::snprintf(buf, sizeof(buf), "%02x", b);
+        out += buf;
+    }
+    out += ' ';
+    out += key;
+    out += '\n';
+}
+
+inline auto ParseDone(std::string_view text) -> DoneFiles {
+    DoneFiles out;
+    while (!text.empty()) {
+        const auto nl = text.find('\n');
+        if (nl == std::string_view::npos) {
+            break; // no newline: the line was cut by the stop
+        }
+        const std::string line{text.substr(0, nl)};
+        text = text.substr(nl + 1);
+        char* end{};
+        DoneFile f;
+        f.size = std::strtoull(line.c_str(), &end, 10);
+        if (end == line.c_str() || *end != ' ' || line.size() < static_cast<size_t>(end - line.c_str()) + 1 + 64 + 2) {
+            continue;
+        }
+        const char* p = end + 1;
+        bool ok = true;
+        for (auto& b : f.sha) {
+            unsigned v{};
+            ok = ok && std::sscanf(p, "%2x", &v) == 1;
+            b = static_cast<uint8_t>(v);
+            p += 2;
+        }
+        if (ok && *p == ' ' && p[1]) {
+            out[p + 1] = f;
+        }
+    }
+    return out;
 }
 
 // the files that hold data, in offset order (Plan gives empty files offset 0).

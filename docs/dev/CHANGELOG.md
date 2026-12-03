@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.506 — Switch 2 NUP hashing goes on from the file where it stopped
+The hasher keeps the finished files of a part in `/config/kefir/nup/<ID>_v<ver>.txt.part` (saved every 10 s and on a stop). After the Hub is closed or the card is taken out, the next run reuses them and hashes only the rest, not the whole part again.
+host tests: pass (quick) | nro: not built | switch: pending
+
 ## unreleased — docs drafts for the Fire 1.1.2 port (v0.14.500-505)
 Drafts on games, saves, Ownfoil and MTP pages (EN+UK): USB export to a PC, Switch 2 game actions, Switch 2 auto backup off, Installed tag and queue refusal, failed file as a notification.
 
