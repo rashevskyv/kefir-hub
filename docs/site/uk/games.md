@@ -123,6 +123,13 @@
 - Switch 2 now shows: move to microSD/NAND (whole game and single components), delete components, delete the game, archive, create save, mods folder and delete mods
 - still hidden on Switch 2 (they need keys or sigpatches): edit game data, send to another console, create repack, compress, force language, restrictions, pack into romfs.bin, open the content in the file browser
 -->
+<!-- draft (v0.14.507): Switch 2 NUP games tab
+- pills like installed games: [[Base]], [[DLC]] (with a count when more than one), [[Update]] (an update inside the .nup, or an update-only .nup of the same game beside it), LayeredFS (the game has mod sets in NX2 BreRun's folder `nup-<title id>/modsets/`, with a count when more than one); RM and SR as two pills, one under the other
+- List layout: taller rows, bigger icon; name, path (scrolls), the pills under them; on the right RM over SR, [[Fits]] / [[Too big]], and the size always last (it no longer scrolls with the path)
+- Icon / Grid layouts: the same pills on the icon (top: Base/DLC/Update/LayeredFS, bottom: RM/SR), the green/red fit dot stays in the corner
+- A opens [[Start with]] (N Launcher / NX2 BreRun / [[Details]]); Y and START → [[Details]] open the details: Title ID, version, content (base, update version, DLC count), RM/SR, donor and fit, path, size (and file count of a split dump), mod set names, BreRun or N Launcher save folder with its size, [[Last played]] (time of BreRun's log.txt of the game)
+- the option "Default launcher" is gone: A always asks
+-->
 
 З екрана подробиць: **+** → [[Dump all components]], або на вкладці [[Content]] **A** → [[Dump NSP]] для однієї частини.
 

@@ -1,0 +1,47 @@
+#pragma once
+
+// Switch 2 NUP tab: the game record and the drawing / info helpers that nup_games.cpp uses.
+
+#include "ui/menus/menu_base.hpp"
+#include "ui/scrolling_text.hpp"
+#include "nup_preview.hpp"
+
+#include <string>
+#include <vector>
+
+namespace sphaira::ui::menu::nup_games {
+
+struct Game {
+    std::string path;
+    std::string name;
+    s64 size{};
+    nup_preview::Preview info{};
+    nup_preview::Fit fit{nup_preview::Fit::Unknown};
+    int image{};
+    bool icon_tried{};
+    bool update_beside{};               // another NUP of the same game holds an update
+    std::vector<std::string> modsets;   // BreRun mod sets of the game
+    u32 parts{1};                       // the file and the later parts of a split dump
+};
+
+// a list row is taller than the other lists: a bigger icon and room for the pills
+inline constexpr float LIST_ROW_H = 104.f;
+
+struct RowText {
+    ScrollingText name;
+    ScrollingText path;
+};
+
+// finds the mod sets in the launchers' folder of this game
+void ProbeMods(Game& g);
+
+// one list row; the caller has drawn the background / outline
+void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, const Game& g, RowText& text);
+
+// pills on a tile's icon: Base / DLC / Update / LayeredFS on top, RM / SR under them
+void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g);
+
+// the full information of a game in a sidebar
+void ShowInfo(const Game& g, const std::string& donor_text);
+
+} // namespace sphaira::ui::menu::nup_games

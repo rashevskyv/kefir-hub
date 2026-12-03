@@ -27,6 +27,10 @@ struct Preview {
     uint64_t icon_at{};   // jpeg or png, 0 when none
     uint32_t icon_size{};
     npdm::Memory memory{};
+    bool has_base{};
+    uint32_t update_version{}; // newest update inside the NUP, 0 when none (an update can have version 0 only by mistake)
+    bool has_update{};
+    uint32_t dlc_count{};      // add-on packages inside the NUP
 };
 
 namespace detail {
@@ -126,18 +130,24 @@ inline Preview Read(const ReadFn& read, uint64_t size) {
     }
     // base (kind 0) and its updates (kind 1), lowest version first: the newest layer's facts win
     std::vector<Package> layers;
+    Preview out{};
     for (uint32_t i = 0; i < count; i++) {
         const uint8_t* p = t.data() + 48 + 64 * i;
         const Package pack{Le64(p), Le64(p + 32), npdm::Le32(p + 20), npdm::Le32(p + 40), p[24]};
         if (pack.kind <= 1) {
             layers.push_back(pack);
         }
+        if (pack.kind == 0) out.has_base = true;
+        if (pack.kind == 1) {
+            out.has_update = true;
+            out.update_version = std::max(out.update_version, pack.version);
+        }
+        if (pack.kind == 2) out.dlc_count++;
     }
     std::ranges::stable_sort(layers, [](const Package& a, const Package& b) {
         return a.kind != b.kind ? a.kind < b.kind : a.version < b.version;
     });
 
-    Preview out{};
     out.ok = true;
     uint64_t update = 0;
     for (const auto& l : layers) {

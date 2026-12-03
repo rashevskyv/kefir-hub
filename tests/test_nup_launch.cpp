@@ -73,6 +73,14 @@ int main() {
     CHECK(NLauncherGamesFolder("language=en\r\ngames=/nx2-flow/games\r\n") == "/nx2-flow/games");
     CHECK(NLauncherGamesFolder("games=\nlanguage=en").empty());
 
+    const auto folders = GameFolders("0400380020056ABC", true);
+    CHECK(folders.size() == 4);
+    CHECK(folders[0] == "/switch/nx2-brerun/nup-0400380020056ABC");
+    CHECK(folders[1] == "/iz2s/modules/nx2-brerun/nup-0400380020056ABC");
+    CHECK(folders[2] == "/switch/nx2-brerun/nup-0400380020056abc");
+    CHECK(GameFolders("0400380020056000", false).size() == 1);
+    CHECK(GameFolders("0400380020056ABC", false)[1] == "/switch/n-launcher/0400380020056abc");
+
     std::printf("test_nup_launch: %d checks passed\n", g_checks);
     return 0;
 }

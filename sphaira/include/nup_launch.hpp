@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace sphaira::nup_launch {
 
@@ -24,6 +25,28 @@ inline constexpr const char* BRERUN_PATHS[]{
     "/switch/nx2-brerun/nx2-brerun.nro", "/iz2s/modules/nx2-brerun/nx2-brerun.nro",
 };
 inline constexpr const char* BRERUN_RELEASE_API = "https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest";
+
+// BreRun keeps one folder per game, "<its folder>/nup-<title id>/": saves in save/, mod sets in
+// modsets/<name>/romfs/, a log.txt per run. The id's case is not documented, so both are tried.
+// N Launcher keeps "/switch/n-launcher/<id>/save/". `tid` is the 16 hex digits, upper case.
+inline std::vector<std::string> GameFolders(std::string_view tid, bool brerun) {
+    std::string lower{tid};
+    for (auto& c : lower) c = (c >= 'A' && c <= 'F') ? char(c - 'A' + 'a') : c;
+    std::vector<std::string> out;
+    for (const auto& id : {std::string{tid}, lower}) {
+        if (brerun) {
+            for (const auto* base : BRERUN_PATHS) {
+                std::string dir{base};
+                dir.resize(dir.find_last_of('/'));
+                out.push_back(dir + "/nup-" + id);
+            }
+        } else {
+            out.push_back("/switch/n-launcher/" + id);
+        }
+        if (id == lower) break;
+    }
+    return out;
+}
 
 // a whole NUP and the first part of a split one start with this; the later parts do not.
 inline bool IsNupHeader(std::span<const uint8_t> head) {

@@ -98,6 +98,15 @@ int main() {
     CHECK(p.version == "1.0.1");              // the update's wins
     CHECK(p.memory.ok && p.memory.rm_mib == 128 && p.memory.sr_mib == 20);
     CHECK(p.icon_size == 7 && f[p.icon_at] == 0xff);
+    CHECK(p.has_base && p.has_update && p.update_version == 65536 && p.dlc_count == 0);
+
+    // base + two add-ons; and an update-only NUP has no base
+    const auto d = Build({{0x0400380020056000, 0, 0, base}, {0x0400380020056001, 0, 2, {}}, {0x0400380020056002, 0, 2, {}}});
+    const auto pd = nup_preview::Read(Reader(d, d.size()), d.size());
+    CHECK(pd.has_base && !pd.has_update && pd.dlc_count == 2);
+    const auto u = Build({{0x0400380020056800, 131072, 1, update}});
+    const auto pu = nup_preview::Read(Reader(u, u.size()), u.size());
+    CHECK(!pu.has_base && pu.has_update && pu.update_version == 131072 && pu.title_id == 0x0400380020056000);
 
     // a split NUP: the meta blocks are at the end, past the first part. The header still reads.
     const auto cut = nup_preview::Read(Reader(f, f.size() - update.size() - base.size()), f.size());
