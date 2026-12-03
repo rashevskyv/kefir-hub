@@ -11,6 +11,7 @@
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/dbi/install_queue_state.hpp"
 #include "evman.hpp"
+#include <cstdio>
 #include <cstring>
 #include <vector>
 
@@ -273,9 +274,12 @@ bool BackgroundInstaller::OnInstallStart(const char* path, ui::menu::dbi::Transp
                         App::PlaySoundEffect(SoundEffect_Focus);
                         App::Notify("Install cancelled"_i18n);
                     } else {
-                        c->session->AddLog("Failed: "_i18n + c->path, ui::menu::dbi::LogKind::Error);
+                        // a batch goes on with the next file: a modal box would stop it until A is pressed.
+                        char code[16];
+                        std::snprintf(code, sizeof(code), " (0x%X)", rc);
+                        c->session->AddLog("Failed: "_i18n + c->path + code, ui::menu::dbi::LogKind::Error);
                         App::PlaySoundEffect(SoundEffect_Error);
-                        App::PushErrorBox(rc, "Install failed!"_i18n);
+                        App::Notify("Install failed!"_i18n + " " + c->path);
                     }
                 } else {
                     c->session->AddLog("Installed: "_i18n + c->path, ui::menu::dbi::LogKind::Success);

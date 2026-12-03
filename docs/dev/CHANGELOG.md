@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.504 — MTP/FTP/Web install: a failed file no longer stops the batch with a dialog (from Fire 1.1.2)
+A failed file shows a notification with its name and goes to the session log with its error code; the next file installs without a press of A.
+host tests: not run | nro: not built | switch: pending (MTP batch with one broken file)
+
 ## v0.14.503 — Ownfoil: "Installed" tag on catalog cards, no duplicate installs in the queue (from Fire 1.1.2)
 Catalog cards (grid, detail and banner views) show an "Installed" tag for a base game or add-on the console holds; All and Search now run the plain console scan too. The install queue takes an optional key (Ownfoil uses the file urls); the same content already waiting or running is refused with "Already in the install queue".
 host tests: not run | nro: not built | switch: pending (tags in each view and category, queue the same game twice)
