@@ -3,10 +3,10 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## v0.14.515 — install header: destination drive in yellow, no alternating line
-Install screen: the destination drive in the header is yellow (label and free / total), the free value follows the polled data, no more free/written alternation; row 3 is one cell "Written: X / size". Docs EN+UK updated. host tests: quick pass (full run fails on the earlier EN/UK i18n key parity, 4472 vs 4475), nro: not built, switch: pending.
+Install screen: the destination drive in the header is yellow (label and free / total), the free value follows the polled data, no more free/written alternation; row 3 is one cell "Written: X / size". Docs EN+UK updated. host tests: quick pass (full run fails on the earlier EN/UK i18n key parity, 4472 vs 4475), nro: built, switch: pending.
 
 ## v0.14.514 — screensaver of a batch shows the whole batch
-Screensaver over a progress box with a batch (save backup / restore, downloads) draws the overall bar and "done / total" in the status, not the bar of the current file; ETA hidden (it was the file's). host tests: pass, nro: not built, switch: pending.
+Screensaver over a progress box with a batch (save backup / restore, downloads) draws the overall bar and "done / total" in the status, not the bar of the current file; ETA hidden (it was the file's). host tests: pass, nro: built, switch: pending.
 
 ## v0.14.513 — Switch 2 NUP Details is a full-screen card like Game Details
 Details (Y, START, Start with) opens a Game Details card instead of a side panel: cover with pills, publisher, stats in two columns, Content tab lists each package of the .nup, Saves tab lists the launcher save folders. nup_preview reads the package list and publisher.
