@@ -2878,6 +2878,8 @@
   "Extract": "Extract",
   "Extract the contents of the selected archive (zip, rar, 7z, tar, gz, xz).": "Extract the contents of the selected archive (zip, rar, 7z, tar, gz, xz).",
   "Extract to folders named after the archives": "Extract to folders named after the archives",
+  "Extraction cancelled.": "Extraction cancelled.",
+  "Extraction cancelled. Delete the files already extracted?": "Extraction cancelled. Delete the files already extracted?",
   "Extract the archive into a new folder with its name, in the current folder.": "Extract the archive into a new folder with its name, in the current folder.",
   "Force language": "Force language",
   "Could not save the language": "Could not save the language",

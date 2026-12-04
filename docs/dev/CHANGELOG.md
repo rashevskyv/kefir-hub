@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.528 — cancelled unzip says "cancelled" and offers to delete what it wrote; saver and box show the same time left
+Cancel during Extract no longer shows "Extract failed!" with an error code: it says "Extraction cancelled." and, when the interrupted archive added files, asks to delete them (new top-level entries of the destination, or the whole new folder; files added inside a folder that was already there stay). The saver computed the time left from the whole-run average, the box from the recent speed (the plot's average when the plot is on), so during a slowing unzip the saver showed less time. One `eta_speed` in progress_box_draw.cpp now feeds both. plan.md: Phase MI (install an unpacked archive as a mod) added.
+host tests: pass (--quick), nro: built, switch: pending (unzip a big archive, press SELECT for the screensaver: same time left as the box; B then Yes: "Розпакування перервано. Видалити вже розпаковані файли?", Delete removes them, Keep leaves them).
+
 ## v0.14.527 — finish HTTP and FTP recovery after socket buffer exhaustion
 HTTP retries the loopback check until GET /status returns 200. FTP backs off when a data socket cannot open under resource pressure. Fixed the libnx BSD symbol linkage.
 host tests: pass (--quick and simulated HTTP/FTP faults), nro: built (ReleaseWithInstall, Switch 1), switch: pending. Start Hub after an NRO that leaks BSD sockets. Check log.txt for one warning per service and outage. Check that FTP stays closed during persistent exhaustion, services recover as sockets become available, and Hub exits without crashing.

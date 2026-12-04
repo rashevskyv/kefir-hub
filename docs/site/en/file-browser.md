@@ -186,7 +186,7 @@ ZIP, RAR, 7z, TAR and compressed `.tar.gz`/`.tar.xz`/`.tar.bz2` archives unpack 
 
 <!-- draft
 - the box shows the name of each file as it is written; the bar moves by the part of the archive read
-- **B**, then [[Yes]] to [[Are you sure you wish to cancel?]]: the box shows [[Cancellation requested.]] and closes when the current file is done; files already written stay
+- **B**, then [[Yes]] to [[Are you sure you wish to cancel?]]: the box shows [[Cancellation requested.]] and closes when the current file is done; then [[Extraction cancelled. Delete the files already extracted?]]: [[Delete]] removes what this archive added (new files and folders in the destination; files added inside a folder that was already there stay), [[Keep]] leaves them
 - a big ZIP (several GB, tens of thousands of files, e.g. a game mod pack) unpacks fine; copy the one .zip to the card (MTP or FTP) and unpack it here: much faster than copying the unpacked files
 - new choice in step 3, second in the list: [[Extract to ]]<archive name>/ (one archive selected) or [[Extract to folders named after the archives]] (several): each archive goes into a new folder with its name, in the current folder
 -->

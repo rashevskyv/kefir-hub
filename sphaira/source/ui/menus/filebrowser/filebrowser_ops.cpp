@@ -3,6 +3,7 @@
 #include "archive_extract_plan.hpp"
 #include "path_util.hpp"
 #include "zip_extract_plan.hpp"
+#include "ui/menus/filebrowser_delete_tree.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "download.hpp"
 #include "ui/option_box.hpp"
@@ -190,13 +191,38 @@ void FsView::UnzipFiles(fs::FsPath dir_path, bool own_folder) {
         dir_path = m_path;
     }
 
-    App::Push<ui::ProgressBox>(0, "Extracting "_i18n, "", [this, base_path = dir_path, own_folder, targets](auto pbox) -> Result {
+    // what the interrupted archive added to its folder, for the "delete what was extracted" offer
+    auto created = std::make_shared<std::vector<fs::FsPath>>();
+
+    App::Push<ui::ProgressBox>(0, "Extracting "_i18n, "", [this, base_path = dir_path, own_folder, targets, created](auto pbox) -> Result {
         const auto is_hdd_fs = m_fs->Root().starts_with("ums");
 
         for (auto& e : targets) {
             pbox->SetTitle(e.GetName());
             const auto zip_out = GetNewPath(e);
             const fs::FsPath dir_path = own_folder ? fs::FsPath{zip_extract::NewFolderDest(base_path, e.GetName())} : base_path;
+
+            // ponytail: top-level names only; files an archive adds inside a folder that was already there stay.
+            // A new destination folder is taken whole.
+            std::vector<FsDirectoryEntry> before;
+            const bool new_dir = !m_fs->DirExists(dir_path);
+            if (!new_dir) {
+                delete_tree::List(m_fs.get(), dir_path, before);
+            }
+            ON_SCOPE_EXIT(
+                if (pbox->ShouldExit()) {
+                    if (new_dir) {
+                        if (m_fs->DirExists(dir_path)) created->emplace_back(dir_path);
+                    } else {
+                        std::vector<FsDirectoryEntry> after;
+                        delete_tree::List(m_fs.get(), dir_path, after);
+                        for (const auto& a : after) {
+                            const bool old = std::ranges::any_of(before, [&](const auto& b){ return !std::strcmp(a.name, b.name); });
+                            if (!old) created->emplace_back(delete_tree::Join(dir_path, a.name));
+                        }
+                    }
+                }
+            );
             // zip goes through libarchive too: it reads the archive front to back, names each file and moves
             // the bar by archive bytes. minizip jumped between the central directory and the data on
             // every entry (a 512 KiB stdio refill each way: an estimated ~37 GB read for a 37k-file, 2.7 GB mod pack),
@@ -210,7 +236,23 @@ void FsView::UnzipFiles(fs::FsPath dir_path, bool own_folder) {
         }
 
         R_SUCCEED();
-    }, [this](Result rc){
+    }, [this, created](Result rc){
+        if (rc == Result_TransferCancelled) {
+            log_write("[extract] cancelled, %zu new top-level entries\n", created->size());
+            Scan(m_path);
+            if (created->empty()) {
+                App::Notify("Extraction cancelled."_i18n);
+                return;
+            }
+            App::Push<OptionBox>("Extraction cancelled. Delete the files already extracted?"_i18n,
+                "Keep"_i18n, "Delete"_i18n, 1, [this, created](auto op) {
+                    if (op && *op == 1) {
+                        DeletePaths(*created);
+                    }
+                });
+            return;
+        }
+
         App::PushErrorBox(rc, "Extract failed!"_i18n);
 
         if (R_SUCCEEDED(rc)) {
@@ -219,6 +261,34 @@ void FsView::UnzipFiles(fs::FsPath dir_path, bool own_folder) {
 
         Scan(m_path);
         log_write("did extract\n");
+    });
+}
+
+void FsView::DeletePaths(std::vector<fs::FsPath> paths) {
+    App::Push<ui::ProgressBox>(0, "Deleting"_i18n, "", [this, paths](auto pbox) -> Result {
+        pbox->SetHideSpeed(true);
+        s64 total = 0;
+        for (const auto& p : paths) {
+            total++;
+            if (m_fs->DirExists(p)) {
+                R_TRY(delete_tree::Count(pbox, m_fs.get(), p, total));
+            }
+        }
+        s64 done = 0;
+        for (const auto& p : paths) {
+            if (m_fs->DirExists(p)) {
+                R_TRY(delete_tree::Delete(pbox, m_fs.get(), p, done, total));
+            } else {
+                R_TRY(m_fs->DeleteFile(p));
+                pbox->UpdateTransfer(++done, total);
+            }
+        }
+        R_SUCCEED();
+    }, [this](Result rc){
+        if (rc != Result_TransferCancelled) {
+            App::PushErrorBox(rc, "Delete failed!"_i18n);
+        }
+        Scan(m_path);
     });
 }
 

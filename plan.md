@@ -883,6 +883,22 @@ Open: after install, ask with one box vs adapt silently with a notice.
 - [ ] M6 **[USER]** console check: SiN Reloaded, Well Dweller, a game update after adapting, an adapted game still
       starts after a firmware update.
 
+## Phase MI — install an unpacked archive as a mod (decided 2026-12-04, NOT STARTED)
+Report: a 2.7 GB TOTK mod zip (TKMM export: `exefs/` + `RomfsLiteEX/TKMM001..013`, no TID folder). Design notes:
+`side-session-notes/.../kefir-hub-mod-manager.md` (session of 2026-12-04). Switch 1 first; Switch 2 kaiHEN later.
+- [ ] MI1 After Extract: detect a mod layout (`exefs/`, `romfs/`, `RomfsLiteEX/`, `<TID>/`, `atmosphere/contents/<TID>/`).
+      TID from `exefs/main.npdm`: META, ACI0 offset/size at 0x70, program id u64 at ACI0+0x10 (checked on the
+      report archive: 0100F2C0115B6000). Pure parser in a header + host test.
+- [ ] MI2 No TID found: list of installed games to pick from. After the pick or the auto-detect, always a second box:
+      "Are you sure you want to install this mod for <game>?" (owner: guard against a random tap).
+- [ ] MI3 A mod is already there: offer to disable it, never delete: rename `atmosphere/contents/<TID>` to
+      `<TID>_disabled` (taken: `_disabled_2`, `_3` ...). Check in Atmosphère source that a suffixed folder is ignored
+      (contents lookup by exact id, boot2 takes 16-hex names only).
+- [ ] MI4 Install = rename the extracted folder into `atmosphere/contents/<TID>/` (same card: instant); write
+      `kefir-mod.ini` there (name = archive stem, source archive, date) so a later mod manager can list and re-enable mods.
+- [ ] MI5 Later: mod manager (library, enable/disable, conflicts by file lists), Switch 2 `sdmc:/kaihen/layeredfs/<TID>/`.
+- [ ] MI6 **[USER]** console check: the TOTK pack, a pack with a TID folder, a second mod over an installed one.
+
 ---
 
 ## Not to do (from audit)

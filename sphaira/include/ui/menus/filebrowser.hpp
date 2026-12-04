@@ -82,6 +82,8 @@ private:
     void RestoreSaveFile(const FileEntry& entry);
     // own_folder: each archive into folder/<archive name without extension>
     void UnzipFiles(fs::FsPath folder, bool own_folder = false);
+    // files and folders (whole trees) in m_fs, behind a progress box with cancel
+    void DeletePaths(std::vector<fs::FsPath> paths);
     void ZipFiles(fs::FsPath zip_path);
     void UploadFiles();
     void ShareFolder();

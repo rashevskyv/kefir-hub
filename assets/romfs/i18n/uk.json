@@ -2874,6 +2874,8 @@
   "Extract": "Розпакувати",
   "Extract the contents of the selected archive (zip, rar, 7z, tar, gz, xz).": "Розпакувати вміст вибраного архіву (zip, rar, 7z, tar, gz, xz).",
   "Extract to folders named after the archives": "Розпакувати в папки з назвами архівів",
+  "Extraction cancelled.": "Розпакування перервано.",
+  "Extraction cancelled. Delete the files already extracted?": "Розпакування перервано. Видалити вже розпаковані файли?",
   "Extract the archive into a new folder with its name, in the current folder.": "Розпакувати архів у нову папку з його назвою в поточній папці.",
   "Forced: ": "Примусово: ",
   "British English": "британська англійська",

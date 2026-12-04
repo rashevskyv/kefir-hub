@@ -254,7 +254,6 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     const auto offset = m_offset;
     const auto speed = m_speed;
     const auto speed_sample_count = m_speed_sample_count;
-    const auto last_offset = m_last_offset;
     const auto graph = m_graph;
     const auto graph_count = m_graph_count;
     const auto graph_index = m_graph_index;
@@ -266,6 +265,11 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     // is still real seconds) but a bytes-derived "MiB/s" would be nonsense, so
     // only the speed figure is suppressed, not the time remaining.
     const auto hide_speed = m_hide_speed.load();
+    // the one speed the time left comes from, for the box and the screensaver alike (the saver used the
+    // whole-run average and showed less time than the box during a slowing unzip, 2026-12-04).
+    // with the plot on screen it follows the plot's "Average", else the recent speed.
+    const s64 eta_speed = speed_sample_count < 3 ? 0
+        : (m_show_graph && average_speed >= 1.0 ? static_cast<s64>(average_speed) : speed);
     auto image = m_image;
 
     if (m_is_image_pending) {
@@ -309,8 +313,8 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             }
             info.now_mib = static_cast<double>(sum) / static_cast<double>(k) / (1024.0 * 1024.0);
         }
-        if (average_speed >= 1.0 && !overall) { // left_bytes is the item's, not the batch's
-            info.eta = ShortDuration(static_cast<double>(left_bytes) / average_speed);
+        if (eta_speed > 0 && !overall) { // left_bytes is the item's, not the batch's
+            info.eta = ShortDuration(static_cast<double>(left_bytes) / static_cast<double>(eta_speed));
         }
         info.elapsed_ns = static_cast<u64>(transfer_seconds * 1e9);
         // the saver plots 96 samples of a read and a write line; a box has only the one speed.
@@ -437,7 +441,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         gfx::drawRect(vg, item_bar.x, item_bar.y, ((float)draw_offset / (float)size) * item_bar.w, item_bar.h, theme->GetColour(ThemeEntryID_PROGRESSBAR), rounding);
         gfx::drawTextArgs(vg, item_bar.x + item_bar.w + pad, item_bar.y + item_bar.h / 2.f, font_size, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%u%%", percentage);
 
-        if (speed_sample_count >= 3 && speed > 0) {
+        if (eta_speed > 0) {
             const double speed_mb = (double)speed / (1024.0 * 1024.0);
             const double speed_kb = (double)speed / (1024.0);
 
@@ -448,10 +452,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
                 std::snprintf(speed_str, sizeof(speed_str), "%.2f KiB/s", speed_kb);
             }
 
-            const auto left = std::max<s64>(0, size - last_offset);
-            // with the plot on screen the time left follows its "Average", not the jumpy recent speed.
-            const s64 eta_speed = m_show_graph && average_speed >= 1.0 ? static_cast<s64>(average_speed) : speed;
-            const auto left_seconds = left / eta_speed;
+            const auto left_seconds = left_bytes / eta_speed;
             const auto hours = left_seconds / (60 * 60);
             const auto minutes = left_seconds % (60 * 60) / 60;
             const auto seconds = left_seconds % 60;
