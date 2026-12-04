@@ -53,7 +53,8 @@ Base::Base(u64 transfer_timeout) {
 
     m_transfer_timeout = transfer_timeout;
     ueventCreate(GetCancelEvent(), true);
-    m_aligned = std::make_unique<u8*>(new(std::align_val_t{TRANSFER_ALIGN}) u8[TRANSFER_MAX]);
+    static_assert(TRANSFER_ALIGN == 0x1000, "keep in step with AlignedDelete in base.hpp");
+    m_aligned.reset(new(std::align_val_t{TRANSFER_ALIGN}) u8[TRANSFER_MAX]);
 }
 
 Base::~Base() {
@@ -87,7 +88,7 @@ Result Base::TransferPacketImpl(bool read, void *page, u32 remaining, u32 size, 
 // by swapping buffers and inflating in-place.
 Result Base::TransferAll(bool read, void *data, u32 size, u64 timeout, bool zlt) {
     auto buf = static_cast<u8*>(data);
-    auto transfer_buf = *m_aligned;
+    auto transfer_buf = m_aligned.get();
 
     R_UNLESS(!((u64)transfer_buf & 0xFFF), Result_UsbBadBufferAlign);
     R_UNLESS(size <= TRANSFER_MAX, Result_UsbBadTransferSize);
@@ -118,7 +119,7 @@ Result Base::TransferAll(bool read, void *data, u32 size, u64 timeout, bool zlt)
 }
 
 Result Base::TransferOnce(bool read, void *data, u32 size, u32 *out_transferred, u64 timeout) {
-    auto transfer_buf = *m_aligned;
+    auto transfer_buf = m_aligned.get();
 
     R_UNLESS(!((u64)transfer_buf & 0xFFF), Result_UsbBadBufferAlign);
     R_UNLESS(size && size <= TRANSFER_MAX, Result_UsbBadTransferSize);

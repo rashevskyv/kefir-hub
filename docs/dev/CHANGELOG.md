@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.519 — USB transfer buffer freed; NSZ out-of-memory logs window and heap
+usb::Base leaked its 16 MiB aligned buffer on every USB session (unique_ptr<u8*> freed only the pointer). An NSZ zstd allocation failure now logs the frame window, free heap and applet mode (DBI Backend NSZ failed with "not enough memory" on 0.14.515).
+host tests: pass, nro: built, switch: pending (NSZ through DBI Backend in Applet Mode).
+
 ## v0.14.518 — Switch 2 NUP tab lists Switch 1 dumps (NSP/NSZ/XCI) and opens NX2 BreRun's Switch 1 menu
 Switch 1 dumps (.nsp/.nsz/.xci, 7-Zip .001; later parts and *.update.nsp hidden, size sums parts) get a "Switch 1" pill; A offers only "NX2 BreRun: Switch 1 games menu" (--switch1-menu); no Details/mods for them.
 host tests: pass, nro: built (Switch 2), switch: pending (Switch 1 rows, BreRun menu opens).

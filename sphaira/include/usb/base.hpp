@@ -81,7 +81,9 @@ protected:
 private:
     u64 m_transfer_timeout{};
     UEvent m_uevent{};
-    std::unique_ptr<u8*> m_aligned{};
+    // 16 MiB transfer buffer, 0x1000 aligned; the deleter must match the aligned new[].
+    struct AlignedDelete { void operator()(u8* p) const { ::operator delete[](p, std::align_val_t{0x1000}); } };
+    std::unique_ptr<u8[], AlignedDelete> m_aligned{};
 };
 
 } // namespace sphaira::usb

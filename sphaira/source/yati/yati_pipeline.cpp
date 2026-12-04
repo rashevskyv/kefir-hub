@@ -11,7 +11,9 @@
 #include "utils/utils.hpp"
 
 #include <switch.h>
+#define ZSTD_STATIC_LINKING_ONLY // ZSTD_getFrameHeader: log the window an allocation failure asked for
 #include <zstd.h>
+#include <malloc.h>
 #include <algorithm>
 #include <bit>
 #include <cstdint>
@@ -439,6 +441,14 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
                         const auto res = ZSTD_decompressStream(dctx, std::addressof(output), std::addressof(input));
                         if (ZSTD_isError(res)) {
                             log_write("[NCZ] ZSTD_decompressStream() pos: %zu size: %zu res: %zd msg: %s\n", input.pos, input.size, res, ZSTD_getErrorName(res));
+                            if (ZSTD_getErrorCode(res) == ZSTD_error_memory_allocation) {
+                                // tells a frame window too big for the heap from a drained heap.
+                                ZSTD_frameHeader zfh{};
+                                const auto hres = ZSTD_getFrameHeader(&zfh, static_cast<const u8*>(input.src) + prev_in_pos, input.size - prev_in_pos);
+                                const auto mi = mallinfo();
+                                log_write("[NCZ] out of memory: frame window %llu (hdr %zu) heap arena %zu free %zu applet %d\n",
+                                    (unsigned long long)zfh.windowSize, hres, (size_t)mi.arena, (size_t)mi.fordblks, (int)!App::IsApplication());
+                            }
                         }
                         R_UNLESS(!ZSTD_isError(res), Result_YatiInvalidNczZstdError);
 
