@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.514 — screensaver of a batch shows the whole batch
+Screensaver over a progress box with a batch (save backup / restore, downloads) draws the overall bar and "done / total" in the status, not the bar of the current file; ETA hidden (it was the file's). host tests: pass, nro: not built, switch: pending.
+
 ## v0.14.513 — Switch 2 NUP Details is a full-screen card like Game Details
 Details (Y, START, Start with) opens a Game Details card instead of a side panel: cover with pills, publisher, stats in two columns, Content tab lists each package of the .nup, Saves tab lists the launcher save folders. nup_preview reads the package list and publisher.
 host tests: pass (NUP tests, native g++; tests/run.sh not run) | nro: built (Switch2) | switch: pending (open Details on a NUP with update/DLC and with BreRun saves)

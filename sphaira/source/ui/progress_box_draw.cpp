@@ -287,6 +287,18 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         info.status = action;
         info.file = transfer;
         info.ratio = size > 0 ? std::clamp(static_cast<double>(offset) / static_cast<double>(size), 0.0, 1.0) : 0.0;
+        // a batch (save backup / restore, downloads): the bar is the whole batch, as the box's "Done" bar;
+        // the item's own bar moves it inside the current step.
+        const s64 overall_total = m_overall_total.load();
+        const bool overall = overall_total > 0;
+        if (overall) {
+            const s64 done = std::clamp<s64>(m_overall_done.load(), 0, overall_total);
+            const double item = done < overall_total ? info.ratio : 0.0;
+            info.ratio = std::clamp((static_cast<double>(done) + item) / static_cast<double>(overall_total), 0.0, 1.0);
+            char buf[64];
+            std::snprintf(buf, sizeof(buf), " %lld / %lld", static_cast<long long>(done), static_cast<long long>(overall_total));
+            info.status += buf;
+        }
         info.speed_mib = average_speed / (1024.0 * 1024.0);
         // "Now" as on the plot: the last few samples.
         if (graph_count) {
@@ -297,7 +309,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             }
             info.now_mib = static_cast<double>(sum) / static_cast<double>(k) / (1024.0 * 1024.0);
         }
-        if (average_speed >= 1.0) {
+        if (average_speed >= 1.0 && !overall) { // left_bytes is the item's, not the batch's
             info.eta = ShortDuration(static_cast<double>(left_bytes) / average_speed);
         }
         info.elapsed_ns = static_cast<u64>(transfer_seconds * 1e9);
