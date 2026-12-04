@@ -245,6 +245,7 @@ App::~App() {
 
     ntp::Stop();
     forwarder_auto::StopCheck();
+    net::StopStatusPoller();
 
     mark("ntp + forwarder_auto");
 

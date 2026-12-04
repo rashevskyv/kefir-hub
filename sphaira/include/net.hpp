@@ -22,8 +22,22 @@ namespace sphaira::net {
 // never reports Connected on a console kept off nintendo's servers.
 auto IsConnected() -> bool;
 
-// same test, rate limited to one ipc a second. safe to call from Draw().
+// same test, without ipc while the status poller runs. safe to call from Draw().
 auto IsConnectedCached() -> bool;
+
+// What the status header shows. A background thread asks nifm once a second and the ui only
+// reads the copy: on 2026-12-04 nifm answered once in 3-60 minutes after a wake, and the
+// per-second ipc from Draw() froze the Hub screen for 8 hours (all zero until the first answer).
+struct LinkStatus {
+    u32 ip{};
+    NifmInternetConnectionType type{};
+    u32 strength{};
+    NifmInternetConnectionStatus status{};
+    std::string ssid{}; // empty for ethernet / no connection
+};
+void StartStatusPoller();
+void StopStatusPoller(); // before nifmExit
+auto GetLinkStatus() -> LinkStatus;
 
 // best effort connect: turns wireless comms back on when airplane mode is the
 // only thing in the way (needs nifm:a, see main.cpp) and asks nifm to bring the

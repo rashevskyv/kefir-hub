@@ -2,6 +2,7 @@
 #include "app.hpp"
 #include "auto_update.hpp"
 #include "log.hpp"
+#include "net.hpp"
 #include "ntp.hpp"
 #include "haze_helper.hpp"
 #include "ftpsrv_helper.hpp"
@@ -141,27 +142,15 @@ auto MenuBase::GetPolledData(bool force_refresh) -> PolledData {
         if (battery::charge::HizActive()) {
             data.charger_type = PsmChargerType_Unconnected; // the calibration's drain cut the charger's input: the indicator says so
         }
-        nifmGetInternetConnectionStatus(&data.type, &data.strength, &data.status);
-        nifmGetCurrentIpAddress(&data.ip);
+        // nifm is polled off this thread: a stuck nifm froze the whole screen (see net::LinkStatus).
+        auto link = net::GetLinkStatus();
+        data.type = link.type;
+        data.strength = link.strength;
+        data.status = link.status;
+        data.ip = link.ip;
+        data.ssid = std::move(link.ssid);
 
         timestamp.Update();
-    }
-
-    // the access point name changes rarely and the profile fetch is a heavier
-    // ipc than the ones above, poll it on its own slower cadence.
-    static TimeStamp ssid_timestamp{};
-    if (force_refresh || ssid_timestamp.GetSeconds() >= 5) {
-        data.ssid.clear();
-        if (data.ip && data.type == NifmInternetConnectionType_WiFi) {
-            NifmNetworkProfileData profile{};
-            if (R_SUCCEEDED(nifmGetCurrentNetworkProfile(&profile))) {
-                auto& wireless = profile.wireless_setting_data;
-                const auto len = std::min<size_t>(wireless.ssid_len, sizeof(wireless.ssid) - 1);
-                wireless.ssid[len] = '\0';
-                data.ssid = wireless.ssid;
-            }
-        }
-        ssid_timestamp.Update();
     }
 
     // a running job may hold the card for seconds per call (a slow card filling with zeros); the UI

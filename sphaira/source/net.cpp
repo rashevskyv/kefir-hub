@@ -8,6 +8,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/types.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <mutex>
 
@@ -36,6 +37,50 @@ std::atomic<bool> g_cache_valid{};
 
 // see NotifyResume() in the header.
 std::atomic<u32> g_resume_generation{};
+
+// status poller, see LinkStatus in the header.
+constexpr u64 STATUS_INTERVAL_NS = 1'000'000'000;
+constexpr u64 SSID_INTERVAL_S = 5; // the profile fetch is a heavier ipc than the rest
+Thread g_status_thread{};
+UEvent g_status_wake{};
+std::atomic<bool> g_status_stop{};
+std::atomic<bool> g_status_running{}; // written by Start/Stop on the main thread
+std::mutex g_status_mutex{};
+LinkStatus g_status{}; // guarded by g_status_mutex
+
+void StatusThreadFunc(void*) {
+    std::string ssid{};
+    TimeStamp ssid_ts{};
+    bool first = true;
+
+    while (!g_status_stop) {
+        LinkStatus s{};
+        nifmGetInternetConnectionStatus(&s.type, &s.strength, &s.status);
+        nifmGetCurrentIpAddress(&s.ip);
+
+        if (!s.ip || s.type != NifmInternetConnectionType_WiFi) {
+            ssid.clear();
+        } else if (first || ssid_ts.GetSeconds() >= SSID_INTERVAL_S) {
+            ssid.clear();
+            NifmNetworkProfileData profile{};
+            if (R_SUCCEEDED(nifmGetCurrentNetworkProfile(&profile))) {
+                auto& wireless = profile.wireless_setting_data;
+                const auto len = std::min<size_t>(wireless.ssid_len, sizeof(wireless.ssid) - 1);
+                ssid.assign(wireless.ssid, len);
+            }
+            ssid_ts.Update();
+            first = false;
+        }
+        s.ssid = ssid;
+
+        {
+            std::scoped_lock lock{g_status_mutex};
+            g_status = std::move(s);
+        }
+
+        waitSingle(waiterForUEvent(&g_status_wake), STATUS_INTERVAL_NS);
+    }
+}
 
 // airplane mode can only be cleared from nifm:a / nifm:s. sphaira asks for
 // nifm:a on boot and falls back to nifm:u (see main.cpp), so on the fallback
@@ -66,6 +111,10 @@ auto IsConnected() -> bool {
 }
 
 auto IsConnectedCached() -> bool {
+    if (g_status_running) {
+        return GetLinkStatus().ip != 0;
+    }
+
     if (!g_cache_valid || g_cache_ts.GetMs() >= 1000) {
         g_cache_value = IsConnected();
         g_cache_valid = true;
@@ -214,6 +263,43 @@ void NotifyResume() {
 
 auto ResumeGeneration() -> u32 {
     return g_resume_generation;
+}
+
+void StartStatusPoller() {
+    if (g_status_running) {
+        return;
+    }
+
+    g_status_stop = false;
+    ueventCreate(&g_status_wake, true);
+    if (R_FAILED(threadCreate(&g_status_thread, StatusThreadFunc, nullptr, nullptr, 1024 * 32, PRIO_PREEMPTIVE, -2))) {
+        log_write("[NET] failed to create status thread\n");
+        return;
+    }
+    if (R_FAILED(threadStart(&g_status_thread))) {
+        threadClose(&g_status_thread);
+        log_write("[NET] failed to start status thread\n");
+        return;
+    }
+    g_status_running = true;
+}
+
+void StopStatusPoller() {
+    if (!g_status_running) {
+        return;
+    }
+
+    // waits for an ipc in flight: a stuck nifm delays the exit, but the thread must be gone before nifmExit.
+    g_status_stop = true;
+    ueventSignal(&g_status_wake);
+    threadWaitForExit(&g_status_thread);
+    threadClose(&g_status_thread);
+    g_status_running = false;
+}
+
+auto GetLinkStatus() -> LinkStatus {
+    std::scoped_lock lock{g_status_mutex};
+    return g_status;
 }
 
 void Exit() {

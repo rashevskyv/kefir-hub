@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.521 — Hub screen no longer freezes when nifm stops answering
+0.14.508 froze for 8 h after a wake (2026-12-04): nifm answered once in 3-60 min and the status header asked it every second from the UI thread. A background thread now polls nifm (IP, Wi-Fi, SSID); the header and IsConnectedCached read its copy.
+host tests: pass, nro: not built, switch: pending (sleep/wake with Hub open: header updates, menu responds).
+
 ## v0.14.520 — "NSZ will not install" warnings in Applet Mode are back (revert of v0.14.516)
 Console log on 0.14.519: all 11 NSZ need a 128 MiB zstd window; Applet Mode has ~82 MB in use and cannot allocate it, even after a fresh start. Restored the MTP notify, the USB waiting card, the pre-install OptionBox, 5 i18n keys, tests and 12 docs pages.
 host tests: pass, nro: built, switch: pending (warnings show in Applet Mode).

@@ -699,6 +699,7 @@ App::App(const char* argv0) {
     // background clock sync & forwarder check: start after graphics initialization
     ntp::Start();
     forwarder_auto::StartCheck();
+    net::StartStatusPoller();
 
     App::Push<ui::menu::main::MainMenu>();
     if (App::NeedsLanguageSelection()) {
