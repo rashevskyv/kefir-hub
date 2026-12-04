@@ -24,6 +24,8 @@ auto IsConnected() -> bool;
 
 // same test, without ipc while the status poller runs. safe to call from Draw().
 auto IsConnectedCached() -> bool;
+// the ip from the same copy (0 when offline): for per-second checks on the main thread.
+auto CurrentIpCached() -> u32;
 
 // What the status header shows. A background thread asks nifm once a second and the ui only
 // reads the copy: on 2026-12-04 nifm answered once in 3-60 minutes after a wake, and the

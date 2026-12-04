@@ -112,6 +112,12 @@ Evidence already on disk (git-ignored `scratch/`): `scratch/log-saves-session-v9
 - [x] H8 `[USER decision]` **MTP routing NSP → Install / other → SD (A9) does not work.** The user said this was
       deliberately dropped. Decide: fix it, or delete the routing code (less code, fewer states). Until decided — no work.
 - [x] H10 **Log spam + suspicious result in save scan.** `scratch/log-saves-session-v934.txt` shows `[SAVE] fsOpenSaveDataInfoReader failed for space 100: 0x…ee202` ~70 times in 5 minutes (twice per UI action), and the result value **increments by 0x00400000 on every call** (0xc22ee202, 0xc26ee202, …) — a Result should not change like that; check whether the logged value is actually a Result or a leaked handle/session id, and whether something is opened and never closed per call. Space 100 = `FsSaveDataSpaceId_ProperSystem`; it needs permissions the app does not have — skip it (or probe once and remember). Also `[SAVE] account uid is not found: 0x0` appears right before the B4/B5 flows — a uid-0 (Device) entry is being resolved as an account; likely the same root as H5/H6.
+- [ ] H10 **Zelda: Breath of the Wild shows the name "E" (user, 2026-11-09, still there).** The NACP v2 fix in the
+      CHANGELOG (`## unreleased`, "Game names from a NACP v2") was never confirmed on the console, and the user still
+      sees the English letter "E" instead of the name. Reproduce with the log first (`/config/kefir/log.txt`, look for
+      "[nacp v2] decoded name" for 01007EF00011E000 on the first launch; if the line is missing, the fix is not in the
+      running build or the code path differs). Check: Games list, game details, MTP names, and the cached title
+      (a stale one-letter cache entry must be dropped). Ask the user for the log if it is not on disk.
 - [ ] H9 Build checkpoint after H1–H2, then again after H4–H6; `[USER]` re-runs the listed items; then `[USER]` section C.
 
 ## Phase 2 — Tests that test (see audit F2)
@@ -283,7 +289,12 @@ the gap. Code tasks follow the delivery ritual and update `docs/site`.
       another installed game" (DBI 828+ Export/Replace SDK): donor = installed game with the highest SDK ≤ firmware
       major; copy its exefs `sdk` to `/atmosphere/contents/<ProgramID>/exefs/sdk`; show it as active with one-tap
       removal; offer removal after a firmware or game update. Never download or bundle sdk files; never swap silently.
-- [ ] F.2 **Game updates.** Hub finds installed games with a newer update/DLC (titledb versions; Hub reads titledb in
+- [ ] F.2 **Game updates.** (Confirmed by the user 2026-11-09: install updates of installed games through services like
+      OwnFoil and TorrentShop, not only list them. Today `game_updates.cpp` only finds outdated games; OwnFoil is in
+      `ownfoil_api.hpp`. Also: a plain HTTP server added as a source can serve updates. The user picks WHERE to look:
+      one or several of their own sources (their server, OwnFoil, TorrentShop) or the public list. If the update is on
+      the user's own server, install from there; if not, the Hub must not tell the user the update exists somewhere
+      else, unless the user chose a source that includes it.) Hub finds installed games with a newer update/DLC (titledb versions; Hub reads titledb in
       `ownfoil_api.cpp`), the user picks which app fetches it — TorrentShopNX or pipensx (confirmed 2026-10-04,
       `D:\git\dev\_kefir\kefir\switch`) — that app downloads, Hub installs. Better still (user): Hub downloads just
       the update itself. Research how both apps get a request and where they fetch updates from first.
@@ -518,8 +529,55 @@ the gap. Code tasks follow the delivery ritual and update `docs/site`.
       `romfs.bin`, a manifest next to it (revisit if a first install of a big mod is too slow). DBI Backend Qt v2.9.16
       fixed "Too many open files" on mods of 8000+ files.
 
+- [ ] F.32 **Save backup to every source that takes files** (user, 2026-11-09). Today the upload after a backup goes to
+      WebDAV only. Any source the Hub can write to (FTP, HTTP upload, WebDAV, network share, anything else the source list
+      knows) must be a target for save backups, and a restore reads from the same sources. Check how the sources are
+      listed in code (`save_backup_pub.cpp`, `settings_categories_items.cpp`) and reuse that list; no scheduled backup.
+- [x] F.33 **Parental controls** (user, 2026-11-09). Today "Coming soon". Scope to agree with the user first (PIN set or
+      cleared, restriction level, what DBI offers); user-first UI, no dead options.
+- [ ] F.34 **Book and comic reader** (user, 2026-11-09). Many formats, not only FB2: text books (FB2, FB2 in zip, EPUB,
+      TXT, later MOBI/PDF if a small library allows), and manga/comics (CBZ, and image folders or archives; CBR/CB7 via the
+      archive code from F.9b). Open from the file browser. Text: reflowed pages, font size, remembered position.
+      Comics: page view, fit width/height, right-to-left for manga, zoom, remembered page. Reader only, no library
+      manager. Research first: the Hub has no reader code today (checked 2026-11-09); pick small libraries that already
+      build with devkitPro, and cap memory for large images. Split into tasks when started: (a) shared page viewer and
+      file-browser hook, (b) FB2/TXT, (c) EPUB, (d) CBZ and image archives, (e) the rest.
+- [ ] F.35 **Add a file to the album** (user, 2026-11-09). Put a picture or video from the SD card into the console album
+      (DBI "add to album"). Research the album storage and file format first; then the file browser action.
+
 Not taken from DBI (decided 2026-10-03): tickets screen (users delete tickets by mistake), activity log, current
 firmware dump, fake app records, DLC unlocker, "Convert to fake", clear error flag.
+- [x] F.38 **Change a game's icon** (user, 2026-11-09). On an installed game: pick a new icon from SteamGridDB (the
+      Hub already has the picker, crop and API key: `ui/steamgriddb_icon.hpp`) or from the file browser (any PNG/JPG).
+      The icon is written into the game's control data, so the HOME menu shows it too (check how the Hub changes
+      control data today: `F.11` patches the Control NCA; reuse that path). Easy undo: "Restore original icon".
+- [x] F.39 **Change a game's name** (user, 2026-11-09). On an installed game: edit the title (per language or one
+      name for all languages), written with the icon in the same control data patch (F.38). Easy undo too. Do both in
+      one change so the Control NCA is patched once.
+Nothing from DBI is dropped on 2026-11-09: scheduled save backup is back as F.37.
+- [ ] F.37 **Scheduled save backup** (user, 2026-11-09; design open, "we will see"). Builds on F.32 (any source takes
+      the backup). The Hub is a homebrew app: it runs only while open, so a true background timer does not exist.
+      Options to decide with the user before coding: (a) on Hub start, if the last backup is older than N days, offer
+      "Back up saves now?" with Yes / Later / Never; (b) the same while the Hub is open and the network is up;
+      (c) a sysmodule or Atmosphère boot hook (heavy, probably not). Confirmation question: ask each time (a pop-up with
+      the list of changed saves and the target), or let the user switch on "back up without asking" per source.
+      Backup only saves that changed since the last one; show a result line (how many saves, where, size).
+      First step: pick (a), no code until the user confirms.
+- [ ] F.36 **SD card check** (user, 2026-11-09; reverses the first note, the check stays). Tools → SD card: a test like
+      Hekate's SD test (read/write speed, capacity actually usable, fake-capacity detection) plus the card ID fields
+      Hekate shows (manufacturer ID, OEM, product name, revision, serial, date) so the user can judge a fake from the
+      IDs. Research how Hekate reads the CID (`sdmmc`) and what is reachable from a Hub NRO (fs: `fsDeviceOperator`
+      GetSdCardCid) before choosing the approach. Result shown as a plain verdict plus the numbers.
+- [ ] F.40 **Save sync between consoles, as SaveSync** (user, 2026-11-17): https://github.com/jgavrus/switch_save_sync.
+      SaveSync = Python/FastAPI server on a home PC (Docker or systemd, web admin, per-game version history) + a
+      sysmodule that syncs every minute + an overlay + an NRO. Per game: upload / download / conflict by the last
+      synced version (`state.tsv`), never touches a running game, SHA-256 check before overwrite, local backup before
+      each download. User saves only (no device saves, no BCAT); plain HTTP on the LAN with a token.
+      The repo has **no licence**: ask the author before any code is copied. Decide with the user first:
+      (a) Hub as a client of a SaveSync server (Hub settings write its `config.ini`, Hub page shows sync state,
+      Updater installs the sysmodule + overlay), or (b) take only the sync rules into our backup (F.32 sources, F.37
+      schedule; the sysmodule answers F.37 option c). Compare with the Hub auto backup (`save_backup_pub.cpp`) first.
+      **[USER]** check with two consoles.
 
 ---
 
@@ -771,21 +829,59 @@ Design rules:
 
 ---
 
-## Phase Z — compressed games through the hacBrewPackLZ engine (decided 2026-11-06, PAUSED until engine 1.5.0)
-Engine pinned to v1.4.2 (`b32546855b`, `sphaira/cmake/hbp`); author agreed to relicense. 1.4.x has open bugs (SD/emuMMC
-corruption, "update required" prompt, save error, journal errors); the author says wait for 1.5.0. A daily scheduled task
-checks GitLab tags. Design + thread findings: https://claude.ai/artifact/6ZyH6sWnYzsr37qZxkptMk
+## Phase Z — compressed games through the hacBrewPackLZ engine (decided 2026-11-06, resumed 2026-11-30)
+Engine pinned to v1.5.6 (`5e0fcdc5a9`, `sphaira/cmake/hbp`) since v0.14.468; author agreed to relicense.
+Design + thread findings: https://claude.ai/artifact/6ZyH6sWnYzsr37qZxkptMk
 Phase-2 code (setting, `compress_policy.hpp`, `yati_compress.cpp`, test) is parked in `scratch/hbp-phase2/`.
 - [x] Z.1 **Compress game** in Game Actions: estimate (size now / after / saved), confirm with the update warning, replace.
-- [ ] Z.2 Re-pin the engine to 1.5.0; read its update handling before building more.
+- [x] Z.2 Re-pin the engine (1.5.6) + pre-checks: firmware 12+, prod.keys (dump offer), free space (v0.14.468).
 - [ ] Z.3 **Several games at once**: multi-select in the games list, compressed one after another, one summary at the end.
 - [ ] Z.4 After a compress, run the patch launch-version reset (`ResetPatchLaunchRequiredVersion`, as yati does after a
       patch): the "update required" prompt is most likely the game asking for its update (some languages say "system").
 - [ ] Z.5 **Compress on install** setting (Off default / Only merged repacks / Everything, asks first), compressing ONCE at
       session end: file queue end, DBI backend last file, MTP screen left or "Compress now"; pending list on SD.
-- [ ] Z.6 Block an update for a compressed base before any write (dialog "Pick the original game file"; MTP: refuse + notify).
+- [ ] Z.6 An update for a base compressed by us (decided 2026-11-30; replaces "block + pick the original").
+      Engine 1.5 merges an update into the game when the game is compressed again (port app-level
+      `judgeUpdateOver` + `rebuiltHere` from the engine's app_help.cpp first). On the console, one question:
+      "This game is compressed; this update does not go on it as it is":
+      (1) **Send it with the original game**: base + update installed, compressed again at session end;
+      (2) **Rebuild the game with the update**: needs ~game now + update + 2% (greyed out with "free N" when short);
+      (3) **Skip this update**. No (2) for a pre-1.5 copy or a game its makers compressed.
+      MTP: refuse the file on the first write (title id from the NSP's first bytes), show the question, remember the
+      answer for this title for the session; the next send of the same update is then accepted (2, put on the
+      "merge after session" list on SD, the Z.5 list) or refused quietly with a notice (3). Pausing the USB transfer while
+      asking is not used: Windows' patience with a stalled transfer is unknown (test later if the resend is a bother).
+      File queue / DBI backend: ask before the install. If a merge fails, delete the update (the game starts again) and
+      say it needs the original. Fix the old warning "Official updates do not install over a compressed game".
 - [ ] Z.7 Thread fixes: keys-too-old text, < 5 % gain warning (Back default; auto modes skip), temp space shown and checked.
 - [ ] Z.8 **[USER]** console check: game without update, base + update, frequent-save game, game with DLC, power cut.
+
+## Phase M — ModKitNX built into Kefir Hub (planned 2026-11-10, NOT STARTED: decide before M1)
+Source: https://github.com/qret/ModKitNX (GPL-3.0-or-later; game module nxredirect GPL-2.0, shipped as romfs files).
+Runs a game made for a newer firmware on the console's firmware: sdk swap + nxredirect module + main.npdm rights.
+Design, UX mockups, risks: https://claude.ai/artifact/MH7JWqCfMtUhsQZn9GEMj7 (`scratch/modkitnx/modkitnx-plan.html`).
+UX rule: Hub decides what ModKitNX asks (sdk choice, plan, debug toggle); the user sees one sentence and one button.
+Decided: no ZBIC unpack writes (Kefir firmware/AMS reads ZBIC); title mode is fine; mods without LayeredFS later (M5);
+the code is a pinned copy of the ModKitNX repository; nothing to undo or ask after a firmware update.
+Open: after install, ask with one box vs adapt silently with a notice.
+- [ ] M0 Check with the author: `plan_install` forces `zbic_fix` when the sdk is swapped (`core/src/install.cpp:344`).
+      Is the unpacked main needed with a swapped sdk on AMS ≥ 1.12? The answer decides whether M1 can drop the unpack.
+- [ ] M1 Core in Hub, no UI: pinned copy of `core/` + `romfs/modules/`, nlohmann/json, core host tests in `tests/run.sh`.
+      ZBIC stays readable in memory (NSO symbols, sdk harvest); only the unpack writes go (if M0 allows).
+- [ ] M2 One free function: game state (needed / done / stale after a game update / not needed) and adapt / remove.
+      Exefs read without prod.keys (ModKitNX `platform/exefs_raw`, compare with `title_info.cpp`). sdk picked
+      automatically: SD → harvest from installed games → download from our sdk repository (M2a).
+      `decideGameActions` ported to a header with a host test.
+- [ ] M2a sdk repository: a list (version → URL + sha256) that Hub reads; Hub downloads only the sdk the core recommends
+      for this firmware, checks sha256 and saves it next to the found ones. Repository host and contents: decide first.
+- [ ] M3 Touch points: install end (replace the "update firmware" box), `LaunchEntry` check, games-list badge
+      (cached state), "Firmware" row on Game Details. i18n in `en.json`; docs per `update-docs`.
+- [ ] M4 "Game does not start?": debug module → one launch → plain-words report → zip → plain module back.
+      After a firmware update Hub does nothing and asks nothing: an older sdk keeps working on a newer firmware.
+      The core verdict `swapped_unneeded` is not shown to the user.
+- [ ] M5 Mods without LayeredFS (decide later).
+- [ ] M6 **[USER]** console check: SiN Reloaded, Well Dweller, a game update after adapting, an adapted game still
+      starts after a firmware update.
 
 ---
 

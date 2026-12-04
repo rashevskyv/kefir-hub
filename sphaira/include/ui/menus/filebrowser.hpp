@@ -80,7 +80,8 @@ private:
     void InstallFiles();
     void InstallFolderRecursively();
     void RestoreSaveFile(const FileEntry& entry);
-    void UnzipFiles(fs::FsPath folder);
+    // own_folder: each archive into folder/<archive name without extension>
+    void UnzipFiles(fs::FsPath folder, bool own_folder = false);
     void ZipFiles(fs::FsPath zip_path);
     void UploadFiles();
     void ShareFolder();

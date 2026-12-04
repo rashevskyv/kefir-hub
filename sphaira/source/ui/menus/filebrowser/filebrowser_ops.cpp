@@ -2,6 +2,7 @@
 #include "archive_extract.hpp"
 #include "archive_extract_plan.hpp"
 #include "path_util.hpp"
+#include "zip_extract_plan.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "download.hpp"
 #include "ui/option_box.hpp"
@@ -181,7 +182,7 @@ void FsView::RestoreSaveFile(const FileEntry& entry) {
     });
 }
 
-void FsView::UnzipFiles(fs::FsPath dir_path) {
+void FsView::UnzipFiles(fs::FsPath dir_path, bool own_folder) {
     const auto targets = GetSelectedEntries();
 
     // set to current path.
@@ -189,12 +190,13 @@ void FsView::UnzipFiles(fs::FsPath dir_path) {
         dir_path = m_path;
     }
 
-    App::Push<ui::ProgressBox>(0, "Extracting "_i18n, "", [this, dir_path, targets](auto pbox) -> Result {
+    App::Push<ui::ProgressBox>(0, "Extracting "_i18n, "", [this, base_path = dir_path, own_folder, targets](auto pbox) -> Result {
         const auto is_hdd_fs = m_fs->Root().starts_with("ums");
 
         for (auto& e : targets) {
             pbox->SetTitle(e.GetName());
             const auto zip_out = GetNewPath(e);
+            const fs::FsPath dir_path = own_folder ? fs::FsPath{zip_extract::NewFolderDest(base_path, e.GetName())} : base_path;
             // zip goes through libarchive too: it reads the archive front to back, names each file and moves
             // the bar by archive bytes. minizip jumped between the central directory and the data on
             // every entry (a 512 KiB stdio refill each way: an estimated ~37 GB read for a 37k-file, 2.7 GB mod pack),

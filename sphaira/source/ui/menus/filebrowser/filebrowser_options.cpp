@@ -3,6 +3,7 @@
 #include "text_helper.hpp"
 #include "rom_collections_ui.hpp"
 #include "path_util.hpp"
+#include "zip_extract_plan.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser_forwarder.hpp"
 #include "ui/sidebar.hpp"
@@ -525,6 +526,15 @@ void FsView::DisplayOptions() {
                     UnzipFiles("");
                 }, "Extract the archive contents into the current folder."_i18n);
                 here_entry->SetIcon(ThemeEntryID_ICON_ZIP);
+
+                const auto selected = GetSelectedEntries();
+                const auto folder_label = selected.size() == 1
+                    ? "Extract to "_i18n + zip_extract::FileStem(selected[0].GetName()) + "/"
+                    : "Extract to folders named after the archives"_i18n;
+                auto folder_entry = options->Add<SidebarEntryCallback>(folder_label, [this](){
+                    UnzipFiles("", true);
+                }, "Extract the archive into a new folder with its name, in the current folder."_i18n);
+                folder_entry->SetIcon(ThemeEntryID_ICON_ZIP);
 
                 auto root_entry = options->Add<SidebarEntryCallback>("Extract to root"_i18n, [this](){
                     App::Push<OptionBox>("Are you sure you want to extract to root?"_i18n,

@@ -2877,6 +2877,8 @@
   "Mods": "Mods",
   "Extract": "Extract",
   "Extract the contents of the selected archive (zip, rar, 7z, tar, gz, xz).": "Extract the contents of the selected archive (zip, rar, 7z, tar, gz, xz).",
+  "Extract to folders named after the archives": "Extract to folders named after the archives",
+  "Extract the archive into a new folder with its name, in the current folder.": "Extract the archive into a new folder with its name, in the current folder.",
   "Force language": "Force language",
   "Could not save the language": "Could not save the language",
   "Start this game in the chosen language instead of the console language. Applies on the next launch.": "Start this game in the chosen language instead of the console language. Applies on the next launch.",

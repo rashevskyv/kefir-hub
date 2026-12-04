@@ -124,6 +124,15 @@ auto IsConnectedCached() -> bool {
     return g_cache_value;
 }
 
+auto CurrentIpCached() -> u32 {
+    if (g_status_running) {
+        return GetLinkStatus().ip;
+    }
+    u32 ip{};
+    nifmGetCurrentIpAddress(&ip);
+    return ip;
+}
+
 auto TryConnect(u64 timeout_ms, const std::function<bool()>& cancelled) -> bool {
     if (IsConnected()) {
         return true;

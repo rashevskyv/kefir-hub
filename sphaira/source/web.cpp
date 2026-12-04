@@ -148,8 +148,10 @@ auto TickShareNetwork() -> bool {
     }
     g_share_net_ts.Update();
 
-    u32 ip{};
-    if (R_FAILED(nifmGetCurrentIpAddress(&ip)) || !ip) {
+    // the poller's copy, not nifm: this runs on the main thread each second, and nifm stalled it for
+    // minutes after a wake (unzip freeze with the web server on, 2026-12-04).
+    const u32 ip = net::CurrentIpCached();
+    if (!ip) {
         // wi-fi re-associates a few seconds after a wake, so being offline is
         // only conclusive once it has had time to come back.
         if (++g_share_offline < SHARE_OFFLINE_GIVEUP) {
@@ -272,9 +274,7 @@ auto StartShareServer() -> Result {
         g_share_offline = 0;
         g_share_resume_gen = net::ResumeGeneration();
         g_share_net_ts.Update();
-        u32 share_ip{};
-        nifmGetCurrentIpAddress(&share_ip);
-        g_share_ip = share_ip;
+        g_share_ip = net::CurrentIpCached(); // the background tick starts this on the main thread
         g_share_running = true;
 
         const size_t target_worker_count = App::IsApplet() ? 2 : SHARE_WORKER_COUNT;
@@ -624,8 +624,7 @@ void WebShareBackgroundTick() {
     }
     s_first = false;
     s_retry.Update();
-    u32 ip{};
-    if (R_FAILED(nifmGetCurrentIpAddress(&ip)) || !ip) {
+    if (!net::CurrentIpCached()) {
         return;
     }
     if (R_SUCCEEDED(StartShareServer())) {
