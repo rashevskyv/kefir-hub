@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.523 — big unzip and folder delete no longer freeze the Hub
+Report (0.14.512, Switch 1): a 2.7 GB TOTK mod zip with 37k files froze the console during Extract, and deleting the old pack too. Cancel now keeps the box up ("Cancellation requested.") until the worker returns, so the UI thread never waits on it; a folder on the SD card is deleted file by file with a count instead of one DeleteDirectoryRecursively call; Extract of a .zip goes through libarchive (reads front to back, shows each file) instead of minizip, which by estimate re-read 512 KiB twice per entry (host bsdtar reads this archive fully: 37 536 entries, 2 728 564 281 bytes). A detached box (MTP, installs) is also reclaimed only after its worker returns. The main-thread watchdog (was Switch 2 only) runs on Switch 1 too and, while a job runs, writes stalls of 1/5/30 s to errors.txt.
+host tests: pass (--quick), nro: built, switch: pending (Extract D:\Downloads\archive.zip in the file browser: names and bar move, B cancels within seconds, HOME works; delete the extracted folder: count moves, B works; errors.txt has no "[watch] ... during a job" lines). Freeze not reproduced on hardware; root cause of the reporter's unzip freeze is not proven.
+
 ## v0.14.522 — Hub exit no longer crashes when bsdsocket still holds the socket buffer
 Crash 2026-12-04 (0.14.516, Switch 1): Data Abort in free() <- tmemClose <- socketExit on Hub exit; bsdsocket fatal 2162-0002 1 s later. sotn.nro (tile editor, port 8080) had left its bsd client and 3 threads in the shared hbloader process, so the Hub ran 2.5 h with ENOBUFS (FTP reset every connection), and at exit bsdsocket had not released the 64 MiB buffer before libnx freed it. tmemClose is now wrapped: it waits up to 1 s for the pages to return to RW, else leaks the block.
 host tests: pass (--quick; full run.sh fails only on the archive.org http fixture and 6 doc labels), nro: built (Switch 1 + Switch 2), switch: pending (run sotn with the editor, back to Hub, exit Hub: no crash; errors.txt may show "still held by the server").

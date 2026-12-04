@@ -17,6 +17,7 @@ namespace {
 void threadFunc(void* arg) {
     auto d = static_cast<ProgressBox::ThreadData*>(arg);
     d->result = d->callback(d->pbox);
+    d->done = true;
     d->pbox->RequestExit();
 }
 
@@ -64,6 +65,7 @@ ProgressBox::ProgressBox(int image, const std::string& action, const std::string
         // the callback never runs: hand the failure to m_done and let the box close.
         log_write("failed to create or start thread: 0x%X\n", rc);
         m_thread_data.result = rc;
+        m_thread_data.done = true;
         RequestExit();
     }
 }
@@ -137,7 +139,7 @@ auto ProgressBox::Update(Controller* controller, TouchInfo* touch) -> void {
                 m_saver.FlushPendingBrightness();
                 m_last_input.Update();
             }
-            if (ShouldExit()) {
+            if (m_thread_data.done) {
                 SetPop();
             }
             return; // the waking press must not also reach Stop
@@ -153,7 +155,7 @@ auto ProgressBox::Update(Controller* controller, TouchInfo* touch) -> void {
 
     Widget::Update(controller, touch);
 
-    if (ShouldExit()) {
+    if (m_thread_data.done) {
         SetPop();
     }
 
@@ -346,9 +348,7 @@ void ProgressBox::ShowCancelConfirmation() {
             m_cancel_cb();
         }
         RequestExit();
-        if (!m_detached) {
-            SetPop();
-        }
+        SetActionName("Cancellation requested."_i18n); // Update() pops the box once the worker returns
         return;
     }
     App::Push<OptionBox>("Are you sure you wish to cancel?"_i18n, "\uE0E1 " + "No"_i18n, "\uE0EF " + "Yes"_i18n, 1, [this](auto op_index){
@@ -365,9 +365,7 @@ void ProgressBox::ShowCancelConfirmation() {
                 m_cancel_cb();
             }
             RequestExit();
-            if (!m_detached) {
-                SetPop();
-            }
+            SetActionName("Cancellation requested."_i18n); // Update() pops the box once the worker returns
         }
     });
 }

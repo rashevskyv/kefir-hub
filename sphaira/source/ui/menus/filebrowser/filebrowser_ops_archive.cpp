@@ -1,6 +1,7 @@
 #include "ui/menus/filebrowser.hpp"
 #include "path_util.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
+#include "ui/menus/filebrowser_delete_tree.hpp"
 #include "download.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
@@ -79,6 +80,16 @@ void FsView::OnDeleteCallback() {
             }
 
             if (src_fs->IsNative()) {
+                s64 total{}, done{};
+                for (const auto& p : selected.m_files) {
+                    total++;
+                    if (p.IsDir()) {
+                        pbox->NewTransfer("Scanning "_i18n + GetNewPath(selected.m_path, p.name));
+                        R_TRY(delete_tree::Count(pbox, src_fs, GetNewPath(selected.m_path, p.name), total));
+                    }
+                }
+                pbox->SetHideSpeed(true);
+
                 for (const auto& p : selected.m_files) {
                     pbox->Yield();
                     R_TRY(pbox->ShouldExitResult());
@@ -89,10 +100,11 @@ void FsView::OnDeleteCallback() {
 
                     if (p.IsDir()) {
                         log_write("deleting dir: %s\n", full_path.s);
-                        R_TRY(src_fs->DeleteDirectoryRecursively(full_path));
+                        R_TRY(delete_tree::Delete(pbox, src_fs, full_path, done, total));
                     } else {
                         log_write("deleting file: %s\n", full_path.s);
                         R_TRY(src_fs->DeleteFile(full_path));
+                        pbox->UpdateTransfer(++done, total); // DeleteTree counts a folder itself
                     }
                 }
                 R_SUCCEED();

@@ -195,7 +195,12 @@ void FsView::UnzipFiles(fs::FsPath dir_path) {
         for (auto& e : targets) {
             pbox->SetTitle(e.GetName());
             const auto zip_out = GetNewPath(e);
-            if (path::IsAnyOfIC(path::Extension(e.GetName()), archive::EXTENSIONS)) {
+            // zip goes through libarchive too: it reads the archive front to back, names each file and moves
+            // the bar by archive bytes. minizip jumped between the central directory and the data on
+            // every entry (a 512 KiB stdio refill each way: an estimated ~37 GB read for a 37k-file, 2.7 GB mod pack),
+            // and its bar stood still for minutes over thousands of small files (2026-12-04).
+            const auto ext = path::Extension(e.GetName());
+            if (path::IsAnyOfIC(ext, archive::EXTENSIONS) || path::EqualsIC(ext, "zip")) {
                 R_TRY(archive::Extract(pbox, m_fs.get(), zip_out, dir_path));
                 continue;
             }

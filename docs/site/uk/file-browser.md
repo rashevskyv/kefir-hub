@@ -86,6 +86,12 @@
 2. Натисніть **+** і виберіть [[Delete]].
 3. Kefir Hub спитає [[Delete Selected files?]] Виберіть [[Yes]].
 
+<!-- draft
+- a folder on the memory card is deleted file by file: the box first counts the items ([[Scanning ]]), then the bar shows the share deleted and the time left
+- **B** stops a delete after the current file; files already deleted stay deleted
+- a big folder (tens of thousands of files, e.g. a game mod pack) takes minutes; the console stays usable meanwhile
+-->
+
 !!! warning
     Видалені файли не потрапляють до кошика. Їх не повернути.
 
@@ -181,6 +187,12 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
     - [[Extract here]]: у поточну папку;
     - [[Extract to root]]: у кореневу папку цього сховища. Kefir Hub попросить підтвердження;
     - [[Extract to...]]: введіть шлях до папки.
+
+<!-- draft
+- the box shows the name of each file as it is written; the bar moves by the part of the archive read
+- **B**, then [[Yes]] to [[Are you sure you wish to cancel?]]: the box shows [[Cancellation requested.]] and closes when the current file is done; files already written stay
+- a big ZIP (several GB, tens of thousands of files, e.g. a game mod pack) unpacks fine; copy the one .zip to the card (MTP or FTP) and unpack it here: much faster than copying the unpacked files
+-->
 
 ## Пакування файлів у ZIP-архів
 1. Виберіть файли й папки.

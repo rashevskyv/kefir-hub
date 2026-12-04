@@ -35,9 +35,9 @@ namespace sphaira {
 
 extern App* g_app;
 
-#ifdef __SWITCH2__
-// Switch 2 hang hunt: where is the main thread when the console freezes? A watcher logs the stage
-// (and the applet focus changes the hook logs) while the main thread stands still.
+// Hang hunt (Switch 2 first, Switch 1 since a 37k-file unzip froze a console, 2026-12-04): where is the
+// main thread when the screen stops? A watcher logs the stage while the main thread stands still, to
+// errors.txt: log.txt is truncated on the next start, and a frozen console is restarted by holding power.
 std::atomic<int> g_loop_stage{0};
 static std::atomic<u64> g_loop_beat{0};
 static std::atomic<bool> g_watch_stop{false};
@@ -54,16 +54,18 @@ static void LoopWatch() {
         if (still >= 2 && still <= 60) {
             log_write("[watch] main thread stands still %d.%d s in %s\n", still / 2, (still % 2) * 5, names[g_loop_stage.load()]);
         }
+        // during a job only (keyboard and system applets block the loop legitimately); 1, 5, 30 s:
+        // errors.txt is capped at 256 KiB.
+        if ((still == 2 || still == 10 || still == 60) && App::GetProgressActive()) {
+            log_write_error("[watch] main thread stands still %d s in %s during a job\n", still / 2, names[g_loop_stage.load()]);
+        }
     }
 }
-#endif
 
 void App::Loop() {
-#ifdef __SWITCH2__
     g_watch_stop = false;
     std::thread watch(LoopWatch);
     ON_SCOPE_EXIT(g_watch_stop = true; watch.join());
-#endif
     // adjust these if FPSlocker ever supports different min/max fps.
     constexpr double min_delta    = 1000.0 / 120.0; // 120 fps
     constexpr double max_delta    = 1000.0 / 15.0;  // 15  fps
@@ -75,15 +77,11 @@ void App::Loop() {
     bool mtp_initialized = false;
 
     while (!m_quit && ([] {
-#ifdef __SWITCH2__
         g_loop_stage = 0;
-#endif
         return appletMainLoop();
     }())) {
-#ifdef __SWITCH2__
         g_loop_beat++;
         g_loop_stage = 1;
-#endif
         if (!mtp_initialized) {
             mtp_initialized = true;
             // MTP on in settings means "talk to a PC when one is there", not
@@ -214,13 +212,9 @@ void App::Loop() {
         battery::PollCalibration();
         battery::PollCal0Pending();
         auto_update::Poll();
-#ifdef __SWITCH2__
         g_loop_stage = 2;
-#endif
         this->Update();
-#ifdef __SWITCH2__
         g_loop_stage = 3;
-#endif
         this->Draw();
 
         // check how long this frame took.

@@ -172,7 +172,7 @@ void App::Update() {
 
         // its worker thread signals exit once the transfer finishes; reclaim
         // it here rather than in the ProgressBox's own (never-called) Update().
-        if (m_active_transfer_pbox->ShouldExit()) {
+        if (m_active_transfer_pbox->IsWorkerDone()) { // not ShouldExit(): the reset joins the worker on this thread
             m_active_transfer_pbox.reset();
             block_background_update = false;
         }

@@ -90,6 +90,8 @@ struct ProgressBox final : Widget, InstallProgress {
     }
     auto ShouldExit() -> bool;
     auto ShouldExitResult() -> Result;
+    // the worker returned: destroying the box now does not wait on it.
+    bool IsWorkerDone() const { return m_thread_data.done; }
 
     // extra events RequestExit signals too, e.g. a usb transfer blocked with no timeout.
     void AddCancelEvent(UEvent* event);
@@ -156,6 +158,9 @@ public:
         ProgressBox* pbox{};
         ProgressBoxCallback callback{};
         Result result{};
+        // the box pops only after the worker returned: the destructor's join then never blocks the UI
+        // thread behind one long fs call (a 37k-file delete held it for minutes, 2026-12-04).
+        std::atomic<bool> done{false};
     };
 
 private:
