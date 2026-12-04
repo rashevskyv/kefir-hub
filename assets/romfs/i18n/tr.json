@@ -2750,6 +2750,7 @@
   "Preset size cannot be represented safely.": "Ön ayarlı boyut güvenli bir şekilde temsil edilemiyor.",
   "Save size increase would not change size.": "Kayıt boyutunu artırmak boyutu değiştirmeyecektir.",
   "No save data found for this title": "Bu başlık için kayıt verisi bulunamadı",
+  "No mods found for this game": "Bu oyun için mod bulunamadı",
   "Extra data unreadable (0x%X)": "Ek veriler okunamıyor (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Ayrılan: %s · Veri: %s · Günlük: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Ayrılan: %s · Ek veriler okunamıyor (0x%X)",

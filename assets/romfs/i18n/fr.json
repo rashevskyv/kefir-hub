@@ -2634,6 +2634,7 @@
   "Preset size cannot be represented safely.": "La taille prédéfinie ne peut pas être représentée en toute sécurité.",
   "Save size increase would not change size.": "L'augmentation de la taille de la sauvegarde ne modifierait pas la taille.",
   "No save data found for this title": "Aucune donnée de sauvegarde trouvée pour ce titre",
+  "No mods found for this game": "Aucun mod trouvé pour ce jeu",
   "Extra data unreadable (0x%X)": "Données supplémentaires illisibles (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Alloué : %s · Données : %s · Journal : %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Alloué : %s · Données supplémentaires illisibles (0x%X)",

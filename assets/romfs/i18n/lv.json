@@ -2772,6 +2772,7 @@
   "Preset size cannot be represented safely.": "Iepriekš iestatīto izmēru nevar droši attēlot.",
   "Save size increase would not change size.": "Saglabāšanas izmēra palielināšana nemainītu izmēru.",
   "No save data found for this title": "Šim nosaukumam nav atrasti saglabāšanas dati",
+  "No mods found for this game": "Šai spēlei modi nav atrasti",
   "Extra data unreadable (0x%X)": "Papildu dati nav nolasāmi (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Piešķirts: %s · Dati: %s · Žurnāls: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Piešķirts: %s · Papildu dati nav nolasāmi (0x%X)",

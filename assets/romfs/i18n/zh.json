@@ -2638,6 +2638,7 @@
   "Preset size cannot be represented safely.": "预设大小无法安全表示。",
   "Save size increase would not change size.": "增加存档大小不会改变大小。",
   "No save data found for this title": "未找到该标题的存档数据",
+  "No mods found for this game": "未找到该游戏的模组",
   "Extra data unreadable (0x%X)": "附加数据不可读 (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "已分配：%s · 数据：%s · 日志：%s",
   "Allocated: %s · Extra data unreadable (0x%X)": "已分配：%s · 附加数据不可读 (0x%X)",

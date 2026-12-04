@@ -2557,6 +2557,7 @@
   "Preset size cannot be represented safely.": "Nie można bezpiecznie przedstawić domyślnego rozmiaru.",
   "Save size increase would not change size.": "Zwiększenie rozmiaru zapisu nie zmieniłoby jego wielkości.",
   "No save data found for this title": "Nie znaleziono danych zapisu dla tego tytułu",
+  "No mods found for this game": "Nie znaleziono modów dla tej gry",
   "Extra data unreadable (0x%X)": "Dodatkowe dane są nieczytelne (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Przydzielono: %s · Dane: %s · Dziennik: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Przydzielono: %s · Dodatkowe dane są nieczytelne (0x%X)",

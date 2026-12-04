@@ -73,13 +73,15 @@ int main() {
     CHECK(NLauncherGamesFolder("language=en\r\ngames=/nx2-flow/games\r\n") == "/nx2-flow/games");
     CHECK(NLauncherGamesFolder("games=\nlanguage=en").empty());
 
-    const auto folders = GameFolders("0400380020056ABC", true);
-    CHECK(folders.size() == 4);
-    CHECK(folders[0] == "/switch/nx2-brerun/nup-0400380020056ABC");
-    CHECK(folders[1] == "/iz2s/modules/nx2-brerun/nup-0400380020056ABC");
-    CHECK(folders[2] == "/switch/nx2-brerun/nup-0400380020056abc");
-    CHECK(GameFolders("0400380020056000", false).size() == 1);
-    CHECK(GameFolders("0400380020056ABC", false)[1] == "/switch/n-launcher/0400380020056abc");
+    const auto homes = GameHomes("0400380020056ABC");
+    CHECK(homes.size() == 8);
+    CHECK(homes[0].dir == "/switch/nx2-brerun/nup-0400380020056ABC");
+    CHECK(homes[1].dir == "/iz2s/modules/nx2-brerun/nup-0400380020056ABC");
+    CHECK(homes[2].dir == "/switch/n-launcher/0400380020056ABC" && std::string{homes[2].launcher} == "N Launcher");
+    CHECK(homes[3].dir == "/nx2-flow/0400380020056ABC" && std::string{homes[3].launcher} == "NX2 Flow");
+    CHECK(homes[6].dir == "/switch/n-launcher/0400380020056abc");
+    CHECK(GameHomes("0400380020056000").size() == 4); // all digits: one case
+    CHECK(FolderKey(homes[2].dir) == FolderKey(homes[6].dir));
 
     std::printf("test_nup_launch: %d checks passed\n", g_checks);
     return 0;

@@ -13,7 +13,7 @@ struct Input {
     bool has_base{};
     bool has_update{}; // an update inside the NUP, or an update NUP of the same game beside it
     uint32_t dlc{};
-    uint32_t mods{};   // mod sets of the game (BreRun modsets/<name>/)
+    uint32_t mods{};   // mod sets of the game in every launcher's folder (mods/, modsets/<name>/)
 };
 
 // `kind` is the installed-games label that picks the colour; `text` is what the pill says.

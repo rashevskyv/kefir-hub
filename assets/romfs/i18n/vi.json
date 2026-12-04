@@ -2705,6 +2705,7 @@
   "Preset size cannot be represented safely.": "Kích thước đặt trước không thể được biểu diễn an toàn.",
   "Save size increase would not change size.": "Việc tăng dung lượng lưu sẽ không thay đổi kích thước.",
   "No save data found for this title": "Không tìm thấy dữ liệu lưu cho tựa game này",
+  "No mods found for this game": "Không tìm thấy mod cho trò chơi này",
   "Extra data unreadable (0x%X)": "Dữ liệu bổ sung không đọc được (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Đã cấp phát: %s · Dữ liệu: %s · Nhật ký: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Đã cấp phát: %s · Dữ liệu bổ sung không đọc được (0x%X)",

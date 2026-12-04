@@ -2484,6 +2484,7 @@
   "Preset size cannot be represented safely.": "Памер па змаўчанні не можа быць апрацаваны бяспечна.",
   "Save size increase would not change size.": "Павелічэнне памеру захавання не зменіць яго аб'ём.",
   "No save data found for this title": "Даныя захавання для гэтага загалоўка не знойдзены",
+  "No mods found for this game": "Моды для гэтай гульні не знойдзены",
   "Extra data unreadable (0x%X)": "Дадатковыя даныя нечытэльныя (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Выдзелена: %s · Даныя: %s · Журнал: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Выдзелена: %s · Дадатковыя даныя нечытэльныя (0x%X)",

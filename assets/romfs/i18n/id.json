@@ -2558,6 +2558,7 @@
   "Preset size cannot be represented safely.": "Ukuran preset tidak dapat direpresentasikan dengan aman.",
   "Save size increase would not change size.": "Peningkatan ukuran penyimpanan tidak akan mengubah ukuran.",
   "No save data found for this title": "Tidak ditemukan data penyimpanan untuk judul ini",
+  "No mods found for this game": "Tidak ditemukan mod untuk game ini",
   "Extra data unreadable (0x%X)": "Data tambahan tidak dapat dibaca (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Dialokasikan: %s · Data: %s · Jurnal: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Dialokasikan: %s · Data tambahan tidak dapat dibaca (0x%X)",

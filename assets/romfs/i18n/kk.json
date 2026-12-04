@@ -2485,6 +2485,7 @@
   "Preset size cannot be represented safely.": "Алдын ала орнатылған өлшем қауіпсіз түрде көрсетілмейді.",
   "Save size increase would not change size.": "Сақтау өлшемін ұлғайту өлшемді өзгертпейді.",
   "No save data found for this title": "Бұл атау үшін ешқандай сақтау деректері табылмады",
+  "No mods found for this game": "Бұл ойынға модтар табылмады",
   "Extra data unreadable (0x%X)": "Қосымша деректер оқылмайды (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Бөлінді: %s · Деректер: %s · Журнал: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Бөлінді: %s · Қосымша деректер оқылмайды (0x%X)",

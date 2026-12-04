@@ -2592,6 +2592,7 @@
   "Preset size cannot be represented safely.": "Розмір пресету не може бути безпечно представлений.",
   "Save size increase would not change size.": "Збільшення розміру збереження не змінить розмір.",
   "No save data found for this title": "Для цієї гри не знайдено збережень",
+  "No mods found for this game": "Для цієї гри не знайдено модів",
   "Extra data unreadable (0x%X)": "Неможливо прочитати додаткові дані (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Виділено: %s · Дані: %s · Журнал: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Виділено: %s · Неможливо прочитати додаткові дані (0x%X)",

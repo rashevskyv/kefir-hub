@@ -2705,6 +2705,7 @@
   "Preset size cannot be represented safely.": "プリセットサイズを安全に表現することができません。",
   "Save size increase would not change size.": "セーブサイズを拡張してもサイズは変曵されません。",
   "No save data found for this title": "このタイトルのセーブデータが見つかりません",
+  "No mods found for this game": "このゲームのMODが見つかりません",
   "Extra data unreadable (0x%X)": "追加データが読み込みロfース (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "確保済: %s · データ: %s · ジャーナル: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "確保済: %s · 追加データが読み込みロfース (0x%X)",

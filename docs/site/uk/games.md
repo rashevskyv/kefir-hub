@@ -130,6 +130,12 @@
 - A opens [[Start with]] (N Launcher / NX2 BreRun / [[Details]]); Y and START → [[Details]] open the details: Title ID, version, content (base, update version, DLC count), RM/SR, donor and fit, path, size (and file count of a split dump), mod set names, BreRun or N Launcher save folder with its size, [[Last played]] (time of BreRun's log.txt of the game)
 - the option "Default launcher" is gone: A always asks
 - (v0.14.513) [[Details]] is a full-screen [[Game Details]] card like the installed games' one, not a side panel: cover with the pills, publisher, Title ID, version (update version), Memory, [[Mods]]; right: [[Last played]], [[Donor]] and fit, [[Components]], [[Size]], [[Saves]] count and size, [[Update]]; the path under them; tabs [[Content]] (each package of the .nup: Application / Patch / AddOnContent with version and Title ID) and [[Saves]] (each launcher save folder with size and file count); L/R switch tabs, A opens [[Start with]], B goes back
+- (v0.14.517) mods and saves are read from every launcher's folder of the game: NX2 BreRun `nup-<title id>/`, N Launcher `/switch/n-launcher/<title id>/`, NX2 Flow `/nx2-flow/<title id>/`; mods = `mods/` (the default set, when not empty) and each folder of `modsets/`; the LayeredFS pill counts all of them
+- the card has three tabs: [[Content]], [[Mods]] (each mod set: the launcher in brackets, the set name, its path, size and file count; empty tab: [[No mods found for this game]]) and [[Saves]]
+- [[Saves]] tab: each launcher's `save/` and `saves/<slot>/`, and the donor game's own saves on the console (account, Save ID, size); rows grouped and sorted by the program they belong to, shown in brackets
+- [[Mods]] row: the number of mod sets and the launchers that hold them, e.g. "3 (BreRun, N Launcher)"
+- [[Donor]] takes two lines: the donor name, then [[Fits]] / [[Too big]] and the donor's RM / SR; [[Last played]] moved to the lower right group (newest log.txt of any launcher), [[Components]] left the stats (the [[Content]] tab shows the count)
+- long values (game name, path, mods, donor) scroll inside their column; the tab rows scroll with Up/Down and touch
 -->
 
 З екрана подробиць: **+** → [[Dump all components]], або на вкладці [[Content]] **A** → [[Dump NSP]] для однієї частини.

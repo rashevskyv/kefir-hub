@@ -2634,6 +2634,7 @@
   "Preset size cannot be represented safely.": "Voorinstelling grootte kan niet veilig worden weergegeven.",
   "Save size increase would not change size.": "Vergroten van opslaggrootte zou de grootte niet veranderen.",
   "No save data found for this title": "Geen opslaggegevens gevonden voor deze titel",
+  "No mods found for this game": "Geen mods gevonden voor deze game",
   "Extra data unreadable (0x%X)": "Extra gegevens onleesbaar (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Toegewezen: %s · Gegevens: %s · Journal: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Toegewezen: %s · Extra gegevens onleesbaar (0x%X)",

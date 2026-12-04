@@ -202,14 +202,14 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
 }
 
 struct Menu final : grid::Menu {
-    Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, std::string donor_name)
-    : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor} {
+    Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, Donor info)
+    : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor}, m_donor_info{std::move(info)} {
         for (auto& g : m_all) {
             g.fit = nup_preview::Fits(g.info.memory, m_donor);
         }
         if (m_donor.ok) {
-            m_donor_desc = donor_name + " \xC2\xB7 " + npdm::Describe(m_donor);
-            m_donor_text = "Donor"_i18n + ": " + m_donor_desc;
+            m_donor_info.memory = npdm::Describe(m_donor);
+            m_donor_text = "Donor"_i18n + ": " + m_donor_info.name + " \xC2\xB7 " + m_donor_info.memory;
         }
         SetTabBar({"Installed Games"_i18n, "NUP games"_i18n}, 1, [this](s64 tab) {
             if (tab == 0) {
@@ -392,7 +392,7 @@ private:
 
     void Details() {
         if (!m_view.empty()) {
-            ShowInfo(Current(), m_donor_desc, [g = Current()] { ChooseLauncher(g, {}); });
+            ShowInfo(Current(), m_donor_info,[g = Current()] { ChooseLauncher(g, {}); });
         }
     }
 
@@ -458,7 +458,7 @@ private:
     std::string m_query;
     npdm::Memory m_donor;
     std::string m_donor_text;
-    std::string m_donor_desc;
+    Donor m_donor_info;
     RowText m_row_text{};  // the selected row scrolls its long name and path
     RowText m_idle_text{}; // the other rows only clip
     s64 m_index{};
@@ -495,7 +495,7 @@ void Open(MenuBase* games) {
     // the donor: the game whose process the Hub runs in. A NUP runs in that process, so it gets the
     // donor's main.npdm and with it the donor's RM and SR.
     npdm::Memory donor{};
-    std::string donor_name;
+    Donor info;
     u64 program_id{};
     if (App::IsApplication() && R_SUCCEEDED(svcGetInfo(&program_id, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0))) {
         const u64 app_id = program_id & ~u64{0xFFF};
@@ -503,10 +503,11 @@ void Open(MenuBase* games) {
         const auto* t = title::Get(app_id);
         char id[17];
         std::snprintf(id, sizeof(id), "%016lX", app_id);
-        donor_name = t && t->lang.name[0] ? t->lang.name : id;
+        info.id = app_id;
+        info.name = t && t->lang.name[0] ? t->lang.name : id;
         log_write("[NUP] donor %016lX %s\n", app_id, npdm::Describe(donor).c_str());
     }
-    App::Push(std::make_unique<Menu>(games, std::move(games_found), donor, std::move(donor_name)));
+    App::Push(std::make_unique<Menu>(games, std::move(games_found), donor, std::move(info)));
 }
 
 } // namespace sphaira::ui::menu::nup_games

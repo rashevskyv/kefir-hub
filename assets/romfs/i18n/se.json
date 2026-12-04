@@ -2608,6 +2608,7 @@
   "Preset size cannot be represented safely.": "Förinställd storlek kan inte representeras på ett säkert sätt.",
   "Save size increase would not change size.": "Ökning av sparstorleken skulle inte ändra storleken.",
   "No save data found for this title": "Ingen spardata hittades för denna titel",
+  "No mods found for this game": "Inga moddar hittades för detta spel",
   "Extra data unreadable (0x%X)": "Extradata kan inte läsas (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Allokerad: %s · Data: %s · Journal: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Allokerad: %s · Extradata kan inte läsas (0x%X)",

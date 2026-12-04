@@ -32,7 +32,7 @@ auto TitleHex(const Game& g) -> std::string {
 auto BadgePills(const Game& g) -> std::vector<Pill> {
     std::vector<Pill> out;
     const nup_badges::Input in{g.info.has_base, g.info.has_update || g.update_beside, g.info.dlc_count,
-        static_cast<uint32_t>(g.modsets.size())};
+        static_cast<uint32_t>(g.mods.size())};
     for (auto& b : nup_badges::Make(in)) {
         out.push_back({std::move(b.text), game::GameBadgeColour(b.kind)});
     }
@@ -76,17 +76,28 @@ float DrawPillRow(NVGcontext* vg, float x, float y, float h, float font, const s
 
 void ProbeMods(Game& g) {
     fs::FsNativeSd sd;
-    for (const auto& dir : nup_launch::GameFolders(TitleHex(g), true)) {
+    const auto list = [&sd](const std::string& dir, u32 mode) {
         fs::Dir d;
         std::vector<FsDirectoryEntry> entries;
-        if (R_FAILED(sd.OpenDirectory(fs::FsPath{dir + "/modsets"}, FsDirOpenMode_ReadDirs, &d)) || R_FAILED(d.ReadAll(entries))) {
-            continue;
+        if (R_FAILED(sd.OpenDirectory(fs::FsPath{dir}, mode, &d)) || R_FAILED(d.ReadAll(entries))) {
+            return std::vector<FsDirectoryEntry>{};
         }
         d.Close();
-        for (const auto& e : entries) {
-            if (std::ranges::find(g.modsets, e.name) == g.modsets.end()) {
-                g.modsets.emplace_back(e.name);
-            }
+        return entries;
+    };
+    std::vector<std::string> seen;
+    for (const auto& home : nup_launch::GameHomes(TitleHex(g))) {
+        const auto key = nup_launch::FolderKey(home.dir);
+        if (std::ranges::find(seen, key) != seen.end()) {
+            continue;
+        }
+        seen.push_back(key);
+        // mods/: the set a launcher lays over the game when game.cfg names none; empty means no mods
+        if (!list(home.dir + "/mods", FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles).empty()) {
+            g.mods.push_back({home.launcher, "mods", home.dir + "/mods"});
+        }
+        for (const auto& e : list(home.dir + "/modsets", FsDirOpenMode_ReadDirs)) {
+            g.mods.push_back({home.launcher, e.name, home.dir + "/modsets/" + e.name});
         }
     }
 }

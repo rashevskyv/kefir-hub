@@ -1,8 +1,9 @@
 // Switch 2 NUP tab: the full-screen card of one game. Same layout as the installed games'
-// Game Details (game_details.cpp): cover with badges, two stat columns, Content / Saves tabs.
+// Game Details (game_details.cpp): cover with badges, two stat columns, Content / Mods / Saves tabs.
 
 #include "ui/menus/nup_games_internal.hpp"
 #include "ui/menus/game/game_internal.hpp"
+#include "ui/menus/game/game_save_manager.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/list.hpp"
 #include "ui/nvg_util.hpp"
@@ -22,13 +23,21 @@ namespace {
 using grid::FormatBytes;
 using namespace game; // COVER, STAT_ROW_Y, TAB_* and LIST_AREA of the installed games' card
 
-struct SaveRow {
-    std::string path;
+enum Tab : s64 { Tab_Content, Tab_Mods, Tab_Saves, Tab_Count };
+
+// a row of the Mods and Saves tabs: the program it belongs to, then two lines
+struct Row {
+    std::string program;
+    std::string title;
+    std::string detail;
+};
+
+struct DirSize {
     u64 bytes{};
     u32 files{};
 };
 
-void SumDir(fs::FsNativeSd& sd, const std::string& dir, int depth, SaveRow& out) {
+void SumDir(fs::FsNativeSd& sd, const std::string& dir, int depth, DirSize& out) {
     fs::Dir d;
     std::vector<FsDirectoryEntry> entries;
     if (depth > 6 || R_FAILED(sd.OpenDirectory(fs::FsPath{dir}, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d)) || R_FAILED(d.ReadAll(entries))) {
@@ -45,12 +54,15 @@ void SumDir(fs::FsNativeSd& sd, const std::string& dir, int depth, SaveRow& out)
     }
 }
 
-auto FormatTime(fs::FsNativeSd& sd, const std::string& path) -> std::string {
-    FsTimeStampRaw ts{};
-    if (R_FAILED(sd.GetFileTimeStampRaw(fs::FsPath{path}, &ts)) || !ts.is_valid) {
+auto Describe(const DirSize& s) -> std::string {
+    return FormatBytes(s.bytes) + " \xC2\xB7 " + std::to_string(s.files) + " " + "files"_i18n;
+}
+
+auto FormatTime(u64 posix) -> std::string {
+    if (!posix) {
         return {};
     }
-    const auto t = static_cast<time_t>(ts.modified);
+    const auto t = static_cast<time_t>(posix);
     char out[32];
     std::strftime(out, sizeof(out), "%Y-%m-%d %H:%M", std::localtime(&t));
     return out;
@@ -68,12 +80,12 @@ struct Stat {
 };
 
 struct DetailsMenu final : MenuBase {
-    DetailsMenu(const Game& g, std::string donor, std::function<void()> start)
+    DetailsMenu(const Game& g, Donor donor, std::function<void()> start)
     : MenuBase{"Game Details"_i18n, MenuFlag_None}, m_game{g}, m_donor{std::move(donor)} {
         SetActions(
             std::make_pair(Button::B, Action{"Back"_i18n, [this]() { SetPop(); }}),
-            std::make_pair(Button::L, Action{"Previous tab"_i18n, [this]() { SetTab(m_tab ^ 1); }}),
-            std::make_pair(Button::R, Action{"Next tab"_i18n, [this]() { SetTab(m_tab ^ 1); }}),
+            std::make_pair(Button::L, Action{"Previous tab"_i18n, [this]() { SetTab((m_tab + Tab_Count - 1) % Tab_Count); }}),
+            std::make_pair(Button::R, Action{"Next tab"_i18n, [this]() { SetTab((m_tab + 1) % Tab_Count); }}),
             std::make_pair(Button::A, Action{"Start with"_i18n, std::move(start)})
         );
         m_list = std::make_unique<List>(1, 4, Vec4{40, 97, 1200, 539}, Vec4{45, 382, 1190, 54}, Vec2{0, 5});
@@ -86,23 +98,68 @@ struct DetailsMenu final : MenuBase {
         fs::FsNativeSd sd;
         char id[17];
         std::snprintf(id, sizeof(id), "%016lX", m_game.info.title_id);
-        for (const bool brerun : {true, false}) {
-            for (const auto& dir : nup_launch::GameFolders(id, brerun)) {
-                if (sd.DirExists(dir + "/save")) {
-                    SaveRow row{dir + "/save"};
-                    SumDir(sd, row.path, 0, row);
-                    m_save_bytes += row.bytes;
-                    m_saves.push_back(std::move(row));
-                }
-                if (m_last_played.empty() && brerun) {
-                    m_last_played = FormatTime(sd, dir + "/log.txt");
+        u64 last_played{};
+
+        // every launcher's folder of the game: save/ and saves/<slot>/, and log.txt for the last run
+        std::vector<std::string> seen;
+        for (const auto& home : nup_launch::GameHomes(id)) {
+            const auto key = nup_launch::FolderKey(home.dir);
+            if (std::ranges::find(seen, key) != seen.end() || !sd.DirExists(home.dir)) {
+                continue;
+            }
+            seen.push_back(key);
+            std::vector<std::string> slots;
+            if (sd.DirExists(home.dir + "/save")) {
+                slots.push_back(home.dir + "/save");
+            }
+            fs::Dir d;
+            std::vector<FsDirectoryEntry> entries;
+            if (R_SUCCEEDED(sd.OpenDirectory(fs::FsPath{home.dir + "/saves"}, FsDirOpenMode_ReadDirs, &d)) && R_SUCCEEDED(d.ReadAll(entries))) {
+                d.Close();
+                for (const auto& e : entries) {
+                    slots.push_back(home.dir + "/saves/" + e.name);
                 }
             }
+            for (const auto& path : slots) {
+                DirSize size;
+                SumDir(sd, path, 0, size);
+                m_save_bytes += size.bytes;
+                m_saves.push_back({home.launcher, path, Describe(size)});
+            }
+            FsTimeStampRaw ts{};
+            if (R_SUCCEEDED(sd.GetFileTimeStampRaw(fs::FsPath{home.dir + "/log.txt"}, &ts)) && ts.is_valid) {
+                last_played = std::max<u64>(last_played, ts.modified);
+            }
+        }
+        m_last_played = FormatTime(last_played);
+
+        // the donor's own saves on the console: the game runs in the donor, so these are its saves too
+        if (m_donor.id) {
+            std::vector<game::GameSaveRow> rows;
+            u64 allocated{};
+            game::LoadGameSaves(m_donor.id, rows, allocated);
+            for (const auto& r : rows) {
+                char save_id[64];
+                std::snprintf(save_id, sizeof(save_id), ("Save ID: %016lX"_i18n).c_str(), r.info.save_data_id);
+                m_saves.push_back({m_donor.name, r.account, std::string{save_id} + " \xC2\xB7 " + FormatBytes(r.info.size)});
+            }
+            m_save_bytes += allocated;
+        }
+        std::ranges::stable_sort(m_saves, {}, &Row::program);
+
+        for (const auto& m : m_game.mods) {
+            DirSize size;
+            SumDir(sd, m.path, 0, size);
+            m_mods.push_back({m.launcher, m.name, m.path + " \xC2\xB7 " + Describe(size)});
         }
     }
 
+    auto Rows() const -> const std::vector<Row>& {
+        return m_tab == Tab_Mods ? m_mods : m_saves;
+    }
+
     auto Count() const -> size_t {
-        return m_tab ? m_saves.size() : m_game.info.parts.size();
+        return m_tab == Tab_Content ? m_game.info.parts.size() : Rows().size();
     }
 
     void SetTab(s64 tab) {
@@ -114,14 +171,14 @@ struct DetailsMenu final : MenuBase {
     void Update(Controller* controller, TouchInfo* touch) override {
         MenuBase::Update(controller, touch);
         if (touch->is_clicked && touch->in_range(TAB_BAR)) {
-            SetTab(touch->cur.x - BAR_X > TAB_W + TAB_GAP);
+            SetTab(std::clamp<s64>((touch->cur.x - BAR_X) / (TAB_W + TAB_GAP), 0, Tab_Count - 1));
             return;
         }
         m_list->OnUpdate(controller, touch, m_row, Count(), [this](bool, auto i) { m_row = i; }, this);
     }
 
-    // a bold label, then its value at one column; clipped to the column width
-    void DrawStats(NVGcontext* vg, Theme* theme, float x, const std::vector<float>& ys, float w, const std::vector<Stat>& stats) {
+    // a bold label, then its value at one column; a value wider than the column scrolls
+    void DrawStats(NVGcontext* vg, Theme* theme, float x, const std::vector<float>& ys, float w, const std::vector<Stat>& stats, size_t scroll) {
         nvgFontSize(vg, 18.f);
         float label_w = 0;
         for (const auto& s : stats) {
@@ -129,13 +186,12 @@ struct DetailsMenu final : MenuBase {
             gfx::textBounds(vg, 0, 0, b, s.label.c_str());
             label_w = std::max(label_w, b[2] - b[0]);
         }
-        nvgSave(vg);
-        nvgIntersectScissor(vg, x, ys.front() - 4.f, w, ys.back() - ys.front() + 30.f);
+        const float value_x = x + label_w + 12.f;
         for (size_t i = 0; i < stats.size(); i++) {
             gfx::drawTextBold(vg, x, ys[i], 18.f, theme->GetColour(ThemeEntryID_TEXT), stats[i].label.c_str());
-            gfx::drawText(vg, x + label_w + 12.f, ys[i], 18.f, theme->GetColour(ThemeEntryID_TEXT_INFO), (stats[i].value.empty() ? "-" : stats[i].value).c_str());
+            m_scroll[scroll + i].Draw(vg, true, value_x, ys[i], x + w - value_x, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP,
+                theme->GetColour(ThemeEntryID_TEXT_INFO), stats[i].value.empty() ? "-" : stats[i].value);
         }
-        nvgRestore(vg);
     }
 
     void Draw(NVGcontext* vg, Theme* theme) override {
@@ -148,16 +204,26 @@ struct DetailsMenu final : MenuBase {
         gfx::drawRect(vg, 30, 90, 1220, 550, theme->GetColour(ThemeEntryID_GRID), 5.f);
         gfx::drawImage(vg, COVER, g.image ?: App::GetDefaultImage(), 7.f);
         DrawTilePills(vg, COVER, g);
-        gfx::drawTextArgs(vg, 265, 105, 28.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text, "%s", g.name.c_str());
+        m_scroll[SCROLL_NAME].Draw(vg, true, 265, 105, 530, 28.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text, g.name);
         gfx::drawTextArgs(vg, 265, 140, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info, "%s", g.info.publisher.c_str());
 
         char id[17];
         std::snprintf(id, sizeof(id), "%016lX", g.info.title_id);
+        // "3 (BreRun, N Launcher)": how many mod sets, and whose folders hold them
         std::string mods;
-        for (const auto& m : g.modsets) {
-            mods += (mods.empty() ? "" : ", ") + m;
+        for (const auto& m : g.mods) {
+            if (mods.find(m.launcher) == std::string::npos) {
+                mods += (mods.empty() ? "" : ", ") + m.launcher;
+            }
         }
-        const auto fit = g.fit == nup_preview::Fit::Unknown ? std::string{} : g.fit == nup_preview::Fit::Fits ? "Fits"_i18n : "Too big"_i18n;
+        if (!mods.empty()) {
+            mods = std::to_string(g.mods.size()) + " (" + mods + ")";
+        }
+        // the donor's second line: does the game fit in it, and the donor's memory
+        std::string fit = g.fit == nup_preview::Fit::Unknown ? std::string{} : g.fit == nup_preview::Fit::Fits ? "Fits"_i18n : "Too big"_i18n;
+        if (!m_donor.memory.empty()) {
+            fit += (fit.empty() ? "" : " \xC2\xB7 ") + m_donor.memory;
+        }
         const std::vector<float> rows{STAT_ROW_Y[0], STAT_ROW_Y[1], STAT_ROW_Y[2], STAT_ROW_Y[3]};
 
         DrawStats(vg, theme, 265.f, rows, 530.f, {
@@ -165,28 +231,26 @@ struct DetailsMenu final : MenuBase {
             {"Version"_i18n, g.info.version + (g.info.has_update ? " (v" + std::to_string(g.info.update_version) + ")" : "")},
             {"Memory"_i18n, npdm::Describe(g.info.memory)},
             {"Mods"_i18n, mods.empty() ? "None"_i18n : mods},
-        });
+        }, SCROLL_LEFT);
         DrawStats(vg, theme, 810.f, {112.f, 142.f}, 425.f, {
-            {"Last played"_i18n, m_last_played},
-            {"Donor"_i18n, fit.empty() ? m_donor : fit + " \xC2\xB7 " + m_donor},
-        });
+            {"Donor"_i18n, m_donor.name},
+            {"", fit},
+        }, SCROLL_DONOR);
+        // the components' count is on the Content tab
         DrawStats(vg, theme, 810.f, rows, 425.f, {
-            {"Components"_i18n, std::to_string(g.info.parts.size())},
+            {"Last played"_i18n, m_last_played},
             {"Size"_i18n, FormatBytes(g.size) + (g.parts > 1 ? " (" + std::to_string(g.parts) + " " + "files"_i18n + ")" : "")},
             {"Saves"_i18n, std::to_string(m_saves.size()) + " (" + FormatBytes(m_save_bytes) + ")"},
             {"Update"_i18n, g.info.has_update ? "v" + std::to_string(g.info.update_version) : g.update_beside ? "Found"_i18n : "None"_i18n},
-        });
-        nvgSave(vg);
-        nvgIntersectScissor(vg, 265, 280, 970, 24);
-        gfx::drawText(vg, 265, 289, 14.f, info, g.path.c_str());
-        nvgRestore(vg);
+        }, SCROLL_RIGHT);
+        m_scroll[SCROLL_PATH].Draw(vg, true, 265, 289, 970, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info, g.path);
 
         // the tab bar and the panel, as in the installed games' card
         const float body_top = TAB_TOP + TAB_H;
         const auto surface = theme->GetColour(ThemeEntryID_POPUP);
         gfx::drawRectVarying(vg, LIST_AREA, surface, 0.f, 0.f, 8.f, 8.f);
-        const std::array<std::string, 2> names{"Content"_i18n, "Saves"_i18n};
-        const std::array<size_t, 2> counts{g.info.parts.size(), m_saves.size()};
+        const std::array<std::string, Tab_Count> names{"Content"_i18n, "Mods"_i18n, "Saves"_i18n};
+        const std::array<size_t, Tab_Count> counts{g.info.parts.size(), m_mods.size(), m_saves.size()};
         for (size_t i = 0; i < names.size(); i++) {
             const bool selected = static_cast<s64>(i) == m_tab;
             const float x = BAR_X + i * (TAB_W + TAB_GAP);
@@ -205,7 +269,8 @@ struct DetailsMenu final : MenuBase {
         }
 
         if (!Count()) {
-            const auto empty = m_tab ? "No save data found for this title"_i18n : "No installed components"_i18n;
+            const auto empty = m_tab == Tab_Saves ? "No save data found for this title"_i18n
+                : m_tab == Tab_Mods ? "No mods found for this game"_i18n : "No installed components"_i18n;
             gfx::drawText(vg, 640, 475, 22.f, info, empty.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             return;
         }
@@ -214,14 +279,15 @@ struct DetailsMenu final : MenuBase {
             const bool selected = index == m_row;
             const auto primary = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
             const auto secondary = theme->GetColour(ThemeEntryID_TEXT_INFO);
+            const auto tag_col = theme->GetColour(ThemeEntryID_HIGHLIGHT_1);
             if (selected) {
                 gfx::drawRectOutline(vg, theme, 4.f, v, 4.f);
             } else {
                 gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_BACKGROUND), 4.f);
             }
-            if (!m_tab) {
+            if (m_tab == Tab_Content) {
                 const auto& p = m_game.info.parts[index];
-                gfx::drawTextBold(vg, v.x + 15, v.y + 7, 18.f, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), "[NUP]");
+                gfx::drawTextBold(vg, v.x + 15, v.y + 7, 18.f, tag_col, "[NUP]");
                 gfx::drawTextArgs(vg, v.x + 105, v.y + 6, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary, "%s", KindName(p.kind));
                 if (p.kind == 0 && !m_game.info.version.empty()) {
                     gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "%s (v%u)", m_game.info.version.c_str(), p.version);
@@ -229,29 +295,42 @@ struct DetailsMenu final : MenuBase {
                     gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "v%u", p.version);
                 }
                 gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "Title ID  %016lX", p.id);
-            } else {
-                const auto& s = m_saves[index];
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary, "%s", s.path.c_str());
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "%s \xC2\xB7 %u %s",
-                    FormatBytes(s.bytes).c_str(), s.files, "files"_i18n.c_str());
+                return;
             }
+            // "[N Launcher] name" over the path or the save's details; the program groups the rows
+            const auto& r = Rows()[index];
+            const auto tag = "[" + r.program + "]";
+            float b[4]{};
+            nvgFontSize(vg, 18.f);
+            gfx::textBounds(vg, 0, 0, b, tag.c_str());
+            nvgSave(vg);
+            nvgIntersectScissor(vg, v.x, v.y, v.w - 10.f, v.h);
+            gfx::drawTextBold(vg, v.x + 15, v.y + 7, 18.f, tag_col, tag.c_str());
+            gfx::drawTextArgs(vg, v.x + 15 + (b[2] - b[0]) + 12.f, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary, "%s", r.title.c_str());
+            gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "%s", r.detail.c_str());
+            nvgRestore(vg);
         });
     }
 
+    // the scrolling values: the name, the path, and the three stat blocks
+    enum { SCROLL_NAME, SCROLL_PATH, SCROLL_LEFT, SCROLL_DONOR = SCROLL_LEFT + 4, SCROLL_RIGHT = SCROLL_DONOR + 2, SCROLL_COUNT = SCROLL_RIGHT + 4 };
+
     Game m_game;
-    std::string m_donor;
+    Donor m_donor;
     std::unique_ptr<List> m_list;
-    std::vector<SaveRow> m_saves;
+    std::vector<Row> m_mods;
+    std::vector<Row> m_saves;
     u64 m_save_bytes{};
     std::string m_last_played;
+    std::array<ScrollingText, SCROLL_COUNT> m_scroll{};
     s64 m_tab{};
     s64 m_row{};
 };
 
 } // namespace
 
-void ShowInfo(const Game& g, const std::string& donor_text, std::function<void()> start) {
-    App::Push(std::make_unique<DetailsMenu>(g, donor_text, std::move(start)));
+void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start) {
+    App::Push(std::make_unique<DetailsMenu>(g, donor, std::move(start)));
 }
 
 } // namespace sphaira::ui::menu::nup_games

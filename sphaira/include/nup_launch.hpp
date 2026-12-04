@@ -26,25 +26,37 @@ inline constexpr const char* BRERUN_PATHS[]{
 };
 inline constexpr const char* BRERUN_RELEASE_API = "https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest";
 
-// BreRun keeps one folder per game, "<its folder>/nup-<title id>/": saves in save/, mod sets in
-// modsets/<name>/romfs/, a log.txt per run. The id's case is not documented, so both are tried.
-// N Launcher keeps "/switch/n-launcher/<id>/save/". `tid` is the 16 hex digits, upper case.
-inline std::vector<std::string> GameFolders(std::string_view tid, bool brerun) {
+// Every launcher keeps one folder per game, with the same layout (nx2-flow's loader, game.c):
+// mods/ (the default mod set), modsets/<name>/ (the other sets), save/ and saves/<slot>/, log.txt.
+// BreRun: "<its folder>/nup-<id>"; N Launcher: "/switch/n-launcher/<id>"; NX2 Flow: "/nx2-flow/<id>".
+// `tid` is the 16 hex digits, upper case. Both cases of the id are listed (the launchers differ), so
+// the same folder can come twice: the SD is case-insensitive, compare paths with FolderKey.
+struct GameHome {
+    const char* launcher;
+    std::string dir;
+};
+
+inline std::vector<GameHome> GameHomes(std::string_view tid) {
     std::string lower{tid};
     for (auto& c : lower) c = (c >= 'A' && c <= 'F') ? char(c - 'A' + 'a') : c;
-    std::vector<std::string> out;
+    std::vector<GameHome> out;
     for (const auto& id : {std::string{tid}, lower}) {
-        if (brerun) {
-            for (const auto* base : BRERUN_PATHS) {
-                std::string dir{base};
-                dir.resize(dir.find_last_of('/'));
-                out.push_back(dir + "/nup-" + id);
-            }
-        } else {
-            out.push_back("/switch/n-launcher/" + id);
+        for (const auto* base : BRERUN_PATHS) {
+            std::string dir{base};
+            dir.resize(dir.find_last_of('/'));
+            out.push_back({"BreRun", dir + "/nup-" + id});
         }
+        out.push_back({"N Launcher", "/switch/n-launcher/" + id});
+        out.push_back({"NX2 Flow", "/nx2-flow/" + id});
         if (id == lower) break;
     }
+    return out;
+}
+
+// a path as the case-insensitive SD sees it
+inline std::string FolderKey(std::string_view path) {
+    std::string out{path};
+    for (auto& c : out) c = (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c;
     return out;
 }
 

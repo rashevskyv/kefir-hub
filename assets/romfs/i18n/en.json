@@ -2596,6 +2596,7 @@
   "Preset size cannot be represented safely.": "Preset size cannot be represented safely.",
   "Save size increase would not change size.": "Save size increase would not change size.",
   "No save data found for this title": "No save data found for this title",
+  "No mods found for this game": "No mods found for this game",
   "Extra data unreadable (0x%X)": "Extra data unreadable (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Allocated: %s · Data: %s · Journal: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Allocated: %s · Extra data unreadable (0x%X)",

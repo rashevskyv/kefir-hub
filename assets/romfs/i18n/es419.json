@@ -2750,6 +2750,7 @@
   "installed: %s": "instalado: %s",
   "not enough free space": "espacio libre insuficiente",
   "No save data found for this title": "No se encontraron datos de guardado para este título",
+  "No mods found for this game": "No se encontraron mods para este juego",
   "Extra data unreadable (0x%X)": "Datos adicionales ilegibles (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Asignado: %s · Datos: %s · Diario: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Asignado: %s · Datos adicionales ilegibles (0x%X)",

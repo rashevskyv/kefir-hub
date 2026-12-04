@@ -21,7 +21,12 @@ struct Game {
     int image{};
     bool icon_tried{};
     bool update_beside{};               // another NUP of the same game holds an update
-    std::vector<std::string> modsets;   // BreRun mod sets of the game
+    struct Mod {
+        std::string launcher;           // the launcher whose folder holds it
+        std::string name;               // "mods" (the default set) or the folder under modsets/
+        std::string path;
+    };
+    std::vector<Mod> mods;              // the mod sets of every launcher's folder of the game
     u32 parts{1};                       // the file and the later parts of a split dump
 };
 
@@ -42,7 +47,14 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
 // pills on a tile's icon: Base / DLC / Update / LayeredFS on top, RM / SR under them
 void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g);
 
+// the game the Hub runs inside; id 0 when the Hub is not an application
+struct Donor {
+    u64 id{};
+    std::string name;
+    std::string memory; // "RM 3072 MiB · SR 512 MiB"
+};
+
 // the full-screen card of a game, laid out like the installed games' Game Details; A runs `start`
-void ShowInfo(const Game& g, const std::string& donor_text, std::function<void()> start);
+void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start);
 
 } // namespace sphaira::ui::menu::nup_games

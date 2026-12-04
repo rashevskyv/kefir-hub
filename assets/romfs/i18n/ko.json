@@ -2560,6 +2560,7 @@
   "Preset size cannot be represented safely.": "프리셋 크기를 안전하게 표현할 수 없습니다.",
   "Save size increase would not change size.": "세이브 용량을 늘려도 크기가 변경되지 않습니다.",
   "No save data found for this title": "이 타이틀에 대한 세이브 데이터를 찾을 수 없습니다.",
+  "No mods found for this game": "이 게임의 모드를 찾을 수 없습니다.",
   "Extra data unreadable (0x%X)": "추가 데이터를 읽을 수 없습니다 (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "할당됨: %s · 데이터: %s · 저널: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "할당됨: %s · 추가 데이터를 읽을 수 없음 (0x%X)",

@@ -2705,6 +2705,7 @@
   "Preset size cannot be represented safely.": "Iš anksto nustatyto dydžio negalima saugiai pavaizduoti.",
   "Save size increase would not change size.": "Išsaugojimo dydžio padidinimas nepakeistų dydžio.",
   "No save data found for this title": "Nerasta išsaugojimo duomenų šiam pavadinimui",
+  "No mods found for this game": "Šiam žaidimui modifikacijų nerasta",
   "Extra data unreadable (0x%X)": "Papildomi duomenys neperskaitomi (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Skirta: %s · Duomenys: %s · Žurnalas: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Skirta: %s · Papildomi duomenys neperskaitomi (0x%X)",

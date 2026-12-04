@@ -2607,6 +2607,7 @@
   "Preset size cannot be represented safely.": "Eelseadistatud suurust ei saa ohutult esitada.",
   "Save size increase would not change size.": "Salvestusmahu suurendamine ei muuda suurust.",
   "No save data found for this title": "Selle pealkirja jaoks salvestusandmeid ei leitud",
+  "No mods found for this game": "Selle mängu jaoks mod'e ei leitud",
   "Extra data unreadable (0x%X)": "Lisandandmed on loetamatud (0x%X)",
   "Allocated: %s · Data: %s · Journal: %s": "Eraldatud: %s · Andmed: %s · Žurnaal: %s",
   "Allocated: %s · Extra data unreadable (0x%X)": "Eraldatud: %s · Lisandandmed on loetamatud (0x%X)",
