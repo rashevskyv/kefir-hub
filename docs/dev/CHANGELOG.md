@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.516 — no "NSZ will not install" warnings in Applet Mode
+NSZ/XCZ install in Applet Mode since v0.14.501 (verified on Switch 1 by the user). Removed the MTP connect notification, the USB waiting-screen warning card (and WaitingWarningY with its test cases) and the network/USB pre-install box (Cancel / Skip them / Try anyway); 5 strings removed from all languages; docs EN+UK no longer say NSZ fails in Applet Mode.
+host tests: pass (quick + i18n contract) | nro: built (Switch 1 + Switch 2) | switch: NSZ in Applet Mode verified; the removed warnings not checked
+
 ## v0.14.515 — install header: destination drive in yellow, no alternating line
 Install screen: the destination drive in the header is yellow (label and free / total), the free value follows the polled data, no more free/written alternation; row 3 is one cell "Written: X / size". Docs EN+UK updated. host tests: quick pass (full run fails on the earlier EN/UK i18n key parity, 4472 vs 4475), nro: built, switch: pending.
 

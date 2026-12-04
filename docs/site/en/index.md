@@ -16,8 +16,7 @@ It looks for itself at `/switch/kefir-hub/kefir-hub.nro` and `/switch/kefir-hub.
 
 The way you start it matters:
 
-- **From the Album (applet mode).** Kefir Hub gets little memory. Large compressed games (NSZ) are unlikely to
-  install, and the web server is slower.
+- **From the Album (applet mode).** Kefir Hub gets less memory. Games, NSZ included, install, but the web server is slower.
 - **From a game with R held (title mode), or from a HOME Menu icon.** Kefir Hub gets the full memory.
   Use this mode for installing games.
 

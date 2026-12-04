@@ -100,5 +100,3 @@ With USB 3.0 turned on, the badge also shows if the cable or port only gives a U
 **The PC app is in stream mode.** The console shows [[USB session failed]] and asks you to turn stream mode off. Turn it off in the PC app and open [[PC Install (USB)]] again.
 
 **The cable comes loose during an install.** The log shows that the connection was lost and the console tries to reconnect and retry the package. If it cannot, the session ends and the remaining packages are skipped. Check the cable and the port, then start again.
-
-**A warning about Applet Mode on the waiting screen.** In Applet Mode memory is limited and NSZ packages are unlikely to install. Start Kefir Hub in Title Mode (see [Supported files](index.md#formats)).

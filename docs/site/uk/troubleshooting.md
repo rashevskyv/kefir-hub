@@ -54,10 +54,6 @@
 
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.
 
-*[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*
-Kefir Hub запущено з Альбому, і йому бракує пам'яті. Запускайте його з іконки на HOME Menu. Щоб створити
-іконку, відкрийте [[Tools]], натисніть **+** ([[Install & Share]]) і виберіть [[Install Title Mode forwarder]]. Див. [Початок роботи](getting-started.md).
-
 *[[Install failed: another installation is in progress.]]* Одночасно працює лише одне встановлення. Дочекайтеся, поки поточне завершиться.
 
 *[[There is not enough free space on the selected storage.]]* Звільніть місце або виберіть інше

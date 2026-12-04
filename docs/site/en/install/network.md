@@ -19,8 +19,6 @@ Ownfoil installs show the ban warning on sysMMC before the install starts. Brows
   IP address, for example `MyWiFi · 192.168.1.5`. Without a connection it shows [[No Internet]].
 - Use the same network on both devices. A guest Wi-Fi usually keeps devices apart, so the PC cannot reach the
   console.
-- Start Kefir Hub in Title Mode if you can. In Applet Mode memory is limited and NSZ files are unlikely to install
-  (see [Supported files](index.md#formats)).
 - Where each game goes (microSD card or system memory) is set by [[Install location]]. See
   [Where games go](index.md#location).
 
@@ -233,8 +231,6 @@ because the PC went to sleep or the connection dropped. Start the copy again.
 
 **A game file copied over FTP did not install.** It was copied into a subfolder, so it was saved as a file. Copy it
 into `install`.
-
-**NSZ files fail.** Start Kefir Hub in Title Mode (see [Supported files](index.md#formats)).
 
 **Ownfoil shows [[Network access required]].** The console is not connected to a network.
 

@@ -40,7 +40,7 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 - **NSP** і **NSZ** (NSZ — стиснений NSP).
 - **XCI** і **XCZ** (XCZ — стиснений XCI).
 
-Стиснені файли розпаковуються під час встановлення, тому потребують більше пам'яті. У режимі аплету пам'яті мало, і пакети NSZ навряд чи встановляться. Запускайте Kefir Hub у режимі тайтлу: утримуйте **R**, запускаючи встановлену гру, доки не відкриється hbmenu, або скористайтеся іконкою Kefir Hub у HOME-меню (див. [Початок роботи](../getting-started.md)).
+Стиснені файли розпаковуються під час встановлення. Вони встановлюються і в режимі аплету.
 
 ## Куди встановлюються ігри {#location}
 
@@ -148,7 +148,6 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 - the only update of a game that is older than the console's is asked about instead of skipped
 -->
 
-**Файли NSZ не встановлюються в режимі аплету.** Запустіть Kefir Hub у режимі тайтлу.
 
 <!-- draft
 - an install fails with the error "Your keys are missing or outdated" when the console keys in /switch/prod.keys are missing, wrong or older than the game needs; nothing is installed

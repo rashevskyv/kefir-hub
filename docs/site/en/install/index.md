@@ -34,7 +34,7 @@ The microSD and USB methods open the same install queue: every package is checke
 - **NSP** and **NSZ** (NSZ is a compressed NSP).
 - **XCI** and **XCZ** (XCZ is a compressed XCI).
 
-Compressed files are unpacked during the install, so they need more memory. In Applet Mode memory is limited and NSZ packages are unlikely to install. Start Kefir Hub in Title Mode instead: hold **R** while you launch an installed game until hbmenu opens, or use the Kefir Hub icon on the HOME Menu (see [Getting started](../getting-started.md)).
+Compressed files are unpacked during the install. They install in Applet Mode too.
 
 ## Where games go {#location}
 
@@ -137,8 +137,6 @@ After an install from any source that leaves an update or DLC without its base g
 - with [[Several updates of one game]] = [[Newest]] an older update is also skipped when the queue has a newer update of that game ("a newer update is in the queue") or when the console has a newer one and the queue had several updates
 - the only update of a game that is older than the console's is asked about instead of skipped
 -->
-
-**NSZ files fail in Applet Mode.** Start Kefir Hub in Title Mode.
 
 <!-- draft
 - an install fails with the error "Your keys are missing or outdated" when the console keys in /switch/prod.keys are missing, wrong or older than the game needs; nothing is installed
