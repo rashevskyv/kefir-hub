@@ -198,6 +198,39 @@ void userAppInit(void) {
     appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
 }
 
+// Linked with -Wl,--wrap=tmemClose (sphaira/CMakeLists.txt). libnx's tmemClose frees the backing
+// block right after closing our handle, but the server (bsdsocket for the socket buffers) can still
+// hold the pages for a moment; free() then writes into a locked page. Crash 2026-12-04: Data Abort
+// in _free_r <- tmemClose <- _bsdCleanup <- socketExit, after sotn.nro had left its bsd client open
+// in the shared hbloader process; bsdsocket went fatal right after. Wait for the pages instead,
+// and leak the block if they do not come back (the heap is dropped when the .nro exits anyway).
+void __libnx_free(void* p);
+Result __real_tmemClose(TransferMemory* t);
+Result __wrap_tmemClose(TransferMemory* t) {
+    if (!t->src_addr || t->map_addr) {
+        return __real_tmemClose(t);
+    }
+
+    const Result rc = tmemCloseHandle(t);
+    MemoryInfo info{};
+    u32 page_info = 0;
+    for (int i = 0; i < 1000; i++) { // up to 1 s
+        if (R_FAILED(svcQueryMemory(&info, &page_info, (u64)t->src_addr))) {
+            break;
+        }
+        if ((info.perm & Perm_Rw) == Perm_Rw) {
+            __libnx_free(t->src_addr);
+            t->src_addr = nullptr;
+            return rc;
+        }
+        svcSleepThread(1'000'000);
+    }
+
+    log_write_error("[SHUTDOWN] tmem %p (0x%zX) still held by the server: not freed", t->src_addr, t->size);
+    t->src_addr = nullptr;
+    return rc;
+}
+
 void userAppExit(void) {
     log_write_error("[SHUTDOWN] begin userAppExit");
     sphaira::TimeStamp ts;

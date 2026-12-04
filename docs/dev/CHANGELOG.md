@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.522 — Hub exit no longer crashes when bsdsocket still holds the socket buffer
+Crash 2026-12-04 (0.14.516, Switch 1): Data Abort in free() <- tmemClose <- socketExit on Hub exit; bsdsocket fatal 2162-0002 1 s later. sotn.nro (tile editor, port 8080) had left its bsd client and 3 threads in the shared hbloader process, so the Hub ran 2.5 h with ENOBUFS (FTP reset every connection), and at exit bsdsocket had not released the 64 MiB buffer before libnx freed it. tmemClose is now wrapped: it waits up to 1 s for the pages to return to RW, else leaks the block.
+host tests: pass (--quick; full run.sh fails only on the archive.org http fixture and 6 doc labels), nro: built (Switch 1 + Switch 2), switch: pending (run sotn with the editor, back to Hub, exit Hub: no crash; errors.txt may show "still held by the server").
+
 ## v0.14.521 — Hub screen no longer freezes when nifm stops answering
 0.14.508 froze for 8 h after a wake (2026-12-04): nifm answered once in 3-60 min and the status header asked it every second from the UI thread. A background thread now polls nifm (IP, Wi-Fi, SSID); the header and IsConnectedCached read its copy.
 host tests: pass, nro: not built, switch: pending (sleep/wake with Hub open: header updates, menu responds).

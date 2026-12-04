@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.521)
+set(sphaira_VERSION 0.14.522)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -468,6 +468,9 @@ target_compile_definitions(sphaira PRIVATE
     -DENABLE_NETWORK_INSTALL=$<BOOL:${ENABLE_NETWORK_INSTALL}>
     -DBUILD_SMB2
 )
+
+# waits for the server to release transfer memory before free() (main.cpp, crash 2026-12-04).
+target_link_options(sphaira PRIVATE -Wl,--wrap=tmemClose)
 
 option(DOCS_DEMO "docs screenshot build" OFF)
 target_compile_definitions(sphaira PRIVATE DOCS_DEMO=$<BOOL:${DOCS_DEMO}>)
