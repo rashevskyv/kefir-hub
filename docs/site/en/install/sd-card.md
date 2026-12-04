@@ -75,7 +75,7 @@ For files on a network share the install size is not checked in advance; the que
 
 ## Watch the progress {#progress}
 
-While the queue runs, three rows of text show the progress. Row 1 shows the [[Package]] number, [[Overall]] progress and how many packages are [[Installed]] and [[Failed]]. Row 2 shows the [[Average speed]] and the time [[Remaining]] (for this game / for the whole queue). Row 3 shows the game name on the left, and on the right how much of it is [[Written]] and its [[Package size]]. Below are two bars (this game, the whole queue), a speed graph and a log of every step. In the header, EmuNAND and microSD always show free / total space.
+While the queue runs, three rows of text show the progress. Row 1 shows the [[Package]] number, [[Overall]] progress and how many packages are [[Installed]] and [[Failed]]. Row 2 shows the [[Average speed]] and the time [[Remaining]] (for this game / for the whole queue). Row 3 shows the game name on the left, and on the right how much of it is [[Written]] of its size, for example `500 MB / 15 GB`. Below are two bars (this game, the whole queue), a speed graph and a log of every step. In the header, EmuNAND and microSD show free / total space. The drive the game goes to is yellow: its free space goes down while the game is written, and a yellow part of its bar shows the space the game still needs.
 
 <!-- shot: install-sd-card-queue-progress | Queue installing package 2 of 4, progress bar, speed graph and log -->
 

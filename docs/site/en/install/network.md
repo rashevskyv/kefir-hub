@@ -107,7 +107,7 @@ time left. It shows:
 
 - Row 1: [[Mode]] `FTP`, how many files are [[Installed]] and [[Failed]].
 - Row 2: [[Average speed]].
-- Row 3: the game name, how much of it is [[Written]], and [[Package size]] as `--`.
+- Row 3: the game name, and how much of it is [[Written]]; the size after the slash shows `--`.
 
 Shrunk to a badge with **R3**, it shows `--` instead of a percent. When the FTP program has nothing more to send,
 the screen changes to [[Session summary]] (see [When the queue finishes](sd-card.md#summary)).

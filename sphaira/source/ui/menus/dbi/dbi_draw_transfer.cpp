@@ -126,10 +126,11 @@ void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
             gfx::textBounds(vg, 0, 0, b, s.c_str());
             return b[2] - b[0];
         };
-        const float value_w = text_w("000.00 WW");
+        // "Written: 500 MB / 15 GB": what is on the drive of the package's size, one cell.
+        const float value_w = text_w("000.00 WW / 000.00 WW");
         const std::pair<std::string, std::string> cells[] = {
-            {"Written"_i18n + ":", utils::formatSizeStorage(pkg_written)},
-            {"Package size"_i18n + ":", pkg_size > 0 ? utils::formatSizeStorage(pkg_size) : std::string{"--"}},
+            {"Written"_i18n + ":", utils::formatSizeStorage(pkg_written) + " / "
+                + (pkg_size > 0 ? utils::formatSizeStorage(pkg_size) : std::string{"--"})},
         };
         float block_w = CELL_GAP * (std::size(cells) - 1);
         for (const auto& [label, value] : cells) {

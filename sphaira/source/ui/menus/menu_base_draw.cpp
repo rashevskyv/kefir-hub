@@ -299,38 +299,15 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             // Normally show free / total. Games replace it with the exact size of the
             // focused title or the sum of the current multi-selection.
             const auto value = storage_value_of(free_bytes, total_bytes, highlight_bytes, focus_bytes);
-            const auto text_col = theme->GetColour(m_storage_highlight_active && highlight_bytes && !m_storage_install_progress
-                ? ThemeEntryID_HIGHLIGHT_1 : ThemeEntryID_TEXT_INFO);
+            // the destination drive of an active install: label and "free / total" in the yellow of its segment;
+            // the free space follows the polled data, so it shrinks as the package is written.
+            const auto text_col = (highlight_bytes && m_storage_install_progress) ? nvgRGBA(255, 200, 60, 255)
+                : theme->GetColour(m_storage_highlight_active && highlight_bytes ? ThemeEntryID_HIGHLIGHT_1 : ThemeEntryID_TEXT_INFO);
 
             nvgFontSize(vg, storage_font);
             gfx::drawTextArgs(vg, label_x + label_col_w * 0.5f, y, storage_font,
                 NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM, text_col, "%s", label);
 
-            if (highlight_bytes && m_storage_install_progress) {
-                // the destination drive of an active install: "free / total" and the package's
-                // "written / size" take turns. The old line slides down out of the row, the new one
-                // slides in from above (2.2 s each, 0.3 s to move).
-                const auto progress = utils::formatSizeStorage(focus_bytes) + " / " + utils::formatSizeStorage(highlight_bytes);
-                const u64 ms = armTicksToNs(armGetSystemTick()) / 1000000;
-                const u64 phase = ms % 5000;
-                const bool second_half = phase >= 2500;
-                const float slide = std::clamp((static_cast<float>(phase % 2500) - 2200.f) / 300.f, 0.f, 1.f);
-                const float row_h = storage_font * 1.3f;
-                const auto& now_text = second_half ? progress : value;
-                const auto& next_text = second_half ? value : progress;
-                const auto now_col = second_half ? nvgRGBA(255, 200, 60, 255) : text_col;
-                const auto next_col = second_half ? text_col : nvgRGBA(255, 200, 60, 255);
-                nvgSave(vg);
-                nvgScissor(vg, value_x, y - row_h, value_col_w, row_h + 2.f);
-                gfx::drawTextArgs(vg, value_x, y + row_h * slide, storage_font, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, now_col,
-                    "%s", now_text.c_str());
-                if (slide > 0.f) {
-                    gfx::drawTextArgs(vg, value_x, y - row_h * (1.f - slide), storage_font, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, next_col,
-                        "%s", next_text.c_str());
-                }
-                nvgRestore(vg);
-                return;
-            }
             gfx::drawTextArgs(vg, value_x, y, storage_font, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, text_col,
                 "%s", value.c_str());
         };
