@@ -323,6 +323,11 @@ address. Start [[Web Server]] again and use the new address.
 **The FTP program cannot connect.** Check that [[FTP]] is on, that you use the console's current IP address and the
 port from [[FTP settings]] (`5000` by default), and that both devices are on the same network.
 
+<!-- draft
+- If an earlier homebrew app leaves the console's socket buffers in use, the FTP port stays closed while the Hub retries. The network log records the first failure in each outage.
+- If the web server is reachable by IP but kefir.local is missing, use the IP shown by the Hub. The name can recover when socket buffers become available.
+-->
+
 **The FTP login is refused.** [[Anonymous (no login)]] is off. Use the [[Username]] and [[Password]] from
 [[FTP settings]], or turn [[Anonymous (no login)]] on.
 

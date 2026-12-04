@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.526 — recover network listeners after socket buffer exhaustion
+nxlink, FTP, HTTP and mDNS log the first failure and retry at intervals. FTP reserves a spare socket before opening the port and closes its listener on socket resource errors. Shutdown frees the transfer buffer only when its full range is writable and no longer borrowed.
+host tests: pass (--quick), nro: built (ReleaseWithInstall, Switch 1), switch: pending. Start Hub after an NRO that leaves BSD sockets open. Check log.txt for one warning per service and outage. Check that FTP refuses unavailable connections without repeatedly accepting and resetting them, that FTP, HTTP and mDNS recover when sockets are available, and that Hub exits without crashing.
+
 ## v0.14.525 — the console does not sleep while MTP, FTP or HTTP moves files
 Report: the console fell asleep during a copy. ProgressBox jobs (file browser copy/extract/delete, installs) already held auto sleep off; FTP, MTP without its box and the background web server did not. Each data chunk or file command now stamps NoteFileActivity(); the main loop keeps auto sleep and screen dimming off until 60 s after the last stamp, whatever the system sleep setting ("[power] file activity ..." in the log).
 host tests: pass (--quick), nro: not built, switch: pending (FTP, MTP and browser upload/download longer than the sleep timeout, Hub in front: no sleep; ~1 min after the end the normal sleep comes back). With the Hub in the background (HOME) the hold likely does not apply: not checked.

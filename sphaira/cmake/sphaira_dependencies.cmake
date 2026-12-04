@@ -246,6 +246,13 @@ set(FTPSRV_LIB_CUSTOM_DEFINES
 )
 
 add_subdirectory(${ftpsrv_SOURCE_DIR} binary_dir)
+# Keep BSD error reporting local to the FTP library's calls.
+target_compile_definitions(ftpsrv PRIVATE
+    bsdSocket=HubFtpBsdSocket
+    bsdAccept=HubFtpBsdAccept
+    bsdGetSockName=HubFtpBsdGetSockName
+    bsdSend=HubFtpBsdSend
+)
 
 add_library(ftpsrv_helper
     ${ftpsrv_SOURCE_DIR}/src/platform/nx/vfs_nx.c

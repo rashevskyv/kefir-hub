@@ -67,6 +67,12 @@ std::atomic<u16> g_share_port{};
 // StartShareServer() and WebShareStop() run on different threads (main / the server's
 // ProgressBox worker): a restart must not touch g_share_threads while a stop still joins them.
 Mutex g_share_lifecycle_mutex{};
+bool g_share_start_failed{};
+std::atomic_bool g_share_probe_failed{};
+std::atomic_bool g_share_probe_requested{};
+TimeStamp g_share_probe_retry{};
+
+auto TestShareServerLoopback(u16 port) -> bool;
 // the ip the listener was bound under, and the applet-hook resume counter it
 // was last checked against. see TickShareNetwork().
 std::atomic<u32> g_share_ip{};
@@ -94,10 +100,8 @@ void TuneShareSocket(Socket sock) {
     setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay));
 }
 
-auto CreateShareListener(u16 port) -> Socket {
-    const auto sock = socket(AF_INET, SOCK_STREAM, 0);
+auto CreateShareListener(Socket sock, u16 port) -> Socket {
     if (sock < 0) {
-        log_write("[WEB] socket() failed for port %u: %d %s\n", port, errno, std::strerror(errno));
         return -1;
     }
 
@@ -113,15 +117,10 @@ auto CreateShareListener(u16 port) -> Socket {
     addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons(port);
 
-    if (bind(sock, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) < 0) {
-        log_write("[WEB] bind() failed for port %u: %d %s\n", port, errno, std::strerror(errno));
+    if (bind(sock, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) < 0 || listen(sock, 4) < 0) {
+        const int error = errno;
         close(sock);
-        return -1;
-    }
-
-    if (listen(sock, 4) < 0) {
-        log_write("[WEB] listen() failed for port %u: %d %s\n", port, errno, std::strerror(errno));
-        close(sock);
+        errno = error;
         return -1;
     }
 
@@ -129,9 +128,8 @@ auto CreateShareListener(u16 port) -> Socket {
     return sock;
 }
 
-// Called once a second from the server's progress box -- the one thread that
-// owns the server's lifetime -- so it needs no locking of its own. Returns
-// false when the server should be stopped.
+// The background tick and the progress box can both check the network.
+// Serialize listener changes and mDNS start/stop with the server lifecycle.
 //
 // A sleep takes the network interface down with it: the listening socket
 // survives the wake as a valid fd that is no longer attached to anything, so
@@ -143,7 +141,8 @@ TimeStamp g_share_net_ts{};
 std::atomic<unsigned> g_share_offline{};
 
 auto TickShareNetwork() -> bool {
-    if (g_share_net_ts.GetMs() < 1000) {
+    SCOPED_MUTEX(&g_share_lifecycle_mutex);
+    if (!g_share_running || g_share_net_ts.GetMs() < 1000) {
         return true;
     }
     g_share_net_ts.Update();
@@ -172,6 +171,11 @@ auto TickShareNetwork() -> bool {
 
     const auto gen = net::ResumeGeneration();
     if (gen == g_share_resume_gen) {
+        if (g_share_thread_count > 1 && g_share_probe_failed && g_share_probe_retry.GetMs() >= 5000) {
+            g_share_probe_retry.Update();
+            g_share_probe_requested = true;
+        }
+        StartMdnsResponder(ip);
         return true;
     }
     g_share_resume_gen = gen;
@@ -183,23 +187,31 @@ auto TickShareNetwork() -> bool {
     }
 
     // same port, so the url and qr code already on screen stay valid.
-    const auto sock = CreateShareListener(g_share_port);
+    const auto sock = CreateShareListener(socket(AF_INET, SOCK_STREAM, 0), g_share_port);
     if (sock < 0) {
-        log_write("[WEB] rebind failed on port %u, stopping server\n", g_share_port.load());
+        const int error = errno;
+        log_write("[WEB] rebind failed on port %u: %d %s\n", g_share_port.load(), error, std::strerror(error));
+        g_share_start_failed = true;
         return false;
     }
 
     g_share_socket = sock;
     log_write("[WEB] listener rebound on port %u after resume\n", g_share_port.load());
-    StartMdnsResponder(g_share_ip);
+    StopMdnsResponder();
+    StartMdnsResponder(ip);
     return true;
 }
 
 // Multiple instances of this run concurrently (see SHARE_WORKER_COUNT), each
 // accept()-ing on the shared listening socket, so one client's long-running
 // request (e.g. install) doesn't block other clients (e.g. a status poll).
-void ShareThreadFunc(void*) {
+void ShareThreadFunc(void* retry_worker) {
     while (g_share_running) {
+        // A different worker must be free to answer this loopback request.
+        if (retry_worker && g_share_probe_requested.exchange(false) && g_share_probe_failed) {
+            g_share_self_test = TestShareServerLoopback(g_share_port);
+        }
+
         sockaddr_in remote{};
         socklen_t remote_len = sizeof(remote);
         const auto client = accept(g_share_socket, reinterpret_cast<sockaddr*>(&remote), &remote_len);
@@ -221,9 +233,13 @@ void ShareThreadFunc(void*) {
 auto TestShareServerLoopback(u16 port) -> bool {
     const auto client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
-        log_write("[WEB] loopback socket() failed: %d %s\n", errno, std::strerror(errno));
+        const int error = errno;
+        if (!g_share_probe_failed.exchange(true)) {
+            log_write("[WEB] loopback socket() failed: %d %s\n", error, std::strerror(error));
+        }
         return false;
     }
+    g_share_probe_failed = false;
     ON_SCOPE_EXIT(close(client));
 
     const timeval timeout{2, 0};
@@ -263,8 +279,14 @@ auto StartShareServer() -> Result {
         candidate_ports.push_back(port);
     }
 
+    u16 last_port = SHARE_PORT_DEFAULT;
     for (u16 port : candidate_ports) {
-        const auto sock = CreateShareListener(port);
+        last_port = port;
+        const auto fd = socket(AF_INET, SOCK_STREAM, 0);
+        if (fd < 0) {
+            break;
+        }
+        const auto sock = CreateShareListener(fd, port);
         if (sock < 0) {
             continue;
         }
@@ -280,7 +302,8 @@ auto StartShareServer() -> Result {
         const size_t target_worker_count = App::IsApplet() ? 2 : SHARE_WORKER_COUNT;
         size_t started = 0;
         for (; started < target_worker_count; started++) {
-            Result rc = utils::CreateThread(&g_share_threads[started], ShareThreadFunc, nullptr, 1024 * 128, PRIO_PREEMPTIVE);
+            void* retry_worker = started == 0 ? &g_share_probe_requested : nullptr;
+            Result rc = utils::CreateThread(&g_share_threads[started], ShareThreadFunc, retry_worker, 1024 * 128, PRIO_PREEMPTIVE);
             if (R_SUCCEEDED(rc)) {
                 rc = threadStart(&g_share_threads[started]);
                 if (R_FAILED(rc)) {
@@ -288,20 +311,25 @@ auto StartShareServer() -> Result {
                 }
             }
             if (R_FAILED(rc)) {
-                log_write("[WEB] failed to start worker %u/%u: 0x%X\n",
-                    static_cast<unsigned>(started + 1), static_cast<unsigned>(target_worker_count), rc);
+                if (started || !g_share_start_failed) {
+                    log_write("[WEB] failed to start worker %u/%u: 0x%X\n",
+                        static_cast<unsigned>(started + 1), static_cast<unsigned>(target_worker_count), rc);
+                }
                 break;
             }
         }
 
         if (!started) {
+            g_share_start_failed = true;
             g_share_running = false;
             close(g_share_socket);
             g_share_socket = -1;
             return Result_FsUnknownStdioError;
         }
 
+        g_share_start_failed = false;
         g_share_thread_count = started;
+        g_share_probe_retry.Update();
         g_share_self_test = TestShareServerLoopback(port);
         log_write("[WEB] listening on port %u with %u worker(s), mode=%s\n", port,
             static_cast<unsigned>(started), App::IsApplet() ? "applet" : "title");
@@ -309,6 +337,11 @@ auto StartShareServer() -> Result {
         R_SUCCEED();
     }
 
+    if (!g_share_start_failed) {
+        const int error = errno;
+        log_write("[WEB] listener unavailable (last port %u): %d %s\n", last_port, error, std::strerror(error));
+    }
+    g_share_start_failed = true;
     R_THROW(Result_FsUnknownStdioError);
 }
 
@@ -510,6 +543,8 @@ void WebShareStop() {
         g_share_thread_count = 0;
         g_share_port = 0;
         g_share_self_test = false;
+        g_share_probe_failed = false;
+        g_share_probe_requested = false;
     }
 
     // a game share ends with its server, so the next plain share offers none.

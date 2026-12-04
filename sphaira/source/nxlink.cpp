@@ -246,20 +246,32 @@ void loop(void* args) {
     };
 
     bool bind_failed = false;
+    bool socket_failed = false;
+    int socket_retry_ticks = 0;
     while (!g_quit) {
-        svcSleepThread(1e+8);
+        svcSleepThread(100'000'000);
+        if (socket_retry_ticks > 0) {
+            --socket_retry_ticks;
+            continue;
+        }
 
-        if (poll_network_change()) {
+        if (g_quit || poll_network_change()) {
             continue;
         }
 
         SocketWrapper sock{AF_INET, SOCK_STREAM, 0};
-        SocketWrapper sock_udp(AF_INET, SOCK_DGRAM, 0);
-
+        SocketWrapper sock_udp{sock < 0 ? -1 : socket(AF_INET, SOCK_DGRAM, 0)};
         if (sock < 0 || sock_udp < 0) {
-            log_write("failed to get sock/sock_udp: 0x%X\n", socketGetLastResult());
+            const int error = errno;
+            if (!socket_failed) {
+                log_write("[NXLINK] %s socket() failed: %d %s (retrying every 5 s)\n",
+                    sock < 0 ? "TCP" : "UDP", error, std::strerror(error));
+            }
+            socket_failed = true;
+            socket_retry_ticks = 49;
             continue;
         }
+        socket_failed = false;
 
         u32 tmpval = 1;
         if (0 > setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &tmpval, sizeof(tmpval))) {

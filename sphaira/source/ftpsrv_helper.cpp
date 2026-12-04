@@ -1,5 +1,6 @@
 #include "ftpsrv_helper.hpp"
 #include "ftpsrv_internal.hpp"
+#include "ftpsrv_socket.hpp"
 
 #include "app.hpp"
 #include "fs.hpp"
@@ -230,6 +231,7 @@ void ftp_progress_callback(void) {
 void loop(void* arg) {
     log_write("[FTP] loop entered\n");
 
+    bool reported_failure = false;
     while (!g_should_exit) {
         // binding while the interface is down produces a socket that never
         // receives anything, so wait for an ip rather than spin on a dead
@@ -250,28 +252,37 @@ void loop(void* arg) {
             break;
         }
 
-        auto resume_gen = net::ResumeGeneration();
-        ftpsrv_init(&g_ftpsrv_config);
-        while (!g_should_exit) {
-            if (ftpsrv_loop(100) != FTP_API_LOOP_ERROR_OK) {
-                svcSleepThread(1e+6);
-                break;
+        const auto resume_gen = net::ResumeGeneration();
+        auto failure = StartFtpListener(g_ftpsrv_config);
+        while (!g_should_exit && !failure.step) {
+            bool served = false;
+            failure = PollFtpListener(served);
+            if (served && !failure.step) {
+                reported_failure = false;
             }
 
-            // a wake from sleep leaves the listening socket bound to an
-            // interface that no longer exists: only a re-init starts listening
-            // again. see net::NotifyResume.
+            // A wake can leave a valid fd bound to a dead network interface.
             if (net::ResumeGeneration() != resume_gen) {
                 log_write("[FTP] resume detected, restarting listener\n");
                 break;
             }
-
-            // an FTP transfer in progress finishes first
             if (g_pause_count.load() > 0 && FtpIdle()) {
                 break;
             }
         }
-        ftpsrv_exit();
+        StopFtpListener();
+
+        if (failure.step) {
+            if (!reported_failure) {
+                log_write("[FTP] port %u unavailable: %s failed, errno %d (%s), BSD result 0x%X (retrying every 5 s)\n",
+                    g_ftpsrv_config.port, failure.step, failure.error,
+                    failure.error ? std::strerror(failure.error) : "no BSD errno", failure.result);
+            }
+            reported_failure = true;
+            for (int i = 0; i < 50 && !g_should_exit; ++i) {
+                svcSleepThread(100'000'000);
+            }
+        }
     }
 
     log_write("[FTP] loop exitied\n");

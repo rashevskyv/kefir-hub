@@ -326,6 +326,11 @@ IP-адресу з верхньої частини екрана консолі, 
 **FTP-програма не підключається.** Перевірте, що [[FTP]] увімкнено, ви використовуєте поточну IP-адресу консолі й
 порт із [[FTP settings]] (типово `5000`), а обидва пристрої в одній мережі.
 
+<!-- draft
+- If an earlier homebrew app leaves the console's socket buffers in use, the FTP port stays closed while the Hub retries. The network log records the first failure in each outage.
+- If the web server is reachable by IP but kefir.local is missing, use the IP shown by the Hub. The name can recover when socket buffers become available.
+-->
+
 **FTP відхиляє вхід.** [[Anonymous (no login)]] вимкнено. Використайте [[Username]] і [[Password]] з
 [[FTP settings]] або увімкніть [[Anonymous (no login)]].
 

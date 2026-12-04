@@ -2,6 +2,7 @@
 #include "web.hpp"
 #include "log.hpp"
 #include "defines.hpp"
+#include "ui/types.hpp"
 #include "utils/thread.hpp"
 
 #include <cerrno>
@@ -28,6 +29,9 @@ std::atomic_bool g_mdns_running{false};
 std::atomic_bool g_mdns_active{false};
 std::atomic<Socket> g_mdns_socket{-1};
 std::atomic<u32> g_mdns_ip{0}; // set by StartMdnsResponder (main/web worker), read by the mDNS thread
+// Start and stop are serialized by the web server's lifecycle mutex.
+bool g_mdns_start_failed{};
+TimeStamp g_mdns_retry{};
 
 // Safely parse a DNS name with strict bounds, hops limit, and compression pointer support.
 bool ParseDnsName(const u8* buf, size_t buf_len, size_t& offset, std::string& out_name) {
@@ -253,6 +257,7 @@ void MdnsThreadFunc(void*) {
 } // namespace
 
 void StopMdnsResponder() {
+    g_mdns_start_failed = false;
     g_mdns_running = false;
     g_mdns_active = false;
 
@@ -269,18 +274,26 @@ void StopMdnsResponder() {
 }
 
 auto StartMdnsResponder(u32 ip) -> bool {
-    StopMdnsResponder();
-
-    g_mdns_ip = ip;
-    if (!g_mdns_ip) {
-        log_write("[MDNS] no local IP available\n");
+    if (g_mdns_active) {
+        return true;
+    }
+    if (!ip || (g_mdns_start_failed && g_mdns_retry.GetMs() < 5000)) {
         return false;
     }
 
+    const auto retry = [](const char* step, int error, Result rc = 0) {
+        if (!g_mdns_start_failed) {
+            log_write("[MDNS] %s failed: errno %d (%s), result 0x%X (retrying every 5 s)\n",
+                step, error, error ? std::strerror(error) : "no socket error", rc);
+        }
+        g_mdns_start_failed = true;
+        g_mdns_retry.Update();
+        return false;
+    };
+    g_mdns_ip = ip;
     const auto sock = socket(AF_INET, SOCK_DGRAM, 0);
     if (sock < 0) {
-        log_write("[MDNS] socket() failed: %d %s\n", errno, std::strerror(errno));
-        return false;
+        return retry("socket()", errno);
     }
 
     const int reuse = 1;
@@ -295,9 +308,9 @@ auto StartMdnsResponder(u32 ip) -> bool {
     bind_addr.sin_port = htons(5353);
 
     if (bind(sock, reinterpret_cast<const sockaddr*>(&bind_addr), sizeof(bind_addr)) < 0) {
-        log_write("[MDNS] bind() failed on port 5353: %d %s\n", errno, std::strerror(errno));
+        const int error = errno;
         close(sock);
-        return false;
+        return retry("bind() on port 5353", error);
     }
 
     struct ip_mreq mreq{};
@@ -306,9 +319,9 @@ auto StartMdnsResponder(u32 ip) -> bool {
     if (setsockopt(sock, IPPROTO_IP, IP_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
         mreq.imr_interface.s_addr = htonl(INADDR_ANY);
         if (setsockopt(sock, IPPROTO_IP, IP_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
-            log_write("[MDNS] IP_ADD_MEMBERSHIP failed: %d %s\n", errno, std::strerror(errno));
+            const int error = errno;
             close(sock);
-            return false;
+            return retry("IP_ADD_MEMBERSHIP", error);
         }
     }
 
@@ -333,15 +346,15 @@ auto StartMdnsResponder(u32 ip) -> bool {
     }
 
     if (R_FAILED(rc)) {
-        log_write("[MDNS] failed to start thread: 0x%X\n", rc);
         g_mdns_running = false;
         close(sock);
         g_mdns_socket = -1;
-        return false;
+        return retry("thread start", 0, rc);
     }
 
     g_mdns_thread_created = true;
     g_mdns_active = true;
+    g_mdns_start_failed = false;
     log_write("[MDNS] responder started for kefir.local -> %u.%u.%u.%u:5353\n",
         g_mdns_ip & 0xFF, (g_mdns_ip >> 8) & 0xFF, (g_mdns_ip >> 16) & 0xFF, (g_mdns_ip >> 24) & 0xFF);
     return true;

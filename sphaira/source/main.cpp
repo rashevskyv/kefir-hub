@@ -203,22 +203,29 @@ void userAppInit(void) {
 // hold the pages for a moment; free() then writes into a locked page. Crash 2026-12-04: Data Abort
 // in _free_r <- tmemClose <- _bsdCleanup <- socketExit, after sotn.nro had left its bsd client open
 // in the shared hbloader process; bsdsocket went fatal right after. Wait for the pages instead,
-// and leak the block if they do not come back (the heap is dropped when the .nro exits anyway).
+// and leave the block alone on timeout. The next NRO can reuse unlocked heap pages,
+// while the loader must exclude pages that the kernel still marks as borrowed.
 void __libnx_free(void* p);
 Result __real_tmemClose(TransferMemory* t);
 Result __wrap_tmemClose(TransferMemory* t) {
-    if (!t->src_addr || t->map_addr) {
+    if (!t->src_addr) {
         return __real_tmemClose(t);
+    }
+    if (t->map_addr) {
+        R_TRY(tmemUnmap(t));
     }
 
     const Result rc = tmemCloseHandle(t);
+    const auto address = reinterpret_cast<u64>(t->src_addr);
     MemoryInfo info{};
     u32 page_info = 0;
     for (int i = 0; i < 1000; i++) { // up to 1 s
-        if (R_FAILED(svcQueryMemory(&info, &page_info, (u64)t->src_addr))) {
+        if (R_FAILED(svcQueryMemory(&info, &page_info, address))) {
             break;
         }
-        if ((info.perm & Perm_Rw) == Perm_Rw) {
+        // A transfer created with Perm_Rw can be writable while still borrowed.
+        if ((info.perm & Perm_Rw) == Perm_Rw && !(info.attr & MemAttr_IsBorrowed) &&
+            info.addr <= address && info.size >= t->size && address - info.addr <= info.size - t->size) {
             __libnx_free(t->src_addr);
             t->src_addr = nullptr;
             return rc;
