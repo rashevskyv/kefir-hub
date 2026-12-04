@@ -121,8 +121,36 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         const float main_text_w = 1000.f;
         const float main_text_x = (SCREEN_WIDTH - main_text_w) / 2.f;
 
+        float text_bounds[4]{};
+        nvgFontSize(vg, 24.f);
+        nvgTextBoxBounds(vg, main_text_x, main_text_y, main_text_w, text.c_str(), nullptr, text_bounds);
+
         gfx::drawTextBox(vg, main_text_x, main_text_y, 24.f, main_text_w,
             theme->GetColour(ThemeEntryID_TEXT_INFO), text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP, nullptr, 1.35f);
+
+        if (!m_local_fs && App::IsApplet()) {
+            const auto warning = "Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation."_i18n;
+            const float warn_y = WaitingWarningY(text_bounds[3]);
+            const float warn_w = 900.f;
+            const float warn_x = (SCREEN_WIDTH - warn_w) / 2.f;
+            const float warn_pad_y = 12.f;
+
+            float warn_bounds[4]{};
+            nvgFontSize(vg, 19.f);
+            nvgTextBoxBounds(vg, warn_x + 20.f, warn_y + warn_pad_y, warn_w - 40.f, warning.c_str(), nullptr, warn_bounds);
+            const float warn_h = (warn_bounds[3] - warn_bounds[1]) + warn_pad_y * 2.f;
+
+            // Soft warning card container
+            gfx::drawRect(vg, warn_x, warn_y, warn_w, warn_h, nvgRGBA(140, 40, 35, 45), 6.f);
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, warn_x, warn_y, warn_w, warn_h, 6.f);
+            nvgStrokeColor(vg, nvgRGBA(220, 80, 70, 140));
+            nvgStrokeWidth(vg, 1.5f);
+            nvgStroke(vg);
+
+            gfx::drawTextBox(vg, warn_x + 20.f, warn_y + warn_pad_y, 19.f, warn_w - 40.f,
+                nvgRGBA(255, 180, 175, 255), warning.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP, nullptr, 1.3f);
+        }
         return;
     }
     if (state == State::Failed) {

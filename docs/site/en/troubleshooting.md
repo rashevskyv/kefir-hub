@@ -54,6 +54,10 @@ screen can update only a few times per second. The transfer keeps going and fini
 
 **Kefir Hub is slow overall.** Check that [[Logging]] is off.
 
+*[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*
+Kefir Hub was started from the Album and has little memory. Start it from its HOME Menu icon instead. To create the
+icon, open [[Tools]], press **+** ([[Install & Share]]) and choose [[Install Title Mode forwarder]]. See [Getting started](getting-started.md).
+
 *[[Install failed: another installation is in progress.]]* Only one install runs at a time. Wait for the current one to finish.
 
 *[[There is not enough free space on the selected storage.]]* Free up space, or choose another

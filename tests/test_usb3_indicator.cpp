@@ -43,6 +43,31 @@ int main() {
     // 5. Connected at HighSpeed with USB 3.0 disabled
     CHECK(Text(false, false, false) == "USB 2.0 High Speed (480 Mbps)");
 
+    // Waiting screen geometry from dbi_draw.cpp: badge at 180 (h 36), main text from 250,
+    // warning card of about 55 px, footer at 646.
+    constexpr float badge_bottom = 180.f + 36.f;
+    constexpr float main_text_y = 250.f;
+    constexpr float warn_h = 55.f;
+    constexpr float footer_y = 646.f;
+    CHECK(main_text_y >= badge_bottom + 20.f);
+
+    // 6. Five lines of wrapped text (140 px): the card keeps its minimum position.
+    {
+        const float main_bottom = main_text_y + 140.f; // 390
+        const float warn_y = WaitingWarningY(main_bottom);
+        CHECK(warn_y == 470.f);
+        CHECK(warn_y >= main_bottom + 35.f);
+        CHECK(warn_y + warn_h < footer_y - 20.f);
+    }
+
+    // 7. Extreme wrapped text (220 px): the card is pushed down and still clears the footer.
+    {
+        const float main_bottom = main_text_y + 220.f; // 470
+        const float warn_y = WaitingWarningY(main_bottom);
+        CHECK(warn_y == 505.f);
+        CHECK(warn_y + warn_h < footer_y);
+    }
+
     std::printf("ok  usb3_indicator: %d checks passed\n", g_checks);
     return 0;
 }

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.520 — "NSZ will not install" warnings in Applet Mode are back (revert of v0.14.516)
+Console log on 0.14.519: all 11 NSZ need a 128 MiB zstd window; Applet Mode has ~82 MB in use and cannot allocate it, even after a fresh start. Restored the MTP notify, the USB waiting card, the pre-install OptionBox, 5 i18n keys, tests and 12 docs pages.
+host tests: pass, nro: built, switch: pending (warnings show in Applet Mode).
+
 ## v0.14.519 — USB transfer buffer freed; NSZ out-of-memory logs window and heap
 usb::Base leaked its 16 MiB aligned buffer on every USB session (unique_ptr<u8*> freed only the pointer). An NSZ zstd allocation failure now logs the frame window, free heap and applet mode (DBI Backend NSZ failed with "not enough memory" on 0.14.515).
 host tests: pass, nro: built, switch: pending (NSZ through DBI Backend in Applet Mode).

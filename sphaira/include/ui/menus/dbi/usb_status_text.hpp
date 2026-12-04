@@ -23,4 +23,10 @@ constexpr auto UsbStatusTextKey(bool waiting_detached, bool is_super_speed, bool
     return "USB 2.0 High Speed (480 Mbps)";
 }
 
+// Top of the applet-mode warning card: 35 px below the wrapped main text, never above y = 470.
+constexpr auto WaitingWarningY(float main_text_bottom) -> float {
+    const float below_text = main_text_bottom + 35.f;
+    return below_text > 470.f ? below_text : 470.f;
+}
+
 } // namespace sphaira::ui::menu::dbi

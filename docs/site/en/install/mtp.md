@@ -104,5 +104,8 @@ The other drives on this page (saves, games) are described in [Sharing](../shari
 **The console does not appear on the PC.** MTP starts by itself only in handheld mode and only when no USB drive is mounted. Start it with [[Mount MTP]]. MTP is also off while [PC Install (USB)](usb.md) is open.
 
 **The copy fails at once.** The console shows [[Install failed: another installation is in progress.]]: another install or file transfer is running. Wait for it to finish.
+
+**NSZ files fail.** In Applet Mode memory is limited; when the PC connects, the console warns about it. Start Kefir Hub in Title Mode (see [Supported files](index.md#formats)).
+
 !!! note
     MTP installs show no ban warning, also on sysMMC. See [Ban warning on sysMMC](index.md#ban-warning).
