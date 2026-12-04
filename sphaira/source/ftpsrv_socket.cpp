@@ -1,8 +1,11 @@
 #include "ftpsrv_socket.hpp"
 
 #include <cerrno>
-#include <switch/services/bsd.h>
 #include <sys/socket.h>
+
+extern "C" {
+#include <switch/services/bsd.h>
+}
 
 extern "C" int _convert_errno(int bsd_errno);
 
@@ -35,6 +38,8 @@ extern "C" int HubFtpBsdSocket(int domain, int type, int protocol) {
     const auto fd = bsdSocket(domain, type, protocol);
     if (g_opening_listener) {
         g_listener_is_fd_zero = fd == 0;
+    } else if (fd < 0) {
+        RecordPressure("socket()");
     }
     return fd;
 }

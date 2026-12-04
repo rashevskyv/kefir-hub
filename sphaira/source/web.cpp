@@ -231,15 +231,18 @@ void ShareThreadFunc(void* retry_worker) {
 }
 
 auto TestShareServerLoopback(u16 port) -> bool {
-    const auto client = socket(AF_INET, SOCK_STREAM, 0);
-    if (client < 0) {
-        const int error = errno;
+    const auto fail = [port](const char* step, int error = 0) {
         if (!g_share_probe_failed.exchange(true)) {
-            log_write("[WEB] loopback socket() failed: %d %s\n", error, std::strerror(error));
+            log_write("[WEB] loopback %s failed on port %u: %d %s\n",
+                step, port, error, error ? std::strerror(error) : "no socket error");
         }
         return false;
+    };
+
+    const auto client = socket(AF_INET, SOCK_STREAM, 0);
+    if (client < 0) {
+        return fail("socket()", errno);
     }
-    g_share_probe_failed = false;
     ON_SCOPE_EXIT(close(client));
 
     const timeval timeout{2, 0};
@@ -251,21 +254,23 @@ auto TestShareServerLoopback(u16 port) -> bool {
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = htons(port);
     if (connect(client, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) < 0) {
-        log_write("[WEB] loopback connect() failed on port %u: %d %s\n", port, errno, std::strerror(errno));
-        return false;
+        return fail("connect()", errno);
     }
 
     constexpr std::string_view request{"GET /status HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"};
     if (!SendAll(client, request.data(), request.size())) {
-        log_write("[WEB] loopback request send failed on port %u\n", port);
-        return false;
+        return fail("request send");
     }
 
     char response[64]{};
     const auto received = recv(client, response, sizeof(response) - 1, 0);
-    const bool passed = received > 0 && std::string_view{response, static_cast<size_t>(received)}.starts_with("HTTP/1.1 200");
-    log_write("[WEB] loopback listener self-test %s on port %u\n", passed ? "passed" : "failed", port);
-    return passed;
+    if (received <= 0 || !std::string_view{response, static_cast<size_t>(received)}.starts_with("HTTP/1.1 200")) {
+        return fail("GET /status", received < 0 ? errno : 0);
+    }
+
+    g_share_probe_failed = false;
+    log_write("[WEB] loopback listener self-test passed on port %u\n", port);
+    return true;
 }
 
 auto StartShareServer() -> Result {
