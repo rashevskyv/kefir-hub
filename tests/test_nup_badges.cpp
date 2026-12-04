@@ -30,6 +30,10 @@ int main() {
     const auto one = Make({false, true, 1, 1});
     CHECK(one.size() == 3 && one[0].text == "DLC" && one[1].text == "Update" && one[2].text == "LayeredFS");
 
+    // a Switch 1 dump: only its own pill, in the Base colour
+    const auto sw1 = Make({false, false, 0, 0, true});
+    CHECK(sw1.size() == 1 && !std::strcmp(sw1[0].kind, "Base") && sw1[0].text == "Switch 1");
+
     std::printf("test_nup_badges: %d checks passed\n", g_checks);
     return 0;
 }

@@ -71,6 +71,14 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
         if (std::ranges::any_of(out, [&path](const Game& g) { return g.path == path; })) {
             continue;
         }
+        if (const auto sw1 = Switch1Dump(name); sw1 != Switch1::No) {
+            if (sw1 == Switch1::Game) {
+                Game g{path, Switch1Name(path), e.file_size};
+                g.switch1 = true;
+                out.push_back(std::move(g));
+            }
+            continue;
+        }
         auto info = Preview(sd, path, e.file_size);
         if (info.ok) {
             auto title = info.title.empty() ? DisplayName(path) : info.title;
@@ -89,9 +97,11 @@ auto FindFirst(std::span<const char* const> paths) -> std::string {
     return {};
 }
 
+// a NUP starts at once; a Switch 1 dump opens BreRun's Switch 1 menu, which takes no path
 void LaunchBreRun(const std::string& brerun, const Game& game) {
-    log_write("[NUP] %s via %s %s\n", game.path.c_str(), brerun.c_str(), LaunchArg(game.path).c_str());
-    if (R_FAILED(nro_launch(brerun, LaunchArg(game.path)))) {
+    const auto args = game.switch1 ? std::string{"--switch1-menu"} : LaunchArg(game.path);
+    log_write("[NUP] %s via %s %s\n", game.path.c_str(), brerun.c_str(), args.c_str());
+    if (R_FAILED(nro_launch(brerun, args))) {
         App::Push<OptionBox>("NX2 BreRun could not start."_i18n, "OK"_i18n);
     }
 }
@@ -175,18 +185,18 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
         std::function<void()> run;
     };
     std::vector<Choice> choices;
-    if (loader) {
+    if (loader && !game.switch1) {
         choices.push_back({"N Launcher: start this game"_i18n, [=] { LaunchNLauncher(nlauncher, game, true); }});
     }
-    if (!nlauncher.empty()) {
+    if (!nlauncher.empty() && !game.switch1) {
         choices.push_back({"Open N Launcher"_i18n, [=] { LaunchNLauncher(nlauncher, game, false); }});
     }
     if (!brerun.empty()) {
-        choices.push_back({"NX2 BreRun"_i18n, [=] { LaunchBreRun(brerun, game); }});
+        choices.push_back({game.switch1 ? "NX2 BreRun: Switch 1 games menu"_i18n : "NX2 BreRun"_i18n, [=] { LaunchBreRun(brerun, game); }});
     } else {
         choices.push_back({"NX2 BreRun (download)"_i18n, [=] { DownloadBreRun(game); }});
     }
-    if (details) {
+    if (details && !game.switch1) {
         choices.push_back({"Details"_i18n, std::move(details)});
     }
 
@@ -391,7 +401,7 @@ private:
     }
 
     void Details() {
-        if (!m_view.empty()) {
+        if (!m_view.empty() && !Current().switch1) { // a Switch 1 dump has no NUP facts to show
             ShowInfo(Current(), m_donor_info,[g = Current()] { ChooseLauncher(g, {}); });
         }
     }
@@ -488,7 +498,18 @@ void Open(MenuBase* games) {
         g.update_beside = std::ranges::any_of(games_found, [&g](const Game& o) {
             return &o != &g && o.info.title_id == g.info.title_id && o.info.has_update && !o.info.has_base;
         });
-        g.parts = static_cast<u32>(DumpFiles(sd, g.path).size());
+        const auto files = DumpFiles(sd, g.path);
+        g.parts = static_cast<u32>(files.size());
+        if (g.switch1) { // the size of all 7-Zip parts; no title id to find mods by
+            for (size_t i = 1; i < files.size(); i++) {
+                fs::File f;
+                s64 size{};
+                if (R_SUCCEEDED(sd.OpenFile(fs::FsPath{files[i]}, FsOpenMode_Read, &f)) && R_SUCCEEDED(f.GetSize(&size))) {
+                    g.size += size;
+                }
+            }
+            continue;
+        }
         ProbeMods(g);
     }
 

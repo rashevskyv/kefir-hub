@@ -118,6 +118,36 @@ inline bool SameDump(std::string_view first, std::string_view other) {
     return first != other && first.substr(0, a) == other.substr(0, b) && DisplayName(first) == DisplayName(other);
 }
 
+// A Switch 1 dump that NX2 BreRun runs (README "Switch 1 NSZ, NSP, and XCI"): .nsp, .nsz or .xci, whole or
+// split by 7-Zip into "<name>.001", ".002", ... An update beside it ("Game.nsp.update.nsp") and the later
+// parts are not games of their own. BreRun takes no path for these: the Hub opens its Switch 1 menu.
+enum class Switch1 { No, Game, Other };
+
+inline Switch1 Switch1Dump(std::string_view name) {
+    std::string n;
+    for (char c : name) n += detail::Lower(c);
+    std::string_view v{n};
+    bool later_part = false;
+    if (v.size() > 4 && v[v.size() - 4] == '.' && detail::AllDigits(v.substr(v.size() - 3))) {
+        later_part = v.substr(v.size() - 3) != "001";
+        v.remove_suffix(4);
+    }
+    if (!v.ends_with(".nsp") && !v.ends_with(".nsz") && !v.ends_with(".xci")) {
+        return Switch1::No;
+    }
+    return later_part || v.find(".update.") != std::string_view::npos ? Switch1::Other : Switch1::Game;
+}
+
+// "/Games/Switch1/Zelda [0100...][v0].nsz.001" -> "Zelda"
+inline std::string Switch1Name(std::string_view path) {
+    std::string p{path};
+    if (p.size() > 4 && p[p.size() - 4] == '.' && detail::AllDigits(std::string_view{p}.substr(p.size() - 3))) {
+        p.resize(p.size() - 4);
+    }
+    p.resize(p.size() - 4); // .nsp / .nsz / .xci
+    return DisplayName(p);
+}
+
 // BreRun's launch argument: "--nup=" and the "sdmc:/..." path as lowercase hex (boot.c iz_decode_path)
 inline std::string LaunchArg(std::string_view sd_path) {
     static constexpr char HEX[] = "0123456789abcdef";

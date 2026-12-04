@@ -83,6 +83,18 @@ int main() {
     CHECK(GameHomes("0400380020056000").size() == 4); // all digits: one case
     CHECK(FolderKey(homes[2].dir) == FolderKey(homes[6].dir));
 
+    CHECK(Switch1Dump("Zelda.nsp") == Switch1::Game);
+    CHECK(Switch1Dump("Zelda.XCI") == Switch1::Game);
+    CHECK(Switch1Dump("Zelda.nsz.001") == Switch1::Game);
+    CHECK(Switch1Dump("Zelda.nsz.002") == Switch1::Other);
+    CHECK(Switch1Dump("Zelda.nsp.update.nsp") == Switch1::Other);
+    CHECK(Switch1Dump("Zelda.xci.update.nsp.001") == Switch1::Other);
+    CHECK(Switch1Dump("Zelda.nup") == Switch1::No);
+    CHECK(Switch1Dump("Zelda.nup.001") == Switch1::No);
+    CHECK(Switch1Dump("cover.jpg") == Switch1::No);
+    CHECK(Switch1Name("/Games/Switch1/Zelda [0100F2C0115B6000][v0].nsz.001") == "Zelda");
+    CHECK(Switch1Name("/Games/Switch1/Mario Kart 8.xci") == "Mario Kart 8");
+
     std::printf("test_nup_launch: %d checks passed\n", g_checks);
     return 0;
 }

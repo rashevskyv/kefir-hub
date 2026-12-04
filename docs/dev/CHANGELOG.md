@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.518 — Switch 2 NUP tab lists Switch 1 dumps (NSP/NSZ/XCI) and opens NX2 BreRun's Switch 1 menu
+Switch 1 dumps (.nsp/.nsz/.xci, 7-Zip .001; later parts and *.update.nsp hidden, size sums parts) get a "Switch 1" pill; A offers only "NX2 BreRun: Switch 1 games menu" (--switch1-menu); no Details/mods for them.
+host tests: pass, nro: built (Switch 2), switch: pending (Switch 1 rows, BreRun menu opens).
+
 ## v0.14.517 — Switch 2 NUP Details: mods and saves of every launcher, donor on two lines, Mods tab
 Mods come from every launcher's folder of the game (BreRun nup-<id>, N Launcher /switch/n-launcher/<id>, NX2 Flow /nx2-flow/<id>): mods/ and modsets/<name>; new Mods tab with launcher, path and size. Saves tab lists each launcher's save/ and saves/<slot>/ plus the donor's own console saves, sorted by program. Donor name and fit/RM-SR on two lines; long values scroll; 1 new string in all languages.
 host tests: pass (quick) | nro: built (Switch 2) | switch: pending

@@ -32,7 +32,7 @@ auto TitleHex(const Game& g) -> std::string {
 auto BadgePills(const Game& g) -> std::vector<Pill> {
     std::vector<Pill> out;
     const nup_badges::Input in{g.info.has_base, g.info.has_update || g.update_beside, g.info.dlc_count,
-        static_cast<uint32_t>(g.mods.size())};
+        static_cast<uint32_t>(g.mods.size()), g.switch1};
     for (auto& b : nup_badges::Make(in)) {
         out.push_back({std::move(b.text), game::GameBadgeColour(b.kind)});
     }

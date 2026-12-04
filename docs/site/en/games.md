@@ -136,6 +136,8 @@ Moving copies the content to the other storage, switches the game over to the ne
 - [[Mods]] row: the number of mod sets and the launchers that hold them, e.g. "3 (BreRun, N Launcher)"
 - [[Donor]] takes two lines: the donor name, then [[Fits]] / [[Too big]] and the donor's RM / SR; [[Last played]] moved to the lower right group (newest log.txt of any launcher), [[Components]] left the stats (the [[Content]] tab shows the count)
 - long values (game name, path, mods, donor) scroll inside their column; the tab rows scroll with Up/Down and touch
+- (v0.14.518) Switch 1 dumps are listed too: `.nsp`, `.nsz`, `.xci` and 7-Zip split `.001` (later parts and `*.update.nsp` are not separate rows; the size counts all parts) from the same folders as the NUPs; pill "Switch 1"; no RM/SR, fit, mods or [[Details]]
+- A on a Switch 1 dump offers only [[NX2 BreRun: Switch 1 games menu]]: BreRun starts with `--switch1-menu`, the game is picked in BreRun's own menu (BreRun takes no path of a Switch 1 game)
 -->
 
 From the details screen: press **+** → [[Dump all components]], or on the [[Content]] tab **A** → [[Dump NSP]] for a single part.
