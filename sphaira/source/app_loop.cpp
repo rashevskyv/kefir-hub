@@ -115,6 +115,7 @@ void App::Loop() {
         g_loop_stage = 5;
         WebShareBackgroundTick();
         g_loop_stage = 1;
+        TickFileActivityAwake();
 
         // fire all events in in a 3ms timeslice
         TimeStamp ts_event;

@@ -1,5 +1,6 @@
 #include "web_upload.hpp"
 #include "web.hpp"
+#include "app.hpp"
 #include "ui/progress_box.hpp"
 #include <sys/socket.h>
 #include <cerrno>
@@ -51,6 +52,7 @@ Result SocketStream::ReadChunk(void* buf, s64 size, u64* bytes_read) {
         int got = recv(m_sock, out_ptr, want, 0);
         if (got > 0) {
             idle_count = 0;
+            NoteFileActivity();
             m_total_read += got;
             read_now += got;
             out_ptr += got;

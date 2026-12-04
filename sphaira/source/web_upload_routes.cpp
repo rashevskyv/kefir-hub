@@ -496,6 +496,7 @@ void ReceiveUpload(Socket sock, const std::string& req, const std::string& query
         const auto got = recv(sock, buf.data() + fill, want, 0);
         if (got > 0) {
             idle_count = 0;
+            NoteFileActivity();
             fill += got;
             offset += got;
             g_upload_state.bytes.store(offset);

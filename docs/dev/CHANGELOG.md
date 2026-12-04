@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.525 — the console does not sleep while MTP, FTP or HTTP moves files
+Report: the console fell asleep during a copy. ProgressBox jobs (file browser copy/extract/delete, installs) already held auto sleep off; FTP, MTP without its box and the background web server did not. Each data chunk or file command now stamps NoteFileActivity(); the main loop keeps auto sleep and screen dimming off until 60 s after the last stamp, whatever the system sleep setting ("[power] file activity ..." in the log).
+host tests: pass (--quick), nro: not built, switch: pending (FTP, MTP and browser upload/download longer than the sleep timeout, Hub in front: no sleep; ~1 min after the end the normal sleep comes back). With the Hub in the background (HOME) the hold likely does not apply: not checked.
+
 ## v0.14.524 — web server no longer freezes the Hub (and HOME) after a wake; Extract to <archive name>/
 Owner repro on 0.14.523 (FAT32, file emuMMC, web background on): Extract hung at ~4 %, HOME and B dead. The watchdog logged the main thread standing still >30 s in "poll" 21 s after a 6 s suspend; the extract worker and log thread ran on. The background web server's once-a-second check (TickShareNetwork) and its restart called nifmGetCurrentIpAddress on the main thread, the nifm stall 0.14.521 saw after a wake; they now read the status poller's copy (net::CurrentIpCached). The watchdog names the web tick as its own stage. Extract menu: "Розпакувати" instead of "Витягти", new entry "Extract to <archive name>/" (each archive into a folder with its name).
 host tests: see commit, nro: built, switch: pending (web server on, sleep/wake or HOME and back, then Extract archive.zip: no freeze, HOME works; errors.txt has no "[watch] ... during a job"; new entry makes /<folder>/archive/...).

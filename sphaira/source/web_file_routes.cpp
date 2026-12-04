@@ -3,6 +3,7 @@
 #include "web_http.hpp"
 #include "web_pages.hpp"
 #include "web_upload.hpp"
+#include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
 #include "log.hpp"
@@ -355,6 +356,7 @@ void SendDownload(Socket sock, const std::string& rel) {
         if (!SendAll(sock, buf.data(), bytes_read)) {
             return;
         }
+        NoteFileActivity();
 
         offset += bytes_read;
         if (show) {
@@ -417,6 +419,7 @@ void SendView(Socket sock, const std::string& rel) {
         if (!SendAll(sock, buf.data(), bytes_read)) {
             return;
         }
+        NoteFileActivity();
 
         offset += bytes_read;
     }

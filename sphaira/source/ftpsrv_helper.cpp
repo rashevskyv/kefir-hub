@@ -217,11 +217,13 @@ auto FtpIdle() -> bool {
 
 void ftp_log_callback(enum FTP_API_LOG_TYPE type, const char* msg) {
     g_last_activity_ns.store(NowNs());
+    NoteFileActivity();
     App::NotifyFlashLed();
 }
 
 void ftp_progress_callback(void) {
     g_last_activity_ns.store(NowNs());
+    NoteFileActivity();
     App::NotifyFlashLed();
 }
 

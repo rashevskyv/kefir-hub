@@ -315,6 +315,7 @@ auto ReadPartBody(Socket sock, const std::string& req, s64 len, std::vector<u8>&
         const auto got = recv(sock, buf.data() + fill, len - fill, 0);
         if (got > 0) {
             idle_count = 0;
+            NoteFileActivity();
             fill += got;
         } else if (got == 0) {
             return PartBodyError{"400 Bad Request", "Part ended early"};

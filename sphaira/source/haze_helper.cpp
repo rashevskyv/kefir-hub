@@ -350,6 +350,7 @@ void haze_callback(const ::haze::CallbackData *data) {
         }
     }
 
+    NoteFileActivity();
     App::NotifyFlashLed();
 }
 

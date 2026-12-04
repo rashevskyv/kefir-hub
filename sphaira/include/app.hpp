@@ -644,4 +644,9 @@ private: // from nanovg decko3d example by adubbz
     void recordStaticCommands();
 };
 
+// MTP, FTP or HTTP moved file data or changed a file: an atomic store, safe per packet on any thread.
+void NoteFileActivity();
+// main loop: auto sleep stays off while file activity was seen in the last minute, whatever the system setting.
+void TickFileActivityAwake();
+
 } // namespace sphaira

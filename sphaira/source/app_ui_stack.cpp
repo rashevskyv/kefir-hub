@@ -288,6 +288,28 @@ void App::NotifyFlashLed() {
     }
 }
 
+namespace {
+std::atomic<u64> g_file_activity_ns{0};
+} // namespace
+
+void NoteFileActivity() {
+    g_file_activity_ns.store(armTicksToNs(armGetSystemTick()), std::memory_order_relaxed);
+}
+
+void TickFileActivityAwake() {
+    // a folder delete or a slow file close is one callback and then silence: the window outlasts it.
+    // ponytail: an FTP client that sends keepalives more often than this keeps the console awake.
+    static constexpr u64 HOLD_NS = 60ULL * 1000ULL * 1000ULL * 1000ULL;
+    static bool held = false; // main thread only
+    const auto last = g_file_activity_ns.load(std::memory_order_relaxed);
+    const bool want = last && armTicksToNs(armGetSystemTick()) - last < HOLD_NS;
+    if (want != held) {
+        held = want;
+        log_write("[power] file activity %s\n", want ? "started: auto sleep off" : "ended: auto sleep back");
+        App::SetAutoSleepDisabled(want);
+    }
+}
+
 Result App::PushErrorBox(Result rc, const std::string& message) {
     if (R_FAILED(rc)) {
         // a result code tells the user nothing about a console with wi-fi

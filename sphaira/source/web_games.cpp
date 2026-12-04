@@ -2,6 +2,7 @@
 #include "web_http.hpp"
 #include "web_upload.hpp"
 #include "web.hpp"
+#include "app.hpp"
 #include "title_info.hpp"
 #include "title_nsp.hpp"
 #include "defines.hpp"
@@ -220,6 +221,7 @@ void SendGameFile(Socket sock, const std::string& req, const std::string& query)
         if (!SendAll(sock, buf.data(), bytes_read)) {
             return;
         }
+        NoteFileActivity();
         offset += bytes_read;
         g_upload_state.bytes.store(offset);
     }
