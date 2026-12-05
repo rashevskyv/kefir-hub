@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.530 — the four Extract keys of v0.14.524/528 translated into all languages
+"Extract to folders named after the archives", "Extraction cancelled.", its delete question and the Extract-to-folder hint were only in en/uk; the other 24 languages now have them (the deploy i18n contract failed without them).
+host tests: not run (i18n only; tests/test_i18n_deployment_contract.py: pass), nro: built at deploy, switch: pending.
+
 ## v0.14.529 — Switch 1 dumps open NX2 BreRun's library (LayeredFS), not Compatibility mode
 `--switch1-menu` starts BreRun's r129 Compatibility loader, which did not run the games; BreRun has no argument that starts a Switch 1 game through LayeredFS, so the Hub now starts BreRun with no argument (its library) and the item is "NX2 BreRun: game library" (26 languages).
 host tests: pass, nro: built (Switch 2), switch: pending (library opens, A on the card starts the game via LayeredFS).
