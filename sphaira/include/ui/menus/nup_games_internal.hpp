@@ -28,7 +28,7 @@ struct Game {
     };
     std::vector<Mod> mods;              // the mod sets of every launcher's folder of the game
     u32 parts{1};                       // the file and the later parts of a split dump
-    bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info is empty): only BreRun's Switch 1 menu runs it
+    bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info is empty): only BreRun's library runs it (LayeredFS)
 };
 
 // a list row is taller than the other lists: a bigger icon and room for the pills

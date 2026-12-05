@@ -138,6 +138,7 @@
 - long values (game name, path, mods, donor) scroll inside their column; the tab rows scroll with Up/Down and touch
 - (v0.14.518) Switch 1 dumps are listed too: `.nsp`, `.nsz`, `.xci` and 7-Zip split `.001` (later parts and `*.update.nsp` are not separate rows; the size counts all parts) from the same folders as the NUPs; pill "Switch 1"; no RM/SR, fit, mods or [[Details]]
 - A on a Switch 1 dump offers only [[NX2 BreRun: Switch 1 games menu]]: BreRun starts with `--switch1-menu`, the game is picked in BreRun's own menu (BreRun takes no path of a Switch 1 game)
+- (v0.14.529) A on a Switch 1 dump offers [[NX2 BreRun: game library]]: BreRun opens its library, and A on the game's card there starts it through LayeredFS (with a donor; RomFS mod sets apply). The earlier `--switch1-menu` opened Compatibility mode, which does not start games
 -->
 
 З екрана подробиць: **+** → [[Dump all components]], або на вкладці [[Content]] **A** → [[Dump NSP]] для однієї частини.

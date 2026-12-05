@@ -97,9 +97,10 @@ auto FindFirst(std::span<const char* const> paths) -> std::string {
     return {};
 }
 
-// a NUP starts at once; a Switch 1 dump opens BreRun's Switch 1 menu, which takes no path
+// a NUP starts at once. A Switch 1 dump opens BreRun's library: only its card there (A) starts
+// the LayeredFS runtime; no argument does, and --switch1-menu opens Compatibility mode (r129).
 void LaunchBreRun(const std::string& brerun, const Game& game) {
-    const auto args = game.switch1 ? std::string{"--switch1-menu"} : LaunchArg(game.path);
+    const auto args = game.switch1 ? std::string{} : LaunchArg(game.path);
     log_write("[NUP] %s via %s %s\n", game.path.c_str(), brerun.c_str(), args.c_str());
     if (R_FAILED(nro_launch(brerun, args))) {
         App::Push<OptionBox>("NX2 BreRun could not start."_i18n, "OK"_i18n);
@@ -192,7 +193,7 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
         choices.push_back({"Open N Launcher"_i18n, [=] { LaunchNLauncher(nlauncher, game, false); }});
     }
     if (!brerun.empty()) {
-        choices.push_back({game.switch1 ? "NX2 BreRun: Switch 1 games menu"_i18n : "NX2 BreRun"_i18n, [=] { LaunchBreRun(brerun, game); }});
+        choices.push_back({game.switch1 ? "NX2 BreRun: game library"_i18n : "NX2 BreRun"_i18n, [=] { LaunchBreRun(brerun, game); }});
     } else {
         choices.push_back({"NX2 BreRun (download)"_i18n, [=] { DownloadBreRun(game); }});
     }
