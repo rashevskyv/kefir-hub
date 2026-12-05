@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.532 — microSD inbox: bundles in `/_install/` open in the install queue at start
+When the Hub starts, `*.kefir-sd.tar` and `*.kefir-sd.zip` files in `sdmc:/_install/` are queued by name in the DBI install queue (Install starts them). Each is written with the USB path's rules (`sd_bundle::ReceiveLocal`: tar = `Receive`; zip = the same layout, `.kefir/rules` for its archives); a written bundle is deleted, a failed one stays and the queue shows the error. No new UI strings.
+host tests: pass (--quick; test_sd_bundle_rules: zip name, inbox order), nro: built (ReleaseWithInstall), switch: pending (WW HD SwitchWakerHD UA bundle in /_install/).
+
 ## v0.14.531 — USB drives that send a 36-byte INQUIRY now mount
 New `sphaira/cmake/patch_libusbhsfs.cmake`: the standard SCSI INQUIRY asks for 36 bytes (the SCSI minimum), not 44; drives that send 36 and STALL no longer fail to mount. Serial still comes from VPD page 0x80.
 host tests: pass except the existing EN/UK key-parity check (4478 vs 4481, not from this change); patch applied + idempotent on the d0a973e source; nro: not built; switch: pending (a drive that did not mount before).

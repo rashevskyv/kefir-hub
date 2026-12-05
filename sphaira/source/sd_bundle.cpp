@@ -8,6 +8,7 @@
 #include "log.hpp"
 #include "ui/menus/save/save_paths.hpp"
 #include "ui/menus/save/save_slot_backend.hpp"
+#include "yati/source/file.hpp"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -339,6 +340,53 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size) {
     log_write("[SDBUNDLE] done: %u files, %u archives, %u kept or refused, %lld bytes\n",
         files, archives, skipped, (long long)written);
     R_SUCCEED();
+}
+
+Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path) {
+    fs::FsNativeSd fs;
+    if (!IsZipBundleName(path.s)) {
+        yati::source::File source{&fs, path};
+        R_TRY(source.GetOpenResult());
+        s64 size{};
+        R_TRY(source.GetSize(&size));
+        return Receive(p, &source, size);
+    }
+
+    p->SetInstallTransfer("Writing files to the microSD"_i18n);
+    // a zip can seek, so it is read twice: first the .kefir/ members (the rules and the
+    // release's archives) into the temp folder, then the files at their microSD paths.
+    std::vector<std::string> meta;
+    R_TRY(archive::ExtractMapped(p, &fs, path, [&meta](std::string_view e) -> std::optional<std::string> {
+        const auto clean = CleanEntry(e);
+        if (!clean || !clean->starts_with(META_DIR) || clean->size() == META_DIR.size()) {
+            return std::nullopt;
+        }
+        meta.push_back(clean->substr(META_DIR.size()));
+        return std::string{TMP_DIR} + "/" + meta.back();
+    }));
+    ON_SCOPE_EXIT(for (const auto& m : meta) { fs.DeleteFile(fs::AppendPath(TMP_DIR, m.c_str())); });
+
+    std::vector<Rule> rules;
+    std::vector<u8> text;
+    if (std::find(meta.begin(), meta.end(), "rules") != meta.end()) {
+        R_TRY(fs.read_entire_file(fs::AppendPath(TMP_DIR, "rules"), text));
+        R_UNLESS(text.size() <= MAX_RULES_SIZE, Result_ArchiveRead);
+        rules = ParseRules({reinterpret_cast<const char*>(text.data()), text.size()});
+    }
+    // ponytail: a zip has no member order, so one rules file serves every archive in it.
+    for (const auto& m : meta) {
+        if (m != "rules") {
+            R_TRY(ExtractRules(p, fs, fs::AppendPath(TMP_DIR, m.c_str()), rules));
+        }
+    }
+
+    return archive::ExtractMapped(p, &fs, path, [&fs](std::string_view e) -> std::optional<std::string> {
+        const auto clean = CleanEntry(e);
+        if (!clean || clean->starts_with(META_DIR) || !Allowed(fs, *clean)) {
+            return std::nullopt;
+        }
+        return "/" + *clean;
+    });
 }
 
 Result ReceiveSave(ui::InstallProgress* p, yati::source::Base* source, s64 size, bool cache, u64 app_id, const AccountUid& uid) {

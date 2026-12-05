@@ -8,6 +8,7 @@
 #include "path_util.hpp"
 #include "zip_extract_plan.hpp"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -26,6 +27,22 @@ struct Rule {
 
 inline auto IsBundleName(std::string_view name) -> bool {
     return name.size() > SUFFIX.size() && name.ends_with(SUFFIX);
+}
+
+// the microSD inbox: a bundle copied here (MTP, a card reader) is offered when the Hub starts and
+// deleted once it is written. A zip bundle has the tar's layout; it is only read from the microSD.
+inline constexpr const char* INBOX_DIR = "/_install";
+inline constexpr std::string_view ZIP_SUFFIX = ".kefir-sd.zip";
+
+inline auto IsZipBundleName(std::string_view name) -> bool {
+    return name.size() > ZIP_SUFFIX.size() && name.ends_with(ZIP_SUFFIX);
+}
+
+// the bundles of the inbox in the order they are installed: by name.
+inline auto InboxBundles(std::vector<std::string> names) -> std::vector<std::string> {
+    std::erase_if(names, [](const std::string& n) { return !IsBundleName(n) && !IsZipBundleName(n); });
+    std::sort(names.begin(), names.end());
+    return names;
 }
 
 inline auto ParseRules(std::string_view text) -> std::vector<Rule> {

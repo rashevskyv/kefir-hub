@@ -15,6 +15,10 @@ Result Receive(ui::InstallProgress* progress, yati::source::Base* source, s64 si
 // with the rules Receive has for what may be written.
 Result ExtractLocal(ui::InstallProgress* progress, const fs::FsPath& archive_path, const std::vector<Rule>& rules);
 
+// A whole bundle that is on the microSD (the inbox, sd_bundle_rules.hpp): a .kefir-sd.tar is read
+// like Receive reads it; a .kefir-sd.zip with the same layout gets the same rules.
+Result ReceiveLocal(ui::InstallProgress* progress, const fs::FsPath& bundle_path);
+
 // Reads a save bundle (save_bundle_rules.hpp) the same way and writes it into the game's cache
 // storages (Kind::Cache, `uid` unused) or into `uid`'s save (Kind::Account). A missing storage is
 // created from the game's control data, a small one is grown. Cache files are replaced; a file
