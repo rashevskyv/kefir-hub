@@ -61,6 +61,7 @@ FetchContent_Declare(zstd
 FetchContent_Declare(libusbhsfs
     GIT_REPOSITORY https://github.com/ITotalJustice/libusbhsfs.git
     GIT_TAG d0a973e
+    PATCH_COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_libusbhsfs.cmake
 )
 
 FetchContent_Declare(libnxtc
@@ -209,6 +210,15 @@ execute_process(
 if (NOT nanovg_patch_result EQUAL 0)
     message(FATAL_ERROR "failed to patch nanovg: ${nanovg_patch_result}")
 endif()
+endif()
+
+execute_process(
+    COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_libusbhsfs.cmake
+    WORKING_DIRECTORY ${libusbhsfs_SOURCE_DIR}
+    RESULT_VARIABLE libusbhsfs_patch_result
+)
+if (NOT libusbhsfs_patch_result EQUAL 0)
+    message(FATAL_ERROR "failed to patch libusbhsfs: ${libusbhsfs_patch_result}")
 endif()
 
 if (USE_NVJPG)

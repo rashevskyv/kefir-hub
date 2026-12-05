@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.531 — USB drives that send a 36-byte INQUIRY now mount
+New `sphaira/cmake/patch_libusbhsfs.cmake`: the standard SCSI INQUIRY asks for 36 bytes (the SCSI minimum), not 44; drives that send 36 and STALL no longer fail to mount. Serial still comes from VPD page 0x80.
+host tests: pass except the existing EN/UK key-parity check (4478 vs 4481, not from this change); patch applied + idempotent on the d0a973e source; nro: not built; switch: pending (a drive that did not mount before).
+
 ## v0.14.530 — the four Extract keys of v0.14.524/528 translated into all languages
 "Extract to folders named after the archives", "Extraction cancelled.", its delete question and the Extract-to-folder hint were only in en/uk; the other 24 languages now have them (the deploy i18n contract failed without them).
 host tests: not run (i18n only; tests/test_i18n_deployment_contract.py: pass), nro: built at deploy, switch: pending.
