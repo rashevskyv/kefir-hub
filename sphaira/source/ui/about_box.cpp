@@ -21,14 +21,24 @@ namespace {
 constexpr const char* GITHUB_RELEASES_URL{"https://api.github.com/repos/rashevskyv/kefir-hub/releases/latest"};
 constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/sphaira_latest.json"};
 // ponytail: the newest 30 releases; a Hub more than 30 releases behind sees only those
-constexpr const char* GITHUB_RELEASE_LIST_URL{"https://api.github.com/repos/rashevskyv/kefir-hub/releases?per_page=30"};
-constexpr fs::FsPath RELEASE_LIST_CACHE_PATH{"/switch/sphaira/cache/sphaira_releases.json"};
+auto ReleaseListUrl(const std::string& repo) -> std::string {
+    return "https://api.github.com/repos/" + repo + "/releases?per_page=30";
+}
+
+auto ReleaseListCachePath(const std::string& repo) -> fs::FsPath {
+    if (repo == "rashevskyv/kefir-hub") {
+        return "/switch/sphaira/cache/sphaira_releases.json";
+    }
+    return "/switch/sphaira/cache/" + repo.substr(repo.find('/') + 1) + "_releases.json";
+}
 
 } // namespace
 
-AboutBox::AboutBox(std::string installed, std::string target)
+AboutBox::AboutBox(std::string installed, std::string target, std::string repo, std::string product)
 : m_installed{std::move(installed)}
-, m_target{std::move(target)} {
+, m_target{std::move(target)}
+, m_repo{std::move(repo)}
+, m_product{std::move(product)} {
     m_version_str = "v" + std::string(APP_VERSION);
     m_pos = Vec4{70.f, 42.f, 1140.f, 636.f};
     SetUiButtonPos({m_pos.x + m_pos.w - 30.f, m_pos.y + m_pos.h - 49.f});
@@ -74,22 +84,23 @@ void AboutBox::FetchReleaseRange() {
     m_max_scroll = 0.f;
 
     fs::FsNativeSd().CreateDirectoryRecursively("/switch/sphaira/cache");
+    const auto cache_path = ReleaseListCachePath(m_repo);
 
     curl::Api().ToFileAsync(
-        curl::Url{GITHUB_RELEASE_LIST_URL},
-        curl::Path{RELEASE_LIST_CACHE_PATH},
+        curl::Url{ReleaseListUrl(m_repo)},
+        curl::Path{cache_path},
         curl::StopToken{this->GetToken()},
         curl::Header{
             { "Accept", "application/vnd.github+json" },
         },
-        curl::OnComplete{[this](auto& result) {
+        curl::OnComplete{[this, cache_path](auto& result) {
             m_loading = false;
             if (!result.success) {
                 m_text = "Failed to download changelog from GitHub.\nCheck your internet connection and press X to retry."_i18n;
                 return false;
             }
 
-            auto json = yyjson_read_file(RELEASE_LIST_CACHE_PATH, YYJSON_READ_NOFLAG, nullptr, nullptr);
+            auto json = yyjson_read_file(cache_path, YYJSON_READ_NOFLAG, nullptr, nullptr);
             if (!json) {
                 m_text = "Failed to parse release notes."_i18n;
                 return false;
@@ -110,7 +121,7 @@ void AboutBox::FetchReleaseRange() {
                     notes.push_back({.tag = tag, .body = body ? body : ""});
                 }
             }
-            m_text = auto_update::ReleaseNotesBetween(notes, m_installed, m_target);
+            m_text = auto_update::ReleaseNotesBetween(notes, m_installed, m_target, m_product);
             return true;
         }}
     );

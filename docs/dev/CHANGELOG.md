@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.533 — Switch 2: the Hub checks for a new kaiHEN at start and puts it on the card
+When `sdmc:/kaihen/bin/hen/main` exists, the start (and a network that comes back) compares `sdmc:/kaihen/system.json` with the newest `ouncebrew/kaihen` release. A newer one opens "A new kaiHEN is available" with Later / Skip this update (`/config/kefir/kaihen_skip.txt`) / Update, and "What's new" shows the notes of every release in between (the `**Warning:**` boilerplate is cut). Update downloads the zip, checks the SHA-256 from the release text, and writes its `sdcard/` folder to the card (hbmenu goes to `/switch/hbmenu.nro` when the Hub is hbmenu; `bootstrap.bin` is not written). kaiHEN does not say how it was started, so the text tells users of an exploit tool that copies kaiHEN itself to update the tool.
+host tests: pass (test_kaihen_update; see the unit run) | nro: not built (Switch 2 code never compiled) | switch: pending — Switch 2 under kaiHEN: the offer, What's new, Update over a running kaiHEN (can the loaded `.so` files be overwritten?), restart.
+
 ## v0.14.532 — microSD inbox: bundles in `/_install/` open in the install queue at start
 When the Hub starts, `*.kefir-sd.tar` and `*.kefir-sd.zip` files in `sdmc:/_install/` are queued by name in the DBI install queue (Install starts them). Each is written with the USB path's rules (`sd_bundle::ReceiveLocal`: tar = `Receive`; zip = the same layout, `.kefir/rules` for its archives); a written bundle is deleted, a failed one stays and the queue shows the error. No new UI strings.
 host tests: pass (--quick; test_sd_bundle_rules: zip name, inbox order), nro: built (ReleaseWithInstall), switch: pending (WW HD SwitchWakerHD UA bundle in /_install/).

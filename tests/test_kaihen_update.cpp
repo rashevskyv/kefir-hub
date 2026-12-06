@@ -1,0 +1,75 @@
+#include "kaihen_update.hpp"
+#include "auto_update.hpp"
+
+#include <cstdio>
+#include <string>
+#include <vector>
+
+using namespace sphaira;
+
+static int g_checks = 0;
+
+#define CHECK(expr)                                                           \
+    do {                                                                      \
+        ++g_checks;                                                           \
+        if (!(expr)) {                                                        \
+            std::printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #expr);       \
+            return 1;                                                         \
+        }                                                                     \
+    } while (0)
+
+// only sdcard/ files land on the card; hbmenu moves aside when the Hub is hbmenu; no way out of the card root
+static int test_map_entry() {
+    using kaihen_update::MapEntry;
+    CHECK(MapEntry("sdcard/kaihen/bin/hen/main", false) == "/kaihen/bin/hen/main");
+    CHECK(MapEntry("sdcard/switch/ounceshell/ounceshell.nro", true) == "/switch/ounceshell/ounceshell.nro");
+    CHECK(MapEntry("sdcard/hbmenu.nro", false) == "/hbmenu.nro");
+    CHECK(MapEntry("sdcard/hbmenu.nro", true) == "/switch/hbmenu.nro");
+    CHECK(!MapEntry("bootstrap.bin", false));
+    CHECK(!MapEntry("licenses/libnx-ISC.txt", false));
+    CHECK(!MapEntry("sdcard/", false));
+    CHECK(!MapEntry("sdcard/kaihen/", false));
+    CHECK(!MapEntry("sdcard/../x", false));
+    CHECK(!MapEntry("sdcard/a/../../x", false));
+    CHECK(!MapEntry("sdcard/a/..", false));
+    CHECK(!MapEntry("sdcard\\..\\x", false));
+    CHECK(MapEntry("sdcard/a..b/c", false) == "/a..b/c");
+    return 0;
+}
+
+static int test_sha256_from_body() {
+    const std::string sha = "352ab7668b3bea2aa096718bc9aef687880dcddac31ca634b1229c5d6559d1be";
+    CHECK(kaihen_update::Sha256FromBody("notes\n\nSHA-256: " + sha + "\n") == sha);
+    CHECK(kaihen_update::Sha256FromBody("SHA-256: `352AB7668B3BEA2AA096718BC9AEF687880DCDDAC31CA634B1229C5D6559D1BE`") == sha);
+    CHECK(kaihen_update::Sha256FromBody("SHA-256: 352ab7").empty());
+    CHECK(kaihen_update::Sha256FromBody("no hash here").empty());
+    return 0;
+}
+
+// kaiHEN's notes: product heading, the boilerplate from **Warning:** on dropped, unknown installed = target only
+static int test_kaihen_notes() {
+    const std::vector<auto_update::ReleaseNote> releases = {
+        { .tag = "20261201.1", .body = "FS handle for plugins.\n\n- protocol 14\n\n**Warning:** work in progress\n\nSHA-256: abc" },
+        { .tag = "20261201", .body = "Settings file.\n\n**Warning:** work in progress" },
+        { .tag = "20261128.1", .body = "Hang fix." },
+    };
+    const auto text = auto_update::ReleaseNotesBetween(releases, "20261128.1", "20261201.1", "kaiHEN");
+    CHECK(text.find("# kaiHEN 20261201.1\n") == 0);
+    CHECK(text.find("# kaiHEN 20261201\n") != std::string::npos);
+    CHECK(text.find("protocol 14") != std::string::npos);
+    CHECK(text.find("Warning") == std::string::npos);
+    CHECK(text.find("SHA-256") == std::string::npos);
+    CHECK(text.find("Hang fix") == std::string::npos);
+    const auto unknown = auto_update::ReleaseNotesBetween(releases, "?", "20261201.1", "kaiHEN");
+    CHECK(unknown.find("# kaiHEN 20261201.1\n") == 0);
+    CHECK(unknown.find("Settings file") == std::string::npos);
+    return 0;
+}
+
+int main() {
+    if (test_map_entry() || test_sha256_from_body() || test_kaihen_notes()) {
+        return 1;
+    }
+    std::printf("test_kaihen_update: %d checks passed\n", g_checks);
+    return 0;
+}

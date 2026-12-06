@@ -4479,5 +4479,11 @@
   "Already in the install queue": "Вже в черзі встановлення",
   "USB export to PC (usb_export.py)": "USB-експорт на ПК (usb_export.py)",
   "Waiting for USB connection...": "Очікування USB-з’єднання...",
-  "Skipped, already on the PC": "Пропущено, вже є на ПК"
+  "Skipped, already on the PC": "Пропущено, вже є на ПК",
+  "A new kaiHEN is available. Put it on the microSD card?": "Вийшов новий kaiHEN. Записати його на карту microSD?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Якщо ваш інструмент експлойта сам копіює kaiHEN на карту, оновіть натомість цей інструмент.",
+  "Downloading kaiHEN": "Завантаження kaiHEN",
+  "Checking the download": "Перевірка завантаженого файлу",
+  "kaiHEN update failed.": "Не вдалося оновити kaiHEN.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN оновлено. Перезавантажте консоль, перш ніж запускати його знову."
 }

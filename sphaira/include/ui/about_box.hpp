@@ -9,7 +9,9 @@ namespace sphaira::ui {
 class AboutBox final : public Widget {
 public:
     // with a target: "What's new", the notes of every release after `installed` up to `target`
-    explicit AboutBox(std::string installed = {}, std::string target = {});
+    // of the GitHub repository `repo` ("owner/name"), each headed by `product`
+    explicit AboutBox(std::string installed = {}, std::string target = {},
+                      std::string repo = "rashevskyv/kefir-hub", std::string product = "Kefir Hub");
 
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;
@@ -33,6 +35,8 @@ private:
     std::string m_title{"About Kefir Hub"};
     const std::string m_installed;
     const std::string m_target;
+    const std::string m_repo;
+    const std::string m_product;
     std::string m_version_str;
     std::string m_text;
     Vec4 m_text_area{};

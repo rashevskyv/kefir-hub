@@ -33,6 +33,7 @@
 #include "ui/nvg_util.hpp"
 #ifdef __SWITCH2__
 #include "sw2_dump.hpp"
+#include "kaihen_update.hpp"
 #endif
 
 namespace sphaira::ui::menu::main {
@@ -107,6 +108,9 @@ void CheckLaunchAccountLinkPrompt() {
 
 // one look at the newest GitHub release; at the start, and again when the console gets a network after being offline
 void MainMenu::CheckForUpdate() {
+#ifdef __SWITCH2__
+    kaihen_update::Check();
+#endif
     const auto update_mode = static_cast<auto_update::Mode>(App::GetAutoUpdateMode());
     if (update_mode != auto_update::Mode::Off) {
         auto_update::SetJobState(auto_update::JobState::Checking);

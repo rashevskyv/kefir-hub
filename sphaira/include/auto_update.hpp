@@ -61,12 +61,17 @@ struct ReleaseNote {
 };
 
 // What the user gets going from `installed` to `target`: every release newer than installed and not newer than
-// target, newest first, each under a "# Kefir Hub <tag>" heading. The body's own "# ..." title and its
-// "Update from X." line are dropped (the screen shows the range above the text).
-inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std::string& installed, const std::string& target) -> std::string {
+// target, newest first, each under a "# <product> <tag>" heading. The body's own "# ..." title and its
+// "Update from X." line are dropped (the screen shows the range above the text), and so is everything from a
+// "**Warning:**" line on (kaiHEN repeats its warning, error codes and build notes in every release).
+// An unknown installed version ("?") gives the target's notes only.
+inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std::string& installed, const std::string& target,
+                                const std::string& product = "Kefir Hub") -> std::string {
+    const bool known = !version::Parse(installed).empty();
     std::vector<const ReleaseNote*> picked;
     for (const auto& r : releases) {
-        if (version::IsNewer(installed, r.tag) && !version::IsNewer(target, r.tag)) {
+        const bool after_installed = known ? version::IsNewer(installed, r.tag) : version::IsEqual(r.tag, target);
+        if (after_installed && !version::IsNewer(target, r.tag)) {
             picked.push_back(&r);
         }
     }
@@ -79,7 +84,7 @@ inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std
         if (!out.empty()) {
             out += "\n";
         }
-        out += "# Kefir Hub " + r->tag + "\n";
+        out += "# " + product + " " + r->tag + "\n";
         bool seen_text = false;
         size_t pos = 0;
         while (pos < r->body.size()) {
@@ -103,6 +108,9 @@ inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std
             }
             if (line.starts_with("Update from ")) {
                 continue;
+            }
+            if (line.starts_with("**Warning:**")) {
+                break;
             }
             out.append(line);
             out += '\n';

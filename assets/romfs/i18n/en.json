@@ -4476,5 +4476,11 @@
   "Already in the install queue": "Already in the install queue",
   "USB export to PC (usb_export.py)": "USB export to PC (usb_export.py)",
   "Waiting for USB connection...": "Waiting for USB connection...",
-  "Skipped, already on the PC": "Skipped, already on the PC"
+  "Skipped, already on the PC": "Skipped, already on the PC",
+  "A new kaiHEN is available. Put it on the microSD card?": "A new kaiHEN is available. Put it on the microSD card?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.",
+  "Downloading kaiHEN": "Downloading kaiHEN",
+  "Checking the download": "Checking the download",
+  "kaiHEN update failed.": "kaiHEN update failed.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN is updated. Restart the console before you start it again."
 }
