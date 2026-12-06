@@ -67,6 +67,20 @@ inline auto Split(const std::vector<std::string>& paths) -> Drops {
     return out;
 }
 
+// a bundle the user kept after it was installed: one "name<TAB>size" line each, so the next start
+// does not install it again. A new file with the same name but another size is offered again.
+// ponytail: lines of deleted bundles stay; trim the file if it ever grows.
+inline constexpr const char* KEPT_FILE = "/config/kefir/inbox_kept.txt";
+
+inline auto KeptLine(std::string_view name, long long size) -> std::string {
+    return std::string{name} + "\t" + std::to_string(size) + "\n";
+}
+
+inline auto IsKept(std::string_view kept, std::string_view name, long long size) -> bool {
+    const auto line = KeptLine(name, size);
+    return kept.starts_with(line) || kept.find("\n" + line) != std::string_view::npos;
+}
+
 // where an archive entry goes when extracting into `dest`; nullopt if the name leaves `dest`.
 inline auto Destination(std::string_view dest, std::string_view entry) -> std::optional<std::string> {
     const auto clean = sd_bundle::CleanEntry(entry);

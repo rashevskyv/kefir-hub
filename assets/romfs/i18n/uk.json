@@ -4501,5 +4501,6 @@
   "Choose the folder in the file browser.": "Оберіть папку у файловому менеджері.",
   "Extract the archive copied over MTP?": "Розпакувати архів, скопійований через MTP?",
   "Archives copied over MTP": "Архіви, скопійовані через MTP",
+  "Delete the installed file?": "Видалити встановлений файл?",
   "Install the microSD bundles from /_install/?": "Встановити пакети microSD з /_install/?"
 }

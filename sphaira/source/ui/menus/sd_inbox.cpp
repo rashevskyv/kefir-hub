@@ -32,28 +32,60 @@ auto Parent(const std::string& path) -> std::string {
     return slash ? path.substr(0, slash) : "/";
 }
 
-// installs the bundles one after another; a written bundle in /_install/ is deleted, the first
-// failure stops the run and its bundle stays for the next try.
+// after the install: delete the bundles, or keep them and remember them (KEPT_FILE) so the
+// next start does not install them again. B keeps.
+void AskDelete(std::vector<std::string> paths) {
+    std::string list;
+    for (const auto& p : paths) {
+        list += "\n" + Name(p);
+    }
+    App::Push<ui::OptionBox>("Delete the installed file?"_i18n + list, "Keep"_i18n, "Delete"_i18n, 1, [paths](auto op) {
+        fs::FsNativeSd fs;
+        if (op && *op) {
+            for (const auto& p : paths) {
+                fs.DeleteFile(fs::FsPath{p.c_str()});
+            }
+            return;
+        }
+        std::vector<u8> kept;
+        fs.read_entire_file(KEPT_FILE, kept); // missing on the first keep
+        for (const auto& p : paths) {
+            s64 size{};
+            fs::File f;
+            if (R_SUCCEEDED(fs.OpenFile(fs::FsPath{p.c_str()}, FsOpenMode_Read, &f))) {
+                f.GetSize(&size);
+            }
+            const auto line = KeptLine(Name(p), size);
+            kept.insert(kept.end(), line.begin(), line.end());
+        }
+        fs.CreateDirectoryRecursivelyWithPath(KEPT_FILE);
+        log_write("[INBOX] kept %zu bundle(s): 0x%X\n", paths.size(), fs.write_entire_file(KEPT_FILE, kept));
+    });
+}
+
+// installs the bundles one after another; the first failure stops the run and its bundle stays
+// for the next try. Then it asks whether to delete the installed ones.
 void RunBundles(std::vector<std::string> paths) {
-    App::Push<ui::ProgressBox>(0, "Installing "_i18n, Name(paths.front()), [paths](auto pbox) -> Result {
-        const std::string inbox = std::string{sd_bundle::INBOX_DIR} + "/";
+    auto installed = std::make_shared<std::vector<std::string>>();
+    App::Push<ui::ProgressBox>(0, "Installing "_i18n, Name(paths.front()), [paths, installed](auto pbox) -> Result {
         for (const auto& p : paths) {
             pbox->SetTitle(Name(p));
             const auto rc = sd_bundle::ReceiveLocal(pbox, fs::FsPath{p.c_str()});
             log_write("[INBOX] %s: 0x%X\n", p.c_str(), rc);
             R_TRY(rc);
-            if (p.starts_with(inbox)) {
-                fs::FsNativeSd{}.DeleteFile(fs::FsPath{p.c_str()});
-            }
+            installed->push_back(p);
             App::Notify("Installed "_i18n + Name(p));
         }
         R_SUCCEED();
-    }, [](Result rc) {
+    }, [installed](Result rc) {
         if (rc == Result_TransferCancelled) {
             App::Notify("Install cancelled"_i18n);
-            return;
+        } else {
+            App::PushErrorBox(rc, "File install failed!"_i18n);
         }
-        App::PushErrorBox(rc, "File install failed!"_i18n);
+        if (!installed->empty()) {
+            AskDelete(*installed);
+        }
     });
 }
 
@@ -184,9 +216,14 @@ void OfferAtStartup() {
     }
     std::vector<FsDirectoryEntry> entries;
     dir.ReadAll(entries);
+    std::vector<u8> kept_raw;
+    fs.read_entire_file(KEPT_FILE, kept_raw);
+    const std::string kept(kept_raw.begin(), kept_raw.end());
     std::vector<std::string> names;
     for (const auto& e : entries) {
-        names.emplace_back(e.name);
+        if (!IsKept(kept, e.name, e.file_size)) { // kept after an install: not again
+            names.emplace_back(e.name);
+        }
     }
     names = sd_bundle::InboxBundles(std::move(names));
     if (names.empty()) {

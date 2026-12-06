@@ -29,6 +29,14 @@ int main() {
     assert(!Destination("/x", "../evil"));
     assert(Destination("/x", "/abs") == "/x/abs");              // stays inside dest
 
+    // a kept bundle is skipped at the next start only with the same name and size.
+    const auto kept = KeptLine("a.kefir-sd.tar", 100) + KeptLine("b.kefir-sd.tar", 7);
+    assert(IsKept(kept, "a.kefir-sd.tar", 100) && IsKept(kept, "b.kefir-sd.tar", 7));
+    assert(!IsKept(kept, "a.kefir-sd.tar", 101));        // a new file under the same name
+    assert(!IsKept(kept, "kefir-sd.tar", 7));             // a suffix of a kept name
+    assert(!IsKept(kept, "a.kefir-sd.tar", 10));          // a prefix of a kept size
+    assert(!IsKept("", "a.kefir-sd.tar", 100));
+
     std::printf("ok  sd_inbox_plan: all checks passed\n");
     return 0;
 }

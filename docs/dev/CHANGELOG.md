@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.542 — /_install/: after the install the Hub asks to delete the bundle; a kept one is not installed again
+Before, a bundle in `/_install/` was deleted silently after it was written. Now "Delete the installed file?" (Keep / Delete, B keeps) comes after the install box, also after a failure for the bundles written before it. Keep appends "name<TAB>size" to `/config/kefir/inbox_kept.txt`; the start offer skips those (a new file with the same name and another size is offered). Pure check: `sd_inbox::IsKept`; 1 new key in 26 languages.
+host tests: pass (test_sd_inbox_plan; full run, the EN/UK parity and archive.org fixture failures exist on dev too) | nro: built | switch: pending (bundle in /_install/: Keep, restart → no offer; Delete → file gone).
+
 ## v0.14.541 — progress boxes no longer turn on the CPU boost; the UI keeps running during /_install/ bundles, copies and extracts
 The /_install/ bundle install froze the Hub for 30–40 s at a time (B, HOME, screen off dead; the watchdog: main thread in `draw: end frame` = nvgEndFrame, 2026-12-06). Its ProgressBox took FastLoad (GPU 76.8 MHz) by default, like every box. ProgressBox now defaults to no boost and releases only the reference it took; yati installs (InstallInternal / InstallInternalStream) and game compression take the boost themselves when "Boost CPU during transfer" is on. `DropBoostForMove` is gone (moves no longer get a boost to drop).
 host tests: pass (full run; the EN/UK parity and archive.org fixture failures exist on dev too) | nro: built | switch: pending (bundle in /_install/ at start: progress moves, B and the menu respond; an NSZ install still fast).
