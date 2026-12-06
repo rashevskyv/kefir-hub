@@ -4,11 +4,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.544 — background check of apps and folders: Settings → Auto-update → "Apps and folders" (Off / Silent / Ask)
 At the start, once the console is online, the Hub looks at every Updater app and folder sync. Silent updates them without a question (progress box, then "updated"); Ask lists them: Later (again next start), Skip this update (`/config/kefir/apps_skip.txt`, until a newer version), Update. Default Off; the Hub (own "When to install") and a DBI without a chosen language are never included. A hidden `AppsTab` does the check; pure skip logic is in `kefir_apps_state.hpp`.
-host tests: pass (--quick) | nro: not built (544 and 543 unbuilt: build checkpoint next) | switch: pending (set Ask, an old app or a changed folder → box; Skip → silent next start; Silent → updates).
+host tests: pass (--quick) | nro: built | switch: pending (set Ask, an old app or a changed folder → box; Skip → silent next start; Silent → updates).
 
 ## v0.14.543 — Updater → Apps: folder sync (a GitHub folder kept on the card, shown as an app row)
 Options on the Apps tab: "Add folder sync" (a link like github.com/user/repo/tree/main/dir, then the folder on the card) and "Remove folder sync". The check is one commits request per folder; A/Y copies only new or changed files (blob sha manifest in `/config/kefir/folder_sync/`, files pinned to the commit) and removes only files an earlier sync wrote. List: `/config/kefir/folder_sync.json` (same keys as the PC config: name, repo, branch, remote_dir, local_dir). Pure logic: `folder_sync.hpp`. Not yet: the background check / auto-update / ask for all apps (next delivery).
-host tests: pass (test_folder_sync, --quick) | nro: not built | switch: pending (add the Wind Waker link, UPDATE → A, files in the folder; edit a file upstream → UPDATE again).
+host tests: pass (test_folder_sync, --quick) | nro: built | switch: pending (add the Wind Waker link, UPDATE → A, files in the folder; edit a file upstream → UPDATE again).
 
 ## v0.14.542 — /_install/: after the install the Hub asks to delete the bundle; a kept one is not installed again
 Before, a bundle in `/_install/` was deleted silently after it was written. Now "Delete the installed file?" (Keep / Delete, B keeps) comes after the install box, also after a failure for the bundles written before it. Keep appends "name<TAB>size" to `/config/kefir/inbox_kept.txt`; the start offer skips those (a new file with the same name and another size is offered). Pure check: `sd_inbox::IsKept`; 1 new key in 26 languages.
