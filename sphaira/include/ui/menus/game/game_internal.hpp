@@ -66,7 +66,6 @@ Result LoadGameSummary(Entry& entry);
 auto StorageName(u8 storage_id) -> std::string;
 auto MovingToLabel(u8 target) -> std::string;
 auto MovedToLabel(u8 target) -> std::string;
-void DropBoostForMove();
 auto BuildMoveSummary(const title::MovePlan& plan, NcmStorageId target) -> std::string;
 // Game Actions > Compress game (game_compress.cpp). on_done runs after a successful compress.
 void ShowCompressGame(u64 app_id, const std::string& name, std::function<void()> on_done);

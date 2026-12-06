@@ -24,7 +24,7 @@ struct ProgressBox final : Widget, InstallProgress {
         const std::string& title,
         ProgressBoxCallback callback, ProgressBoxDoneCallback done = [](Result rc){},
         int cpuid = 1, int prio = PRIO_PREEMPTIVE, int stack_size = 1024*128,
-        bool cpu_boost = true
+        bool cpu_boost = false
     );
     ~ProgressBox();
 
@@ -167,6 +167,7 @@ private:
     UEvent m_uevent{};
     Mutex m_mutex{};
     Thread m_thread{};
+    bool m_boosted{false}; // this box holds one boost reference
     bool m_thread_started{false}; // set once in the constructor, read in the destructor (main thread)
     std::atomic<bool> m_cancel_deferred{false}; // worker writes, main thread reads
     std::atomic<bool> m_cancel_pending{false};

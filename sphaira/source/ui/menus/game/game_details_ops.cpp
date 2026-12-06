@@ -217,7 +217,6 @@ void DbiDetailsMenu::MoveComponentRows(std::vector<GameComponentRow> rows, NcmSt
     }
     const auto title = rows.size() == 1 ? i18n::get(ncm::GetReadableMetaTypeStr(rows[0].status.meta_type)) : CurrentEntry().GetName();
     App::Push<ProgressBox>(0, MovingToLabel(target), title, [statuses, target](auto pbox) -> Result {
-        DropBoostForMove();
         return title::MoveComponents(statuses, target, pbox);
     }, [this, target](Result rc){
         if (R_SUCCEEDED(rc)) {
@@ -272,7 +271,6 @@ void DbiDetailsMenu::ShowGameActions() {
                     }
 
                     App::Push<ProgressBox>(0, MovingToLabel(target), name, [app_id, target](auto pbox) -> Result {
-                        DropBoostForMove();
                         return title::MoveApplication(app_id, target, pbox);
                     }, [this, target](Result rc){
                         if (R_SUCCEEDED(rc)) {

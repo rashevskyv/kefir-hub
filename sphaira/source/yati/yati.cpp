@@ -300,7 +300,16 @@ Result Yati::InstallNca(std::span<TikCollection> tickets, NcaCollection& nca) {
     R_SUCCEED();
 }
 
+// installs are cpu-bound (ncz/nsz decompression, hashing): the boost belongs here, not in ProgressBox.
+static bool BoostInstall() {
+    const bool boost = App::GetApp()->m_progress_boost_mode.Get();
+    if (boost) App::SetBoostMode(true);
+    return boost;
+}
+
 Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const container::Collections& collections, const ConfigOverride& override) {
+    const bool boost = BoostInstall();
+    ON_SCOPE_EXIT(if (boost) App::SetBoostMode(false));
     auto yati = std::make_unique<Yati>(pbox, source);
     R_TRY(yati->Setup(override));
 
@@ -376,6 +385,8 @@ Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const co
 }
 
 Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, container::Collections collections, const ConfigOverride& override) {
+    const bool boost = BoostInstall();
+    ON_SCOPE_EXIT(if (boost) App::SetBoostMode(false));
     auto yati = std::make_unique<Yati>(pbox, source);
     R_TRY(yati->Setup(override));
 

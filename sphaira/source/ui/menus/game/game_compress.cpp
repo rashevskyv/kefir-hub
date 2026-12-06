@@ -105,6 +105,10 @@ auto BuildSummary(const hbp::Estimate& e) -> std::string {
 void StartCompress(u64 app_id, const std::string& name, std::function<void()> on_done) {
     auto state = std::make_shared<CompressState>();
     App::Push<ProgressBox>(0, "Compressing"_i18n, name, [app_id, state](auto pbox) -> Result {
+        // cpu-bound: ProgressBox no longer boosts by itself.
+        const bool boost = App::GetApp()->m_progress_boost_mode.Get();
+        if (boost) App::SetBoostMode(true);
+        ON_SCOPE_EXIT(if (boost) App::SetBoostMode(false));
         state->error = hbp::CompressGame(app_id, state->before, state->after, ProgressInto(pbox));
         return ResultOf(state->error);
     }, [state, on_done](Result rc) {

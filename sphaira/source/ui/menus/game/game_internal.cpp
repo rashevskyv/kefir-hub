@@ -263,21 +263,6 @@ auto MovedToLabel(u8 target) -> std::string {
     return target == NcmStorageId_SdCard ? "Moved to SD"_i18n : "Moved to NAND"_i18n;
 }
 
-// ProgressBox turns on ApmCpuBoostMode_FastLoad for every transfer ("Boost CPU
-// during transfer", on by default). FastLoad raises the cpu clock but drops the
-// *gpu* to 76.8 MHz, roughly a sixth of normal. That is a fine trade for a
-// cpu-bound install (ncz/nsz decompression) and a terrible one for a move: the
-// work is ncm reading and writing, there is nothing to boost, while the games
-// grid still rendering behind the box drops to a few frames a second. That is
-// what "the progress bar does not move and the console feels hung" was - the
-// transfer underneath had been running the whole time.
-//
-// Call once per progress box, at the top of its worker: the boost is ref
-// counted, so this hands back only the reference that box took.
-void DropBoostForMove() {
-    App::SetBoostMode(false);
-}
-
 // a move is never obviously reversible and can shuffle several GB, so spell out
 // what it touches first: which components change storage, which stay where they
 // are, and what both storages look like afterwards.

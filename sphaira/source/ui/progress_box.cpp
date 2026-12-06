@@ -27,9 +27,11 @@ ProgressBox::ProgressBox(int image, const std::string& action, const std::string
     App::SetProgressActive(true);
     // the console must not lock or sleep while any job runs (MTP, copies, downloads), whatever the system setting says.
     App::SetAutoSleepDisabled(true);
-    // FastLoad clocks the GPU down; ncm moves are storage-bound and the UI
-    // (including Cancel) has to keep painting. Installs still want the boost.
+    // off by default: FastLoad clocks the GPU to 76.8 MHz and the main thread then stood 30 s+ in
+    // nvgEndFrame (frozen UI, B and HOME dead) during storage-bound jobs: copies, extracts, the
+    // /_install/ bundles, ncm moves. cpu-bound work boosts itself (yati installs, game compression).
     if (cpu_boost && App::GetApp()->m_progress_boost_mode.Get()) {
+        m_boosted = true;
         App::SetBoostMode(true);
     }
 
@@ -112,7 +114,8 @@ ProgressBox::~ProgressBox() {
         }
     }
 
-    App::SetBoostMode(false);
+    // only the reference this box took: a yati install may hold its own.
+    if (m_boosted) App::SetBoostMode(false);
     App::SetProgressActive(false);
     App::SetAutoSleepDisabled(false);
 }

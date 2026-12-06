@@ -219,7 +219,6 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
 
                     options->Add<SidebarEntryCallback>(label, [this, targets, target_storage](){
                         App::Push<ProgressBox>(0, MovingToLabel(target_storage), "", [targets, target_storage](auto pbox) -> Result {
-                            DropBoostForMove();
                             for (const auto& target : targets) {
                                 R_TRY(pbox->ShouldExitResult());
                                 pbox->SetTitle(target.GetName());

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.541 — progress boxes no longer turn on the CPU boost; the UI keeps running during /_install/ bundles, copies and extracts
+The /_install/ bundle install froze the Hub for 30–40 s at a time (B, HOME, screen off dead; the watchdog: main thread in `draw: end frame` = nvgEndFrame, 2026-12-06). Its ProgressBox took FastLoad (GPU 76.8 MHz) by default, like every box. ProgressBox now defaults to no boost and releases only the reference it took; yati installs (InstallInternal / InstallInternalStream) and game compression take the boost themselves when "Boost CPU during transfer" is on. `DropBoostForMove` is gone (moves no longer get a boost to drop).
+host tests: pass (full run; the EN/UK parity and archive.org fixture failures exist on dev too) | nro: built | switch: pending (bundle in /_install/ at start: progress moves, B and the menu respond; an NSZ install still fast).
+
 ## v0.14.540 — "What's new" in an update dialog opens from the cache when it is reopened
 The release list is read from `/switch/sphaira/cache` when it already holds the offered version; GitHub is asked only the first time or after X (Refresh notes).
 host tests: not run (UI only), nro: built, switch: pending (open What's new, back, open again: no loading)
