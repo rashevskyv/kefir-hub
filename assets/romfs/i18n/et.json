@@ -4565,5 +4565,14 @@
   "Choose the folder in the file browser.": "Vali kaust failihalduris.",
   "Extract the archive copied over MTP?": "Paki MTP kaudu kopeeritud arhiiv lahti?",
   "Archives copied over MTP": "MTP kaudu kopeeritud arhiivid",
-  "Install the microSD bundles from /_install/?": "Paigalda microSD paketid kaustast /_install/?"
+  "Install the microSD bundles from /_install/?": "Paigalda microSD paketid kaustast /_install/?",
+  "3 min": "3 min",
+  "Downloading kaiHEN": "kaiHENi allalaadimine",
+  "Idle screensaver": "Jõudeoleku ekraanisäästja",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Käivita ekraanisäästja (liikuv kell) automaatselt, kui Hub on ootel: midagi ei tööta ja ühtegi nuppu pole nii kaua vajutatud. Konsool läheb endiselt unerežiimi oma taimeri järgi.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Saadaval on uus kaiHEN. Kas paigaldada see microSD-kaardile?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Kui sinu ärakasutustööriist kopeerib kaiHENi kaardile ise, uuenda hoopis tööriista.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN on uuendatud. Taaskäivita konsool enne selle uuesti käivitamist.",
+  "kaiHEN update failed.": "kaiHEN uuendamine ebaõnnestus.",
+  "Checking the download": "Allalaadimise kontrollimine"
 }

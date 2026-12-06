@@ -4565,5 +4565,14 @@
   "Choose the folder in the file browser.": "Выберыце папку ў файлавым менеджары.",
   "Extract the archive copied over MTP?": "Распакаваць архіў, скапіраваны праз MTP?",
   "Archives copied over MTP": "Архівы, скапіраваныя праз MTP",
-  "Install the microSD bundles from /_install/?": "Усталяваць пакеты microSD з /_install/?"
+  "Install the microSD bundles from /_install/?": "Усталяваць пакеты microSD з /_install/?",
+  "3 min": "3 хв",
+  "Downloading kaiHEN": "Спампоўка kaiHEN",
+  "Idle screensaver": "Застаўка чакання",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Запускаць скрынсэйвер (гадзіннік, што плыве) самастойна, калі Hub у стане спакою: нічога не запушчана і кнопкі не націскаліся на працягу гэтага часу. Кансоль усё роўна пераходзіць у рэжым сну па ўласным таймеры.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Даступны новы kaiHEN. Запісаць яго на microSD?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Калі ваш інструмент эксплуатуе капіруе kaiHEN на карту сам, лепш абнавіце яго.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN абноўлены. Перазапусціце кансоль перад паўторным запускам.",
+  "kaiHEN update failed.": "Анаўленне kaiHEN не атрымалася.",
+  "Checking the download": "Праверка спампоўкі"
 }

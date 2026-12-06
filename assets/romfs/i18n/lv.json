@@ -4565,5 +4565,14 @@
   "Choose the folder in the file browser.": "Izvēlieties mapi failu pārvaldniekā.",
   "Extract the archive copied over MTP?": "Izpakot ar MTP nokopēto arhīvu?",
   "Archives copied over MTP": "Ar MTP nokopētie arhīvi",
-  "Install the microSD bundles from /_install/?": "Instalēt microSD pakotnes no /_install/?"
+  "Install the microSD bundles from /_install/?": "Instalēt microSD pakotnes no /_install/?",
+  "3 min": "3 min",
+  "Downloading kaiHEN": "Lejupielādē kaiHEN",
+  "Idle screensaver": "Dīkstāves ekrānsaudzētājs",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Automātiski palaist ekrānsaudzētāju (kustīgu pulksteni), kad Hub ir dīkstāvē: nekas nedarbojas un tik ilgi nav nospiesta neviena poga. Konsole joprojām pāries miega režīmā pēc sava taimera.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Pieejams jauns kaiHEN. Vai kopēt uz microSD karti?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Ja jūsu ekspluāta rīks pats nokopē kaiHEN kartē, tā vietā atjauniniet rīku.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN ir atjaunināts. Pirms atkārtotas palaišanas restartējiet konsoli.",
+  "kaiHEN update failed.": "Neizdevās atjaunināt kaiHEN.",
+  "Checking the download": "Pārbauda lejupielādi"
 }

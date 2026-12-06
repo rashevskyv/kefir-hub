@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.538 — translations for the idle screensaver and the last releases
+Filled the missing keys in all 24 languages (i18n contract passes).
+host tests: pass (i18n contract), nro: built, switch: pending
+
 ## v0.14.537 — idle screensaver is on by default after 3 min
 Default of Settings > Screen off > Idle screensaver is now 3 min (new step "3 min" there and in Inactivity timeout).
 host tests: pass (--quick), nro: built, switch: pending

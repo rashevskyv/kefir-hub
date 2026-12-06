@@ -4596,5 +4596,14 @@
   "Choose the folder in the file browser.": "Escolha a pasta no gerenciador de arquivos.",
   "Extract the archive copied over MTP?": "Extrair o arquivo copiado por MTP?",
   "Archives copied over MTP": "Arquivos copiados por MTP",
-  "Install the microSD bundles from /_install/?": "Instalar os pacotes microSD de /_install/?"
+  "Install the microSD bundles from /_install/?": "Instalar os pacotes microSD de /_install/?",
+  "3 min": "3 min",
+  "Downloading kaiHEN": "Baixando kaiHEN",
+  "Idle screensaver": "Protetor de tela em inatividade",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Iniciar o protetor de tela (um relógio flutuante) automaticamente quando o Hub estiver ocioso: nada em execução e nenhum botão pressionado durante esse tempo. O console ainda entrará em modo de espera pelo seu próprio temporizador.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Há uma nova versão do kaiHEN disponível. Colocar no cartão microSD?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Se a sua ferramenta de exploit copiar o kaiHEN para o cartão sozinha, atualize a ferramenta em vez disso.",
+  "kaiHEN is updated. Restart the console before you start it again.": "O kaiHEN foi atualizado. Reinicie o console antes de abri-lo novamente.",
+  "kaiHEN update failed.": "Falha na atualização do kaiHEN.",
+  "Checking the download": "Verificando o download"
 }

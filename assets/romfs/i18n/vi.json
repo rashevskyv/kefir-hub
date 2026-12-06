@@ -4570,5 +4570,14 @@
   "Choose the folder in the file browser.": "Chọn thư mục trong trình quản lý tệp.",
   "Extract the archive copied over MTP?": "Giải nén tệp nén đã sao chép qua MTP?",
   "Archives copied over MTP": "Tệp nén đã sao chép qua MTP",
-  "Install the microSD bundles from /_install/?": "Cài các gói microSD từ /_install/?"
+  "Install the microSD bundles from /_install/?": "Cài các gói microSD từ /_install/?",
+  "3 min": "3 phút",
+  "Downloading kaiHEN": "Đang tải xuống kaiHEN",
+  "Idle screensaver": "Trình bảo vệ màn hình khi rảnh",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Tự động khởi động trình bảo vệ màn hình (đồng hồ trôi) khi Hub ở trạng thái chờ: không có gì chạy và không có nút nào được nhấn trong khoảng thời gian này. Bảng điều khiển vẫn sẽ chuyển sang chế độ ngủ bằng bộ hẹn giờ của riêng nó.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Đã có kaiHEN mới. Chép vào thẻ microSD không?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Nếu công cụ exploit tự sao chép kaiHEN vào thẻ, hãy cập nhật công cụ thay vì làm vậy.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN đã được cập nhật. Khởi động lại máy trước khi mở lại.",
+  "kaiHEN update failed.": "Cập nhật kaiHEN thất bại.",
+  "Checking the download": "Đang kiểm tra tệp tải xuống"
 }

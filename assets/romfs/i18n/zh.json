@@ -4622,5 +4622,14 @@
   "Choose the folder in the file browser.": "在文件管理器中选择文件夹。",
   "Extract the archive copied over MTP?": "解压通过 MTP 复制的压缩包？",
   "Archives copied over MTP": "通过 MTP 复制的压缩包",
-  "Install the microSD bundles from /_install/?": "安装 /_install/ 中的 microSD 包？"
+  "Install the microSD bundles from /_install/?": "安装 /_install/ 中的 microSD 包？",
+  "3 min": "3分钟",
+  "Downloading kaiHEN": "正在下载 kaiHEN",
+  "Idle screensaver": "空闲屏幕保护程序",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "当 Hub 处于空闲状态时自动启动屏幕保护程序（动态时钟）：在此期间没有运行任何程序且未按任何按键。主机仍会按其自身的定时器进入睡眠状态。",
+  "A new kaiHEN is available. Put it on the microSD card?": "有新的 kaiHEN 可用。要放到 microSD 卡吗？",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "如果你的漏洞利用工具会自动将 kaiHEN 复制到卡中，请改为更新该工具。",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN 已更新。重新启动前请先重启主机。",
+  "kaiHEN update failed.": "kaiHEN 更新失败。",
+  "Checking the download": "正在检查下载"
 }

@@ -4565,5 +4565,14 @@
   "Choose the folder in the file browser.": "Dosya yöneticisinde klasörü seçin.",
   "Extract the archive copied over MTP?": "MTP ile kopyalanan arşiv çıkarılsın mı?",
   "Archives copied over MTP": "MTP ile kopyalanan arşivler",
-  "Install the microSD bundles from /_install/?": "/_install/ içindeki microSD paketleri yüklensin mi?"
+  "Install the microSD bundles from /_install/?": "/_install/ içindeki microSD paketleri yüklensin mi?",
+  "3 min": "3 dk",
+  "Downloading kaiHEN": "kaiHEN indiriliyor",
+  "Idle screensaver": "Boşta kalma ekran koruyucusu",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Hub boştayken ekran koruyucuyu (kayan saat) kendi kendine başlatır: hiçbir şey çalışmıyor ve bu süre boyunca hiçbir tuşa basılmadı. Konsol yine de kendi zamanlayıcısıyla uyku moduna geçer.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Yeni bir kaiHEN mevcut. microSD karta yüklensin mi?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Exploit aracınız kaiHEN'i karta kendi kendine kopyalıyorsa bunun yerine aracı güncelleyin.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN güncellendi. Tekrar başlatmadan önce konsolu yeniden başlatın.",
+  "kaiHEN update failed.": "kaiHEN güncellemesi başarısız oldu.",
+  "Checking the download": "İndirme kontrol ediliyor"
 }

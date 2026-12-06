@@ -4565,5 +4565,14 @@
   "Choose the folder in the file browser.": "Pasirinkite aplanką failų tvarkytuvėje.",
   "Extract the archive copied over MTP?": "Išpakuoti per MTP nukopijuotą archyvą?",
   "Archives copied over MTP": "Per MTP nukopijuoti archyvai",
-  "Install the microSD bundles from /_install/?": "Įdiegti microSD paketus iš /_install/?"
+  "Install the microSD bundles from /_install/?": "Įdiegti microSD paketus iš /_install/?",
+  "3 min": "3 min.",
+  "Downloading kaiHEN": "Atsisiunčiamas kaiHEN",
+  "Idle screensaver": "Ekrano užsklanda veikiant tuščiąja eiga",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Automatiškai paleisti ekrano užsklandą (slenkantį laikrodį), kai Hub yra laisva eiga: niekas neveikia ir taip ilgai nepaspaustas jtakis mygtukas. Konsolė vis tiek užmigs pagal savo laikmatį.",
+  "A new kaiHEN is available. Put it on the microSD card?": "Prieinama nauja kaiHEN versija. Įrašyti į microSD kortelę?",
+  "If your exploit tool copies kaiHEN to the card by itself, update the tool instead.": "Jei jūsų išnaudojimo įrankis pats nukopijuoja kaiHEN į kortelę, verčiau atnaujinkite įrankį.",
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN atnaujintas. Prieš paleisdami iš naujo, perkraukite konsolę.",
+  "kaiHEN update failed.": "Nepavyko atnaujinti kaiHEN.",
+  "Checking the download": "Tikrinamas atsisiuntimas"
 }
