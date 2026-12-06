@@ -84,6 +84,24 @@ void DrawBattery(NVGcontext* vg, const SaverInfo& info, SaverRect block, const m
     }
 }
 
+// ---- the idle page: a big clock, the date, the battery
+
+constexpr SaverExtent IDLE_EXTENT{300.f, 115.f, 115.f};
+
+void DrawIdle(NVGcontext* vg, SaverRect block, const menu::PolledData& pdata) {
+    const auto text_col = nvgRGB(232, 232, 232);
+    const auto dim_col = nvgRGB(140, 144, 154);
+    const float cx = block.x + block.w / 2.f;
+
+    DrawClock(vg, cx, block.y, 150.f, text_col, pdata);
+    gfx::drawTextArgs(vg, cx, block.y + 165.f, 30.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, dim_col, "%04d-%02d-%02d",
+        pdata.tm.tm_year + 1900, pdata.tm.tm_mon + 1, pdata.tm.tm_mday);
+    if (FieldEnabled(SaverField_Battery)) {
+        gfx::drawTextArgs(vg, cx, block.y + 205.f, 24.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, dim_col, "%s%u%%",
+            pdata.charger_type != 0 ? "+" : "", pdata.battery_percetange);
+    }
+}
+
 // ---- the transfer readout: clock, status, counter, file, bar, one line of stats, errors, the completion line or the speed graph
 
 constexpr float CLOCK_H = 86.f, STATUS_H = 32.f, COUNTER_H = 34.f;
@@ -328,6 +346,9 @@ void DrawTransfer(NVGcontext* vg, const SaverInfo& info, SaverRect block, const 
 } // namespace
 
 auto Measure(const SaverInfo& info, const menu::PolledData& pdata) -> SaverExtent {
+    if (info.idle_view) {
+        return IDLE_EXTENT;
+    }
     if (info.battery_view) {
         return BATTERY_EXTENT;
     }
@@ -336,7 +357,9 @@ auto Measure(const SaverInfo& info, const menu::PolledData& pdata) -> SaverExten
 }
 
 void Draw(NVGcontext* vg, const SaverInfo& info, SaverRect block, const menu::PolledData& pdata) {
-    if (info.battery_view) {
+    if (info.idle_view) {
+        DrawIdle(vg, block, pdata);
+    } else if (info.battery_view) {
         DrawBattery(vg, info, block, pdata);
     } else {
         DrawTransfer(vg, info, block, pdata);

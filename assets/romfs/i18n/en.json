@@ -1991,6 +1991,8 @@
   "Saved file is missing after update": "Saved file is missing after update",
   "Save changes to the file.": "Save changes to the file.",
   "Inactivity timeout": "Inactivity timeout",
+  "Idle screensaver": "Idle screensaver",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.",
   "Automatically start the screen off mode after a period of inactivity during installation.": "Automatically start the screen off mode after a period of inactivity during installation.",
   "30 s": "30 s",
   "1 min": "1 min",

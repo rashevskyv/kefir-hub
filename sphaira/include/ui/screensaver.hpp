@@ -66,6 +66,9 @@ struct SaverInfo {
     // power, the moving tints keep anything from burning in); the readout is drawn dark on it
     bool bright{false};
 
+    // the plain Hub, nothing running: a big drifting clock, the date and the battery
+    bool idle_view{false};
+
     // Live R/W speed graph history
     bool has_graph{false};
     bool has_read{true};       // false: only the write line (a progress box has one speed)
@@ -84,7 +87,8 @@ struct Screensaver {
     }
 
     // starts whichever mode the settings ask for (drain: the readout page at full brightness). no-op if already running.
-    void Start(bool drain = false);
+    // idle: started by the idle timeout, not by a job -- it must not keep the console awake, the system's own sleep timer still runs.
+    void Start(bool drain = false, bool idle = false);
     void Stop();
 
     auto IsActive() const { return m_active; }
@@ -107,6 +111,7 @@ private:
     void DrawContent(NVGcontext* vg, Theme* theme, const SaverInfo& info);
     void DrawBrightnessNote(NVGcontext* vg);
     bool m_active{};
+    bool m_idle{};
     BlankMode m_mode{};
     // console brightness state captured at Start() and put back by Stop().
     bool m_lbl_ready{};

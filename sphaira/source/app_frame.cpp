@@ -6,6 +6,7 @@
 #include "ui/install_queue.hpp"
 #include "demo/demo_input.hpp"
 #include "joycon_mouse.hpp"
+#include "app_idle_saver.hpp"
 
 #include <switch.h>
 
@@ -149,7 +150,10 @@ void App::Update() {
     }
 
     const bool has_modal = !m_widgets.empty() && m_widgets.back()->IsModal() && !m_widgets.back()->IsMinimized();
-    bool block_background_update = false;
+    // the plain Hub with nothing running may start the clock screensaver; while it is on, no widget gets the input.
+    const bool hub_idle = m_widgets.size() == 1 && !has_modal && !session && !m_active_transfer_pbox
+        && !App::GetProgressActive() && !ui::InstallQueue::Get().IsBusy();
+    bool block_background_update = idle_saver::Update(&m_controller, &m_touch_info, hub_idle);
     const bool active_install = session && !session->ShouldExit() && !session->ShouldPop()
         && (!m_active_transfer_pbox || (session->GetState() == ui::menu::dbi::State::Installing && !session->AllPackagesTerminal()));
 
@@ -408,6 +412,7 @@ void App::Draw() {
         }
     }
 
+    idle_saver::Draw(vg, &m_theme);
     m_notif_manager.Draw(vg, &m_theme);
     joycon_mouse::Draw(vg);
 

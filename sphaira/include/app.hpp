@@ -232,6 +232,9 @@ public:
     static auto GetBlankTimeout() -> long;
     static auto GetSaverOled() -> bool;
     static auto GetSaverFields() -> long;
+    // seconds without input on the plain Hub before the screensaver (clock) starts by itself, 0 = off
+    static auto GetIdleSaverTimeout() -> long;
+    static void SetIdleSaverTimeout(long timeout_sec);
     static void SetBlankMode(long mode);
     static void SetBlankBrightness(long percent);
     static void SetBlankTimeout(long timeout_sec);
@@ -530,6 +533,7 @@ public:
     option::OptionLong m_blank_mode{INI_SECTION, "blank_mode", (long)ui::BlankMode::Screensaver};
     option::OptionLong m_blank_brightness{INI_SECTION, "blank_brightness", 10}; // percent
     option::OptionLong m_blank_timeout{INI_SECTION, "blank_timeout", 0}; // seconds (0 = off)
+    option::OptionLong m_idle_saver_timeout{INI_SECTION, "idle_saver_timeout", 0}; // seconds (0 = off)
     option::OptionBool m_saver_oled{INI_SECTION, "saver_oled", true};
     option::OptionLong m_screen_type{INI_SECTION, "screen_type", 0};
     option::OptionLong m_saver_fields{INI_SECTION, "saver_fields", ui::SaverField_ALL};

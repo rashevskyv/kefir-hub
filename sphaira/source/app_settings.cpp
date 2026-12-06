@@ -214,6 +214,14 @@ auto App::GetBlankTimeout() -> long {
     return std::max<long>(0, g_app->m_blank_timeout.Get());
 }
 
+auto App::GetIdleSaverTimeout() -> long {
+    return std::max<long>(0, g_app->m_idle_saver_timeout.Get());
+}
+
+void App::SetIdleSaverTimeout(long timeout_sec) {
+    g_app->m_idle_saver_timeout.Set(std::max<long>(0, timeout_sec));
+}
+
 auto App::GetSaverOled() -> bool {
     return g_app->m_saver_oled.Get();
 }

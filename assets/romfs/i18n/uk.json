@@ -2016,6 +2016,8 @@
   "Saved file is missing after update": "Збережений файл відсутній після оновлення",
   "Save changes to the file.": "Зберегти зміни у файл.",
   "Inactivity timeout": "Таймаут бездіяльності",
+  "Idle screensaver": "Скрінсейвер у простої",
+  "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer.": "Запускати скрінсейвер (годинник, що пливе по екрану) сам, коли Hub простоює: нічого не виконується і жодну кнопку не натиснуто так довго. Консоль усе одно засинає за власним таймером.",
   "Automatically start the screen off mode after a period of inactivity during installation.": "Автоматично вимикати екран після періоду бездіяльності під час встановлення.",
   "30 s": "30 с",
   "1 min": "1 хв",

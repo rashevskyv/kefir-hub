@@ -447,6 +447,36 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
     });
 
     items.emplace_back(SettingsItem{
+        "Idle screensaver"_i18n,
+        "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer."_i18n,
+        [](){
+            const long timeout = App::GetIdleSaverTimeout();
+            for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
+                if (TIMEOUT_STEPS[i] == timeout) {
+                    return i18n::get(TIMEOUT_LABELS[i]);
+                }
+            }
+            return i18n::get("Off");
+        },
+        [](){
+            PopupList::Items list;
+            s64 index = 0;
+            const long timeout = App::GetIdleSaverTimeout();
+            for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
+                list.push_back(i18n::get(TIMEOUT_LABELS[i]));
+                if (TIMEOUT_STEPS[i] == timeout) {
+                    index = i;
+                }
+            }
+            App::Push<PopupList>("Idle screensaver"_i18n, std::move(list), [](std::optional<s64> op_index){
+                if (op_index) {
+                    App::SetIdleSaverTimeout(TIMEOUT_STEPS[*op_index]);
+                }
+            }, index);
+        }
+    });
+
+    items.emplace_back(SettingsItem{
         "Brightness"_i18n,
         "Panel brightness while the screen is lowered. Ignored when the backlight is turned off."_i18n,
         [](){ return std::to_string(App::GetBlankBrightness()) + "%"; },

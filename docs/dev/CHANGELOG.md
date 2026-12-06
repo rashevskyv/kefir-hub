@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.536 — idle screensaver on the plain Hub
+Settings > Screen off > Idle screensaver (off / 30 s … 10 min): with nothing running and no input the Hub shows the drifting clock, the date and the battery (same page, brightness and wake rules as the install saver; it does not keep the console awake). Any button wakes it.
+host tests: not run, nro: not built, switch: pending (set a timeout, wait, press a button; check on OLED).
+
 ## v0.14.535 — Extract asks about files that are there without stopping; no CPU boost while extracting
 At the first file that is already there Extract asks Replace all / Replace older files only / Keep the files that are there and goes on writing the new files meanwhile; the files that were there are written after the answer, in a second pass (a 1.9 GB `.kefir-sd.tar` was written silently over an MTP copy of the same game, 2026-12-05). A `.kefir-sd.tar` extracted in the browser skips Nintendo/emuMMC/bootloader and keeps a save that is there. The extract boxes (zip/7z/rar too) no longer turn on FastLoad (it clocks the GPU to 76.8 MHz); this is a suspected cause, not proven: in that freeze the main thread stood 30 s+ in draw while the worker kept writing (718 MB, 465 files). The watchdog now splits draw into acquire image / end frame / present, so a repeat names the call. B on the question counts as Keep (it closed the list without an answer and the worker would have waited). The five new keys are in all 26 languages.
 host tests: pass (full run; two failures exist on dev too: EN/UK key parity 4497 vs 4500, http archive.org fixture); nro: built (rebased on 0.14.534); switch: pending (same tar, Extract to root over /switch/wwhd).

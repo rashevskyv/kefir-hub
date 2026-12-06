@@ -29,10 +29,11 @@ constexpr u64 CRT_ON_MS = 650;
 
 } // namespace
 
-void Screensaver::Start(bool drain) {
+void Screensaver::Start(bool drain, bool idle) {
     if (m_active) {
         return;
     }
+    m_idle = idle;
 
     // a battery drain wants the panel to burn power: the readout page at full brightness, whatever blank mode is set
     m_mode = drain ? BlankMode::Screensaver : static_cast<BlankMode>(App::GetBlankMode());
@@ -45,7 +46,9 @@ void Screensaver::Start(bool drain) {
     m_drift_speed_mult = 1.0f;
     m_drift_accum = 0.f;
 
-    App::SetAutoSleepDisabled(true);
+    if (!m_idle) {
+        App::SetAutoSleepDisabled(true);
+    }
 
     m_lbl_ready = R_SUCCEEDED(lblInitialize());
     if (!m_lbl_ready) {
@@ -96,7 +99,9 @@ void Screensaver::Stop() {
         return;
     }
     m_active = false;
-    App::SetAutoSleepDisabled(false);
+    if (!m_idle) {
+        App::SetAutoSleepDisabled(false);
+    }
 
     if (!m_lbl_ready) {
         return;
@@ -135,7 +140,9 @@ void Screensaver::Update(const Controller* controller, const TouchInfo* touch) {
     }
 
 #ifdef __SWITCH__
-    appletReportUserIsActive();
+    if (!m_idle) {
+        appletReportUserIsActive();
+    }
 #endif
 
     const double dt = std::clamp(m_last_update.GetSecondsD(), 0.001, 0.1);
