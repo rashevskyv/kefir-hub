@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.539 — fix the Switch 2 build
+`kaihen_update.cpp`: the async curl call lacked `curl::StopToken{}`, so the Switch 2 build failed (since 0.14.533).
+host tests: pass (--quick), nro: built (Switch 1 and Switch 2), switch: pending
+
 ## v0.14.538 — translations for the idle screensaver and the last releases
 Filled the missing keys in all 24 languages (i18n contract passes).
 host tests: pass (i18n contract), nro: built, switch: pending

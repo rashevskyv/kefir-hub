@@ -128,6 +128,7 @@ void Check() {
     curl::Api().ToFileAsync(
         curl::Url{LATEST_URL},
         curl::Path{CACHE_PATH},
+        curl::StopToken{},
         curl::Flags{curl::Flag_Cache},
         curl::Header{
             { "Accept", "application/vnd.github+json" },
