@@ -80,8 +80,10 @@ private:
     void InstallFiles();
     void InstallFolderRecursively();
     void RestoreSaveFile(const FileEntry& entry);
-    // own_folder: each archive into folder/<archive name without extension>
+    // own_folder: each archive into folder/<archive name without extension>. Files already there are
+    // asked about without stopping the unpack (filebrowser_ops_extract.cpp).
     void UnzipFiles(fs::FsPath folder, bool own_folder = false);
+    void ExtractFiles(fs::FsPath folder, bool own_folder, std::vector<FileEntry> targets);
     // files and folders (whole trees) in m_fs, behind a progress box with cancel
     void DeletePaths(std::vector<fs::FsPath> paths);
     void ZipFiles(fs::FsPath zip_path);

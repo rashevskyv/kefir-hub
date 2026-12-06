@@ -40,4 +40,17 @@ inline auto OutputPath(std::string_view entry, bool raw, std::string_view archiv
     return n;
 }
 
+// what Extract does with a file that is already at an entry's place; the user picks it when any are
+// (2026-12-05: a .kefir-sd.tar was written silently over a copy of the same game).
+enum class Overwrite { All, Older, Keep };
+
+// whether the entry is written. `have` and `entry` are unix seconds; 0 = unknown, and an unknown
+// time is not "older": Older replaces only what is known to be older than the archive's copy.
+inline bool ShouldWrite(bool exists, Overwrite ow, long long have, long long entry) {
+    if (!exists || ow == Overwrite::All) {
+        return true;
+    }
+    return ow == Overwrite::Older && have > 0 && entry > 0 && have < entry;
+}
+
 } // namespace sphaira::archive

@@ -19,8 +19,10 @@ namespace sphaira::archive {
 Result RarResult(rar::Error e);
 
 // Extracts a rar / 7z / tar(.gz/.xz/.bz2) archive, or a bare .gz/.xz/.bz2 file, from `fs`
-// into `out_dir` on the same fs. Entries that would leave `out_dir` are skipped.
-Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const fs::FsPath& out_dir);
+// into `out_dir` on the same fs. Entries that would leave `out_dir` are skipped, and so are the
+// files `write` turns down: it gets the entry's path in the archive, its place and its mtime.
+using WriteFilter = std::function<bool(const std::string& rel, const fs::FsPath& dest, s64 mtime)>;
+Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const fs::FsPath& out_dir, const WriteFilter& write = {});
 
 // full path on `fs` for an archive entry; nullopt = skip it.
 using EntryMap = std::function<std::optional<std::string>(std::string_view entry)>;

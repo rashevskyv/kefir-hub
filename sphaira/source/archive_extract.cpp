@@ -161,7 +161,8 @@ Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, cons
 }
 
 // where an entry goes, or nullopt to skip it; `is_dir` entries only make their folder.
-using Place = std::function<std::optional<fs::FsPath>(const char* name, bool raw, bool is_dir)>;
+// `mtime`: unix seconds, 0 = not stored.
+using Place = std::function<std::optional<fs::FsPath>(const char* name, bool raw, bool is_dir, s64 mtime)>;
 
 // the first volume of a .rar set as a path UnRAR can fopen(), or nullopt: not a rar, or
 // a drive stdio cannot reach (UnRAR opens files by name). Stdio mounts (network, usb) are
@@ -246,7 +247,7 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
             R_SUCCEED();
         }
 
-        const auto dest = (e.is_file || e.is_dir) ? place(e.name.c_str(), false, e.is_dir) : std::nullopt;
+        const auto dest = (e.is_file || e.is_dir) ? place(e.name.c_str(), false, e.is_dir, static_cast<s64>(e.mtime)) : std::nullopt;
         if (!dest || e.is_dir) {
             if (!dest) {
                 log_write("[ARCHIVE] skipping %s\n", e.name.c_str());
@@ -317,9 +318,9 @@ Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path
         }
         const bool raw = archive_format(a) == ARCHIVE_FORMAT_RAW;
         const auto type = archive_entry_filetype(entry);
-        const auto dest = (type == AE_IFREG || type == AE_IFDIR) ? place(name ? name : "", raw, type == AE_IFDIR) : std::nullopt;
+        const s64 mtime = archive_entry_mtime_is_set(entry) ? archive_entry_mtime(entry) : 0;
+        const auto dest = (type == AE_IFREG || type == AE_IFDIR) ? place(name ? name : "", raw, type == AE_IFDIR, mtime) : std::nullopt;
         if (!dest) {
-            log_write("[ARCHIVE] skipping %s\n", name ? name : "(no name)");
             archive_read_data_skip(a);
             continue;
         }
@@ -350,21 +351,25 @@ Result RarResult(rar::Error e) {
     return Result_ArchiveDamaged;
 }
 
-Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const fs::FsPath& out_dir) {
+Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const fs::FsPath& out_dir, const WriteFilter& write) {
     pbox->NewTransfer("Extracting "_i18n);
-    const auto place = [&](const char* name, bool raw, bool) -> std::optional<fs::FsPath> {
+    const auto place = [&](const char* name, bool raw, bool is_dir, s64 mtime) -> std::optional<fs::FsPath> {
         const auto rel = OutputPath(name, raw, archive_path.s);
         if (!rel) {
             return std::nullopt;
         }
+        auto dest = fs::AppendPath(out_dir, rel->c_str());
+        if (!is_dir && write && !write(*rel, dest, mtime)) {
+            return std::nullopt;
+        }
         pbox->SetTransfer(*rel);
-        return fs::AppendPath(out_dir, rel->c_str());
+        return dest;
     };
     return Run(pbox, fs, archive_path, place);
 }
 
 Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, const EntryMap& map) {
-    const auto place = [&](const char* name, bool, bool is_dir) -> std::optional<fs::FsPath> {
+    const auto place = [&](const char* name, bool, bool is_dir, s64) -> std::optional<fs::FsPath> {
         if (is_dir) {
             return std::nullopt; // folders come with their files
         }
@@ -396,7 +401,7 @@ Result List(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive
         }
     }
     // nothing is placed, so every entry is skipped: only the headers are read.
-    return Run(progress, fs, archive_path, [&names](const char* name, bool raw, bool is_dir) -> std::optional<fs::FsPath> {
+    return Run(progress, fs, archive_path, [&names](const char* name, bool raw, bool is_dir, s64) -> std::optional<fs::FsPath> {
         if (!raw && !is_dir) {
             names.emplace_back(name);
         }

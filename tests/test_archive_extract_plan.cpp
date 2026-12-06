@@ -26,6 +26,20 @@ int main() {
     assert(OutputPath("data", true, "/noext") == "noext");
     assert(!OutputPath("data", true, "/.gz"));
 
+    // a file that is already there: written only as the user chose.
+    using sphaira::archive::ShouldWrite;
+    using sphaira::archive::Overwrite;
+    for (const auto ow : {Overwrite::All, Overwrite::Older, Overwrite::Keep}) {
+        assert(ShouldWrite(false, ow, 0, 0)); // a new file is always written
+    }
+    assert(ShouldWrite(true, Overwrite::All, 200, 100));
+    assert(!ShouldWrite(true, Overwrite::Keep, 100, 200));
+    assert(ShouldWrite(true, Overwrite::Older, 100, 200));   // the card's copy is older
+    assert(!ShouldWrite(true, Overwrite::Older, 200, 200));  // same age stays
+    assert(!ShouldWrite(true, Overwrite::Older, 300, 200));  // newer stays
+    assert(!ShouldWrite(true, Overwrite::Older, 0, 200));    // unknown time: not "older"
+    assert(!ShouldWrite(true, Overwrite::Older, 100, 0));
+
     std::printf("ok  archive_extract_plan: all checks passed\n");
     return 0;
 }

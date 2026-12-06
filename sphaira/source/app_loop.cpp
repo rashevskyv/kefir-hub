@@ -43,7 +43,9 @@ static std::atomic<u64> g_loop_beat{0};
 static std::atomic<bool> g_watch_stop{false};
 
 static void LoopWatch() {
-    static const char* const names[] = { "appletMainLoop", "poll", "update", "draw", "swap", "web tick" };
+    // App::Draw sets 6-8, so a stall in draw names the GPU wait apart from the widgets (2026-12-05).
+    static const char* const names[] = { "appletMainLoop", "poll", "update", "draw", "swap", "web tick",
+        "draw: acquire image", "draw: end frame", "draw: present" };
     u64 last = ~0ULL;
     int still = 0;
     while (!g_watch_stop.load()) {

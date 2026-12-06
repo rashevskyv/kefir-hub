@@ -11,11 +11,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <atomic>
 #include <memory>
 
 namespace sphaira {
 
 extern App* g_app;
+extern std::atomic<int> g_loop_stage; // app_loop.cpp: where the main thread is, for its watchdog
 
 void App::Poll() {
     m_controller.Reset();
@@ -272,6 +274,7 @@ void App::Update() {
 
 void App::Draw() {
     const TimeStamp ts_wait;
+    g_loop_stage = 6;
 #ifdef __SWITCH2__
     GlesBeginFrame();
     m_frame_wait_accum_ms += (double)ts_wait.GetNs() / 1e+6;
@@ -281,6 +284,7 @@ void App::Draw() {
     this->queue.submitCommands(this->framebuffer_cmdlists[slot]);
     this->queue.submitCommands(this->render_cmdlist);
 #endif
+    g_loop_stage = 3;
     nvgBeginFrame(this->vg, s_width, s_height, 1.f);
     nvgScale(vg, m_scale.x, m_scale.y);
 
@@ -408,12 +412,15 @@ void App::Draw() {
     joycon_mouse::Draw(vg);
 
     nvgResetTransform(vg);
+    g_loop_stage = 7;
     nvgEndFrame(this->vg);
+    g_loop_stage = 8;
 #ifdef __SWITCH2__
     GlesEndFrame();
 #else
     this->queue.presentImage(this->swapchain, slot);
 #endif
+    g_loop_stage = 3;
 }
 
 } // namespace sphaira
