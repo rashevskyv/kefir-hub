@@ -194,6 +194,15 @@ void Menu::DisplayOptions() {
         OnLayoutChange();
     }, m_view_mode.Get(), "Switch between list and grid view for the updater."_i18n);
 
+    if (m_tab == UpdaterTab::Apps && m_apps) {
+        options->Add<SidebarEntryCallback>("Add folder sync"_i18n, [this](){
+            m_apps->AddSync();
+        }, "Keep a folder of a GitHub repository on the card. Paste its link, for example https://github.com/user/repo/tree/main/folder."_i18n);
+        options->Add<SidebarEntryCallback>("Remove folder sync"_i18n, [this](){
+            m_apps->RemoveSync();
+        }, "Stop updating a folder. Its files stay on the card."_i18n);
+    }
+
     // the whole downgrade-fix surface is hidden while it has no working
     // implementation, so nothing in the ui promises something it cannot do.
     if (detail::IsDowngradeFixAvailable()) {

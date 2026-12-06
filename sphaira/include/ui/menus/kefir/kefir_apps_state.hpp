@@ -24,6 +24,7 @@ enum class AppSource {
     Dbi,   // DBI: the translated build of DBIPatcher, with the language the card has
     Store, // every other app: the App Store sources, matched by the nro path
     Github, // an app of GITHUB_APPS: its own GitHub release
+    Sync,   // a GitHub folder the user added (Options -> Add folder sync): copied to a folder on the card
 };
 
 constexpr std::string_view DBI_NRO_PATH = "/switch/DBI/DBI.nro";

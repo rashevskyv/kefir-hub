@@ -7,6 +7,7 @@
 #include "ui/widget.hpp"
 #include "ui/list.hpp"
 #include "ui/menus/kefir/kefir_apps_state.hpp"
+#include "folder_sync.hpp"
 
 #include <memory>
 #include <string>
@@ -27,6 +28,8 @@ struct AppRow {
     AppState state{AppState::NoInfo};
     std::string url;       // Hub: the release asset
     std::shared_ptr<appstore::Entry> store; // Store: the matched entry
+    std::shared_ptr<folder_sync::Entry> sync; // Sync: the folder
+    std::string commit;    // Sync: the newest commit of the folder (latest is its short form)
 };
 
 class AppsTab final : public Widget {
@@ -40,8 +43,11 @@ public:
     void Activate(); // A: update the selected app
     void Refresh();  // X: ask every source again
     void UpdateAll(); // Y: update every app that has an update
+    void AddSync();    // Options: add a GitHub folder to keep on the card
+    void RemoveSync(); // Options: stop keeping one (its files stay)
 
 private:
+    void UpdateSync(const AppRow& row);
     void Build(); // the rows, from the answers saved on the card
     void UpdateHub(const AppRow& row);
     void UpdateDbi(const AppRow& row);
@@ -51,6 +57,7 @@ private:
     auto StatusText(const AppRow& row) const -> std::string;
 
     std::vector<AppRow> m_rows;
+    std::vector<folder_sync::Entry> m_syncs; // the folders of the last Refresh; their answers are apps_sync_<index>.json
     std::unique_ptr<List> m_list;
     s64 m_index{};
     std::string m_retroarch_built; // the Last-Modified of the buildbot's RetroArch nightly; empty: no answer

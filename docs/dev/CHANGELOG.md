@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.543 — Updater → Apps: folder sync (a GitHub folder kept on the card, shown as an app row)
+Options on the Apps tab: "Add folder sync" (a link like github.com/user/repo/tree/main/dir, then the folder on the card) and "Remove folder sync". The check is one commits request per folder; A/Y copies only new or changed files (blob sha manifest in `/config/kefir/folder_sync/`, files pinned to the commit) and removes only files an earlier sync wrote. List: `/config/kefir/folder_sync.json` (same keys as the PC config: name, repo, branch, remote_dir, local_dir). Pure logic: `folder_sync.hpp`. Not yet: the background check / auto-update / ask for all apps (next delivery).
+host tests: pass (test_folder_sync, --quick) | nro: not built | switch: pending (add the Wind Waker link, UPDATE → A, files in the folder; edit a file upstream → UPDATE again).
+
 ## v0.14.542 — /_install/: after the install the Hub asks to delete the bundle; a kept one is not installed again
 Before, a bundle in `/_install/` was deleted silently after it was written. Now "Delete the installed file?" (Keep / Delete, B keeps) comes after the install box, also after a failure for the bundles written before it. Keep appends "name<TAB>size" to `/config/kefir/inbox_kept.txt`; the start offer skips those (a new file with the same name and another size is offered). Pure check: `sd_inbox::IsKept`; 1 new key in 26 languages.
 host tests: pass (test_sd_inbox_plan; full run, the EN/UK parity and archive.org fixture failures exist on dev too) | nro: built | switch: pending (bundle in /_install/: Keep, restart → no offer; Delete → file gone).

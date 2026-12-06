@@ -1,0 +1,54 @@
+#include "folder_sync.hpp"
+#include <cassert>
+#include <iostream>
+
+int main() {
+    using namespace sphaira::folder_sync;
+
+    // the link of the screenshot's repo
+    const auto e = ParseLink("https://github.com/rashevskyv/ZeldaWW-HD-Ukrainian-translation/tree/main/files/content");
+    assert(e && e->repo == "rashevskyv/ZeldaWW-HD-Ukrainian-translation" && e->branch == "main");
+    assert(e->remote_dir == "files/content" && e->name == "content" && e->local_dir == "/switch/content");
+    const auto whole = ParseLink(" github.com/a/b/ ");
+    assert(whole && whole->repo == "a/b" && whole->remote_dir.empty() && whole->name == "b" && whole->branch == "main");
+    assert(ParseLink("a/b")->repo == "a/b");
+    assert(!ParseLink("https://github.com/a"));
+    assert(!ParseLink("https://github.com/a/b/blob/main/x.txt"));
+    assert(!ParseLink("https://github.com/a/b/releases/tag/v1"));
+    assert(!ParseLink("https://github.com/a/b/tree/main/../x"));
+    assert(!ParseLink("https://evil.com:80/a/b"));
+
+    // paths from the card file and from the repo stay inside their folder
+    assert(CleanLocalDir("sdmc:/switch/wwhd/Mods/picoripi-ua/content") == "/switch/wwhd/Mods/picoripi-ua/content");
+    assert(CleanLocalDir("/switch/x/") == "/switch/x");
+    assert(CleanLocalDir("switch//x") == "/switch/x");
+    assert(CleanLocalDir("/switch/../x").empty() && CleanLocalDir("/").empty() && CleanLocalDir("").empty());
+    assert(SafeRelPath("a/b.txt") && !SafeRelPath("../a") && !SafeRelPath("a/../b") && !SafeRelPath("a\\b") && !SafeRelPath(""));
+
+    // the URLs: a Cyrillic or spaced path is encoded; the file is pinned to the commit
+    assert(UrlEncodePath("a b/ї.txt") == "a%20b/%D1%97.txt");
+    assert(CommitsUrl(*e) == "https://api.github.com/repos/rashevskyv/ZeldaWW-HD-Ukrainian-translation/commits?per_page=1&sha=main&path=files/content");
+    assert(RawUrl(*e, "abc", "files/content/x y.bin") == "https://raw.githubusercontent.com/rashevskyv/ZeldaWW-HD-Ukrainian-translation/abc/files/content/x%20y.bin");
+
+    // the plan: new + changed + missing on the card are fetched; a file the last sync wrote and the repo dropped is removed
+    const std::vector<TreeFile> tree{{"files/content/a.bin", "s1"}, {"files/content/d/b.bin", "s2"}, {"files/content/c.bin", "s3"},
+                                     {"files/other/z.bin", "s9"}, {"files/content/../evil", "sx"}};
+    const Manifest old{{"a.bin", "s1"}, {"d/b.bin", "OLD"}, {"gone.bin", "s0"}, {"c.bin", "s3"}};
+    const auto plan = MakePlan(tree, "files/content", old, [](const std::string& rel) { return rel != "c.bin"; });
+    assert(plan.fetch.size() == 2 && plan.fetch[0].path == "d/b.bin" && plan.fetch[1].path == "c.bin");
+    assert(plan.remove.size() == 1 && plan.remove[0] == "gone.bin");
+    assert(plan.next.size() == 3 && plan.next.at("d/b.bin") == "s2");
+    // nothing changed: nothing to do; a user's own file (not in the manifest) is never listed
+    const auto same = MakePlan(tree, "files/content", plan.next, [](const std::string&) { return true; });
+    assert(same.fetch.empty() && same.remove.empty());
+    // the whole repo
+    const auto root = MakePlan({{"x", "1"}}, "", {}, [](const std::string&) { return false; });
+    assert(root.fetch.size() == 1);
+
+    // the list file keeps the shape of the screenshot and quotes survive
+    Entry q{"a\"b", "o/r", "main", "files/content", "/switch/x"};
+    assert(EntriesToJson({q}).find("\"name\": \"a\\\"b\"") != std::string::npos);
+    assert(ManifestToJson("c1", {{"d/b.bin", "s2"}}).find("\"d/b.bin\": \"s2\"") != std::string::npos);
+    assert(StateName(*e).find('/') == std::string::npos);
+    std::cout << "ok\n";
+}

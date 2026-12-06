@@ -1,5 +1,6 @@
 // The Apps tab of the Updater: what is on the card, what is newer, and A to get it.
 #include "ui/menus/kefir/kefir_apps.hpp"
+#include "ui/menus/kefir/kefir_sync.hpp"
 #include "ui/menus/appstore.hpp"
 #include "ui/menus/appstore/appstore_internal.hpp"
 #include "ui/menus/appstore_util.hpp"
@@ -126,7 +127,8 @@ void AppsTab::Refresh() {
     // the rows are built when the last answer is in; a failed answer keeps the file saved last time
     const auto sources = appstore::LoadSources();
     const auto github_apps = InstalledGithubApps();
-    m_pending = sources.size() + 3 + github_apps.size();
+    m_syncs = SyncLoad();
+    m_pending = sources.size() + 3 + github_apps.size() + m_syncs.size();
     const auto done = [this](auto&) {
         if (!--m_pending) {
             m_loading = false;
@@ -151,6 +153,10 @@ void AppsTab::Refresh() {
             }
             done(result);
         }});
+    for (size_t i = 0; i < m_syncs.size(); i++) { // the newest commit of each folder
+        curl::Api().ToFileAsync(curl::Url{folder_sync::CommitsUrl(m_syncs[i])}, curl::Path{SyncCachePath(i)}, curl::Flags{curl::Flag_Cache},
+            curl::StopToken{this->GetToken()}, curl::Header{{"Accept", "application/vnd.github+json"}}, curl::OnComplete{done});
+    }
     for (const auto* app : github_apps) {
         curl::Api().ToFileAsync(curl::Url{GithubReleaseApiUrl(*app)}, curl::Path{GithubReleaseCache(*app)}, curl::Flags{curl::Flag_Cache},
             curl::StopToken{this->GetToken()}, curl::Header{{"Accept", "application/vnd.github+json"}}, curl::OnComplete{done});
@@ -227,6 +233,17 @@ void AppsTab::Build() {
         m_rows.push_back(std::move(row));
     }
 
+    for (size_t i = 0; i < m_syncs.size(); i++) { // the folders the user added
+        AppRow row{.name = m_syncs[i].name, .path = m_syncs[i].local_dir, .source = AppSource::Sync};
+        row.sync = std::make_shared<folder_sync::Entry>(m_syncs[i]);
+        row.commit = SyncLatestCommit(SyncCachePath(i));
+        const auto done = SyncInstalledCommit(m_syncs[i]);
+        row.installed = done.empty() ? "-" : folder_sync::ShortSha(done);
+        row.latest = folder_sync::ShortSha(row.commit);
+        row.state = row.commit.empty() ? AppState::NoInfo : row.commit == done ? AppState::Latest : AppState::Update;
+        m_rows.push_back(std::move(row));
+    }
+
     std::stable_sort(m_rows.begin(), m_rows.end(), RowOrder);
     m_index = std::clamp<s64>(m_index, 0, std::max<s64>(0, static_cast<s64>(m_rows.size()) - 1));
 }
@@ -253,6 +270,8 @@ void AppsTab::Activate() {
         UpdateDbi(row);
     } else if (row.source == AppSource::Github) {
         UpdateGithubApp(row);
+    } else if (row.source == AppSource::Sync) {
+        UpdateSync(row);
     } else {
         UpdateStoreApp(row);
     }
@@ -365,6 +384,24 @@ void AppsTab::UpdateGithubApp(const AppRow& row) {
     });
 }
 
+void AppsTab::UpdateSync(const AppRow& row) {
+    auto entry = row.sync;
+    const auto commit = row.commit;
+    App::Push<ProgressBox>(0, "Updating"_i18n, row.name, [entry, commit](auto pbox) -> Result {
+        return SyncRun(pbox, *entry, commit);
+    }, [this, name = row.name](Result rc) {
+        Installed(rc, name);
+    });
+}
+
+void AppsTab::AddSync() {
+    SyncAdd([this]() { Refresh(); });
+}
+
+void AppsTab::RemoveSync() {
+    SyncRemove([this]() { Refresh(); });
+}
+
 // Y: every app with an update, one after the other, in one box. Not the Hub (it restarts the Hub: press A on it)
 // and not a DBI that still needs its language chosen (press A on it).
 void AppsTab::UpdateAll() {
@@ -407,6 +444,8 @@ void AppsTab::UpdateAll() {
                 } else {
                     rc = settings::detail::InstallDbiTranslation(pbox, {.name = asset, .translation_url = std::string(DBI_RELEASE_DOWNLOAD) + asset});
                 }
+            } else if (row.source == AppSource::Sync && row.sync) {
+                rc = SyncRun(pbox, *row.sync, row.commit);
             } else if (row.store) {
                 rc = appstore::InstallApp(pbox, *row.store);
             }
