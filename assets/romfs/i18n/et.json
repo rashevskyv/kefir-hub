@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Juba paigaldusjärjekorras",
   "USB export to PC (usb_export.py)": "USB-eksport arvutisse (usb_export.py)",
   "Waiting for USB connection...": "USB-ühenduse ootamine...",
-  "Skipped, already on the PC": "Vahele jäetud, juba arvutis olemas"
+  "Skipped, already on the PC": "Vahele jäetud, juba arvutis olemas",
+  "Show contents": "Näita sisu",
+  "Replace existing files": "Asenda olemasolevad failid",
+  "Off: files that are already there are kept.": "Väljas: juba olemasolevad failid jäävad alles.",
+  "Extract to this folder?": "Paki sellesse kausta lahti?",
+  "Choose the folder in the file browser.": "Vali kaust failihalduris.",
+  "Extract the archive copied over MTP?": "Paki MTP kaudu kopeeritud arhiiv lahti?",
+  "Archives copied over MTP": "MTP kaudu kopeeritud arhiivid",
+  "Install the microSD bundles from /_install/?": "Paigalda microSD paketid kaustast /_install/?"
 }

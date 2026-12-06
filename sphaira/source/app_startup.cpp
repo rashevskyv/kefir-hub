@@ -26,10 +26,7 @@
 #include "ui/menus/main_menu.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/install_stream_menu_base.hpp"
-#include "sd_bundle.hpp"
-#if ENABLE_NETWORK_INSTALL
-#include "ui/menus/dbi_menu.hpp"
-#endif
+#include "ui/menus/sd_inbox.hpp"
 #include "utils/devoptab_common.hpp"
 #include "utils/devoptab_curl_thread.hpp"
 #include "zero_fill.hpp"
@@ -171,38 +168,6 @@ void applet_on_performance_mode(App* app) {
             break;
     }
 }
-
-#if ENABLE_NETWORK_INSTALL
-// bundles copied into the microSD inbox (sd_bundle_rules.hpp) open in the install queue; a
-// written bundle is deleted (they are about 2 GB), a failed one stays for the next try.
-void OfferInbox() {
-    static fs::FsNativeSd fs; // the queue keeps the pointer
-    fs::Dir dir;
-    if (R_FAILED(fs.OpenDirectory(sd_bundle::INBOX_DIR, FsDirOpenMode_ReadFiles, &dir))) {
-        return;
-    }
-    std::vector<FsDirectoryEntry> entries;
-    dir.ReadAll(entries);
-    std::vector<std::string> names;
-    for (const auto& e : entries) {
-        names.emplace_back(e.name);
-    }
-    std::vector<ui::menu::dbi::LocalJob> jobs;
-    for (const auto& name : sd_bundle::InboxBundles(std::move(names))) {
-        const auto e = std::ranges::find_if(entries, [&name](const auto& e) { return name == e.name; });
-        const auto path = fs::AppendPath(sd_bundle::INBOX_DIR, name.c_str());
-        jobs.push_back({name, e->file_size, [path](ui::InstallProgress* p, const AccountUid&) -> Result {
-            R_TRY(sd_bundle::ReceiveLocal(p, path));
-            fs::FsNativeSd{}.DeleteFile(path);
-            R_SUCCEED();
-        }});
-    }
-    if (!jobs.empty()) {
-        log_write("[INBOX] %zu bundle(s) in %s\n", jobs.size(), sd_bundle::INBOX_DIR);
-        App::Push<ui::menu::dbi::Menu>(ui::menu::MenuFlag_None, &fs, std::vector<fs::FsPath>{}, std::vector<s64>{}, false, std::move(jobs));
-    }
-}
-#endif
 
 void appplet_hook_calback(AppletHookType type, void *param) {
     auto app = static_cast<App*>(param);
@@ -743,9 +708,7 @@ App::App(const char* argv0) {
         // dropped onto a screen the user has not been introduced to.
         App::Push<ui::FirstStart>();
     } else {
-#if ENABLE_NETWORK_INSTALL
-        OfferInbox(); // first, so a box OfferDeleteHubNro opens is drawn over the queue
-#endif
+        sd_inbox::OfferAtStartup(); // first, so a box OfferDeleteHubNro opens is drawn over it
         ui::menu::homebrew::OfferDeleteHubNro();
     }
 #if DOCS_DEMO

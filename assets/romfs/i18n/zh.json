@@ -4609,5 +4609,13 @@
   "Already in the install queue": "已在安装队列中",
   "USB export to PC (usb_export.py)": "USB 导出到电脑 (usb_export.py)",
   "Waiting for USB connection...": "正在等待 USB 连接...",
-  "Skipped, already on the PC": "已跳过，电脑上已有"
+  "Skipped, already on the PC": "已跳过，电脑上已有",
+  "Show contents": "显示内容",
+  "Replace existing files": "替换已有文件",
+  "Off: files that are already there are kept.": "关闭：已存在的文件会保留。",
+  "Extract to this folder?": "解压到此文件夹？",
+  "Choose the folder in the file browser.": "在文件管理器中选择文件夹。",
+  "Extract the archive copied over MTP?": "解压通过 MTP 复制的压缩包？",
+  "Archives copied over MTP": "通过 MTP 复制的压缩包",
+  "Install the microSD bundles from /_install/?": "安装 /_install/ 中的 microSD 包？"
 }

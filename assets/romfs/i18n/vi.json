@@ -4557,5 +4557,13 @@
   "Already in the install queue": "Đã có trong hàng đợi cài đặt",
   "USB export to PC (usb_export.py)": "Xuất qua USB sang PC (usb_export.py)",
   "Waiting for USB connection...": "Đang chờ kết nối USB...",
-  "Skipped, already on the PC": "Đã bỏ qua, đã có trên PC"
+  "Skipped, already on the PC": "Đã bỏ qua, đã có trên PC",
+  "Show contents": "Xem nội dung",
+  "Replace existing files": "Thay thế tệp đã có",
+  "Off: files that are already there are kept.": "Tắt: các tệp đã có được giữ lại.",
+  "Extract to this folder?": "Giải nén vào thư mục này?",
+  "Choose the folder in the file browser.": "Chọn thư mục trong trình quản lý tệp.",
+  "Extract the archive copied over MTP?": "Giải nén tệp nén đã sao chép qua MTP?",
+  "Archives copied over MTP": "Tệp nén đã sao chép qua MTP",
+  "Install the microSD bundles from /_install/?": "Cài các gói microSD từ /_install/?"
 }

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.533)
+set(sphaira_VERSION 0.14.534)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -341,6 +341,7 @@ add_executable(sphaira
     source/ftpsrv_socket.cpp
     source/ftpsrv_vfs.cpp
     source/haze_helper.cpp
+    source/ui/menus/sd_inbox.cpp
     source/haze/haze_internal.cpp
     source/haze/haze_fs_proxy.cpp
     source/haze/haze_install_proxy.cpp

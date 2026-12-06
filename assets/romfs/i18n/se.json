@@ -4557,5 +4557,13 @@
   "Already in the install queue": "Finns redan i installationskön",
   "USB export to PC (usb_export.py)": "USB-export till dator (usb_export.py)",
   "Waiting for USB connection...": "Väntar på USB-anslutning...",
-  "Skipped, already on the PC": "Hoppades över, finns redan på datorn"
+  "Skipped, already on the PC": "Hoppades över, finns redan på datorn",
+  "Show contents": "Visa innehåll",
+  "Replace existing files": "Ersätt befintliga filer",
+  "Off: files that are already there are kept.": "Av: filer som redan finns behålls.",
+  "Extract to this folder?": "Extrahera till den här mappen?",
+  "Choose the folder in the file browser.": "Välj mapp i filhanteraren.",
+  "Extract the archive copied over MTP?": "Extrahera arkivet som kopierats via MTP?",
+  "Archives copied over MTP": "Arkiv som kopierats via MTP",
+  "Install the microSD bundles from /_install/?": "Installera microSD-paketen från /_install/?"
 }

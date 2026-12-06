@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Sudah ada di antrean instalasi",
   "USB export to PC (usb_export.py)": "Ekspor USB ke PC (usb_export.py)",
   "Waiting for USB connection...": "Menunggu koneksi USB...",
-  "Skipped, already on the PC": "Dilewati, sudah ada di PC"
+  "Skipped, already on the PC": "Dilewati, sudah ada di PC",
+  "Show contents": "Tampilkan isi",
+  "Replace existing files": "Ganti file yang sudah ada",
+  "Off: files that are already there are kept.": "Mati: file yang sudah ada tetap disimpan.",
+  "Extract to this folder?": "Ekstrak ke folder ini?",
+  "Choose the folder in the file browser.": "Pilih folder di pengelola file.",
+  "Extract the archive copied over MTP?": "Ekstrak arsip yang disalin lewat MTP?",
+  "Archives copied over MTP": "Arsip yang disalin lewat MTP",
+  "Install the microSD bundles from /_install/?": "Instal paket microSD dari /_install/?"
 }

@@ -4557,5 +4557,13 @@
   "Already in the install queue": "すでにインストールキューにあります",
   "USB export to PC (usb_export.py)": "PCへUSBエクスポート (usb_export.py)",
   "Waiting for USB connection...": "USB接続を待っています...",
-  "Skipped, already on the PC": "スキップ、PCにすでにあります"
+  "Skipped, already on the PC": "スキップ、PCにすでにあります",
+  "Show contents": "内容を表示",
+  "Replace existing files": "既存のファイルを置き換える",
+  "Off: files that are already there are kept.": "オフ: すでにあるファイルは残されます。",
+  "Extract to this folder?": "このフォルダに展開しますか？",
+  "Choose the folder in the file browser.": "ファイルマネージャーでフォルダを選んでください。",
+  "Extract the archive copied over MTP?": "MTPでコピーしたアーカイブを展開しますか？",
+  "Archives copied over MTP": "MTPでコピーしたアーカイブ",
+  "Install the microSD bundles from /_install/?": "/_install/ のmicroSDバンドルをインストールしますか？"
 }

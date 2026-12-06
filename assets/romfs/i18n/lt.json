@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Jau diegimo eilėje",
   "USB export to PC (usb_export.py)": "USB eksportas į kompiuterį (usb_export.py)",
   "Waiting for USB connection...": "Laukiama USB ryšio...",
-  "Skipped, already on the PC": "Praleista, jau yra kompiuteryje"
+  "Skipped, already on the PC": "Praleista, jau yra kompiuteryje",
+  "Show contents": "Rodyti turinį",
+  "Replace existing files": "Pakeisti esamus failus",
+  "Off: files that are already there are kept.": "Išjungta: jau esami failai paliekami.",
+  "Extract to this folder?": "Išpakuoti į šį aplanką?",
+  "Choose the folder in the file browser.": "Pasirinkite aplanką failų tvarkytuvėje.",
+  "Extract the archive copied over MTP?": "Išpakuoti per MTP nukopijuotą archyvą?",
+  "Archives copied over MTP": "Per MTP nukopijuoti archyvai",
+  "Install the microSD bundles from /_install/?": "Įdiegti microSD paketus iš /_install/?"
 }

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.534 — archives and microSD bundles copied over MTP: bundles install at once, archives are offered for extraction
+When an MTP copy to the microSD drive ends, a `*.kefir-sd.tar` / `.kefir-sd.zip` is installed with a progress box (`sd_bundle::ReceiveLocal`; zip = the tar's layout, `.kefir/rules` for its archives); one in `/_install/` is deleted after it is written, a failed one stays with the error. One other archive: "Extract the archive copied over MTP?" and then the Extract choices (contents, replace or keep, here, own folder, root, folder picked in the file browser); several: a list. At start the Hub asks to install the bundles waiting in `/_install/`. Pure rules: `sd_inbox_plan.hpp`; UI: `ui/menus/sd_inbox.cpp`; 8 new keys in 26 languages.
+host tests: pass (--quick; test_sd_inbox_plan, test_sd_bundle_rules), nro: built, switch: pending (copy an archive and the WW HD SwitchWakerHD UA bundle over MTP; start with a bundle in `/_install/`).
+
 ## v0.14.533 — Switch 2: the Hub checks for a new kaiHEN at start and puts it on the card
 When `sdmc:/kaihen/bin/hen/main` exists, the start (and a network that comes back) compares `sdmc:/kaihen/system.json` with the newest `ouncebrew/kaihen` release. A newer one opens "A new kaiHEN is available" with Later / Skip this update (`/config/kefir/kaihen_skip.txt`) / Update, and "What's new" shows the notes of every release in between (the `**Warning:**` boilerplate is cut). Update downloads the zip, checks the SHA-256 from the release text, and writes its `sdcard/` folder to the card (hbmenu goes to `/switch/hbmenu.nro` when the Hub is hbmenu; `bootstrap.bin` is not written). kaiHEN does not say how it was started, so the text tells users of an exploit tool that copies kaiHEN itself to update the tool.
 host tests: pass (test_kaihen_update; see the unit run) | nro: not built (Switch 2 code never compiled) | switch: pending — Switch 2 under kaiHEN: the offer, What's new, Update over a running kaiHEN (can the loaded `.so` files be overwritten?), restart.

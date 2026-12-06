@@ -4557,5 +4557,13 @@
   "Already in the install queue": "Staat al in de installatiewachtrij",
   "USB export to PC (usb_export.py)": "USB-export naar pc (usb_export.py)",
   "Waiting for USB connection...": "Wachten op USB-verbinding...",
-  "Skipped, already on the PC": "Overgeslagen, staat al op de pc"
+  "Skipped, already on the PC": "Overgeslagen, staat al op de pc",
+  "Show contents": "Inhoud tonen",
+  "Replace existing files": "Bestaande bestanden vervangen",
+  "Off: files that are already there are kept.": "Uit: bestanden die er al zijn blijven behouden.",
+  "Extract to this folder?": "Uitpakken in deze map?",
+  "Choose the folder in the file browser.": "Kies de map in de bestandsbeheerder.",
+  "Extract the archive copied over MTP?": "Het via MTP gekopieerde archief uitpakken?",
+  "Archives copied over MTP": "Via MTP gekopieerde archieven",
+  "Install the microSD bundles from /_install/?": "De microSD-bundels uit /_install/ installeren?"
 }

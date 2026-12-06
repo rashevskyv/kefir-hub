@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Zaten yükleme kuyruğunda",
   "USB export to PC (usb_export.py)": "PC'ye USB dışa aktarma (usb_export.py)",
   "Waiting for USB connection...": "USB bağlantısı bekleniyor...",
-  "Skipped, already on the PC": "Atlandı, zaten PC'de var"
+  "Skipped, already on the PC": "Atlandı, zaten PC'de var",
+  "Show contents": "İçeriği göster",
+  "Replace existing files": "Var olan dosyaların üzerine yaz",
+  "Off: files that are already there are kept.": "Kapalı: zaten var olan dosyalar korunur.",
+  "Extract to this folder?": "Bu klasöre çıkarılsın mı?",
+  "Choose the folder in the file browser.": "Dosya yöneticisinde klasörü seçin.",
+  "Extract the archive copied over MTP?": "MTP ile kopyalanan arşiv çıkarılsın mı?",
+  "Archives copied over MTP": "MTP ile kopyalanan arşivler",
+  "Install the microSD bundles from /_install/?": "/_install/ içindeki microSD paketleri yüklensin mi?"
 }

@@ -4482,5 +4482,13 @@
   "Downloading kaiHEN": "Downloading kaiHEN",
   "Checking the download": "Checking the download",
   "kaiHEN update failed.": "kaiHEN update failed.",
-  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN is updated. Restart the console before you start it again."
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN is updated. Restart the console before you start it again.",
+  "Show contents": "Show contents",
+  "Replace existing files": "Replace existing files",
+  "Off: files that are already there are kept.": "Off: files that are already there are kept.",
+  "Extract to this folder?": "Extract to this folder?",
+  "Choose the folder in the file browser.": "Choose the folder in the file browser.",
+  "Extract the archive copied over MTP?": "Extract the archive copied over MTP?",
+  "Archives copied over MTP": "Archives copied over MTP",
+  "Install the microSD bundles from /_install/?": "Install the microSD bundles from /_install/?"
 }

@@ -4485,5 +4485,13 @@
   "Downloading kaiHEN": "Завантаження kaiHEN",
   "Checking the download": "Перевірка завантаженого файлу",
   "kaiHEN update failed.": "Не вдалося оновити kaiHEN.",
-  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN оновлено. Перезавантажте консоль, перш ніж запускати його знову."
+  "kaiHEN is updated. Restart the console before you start it again.": "kaiHEN оновлено. Перезавантажте консоль, перш ніж запускати його знову.",
+  "Show contents": "Показати вміст",
+  "Replace existing files": "Замінювати наявні файли",
+  "Off: files that are already there are kept.": "Вимк.: файли, що вже є, залишаються.",
+  "Extract to this folder?": "Розпакувати в цю папку?",
+  "Choose the folder in the file browser.": "Оберіть папку у файловому менеджері.",
+  "Extract the archive copied over MTP?": "Розпакувати архів, скопійований через MTP?",
+  "Archives copied over MTP": "Архіви, скопійовані через MTP",
+  "Install the microSD bundles from /_install/?": "Встановити пакети microSD з /_install/?"
 }

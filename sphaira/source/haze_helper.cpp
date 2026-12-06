@@ -7,6 +7,7 @@
 #include "i18n.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/menus/homebrew.hpp"
+#include "ui/menus/sd_inbox.hpp"
 #include <usbhsfs.h>
 
 #include <functional>
@@ -189,6 +190,9 @@ void StartMtpProgressBox() {
 
                 if (relaunch) {
                     StartMtpProgressBox();
+                } else {
+                    // the batch is over: the bundles and archives it brought
+                    evman::push(evman::FunctionalEventData{[]() { sd_inbox::OfferMtpDrops(); }}, false);
                 }
             });
 
@@ -345,6 +349,7 @@ void haze_callback(const ::haze::CallbackData *data) {
                     written.remove_prefix(1);
                 }
                 ui::menu::homebrew::NotifyFileCreated(written);
+                sd_inbox::NoteMtpWrite(e.file.filename);
             }
             break;
         }

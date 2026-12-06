@@ -4558,5 +4558,13 @@
   "Already in the install queue": "Ya está en la cola de instalación",
   "USB export to PC (usb_export.py)": "Exportar por USB al PC (usb_export.py)",
   "Waiting for USB connection...": "Esperando conexión USB...",
-  "Skipped, already on the PC": "Omitido, ya está en el PC"
+  "Skipped, already on the PC": "Omitido, ya está en el PC",
+  "Show contents": "Mostrar contenido",
+  "Replace existing files": "Reemplazar archivos existentes",
+  "Off: files that are already there are kept.": "Desactivado: los archivos que ya existen se conservan.",
+  "Extract to this folder?": "¿Extraer en esta carpeta?",
+  "Choose the folder in the file browser.": "Elige la carpeta en el explorador de archivos.",
+  "Extract the archive copied over MTP?": "¿Extraer el archivo copiado por MTP?",
+  "Archives copied over MTP": "Archivos copiados por MTP",
+  "Install the microSD bundles from /_install/?": "¿Instalar los paquetes de microSD de /_install/?"
 }

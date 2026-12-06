@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Ужо ў чарзе ўсталявання",
   "USB export to PC (usb_export.py)": "USB-экспарт на ПК (usb_export.py)",
   "Waiting for USB connection...": "Чаканне USB-злучэння...",
-  "Skipped, already on the PC": "Прапушчана, ужо ёсць на ПК"
+  "Skipped, already on the PC": "Прапушчана, ужо ёсць на ПК",
+  "Show contents": "Паказаць змест",
+  "Replace existing files": "Замяняць існуючыя файлы",
+  "Off: files that are already there are kept.": "Выкл.: файлы, што ўжо ёсць, застаюцца.",
+  "Extract to this folder?": "Распакаваць у гэту папку?",
+  "Choose the folder in the file browser.": "Выберыце папку ў файлавым менеджары.",
+  "Extract the archive copied over MTP?": "Распакаваць архіў, скапіраваны праз MTP?",
+  "Archives copied over MTP": "Архівы, скапіраваныя праз MTP",
+  "Install the microSD bundles from /_install/?": "Усталяваць пакеты microSD з /_install/?"
 }

@@ -257,6 +257,14 @@ or delete them, like on the SD card drive. The NSP files next to it stay read-on
 - Delete a single NSP inside a `Separate` game folder: the Hub removes only that component (base, update or DLC) and keeps the rest of the game. Saves stay.
 -->
 
+<!-- draft (v0.14.534): archives and microSD bundles copied over MTP
+- When a copy to the `microSD card` drive ends (the [[Copying via MTP]] box closes), the Hub looks at what arrived. Other drives (Install, Saves, Games) are not checked.
+- One archive (zip, rar, 7z, tar, gz, xz, bz2): the Hub asks [[Extract the archive copied over MTP?]]. **A** on [[Extract]] opens the choices of the file browser: [[Show contents]] (lists the files in the archive), [[Replace existing files]] (off: files that are already there are kept), [[Extract here]] (the folder of the archive), Extract to a folder named after the archive, [[Extract to root]] and [[Extract to...]] (the file browser opens; pick the folder and confirm [[Extract to this folder?]]).
+- Several archives: the list [[Archives copied over MTP]]; **A** on an archive opens the same choices for it. A split archive (name.part1.rar, name.7z.001) is one entry.
+- A microSD bundle (a file `*.kefir-sd.tar` or `*.kefir-sd.zip`, optionally with `.kefir/rules`) is installed at once, with a progress box and the same rules as the DBI USB path; Nintendo, emuMMC and bootloader are never written, existing save data is kept. A bundle from the folder `/_install/` is deleted after it is written; one that fails stays and the error is shown.
+- At start the Hub asks [[Install the microSD bundles from /_install/?]] when that folder holds bundles (name order).
+-->
+
 <!-- shot: sharing-mtp-storages | Settings, MTP storages page with the Show toggles, Dump format = Both, names and Add folder -->
 
 ## Share one folder {#mount}

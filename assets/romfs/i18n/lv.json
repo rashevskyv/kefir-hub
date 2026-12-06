@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Jau instalēšanas rindā",
   "USB export to PC (usb_export.py)": "USB eksports uz datoru (usb_export.py)",
   "Waiting for USB connection...": "Gaida USB savienojumu...",
-  "Skipped, already on the PC": "Izlaists, jau ir datorā"
+  "Skipped, already on the PC": "Izlaists, jau ir datorā",
+  "Show contents": "Rādīt saturu",
+  "Replace existing files": "Aizstāt esošos failus",
+  "Off: files that are already there are kept.": "Izslēgts: jau esošie faili tiek paturēti.",
+  "Extract to this folder?": "Izpakot šajā mapē?",
+  "Choose the folder in the file browser.": "Izvēlieties mapi failu pārvaldniekā.",
+  "Extract the archive copied over MTP?": "Izpakot ar MTP nokopēto arhīvu?",
+  "Archives copied over MTP": "Ar MTP nokopētie arhīvi",
+  "Install the microSD bundles from /_install/?": "Instalēt microSD pakotnes no /_install/?"
 }

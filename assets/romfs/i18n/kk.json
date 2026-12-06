@@ -4552,5 +4552,13 @@
   "Already in the install queue": "Орнату кезегінде бар",
   "USB export to PC (usb_export.py)": "ДК-ға USB экспорт (usb_export.py)",
   "Waiting for USB connection...": "USB қосылымын күту...",
-  "Skipped, already on the PC": "Өткізілді, ДК-да бар"
+  "Skipped, already on the PC": "Өткізілді, ДК-да бар",
+  "Show contents": "Мазмұнын көрсету",
+  "Replace existing files": "Бар файлдарды ауыстыру",
+  "Off: files that are already there are kept.": "Өшірулі: бұрыннан бар файлдар сақталады.",
+  "Extract to this folder?": "Осы қалтаға шығару керек пе?",
+  "Choose the folder in the file browser.": "Файл менеджерінде қалтаны таңдаңыз.",
+  "Extract the archive copied over MTP?": "MTP арқылы көшірілген мұрағатты шығару керек пе?",
+  "Archives copied over MTP": "MTP арқылы көшірілген мұрағаттар",
+  "Install the microSD bundles from /_install/?": "/_install/ ішіндегі microSD топтамаларын орнату керек пе?"
 }

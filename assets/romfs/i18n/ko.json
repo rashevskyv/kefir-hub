@@ -4557,5 +4557,13 @@
   "Already in the install queue": "이미 설치 대기열에 있습니다",
   "USB export to PC (usb_export.py)": "PC로 USB 내보내기 (usb_export.py)",
   "Waiting for USB connection...": "USB 연결 대기 중...",
-  "Skipped, already on the PC": "건너뜀, 이미 PC에 있음"
+  "Skipped, already on the PC": "건너뜀, 이미 PC에 있음",
+  "Show contents": "내용 보기",
+  "Replace existing files": "기존 파일 바꾸기",
+  "Off: files that are already there are kept.": "끔: 이미 있는 파일은 유지됩니다.",
+  "Extract to this folder?": "이 폴더에 압축을 풀까요?",
+  "Choose the folder in the file browser.": "파일 관리자에서 폴더를 선택하세요.",
+  "Extract the archive copied over MTP?": "MTP로 복사한 압축 파일을 풀까요?",
+  "Archives copied over MTP": "MTP로 복사한 압축 파일",
+  "Install the microSD bundles from /_install/?": "/_install/의 microSD 번들을 설치할까요?"
 }
