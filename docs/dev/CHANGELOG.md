@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.537 — idle screensaver is on by default after 3 min
+Default of Settings > Screen off > Idle screensaver is now 3 min (new step "3 min" there and in Inactivity timeout).
+host tests: pass (--quick), nro: built, switch: pending
+
 ## v0.14.536 — idle screensaver on the plain Hub
 Settings > Screen off > Idle screensaver (off / 30 s … 10 min): with nothing running and no input the Hub shows the drifting clock, the date and the battery (same page, brightness and wake rules as the install saver; it does not keep the console awake). Any button wakes it.
 host tests: pass (--quick), nro: built, switch: pending (set a timeout, wait, press a button; check on OLED).

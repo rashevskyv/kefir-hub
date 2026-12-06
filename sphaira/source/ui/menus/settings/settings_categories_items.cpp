@@ -392,10 +392,11 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
         "30 s",
         "1 min",
         "2 min",
+        "3 min",
         "5 min",
         "10 min",
     };
-    static constexpr long TIMEOUT_STEPS[] = { 0, 30, 60, 120, 300, 600 };
+    static constexpr long TIMEOUT_STEPS[] = { 0, 30, 60, 120, 180, 300, 600 };
 
     std::vector<SettingsItem> items;
 
