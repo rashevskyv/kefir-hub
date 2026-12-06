@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.540 — "What's new" in an update dialog opens from the cache when it is reopened
+The release list is read from `/switch/sphaira/cache` when it already holds the offered version; GitHub is asked only the first time or after X (Refresh notes).
+host tests: not run (UI only), nro: built, switch: pending (open What's new, back, open again: no loading)
+
 ## v0.14.539 — fix the Switch 2 build
 `kaihen_update.cpp`: the async curl call lacked `curl::StopToken{}`, so the Switch 2 build failed (since 0.14.533).
 host tests: pass (--quick), nro: built (Switch 1 and Switch 2), switch: pending

@@ -13,6 +13,7 @@
 #include <yyjson.h>
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <vector>
 
 namespace sphaira::ui {
@@ -30,6 +31,43 @@ auto ReleaseListCachePath(const std::string& repo) -> fs::FsPath {
         return "/switch/sphaira/cache/sphaira_releases.json";
     }
     return "/switch/sphaira/cache/" + repo.substr(repo.find('/') + 1) + "_releases.json";
+}
+
+} // namespace
+
+namespace {
+
+struct CachedRange {
+    std::string text;
+    bool has_target; // the offered release is in the file, so the range is complete
+};
+
+// the release list the last fetch left on the card, cut down to installed..target
+auto ReadReleaseCache(const char* cache_path, const std::string& installed, const std::string& target, const std::string& product) -> std::optional<CachedRange> {
+    auto json = yyjson_read_file(cache_path, YYJSON_READ_NOFLAG, nullptr, nullptr);
+    if (!json) {
+        return std::nullopt;
+    }
+    ON_SCOPE_EXIT(yyjson_doc_free(json));
+
+    CachedRange out{};
+    std::vector<auto_update::ReleaseNote> notes;
+    auto root = yyjson_doc_get_root(json);
+    size_t idx, max;
+    yyjson_val* item;
+    yyjson_arr_foreach(root, idx, max, item) {
+        if (yyjson_get_bool(yyjson_obj_get(item, "prerelease")) || yyjson_get_bool(yyjson_obj_get(item, "draft"))) {
+            continue;
+        }
+        const char* tag = yyjson_get_str(yyjson_obj_get(item, "tag_name"));
+        const char* body = yyjson_get_str(yyjson_obj_get(item, "body"));
+        if (tag) {
+            notes.push_back({.tag = tag, .body = body ? body : ""});
+            out.has_target |= version::IsEqual(tag, target);
+        }
+    }
+    out.text = auto_update::ReleaseNotesBetween(notes, installed, target, product);
+    return out;
 }
 
 } // namespace
@@ -69,7 +107,14 @@ AboutBox::AboutBox(std::string installed, std::string target, std::string repo, 
     );
 
     if (IsWhatsNew()) {
-        FetchReleaseRange();
+        // reopened for the same offer: the list is already on the card, no new download (X refreshes it)
+        const auto cached = ReadReleaseCache(ReleaseListCachePath(m_repo), m_installed, m_target, m_product);
+        if (cached && cached->has_target && !cached->text.empty()) {
+            m_text = cached->text;
+            m_loading = false;
+        } else {
+            FetchReleaseRange();
+        }
         return;
     }
     LoadChangelog();
@@ -100,28 +145,12 @@ void AboutBox::FetchReleaseRange() {
                 return false;
             }
 
-            auto json = yyjson_read_file(cache_path, YYJSON_READ_NOFLAG, nullptr, nullptr);
-            if (!json) {
+            const auto text = ReadReleaseCache(cache_path, m_installed, m_target, m_product);
+            if (!text) {
                 m_text = "Failed to parse release notes."_i18n;
                 return false;
             }
-            ON_SCOPE_EXIT(yyjson_doc_free(json));
-
-            std::vector<auto_update::ReleaseNote> notes;
-            auto root = yyjson_doc_get_root(json);
-            size_t idx, max;
-            yyjson_val* item;
-            yyjson_arr_foreach(root, idx, max, item) {
-                if (yyjson_get_bool(yyjson_obj_get(item, "prerelease")) || yyjson_get_bool(yyjson_obj_get(item, "draft"))) {
-                    continue;
-                }
-                const char* tag = yyjson_get_str(yyjson_obj_get(item, "tag_name"));
-                const char* body = yyjson_get_str(yyjson_obj_get(item, "body"));
-                if (tag) {
-                    notes.push_back({.tag = tag, .body = body ? body : ""});
-                }
-            }
-            m_text = auto_update::ReleaseNotesBetween(notes, m_installed, m_target, m_product);
+            m_text = text->text;
             return true;
         }}
     );
