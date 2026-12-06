@@ -4599,5 +4599,8 @@
   "This is not a link to a GitHub folder.": "Det här är inte en länk till en GitHub-mapp.",
   "This is not a folder on the card.": "Det här är inte en mapp på kortet.",
   "Stop updating a folder. Its files stay on the card.": "Sluta uppdatera en mapp. Dess filer blir kvar på kortet.",
-  "files skipped: the SD card refused their names": "filer hoppades över: SD-kortet avvisade namnen"
+  "files skipped: the SD card refused their names": "filer hoppades över: SD-kortet avvisade namnen",
+  "Apps and folders": "Appar och mappar",
+  "Updates are available:": "Uppdateringar tillgängliga:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "Kontrollera Updaters appar och GitHub-mappar vid start. Av: aldrig. Tyst: uppdatera utan att fråga. Fråga: en lista med Senare, Hoppa över den här uppdateringen och Uppdatera."
 }

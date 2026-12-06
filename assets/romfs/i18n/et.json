@@ -4594,5 +4594,8 @@
   "This is not a link to a GitHub folder.": "See ei ole link GitHubi kaustale.",
   "This is not a folder on the card.": "See ei ole kaust kaardil.",
   "Stop updating a folder. Its files stay on the card.": "Lõpeta kausta uuendamine. Selle failid jäävad kaardile.",
-  "files skipped: the SD card refused their names": "failid vahele jäetud: SD-kaart keeldus nende nimedest"
+  "files skipped: the SD card refused their names": "failid vahele jäetud: SD-kaart keeldus nende nimedest",
+  "Apps and folders": "Rakendused ja kaustad",
+  "Updates are available:": "Uuendused on saadaval:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "Kontrolli käivitamisel Updateri rakendusi ja GitHubi kaustu. Väljas: mitte kunagi. Vaikne: uuenda küsimata. Küsi: loend valikutega Hiljem, Jäta see uuendus vahele ja Uuenda."
 }

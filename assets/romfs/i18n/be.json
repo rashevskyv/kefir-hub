@@ -4594,5 +4594,8 @@
   "This is not a link to a GitHub folder.": "Гэта не спасылка на папку GitHub.",
   "This is not a folder on the card.": "Гэта не папка на карце.",
   "Stop updating a folder. Its files stay on the card.": "Спыніць абнаўленне папкі. Яе файлы застануцца на карце.",
-  "files skipped: the SD card refused their names": "файлы прапушчаны: карта SD адхіліла іх назвы"
+  "files skipped: the SD card refused their names": "файлы прапушчаны: карта SD адхіліла іх назвы",
+  "Apps and folders": "Праграмы і папкі",
+  "Updates are available:": "Даступныя абнаўленні:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "Правяраць праграмы і папкі GitHub праграмы абнаўлення пры запуску. Выкл.: ніколі. Ціха: абнаўляць без пытанняў. Запытваць: спіс з варыянтамі «Пазней», «Прапусціць гэта абнаўленне» і «Абнавіць»."
 }

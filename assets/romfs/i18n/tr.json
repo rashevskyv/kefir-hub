@@ -4594,5 +4594,8 @@
   "This is not a link to a GitHub folder.": "Bu bir GitHub klasörü bağlantısı değil.",
   "This is not a folder on the card.": "Bu, kart üzerinde bir klasör değil.",
   "Stop updating a folder. Its files stay on the card.": "Bir klasörü güncellemeyi durdur. Dosyaları kartta kalır.",
-  "files skipped: the SD card refused their names": "dosyalar atlandı: SD kart adlarını reddetti"
+  "files skipped: the SD card refused their names": "dosyalar atlandı: SD kart adlarını reddetti",
+  "Apps and folders": "Uygulamalar ve klasörler",
+  "Updates are available:": "Güncellemeler mevcut:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "Başlangıçta Updater uygulamalarını ve GitHub klasörlerini kontrol et. Kapalı: asla. Sessiz: sormadan güncelle. Sor: Daha sonra, Bu güncellemeyi atla ve Güncelle listesi."
 }

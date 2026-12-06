@@ -4,6 +4,7 @@
 #include "ui/menus/tools_menu.hpp"
 #include "ui/menus/l_button.hpp"
 #include "ui/menus/kefir_menu.hpp"
+#include "ui/menus/kefir/kefir_apps_auto.hpp"
 #include "ui/first_run_hint.hpp"
 #include "ui/menus/users_menu.hpp"
 #include "ui/menus/trash_menu.hpp"
@@ -347,6 +348,9 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
             log_write("[UpdateCheck] network is up: checking again\n");
             CheckForUpdate();
         }
+    }
+    if (net_up) {
+        kefir::CheckAppsInBackground(); // once per run, and only when "Apps and folders" is not Off
     }
     m_net_up = net_up;
 }

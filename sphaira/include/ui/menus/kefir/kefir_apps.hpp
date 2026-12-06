@@ -9,6 +9,7 @@
 #include "ui/menus/kefir/kefir_apps_state.hpp"
 #include "folder_sync.hpp"
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -42,7 +43,12 @@ public:
 
     void Activate(); // A: update the selected app
     void Refresh();  // X: ask every source again
-    void UpdateAll(); // Y: update every app that has an update
+    void UpdateAll(bool honour_skips = false); // Y: update every app that has an update
+    // the background check (kefir_apps_auto.cpp): the callback runs when Refresh has built the rows
+    void OnChecked(std::function<void()> cb) { m_on_checked = std::move(cb); }
+    // the rows UpdateAll would update; not the Hub and not a DBI that needs its language chosen
+    auto UpdatableRows(bool honour_skips) const -> std::vector<AppRow>;
+    void SkipRows(const std::vector<AppRow>& rows) const; // "Skip this update": offered again only for a newer version
     void AddSync();    // Options: add a GitHub folder to keep on the card
     void RemoveSync(); // Options: stop keeping one (its files stay)
 
@@ -61,6 +67,7 @@ private:
     std::unique_ptr<List> m_list;
     s64 m_index{};
     std::string m_retroarch_built; // the Last-Modified of the buildbot's RetroArch nightly; empty: no answer
+    std::function<void()> m_on_checked;
     u32 m_pending{}; // answers still running (the callbacks run on the ui thread)
     bool m_loading{};
 };

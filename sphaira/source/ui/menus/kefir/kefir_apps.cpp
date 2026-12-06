@@ -133,6 +133,9 @@ void AppsTab::Refresh() {
         if (!--m_pending) {
             m_loading = false;
             Build();
+            if (m_on_checked) {
+                m_on_checked();
+            }
         }
         return true;
     };
@@ -404,12 +407,14 @@ void AppsTab::RemoveSync() {
 
 // Y: every app with an update, one after the other, in one box. Not the Hub (it restarts the Hub: press A on it)
 // and not a DBI that still needs its language chosen (press A on it).
-void AppsTab::UpdateAll() {
-    if (m_loading) {
-        App::PlaySoundEffect(SoundEffect_Limit);
-        return;
-    }
-    auto rows = std::make_shared<std::vector<AppRow>>();
+// the version a skip is about: a folder's commit, an app's newest version
+static auto SkipVersion(const AppRow& row) -> const std::string& {
+    return row.source == AppSource::Sync ? row.commit : row.latest;
+}
+
+auto AppsTab::UpdatableRows(bool honour_skips) const -> std::vector<AppRow> {
+    std::vector<AppRow> out;
+    const auto skips = honour_skips ? ReadTextFile(APPS_SKIP_FILE.data()) : std::string{};
     for (const auto& row : m_rows) {
         if (row.state != AppState::Update || row.source == AppSource::Hub) {
             continue;
@@ -418,8 +423,30 @@ void AppsTab::UpdateAll() {
             DbiLanguageAsset(ReadTextFile(std::string(DBI_LANGUAGE_RECORD).c_str())).empty()) {
             continue;
         }
-        rows->push_back(row);
+        if (honour_skips && IsSkipped(skips, row.path, SkipVersion(row))) {
+            continue;
+        }
+        out.push_back(row);
     }
+    return out;
+}
+
+void AppsTab::SkipRows(const std::vector<AppRow>& rows) const {
+    auto text = ReadTextFile(APPS_SKIP_FILE.data());
+    for (const auto& row : rows) {
+        text = AddSkip(std::move(text), row.path, SkipVersion(row));
+    }
+    const auto path = fs::FsPath{std::string(APPS_SKIP_FILE)};
+    fs::CreateDirectoryRecursivelyWithPath(path);
+    fs::write_entire_file(path, std::vector<u8>(text.begin(), text.end()));
+}
+
+void AppsTab::UpdateAll(bool honour_skips) {
+    if (m_loading) {
+        App::PlaySoundEffect(SoundEffect_Limit);
+        return;
+    }
+    auto rows = std::make_shared<std::vector<AppRow>>(UpdatableRows(honour_skips));
     if (rows->empty()) {
         App::Notify("Already the newest version."_i18n);
         return;

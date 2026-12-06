@@ -5,6 +5,17 @@
 int main() {
     using namespace sphaira::ui::menu::kefir;
 
+    // "Skip this update": the skipped version only; a newer one is offered again
+    {
+        auto text = AddSkip("", "/switch/ftpd/ftpd.nro", "1.2");
+        text = AddSkip(text, "/switch/content", "abc1234");
+        assert(IsSkipped(text, "/switch/ftpd/ftpd.nro", "1.2"));
+        assert(!IsSkipped(text, "/switch/ftpd/ftpd.nro", "1.3"));
+        assert(IsSkipped(text, "/switch/content", "abc1234"));
+        assert(!IsSkipped(text, "/switch/ftpd", "1.2") && !IsSkipped("", "x", "1"));
+        assert(IsSkipped("a\t1\r\nb\t2", "b", "2") && IsSkipped("a\t1\r\nb\t2", "a", "1"));
+    }
+
     // the updater of each app: the Hub and DBI keep their own, case does not matter on the card
     const std::string hub = "/switch/kefir-hub/kefir-hub.nro";
     assert(SourceOf("/switch/kefir-hub/kefir-hub.nro", hub) == AppSource::Hub);

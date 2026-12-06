@@ -22,6 +22,7 @@
 #include "ftpsrv_helper.hpp"
 
 #include <algorithm>
+#include "ui/menus/kefir/kefir_apps_auto.hpp"
 #include <array>
 #include <string>
 #include <vector>
@@ -64,6 +65,25 @@ auto BuildAutoUpdateItems() -> std::vector<SettingsItem> {
             }, App::GetAutoUpdateMode());
         }},
     };
+
+    // the apps and folders of Updater -> Apps (not the Hub): their own switch, Off until the user turns it on
+    items.push_back({
+        "Apps and folders"_i18n,
+        "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update."_i18n,
+        [](){
+            return AutoUpdateModeLabel(kefir::AppsUpdateMode());
+        }, [](){
+            PopupList::Items choices = {
+                "Off"_i18n,
+                "Silent"_i18n,
+                "Ask"_i18n,
+            };
+            App::Push<PopupList>("Apps and folders"_i18n, std::move(choices), [](std::optional<s64> op_index){
+                if (op_index) {
+                    kefir::SetAppsUpdateMode(*op_index);
+                }
+            }, kefir::AppsUpdateMode());
+        }});
 
     const auto skipped = App::GetAutoUpdateSkip();
     if (!skipped.empty()) {

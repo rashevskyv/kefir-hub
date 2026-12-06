@@ -165,6 +165,36 @@ inline auto NightlyState(std::string_view installed, std::string_view latest) ->
     return installed == latest ? AppState::Latest : AppState::Update;
 }
 
+// "Skip this update" of the background check: one line "<nro path or folder>\t<version>" per app in a text file.
+// A newer version than the skipped one is offered again.
+constexpr std::string_view APPS_SKIP_FILE = "/config/kefir/apps_skip.txt";
+
+inline auto IsSkipped(std::string_view text, std::string_view key, std::string_view version) -> bool {
+    size_t pos = 0;
+    while (pos < text.size()) {
+        auto end = text.find('\n', pos);
+        if (end == std::string_view::npos) {
+            end = text.size();
+        }
+        auto line = text.substr(pos, end - pos);
+        if (!line.empty() && line.back() == '\r') {
+            line.remove_suffix(1);
+        }
+        if (const auto tab = line.find('\t'); tab != std::string_view::npos && line.substr(0, tab) == key && line.substr(tab + 1) == version) {
+            return true;
+        }
+        pos = end + 1;
+    }
+    return false;
+}
+
+inline auto AddSkip(std::string text, std::string_view key, std::string_view version) -> std::string {
+    if (!text.empty() && text.back() != '\n') {
+        text += '\n';
+    }
+    return text + std::string(key) + "\t" + std::string(version) + "\n";
+}
+
 // the record of the DBI language: the release asset of the translation, "translation_ua.bin".
 // It is written beside translation.bin when a language is installed; an empty record is no record.
 constexpr std::string_view DBI_LANGUAGE_RECORD = "/switch/DBI/translation.lang";

@@ -4599,5 +4599,8 @@
   "This is not a link to a GitHub folder.": "GitHub 폴더로 연결되는 링크가 아닙니다.",
   "This is not a folder on the card.": "카드에 있는 폴더가 아닙니다.",
   "Stop updating a folder. Its files stay on the card.": "폴더 업데이트를 중단합니다. 파일은 카드에 그대로 남습니다.",
-  "files skipped: the SD card refused their names": "파일 건너뜀: SD 카드가 이름을 거부함"
+  "files skipped: the SD card refused their names": "파일 건너뜀: SD 카드가 이름을 거부함",
+  "Apps and folders": "앱 및 폴더",
+  "Updates are available:": "업데이트가 있습니다:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "시작 시 Updater의 앱과 GitHub 폴더를 확인합니다. 끄기: 안 함. 자동: 묻지 않고 업데이트. 묻기: 나중에, 이 업데이트 건너뛰기, 업데이트 목록 표시."
 }

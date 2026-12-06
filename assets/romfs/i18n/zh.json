@@ -4651,5 +4651,8 @@
   "This is not a link to a GitHub folder.": "这不是指向 GitHub 文件夹的链接。",
   "This is not a folder on the card.": "这不是卡上的文件夹。",
   "Stop updating a folder. Its files stay on the card.": "停止更新文件夹。其文件将保留在卡上。",
-  "files skipped: the SD card refused their names": "已跳过文件：SD 卡拒绝了它们的名称"
+  "files skipped: the SD card refused their names": "已跳过文件：SD 卡拒绝了它们的名称",
+  "Apps and folders": "应用和文件夹",
+  "Updates are available:": "有可用的更新：",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "启动时检查 Updater 的应用和 GitHub 文件夹。关闭：永不。静默：不询问直接更新。询问：显示包含“稍后”、“跳过此更新”和“更新”的列表。"
 }

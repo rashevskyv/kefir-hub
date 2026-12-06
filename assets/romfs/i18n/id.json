@@ -4594,5 +4594,8 @@
   "This is not a link to a GitHub folder.": "Ini bukan tautan ke folder GitHub.",
   "This is not a folder on the card.": "Ini bukan folder di kartu.",
   "Stop updating a folder. Its files stay on the card.": "Hentikan pembaruan folder. Filenya tetap ada di kartu.",
-  "files skipped: the SD card refused their names": "file dilewati: kartu SD menolak namanya"
+  "files skipped: the SD card refused their names": "file dilewati: kartu SD menolak namanya",
+  "Apps and folders": "Aplikasi dan folder",
+  "Updates are available:": "Pembaruan tersedia:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "Periksa aplikasi dan folder GitHub Updater saat mulai. Mati: tidak pernah. Senyap: perbarui tanpa bertanya. Tanya: daftar dengan Nanti, Lewati pembaruan ini, dan Perbarui."
 }

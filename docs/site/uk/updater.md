@@ -207,6 +207,7 @@ Kefir Hub перевіряє наявність власної нової вер
 | [[Skipped version]] | З'являється, лише якщо ви пропустили версію. Виберіть його, щоб Kefir Hub знову питав про цю версію. | — |
 
 <!-- draft
+- [[Apps and folders]] in [[Settings]] → [[General]] → [[Auto-update]] (separate from [[When to install]], which is only for Kefir Hub): [[Off]] (default), [[Silent]] (at the start, after the console is online, every app and folder with an update is updated without a question), [[Ask]] (a box [[Updates are available:]] lists them: [[Later]] asks again at the next start, [[Skip this update]] hides that version until a newer one, [[Update]]); Kefir Hub and a DBI without a chosen language are never part of it
 - [[Update now]] is no longer in [[Settings]] → [[General]] → [[Auto-update]]: update Kefir Hub by hand in [[Updater]] → [[Apps]] → Kefir Hub (**A**, the row shows the percent, then [[Press A to restart]]); see "Update apps"
 -->
 

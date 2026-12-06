@@ -4625,5 +4625,8 @@
   "This is not a link to a GitHub folder.": "Este não é um link para uma pasta do GitHub.",
   "This is not a folder on the card.": "Isto não é uma pasta no cartão.",
   "Stop updating a folder. Its files stay on the card.": "Parar de atualizar uma pasta. Os arquivos continuam no cartão.",
-  "files skipped: the SD card refused their names": "arquivos ignorados: o cartão SD recusou os nomes"
+  "files skipped: the SD card refused their names": "arquivos ignorados: o cartão SD recusou os nomes",
+  "Apps and folders": "Apps e pastas",
+  "Updates are available:": "Atualizações disponíveis:",
+  "Check the apps and the GitHub folders of the Updater at the start. Off: never. Silent: update them without asking. Ask: a list with Later, Skip this update and Update.": "Verificar os apps e as pastas do GitHub do Updater ao iniciar. Desligado: nunca. Silencioso: atualizar sem perguntar. Perguntar: uma lista com Mais tarde, Pular esta atualização e Atualizar."
 }
