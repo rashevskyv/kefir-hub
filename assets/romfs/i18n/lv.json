@@ -4624,5 +4624,8 @@
   "Folder created: ": "Mape izveidota: ",
   "Choose a game": "Izvēlieties spēli",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Izveidot mapi ar spēles Title ID modifikācijām un tulkojumiem.",
-  "No games found.": "Spēles nav atrastas."
+  "No games found.": "Spēles nav atrastas.",
+  "Browse": "Pārlūkot",
+  "Keep the GitHub folder in this folder?": "Paturēt GitHub mapi šajā mapē?",
+  "Type the path": "Ievadiet ceļu"
 }

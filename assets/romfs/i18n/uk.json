@@ -4551,5 +4551,8 @@
   "Folder created: ": "Папку створено: ",
   "Choose a game": "Оберіть гру",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Створити папку з назвою Title ID гри для модів та перекладів.",
-  "No games found.": "Ігри не знайдено."
+  "No games found.": "Ігри не знайдено.",
+  "Browse": "Огляд",
+  "Keep the GitHub folder in this folder?": "Копіювати папку GitHub у цю папку?",
+  "Type the path": "Введіть шлях"
 }

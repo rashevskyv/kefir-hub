@@ -4629,5 +4629,8 @@
   "Folder created: ": "Mapp skapad: ",
   "Choose a game": "Välj ett spel",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Skapa en mapp namngiven efter spelets Title ID för moddar och översättningar.",
-  "No games found.": "Inga spel hittades."
+  "No games found.": "Inga spel hittades.",
+  "Browse": "Bläddra",
+  "Keep the GitHub folder in this folder?": "Behålla GitHub-mappen i den här mappen?",
+  "Type the path": "Skriv sökvägen"
 }

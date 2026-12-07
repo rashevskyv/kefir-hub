@@ -4624,5 +4624,8 @@
   "Folder created: ": "Kaust loodud: ",
   "Choose a game": "Vali mäng",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Loo mängu Title ID-ga kaust modifikatsioonide ja tõlgete jaoks.",
-  "No games found.": "Mänge ei leitud."
+  "No games found.": "Mänge ei leitud.",
+  "Browse": "Sirvi",
+  "Keep the GitHub folder in this folder?": "Kas jätta GitHubi kaust sellesse kausta?",
+  "Type the path": "Sisesta tee"
 }

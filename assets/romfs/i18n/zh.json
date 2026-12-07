@@ -4681,5 +4681,8 @@
   "Folder created: ": "已创建文件夹：",
   "Choose a game": "选择游戏",
   "Make a folder named with the Title ID of a game, for mods and translations.": "创建以游戏 Title ID 命名的文件夹，用于存放模组和翻译。",
-  "No games found.": "未找到游戏。"
+  "No games found.": "未找到游戏。",
+  "Browse": "浏览",
+  "Keep the GitHub folder in this folder?": "在此文件夹中保留 GitHub 文件夹吗？",
+  "Type the path": "输入路径"
 }

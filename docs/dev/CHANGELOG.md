@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.547 — Links can be sent from a phone / PC; folder sync browses for the card folder
+Add folder sync and Add fork link opened only the console keyboard; now the keyboard / phone-PC choice. The card folder: browse (picker) or type.
+host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.546 — File Browser: "Create folder with Title ID"
 + > Advanced (and folder picker): choose a game, a folder named with its Title ID is made. Switch 1 asks installed or all (ticket) games, installed first; Switch 2 lists installed.
 host tests: title_folder pass (2 old failures: EN/UK parity, archive.org fixture) | nro: built (Switch, Switch 2) | switch: pending

@@ -4629,5 +4629,8 @@
   "Folder created: ": "フォルダーを作成しました: ",
   "Choose a game": "ゲームを選択",
   "Make a folder named with the Title ID of a game, for mods and translations.": "ゲームのTitle IDを使用したフォルダを作成し、MODや翻訳を配置します。",
-  "No games found.": "ゲームが見つかりませんでした。"
+  "No games found.": "ゲームが見つかりませんでした。",
+  "Browse": "参照",
+  "Keep the GitHub folder in this folder?": "このフォルダーにGitHubフォルダーを残しますか？",
+  "Type the path": "パスを入力"
 }

@@ -4655,5 +4655,8 @@
   "Folder created: ": "Pasta criada: ",
   "Choose a game": "Escolher um jogo",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Criar uma pasta com o Title ID de um jogo para mods e traduções.",
-  "No games found.": "Nenhum jogo encontrado."
+  "No games found.": "Nenhum jogo encontrado.",
+  "Browse": "Explorar",
+  "Keep the GitHub folder in this folder?": "Manter a pasta GitHub nesta pasta?",
+  "Type the path": "Introduza o caminho"
 }

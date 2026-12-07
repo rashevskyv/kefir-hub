@@ -4629,5 +4629,8 @@
   "Folder created: ": "Cartella creata: ",
   "Choose a game": "Scegli un gioco",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Crea una cartella con il Title ID di un gioco per mod e traduzioni.",
-  "No games found.": "Nessun gioco trovato."
+  "No games found.": "Nessun gioco trovato.",
+  "Browse": "Sfoglia",
+  "Keep the GitHub folder in this folder?": "Mantenere la cartella GitHub in questa cartella?",
+  "Type the path": "Inserisci il percorso"
 }

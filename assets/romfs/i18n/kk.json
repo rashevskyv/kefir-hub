@@ -4624,5 +4624,8 @@
   "Folder created: ": "Қалта жасалды: ",
   "Choose a game": "Ойынды таңдаңыз",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Модтар мен аудармалар үшін ойынның Title ID атауы бар қалта жасау.",
-  "No games found.": "Ойындар табылмады."
+  "No games found.": "Ойындар табылмады.",
+  "Browse": "Шолу",
+  "Keep the GitHub folder in this folder?": "GitHub қалтасын осы қалтада қалдыру керек пе?",
+  "Type the path": "Жолды теріңіз"
 }

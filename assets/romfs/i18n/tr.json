@@ -4624,5 +4624,8 @@
   "Folder created: ": "Klasör oluşturuldu: ",
   "Choose a game": "Bir oyun seçin",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Modlar ve çeviriler için oyunun Title ID'siyle bir klasör oluştur.",
-  "No games found.": "Oyun bulunamadı."
+  "No games found.": "Oyun bulunamadı.",
+  "Browse": "Göz at",
+  "Keep the GitHub folder in this folder?": "GitHub klasörü bu klasörde kalsın mı?",
+  "Type the path": "Yolu yazın"
 }

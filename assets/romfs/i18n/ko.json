@@ -4629,5 +4629,8 @@
   "Folder created: ": "폴더 생성됨: ",
   "Choose a game": "게임 선택",
   "Make a folder named with the Title ID of a game, for mods and translations.": "모드 및 번역을 위해 게임의 Title ID로 폴더를 생성합니다.",
-  "No games found.": "게임을 찾을 수 없습니다."
+  "No games found.": "게임을 찾을 수 없습니다.",
+  "Browse": "찾아보기",
+  "Keep the GitHub folder in this folder?": "이 폴더에 GitHub 폴더를 유지할까요?",
+  "Type the path": "경로 입력"
 }

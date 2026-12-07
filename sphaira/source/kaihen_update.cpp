@@ -11,7 +11,7 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "nro.hpp"
-#include "swkbd.hpp"
+#include "ui/remote_input.hpp"
 #include "version_compare.hpp"
 #include "ui/about_box.hpp"
 #include "ui/option_box.hpp"
@@ -231,11 +231,9 @@ void Check() {
     Fetch(SelectedRepo(), false);
 }
 
-void AddFork(std::stop_token token, const std::function<void()>& done) {
-    std::string link;
-    if (R_FAILED(swkbd::ShowText(link, "GitHub link of a kaiHEN fork"_i18n.c_str(), "https://github.com/", 0, 200)) || link.empty()) {
-        return;
-    }
+namespace {
+
+void StoreFork(const std::string& link, std::stop_token token, const std::function<void()>& done) {
     const auto repo = ParseRepo(link);
     if (!repo) {
         App::Notify("This is not a link to a GitHub repository."_i18n);
@@ -264,6 +262,18 @@ void AddFork(std::stop_token token, const std::function<void()>& done) {
             done();
             return true;
         }});
+}
+
+} // namespace
+
+void AddFork(std::stop_token token, const std::function<void()>& done) {
+    ui::remote_input::Options opts;
+    opts.title = opts.guide = "GitHub link of a kaiHEN fork"_i18n;
+    opts.default_text = "https://github.com/";
+    opts.max_length = 200;
+    ui::remote_input::PromptTextInput(opts, [token, done](const std::string& link) {
+        StoreFork(link, token, done);
+    });
 }
 
 void RemoveFork(const std::function<void()>& done) {

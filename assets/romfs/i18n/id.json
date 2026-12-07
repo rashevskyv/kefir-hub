@@ -4624,5 +4624,8 @@
   "Folder created: ": "Folder dibuat: ",
   "Choose a game": "Pilih game",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Buat folder dengan nama Title ID game untuk mod dan terjemahan.",
-  "No games found.": "Tidak ada game ditemukan."
+  "No games found.": "Tidak ada game ditemukan.",
+  "Browse": "Jelajahi",
+  "Keep the GitHub folder in this folder?": "Simpan folder GitHub di folder ini?",
+  "Type the path": "Ketikkan jalur"
 }

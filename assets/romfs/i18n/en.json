@@ -4548,5 +4548,8 @@
   "Create folder with Title ID": "Create folder with Title ID",
   "Folder created: ": "Folder created: ",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Make a folder named with the Title ID of a game, for mods and translations.",
-  "No games found.": "No games found."
+  "No games found.": "No games found.",
+  "Browse": "Browse",
+  "Keep the GitHub folder in this folder?": "Keep the GitHub folder in this folder?",
+  "Type the path": "Type the path"
 }

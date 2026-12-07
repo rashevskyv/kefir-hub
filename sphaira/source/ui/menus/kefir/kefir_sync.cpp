@@ -3,12 +3,14 @@
 #include "ui/menus/kefir/kefir_sync.hpp"
 #include "ui/menus/appstore/appstore_internal.hpp"
 #include "ui/menus/settings/settings_translations.hpp"
+#include "ui/menus/filebrowser.hpp"
+#include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
+#include "ui/remote_input.hpp"
 #include "app.hpp"
 #include "download.hpp"
 #include "i18n.hpp"
-#include "swkbd.hpp"
 
 #include <yyjson.h>
 
@@ -150,35 +152,66 @@ auto SyncRun(ProgressBox* pbox, const Entry& e, const std::string& commit) -> Re
     return WriteText(StatePath(e), folder_sync::ManifestToJson(commit, plan.next));
 }
 
-void SyncAdd(const std::function<void()>& done) {
-    std::string link;
-    if (R_FAILED(swkbd::ShowText(link, "GitHub folder link"_i18n.c_str(), "https://github.com/", 0, 300)) || link.empty()) {
-        return;
-    }
-    auto entry = folder_sync::ParseLink(link);
-    if (!entry) {
-        App::Notify("This is not a link to a GitHub folder."_i18n);
-        return;
-    }
-    std::string dir = entry->local_dir;
-    if (R_FAILED(swkbd::ShowText(dir, "Folder on the card"_i18n.c_str(), dir.c_str(), 1, 200))) {
-        return;
-    }
-    entry->local_dir = folder_sync::CleanLocalDir(dir);
-    if (entry->local_dir.empty()) {
+namespace {
+
+void SyncStore(Entry entry, const std::string& dir, const std::function<void()>& done) {
+    entry.local_dir = folder_sync::CleanLocalDir(dir);
+    if (entry.local_dir.empty()) {
         App::Notify("This is not a folder on the card."_i18n);
         return;
     }
     auto list = SyncLoad();
     for (const auto& e : list) {
-        if (e.repo == entry->repo && e.remote_dir == entry->remote_dir && e.local_dir == entry->local_dir) {
+        if (e.repo == entry.repo && e.remote_dir == entry.remote_dir && e.local_dir == entry.local_dir) {
             App::Notify("Already in the list."_i18n);
             return;
         }
     }
-    list.push_back(*entry);
+    list.push_back(entry);
     Save(list);
     done();
+}
+
+// browse the card (that also has "Create folder with Title ID"), or type the path here or on a phone / PC
+void SyncAskFolder(const Entry& entry, const std::function<void()>& done) {
+    App::Push<OptionBox>("Folder on the card"_i18n, "Back"_i18n, "Type the path"_i18n, "Browse"_i18n, 2,
+        [entry, done](auto op) {
+            if (!op || *op == 0) {
+                return;
+            }
+            if (*op == 1) {
+                remote_input::Options opts;
+                opts.title = opts.guide = "Folder on the card"_i18n;
+                opts.default_text = entry.local_dir;
+                opts.max_length = 200;
+                remote_input::PromptTextInput(opts, [entry, done](const std::string& dir) {
+                    SyncStore(entry, dir, done);
+                });
+                return;
+            }
+            auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
+            browser->SetFolderPicker([entry, done](const fs::FsPath& folder) {
+                SyncStore(entry, folder.toString(), done);
+            }, "Select folder"_i18n, "Keep the GitHub folder in this folder?"_i18n);
+            App::Push(std::move(browser));
+        });
+}
+
+} // namespace
+
+void SyncAdd(const std::function<void()>& done) {
+    remote_input::Options opts;
+    opts.title = opts.guide = "GitHub folder link"_i18n;
+    opts.default_text = "https://github.com/";
+    opts.max_length = 300;
+    remote_input::PromptTextInput(opts, [done](const std::string& link) {
+        const auto entry = folder_sync::ParseLink(link);
+        if (!entry) {
+            App::Notify("This is not a link to a GitHub folder."_i18n);
+            return;
+        }
+        SyncAskFolder(*entry, done);
+    });
 }
 
 void SyncRemove(const std::function<void()>& done) {

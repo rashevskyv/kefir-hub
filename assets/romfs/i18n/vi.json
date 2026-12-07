@@ -4629,5 +4629,8 @@
   "Folder created: ": "Đã tạo thư mục: ",
   "Choose a game": "Chọn trò chơi",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Tạo một thư mục được đặt tên theo Title ID của trò chơi, dùng cho bản mod và bản dịch.",
-  "No games found.": "Không tìm thấy trò chơi."
+  "No games found.": "Không tìm thấy trò chơi.",
+  "Browse": "Duyệt",
+  "Keep the GitHub folder in this folder?": "Giữ thư mục GitHub trong thư mục này?",
+  "Type the path": "Nhập đường dẫn"
 }

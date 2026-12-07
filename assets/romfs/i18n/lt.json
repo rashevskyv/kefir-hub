@@ -4624,5 +4624,8 @@
   "Folder created: ": "Aplankas sukurtas: ",
   "Choose a game": "Pasirinkite žaidimą",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Sukurti aplanką su žaidimo Title ID modifikacijoms ir vertimams.",
-  "No games found.": "Žaidimų nerasta."
+  "No games found.": "Žaidimų nerasta.",
+  "Browse": "Naršyti",
+  "Keep the GitHub folder in this folder?": "Palikti GitHub aplanką šiame aplanke?",
+  "Type the path": "Įveskite kelią"
 }

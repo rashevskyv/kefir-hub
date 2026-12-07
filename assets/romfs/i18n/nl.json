@@ -4629,5 +4629,8 @@
   "Folder created: ": "Map gemaakt: ",
   "Choose a game": "Kies een game",
   "Make a folder named with the Title ID of a game, for mods and translations.": "Maak een map met de Title ID van een game voor mods en vertalingen.",
-  "No games found.": "Geen games gevonden."
+  "No games found.": "Geen games gevonden.",
+  "Browse": "Bladeren",
+  "Keep the GitHub folder in this folder?": "De map GitHub in deze map behouden?",
+  "Type the path": "Typ het pad"
 }
