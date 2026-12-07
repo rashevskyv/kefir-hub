@@ -49,7 +49,8 @@ Please include:
 Copy `kefir-hub.nro` from the
 [latest release](https://github.com/rashevskyv/kefir-hub/releases/latest) to `/switch/kefir-hub/kefir-hub.nro` on the microSD card
 and launch it from the Homebrew Menu. On a Switch 2 (kaiHEN) take `hub-switch2.nro` from the same release
-instead: each console updates only from its own file. Later releases are installed automatically in the background
+instead: each console updates only from its own file. On a Switch 2 the **Updater** installs kaiHEN
+and its forks, updates apps and keeps GitHub folders on the card in step. Later releases are installed automatically in the background
 (**Settings -> General -> Auto-update**, see [Automatic Silent Update](docs/wiki/System-and-Tools.md#8-automatic-silent-update--about)).
 
 ## Features
@@ -73,7 +74,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 **System** — [Firmware & Downgrades](docs/wiki/Firmware-and-Downgrades.md), [System Utilities](docs/wiki/System-and-Tools.md)
 - Firmware install from ZIP or folder, automated post-downgrade fix, theme and translation cleanup.
 - Module Manager with RAM telemetry, fan curves with live preview, system interface translations.
-- Forwarder Editor with SteamGridDB, themes and Theme Creator, DBI management, AppStore, auto-update, file association.
+- Forwarder Editor with SteamGridDB, themes (install and uninstall) and Theme Creator, DBI management, AppStore, auto-update, file association.
 
 **Interface** — [Interface & Navigation](docs/wiki/Interface-and-Navigation.md)
 - Tools hub, display layouts (Grid, HB Menu, List), status header, image viewer, file browser with SMB/WebDAV/FTP/HTTP sources.
