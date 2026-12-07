@@ -4543,5 +4543,10 @@
   "Update kaiHEN, apps and folders.": "Update kaiHEN, apps and folders.",
   "You have no links of your own.": "You have no links of your own.",
   "Your own link.": "Your own link.",
-  "Delete the installed theme without opening Theme Patcher.": "Delete the installed theme without opening Theme Patcher."
+  "Delete the installed theme without opening Theme Patcher.": "Delete the installed theme without opening Theme Patcher.",
+  "Choose a game": "Choose a game",
+  "Create folder with Title ID": "Create folder with Title ID",
+  "Folder created: ": "Folder created: ",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "Make a folder named with the Title ID of a game, for mods and translations.",
+  "No games found.": "No games found."
 }

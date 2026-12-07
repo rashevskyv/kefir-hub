@@ -4619,5 +4619,10 @@
   "Uninstall theme": "Atinstalēt motīvu",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "Oficiāls kaiHEN ar labojumiem Switch 1 un Switch 2 Edition spēļu palaišanai ar R un papildu žurnālu kartē.",
   "GitHub link of a kaiHEN fork": "kaiHEN atzara GitHub saite",
-  "Delete the installed theme without opening Theme Patcher.": "Dzēst instalēto motīvu, neatverot Theme Patcher."
+  "Delete the installed theme without opening Theme Patcher.": "Dzēst instalēto motīvu, neatverot Theme Patcher.",
+  "Create folder with Title ID": "Izveidot mapi ar Title ID",
+  "Folder created: ": "Mape izveidota: ",
+  "Choose a game": "Izvēlieties spēli",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "Izveidot mapi ar spēles Title ID modifikācijām un tulkojumiem.",
+  "No games found.": "Spēles nav atrastas."
 }

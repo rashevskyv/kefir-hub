@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.546 — File Browser: "Create folder with Title ID"
++ > Advanced (and folder picker): choose a game, a folder named with its Title ID is made. Switch 1 asks installed or all (ticket) games, installed first; Switch 2 lists installed.
+host tests: title_folder pass (2 old failures: EN/UK parity, archive.org fixture) | nro: built (Switch, Switch 2) | switch: pending
+
 ## unreleased
 docs: v0.14.545 Themes screenshot (en, uk), coverage rows, README.
 

@@ -17,6 +17,7 @@
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/save/save_paths.hpp"
 #include "title_info.hpp"
+#include "title_folder.hpp"
 #include "utils/utils.hpp"
 #include "app_paths.hpp"
 
@@ -145,6 +146,22 @@ void FsView::DisplayHash(hash::Type type) {
     });
 }
 
+void FsView::AddTitleIdFolderOption(Sidebar* options) {
+    auto entry = options->Add<SidebarEntryCallback>("Create folder with Title ID"_i18n, [this](){
+        App::PopToMenu();
+        title_folder::Pick([this](const std::string& name) {
+            const auto full_path = fs::AppendPath(m_path, name);
+            if (const auto rc = m_fs->CreateDirectoryRecursively(full_path); R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Failed"_i18n);
+                return;
+            }
+            Scan(m_path);
+            App::Notify("Folder created: "_i18n + name);
+        });
+    }, "Make a folder named with the Title ID of a game, for mods and translations."_i18n);
+    entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
+}
+
 void FsView::DisplayPickerOptions() {
     auto options = std::make_unique<Sidebar>("File Options"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
@@ -170,6 +187,7 @@ void FsView::DisplayPickerOptions() {
         }
     });
     create_folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
+    AddTitleIdFolderOption(options.get());
 
     options->Add<SidebarEntryCallback>("Close picker"_i18n, [this](){
         App::PopToMenu();
@@ -264,6 +282,7 @@ void FsView::DisplayAdvancedOptions() {
         }
     });
     create_folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
+    AddTitleIdFolderOption(options.get());
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
         options->Add<SidebarEntryCallback>("View as hex"_i18n, [this](){

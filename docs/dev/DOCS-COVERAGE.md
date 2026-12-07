@@ -152,6 +152,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | File Browser navigation, open by type, select, copy/move/delete/rename/create | File Browser | filebrowser/*.cpp | file-browser | doc |
 | View options, split screen, sources, USB, MTP host, network locations | File Browser | filebrowser_sources.cpp, settings_sources.cpp | file-browser#switch-sources, #add-a-network-share | doc |
 | ZIP browse/extract/compress, image viewer, text editor | File Browser | fs_zip.cpp, file_viewer*.cpp | file-browser | doc |
+| Create folder with Title ID (installed / all games) | File Browser + > Advanced | filebrowser_title_folder.cpp | file-browser | draft |
 | File associations, forwarder for .nro/ROM, folder picker | File Browser | filebrowser_assoc.cpp, filebrowser_forwarder.cpp | file-browser#open-a-file-in-another-app, #make-a-forwarder | doc |
 | Image System memory / microSD sources | god mode | filebrowser_internal.hpp:17 | — | none: debug |
 | File picker sub-dialog | icon/avatar pickers | file_picker*.cpp | — | none: covered by caller pages |

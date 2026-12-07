@@ -4619,5 +4619,10 @@
   "Uninstall theme": "Odinstaluj motyw",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "Oficjalny kaiHEN z poprawkami uruchamiania gier Switch 1 i Switch 2 Edition z R oraz opcjonalnym logiem na karcie.",
   "GitHub link of a kaiHEN fork": "Link GitHub forka kaiHEN",
-  "Delete the installed theme without opening Theme Patcher.": "Usuń zainstalowany motyw bez otwierania Theme Patcher."
+  "Delete the installed theme without opening Theme Patcher.": "Usuń zainstalowany motyw bez otwierania Theme Patcher.",
+  "Create folder with Title ID": "Utwórz folder z Title ID",
+  "Folder created: ": "Utworzono folder: ",
+  "Choose a game": "Wybierz grę",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "Utwórz folder o nazwie Title ID gry na modyfikacje i tłumaczenia.",
+  "No games found.": "Nie znaleziono gier."
 }

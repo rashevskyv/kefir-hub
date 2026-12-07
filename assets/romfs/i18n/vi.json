@@ -4624,5 +4624,10 @@
   "Uninstall theme": "Gỡ cài đặt chủ đề",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "kaiHEN chính thức kèm bản sửa lỗi khởi chạy game Switch 1 và Switch 2 Edition bằng R, cùng nhật ký tùy chọn trên thẻ.",
   "GitHub link of a kaiHEN fork": "Liên kết GitHub của một nhánh kaiHEN",
-  "Delete the installed theme without opening Theme Patcher.": "Xóa giao diện đã cài mà không cần mở Theme Patcher."
+  "Delete the installed theme without opening Theme Patcher.": "Xóa giao diện đã cài mà không cần mở Theme Patcher.",
+  "Create folder with Title ID": "Tạo thư mục với Title ID",
+  "Folder created: ": "Đã tạo thư mục: ",
+  "Choose a game": "Chọn trò chơi",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "Tạo một thư mục được đặt tên theo Title ID của trò chơi, dùng cho bản mod và bản dịch.",
+  "No games found.": "Không tìm thấy trò chơi."
 }

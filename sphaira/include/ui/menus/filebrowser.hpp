@@ -244,6 +244,7 @@ private:
     void FreeThumbs();
     auto TryLoadThumb(u32 entry_index) -> bool;
     void DisplayPickerOptions();
+    void AddTitleIdFolderOption(Sidebar* options);
     void DisplayAdvancedOptions();
     void ShowSourcePicker();
     // brings up usb host storage on demand and opens the drive it finds.

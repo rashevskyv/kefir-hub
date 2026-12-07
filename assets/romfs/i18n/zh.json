@@ -4676,5 +4676,10 @@
   "Uninstall theme": "卸载主题",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "官方 kaiHEN，修复了通过 R 启动 Switch 1 和 Switch 2 Edition 游戏的错误，并在存储卡上提供可选日志。",
   "GitHub link of a kaiHEN fork": "kaiHEN 分支的 GitHub 链接",
-  "Delete the installed theme without opening Theme Patcher.": "无需打开 Theme Patcher 即可删除已安装的主题。"
+  "Delete the installed theme without opening Theme Patcher.": "无需打开 Theme Patcher 即可删除已安装的主题。",
+  "Create folder with Title ID": "使用 Title ID 创建文件夹",
+  "Folder created: ": "已创建文件夹：",
+  "Choose a game": "选择游戏",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "创建以游戏 Title ID 命名的文件夹，用于存放模组和翻译。",
+  "No games found.": "未找到游戏。"
 }

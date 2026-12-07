@@ -4624,5 +4624,10 @@
   "Uninstall theme": "Thema verwijderen",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "Officiële kaiHEN met fixes voor het starten van Switch 1- en Switch 2 Edition-games met R, en een optionele log op de kaart.",
   "GitHub link of a kaiHEN fork": "GitHub-link van een kaiHEN-fork",
-  "Delete the installed theme without opening Theme Patcher.": "Geïnstalleerd thema verwijderen zonder Theme Patcher te openen."
+  "Delete the installed theme without opening Theme Patcher.": "Geïnstalleerd thema verwijderen zonder Theme Patcher te openen.",
+  "Create folder with Title ID": "Map met Title ID maken",
+  "Folder created: ": "Map gemaakt: ",
+  "Choose a game": "Kies een game",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "Maak een map met de Title ID van een game voor mods en vertalingen.",
+  "No games found.": "Geen games gevonden."
 }

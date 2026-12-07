@@ -4676,5 +4676,10 @@
   "Uninstall theme": "解除安裝主題",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "官方 kaiHEN，修正了透過 R 啟動 Switch 1 和 Switch 2 Edition 遊戲的問題，並在記憶卡上提供選用記錄檔。",
   "GitHub link of a kaiHEN fork": "kaiHEN 分支的 GitHub 連結",
-  "Delete the installed theme without opening Theme Patcher.": "無需開啟 Theme Patcher 即可刪除已安裝的主題。"
+  "Delete the installed theme without opening Theme Patcher.": "無需開啟 Theme Patcher 即可刪除已安裝的主題。",
+  "Create folder with Title ID": "使用 Title ID 建立資料夾",
+  "Folder created: ": "已建立資料夾：",
+  "Choose a game": "選擇遊戲",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "建立以遊戲 Title ID 命名的資料夾，用於存放模組與翻譯。",
+  "No games found.": "找不到遊戲。"
 }

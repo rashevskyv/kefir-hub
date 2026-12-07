@@ -106,6 +106,14 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 
 [[Create File]] makes an empty file.
 
+<!-- draft
+- New section "Create a folder named with a Title ID" (for mods and translations, e.g. under /atmosphere/contents or /kaihen/contents).
+- Go to the parent folder, + > [[Advanced]] > [[Create folder with Title ID]] (also in picker mode).
+- Switch 1 asks [[Installed Games]] or [[All games]]. All games adds games that have a ticket but are not installed; installed ones come first, the others are marked [[not installed]] and may show only the Title ID.
+- Switch 2 has no question: it lists installed games.
+- Choose a game; the folder (16 hex digits) is created in the current folder.
+-->
+
 ## Change how files are listed
 Press **+** and choose [[View]].
 

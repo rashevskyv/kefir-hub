@@ -4546,5 +4546,10 @@
   "Uninstall theme": "Видалити тему",
   "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card.": "Офіційний kaiHEN з виправленнями запуску ігор Switch 1 та Switch 2 Edition через R і необов'язковим логом на картці.",
   "GitHub link of a kaiHEN fork": "Посилання на GitHub форку kaiHEN",
-  "Delete the installed theme without opening Theme Patcher.": "Видалити встановлену тему без відкриття Theme Patcher."
+  "Delete the installed theme without opening Theme Patcher.": "Видалити встановлену тему без відкриття Theme Patcher.",
+  "Create folder with Title ID": "Створити папку з Title ID",
+  "Folder created: ": "Папку створено: ",
+  "Choose a game": "Оберіть гру",
+  "Make a folder named with the Title ID of a game, for mods and translations.": "Створити папку з назвою Title ID гри для модів та перекладів.",
+  "No games found.": "Ігри не знайдено."
 }
