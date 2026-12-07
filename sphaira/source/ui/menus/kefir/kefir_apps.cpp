@@ -259,6 +259,7 @@ void AppsTab::Build() {
     }
 
     std::stable_sort(m_rows.begin(), m_rows.end(), RowOrder);
+    m_rows.insert(m_rows.begin(), AppRow{.name = "Add folder sync"_i18n, .add = true});
     m_index = std::clamp<s64>(m_index, 0, std::max<s64>(0, static_cast<s64>(m_rows.size()) - 1));
 }
 
@@ -268,6 +269,10 @@ void AppsTab::Activate() {
         return;
     }
     const auto row = m_rows[m_index]; // a copy: an update rebuilds the rows
+    if (row.add) {
+        SyncAdd([this]() { Refresh(); });
+        return;
+    }
     if (row.source == AppSource::Hub) {
         UpdateHub(row);
         return;
@@ -406,18 +411,6 @@ void AppsTab::UpdateSync(const AppRow& row) {
     }, [this, name = row.name](Result rc) {
         Installed(rc, name);
     });
-}
-
-void AppsTab::AddSync() {
-    SyncAdd([this]() { Refresh(); });
-}
-
-void AppsTab::RenameSync() {
-    SyncRename([this]() { Refresh(); });
-}
-
-void AppsTab::RemoveSync() {
-    SyncRemove([this]() { Refresh(); });
 }
 
 // Y: every app with an update, one after the other, in one box. Not the Hub (it restarts the Hub: press A on it)
@@ -570,6 +563,13 @@ void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
             gfx::drawRectOutline(vg, theme, 4.f, v);
         } else if (i != static_cast<s64>(m_rows.size()) - 1) {
             gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+        }
+
+        if (row.add) {
+            gfx::drawActionIcon(vg, theme, v.x + 20.f, v.y + v.h / 2.f - 12.f, 24.f, ActionIcon::FolderNew);
+            gfx::drawTextArgs(vg, v.x + 56.f, v.y + v.h / 2.f, 23.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
+                theme->GetColour(ThemeEntryID_TEXT), "%s", row.name.c_str());
+            return;
         }
 
         const bool update = row.state == AppState::Update;

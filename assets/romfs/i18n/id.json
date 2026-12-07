@@ -4634,5 +4634,6 @@
   "Per-game folders with changed game files": "Folder per game dengan file game yang diubah",
   "Rename folder sync": "Ubah nama sinkronisasi folder",
   "Change the name the Updater shows for a folder.": "Ubah nama yang ditampilkan Updater untuk sebuah folder.",
-  "Rename a folder sync": "Ubah nama sinkronisasi folder"
+  "Rename a folder sync": "Ubah nama sinkronisasi folder",
+  "Stop updating this folder? Its files stay on the card.": "Hentikan pembaruan folder ini? Filenya tetap ada di kartu."
 }

@@ -73,21 +73,13 @@ void Sw2Menu::SetTab(s64 tab) {
 }
 
 void Sw2Menu::DisplayOptions() {
+    if (m_tab == 1) {
+        m_apps->DisplayOptions(); // the menu of the selected row
+        return;
+    }
     auto options = std::make_unique<Sidebar>("Updater Options"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    if (m_tab == 1) {
-        options->Add<SidebarEntryCallback>("Add folder sync"_i18n, [this](){
-            m_apps->AddSync();
-        }, "Keep a folder of a GitHub repository on the card. Paste its link, for example https://github.com/user/repo/tree/main/folder."_i18n);
-        options->Add<SidebarEntryCallback>("Rename folder sync"_i18n, [this](){
-            m_apps->RenameSync();
-        }, "Change the name the Updater shows for a folder."_i18n);
-        options->Add<SidebarEntryCallback>("Remove folder sync"_i18n, [this](){
-            m_apps->RemoveSync();
-        }, "Stop updating a folder. Its files stay on the card."_i18n);
-        return;
-    }
     options->Add<SidebarEntryCallback>("Add fork link"_i18n, [this](){
         kaihen_update::AddFork(this->GetToken(), [this](){ Reload(); });
     }, "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip."_i18n);

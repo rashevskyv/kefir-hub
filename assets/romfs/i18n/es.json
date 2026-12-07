@@ -4640,5 +4640,6 @@
   "Per-game folders with changed game files": "Carpetas por juego con archivos modificados",
   "Rename folder sync": "Renombrar sincronización de carpeta",
   "Change the name the Updater shows for a folder.": "Cambia el nombre que muestra el Updater para una carpeta.",
-  "Rename a folder sync": "Renombrar sincronización de carpeta"
+  "Rename a folder sync": "Renombrar sincronización de carpeta",
+  "Stop updating this folder? Its files stay on the card.": "¿Dejar de actualizar esta carpeta? Sus archivos se quedan en la tarjeta."
 }

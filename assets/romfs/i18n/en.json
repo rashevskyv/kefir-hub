@@ -4558,5 +4558,6 @@
   "Per-game folders with changed game files": "Per-game folders with changed game files",
   "Change the name the Updater shows for a folder.": "Change the name the Updater shows for a folder.",
   "Rename a folder sync": "Rename a folder sync",
-  "Rename folder sync": "Rename folder sync"
+  "Rename folder sync": "Rename folder sync",
+  "Stop updating this folder? Its files stay on the card.": "Stop updating this folder? Its files stay on the card."
 }

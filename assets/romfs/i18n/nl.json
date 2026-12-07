@@ -4639,5 +4639,6 @@
   "Per-game folders with changed game files": "Mappen per game met gewijzigde gamebestanden",
   "Rename folder sync": "Map Synchronisatie hernoemen",
   "Change the name the Updater shows for a folder.": "Wijzig de naam die de Updater weergeeft voor een map.",
-  "Rename a folder sync": "Map synchronisatie hernoemen"
+  "Rename a folder sync": "Map synchronisatie hernoemen",
+  "Stop updating this folder? Its files stay on the card.": "Deze map niet meer bijwerken? De bestanden blijven op de kaart."
 }

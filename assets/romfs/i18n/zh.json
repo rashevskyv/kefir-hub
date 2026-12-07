@@ -4691,5 +4691,6 @@
   "Per-game folders with changed game files": "含已修改游戏文件的各游戏文件夹",
   "Rename folder sync": "重命名文件夹同步",
   "Change the name the Updater shows for a folder.": "更改 Updater 为文件夹显示的名称。",
-  "Rename a folder sync": "重命名文件夹同步"
+  "Rename a folder sync": "重命名文件夹同步",
+  "Stop updating this folder? Its files stay on the card.": "停止更新此文件夹？其文件将保留在卡上。"
 }

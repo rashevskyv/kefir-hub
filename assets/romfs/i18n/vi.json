@@ -4639,5 +4639,6 @@
   "Per-game folders with changed game files": "Thư mục theo game có tệp game đã thay đổi",
   "Rename folder sync": "Đổi tên đồng bộ thư mục",
   "Change the name the Updater shows for a folder.": "Đổi tên mà Updater hiển thị cho một thư mục.",
-  "Rename a folder sync": "Đổi tên đồng bộ thư mục"
+  "Rename a folder sync": "Đổi tên đồng bộ thư mục",
+  "Stop updating this folder? Its files stay on the card.": "Ngừng cập nhật thư mục này? Các tệp vẫn nằm trên thẻ."
 }

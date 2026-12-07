@@ -224,60 +224,58 @@ void SyncAdd(const std::function<void()>& done) {
     });
 }
 
-void SyncRename(const std::function<void()>& done) {
-    auto list = std::make_shared<std::vector<Entry>>(SyncLoad());
-    if (list->empty()) {
-        App::Notify("No folder syncs."_i18n);
-        return;
-    }
-    PopupList::Items names;
-    for (const auto& e : *list) {
-        names.push_back(e.name + "  " + e.local_dir);
-    }
-    App::Push<PopupList>("Rename a folder sync"_i18n, std::move(names), [list, done](std::optional<s64> op) {
-        if (!op || *op < 0 || *op >= static_cast<s64>(list->size())) {
-            return;
-        }
-        remote_input::Options opts;
-        opts.title = opts.guide = "Name shown in the Updater"_i18n;
-        opts.default_text = (*list)[*op].name;
-        opts.max_length = 64;
-        remote_input::PromptTextInput(opts, [list, done, index = *op](const std::string& name) {
-            auto& e = (*list)[index];
-            // the manifest's file name holds the entry's name: move it, or the next sync forgets what it wrote
-            const auto old_state = StatePath(e);
-            e.name = name;
-            const auto new_state = StatePath(e);
-            fs::FsNativeSd sd;
-            if (std::string_view{old_state.s} != new_state.s && sd.FileExists(old_state)) {
-                sd.DeleteFile(new_state);
-                sd.RenameFile(old_state, new_state);
-            }
-            Save(*list);
-            done();
-        });
+namespace {
+
+// the entry of the list that is `entry`; end() when the file was edited under us
+auto Find(std::vector<Entry>& list, const Entry& entry) {
+    return std::ranges::find_if(list, [&entry](const Entry& e) {
+        return e.name == entry.name && e.repo == entry.repo && e.remote_dir == entry.remote_dir && e.local_dir == entry.local_dir;
     });
 }
 
-void SyncRemove(const std::function<void()>& done) {
-    auto list = std::make_shared<std::vector<Entry>>(SyncLoad());
-    if (list->empty()) {
-        App::Notify("No folder syncs."_i18n);
-        return;
-    }
-    PopupList::Items names;
-    for (const auto& e : *list) {
-        names.push_back(e.name + "  " + e.local_dir);
-    }
-    App::Push<PopupList>("Remove a folder sync"_i18n, std::move(names), [list, done](std::optional<s64> op) {
-        if (!op || *op < 0 || *op >= static_cast<s64>(list->size())) {
+} // namespace
+
+void SyncRename(const folder_sync::Entry& entry, const std::function<void()>& done) {
+    remote_input::Options opts;
+    opts.title = opts.guide = "Name shown in the Updater"_i18n;
+    opts.default_text = entry.name;
+    opts.max_length = 64;
+    remote_input::PromptTextInput(opts, [entry, done](const std::string& name) {
+        auto list = SyncLoad();
+        const auto it = Find(list, entry);
+        if (it == list.end()) {
             return;
         }
-        fs::FsNativeSd().DeleteFile(StatePath((*list)[*op])); // the files stay on the card
-        list->erase(list->begin() + *op);
-        Save(*list);
+        // the manifest's file name holds the entry's name: move it, or the next sync forgets what it wrote
+        const auto old_state = StatePath(*it);
+        it->name = name;
+        const auto new_state = StatePath(*it);
+        fs::FsNativeSd sd;
+        if (std::string_view{old_state.s} != new_state.s && sd.FileExists(old_state)) {
+            sd.DeleteFile(new_state);
+            sd.RenameFile(old_state, new_state);
+        }
+        Save(list);
         done();
     });
+}
+
+void SyncRemove(const folder_sync::Entry& entry, const std::function<void()>& done) {
+    App::Push<OptionBox>(entry.name + "\n\n" + "Stop updating this folder? Its files stay on the card."_i18n,
+        "Back"_i18n, "Delete"_i18n, 0, [entry, done](auto op) {
+            if (!op || *op != 1) {
+                return;
+            }
+            auto list = SyncLoad();
+            const auto it = Find(list, entry);
+            if (it == list.end()) {
+                return;
+            }
+            fs::FsNativeSd().DeleteFile(StatePath(*it)); // the files stay on the card
+            list.erase(it);
+            Save(list);
+            done();
+        });
 }
 
 } // namespace sphaira::ui::menu::kefir

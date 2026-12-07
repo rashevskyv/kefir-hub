@@ -4665,5 +4665,6 @@
   "Per-game folders with changed game files": "Pastas por jogo com ficheiros alterados",
   "Rename folder sync": "Mudar nome da sincronização de pasta",
   "Change the name the Updater shows for a folder.": "Alterar o nome que o Updater mostra para uma pasta.",
-  "Rename a folder sync": "Mudar nome da sinc. de pasta"
+  "Rename a folder sync": "Mudar nome da sinc. de pasta",
+  "Stop updating this folder? Its files stay on the card.": "Parar de atualizar esta pasta? Os ficheiros mantêm-se no cartão."
 }

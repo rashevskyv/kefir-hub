@@ -4640,5 +4640,6 @@
   "Per-game folders with changed game files": "Dossiers par jeu avec fichiers modifiés",
   "Rename folder sync": "Renommer la synchro de dossier",
   "Change the name the Updater shows for a folder.": "Modifier le nom affiché par Updater pour un dossier.",
-  "Rename a folder sync": "Renommer une synchro de dossier"
+  "Rename a folder sync": "Renommer une synchro de dossier",
+  "Stop updating this folder? Its files stay on the card.": "Arrêter la mise à jour de ce dossier ? Ses fichiers restent sur la carte."
 }

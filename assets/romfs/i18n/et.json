@@ -4634,5 +4634,6 @@
   "Per-game folders with changed game files": "Mängupõhised kaustad muudetud mängufailidega",
   "Rename folder sync": "Nimeta kaustasünkroonimine ümber",
   "Change the name the Updater shows for a folder.": "Muuda nime, mida Updater kausta jaoks näitab.",
-  "Rename a folder sync": "Nimeta kaustasünkroonimine ümber"
+  "Rename a folder sync": "Nimeta kaustasünkroonimine ümber",
+  "Stop updating this folder? Its files stay on the card.": "Kas lõpetada selle kausta uuendamine? Selle failid jäävad kaardile."
 }

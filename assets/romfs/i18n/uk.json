@@ -4561,5 +4561,6 @@
   "Per-game folders with changed game files": "Моди й переклади ігор, папки за Title ID",
   "Rename folder sync": "Перейменувати синхронізацію папки",
   "Change the name the Updater shows for a folder.": "Змінити назву папки в «Оновлювачі».",
-  "Rename a folder sync": "Перейменувати синхронізацію папки"
+  "Rename a folder sync": "Перейменувати синхронізацію папки",
+  "Stop updating this folder? Its files stay on the card.": "Зупинити оновлення цієї папки? Її файли залишаться на картці."
 }

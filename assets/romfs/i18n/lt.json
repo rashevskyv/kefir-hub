@@ -4634,5 +4634,6 @@
   "Per-game folders with changed game files": "Atskiri žaidimų aplankai su pakeistais failais",
   "Rename folder sync": "Pervadinti aplanko sinchronizavimą",
   "Change the name the Updater shows for a folder.": "Pakeisti pavadinimą, kurį Updater rodo aplankui.",
-  "Rename a folder sync": "Pervadinti aplanko sinchronizavimą"
+  "Rename a folder sync": "Pervadinti aplanko sinchronizavimą",
+  "Stop updating this folder? Its files stay on the card.": "Nebeatnaujinti šio aplanko? Jo failai liks kortelėje."
 }

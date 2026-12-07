@@ -4634,5 +4634,6 @@
   "Per-game folders with changed game files": "Өзгертілген ойын файлдары бар әр ойын қалталары",
   "Rename folder sync": "Қапшық синхрондауын қайта атау",
   "Change the name the Updater shows for a folder.": "Updater қалта үшін көрсететін атауды өзгерту.",
-  "Rename a folder sync": "Қалта синхрондауын қайта атау"
+  "Rename a folder sync": "Қалта синхрондауын қайта атау",
+  "Stop updating this folder? Its files stay on the card.": "Бұл қалтаны жаңартуды тоқтату керек пе? Файлдары картада қалады."
 }

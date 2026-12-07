@@ -31,6 +31,7 @@ struct AppRow {
     std::shared_ptr<appstore::Entry> store; // Store: the matched entry
     std::shared_ptr<folder_sync::Entry> sync; // Sync: the folder
     std::string commit;    // Sync: the newest commit of the folder (latest is its short form)
+    bool add{};            // the top row: "Add folder sync", not an app
 };
 
 class AppsTab final : public Widget {
@@ -49,9 +50,7 @@ public:
     // the rows UpdateAll would update; not the Hub and not a DBI that needs its language chosen
     auto UpdatableRows(bool honour_skips) const -> std::vector<AppRow>;
     void SkipRows(const std::vector<AppRow>& rows) const; // "Skip this update": offered again only for a newer version
-    void AddSync();    // Options: add a GitHub folder to keep on the card
-    void RenameSync();
-    void RemoveSync();// Options: stop keeping one (its files stay)
+    void DisplayOptions(); // +: the menu of the selected row
 
 private:
     void UpdateSync(const AppRow& row);
@@ -66,7 +65,7 @@ private:
     std::vector<AppRow> m_rows;
     std::vector<folder_sync::Entry> m_syncs; // the folders of the last Refresh; their answers are apps_sync_<index>.json
     std::unique_ptr<List> m_list;
-    s64 m_index{};
+    s64 m_index{1}; // the first app: row 0 is "Add folder sync"
     std::string m_retroarch_built; // the Last-Modified of the buildbot's RetroArch nightly; empty: no answer
     std::function<void()> m_on_checked;
     u32 m_pending{}; // answers still running (the callbacks run on the ui thread)

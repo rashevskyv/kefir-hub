@@ -4639,5 +4639,6 @@
   "Per-game folders with changed game files": "変更されたゲームファイルを含むゲーム別フォルダ",
   "Rename folder sync": "フォルダ同期の名前を変更",
   "Change the name the Updater shows for a folder.": "Updaterがフォルダーに表示する名前を変更します。",
-  "Rename a folder sync": "フォルダ同期の名前を変更"
+  "Rename a folder sync": "フォルダ同期の名前を変更",
+  "Stop updating this folder? Its files stay on the card.": "このフォルダの更新を停止しますか？ファイルはカードに残ります。"
 }

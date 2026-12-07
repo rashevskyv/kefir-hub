@@ -10,7 +10,7 @@
 - **A** on a build: asks, downloads the newest release of that build, puts it on the card; restart the console after it; this is also how you switch between builds
 - **+** → [[Add fork link]] (a GitHub repository whose releases have a kaiHEN zip; its GitHub description is shown) and [[Remove fork link]]
 - at start the Hub offers a newer version of the build that is on the card
-- [[Apps]] tab: the same as on Switch 1: A updates one, **Y** [[Update all]] updates all at once (not Kefir Hub itself: press A on it), **+** → [[Add folder sync]] / [[Remove folder sync]]
+- [[Apps]] tab: the same as on Switch 1: A updates one, **Y** [[Update all]] updates all at once (not Kefir Hub itself: press A on it), top row [[Add folder sync]], **+** is the menu of the selected row
 - on Switch 2 the [[Apps]] tab takes updates only from the Switch 2 app catalogs: DBI, RetroArch and the Switch 1 GitHub apps are not updated from their Switch 1 releases
 -->
 
@@ -199,8 +199,9 @@
 - **A** on an app without an update: [[Already the newest version.]] or [[No source knows this app.]]
 - **X** ([[Refresh]]) checks again
 - посилання (синхронізація папки, форк) спершу питають [[Manual (Keyboard)]] чи [[From Phone / PC]] (QR-код / вебсторінка); папка на картці — [[Browse]] (вибір папки, там є [[Create folder with Title ID]]) чи [[Type the path]]
-- останнє питання синхронізації — [[Name shown in the Updater]] (пропонується назва репозиторію); пізніше її змінює [[Rename folder sync]]
-- folder sync: [[Options]] (**+**) on the [[Apps]] tab has [[Add folder sync]] and [[Remove folder sync]]; the Hub asks [[GitHub folder link]] (for example https://github.com/user/repo/tree/main/folder, the repo alone also works) and then [[Folder on the card]] (default /switch/<folder name>)
+- останнє питання синхронізації — [[Name shown in the Updater]] (пропонується назва репозиторію)
+- вкладка [[Apps]]: верхній рядок [[Add folder sync]] додає папку (A). **+** — меню лише вибраного рядка: [[Update]]; у синхронізації папки також [[Rename]] і [[Delete]] (питає; файли лишаються на картці)
+- folder sync: the Hub asks [[GitHub folder link]] (for example https://github.com/user/repo/tree/main/folder, the repo alone also works) and then [[Folder on the card]] (default /switch/<folder name>)
 - the folder is a row of the tab: [[Installed:]] and [[Newest:]] are the short ids of its last commit, [[UPDATE]] when the folder changed; **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay
 - the list is /config/kefir/folder_sync.json, a JSON array of name, repo, branch, remote_dir, local_dir; it can be edited on a PC
 -->

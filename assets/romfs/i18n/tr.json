@@ -4634,5 +4634,6 @@
   "Per-game folders with changed game files": "Değiştirilmiş oyun dosyalarına sahip oyun klasörleri",
   "Rename folder sync": "Klasör senkronizasyonunu yeniden adlandır",
   "Change the name the Updater shows for a folder.": "Updater'ın bir klasör için gösterdiği adı değiştirin.",
-  "Rename a folder sync": "Klasör eşitlemesini yeniden adlandır"
+  "Rename a folder sync": "Klasör eşitlemesini yeniden adlandır",
+  "Stop updating this folder? Its files stay on the card.": "Bu klasörü güncellemeyi durdur? Dosyaları kartta kalır."
 }

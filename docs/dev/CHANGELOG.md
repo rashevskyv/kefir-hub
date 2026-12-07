@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.549 — Updater Apps: + is the menu of the selected row; "Add folder sync" is the top row
++ showed list-wide folder actions on any row. Now: Update; folder rows also Rename and Delete (files stay).
+host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.548 — Folder sync asks for a name; File Browser labels kaihen folders and its Title ID folders
 Name shown in the Updater (repository name offered, also for a subfolder link); + > Rename folder sync. Notes for /kaihen, contents, layeredfs; game names in /kaihen/contents (list layout).
 host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending
