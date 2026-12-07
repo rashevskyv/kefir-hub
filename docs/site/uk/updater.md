@@ -204,6 +204,7 @@
 - folder sync: the Hub asks [[GitHub folder link]] (for example https://github.com/user/repo/tree/main/folder, the repo alone also works) and then [[Folder on the card]] (default /switch/<folder name>)
 - the folder is a row of the tab: [[Installed:]] and [[Newest:]] are the short ids of its last commit, [[UPDATE]] when the folder changed; **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay
 - the list is /config/kefir/folder_sync.json, a JSON array of name, repo, branch, remote_dir, local_dir; it can be edited on a PC
+- мод може додати себе сам: файл .json у /config/kefir/folder_sync.d/ (один запис або масив) переноситься у список, коли завантажується вкладка [[Apps]]; наявні записи лишаються, видалений не повертається
 -->
 
 <!-- shot: updater-apps | Updater Apps tab: Kefir Hub, DBI and homebrew apps with Installed/Newest versions and UPDATE tags -->

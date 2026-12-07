@@ -50,5 +50,9 @@ int main() {
     assert(EntriesToJson({q}).find("\"name\": \"a\\\"b\"") != std::string::npos);
     assert(ManifestToJson("c1", {{"d/b.bin", "s2"}}).find("\"d/b.bin\": \"s2\"") != std::string::npos);
     assert(StateName(*e).find('/') == std::string::npos);
+    // a mod's file adds its folder once; a second copy of the mod changes nothing, the user's name stays
+    std::vector<Entry> list{q};
+    assert(!AddNew(list, {"other name", "o/r", "dev", "files/content", "/switch/x"}));
+    assert(AddNew(list, {"b", "o/r", "main", "files/content", "/switch/y"}) && list.size() == 2 && list[0].name == "a\"b");
     std::cout << "ok\n";
 }

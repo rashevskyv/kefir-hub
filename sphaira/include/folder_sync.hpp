@@ -25,6 +25,19 @@ struct Entry {
 
 inline constexpr std::string_view LIST_PATH = "/config/kefir/folder_sync.json";
 inline constexpr std::string_view STATE_DIR = "/config/kefir/folder_sync"; // one manifest per entry
+// a mod ships its own file here (one entry or an array); the Hub moves it into the list
+inline constexpr std::string_view DROP_DIR = "/config/kefir/folder_sync.d";
+
+// false when the list already keeps that folder of that repo in that card folder, whatever its name
+inline auto AddNew(std::vector<Entry>& list, const Entry& entry) -> bool {
+    for (const auto& e : list) {
+        if (e.repo == entry.repo && e.remote_dir == entry.remote_dir && e.local_dir == entry.local_dir) {
+            return false;
+        }
+    }
+    list.push_back(entry);
+    return true;
+}
 
 inline auto Segments(std::string_view path) -> std::vector<std::string> {
     std::vector<std::string> out;

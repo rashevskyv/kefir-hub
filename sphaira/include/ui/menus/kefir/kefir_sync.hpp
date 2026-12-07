@@ -17,6 +17,7 @@ struct ProgressBox;
 namespace sphaira::ui::menu::kefir {
 
 auto SyncLoad() -> std::vector<folder_sync::Entry>;               // the list file; a broken entry is skipped
+void SyncImport();                                                // takes the files mods left in DROP_DIR
 auto SyncInstalledCommit(const folder_sync::Entry& e) -> std::string; // the commit of the last full sync; empty: never
 auto SyncCachePath(size_t index) -> std::string;                  // where the check of entry `index` is saved
 auto SyncLatestCommit(const std::string& cache_path) -> std::string; // from that file; empty: no answer

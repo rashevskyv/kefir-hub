@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.550 — a mod can add its own folder sync
+A JSON file in /config/kefir/folder_sync.d/ (one entry or an array) is moved into the list when the Apps tab loads.
+host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.549 — Updater Apps: + is the menu of the selected row; "Add folder sync" is the top row
 + showed list-wide folder actions on any row. Now: Update; folder rows also Rename and Delete (files stay).
 host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending

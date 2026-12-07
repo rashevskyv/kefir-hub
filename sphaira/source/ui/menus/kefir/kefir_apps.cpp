@@ -137,6 +137,7 @@ void AppsTab::Refresh() {
     // the rows are built when the last answer is in; a failed answer keeps the file saved last time
     const auto sources = appstore::LoadSources();
     const auto github_apps = InstalledGithubApps();
+    SyncImport();
     m_syncs = SyncLoad();
     m_pending = sources.size() + 3 + github_apps.size() + m_syncs.size();
     const auto done = [this](auto&) {

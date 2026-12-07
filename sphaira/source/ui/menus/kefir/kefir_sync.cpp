@@ -14,6 +14,8 @@
 
 #include <yyjson.h>
 
+#include <dirent.h>
+
 #include <algorithm>
 #include <memory>
 #include <optional>
@@ -56,21 +58,21 @@ auto WriteText(const fs::FsPath& path, const std::string& text) -> Result {
     return fs::write_entire_file(path, std::vector<u8>(text.begin(), text.end()));
 }
 
-void Save(const std::vector<Entry>& list) {
-    WriteText(fs::FsPath{std::string(folder_sync::LIST_PATH)}, folder_sync::EntriesToJson(list));
+auto Save(const std::vector<Entry>& list) -> Result {
+    return WriteText(fs::FsPath{std::string(folder_sync::LIST_PATH)}, folder_sync::EntriesToJson(list));
 }
 
-} // namespace
-
-auto SyncLoad() -> std::vector<Entry> {
+// an array of entries or one entry; a broken entry is skipped
+auto ReadList(const std::string& path) -> std::vector<Entry> {
     std::vector<Entry> out;
-    auto doc = yyjson_read_file(std::string(folder_sync::LIST_PATH).c_str(), YYJSON_READ_NOFLAG, nullptr, nullptr);
+    auto doc = yyjson_read_file(path.c_str(), YYJSON_READ_NOFLAG, nullptr, nullptr);
     if (!doc) {
         return out;
     }
-    size_t idx, max;
-    yyjson_val* item;
-    yyjson_arr_foreach(yyjson_doc_get_root(doc), idx, max, item) {
+    auto root = yyjson_doc_get_root(doc);
+    const auto count = yyjson_is_obj(root) ? 1 : yyjson_arr_size(root);
+    for (size_t i = 0; i < count; i++) {
+        auto item = yyjson_is_obj(root) ? root : yyjson_arr_get(root, i);
         Entry e{Str(item, "name"), Str(item, "repo"), Str(item, "branch"), Str(item, "remote_dir"), Str(item, "local_dir")};
         // the list file may be edited on a PC: only a repo, a safe folder on both sides, "sdmc:" allowed
         while (!e.remote_dir.empty() && e.remote_dir.back() == '/') {
@@ -90,6 +92,40 @@ auto SyncLoad() -> std::vector<Entry> {
     }
     yyjson_doc_free(doc);
     return out;
+}
+
+} // namespace
+
+auto SyncLoad() -> std::vector<Entry> {
+    return ReadList(std::string(folder_sync::LIST_PATH));
+}
+
+void SyncImport() {
+    const std::string dir{folder_sync::DROP_DIR};
+    std::vector<std::string> files;
+    if (auto handle = opendir(dir.c_str())) {
+        while (const auto item = readdir(handle)) {
+            if (std::string_view{item->d_name}.ends_with(".json")) {
+                files.push_back(dir + "/" + item->d_name);
+            }
+        }
+        closedir(handle);
+    }
+    for (const auto& file : files) {
+        const auto added = ReadList(file);
+        if (added.empty()) {
+            continue; // not ours to delete: the author can see it was not taken
+        }
+        auto list = SyncLoad();
+        bool changed = false;
+        for (const auto& e : added) {
+            changed |= folder_sync::AddNew(list, e);
+        }
+        // taken once: what the user deletes later does not come back
+        if (!changed || R_SUCCEEDED(Save(list))) {
+            fs::FsNativeSd().DeleteFile(fs::FsPath{file});
+        }
+    }
 }
 
 auto SyncInstalledCommit(const Entry& e) -> std::string {
@@ -161,11 +197,9 @@ void SyncStore(Entry entry, const std::string& dir, const std::function<void()>&
         return;
     }
     auto list = SyncLoad();
-    for (const auto& e : list) {
-        if (e.repo == entry.repo && e.remote_dir == entry.remote_dir && e.local_dir == entry.local_dir) {
-            App::Notify("Already in the list."_i18n);
-            return;
-        }
+    if (!folder_sync::AddNew(list, entry)) {
+        App::Notify("Already in the list."_i18n);
+        return;
     }
     // the name is what the Apps tab shows; the repository's own is offered
     remote_input::Options opts;
