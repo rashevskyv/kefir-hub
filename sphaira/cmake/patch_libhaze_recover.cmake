@@ -248,3 +248,16 @@ haze_patch_once("source/ptp_responder.cpp"
                 }
                 const Result resp_rc = this->WriteResponse(PtpResponseCode_TransactionCanceled);"
     "ptp_responder.cpp host cancel of a send")
+
+# the Switch 2 build names itself "Nintendo Switch 2" to the PC (USB product string and MTP device model)
+haze_patch_once("source/usb_session.cpp"
+    "\"Nintendo Switch 2\""
+    "R_TRY(usbDsAddUsbStringDescriptor(std::addressof(iProduct), \"Nintendo Switch\"));"
+    "#ifdef __SWITCH2__\n            R_TRY(usbDsAddUsbStringDescriptor(std::addressof(iProduct), \"Nintendo Switch 2\"));\n#else\n            R_TRY(usbDsAddUsbStringDescriptor(std::addressof(iProduct), \"Nintendo Switch\"));\n#endif"
+    "usb_session.cpp Switch 2 product name")
+
+haze_patch_once("include/haze/ptp_responder_types.hpp"
+    "\"Nintendo Switch 2\""
+    "    constexpr auto MtpDeviceModel          = \"Nintendo Switch\";"
+    "#ifdef __SWITCH2__\n    constexpr auto MtpDeviceModel          = \"Nintendo Switch 2\";\n#else\n    constexpr auto MtpDeviceModel          = \"Nintendo Switch\";\n#endif"
+    "ptp_responder_types.hpp Switch 2 model name")

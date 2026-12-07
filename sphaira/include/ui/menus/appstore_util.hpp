@@ -8,6 +8,9 @@
 namespace sphaira::ui::menu::appstore {
 
 inline auto IsRetroArchPackageName(std::string_view name, std::string_view title) -> bool {
+#ifdef __SWITCH2__
+    return false; // the buildbot nightly is a Switch 1 build: a Switch 2 RetroArch comes from its catalog
+#endif
     if (name == "RetroNX" || name == "retroarch" || name == "RetroArch") {
         return true;
     }

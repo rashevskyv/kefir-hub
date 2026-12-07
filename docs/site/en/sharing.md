@@ -156,6 +156,10 @@ With a USB cable the console appears on the PC like a phone or camera. You copy 
 
 ### Start MTP {#mtp-start}
 
+<!-- draft
+- since v0.14.545 the PC names a Switch 2 "Nintendo Switch 2" over MTP (a Switch 1 stays "Nintendo Switch")
+-->
+
 - **Handheld mode:** connect the console to the PC with a USB cable. After about two seconds MTP starts and the
   console shows [[Computer connected — MTP started]]. Unplug the cable to stop it.
 - **By hand:** open [[Tools]], press **+** and select [[Mount MTP]]. You see [[MTP started]] and the entry changes

@@ -20,6 +20,23 @@ static int g_checks = 0;
 
 // only sdcard/ files land on the card; hbmenu moves aside when the Hub is hbmenu; no way out of the card root
 static int test_map_entry() {
+    using kaihen_update::ParseRepo;
+    CHECK(ParseRepo("https://github.com/SeanHeuc/kaihen") == "SeanHeuc/kaihen");
+    CHECK(ParseRepo("github.com/a/b.git") == "a/b");
+    CHECK(ParseRepo(" https://github.com/a/b/releases/tag/1 ") == "a/b");
+    CHECK(ParseRepo("a/b\n") == "a/b");
+    CHECK(!ParseRepo("https://example.com/a/b"));
+    CHECK(!ParseRepo("https://github.com/a"));
+    CHECK(!ParseRepo("a/b/c"));
+    CHECK(!ParseRepo("a/.."));
+    CHECK(!ParseRepo("a/b?x=1"));
+
+    const auto forks = kaihen_update::ParseForks("a/b\tMine\r\nbroken\nc/d\n");
+    CHECK(forks.size() == 2 && forks[0].repo == "a/b" && forks[0].description == "Mine");
+    CHECK(forks[1].repo == "c/d" && forks[1].description.empty());
+    CHECK(kaihen_update::SkipKey(kaihen_update::REPO, "1") == "1");
+    CHECK(kaihen_update::SkipKey("a/b", "1") == "a/b@1");
+
     using kaihen_update::MapEntry;
     CHECK(MapEntry("sdcard/kaihen/bin/hen/main", false) == "/kaihen/bin/hen/main");
     CHECK(MapEntry("sdcard/switch/ounceshell/ounceshell.nro", true) == "/switch/ounceshell/ounceshell.nro");

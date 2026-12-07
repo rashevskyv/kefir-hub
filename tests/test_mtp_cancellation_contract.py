@@ -30,6 +30,7 @@ def test_patch_application_scenarios() -> None:
             "include/haze/ptp_responder.hpp",
             "include/haze/ptp_data_parser.hpp",
             "include/haze/ptp_data_builder.hpp",
+            "include/haze/ptp_responder_types.hpp",
             "include/haze/usb_session.hpp",
             "include/haze/event_reactor.hpp",
             "include/haze/async_usb_server.hpp",

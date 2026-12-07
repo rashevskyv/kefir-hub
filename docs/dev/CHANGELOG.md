@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.545 — Switch 2: the Updater tile is back (kaiHEN builds + Apps); MTP says "Nintendo Switch 2"; Themes → Uninstall theme
+Switch 2 Updater: tab kaiHEN (official, SeanHeuc, Ben216k, own GitHub links; A installs the newest release of the chosen build; the start offer follows the build on the card, `/config/kefir/kaihen_repo.txt`) and the Apps tab with Update all and folder syncs. A zip without `kaihen/bin/hen/main` is an error, not "updated". On Switch 2 the Apps tab finds hand-installed apps (as the App Store does), and RetroArch, DBI and the GitHub apps never take their Switch 1 releases. Switch 1: Themes has Uninstall theme (removes `romfs/lyt` of 1000/1013/1007, offers a restart).
+host tests: pass except EN/UK parity (3 old keys) and the archive.org fixture, both as before | nro: built (Switch 1 and Switch 2) | switch: pending (Switch 2: install a fork and go back; add a link; no repeated start offer after a fork install; an app copied by hand is recognised; Update all; folder sync; MTP name on the PC. Switch 1: install a theme, Uninstall theme, restart).
+
 ## v0.14.544 — background check of apps and folders: Settings → Auto-update → "Apps and folders" (Off / Silent / Ask)
 At the start, once the console is online, the Hub looks at every Updater app and folder sync. Silent updates them without a question (progress box, then "updated"); Ask lists them: Later (again next start), Skip this update (`/config/kefir/apps_skip.txt`, until a newer version), Update. Default Off; the Hub (own "When to install") and a DBI without a chosen language are never included. A hidden `AppsTab` does the check; pure skip logic is in `kefir_apps_state.hpp`.
 host tests: pass (--quick) | nro: built | switch: pending (set Ask, an old app or a changed folder → box; Skip → silent next start; Silent → updates).

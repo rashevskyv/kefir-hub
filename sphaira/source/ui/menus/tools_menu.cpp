@@ -7,6 +7,9 @@
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/game_menu.hpp"
 #include "ui/menus/kefir_menu.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/kefir/kefir_sw2.hpp"
+#endif
 #include "ui/menus/ownfoil.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/save/save_hub_menu.hpp"
@@ -204,9 +207,15 @@ auto TileItems() -> std::vector<ToolItem> {
         { "Themes"_i18n, "Download and install theme packs."_i18n, 0, [](){
             App::Push<ui::menu::settings::ThemesMenu>();
         }},
+#ifdef __SWITCH2__
+        { "Updater"_i18n, "Update kaiHEN, apps and folders."_i18n, 0, [](){
+            App::Push<ui::menu::kefir::Sw2Menu>();
+        }},
+#else
         { "Updater"_i18n, "Update Kefir and firmware packages."_i18n, 0, [](){
             App::Push<ui::menu::kefir::Menu>();
         }},
+#endif
 #ifdef __SWITCH2__
         // Switch 2: DBI and the mod tools do not run, so the tile opens the App Store (Switch 2 catalogs) itself.
         { "App Store"_i18n, "Homebrew for Switch 2 from brewstore and IZ2S Cheese."_i18n, 0, [](){
@@ -260,7 +269,7 @@ Menu::Menu() : MenuBase{"Tools"_i18n, MenuFlag_Tab} {
 #ifdef __SWITCH2__
     // Switch 2 (kaiHEN): no Kefir/Atmosphère, no HOS themes, Switch 1 homebrew and sysmodules do not run.
     std::erase_if(m_items, [](const auto& item) {
-        return item.label == "Themes"_i18n || item.label == "Updater"_i18n ||
+        return item.label == "Themes"_i18n ||
                item.label == "Tools"_i18n || item.label == "Kefir Settings"_i18n;
     });
 #endif

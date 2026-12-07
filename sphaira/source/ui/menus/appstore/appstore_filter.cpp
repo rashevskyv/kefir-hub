@@ -62,6 +62,25 @@ void ClassifyInstalledBinary(Entry& e) {
     }
 }
 
+#ifdef __SWITCH2__
+// the catalogs guess the install folder (/switch/<name>/); an app put on the card by hand lives elsewhere:
+// the same file name as the release asset, or the same app name in the NACP.
+void FindDirectBinary(Entry& e, std::span<const NroEntry> nros) {
+    if (!e.direct || (!e.binary.empty() && fs::FsNativeSd().FileExists(e.binary))) {
+        return;
+    }
+    const auto it = std::ranges::find_if(nros, [&e](const NroEntry& nro) {
+        const char* file = std::strrchr(nro.path.s, '/');
+        file = file ? file + 1 : nro.path.s;
+        return (!e.asset.empty() && !strcasecmp(file, e.asset.c_str())) ||
+            !strcasecmp(nro.GetName(), e.title.c_str()) || !strcasecmp(nro.GetName(), e.name.c_str());
+    });
+    if (it != nros.end()) {
+        e.binary = it->path.toString();
+    }
+}
+#endif
+
 void Menu::ScanHomebrew() {
     App::SetBoostMode(true);
     ON_SCOPE_EXIT(App::SetBoostMode(false));
@@ -93,7 +112,6 @@ void Menu::ScanHomebrew() {
     }
 
 #ifdef __SWITCH2__
-    // the catalogs guess the install folder (/switch/<name>/); an app put on the card by hand lives elsewhere.
     const auto installed_nros = homebrew::ScanInstalledNros();
 #endif
 
@@ -134,18 +152,7 @@ void Menu::ScanHomebrew() {
 
         e.status = EntryStatus::Get;
 #ifdef __SWITCH2__
-        if (e.direct && (e.binary.empty() || !fs.FileExists(e.binary))) {
-            // the same file name as the release asset, or the same app name in the NACP.
-            const auto it = std::ranges::find_if(installed_nros, [&e](const NroEntry& nro) {
-                const char* file = std::strrchr(nro.path.s, '/');
-                file = file ? file + 1 : nro.path.s;
-                return (!e.asset.empty() && !strcasecmp(file, e.asset.c_str())) ||
-                    !strcasecmp(nro.GetName(), e.title.c_str()) || !strcasecmp(nro.GetName(), e.name.c_str());
-            });
-            if (it != installed_nros.end()) {
-                e.binary = it->path.toString();
-            }
-        }
+        FindDirectBinary(e, installed_nros);
 #endif
         // if binary is present, check for it, if not avalible, report as not installed
         // if there is not a binary path, then we have to trust the info.json

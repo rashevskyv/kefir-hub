@@ -159,6 +159,10 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 
 ### Запустити MTP {#mtp-start}
 
+<!-- draft
+- since v0.14.545 the PC names a Switch 2 "Nintendo Switch 2" over MTP (a Switch 1 stays "Nintendo Switch")
+-->
+
 - **Портативний режим:** підключіть консоль до ПК USB-кабелем. Приблизно за дві секунди MTP запуститься, і консоль
   покаже [[Computer connected — MTP started]]. Від'єднайте кабель, щоб зупинити його.
 - **Вручну:** відкрийте [[Tools]], натисніть **+** і виберіть [[Mount MTP]]. З'явиться [[MTP started]], а пункт

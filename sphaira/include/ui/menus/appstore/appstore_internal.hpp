@@ -3,6 +3,7 @@
 #include "ui/menus/appstore.hpp"
 #include "ui/nvg_util.hpp"
 #include "app_paths.hpp"
+#include "nro.hpp"
 #include <string>
 #include <vector>
 #include <span>
@@ -109,6 +110,10 @@ void DrawIcon(NVGcontext* vg, const LazyImage& l, const LazyImage& d, Vec4 vec, 
 auto AppDlToStr(u32 value) -> std::string;
 void ReadFromInfoJson(Entry& e);
 void ClassifyInstalledBinary(Entry& e); // e.binary is on the card: sets installed_version and status
+#ifdef __SWITCH2__
+// moves a direct entry's binary to where the app really is on the card. Shared with the Updater's Apps tab.
+void FindDirectBinary(Entry& e, std::span<const NroEntry> nros);
+#endif
 auto FindCaseInsensitive(std::string_view base, std::string_view term) -> bool;
 auto IsRetroArchPackage(const Entry& e) -> bool;
 

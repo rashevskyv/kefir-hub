@@ -119,12 +119,14 @@ inline auto SourceOf(std::string_view nro_path, std::string_view hub_path) -> Ap
     if (SamePath(nro_path, hub_path)) {
         return AppSource::Hub;
     }
+#ifndef __SWITCH2__ // DBI and GITHUB_APPS release Switch 1 builds: never offer them over a Switch 2 file
     if (SamePath(nro_path, DBI_NRO_PATH)) {
         return AppSource::Dbi;
     }
     if (FindGithubApp(nro_path)) {
         return AppSource::Github;
     }
+#endif
     return AppSource::Store;
 }
 

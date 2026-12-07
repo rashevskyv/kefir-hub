@@ -39,19 +39,29 @@ auto Lower(std::string s) -> std::string {
 }
 
 // the store entries of every source, keyed by their nro path
-auto LoadStoreEntries() -> std::unordered_map<std::string, appstore::Entry> {
-    std::unordered_map<std::string, appstore::Entry> out;
+auto LoadStoreEntries([[maybe_unused]] const std::vector<NroEntry>& nros) -> std::unordered_map<std::string, appstore::Entry> {
+    std::vector<appstore::Entry> all;
     const auto sources = appstore::LoadSources();
     for (u32 s = 0; s < sources.size(); s++) {
         std::vector<appstore::Entry> part;
         appstore::from_json(appstore::BuildRepoCachePath(s), part);
         for (auto& e : part) {
-            if (e.binary.empty() || e.binary == "none") {
-                continue;
-            }
             e.base_url = sources[s];
-            out.try_emplace(Lower(e.binary), std::move(e)); // the first source wins, as in the App Store
+            all.push_back(std::move(e));
         }
+    }
+#ifdef __SWITCH2__
+    appstore::DropDuplicateApps(all); // as in the App Store: its two catalogs list many of the same apps
+#endif
+    std::unordered_map<std::string, appstore::Entry> out;
+    for (auto& e : all) {
+#ifdef __SWITCH2__
+        appstore::FindDirectBinary(e, nros);
+#endif
+        if (e.binary.empty() || e.binary == "none") {
+            continue;
+        }
+        out.try_emplace(Lower(e.binary), std::move(e)); // the first source wins, as in the App Store
     }
     return out;
 }
@@ -188,11 +198,12 @@ void AppsTab::Build() {
         m_rows.push_back(std::move(row));
     }
 
-    auto store = LoadStoreEntries();
+    const auto nros = homebrew::ScanInstalledNros();
+    auto store = LoadStoreEntries(nros);
     auto_update::Release dbi_release;
     const bool has_dbi_release = auto_update::ReadRelease(DBI_RELEASE_CACHE, dbi_release);
 
-    for (const auto& nro : homebrew::ScanInstalledNros()) {
+    for (const auto& nro : nros) {
         AppRow row{.name = nro.GetName(), .path = nro.path.s, .installed = nro.GetDisplayVersion()};
         row.source = SourceOf(row.path, hub_path.s);
         // a second Hub copy under /switch is not a second row: the Hub row above is the one that updates

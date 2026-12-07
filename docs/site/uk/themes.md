@@ -91,6 +91,13 @@ Kefir Hub завантажує файли тем (`.nxtheme`). Застосов�
 
 ## Видаліть тему
 
+<!-- draft
+- since v0.14.545 the [[Themes]] page has its own row [[Uninstall theme]]: A asks [[Remove the installed theme?]] ([[Back]] / [[Uninstall]]), then [[The theme is removed. Restart the console to apply it.]] ([[Later]] / [[Restart]]); NXThemes Installer is no longer needed for this
+- it removes the theme layouts of the HOME menu, the user page and the player select; a system interface translation stays
+- with no theme installed it only says [[No theme is installed.]]
+- the first sentence of this section ("Kefir Hub has no button to remove...") is out of date: rewrite the section
+-->
+
 У Kefir Hub немає кнопки для видалення встановленої системної теми. Скористайтеся для цього NXThemes Installer.
 У NXThemes Installer відкрийте в лівій колонці «Uninstall theme»:
 
