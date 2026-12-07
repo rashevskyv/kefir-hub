@@ -8,7 +8,7 @@ int main() {
     // the link of the screenshot's repo
     const auto e = ParseLink("https://github.com/rashevskyv/ZeldaWW-HD-Ukrainian-translation/tree/main/files/content");
     assert(e && e->repo == "rashevskyv/ZeldaWW-HD-Ukrainian-translation" && e->branch == "main");
-    assert(e->remote_dir == "files/content" && e->name == "content" && e->local_dir == "/switch/content");
+    assert(e->remote_dir == "files/content" && e->name == "ZeldaWW-HD-Ukrainian-translation" && e->local_dir == "/switch/content");
     const auto whole = ParseLink(" github.com/a/b/ ");
     assert(whole && whole->repo == "a/b" && whole->remote_dir.empty() && whole->name == "b" && whole->branch == "main");
     assert(ParseLink("a/b")->repo == "a/b");

@@ -85,7 +85,7 @@ void FsView::LoadTitleLabels() {
         return;
     }
 
-    if (path::EqualsIC(path, "/atmosphere/contents")) {
+    if (path::EqualsIC(path, "/atmosphere/contents") || path::EqualsIC(path, "/kaihen/contents")) {
         for (auto& e : m_entries) {
             const auto id = e.IsDir() ? path::ParseTitleIdName(e.name) : 0;
             if (!id) {

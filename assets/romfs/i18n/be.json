@@ -4627,5 +4627,12 @@
   "No games found.": "Гульні не знойдзены.",
   "Browse": "Агляд",
   "Keep the GitHub folder in this folder?": "Пакінуць папку GitHub у гэтай папцы?",
-  "Type the path": "Увядзіце шлях"
+  "Type the path": "Увядзіце шлях",
+  "LayeredFS: status of the mods and translations": "LayeredFS: стан модаў і перакладаў",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: кастамная прашыўка Switch 2",
+  "Name shown in the Updater": "Назва, якая паказваецца ў Updater",
+  "Per-game folders with changed game files": "Тэкі для гульняў са змененымі файламі",
+  "Rename folder sync": "Перайменаваць сінхранізацыю папкі",
+  "Change the name the Updater shows for a folder.": "Змяніць назву папкі, якую паказвае Updater.",
+  "Rename a folder sync": "Перайменаваць сінхранізацыю папкі"
 }

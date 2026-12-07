@@ -103,8 +103,9 @@ inline auto ParseLink(std::string_view link) -> std::optional<Entry> {
     }
     Entry e;
     e.repo = seg[0] + "/" + seg[1];
-    e.name = seg[1];
+    e.name = seg[1]; // the repository's name, whatever folder of it is kept
     e.branch = "main";
+    std::string folder = seg[1];
     if (seg.size() > 2) {
         if (seg[2] != "tree" || seg.size() < 4) {
             return std::nullopt; // /blob/, /releases/... are not folders
@@ -115,10 +116,10 @@ inline auto ParseLink(std::string_view link) -> std::optional<Entry> {
             return std::nullopt;
         }
         if (!e.remote_dir.empty()) {
-            e.name = seg.back();
+            folder = seg.back();
         }
     }
-    e.local_dir = "/switch/" + e.name;
+    e.local_dir = "/switch/" + folder;
     return e;
 }
 

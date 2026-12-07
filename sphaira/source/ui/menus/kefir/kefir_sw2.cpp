@@ -80,6 +80,9 @@ void Sw2Menu::DisplayOptions() {
         options->Add<SidebarEntryCallback>("Add folder sync"_i18n, [this](){
             m_apps->AddSync();
         }, "Keep a folder of a GitHub repository on the card. Paste its link, for example https://github.com/user/repo/tree/main/folder."_i18n);
+        options->Add<SidebarEntryCallback>("Rename folder sync"_i18n, [this](){
+            m_apps->RenameSync();
+        }, "Change the name the Updater shows for a folder."_i18n);
         options->Add<SidebarEntryCallback>("Remove folder sync"_i18n, [this](){
             m_apps->RemoveSync();
         }, "Stop updating a folder. Its files stay on the card."_i18n);

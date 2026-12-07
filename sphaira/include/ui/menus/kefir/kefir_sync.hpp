@@ -23,6 +23,7 @@ auto SyncLatestCommit(const std::string& cache_path) -> std::string; // from tha
 auto SyncRun(ProgressBox* pbox, const folder_sync::Entry& e, const std::string& commit) -> Result; // copy what changed
 
 void SyncAdd(const std::function<void()>& done);    // asks for a link and a folder, saves, calls done
-void SyncRemove(const std::function<void()>& done); // asks which one, saves, calls done
+void SyncRename(const std::function<void()>& done); // asks which one and the new name
+void SyncRemove(const std::function<void()>& done);// asks which one, saves, calls done
 
 } // namespace sphaira::ui::menu::kefir

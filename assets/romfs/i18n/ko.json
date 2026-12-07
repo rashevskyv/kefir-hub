@@ -4632,5 +4632,12 @@
   "No games found.": "게임을 찾을 수 없습니다.",
   "Browse": "찾아보기",
   "Keep the GitHub folder in this folder?": "이 폴더에 GitHub 폴더를 유지할까요?",
-  "Type the path": "경로 입력"
+  "Type the path": "경로 입력",
+  "LayeredFS: status of the mods and translations": "LayeredFS: 모드 및 번역 상태",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: Switch 2용 커스텀 펌웨어",
+  "Name shown in the Updater": "Updater에 표시되는 이름",
+  "Per-game folders with changed game files": "수정된 게임 파일이 있는 게임별 폴더",
+  "Rename folder sync": "폴더 동기화 이름 바꾸기",
+  "Change the name the Updater shows for a folder.": "Updater가 폴더에 표시하는 이름을 변경합니다.",
+  "Rename a folder sync": "폴더 동기화 이름 바꾸기"
 }

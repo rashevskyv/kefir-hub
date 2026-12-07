@@ -4632,5 +4632,12 @@
   "No games found.": "Không tìm thấy trò chơi.",
   "Browse": "Duyệt",
   "Keep the GitHub folder in this folder?": "Giữ thư mục GitHub trong thư mục này?",
-  "Type the path": "Nhập đường dẫn"
+  "Type the path": "Nhập đường dẫn",
+  "LayeredFS: status of the mods and translations": "LayeredFS: trạng thái mod và bản dịch",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: custom firmware của Switch 2",
+  "Name shown in the Updater": "Tên hiển thị trong Updater",
+  "Per-game folders with changed game files": "Thư mục theo game có tệp game đã thay đổi",
+  "Rename folder sync": "Đổi tên đồng bộ thư mục",
+  "Change the name the Updater shows for a folder.": "Đổi tên mà Updater hiển thị cho một thư mục.",
+  "Rename a folder sync": "Đổi tên đồng bộ thư mục"
 }

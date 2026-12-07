@@ -4627,5 +4627,12 @@
   "No games found.": "No games found.",
   "Browse": "Browse",
   "Keep the GitHub folder in this folder?": "Keep the GitHub folder in this folder?",
-  "Type the path": "Type the path"
+  "Type the path": "Type the path",
+  "LayeredFS: status of the mods and translations": "LayeredFS: status of the mods and translations",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: the custom firmware of Switch 2",
+  "Name shown in the Updater": "Name shown in the Updater",
+  "Per-game folders with changed game files": "Per-game folders with changed game files",
+  "Rename folder sync": "Rename folder sync",
+  "Change the name the Updater shows for a folder.": "Change the name the Updater shows for a folder.",
+  "Rename a folder sync": "Rename a folder sync"
 }

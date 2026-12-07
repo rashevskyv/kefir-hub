@@ -167,9 +167,19 @@ void SyncStore(Entry entry, const std::string& dir, const std::function<void()>&
             return;
         }
     }
-    list.push_back(entry);
-    Save(list);
-    done();
+    // the name is what the Apps tab shows; the repository's own is offered
+    remote_input::Options opts;
+    opts.title = opts.guide = "Name shown in the Updater"_i18n;
+    opts.default_text = entry.name;
+    opts.max_length = 64;
+    remote_input::PromptTextInput(opts, [entry, done](const std::string& name) {
+        auto named = entry;
+        named.name = name;
+        auto list = SyncLoad();
+        list.push_back(named);
+        Save(list);
+        done();
+    });
 }
 
 // browse the card (that also has "Create folder with Title ID"), or type the path here or on a phone / PC
@@ -211,6 +221,41 @@ void SyncAdd(const std::function<void()>& done) {
             return;
         }
         SyncAskFolder(*entry, done);
+    });
+}
+
+void SyncRename(const std::function<void()>& done) {
+    auto list = std::make_shared<std::vector<Entry>>(SyncLoad());
+    if (list->empty()) {
+        App::Notify("No folder syncs."_i18n);
+        return;
+    }
+    PopupList::Items names;
+    for (const auto& e : *list) {
+        names.push_back(e.name + "  " + e.local_dir);
+    }
+    App::Push<PopupList>("Rename a folder sync"_i18n, std::move(names), [list, done](std::optional<s64> op) {
+        if (!op || *op < 0 || *op >= static_cast<s64>(list->size())) {
+            return;
+        }
+        remote_input::Options opts;
+        opts.title = opts.guide = "Name shown in the Updater"_i18n;
+        opts.default_text = (*list)[*op].name;
+        opts.max_length = 64;
+        remote_input::PromptTextInput(opts, [list, done, index = *op](const std::string& name) {
+            auto& e = (*list)[index];
+            // the manifest's file name holds the entry's name: move it, or the next sync forgets what it wrote
+            const auto old_state = StatePath(e);
+            e.name = name;
+            const auto new_state = StatePath(e);
+            fs::FsNativeSd sd;
+            if (std::string_view{old_state.s} != new_state.s && sd.FileExists(old_state)) {
+                sd.DeleteFile(new_state);
+                sd.RenameFile(old_state, new_state);
+            }
+            Save(*list);
+            done();
+        });
     });
 }
 

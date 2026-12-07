@@ -112,6 +112,7 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 - Switch 1 asks [[Installed Games]] or [[All games]]. All games adds games that have a ticket but are not installed; installed ones come first, the others are marked [[not installed]] and may show only the Title ID.
 - Switch 2 has no question: it lists installed games.
 - Choose a game; the folder (16 hex digits) is created in the current folder.
+- List layout notes /kaihen, /kaihen/contents, /kaihen/layeredfs, and shows game names under Title ID folders in /kaihen/contents (as in /atmosphere/contents).
 -->
 
 ## Change how files are listed

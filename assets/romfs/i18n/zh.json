@@ -4684,5 +4684,12 @@
   "No games found.": "未找到游戏。",
   "Browse": "浏览",
   "Keep the GitHub folder in this folder?": "在此文件夹中保留 GitHub 文件夹吗？",
-  "Type the path": "输入路径"
+  "Type the path": "输入路径",
+  "LayeredFS: status of the mods and translations": "LayeredFS：模组与汉化状态",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN：Switch 2 自制系统",
+  "Name shown in the Updater": "Updater 中显示的名称",
+  "Per-game folders with changed game files": "含已修改游戏文件的各游戏文件夹",
+  "Rename folder sync": "重命名文件夹同步",
+  "Change the name the Updater shows for a folder.": "更改 Updater 为文件夹显示的名称。",
+  "Rename a folder sync": "重命名文件夹同步"
 }

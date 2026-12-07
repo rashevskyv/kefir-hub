@@ -50,7 +50,8 @@ public:
     auto UpdatableRows(bool honour_skips) const -> std::vector<AppRow>;
     void SkipRows(const std::vector<AppRow>& rows) const; // "Skip this update": offered again only for a newer version
     void AddSync();    // Options: add a GitHub folder to keep on the card
-    void RemoveSync(); // Options: stop keeping one (its files stay)
+    void RenameSync();
+    void RemoveSync();// Options: stop keeping one (its files stay)
 
 private:
     void UpdateSync(const AppRow& row);

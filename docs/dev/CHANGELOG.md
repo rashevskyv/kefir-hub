@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.548 — Folder sync asks for a name; File Browser labels kaihen folders and its Title ID folders
+Name shown in the Updater (repository name offered, also for a subfolder link); + > Rename folder sync. Notes for /kaihen, contents, layeredfs; game names in /kaihen/contents (list layout).
+host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.547 — Links can be sent from a phone / PC; folder sync browses for the card folder
 Add folder sync and Add fork link opened only the console keyboard; now the keyboard / phone-PC choice. The card folder: browse (picker) or type.
 host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending

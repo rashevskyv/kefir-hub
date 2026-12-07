@@ -4627,5 +4627,12 @@
   "No games found.": "Oyun bulunamadı.",
   "Browse": "Göz at",
   "Keep the GitHub folder in this folder?": "GitHub klasörü bu klasörde kalsın mı?",
-  "Type the path": "Yolu yazın"
+  "Type the path": "Yolu yazın",
+  "LayeredFS: status of the mods and translations": "LayeredFS: modların ve çevirilerin durumu",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: Switch 2 özel bellenimi",
+  "Name shown in the Updater": "Updater'da gösterilen ad",
+  "Per-game folders with changed game files": "Değiştirilmiş oyun dosyalarına sahip oyun klasörleri",
+  "Rename folder sync": "Klasör senkronizasyonunu yeniden adlandır",
+  "Change the name the Updater shows for a folder.": "Updater'ın bir klasör için gösterdiği adı değiştirin.",
+  "Rename a folder sync": "Klasör eşitlemesini yeniden adlandır"
 }

@@ -4627,5 +4627,12 @@
   "No games found.": "Ойындар табылмады.",
   "Browse": "Шолу",
   "Keep the GitHub folder in this folder?": "GitHub қалтасын осы қалтада қалдыру керек пе?",
-  "Type the path": "Жолды теріңіз"
+  "Type the path": "Жолды теріңіз",
+  "LayeredFS: status of the mods and translations": "LayeredFS: модтар мен аудармалар күйі",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: Switch 2 арнайы микробағдарламасы",
+  "Name shown in the Updater": "Updater-де көрсетілетін атау",
+  "Per-game folders with changed game files": "Өзгертілген ойын файлдары бар әр ойын қалталары",
+  "Rename folder sync": "Қапшық синхрондауын қайта атау",
+  "Change the name the Updater shows for a folder.": "Updater қалта үшін көрсететін атауды өзгерту.",
+  "Rename a folder sync": "Қалта синхрондауын қайта атау"
 }

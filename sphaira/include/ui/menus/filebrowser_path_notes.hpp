@@ -41,6 +41,11 @@ inline constexpr PathNote PATH_NOTES[] = {
     {"/", "install.bat", "Windows installer of the Kefir package"},
     {"/", "startup.te", "One-shot TegraExplorer script written by Kefir Hub"},
 
+    // kaiHEN (Switch 2)
+    {"/", "kaihen", "kaiHEN: the custom firmware of Switch 2"},
+    {"/kaihen", "contents", "Per-game folders with changed game files"},
+    {"/kaihen", "layeredfs", "LayeredFS: status of the mods and translations"},
+
     // atmosphere
     {"/atmosphere", "package3", "Atmosphere itself: kernel patches and system modules"},
     {"/atmosphere", "stratosphere.romfs", "Part of Atmosphere, shipped with package3"},

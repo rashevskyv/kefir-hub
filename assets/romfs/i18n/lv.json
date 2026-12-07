@@ -4627,5 +4627,12 @@
   "No games found.": "Spēles nav atrastas.",
   "Browse": "Pārlūkot",
   "Keep the GitHub folder in this folder?": "Paturēt GitHub mapi šajā mapē?",
-  "Type the path": "Ievadiet ceļu"
+  "Type the path": "Ievadiet ceļu",
+  "LayeredFS: status of the mods and translations": "LayeredFS: modifikāciju un tulkojumu statuss",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: Switch 2 pielāgotā programmaparatūra",
+  "Name shown in the Updater": "Updater redzamais nosaukums",
+  "Per-game folders with changed game files": "Spēļu mapes ar mainītiem spēles failiem",
+  "Rename folder sync": "Pārdēvēt mapes sinhronizāciju",
+  "Change the name the Updater shows for a folder.": "Mainīt nosaukumu, ko Updater rāda mapei.",
+  "Rename a folder sync": "Pārdēvēt mapes sinhronizāciju"
 }

@@ -4632,5 +4632,12 @@
   "No games found.": "Geen games gevonden.",
   "Browse": "Bladeren",
   "Keep the GitHub folder in this folder?": "De map GitHub in deze map behouden?",
-  "Type the path": "Typ het pad"
+  "Type the path": "Typ het pad",
+  "LayeredFS: status of the mods and translations": "LayeredFS: status van mods en vertalingen",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: de custom firmware voor Switch 2",
+  "Name shown in the Updater": "Naam weergegeven in de Updater",
+  "Per-game folders with changed game files": "Mappen per game met gewijzigde gamebestanden",
+  "Rename folder sync": "Map Synchronisatie hernoemen",
+  "Change the name the Updater shows for a folder.": "Wijzig de naam die de Updater weergeeft voor een map.",
+  "Rename a folder sync": "Map synchronisatie hernoemen"
 }

@@ -198,6 +198,7 @@ The warning box also has a QR code that opens a manual downgrade guide.
 - **A** on an app without an update: [[Already the newest version.]] or [[No source knows this app.]]
 - **X** ([[Refresh]]) checks again
 - links (folder sync, fork link) first ask [[Manual (Keyboard)]] or [[From Phone / PC]] (QR code / web page); the card folder asks [[Browse]] (folder picker, has [[Create folder with Title ID]]) or [[Type the path]]
+- the last question of folder sync is [[Name shown in the Updater]] (the repository name is offered); [[Rename folder sync]] changes it later
 - folder sync: [[Options]] (**+**) on the [[Apps]] tab has [[Add folder sync]] and [[Remove folder sync]]; the Hub asks [[GitHub folder link]] (for example https://github.com/user/repo/tree/main/folder, the repo alone also works) and then [[Folder on the card]] (default /switch/<folder name>)
 - the folder is a row of the tab: [[Installed:]] and [[Newest:]] are the short ids of its last commit, [[UPDATE]] when the folder changed; **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay
 - the list is /config/kefir/folder_sync.json, a JSON array of name, repo, branch, remote_dir, local_dir; it can be edited on a PC

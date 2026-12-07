@@ -4627,5 +4627,12 @@
   "No games found.": "Mänge ei leitud.",
   "Browse": "Sirvi",
   "Keep the GitHub folder in this folder?": "Kas jätta GitHubi kaust sellesse kausta?",
-  "Type the path": "Sisesta tee"
+  "Type the path": "Sisesta tee",
+  "LayeredFS: status of the mods and translations": "LayeredFS: modifikatsioonide ja tõlgete olek",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: Switch 2 kohandatud püsivara",
+  "Name shown in the Updater": "Updateris kuvatav nimi",
+  "Per-game folders with changed game files": "Mängupõhised kaustad muudetud mängufailidega",
+  "Rename folder sync": "Nimeta kaustasünkroonimine ümber",
+  "Change the name the Updater shows for a folder.": "Muuda nime, mida Updater kausta jaoks näitab.",
+  "Rename a folder sync": "Nimeta kaustasünkroonimine ümber"
 }

@@ -4632,5 +4632,12 @@
   "No games found.": "Inga spel hittades.",
   "Browse": "Bläddra",
   "Keep the GitHub folder in this folder?": "Behålla GitHub-mappen i den här mappen?",
-  "Type the path": "Skriv sökvägen"
+  "Type the path": "Skriv sökvägen",
+  "LayeredFS: status of the mods and translations": "LayeredFS: status för moddar och översättningar",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: anpassad firmware för Switch 2",
+  "Name shown in the Updater": "Namn som visas i Updater",
+  "Per-game folders with changed game files": "Spelmappar med ändrade spelfiler",
+  "Rename folder sync": "Byt namn på mappsynk",
+  "Change the name the Updater shows for a folder.": "Ändra namnet som Updater visar för en mapp.",
+  "Rename a folder sync": "Byt namn på mappsynkronisering"
 }

@@ -412,6 +412,10 @@ void AppsTab::AddSync() {
     SyncAdd([this]() { Refresh(); });
 }
 
+void AppsTab::RenameSync() {
+    SyncRename([this]() { Refresh(); });
+}
+
 void AppsTab::RemoveSync() {
     SyncRemove([this]() { Refresh(); });
 }

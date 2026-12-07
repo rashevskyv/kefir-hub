@@ -4627,5 +4627,12 @@
   "No games found.": "Žaidimų nerasta.",
   "Browse": "Naršyti",
   "Keep the GitHub folder in this folder?": "Palikti GitHub aplanką šiame aplanke?",
-  "Type the path": "Įveskite kelią"
+  "Type the path": "Įveskite kelią",
+  "LayeredFS: status of the mods and translations": "LayeredFS: modifikacijų ir vertimų būsena",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: Switch 2 modifikuota programinė įranga",
+  "Name shown in the Updater": "Updater rodomas pavadinimas",
+  "Per-game folders with changed game files": "Atskiri žaidimų aplankai su pakeistais failais",
+  "Rename folder sync": "Pervadinti aplanko sinchronizavimą",
+  "Change the name the Updater shows for a folder.": "Pakeisti pavadinimą, kurį Updater rodo aplankui.",
+  "Rename a folder sync": "Pervadinti aplanko sinchronizavimą"
 }

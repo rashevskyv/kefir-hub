@@ -4633,5 +4633,12 @@
   "No games found.": "No se encontraron juegos.",
   "Browse": "Explorar",
   "Keep the GitHub folder in this folder?": "¿Mantener la carpeta GitHub en esta carpeta?",
-  "Type the path": "Escribe la ruta"
+  "Type the path": "Escribe la ruta",
+  "LayeredFS: status of the mods and translations": "LayeredFS: estado de los mods y traducciones",
+  "kaiHEN: the custom firmware of Switch 2": "kaiHEN: el custom firmware de Switch 2",
+  "Name shown in the Updater": "Nombre mostrado en el Updater",
+  "Per-game folders with changed game files": "Carpetas por juego con archivos modificados",
+  "Rename folder sync": "Renombrar sincronización de carpeta",
+  "Change the name the Updater shows for a folder.": "Cambia el nombre que muestra el Updater para una carpeta.",
+  "Rename a folder sync": "Renombrar sincronización de carpeta"
 }
