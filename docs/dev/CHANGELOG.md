@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.554 — account choice strings in all languages
+- The five From account / To account strings are translated in every language.
+- host tests: i18n contract pass | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.553 — Restore Options: From account and To account
 - Restore Options has two rows instead of the account boxes. A backup of user B can go to user A. Backup Options is unchanged.
 - host tests: pass except 2 old failures | nro: built (Switch, Switch 2) | switch: pending
