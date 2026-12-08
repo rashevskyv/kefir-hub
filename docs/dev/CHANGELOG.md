@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.552 — save backup moves the deep folders back before it closes the save
+No commit and an explicit move back; restore also recreates an emptied parent folder.
+host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.551 — save backup skips too long paths; Switch 2 header shows kaiHEN
 A save with a folder tree deeper than 768 characters failed with 0x202; the backup now holds all of it (deep folders in /.khub_long with map.json, source save not committed) and restore puts them back. Header: kaiHEN build instead of "AMS 0.0.0".
 host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending (SmileBASIC 4 backup and restore, header)

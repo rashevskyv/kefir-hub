@@ -205,8 +205,15 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
 
         filebrowser::FsDirCollections collections;
         // a live tree too deep to walk; nothing is committed until the save is cleared.
+        bool flattened{};
+        ON_SCOPE_EXIT(
+            if (flattened) {
+                bool changed{};
+                RelinkLongPaths(&save_fs, &changed);
+            }
+        );
         if (!was_newly_created) {
-            R_TRY(FlattenLongPaths(&save_fs));
+            R_TRY(FlattenLongPaths(&save_fs, &flattened));
         }
         if (target_entry.save_data_id != 0 && !was_newly_created) {
             filebrowser::FsDirCollections live_collections;
@@ -450,6 +457,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
 
         // ponytail: held mount and byte comparison verify correspondence at check time, but do not provide snapshot isolation against concurrent external mutation; true atomic save transactions require filesystem-level snapshot support.
         if (!was_newly_created) {
+            flattened = false; // everything goes now, the map with it
             R_TRY(filebrowser::FsView::DeleteAllCollections(pbox, &save_fs, collections));
             R_TRY(save_fs.Commit());
         }

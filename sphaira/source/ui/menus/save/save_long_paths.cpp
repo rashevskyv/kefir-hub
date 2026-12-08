@@ -36,16 +36,23 @@ struct Io {
 
     auto Rename(const std::string& from, const std::string& to) -> unsigned {
         log_write("[SAVE] long path: %s -> %s\n", from.c_str(), to.c_str());
+        // a zip without folder entries does not recreate an emptied parent.
+        fs->CreateDirectoryRecursivelyWithPath(to);
         return fs->RenameDirectory(from, to);
     }
 };
 
 } // namespace
 
-Result FlattenLongPaths(fs::Fs* save_fs) {
+Result FlattenLongPaths(fs::Fs* save_fs, bool* out_moved) {
+    *out_moved = false;
     Io io{save_fs};
     std::vector<std::string> moved;
-    R_TRY(save_long::Flatten(io, "/", CAPACITY, moved));
+    const Result walk_rc = save_long::Flatten(io, "/", CAPACITY, moved);
+    if (R_FAILED(walk_rc)) {
+        save_long::Relink(io, moved);
+        R_THROW(walk_rc);
+    }
     if (moved.empty()) {
         R_SUCCEED();
     }
@@ -63,6 +70,7 @@ Result FlattenLongPaths(fs::Fs* save_fs) {
     R_UNLESS(json, FsError_InvalidSize);
     ON_SCOPE_EXIT(std::free(json));
     R_TRY(save_fs->write_entire_file(save_long::MAP, std::vector<u8>(json, json + len)));
+    *out_moved = true;
     R_SUCCEED();
 }
 

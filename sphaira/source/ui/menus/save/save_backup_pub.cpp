@@ -372,13 +372,24 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
 
     // get a list of collections.
     filebrowser::FsDirCollections collections;
+    // declared after `save`, so it runs while the mount is still open. The mount is never
+    // committed; moving the folders back as well covers a save type without a journal.
+    bool flattened{};
+    ON_SCOPE_EXIT(
+        if (flattened) {
+            bool changed{};
+            if (R_FAILED(RelinkLongPaths(&*save, &changed))) {
+                log_write("[SAVE] long paths were not moved back\n");
+            }
+        }
+    );
     const auto walk_rc = filebrowser::FsView::get_collections(&*save, "/", "", collections);
     if (walk_rc == FsError_TooLongPath) {
         // shorten the tree in a writable mount that is never committed: the zip gets
         // everything plus the map, the save on the console stays as it was.
         save.emplace((FsSaveDataType)e.save_data_type, save_data_space_id, &attr, false);
         R_TRY(save->GetFsOpenResult());
-        R_TRY(FlattenLongPaths(&*save));
+        R_TRY(FlattenLongPaths(&*save, &flattened));
         collections.clear();
         R_TRY(filebrowser::FsView::get_collections(&*save, "/", "", collections));
     } else {
