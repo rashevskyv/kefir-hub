@@ -4,7 +4,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.558 — icons in Updater → Apps
 - Each app row shows the icon of its `.nro` on the card; a folder sync row shows the folder icon. No row is an archive today, so no archive icon.
-- host tests: quick | nro: not built | switch: pending (icons in Updater → Apps)
+- host tests: quick | nro: built (Switch, Switch 2) | switch: pending (icons in Updater → Apps)
 
 ## v0.14.557 — any archive unpacks from /_install and from the install drive
 - Install drive / FTP install take `.zip .7z .rar .tar(.gz/.xz/.bz2)`: a tar unpacks while it streams, the rest is copied to `/_install/`, unpacked, then asks to delete. Manifest (`.kefir/`) is used, else the root.
