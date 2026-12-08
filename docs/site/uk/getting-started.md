@@ -19,6 +19,11 @@
 
 **Нижній рядок:** кнопки, які можна натиснути на цьому екрані, і що вони роблять. Підказки змінюються разом з екраном.
 
+<!-- draft
+Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
+(version from /kaihen/system.json on the microSD card) instead of AMS.
+-->
+
 <!-- shot: getting-started-header | Close-up of the right side of the header: version, IP, storage bars, clock, battery, MTP/FTP badges -->
 
 ## Кнопки

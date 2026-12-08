@@ -19,6 +19,11 @@ How to move around Kefir Hub: buttons, the screen layout, option panels, dialogs
 
 **Footer:** the buttons you can press on this screen and what they do. The hints change with the screen.
 
+<!-- draft
+Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
+(version from /kaihen/system.json on the microSD card) instead of AMS.
+-->
+
 <!-- shot: getting-started-header | Close-up of the right side of the header: version, IP, storage bars, clock, battery, MTP/FTP badges -->
 
 ## Buttons

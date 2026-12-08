@@ -370,7 +370,8 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
     // get a list of collections.
     filebrowser::FsDirCollections collections;
     u32 skipped{};
-    R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", collections, false, &skipped));
+    // is_auto also covers the copy made before a delete: that one must be complete or fail.
+    R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", collections, false, is_auto ? nullptr : &skipped));
     // the system cannot open these, so the game cannot either: copy the rest and say so.
     if (skipped) {
         App::Notify("Not copied, the path is too long:"_i18n + " " + std::to_string(skipped));

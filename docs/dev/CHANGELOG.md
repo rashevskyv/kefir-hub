@@ -3,7 +3,7 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## v0.14.551 — save backup skips too long paths; Switch 2 header shows kaiHEN
-A save with a folder tree deeper than 768 characters failed with 0x202; the rest is now copied and the skipped count is shown. Header: kaiHEN build instead of "AMS 0.0.0".
+A save with a folder tree deeper than 768 characters failed with 0x202; the rest is now copied and the skipped count is shown. Automatic and pre-delete copies still fail on such a save. Header: kaiHEN build instead of "AMS 0.0.0".
 host tests: 2 old failures only | nro: not built | switch: pending (SmileBASIC 4 backup, header)
 
 ## v0.14.550 — a mod can add its own folder sync
