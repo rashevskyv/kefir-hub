@@ -1929,6 +1929,7 @@
   "File is read-only": "Fails ir tikai lasāms",
   "File is too large to edit": "Fails ir pārāk liels, lai to rediģētu",
   "Path too long for temporary save files": "Ceļš ir pārāk garš pagaidu saglabāšanas failiem",
+  "Not copied, the path is too long:": "Nav nokopēts, ceļš ir pārāk garš:",
   "Failed to write temporary file": "Neizdevās ierakstīt pagaidu failu",
   "Stop sharing the mounted folder over MTP, FTP and HTTP.": "Pārtraukt koplietoto mapi caur MTP, FTP un HTTP.",
   "Storage": "Krātuve",

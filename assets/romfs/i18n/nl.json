@@ -1748,6 +1748,7 @@
   "Open the selected file in text editor mode.": "Open het geselecteerde bestand in de teksteditormodus.",
   "File is read-only": "Bestand is alleen-lezen",
   "Path too long for temporary save files": "Pad te lang voor tijdelijke opslagbestanden",
+  "Not copied, the path is too long:": "Niet gekopieerd, het pad is te lang:",
   "File is too large to edit": "Bestand is te groot om te bewerken",
   "Read-only": "Alleen lezen",
   "Failed to create backup file": "Maken van back-upbestand mislukt",

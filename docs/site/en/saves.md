@@ -305,3 +305,8 @@ Only the backup library on the microSD card is synced: `/dumps` and `/switch/DBI
 **[[Auto-sync failed!]]** The backup was made, but the upload failed. Check the network and the WebDAV location, then run [[Sync with remote]].
 
 **MTP message when restoring.** Turn off MTP (USB file transfer) and close the game, then try again.
+
+<!-- draft
+Troubleshooting. A save can hold folders with a path longer than 768 characters.
+The system cannot open them. Backup copies the rest and shows [[Not copied, the path is too long:]] with the count.
+-->

@@ -1,6 +1,9 @@
 #include "hats_version.hpp"
 #include "fs.hpp"
 #include "log.hpp"
+#ifdef __SWITCH2__
+#include "kaihen_update.hpp"
+#endif
 
 #include <cstring>
 #include <string>
@@ -69,16 +72,23 @@ std::string getKefirVersion() {
 
 std::string getSystemVersionString() {
     std::string fw = getSystemFirmware();
-    std::string ams = getAtmosphereVersion();
+#ifdef __SWITCH2__
+    // no Atmosphere here: show the kaiHEN build on the card (a build date).
+    const auto kaihen = kaihen_update::InstalledVersion();
+    const std::string cfw = kaihen == "?" ? "kaiHEN" : "kaiHEN " + kaihen;
+#else
+    const auto ams = getAtmosphereVersion();
+    const std::string cfw = ams == "Unknown" ? "" : "AMS " + ams;
+#endif
     std::string kefir = getKefirVersion();
 
     std::string sys_str;
-    if (fw != "Unknown" && ams != "Unknown") {
-        sys_str = fw + "|AMS " + ams;
+    if (fw != "Unknown" && !cfw.empty()) {
+        sys_str = fw + "|" + cfw;
     } else if (fw != "Unknown") {
         sys_str = fw;
-    } else if (ams != "Unknown") {
-        sys_str = "AMS " + ams;
+    } else {
+        sys_str = cfw;
     }
 
     if (!kefir.empty()) {

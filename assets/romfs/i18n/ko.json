@@ -1748,6 +1748,7 @@
   "Open the selected file in text editor mode.": "선택한 파일을 텍스트 편집기 모드로 엽니다.",
   "File is read-only": "파일이 읽기 전용입니다",
   "Path too long for temporary save files": "임시 저장 파일의 경로가 너무 깁니다",
+  "Not copied, the path is too long:": "경로가 너무 길어 복사하지 않음:",
   "File is too large to edit": "파일이 너무 커서 편집할 수 없습니다",
   "Read-only": "읽기 전용",
   "Failed to create backup file": "백업 파일을 생성하지 못했습니다",

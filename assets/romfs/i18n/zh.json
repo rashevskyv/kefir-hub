@@ -1802,6 +1802,7 @@
   "Open the selected file in text editor mode.": "在文本编辑器模式下打开选中文件。",
   "File is read-only": "文件为只读",
   "Path too long for temporary save files": "临时保存文件的路径过长",
+  "Not copied, the path is too long:": "未复制，路径过长：",
   "File is too large to edit": "文件过大，无法编辑",
   "Read-only": "只读",
   "Failed to create backup file": "创建备份文件失败",

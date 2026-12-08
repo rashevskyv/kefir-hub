@@ -369,7 +369,12 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
 
     // get a list of collections.
     filebrowser::FsDirCollections collections;
-    R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", collections));
+    u32 skipped{};
+    R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", collections, false, &skipped));
+    // the system cannot open these, so the game cannot either: copy the rest and say so.
+    if (skipped) {
+        App::Notify("Not copied, the path is too long:"_i18n + " " + std::to_string(skipped));
+    }
 
     // the save file may be empty, this isn't an error, but we exit early: a
     // metadata-only archive is hidden by the backup library and refused on restore.

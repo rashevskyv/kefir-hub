@@ -2008,6 +2008,7 @@
   "File is read-only": "Файл лише для читання",
   "File is too large to edit": "Файл занадто великий для редагування",
   "Path too long for temporary save files": "Шлях занадто довгий для тимчасових файлів збереження",
+  "Not copied, the path is too long:": "Не скопійовано, шлях задовгий:",
   "Failed to write temporary file": "Не вдалося записати тимчасовий файл",
   "Failed to create backup file": "Не вдалося створити резервний файл",
   "Failed to update original file": "Не вдалося оновити оригінальний файл",

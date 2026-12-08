@@ -306,3 +306,8 @@ Kefir Hub бере:
 **[[Auto-sync failed!]]** Копію створено, але вивантажити її не вдалося. Перевірте мережу й розташування WebDAV, потім запустіть [[Sync with remote]].
 
 **Повідомлення про MTP під час відновлення.** Вимкніть MTP (передачу файлів через USB) і закрийте гру, потім спробуйте ще раз.
+
+<!-- draft
+Troubleshooting. A save can hold folders with a path longer than 768 characters.
+The system cannot open them. Backup copies the rest and shows [[Not copied, the path is too long:]] with the count.
+-->

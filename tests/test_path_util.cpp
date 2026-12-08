@@ -463,6 +463,9 @@ int main() {
         test_path_affects_homebrew()) {
         return 1;
     }
+    CHECK(path::JoinFits("/a", "b", 5));  // "/a/b" + NUL
+    CHECK(!path::JoinFits("/a", "b", 4));
+    CHECK(path::JoinFits("/", "b", 3));   // no second slash
     std::printf("ok  path_util: %d checks passed\n", g_checks);
     return 0;
 }

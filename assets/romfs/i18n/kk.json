@@ -1929,6 +1929,7 @@
   "File is read-only": "Файл тек оқу үшін",
   "File is too large to edit": "Файл өңдеу үшін тым үлкен",
   "Path too long for temporary save files": "Уақытша сақтау файлдары үшін жол тым ұзын",
+  "Not copied, the path is too long:": "Көшірілмеді, жол тым ұзын:",
   "Failed to write temporary file": "Уақытша файлға жазу сәтсіз аяқталды",
   "Previous/Next game": "Алдыңғы/Келесі ойын",
   "Previous/Next tab": "Алдыңғы/Келесі қойынды",

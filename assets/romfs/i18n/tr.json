@@ -1855,6 +1855,7 @@
   "File is read-only": "Dosya salt okunur",
   "File is too large to edit": "Dosya düzenlemek için çok büyük",
   "Path too long for temporary save files": "Geçici kayıt dosyaları için yol çok uzun",
+  "Not copied, the path is too long:": "Kopyalanmadı, yol çok uzun:",
   "Failed to write temporary file": "Geçici dosya yazılamadı",
   "Off (needs screenshots)": "Kapalı (ekran görüntüleri gerekir)",
   "Open the forwarder editor when creating a forwarder instead of using the defaults below.": "Aşağıdaki varsayılanları kullanmak yerine bir yönlendirici (forwarder) oluştururken yönlendirici düzenleyicisini açın.",

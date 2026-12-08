@@ -31,6 +31,13 @@ inline auto EqualsIC(std::string_view a, std::string_view b) -> bool {
     return a.length() == b.length() && !strncasecmp(a.data(), b.data(), a.length());
 }
 
+// True when `root` + '/' + `name` and the terminator fit in `capacity` bytes.
+// A longer join is cut off and then names a different, usually missing, entry.
+inline auto JoinFits(std::string_view root, std::string_view name, std::size_t capacity) -> bool {
+    const std::size_t slash = root.ends_with('/') ? 0 : 1;
+    return root.size() + slash + name.size() < capacity;
+}
+
 // True when `s` starts with `prefix`, ignoring case. An empty prefix always
 // matches, matching std::string_view::starts_with.
 inline auto StartsWithIC(std::string_view s, std::string_view prefix) -> bool {

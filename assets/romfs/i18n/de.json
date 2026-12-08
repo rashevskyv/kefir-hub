@@ -1749,6 +1749,7 @@
   "Open the selected file in text editor mode.": "Ausgewählte Datei im Texteditor-Modus öffnen.",
   "File is read-only": "Datei ist schreibgeschützt",
   "Path too long for temporary save files": "Pfad für temporäre Speicherdateien zu lang",
+  "Not copied, the path is too long:": "Nicht kopiert, der Pfad ist zu lang:",
   "File is too large to edit": "Datei zu groß zum Bearbeiten",
   "Read-only": "Schreibgeschützt",
   "Failed to create backup file": "Erstellen der Sicherungsdatei fehlgeschlagen",
