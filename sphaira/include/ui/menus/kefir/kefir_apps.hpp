@@ -6,6 +6,7 @@
 
 #include "ui/widget.hpp"
 #include "ui/list.hpp"
+#include "ui/file_icon.hpp"
 #include "ui/menus/kefir/kefir_apps_state.hpp"
 #include "folder_sync.hpp"
 
@@ -54,6 +55,7 @@ public:
 
 private:
     void UpdateSync(const AppRow& row);
+    void DrawRowIcon(NVGcontext* vg, Theme* theme, const Vec4& dest, const AppRow& row, bool& may_load);
     void Build(); // the rows, from the answers saved on the card
     void UpdateHub(const AppRow& row);
     void UpdateDbi(const AppRow& row);
@@ -65,6 +67,7 @@ private:
     std::vector<AppRow> m_rows;
     std::vector<folder_sync::Entry> m_syncs; // the folders of the last Refresh; their answers are apps_sync_<index>.json
     std::unique_ptr<List> m_list;
+    file_icon::Mosaic m_icons; // the nro icons read so far, by path
     s64 m_index{1}; // the first app: row 0 is "Add folder sync"
     std::string m_retroarch_built; // the Last-Modified of the buildbot's RetroArch nightly; empty: no answer
     std::function<void()> m_on_checked;

@@ -206,6 +206,10 @@ The warning box also has a QR code that opens a manual downgrade guide.
 - a mod can add itself: a .json file in /config/kefir/folder_sync.d/ (one entry or an array) is moved into the list when the [[Apps]] tab loads; existing entries stay, a deleted one does not come back
 -->
 
+<!-- draft
+- [[Apps]] tab: each app row has the icon of the app (from its .nro on the card); a folder sync row has a folder icon
+-->
+
 <!-- shot: updater-apps | Updater Apps tab: Kefir Hub, DBI and homebrew apps with Installed/Newest versions and UPDATE tags -->
 
 ## Update Kefir Hub

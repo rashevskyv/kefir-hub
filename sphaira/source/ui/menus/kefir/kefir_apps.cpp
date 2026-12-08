@@ -125,8 +125,6 @@ AppsTab::AppsTab(const Vec4& pos) {
     Refresh();
 }
 
-AppsTab::~AppsTab() = default;
-
 void AppsTab::Refresh() {
     if (m_loading) {
         return;
@@ -183,6 +181,7 @@ void AppsTab::Build() {
 
     const auto hub_path = auto_update::ResolveInstallDestination(App::GetExePath());
     m_rows.clear();
+    file_icon::FreeMosaic(m_icons); // an update may bring a new icon
 
     // the Hub row is there even when the Hub runs from a path the scan does not cover (/hbmenu.nro)
     {
@@ -557,7 +556,8 @@ void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
         return;
     }
 
-    m_list->Draw(vg, theme, m_rows.size(), m_index, [this](auto* vg, auto* theme, Vec4 v, auto i) {
+    bool may_load = true;
+    m_list->Draw(vg, theme, m_rows.size(), m_index, [this, &may_load](auto* vg, auto* theme, Vec4 v, auto i) {
         const auto& row = m_rows[i];
         const bool selected = m_index == i;
         if (selected) {
@@ -567,8 +567,8 @@ void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         if (row.add) {
-            gfx::drawActionIcon(vg, theme, v.x + 20.f, v.y + v.h / 2.f - 12.f, 24.f, ActionIcon::FolderNew);
-            gfx::drawTextArgs(vg, v.x + 56.f, v.y + v.h / 2.f, 23.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
+            gfx::drawActionIcon(vg, theme, v.x + 28.f, v.y + v.h / 2.f - 12.f, 24.f, ActionIcon::FolderNew);
+            gfx::drawTextArgs(vg, v.x + 80.f, v.y + v.h / 2.f, 23.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
                 theme->GetColour(ThemeEntryID_TEXT), "%s", row.name.c_str());
             return;
         }
@@ -576,13 +576,14 @@ void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
         const bool update = row.state == AppState::Update;
         // only an app with an update has the accent colour; the selection is the outline
         const auto name_id = update ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
-        gfx::drawTextBox(vg, v.x + 20.f, v.y + 11.f, 23.f, v.w - 360.f, theme->GetColour(name_id), row.name.c_str());
+        DrawRowIcon(vg, theme, {v.x + 12.f, v.y + 9.f, 56.f, 56.f}, row, may_load);
+        gfx::drawTextBox(vg, v.x + 80.f, v.y + 11.f, 23.f, v.w - 420.f, theme->GetColour(name_id), row.name.c_str());
 
         auto versions = "Installed:"_i18n + " " + (row.installed.empty() ? std::string{"?"} : row.installed);
         if (!row.latest.empty()) {
             versions += "   " + "Newest:"_i18n + " " + row.latest;
         }
-        gfx::drawTextBox(vg, v.x + 20.f, v.y + 44.f, 16.f, v.w - 360.f, theme->GetColour(ThemeEntryID_TEXT_INFO), versions.c_str());
+        gfx::drawTextBox(vg, v.x + 80.f, v.y + 44.f, 16.f, v.w - 420.f, theme->GetColour(ThemeEntryID_TEXT_INFO), versions.c_str());
 
         const auto status = StatusText(row);
         gfx::drawTextArgs(vg, v.x + v.w - 15.f, v.y + v.h / 2.f, 17.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,

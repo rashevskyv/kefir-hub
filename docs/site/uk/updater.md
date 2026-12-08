@@ -207,6 +207,10 @@
 - мод може додати себе сам: файл .json у /config/kefir/folder_sync.d/ (один запис або масив) переноситься у список, коли завантажується вкладка [[Apps]]; наявні записи лишаються, видалений не повертається
 -->
 
+<!-- draft
+- [[Apps]] tab: each app row has the icon of the app (from its .nro on the card); a folder sync row has a folder icon
+-->
+
 <!-- shot: updater-apps | Updater Apps tab: Kefir Hub, DBI and homebrew apps with Installed/Newest versions and UPDATE tags -->
 
 ## Оновіть Kefir Hub
