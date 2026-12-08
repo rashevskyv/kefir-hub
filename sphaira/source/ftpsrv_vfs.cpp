@@ -74,8 +74,8 @@ constexpr u64 QUEUE_WAIT_TIMEOUT_NS = 20ULL*1000ULL*1000ULL*1000ULL;
 constexpr u64 START_RETRY_INTERVAL_NS = 500ULL*1000ULL*1000ULL;
 
 bool IsInstallableExt(const char* path) {
-    // a microSD bundle (sd_bundle.hpp) is named by its suffix, not one extension.
-    if (sd_bundle::IsBundleName(path) || sd_bundle::IsZipBundleName(path)) {
+    // an archive (a microSD bundle too) is unpacked by the installer (sd_bundle_rules.hpp).
+    if (sd_bundle::IsDropArchive(path)) {
         return true;
     }
     const char* ext = std::strrchr(path, '.');

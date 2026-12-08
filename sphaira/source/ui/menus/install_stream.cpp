@@ -3,6 +3,8 @@
 #if ENABLE_NETWORK_INSTALL
 #include "yati/yati.hpp"
 #include "sd_bundle.hpp"
+#include "ui/menus/sd_inbox.hpp"
+#include "evman.hpp"
 #include "defines.hpp"
 #include "mtp_games_path.hpp"
 #include "log.hpp"
@@ -152,9 +154,9 @@ Result InstallNroFromStream(ui::InstallProgress* pbox, Stream* source) {
     R_SUCCEED();
 }
 
-// a zip bundle keeps its index at the end, so it cannot be read forward. The stream is copied into
-// the microSD inbox, installed from there with the same rules, and the copy is deleted.
-Result InstallZipBundleFromStream(ui::InstallProgress* pbox, Stream* source) {
+// a zip, 7z or rar cannot be read forward. The stream is copied into the microSD inbox, unpacked
+// from there (its .kefir manifest, else to the root), then the user is asked to delete the copy.
+Result InstallArchiveFromStream(ui::InstallProgress* pbox, Stream* source) {
     const auto path = source->GetPath();
     const char* slash = std::strrchr(path.s, '/');
     const char* name = slash ? slash + 1 : path.s;
@@ -169,7 +171,9 @@ Result InstallZipBundleFromStream(ui::InstallProgress* pbox, Stream* source) {
     if (const auto rc = sd.CreateFile(full, 0, 0); R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
         R_THROW(rc);
     }
-    ON_SCOPE_EXIT(sd.DeleteFile(full));
+    // a partial copy goes; a complete one stays for the next start if unpacking fails.
+    bool copied = false;
+    ON_SCOPE_EXIT(if (!copied) { sd.DeleteFile(full); });
 
     fs::File file;
     R_TRY(sd.OpenFile(full, FsOpenMode_Write, &file));
@@ -192,9 +196,12 @@ Result InstallZipBundleFromStream(ui::InstallProgress* pbox, Stream* source) {
     R_UNLESS(offset > 0, Result_TransferInterrupted);
     file.Close();
     R_TRY(sd.Commit());
+    copied = true;
 
     pbox->SetInstallTitle(name);
-    return sd_bundle::ReceiveLocal(pbox, full);
+    R_TRY(sd_bundle::ReceiveLocal(pbox, full));
+    evman::push(evman::FunctionalEventData{[path = std::string{full.s}]() { sd_inbox::AskDelete({path}); }}, false);
+    R_SUCCEED();
 }
 
 #define USE_CONDI_VAR 1
@@ -205,12 +212,12 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
     if (IsNroPath(source->GetPath())) {
         return InstallNroFromStream(pbox, source);
     }
-    // a microSD bundle is unpacked while it streams, like an NSP is installed.
-    if (sd_bundle::IsBundleName(source->GetPath().s)) {
+    // a tar is unpacked while it streams, like an NSP is installed.
+    if (sd_bundle::IsTarStream(source->GetPath().s)) {
         return sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN);
     }
-    if (sd_bundle::IsZipBundleName(source->GetPath().s)) {
-        return InstallZipBundleFromStream(pbox, source);
+    if (sd_bundle::IsDropArchive(source->GetPath().s)) {
+        return InstallArchiveFromStream(pbox, source);
     }
     // a file dropped into the Games drive's "Install to SD/NAND" folder forces its target.
     yati::ConfigOverride override{};

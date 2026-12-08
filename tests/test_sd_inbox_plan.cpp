@@ -24,6 +24,10 @@ int main() {
     assert((d.bundles == std::vector<std::string>{"/_install/A.kefir-sd.zip", "/_install/b.kefir-sd.tar"}));
     assert((d.archives == std::vector<std::string>{"/roms/a.zip", "/m/x.part1.rar", "/m/y.rar", "/m/z.7z.001", "/n/p.part2.rar"}));
 
+    // any archive in the inbox is unpacked like a bundle, split ones by their first volume.
+    const auto in = Split({"/_install/m.part2.rar", "/_install/m.part1.rar", "/_install/a.zip", "/_install/x.nsp"});
+    assert((in.bundles == std::vector<std::string>{"/_install/a.zip", "/_install/m.part1.rar"}) && in.archives.empty());
+
     assert(Destination("/", "dir/a.txt") == "/dir/a.txt");
     assert(Destination("/switch/x", "./a\\b.bin") == "/switch/x/a/b.bin");
     assert(!Destination("/x", "../evil"));

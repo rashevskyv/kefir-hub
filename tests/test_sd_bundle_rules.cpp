@@ -15,9 +15,9 @@ int main() {
     assert(!IsZipBundleName(".kefir-sd.zip"));
     assert(!IsBundleName("WW HD - UA.kefir-sd.zip"));        // the USB path reads tar only
 
-    // the inbox: bundles only, in name order.
-    const auto inbox = InboxBundles({"b.kefir-sd.zip", "readme.txt", "a.kefir-sd.tar", "done", "c.kefir-sd.tar.part", "A.kefir-sd.tar"});
-    assert((inbox == std::vector<std::string>{"A.kefir-sd.tar", "a.kefir-sd.tar", "b.kefir-sd.zip"}));
+    // the install drive: a tar streams, zip/7z/rar are copied first, the rest is no archive.
+    assert(IsTarStream("a.TAR.GZ") && IsTarStream("a.kefir-sd.tar") && !IsTarStream("a.gz"));
+    assert(IsDropArchive("a.Zip") && IsDropArchive("a.7z") && !IsDropArchive("a.nsp") && !IsDropArchive(".zip"));
 
     // the backend's rules (release_bundle.archive_rules): folder prefixes and exact renames.
     const auto rules = ParseRules("sdcard/switch/\tswitch/\r\nfont.pak_duckbill\tatmosphere/contents/X/romfs/p.pak\n\tbad\nnotab\n");

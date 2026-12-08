@@ -11,6 +11,7 @@
 - Copy an NSP, NSZ, XCI or XCZ file into [[Install to SD]]: it installs to the microSD card. Into [[Install to NAND]]: to the system memory. The folder decides, [[Install location]] is not used.
 - The file is not stored: the folder stays empty after the copy. Other file types are refused.
 - (v0.14.556) A microSD bundle `<game> - <option>.kefir-sd.tar` (or `.kefir-sd.zip`) copied into an install folder is unpacked while it arrives: its files go to the microSD card. The Hub never writes `Nintendo/`, `emuMMC/` or `bootloader/`, and saves already on the console stay. A zip is first copied to `/_install/`, then unpacked.
+- (v0.14.557) Any `.zip`, `.7z`, `.rar` or `.tar(.gz/.xz/.bz2)` is accepted the same way: with a `.kefir/` manifest by its rules, else to the root of the card. A tar unpacks while it arrives; the others are copied to `/_install/`, unpacked, then the Hub asks [[Delete the installed file?]]. Archives found in `/_install/` (after an MTP copy or at start) unpack without a question. Switch 2 has no `Install` drive: copy to `/_install/` on the card drive.
 - The `Games` drive must be on ([[Show Games]], on by default).
 - A game file copied to the root of the `microSD card` drive is still installed, and there [[Install location]] decides.
 - Readme.txt on the `Games` drive names both folders: [[Copy an NSP, NSZ, XCI or XCZ file here to install it to the microSD card.]], [[Copy an NSP, NSZ, XCI or XCZ file here to install it to the system memory.]], [[Delete a game here to remove it from the console. Its saves stay.]]

@@ -301,8 +301,8 @@ inline ParsedPath ParseGamesPath(std::string_view path, GamesLayout layout = Gam
 inline constexpr const char* INSTALL_EXT[] = { ".nsp", ".xci", ".nsz", ".xcz" };
 
 inline auto IsInstallName(std::string_view name) -> bool {
-    // a microSD bundle streams to the installer too (sd_bundle_rules.hpp).
-    if (sd_bundle::IsBundleName(name) || sd_bundle::IsZipBundleName(name)) {
+    // an archive (a microSD bundle too) is unpacked by the installer (sd_bundle_rules.hpp).
+    if (sd_bundle::IsDropArchive(name)) {
         return true;
     }
     const auto dot = name.rfind('.');

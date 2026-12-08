@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.557 — any archive unpacks from /_install and from the install drive
+- Install drive / FTP install take `.zip .7z .rar .tar(.gz/.xz/.bz2)`: a tar unpacks while it streams, the rest is copied to `/_install/`, unpacked, then asks to delete. Manifest (`.kefir/`) is used, else the root.
+- Archives in `/_install/` unpack without a question (after an MTP copy and at start), then ask to delete.
+- host tests: C++ pass; fails: EN/UK key parity, http fixture (not touched) | nro: built (Switch, Switch 2) | switch: pending
+
 ## v0.14.556 — microSD bundles stream into the install drive
 - A `*.kefir-sd.tar` dropped over MTP (Install drive) or FTP unpacks while it streams, like an NSP. Same rules as DBI USB. A `*.kefir-sd.zip` is copied to `/_install/` first, then installed from there.
 - host tests: pass | nro: built | switch: pending (drop a bundle on the Install drive and check the microSD files and saves)

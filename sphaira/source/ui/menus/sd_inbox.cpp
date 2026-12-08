@@ -32,6 +32,25 @@ auto Parent(const std::string& path) -> std::string {
     return slash ? path.substr(0, slash) : "/";
 }
 
+// every file of a split archive (just the file itself otherwise).
+void DeleteArchive(fs::FsNativeSd& fs, const std::string& path) {
+    std::vector<std::string> siblings;
+    fs::Dir dir;
+    if (R_SUCCEEDED(fs.OpenDirectory(fs::FsPath{Parent(path).c_str()}, FsDirOpenMode_ReadFiles, &dir))) {
+        std::vector<FsDirectoryEntry> entries;
+        dir.ReadAll(entries);
+        for (const auto& e : entries) {
+            siblings.emplace_back(e.name);
+        }
+    }
+    const auto base = path.substr(0, path.rfind('/') + 1);
+    for (const auto& v : archive::Volumes(Name(path), siblings)) {
+        fs.DeleteFile(fs::FsPath{(base + v).c_str()});
+    }
+}
+
+} // namespace
+
 // after the install: delete the bundles, or keep them and remember them (KEPT_FILE) so the
 // next start does not install them again. B keeps.
 void AskDelete(std::vector<std::string> paths) {
@@ -43,7 +62,7 @@ void AskDelete(std::vector<std::string> paths) {
         fs::FsNativeSd fs;
         if (op && *op) {
             for (const auto& p : paths) {
-                fs.DeleteFile(fs::FsPath{p.c_str()});
+                DeleteArchive(fs, p);
             }
             return;
         }
@@ -62,6 +81,8 @@ void AskDelete(std::vector<std::string> paths) {
         log_write("[INBOX] kept %zu bundle(s): 0x%X\n", paths.size(), fs.write_entire_file(KEPT_FILE, kept));
     });
 }
+
+namespace {
 
 // installs the bundles one after another; the first failure stops the run and its bundle stays
 // for the next try. Then it asks whether to delete the installed ones.
@@ -219,27 +240,20 @@ void OfferAtStartup() {
     std::vector<u8> kept_raw;
     fs.read_entire_file(KEPT_FILE, kept_raw);
     const std::string kept(kept_raw.begin(), kept_raw.end());
-    std::vector<std::string> names;
-    for (const auto& e : entries) {
-        if (!IsKept(kept, e.name, e.file_size)) { // kept after an install: not again
-            names.emplace_back(e.name);
-        }
-    }
-    names = sd_bundle::InboxBundles(std::move(names));
-    if (names.empty()) {
-        return;
-    }
-    std::string list;
+    const auto prefix = std::string{sd_bundle::INBOX_DIR} + "/";
     std::vector<std::string> paths;
-    for (const auto& n : names) {
-        list += "\n" + n;
-        paths.push_back(std::string{sd_bundle::INBOX_DIR} + "/" + n);
+    for (const auto& e : entries) {
+        paths.push_back(prefix + e.name);
     }
-    App::Push<ui::OptionBox>("Install the microSD bundles from /_install/?"_i18n + list, "No"_i18n, "Install"_i18n, 1, [paths](auto op) {
-        if (op && *op) {
-            RunBundles(paths);
-        }
+    auto bundles = Split(paths).bundles;
+    std::erase_if(bundles, [&](const std::string& p) { // kept after an install: not again
+        return std::ranges::any_of(entries, [&](const auto& e) {
+            return Name(p) == e.name && IsKept(kept, e.name, e.file_size);
+        });
     });
+    if (!bundles.empty()) {
+        RunBundles(std::move(bundles));
+    }
 }
 
 } // namespace sphaira::sd_inbox

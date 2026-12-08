@@ -87,8 +87,8 @@ bool BackgroundInstaller::OnInstallStart(const char* path, ui::menu::dbi::Transp
             break;
         }
     }
-    // a microSD bundle (sd_bundle.hpp) streams through the same installer.
-    if (sd_bundle::IsBundleName(path) || sd_bundle::IsZipBundleName(path)) valid_ext = true;
+    // an archive (a microSD bundle too) goes through the same installer.
+    if (sd_bundle::IsDropArchive(path)) valid_ext = true;
     if (!valid_ext) return false;
 
     for (;;) {

@@ -1,7 +1,7 @@
 #pragma once
 
 // What the Hub does with files the PC copied to the microSD over MTP: a microSD bundle
-// (sd_bundle_rules.hpp) is installed by itself, any other archive is offered for extraction.
+// (sd_bundle_rules.hpp) or any archive in /_install is unpacked by itself, others are offered.
 // Pure logic, host-tested in tests/test_sd_inbox_plan.cpp; the UI is ui/menus/sd_inbox.cpp.
 
 #include "archive_extract_plan.hpp"
@@ -42,13 +42,8 @@ inline auto Split(const std::vector<std::string>& paths) -> Drops {
     Drops out;
     for (const auto& p : paths) {
         const auto name = std::string{path::ExtractBasename(p)};
-        if (sd_bundle::IsBundleName(name) || sd_bundle::IsZipBundleName(name)) {
-            if (std::ranges::find(out.bundles, p) == out.bundles.end()) {
-                out.bundles.push_back(p);
-            }
-            continue;
-        }
-        if (!IsArchive(name)) {
+        const bool bundle = sd_bundle::IsBundleName(name) || sd_bundle::IsZipBundleName(name);
+        if (!bundle && !IsArchive(name)) {
             continue; // name.r00 and name.7z.002 come with their name.rar / name.7z.001
         }
         std::vector<std::string> siblings;
@@ -59,8 +54,10 @@ inline auto Split(const std::vector<std::string>& paths) -> Drops {
         }
         // name.part2.rar stands for name.part1.rar
         const auto full = std::string{dir_of(p)} + archive::Volumes(name, siblings).front();
-        if (std::ranges::find(out.archives, full) == out.archives.end()) {
-            out.archives.push_back(full);
+        // a bundle, and any archive in the inbox, is unpacked without a question.
+        auto& list = bundle || full.starts_with(std::string{sd_bundle::INBOX_DIR} + "/") ? out.bundles : out.archives;
+        if (std::ranges::find(list, full) == list.end()) {
+            list.push_back(full);
         }
     }
     std::ranges::sort(out.bundles, [](const auto& a, const auto& b) { return path::ExtractBasename(a) < path::ExtractBasename(b); });

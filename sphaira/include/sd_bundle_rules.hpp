@@ -9,6 +9,7 @@
 #include "zip_extract_plan.hpp"
 
 #include <algorithm>
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -38,11 +39,21 @@ inline auto IsZipBundleName(std::string_view name) -> bool {
     return name.size() > ZIP_SUFFIX.size() && name.ends_with(ZIP_SUFFIX);
 }
 
-// the bundles of the inbox in the order they are installed: by name.
-inline auto InboxBundles(std::vector<std::string> names) -> std::vector<std::string> {
-    std::erase_if(names, [](const std::string& n) { return !IsBundleName(n) && !IsZipBundleName(n); });
-    std::sort(names.begin(), names.end());
-    return names;
+inline auto EndsWithAny(std::string_view name, std::initializer_list<std::string_view> suffixes) -> bool {
+    return std::ranges::any_of(suffixes, [name](std::string_view s) {
+        return name.size() > s.size() && std::ranges::equal(name.substr(name.size() - s.size()), s,
+            [](char a, char b) { return (a >= 'A' && a <= 'Z' ? a - 'A' + 'a' : a) == b; });
+    });
+}
+
+// a tar (plain or compressed) is read forward, so it unpacks while it still arrives.
+inline auto IsTarStream(std::string_view name) -> bool {
+    return EndsWithAny(name, {".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2"});
+}
+
+// an archive the install drive takes: a tar streams, the rest is copied to INBOX_DIR first.
+inline auto IsDropArchive(std::string_view name) -> bool {
+    return IsTarStream(name) || EndsWithAny(name, {".zip", ".7z", ".rar"});
 }
 
 inline auto ParseRules(std::string_view text) -> std::vector<Rule> {

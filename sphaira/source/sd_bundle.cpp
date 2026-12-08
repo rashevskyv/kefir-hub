@@ -101,6 +101,7 @@ Result ReadText(struct archive* a, const Stream& s, std::string& text) {
 }
 
 Result OpenTar(struct archive* a, Stream& s) {
+    archive_read_support_filter_all(a);
     archive_read_support_format_tar(a);
     if (archive_read_open(a, &s, nullptr, OnRead, nullptr) != ARCHIVE_OK) {
         log_write("[SDBUNDLE] open: %s\n", archive_error_string(a));
@@ -345,7 +346,7 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size) {
 
 Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path) {
     fs::FsNativeSd fs;
-    if (!IsZipBundleName(path.s)) {
+    if (IsTarStream(path.s)) {
         yati::source::File source{&fs, path};
         R_TRY(source.GetOpenResult());
         s64 size{};
