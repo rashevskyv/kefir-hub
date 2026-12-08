@@ -297,26 +297,6 @@ static void test_explicit_external_source_selection_and_hub_priority() {
     assert(!res5.has_value());
 }
 
-// Regression 5: Backups owned by users absent from console are not silently discarded during restore
-static void test_absent_console_user_backups_preserved_during_restore() {
-    std::vector<std::pair<uint64_t, uint64_t>> console_users{{1, 1}, {2, 2}};
-    std::vector<bool> enabled_users{true, false}; // User 1 enabled, User 2 disabled
-
-    const uint64_t uid_user1[2]{1, 1};
-    const uint64_t uid_user2[2]{2, 2};
-    const uint64_t uid_foreign[2]{999, 888}; // User from another console or deleted profile
-
-    // All Accounts checked -> all backups eligible
-    assert(IsAccountBackupEligibleForRestore(true, uid_user1, console_users, enabled_users));
-    assert(IsAccountBackupEligibleForRestore(true, uid_user2, console_users, enabled_users));
-    assert(IsAccountBackupEligibleForRestore(true, uid_foreign, console_users, enabled_users));
-
-    // Specific accounts selected -> User 1 allowed, User 2 rejected, foreign user PRESERVED
-    assert(IsAccountBackupEligibleForRestore(false, uid_user1, console_users, enabled_users));
-    assert(!IsAccountBackupEligibleForRestore(false, uid_user2, console_users, enabled_users));
-    assert(IsAccountBackupEligibleForRestore(false, uid_foreign, console_users, enabled_users));
-}
-
 // Regression 6: Slot identity compatibility preserves space distinction and supports legacy unknown space
 static void test_slot_identity_compatibility_space_and_legacy() {
     const uint64_t app_id = 0x01006F8002326000ULL;
@@ -459,7 +439,6 @@ int main() {
     test_external_timestamps_do_not_influence_hub_selection_or_skipping();
     test_no_mixed_source_members_enter_hub_restore_bundle();
     test_explicit_external_source_selection_and_hub_priority();
-    test_absent_console_user_backups_preserved_during_restore();
     test_slot_identity_compatibility_space_and_legacy();
     test_bundle_admission_and_destination_evaluation();
     test_admission_followed_by_final_revalidation();

@@ -134,8 +134,12 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
     struct ActionState {
         bool all_accounts{true};
         std::vector<u8> account_enabled{};
-        bool accounts_available{true};
-        std::vector<u8> account_has_backup{};
+        // restore: the accounts the backups come from, and the two choices (empty = all / the backup's own).
+        std::vector<AccountUid> from_uids{};
+        PopupList::Items from_labels{};
+        std::optional<AccountUid> from{};
+        std::optional<AccountUid> to{};
+        SidebarEntryTextBase* from_entry{nullptr};
         std::array<u8, SAVE_TYPE_VALUES.size()> type_available{};
         std::array<u8, SAVE_TYPE_VALUES.size()> type_enabled{};
         std::vector<dump::DumpLocation> locations{};
@@ -157,7 +161,6 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
             state->account_enabled[m_account_index] = true;
         }
     }
-    state->account_has_backup.assign(m_accounts.size(), true);
     for (const auto& s : seeds) {
         if (s.is_backup && s.backup_source != BackupSource::Other) { state->selected_source = s.backup_source; break; }
         for (const auto& c : s.children) {
@@ -281,24 +284,11 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
             }
 
             auto restore_entries = CollectBackupEntriesForRestore(seeds, location, backup_root, state->selected_source);
-            std::vector<std::pair<uint64_t, uint64_t>> console_account_uids;
-            std::vector<bool> console_account_enabled;
-            for (size_t i = 0; i < state->account_enabled.size() && i < m_accounts.size(); i++) {
-                console_account_uids.emplace_back(m_accounts[i].uid.uid[0], m_accounts[i].uid.uid[1]);
-                console_account_enabled.emplace_back(state->account_enabled[i]);
+            if (state->from) {
+                std::erase_if(restore_entries, [&state](const Entry& e) {
+                    return e.save_data_type == FsSaveDataType_Account && std::memcmp(&e.uid, &*state->from, sizeof(AccountUid));
+                });
             }
-
-            std::vector<Entry> filtered_restore_entries;
-            for (auto& e : restore_entries) {
-                if (e.save_data_type == FsSaveDataType_Account) {
-                    const uint64_t b_uid[2]{e.uid.uid[0], e.uid.uid[1]};
-                    if (!bundle::IsAccountBackupEligibleForRestore(state->all_accounts, b_uid, console_account_uids, console_account_enabled)) {
-                        continue;
-                    }
-                }
-                filtered_restore_entries.emplace_back(std::move(e));
-            }
-            restore_entries = std::move(filtered_restore_entries);
 
             if (restore_entries.empty()) {
                 App::Push<OptionBox>("No backups found for selected saves."_i18n, "OK"_i18n);
@@ -306,7 +296,7 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
             }
 
             App::PopToMenu();
-            StartRestore(std::move(restore_entries), location, backup_root, state->selected_source);
+            StartRestore(std::move(restore_entries), location, backup_root, state->selected_source, std::nullopt, state->to);
             return;
         }
 
@@ -358,23 +348,34 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
         }
 
         const auto pool = CollectBackupEntriesForRestore(seeds_in, s->locations[loc_idx], s->location_base_paths[loc_idx], s->selected_source);
-        s->account_has_backup.assign(m_accounts.size(), false);
-        s->accounts_available = false;
+        const auto same = [](const AccountUid& a, const AccountUid& b) { return !std::memcmp(&a, &b, sizeof(AccountUid)); };
+        const auto account_labels = AccountPickerItems(m_accounts);
+        s->from_uids.clear();
+        s->from_labels = {"All Accounts"_i18n};
+        std::string from_value = "All Accounts"_i18n;
         for (const auto& b : pool) {
-            if (b.save_data_type == FsSaveDataType_Account) {
-                s->accounts_available = true;
-                for (size_t a = 0; a < m_accounts.size(); a++) {
-                    if (!std::memcmp(&m_accounts[a].uid, &b.uid, sizeof(AccountUid))) s->account_has_backup[a] = true;
-                }
-            }
-        }
-        for (size_t a = 0; a < m_accounts.size(); a++) {
-            if (!s->account_has_backup[a]) s->account_enabled[a] = false;
-        }
-        if (!s->all_accounts && std::ranges::none_of(s->account_enabled, [](auto v){ return v; })) {
+            if (b.save_data_type != FsSaveDataType_Account) continue;
+            if (std::ranges::any_of(s->from_uids, [&](const auto& u){ return same(u, b.uid); })) continue;
+
+            // a user of this console, else the name stored in the backup (another console), else the id.
+            std::string label = b.backup_owner_name;
             for (size_t a = 0; a < m_accounts.size(); a++) {
-                if (s->account_has_backup[a]) { s->account_enabled[a] = true; break; }
+                if (same(m_accounts[a].uid, b.uid)) label = account_labels[a];
             }
+            if (label.empty()) {
+                char id[17];
+                std::snprintf(id, sizeof(id), "%016lX", b.uid.uid[0]);
+                label = id;
+            }
+            if (s->from && same(*s->from, b.uid)) from_value = label;
+            s->from_uids.emplace_back(b.uid);
+            s->from_labels.emplace_back(std::move(label));
+        }
+        if (s->from && std::ranges::none_of(s->from_uids, [&](const auto& u){ return same(u, *s->from); })) {
+            s->from.reset();
+        }
+        if (s->from_entry) {
+            s->from_entry->SetValue(from_value);
         }
     };
 
@@ -476,15 +477,40 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
                     refresh_location_state(state, seeds, op);
                 });
             });
-
-            refresh_location_state(state, seeds, op);
         }
     }
 
-    const bool show_account_section = (m_accounts.size() > 1) && (op == SaveOp::Restore || state->type_available[SaveTypeIndex(FsSaveDataType_Account)]);
+    if (op == SaveOp::Restore && !m_accounts.empty()) {
+        options->Add<SidebarEntryHeader>("ACCOUNTS"_i18n);
+        state->from_entry = options->Add<SidebarEntryTextBase>("From account"_i18n, "All Accounts"_i18n, [](){},
+            "Whose backup to restore."_i18n);
+        state->from_entry->SetCallback([state]() {
+            App::Push<PopupList>("From account"_i18n, state->from_labels, [state](auto op_index) {
+                if (!op_index || *op_index < 0 || static_cast<size_t>(*op_index) > state->from_uids.size()) return;
+                state->from = *op_index ? std::optional<AccountUid>{state->from_uids[*op_index - 1]} : std::nullopt;
+                state->from_entry->SetValue(state->from_labels[*op_index]);
+            });
+        });
+
+        auto to_labels = AccountPickerItems(m_accounts);
+        to_labels.insert(to_labels.begin(), "Same as backup"_i18n);
+        auto* to_entry = options->Add<SidebarEntryTextBase>("To account"_i18n, "Same as backup"_i18n, [](){},
+            "The user who receives the save. If several backups of one save go to this user, the newest one is restored."_i18n);
+        to_entry->SetCallback([this, state, to_entry, to_labels]() {
+            App::Push<PopupList>("To account"_i18n, to_labels, [this, state, to_entry, to_labels](auto op_index) {
+                if (!op_index || *op_index < 0 || static_cast<size_t>(*op_index) > m_accounts.size()) return;
+                state->to = *op_index ? std::optional<AccountUid>{m_accounts[*op_index - 1].uid} : std::nullopt;
+                to_entry->SetValue(to_labels[*op_index]);
+            });
+        });
+
+        refresh_location_state(state, seeds, op);
+    }
+
+    const bool show_account_section = op != SaveOp::Restore && m_accounts.size() > 1 && state->type_available[SaveTypeIndex(FsSaveDataType_Account)];
     if (show_account_section) {
         options->Add<SidebarEntryHeader>("ACCOUNTS"_i18n);
-        auto* all_acc = options->Add<SidebarEntryCheckbox>(
+        options->Add<SidebarEntryCheckbox>(
             "All Accounts"_i18n,
             [state](){ return state->all_accounts; },
             [state](bool enabled) {
@@ -493,10 +519,6 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
                     state->account_enabled[0] = true;
                 }
             }, "Include saves from all user accounts."_i18n);
-
-        if (op == SaveOp::Restore) {
-            all_acc->Depends([state](){ return state->accounts_available; }, "No backups found in this location."_i18n);
-        }
 
         const auto account_labels = AccountPickerItems(m_accounts);
         for (size_t i = 0; i < m_accounts.size(); i++) {
@@ -512,29 +534,12 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
                     }
                 }, "Include saves from this user account."_i18n);
 
-            if (op == SaveOp::Restore) {
-                entry->Depends(
-                    [state, i]() {
-                        if (!state->accounts_available || state->all_accounts) return false;
-                        return (i < state->account_has_backup.size()) && state->account_has_backup[i];
-                    },
-                    state->all_accounts ? "All Accounts is enabled."_i18n : "No backups found in this location."_i18n,
-                    [state, i]() {
-                        if (state->all_accounts && state->accounts_available) {
-                            state->all_accounts = false;
-                            if (i < state->account_has_backup.size() && state->account_has_backup[i]) {
-                                state->account_enabled[i] = true;
-                            }
-                        }
-                    });
-            } else {
-                entry->Depends([state](){ return !state->all_accounts; }, "All Accounts is enabled."_i18n, [state, i]() {
-                    if (i < state->account_enabled.size()) {
-                        state->all_accounts = false;
-                        state->account_enabled[i] = true;
-                    }
-                });
-            }
+            entry->Depends([state](){ return !state->all_accounts; }, "All Accounts is enabled."_i18n, [state, i]() {
+                if (i < state->account_enabled.size()) {
+                    state->all_accounts = false;
+                    state->account_enabled[i] = true;
+                }
+            });
         }
     }
 

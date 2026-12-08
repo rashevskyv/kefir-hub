@@ -299,32 +299,6 @@ inline std::optional<BackupSourceId> ResolveRestoreSource(
     return std::nullopt;
 }
 
-// 9. Restore account eligibility:
-// Filters account archives without silently discarding backups owned by users absent from console.
-inline bool IsAccountBackupEligibleForRestore(
-    bool all_accounts,
-    const uint64_t backup_uid[2],
-    const std::vector<std::pair<uint64_t, uint64_t>>& console_account_uids,
-    const std::vector<bool>& console_account_enabled)
-{
-    if (all_accounts) {
-        return true;
-    }
-    bool matches_console_user = false;
-    for (size_t i = 0; i < console_account_uids.size(); i++) {
-        if (backup_uid[0] == console_account_uids[i].first &&
-            backup_uid[1] == console_account_uids[i].second) {
-            matches_console_user = true;
-            if (i < console_account_enabled.size() && console_account_enabled[i]) {
-                return true;
-            }
-            break;
-        }
-    }
-    // Users absent from the console are NOT silently discarded:
-    return !matches_console_user;
-}
-
 // 10. Slot identity compatibility:
 // Checks slot match preserving save space while supporting legacy unknown space (sp:?).
 inline bool AreBackupSlotIdentitiesCompatible(

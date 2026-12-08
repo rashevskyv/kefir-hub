@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.553 — Restore Options: From account and To account
+- Restore Options has two rows instead of the account boxes. A backup of user B can go to user A. Backup Options is unchanged.
+- host tests: not run | nro: not built | switch: pending
+
 ## v0.14.552 — save backup moves the deep folders back before it closes the save
 No commit and an explicit move back; restore also recreates an emptied parent folder.
 host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending

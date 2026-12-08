@@ -280,7 +280,7 @@ private:
     void ConfirmBatchRestore(const std::vector<Entry>& seeds, std::function<void(bool copy)> scan);
     // entry point from "Start Restore": handles the optional remote pre-sync,
     // and shows the backup picker for a single selected save.
-    void StartRestore(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::optional<BackupSource> source_filter = std::nullopt, std::optional<bool> copy = std::nullopt);
+    void StartRestore(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::optional<BackupSource> source_filter = std::nullopt, std::optional<bool> copy = std::nullopt, std::optional<AccountUid> dest = std::nullopt);
     // collect (off the UI thread, via ProgressBox) + show the picker for one
     // save, then restore the chosen archive. remote_names are archive file
     // names just downloaded from WebDAV (flagged with a cloud marker); empty
@@ -301,7 +301,7 @@ private:
     void RestoreSingleBackupGroup(Entry group, const AccountUid* explicit_dest_uid = nullptr, bool force_user_picker = false);
     void RestoreSingleBackupGroup(Entry group, const AccountUid* explicit_dest_uid, bool force_user_picker, const dump::DumpLocation& location, const fs::FsPath& backup_root, bool return_to_actions = false);
     void RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker = false, bool return_to_actions = false, std::optional<bool> copy = std::nullopt);
-    void RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker, const dump::DumpLocation& location, const fs::FsPath& backup_root, bool return_to_actions = false, std::optional<bool> copy = std::nullopt);
+    void RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker, const dump::DumpLocation& location, const fs::FsPath& backup_root, bool return_to_actions = false, std::optional<bool> copy = std::nullopt, std::optional<AccountUid> dest = std::nullopt);
     void PromptBatchRestoreTargets(std::shared_ptr<std::vector<Entry>> seeds, size_t step, std::shared_ptr<std::vector<AccountProfileBase>> accounts, std::shared_ptr<std::vector<Entry>> resolved_targets, std::shared_ptr<std::set<std::string>> seen_target_keys, const dump::DumpLocation& location, const fs::FsPath& backup_root, bool return_to_actions = false, std::shared_ptr<std::optional<AccountUid>> shared_uid = nullptr, bool auto_match = true, std::optional<bool> copy = std::nullopt);
     void DeleteBackupGroups(const std::vector<Entry>& groups);
     void PromptSaveTypeOptions(SaveOp op);

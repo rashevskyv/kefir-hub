@@ -136,18 +136,18 @@ auto Menu::MakeBackupGroupFromLiveEntry(const Entry& live, const fs::FsPath& bac
     return MakeBackupGroupFromLiveEntry(live, MakeSdCardDumpLocation(), backup_root, source_filter);
 }
 
-void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::optional<BackupSource> source_filter, std::optional<bool> copy) {
+void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::optional<BackupSource> source_filter, std::optional<bool> copy, std::optional<AccountUid> dest) {
     entries = ExpandGameGroups(entries);
     if (entries.empty()) return;
     if (entries.size() > 1 && !copy) {
-        ConfirmBatchRestore(entries, [this, entries, location, backup_root, source_filter](bool answer) {
-            StartRestore(entries, location, backup_root, source_filter, answer);
+        ConfirmBatchRestore(entries, [this, entries, location, backup_root, source_filter, dest](bool answer) {
+            StartRestore(entries, location, backup_root, source_filter, answer, dest);
         });
         return;
     }
 
     if (m_category == Category::Backups || entries.front().is_backup) {
-        RestoreBackupGroups(std::move(entries), false, location, backup_root, false, copy);
+        RestoreBackupGroups(std::move(entries), false, location, backup_root, false, copy, dest);
         return;
     }
 
@@ -155,7 +155,7 @@ void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& lo
         const auto webdav_locations = GetWebdavLocations();
         if (!webdav_locations.empty()) {
             Entry e = entries.front();
-            const auto run = [this, e, location, backup_root, source_filter](const location::Entry& loc) {
+            const auto run = [this, e, location, backup_root, source_filter, dest](const location::Entry& loc) {
                 auto downloaded = std::make_shared<std::vector<std::string>>();
                 m_backup_cache_valid = false; // this writes backups
                 App::Push<ProgressBox>(0, "Syncing saves..."_i18n, "",
@@ -163,12 +163,12 @@ void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& lo
                         pbox->SetHideSpeed(true);
                         return DownloadRemoteBackupsForEntry(pbox, loc, location, e, backup_root, downloaded.get());
                     },
-                    [this, e, location, backup_root, source_filter](Result rc) mutable {
+                    [this, e, location, backup_root, source_filter, dest](Result rc) mutable {
                         if (R_FAILED(rc)) {
                             App::PushErrorBox(rc, "Sync failed!"_i18n);
                         }
                         auto group = MakeBackupGroupFromLiveEntry(e, location, backup_root, source_filter);
-                        RestoreBackupGroups({std::move(group)}, false, location, backup_root);
+                        RestoreBackupGroups({std::move(group)}, false, location, backup_root, false, std::nullopt, dest);
                     });
             };
 
@@ -196,7 +196,7 @@ void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& lo
             groups.emplace_back(MakeBackupGroupFromLiveEntry(e, location, backup_root, source_filter));
         }
     }
-    RestoreBackupGroups(std::move(groups), false, location, backup_root, false, copy);
+    RestoreBackupGroups(std::move(groups), false, location, backup_root, false, copy, dest);
 }
 
 void Menu::ShowRestorePickerPopup(Entry e, const Entry& group, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::vector<std::string> remote_names, std::vector<BackupCandidate> candidates) {
@@ -497,7 +497,7 @@ void Menu::RestoreSingleBackupGroup(Entry group, const AccountUid* explicit_dest
     RestoreSingleBackupGroup(std::move(group), explicit_dest_uid, force_user_picker, MakeSdCardDumpLocation(), DEFAULT_BACKUP_ROOT);
 }
 
-void Menu::RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker, const dump::DumpLocation& location, const fs::FsPath& backup_root, bool return_to_actions, std::optional<bool> copy) {
+void Menu::RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker, const dump::DumpLocation& location, const fs::FsPath& backup_root, bool return_to_actions, std::optional<bool> copy, std::optional<AccountUid> dest) {
     groups = ExpandGameGroups(groups);
     if (groups.empty()) return;
 
@@ -525,7 +525,7 @@ void Menu::RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker
     }
 
     if (groups.size() == 1 && !copy) { // answered already: the batch path keeps the answer
-        RestoreSingleBackupGroup(std::move(groups.front()), nullptr, force_user_picker, location, backup_root, return_to_actions);
+        RestoreSingleBackupGroup(std::move(groups.front()), dest ? &*dest : nullptr, force_user_picker, location, backup_root, return_to_actions);
         return;
     }
 
@@ -536,14 +536,15 @@ void Menu::RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker
             account_slots.emplace_back(std::to_string(g.application_id) + ':' + std::to_string(g.save_data_index) + ':' + std::to_string(g.save_data_rank));
         }
     }
-    auto shared_uid = CanShareAccount(account_slots) ? std::make_shared<std::optional<AccountUid>>() : nullptr;
+    // a chosen target account answers for every save; same-slot backups then keep the newest one.
+    auto shared_uid = (dest || CanShareAccount(account_slots)) ? std::make_shared<std::optional<AccountUid>>(dest) : nullptr;
 
     const auto accounts = App::GetAccountList();
     auto resolved_targets = std::make_shared<std::vector<Entry>>(groups.size());
     auto seen_target_keys = std::make_shared<std::set<std::string>>();
     PromptBatchRestoreTargets(std::make_shared<std::vector<Entry>>(std::move(groups)), 0,
         std::make_shared<std::vector<AccountProfileBase>>(accounts), resolved_targets, seen_target_keys,
-        location, backup_root, return_to_actions, shared_uid, !force_user_picker, copy);
+        location, backup_root, return_to_actions, shared_uid, !force_user_picker && !dest, copy);
 }
 
 void Menu::RestoreBackupGroups(std::vector<Entry> groups, bool force_user_picker, bool return_to_actions, std::optional<bool> copy) {
