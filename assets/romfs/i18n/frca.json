@@ -1749,7 +1749,6 @@
   "Open the selected file in text editor mode.": "Ouvrir le fichier sélectionné dans le mode éditeur de texte.",
   "File is read-only": "Le fichier est en lecture seule",
   "Path too long for temporary save files": "Chemin trop long pour les fichiers de sauvegarde temporaires",
-  "Not copied, the path is too long:": "Non copié, le chemin est trop long :",
   "File is too large to edit": "Fichier trop volumineux pour être modifié",
   "Read-only": "Lecture seule",
   "Failed to create backup file": "Échec de la création du fichier de sauvegarde",

@@ -20,6 +20,8 @@
 #include "ui/menus/save/save_slot_backend.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include "path_util.hpp"
+#include "ui/menus/save/save_long_paths_fs.hpp"
+#include <optional>
 #include <utility>
 #include <cstring>
 #include <algorithm>
@@ -364,18 +366,25 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
     haze::ReleaseSaveMounts();
 
     // try and open the save file system
-    fs::FsNativeSave save_fs{(FsSaveDataType)e.save_data_type, save_data_space_id, &attr, true};
-    R_TRY(save_fs.GetFsOpenResult());
+    std::optional<fs::FsNativeSave> save;
+    save.emplace((FsSaveDataType)e.save_data_type, save_data_space_id, &attr, true);
+    R_TRY(save->GetFsOpenResult());
 
     // get a list of collections.
     filebrowser::FsDirCollections collections;
-    u32 skipped{};
-    // is_auto also covers the copy made before a delete: that one must be complete or fail.
-    R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", collections, false, is_auto ? nullptr : &skipped));
-    // the system cannot open these, so the game cannot either: copy the rest and say so.
-    if (skipped) {
-        App::Notify("Not copied, the path is too long:"_i18n + " " + std::to_string(skipped));
+    const auto walk_rc = filebrowser::FsView::get_collections(&*save, "/", "", collections);
+    if (walk_rc == FsError_TooLongPath) {
+        // shorten the tree in a writable mount that is never committed: the zip gets
+        // everything plus the map, the save on the console stays as it was.
+        save.emplace((FsSaveDataType)e.save_data_type, save_data_space_id, &attr, false);
+        R_TRY(save->GetFsOpenResult());
+        R_TRY(FlattenLongPaths(&*save));
+        collections.clear();
+        R_TRY(filebrowser::FsView::get_collections(&*save, "/", "", collections));
+    } else {
+        R_TRY(walk_rc);
     }
+    auto& save_fs = *save;
 
     // the save file may be empty, this isn't an error, but we exit early: a
     // metadata-only archive is hidden by the backup library and refused on restore.

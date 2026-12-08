@@ -1748,7 +1748,6 @@
   "Open the selected file in text editor mode.": "選択したファイルをテキストエディターモードで開きます。",
   "File is read-only": "ファイルは読み取り専用です",
   "Path too long for temporary save files": "一時保存ファイルのパスが長すぎます",
-  "Not copied, the path is too long:": "パスが長すぎるためコピーされませんでした：",
   "File is too large to edit": "ファイルが大きすぎて編集できません",
   "Read-only": "読み取り専用",
   "Failed to create backup file": "バックアップファイルの作成に失敗しました",

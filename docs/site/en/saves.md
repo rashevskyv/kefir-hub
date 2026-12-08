@@ -308,5 +308,6 @@ Only the backup library on the microSD card is synced: `/dumps` and `/switch/DBI
 
 <!-- draft
 Troubleshooting. A save can hold folders with a path longer than 768 characters.
-The system cannot open them. Backup copies the rest and shows [[Not copied, the path is too long:]] with the count.
+Backup stores all of them: the deep folders go to .khub_long in the ZIP, with map.json. Restore puts them back.
+Another tool restores them as the .khub_long folder.
 -->

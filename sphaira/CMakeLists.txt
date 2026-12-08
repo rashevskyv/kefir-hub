@@ -144,6 +144,7 @@ add_executable(sphaira
     source/ui/menus/save/save_game_group.cpp
     source/ui/menus/save/save_backup_pub.cpp
     source/ui/menus/save/save_backup_writer.cpp
+    source/ui/menus/save/save_long_paths.cpp
     source/ui/menus/save/save_deletion.cpp
     source/ui/menus/save/save_auto_backup.cpp
     source/ui/menus/save/save_folder_restore.cpp

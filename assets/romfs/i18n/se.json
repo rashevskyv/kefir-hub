@@ -1748,7 +1748,6 @@
   "Open the selected file in text editor mode.": "Öppna den markerade filen i textredigerarläge.",
   "File is read-only": "Filen är skrivskyddad",
   "Path too long for temporary save files": "Sökvägen är för lång för tillfälliga sparfiler",
-  "Not copied, the path is too long:": "Inte kopierat, sökvägen är för lång:",
   "File is too large to edit": "Filen är för stor för att redigera",
   "Read-only": "Endast läsning",
   "Failed to create backup file": "Misslyckades med att skapa säkerhetskopia",

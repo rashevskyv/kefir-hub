@@ -2003,7 +2003,6 @@
   "File is read-only": "Fail on kirjutuskaitstud",
   "File is too large to edit": "Fail on muutmiseks liiga suur",
   "Path too long for temporary save files": "Ajutiste salvestusfailide jaoks on tee liiga pikk",
-  "Not copied, the path is too long:": "Ei kopeeritud, tee on liiga pikk:",
   "Failed to write temporary file": "Ajutise faili kirjutamine ebaõnnestus",
   "Automatically download and install updates in the background.": "Laadi värskendused automaatselt alla ja installi need taustal.",
   " (restart to apply)": " (rakendamiseks taaskäivitage)",

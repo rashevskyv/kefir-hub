@@ -1880,7 +1880,6 @@
   "File is read-only": "File bersifat hanya-baca",
   "File is too large to edit": "File terlalu besar untuk diedit",
   "Path too long for temporary save files": "Jalur terlalu panjang untuk file simpanan sementara",
-  "Not copied, the path is too long:": "Tidak disalin, jalur terlalu panjang:",
   "Failed to write temporary file": "Gagal menulis file sementara",
   "Cancel installation queue?": "Batalkan antrean instalasi?",
   "Add to Homebrew Search Paths": "Tambahkan ke Jalur Pencarian Homebrew",

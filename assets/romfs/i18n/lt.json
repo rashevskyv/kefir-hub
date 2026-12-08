@@ -2053,7 +2053,6 @@
   "File is read-only": "Failas yra tik skaitymui",
   "File is too large to edit": "Failas per didelis redaguoti",
   "Path too long for temporary save files": "Kelias per ilgas laikiniesiems išsaugojimo failams",
-  "Not copied, the path is too long:": "Nenukopijuota, kelias per ilgas:",
   "Failed to write temporary file": "Nepavyko įrašyti laikinojo failo",
   "Failed to encode icon": "Nepavyko užkoduoti piktogramos",
   "Failed to resize icon": "Nepavyko pakeisti piktogramos dydžio",

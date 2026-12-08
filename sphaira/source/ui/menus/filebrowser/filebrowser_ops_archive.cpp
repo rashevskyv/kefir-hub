@@ -478,20 +478,16 @@ auto FsView::get_collection(fs::Fs* fs, const fs::FsPath& path, const fs::FsPath
     R_SUCCEED();
 }
 
-auto FsView::get_collections(fs::Fs* fs, const fs::FsPath& path, const fs::FsPath& parent_name, FsDirCollections& out, bool inc_size, u32* skipped) -> Result {
+auto FsView::get_collections(fs::Fs* fs, const fs::FsPath& path, const fs::FsPath& parent_name, FsDirCollections& out, bool inc_size) -> Result {
     // get a list of all the files / dirs
     FsDirCollection collection;
     R_TRY(get_collection(fs, path, parent_name, collection, true, true, inc_size));
 
-    const auto too_long = [&path](const FsDirectoryEntry& e) {
-        return !path::JoinFits(path.s, e.name, sizeof(fs::FsPath));
+    // a cut-off join names a missing entry; say what is wrong instead.
+    const auto fits = [&path](const FsDirectoryEntry& e) {
+        return path::JoinFits(path.s, e.name, sizeof(fs::FsPath) - 1);
     };
-    const auto dropped = std::erase_if(collection.files, too_long) + std::erase_if(collection.dirs, too_long);
-    if (dropped) {
-        log_write("[FS] %zu entries with a too long path in: %s\n", dropped, path.s);
-        R_UNLESS(skipped, FsError_TooLongPath);
-        *skipped += dropped;
-    }
+    R_UNLESS(std::ranges::all_of(collection.files, fits) && std::ranges::all_of(collection.dirs, fits), FsError_TooLongPath);
 
     log_write("got collection: %s parent_name: %s files: %zu dirs: %zu\n", path.s, parent_name.s, collection.files.size(), collection.dirs.size());
     out.emplace_back(collection);
@@ -501,7 +497,7 @@ auto FsView::get_collections(fs::Fs* fs, const fs::FsPath& path, const fs::FsPat
         const auto new_path = std::make_unique<fs::FsPath>(FsView::GetNewPath(path, p.name));
         const auto new_parent_name = std::make_unique<fs::FsPath>(FsView::GetNewPath(parent_name, p.name));
         log_write("trying to get nested collection: %s parent_name: %s\n", new_path->s, new_parent_name->s);
-        R_TRY(get_collections(fs, *new_path, *new_parent_name, out, inc_size, skipped));
+        R_TRY(get_collections(fs, *new_path, *new_parent_name, out, inc_size));
     }
 
     R_SUCCEED();

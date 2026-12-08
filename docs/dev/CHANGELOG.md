@@ -3,8 +3,8 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## v0.14.551 — save backup skips too long paths; Switch 2 header shows kaiHEN
-A save with a folder tree deeper than 768 characters failed with 0x202; the rest is now copied and the skipped count is shown. Automatic and pre-delete copies still fail on such a save. Header: kaiHEN build instead of "AMS 0.0.0".
-host tests: 2 old failures only | nro: not built | switch: pending (SmileBASIC 4 backup, header)
+A save with a folder tree deeper than 768 characters failed with 0x202; the backup now holds all of it (deep folders in /.khub_long with map.json, source save not committed) and restore puts them back. Header: kaiHEN build instead of "AMS 0.0.0".
+host tests: 2 old failures only | nro: built (Switch, Switch 2) | switch: pending (SmileBASIC 4 backup and restore, header)
 
 ## v0.14.550 — a mod can add its own folder sync
 A JSON file in /config/kefir/folder_sync.d/ (one entry or an array) is moved into the list when the Apps tab loads.

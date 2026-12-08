@@ -1983,7 +1983,6 @@
   "File is read-only": "File is read-only",
   "File is too large to edit": "File is too large to edit",
   "Path too long for temporary save files": "Path too long for temporary save files",
-  "Not copied, the path is too long:": "Not copied, the path is too long:",
   "Failed to write temporary file": "Failed to write temporary file",
   "Failed to create backup file": "Failed to create backup file",
   "Failed to update original file": "Failed to update original file",

@@ -68,9 +68,8 @@ struct FsView final : Widget {
 
     static Result DeleteAllCollections(ProgressBox* pbox, fs::Fs* fs, const FsDirCollections& collections, u32 mode = FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles);
     static auto get_collection(fs::Fs* fs, const fs::FsPath& path, const fs::FsPath& parent_name, FsDirCollection& out, bool inc_file, bool inc_dir, bool inc_size) -> Result;
-    // An entry whose full path does not fit in FsPath cannot be opened. With `skipped` it is
-    // left out and counted; without it the walk fails with FsError_TooLongPath.
-    static auto get_collections(fs::Fs* fs, const fs::FsPath& path, const fs::FsPath& parent_name, FsDirCollections& out, bool inc_size = false, u32* skipped = nullptr) -> Result;
+    // Fails with FsError_TooLongPath when an entry's full path does not fit in FsPath.
+    static auto get_collections(fs::Fs* fs, const fs::FsPath& path, const fs::FsPath& parent_name, FsDirCollections& out, bool inc_size = false) -> Result;
 
 private:
     void SetIndex(s64 index);

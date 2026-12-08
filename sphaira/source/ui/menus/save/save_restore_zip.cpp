@@ -13,6 +13,7 @@
 #include "ui/menus/save/save_locations.hpp"
 #include "ui/menus/save/save_slot_backend.hpp"
 #include "ui/menus/filebrowser.hpp"
+#include "ui/menus/save/save_long_paths_fs.hpp"
 #include <utility>
 #include <cstring>
 #include <algorithm>
@@ -203,6 +204,10 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         R_TRY(save_fs.GetFsOpenResult());
 
         filebrowser::FsDirCollections collections;
+        // a live tree too deep to walk; nothing is committed until the save is cleared.
+        if (!was_newly_created) {
+            R_TRY(FlattenLongPaths(&save_fs));
+        }
         if (target_entry.save_data_id != 0 && !was_newly_created) {
             filebrowser::FsDirCollections live_collections;
             R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", live_collections, true));
@@ -488,6 +493,17 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
             R_TRY(thread::VerifyArchiveAgainstNative(pbox, zfile, &ro_save_fs, "/", source_inventory, source_filter, true, allow_empty));
         } else {
             R_TRY(thread::VerifyArchiveAgainstNative(pbox, zfile, &ro_save_fs, "/", source_inventory, source_filter, true));
+        }
+    }
+
+    // the backup of a too deep tree carries it in short pieces: put them back.
+    {
+        fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
+        R_TRY(save_fs.GetFsOpenResult());
+        bool changed{};
+        R_TRY(RelinkLongPaths(&save_fs, &changed));
+        if (changed) {
+            R_TRY(save_fs.Commit());
         }
     }
 

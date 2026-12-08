@@ -1930,7 +1930,6 @@
   "File is read-only": "Plik jest tylko do odczytu",
   "File is too large to edit": "Plik jest za duży do edycji",
   "Path too long for temporary save files": "Ścieżka jest za długa dla tymczasowych plików zapisu",
-  "Not copied, the path is too long:": "Nie skopiowano, ścieżka jest za długa:",
   "Failed to write temporary file": "Nie udało się zapisać pliku tymczasowego",
   "Stop sharing the mounted folder over MTP, FTP and HTTP.": "Zatrzymaj udostępnianie zamontowanego folderu przez MTP, FTP i HTTP.",
   "Storage": "Pamięć",

@@ -1802,7 +1802,6 @@
   "Open the selected file in text editor mode.": "在文字編輯器模式下開啟選中檔案。",
   "File is read-only": "檔案為只讀",
   "Path too long for temporary save files": "臨時儲存檔案的路徑過長",
-  "Not copied, the path is too long:": "未複製，路徑過長：",
   "File is too large to edit": "檔案過大，無法編輯",
   "Read-only": "只讀",
   "Failed to create backup file": "建立備份檔案失敗",

@@ -1748,7 +1748,6 @@
   "Open the selected file in text editor mode.": "Mở tệp đã chọn trong chế độ trình chỉnh sửa văn bản.",
   "File is read-only": "Tập tin chỉ có quyền đọc",
   "Path too long for temporary save files": "Đường dẫn quá dài cho các tệp lưu tạm thời",
-  "Not copied, the path is too long:": "Chưa sao chép, đường dẫn quá dài:",
   "File is too large to edit": "Tệp quá lớn để chỉnh sửa",
   "Read-only": "Chỉ đọc",
   "Failed to create backup file": "Tạo tệp sao lưu thất bại",
