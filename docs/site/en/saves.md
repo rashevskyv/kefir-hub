@@ -104,8 +104,7 @@ To make Kefir Hub look in another folder too:
     Close the game before restoring. A restore is refused while MTP (USB file transfer to a PC) is running; turn MTP off first.
 
 1. On [[Installed Games]] (or [[Deleted Games]]), focus the game and press **A** → [[Restore]]. (Or **+** → [[Restore]].)
-<!-- draft v0.14.553: [[Restore Options]] > [[ACCOUNTS]] has two rows, not check boxes. [[From account]]: [[All Accounts]] or one user who has a backup (also a user of another console). [[To account]]: [[Same as backup]] (default) or a user of this console. Several backups of one save for one user: the newest is restored. -->
-<!-- draft v0.14.553: [[Restore Options]] > [[ACCOUNTS]] has two rows, not check boxes. [[From account]]: [[All Accounts]] or one user who has a backup (also a user of another console). [[To account]]: [[Same as backup]] (default) or a user of this console. Several backups of one save for one user: the newest is restored. -->
+<!-- draft v0.14.553: [[Restore Options]] > [[ACCOUNTS]] has two rows, not check boxes. [[From account]]: [[All Accounts]] or one user who has a backup (also a user of another console). [[TO ACCOUNT]]: check boxes. [[Same as backup]] (default) or one or more users of this console; each ticked user receives the save. Several backups of one save for one user: the newest is restored. -->
 2. [[Restore Options]] opens. Set [[Location]] to the folder containing the backups. The default location also searches the configured backup library. Changing location updates the available sources and account options.
 
     Check [[Backup Source]]. Kefir Hub is selected when its backups are available. To use another app's backups, select that source. A source already selected on the [[Backups]] tab stays selected. Choose [[Start Restore]].

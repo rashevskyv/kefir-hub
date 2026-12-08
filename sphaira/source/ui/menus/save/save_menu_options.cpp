@@ -138,7 +138,7 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
         std::vector<AccountUid> from_uids{};
         PopupList::Items from_labels{};
         std::optional<AccountUid> from{};
-        std::optional<AccountUid> to{};
+        std::vector<u8> to{}; // parallel to m_accounts
         SidebarEntryTextBase* from_entry{nullptr};
         std::array<u8, SAVE_TYPE_VALUES.size()> type_available{};
         std::array<u8, SAVE_TYPE_VALUES.size()> type_enabled{};
@@ -296,7 +296,11 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
             }
 
             App::PopToMenu();
-            StartRestore(std::move(restore_entries), location, backup_root, state->selected_source, std::nullopt, state->to);
+            std::vector<AccountUid> targets;
+            for (size_t i = 0; i < state->to.size() && i < m_accounts.size(); i++) {
+                if (state->to[i]) targets.emplace_back(m_accounts[i].uid);
+            }
+            StartRestore(std::move(restore_entries), location, backup_root, state->selected_source, std::nullopt, targets);
             return;
         }
 
@@ -492,17 +496,20 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
             });
         });
 
-        auto to_labels = AccountPickerItems(m_accounts);
-        to_labels.insert(to_labels.begin(), "Same as backup"_i18n);
-        auto* to_entry = options->Add<SidebarEntryTextBase>("To account"_i18n, "Same as backup"_i18n, [](){},
-            "The user who receives the save. If several backups of one save go to this user, the newest one is restored."_i18n);
-        to_entry->SetCallback([this, state, to_entry, to_labels]() {
-            App::Push<PopupList>("To account"_i18n, to_labels, [this, state, to_entry, to_labels](auto op_index) {
-                if (!op_index || *op_index < 0 || static_cast<size_t>(*op_index) > m_accounts.size()) return;
-                state->to = *op_index ? std::optional<AccountUid>{m_accounts[*op_index - 1].uid} : std::nullopt;
-                to_entry->SetValue(to_labels[*op_index]);
-            });
-        });
+        // no account ticked = every save goes back to the user of its backup.
+        options->Add<SidebarEntryHeader>("TO ACCOUNT"_i18n);
+        state->to.assign(m_accounts.size(), false);
+        options->Add<SidebarEntryCheckbox>("Same as backup"_i18n,
+            [state](){ return std::ranges::none_of(state->to, [](auto v){ return v; }); },
+            [state](bool) { state->to.assign(state->to.size(), false); },
+            "Each save goes to the user of its backup."_i18n);
+        const auto to_labels = AccountPickerItems(m_accounts);
+        for (size_t i = 0; i < m_accounts.size(); i++) {
+            options->Add<SidebarEntryCheckbox>(std::string{"    "} + to_labels[i],
+                [state, i](){ return !!state->to[i]; },
+                [state, i](bool enabled) { state->to[i] = enabled; },
+                "This user receives the save. You can tick several users."_i18n);
+        }
 
         refresh_location_state(state, seeds, op);
     }
