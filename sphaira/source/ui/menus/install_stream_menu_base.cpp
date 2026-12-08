@@ -10,6 +10,7 @@
 #include "ui/menus/dbi_menu.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/dbi/install_queue_state.hpp"
+#include "sd_bundle_rules.hpp"
 #include "evman.hpp"
 #include <cstdio>
 #include <cstring>
@@ -86,6 +87,8 @@ bool BackgroundInstaller::OnInstallStart(const char* path, ui::menu::dbi::Transp
             break;
         }
     }
+    // a microSD bundle (sd_bundle.hpp) streams through the same installer.
+    if (sd_bundle::IsBundleName(path) || sd_bundle::IsZipBundleName(path)) valid_ext = true;
     if (!valid_ext) return false;
 
     for (;;) {

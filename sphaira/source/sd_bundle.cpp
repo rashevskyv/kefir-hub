@@ -77,7 +77,8 @@ Result WriteMember(ui::InstallProgress* p, struct archive* a, fs::Fs* fs, const 
         }
         R_TRY(out.Write(offset, block, size, FsWriteOption_None));
         written += size;
-        p->UpdateInstallTransfer(s.off, s.size);
+        // an unknown length (STREAM_SIZE_UNKNOWN) shows the sliding bar, not a bogus percentage.
+        p->UpdateInstallTransfer(s.off, s.size == STREAM_SIZE_UNKNOWN ? 0 : s.size);
         p->UpdateInstallReadWrite(s.off, written);
     }
 }

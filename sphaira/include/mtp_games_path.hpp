@@ -8,6 +8,8 @@
 #include <string_view>
 #include <vector>
 
+#include "sd_bundle_rules.hpp"
+
 namespace sphaira::mtp {
 
 enum class PathKind {
@@ -299,6 +301,10 @@ inline ParsedPath ParseGamesPath(std::string_view path, GamesLayout layout = Gam
 inline constexpr const char* INSTALL_EXT[] = { ".nsp", ".xci", ".nsz", ".xcz" };
 
 inline auto IsInstallName(std::string_view name) -> bool {
+    // a microSD bundle streams to the installer too (sd_bundle_rules.hpp).
+    if (sd_bundle::IsBundleName(name) || sd_bundle::IsZipBundleName(name)) {
+        return true;
+    }
     const auto dot = name.rfind('.');
     if (dot == std::string_view::npos) {
         return false;

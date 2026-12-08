@@ -370,6 +370,10 @@ static int test_install_drop() {
     // a single file at the drive root keeps the old rule.
     CHECK(ClassifyInstallDrop("/Game.xci", mods).kind == DropKind::Install);
     CHECK(ClassifyInstallDrop("/notes.txt", mods).kind == DropKind::Reject);
+    // a microSD bundle (tar or zip) streams to the installer; another .tar does not.
+    CHECK(ClassifyInstallDrop("/Zelda - Pack.kefir-sd.tar", mods).kind == DropKind::Install);
+    CHECK(ClassifyInstallDrop("/Zelda - Pack.kefir-sd.zip", mods).kind == DropKind::Install);
+    CHECK(ClassifyInstallDrop("/backup.tar", mods).kind == DropKind::Reject);
 
     // folders: the game's mods folder itself maps to its SD folder, the others are virtual.
     CHECK(ModsDropSdPath("/Злиті/Моди/Zelda [0100F2C0115B6000]", mods) == std::string("/atmosphere/contents/0100F2C0115B6000"));
