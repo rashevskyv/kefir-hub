@@ -8,6 +8,9 @@ namespace sphaira::idle_saver {
 // Returns true while the saver owns the input: the caller must not update the widgets.
 auto Update(const Controller* controller, const TouchInfo* touch, bool can_start) -> bool;
 
+// seconds since the last press, stick move or touch (tracked in Update, even while a dialog is open).
+auto SecondsSinceInput() -> double;
+
 // last thing drawn before the notifications; paints nothing unless the saver owns the screen.
 void Draw(NVGcontext* vg, Theme* theme);
 

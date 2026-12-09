@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "app_idle_saver.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
 #include "haze_helper.hpp"
@@ -36,6 +37,15 @@ namespace {
 // leaving PC Install (USB); the backend then drops its marker again. Until the cable is unplugged
 // that marker is removed without a question and the plug-in probe is not run again.
 std::atomic<bool> g_pc_install_asked{false};
+
+// The PC Install question never opens while the user is working on the console: it waits until
+// no button, stick or touch was used for this long.
+constexpr double PC_POPUP_IDLE_SECONDS = 7.0;
+std::atomic<bool> g_pc_offer_pending{false}; // a marker came while the user was busy: ask later
+
+bool UserIdleForPopup() {
+    return idle_saver::SecondsSinceInput() >= PC_POPUP_IDLE_SECONDS;
+}
 
 // a plain 5 V charger and a PC both report a LowPower charger, so auto MTP starts for both. Only a PC
 // configures the USB device; until then say nothing, and stop MTP when nobody answered.
@@ -77,6 +87,10 @@ void App::PollUsbStorage() {
         sw2dump::StartNupHasher();
     }
 #endif
+    if (g_pc_offer_pending && UserIdleForPopup()) {
+        g_pc_offer_pending = false;
+        OfferPcInstallSwitch();
+    }
     bool host_changed = false;
     if (auto* ev = usbHsFsGetStatusChangeUserEvent(); ev) {
         host_changed = R_SUCCEEDED(waitSingle(waiterForUEvent(ev), 0));
@@ -98,6 +112,11 @@ void App::PollUsbStorage() {
         case usb_probe::State::Running:
             return;
         case usb_probe::State::Found:
+            // the answer waits (the probe stays Found, next frame asks again) until the user stops pressing
+            if (!UserIdleForPopup()) {
+                return;
+            }
+            [[fallthrough]];
         case usb_probe::State::NotFound: {
             std::unique_ptr<yati::source::Usb> source;
             std::vector<std::string> names;
@@ -320,8 +339,9 @@ void App::OfferPcInstallSwitch() {
         DeletePcInstallMarker();
         return;
     }
-    if (!g_app->m_widgets.empty() && g_app->m_widgets.back()->IsModal()) {
-        log_write("[USB] PC install marker ignored: a dialog is open\n");
+    if ((!g_app->m_widgets.empty() && g_app->m_widgets.back()->IsModal()) || !UserIdleForPopup()) {
+        log_write("[USB] PC install marker waits: the user is busy\n");
+        g_pc_offer_pending = true; // PollUsbStorage asks again once the console is untouched
         return;
     }
 

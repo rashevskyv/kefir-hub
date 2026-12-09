@@ -10,10 +10,28 @@ namespace {
 ui::Screensaver g_saver;
 ui::InactivityTracker g_tracker;
 TimeStamp g_clock; // seconds since start, for the tracker
+TimeStamp g_last_input; // restarted by any press, stick move or touch
 
 } // namespace
 
+auto SecondsSinceInput() -> double {
+    return g_last_input.GetSecondsD();
+}
+
 auto Update(const Controller* controller, const TouchInfo* touch, bool can_start) -> bool {
+    ui::TimeoutInput activity{};
+    activity.kdown = controller->m_kdown;
+    activity.kheld = controller->m_kheld;
+    activity.stick_l_x = controller->m_stick_l.x;
+    activity.stick_l_y = controller->m_stick_l.y;
+    activity.stick_r_x = controller->m_stick_r.x;
+    activity.stick_r_y = controller->m_stick_r.y;
+    activity.is_touching = touch->is_touching;
+    activity.is_clicked = touch->is_clicked;
+    if (ui::HasUserActivity(activity)) {
+        g_last_input.Update();
+    }
+
     if (g_saver.IsActive()) {
         g_saver.Update(controller, touch);
         // a job or another page took over: give the screen back

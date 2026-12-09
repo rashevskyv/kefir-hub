@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.563 — PC Install question waits for 7 s without input
+"A PC install app is waiting. Open PC Install (USB)?" (plug-in probe and the MTP marker) no longer opens while the user presses buttons or touches the screen: it waits until 7 s without input (`idle_saver::SecondsSinceInput`). The marker is kept and asked again later.
+Verification: host tests: not run; nro: not built; switch: pending.
+
 ## v0.14.562 — translations of the "updates and DLC without a base game" question
 - The three new strings of v0.14.561 are translated into the 24 other languages (by hand, the translator proxy was down).
 - host tests: i18n deployment contract pass | nro: built | switch: pending
