@@ -339,6 +339,9 @@ inline auto TitleIdFromName(std::string_view name) -> std::optional<std::uint64_
     return out;
 }
 
+// same name as App::PC_INSTALL_MARKER (app.hpp).
+inline constexpr std::string_view PC_INSTALL_MARKER_NAME = "kefir-hub.pc-install";
+
 // what a file dropped on the MTP Install drive (alone or inside a folder) becomes.
 enum class DropKind {
     Install, // an NSP/XCI/NSZ/XCZ: streams to the installer.
@@ -402,6 +405,11 @@ inline auto ClassifyInstallDrop(std::string_view path, std::string_view mods_nam
     }
     if (IsInstallName(segments.back())) {
         return { DropKind::Install };
+    }
+    // the PC install app's marker file: accepted and discarded, so libhaze reports the create
+    // and the Hub offers PC Install (USB). A Reject here fails before that callback.
+    if (segments.back() == PC_INSTALL_MARKER_NAME) {
+        return { DropKind::Skip };
     }
     return { segments.size() > 1 ? DropKind::Skip : DropKind::Reject };
 }

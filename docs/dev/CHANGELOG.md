@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.559 — PC install marker works on the MTP Install drive
+- A PC install app writes `kefir-hub.pc-install` over MTP; the Install drive refused any file at its root, so the create failed before the Hub saw it and "A PC install app is waiting" never came. The marker is now accepted and discarded (`ClassifyInstallDrop`). The ask logs each reason it stays silent ("[USB] PC install marker ...").
+- host tests: pass (test_mtp_games_path) | nro: not built | switch: pending (DBI Backend: Start server with MTP running, marker on the Install drive and on the microSD; the question appears. If not, read `[USB] PC install marker` in the log)
+
 ## v0.14.558 — icons in Updater → Apps
 - Each app row shows the icon of its `.nro` on the card; a folder sync row shows the folder icon. No row is an archive today, so no archive icon.
 - host tests: quick | nro: built (Switch, Switch 2) | switch: pending (icons in Updater → Apps)

@@ -270,6 +270,9 @@ static int test_parse_games_path() {
         CHECK(nested.filename == "Merged/Mods/x [0100000000010000]/romfs");
         CHECK(ClassifyInstallDrop(ParseGamesPath("/Install to SD/a/b.nsp", layout).filename, "").kind == DropKind::Install);
         CHECK(ClassifyInstallDrop(ParseGamesPath("/Install to SD/a/readme.txt", layout).filename, "").kind == DropKind::Skip);
+        // the PC install app's marker at the drive root is accepted (a Reject never reaches the Hub's callback)
+        CHECK(ClassifyInstallDrop("/kefir-hub.pc-install", "").kind == DropKind::Skip);
+        CHECK(ClassifyInstallDrop("/readme.txt", "").kind == DropKind::Reject);
         CHECK(ClassifyInstallDrop(ParseGamesPath("/Install to SD/readme.txt", layout).filename, "").kind == DropKind::Reject);
         CHECK(ParseGamesPath("/Install to SD/a/../b.nsp", layout).kind == PathKind::Invalid);
     }

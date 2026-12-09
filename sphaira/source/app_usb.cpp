@@ -305,10 +305,14 @@ void App::OfferPcInstallSwitch() {
     DeletePcInstallMarker(); // no game install on Switch 2: do not offer PC Install
     return;
 #endif
+    log_write("[USB] PC install marker received\n");
     if (ui::FirstStartActive()) {
+        log_write("[USB] PC install marker ignored: first start screen\n");
         return;
     }
     if (!haze::IsRunning() || usb_probe::GetState() != usb_probe::State::Idle) {
+        log_write("[USB] PC install marker ignored: MTP running=%d, probe state %u\n",
+            haze::IsRunning() ? 1 : 0, static_cast<unsigned>(usb_probe::GetState()));
         return;
     }
     if (g_pc_install_asked) {
@@ -317,6 +321,7 @@ void App::OfferPcInstallSwitch() {
         return;
     }
     if (!g_app->m_widgets.empty() && g_app->m_widgets.back()->IsModal()) {
+        log_write("[USB] PC install marker ignored: a dialog is open\n");
         return;
     }
 
