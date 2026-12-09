@@ -225,10 +225,63 @@ std::vector<GroupKey> Menu::GroupKeys() {
     return keys;
 }
 
+// reads the package for its real unpacked size (the list only knew the file size)
+void Menu::AnalyzeDeferredOf(size_t i) {
+    std::string name;
+    size_t source_index{};
+    {
+        SCOPED_MUTEX(&m_mutex);
+        if (i >= m_queue.size() || !m_queue[i].analysis_deferred) return;
+        name = m_queue[i].file_name;
+        source_index = m_queue[i].source_index;
+    }
+    yati::InstallAnalysis analysis{};
+    Result rc{};
+    if (m_usb_source) {
+        rc = AnalyzeQueueName(m_usb_source.get(), name, analysis);
+    } else if (source_index < m_local_paths.size()) {
+        yati::source::File source{m_local_fs, m_local_paths[source_index]};
+        rc = source.GetOpenResult();
+        if (R_SUCCEEDED(rc)) rc = yati::AnalyzeSource(&source, m_local_paths[source_index], analysis);
+        s64 size{};
+        if (R_SUCCEEDED(source.GetOpenResult()) && R_SUCCEEDED(source.GetSize(&size))) analysis.source_size = size;
+    } else {
+        return;
+    }
+    if (R_FAILED(rc)) return; // the estimate stays; the install reports the error itself
+    SCOPED_MUTEX(&m_mutex);
+    if (i >= m_queue.size()) return;
+    auto& e = m_queue[i];
+    const auto before = PlanSize(e);
+    e.analysis = analysis;
+    e.analysis_result = rc;
+    e.analysis_deferred = false;
+    if (e.install_selected) { // keep the total of the progress bar right
+        m_plan_total_bytes = std::max<s64>(0, m_plan_total_bytes - before);
+        AddSizeSaturated(m_plan_total_bytes, PlanSize(e));
+    }
+    m_actions_dirty = true;
+}
+
 bool Menu::CheckGroupFits(size_t i) {
     std::string name;
     uint64_t group{};
     s64 need{};
+    uint64_t self_id{};
+    {
+        SCOPED_MUTEX(&m_mutex);
+        if (i >= m_queue.size()) return true;
+        self_id = ParseNameTitle(m_queue[i].file_name).id;
+    }
+    // the rest of this game: read the real sizes first (no lock: it reads from the source)
+    if (self_id && !m_group_no_space.contains(GroupKeyOf(self_id, i).group)) {
+        const auto keys = GroupKeys();
+        if (i < keys.size()) {
+            for (size_t j = 0; j < keys.size(); j++) {
+                if (keys[j].group == keys[i].group && !GroupKeyBefore(keys[j], j, keys[i], i)) AnalyzeDeferredOf(j);
+            }
+        }
+    }
     {
         SCOPED_MUTEX(&m_mutex);
         if (i >= m_queue.size()) return true;

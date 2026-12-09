@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.566 — the space check of a game reads the real unpacked sizes
+Before a game starts, its files that were only listed (deferred analysis: network sources and big USB queues) are analysed now, so the free-space check uses the unpacked size, not the 1.6x guess. If the analysis fails the guess stays and the install reports the error.
+Verification: host tests: pass (quick; the change is in the DBI menu, not covered); nro: not built; switch: pending.
+
 ## v0.14.565 — a game installs whole: base, update, DLC; skipped when it does not fit
 The DBI queue (USB and files) goes game by game: base, then its update, then its DLC. Before a game starts, the unpacked size of all its files still to install is checked against the free space (reserve and install location included); if it does not fit, none of that game starts and the queue goes on with the next game. Files with an unknown size (analysis deferred) use the existing 1.6x estimate.
 Verification: host tests: pass (quick); nro: not built; switch: pending.

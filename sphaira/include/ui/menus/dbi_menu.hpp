@@ -357,6 +357,7 @@ private:
     // false: the rest of this game (base, update, DLC from file i on, unpacked size) does not fit
     // the free space, so none of it is started; the queue goes on with the next game.
     bool CheckGroupFits(size_t i);
+    void AnalyzeDeferredOf(size_t i);
     // the install order keys of the queue (game + rank), for DeferQueue
     std::vector<GroupKey> GroupKeys();
     std::unordered_set<uint64_t> m_group_no_space; // games that did not fit this session
