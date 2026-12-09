@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.564 — Kazakh UI in Latin script (Qazaqşa), PR #1 by patriotslushaet
+- `kk.json` is now in the Kazakh Latin alphabet (glyphs exist in the Switch standard font). 307 newer strings were transliterated from Cyrillic by a fixed table; a native speaker should review them.
+- host tests: i18n contract pass | nro: not built | switch: pending (Kazakh language renders without missing glyphs)
+
 ## v0.14.563 — PC Install question waits for 7 s without input
 "A PC install app is waiting. Open PC Install (USB)?" (plug-in probe and the MTP marker) no longer opens while the user presses buttons or touches the screen: it waits until 7 s without input (`idle_saver::SecondsSinceInput`). The marker is kept and asked again later.
 Verification: host tests: not run; nro: not built; switch: pending.
