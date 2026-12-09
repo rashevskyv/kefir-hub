@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.562 — translations of the "updates and DLC without a base game" question
+- The three new strings of v0.14.561 are translated into the 24 other languages (by hand, the translator proxy was down).
+- host tests: i18n deployment contract pass | nro: built | switch: pending
+
 ## v0.14.561 — base games first; updates and DLC without a base are asked about once
 - A queue install (PC Install / DBI Backend, files from a drive) installs base games first. An update or DLC whose base game is not installed waits for the end of the queue; then one question lists them all: install anyway (usually not needed) or skip. Answer yes = no "delete?" question afterwards. MTP, FTP and web keep the check after the batch (`orphan_content`), now also for already-installed titles (v0.14.560).
 - host tests: quick pass (no new logic in a testable header) | nro: not built | switch: pending (DBI queue with updates, DLC and bases in any order; and an update with no base: one question at the end)
