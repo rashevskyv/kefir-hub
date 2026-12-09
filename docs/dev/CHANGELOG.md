@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.561 — base games first; updates and DLC without a base are asked about once
+- A queue install (PC Install / DBI Backend, files from a drive) installs base games first. An update or DLC whose base game is not installed waits for the end of the queue; then one question lists them all: install anyway (usually not needed) or skip. Answer yes = no "delete?" question afterwards. MTP, FTP and web keep the check after the batch (`orphan_content`), now also for already-installed titles (v0.14.560).
+- host tests: quick pass (no new logic in a testable header) | nro: not built | switch: pending (DBI queue with updates, DLC and bases in any order; and an update with no base: one question at the end)
+
 ## v0.14.560 — "installed without the base game" also for skipped updates and DLC
 - An update or DLC that was already installed was skipped by yati (`skip` branch) without telling `orphan_content`, so no "Delete?" question came when its base game was missing. Both skip branches now note the title.
 - host tests: not run (yati, no pure logic) | nro: not built | switch: pending (install an update or DLC that is already on the console, base game absent: the question appears)

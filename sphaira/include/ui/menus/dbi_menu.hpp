@@ -150,6 +150,9 @@ struct InstallSession : MenuBase, InstallProgress {
     void ResolvePending();
     // before queue entry i starts: false = skipped (logged), nullopt = moved to the end of the queue.
     std::optional<bool> CheckQueuedUpdate(size_t i, bool final_pass);
+    // An update or DLC whose base game is not installed waits for the end of the queue (base games go
+    // first), then the user is asked once whether to install those at all. Same result as above.
+    std::optional<bool> CheckNoBase(size_t i, bool final_pass);
     void OnInstallSkipped() override;
     void OnCompatibilityWarning(const CompatibilityWarning& warning) override;
     void SetInstallTarget(bool to_sd) override;
@@ -296,6 +299,8 @@ protected:
     // questions the first pass did not wait for, and their answers from the Resolve page (worker thread only).
     std::vector<PendingInstall> m_pending{};
     std::unordered_map<size_t, bool> m_resolved{};
+    // the answer to "install updates and DLC without a base game"; nullopt until asked.
+    std::optional<bool> m_nobase_install{};
     std::shared_ptr<ResolveData> m_resolve_data{}; // the open Resolve page, guarded by m_mutex
     // the update version the user chose for a game, by title id (worker thread only).
     std::unordered_map<u64, u32> m_update_picks{};

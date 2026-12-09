@@ -29,6 +29,8 @@ constexpr u64 QUIET_NS = 5'000'000'000ULL;
 
 Mutex g_mutex{};
 std::set<u64> g_pending{};
+// games the user chose to install updates/DLC for without a base game: not asked again at the end.
+std::set<u64> g_ignored{};
 // tick of the last NoteInstalled; 0 = nothing pending.
 std::atomic<u64> g_last_tick{};
 std::atomic<bool> g_running{};
@@ -85,8 +87,18 @@ void Ask(std::vector<u64> ids) {
 void NoteInstalled(u64 app_id) {
     mutexLock(&g_mutex);
     ON_SCOPE_EXIT(mutexUnlock(&g_mutex));
+    if (g_ignored.contains(app_id)) {
+        return;
+    }
     g_pending.insert(app_id);
     g_last_tick = armGetSystemTick();
+}
+
+void Ignore(u64 app_id) {
+    mutexLock(&g_mutex);
+    ON_SCOPE_EXIT(mutexUnlock(&g_mutex));
+    g_ignored.insert(app_id);
+    g_pending.erase(app_id);
 }
 
 void SetInstallRunning(bool running) {
@@ -121,6 +133,7 @@ void Poll() {
         ON_SCOPE_EXIT(mutexUnlock(&g_mutex));
         ids.assign(g_pending.begin(), g_pending.end());
         g_pending.clear();
+        g_ignored.clear();
         g_last_tick = 0;
     }
 

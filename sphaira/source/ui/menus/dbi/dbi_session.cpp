@@ -256,6 +256,7 @@ void InstallSession::ToggleErrorView() {
 void InstallSession::BeginSessionStats() {
     orphan_content::SetInstallRunning(true); // no "update without base" question while packages are still going in
     m_update_picks.clear();
+    m_nobase_install.reset();
     m_pending.clear();
     m_resolved.clear();
     SCOPED_MUTEX(&m_mutex);

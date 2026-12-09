@@ -10,6 +10,7 @@
 #include "ui/nvg_util.hpp"
 #include "usb/usbds.hpp"
 #include "title_info.hpp"
+#include "orphan_content.hpp"
 #include "ui/menus/install_plan.hpp"
 #include "ui/menus/update_choice.hpp"
 
@@ -217,6 +218,49 @@ std::optional<bool> InstallSession::CheckQueuedUpdate(size_t i, bool final_pass)
             return std::nullopt;
     }
     return true;
+}
+
+std::optional<bool> InstallSession::CheckNoBase(size_t i, bool final_pass) {
+    QueueEntry self;
+    {
+        SCOPED_MUTEX(&m_mutex);
+        if (i >= m_queue.size()) return true;
+        self.file_name = m_queue[i].file_name;
+    }
+    // the NCM databases; held by the Games menu too, then this is a counter.
+    if (R_FAILED(title::Init())) return true; // cannot tell: install as before
+    ON_SCOPE_EXIT(title::Exit());
+    if (!IsBaseMissing(self)) return true;
+    if (!final_pass) return std::nullopt; // base games first: this file goes after the queue
+
+    if (!m_nobase_install) {
+        // every update and DLC of the queue that still has no base game, one question for all
+        std::string list;
+        std::vector<u64> bases;
+        int count = 0;
+        {
+            SCOPED_MUTEX(&m_mutex);
+            for (const auto& e : m_queue) {
+                if (!e.install_selected || !IsBaseMissing(e)) continue;
+                if (count++ < 8) list += "\n" + GameName(e.file_name);
+                bases.push_back(BaseTitleId(ParseNameTitle(e.file_name).id));
+            }
+        }
+        if (count > 8) list += "\n...";
+        const auto text = "Updates and DLC without a base game:"_i18n + list + "\n\n"
+            + "They do not work without the base game. Install them anyway?"_i18n;
+        m_ask_mode = AskMode::Wait;
+        m_resolved.erase(i); // an old answer of this file is for another question
+        const auto answer = AskOrDefer(text, {});
+        if (!answer) return false; // cancelled while asking: asked again for the next file
+        m_nobase_install = *answer;
+        if (*answer) {
+            for (const auto id : bases) orphan_content::Ignore(id); // said yes: no "delete?" at the end
+        }
+    }
+    if (*m_nobase_install) return true;
+    AddLog("Skipped: "_i18n + self.file_name + " — " + "no base game"_i18n, LogKind::Success);
+    return false;
 }
 
 // a save bundle needs its game on the console, and a user's save needs the user. Neither waits

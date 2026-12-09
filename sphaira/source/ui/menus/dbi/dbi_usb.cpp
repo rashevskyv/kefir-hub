@@ -267,7 +267,8 @@ void Menu::ThreadFunction() {
                 if (m_cancel_requested) break;
 
                 const auto save_kind = save_bundle::KindOf(name);
-                const auto go = save_kind != save_bundle::Kind::None ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
+                auto go = save_kind != save_bundle::Kind::None ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
+                if (save_kind == save_bundle::Kind::None && go && *go) go = CheckNoBase(i, final_pass);
                 if (!go) {
                     order.Defer(i);
                     continue;

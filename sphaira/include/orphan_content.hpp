@@ -10,6 +10,9 @@ namespace sphaira::orphan_content {
 // yati calls this for every update or DLC it registers. Any thread.
 void NoteInstalled(u64 app_id);
 
+// The user already said "install it anyway" for this game's updates and DLC: do not ask again. Any thread.
+void Ignore(u64 app_id);
+
 // A queue install (PC, local) is running: its packages arrive one by one and the base game may come later,
 // so the question waits. Releasing it restarts the quiet time. Safe to call with the same value twice.
 void SetInstallRunning(bool running);

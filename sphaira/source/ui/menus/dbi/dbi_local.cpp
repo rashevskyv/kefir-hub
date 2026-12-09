@@ -163,7 +163,8 @@ void Menu::LocalThreadFunction() {
             const auto src_idx = m_queue[i].source_index;
             const auto job = src_idx >= m_local_paths.size() ? &m_local_jobs[src_idx - m_local_paths.size()] : nullptr;
             const bool save_job = job && save_bundle::KindOf(name) != save_bundle::Kind::None;
-            const auto go = save_job ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
+            auto go = save_job ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
+            if (!save_job && go && *go) go = CheckNoBase(i, final_pass);
             if (!go) {
                 order.Defer(i);
                 continue;
