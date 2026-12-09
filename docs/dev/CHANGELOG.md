@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.560 — "installed without the base game" also for skipped updates and DLC
+- An update or DLC that was already installed was skipped by yati (`skip` branch) without telling `orphan_content`, so no "Delete?" question came when its base game was missing. Both skip branches now note the title.
+- host tests: not run (yati, no pure logic) | nro: not built | switch: pending (install an update or DLC that is already on the console, base game absent: the question appears)
+
 ## v0.14.559 — PC install marker works on the MTP Install drive
 - A PC install app writes `kefir-hub.pc-install` over MTP; the Install drive refused any file at its root, so the create failed before the Hub saw it and "A PC install app is waiting" never came. The marker is now accepted and discarded (`ClassifyInstallDrop`). The ask logs each reason it stays silent ("[USB] PC install marker ...").
 - host tests: pass (test_mtp_games_path) | nro: not built | switch: pending (DBI Backend: Start server with MTP running, marker on the Install drive and on the microSD; the question appears. If not, read `[USB] PC install marker` in the log)

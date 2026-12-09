@@ -23,6 +23,7 @@
 #include "forced_language.hpp"
 #include "control_patch.hpp"
 #include "keys_dump.hpp"
+#include "orphan_content.hpp"
 #include <sys/statvfs.h>
 
 #include <minIni.h>
@@ -301,6 +302,13 @@ Result Yati::InstallNca(std::span<TikCollection> tickets, NcaCollection& nca) {
 }
 
 // installs are cpu-bound (ncz/nsz decompression, hashing): the boost belongs here, not in ProgressBox.
+// An update or DLC that is already installed is skipped, but its base game may be gone: still check it.
+static void NoteSkippedForOrphanCheck(const NcmContentMetaKey& key) {
+    if (key.type == NcmContentMetaType_Patch || key.type == NcmContentMetaType_AddOnContent) {
+        orphan_content::NoteInstalled(ncm::GetAppId(key));
+    }
+}
+
 static bool BoostInstall() {
     const bool boost = App::GetApp()->m_progress_boost_mode.Get();
     if (boost) App::SetBoostMode(true);
@@ -358,6 +366,7 @@ Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const co
 
         if (skip) {
             log_write("skipping install!\n");
+            NoteSkippedForOrphanCheck(cnmt.key);
             pbox->OnInstallSkipped();
             continue;
         }
@@ -486,6 +495,7 @@ Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, co
 
         if (skip) {
             log_write("skipping install!\n");
+            NoteSkippedForOrphanCheck(cnmt.key);
             pbox->OnInstallSkipped();
             continue;
         }
