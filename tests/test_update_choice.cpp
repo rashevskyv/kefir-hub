@@ -177,6 +177,21 @@ void TestDeferQueue() {
     assert(again->index == 1 && again->final_pass && again->starts_final);
     assert(!grow.Next(2));
 
+    // a game goes whole: base, its update, its DLC; then the next game. A file without an id stays in place.
+    {
+        // 0: game B DLC, 1: game A update, 2: game A base, 3: no id, 4: game B base, 5: game A DLC
+        const uint64_t a = 0x0100000000010000, b = 0x0100000000020000;
+        const std::vector<GroupKey> keys{
+            GroupKeyOf(b + 0x1001, 0), GroupKeyOf(a + 0x800, 1), GroupKeyOf(a, 2),
+            GroupKeyOf(0, 3), GroupKeyOf(b, 4), GroupKeyOf(a + 0x1001, 5)};
+        DeferQueue g;
+        std::vector<size_t> got;
+        while (const auto item = g.Next(keys.size(), keys)) got.push_back(item->index);
+        // the first file is B's DLC: B goes first, base 4 then DLC 0; then A: base 2, update 1, DLC 5; then 3
+        assert((got == std::vector<size_t>{4, 0, 2, 1, 5, 3}));
+        assert(g.MaxTaken() == 5);
+    }
+
     // the live queue keeps the entries up to the file that installs
     assert(LiveQueueActive({2, false}, 5) == 2);
     assert(LiveQueueActive({1, true}, 5) == 4);

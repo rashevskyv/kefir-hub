@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.565 — a game installs whole: base, update, DLC; skipped when it does not fit
+The DBI queue (USB and files) goes game by game: base, then its update, then its DLC. Before a game starts, the unpacked size of all its files still to install is checked against the free space (reserve and install location included); if it does not fit, none of that game starts and the queue goes on with the next game. Files with an unknown size (analysis deferred) use the existing 1.6x estimate.
+Verification: host tests: pass (quick); nro: not built; switch: pending.
+
 ## v0.14.564 — Kazakh UI in Latin script (Qazaqşa), PR #1 by patriotslushaet
 - `kk.json` is now in the Kazakh Latin alphabet (glyphs exist in the Switch standard font). 307 newer strings were transliterated from Cyrillic by a fixed table; a native speaker should review them.
 - host tests: i18n contract pass | nro: not built | switch: pending (Kazakh language renders without missing glyphs)

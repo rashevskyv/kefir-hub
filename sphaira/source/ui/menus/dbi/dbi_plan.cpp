@@ -215,6 +215,56 @@ bool Menu::RefreshAutoInstallTarget(size_t index) {
     return pick;
 }
 
+std::vector<GroupKey> Menu::GroupKeys() {
+    SCOPED_MUTEX(&m_mutex);
+    std::vector<GroupKey> keys;
+    keys.reserve(m_queue.size());
+    for (size_t i = 0; i < m_queue.size(); i++) {
+        keys.push_back(GroupKeyOf(ParseNameTitle(m_queue[i].file_name).id, i));
+    }
+    return keys;
+}
+
+bool Menu::CheckGroupFits(size_t i) {
+    std::string name;
+    uint64_t group{};
+    s64 need{};
+    {
+        SCOPED_MUTEX(&m_mutex);
+        if (i >= m_queue.size()) return true;
+        const auto id = ParseNameTitle(m_queue[i].file_name).id;
+        if (!id) return true; // no title id in the name: one file, yati reports a lack of space itself
+        name = m_queue[i].file_name;
+        const auto self = GroupKeyOf(id, i);
+        group = self.group;
+        if (!m_group_no_space.contains(group)) {
+            const bool inited = R_SUCCEEDED(title::Init()); // TakesNoSpace reads the NCM databases
+            for (size_t j = 0; j < m_queue.size(); j++) {
+                const auto& e = m_queue[j];
+                if (!e.install_selected || R_FAILED(e.analysis_result)) continue;
+                const auto key = GroupKeyOf(ParseNameTitle(e.file_name).id, j);
+                // this file and what comes after it in the game's order
+                if (key.group != group || GroupKeyBefore(key, j, self, i) || (inited && TakesNoSpace(e))) continue;
+                AddSizeSaturated(need, PlanSize(e)); // unpacked bytes, not the size of the .nsz
+            }
+            if (inited) title::Exit();
+        }
+    }
+    if (!m_group_no_space.contains(group)) {
+        const auto spaces = GetPolledData(true);
+        const bool global = App::GetSaveSettingsGlobally();
+        const auto reserve_nand = static_cast<s64>(global ? App::GetInstallReserveMb() : m_session_reserve_mb) * 1024 * 1024;
+        const auto reserve_sd = static_cast<s64>(global ? App::GetInstallReserveSdMb() : m_session_reserve_sd_mb) * 1024 * 1024;
+        const long loc = global ? App::GetInstallLocation() : m_session_install_location;
+        const auto usable_nand = std::max<s64>(0, spaces.nand_free - reserve_nand);
+        const auto usable_sd = std::max<s64>(0, spaces.sd_free - reserve_sd);
+        if (PlanEvaluateCandidate(loc, need, usable_sd, usable_nand).fits) return true;
+        m_group_no_space.insert(group); // the rest of this game stays out too
+    }
+    AddLog("Not installed: "_i18n + name + " — " + "not enough free space"_i18n, LogKind::Error);
+    return false;
+}
+
 bool Menu::ApplyLiveQueue(const std::vector<yati::source::Usb::LiveQueueItem>& items, size_t active_index, bool is_installing) {
     bool changed = false;
 

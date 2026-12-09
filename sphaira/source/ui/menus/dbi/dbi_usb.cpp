@@ -216,11 +216,13 @@ void Menu::ThreadFunction() {
             bool session_failed{};
             // files whose update question got no answer go once more after the queue.
             DeferQueue order;
-            while (const auto item = order.Next(m_queue.size())) {
+            m_group_no_space.clear();
+            while (const auto item = order.Next(m_queue.size(), GroupKeys())) {
                 const size_t i = item->index;
                 const bool final_pass = item->final_pass;
                 if (item->starts_final) ResolvePending(); // the Resolve page for the skipped questions
-                const size_t active = LiveQueueActive(*item, m_queue.size());
+                // games go whole (base, update, DLC), so a lower file may still wait: keep up to the highest taken
+                const size_t active = item->final_pass ? LiveQueueActive(*item, m_queue.size()) : std::max(item->index, order.MaxTaken());
                 if (sync_supported) {
                     std::vector<yati::source::Usb::LiveQueueItem> items;
                     u32 revision = 0;
@@ -267,6 +269,13 @@ void Menu::ThreadFunction() {
                 if (m_cancel_requested) break;
 
                 const auto save_kind = save_bundle::KindOf(name);
+                if (save_kind == save_bundle::Kind::None && !CheckGroupFits(i)) {
+                    RecordPackageResult(i, 0, false, true, plan_sd, 0, 0);
+                    if (m_usb_source && m_usb_source->HasSelectionSync()) {
+                        m_usb_source->SendPackageStatus(name, 1, 0); // skipped
+                    }
+                    continue;
+                }
                 auto go = save_kind != save_bundle::Kind::None ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
                 if (save_kind == save_bundle::Kind::None && go && *go) go = CheckNoBase(i, final_pass);
                 if (!go) {

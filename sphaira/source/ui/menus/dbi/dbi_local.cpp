@@ -129,7 +129,8 @@ void Menu::LocalThreadFunction() {
 
         // files whose update question got no answer go once more after the queue.
         DeferQueue order;
-        while (const auto item = order.Next(m_queue.size())) {
+        m_group_no_space.clear();
+        while (const auto item = order.Next(m_queue.size(), GroupKeys())) {
             const size_t i = item->index;
             const bool final_pass = item->final_pass;
             if (item->starts_final) ResolvePending(); // the Resolve page for the skipped questions
@@ -163,6 +164,10 @@ void Menu::LocalThreadFunction() {
             const auto src_idx = m_queue[i].source_index;
             const auto job = src_idx >= m_local_paths.size() ? &m_local_jobs[src_idx - m_local_paths.size()] : nullptr;
             const bool save_job = job && save_bundle::KindOf(name) != save_bundle::Kind::None;
+            if (!save_job && !CheckGroupFits(i)) {
+                RecordPackageResult(i, 0, false, true, plan_sd, 0, 0);
+                continue;
+            }
             auto go = save_job ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
             if (!save_job && go && *go) go = CheckNoBase(i, final_pass);
             if (!go) {

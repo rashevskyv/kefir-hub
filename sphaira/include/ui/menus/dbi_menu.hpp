@@ -14,6 +14,7 @@
 #include <functional>
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace sphaira::ui::menu::dbi {
 
@@ -353,6 +354,12 @@ private:
     // installed and not going to be reinstalled: the plan books no space for it.
     bool TakesNoSpace(const QueueEntry& entry) const;
     bool RefreshAutoInstallTarget(size_t index);
+    // false: the rest of this game (base, update, DLC from file i on, unpacked size) does not fit
+    // the free space, so none of it is started; the queue goes on with the next game.
+    bool CheckGroupFits(size_t i);
+    // the install order keys of the queue (game + rank), for DeferQueue
+    std::vector<GroupKey> GroupKeys();
+    std::unordered_set<uint64_t> m_group_no_space; // games that did not fit this session
     bool ApplyLiveQueue(const std::vector<yati::source::Usb::LiveQueueItem>& items, size_t active_index = 0, bool is_installing = false);
     bool ApplyLiveSelection(const std::unordered_map<std::string, bool>& selections, const std::unordered_map<std::string, int>& targets = {});
     void SetIndex(s64 index);

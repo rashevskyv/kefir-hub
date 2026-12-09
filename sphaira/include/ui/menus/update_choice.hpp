@@ -1,6 +1,7 @@
 #pragma once
 
 #include "option.hpp"
+#include "ui/menus/install_group.hpp"
 #include "ui/menus/install_plan.hpp"
 
 #include <cstddef>
@@ -119,9 +120,38 @@ QueuedUpdate ResolveQueuedUpdate(long mode, std::span<const NameTitle> titles, s
 class DeferQueue {
 public:
     struct Item { size_t index; bool final_pass; bool starts_final{}; };
-    std::optional<Item> Next(size_t size) {
-        if (m_cursor < size) {
+    // keys (one per file, or empty): the first pass takes the first file not yet taken, then the
+    // rest of its game in base, update, DLC order, before the next game.
+    std::optional<Item> Next(size_t size, std::span<const GroupKey> keys = {}) {
+        if (keys.size() == size && m_taken.size() < size) m_taken.resize(size, false);
+        if (keys.size() == size) {
+            // the game being installed goes on until all its files are taken
+            size_t first = size;
+            if (m_has_group) {
+                for (size_t j = 0; j < size && first == size; j++) {
+                    if (!m_taken[j] && keys[j].group == m_group) first = j;
+                }
+            }
+            if (first == size) {
+                first = 0;
+                while (first < size && m_taken[first]) first++;
+            }
+            if (first < size) {
+                m_has_group = true;
+                m_group = keys[first].group;
+                size_t pick = first;
+                for (size_t j = first + 1; j < size; j++) {
+                    if (!m_taken[j] && keys[j].group == m_group
+                        && GroupKeyBefore(keys[j], j, keys[pick], pick)) pick = j;
+                }
+                m_taken[pick] = true;
+                m_max_taken = std::max(m_max_taken, pick);
+                m_in_final = false;
+                return Item{pick, false};
+            }
+        } else if (m_cursor < size) {
             m_in_final = false;
+            m_max_taken = m_cursor;
             return Item{m_cursor++, false};
         }
         if (m_later < m_deferred.size()) {
@@ -132,7 +162,13 @@ public:
         return std::nullopt;
     }
     void Defer(size_t index) { m_deferred.push_back(index); }
+    // the highest index taken in the first pass: the USB live queue keeps everything up to it.
+    size_t MaxTaken() const { return m_max_taken; }
 private:
+    std::vector<bool> m_taken;
+    uint64_t m_group{};
+    bool m_has_group{};
+    size_t m_max_taken{};
     std::vector<size_t> m_deferred;
     size_t m_cursor{}, m_later{};
     bool m_in_final{};
