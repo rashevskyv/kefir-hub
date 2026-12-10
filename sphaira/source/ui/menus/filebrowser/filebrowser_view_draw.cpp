@@ -133,7 +133,7 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
             }
             if (IsParentEntry(i)) {
                 file_icon::DrawFolderShape(vg, theme, preview);
-                draw_name("..");
+                draw_name(IsModRow(i) ? "Install as mod"_i18n.c_str() : "..");
                 return;
             }
             if (e.IsDir()) {
@@ -167,12 +167,12 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
             return;
         }
 
-        // the ".." row: no size, no read-only chip, no metadata -- it is a
-        // navigation action wearing a folder icon.
+        // the ".." and "Install as mod" rows: no size, no read-only chip, no
+        // metadata -- they are actions wearing a folder icon.
         if (IsParentEntry(i)) {
             DrawElement(x + x_offset, y + 5, 50, 50, ThemeEntryID_ICON_FOLDER);
             gfx::drawText(vg, x + x_offset + 65, y + (h / 2.f), 20.f,
-                "..", nullptr,
+                IsModRow(i) ? "Install as mod"_i18n.c_str() : "..", nullptr,
                 NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(text_id));
             return;
         }

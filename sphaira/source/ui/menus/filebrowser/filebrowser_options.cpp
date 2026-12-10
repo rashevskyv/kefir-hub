@@ -204,6 +204,7 @@ void FsView::DisplayOptions() {
         }, "Restore this save backup directory to the console."_i18n);
     }
     AddRomfsPackOption(options.get());
+    AddModInstallOption(options.get());
     if (IsSd() && m_entries_current.size()) rom::AddFrontendOptionsFor(options.get(), m_path.s, GetSelectedEntries());
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
@@ -373,7 +374,7 @@ void FsView::DisplayOptions() {
         delete_entry->Depends([this](){ return !AnySelectedReadOnly(); }, "Cannot delete read-only files"_i18n);
     }
 
-    if (!is_root && m_entries_current.size() && !m_selected_count) {
+    if (!is_root && m_entries_current.size() && !m_selected_count && !IsParentEntry(m_index)) {
         auto rename_entry = options->Add<SidebarEntryCallback>("Rename"_i18n, [this](){
             std::string out;
             const auto& entry = GetEntry();

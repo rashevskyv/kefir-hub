@@ -1,0 +1,41 @@
+#pragma once
+
+// The mods of one game on the memory card: reads its title folders (the game's and its
+// DLCs') and patch folders, and carries out the plans of mod_plan.hpp. All of it is
+// renames; only the Delete functions remove files.
+
+#include "mod_plan.hpp"
+#include "fs.hpp"
+
+#include <switch.h>
+
+#include <string>
+#include <vector>
+
+namespace sphaira::mods {
+
+// exefs_patches/<title id> <mod name>/ holds the IPS files of a mod.
+inline constexpr const char* PATCHES_ROOT = "/atmosphere/exefs_patches";
+auto PatchFolderPath(u64 app_id, std::string_view name) -> fs::FsPath;
+
+// sorted by name, the unnamed mod last.
+auto Load(u64 app_id) -> std::vector<Mod>;
+auto CountCheatFiles(u64 app_id) -> size_t;
+
+// FsError_PathAlreadyExists: it cannot be done without overwriting something.
+// Switching a mod on switches off the active ones it collides with; their names are
+// added to `turned_off` ("" is the unnamed mod).
+Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<std::string>* turned_off = nullptr);
+Result Rename(u64 app_id, const std::string& name, const std::string& new_name);
+Result Delete(u64 app_id, const std::string& name);
+// every patch folder of the game, for "Delete mods".
+Result DeletePatchFolders(u64 app_id);
+
+// patch folders put there by hand. Which game they are for shows only in the file names,
+// which are the executable's build id.
+auto HasLoosePatchFolders() -> bool;
+auto LoadLoosePatches(const ModuleId& id) -> std::vector<Mod>;
+// renames only the files made for this build.
+Result SetLoosePatchEnabled(const std::string& folder, const ModuleId& id, bool enable);
+
+} // namespace sphaira::mods

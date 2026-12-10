@@ -6,6 +6,7 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
+#include "mod_store.hpp"
 #include "nextendo_apply.hpp"
 #include "ui/error_box.hpp"
 #include "ui/option_box.hpp"
@@ -561,6 +562,16 @@ auto ModsFolderSize(u64 app_id) -> s64 {
 Result DeleteGameMods(u64 app_id) {
     fs::FsNativeSd sd;
     const auto root = title::GetContentsPath(app_id);
+#ifndef __SWITCH2__
+    // what lives outside the game's folder: mods in DLC folders, and patch folders.
+    for (const auto& mod : mods::Load(app_id)) {
+        mods::Delete(app_id, mod.name); // what is left in the game's folder goes below
+    }
+    R_TRY(mods::DeletePatchFolders(app_id));
+    if (!sd.DirExists(root)) {
+        R_SUCCEED();
+    }
+#endif
     std::vector<FsDirectoryEntry> entries;
     R_TRY(ReadEntries(sd, root, entries));
     bool kept_cheats{};

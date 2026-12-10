@@ -120,6 +120,11 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                 }
             }
 
+            if (IsModRow(m_index)) {
+                InstallCurrentFolderAsMod();
+                return;
+            }
+
             if (IsParentEntry(m_index)) {
                 WalkUp();
                 return;

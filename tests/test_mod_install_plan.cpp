@@ -1,0 +1,101 @@
+#include "mod_install_plan.hpp"
+
+#include <cassert>
+#include <cstdio>
+
+using namespace sphaira::mods;
+
+namespace {
+
+constexpr uint64_t GAME = 0x0100ABCD12340000;
+constexpr uint64_t DLC = 0x0100ABCD12341001;
+constexpr uint64_t OTHER = 0x0100FFFF00000000;
+
+void Is(const char* path, Kind kind, const char* root, uint64_t tid, const char* rest) {
+    const auto e = Classify(path);
+    assert(e.kind == kind && e.root == root && e.tid == tid && e.rest == rest);
+}
+
+void Paths() {
+    Is("atmosphere/contents/0100ABCD12340000/romfs/a.bin", Kind::Payload, "", GAME, "romfs/a.bin");
+    Is("My Mod/Atmosphere/Contents/0100abcd12340000/ExeFS/main", Kind::Payload, "My Mod", GAME, "exefs/main");
+    Is("titles/0100ABCD12340000/romfs.bin", Kind::Payload, "", GAME, "romfs.bin");
+    Is("contents/0100ABCD12340000/exefs.nsp", Kind::Payload, "", GAME, "exefs.nsp");
+    Is("pack/0100ABCD12340000/romfs/x/y", Kind::Payload, "pack", GAME, "romfs/x/y");
+    Is("Mod/romfs/data/x", Kind::Payload, "Mod", 0, "romfs/data/x");
+    Is("romfs.bin", Kind::Payload, "", 0, "romfs.bin");
+    Is("a/atmosphere/exefs_patches/fps/AABB.ips", Kind::Patch, "a", 0, "AABB.ips");
+    Is("exefs_patches/AABB.IPS", Kind::Patch, "", 0, "AABB.IPS");
+    Is("atmosphere/contents/0100ABCD12340000/cheats/AABB.txt", Kind::Cheat, "", GAME, "AABB.txt");
+
+    Is("./Mod\\romfs\\a", Kind::Payload, "Mod", 0, "romfs/a");
+
+    for (const auto* skip : {"romfs/../../../evil", "contents/0100ABCD12340000/romfs/./a", "readme.txt","Mod/screenshot.png", "romfs", "romfs.bin/x",
+            "atmosphere/contents/0100ABCD12340000/config.ini", "atmosphere/contents/0100ABCD12340000/flags/boot2.flag",
+            "atmosphere/contents/0100ABCD12340000/cheats/toggles.txt", "exefs_patches/readme.txt"}) {
+        assert(Classify(skip).kind == Kind::Skip);
+    }
+}
+
+void Grouping() {
+    const auto v = Variants({
+        "60fps/romfs/a", "30fps/romfs/a", "30fps/romfs/b", "readme.txt",
+        "cheats only/atmosphere/contents/0100ABCD12340000/cheats/AA.txt",
+    });
+    assert(v.size() == 2 && v[0].root == "30fps" && v[0].entries.size() == 2 && v[1].root == "60fps");
+    assert(Variants({"readme.txt"}).empty());
+    // game files, DLC files, a patch and a cheat that share a root are one mod
+    const auto one = Variants({
+        "atmosphere/contents/0100ABCD12340000/romfs/a",
+        "atmosphere/contents/0100ABCD12341001/romfs/b",
+        "atmosphere/exefs_patches/x/AA.ips",
+        "atmosphere/contents/0100ABCD12340000/cheats/BB.txt",
+    });
+    assert(one.size() == 1 && one[0].entries.size() == 4);
+    assert(Games(one[0]) == std::vector<uint64_t>{GAME});
+}
+
+void Resolving() {
+    const auto v = Variants({
+        "contents/0100ABCD12340000/romfs/a",
+        "contents/0100ABCD12341001/romfs/b",
+        "exefs_patches/x/AA.ips",
+        "contents/0100ABCD12340000/cheats/BB.txt",
+    })[0];
+    auto w = Resolve(v, GAME);
+    assert(w.size() == 4);
+    assert(w[0].tid == GAME && w[0].dest == "romfs/a");
+    assert(w[1].tid == DLC && w[1].dest == "romfs/b");
+    assert(w[2].tid == GAME && w[2].dest == "AA.ips.off");
+    assert(w[3].tid == GAME && w[3].dest == "BB.txt" && w[3].kind == Kind::Cheat);
+
+    // another region: everything moves, the DLC keeps its offset
+    w = Resolve(v, OTHER);
+    assert(w[0].tid == OTHER && w[1].tid == OTHER + (DLC - GAME) && w[2].tid == OTHER);
+
+    // no title in the path
+    w = Resolve(Variants({"romfs/a"})[0], OTHER);
+    assert(w.size() == 1 && w[0].tid == OTHER);
+
+    // two games in one root: only the chosen one
+    const auto two = Variants({"contents/0100ABCD12340000/romfs/a", "contents/0100FFFF00000000/romfs/b"})[0];
+    w = Resolve(two, OTHER);
+    assert(w.size() == 1 && w[0].dest == "romfs/b");
+}
+
+void Offering() {
+    assert(LooksLikeMod("RomFS", true, false) && LooksLikeMod("atmosphere", true, false));
+    assert(LooksLikeMod("romfs.bin", false, false) && !LooksLikeMod("romfs", false, false));
+    assert(LooksLikeMod("0100ABCD12340000", true, true) && !LooksLikeMod("0100ABCD12340000", true, false));
+    assert(!LooksLikeMod("switch", true, true) && !LooksLikeMod("readme.txt", false, true));
+}
+
+} // namespace
+
+int main() {
+    Offering();
+    Paths();
+    Grouping();
+    Resolving();
+    std::puts("test_mod_install_plan: ok");
+}

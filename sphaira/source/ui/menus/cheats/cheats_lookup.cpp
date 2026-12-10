@@ -288,6 +288,9 @@ auto GetBuildIdFromInstalledNcaDetailed(u64 title_id) -> InstalledNcaLookupResul
         return result;
     }
 
+    if (bytes_read == sizeof(module_id)) {
+        std::copy(std::begin(module_id), std::end(module_id), result.module_id.begin());
+    }
     const auto build_id = detail::NormalizeBuildId(detail::BytesToHex(module_id, 8));
     if (!detail::IsValidBuildId(build_id)) {
         log_write("[Cheats] GetBuildIdFromInstalledNca: invalid Build ID for %016lx: %s\n", title_id, build_id.c_str());

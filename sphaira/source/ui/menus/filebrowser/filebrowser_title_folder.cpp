@@ -90,10 +90,14 @@ auto Load(ui::ProgressBox* pbox, bool all, std::vector<Game>& out) -> Result {
     R_SUCCEED();
 }
 
-void ShowGames(bool all, std::function<void(const std::string&)> done) {
+void ShowGames(bool all, std::function<void(const std::string&)> done, std::vector<std::uint64_t> only = {}) {
     auto games = std::make_shared<std::vector<Game>>();
-    App::Push<ui::ProgressBox>(0, "Loading"_i18n, "", [all, games](auto pbox) -> Result {
-        return Load(pbox, all, *games);
+    App::Push<ui::ProgressBox>(0, "Loading"_i18n, "", [all, games, only](auto pbox) -> Result {
+        R_TRY(Load(pbox, all, *games));
+        if (!only.empty()) {
+            std::erase_if(*games, [&only](const Game& g) { return std::ranges::find(only, g.id) == only.end(); });
+        }
+        R_SUCCEED();
     }, [games, done](Result rc) {
         if (R_FAILED(rc)) {
             App::PushErrorBox(rc, "Failed"_i18n);
@@ -126,6 +130,10 @@ void ShowGames(bool all, std::function<void(const std::string&)> done) {
 }
 
 } // namespace
+
+void PickInstalled(std::vector<std::uint64_t> only, std::function<void(const std::string&)> done) {
+    ShowGames(false, std::move(done), std::move(only));
+}
 
 void Pick(std::function<void(const std::string&)> done) {
 #ifdef __SWITCH2__

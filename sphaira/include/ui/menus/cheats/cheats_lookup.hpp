@@ -1,6 +1,7 @@
 #pragma once
 
 #include <switch.h>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,7 @@ enum class InstalledNcaFailureReason {
 
 struct InstalledNcaLookupResult {
     std::string build_id;
+    std::array<u8, 0x20> module_id{}; // the whole id: IPS patches are named after it
     InstalledNcaFailureReason failure_reason{InstalledNcaFailureReason::None};
 };
 

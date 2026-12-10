@@ -38,7 +38,8 @@ void DbiDetailsMenu::SyncSelectActions() {
         RemoveAction(Button::Y);
     } else {
         RemoveAction(Button::X);
-        RemoveAction(Button::Y);
+        RemoveAction(Button::Y); // SyncModHint() puts Enable / Disable there
+        m_mod_hint = 0;
     }
 }
 

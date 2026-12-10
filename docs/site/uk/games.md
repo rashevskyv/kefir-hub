@@ -39,7 +39,7 @@
 ## Подробиці про гру
 1. Наведіть на гру й натисніть **A**.
 2. Відкриється екран [[Game Details]]. Угорі видно [[Title ID]], [[Version]], [[Languages]], [[Mods folder]], [[Play time]], [[Last played]], а також скільки в гри [[Components]], [[Tickets]] і [[Saves]].
-3. Унизу три вкладки: [[Content]] (основна гра, оновлення, DLC), [[Tickets]] і [[Saves]]. Перемикайте їх кнопками **L** і **R**.
+3. Унизу три вкладки: [[Content]] (основна гра, оновлення, DLC), [[Saves]] і [[Mods]] (див. [Моди](#mods)). Перемикайте їх кнопками **L** і **R**.
 4. Кнопками **ZL** / **ZR** можна перейти до попередньої чи наступної гри, не виходячи з екрана.
 5. Щоб скористатися пунктами вгорі (наприклад, списком мов чи папкою модів), натисніть **Вгору** на першому рядку вкладки, а потім **A**.
 
@@ -49,7 +49,7 @@
 
 - рядок [[Content]]: відкриває [[Component Actions]] — [[Open in file browser]] (перегляд файлів компонента, лише читання), [[Dump NSP]] (вивантажити тільки цей компонент), [[Move component to SD]] або [[Move component to NAND]], [[Delete]], [[Content information]];
 - вкладка [[Content]], щоб видалити кілька компонентів одразу: натисніть **X**, щоб позначити рядок, або **Y**, щоб позначити всі (ще раз **Y** знімає позначки). Потім натисніть **START** → [[Game actions]] → [[Delete selected components]]. Запитання покаже, що буде видалено. Збереження залишаються;
-- рядок [[Tickets]]: показує rights ID, покоління ключів і тип квитка;
+- рядок на вкладці [[Mods]]: відкриває [[Mod Actions]] — див. [Моди](#mods);
 - рядок [[Saves]]: відкриває [[Save Actions]] — див. [Слоти збережень](#manage-save-slots).
 
 <!-- draft
@@ -208,6 +208,24 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - Підсумковий звіт містить перелік кожної назви: запаковано (розмір), пропущено (причина) або не вдалося запакувати (код помилки).
 
 Порожня папка нічого не робить — скопіюйте в неї файли мода.
+
+## Моди
+
+<!-- shot: games-mods | Game Details, Mods tab: one mod on, one off, the Cheats row -->
+
+<!-- draft
+- Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
+- **Y** = [[Enable]] / [[Disable]]; **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]
+- one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
+- switching renames folders only (disabled_<name> inside atmosphere/contents/<Title ID>, patch files get .ips.off); applies at the next start of the game
+- files that were already in the mods folder show as [[Unnamed mod]]
+- FIX = a switch was interrupted; **A** → [[Finish enabling]] or [[Finish disabling]]
+- install: in Files select an archive or a folder, **+** → [[Install as mod]]; or open the archive and press **A** on the [[Install as mod]] row at the top; pick the game if asked; type a name or keep the offered one; the new mod is turned on
+- cheats inside the package are added; existing cheat files are not replaced
+- IPS patch folders put into atmosphere/exefs_patches by hand appear after the tab is opened; they can be switched, not renamed or deleted
+- [[Delete mods]] also removes mods that are off, DLC mods and the patch folders the Hub installed
+- not on Switch 2
+-->
 
 ## Слоти збережень
 Ці дії працюють зі збереженнями гри на самій консолі. Щоб створити резервну копію чи відновити збереження, скористайтеся розділом [Збереження](saves.md).

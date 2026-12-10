@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.576 — Mods tab: turn a game's mods on and off, install a mod from an archive or folder
+- Game Details tabs are Content, Saves, Mods (tickets: header cell). LayeredFS and IPS mods switch by renaming only, one LayeredFS mod per game is on. Files: + → Install as mod, or the top row inside an archive. Switch 1 only. Design: `docs/dev/MODS-DESIGN.md`.
+- host tests: quick pass; nro: built (Switch 1 and 2); switch: pending (`MODS-DESIGN.md` section 14).
+
 ## v0.14.575 — Release notes in Ukrainian, release history in About, fan preview uses tskin
 - Hub release notes show the `#### **UKR**` part when the UI is Ukrainian (old English-only notes unchanged); About lists up to 30 releases, newest first, cached for offline. Fan curve preview reads tc skin temperature (tskin), SoC as fallback; SoC >= 80 C still forces 100%. Deploy skill writes notes in UKR + ENG.
 - host tests: quick pass; nro: not built; switch: pending (About in UK/EN, fan preview temperature vs tc).

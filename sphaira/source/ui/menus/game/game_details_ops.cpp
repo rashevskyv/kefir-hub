@@ -44,7 +44,7 @@ void DbiDetailsMenu::ActivateHeaderItem() {
             }   break;
             case HeaderItem_Mods: OpenModsFolder(); break;
             case HeaderItem_Components: SetTab(Tab::Content); break;
-            case HeaderItem_Tickets: SetTab(Tab::Tickets); break;
+            case HeaderItem_Tickets: ShowTickets(); break;
             case HeaderItem_Saves: {
                 if (m_tab == Tab::Saves) {
                     PromptCreateSaveSlot(CurrentEntry().app_id, CurrentEntry().GetName(), m_saves, [this](){ LoadGame(); });
@@ -184,6 +184,7 @@ void DbiDetailsMenu::LoadGame() {
         }
 
         LoadSaves(entry.app_id);
+        LoadMods();
         SetTitleSubHeading(entry.GetName(), true);
         SetSubHeading(std::to_string(m_game_index + 1) + " / " + std::to_string(m_entries->size()));
         SetStorageHighlight(entry.nand_size, entry.sd_size);

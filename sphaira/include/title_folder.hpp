@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace sphaira::title_folder {
 
@@ -23,6 +24,8 @@ inline auto GameIdOfRights(const std::uint8_t* rights_id) -> std::uint64_t {
 // asks which game (Switch 1: installed only, or also the games the console has a ticket of),
 // then calls done with the folder name: the 16 hex digits of the Title ID
 void Pick(std::function<void(const std::string&)> done);
+// the same list of installed games, limited to `only` when it is not empty.
+void PickInstalled(std::vector<std::uint64_t> only, std::function<void(const std::string&)> done);
 #endif
 
 } // namespace sphaira::title_folder

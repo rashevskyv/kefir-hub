@@ -39,7 +39,7 @@ To let the console pick for you, press **+** and choose [[Launch random game]], 
 ## See a game's details
 1. Focus the game and press **A**.
 2. The [[Game Details]] screen opens. The top shows [[Title ID]], [[Version]], [[Languages]], [[Mods folder]], [[Play time]], [[Last played]], and how many [[Components]], [[Tickets]] and [[Saves]] the game has.
-3. The bottom has three tabs: [[Content]] (base game, updates, DLC), [[Tickets]] and [[Saves]]. Switch tabs with **L** and **R**.
+3. The bottom has three tabs: [[Content]] (base game, updates, DLC), [[Saves]] and [[Mods]] (see [Mods](#mods)). Switch tabs with **L** and **R**.
 4. Press **ZL** / **ZR** to go to the previous or next game without leaving the screen.
 5. To use the items at the top (for example the language list or the mods folder), press **Up** on the first row of the tab, then **A**.
 
@@ -49,7 +49,7 @@ What **A** does on a tab row:
 
 - [[Content]] row: opens [[Component Actions]] — [[Open in file browser]] (browse the component's files, read-only), [[Dump NSP]] (export only this component), [[Move component to SD]] or [[Move component to NAND]], [[Delete]], [[Content information]].
 - [[Content]] tab, to delete several components at once: press **X** to tick the row, or **Y** to tick all rows (**Y** again clears them). Then press **START** → [[Game actions]] → [[Delete selected components]]. A question lists what will go. The save data stays.
-- [[Tickets]] row: shows the rights ID, key generation and ticket type.
+- [[Mods]] row: opens [[Mod Actions]] — see [Mods](#mods).
 - [[Saves]] row: opens [[Save Actions]] — see [Manage save slots](#manage-save-slots).
 
 <!-- draft
@@ -209,6 +209,24 @@ Atmosphère loads mods for a game from `/atmosphere/contents/<Title ID>/` on the
 4. The end report lists each title as packed (with the size), skipped (with the reason) or failed (with the error code).
 
 An empty folder does nothing; copy the mod's files into it.
+
+## Mods
+
+<!-- shot: games-mods | Game Details, Mods tab: one mod on, one off, the Cheats row -->
+
+<!-- draft
+- Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
+- **Y** = [[Enable]] / [[Disable]]; **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]
+- one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
+- switching renames folders only (disabled_<name> inside atmosphere/contents/<Title ID>, patch files get .ips.off); applies at the next start of the game
+- files that were already in the mods folder show as [[Unnamed mod]]
+- FIX = a switch was interrupted; **A** → [[Finish enabling]] or [[Finish disabling]]
+- install: in Files select an archive or a folder, **+** → [[Install as mod]]; or open the archive and press **A** on the [[Install as mod]] row at the top; pick the game if asked; type a name or keep the offered one; the new mod is turned on
+- cheats inside the package are added; existing cheat files are not replaced
+- IPS patch folders put into atmosphere/exefs_patches by hand appear after the tab is opened; they can be switched, not renamed or deleted
+- [[Delete mods]] also removes mods that are off, DLC mods and the patch folders the Hub installed
+- not on Switch 2
+-->
 
 ## Manage save slots
 These actions work on the game's save data on the console. To back up or restore saves, use [Saves](saves.md).

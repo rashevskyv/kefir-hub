@@ -20,6 +20,13 @@ int main() {
     assert(!IsGameContentsFolder("exefs_patches"));
     assert(!IsGameContentsFolder(""));
 
+    // a mod's patch folder is "<game id> <name>"; anything else is somebody else's.
+    using sphaira::cleanup::PatchFolderGame;
+    assert(PatchFolderGame("0100AC300919A000 60 fps") == 0x0100AC300919A000ULL);
+    assert(!PatchFolderGame("0100AC300919A000"));
+    assert(!PatchFolderGame("nextendo_something_long"));
+    assert(!PatchFolderGame("0100000000001000 qlaunch mod"));
+
     // only the older updates of each game.
     std::vector<PatchRef> patches{
         {0x0100000000010000, 65536, 0},

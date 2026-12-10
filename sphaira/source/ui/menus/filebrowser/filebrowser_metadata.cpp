@@ -156,7 +156,7 @@ void FsView::QueueRemoteMetadata() {
         if (m_menu->IsFolderPicker() && i == m_picker_entry_index) {
             continue;
         }
-        if (m_has_parent_entry && i == m_parent_entry_index) {
+        if ((m_has_parent_entry && i == m_parent_entry_index) || (m_has_mod_row && i == m_mod_entry_index)) {
             continue;
         }
         auto& entry = m_entries[i];

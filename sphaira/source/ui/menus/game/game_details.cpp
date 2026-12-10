@@ -60,10 +60,12 @@ void DbiDetailsMenu::OnFocusGained() {
         // mods may have just been added (or removed) in the file browser this
         // menu pushed, so the folder state is re-read rather than cached.
         ProbeModsFolder(CurrentEntry());
+        LoadMods();
     }
 
 void DbiDetailsMenu::Update(Controller* controller, TouchInfo* touch) {
         SyncActionHint();
+        SyncModHint();
         MenuBase::Update(controller, touch);
 
         // a tap on a summary cell focuses and opens it, from either region.
@@ -83,12 +85,7 @@ void DbiDetailsMenu::Update(Controller* controller, TouchInfo* touch) {
             }
 
             if (touch->in_range(TAB_BAR)) {
-                const auto tab = std::clamp<s64>((touch->cur.x - BAR_X) / (TAB_W + TAB_GAP), 0, 2);
-#ifdef __SWITCH2__
-                SetTab(tab ? Tab::Saves : Tab::Content); // two tabs: Content, Saves
-#else
-                SetTab(static_cast<Tab>(tab));
-#endif
+                SetTab(static_cast<Tab>(std::clamp<s64>((touch->cur.x - BAR_X) / (TAB_W + TAB_GAP), 0, TABS - 1)));
                 return;
             }
         }
@@ -257,8 +254,8 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             : "Press Up on the first row to use the details above"_i18n;
         gfx::drawText(vg, 265, 289, 14.f, info, hint.c_str());
 
-        const std::array<std::string, 3> tab_names{"Content"_i18n, "Tickets"_i18n, "Saves"_i18n};
-        const std::array<size_t, 3> tab_counts{m_components.size(), m_tickets.size(), m_saves.size()};
+        const std::array<std::string, 3> tab_names{"Content"_i18n, "Saves"_i18n, "Mods"_i18n};
+        const std::array<size_t, 3> tab_counts{m_components.size(), m_saves.size(), m_mods.size()};
 
         // the tab bar and the content panel share the POPUP surface tone, so the
         // selected tab reads as one continuous surface with the list below it.
@@ -275,14 +272,9 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         gfx::drawRectVarying(vg, LIST_AREA, surface, 0.f, 0.f, radius, radius);
 
         constexpr float tab_w = TAB_W;
-        for (size_t i = 0; i < tab_names.size(); i++) {
+        for (size_t i = 0; i < static_cast<size_t>(TABS); i++) {
             const bool selected = i == static_cast<size_t>(m_tab);
-#ifdef __SWITCH2__
-            if (i == static_cast<size_t>(Tab::Tickets)) continue; // no tickets on Switch 2: Content, then Saves
-            const float x = BAR_X + (i ? 1 : 0) * (tab_w + TAB_GAP);
-#else
             const float x = BAR_X + i * (tab_w + TAB_GAP);
-#endif
             const float y = selected ? TAB_TOP : TAB_TOP + 5.f;
             const float h = body_top - y; // flat bottom always meets the panel edge.
             gfx::drawRectVarying(vg, Vec4{x, y, tab_w, h}, selected ? surface : recessed, radius, radius, 0.f, 0.f);
@@ -305,15 +297,14 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                 theme->GetColour(ThemeEntryID_ERROR), "Partial metadata read (0x%X)", m_load_result);
         }
 
-        if (R_FAILED(m_load_result) && m_components.empty() && m_tab != Tab::Saves) {
+        if (R_FAILED(m_load_result) && m_components.empty() && m_tab == Tab::Content) {
             gfx::drawTextArgs(vg, 55, 405, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info,
                 "Unable to read installed metadata (0x%X)", m_load_result);
             return;
         }
 
         if (!CurrentCount()) {
-            const auto empty = m_tab == Tab::Content ? "No installed components"_i18n :
-                (m_tab == Tab::Tickets ? "No rights IDs or tickets"_i18n : "No save data found for this title"_i18n);
+            const auto empty = m_tab == Tab::Content ? "No installed components"_i18n : "No save data found for this title"_i18n;
             gfx::drawText(vg, 640, 475, 22.f, info, empty.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             return;
         }
@@ -357,14 +348,8 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                     "Title ID  %016lX", row.status.application_id);
                 gfx::drawTextArgs(vg, v.x + 430, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
                     "%s · %u contents · %u rights", FormatBytes(row.size).c_str(), row.content_count, row.rights_count);
-            } else if (m_tab == Tab::Tickets) {
-                const auto& row = m_tickets[index];
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 9, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary,
-                    "%s", utils::hexIdToStr(row.id).str);
-                gfx::drawTextArgs(vg, v.x + 530, v.y + 10, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                    "%s | key generation %u", ncm::GetMetaTypeStr(row.meta_type), row.key_generation);
-                gfx::drawTextArgs(vg, v.x + 930, v.y + 10, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                    "%s", row.ticket_size ? "Common" : (row.personalized ? "Personalized" : "Missing"));
+            } else if (m_tab == Tab::Mods) {
+                DrawModRow(vg, theme, v, index, selected);
             } else {
                 const auto& row = m_saves[index];
                 const auto space_label = "[" + GetSaveSpaceLabel(row.info.save_data_space_id) + "]";
@@ -392,13 +377,18 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                 }
             }
         });
+
+        if (m_tab == Tab::Mods && m_mods.empty()) {
+            const auto how = "To add a mod, open Files, select its archive or folder, press + and choose Install as mod."_i18n;
+            gfx::drawText(vg, 640, 500, 18.f, info, how.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        }
     }
 
 auto DbiDetailsMenu::CurrentCount() const -> size_t {
     switch (m_tab) {
         case Tab::Content: return m_components.size();
-        case Tab::Tickets: return m_tickets.size();
         case Tab::Saves: return m_saves.size();
+        case Tab::Mods: return m_mods.size() + 1; // the Cheats row
     }
     return 0;
 }
@@ -427,7 +417,9 @@ void DbiDetailsMenu::ShowCurrentActions() {
             }
             return;
         }
-        if (m_tab == Tab::Content) {
+        if (m_tab == Tab::Mods) {
+            ShowModActions();
+        } else if (m_tab == Tab::Content) {
             const auto component = m_components[m_row_index];
             auto options = std::make_unique<Sidebar>("Component Actions"_i18n, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
@@ -462,14 +454,6 @@ void DbiDetailsMenu::ShowCurrentActions() {
                     component.content_count, component.rights_count);
                 App::Push<OptionBox>(message, "OK"_i18n);
             }, "Show installed content metadata."_i18n);
-        } else if (m_tab == Tab::Tickets) {
-            const auto& ticket = m_tickets[m_row_index];
-            char message[512];
-            std::snprintf(message, sizeof(message), "Rights ID: %s\nComponent: %s\nKey generation: %u\nTicket: %s\nTicket size: %s",
-                utils::hexIdToStr(ticket.id).str, ncm::GetMetaTypeStr(ticket.meta_type), ticket.key_generation,
-                ticket.ticket_size ? "Common" : (ticket.personalized ? "Personalized" : "Missing"),
-                FormatBytes(ticket.ticket_size).c_str());
-            App::Push<OptionBox>(message, "OK"_i18n);
         } else {
             const auto row = m_saves[m_row_index];
             auto options = std::make_unique<Sidebar>("Save Actions"_i18n, Sidebar::Side::RIGHT);
@@ -502,24 +486,23 @@ void DbiDetailsMenu::ChangeGame(s64 delta) {
     }
 
 void DbiDetailsMenu::ChangeTab(s64 delta) {
-        constexpr s64 count = 3;
-        SetTab(static_cast<Tab>((static_cast<s64>(m_tab) + delta + count) % count));
+        SetTab(static_cast<Tab>((static_cast<s64>(m_tab) + delta + TABS) % TABS));
     }
 
 void DbiDetailsMenu::SetTab(Tab tab) {
-#ifdef __SWITCH2__
-        if (tab == Tab::Tickets) tab = m_tab == Tab::Content ? Tab::Saves : Tab::Content; // no tickets on Switch 2: step over it
-#endif
         m_tab = tab;
         m_row_index = 0;
         m_list->SetYoff(0);
         SetHeaderFocus(false);
         SyncSelectActions();
+        if (tab == Tab::Mods) {
+            LoadMods();
+        }
     }
 
 auto DbiDetailsMenu::TabHeaderItem() const -> u8 {
     switch (m_tab) {
-        case Tab::Tickets: return HeaderItem_Tickets;
+        case Tab::Mods: return HeaderItem_Mods;
         case Tab::Saves: return HeaderItem_Saves;
         default: return HeaderItem_Components;
     }

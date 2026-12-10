@@ -1,0 +1,374 @@
+#include "mod_store.hpp"
+
+#include "mod_install_plan.hpp"
+#include "defines.hpp"
+#include "title_info.hpp"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+
+namespace sphaira::mods {
+namespace {
+
+struct TitleFolder {
+    fs::FsPath path;
+    Title title;
+};
+
+struct PatchFolder {
+    fs::FsPath path;
+    std::string name;
+    std::vector<std::string> files;
+};
+
+struct Card {
+    std::vector<TitleFolder> titles; // the game's first
+    std::vector<PatchFolder> patches;
+};
+
+auto List(fs::Fs& fs, const fs::FsPath& path) -> std::vector<FsDirectoryEntry> {
+    std::vector<FsDirectoryEntry> out;
+    fs::Dir dir;
+    if (R_SUCCEEDED(fs.OpenDirectory(path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir))) {
+        dir.ReadAll(out);
+    }
+    return out;
+}
+
+auto IsPartEntry(const FsDirectoryEntry& e) -> bool {
+    return IsPart(e.name) && IsFilePart(e.name) == (e.type == FsDirEntryType_File);
+}
+
+auto ReadFolder(fs::Fs& fs, const fs::FsPath& root) -> Title {
+    Title out;
+    for (const auto& e : List(fs, root)) {
+        if (IsPartEntry(e)) {
+            out.top.emplace_back(e.name);
+        } else if (e.type == FsDirEntryType_Dir) {
+            if (auto folder = ParseFolderName(e.name)) {
+                for (const auto& inner : List(fs, fs::AppendPath(root, e.name))) {
+                    if (IsPartEntry(inner)) {
+                        folder->parts.emplace_back(inner.name);
+                    }
+                }
+                out.folders.push_back(std::move(*folder));
+            }
+        }
+    }
+    return out;
+}
+
+// "<id> <name>" -> name, for this game's patch folders; empty for any other folder.
+auto PatchModName(u64 app_id, const char* dir) -> std::string {
+    char prefix[18];
+    std::snprintf(prefix, sizeof(prefix), "%016lX ", app_id);
+    return strncasecmp(dir, prefix, 17) ? std::string{} : std::string{dir + 17};
+}
+
+auto Scan(fs::Fs& fs, u64 app_id) -> Card {
+    Card card;
+    const auto game_path = title::GetContentsPath(app_id);
+    card.titles.push_back({game_path, ReadFolder(fs, game_path)});
+
+    const auto contents = release::detail::Parent(game_path.s);
+    for (const auto& e : List(fs, contents)) {
+        if (e.type != FsDirEntryType_Dir || !release::detail::IsHex16(e.name)) {
+            continue;
+        }
+        const auto id = release::detail::ParseHex(e.name);
+        if (id != app_id && GameOf(id) == app_id) {
+            const auto path = fs::AppendPath(contents, e.name);
+            card.titles.push_back({path, ReadFolder(fs, path)});
+        }
+    }
+
+    for (const auto& e : List(fs, PATCHES_ROOT)) {
+        if (e.type != FsDirEntryType_Dir) {
+            continue;
+        }
+        PatchFolder patch{fs::AppendPath(PATCHES_ROOT, e.name), PatchModName(app_id, e.name), {}};
+        if (patch.name.empty() || Same(patch.name, STAGING)) {
+            continue;
+        }
+        for (const auto& file : List(fs, patch.path)) {
+            if (file.type == FsDirEntryType_File) {
+                patch.files.emplace_back(file.name);
+            }
+        }
+        if (PatchState(patch.files)) {
+            card.patches.push_back(std::move(patch));
+        }
+    }
+    return card;
+}
+
+// stops at the first error: every step is one rename, so what is done stays consistent
+// and the mod shows as interrupted.
+Result Run(fs::Fs& fs, const fs::FsPath& root, const std::vector<Step>& steps) {
+    for (const auto& step : steps) {
+        const auto to = fs::AppendPath(root, step.to);
+        if (step.make_dir) {
+            R_TRY(fs.CreateDirectory(to));
+            continue;
+        }
+        const auto from = fs::AppendPath(root, step.from);
+        R_TRY(fs.DirExists(from) ? fs.RenameDirectory(from, to) : fs.RenameFile(from, to));
+    }
+    R_SUCCEED();
+}
+
+using Work = std::vector<std::pair<fs::FsPath, std::vector<Step>>>;
+
+Result RunAll(fs::Fs& fs, const Work& work) {
+    for (const auto& [root, steps] : work) {
+        R_TRY(Run(fs, root, steps));
+    }
+    R_SUCCEED();
+}
+
+auto Mods(const Card& card) -> std::vector<Mod> {
+    struct Found {
+        Mod mod;
+        std::vector<State> states;
+    };
+    std::vector<Found> found;
+    const auto add = [&found](const std::string& name, State state) -> Mod& {
+        auto it = std::find_if(found.begin(), found.end(), [&](auto& f) { return Same(f.mod.name, name); });
+        if (it == found.end()) {
+            it = found.insert(found.end(), Found{{name}, {}});
+        }
+        it->states.push_back(state);
+        return it->mod;
+    };
+    for (const auto& t : card.titles) {
+        for (const auto& m : ReadTitle(t.title)) {
+            add(m.name, m.state).layered = true;
+        }
+    }
+    for (const auto& p : card.patches) {
+        add(p.name, *PatchState(p.files)).patch = true;
+    }
+
+    std::vector<Mod> out;
+    for (auto& f : found) {
+        f.mod.state = Combine(f.states);
+        out.push_back(std::move(f.mod));
+    }
+    std::sort(out.begin(), out.end(), [](const Mod& a, const Mod& b) {
+        if (a.name.empty() != b.name.empty()) {
+            return b.name.empty();
+        }
+        return release::detail::Lower(a.name) < release::detail::Lower(b.name);
+    });
+    return out;
+}
+
+// the unnamed mod gets one name in every folder it is in, before it can be switched off.
+Result NameUnnamed(fs::Fs& fs, const Card& card, std::string& out) {
+    std::vector<std::string> taken;
+    for (const auto& m : Mods(card)) {
+        taken.push_back(m.name);
+    }
+    out = UniqueName(taken, "Mod");
+    for (const auto& t : card.titles) {
+        if (HasUnnamed(t.title)) {
+            const auto plan = PlanRename(t.title, "", out);
+            R_UNLESS(plan, FsError_PathAlreadyExists);
+            R_TRY(Run(fs, t.path, *plan));
+        }
+    }
+    R_SUCCEED();
+}
+
+auto FilesFor(fs::Fs& fs, const fs::FsPath& path, const ModuleId& id) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    for (const auto& e : List(fs, path)) {
+        if (e.type == FsDirEntryType_File && IsPatchFor(e.name, id)) {
+            out.emplace_back(e.name);
+        }
+    }
+    return out;
+}
+
+} // namespace
+
+auto HasLoosePatchFolders() -> bool {
+    fs::FsNativeSd fs;
+    const auto entries = List(fs, PATCHES_ROOT);
+    return std::any_of(entries.begin(), entries.end(), [](const FsDirectoryEntry& e) {
+        return e.type == FsDirEntryType_Dir && IsLoosePatchFolder(e.name);
+    });
+}
+
+auto LoadLoosePatches(const ModuleId& id) -> std::vector<Mod> {
+    std::vector<Mod> out;
+    if (id == ModuleId{}) {
+        return out; // the build id could not be read
+    }
+    fs::FsNativeSd fs;
+    for (const auto& e : List(fs, PATCHES_ROOT)) {
+        if (e.type != FsDirEntryType_Dir || !IsLoosePatchFolder(e.name)) {
+            continue;
+        }
+        if (const auto state = PatchState(FilesFor(fs, fs::AppendPath(PATCHES_ROOT, e.name), id))) {
+            out.push_back({.name = e.name, .state = *state, .patch = true, .loose = true});
+        }
+    }
+    std::sort(out.begin(), out.end(), [](const Mod& a, const Mod& b) {
+        return release::detail::Lower(a.name) < release::detail::Lower(b.name);
+    });
+    return out;
+}
+
+Result SetLoosePatchEnabled(const std::string& folder, const ModuleId& id, bool enable) {
+    fs::FsNativeSd fs;
+    const auto path = fs::AppendPath(PATCHES_ROOT, folder);
+    const auto plan = PlanPatches(FilesFor(fs, path, id), enable);
+    R_UNLESS(plan, FsError_PathAlreadyExists);
+    return Run(fs, path, *plan);
+}
+
+auto PatchFolderPath(u64 app_id, std::string_view name) -> fs::FsPath {
+    fs::FsPath path;
+    std::snprintf(path, sizeof(path), "%s/%016lX %.*s", PATCHES_ROOT, app_id, static_cast<int>(name.size()), name.data());
+    return path;
+}
+
+auto Load(u64 app_id) -> std::vector<Mod> {
+    fs::FsNativeSd fs;
+    return Mods(Scan(fs, app_id));
+}
+
+auto CountCheatFiles(u64 app_id) -> size_t {
+    fs::FsNativeSd fs;
+    const auto files = List(fs, fs::AppendPath(title::GetContentsPath(app_id), "cheats"));
+    return std::count_if(files.begin(), files.end(), [](const FsDirectoryEntry& e) {
+        const auto len = std::strlen(e.name);
+        return e.type == FsDirEntryType_File && len > 4 && !strcasecmp(e.name + len - 4, ".txt") && strcasecmp(e.name, "toggles.txt");
+    });
+}
+
+Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<std::string>* turned_off) {
+    fs::FsNativeSd fs;
+    auto card = Scan(fs, app_id);
+    if (name.empty()) {
+        if (enable) {
+            R_SUCCEED(); // it is on by definition
+        }
+        std::string fresh;
+        R_TRY(NameUnnamed(fs, card, fresh));
+        return SetEnabled(app_id, fresh, false, turned_off);
+    }
+
+    if (enable) {
+        std::vector<std::string> others;
+        for (const auto& t : card.titles) {
+            if (!Occupies(t.title, name)) {
+                continue;
+            }
+            const auto here = ReadTitle(t.title);
+            // a mod that cannot be switched on must not switch the others off.
+            R_UNLESS(std::count_if(here.begin(), here.end(), [&](auto& m) { return Same(m.name, name); }) == 1 &&
+                std::none_of(here.begin(), here.end(), [&](auto& m) { return Same(m.name, name) && m.state == State::Blocked; }),
+                FsError_PathAlreadyExists);
+            for (const auto& m : here) {
+                if (m.state != State::Off && !Same(m.name, name) &&
+                    std::none_of(others.begin(), others.end(), [&](auto& o) { return Same(o, m.name); })) {
+                    others.push_back(m.name);
+                }
+            }
+        }
+        for (const auto& other : others) {
+            R_TRY(SetEnabled(app_id, other, false));
+            if (turned_off) {
+                turned_off->push_back(other);
+            }
+        }
+        card = Scan(fs, app_id);
+    }
+
+    // every plan is made before the first rename, so a mod that cannot be switched is left whole.
+    Work work;
+    for (const auto& t : card.titles) {
+        if (Occupies(t.title, name)) {
+            const auto plan = enable ? PlanEnable(t.title, name) : PlanDisable(t.title, name);
+            R_UNLESS(plan, FsError_PathAlreadyExists);
+            work.emplace_back(t.path, *plan);
+        }
+    }
+    for (const auto& p : card.patches) {
+        if (Same(p.name, name)) {
+            const auto plan = PlanPatches(p.files, enable);
+            R_UNLESS(plan, FsError_PathAlreadyExists);
+            work.emplace_back(p.path, *plan);
+        }
+    }
+    return RunAll(fs, work);
+}
+
+Result Rename(u64 app_id, const std::string& name, const std::string& new_name) {
+    fs::FsNativeSd fs;
+    const auto card = Scan(fs, app_id);
+    const auto to = SafeName(new_name);
+    if (Same(name, to)) {
+        R_SUCCEED();
+    }
+    for (const auto& m : Mods(card)) {
+        R_UNLESS(!Same(m.name, to), FsError_PathAlreadyExists);
+    }
+    // also a patch folder with no patches in it: it would stop the rename halfway.
+    R_UNLESS(!fs.DirExists(PatchFolderPath(app_id, to)), FsError_PathAlreadyExists);
+
+    Work work;
+    for (const auto& t : card.titles) {
+        if (name.empty() ? HasUnnamed(t.title) : Occupies(t.title, name)) {
+            const auto plan = PlanRename(t.title, name, to);
+            R_UNLESS(plan, FsError_PathAlreadyExists);
+            work.emplace_back(t.path, *plan);
+        }
+    }
+    R_TRY(RunAll(fs, work));
+    for (const auto& p : card.patches) {
+        if (Same(p.name, name)) {
+            R_TRY(fs.RenameDirectory(p.path, PatchFolderPath(app_id, to)));
+        }
+    }
+    R_SUCCEED();
+}
+
+Result Delete(u64 app_id, const std::string& name) {
+    fs::FsNativeSd fs;
+    const auto card = Scan(fs, app_id);
+    std::vector<fs::FsPath> paths;
+    for (const auto& t : card.titles) {
+        if (name.empty() ? HasUnnamed(t.title) : Occupies(t.title, name)) {
+            const auto targets = DeleteTargets(t.title, name);
+            R_UNLESS(targets, FsError_PathAlreadyExists);
+            for (const auto& target : *targets) {
+                paths.push_back(fs::AppendPath(t.path, target));
+            }
+        }
+    }
+    for (const auto& p : card.patches) {
+        if (Same(p.name, name)) {
+            paths.push_back(p.path);
+        }
+    }
+    for (const auto& path : paths) {
+        R_TRY(fs.DirExists(path) ? fs.DeleteDirectoryRecursively(path) : fs.DeleteFile(path));
+    }
+    R_SUCCEED();
+}
+
+Result DeletePatchFolders(u64 app_id) {
+    fs::FsNativeSd fs;
+    for (const auto& e : List(fs, PATCHES_ROOT)) {
+        if (e.type == FsDirEntryType_Dir && !PatchModName(app_id, e.name).empty()) {
+            R_TRY(fs.DeleteDirectoryRecursively(fs::AppendPath(PATCHES_ROOT, e.name)));
+        }
+    }
+    R_SUCCEED();
+}
+
+} // namespace sphaira::mods

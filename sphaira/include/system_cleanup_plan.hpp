@@ -16,6 +16,15 @@ inline auto IsGameContentsFolder(std::string_view name) -> bool {
     return tid >= 0x0100000000010000ULL && (tid >> 56) == 0x01 && (tid & 0xFFF) == 0;
 }
 
+// the game of /atmosphere/exefs_patches/<name> when it holds a mod's patches
+// ("<title id> <mod name>"), else 0.
+inline auto PatchFolderGame(std::string_view name) -> std::uint64_t {
+    if (name.size() < 18 || name[16] != ' ' || !IsGameContentsFolder(name.substr(0, 16))) {
+        return 0;
+    }
+    return forced_language::ParseTitleId(name.substr(0, 16));
+}
+
 struct PatchRef {
     std::uint64_t app_id{};
     std::uint32_t version{};

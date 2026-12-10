@@ -92,6 +92,12 @@ private:
     void ShareFolder();
     // "Pack into romfs.bin" for mod folders under /atmosphere/contents.
     void AddRomfsPackOption(Sidebar* options);
+    // "Install as mod" for an archive or a folder (filebrowser_mod_install.cpp).
+    void AddModInstallOption(Sidebar* options);
+    // after the listing is read: adds the "Install as mod" row when the folder looks like a mod.
+    void AddModRow();
+    void PinRows(); // puts the synthetic rows above the sorted listing
+    void InstallCurrentFolderAsMod();
 
     auto Scan(const fs::FsPath& new_path, bool is_walk_up = false) -> Result;
 
@@ -154,9 +160,15 @@ private:
         return m_fs_entry.type == FsType::Sd;
     }
 
-    // is the row at this view index the synthetic ".." row?
+    // is the row at this view index one of the synthetic rows (".." or "Install as mod")?
+    // Neither is a file: nothing but opening it acts on it.
     auto IsParentEntry(s64 index) const -> bool {
-        return m_has_parent_entry && index == 0;
+        return (m_has_parent_entry && index == 0) || IsModRow(index);
+    }
+
+    // "Install as mod", pinned under "..": the folder being browsed looks like a mod.
+    auto IsModRow(s64 index) const -> bool {
+        return m_has_mod_row && index == (m_has_parent_entry ? 1 : 0);
     }
 
     // what "Send to another console" acts on: every selected file and folder, else the one under the cursor
@@ -289,15 +301,17 @@ private:
     std::vector<int> m_thumbs{};
     std::vector<file_icon::Mosaic> m_mosaics{};
 
-    // one synthetic row is pinned to the top of the listing: ".." normally, or
-    // "select current folder" in folder-picker mode (where row 0 already means
-    // the current folder, so ".." would be a second name for the same thing).
-    // m_pinned_view owns the view indices (span target) so the synthetic entry
+    // synthetic rows pinned to the top of the listing: ".." and "Install as mod"
+    // normally, or "select current folder" in folder-picker mode (where row 0
+    // already means the current folder, so ".." would be a second name for it).
+    // m_pinned_view owns the view indices (span target) so the synthetic entries
     // can precede the real, sorted ones.
     std::vector<u32> m_pinned_view{};
     u32 m_picker_entry_index{};
     u32 m_parent_entry_index{};
+    u32 m_mod_entry_index{};
     bool m_has_parent_entry{};
+    bool m_has_mod_row{};
 
     // this keeps track of the highlighted file before opening a folder
     // if the user presses B to go back to the previous dir

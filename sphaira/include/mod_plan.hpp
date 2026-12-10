@@ -1,0 +1,457 @@
+#pragma once
+
+// Mods of one game, switched by renaming only (docs/dev/MODS-DESIGN.md, section 5).
+// In the title folder (atmosphere/contents/<id>) the active mod's parts (romfs, exefs...)
+// sit at the top, next to an empty "enabled_<name>" folder that keeps its name. A mod that
+// is off is a "disabled_<name>" folder with its parts inside. An IPS patch that is off is
+// renamed to *.ips.off. Pure logic, host-tested in tests/test_mod_plan.cpp.
+
+#include "release_text.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace sphaira::mods {
+
+inline constexpr std::string_view PARTS[]{"romfs", "romfs.bin", "exefs", "exefs.nsp", "manual_html"};
+inline constexpr std::string_view ENABLED_PREFIX{"enabled_"};
+inline constexpr std::string_view DISABLED_PREFIX{"disabled_"};
+inline constexpr size_t MAX_NAME = 48;
+// where an install writes before it becomes a mod. Not a mod itself.
+inline constexpr std::string_view STAGING{"new_tmp"};
+
+enum class State : uint8_t {
+    On,
+    Off,
+    Fix,     // a switch was interrupted: enabling or disabling again finishes it
+    Blocked, // the same part is both at the top and in the mod's folder: nothing is touched
+};
+
+// an enabled_<name> / disabled_<name> folder and the parts inside it.
+struct Folder {
+    std::string name;
+    bool enabled{};
+    std::vector<std::string> parts{};
+};
+
+struct Title {
+    std::vector<std::string> top{}; // parts at the top of the title folder
+    std::vector<Folder> folders{};
+};
+
+struct Mod {
+    std::string name; // empty: parts at the top that no folder names (put there by hand)
+    State state{};
+    bool layered{}; // has files in the game's or a DLC's title folder
+    bool patch{};   // has IPS patches
+    bool loose{};   // a patch folder put there by hand; `name` is the folder
+};
+
+// one step, paths relative to the title folder (or to the patch folder).
+struct Step {
+    bool make_dir{}; // create `to`; else rename `from` -> `to`
+    std::string from;
+    std::string to;
+};
+
+using Plan = std::optional<std::vector<Step>>; // nullopt: cannot be done without overwriting
+
+inline auto Same(std::string_view a, std::string_view b) -> bool {
+    return release::detail::Lower(a) == release::detail::Lower(b);
+}
+
+inline auto IsPart(std::string_view name) -> bool {
+    return std::any_of(std::begin(PARTS), std::end(PARTS), [&](auto p) { return Same(p, name); });
+}
+
+// these two parts are files, the others are folders.
+inline auto IsFilePart(std::string_view name) -> bool {
+    return Same(name, "romfs.bin") || Same(name, "exefs.nsp");
+}
+
+// "disabled_HD textures" -> {"HD textures", enabled = false}.
+inline auto ParseFolderName(std::string_view dir) -> std::optional<Folder> {
+    const auto low = release::detail::Lower(dir);
+    for (const auto prefix : {ENABLED_PREFIX, DISABLED_PREFIX}) {
+        if (low.size() > prefix.size() && low.starts_with(prefix)) {
+            return Folder{std::string{dir.substr(prefix.size())}, prefix == ENABLED_PREFIX};
+        }
+    }
+    return std::nullopt;
+}
+
+inline auto FolderName(std::string_view name, bool enabled) -> std::string {
+    return std::string{enabled ? ENABLED_PREFIX : DISABLED_PREFIX} + std::string{name};
+}
+
+// cut to `max` bytes without splitting a UTF-8 character.
+inline auto CutUtf8(std::string s, size_t max) -> std::string {
+    if (s.size() <= max) {
+        return s;
+    }
+    while (max && (static_cast<unsigned char>(s[max]) & 0xC0) == 0x80) {
+        max--;
+    }
+    s.resize(max);
+    return s;
+}
+
+inline auto Trim(std::string s) -> std::string {
+    const auto junk = [](char c) { return c == ' ' || c == '.'; };
+    while (!s.empty() && junk(s.back())) s.pop_back();
+    size_t i = 0;
+    while (i < s.size() && junk(s[i])) i++;
+    return s.substr(i);
+}
+
+// a mod name is a folder name: no path characters, no leading or trailing dots.
+inline auto SafeName(std::string_view raw) -> std::string {
+    std::string s{raw};
+    for (auto& c : s) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u < 0x20 || u == 0x7F || std::string_view{"\\/:*?\"<>|"}.find(c) != std::string_view::npos) {
+            c = '_';
+        }
+    }
+    s = Trim(CutUtf8(Trim(std::move(s)), MAX_NAME));
+    // a mod named like the staging folder would be wiped by the next install.
+    return s.empty() || Same(s, STAGING) ? "Mod" : s;
+}
+
+// `name`, or "name 2", "name 3"... when it is taken.
+inline auto UniqueName(const std::vector<std::string>& taken, std::string_view name) -> std::string {
+    const auto base = SafeName(name);
+    auto out = base;
+    for (int n = 2; std::any_of(taken.begin(), taken.end(), [&](auto& t) { return Same(t, out); }); n++) {
+        const auto suffix = " " + std::to_string(n);
+        out = Trim(CutUtf8(base, MAX_NAME - suffix.size())) + suffix;
+    }
+    return out;
+}
+
+// the name offered at install: the archive or folder name without its extension and
+// without the "[0100...]" / "(v1.2)" tags.
+inline auto DefaultModName(std::string_view source) -> std::string {
+    std::string s{source};
+    const auto low = release::detail::Lower(s);
+    for (const std::string_view ext : {".tar.gz", ".tar.xz", ".tar.bz2", ".zip", ".7z", ".rar", ".tar", ".tgz", ".txz", ".tbz2"}) {
+        if (low.size() > ext.size() && low.ends_with(ext)) {
+            s.resize(s.size() - ext.size());
+            break;
+        }
+    }
+    std::string out;
+    for (size_t i = 0; i < s.size(); i++) {
+        if (s[i] == '[' || s[i] == '(') {
+            const auto end = s.find(s[i] == '[' ? ']' : ')', i + 1);
+            if (end != s.npos) {
+                const auto tag = std::string_view{s}.substr(i + 1, end - i - 1);
+                const bool version = tag.size() > 1 && (tag[0] == 'v' || tag[0] == 'V') && release::detail::IsDigit(tag[1]);
+                if (version || release::detail::IsHex16(tag)) {
+                    i = end;
+                    continue;
+                }
+            }
+        }
+        if (s[i] == ' ' && !out.empty() && out.back() == ' ') {
+            continue;
+        }
+        out += s[i];
+    }
+    return SafeName(out);
+}
+
+namespace detail {
+
+inline auto Has(const std::vector<std::string>& list, std::string_view name) -> bool {
+    return std::any_of(list.begin(), list.end(), [&](auto& x) { return Same(x, name); });
+}
+
+inline auto Find(const Title& t, std::string_view name, bool enabled) -> const Folder* {
+    for (const auto& f : t.folders) {
+        if (f.enabled == enabled && Same(f.name, name)) {
+            return &f;
+        }
+    }
+    return nullptr;
+}
+
+// the enabled folder the parts at the top belong to: the first by name. Two enabled
+// folders only happen when someone made one by hand.
+inline auto Owner(const Title& t) -> const Folder* {
+    const Folder* out = nullptr;
+    for (const auto& f : t.folders) {
+        if (f.enabled && (!out || release::detail::Lower(f.name) < release::detail::Lower(out->name))) {
+            out = &f;
+        }
+    }
+    return out;
+}
+
+inline auto Names(const Title& t) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    for (const auto& f : t.folders) {
+        out.push_back(f.name);
+    }
+    return out;
+}
+
+} // namespace detail
+
+inline auto ReadTitle(const Title& t) -> std::vector<Mod> {
+    std::vector<Mod> out;
+    const auto owner = detail::Owner(t);
+    for (const auto& f : t.folders) {
+        auto state = State::Off;
+        if (f.enabled) {
+            state = State::Fix;
+            if (&f == owner) {
+                const bool clash = std::any_of(f.parts.begin(), f.parts.end(), [&](auto& p) { return detail::Has(t.top, p); });
+                state = clash ? State::Blocked : f.parts.empty() ? State::On : State::Fix;
+            }
+        }
+        out.push_back({f.name, state});
+    }
+    if (!owner && !t.top.empty()) {
+        out.push_back({"", State::On});
+    }
+    return out;
+}
+
+// the title folder has an enabled_ or disabled_ folder of this mod.
+inline auto Occupies(const Title& t, std::string_view name) -> bool {
+    return detail::Find(t, name, true) || detail::Find(t, name, false);
+}
+
+// parts at the top that no folder names.
+inline auto HasUnnamed(const Title& t) -> bool {
+    return !detail::Owner(t) && !t.top.empty();
+}
+
+// switch `name` off, or finish an interrupted switch towards off. "" is the unnamed mod.
+inline auto PlanDisable(const Title& t, std::string_view name) -> Plan {
+    std::vector<Step> steps;
+    const auto owner = detail::Owner(t);
+    if (name.empty()) {
+        if (owner || t.top.empty()) {
+            return std::nullopt;
+        }
+        const auto fresh = UniqueName(detail::Names(t), "Mod");
+        const auto dir = FolderName(fresh, true);
+        steps.push_back({true, "", dir});
+        for (const auto& p : t.top) {
+            steps.push_back({false, p, dir + "/" + p});
+        }
+        steps.push_back({false, dir, FolderName(fresh, false)});
+        return steps;
+    }
+
+    const auto f = detail::Find(t, name, true);
+    if (!f) {
+        return detail::Find(t, name, false) ? Plan{steps} : std::nullopt; // already off
+    }
+    if (detail::Find(t, name, false)) {
+        return std::nullopt;
+    }
+    const auto dir = FolderName(f->name, true);
+    if (f == owner) {
+        for (const auto& p : t.top) {
+            if (detail::Has(f->parts, p)) {
+                return std::nullopt;
+            }
+            steps.push_back({false, p, dir + "/" + p});
+        }
+    }
+    steps.push_back({false, dir, FolderName(f->name, false)});
+    return steps;
+}
+
+// switch `name` on (or finish it). Whatever else is active is switched off first.
+inline auto PlanEnable(const Title& t, std::string_view name) -> Plan {
+    const auto on = detail::Find(t, name, true);
+    const auto off = detail::Find(t, name, false);
+    if (!on == !off) {
+        return std::nullopt; // no such mod, or both folders exist
+    }
+
+    std::vector<Step> steps;
+    Title now = t;
+    const auto switch_off = [&](const std::string& other) {
+        const auto plan = PlanDisable(now, other);
+        if (!plan) {
+            return false;
+        }
+        steps.insert(steps.end(), plan->begin(), plan->end());
+        // what the title folder looks like after it
+        const bool owned_top = other.empty() || (detail::Owner(now) && Same(detail::Owner(now)->name, other));
+        for (auto& f : now.folders) {
+            if (f.enabled && Same(f.name, other)) {
+                f.enabled = false;
+            }
+        }
+        if (owned_top) {
+            now.top.clear();
+        }
+        return true;
+    };
+
+    if (!detail::Owner(now) && !now.top.empty() && !switch_off("")) {
+        return std::nullopt;
+    }
+    while (true) {
+        std::string other;
+        for (const auto& f : now.folders) {
+            // the owner first: it holds the parts at the top
+            if (f.enabled && !Same(f.name, name) && (other.empty() || &f == detail::Owner(now))) {
+                other = f.name;
+            }
+        }
+        if (other.empty()) {
+            break;
+        }
+        if (!switch_off(other)) {
+            return std::nullopt;
+        }
+    }
+
+    const auto& f = on ? *on : *off;
+    const auto dir = FolderName(f.name, true);
+    if (off) {
+        steps.push_back({false, FolderName(f.name, false), dir});
+    }
+    for (const auto& p : f.parts) {
+        if (detail::Has(now.top, p)) {
+            return std::nullopt;
+        }
+        steps.push_back({false, dir + "/" + p, p});
+    }
+    return steps;
+}
+
+// give a mod another name. "" names the unnamed mod. nullopt: the new name is taken.
+inline auto PlanRename(const Title& t, std::string_view name, std::string_view to) -> Plan {
+    std::vector<Step> steps;
+    if (Same(name, to)) {
+        return steps;
+    }
+    if (detail::Find(t, to, true) || detail::Find(t, to, false)) {
+        return std::nullopt;
+    }
+    if (name.empty()) {
+        if (detail::Owner(t) || t.top.empty()) {
+            return std::nullopt;
+        }
+        steps.push_back({true, "", FolderName(to, true)});
+        return steps;
+    }
+    const auto on = detail::Find(t, name, true);
+    const auto off = detail::Find(t, name, false);
+    if (!on == !off) {
+        return std::nullopt;
+    }
+    const auto& f = on ? *on : *off;
+    steps.push_back({false, FolderName(f.name, f.enabled), FolderName(to, f.enabled)});
+    return steps;
+}
+
+// what deleting a mod removes. The parts at the top go only with the mod that owns them.
+// nullopt: no such mod, or it is Blocked and nothing may be touched.
+inline auto DeleteTargets(const Title& t, std::string_view name) -> std::optional<std::vector<std::string>> {
+    std::vector<std::string> out;
+    const auto owner = detail::Owner(t);
+    if (name.empty()) {
+        if (owner || t.top.empty()) {
+            return std::nullopt;
+        }
+        return t.top;
+    }
+    const auto on = detail::Find(t, name, true);
+    const auto off = detail::Find(t, name, false);
+    if (!on && !off) {
+        return std::nullopt;
+    }
+    if (on && on == owner) {
+        for (const auto& p : t.top) {
+            if (detail::Has(on->parts, p)) {
+                return std::nullopt;
+            }
+            out.push_back(p);
+        }
+    }
+    if (on) out.push_back(FolderName(on->name, true));
+    if (off) out.push_back(FolderName(off->name, false));
+    return out;
+}
+
+// ---- IPS patches: <buildid>.ips is applied, <buildid>.ips.off is not ----
+
+inline auto IsPatchOn(std::string_view file) -> bool { return file.size() > 4 && file.ends_with(".ips"); }
+inline auto IsPatchOff(std::string_view file) -> bool { return file.size() > 8 && file.ends_with(".ips.off"); }
+
+// nullopt: no patch files here.
+inline auto PatchState(const std::vector<std::string>& files) -> std::optional<State> {
+    const bool on = std::any_of(files.begin(), files.end(), [](auto& f) { return IsPatchOn(f); });
+    const bool off = std::any_of(files.begin(), files.end(), [](auto& f) { return IsPatchOff(f); });
+    if (!on && !off) {
+        return std::nullopt;
+    }
+    return on && off ? State::Fix : on ? State::On : State::Off;
+}
+
+inline auto PlanPatches(const std::vector<std::string>& files, bool enable) -> Plan {
+    std::vector<Step> steps;
+    for (const auto& f : files) {
+        if (enable ? !IsPatchOff(f) : !IsPatchOn(f)) {
+            continue;
+        }
+        const auto to = enable ? f.substr(0, f.size() - 4) : f + ".off";
+        if (detail::Has(files, to)) {
+            return std::nullopt;
+        }
+        steps.push_back({false, f, to});
+    }
+    return steps;
+}
+
+// ---- patch folders somebody put there by hand ----
+
+using ModuleId = std::array<uint8_t, 0x20>;
+
+// not one the Hub manages: its own are "<title id> <name>", the "nextendo_" ones are Nextendo's.
+inline auto IsLoosePatchFolder(std::string_view name) -> bool {
+    if (release::detail::Lower(name).starts_with("nextendo_")) {
+        return false;
+    }
+    return !(name.size() > 16 && name[16] == ' ' && release::detail::IsHex16(name.substr(0, 16)));
+}
+
+// the file is a patch (on or off) for the executable with this id. Atmosphère reads the
+// name as the id in hex, padded with zeros.
+inline auto IsPatchFor(std::string_view file, const ModuleId& id) -> bool {
+    const auto stem = file.substr(0, file.size() - (IsPatchOn(file) ? 4 : IsPatchOff(file) ? 8 : file.size()));
+    if (stem.empty() || stem.size() % 2 || stem.size() > id.size() * 2) {
+        return false;
+    }
+    std::string hex;
+    for (const auto byte : id) {
+        hex += "0123456789abcdef"[byte >> 4];
+        hex += "0123456789abcdef"[byte & 0xF];
+    }
+    return hex.starts_with(release::detail::Lower(stem)) && hex.find_first_not_of('0', stem.size()) == hex.npos;
+}
+
+// one mod can hold folders in the game and its DLC and a patch folder.
+inline auto Combine(const std::vector<State>& states) -> State {
+    const auto all = [&](State s) { return std::all_of(states.begin(), states.end(), [s](auto x) { return x == s; }); };
+    if (std::find(states.begin(), states.end(), State::Blocked) != states.end()) {
+        return State::Blocked;
+    }
+    return states.empty() ? State::Off : all(State::On) ? State::On : all(State::Off) ? State::Off : State::Fix;
+}
+
+} // namespace sphaira::mods

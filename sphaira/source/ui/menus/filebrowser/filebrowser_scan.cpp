@@ -323,6 +323,8 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
         m_has_parent_entry = true;
     }
 
+    AddModRow();
+
     // folder-picker mode: add a synthetic entry that Sort() pins to the top of
     // the listing so every folder offers "select current folder" as row 0.
     if (m_menu->IsFolderPicker()) {
@@ -346,7 +348,8 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
 
     // start on the first real row, not on ".." -- landing on "go back up" every
     // time you open a folder makes A into a no-op you have to steer around.
-    SetIndex(m_has_parent_entry && m_entries_current.size() > 1 ? 1 : 0);
+    const s64 first_real = m_has_parent_entry + m_has_mod_row;
+    SetIndex(static_cast<s64>(m_entries_current.size()) > first_real ? first_real : 0);
     QueueRemoteMetadata();
 
     // find previous entry
@@ -444,20 +447,7 @@ void FsView::Sort() {
 
     std::sort(m_entries_current.begin(), m_entries_current.end(), sorter);
 
-    // prepend the pinned synthetic row so it is always first, whatever the
-    // sort order: "select current folder" in picker mode, ".." otherwise.
-    std::optional<u32> pinned;
-    if (m_menu->IsFolderPicker() && m_picker_entry_index < m_entries.size()) {
-        pinned = m_picker_entry_index;
-    } else if (m_has_parent_entry && m_parent_entry_index < m_entries.size()) {
-        pinned = m_parent_entry_index;
-    }
-
-    if (pinned) {
-        m_pinned_view.assign(1, *pinned);
-        m_pinned_view.insert(m_pinned_view.end(), m_entries_current.begin(), m_entries_current.end());
-        m_entries_current = m_pinned_view;
-    }
+    PinRows();
 }
 
 void FsView::SortAndFindLastFile(bool scan) {

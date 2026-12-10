@@ -70,7 +70,7 @@ void OpenGameModsFolder(Entry& entry) {
 }
 
 void ConfirmDeleteMods(u64 app_id, const std::string& name, std::function<void()> on_done) {
-    App::Push<OptionBox>("Delete the mods of "_i18n + name + "?\n" + "Cheats are kept."_i18n,
+    App::Push<OptionBox>("Delete the mods of "_i18n + name + "?\n" + "Mods that are off are deleted too. Cheats are kept."_i18n,
         "Back"_i18n, "Delete"_i18n, 0, [app_id, name, on_done](auto op_index){
             if (!op_index || !*op_index) {
                 return;

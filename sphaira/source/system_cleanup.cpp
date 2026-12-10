@@ -349,6 +349,24 @@ Result DeleteStaleContentsFolders(ui::ProgressBox* pbox, fs::Fs& fs, Report& out
             out.removed++;
         }
     }
+
+    // the IPS patches of those games' mods.
+    fs::Dir patches;
+    std::vector<FsDirectoryEntry> patch_dirs;
+    if (R_FAILED(fs.OpenDirectory("/atmosphere/exefs_patches", FsDirOpenMode_ReadDirs, &patches)) || R_FAILED(patches.ReadAll(patch_dirs))) {
+        R_SUCCEED();
+    }
+    for (const auto& e : patch_dirs) {
+        R_TRY(pbox->ShouldExitResult());
+        const auto game = PatchFolderGame(e.name);
+        if (!game || known.contains(game)) {
+            continue;
+        }
+        log_write("[CLEAN] stale patch folder %s\n", e.name);
+        if (R_SUCCEEDED(fs.DeleteDirectoryRecursively(fs::AppendPath("/atmosphere/exefs_patches", e.name)))) {
+            out.removed++;
+        }
+    }
     R_SUCCEED();
 }
 
