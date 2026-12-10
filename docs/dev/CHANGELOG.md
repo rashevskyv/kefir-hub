@@ -10,7 +10,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - 0.14.571 never lowered anything for older DLC: it demanded the 0x18 extended header, DLC made before fw 15 carry 0x10. Fixed.
 - Installing a DLC whose required game version is above the installed one now shows a warning ("It may not work until you install the game update").
 - Confirmed on hardware: Zelda v0 starts without the update question once its DLC are removed.
-- host tests: quick pass, i18n contract pass; nro: built; switch: pending.
+- host tests: quick pass, i18n contract pass; nro: built; switch: verified by the owner (no update question, the game starts).
 
 ## v0.14.571 — reset required version also lowers what installed DLC demand
 - A DLC whose meta asks for a newer game than installed keeps the system offering the update (Zelda v0 + two DLC: version lists all 0, `nsCheckApplicationLaunchVersion` still 0x15A10). The reset (by hand and after every install) now lowers `required_application_version` of installed DLC to the installed game version. Such DLC may not work on the older game.
