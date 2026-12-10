@@ -443,9 +443,47 @@ Result ResetRequiredVersion(u64 app_id) {
     const u64 patch_id = app_id | 0x800;
     const u64 now = static_cast<u64>(std::time(nullptr)); // Unix seconds, as DBI
 
+    // what the system itself thinks about this game; check != 0 means it wants an update
+    const auto log_state = [&](const char* when) {
+        AvmVersionListEntry patch{}, app{};
+        u32 available{}, required{}, launch{};
+        const Result rc_check = nsCheckApplicationLaunchVersion(app_id);
+        avmGetVersionListEntry(patch_id, &patch);
+        avmGetVersionListEntry(app_id, &app);
+        const Result rc_available = avmGetHighestAvailableVersion(app_id, patch_id, &available);
+        const Result rc_required = avmGetHighestRequiredVersion(app_id, patch_id, &required);
+        avmGetLaunchRequiredVersion(app_id, &launch);
+        log_write("[launch version] %s %016lX: check 0x%X, update entry %u/%u, game entry %u/%u, "
+                  "available %u (0x%X), required %u (0x%X), launch %u\n",
+                  when, app_id, rc_check, patch.version, patch.required, app.version, app.required,
+                  available, rc_available, required, rc_required, launch);
+    };
+    log_state("before");
+
     std::vector<AvmVersionListEntry> list(0x10000);
     u32 count{};
     R_TRY(avmListVersionList(list.data(), list.size(), &count));
+
+    // ns first: avm answered 2188-0121 when its list already carried the same timestamp. The full
+    // import below comes after, so nothing is lost if this call replaces the list.
+    Result rc_ns_list = -1, rc_ns_list_app = -1;
+    Service am{};
+    const bool has_am = R_SUCCEEDED(nsGetApplicationManagerInterface(&am));
+    ON_SCOPE_EXIT(if (has_am) serviceClose(&am));
+    const auto ns_update_list = [&](u64 id) -> Result {
+        char json[192];
+        const int len = std::snprintf(json, sizeof(json),
+            "{\"titles\":[{\"id\":\"%016lX\",\"required_version\":%u,\"version\":%u}],\"format_version\":1,\"last_modified\":%lu}",
+            id, installed, installed, now);
+        return serviceDispatch(&am, 35, // UpdateVersionList
+            .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
+            .buffers = { { json, static_cast<size_t>(len) } });
+    };
+    if (has_am && count < list.size()) {
+        rc_ns_list = ns_update_list(patch_id);
+        rc_ns_list_app = ns_update_list(app_id);
+    }
+
     Result rc_import = 0;
     if (count < list.size()) { // a full buffer may be truncated: importing it would drop entries
         list.resize(count);
@@ -458,7 +496,7 @@ Result ResetRequiredVersion(u64 app_id) {
         AvmVersionListImporter importer{};
         R_TRY(avmGetVersionListImporter(&importer));
         ON_SCOPE_EXIT(avmVersionListImporterClose(&importer));
-        rc_import = avmVersionListImporterSetTimestamp(&importer, now);
+        rc_import = avmVersionListImporterSetTimestamp(&importer, now + 1);
         if (R_SUCCEEDED(rc_import)) {
             rc_import = avmVersionListImporterSetData(&importer, list.data(), static_cast<u32>(list.size()));
         }
@@ -472,18 +510,9 @@ Result ResetRequiredVersion(u64 app_id) {
 
     // ns keeps its own copy. libnx has no wrappers for these three; the layouts are DBI's. Log only.
     const struct { u32 version; u64 app_id; u64 zero; } in{installed, app_id, 0};
-    Result rc_ns_list = -1, rc_ns_push = -1, rc_ns_up = -1;
-    Service am{};
-    if (R_SUCCEEDED(nsGetApplicationManagerInterface(&am))) {
-        char json[192];
-        const int len = std::snprintf(json, sizeof(json),
-            "{\"titles\":[{\"id\":\"%016lX\",\"required_version\":%u,\"version\":%u}],\"format_version\":1,\"last_modified\":%lu}",
-            patch_id, installed, installed, now);
-        rc_ns_list = serviceDispatch(&am, 35, // UpdateVersionList
-            .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
-            .buffers = { { json, static_cast<size_t>(len) } });
+    Result rc_ns_push = -1, rc_ns_up = -1;
+    if (has_am) {
         rc_ns_push = serviceDispatchIn(&am, 36, in); // PushLaunchVersion
-        serviceClose(&am);
     }
     Service ver{};
     if (R_SUCCEEDED(nsGetApplicationVersionInterface(&ver))) {
@@ -498,10 +527,11 @@ Result ResetRequiredVersion(u64 app_id) {
     avmGetLaunchRequiredVersion(app_id, &launch);
     list.resize(0x10000);
     avmListVersionList(list.data(), list.size(), &count_after);
-    log_write("[launch version] reset %016lX to %u: import 0x%X push 0x%X ns35 0x%X ns36 0x%X ver1 0x%X | "
+    log_write("[launch version] reset %016lX to %u: import 0x%X push 0x%X ns35 0x%X/0x%X ns36 0x%X ver1 0x%X | "
               "entry rc 0x%X version %u required %u, launch %u, list %u -> %u\n",
-              app_id, installed, rc_import, rc_push, rc_ns_list, rc_ns_push, rc_ns_up,
+              app_id, installed, rc_import, rc_push, rc_ns_list, rc_ns_list_app, rc_ns_push, rc_ns_up,
               rc_entry, entry.version, entry.required, launch, count, count_after);
+    log_state("after");
     R_TRY(rc_import);
     return rc_push;
 }

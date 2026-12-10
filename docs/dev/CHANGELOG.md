@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.570 — reset required version: ns list first, diagnostics
+- The 0.14.569 reset did not stop the HOME prompt: ns cmd 35 answered 0xF2BC (2188-0121, avm). It now runs before our own avm import (the import gets timestamp + 1) and is tried with both ids. The log shows the system's own verdict (`nsCheckApplicationLaunchVersion`) and versions before and after.
+- nro: built; switch: pending.
+
 ## v0.14.569 — the installed version counts as the newest: no "A new update is available" at launch
 `title::ResetRequiredVersion` repeats DBI's "Reset required version" (avm version list, launch/required version, ns UpdateVersionList + PushLaunchVersion + UpgradeLaunchRequiredVersion). It runs after every install (base, update or DLC; every transport, both yati paths) and by hand in Games → Options → "Reset required version" for the selected games (one, several or all). The ns IPC layouts come from DBI's code; the log line `[launch version] reset` shows the result of each call.
 Verification: host tests: i18n contract pass; nro: built; switch: pending (launch a game that showed the prompt; online, Nintendo's list can bring it back).
