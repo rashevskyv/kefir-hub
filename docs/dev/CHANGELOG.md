@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.573 — Tinfoil in the App Store (Switch 1)
+- A built-in store entry downloads the Tinfoil 20.0 Self Installer from tinfoil.media (SHA-256 pinned) and unpacks it to the card. A new Tinfoil release needs a new url/version/hash in `appstore::AppendBuiltinApps`.
+- host tests: quick pass, doc labels pass; nro: built; switch: pending.
+
 ## v0.14.572 — warn about a DLC made for a newer game; DLC requirement lowering now runs
 - 0.14.571 never lowered anything for older DLC: it demanded the 0x18 extended header, DLC made before fw 15 carry 0x10. Fixed.
 - Installing a DLC whose required game version is above the installed one now shows a warning ("It may not work until you install the game update").

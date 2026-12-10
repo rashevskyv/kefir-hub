@@ -38,6 +38,34 @@ auto BuildRepoCachePath(u32 source) -> fs::FsPath {
     return out;
 }
 
+// Tinfoil is closed source and not on GitHub: the Hub takes the official file, our catalog hosts no copy.
+// Installed by InstallDirectApp, like a Switch 2 catalog app.
+void AppendBuiltinApps([[maybe_unused]] std::vector<Entry>& out) {
+#ifndef __SWITCH2__
+    Entry e;
+    e.name = "tinfoil";
+    e.title = "Tinfoil";
+    e.author = "Blawar";
+    e.category = "tool";
+    e.description = "Game installer and shop client.";
+    e.details = "Game installer and shop client. Downloaded from the official site, tinfoil.io.\n\n"
+        "Run it once from the homebrew menu: it installs Tinfoil to the HOME menu.";
+    e.url = "https://tinfoil.io/Download";
+    // ponytail: pinned to one file. A new Tinfoil release needs a new version, date, url and sha256 here.
+    e.version = "20.0";
+    e.updated = "27/06/2025";
+    e.download = "https://tinfoil.media/repo/Tinfoil%20Self%20Installer%20%5B050000BADDAD0000%5D%5B20.0%5D%5Bv2%5D.zip";
+    e.sha256 = "79f9fa1b3dc270d029f7b30d79440a9840826fa422003fc3dc59b4482c34a992";
+    e.asset = "tinfoil.zip";
+    e.target = "/"; // the zip has the card layout: switch/tinfoil/...
+    e.binary = "/switch/tinfoil/tinfoil.nro";
+    e.filesize = 27848; // KiB
+    e.extracted = 48060;
+    e.direct = true;
+    out.emplace_back(std::move(e));
+#endif
+}
+
 auto BuildIconUrl(const Entry& e) -> std::string {
     if (!e.icon.empty()) {
         return e.icon;

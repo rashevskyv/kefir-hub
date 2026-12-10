@@ -33,6 +33,12 @@ The app list comes from two sources: the Homebrew App Store (fortheusers.org) an
 PC ports for Switch (category [[Recompiles]]). Both lists are shown together. An app from one source that is offline
 stays visible from the last downloaded list.
 
+<!-- draft
+- On Switch 1 the list also has Tinfoil (category [[Tools]]), which no source lists: it is added by Kefir Hub itself
+- [[Install]] downloads the Tinfoil 20.0 Self Installer from the official site tinfoil.io and unpacks it to the memory card (/switch/tinfoil/)
+- run it once from the homebrew menu: it installs Tinfoil to the HOME menu
+-->
+
 **Where:** [[Tools]] → [[Software]] → [[Homebrew App Store]]
 
 <!-- shot: software-appstore-grid | App Store grid with app tiles and status icons -->

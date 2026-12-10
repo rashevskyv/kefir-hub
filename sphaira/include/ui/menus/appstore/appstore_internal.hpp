@@ -76,6 +76,7 @@ auto BuildZipUrl(const Entry& e) -> std::string;
 // Sources
 auto LoadSources() -> std::vector<std::string>; // defaults + SOURCES_PATH
 auto BuildRepoCachePath(u32 source) -> fs::FsPath; // repo.json of source N
+void AppendBuiltinApps(std::vector<Entry>& out); // apps no source lists (Switch 1: Tinfoil)
 inline auto BuildArtworkCachePath() -> fs::FsPath { return fs::FsPath{CACHE_PATH} + "/artwork.bin"; }
 
 // Switch 2 catalogs have no icon or changelog: read them from the app's GitHub release (appstore_github.cpp).

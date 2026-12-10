@@ -94,6 +94,7 @@ void Menu::ScanHomebrew() {
         // ponytail: names are assumed unique across sources (cache and install dirs are keyed by name).
         m_entries.insert(m_entries.end(), std::make_move_iterator(part.begin()), std::make_move_iterator(part.end()));
     }
+    AppendBuiltinApps(m_entries);
 #ifdef __SWITCH2__
     // brewstore and Cheese list many of the same apps; show each once (brewstore, the first source, wins).
     DropDuplicateApps(m_entries);

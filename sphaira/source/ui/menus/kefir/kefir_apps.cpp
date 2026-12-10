@@ -50,6 +50,7 @@ auto LoadStoreEntries([[maybe_unused]] const std::vector<NroEntry>& nros) -> std
             all.push_back(std::move(e));
         }
     }
+    appstore::AppendBuiltinApps(all);
 #ifdef __SWITCH2__
     appstore::DropDuplicateApps(all); // as in the App Store: its two catalogs list many of the same apps
 #endif
