@@ -65,8 +65,36 @@ struct ReleaseNote {
 // "Update from X." line are dropped (the screen shows the range above the text), and so is everything from a
 // "**Warning:**" line on (kaiHEN repeats its warning, error codes and build notes in every release).
 // An unknown installed version ("?") gives the target's notes only.
+// A body with "#### **UKR**" / "#### **ENG**" sections shows the one for `ukrainian`; a body without them shows whole.
+
+// text after "#### **UKR**" up to "____", or after "#### **ENG**"; no marker: the whole text
+inline auto ExtractChangelogSection(const std::string& raw, bool ukrainian) -> std::string {
+    constexpr std::string_view ukr_header = "#### **UKR**";
+    constexpr std::string_view eng_header = "#### **ENG**";
+    constexpr std::string_view separator = "____";
+
+    if (ukrainian) {
+        const auto pos = raw.find(ukr_header);
+        if (pos == std::string::npos) {
+            return raw;
+        }
+        const auto start = pos + ukr_header.size();
+        const auto sep_pos = raw.find(separator, start);
+        return raw.substr(start, (sep_pos != std::string::npos ? sep_pos : raw.size()) - start);
+    }
+
+    const auto pos = raw.find(eng_header);
+    if (pos == std::string::npos) {
+        return raw;
+    }
+    // ENG first, UKR after it: stop at the UKR header
+    const auto start = pos + eng_header.size();
+    const auto ukr_pos = raw.find(ukr_header, start);
+    return raw.substr(start, (ukr_pos != std::string::npos ? ukr_pos : raw.size()) - start);
+}
+
 inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std::string& installed, const std::string& target,
-                                const std::string& product = "Kefir Hub") -> std::string {
+                                const std::string& product = "Kefir Hub", bool ukrainian = false) -> std::string {
     const bool known = !version::Parse(installed).empty();
     std::vector<const ReleaseNote*> picked;
     for (const auto& r : releases) {
@@ -85,14 +113,15 @@ inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std
             out += "\n";
         }
         out += "# " + product + " " + r->tag + "\n";
+        const auto body = ExtractChangelogSection(r->body, ukrainian);
         bool seen_text = false;
         size_t pos = 0;
-        while (pos < r->body.size()) {
-            auto end = r->body.find('\n', pos);
+        while (pos < body.size()) {
+            auto end = body.find('\n', pos);
             if (end == std::string::npos) {
-                end = r->body.size();
+                end = body.size();
             }
-            std::string_view line{r->body.data() + pos, end - pos};
+            std::string_view line{body.data() + pos, end - pos};
             if (line.ends_with('\r')) {
                 line.remove_suffix(1);
             }

@@ -38,7 +38,7 @@ auto EvaluateFanPercent(const std::vector<FanCurvePoint>& curve, float temp_c) -
 
 namespace {
 
-// the preview runs the fan at 100% on a hot SoC, whatever the curve on screen says.
+// the preview runs the fan at 100% when the skin (or fallback SoC) temperature is this hot, whatever the curve on screen says.
 constexpr s32 FAN_PREVIEW_FULL_SPEED_MILLI_C{80000};
 constexpr u64 FAN_ACTUAL_REFRESH_NS{100000000};
 
@@ -87,6 +87,20 @@ FanCurveSensorReader::~FanCurveSensorReader() {
 }
 
 auto FanCurveSensorReader::ReadTemperature(s32& out_milli_c) -> bool {
+    // tc drives the fan from the skin temperature (tskin), so preview the same input.
+    s32 skin_milli_c{};
+    if (m_tc_available && R_SUCCEEDED(tcGetSkinTemperatureMilliC(&skin_milli_c)) && skin_milli_c > 0) {
+        out_milli_c = skin_milli_c;
+        // skin runs well below the SoC: a hot SoC still forces the 100% safety.
+        float soc_c{};
+        if (m_ts_session_open && R_SUCCEEDED(tsSessionGetTemperature(&m_ts_session, &soc_c))
+            && static_cast<s32>(soc_c * 1000.0f) >= FAN_PREVIEW_FULL_SPEED_MILLI_C) {
+            out_milli_c = static_cast<s32>(soc_c * 1000.0f);
+        }
+        return true;
+    }
+
+    // fallback: SoC sensor.
     if (m_ts_session_open) {
         float temp_c{};
         if (R_SUCCEEDED(tsSessionGetTemperature(&m_ts_session, &temp_c)) && temp_c > 0.0f) {

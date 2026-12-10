@@ -6,6 +6,7 @@
 #include "ui/nvg_util.hpp"
 #include "ui/progress_box.hpp"
 #include "app.hpp"
+#include "auto_update.hpp"
 #include "i18n.hpp"
 #include "download.hpp"
 #include "threaded_file_transfer.hpp"
@@ -35,26 +36,7 @@ constexpr const char* STAGED_COPY_FILES_TXT = "/kefir/config/kefir-updater/copy_
 namespace detail {
 
 auto ExtractChangelogSection(const std::string& raw, bool ukrainian) -> std::string {
-    constexpr std::string_view ukr_header = "#### **UKR**";
-    constexpr std::string_view eng_header = "#### **ENG**";
-    constexpr std::string_view separator = "____";
-
-    if (ukrainian) {
-        const auto pos = raw.find(ukr_header);
-        if (pos == std::string::npos) {
-            return raw;
-        }
-
-        const auto start = pos + ukr_header.size();
-        const auto sep_pos = raw.find(separator, start);
-        return raw.substr(start, (sep_pos != std::string::npos ? sep_pos : raw.size()) - start);
-    }
-
-    const auto pos = raw.find(eng_header);
-    if (pos == std::string::npos) {
-        return raw;
-    }
-    return raw.substr(pos + eng_header.size());
+    return auto_update::ExtractChangelogSection(raw, ukrainian);
 }
 
 auto ParseKefirChangelogVersion(const std::string& version) -> int {

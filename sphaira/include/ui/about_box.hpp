@@ -23,11 +23,9 @@ private:
     static constexpr float LINE_HEIGHT = 1.45f;
     static constexpr float SCROLL_STEP = 36.f;
 
-    void LoadChangelog();
-    void FetchLatestChangelog();
     void FetchReleaseRange();
     auto IsWhatsNew() const -> bool { return !m_target.empty(); }
-    void ApplyRelease(const char* tag, const char* body, const std::string& download_url);
+    void ApplyRelease(const char* tag, const std::string& text, const std::string& download_url);
     void RefreshFooterActions();
     void ScrollBy(float amount);
     void DrawChangelogText(NVGcontext* vg, Theme* theme);

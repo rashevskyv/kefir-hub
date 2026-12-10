@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.575 — Release notes in Ukrainian, release history in About, fan preview uses tskin
+- Hub release notes show the `#### **UKR**` part when the UI is Ukrainian (old English-only notes unchanged); About lists up to 30 releases, newest first, cached for offline. Fan curve preview reads tc skin temperature (tskin), SoC as fallback; SoC >= 80 C still forces 100%. Deploy skill writes notes in UKR + ENG.
+- host tests: quick pass; nro: not built; switch: pending (About in UK/EN, fan preview temperature vs tc).
+
 ## v0.14.574 — Nextendo switched off (the network shut down)
 - No Nextendo page, launch-dialog button, game badge or network request. At start the Hub removes its Nextendo files from the SD card and restores the user's hosts file. Patch files are no longer in the NRO; the daily Prelude sync is paused (takes effect on `master`). Restore: `docs/dev/NEXTENDO.md` (`KEFIR_NEXTENDO=ON`).
 - host tests: quick pass (full run has older failures: EN/UK key parity, archive.org demo fixture, 8 doc labels); nro: built (Switch 1 and 2); switch: pending (emuMMC with Nextendo on: after one start and a reboot the hosts file and `nextendo_*` patches are gone).

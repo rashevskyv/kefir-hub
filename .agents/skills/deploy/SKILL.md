@@ -1,7 +1,7 @@
 ---
 name: deploy
 description: >
-  Ship Kefir Hub to GitHub as a new release: English changelog, git push,
+  Ship Kefir Hub to GitHub as a new release: Ukrainian + English changelog, git push,
   tag without a leading v, gh release with kefir-hub.nro (Switch 1) and
   hub-switch2.nro (Switch 2). Not nxlink, not
   a console send. Use when the user says деплой, deploy, GitHub release,
@@ -17,7 +17,7 @@ Checkout: only `D:\git\dev\kefir-hub` (WSL `/mnt/d/git/dev/kefir-hub`, see `AGEN
 Branches: work is on `dev`; `master` holds only released code. The Prelude robot commits and releases on `master`
 by itself and merges `master` back into `dev`. A deploy is: bring the robot's commits into `dev`, then move `master` to `dev`.
 Version: `sphaira/CMakeLists.txt` `set(sphaira_VERSION …)` is the only source.
-Tag and title: `0.13.X` and `Kefir Hub 0.13.X`. Never `v0.13.X` — old 563–565 clients cannot parse a leading `v`.
+Tag and title: `0.14.X` and `Kefir Hub 0.14.X`. Never `v0.14.X` — old 563–565 clients cannot parse a leading `v`.
 
 ## Before shipping
 
@@ -42,7 +42,7 @@ Quote the bash script so PowerShell does not expand `$(nproc)`:
 wsl bash -lc 'export DEVKITPRO=/opt/devkitpro; cd /home/xhr/dev/kefir-hub && dkp build bash -c "for p in ReleaseWithInstall Switch2; do cmake --preset \$p && cmake --build --preset \$p --parallel \$(nproc) || exit 1; done && cp build/Switch2/kefir-hub.nro build/Switch2/hub-switch2.nro"'
 ```
 
-Check that both files carry the version string `0.13.X`.
+Check that both files carry the version string `0.14.X`.
 
 Asset names are a contract (`auto_update::SWITCH2_ASSET`, `tests/test_auto_update_asset.cpp`):
 `kefir-hub.nro` is what every Switch 1 client (old and new) installs; a Switch 2 build installs only
@@ -53,18 +53,32 @@ Do not `make nxlink`. Do not copy to `_kefir`.
 
 ## Changelog
 
-English. Write `build/release_notes_0.13.X.md` (build/ is local; do not commit it unless asked).
+Two languages, Ukrainian first, in one file. Write `build/release_notes_0.14.X.md` (build/ is local; do not commit it unless asked).
+The Hub picks one part by its UI language (Ukrainian UI: the UKR part; any other: the ENG part), so keep these exact markers.
+An old release with no markers shows whole to everybody.
 
-Shape (match `0.13.593` / `0.13.601`):
+Shape (`X` = the new patch version from `sphaira/CMakeLists.txt`, now 0.14.x):
 
 ```
-# Kefir Hub 0.13.X
+#### **UKR**
+# Kefir Hub 0.14.X
 
-Update from 0.13.Y.
+Update from 0.14.Y.
 
 ### Section
-- User-facing bullets. No commit hashes, no ticket ids.
+- User-facing bullets in Ukrainian. No commit hashes, no ticket ids.
+____
+#### **ENG**
+# Kefir Hub 0.14.X
+
+Update from 0.14.Y.
+
+### Section
+- The same bullets in English.
 ```
+
+The Hub shows every release the user skipped (installed to offered version), each under its own version heading,
+and About lists the newest releases. So write each release's notes for that release only; never repeat older notes.
 
 Sections only for what actually changed (Tools, Games, Text editor, USB and MTP, Fixes, …). Collect from `git log <last-release-tag>..HEAD` and `walkthrough.md`.
 
@@ -73,16 +87,16 @@ Sections only for what actually changed (Tools, Games, Text editor, USB and MTP,
 ```
 git push origin dev
 git push origin dev:master
-gh release create 0.13.X --repo rashevskyv/kefir-hub --title "Kefir Hub 0.13.X" --notes-file build/release_notes_0.13.X.md build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro build/Switch2/hub-switch2.nro
+gh release create 0.14.X --repo rashevskyv/kefir-hub --title "Kefir Hub 0.14.X" --notes-file build/release_notes_0.14.X.md build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro build/Switch2/hub-switch2.nro
 ```
 
 `dev:master` must be a fast-forward (step 1b makes it one); if git refuses it, run step 1b again, never force. Attach both NROs so the asset names are `kefir-hub.nro` and `hub-switch2.nro`.
 
-Verify: `gh release view 0.13.X --repo rashevskyv/kefir-hub` — tag, title, notes, both assets.
+Verify: `gh release view 0.14.X --repo rashevskyv/kefir-hub` — tag, title, notes, both assets.
 
 The Prelude robot (`prelude-sync.yml`) releases `kefir-hub.nro` only: Switch 2 Hubs skip those releases
 until the next manual deploy brings `hub-switch2.nro`.
 
 ## Tell the user
 
-Paste the release URL and the full English changelog. Say the NRO is on GitHub, not on the Switch, unless they also asked for nxlink.
+Paste the release URL and the full changelog (UKR and ENG parts). Say the NRO is on GitHub, not on the Switch, unless they also asked for nxlink.

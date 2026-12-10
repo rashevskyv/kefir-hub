@@ -19,8 +19,6 @@
 namespace sphaira::ui {
 namespace {
 
-constexpr const char* GITHUB_RELEASES_URL{"https://api.github.com/repos/rashevskyv/kefir-hub/releases/latest"};
-constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/sphaira_latest.json"};
 // ponytail: the newest 30 releases; a Hub more than 30 releases behind sees only those
 auto ReleaseListUrl(const std::string& repo) -> std::string {
     return "https://api.github.com/repos/" + repo + "/releases?per_page=30";
@@ -40,9 +38,45 @@ namespace {
 struct CachedRange {
     std::string text;
     bool has_target; // the offered release is in the file, so the range is complete
+    std::string tag; // the newest non-prerelease, and the download of its NRO (About: the update offer)
+    std::string url;
 };
 
-// the release list the last fetch left on the card, cut down to installed..target
+auto ReleaseDownloadUrl(yyjson_val* root) -> std::string {
+    auto assets_val = yyjson_obj_get(root, "assets");
+    if (!assets_val || !yyjson_is_arr(assets_val)) {
+        return {};
+    }
+
+    std::vector<auto_update::ReleaseAsset> assets;
+    size_t idx, max;
+    yyjson_val* asset_item;
+    yyjson_arr_foreach(assets_val, idx, max, asset_item) {
+        if (!yyjson_is_obj(asset_item)) {
+            continue;
+        }
+        auto name_val = yyjson_obj_get(asset_item, "name");
+        auto url_val = yyjson_obj_get(asset_item, "browser_download_url");
+        auto type_val = yyjson_obj_get(asset_item, "content_type");
+        auto size_val = yyjson_obj_get(asset_item, "size");
+        if (name_val && url_val) {
+            assets.push_back({
+                .name = yyjson_get_str(name_val) ? yyjson_get_str(name_val) : "",
+                .browser_download_url = yyjson_get_str(url_val) ? yyjson_get_str(url_val) : "",
+                .content_type = (type_val && yyjson_get_str(type_val)) ? yyjson_get_str(type_val) : "",
+                .size = size_val ? yyjson_get_uint(size_val) : 0,
+            });
+        }
+    }
+
+    const int best = auto_update::SelectBestAsset(assets, App::GetExePath().s);
+    if (best >= 0 && best < static_cast<int>(assets.size())) {
+        return assets[static_cast<size_t>(best)].browser_download_url;
+    }
+    return {};
+}
+
+// the release list the last fetch left on the card, cut down to installed..target (empty target: every release)
 auto ReadReleaseCache(const char* cache_path, const std::string& installed, const std::string& target, const std::string& product) -> std::optional<CachedRange> {
     auto json = yyjson_read_file(cache_path, YYJSON_READ_NOFLAG, nullptr, nullptr);
     if (!json) {
@@ -62,11 +96,17 @@ auto ReadReleaseCache(const char* cache_path, const std::string& installed, cons
         const char* tag = yyjson_get_str(yyjson_obj_get(item, "tag_name"));
         const char* body = yyjson_get_str(yyjson_obj_get(item, "body"));
         if (tag) {
+            if (out.tag.empty()) {
+                out.tag = tag;
+                out.url = ReleaseDownloadUrl(item);
+            }
             notes.push_back({.tag = tag, .body = body ? body : ""});
             out.has_target |= version::IsEqual(tag, target);
         }
     }
-    out.text = auto_update::ReleaseNotesBetween(notes, installed, target, product);
+    const bool all = target.empty();
+    out.has_target |= all;
+    out.text = auto_update::ReleaseNotesBetween(notes, all ? "0" : installed, all ? out.tag : target, product, i18n::IsUkrainian());
     return out;
 }
 
@@ -86,11 +126,7 @@ AboutBox::AboutBox(std::string installed, std::string target, std::string repo, 
             SetPop();
         }}),
         std::make_pair(Button::X, Action{"Refresh notes"_i18n, [this](){
-            if (IsWhatsNew()) {
-                FetchReleaseRange();
-            } else {
-                FetchLatestChangelog();
-            }
+            FetchReleaseRange();
         }}),
         std::make_pair(Button::UP | Button::LS_UP | Button::RS_UP, Action{static_cast<u8>(ActionType::DOWN | ActionType::HELD), [this](){
             ScrollBy(-SCROLL_STEP);
@@ -117,11 +153,12 @@ AboutBox::AboutBox(std::string installed, std::string target, std::string repo, 
         }
         return;
     }
-    LoadChangelog();
+    FetchReleaseRange();
     RefreshFooterActions();
 }
 
-// every release between the installed and the offered version (the update dialogs' Y button)
+// What's new: every release between the installed and the offered version (the update dialogs' Y button).
+// About: the newest releases, newest first, and the update offer from the newest one.
 void AboutBox::FetchReleaseRange() {
     m_loading = true;
     m_text.clear();
@@ -141,6 +178,13 @@ void AboutBox::FetchReleaseRange() {
         curl::OnComplete{[this, cache_path](auto& result) {
             m_loading = false;
             if (!result.success) {
+                // offline About: the list the last fetch left on the card (a failed download keeps the old file)
+                if (!IsWhatsNew()) {
+                    if (const auto cached = ReadReleaseCache(cache_path, m_installed, m_target, m_product); cached && !cached->text.empty()) {
+                        ApplyRelease(cached->tag.c_str(), cached->text, cached->url);
+                        return false;
+                    }
+                }
                 m_text = "Failed to download changelog from GitHub.\nCheck your internet connection and press X to retry."_i18n;
                 return false;
             }
@@ -150,7 +194,11 @@ void AboutBox::FetchReleaseRange() {
                 m_text = "Failed to parse release notes."_i18n;
                 return false;
             }
-            m_text = text->text;
+            if (IsWhatsNew()) {
+                m_text = text->text;
+            } else {
+                ApplyRelease(text->tag.c_str(), text->text, text->url);
+            }
             return true;
         }}
     );
@@ -214,12 +262,8 @@ void AboutBox::RefreshFooterActions() {
     }
 }
 
-void AboutBox::ApplyRelease(const char* tag, const char* body, const std::string& download_url) {
-    if (body && *body) {
-        m_text = std::string(tag ? ("**Release " + std::string(tag) + "**\n\n") : "") + std::string(body);
-    } else {
-        m_text = "No changelog entries found for the latest release."_i18n;
-    }
+void AboutBox::ApplyRelease(const char* tag, const std::string& text, const std::string& download_url) {
+    m_text = text.empty() ? "No changelog entries found for the latest release."_i18n : text;
 
     if (tag && !download_url.empty() && version::IsNewer(APP_VERSION, tag)
         && !version::IsEqual(App::GetAutoUpdateSkip(), tag)) {
@@ -240,118 +284,6 @@ void AboutBox::ApplyRelease(const char* tag, const char* body, const std::string
     m_scroll = 0.f;
     m_max_scroll = 0.f;
     RefreshFooterActions();
-}
-
-namespace {
-
-auto ReleaseDownloadUrl(yyjson_val* root) -> std::string {
-    auto assets_val = yyjson_obj_get(root, "assets");
-    if (!assets_val || !yyjson_is_arr(assets_val)) {
-        return {};
-    }
-
-    std::vector<auto_update::ReleaseAsset> assets;
-    size_t idx, max;
-    yyjson_val* asset_item;
-    yyjson_arr_foreach(assets_val, idx, max, asset_item) {
-        if (!yyjson_is_obj(asset_item)) {
-            continue;
-        }
-        auto name_val = yyjson_obj_get(asset_item, "name");
-        auto url_val = yyjson_obj_get(asset_item, "browser_download_url");
-        auto type_val = yyjson_obj_get(asset_item, "content_type");
-        auto size_val = yyjson_obj_get(asset_item, "size");
-        if (name_val && url_val) {
-            assets.push_back({
-                .name = yyjson_get_str(name_val) ? yyjson_get_str(name_val) : "",
-                .browser_download_url = yyjson_get_str(url_val) ? yyjson_get_str(url_val) : "",
-                .content_type = (type_val && yyjson_get_str(type_val)) ? yyjson_get_str(type_val) : "",
-                .size = size_val ? yyjson_get_uint(size_val) : 0,
-            });
-        }
-    }
-
-    const int best = auto_update::SelectBestAsset(assets, App::GetExePath().s);
-    if (best >= 0 && best < static_cast<int>(assets.size())) {
-        return assets[static_cast<size_t>(best)].browser_download_url;
-    }
-    return {};
-}
-
-} // namespace
-
-void AboutBox::LoadChangelog() {
-    fs::FsNativeSd fs;
-    if (fs.FileExists(CACHE_PATH)) {
-        auto json = yyjson_read_file(CACHE_PATH, YYJSON_READ_NOFLAG, nullptr, nullptr);
-        if (json) {
-            ON_SCOPE_EXIT(yyjson_doc_free(json));
-            auto root = yyjson_doc_get_root(json);
-            if (root) {
-                auto tag_key = yyjson_obj_get(root, "tag_name");
-                auto body_key = yyjson_obj_get(root, "body");
-                const char* tag = tag_key ? yyjson_get_str(tag_key) : nullptr;
-                const char* body = body_key ? yyjson_get_str(body_key) : nullptr;
-
-                if (body && *body) {
-                    ApplyRelease(tag, body, ReleaseDownloadUrl(root));
-                    return;
-                }
-            }
-        }
-    }
-
-    FetchLatestChangelog();
-}
-
-void AboutBox::FetchLatestChangelog() {
-    m_loading = true;
-    m_text.clear();
-    m_scroll = 0.f;
-    m_max_scroll = 0.f;
-
-    fs::FsNativeSd().CreateDirectoryRecursively("/switch/sphaira/cache");
-
-    curl::Api().ToFileAsync(
-        curl::Url{GITHUB_RELEASES_URL},
-        curl::Path{CACHE_PATH},
-        curl::StopToken{this->GetToken()},
-        curl::Header{
-            { "Accept", "application/vnd.github+json" },
-        },
-        curl::OnComplete{[this](auto& result) {
-            if (!result.success) {
-                m_text = "Failed to download changelog from GitHub.\nCheck your internet connection and press X to retry."_i18n;
-                m_loading = false;
-                RefreshFooterActions();
-                return false;
-            }
-
-            auto json = yyjson_read_file(CACHE_PATH, YYJSON_READ_NOFLAG, nullptr, nullptr);
-            if (!json) {
-                m_text = "Failed to parse release notes."_i18n;
-                m_loading = false;
-                RefreshFooterActions();
-                return false;
-            }
-            ON_SCOPE_EXIT(yyjson_doc_free(json));
-
-            auto root = yyjson_doc_get_root(json);
-            if (!root) {
-                m_text = "Invalid release information."_i18n;
-                m_loading = false;
-                RefreshFooterActions();
-                return false;
-            }
-
-            auto tag_key = yyjson_obj_get(root, "tag_name");
-            auto body_key = yyjson_obj_get(root, "body");
-            const char* tag = tag_key ? yyjson_get_str(tag_key) : nullptr;
-            const char* body = body_key ? yyjson_get_str(body_key) : nullptr;
-            ApplyRelease(tag, body, ReleaseDownloadUrl(root));
-            return true;
-        }}
-    );
 }
 
 void AboutBox::DrawChangelogText(NVGcontext* vg, Theme* theme) {

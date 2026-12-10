@@ -110,6 +110,41 @@ static int test_release_notes_between() {
     return 0;
 }
 
+// two-language bodies: Ukrainian UI gets the UKR part, others the ENG part, old English-only bodies stay whole;
+// a user who skipped 0.14.392 and 0.14.393 still sees both
+static int test_release_notes_languages() {
+    const std::string two = "#### **UKR**\n# Kefir Hub 0.14.393\n### Ігри\n- українською\n____\n#### **ENG**\n# Kefir Hub 0.14.393\n### Games\n- in English\n";
+    CHECK(auto_update::ExtractChangelogSection(two, true).find("українською") != std::string::npos);
+    CHECK(auto_update::ExtractChangelogSection(two, true).find("English") == std::string::npos);
+    CHECK(auto_update::ExtractChangelogSection(two, false).find("in English") != std::string::npos);
+    CHECK(auto_update::ExtractChangelogSection(two, false).find("українською") == std::string::npos);
+    CHECK(auto_update::ExtractChangelogSection("### Plain\n- old", true) == "### Plain\n- old");
+    const std::string eng_first = "#### **ENG**\r\n- in English\r\n____\r\n#### **UKR**\r\n- українською\r\n";
+    CHECK(auto_update::ExtractChangelogSection(eng_first, false).find("українською") == std::string::npos);
+    CHECK(auto_update::ExtractChangelogSection(eng_first, true).find("українською") != std::string::npos);
+
+    const std::vector<auto_update::ReleaseNote> releases = {
+        { .tag = "0.14.394", .body = two },
+        { .tag = "0.14.393", .body = two },
+        { .tag = "0.14.392", .body = "### Old\n- english only" },
+        { .tag = "0.14.391", .body = "### Installed\n- have it" },
+    };
+    const auto uk = auto_update::ReleaseNotesBetween(releases, "0.14.391", "0.14.394", "Kefir Hub", true);
+    CHECK(uk.find("# Kefir Hub 0.14.394\n") == 0);
+    CHECK(uk.find("# Kefir Hub 0.14.393\n") != std::string::npos);
+    CHECK(uk.find("# Kefir Hub 0.14.392\n") != std::string::npos);
+    CHECK(uk.find("english only") != std::string::npos);
+    CHECK(uk.find("українською") != std::string::npos);
+    CHECK(uk.find("in English") == std::string::npos);
+    CHECK(uk.find("have it") == std::string::npos);
+    const auto en = auto_update::ReleaseNotesBetween(releases, "0.14.391", "0.14.394");
+    CHECK(en.find("in English") != std::string::npos && en.find("українською") == std::string::npos);
+    // About: installed "0" and the newest tag as target gives the whole history
+    const auto all = auto_update::ReleaseNotesBetween(releases, "0", "0.14.394");
+    CHECK(all.find("have it") != std::string::npos && all.find("# Kefir Hub 0.14.394\n") == 0);
+    return 0;
+}
+
 // one release, two consoles: each build takes its own NRO; older Switch 1 clients (ScoreAsset with no
 // console filter) still rank kefir-hub.nro first, whatever the asset order and the name they run as
 static int test_per_console_assets() {
@@ -133,6 +168,7 @@ static int test_per_console_assets() {
 int main() {
     if (test_per_console_assets() != 0) return 1;
     if (test_release_notes_between() != 0) return 1;
+    if (test_release_notes_languages() != 0) return 1;
     if (test_empty_assets() != 0) return 1;
     if (test_exact_nro_match() != 0) return 1;
     if (test_fallback_nro_match() != 0) return 1;
