@@ -134,6 +134,9 @@ Result MoveApplication(u64 app_id, NcmStorageId target_storage, ui::ProgressBox*
 // "update the game?" at every launch. The system raises it on its own (a version list after going online or a
 // firmware update); set it back to 0, as an install does. Returns how many games were reset.
 int ResetRaisedLaunchVersions();
+// one game: the system's "newest version" list and the launch-required version point at the installed
+// version, so the launch does not offer "a new update is available" (what DBI's "Reset required version" does).
+Result ResetRequiredVersion(u64 app_id);
 
 inline bool IsPlaceholderName(const char* name) {
     return name && (__builtin_strcmp(name, "Corrupted") == 0);

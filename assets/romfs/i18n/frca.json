@@ -4650,5 +4650,7 @@
   "Rename folder sync": "Renommer la synchro de dossier",
   "Change the name the Updater shows for a folder.": "Changer le nom affiché par Updater pour un dossier.",
   "Rename a folder sync": "Renommer une synchro de dossier",
-  "Stop updating this folder? Its files stay on the card.": "Arrêter la mise à jour de ce dossier ? Ses fichiers restent sur la carte."
+  "Stop updating this folder? Its files stay on the card.": "Arrêter la mise à jour de ce dossier ? Ses fichiers restent sur la carte.",
+  "Reset required version": "Réinitialiser la version requise",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Supprime la question « Une nouvelle mise à jour est disponible » au lancement du jeu. La mise à jour installée compte comme la plus récente."
 }

@@ -4644,5 +4644,7 @@
   "Rename folder sync": "Nimeta kaustasünkroonimine ümber",
   "Change the name the Updater shows for a folder.": "Muuda nime, mida Updater kausta jaoks näitab.",
   "Rename a folder sync": "Nimeta kaustasünkroonimine ümber",
-  "Stop updating this folder? Its files stay on the card.": "Kas lõpetada selle kausta uuendamine? Selle failid jäävad kaardile."
+  "Stop updating this folder? Its files stay on the card.": "Kas lõpetada selle kausta uuendamine? Selle failid jäävad kaardile.",
+  "Reset required version": "Lähtesta nõutav versioon",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Eemaldab mängu käivitamisel küsimuse „Saadaval on uus uuendus“. Paigaldatud uuendust loetakse uusimaks."
 }

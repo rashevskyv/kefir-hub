@@ -4644,5 +4644,7 @@
   "Rename folder sync": "Rename folder sync",
   "Change the name the Updater shows for a folder.": "Change the name the Updater shows for a folder.",
   "Rename a folder sync": "Rename a folder sync",
-  "Stop updating this folder? Its files stay on the card.": "Stop updating this folder? Its files stay on the card."
+  "Stop updating this folder? Its files stay on the card.": "Stop updating this folder? Its files stay on the card.",
+  "Reset required version": "Reset required version",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."
 }

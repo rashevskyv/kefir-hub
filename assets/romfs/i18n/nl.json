@@ -4649,5 +4649,7 @@
   "Rename folder sync": "Map Synchronisatie hernoemen",
   "Change the name the Updater shows for a folder.": "Wijzig de naam die de Updater weergeeft voor een map.",
   "Rename a folder sync": "Map synchronisatie hernoemen",
-  "Stop updating this folder? Its files stay on the card.": "Deze map niet meer bijwerken? De bestanden blijven op de kaart."
+  "Stop updating this folder? Its files stay on the card.": "Deze map niet meer bijwerken? De bestanden blijven op de kaart.",
+  "Reset required version": "Vereiste versie resetten",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Haalt de vraag 'Er is een nieuwe update beschikbaar' bij het starten van de game weg. De geïnstalleerde update geldt als de nieuwste."
 }

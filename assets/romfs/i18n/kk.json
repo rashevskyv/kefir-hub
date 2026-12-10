@@ -4663,5 +4663,7 @@
   "Downloading Chromium NX...": "Chromium NX jüktelude...",
   "Chromium NX is experimental: it may be slow or not start at all. It takes the full memory of the console, so start Kefir Hub from a game (hold R while launching it). On its first start it downloads its own files (about 430 MB).": "Chromium NX eksperimentaldy: ol baiau jūmys isteui nemese mülde iske qosylmauy mümkin. Ol konsoldiñ barlyq jadyn alady, sondyqtan Kefir Hub qoldanbasyn oiyn arqyly iske qosyñyz (iske qosu kezinde R pernesin basyp tūryñyz). Birinşi ret iske qosylğanda ol öziniñ faildaryn jükteidi (şamamen 430 MB).",
   "Chromium NX download failed!": "Chromium NX jükteu sätsiz aiaqtaldy!",
-  "Reboot and dump the keys?\nThe console restarts, Lockpick_RCM saves new keys, then the console starts as usual. After that, install the game again.": "Qaita iske qosyp, kiltterdi damp jasau kerek pe?\nKonsol qaita iske qosylady, Lockpick_RCM jaña kiltterdi saqtaidy, sodan keiin konsol ädettegidei qosylady. Odan keiin oiyndy qaita ornatyñyz."
+  "Reboot and dump the keys?\nThe console restarts, Lockpick_RCM saves new keys, then the console starts as usual. After that, install the game again.": "Qaita iske qosyp, kiltterdi damp jasau kerek pe?\nKonsol qaita iske qosylady, Lockpick_RCM jaña kiltterdi saqtaidy, sodan keiin konsol ädettegidei qosylady. Odan keiin oiyndy qaita ornatyñyz.",
+  "Reset required version": "Qajetti nūsqany qalpyna keltiru",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Oiyndy işke qosqanda «Jaña jañartu qoljetimdi» degen swraqty alyp tastaidy. Ornatylğan jañartu eñ jaña dep sanalady."
 }

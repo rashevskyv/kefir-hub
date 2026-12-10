@@ -4644,5 +4644,7 @@
   "Rename folder sync": "Ubah nama sinkronisasi folder",
   "Change the name the Updater shows for a folder.": "Ubah nama yang ditampilkan Updater untuk sebuah folder.",
   "Rename a folder sync": "Ubah nama sinkronisasi folder",
-  "Stop updating this folder? Its files stay on the card.": "Hentikan pembaruan folder ini? Filenya tetap ada di kartu."
+  "Stop updating this folder? Its files stay on the card.": "Hentikan pembaruan folder ini? Filenya tetap ada di kartu.",
+  "Reset required version": "Atur ulang versi yang diperlukan",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Menghapus pertanyaan 'Pembaruan baru tersedia' saat game dimulai. Pembaruan yang terpasang dianggap yang terbaru."
 }

@@ -4571,5 +4571,7 @@
   "Rename folder sync": "Перейменувати синхронізацію папки",
   "Change the name the Updater shows for a folder.": "Змінити назву папки в «Оновлювачі».",
   "Rename a folder sync": "Перейменувати синхронізацію папки",
-  "Stop updating this folder? Its files stay on the card.": "Зупинити оновлення цієї папки? Її файли залишаться на картці."
+  "Stop updating this folder? Its files stay on the card.": "Зупинити оновлення цієї папки? Її файли залишаться на картці.",
+  "Reset required version": "Скинути необхідну версію",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Прибирає питання «Доступне нове оновлення» під час запуску гри. Встановлене оновлення вважається найновішим."
 }

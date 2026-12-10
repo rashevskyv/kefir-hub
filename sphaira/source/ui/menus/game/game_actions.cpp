@@ -308,6 +308,14 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
             ShowGameLanguage(app_id, langs);
         }, "Start this game in the chosen language instead of the console language. Applies on the next launch."_i18n)->SetIcon(ActionIcon::Edit);
     }
+    options->Add<SidebarEntryCallback>("Reset required version"_i18n, [app_id](){
+        const auto rc = title::ResetRequiredVersion(app_id);
+        if (R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Reset required version"_i18n);
+        } else {
+            App::Notify("Done"_i18n);
+        }
+    }, "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."_i18n)->SetIcon(ActionIcon::Edit);
     options->Add<SidebarEntryCallback>("Restrictions"_i18n, [app_id](){
         ShowGameRestrictions(app_id);
     }, "Linked Nintendo Account, screenshots and video capture. Changing them needs sigpatches."_i18n)->SetIcon(ActionIcon::Edit);

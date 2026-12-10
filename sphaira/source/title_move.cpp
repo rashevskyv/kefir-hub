@@ -14,6 +14,7 @@
 #include "utils/utils.hpp"
 
 #include <cstring>
+#include <ctime>
 #include <cstdio>
 #include <vector>
 #include <algorithm>
@@ -416,6 +417,48 @@ int ResetRaisedLaunchVersions() {
         }
     });
     return reset;
+}
+
+Result ResetRequiredVersion(u64 app_id) {
+    if (hosversionBefore(6,0,0)) {
+        R_SUCCEED();
+    }
+    R_TRY(nsInitialize());
+    ON_SCOPE_EXIT(nsExit());
+    MetaEntries metas;
+    R_TRY(GetMetaEntries(app_id, metas, ContentFlag_Application | ContentFlag_Patch));
+    u32 installed{};
+    for (const auto& meta : metas) {
+        installed = std::max(installed, meta.version);
+    }
+    R_UNLESS(installed, MAKERESULT(Module_Libnx, LibnxError_NotFound)); // nothing installed: no version to point at
+
+    R_TRY(avmInitialize());
+    ON_SCOPE_EXIT(avmExit());
+
+    // the system's list of the newest version of every game (filled from the eShop). A newer entry
+    // than the installed one makes the launch ask to download an update: point it at the installed one.
+    std::vector<AvmVersionListEntry> list(0x10000);
+    u32 count{};
+    R_TRY(avmListVersionList(list.data(), list.size(), &count));
+    list.resize(std::min<size_t>(count, list.size()));
+    bool changed{};
+    for (auto& e : list) {
+        if (e.application_id == app_id && e.version > installed) {
+            e.version = installed;
+            changed = true;
+        }
+    }
+    if (changed) {
+        AvmVersionListImporter importer{};
+        R_TRY(avmGetVersionListImporter(&importer));
+        ON_SCOPE_EXIT(avmVersionListImporterClose(&importer));
+        R_TRY(avmVersionListImporterSetTimestamp(&importer, static_cast<u64>(std::time(nullptr))));
+        R_TRY(avmVersionListImporterSetData(&importer, list.data(), static_cast<u32>(list.size())));
+        R_TRY(avmVersionListImporterFlush(&importer));
+    }
+    log_write("[launch version] reset %016lX to installed %u (list entry changed: %d)\n", app_id, installed, changed);
+    return avmPushLaunchVersion(app_id, 0);
 }
 
 Result MoveComponents(const std::vector<NsApplicationContentMetaStatus>& statuses, NcmStorageId target_storage, ui::ProgressBox* pbox) {

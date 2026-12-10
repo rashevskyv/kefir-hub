@@ -4649,5 +4649,7 @@
   "Rename folder sync": "Byt namn på mappsynk",
   "Change the name the Updater shows for a folder.": "Ändra namnet som Updater visar för en mapp.",
   "Rename a folder sync": "Byt namn på mappsynkronisering",
-  "Stop updating this folder? Its files stay on the card.": "Sluta uppdatera den här mappen? Filerna finns kvar på kortet."
+  "Stop updating this folder? Its files stay on the card.": "Sluta uppdatera den här mappen? Filerna finns kvar på kortet.",
+  "Reset required version": "Återställ nödvändig version",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Tar bort frågan ”En ny uppdatering är tillgänglig” när spelet startar. Den installerade uppdateringen räknas som den senaste."
 }

@@ -4649,5 +4649,7 @@
   "Rename folder sync": "폴더 동기화 이름 바꾸기",
   "Change the name the Updater shows for a folder.": "Updater가 폴더에 표시하는 이름을 변경합니다.",
   "Rename a folder sync": "폴더 동기화 이름 바꾸기",
-  "Stop updating this folder? Its files stay on the card.": "이 폴더 업데이트를 중단할까요? 파일은 카드에 그대로 남습니다."
+  "Stop updating this folder? Its files stay on the card.": "이 폴더 업데이트를 중단할까요? 파일은 카드에 그대로 남습니다.",
+  "Reset required version": "필요 버전 초기화",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "게임을 실행할 때 '새 업데이트가 있습니다' 질문을 없앱니다. 설치된 업데이트를 최신으로 봅니다."
 }

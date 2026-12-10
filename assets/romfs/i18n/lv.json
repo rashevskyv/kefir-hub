@@ -4644,5 +4644,7 @@
   "Rename folder sync": "Pārdēvēt mapes sinhronizāciju",
   "Change the name the Updater shows for a folder.": "Mainīt nosaukumu, ko Updater rāda mapei.",
   "Rename a folder sync": "Pārdēvēt mapes sinhronizāciju",
-  "Stop updating this folder? Its files stay on the card.": "Pārtraukt šīs mapes atjaunināšanu? Tās faili paliks kartē."
+  "Stop updating this folder? Its files stay on the card.": "Pārtraukt šīs mapes atjaunināšanu? Tās faili paliks kartē.",
+  "Reset required version": "Atiestatīt nepieciešamo versiju",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Noņem jautājumu „Ir pieejams jauns atjauninājums” spēles palaišanas brīdī. Instalētais atjauninājums tiek uzskatīts par jaunāko."
 }

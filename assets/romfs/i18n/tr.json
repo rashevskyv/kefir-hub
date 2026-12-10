@@ -4644,5 +4644,7 @@
   "Rename folder sync": "Klasör senkronizasyonunu yeniden adlandır",
   "Change the name the Updater shows for a folder.": "Updater'ın bir klasör için gösterdiği adı değiştirin.",
   "Rename a folder sync": "Klasör eşitlemesini yeniden adlandır",
-  "Stop updating this folder? Its files stay on the card.": "Bu klasörü güncellemeyi durdur? Dosyaları kartta kalır."
+  "Stop updating this folder? Its files stay on the card.": "Bu klasörü güncellemeyi durdur? Dosyaları kartta kalır.",
+  "Reset required version": "Gerekli sürümü sıfırla",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Oyun başlarken çıkan 'Yeni güncelleme mevcut' sorusunu kaldırır. Yüklü güncelleme en yeni sayılır."
 }

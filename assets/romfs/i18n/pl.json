@@ -4644,5 +4644,7 @@
   "Rename folder sync": "Zmień nazwę synchronizacji folderu",
   "Change the name the Updater shows for a folder.": "Zmień nazwę wyświetlaną przez Updater dla folderu.",
   "Rename a folder sync": "Zmień nazwę synchronizacji folderu",
-  "Stop updating this folder? Its files stay on the card.": "Przestać aktualizować ten folder? Jego pliki zostaną na karcie."
+  "Stop updating this folder? Its files stay on the card.": "Przestać aktualizować ten folder? Jego pliki zostaną na karcie.",
+  "Reset required version": "Zresetuj wymaganą wersję",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Usuwa pytanie „Dostępna jest nowa aktualizacja” przy uruchamianiu gry. Zainstalowana aktualizacja jest uznawana za najnowszą."
 }

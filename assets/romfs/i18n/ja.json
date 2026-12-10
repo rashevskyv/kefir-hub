@@ -4649,5 +4649,7 @@
   "Rename folder sync": "フォルダ同期の名前を変更",
   "Change the name the Updater shows for a folder.": "Updaterがフォルダーに表示する名前を変更します。",
   "Rename a folder sync": "フォルダ同期の名前を変更",
-  "Stop updating this folder? Its files stay on the card.": "このフォルダの更新を停止しますか？ファイルはカードに残ります。"
+  "Stop updating this folder? Its files stay on the card.": "このフォルダの更新を停止しますか？ファイルはカードに残ります。",
+  "Reset required version": "必要バージョンをリセット",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "ゲーム起動時の「新しい更新があります」という確認を出さなくします。インストール済みの更新が最新として扱われます。"
 }

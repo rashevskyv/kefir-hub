@@ -4701,5 +4701,7 @@
   "Rename folder sync": "重新命名資料夾同步",
   "Change the name the Updater shows for a folder.": "變更 Updater 為資料夾顯示的名稱。",
   "Rename a folder sync": "重新命名資料夾同步",
-  "Stop updating this folder? Its files stay on the card.": "停止更新此資料夾？其檔案會保留在記憶卡上。"
+  "Stop updating this folder? Its files stay on the card.": "停止更新此資料夾？其檔案會保留在記憶卡上。",
+  "Reset required version": "重設所需版本",
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "移除啟動遊戲時的「有新的更新」提示。已安裝的更新會被視為最新版本。"
 }
