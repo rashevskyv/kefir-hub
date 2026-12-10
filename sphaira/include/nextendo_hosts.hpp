@@ -182,6 +182,20 @@ inline auto WithBrowserCheckLine(std::string_view text, std::string_view ip) -> 
     return out;
 }
 
+// `text` without the line WithBrowserCheckLine added for this ip. A line with another address is the user's own.
+inline auto WithoutBrowserCheckLine(std::string_view text, std::string_view ip) -> std::string {
+    const auto line = std::string{ip} + ' ' + std::string{kBrowserCheckHost} + '\n';
+    std::string out{text};
+    for (auto pos = out.find(line); pos != std::string::npos; pos = out.find(line, pos)) {
+        if (pos == 0 || out[pos - 1] == '\n') {
+            out.erase(pos, line.size());
+        } else {
+            pos += line.size();
+        }
+    }
+    return out;
+}
+
 // Server IPs from the text of nextendo_config.h: the two #define lines NEXTENDO_SERVER_IP_DEFAULT and
 // NEXTENDO_SERVER_IP_NNCSD2. nullopt when either is missing or not a plain IPv4: the caller keeps the snapshot.
 inline auto ParseConfigIps(std::string_view text) -> std::optional<ServerIps> {

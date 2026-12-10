@@ -1,0 +1,16 @@
+# Nextendo: paused since v0.14.574
+
+Nextendo Network shut down. The code, tests and data stay in the repo; the Hub is built without the feature.
+
+With `KEFIR_NEXTENDO=OFF` (the default):
+- no Nextendo page, launch-dialog button, game badge or network request;
+- at start the Hub takes its Nextendo files off the SD card (hosts file, patches, browser check line) and restores
+  the user's own hosts file. The user's on/off choice stays in the Hub config;
+- `romfs/nextendo/sd` (patch files) is not packed into the NRO.
+
+## Bring it back
+1. `sphaira/CMakeLists.txt`: `option(KEFIR_NEXTENDO "Nextendo online in the Hub" ON)`.
+2. `.github/workflows/prelude-sync.yml`: uncomment `schedule` (it runs from `master`).
+3. Run `python tools/nextendo/sync.py` (new server addresses and patches), then build.
+4. User docs: revert the Nextendo parts of the v0.14.574 commit under `docs/site/`.
+   Guide site (`switch-hub`, branch `kefir-hub`): revert commit `1a8cfd87`.

@@ -14,6 +14,10 @@
 
 namespace sphaira::nextendo {
 
+// Build switch (CMake option KEFIR_NEXTENDO, docs/dev/NEXTENDO.md). false: no UI, no network, both settings read as
+// off, so Reconcile takes the Nextendo files off the card. The stored choices are kept for the day it comes back.
+inline constexpr bool kEnabled = KEFIR_NEXTENDO;
+
 // Settings kept in the Hub config (section "nextendo"). Both default off: Nextendo is used only after the user switches it on, and a stored choice is never overwritten.
 auto EmuEnabled() -> bool;
 void SetEmuEnabled(bool enabled);

@@ -146,7 +146,7 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 <!-- draft
 - Перший раз, коли відкривається головний екран: підказка обводить кнопку **R** у нижньому рядку і каже, що **R** відкриває [[Tools]].
 - Перший раз, коли ви відкриваєте [[Tools]]: підказка перелічує його сторінки: [[Game Tools]], [[Updater]] (замінює старий Kefir Updater), [[Themes]], [[Software]], [[Tools]] і [[Kefir Settings]].
-- Перший раз, коли ви відкриваєте [[Kefir Settings]]: підказка перелічує пункти, які були в старому оверлеї Ultrahand: [[Overclock status]], [[40MB Memory]], [[USB 3.0]], [[Redirect Emunand saves to SD]], [[8GB DRAM status]], [[Nextendo]] і [[Translate Interface]]. Вона також каже, що DBI і [[Homebrew App Store]] є в [[Software]].
+- Перший раз, коли ви відкриваєте [[Kefir Settings]]: підказка перелічує пункти, які були в старому оверлеї Ultrahand: [[Overclock status]], [[40MB Memory]], [[USB 3.0]], [[Redirect Emunand saves to SD]], [[8GB DRAM status]] і [[Translate Interface]]. Вона також каже, що DBI і [[Homebrew App Store]] є в [[Software]].
 - Щоб показати підказки знову: [[Settings]] > [[General]] > [[Show first-run hints again]]. Підказка головного екрана з'явиться, коли ви повернетеся на головний екран.
 -->
 

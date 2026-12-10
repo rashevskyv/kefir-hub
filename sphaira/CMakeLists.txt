@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.573)
+set(sphaira_VERSION 0.14.574)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -478,6 +478,10 @@ target_compile_definitions(sphaira PRIVATE
     -DENABLE_NETWORK_INSTALL=$<BOOL:${ENABLE_NETWORK_INSTALL}>
     -DBUILD_SMB2
 )
+
+# Nextendo online is paused: the network shut down. ON brings it back (docs/dev/NEXTENDO.md).
+option(KEFIR_NEXTENDO "Nextendo online in the Hub" OFF)
+target_compile_definitions(sphaira PRIVATE KEFIR_NEXTENDO=$<BOOL:${KEFIR_NEXTENDO}>)
 
 # waits for the server to release transfer memory before free() (main.cpp, crash 2026-12-04).
 target_link_options(sphaira PRIVATE -Wl,--wrap=tmemClose)

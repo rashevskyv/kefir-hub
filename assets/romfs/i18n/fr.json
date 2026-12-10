@@ -4395,6 +4395,7 @@
   "Many system tools: sysmodules, clean-up, console info and more.": "Nombreux outils système : sysmodules, nettoyage, infos sur la console et plus encore.",
   "A: next · B: close": "A : suivant · B : fermer",
   "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "Voici ce qui se trouvait dans l'overlay Ultrahand : état de l'overclock, 40 Mo de mémoire, USB 3.0, redirection des sauvegardes Emunand vers la SD, état de la DRAM 8 Go, Nextendo et traduction de l'interface.\n\nDBI et Homebrew App Store se trouvent dans Outils → Logiciels.",
+  "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "Voici ce qui se trouvait dans l'overlay Ultrahand : état de l'overclock, 40 Mo de mémoire, USB 3.0, redirection des sauvegardes Emunand vers la SD, état de la DRAM 8 Go et traduction de l'interface.\n\nDBI et Homebrew App Store se trouvent dans Outils → Logiciels.",
   "Press A or B to close.": "Appuyez sur A ou B pour fermer.",
   "Show first-run hints again": "Réafficher les astuces de départ",
   "Show the one-time hints for the main screen, Tools and Kefir Settings again.": "Réaffiche les astuces uniques de l'écran principal, d'Outils et des paramètres Kefir.",

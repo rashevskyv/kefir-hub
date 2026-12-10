@@ -4446,6 +4446,7 @@
   "Many system tools: sysmodules, clean-up, console info and more.": "許多系統工具：系統模組、清理、主機資訊等。",
   "A: next · B: close": "A：下一步 · B：關閉",
   "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "以下是原本 Ultrahand 覆蓋層中的內容：超頻狀態、40MB 記憶體、USB 3.0、將 Emunand 存檔重新導向到 SD、8GB DRAM 狀態、Nextendo 和介面翻譯。\n\nDBI 和 Homebrew App Store 位於 工具 → 軟體。",
+  "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "以下是原本 Ultrahand 覆蓋層中的內容：超頻狀態、40MB 記憶體、USB 3.0、將 Emunand 存檔重新導向到 SD、8GB DRAM 狀態和介面翻譯。\n\nDBI 和 Homebrew App Store 位於 工具 → 軟體。",
   "Press A or B to close.": "按 A 或 B 關閉。",
   "Show first-run hints again": "再次顯示首次使用提示",
   "Show the one-time hints for the main screen, Tools and Kefir Settings again.": "再次顯示主畫面、工具和 Kefir 設定的一次性提示。",

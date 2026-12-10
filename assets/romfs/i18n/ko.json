@@ -4394,6 +4394,7 @@
   "Many system tools: sysmodules, clean-up, console info and more.": "시스템 도구 모음: 시스모듈, 정리, 콘솔 정보 등.",
   "A: next · B: close": "A: 다음 · B: 닫기",
   "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "Ultrahand 오버레이에 있던 항목은 다음과 같습니다: 오버클럭 상태, 40MB 메모리, USB 3.0, Emunand 세이브를 SD로 리디렉션, 8GB DRAM 상태, Nextendo, 인터페이스 번역.\n\nDBI와 Homebrew App Store는 도구 → 소프트웨어에 있습니다.",
+  "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "Ultrahand 오버레이에 있던 항목은 다음과 같습니다: 오버클럭 상태, 40MB 메모리, USB 3.0, Emunand 세이브를 SD로 리디렉션, 8GB DRAM 상태, 인터페이스 번역.\n\nDBI와 Homebrew App Store는 도구 → 소프트웨어에 있습니다.",
   "Press A or B to close.": "A 또는 B를 눌러 닫으세요.",
   "Show first-run hints again": "첫 실행 안내 다시 표시",
   "Show the one-time hints for the main screen, Tools and Kefir Settings again.": "메인 화면, 도구, Kefir 설정의 일회성 안내를 다시 표시합니다.",

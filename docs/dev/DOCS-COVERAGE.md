@@ -44,8 +44,8 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Create, rename, avatar, delete | Users options | users/users_profile*.cpp | users | doc; rename: max length unclear |
 | Per-profile backup/restore, user backup library | **unreachable** | users_profile.cpp:78, users_restore*.cpp, users_manage*.cpp | — | none: no menu reaches it (dead code) |
 | Link / unlink Nintendo Account (donor) | Users options | account/account_link_*.cpp | users#link-profiles-to-a-nintendo-account-offline | partial: online/eShop risk |
-| Startup link reminder | launch | main_menu.cpp:51 | users#the-link-reminder-at-startup | partial (draft: Link through Nextendo, shot users-nextendo-guide [USER]) |
-| Nextendo account (sign-up QR, Sign in, switch-on) | Kefir Settings → Nextendo → Nextendo account | nextendo_link_box.cpp | kefir-settings#nextendo | partial (draft, shot kefir-settings-nextendo-account [USER]) |
+| Startup link reminder | launch | main_menu.cpp:51 | users#the-link-reminder-at-startup | partial (draft) |
+| Nextendo account (sign-up QR, Sign in, switch-on) | Kefir Settings → Nextendo → Nextendo account | nextendo_link_box.cpp | — | removed in v0.14.574 (docs/dev/NEXTENDO.md) |
 | Profiles and play hours backup/restore (TegraExplorer) | Users → CONSOLE MOVE | users/users_nand*.cpp, account/nand_transfer*.cpp | users#back-up, users#restore | doc; unfinished dump choices documented; users-unfinished-dump: [USER] Switch shot pending |
 | Manage backups, receive from another console | Users → Manage Backups | users_nand_library*.cpp, install_share.cpp:374 | users#manage-backups, console-transfer | doc |
 | Undo profile restore | hekate → TegraExplorer | account_restore.cpp | console-transfer#undo-a-profiles-restore | doc |
@@ -77,7 +77,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Feature | UI | Code | Page | Status |
 |---|---|---|---|---|
 | Games list, badges, launch, random | Game Tools → Games | game_menu.cpp | games#read-the-list, #launch-a-game | doc |
-| Nextendo Online badge (player count) | Game Tools → Games | game_internal.cpp, nextendo_refresh.cpp | games#read-the-list (draft, shot games-online-badge [USER]) | partial: draft since v0.14.368 |
+| Nextendo Online badge (player count) | Game Tools → Games | game_internal.cpp, nextendo_refresh.cpp | — | removed in v0.14.574 |
 | Game details (Content/Tickets/Saves tabs, component actions) | A on game | game_details*.cpp | games#see-a-games-details | doc |
 | Move NAND↔SD | + / Game Actions | title_move.cpp, game_details_ops.cpp | games#move-a-game-between-nand-and-microsd | doc |
 | Dump NSP, dump locations, dump options | + → Dump | game_ops.cpp, dumper.cpp | games#export-a-game-as-nsp-dump, #dump-options | doc |
@@ -116,7 +116,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Kefir Hub self-update | Settings → General → Auto-update | auto_update.cpp | updater#update-kefir-hub | doc |
 | Overclock, 40MB, USB 3.0, redirect saves, 8GB DRAM | Tools → Kefir Settings | settings_kefir.cpp, settings_tweaks.cpp | kefir-settings#settings | partial: defaults, 40MB meaning |
 | Translate system interface | Kefir Settings | settings_translate*.cpp | kefir-settings#translate-the-system-interface | doc |
-| Nextendo (emuMMC default, sysNAND option in Semi-stock) | Kefir Settings > Nextendo | settings_nextendo.cpp, nextendo_apply.cpp | kefir-settings#nextendo (shot kefir-settings-nextendo [USER]) | done |
+| Nextendo (emuMMC default, sysNAND option in Semi-stock) | Kefir Settings > Nextendo | settings_nextendo.cpp, nextendo_apply.cpp | — | removed in v0.14.574 |
 | Module Manager | Tools → Tools | uninstaller_menu.cpp | system-tools#module-manager | doc |
 | Fan curve | Tools → Tools | settings_fancurve*.cpp | system-tools#fan-curve | doc |
 | Wi-Fi manager | Tools → Tools | wifi_menu.cpp, wifi_manager.cpp | system-tools#wi-fi | doc |

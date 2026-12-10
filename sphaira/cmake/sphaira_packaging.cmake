@@ -10,12 +10,17 @@ file(GLOB_RECURSE sphaira_romfs_source_files CONFIGURE_DEPENDS
     LIST_DIRECTORIES false
     ${CMAKE_SOURCE_DIR}/assets/romfs/*
 )
+if (NOT KEFIR_NEXTENDO)
+    # the Nextendo patch files stay in the repo, not in the NRO
+    set(sphaira_drop_nextendo COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/romfs/nextendo/sd)
+endif()
 add_custom_target(sphaira_romfs_sync
     COMMAND ${CMAKE_COMMAND} -E remove_directory
         ${CMAKE_CURRENT_BINARY_DIR}/romfs/avatars
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/assets/romfs
         ${CMAKE_CURRENT_BINARY_DIR}/romfs
+    ${sphaira_drop_nextendo}
     DEPENDS ${sphaira_romfs_source_files}
 )
 add_dependencies(sphaira_romfs sphaira_romfs_sync)

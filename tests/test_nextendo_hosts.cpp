@@ -81,6 +81,11 @@ int main() {
     const auto fixed = WithBrowserCheckLine(user, "1.1.1.1");
     assert(fixed == "# mine\r\n2.2.2.2 example.com\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
     assert(WithBrowserCheckLine(fixed, "1.1.1.1") == fixed); // stable: no write on the next start
+    // Nextendo paused: only our line goes; another address for the host and a commented line stay
+    assert(WithoutBrowserCheckLine(fixed, "1.1.1.1") == "# mine\r\n2.2.2.2 example.com\n");
+    assert(WithoutBrowserCheckLine(fixed, "9.9.9.9") == fixed);
+    assert(WithoutBrowserCheckLine(WithBrowserCheckLine("", "1.1.1.1"), "1.1.1.1").empty());
+    assert(WithoutBrowserCheckLine("11.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n", "1.1.1.1") == "11.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
     assert(WithBrowserCheckLine("# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n", "1.1.1.1") ==
            "# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
 

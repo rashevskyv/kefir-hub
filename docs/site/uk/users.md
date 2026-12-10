@@ -65,7 +65,7 @@
 - when a backup was skipped (profiles or saves), the hold box starts with [[Warning: there is no backup. A profile deleted without a backup and its saves cannot be restored.]]
 - (v0.14.381) before [[Delete user]] deletes them, the profile backup and a copy of every save of the user go to the [[Trash]] (kind [[User profile and its saves]]), so the delete can be undone for 30 days; the [[Warning: there is no backup. A profile deleted without a backup and its saves cannot be restored.]] text and the warning below are no longer fully true
 - [[Unlink Nintendo Account]] first offers [[Backup all accounts]] or [[Skip]]: the profile pack keeps the Nintendo Account link, so an unlink can be undone by a restore.
-- (v0.14.389) a profile with [[Link status unavailable]] is now unlinked too by [[Unlink Nintendo Account]] (marked or all; the unlink keeps a rollback copy in `/config/kefir/account_link_rollback/`). Seen after Nextendo was switched off: the profile linked through Nextendo showed [[Link status unavailable]], [[Link Nintendo Account]] said [[All user profiles are already linked.]] and unlink said [[No linked profiles to unlink.]]. Now [[Link Nintendo Account]] says [[The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.]]
+- (v0.14.389) a profile with [[Link status unavailable]] is now unlinked too by [[Unlink Nintendo Account]] (marked or all; the unlink keeps a rollback copy in `/config/kefir/account_link_rollback/`). Before, such a profile showed [[Link status unavailable]], [[Link Nintendo Account]] said [[All user profiles are already linked.]] and unlink said [[No linked profiles to unlink.]]. Now [[Link Nintendo Account]] says [[The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.]]
 -->
 
 Видалити всі профілі не можна: хоча б один має лишитися.
@@ -130,16 +130,11 @@ Kefir Hub може створити таку прив'язку без інтер
 розділі `[config]` задайте `account_link_prompt_skip=0`.
 
 <!-- draft
-- the reminder buttons are now [[Later]], [[Link through Nextendo]] and [[Link and reboot]]
-- [[Don't remind again]] moved: [[Later]] now opens a box with [[OK]] and [[Don't remind again]]
-- [[Link through Nextendo]] links nothing by itself; it shows the [[Nextendo account]] box: a QR code to the Nextendo sign-up form, [[Later]] and [[Sign in]] (see Kefir Settings → Nextendo)
-- the Nextendo account is entered on the console's own screen, never in Kefir Hub
-- a profile with a donor link cannot sign in to Nextendo; unlink it first
+- the reminder buttons are [[Later]] and [[Link and reboot]]
+- [[Don't remind again]] moved: [[Later]] now opens a box with [[Close]] and [[Don't remind again]]
 -->
 
-<!-- shot: users-nextendo-guide | Box after Link through Nextendo: QR code on the left, sign-up and sign-in text, Later and Sign in -->
-
-<!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link through Nextendo, Link and reboot -->
+<!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link and reboot -->
 
 ## Резервна копія і відновлення профілів та годин {#back-up-and-restore-profiles-play-hours}
 Розділ [[CONSOLE MOVE]] в [[Options]] копіює всі профілі консолі разом з наіграними годинами (час гри, який показують

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.574 — Nextendo switched off (the network shut down)
+- No Nextendo page, launch-dialog button, game badge or network request. At start the Hub removes its Nextendo files from the SD card and restores the user's hosts file. Patch files are no longer in the NRO; the daily Prelude sync is paused (takes effect on `master`). Restore: `docs/dev/NEXTENDO.md` (`KEFIR_NEXTENDO=ON`).
+- host tests: quick pass (full run has older failures: EN/UK key parity, archive.org demo fixture, 8 doc labels); nro: built (Switch 1 and 2); switch: pending (emuMMC with Nextendo on: after one start and a reboot the hosts file and `nextendo_*` patches are gone).
+
 ## unreleased
 - `tools/dev/dkp`: machine-wide devkitPro lock. Builds run side by side (`dkp build …`), a devkitPro/libnx update waits for them (`dkp update …`). Wired into the build skills and Kefirosphere `build.py`; lock test passed in WSL.
 

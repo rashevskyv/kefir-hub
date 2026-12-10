@@ -66,64 +66,6 @@ If no translation exists for your firmware, the first row shows your firmware an
 !!! tip
     Every firmware install from the [Updater](updater.md) removes installed translations. Install the translation again afterwards.
 
-## Nextendo
-
-Nextendo Network gives online play to supported games on the emuMMC. The online services of these games go to the Nextendo servers instead of the Nintendo servers. Nextendo is off until you switch it on.
-
-**Where:** [[Tools]] → [[Kefir Settings]] → [[Nextendo]]
-
-<!-- shot: kefir-settings-nextendo | Nextendo page on the emuMMC: Nextendo on emuMMC switched on, System firmware, Server and Release rows, the Required Notice line at the bottom -->
-
-You need internet on the emuMMC and a free Nextendo account. Create the account on the [Nextendo site](https://nextendo.network/register).
-
-To switch Nextendo on:
-
-1. Start Kefir on the emuMMC and open Kefir Hub.
-2. Open [[Tools]] → [[Kefir Settings]] → [[Nextendo]].
-3. Select [[Nextendo on emuMMC]] and hold **A**.
-4. Kefir Hub writes the Nextendo files to the memory card. If a file changed, the console restarts.
-5. Link the console to your Nextendo account. The [Nextendo guide in Discord](https://discord.gg/XPfeCMwnzQ) describes how.
-6. Start a supported game and open its online mode.
-
-<!-- draft
-- new row [[Nextendo account]] on the Nextendo page: a box with a QR code to the Nextendo sign-up form (https://nextendo.network/register), [[Later]] and [[Sign in]]
-- [[Sign in]] while Nextendo is off on the emuMMC: a box offers [[Switch on]]; Kefir Hub switches Nextendo on and restarts the console; after the restart select [[Sign in]] again (the startup link reminder leads there too)
-- on the sysNAND (Semi-stock) [[Sign in]] only says to switch Nextendo on in this page first
-- (v0.14.386) switching on [[Nextendo on emuMMC]] or [[Nextendo on sysNAND (Semi-stock)]]: the hold-A box adds [[Online play also needs a free Nextendo account. After the restart, sign up and sign a profile in here:]] and the path [[Kefir Settings]] → [[Nextendo]] → [[Nextendo account]]; switching off does not show it. A long text in a hold-A box gets a smaller font instead of running under the button
-- [[Sign in]] opens the console's user selector, then the console's own account link screen; with Nextendo on it goes to Nextendo, not to Nintendo (OWNER: check on a console what the screen asks for; the Nextendo wiki says the Nextendo e-mail and password)
-- a profile that is already linked (Linkalho, Kefir Hub donor, Nintendo) gets a box: unlink it first in Tools → Users → Unlink Nintendo Account
-- if the console screen does not open, an error box gives the manual way: System Settings → Users → the profile → Link Nintendo Account
-- step 5 changes: sign in with [[Nextendo account]] → [[Sign in]]
-- the Nextendo wiki asks for a confirmed e-mail and a Discord link on the Nextendo account
-- Kefir Hub cannot yet tell a Nextendo link from a donor link
--->
-
-<!-- shot: kefir-settings-nextendo-account | Box after Nextendo account: QR code, sign-up and sign-in text, Later and Sign in -->
-
-The [[Games]] list marks every installed game that Nextendo supports with a green [[Online]] badge and the number of players online now. See [Games](games.md).
-
-To switch Nextendo off, select [[Nextendo on emuMMC]] again and hold **A**. Kefir Hub deletes its Nextendo files; your own patches stay.
-
-| Row | What it shows |
-|---|---|
-| [[Nextendo on emuMMC]] | On or off. Off by default. |
-| [[Nextendo on sysNAND (Semi-stock)]] | Shown only while Semi-stock is on. Off by default. |
-| [[System firmware]] | The installed firmware. The description shows the ssl ID that the Nextendo patch must match. |
-| [[Server]] | The Nextendo server address in the hosts file. |
-| [[Release]] | The Prelude-Nextendo release that Kefir Hub is based on. |
-| [[Status]] | Shown only when Nextendo cannot work (see below). |
-
-Kefir Hub writes these files: the hosts file `atmosphere/hosts/emummc.txt`, the `nextendo_*` folders in `atmosphere/exefs_patches` and `atmosphere/nro_patches`, and the browser certificates in `atmosphere/contents/0100000000000803`. A Kefir update keeps the `nextendo_*` folders. New Prelude-Nextendo releases come with Kefir Hub updates; no Kefir update is needed.
-
-!!! warning
-    [[Nextendo on sysNAND (Semi-stock)]] sends the Nintendo services of the original system to the Nextendo Network. The eShop and other official online features may stop working. Semi-stock has no PRODINFO protection. Leaving Semi-stock switches this option off.
-
-**[[Status]]: [[No patch for this firmware]].** This Kefir Hub has no Nextendo patch for the installed firmware, so Nextendo is off. Update Kefir Hub; it gets the patch when Prelude-Nextendo adds one.
-
-**[[Status]]: [[Not in use]].** The console runs neither the emuMMC nor Semi-stock. Start Kefir on the emuMMC.
-
-**Prelude-Nextendo app.** If you set up Nextendo with the Prelude-Nextendo app, its hosts file stays while Nextendo is off in Kefir Hub. When you switch Nextendo on in Kefir Hub, Kefir Hub writes its own hosts file over it.
-
 ## Problems
 
 **"Failed to apply Kefir setting".** A file could not be written. Check that the memory card is not full or write-protected, then try again.

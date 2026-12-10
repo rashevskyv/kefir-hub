@@ -276,19 +276,21 @@ auto BuildKefirItems() -> std::vector<SettingsItem> {
         3.f,
     }));
 
-    items.emplace_back(SettingsItem{
-        "Nextendo"_i18n,
-        "Online play for supported games on the emuMMC, through the Nextendo Network."_i18n,
-        [](){
-            return std::string{};
-        },
-        [](){
-            App::Push<ui::menu::settings::NextendoMenu>();
-        },
-        SettingsItemKind::Folder,
-    });
-    // green = on, red = off; drawn right after the label, the arrow keeps the right edge
-    items.back().lamp = [](){ return ::sphaira::nextendo::Active() ? 1 : 0; };
+    if (::sphaira::nextendo::kEnabled) {
+        items.emplace_back(SettingsItem{
+            "Nextendo"_i18n,
+            "Online play for supported games on the emuMMC, through the Nextendo Network."_i18n,
+            [](){
+                return std::string{};
+            },
+            [](){
+                App::Push<ui::menu::settings::NextendoMenu>();
+            },
+            SettingsItemKind::Folder,
+        });
+        // green = on, red = off; drawn right after the label, the arrow keeps the right edge
+        items.back().lamp = [](){ return ::sphaira::nextendo::Active() ? 1 : 0; };
+    }
 
     items.emplace_back(SettingsItem{
         "Translate Interface"_i18n,
@@ -344,10 +346,13 @@ void KefirSettingsMenu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
 
     if (hint::TakeFirst(FirstRunHint::KefirSettings)) {
-        App::Push<OptionBox>(
-            "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, "
-            "Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\n"
-            "DBI and the Homebrew App Store are in Tools → Software."_i18n, "OK"_i18n);
+        App::Push<OptionBox>(::sphaira::nextendo::kEnabled
+            ? "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, "
+              "Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\n"
+              "DBI and the Homebrew App Store are in Tools → Software."_i18n
+            : "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, "
+              "Redirect Emunand saves to SD, 8GB DRAM status and Translate Interface.\n\n"
+              "DBI and the Homebrew App Store are in Tools → Software."_i18n, "OK"_i18n);
     }
     m_list->OnUpdate(controller, touch, m_index, m_items.size(), [this](bool touch, auto i) {
         if (touch && m_index == i) {

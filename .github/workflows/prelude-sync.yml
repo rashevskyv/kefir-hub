@@ -13,8 +13,9 @@
 name: prelude-sync
 
 on:
-  schedule:
-    - cron: "17 5 * * *"
+  # Paused: Nextendo shut down, the Hub is built without it (docs/dev/NEXTENDO.md). Uncomment to resume.
+  # schedule:
+  #   - cron: "17 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

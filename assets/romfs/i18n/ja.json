@@ -4394,6 +4394,7 @@
   "Many system tools: sysmodules, clean-up, console info and more.": "多数のシステムツール：sysmodule、クリーンアップ、本体情報など。",
   "A: next · B: close": "A：次へ · B：閉じる",
   "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "Ultrahandオーバーレイにあったもの：オーバークロック状態、40MBメモリ、USB 3.0、Emunandセーブ先のSDへのリダイレクト、8GB DRAM状態、Nextendo、インターフェース翻訳。\n\nDBIとHomebrew App Storeは ツール → ソフトウェア にあります。",
+  "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, Redirect Emunand saves to SD, 8GB DRAM status and Translate Interface.\n\nDBI and the Homebrew App Store are in Tools → Software.": "Ultrahandオーバーレイにあったもの：オーバークロック状態、40MBメモリ、USB 3.0、Emunandセーブ先のSDへのリダイレクト、8GB DRAM状態、インターフェース翻訳。\n\nDBIとHomebrew App Storeは ツール → ソフトウェア にあります。",
   "Press A or B to close.": "AまたはBで閉じます。",
   "Show first-run hints again": "初回ヒントをもう一度表示",
   "Show the one-time hints for the main screen, Tools and Kefir Settings again.": "メイン画面、ツール、Kefir設定の初回ヒントをもう一度表示します。",

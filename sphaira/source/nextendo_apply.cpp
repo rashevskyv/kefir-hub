@@ -275,6 +275,27 @@ auto EnsureBrowserCheckLine(bool& changed) -> Result {
     R_SUCCEED();
 }
 
+// Nextendo paused: take back the browser check line an earlier Hub added, its server is gone.
+auto DropBrowserCheckLine() -> Result {
+    for (const auto* path : {HOSTS_EMU, HOSTS_DEFAULT}) {
+        const auto text = ReadHosts(path);
+        if (!text || HasMark(*text)) {
+            continue;
+        }
+        const auto wanted = WithoutBrowserCheckLine(*text, ServerIpsInUse().main);
+        if (wanted == *text) {
+            continue;
+        }
+        if (wanted.find_first_not_of(" \t\r\n") == std::string::npos) {
+            R_TRY(DeletePath(path));
+        } else {
+            R_TRY(WriteText(path, wanted));
+        }
+        log_write("[nextendo] %s: browser check line removed\n", path);
+    }
+    R_SUCCEED();
+}
+
 auto RestoreBackup(const char* hosts, const char* backup) -> Result {
     if (fs::FileExists(hosts) || !fs::FileExists(backup)) {
         R_SUCCEED();
@@ -300,9 +321,9 @@ void StoreServerIps(const ServerIps& ips) {
     }
 }
 
-auto EmuEnabled() -> bool { return g_emu.Get(); }
+auto EmuEnabled() -> bool { return kEnabled && g_emu.Get(); }
 void SetEmuEnabled(bool enabled) { g_emu.Set(enabled); }
-auto SysEnabled() -> bool { return g_sys.Get(); }
+auto SysEnabled() -> bool { return kEnabled && g_sys.Get(); }
 void SetSysEnabled(bool enabled) { g_sys.Set(enabled); }
 
 auto RestartNeeded() -> bool { return g_restart_needed.load(); }
@@ -380,7 +401,9 @@ auto Reconcile(bool& changed) -> Result {
                 break;
         }
     }
-    if (in.mode == Mode::EmuMMC && !(in.emu_enabled && in.firmware_ok)) {
+    if (in.mode == Mode::EmuMMC && !kEnabled) {
+        R_TRY(DropBrowserCheckLine());
+    } else if (in.mode == Mode::EmuMMC && !(in.emu_enabled && in.firmware_ok)) {
         R_TRY(EnsureBrowserCheckLine(changed));
     }
 
