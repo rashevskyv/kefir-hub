@@ -32,6 +32,7 @@
 #include "ftpsrv_helper.hpp"
 #include "haze_helper.hpp"
 #include "joycon_mouse.hpp"
+#include "app_idle_saver.hpp"
 #include "web.hpp"
 #include "swkbd.hpp"
 #include "utils/devoptab_curl_thread.hpp"
@@ -311,6 +312,9 @@ App::~App() {
     mark("usb mass storage");
     log_write_error("[SHUTDOWN] end usb host (%zu ms)", usb_phase.GetMs());
 
+    // the next homebrew runs in this process; do not leave the panel dimmed by the idle saver.
+    idle_saver::Exit();
+
     // the next homebrew runs in this process; hid must stop writing to the mouse memory.
     joycon_mouse::Exit();
 
@@ -426,10 +430,6 @@ App::~App() {
 
     log_write("\t[EXIT] time taken: %.2fs %zums\n", ts.GetSecondsD(), ts.GetMs());
     log_write_error("[SHUTDOWN] end app exit (%zu ms)", ts.GetMs());
-
-    if (App::GetLogEnable()) {
-        log_write("closing log\n");
-    }
 
     log_nxlink_exit();
 

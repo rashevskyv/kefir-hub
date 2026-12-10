@@ -56,10 +56,12 @@ static void LoopWatch() {
         if (still >= 2 && still <= 60) {
             log_write("[watch] main thread stands still %d.%d s in %s\n", still / 2, (still % 2) * 5, names[g_loop_stage.load()]);
         }
-        // during a job only (keyboard and system applets block the loop legitimately); 1, 5, 30 s:
-        // errors.txt is capped at 256 KiB.
-        if ((still == 2 || still == 10 || still == 60) && App::GetProgressActive()) {
-            log_write_error("[watch] main thread stands still %d s in %s during a job\n", still / 2, names[g_loop_stage.load()]);
+        // without a job the keyboard and system applets block the loop legitimately, so only 5 s and
+        // 30 s are written then (1 s too during a job). These lines name the stage after a freeze,
+        // because log.txt is rotated away; errors.txt is capped at 256 KiB.
+        const bool job = App::GetProgressActive();
+        if ((still == 2 && job) || still == 10 || still == 60) {
+            log_write_error("[watch] main thread stands still %d s in %s%s", still / 2, names[g_loop_stage.load()], job ? " during a job" : "");
         }
     }
 }
@@ -237,7 +239,8 @@ void App::Loop() {
 
 // Frame accounting, for "it starts to lag and then recovers".
 //
-// A once a second summary is enough to see a sustained drop, but a stall is a
+// A once a second summary (only when that second was abnormal, else every 30 s)
+// is enough to see a sustained drop, but a stall is a
 // single long frame and an average buries it - so a frame that misses badly is
 // reported on its own, immediately. Whatever caused it logs from the same
 // frame, so the culprit sits right next to the hitch line.
@@ -287,12 +290,20 @@ void App::LogFrame(double delta_ms) {
 
     // "wait" is the vsync block; subtract it and what is left is the work we
     // actually control. High wait means headroom, near zero means cpu bound.
-    log_write("[frame] %.1f fps  avg %.1f ms  work %.1f ms  wait %.1f ms  worst %.0f ms\n",
-        1000.0 * m_frame_count / m_frame_accum_ms,
-        m_frame_accum_ms / m_frame_count,
-        (m_frame_accum_ms - m_frame_wait_accum_ms) / m_frame_count,
-        m_frame_wait_accum_ms / m_frame_count,
-        m_frame_worst_ms);
+    const double fps = 1000.0 * m_frame_count / m_frame_accum_ms;
+    // a normal second writes nothing: every log flush is an SD write + commit, so an idle Hub
+    // would touch the card once a second. A 30 s heartbeat still shows the session is alive.
+    const bool normal = fps >= 55.0 && m_frame_worst_ms < 50.0;
+    static int s_quiet_seconds = 0; // main thread only
+    if (!normal || ++s_quiet_seconds >= 30) {
+        s_quiet_seconds = 0;
+        log_write("[frame] %.1f fps  avg %.1f ms  work %.1f ms  wait %.1f ms  worst %.0f ms\n",
+            fps,
+            m_frame_accum_ms / m_frame_count,
+            (m_frame_accum_ms - m_frame_wait_accum_ms) / m_frame_count,
+            m_frame_wait_accum_ms / m_frame_count,
+            m_frame_worst_ms);
+    }
 
     m_frame_count = 0;
     m_frame_accum_ms = 0.0;

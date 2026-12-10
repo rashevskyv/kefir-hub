@@ -52,11 +52,29 @@ auto Update(const Controller* controller, const TouchInfo* touch, bool can_start
     input.is_touching = touch->is_touching;
     input.is_clicked = touch->is_clicked;
 
+    // a gap between two frames is a sleep or HOME (the app was suspended), not idle time:
+    // without this the saver starts in the frame of the wake and drives the backlight then.
+    static double s_prev_sec = 0.0; // main thread only
+    const double now_sec = g_clock.GetSecondsD();
+    if (now_sec - s_prev_sec > 2.0) {
+        g_tracker.Reset(now_sec);
+        g_last_input.Update();
+    }
+    s_prev_sec = now_sec;
+
     const auto phase = can_start ? ui::BlankPhase_Installing : ui::BlankPhase_None; // "Installing" = the user's timeout
-    if (g_tracker.Update(phase, false, App::GetIdleSaverTimeout(), input, g_clock.GetSecondsD())) {
+    if (g_tracker.Update(phase, false, App::GetIdleSaverTimeout(), input, now_sec)) {
         g_saver.Start(false, true);
     }
     return false;
+}
+
+void Exit() {
+    // the game can be closed from HOME while the saver has the panel dimmed.
+    if (g_saver.IsActive()) {
+        g_saver.Stop();
+        g_saver.FlushPendingBrightness();
+    }
 }
 
 void Draw(NVGcontext* vg, Theme* theme) {

@@ -4,6 +4,7 @@
 #include <cstdarg>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/socket.h>
@@ -23,7 +24,25 @@ constexpr off_t MAX_ERROR_LOG_BYTES = 256u * 1024u;
 
 int nxlink_socket = -1;
 bool g_file_open{}; // guarded by mutex
+bool g_prev_unclean{}; // guarded by mutex; the log before this session never reached "closing log"
 std::mutex mutex{};
+
+// true when the log at `path` is from a session that never ended: it has content,
+// and its last 256 bytes lack the "closing log" line the normal exit writes.
+bool log_is_unclean(const char* path) {
+    int fd = open(path, O_RDONLY);
+    if (fd < 0) {
+        return false;
+    }
+    char tail[256];
+    ssize_t n = 0;
+    const off_t size = lseek(fd, 0, SEEK_END);
+    if (size >= 0 && lseek(fd, size > (off_t)sizeof(tail) ? size - (off_t)sizeof(tail) : 0, SEEK_SET) >= 0) {
+        n = read(fd, tail, sizeof(tail));
+    }
+    close(fd);
+    return n > 0 && std::string_view(tail, (size_t)n).find("closing log") == std::string_view::npos;
+}
 
 // Static zero-heap-allocation asynchronous logging buffer.
 // Avoids malloc/realloc/free churn from background threads during graphics/game loading.
@@ -164,10 +183,12 @@ auto log_file_init() -> bool {
     }
 
     // keep the previous session's log: after a crash or an odd exit it is the only record of what
-    // happened, and the next launch would otherwise wipe it.
+    // happened, and the next launch would otherwise wipe it. A log that never ended (freeze, power
+    // loss) goes to log.unclean.txt, so the next normal start cannot rotate it away from log.prev.txt.
+    g_prev_unclean = log_is_unclean(logpath.c_str());
     std::string prev = logpath;
     if (const auto dot = prev.rfind('.'); dot != std::string::npos) {
-        prev.insert(dot, ".prev");
+        prev.insert(dot, g_prev_unclean ? ".unclean" : ".prev");
     }
     remove(prev.c_str());
     rename(logpath.c_str(), prev.c_str());
@@ -206,6 +227,9 @@ void log_file_exit() {
         }
         shared = nxlink_socket >= 0;
     }
+
+    // the end marker log_is_unclean looks for; written here so that turning logging off in settings also ends the log cleanly.
+    log_write("closing log\n");
 
     if (!shared) {
         // stop the thread first; its last iteration flushes the tail to the
@@ -256,6 +280,11 @@ void log_nxlink_exit() {
 bool log_is_init() {
     std::scoped_lock lock{mutex};
     return g_file_open || nxlink_socket >= 0;
+}
+
+bool log_prev_unclean() {
+    std::scoped_lock lock{mutex};
+    return g_prev_unclean;
 }
 
 void log_write(const char* s, ...) {

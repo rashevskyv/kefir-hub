@@ -13,6 +13,9 @@ bool log_file_init();
 bool log_nxlink_init();
 void log_file_exit();
 bool log_is_init();
+// true when the log of the session before this one never reached its end
+// (it was moved to log.unclean.txt instead of log.prev.txt).
+bool log_prev_unclean();
 
 void log_nxlink_exit();
 void log_write(const char* s, ...) __attribute__ ((format (printf, 1, 2)));
@@ -29,6 +32,9 @@ inline bool log_file_init() {
 }
 inline bool log_nxlink_init() {
     return true;
+}
+inline bool log_prev_unclean() {
+    return false;
 }
 #define log_file_exit()
 #define log_nxlink_exit()

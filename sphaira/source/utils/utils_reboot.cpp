@@ -116,6 +116,9 @@ Result requestForcedReboot() {
         return rc;
     }
 
+    // the two calls below do not return: close the log so the next start does not take this session for a freeze.
+    log_file_exit();
+
     rc = spsmInitialize();
     if (R_SUCCEEDED(rc)) {
         rc = spsmShutdown(true);

@@ -263,6 +263,12 @@ void userAppExit(void) {
     psmExit();
     plExit();
 
+    // a holder still active at exit (the 60 s after an FTP or MTP transfer) never released these;
+    // on Switch 2 the next program runs in this process and libounce does not reset them.
+    // They run before the "end userAppExit" line, so a hang in them leaves an unfinished shutdown in errors.txt.
+    appletSetAutoSleepDisabled(false);
+    appletSetMediaPlaybackState(false);
+
     log_write_error("[SHUTDOWN] end userAppExit (%zu ms)", ts.GetMs());
 
     // NOTE (DMC): prevents exfat / fat32 corruption on all SD cards.

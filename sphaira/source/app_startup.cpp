@@ -409,6 +409,9 @@ App::App(const char* argv0) {
         App::Notify("Warning! Logs are enabled, Kefir Hub will run slowly!"_i18n);
     }
 
+    // errors.txt survives every restart: a [START] without a later "[SHUTDOWN] end userAppExit" shows a session that froze or lost power.
+    log_write_error("[START] v%s%s", APP_VERSION_HASH, log_prev_unclean() ? " (the session before did not end: its log is log.unclean.txt)" : "");
+
     if (log_is_init()) {
         SetSysFirmwareVersion fw_version{};
         setsysInitialize();
