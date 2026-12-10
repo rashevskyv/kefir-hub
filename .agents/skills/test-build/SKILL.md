@@ -26,8 +26,10 @@ Workflow for testing project compilation, diagnosing build/link errors, applying
 Execute the build via WSL:
 
 ```bash
-wsl bash -lc 'cd /mnt/d/git/dev/kefir-hub && cmake --preset ReleaseWithInstall && cmake --build --preset ReleaseWithInstall --parallel $(nproc)'
+wsl bash -lc 'cd /mnt/d/git/dev/kefir-hub && dkp build sh -c "cmake --preset ReleaseWithInstall && cmake --build --preset ReleaseWithInstall --parallel $(nproc)"'
 ```
+
+`dkp build` holds the machine's devkitPro lock, so nothing replaces libnx in the middle of the build (`tools/dev/dkp`).
 
 Alternatively run `./build.sh`.
 

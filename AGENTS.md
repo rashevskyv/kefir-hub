@@ -47,6 +47,7 @@ Do **not** read `README.md`, `docs/wiki/`, `docs/dev/AUDIT-*.md` or the whole `G
 
 ## Build and test policy
 - **No NRO build during normal edit turns.** Work in batches: several commits, then one build checkpoint.
+- Every devkitPro build runs as `dkp build <command>`; every devkitPro/libnx update as `dkp update <command>`.
 - Build checkpoint = run the `test-build` skill (`.agents/skills/test-build/SKILL.md` (canonical; `.claude/skills/test-build/` is a stub pointing there)) in WSL. Mandatory at the
   end of every plan phase and after at most 5 unbuilt commits. Fix errors surgically, bump, commit.
 - Host tests are cheap and **required** after touching pure logic, headers, tests or patches:

@@ -39,7 +39,7 @@ Build from `/home/xhr/dev/kefir-hub` (the build caches are configured from that 
 Quote the bash script so PowerShell does not expand `$(nproc)`:
 
 ```
-wsl bash -lc 'export DEVKITPRO=/opt/devkitpro; cd /home/xhr/dev/kefir-hub && for p in ReleaseWithInstall Switch2; do cmake --preset $p && cmake --build --preset $p --parallel $(nproc) || exit 1; done && cp build/Switch2/kefir-hub.nro build/Switch2/hub-switch2.nro'
+wsl bash -lc 'export DEVKITPRO=/opt/devkitpro; cd /home/xhr/dev/kefir-hub && dkp build bash -c "for p in ReleaseWithInstall Switch2; do cmake --preset \$p && cmake --build --preset \$p --parallel \$(nproc) || exit 1; done && cp build/Switch2/kefir-hub.nro build/Switch2/hub-switch2.nro"'
 ```
 
 Check that both files carry the version string `0.13.X`.

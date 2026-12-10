@@ -1,0 +1,36 @@
+#!/bin/bash
+# One lock for the shared devkitPro (/opt/devkitpro: packages, libnx) on this machine.
+#   dkp build  <command...>   builds run side by side
+#   dkp update <command...>   waits for all builds; new builds wait until it ends
+# Installed as /usr/local/bin/dkp:
+#   wsl -u root install -m 755 /mnt/d/git/dev/kefir-hub/tools/dev/dkp /usr/local/bin/dkp
+# The lock is released by itself when the command ends, fails or is killed.
+
+mode=$1
+shift
+if [[ $mode != build && $mode != update ]] || [[ $# -eq 0 ]]; then
+    echo "usage: dkp build|update <command...>" >&2
+    exit 2
+fi
+
+# a dkp inside a dkp: the outer one already holds the lock
+if [[ -n $DKP_MODE ]]; then
+    if [[ $mode == update && $DKP_MODE == build ]]; then
+        echo "dkp: cannot update devkitPro from inside a build" >&2
+        exit 2
+    fi
+    exec "$@"
+fi
+
+dir=${DKP_LOCK_DIR:-/var/lib/dkp}
+# the gate lets a waiting update go first: without it a stream of builds starves it
+exec 8<"$dir/gate" 9<"$dir/lock" || { echo "dkp: no lock files in $dir" >&2; exit 2; }
+flock -n 8 || { echo "dkp: waiting for devkitPro..." >&2; flock 8; }
+kind=-s
+[[ $mode == update ]] && kind=-x
+flock -n $kind 9 || { echo "dkp: waiting for $([[ $mode == update ]] && echo running builds || echo a devkitPro update)..." >&2; flock $kind 9; }
+flock -u 8
+exec 8<&-
+
+# no exec: this shell must keep the lock open, sudo closes inherited descriptors
+DKP_MODE=$mode "$@"
