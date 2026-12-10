@@ -4651,5 +4651,7 @@
   "Rename a folder sync": "Map synchronisatie hernoemen",
   "Stop updating this folder? Its files stay on the card.": "Deze map niet meer bijwerken? De bestanden blijven op de kaart.",
   "Reset required version": "Vereiste versie resetten",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Haalt de vraag 'Er is een nieuwe update beschikbaar' bij het starten van de game weg. De geïnstalleerde update geldt als de nieuwste."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Haalt de vraag 'Er is een nieuwe update beschikbaar' bij het starten van de game weg. De geïnstalleerde update geldt als de nieuwste.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "De DLC is geïnstalleerd, maar is gemaakt voor een nieuwere versie van de game.\n\n%sVereiste gameversie: v%u\nGeïnstalleerde gameversie: v%u\n\nHij werkt mogelijk pas nadat je de game-update installeert.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Compatibiliteitswaarschuwing: %svereist gameversie v%u (geïnstalleerd: v%u). Installeer de game-update."
 }

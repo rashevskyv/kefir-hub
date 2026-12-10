@@ -438,9 +438,10 @@ static Result LowerDlcRequiredVersion(u64 app_id, u32 installed) {
         std::vector<u8> meta(size);
         R_TRY(ncmContentMetaDatabaseGet(&session.db, &key, &size, meta.data(), meta.size()));
 
-        // meta = header, then the extended header
+        // meta = header, then the extended header. The legacy layout (0x10, dlc made before fw 15)
+        // is the start of the new one (0x18), so it reads and writes both.
         NcmContentMetaHeader header{};
-        NcmAddOnContentMetaExtendedHeader ext{};
+        NcmLegacyAddOnContentMetaExtendedHeader ext{};
         if (meta.size() < sizeof(header) + sizeof(ext)) {
             continue;
         }

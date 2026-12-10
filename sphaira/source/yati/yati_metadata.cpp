@@ -466,6 +466,28 @@ Result Yati::RegisterNcasAndPushRecord(const CnmtCollection& cnmt, u32 latest_ve
         }
     }
 
+    // a dlc made for a newer game than the installed one. Queues install base, update, then dlc,
+    // so an update that came with it is already there.
+    if (pbox && cnmt.key.type == NcmContentMetaType_AddOnContent && cnmt.extended_header.size() >= sizeof(NcmLegacyAddOnContentMetaExtendedHeader) && R_SUCCEEDED(nsInitialize())) {
+        ON_SCOPE_EXIT(nsExit());
+        NcmLegacyAddOnContentMetaExtendedHeader ext{}; // the new layout starts the same
+        std::memcpy(&ext, cnmt.extended_header.data(), sizeof(ext));
+        title::MetaEntries game;
+        if (R_SUCCEEDED(title::GetMetaEntries(app_id, game, title::ContentFlag_Application | title::ContentFlag_Patch)) && !game.empty()) {
+            u32 installed{};
+            for (const auto& meta : game) {
+                installed = std::max(installed, meta.version);
+            }
+            if (ext.required_application_version > installed) {
+                ui::CompatibilityWarning warning{};
+                warning.title_id = app_id;
+                warning.required_game = ext.required_application_version;
+                warning.installed_game = installed;
+                pbox->OnCompatibilityWarning(warning);
+            }
+        }
+    }
+
     R_SUCCEED();
 }
 

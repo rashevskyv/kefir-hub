@@ -4651,5 +4651,7 @@
   "Rename a folder sync": "フォルダ同期の名前を変更",
   "Stop updating this folder? Its files stay on the card.": "このフォルダの更新を停止しますか？ファイルはカードに残ります。",
   "Reset required version": "必要バージョンをリセット",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "ゲーム起動時の「新しい更新があります」という確認を出さなくします。インストール済みの更新が最新として扱われます。"
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "ゲーム起動時の「新しい更新があります」という確認を出さなくします。インストール済みの更新が最新として扱われます。",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLCはインストールされましたが、より新しいバージョンのゲーム向けです。\n\n%s必要なゲームバージョン: v%u\nインストール済みのゲームバージョン: v%u\n\nゲームの更新をインストールするまで動作しない場合があります。",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "互換性の警告: %s必要なゲームバージョン v%u (インストール済み: v%u). ゲームの更新をインストールしてください。"
 }

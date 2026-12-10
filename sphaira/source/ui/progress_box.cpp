@@ -79,8 +79,9 @@ void ProgressBox::OnCompatibilityWarning(const CompatibilityWarning& warning) {
         w.title_name = m_title;
     }
     for (auto& existing : m_compat_warnings) {
-        if (existing.title_id == w.title_id) {
-            if (version::IsLower(existing.required_hos, w.required_hos)) {
+        // one firmware and one dlc warning per game, each keeping the highest demand
+        if (existing.title_id == w.title_id && !existing.required_game == !w.required_game) {
+            if (existing.required_game < w.required_game || version::IsLower(existing.required_hos, w.required_hos)) {
                 existing = w;
             }
             return;

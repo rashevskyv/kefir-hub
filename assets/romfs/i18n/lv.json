@@ -4646,5 +4646,7 @@
   "Rename a folder sync": "Pārdēvēt mapes sinhronizāciju",
   "Stop updating this folder? Its files stay on the card.": "Pārtraukt šīs mapes atjaunināšanu? Tās faili paliks kartē.",
   "Reset required version": "Atiestatīt nepieciešamo versiju",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Noņem jautājumu „Ir pieejams jauns atjauninājums” spēles palaišanas brīdī. Instalētais atjauninājums tiek uzskatīts par jaunāko."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Noņem jautājumu „Ir pieejams jauns atjauninājums” spēles palaišanas brīdī. Instalētais atjauninājums tiek uzskatīts par jaunāko.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC ir instalēts, bet tas paredzēts jaunākai spēles versijai.\n\n%sNepieciešamā spēles versija: v%u\nInstalētā spēles versija: v%u\n\nTas var nedarboties, līdz instalēsiet spēles atjauninājumu.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Saderības brīdinājums: %snepieciešama spēles versija v%u (instalēta: v%u). Instalējiet spēles atjauninājumu."
 }

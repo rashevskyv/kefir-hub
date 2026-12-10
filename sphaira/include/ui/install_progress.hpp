@@ -14,12 +14,21 @@ struct CompatibilityWarning {
     std::string required_hos;
     std::string installed_hos;
     std::string title_sdk;
+    // set for a dlc made for a newer game than the installed one; the firmware fields are empty then
+    u32 required_game{};
+    u32 installed_game{};
 };
 
 inline auto FormatCompatibilityWarning(const CompatibilityWarning& warning) -> std::string {
     char buf[1024]{};
     const auto title_line = warning.title_name.empty() ? "" : (warning.title_name + "\n");
-    if (!warning.title_sdk.empty()) {
+    if (warning.required_game) {
+        std::snprintf(buf, sizeof(buf),
+            "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update."_i18n.c_str(),
+            title_line.c_str(),
+            warning.required_game,
+            warning.installed_game);
+    } else if (!warning.title_sdk.empty()) {
         std::snprintf(buf, sizeof(buf),
             "The title was installed successfully, but cannot run on this console yet.\n\n%sRequired system firmware: %s\nInstalled system firmware: %s\nTitle SDK version: %s\n\nPlease update Kefir/CFW and the console system firmware following the Kefir update instructions, then launch the game again. Reinstalling the game is not necessary after the update."_i18n.c_str(),
             title_line.c_str(),
@@ -39,7 +48,13 @@ inline auto FormatCompatibilityWarning(const CompatibilityWarning& warning) -> s
 inline auto FormatCompatibilityLog(const CompatibilityWarning& warning) -> std::string {
     char buf[512]{};
     const auto log_title = warning.title_name.empty() ? "" : (warning.title_name + " ");
-    if (!warning.title_sdk.empty()) {
+    if (warning.required_game) {
+        std::snprintf(buf, sizeof(buf),
+            "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update."_i18n.c_str(),
+            log_title.c_str(),
+            warning.required_game,
+            warning.installed_game);
+    } else if (!warning.title_sdk.empty()) {
         std::snprintf(buf, sizeof(buf),
             "Compatibility warning: %srequires system firmware %s (installed: %s, SDK: %s). Update firmware before launching; reinstalling is not needed."_i18n.c_str(),
             log_title.c_str(),

@@ -4646,5 +4646,7 @@
   "Rename a folder sync": "Nimeta kaustasünkroonimine ümber",
   "Stop updating this folder? Its files stay on the card.": "Kas lõpetada selle kausta uuendamine? Selle failid jäävad kaardile.",
   "Reset required version": "Lähtesta nõutav versioon",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Eemaldab mängu käivitamisel küsimuse „Saadaval on uus uuendus“. Paigaldatud uuendust loetakse uusimaks."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Eemaldab mängu käivitamisel küsimuse „Saadaval on uus uuendus“. Paigaldatud uuendust loetakse uusimaks.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC paigaldati, kuid see on tehtud mängu uuema versiooni jaoks.\n\n%sNõutav mängu versioon: v%u\nPaigaldatud mängu versioon: v%u\n\nSee ei pruugi töötada enne, kui paigaldad mängu uuenduse.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Ühilduvuse hoiatus: %snõuab mängu versiooni v%u (paigaldatud: v%u). Paigalda mängu uuendus."
 }

@@ -4646,5 +4646,7 @@
   "Rename a folder sync": "Ubah nama sinkronisasi folder",
   "Stop updating this folder? Its files stay on the card.": "Hentikan pembaruan folder ini? Filenya tetap ada di kartu.",
   "Reset required version": "Atur ulang versi yang diperlukan",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Menghapus pertanyaan 'Pembaruan baru tersedia' saat game dimulai. Pembaruan yang terpasang dianggap yang terbaru."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Menghapus pertanyaan 'Pembaruan baru tersedia' saat game dimulai. Pembaruan yang terpasang dianggap yang terbaru.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC terpasang, tetapi dibuat untuk versi game yang lebih baru.\n\n%sVersi game yang diperlukan: v%u\nVersi game terpasang: v%u\n\nDLC mungkin tidak berfungsi sampai Anda memasang pembaruan game.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Peringatan kompatibilitas: %smemerlukan versi game v%u (terpasang: v%u). Pasang pembaruan game."
 }

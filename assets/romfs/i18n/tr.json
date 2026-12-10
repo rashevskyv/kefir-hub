@@ -4646,5 +4646,7 @@
   "Rename a folder sync": "Klasör eşitlemesini yeniden adlandır",
   "Stop updating this folder? Its files stay on the card.": "Bu klasörü güncellemeyi durdur? Dosyaları kartta kalır.",
   "Reset required version": "Gerekli sürümü sıfırla",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Oyun başlarken çıkan 'Yeni güncelleme mevcut' sorusunu kaldırır. Yüklü güncelleme en yeni sayılır."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Oyun başlarken çıkan 'Yeni güncelleme mevcut' sorusunu kaldırır. Yüklü güncelleme en yeni sayılır.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC kuruldu, ancak oyunun daha yeni bir sürümü için yapılmış.\n\n%sGerekli oyun sürümü: v%u\nKurulu oyun sürümü: v%u\n\nOyun güncellemesini kurana kadar çalışmayabilir.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Uyumluluk uyarısı: %sgereken oyun sürümü v%u (kurulu: v%u). Oyun güncellemesini kurun."
 }

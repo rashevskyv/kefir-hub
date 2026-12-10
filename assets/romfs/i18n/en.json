@@ -4570,5 +4570,7 @@
   "Rename folder sync": "Rename folder sync",
   "Stop updating this folder? Its files stay on the card.": "Stop updating this folder? Its files stay on the card.",
   "Reset required version": "Reset required version",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update."
 }

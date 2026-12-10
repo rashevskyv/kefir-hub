@@ -4703,5 +4703,7 @@
   "Rename a folder sync": "重新命名資料夾同步",
   "Stop updating this folder? Its files stay on the card.": "停止更新此資料夾？其檔案會保留在記憶卡上。",
   "Reset required version": "重設所需版本",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "移除啟動遊戲時的「有新的更新」提示。已安裝的更新會被視為最新版本。"
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "移除啟動遊戲時的「有新的更新」提示。已安裝的更新會被視為最新版本。",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC 已安裝，但它是為更新版本的遊戲製作的。\n\n%s所需遊戲版本: v%u\n已安裝遊戲版本: v%u\n\n安裝遊戲更新之前，它可能無法使用。",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "相容性警告: %s需要遊戲版本 v%u (已安裝: v%u). 請安裝遊戲更新。"
 }

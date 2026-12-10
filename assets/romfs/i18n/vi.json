@@ -4651,5 +4651,7 @@
   "Rename a folder sync": "Đổi tên đồng bộ thư mục",
   "Stop updating this folder? Its files stay on the card.": "Ngừng cập nhật thư mục này? Các tệp vẫn nằm trên thẻ.",
   "Reset required version": "Đặt lại phiên bản yêu cầu",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Bỏ câu hỏi 'Có bản cập nhật mới' khi khởi động game. Bản cập nhật đã cài được coi là mới nhất."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Bỏ câu hỏi 'Có bản cập nhật mới' khi khởi động game. Bản cập nhật đã cài được coi là mới nhất.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC đã được cài đặt, nhưng nó dành cho phiên bản game mới hơn.\n\n%sPhiên bản game yêu cầu: v%u\nPhiên bản game đã cài: v%u\n\nDLC có thể không hoạt động cho đến khi bạn cài bản cập nhật game.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Cảnh báo tương thích: %syêu cầu phiên bản game v%u (đã cài: v%u). Hãy cài bản cập nhật game."
 }

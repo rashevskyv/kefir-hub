@@ -4665,5 +4665,7 @@
   "Chromium NX download failed!": "Chromium NX jükteu sätsiz aiaqtaldy!",
   "Reboot and dump the keys?\nThe console restarts, Lockpick_RCM saves new keys, then the console starts as usual. After that, install the game again.": "Qaita iske qosyp, kiltterdi damp jasau kerek pe?\nKonsol qaita iske qosylady, Lockpick_RCM jaña kiltterdi saqtaidy, sodan keiin konsol ädettegidei qosylady. Odan keiin oiyndy qaita ornatyñyz.",
   "Reset required version": "Qajetti nūsqany qalpyna keltiru",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Oiyndy işke qosqanda «Jaña jañartu qoljetimdi» degen swraqty alyp tastaidy. Ornatylğan jañartu eñ jaña dep sanalady."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Oiyndy işke qosqanda «Jaña jañartu qoljetimdi» degen swraqty alyp tastaidy. Ornatylğan jañartu eñ jaña dep sanalady.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC ornatyldy, bıraq ol oiynnyñ jañaraq nūsqasyna arnalğan.\n\n%sQajettı oiyn nūsqasy: v%u\nOrnatylğan oiyn nūsqasy: v%u\n\nOiyn jañartuyn ornatpaiynşa ol jūmys ıstemeuı mümkın.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Üilesımdılık eskertuı: %sqajettı oiyn nūsqasy v%u (ornatylğany: v%u). Oiyn jañartuyn ornatyñyz."
 }

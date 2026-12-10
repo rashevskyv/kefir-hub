@@ -4646,5 +4646,7 @@
   "Rename a folder sync": "Zmień nazwę synchronizacji folderu",
   "Stop updating this folder? Its files stay on the card.": "Przestać aktualizować ten folder? Jego pliki zostaną na karcie.",
   "Reset required version": "Zresetuj wymaganą wersję",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Usuwa pytanie „Dostępna jest nowa aktualizacja” przy uruchamianiu gry. Zainstalowana aktualizacja jest uznawana za najnowszą."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Usuwa pytanie „Dostępna jest nowa aktualizacja” przy uruchamianiu gry. Zainstalowana aktualizacja jest uznawana za najnowszą.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC zainstalowano, ale jest przeznaczone dla nowszej wersji gry.\n\n%sWymagana wersja gry: v%u\nZainstalowana wersja gry: v%u\n\nMoże nie działać, dopóki nie zainstalujesz aktualizacji gry.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Ostrzeżenie o zgodności: %swymaga wersji gry v%u (zainstalowana: v%u). Zainstaluj aktualizację gry."
 }

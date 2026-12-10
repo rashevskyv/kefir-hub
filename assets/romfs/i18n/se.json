@@ -4651,5 +4651,7 @@
   "Rename a folder sync": "Byt namn på mappsynkronisering",
   "Stop updating this folder? Its files stay on the card.": "Sluta uppdatera den här mappen? Filerna finns kvar på kortet.",
   "Reset required version": "Återställ nödvändig version",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Tar bort frågan ”En ny uppdatering är tillgänglig” när spelet startar. Den installerade uppdateringen räknas som den senaste."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Tar bort frågan ”En ny uppdatering är tillgänglig” när spelet startar. Den installerade uppdateringen räknas som den senaste.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC:n installerades, men den är gjord för en nyare version av spelet.\n\n%sNödvändig spelversion: v%u\nInstallerad spelversion: v%u\n\nDen kanske inte fungerar förrän du installerar speluppdateringen.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Kompatibilitetsvarning: %skräver spelversion v%u (installerad: v%u). Installera speluppdateringen."
 }

@@ -4651,5 +4651,7 @@
   "Rename a folder sync": "폴더 동기화 이름 바꾸기",
   "Stop updating this folder? Its files stay on the card.": "이 폴더 업데이트를 중단할까요? 파일은 카드에 그대로 남습니다.",
   "Reset required version": "필요 버전 초기화",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "게임을 실행할 때 '새 업데이트가 있습니다' 질문을 없앱니다. 설치된 업데이트를 최신으로 봅니다."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "게임을 실행할 때 '새 업데이트가 있습니다' 질문을 없앱니다. 설치된 업데이트를 최신으로 봅니다.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC가 설치되었지만 더 최신 버전의 게임용입니다.\n\n%s필요한 게임 버전: v%u\n설치된 게임 버전: v%u\n\n게임 업데이트를 설치하기 전까지 작동하지 않을 수 있습니다.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "호환성 경고: %s필요한 게임 버전 v%u (설치됨: v%u). 게임 업데이트를 설치하세요."
 }

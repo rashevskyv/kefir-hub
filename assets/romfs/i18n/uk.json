@@ -4573,5 +4573,7 @@
   "Rename a folder sync": "Перейменувати синхронізацію папки",
   "Stop updating this folder? Its files stay on the card.": "Зупинити оновлення цієї папки? Її файли залишаться на картці.",
   "Reset required version": "Скинути необхідну версію",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Прибирає питання «Доступне нове оновлення» під час запуску гри. Встановлене оновлення вважається найновішим."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Прибирає питання «Доступне нове оновлення» під час запуску гри. Встановлене оновлення вважається найновішим.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC встановлено, але воно зроблене для новішої версії гри.\n\n%sПотрібна версія гри: v%u\nВстановлена версія гри: v%u\n\nВоно може не працювати, доки не встановите оновлення гри.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Попередження про сумісність: %sпотрібна версія гри v%u (встановлена: v%u). Встановіть оновлення гри."
 }

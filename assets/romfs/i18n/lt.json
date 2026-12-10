@@ -4646,5 +4646,7 @@
   "Rename a folder sync": "Pervadinti aplanko sinchronizavimą",
   "Stop updating this folder? Its files stay on the card.": "Nebeatnaujinti šio aplanko? Jo failai liks kortelėje.",
   "Reset required version": "Atstatyti reikiamą versiją",
-  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Pašalina klausimą „Yra naujas naujinimas“ paleidžiant žaidimą. Įdiegtas naujinimas laikomas naujausiu."
+  "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest.": "Pašalina klausimą „Yra naujas naujinimas“ paleidžiant žaidimą. Įdiegtas naujinimas laikomas naujausiu.",
+  "The DLC was installed, but it is made for a newer version of the game.\n\n%sRequired game version: v%u\nInstalled game version: v%u\n\nIt may not work until you install the game update.": "DLC įdiegtas, bet jis skirtas naujesnei žaidimo versijai.\n\n%sReikiama žaidimo versija: v%u\nĮdiegta žaidimo versija: v%u\n\nJis gali neveikti, kol neįdiegsite žaidimo naujinimo.",
+  "Compatibility warning: %srequires game version v%u (installed: v%u). Install the game update.": "Suderinamumo įspėjimas: %sreikia žaidimo versijos v%u (įdiegta: v%u). Įdiekite žaidimo naujinimą."
 }
