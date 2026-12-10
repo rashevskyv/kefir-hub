@@ -10,7 +10,8 @@ With `KEFIR_NEXTENDO=OFF` (the default):
 
 ## Bring it back
 1. `sphaira/CMakeLists.txt`: `option(KEFIR_NEXTENDO "Nextendo online in the Hub" ON)`.
-2. `.github/workflows/prelude-sync.yml`: uncomment `schedule` (it runs from `master`).
+2. `.github/workflows/prelude-sync.yml`: uncomment `schedule` (it runs from `master`). The workflow is also disabled
+   on GitHub (2026-12-10): `gh workflow enable prelude-sync --repo rashevskyv/kefir-hub`.
 3. Run `python tools/nextendo/sync.py` (new server addresses and patches), then build.
 4. User docs: revert the Nextendo parts of the v0.14.574 commit under `docs/site/`.
    Guide site (`switch-hub`, branch `kefir-hub`): revert commit `1a8cfd87`.
