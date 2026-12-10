@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.571 — reset required version also lowers what installed DLC demand
+- A DLC whose meta asks for a newer game than installed keeps the system offering the update (Zelda v0 + two DLC: version lists all 0, `nsCheckApplicationLaunchVersion` still 0x15A10). The reset (by hand and after every install) now lowers `required_application_version` of installed DLC to the installed game version. Such DLC may not work on the older game.
+- nro: built; switch: pending.
+
 ## v0.14.570 — reset required version: ns list first, diagnostics
 - The 0.14.569 reset did not stop the HOME prompt: ns cmd 35 answered 0xF2BC (2188-0121, avm). It now runs before our own avm import (the import gets timestamp + 1) and is tried with both ids. The log shows the system's own verdict (`nsCheckApplicationLaunchVersion`) and versions before and after.
 - nro: built; switch: pending.

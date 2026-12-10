@@ -419,6 +419,46 @@ int ResetRaisedLaunchVersions() {
     return reset;
 }
 
+// an installed dlc may demand a newer game than the installed one, and the system then offers the
+// update at every launch. Lower that demand in the dlc's meta to the installed version.
+static Result LowerDlcRequiredVersion(u64 app_id, u32 installed) {
+    MetaEntries dlcs;
+    R_TRY(GetMetaEntries(app_id, dlcs, ContentFlag_AddOnContent));
+    for (const auto& status : dlcs) {
+        if (!IsMovableStorage(status.storageID)) {
+            continue; // a gamecard's meta is read-only
+        }
+        NcmSession session{};
+        R_TRY(session.Open(status.storageID));
+        NcmContentMetaKey key{};
+        std::vector<NcmContentInfo> infos;
+        R_TRY(GetComponentContents(session.db, status, key, infos));
+        u64 size{};
+        R_TRY(ncmContentMetaDatabaseGetSize(&session.db, &size, &key));
+        std::vector<u8> meta(size);
+        R_TRY(ncmContentMetaDatabaseGet(&session.db, &key, &size, meta.data(), meta.size()));
+
+        // meta = header, then the extended header
+        NcmContentMetaHeader header{};
+        NcmAddOnContentMetaExtendedHeader ext{};
+        if (meta.size() < sizeof(header) + sizeof(ext)) {
+            continue;
+        }
+        std::memcpy(&header, meta.data(), sizeof(header));
+        std::memcpy(&ext, meta.data() + sizeof(header), sizeof(ext));
+        if (header.extended_header_size < sizeof(ext) || ext.required_application_version <= installed) {
+            continue;
+        }
+        log_write("[launch version] dlc %016lX asks for game %u, installed %u: lowered\n",
+                  key.id, ext.required_application_version, installed);
+        ext.required_application_version = installed;
+        std::memcpy(meta.data() + sizeof(header), &ext, sizeof(ext));
+        R_TRY(ncmContentMetaDatabaseSet(&session.db, &key, meta.data(), meta.size()));
+        R_TRY(ncmContentMetaDatabaseCommit(&session.db));
+    }
+    R_SUCCEED();
+}
+
 Result ResetRequiredVersion(u64 app_id) {
     if (hosversionBefore(6,0,0)) {
         R_SUCCEED();
@@ -459,6 +499,9 @@ Result ResetRequiredVersion(u64 app_id) {
                   available, rc_available, required, rc_required, launch);
     };
     log_state("before");
+    if (const Result rc = LowerDlcRequiredVersion(app_id, installed); R_FAILED(rc)) {
+        log_write("[launch version] dlc of %016lX not lowered: 0x%X\n", app_id, rc);
+    }
 
     std::vector<AvmVersionListEntry> list(0x10000);
     u32 count{};
