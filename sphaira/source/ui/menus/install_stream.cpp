@@ -176,7 +176,8 @@ Result InstallArchiveFromStream(ui::InstallProgress* pbox, Stream* source) {
     ON_SCOPE_EXIT(if (!copied) { sd.DeleteFile(full); });
 
     fs::File file;
-    R_TRY(sd.OpenFile(full, FsOpenMode_Write, &file));
+    // Append: the file starts empty and every write is past its end; without it fs refuses the first chunk.
+    R_TRY(sd.OpenFile(full, FsOpenMode_Write | FsOpenMode_Append, &file));
 
     std::vector<u8> buf(NRO_COPY_CHUNK);
     s64 offset{};
