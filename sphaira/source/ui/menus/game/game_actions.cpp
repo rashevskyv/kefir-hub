@@ -242,6 +242,30 @@ void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
     }
 }
 
+void ResetRequiredVersions(std::vector<Entry> targets) {
+    App::Push<ProgressBox>(0, "Reset required version"_i18n, "", [targets](auto pbox) -> Result {
+        Result first_error{};
+        size_t done{};
+        for (const auto& e : targets) {
+            R_TRY(pbox->ShouldExitResult());
+            pbox->SetTitle(e.GetName());
+            // an archived game or a DLC alone has no installed version: it does not stop the others
+            if (const auto rc = title::ResetRequiredVersion(e.app_id); R_SUCCEEDED(rc)) {
+                done++;
+            } else if (R_SUCCEEDED(first_error)) {
+                first_error = rc;
+            }
+        }
+        return done ? 0 : first_error;
+    }, [](Result rc){
+        if (R_SUCCEEDED(rc)) {
+            App::Notify("Done"_i18n);
+        } else if (rc != Result_TransferCancelled) {
+            App::PushErrorBox(rc, "Reset required version"_i18n);
+        }
+    });
+}
+
 void AddDumpEntries(Sidebar* options, u32 flags, std::function<void(u32)> dump) {
     auto dump_entry = options->Add<SidebarEntryCallback>("Dump"_i18n, [flags, dump](){
         auto sub = std::make_unique<Sidebar>("Select content to dump"_i18n, Sidebar::Side::RIGHT);
@@ -308,14 +332,6 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
             ShowGameLanguage(app_id, langs);
         }, "Start this game in the chosen language instead of the console language. Applies on the next launch."_i18n)->SetIcon(ActionIcon::Edit);
     }
-    options->Add<SidebarEntryCallback>("Reset required version"_i18n, [app_id](){
-        const auto rc = title::ResetRequiredVersion(app_id);
-        if (R_FAILED(rc)) {
-            App::PushErrorBox(rc, "Reset required version"_i18n);
-        } else {
-            App::Notify("Done"_i18n);
-        }
-    }, "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."_i18n)->SetIcon(ActionIcon::Edit);
     options->Add<SidebarEntryCallback>("Restrictions"_i18n, [app_id](){
         ShowGameRestrictions(app_id);
     }, "Linked Nintendo Account, screenshots and video capture. Changing them needs sigpatches."_i18n)->SetIcon(ActionIcon::Edit);

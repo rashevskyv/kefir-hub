@@ -431,34 +431,79 @@ Result ResetRequiredVersion(u64 app_id) {
     for (const auto& meta : metas) {
         installed = std::max(installed, meta.version);
     }
-    R_UNLESS(installed, MAKERESULT(Module_Libnx, LibnxError_NotFound)); // nothing installed: no version to point at
+    // no base and no update (a DLC alone): no version to point at. A base without updates is version 0.
+    R_UNLESS(!metas.empty(), MAKERESULT(Module_Libnx, LibnxError_NotFound));
 
     R_TRY(avmInitialize());
     ON_SCOPE_EXIT(avmExit());
 
-    // the system's list of the newest version of every game (filled from the eShop). A newer entry
-    // than the installed one makes the launch ask to download an update: point it at the installed one.
+    // Same steps as DBI "Reset required version": the system's lists of the newest version of every
+    // game (filled from the eShop) get the installed one, in avm and in ns. The version list is keyed
+    // by the update id (switchbrew); DBI writes the plain app id. Write both.
+    const u64 patch_id = app_id | 0x800;
+    const u64 now = static_cast<u64>(std::time(nullptr)); // Unix seconds, as DBI
+
     std::vector<AvmVersionListEntry> list(0x10000);
     u32 count{};
     R_TRY(avmListVersionList(list.data(), list.size(), &count));
-    list.resize(std::min<size_t>(count, list.size()));
-    bool changed{};
-    for (auto& e : list) {
-        if (e.application_id == app_id && e.version > installed) {
-            e.version = installed;
-            changed = true;
-        }
-    }
-    if (changed) {
+    Result rc_import = 0;
+    if (count < list.size()) { // a full buffer may be truncated: importing it would drop entries
+        list.resize(count);
+        std::erase_if(list, [&](const AvmVersionListEntry& e) {
+            return e.application_id == app_id || e.application_id == patch_id;
+        });
+        list.push_back({patch_id, installed, installed});
+        list.push_back({app_id, installed, installed});
+
         AvmVersionListImporter importer{};
         R_TRY(avmGetVersionListImporter(&importer));
         ON_SCOPE_EXIT(avmVersionListImporterClose(&importer));
-        R_TRY(avmVersionListImporterSetTimestamp(&importer, static_cast<u64>(std::time(nullptr))));
-        R_TRY(avmVersionListImporterSetData(&importer, list.data(), static_cast<u32>(list.size())));
-        R_TRY(avmVersionListImporterFlush(&importer));
+        rc_import = avmVersionListImporterSetTimestamp(&importer, now);
+        if (R_SUCCEEDED(rc_import)) {
+            rc_import = avmVersionListImporterSetData(&importer, list.data(), static_cast<u32>(list.size()));
+        }
+        if (R_SUCCEEDED(rc_import)) {
+            rc_import = avmVersionListImporterFlush(&importer);
+        }
     }
-    log_write("[launch version] reset %016lX to installed %u (list entry changed: %d)\n", app_id, installed, changed);
-    return avmPushLaunchVersion(app_id, 0);
+
+    const Result rc_push = avmPushLaunchVersion(app_id, installed);
+    avmUpgradeLaunchRequiredVersion(app_id, installed); // DBI calls it; nothing changes when not higher
+
+    // ns keeps its own copy. libnx has no wrappers for these three; the layouts are DBI's. Log only.
+    const struct { u32 version; u64 app_id; u64 zero; } in{installed, app_id, 0};
+    Result rc_ns_list = -1, rc_ns_push = -1, rc_ns_up = -1;
+    Service am{};
+    if (R_SUCCEEDED(nsGetApplicationManagerInterface(&am))) {
+        char json[192];
+        const int len = std::snprintf(json, sizeof(json),
+            "{\"titles\":[{\"id\":\"%016lX\",\"required_version\":%u,\"version\":%u}],\"format_version\":1,\"last_modified\":%lu}",
+            patch_id, installed, installed, now);
+        rc_ns_list = serviceDispatch(&am, 35, // UpdateVersionList
+            .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
+            .buffers = { { json, static_cast<size_t>(len) } });
+        rc_ns_push = serviceDispatchIn(&am, 36, in); // PushLaunchVersion
+        serviceClose(&am);
+    }
+    Service ver{};
+    if (R_SUCCEEDED(nsGetApplicationVersionInterface(&ver))) {
+        rc_ns_up = serviceDispatchIn(&ver, 1, in); // UpgradeLaunchRequiredVersion
+        serviceClose(&ver);
+    }
+
+    // read back: the console log shows which calls took effect
+    AvmVersionListEntry entry{};
+    u32 launch{}, count_after{};
+    const Result rc_entry = avmGetVersionListEntry(patch_id, &entry);
+    avmGetLaunchRequiredVersion(app_id, &launch);
+    list.resize(0x10000);
+    avmListVersionList(list.data(), list.size(), &count_after);
+    log_write("[launch version] reset %016lX to %u: import 0x%X push 0x%X ns35 0x%X ns36 0x%X ver1 0x%X | "
+              "entry rc 0x%X version %u required %u, launch %u, list %u -> %u\n",
+              app_id, installed, rc_import, rc_push, rc_ns_list, rc_ns_push, rc_ns_up,
+              rc_entry, entry.version, entry.required, launch, count, count_after);
+    R_TRY(rc_import);
+    return rc_push;
 }
 
 Result MoveComponents(const std::vector<NsApplicationContentMetaStatus>& statuses, NcmStorageId target_storage, ui::ProgressBox* pbox) {

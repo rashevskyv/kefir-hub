@@ -379,9 +379,7 @@ Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const co
         R_TRY(yati->ImportTickets(tickets));
         R_TRY(yati->RemoveInstalledNcas(cnmt));
         R_TRY(yati->RegisterNcasAndPushRecord(cnmt, latest_version_num));
-        if (cnmt.key.type == NcmContentMetaType_Patch) {
-            patch_launch_resets.Add(ncm::GetAppId(cnmt.key));
-        }
+        patch_launch_resets.Add(ncm::GetAppId(cnmt.key)); // base, update or DLC: what is installed counts as the newest
     }
 
     patch_resets_finalized = true;
@@ -503,9 +501,7 @@ Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, co
         R_TRY(yati->ImportTickets(tickets));
         R_TRY(yati->RemoveInstalledNcas(cnmt));
         R_TRY(yati->RegisterNcasAndPushRecord(cnmt, latest_version_num));
-        if (cnmt.key.type == NcmContentMetaType_Patch) {
-            patch_launch_resets.Add(ncm::GetAppId(cnmt.key));
-        }
+        patch_launch_resets.Add(ncm::GetAppId(cnmt.key));
     }
 
     patch_resets_finalized = true;

@@ -182,6 +182,12 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                 options->Add<SidebarEntryHeader>("SELECTED GAMES"_i18n,
                     std::to_string(targets.size()) + " " + "selected"_i18n);
 
+#ifndef __SWITCH2__
+                options->Add<SidebarEntryCallback>("Reset required version"_i18n, [targets](){
+                    ResetRequiredVersions(targets);
+                }, "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."_i18n)->SetIcon(ActionIcon::Edit);
+#endif
+
                 if (targets.size() == 1) {
 #ifndef __SWITCH2__ // editing the control data needs sigpatches
                     AddEditGameEntries(options.get(), &m_entries, targets.front().app_id);

@@ -10,6 +10,7 @@
 #include "app.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "title_info.hpp"
 #include "hats_version.hpp"
 #include "version_compare.hpp"
 #include "utils/utils.hpp"
@@ -469,21 +470,10 @@ Result Yati::RegisterNcasAndPushRecord(const CnmtCollection& cnmt, u32 latest_ve
 }
 
 Result Yati::ResetPatchLaunchRequiredVersion(u64 app_id) {
-    if (hosversionBefore(6,0,0)) {
-        R_SUCCEED();
-    }
-
-    R_TRY(avmInitialize());
-    ON_SCOPE_EXIT(avmExit());
-
     // Reset after the full metadata batch; later DLC/base records can raise this requirement again.
-    R_TRY(avmPushLaunchVersion(app_id, 0));
-    u32 launch_required_version{};
-    const auto rc = avmGetLaunchRequiredVersion(app_id, &launch_required_version);
-    if (R_SUCCEEDED(rc)) {
-        log_write("reset launch-required version for patch %016lX: %u\n", app_id, launch_required_version);
-    } else {
-        log_write("could not read back launch-required version for patch %016lX: 0x%X\n", app_id, R_VALUE(rc));
+    // The game is installed either way, so a failure here (a DLC without its game) is only logged.
+    if (const auto rc = title::ResetRequiredVersion(app_id); R_FAILED(rc)) {
+        log_write("could not reset the required version of %016lX: 0x%X\n", app_id, R_VALUE(rc));
     }
     R_SUCCEED();
 }
