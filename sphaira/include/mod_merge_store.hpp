@@ -19,6 +19,9 @@ namespace sphaira::mods::merge {
 struct Status {
     Kind kind{};
     Manifest manifest; // On: what was merged
+    // Pending: the last merge did not end (cancelled, failed, or Kefir Hub closed in it). It is
+    // not started again by itself: a merge that ends Kefir Hub would do so at every visit.
+    bool stopped{};
 };
 
 // what the title folder says. A merged folder that no longer fits the mods that are on, or the
@@ -39,7 +42,7 @@ Result SetOff(u64 app_id);
 
 // the mods of the title folder are about to change: the merged files go (all at once, by one
 // rename), the answer stays. Only a folder Kefir Hub made (it has the manifest) is touched.
-// Fails while the game holds a file.
+// Fails while the game holds a file, and then nothing has changed.
 Result Invalidate(fs::Fs& fs, const fs::FsPath& title_folder);
 
 // enabled_!merged or disabled_!merged of the title folder is one Kefir Hub made.

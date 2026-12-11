@@ -250,7 +250,12 @@ An empty folder does nothing; copy the mod's files into it.
 - it merges archives (SARC: `.pack`, `.sarc`, `.szs`, `.sbactorpack` and the like, also inside zstd `.zs` and Yaz0) and the resource size table (Breath of the Wild, Tears of the Kingdom): inner files that different mods changed all get in; an inner file that two mods changed differently comes from the first mod; any other shared file stays with the first mod ([[first mod wins]])
 - the merged copies are in the folder `enabled_!merged` in the game's mods folder; the mods themselves are never changed; an update of the game makes the Hub merge again; with fewer than two such mods on, the row and the merged files go away; mods changed from a PC (not in the Hub) are seen only when the Mods tab of the game is opened
 - needs `prod.keys`: the Hub reads the game's own files to see which mod changed what; from the Album only small archives (about 7 MB) are merged, start the Hub over a game (hold **R**) for big ones; [[Merge failed!]] = close the game and try again
+- a merge that was stopped (cancelled, failed, or the Hub closed in it) is not started again by itself: the row shows `[FIX]` until **A** → [[Enable]] or [[Disable]]
 -->
+
+<!-- shot: games-mods-merge-question | The question after two mods that change the same archive are switched on: Not now, Yes -->
+
+<!-- shot: games-mods-merged-row | Mods tab: two mods ON and the row "Merged files of mods" with [ON] and the count of merged files -->
 
 ## Manage save slots
 These actions work on the game's save data on the console. To back up or restore saves, use [Saves](saves.md).

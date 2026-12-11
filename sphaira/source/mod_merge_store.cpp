@@ -36,16 +36,20 @@ Result WriteManifestFile(fs::Fs& fs, const fs::FsPath& folder, const Manifest& m
     return fs.write_entire_file(Sub(folder, MANIFEST), {text.begin(), text.end()});
 }
 
-// takes the merged files of `folder` away. One rename hides all of them from the loader (it
-// reads only a folder named romfs): a delete can stop halfway on a file the game holds, and a
-// bigger archive left without its size table can stop the game.
-Result DropFiles(fs::Fs& fs, const fs::FsPath& folder) {
+// takes the merged files of a folder of ours away and marks it out of date (made for no mods).
+// One rename hides every file from the loader (it reads only a folder named romfs): a delete
+// can stop halfway on a file the game holds, and a bigger archive left without its size table
+// can stop the game. When the rename is refused nothing has changed, the manifest included.
+Result Empty(fs::Fs& fs, const fs::FsPath& folder) {
     const auto old = Sub(folder, "romfs_old");
-    if (fs.DirExists(old)) {
-        R_TRY(fs.DeleteDirectoryRecursively(old));
-    }
     if (const auto romfs = Sub(folder, "romfs"); fs.DirExists(romfs)) {
+        if (fs.DirExists(old)) {
+            R_TRY(fs.DeleteDirectoryRecursively(old));
+        }
         R_TRY(fs.RenameDirectory(romfs, old));
+    }
+    R_TRY(WriteManifestFile(fs, folder, {}));
+    if (fs.DirExists(old)) {
         R_TRY(fs.DeleteDirectoryRecursively(old));
     }
     R_SUCCEED();
@@ -53,15 +57,25 @@ Result DropFiles(fs::Fs& fs, const fs::FsPath& folder) {
 
 #ifndef __SWITCH2__
 
-// deletes enabled_!merged or disabled_!merged when it is ours. The files go first: a delete
-// that stops there leaves the manifest, so the folder is still known as ours.
+// deletes enabled_!merged or disabled_!merged when it is ours.
 Result Remove(fs::Fs& fs, const fs::FsPath& title_folder, bool enabled) {
     if (!IsOurs(fs, title_folder, enabled)) {
         R_SUCCEED();
     }
     const auto folder = MergedFolder(title_folder, enabled);
-    R_TRY(DropFiles(fs, folder));
+    R_TRY(Empty(fs, folder));
     return fs.DeleteDirectoryRecursively(folder);
+}
+
+// makes enabled_!merged or disabled_!merged with its manifest: without one the folder would
+// look like a mod of the user's, so it does not stay when the manifest cannot be written.
+Result CreateOurs(fs::Fs& fs, const fs::FsPath& folder) {
+    R_TRY(fs.CreateDirectory(folder)); // fails when a mod of the user's has the name
+    const auto rc = WriteManifestFile(fs, folder, {});
+    if (R_FAILED(rc)) {
+        fs.DeleteDirectory(folder);
+    }
+    return rc;
 }
 
 // ponytail: every copy of a file is whole in memory, about (2 x copies + 5) times its
@@ -257,11 +271,7 @@ Result Invalidate(fs::Fs& fs, const fs::FsPath& title_folder) {
         fs.DeleteDirectory(staging); // an empty one is a merge that stopped before its manifest; else it stays
     }
     if (IsOurs(fs, title_folder, true)) {
-        const auto folder = MergedFolder(title_folder);
-        // the mark first: whatever stops after it, the folder is known as out of date (made
-        // for no mods), so the next Refresh tries again.
-        R_TRY(WriteManifestFile(fs, folder, {}));
-        R_TRY(DropFiles(fs, folder));
+        R_TRY(Empty(fs, MergedFolder(title_folder)));
     }
     R_SUCCEED();
 }
@@ -288,18 +298,22 @@ auto Refresh(u64 app_id, bool any_mods) -> Status {
         return {};
     }
     if (!on) {
-        return {Kind::Off, {}};
+        return {Kind::Off, {}, false};
     }
     std::vector<u8> text;
     fs.read_entire_file(Sub(MergedFolder(title_folder), MANIFEST), text);
     auto manifest = ParseManifest({reinterpret_cast<const char*>(text.data()), text.size()});
-    if (!manifest || IsStale(*manifest, roots, GameVersion(app_id))) {
+    // romfs_old: Empty hid the files and stopped before it wrote the manifest.
+    if (!manifest || IsStale(*manifest, roots, GameVersion(app_id)) || fs.DirExists(Sub(MergedFolder(title_folder), "romfs_old"))) {
+        // Run leaves its work folder only when it did not end. It stays until the user changes
+        // the mods or starts a merge: the flag must not go after one look.
+        const bool stopped = fs.FileExists(Sub(Sub(title_folder, MERGING), MANIFEST));
         if (!empty()) {
-            Invalidate(fs, title_folder);
+            Empty(fs, MergedFolder(title_folder));
         }
-        return {Kind::Pending, {}};
+        return {Kind::Pending, {}, stopped};
     }
-    return {Kind::On, std::move(*manifest)};
+    return {Kind::On, std::move(*manifest), false};
 }
 
 Result SetOff(u64 app_id) {
@@ -307,11 +321,10 @@ Result SetOff(u64 app_id) {
     const auto title_folder = title::GetContentsPath(app_id);
     R_TRY(Invalidate(fs, title_folder));
     R_TRY(Remove(fs, title_folder, true));
-    const auto folder = MergedFolder(title_folder, false);
     if (!IsOurs(fs, title_folder, false)) {
-        R_TRY(fs.CreateDirectory(folder)); // fails when a mod of the user's has the name
+        R_TRY(CreateOurs(fs, MergedFolder(title_folder, false)));
     }
-    return WriteManifestFile(fs, folder, {});
+    R_SUCCEED();
 }
 
 Result Check(ui::ProgressBox* pbox, u64 app_id, u32& out) {
@@ -332,12 +345,21 @@ Result Run(ui::ProgressBox* pbox, u64 app_id, Manifest& out, bool& no_game) {
     fs::FsNativeSd fs;
     const auto title_folder = title::GetContentsPath(app_id);
     R_TRY(Invalidate(fs, title_folder));
+    // the marks first, before the slow look through the mods: the user's yes is kept from here
+    // on, and a merge that stops anywhere below leaves the work folder, so it is known as stopped.
+    const auto folder = MergedFolder(title_folder);
+    if (!IsOurs(fs, title_folder, true)) {
+        R_TRY(CreateOurs(fs, folder));
+    }
+    const auto staging = Sub(title_folder, MERGING);
+    R_TRY(fs.CreateDirectory(staging)); // fails on a folder that is not ours: Invalidate removed ours
+    R_TRY(WriteManifestFile(fs, staging, {}));
     R_TRY(Remove(fs, title_folder, false)); // the user switched it on again
-    R_UNLESS(!fs.DirExists(MergedFolder(title_folder)) || IsOurs(fs, title_folder, true), FsError_PathAlreadyExists); // a mod of the user's has the name
 
     Scan scan;
     R_TRY(ScanMods(pbox, fs, app_id, scan));
     if (scan.roots.size() < 2) {
+        fs.DeleteDirectoryRecursively(staging);
         R_SUCCEED(); // nothing to merge: Refresh settles what is left
     }
     out.roots = scan.roots;
@@ -349,16 +371,6 @@ Result Run(ui::ProgressBox* pbox, u64 app_id, Manifest& out, bool& no_game) {
         const auto it = std::ranges::find(out.files, path, &Entry::path);
         return it == out.files.end() ? nullptr : &*it;
     };
-
-    // the user's yes is kept from here on: a merge that stops leaves the folder out of date.
-    const auto folder = MergedFolder(title_folder);
-    if (!IsOurs(fs, title_folder, true)) {
-        R_TRY(fs.CreateDirectory(folder));
-        R_TRY(WriteManifestFile(fs, folder, {}));
-    }
-    const auto staging = Sub(title_folder, MERGING);
-    R_TRY(fs.CreateDirectory(staging)); // fails on a folder that is not ours: Invalidate removed ours
-    R_TRY(WriteManifestFile(fs, staging, {}));
 
     u64 max_raw = 0; // of the file in work: it depends on how many copies there are
     Game game;

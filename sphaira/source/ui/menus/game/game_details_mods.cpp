@@ -253,8 +253,8 @@ void DbiDetailsMenu::SwitchMods(const std::vector<size_t>& rows, bool enable) {
 // (mod_merge_store.hpp): the user is asked once, then it is done after every change.
 void DbiDetailsMenu::AfterModsChanged() {
     using mods::merge::Kind;
-    if (m_merge.kind == Kind::On || m_merge.kind == Kind::Off) {
-        return;
+    if (m_merge.kind == Kind::On || m_merge.kind == Kind::Off || m_merge.stopped) {
+        return; // a merge that did not end waits for A on its row
     }
     const auto app_id = CurrentEntry().app_id;
     if (mods::StackedRoots(app_id).size() < 2 || !g_merge_checked.insert(MergeKey(app_id)).second) {
