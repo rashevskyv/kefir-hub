@@ -89,6 +89,12 @@ inline auto FolderName(std::string_view name, bool enabled) -> std::string {
     return std::string{enabled ? ENABLED_PREFIX : DISABLED_PREFIX} + std::string{name};
 }
 
+// an entry of a title folder that means "this game has a mod": a part, or a mod folder.
+// config.ini (the forced language) and cheats/ are not mods.
+inline auto IsModEntry(std::string_view name, bool is_dir) -> bool {
+    return IsPart(name) ? IsFilePart(name) != is_dir : is_dir && ParseFolderName(name).has_value();
+}
+
 // cut to `max` bytes without splitting a UTF-8 character.
 inline auto CutUtf8(std::string s, size_t max) -> std::string {
     if (s.size() <= max) {

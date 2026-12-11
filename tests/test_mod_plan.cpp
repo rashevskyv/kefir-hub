@@ -99,6 +99,12 @@ void Names() {
     assert(SafeName("a/b:c?") == "a_b_c_");
     assert(SafeName("..") == "Mod");
     assert(SafeName("New_TMP") == "Mod" && SafeName(" new_tmp. ") == "Mod"); // the staging folder
+
+    // what makes a game show the LayeredFS badge
+    assert(IsModEntry("romfs", true) && IsModEntry("exefs", true) && IsModEntry("romfs.bin", false));
+    assert(IsModEntry("disabled_HD", true) && IsModEntry("enabled_HD", true));
+    assert(!IsModEntry("config.ini", false) && !IsModEntry("cheats", true) && !IsModEntry("flags", true));
+    assert(!IsModEntry("romfs", false) && !IsModEntry("romfs.bin", true) && !IsModEntry("disabled_x", false));
     assert(SafeName("  .name. ") == "name");
     assert(SafeName(std::string(100, 'x')).size() == MAX_NAME);
     // 2-byte letters: the cut keeps whole characters

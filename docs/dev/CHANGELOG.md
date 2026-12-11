@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.577 — LayeredFS badge only for real mods; mod strings translated
+- A game folder with only `config.ini` (forced language) or `cheats/` no longer shows the LayeredFS badge. The Cheats row of the Mods tab is not indented. New mod strings translated into all languages.
+- host tests: mod plan and i18n contract pass; nro: not built; switch: pending (Odyssey: no badge, Mods 0).
+
 ## v0.14.576 — Mods tab: turn a game's mods on and off, install a mod from an archive or folder
 - Game Details tabs are Content, Saves, Mods (tickets: header cell). LayeredFS and IPS mods switch by renaming only, one LayeredFS mod per game is on. Files: + → Install as mod, or the top row inside an archive. Switch 1 only. Design: `docs/dev/MODS-DESIGN.md`.
 - host tests: quick pass; nro: built (Switch 1 and 2); switch: pending (`MODS-DESIGN.md` section 14).

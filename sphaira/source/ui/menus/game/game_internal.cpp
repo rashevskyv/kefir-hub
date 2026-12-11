@@ -190,18 +190,23 @@ auto ContentFlagFromMetaType(u8 meta_type) -> u32 {
     return title::ContentMetaTypeToContentFlag(meta_type);
 }
 
-// an empty /atmosphere/contents/<tid> is just a folder - LayeredFS only loads
-// something when there is something in it, so the badge (and the details stat)
-// distinguish "no folder", "empty folder" and "mods present".
+// a /atmosphere/contents/<tid> holding only config.ini or cheats/ is not a mod, so the badge
+// (and the details stat) distinguish "no folder", "no mods in it" and "mods present".
+// ponytail: the game's own folder only; a mod made only of DLC files or patches gets no badge.
 void ProbeModsFolder(Entry& entry) {
     fs::FsNativeSd sd;
     const auto path = title::GetContentsPath(entry.app_id);
     entry.mods_folder = sd.DirExists(path);
+    entry.layeredfs = false;
 
-    s64 count{};
-    entry.layeredfs = entry.mods_folder &&
-        R_SUCCEEDED(sd.DirGetEntryCount(path, &count, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles)) &&
-        count > 0;
+    fs::Dir dir;
+    std::vector<FsDirectoryEntry> list;
+    if (entry.mods_folder && R_SUCCEEDED(sd.OpenDirectory(path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir)) &&
+        R_SUCCEEDED(dir.ReadAll(list))) {
+        entry.layeredfs = std::ranges::any_of(list, [](const FsDirectoryEntry& e) {
+            return mods::IsModEntry(e.name, e.type == FsDirEntryType_Dir);
+        });
+    }
 }
 
 Result LoadGameSummary(Entry& entry) {

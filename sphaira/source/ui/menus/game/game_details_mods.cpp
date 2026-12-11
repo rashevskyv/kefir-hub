@@ -61,7 +61,7 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
     };
 
     if (index >= static_cast<s64>(m_mods.size())) {
-        draw(105, 20.f, primary, "Cheats"_i18n);
+        draw(15, 20.f, primary, "Cheats"_i18n); // no [ON] tag, so no room kept for one
         draw(760, 17.f, secondary, std::to_string(m_cheat_files) + " " + "files"_i18n);
         return;
     }
