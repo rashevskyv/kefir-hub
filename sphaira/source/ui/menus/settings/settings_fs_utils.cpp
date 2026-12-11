@@ -1,6 +1,7 @@
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "fs.hpp"
 #include "log.hpp"
+#include "safe_swap.hpp"
 #include "utils/utils.hpp"
 #include <minIni.h>
 #include <dirent.h>
@@ -264,20 +265,43 @@ auto MovePath(const std::string& src, const std::string& dst) -> Result {
     }
 
     R_TRY(EnsureParentDirectory(dst));
-    R_TRY(DeletePath(dst));
-    if (std::rename(src.c_str(), dst.c_str()) == 0) {
+    // the old target is renamed aside, not deleted first: a failed move leaves it as it was
+    if (safe_swap::Swap(dst, src, [](const std::string& p) { DeletePath(p); })) {
         R_SUCCEED();
     }
 
+    // rename failed (another device?): copy next to the target, then swap
+    const auto next = dst + safe_swap::NEW_SUFFIX;
+    R_TRY(DeletePath(next));
     if (fs::DirExists(src)) {
         fs::FsNativeSd fs;
-        R_TRY(fs.CreateDirectoryRecursively(dst));
-        R_TRY(CopyDirectoryContents(src, dst));
+        R_TRY(fs.CreateDirectoryRecursively(next));
+        R_TRY(CopyDirectoryContents(src, next));
     } else {
-        R_TRY(CopyFileSimple(src, dst));
+        R_TRY(CopyFileSimple(src, next));
     }
+    R_UNLESS(safe_swap::Swap(dst, next, [](const std::string& p) { DeletePath(p); }), fsdevGetLastResult());
     R_TRY(DeletePath(src));
     R_SUCCEED();
+}
+
+void SweepInterruptedFiles() {
+    const auto discard = [](const std::string& p) { DeletePath(p); };
+    std::size_t n = safe_swap::Sweep("/", 0, discard);
+    n += safe_swap::Sweep("/bootloader", 3, discard);
+    n += safe_swap::Sweep("/switch", 2, discard);
+    n += safe_swap::Sweep("/config", 3, discard);
+
+    // the Kefir update unpacks to /kefir.new and swaps; a cut leaves the folder and the zip behind
+    for (const char* leftover : {"/kefir.new", "/config/kefir-updater/atmo.zip"}) {
+        if (fs::DirExists(leftover) || fs::FileExists(leftover)) {
+            DeletePath(leftover);
+            n++;
+        }
+    }
+    if (n) {
+        log_write("[SWEEP] cleaned %zu leftovers of an interrupted write\n", n);
+    }
 }
 
 auto IniValueEquals(const char* path, const char* section, const char* key, const char* value) -> bool {

@@ -8,6 +8,7 @@
 #include "ui/first_run_hint.hpp"
 #include "ui/menus/users_menu.hpp"
 #include "ui/menus/trash_menu.hpp"
+#include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "ui/about_box.hpp"
 #include "ui/option_box.hpp"
@@ -440,6 +441,7 @@ void MainMenu::OnFocusGained() {
 
     if (!m_launch_link_prompt_checked && !App::NeedsLanguageSelection()) {
         m_launch_link_prompt_checked = true;
+        settings::detail::SweepInterruptedFiles();
         trash_page::PurgeOnStart();
         save::StartAutoBackup();
 #ifdef __SWITCH2__

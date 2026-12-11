@@ -7,6 +7,7 @@
 #include "log.hpp"
 #include "nro.hpp"
 #include "path_util.hpp"
+#include "safe_swap.hpp"
 #include "ui/about_box.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
@@ -302,7 +303,7 @@ bool IsCompleteNro(fs::FsNativeSd& fs, const fs::FsPath& path, s64* out_size) {
 // copy next to the destination first, check the size, then swap: a full card or a power cut
 // during the copy leaves the old file in place instead of half a new one.
 bool ReplaceWithCopy(fs::FsNativeSd& fs, const fs::FsPath& dest, const fs::FsPath& src, s64 size) {
-    const fs::FsPath next{std::string{dest.s} + ".new"};
+    const fs::FsPath next{std::string{dest.s} + safe_swap::NEW_SUFFIX};
     fs.DeleteFile(next);
     s64 copied{-1};
     if (R_FAILED(fs.copy_entire_file(next, src)) || !IsCompleteNro(fs, next, &copied) || copied != size) {
@@ -310,9 +311,10 @@ bool ReplaceWithCopy(fs::FsNativeSd& fs, const fs::FsPath& dest, const fs::FsPat
         fs.DeleteFile(next);
         return false;
     }
-    fs.DeleteFile(dest);
-    if (R_FAILED(fs.RenameFile(next, dest))) {
+    // old file aside first, put back when the new one cannot take its place
+    if (!safe_swap::Swap(dest.s, next.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
         log_write("[AutoUpdate] Failed to rename %s to %s\n", next.s, dest.s);
+        fs.DeleteFile(next);
         return false;
     }
     return true;

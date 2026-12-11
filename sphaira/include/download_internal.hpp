@@ -6,6 +6,7 @@
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "defines.hpp"
+#include "safe_swap.hpp"
 #include <curl/curl.h>
 #include <switch.h>
 #include <atomic>

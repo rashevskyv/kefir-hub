@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.594 — an interrupted update no longer leaves the card half-written
+- Kefir update: every file (payload.bin, /bootloader, copy lists) is copied next to its target and swapped in; hekate_ipl.ini and the !kefir_updater.ini entry go last, so a cut before them leaves the old Kefir booting. After /kefir is swapped a confirmed Stop waits for the end.
+- New `safe_swap` (old file goes aside to `.khub_old`, back on failure) used by the Hub self-update, downloads and `MovePath`. At start the Hub restores or removes leftovers (`.khub_old`, `.khub_new`, /kefir.new, the Kefir zip).
+- host tests: `--quick` pass (new test_safe_swap) · changed sources syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.593 — the Trash takes the boot quarantine of hekate
 - The boot guard in hekate (patch 0019) moves third-party boot files to `/config/kefir/trash/q<n>` after two starts that did not finish. The Hub stamps such an item (time 0) at its start, says so once, and restores it from the Trash like any other item (30 days).
 - host tests: `--quick` pass · nro: not built · switch: pending (hekate guard and Ultrahand flag need a console)

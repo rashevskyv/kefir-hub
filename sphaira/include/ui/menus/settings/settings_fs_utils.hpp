@@ -24,6 +24,8 @@ auto CopyFileSimple(const std::string& src, const std::string& dst) -> Result;
 auto DeletePath(const std::string& path) -> Result;
 auto CopyDirectoryContents(const std::string& src, const std::string& dst) -> Result;
 auto MovePath(const std::string& src, const std::string& dst) -> Result;
+// At start: finish or clean up what a cut left (safe_swap leftovers, /kefir.new, the half-used Kefir zip).
+void SweepInterruptedFiles();
 
 auto IniValueEquals(const char* path, const char* section, const char* key, const char* value) -> bool;
 auto SetIniValue(const char* path, const char* section, const char* key, const char* value) -> Result;

@@ -283,9 +283,9 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
                 log_write("\n\n");
                 #endif
 
-                fs.DeleteFile(e.GetPath());
                 fs.CreateDirectoryRecursivelyWithPath(e.GetPath());
-                if (R_FAILED(fs.RenameFile(tmp_buf, e.GetPath()))) {
+                // the old file goes aside, not away, until the new one is in place
+                if (!safe_swap::Swap(e.GetPath().s, tmp_buf.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
                     success = false;
                 }
             }

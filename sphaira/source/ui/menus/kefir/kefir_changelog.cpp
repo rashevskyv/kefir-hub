@@ -8,6 +8,7 @@
 #include "app.hpp"
 #include "auto_update.hpp"
 #include "i18n.hpp"
+#include "safe_swap.hpp"
 #include "download.hpp"
 #include "threaded_file_transfer.hpp"
 #include "ui/list.hpp"
@@ -60,7 +61,21 @@ auto IsUkrainianLanguage() -> bool {
     return i18n::IsUkrainian();
 }
 
-auto MergeDirectory(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src_dir, const fs::FsPath& dst_dir) -> Result {
+// Copy next to the target, then swap: a cut or a full card leaves the old file whole, never half a new one.
+auto SafeCopy(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src, const fs::FsPath& dst) -> Result {
+    const fs::FsPath next{dst.toString() + safe_swap::NEW_SUFFIX};
+    fs.DeleteFile(next);
+    pbox->NewTransfer("Copying"_i18n + " " + dst.toString());
+    R_TRY(pbox->CopyFile(&fs, src, next, true));
+    if (!safe_swap::Swap(dst.s, next.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
+        fs.DeleteFile(next);
+        R_THROW(fsdevGetLastResult());
+    }
+    R_SUCCEED();
+}
+
+// `skip` (a file of src_dir's tree) is left for the caller: the update boot entry goes in last.
+auto MergeDirectory(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src_dir, const fs::FsPath& dst_dir, const char* skip = nullptr) -> Result {
     if (!fs.DirExists(src_dir)) {
         R_SUCCEED();
     }
@@ -80,13 +95,9 @@ auto MergeDirectory(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src
         fs::FsPath dst_path{dst_dir.toString() + "/" + entry.name};
 
         if (entry.type == FsDirEntryType_Dir) {
-            R_TRY(MergeDirectory(pbox, fs, src_path, dst_path));
-        } else {
-            if (fs.FileExists(dst_path)) {
-                R_TRY(fs.DeleteFile(dst_path));
-            }
-            pbox->NewTransfer("Copying"_i18n + " " + dst_path.toString());
-            R_TRY(pbox->CopyFile(&fs, src_path, dst_path, true));
+            R_TRY(MergeDirectory(pbox, fs, src_path, dst_path, skip));
+        } else if (!skip || src_path.toString() != skip) {
+            R_TRY(SafeCopy(pbox, fs, src_path, dst_path));
         }
     }
 
@@ -121,8 +132,7 @@ auto CopyIfExists(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src, 
     }
 
     R_TRY(fs.CreateDirectoryRecursivelyWithPath(dst));
-    pbox->NewTransfer("Copying"_i18n + " " + dst.toString());
-    return pbox->CopyFile(&fs, src, dst, true);
+    return SafeCopy(pbox, fs, src, dst);
 }
 
 auto CopyListedFiles(ProgressBox* pbox, fs::FsNativeSd& fs, const char* list_path) -> Result {
@@ -197,6 +207,12 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
     pbox->NewTransfer("Extracting to /kefir..."_i18n);
     R_TRY(thread::TransferUnzipAll(pbox, AMS_ZIP, &fs, KEFIR_STAGING));
 
+    // From here the steps are short and a half-done update is worse than a finished one: a confirmed
+    // Stop waits for the end. Before this point Stop still leaves the card as it was.
+    R_TRY(pbox->ShouldExitResult());
+    pbox->SetCancelDeferred(true);
+    ON_SCOPE_EXIT(pbox->SetCancelDeferred(false));
+
     if (fs.DirExists(KEFIR_PATH)) {
         R_TRY(fs.DeleteDirectoryRecursively(KEFIR_PATH));
     }
@@ -205,23 +221,22 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
 
     KeepUserHekateIni(fs);
 
+    // Every file is copied next to its target and swapped in (SafeCopy). The files that start the update
+    // at the next boot (hekate_ipl.ini, the !kefir_updater.ini entry) go last: a cut before them
+    // leaves the card booting the old Kefir, and a retry is safe.
     if (fs.FileExists("/kefir/payload.bin")) {
-        if (fs.FileExists("/payload.bin")) {
-            R_TRY(fs.DeleteFile("/payload.bin"));
-        }
-        pbox->NewTransfer("Copying"_i18n + " /payload.bin");
-        R_TRY(pbox->CopyFile(&fs, "/kefir/payload.bin", "/payload.bin", true));
+        R_TRY(SafeCopy(pbox, fs, "/kefir/payload.bin", "/payload.bin"));
     }
 
     if (fs.DirExists("/kefir/bootloader")) {
-        R_TRY(MergeDirectory(pbox, fs, "/kefir/bootloader", "/bootloader"));
+        R_TRY(MergeDirectory(pbox, fs, "/kefir/bootloader", "/bootloader", "/kefir/bootloader/hekate_ipl.ini"));
     }
 
-    R_TRY(CopyIfExists(pbox, fs, "/kefir/bootloader/hekate_ipl.ini", "/bootloader/hekate_ipl.ini"));
-    R_TRY(CopyIfExists(pbox, fs, "/kefir/config/kefir-updater/kefir_updater.ini", "/bootloader/ini/!kefir_updater.ini"));
     R_TRY(CopyIfExists(pbox, fs, "/kefir/bootloader/res/ku.bmp", "/bootloader/res/ku.bmp"));
     R_TRY(CopyListedFiles(pbox, fs, COPY_FILES_TXT));
     R_TRY(CopyListedFiles(pbox, fs, STAGED_COPY_FILES_TXT));
+    R_TRY(CopyIfExists(pbox, fs, "/kefir/config/kefir-updater/kefir_updater.ini", "/bootloader/ini/!kefir_updater.ini"));
+    R_TRY(CopyIfExists(pbox, fs, "/kefir/bootloader/hekate_ipl.ini", "/bootloader/hekate_ipl.ini"));
 
     if (fs.FileExists(AMS_ZIP)) {
         fs.DeleteFile(AMS_ZIP);
