@@ -25,6 +25,7 @@ auto KindName(const std::string& kind) -> std::string {
     if (kind == "backup") return "Save backup"_i18n;
     if (kind == "profile") return "Profile backup"_i18n;
     if (kind == "user") return "User profile and its saves"_i18n;
+    if (kind == "mods") return "Mods of removed games"_i18n;
     return kind;
 }
 
@@ -67,7 +68,7 @@ void Open() {
     std::vector<settings::SettingsItem> rows;
     rows.push_back(settings::MakeHeader("Kept for 30 days, or until the card is low on space"_i18n));
     if (items.empty()) {
-        rows.push_back(Row("The Trash is empty"_i18n, "Saves, save backups and profiles that the Hub deleted. Restore them or delete them for good."_i18n, nullptr));
+        rows.push_back(Row("The Trash is empty"_i18n, "Saves, backups, profiles and mods that the Hub deleted. Restore them or delete them for good."_i18n, nullptr));
     }
     for (const auto& it : items) {
         char date[32]{};

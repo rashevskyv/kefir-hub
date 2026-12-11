@@ -72,7 +72,7 @@ void OpenCleanup() {
         "Pieces left by installs that stopped half way."_i18n,
         "Tickets of games that are no longer installed."_i18n,
         "Crash reports in /atmosphere/erpt_reports."_i18n,
-        "Mods and cheats folders in /atmosphere/contents for games that are no longer on the console. Sysmodules are kept."_i18n,
+        "Mods, cheats and patches of games that are no longer on the console go to the Trash for 30 days. Sysmodules are kept."_i18n,
         "Saves of users that are no longer on the console. A copy of each goes to the Trash first."_i18n,
         "Removes everything ticked above."_i18n,
     };

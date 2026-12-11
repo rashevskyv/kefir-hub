@@ -6,6 +6,7 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "title_info.hpp"
+#include "trash.hpp"
 #include "yati/nx/es.hpp"
 #include "yati/nx/ncm.hpp"
 #include "yati/nx/ns.hpp"
@@ -13,7 +14,9 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <ctime>
 #include <set>
+#include <string>
 #include <span>
 #include <vector>
 
@@ -308,6 +311,8 @@ Result DeleteFolderContents(ui::ProgressBox* pbox, fs::Fs& fs, const fs::FsPath&
 }
 
 // folders for games that are no longer on the console; sysmodules never match IsGameContentsFolder.
+// They go to the Trash (one item for the whole run, kept 30 days): a game that was removed to free
+// space comes back with its mods. A folder that cannot be moved stays where it is.
 Result DeleteStaleContentsFolders(ui::ProgressBox* pbox, fs::Fs& fs, Report& out) {
     std::set<u64> known;
     std::vector<NsApplicationRecord> records(1000);
@@ -338,6 +343,15 @@ Result DeleteStaleContentsFolders(ui::ProgressBox* pbox, fs::Fs& fs, Report& out
     if (R_FAILED(fs.OpenDirectory("/atmosphere/contents", FsDirOpenMode_ReadDirs, &d)) || R_FAILED(d.ReadAll(entries))) {
         R_SUCCEED();
     }
+    std::string bin;
+    const auto to_trash = [&bin](const std::string& path) {
+        if (bin.empty()) {
+            bin = trash::NewItem(trash::SD, "mods", "Mods of removed games", std::time(nullptr));
+        }
+        const bool ok = trash::Move(trash::SD, bin, path);
+        trash::Journal(trash::SD, ok ? "clean: mods of a removed game to the Trash" : "clean: mods of a removed game NOT moved", path, bin, std::time(nullptr));
+        return ok;
+    };
     for (const auto& e : entries) {
         R_TRY(pbox->ShouldExitResult());
         const auto tid = forced_language::ParseTitleId(e.name);
@@ -345,7 +359,7 @@ Result DeleteStaleContentsFolders(ui::ProgressBox* pbox, fs::Fs& fs, Report& out
             continue;
         }
         log_write("[CLEAN] stale contents folder %s\n", e.name);
-        if (R_SUCCEEDED(fs.DeleteDirectoryRecursively(fs::AppendPath("/atmosphere/contents", e.name)))) {
+        if (to_trash(std::string{"/atmosphere/contents/"} + e.name)) {
             out.removed++;
         }
     }
@@ -363,7 +377,7 @@ Result DeleteStaleContentsFolders(ui::ProgressBox* pbox, fs::Fs& fs, Report& out
             continue;
         }
         log_write("[CLEAN] stale patch folder %s\n", e.name);
-        if (R_SUCCEEDED(fs.DeleteDirectoryRecursively(fs::AppendPath("/atmosphere/exefs_patches", e.name)))) {
+        if (to_trash(std::string{"/atmosphere/exefs_patches/"} + e.name)) {
             out.removed++;
         }
     }
