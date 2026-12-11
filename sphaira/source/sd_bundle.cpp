@@ -257,9 +257,13 @@ Result WriteSaveMember(ui::InstallProgress* p, struct archive* a, SaveTarget& t,
 }
 
 // a port's save that is already on the console stays: a reinstall must not reset progress.
+bool KeptSave(fs::Fs& fs, std::string_view path) {
+    return IsSaveData(path) && fs.FileExists(fs::AppendPath("/", std::string{path}.c_str()));
+}
+
 bool Allowed(fs::Fs& fs, std::string_view path, Policy policy = Policy::Bundle) {
     const bool writable = policy == Policy::Plain ? IsPlainWritable(path) : IsWritable(path);
-    return writable && !(IsSaveData(path) && fs.FileExists(fs::AppendPath("/", std::string{path}.c_str())));
+    return writable && !KeptSave(fs, path);
 }
 
 // extracts the entries of an archive on the microSD that the rules map.
@@ -302,7 +306,7 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Pol
 
     std::vector<Rule> rules;
     s64 written{};
-    u32 files{}, skipped{}, archives{};
+    u32 files{}, skipped{}, archives{}, not_allowed{};
     struct archive_entry* entry;
     while (true) {
         R_TRY(p->CheckCancelled());
@@ -325,11 +329,14 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Pol
             continue;
         }
 
-        if (*path == RULES) {
+        // .kefir/ (rules and inner archives) belongs to a bundle only: in a plain archive it would map
+        // files to any path, so it is refused like any other path outside the allowed folders.
+        const bool bundle = policy == Policy::Bundle;
+        if (bundle && *path == RULES) {
             std::string text;
             R_TRY(ReadText(a, s, text));
             rules = ParseRules(text);
-        } else if (path->starts_with(META_DIR)) {
+        } else if (bundle && path->starts_with(META_DIR)) {
             // an archive of the release, sent as is: extract the entries the rules map.
             const auto tmp = fs::AppendPath(TMP_DIR, path->substr(META_DIR.size()).c_str());
             R_TRY(WriteMember(p, a, &fs, tmp, s, written));
@@ -339,6 +346,9 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Pol
             archives++;
         } else if (!allowed(*path)) {
             skipped++;
+            if (!KeptSave(fs, *path)) {
+                not_allowed++; // a save that stays is no refusal
+            }
             archive_read_data_skip(a);
         } else {
             R_TRY(WriteMember(p, a, &fs, fs::AppendPath("/", path->c_str()), s, written));
@@ -349,7 +359,7 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Pol
     log_write("[SDBUNDLE] done: %u files, %u archives, %u kept or refused, %lld bytes\n",
         files, archives, skipped, (long long)written);
     if (refused) {
-        *refused += skipped;
+        *refused += not_allowed;
     }
     R_SUCCEED();
 }
@@ -369,9 +379,10 @@ Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path, u32* refused
     // a zip can seek, so it is read twice: first the .kefir/ members (the rules and the
     // release's archives) into the temp folder, then the files at their microSD paths.
     std::vector<std::string> meta;
-    R_TRY(archive::ExtractMapped(p, &fs, path, [&meta](std::string_view e) -> std::optional<std::string> {
+    R_TRY(archive::ExtractMapped(p, &fs, path, [&meta, policy](std::string_view e) -> std::optional<std::string> {
         const auto clean = CleanEntry(e);
-        if (!clean || !clean->starts_with(META_DIR) || clean->size() == META_DIR.size()) {
+        // .kefir/ is for a bundle only; a plain archive cannot map files to any path
+        if (policy == Policy::Plain || !clean || !clean->starts_with(META_DIR) || clean->size() == META_DIR.size()) {
             return std::nullopt;
         }
         meta.push_back(clean->substr(META_DIR.size()));
@@ -401,7 +412,7 @@ Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path, u32* refused
         if (!Allowed(fs, *clean, policy)) {
             // a folder entry has no file to refuse; a rejected file is counted and logged.
             if (!clean->ends_with('/')) {
-                if (refused) {
+                if (refused && !KeptSave(fs, *clean)) {
                     (*refused)++;
                 }
                 log_write("[SDBUNDLE] not allowed for an archive: %s\n", clean->c_str());

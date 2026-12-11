@@ -105,13 +105,11 @@ auto MergeDirectory(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src
 }
 
 // The update boot entry (/kefir/bootloader/hekate_ipl.ini) replaces the user's hekate_ipl.ini.
-// update.te puts the user's file back when it differs from what Kefir shipped last time, so the
-// file is saved first. A file saved by an interrupted try stays, and the boot entry is never saved.
+// update.te keeps the [config] block of the user's file (Kefir's boot entries win), so the file is
+// saved first. The newest user file wins over an older save. The boot entry is never saved: not this
+// package's, and not an older one (it has autoboot_list=1, which starts the updater).
 void KeepUserHekateIni(fs::FsNativeSd& fs) {
     constexpr const char* KEEP = "/config/kefir/keep/hekate_ipl.ini";
-    if (fs.FileExists(KEEP)) {
-        return;
-    }
 
     std::vector<u8> user, boot;
     if (R_FAILED(fs.read_entire_file("/bootloader/hekate_ipl.ini", user))) {
@@ -119,6 +117,10 @@ void KeepUserHekateIni(fs::FsNativeSd& fs) {
     }
     fs.read_entire_file("/kefir/bootloader/hekate_ipl.ini", boot);
     if (user == boot) {
+        return;
+    }
+    const std::string text{user.begin(), user.end()};
+    if (text.starts_with("autoboot_list=1") || text.find("\nautoboot_list=1") != std::string::npos) {
         return;
     }
 

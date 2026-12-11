@@ -5,6 +5,8 @@
 #include "sd_bundle.hpp"
 #include "ui/menus/sd_inbox.hpp"
 #include "evman.hpp"
+#include "app.hpp"
+#include "i18n.hpp"
 #include "defines.hpp"
 #include "mtp_games_path.hpp"
 #include "log.hpp"
@@ -217,9 +219,16 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
     // a tar is unpacked while it streams, like an NSP is installed.
     if (sd_bundle::IsTarStream(source->GetPath().s)) {
         // a plain tar (not .kefir-sd.tar) is a mod: it only writes into the mod folders. The refused
-        // files are in the log; the Delete question of the inbox is not asked for a stream.
-        return sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN,
-                                  sd_bundle::PolicyFor(path::ExtractBasename(source->GetPath().s)));
+        // files are in the log and a notice; the Delete question of the inbox is not asked for a stream.
+        u32 refused{};
+        const auto rc = sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN,
+                                           sd_bundle::PolicyFor(path::ExtractBasename(source->GetPath().s)), &refused);
+        if (refused) {
+            evman::push(evman::FunctionalEventData{[refused]() {
+                App::Notify("Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):"_i18n + " " + std::to_string(refused));
+            }}, false);
+        }
+        return rc;
     }
     if (sd_bundle::IsDropArchive(source->GetPath().s)) {
         return InstallArchiveFromStream(pbox, source);
