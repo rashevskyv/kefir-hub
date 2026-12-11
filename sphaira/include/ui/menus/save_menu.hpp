@@ -164,6 +164,9 @@ struct Menu final : grid::Menu {
     auto DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const std::string& trash_item) -> Result;
     // copies every save of these users that changed since its last automatic copy (save_auto_backup.cpp).
     auto AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>& uids, size_t* copied) -> Result;
+    // Game Details → Saves: the user picks one backup of the game, any user's; it goes to every user in `dests`.
+    // dests empty: `type` is a save without a user (device, cache…). The caller keeps this menu alive.
+    void RestorePickedBackup(u64 app_id, u8 type, std::vector<AccountUid> dests);
 
 private:
     void SetIndex(s64 index);

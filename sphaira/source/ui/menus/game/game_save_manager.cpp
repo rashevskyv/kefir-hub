@@ -100,7 +100,8 @@ void PromptCreateSaveSlot(
     u64 app_id,
     const std::string& game_name,
     const std::vector<GameSaveRow>& current_saves,
-    std::function<void()> on_refresh
+    std::function<void()> on_refresh,
+    std::optional<AccountUid> user
 ) {
     const auto accounts = App::GetAccountList();
     if (accounts.empty()) {
@@ -113,14 +114,15 @@ void PromptCreateSaveSlot(
         user_items.emplace_back(acc.nickname);
     }
 
-    App::Push<PopupList>("Select user to create save for"_i18n, user_items, [=](auto user_idx) {
+    const auto create_for = [=](std::optional<s64> user_idx) {
         if (!user_idx) return;
         const auto& selected_account = accounts[*user_idx];
         const auto selected_uid = selected_account.uid;
         const auto user_nickname = selected_account.nickname;
 
         const bool duplicate = std::ranges::any_of(current_saves, [&](const auto& r) {
-            return r.info.save_data_space_id == FsSaveDataSpaceId_User &&
+            return !r.missing &&
+                   r.info.save_data_space_id == FsSaveDataSpaceId_User &&
                    r.info.save_data_type == FsSaveDataType_Account &&
                    r.info.application_id == app_id &&
                    r.info.save_data_rank == FsSaveDataRank_Primary &&
@@ -239,7 +241,18 @@ void PromptCreateSaveSlot(
                 );
             });
         });
-    });
+    };
+
+    if (!user) {
+        App::Push<PopupList>("Select user to create save for"_i18n, user_items, create_for);
+        return;
+    }
+    for (size_t i = 0; i < accounts.size(); i++) {
+        if (!std::memcmp(&accounts[i].uid, &*user, sizeof(AccountUid))) {
+            create_for(static_cast<s64>(i));
+            return;
+        }
+    }
 }
 
 void PromptIncreaseSaveSize(

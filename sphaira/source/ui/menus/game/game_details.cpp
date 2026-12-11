@@ -61,11 +61,15 @@ void DbiDetailsMenu::OnFocusGained() {
         // menu pushed, so the folder state is re-read rather than cached.
         ProbeModsFolder(CurrentEntry());
         LoadMods();
+        // a restore or a delete from the Saves tab has just ended.
+        if (m_tab == Tab::Saves) {
+            LoadSaves(CurrentEntry().app_id);
+            m_row_index = std::clamp<s64>(m_row_index, 0, std::max<s64>(CurrentCount(), 1) - 1);
+        }
     }
 
 void DbiDetailsMenu::Update(Controller* controller, TouchInfo* touch) {
         SyncActionHint();
-        SyncModHint();
         MenuBase::Update(controller, touch);
 
         // a tap on a summary cell focuses and opens it, from either region.
@@ -218,7 +222,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         char id_str[24];
         std::snprintf(id_str, sizeof(id_str), "%016lX", entry.app_id);
         char saves_str[48];
-        std::snprintf(saves_str, sizeof(saves_str), "%zu (%s allocated)", m_saves.size(), FormatBytes(m_save_allocated_size).c_str());
+        std::snprintf(saves_str, sizeof(saves_str), "%zu (%s allocated)", SaveCount(), FormatBytes(m_save_allocated_size).c_str());
 
         // Block 1: Left column, upper pair (Title ID, Version)
         draw_stat_block(265.f, {STAT_ROW_Y[0], STAT_ROW_Y[1]}, 530.f, {
@@ -255,7 +259,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         gfx::drawText(vg, 265, 289, 14.f, info, hint.c_str());
 
         const std::array<std::string, 3> tab_names{"Content"_i18n, "Saves"_i18n, "Mods"_i18n};
-        const std::array<size_t, 3> tab_counts{m_components.size(), m_saves.size(), m_mods.size()};
+        const std::array<size_t, 3> tab_counts{m_components.size(), SaveCount(), m_mods.size()};
 
         // the tab bar and the content panel share the POPUP surface tone, so the
         // selected tab reads as one continuous surface with the list below it.
@@ -322,11 +326,12 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                 gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_BACKGROUND), 4.f);
             }
 
+            if (const auto& ticks = Marks(); index < static_cast<s64>(ticks.size()) && ticks[index]) {
+                gfx::drawMarkedRow(vg, theme, v);
+            }
+
             if (m_tab == Tab::Content) {
                 const auto& row = m_components[index];
-                if (index < m_marked.size() && m_marked[index]) {
-                    gfx::drawMarkedRow(vg, theme, v);
-                }
                 // DBI-style row: [SD]/[NAND] location, type, readable version on
                 // the top line; per-component Title ID, size and content/rights
                 // counts underneath.
@@ -353,6 +358,13 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                     "%s · %u contents · %u rights", FormatBytes(row.size).c_str(), row.content_count, row.rights_count);
             } else if (m_tab == Tab::Mods) {
                 DrawModRow(vg, theme, v, index, selected);
+            } else if (m_saves[index].missing) {
+                // a user without a save: grey, and still a place a backup can be restored to.
+                const auto grey = nvgRGB(130, 130, 130);
+                gfx::drawTextArgs(vg, v.x + 15, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, grey,
+                    "%s", m_saves[index].account.c_str());
+                gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, grey,
+                    "%s", "No save yet. A restore creates it."_i18n.c_str());
             } else {
                 const auto& row = m_saves[index];
                 const auto space_label = "[" + GetSaveSpaceLabel(row.info.save_data_space_id) + "]";
@@ -398,7 +410,16 @@ auto DbiDetailsMenu::CurrentCount() const -> size_t {
 
 
 void DbiDetailsMenu::LoadSaves(u64 app_id) {
+        const auto before = std::move(m_saves);
         LoadGameSaves(app_id, m_saves, m_save_allocated_size);
+        AddMissingUserRows(app_id, m_saves);
+        // ticks go by position: a list that changed drops them.
+        const auto same = std::ranges::equal(before, m_saves, [](const GameSaveRow& a, const GameSaveRow& b) {
+            return a.info.save_data_id == b.info.save_data_id && !std::memcmp(&a.info.uid, &b.info.uid, sizeof(AccountUid));
+        });
+        if (m_tab == Tab::Saves && !same) {
+            m_row_marks.clear();
+        }
     }
 
     // mount this component's NCA files as a read-only fs and open them in the
@@ -458,25 +479,14 @@ void DbiDetailsMenu::ShowCurrentActions() {
                 App::Push<OptionBox>(message, "OK"_i18n);
             }, "Show installed content metadata."_i18n);
         } else {
-            const auto row = m_saves[m_row_index];
-            auto options = std::make_unique<Sidebar>("Save Actions"_i18n, Sidebar::Side::RIGHT);
-            ON_SCOPE_EXIT(App::Push(std::move(options)));
-
-            options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id = CurrentEntry().app_id](){
-                save::OpenWhenAutoBackupEnds([app_id](){ App::Push<save::Menu>(MenuFlag_None, app_id); });
-            }, "Open the saves menu showing only this game."_i18n);
-
-            options->Add<SidebarEntryCallback>("Increase save size"_i18n, [this, row](){
-                PromptIncreaseSaveSize(CurrentEntry().GetName(), row, [this](){ LoadGame(); });
-            }, "Increase the allocated data size for this save slot."_i18n)->SetIcon(ActionIcon::Move);
-
-            options->Add<SidebarEntryCallback>("Create save slot"_i18n, [this](){
-                PromptCreateSaveSlot(CurrentEntry().app_id, CurrentEntry().GetName(), m_saves, [this](){ LoadGame(); });
-            }, "Create a new save data slot for a local user."_i18n)->SetIcon(ActionIcon::Save);
-
-            options->Add<SidebarEntryCallback>("Save information"_i18n, [row](){
-                App::Push<OptionBox>(FormatSaveInfoMessage(row), "OK"_i18n);
-            }, "Show the raw save data metadata."_i18n);
+            std::vector<GameSaveRow> targets;
+            for (const auto row : RowTargets()) {
+                targets.push_back(m_saves[row]);
+            }
+            ShowSaveActions(m_save_helper, CurrentEntry().app_id, CurrentEntry().GetName(), targets, m_saves, [this](){
+                m_row_marks.clear();
+                LoadGame();
+            });
         }
     }
 
@@ -495,6 +505,7 @@ void DbiDetailsMenu::ChangeTab(s64 delta) {
 void DbiDetailsMenu::SetTab(Tab tab) {
         m_tab = tab;
         m_row_index = 0;
+        m_row_marks.clear();
         m_list->SetYoff(0);
         SetHeaderFocus(false);
         SyncSelectActions();

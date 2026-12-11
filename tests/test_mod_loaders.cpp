@@ -95,5 +95,9 @@ int main() {
     BreRun();
     BreRunPacks();
     Folders();
+    // several mods switched on at once
+    assert(OneAtATime(Loader::Flow) && OneAtATime(Loader::NLauncher) && !OneAtATime(Loader::BreRunPacks));
+    assert(!ExclusiveClash({}) && !ExclusiveClash({"", "", "a"}) && !ExclusiveClash({"a", "b"}));
+    assert(ExclusiveClash({"b", "", "a", "b"}));
     std::puts("test_mod_loaders: ok");
 }

@@ -87,6 +87,7 @@ void DbiDetailsMenu::LoadGame() {
 
         m_components.clear();
         m_marked.clear();
+        m_row_marks.clear();
         m_tickets.clear();
         m_saves.clear();
         m_save_allocated_size = 0;

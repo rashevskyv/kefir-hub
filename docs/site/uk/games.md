@@ -215,7 +215,9 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 
 <!-- draft
 - Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
-- **Y** = [[Enable]] / [[Disable]]; **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]
+- **X** ticks a mod, **Y** inverts the ticks; **Right** = [[Enable]] and **Left** = [[Disable]] for the ticked mods, or for the focused mod when none is ticked
+- **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]; with several mods ticked: [[Enable]], [[Disable]], [[Delete]], [[Open mods folder]]
+- enabling several ticked mods of which only one can be on changes nothing and says [[Only one of these mods can be on at a time.]]
 - one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
 - switching renames folders only (disabled_<name> inside atmosphere/contents/<Title ID>, patch files get .ips.off); applies at the next start of the game
 - files that were already in the mods folder show as [[Unnamed mod]]
@@ -228,7 +230,7 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - Switch 2: the tab works with kaiHEN mods in kaihen/contents/<title id>; no Cheats row; patches and cheats in a package are skipped
 - Switch 2: when a game loader (NX2 Flow, BreRun, N Launcher) has put a game's files into that folder, the tab lists nothing and says to open the loader; the Hub changes nothing there
 - Switch 2: the tab also lists the mods of the loaders (NX2 Flow, N Launcher, BreRun); the right column says who reads the mod: kaiHEN or the loader; on / off writes the same file the loader uses, so both show the same; loaders that take one mod at a time switch the others off
-- Switch 2, tab NUP games: the game card, tab [[Mods]]: **Y** = [[Enable]] / [[Disable]], **X** = [[Mod Actions]] ([[Delete]], [[Open mods folder]]); a Switch 1 dump has a card when its file name holds the title id
+- Switch 2, tab NUP games: the game card, tab [[Mods]]: the same buttons (**X**, **Y**, **Left** / **Right**, **+** = [[Mod Actions]]); a Switch 1 dump has a card when its file name holds the title id
 - Switch 2, [[Install as mod]] with a loader on the card asks [[Where to install the mod?]]: [[kaiHEN: installed game]] or a loader; for a loader it then asks the game (from the NUP games on the card) and copies only the RomFS files
 -->
 
@@ -244,6 +246,14 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - [[Increase save size]] — збільшує слот збереження (+16 МіБ або +64 МіБ). Зменшити збереження не можна. Підтвердіть кнопкою [[Increase]].
 - [[Save information]] — показує користувача, тип, розмір і ID збереження.
 - [[Backup and restore]] — відкриває [[Saves]] лише з цією грою.
+
+<!-- draft
+- replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; **+** opens [[Game actions]] only on the [[Content]] tab
+- a user without a save of the game has a grey row, [[No save yet. A restore creates it.]]; it can be ticked
+- [[Save Actions]]: [[Backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Delete]] (a backup is made first); [[Backup and restore]]
+- with one row only: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save
+- Switch 2, NUP game card, tab [[Saves]]: the same menu for the saves of the donor game; **+** on a launcher's save folder opens that folder in the file browser
+-->
 
 Зі списку **+** → [[Create save]] створює стандартне збереження для всіх позначених ігор для вибраного користувача. Ігри, у яких це збереження вже є, пропускаються.
 

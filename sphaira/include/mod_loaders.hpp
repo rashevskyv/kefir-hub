@@ -6,6 +6,7 @@
 
 #include "mod_plan.hpp"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -28,6 +29,19 @@ inline auto HasPacks(Loader l) -> bool {
 
 inline auto LoaderName(Loader l) -> const char* {
     return l == Loader::Flow ? "NX2 Flow" : l == Loader::BreRun || l == Loader::BreRunPacks ? "BreRun" : "N Launcher";
+}
+
+// true: switching one mod of this loader on switches the others off.
+inline auto OneAtATime(Loader l) -> bool {
+    return l == Loader::Flow || l == Loader::NLauncher;
+}
+
+// switching several mods on at once: each names the group in which only one may be on ("" =
+// no such limit). true: two share a group, so one would switch the other off again.
+inline auto ExclusiveClash(std::vector<std::string> groups) -> bool {
+    std::erase(groups, std::string{});
+    std::ranges::sort(groups);
+    return std::ranges::adjacent_find(groups) != groups.end();
 }
 
 // the file in the loader's game folder that says what is on.

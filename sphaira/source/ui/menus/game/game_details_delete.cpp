@@ -19,28 +19,52 @@ auto DbiDetailsMenu::MarkedCount() const -> size_t {
     return marks::Count(m_marked.size(), [this](size_t i) -> const u8& { return m_marked[i]; });
 }
 
-// the X/Y marks of the Content tab (ui/marks.hpp): X marks the row under the cursor and steps on, Y inverts.
+// the buttons of a tab. X marks the row under the cursor and steps on, Y inverts (ui/marks.hpp).
+// + opens the game's menu on Content, and the menu of the chosen rows elsewhere.
+// On Mods, right switches the chosen mods on and left switches them off.
 void DbiDetailsMenu::SyncSelectActions() {
+    SetAction(Button::X, Action{"Select"_i18n, [this](){
+        auto& ticks = Marks();
+        ticks.resize(CurrentCount(), 0);
+        m_row_index = marks::Toggle(ticks.size(), m_row_index, [&ticks](size_t i) -> u8& { return ticks[i]; },
+            [this](size_t i) { return CanMark(i); });
+        m_list->EnsureVisible(m_row_index, ticks.size());
+    }});
+    SetAction(Button::Y, Action{"Invert"_i18n, [this](){
+        auto& ticks = Marks();
+        ticks.resize(CurrentCount(), 0);
+        marks::OnY(ticks.size(), [&ticks](size_t i) -> u8& { return ticks[i]; }, [this](size_t i) { return CanMark(i); });
+    }});
+
     if (m_tab == Tab::Content) {
-        SetAction(Button::X, Action{"Select"_i18n, [this](){
-            m_marked.resize(m_components.size(), 0);
-            m_row_index = marks::Toggle(m_marked.size(), m_row_index, [this](size_t i) -> u8& { return m_marked[i]; });
-            m_list->EnsureVisible(m_row_index, m_marked.size());
-        }});
-        SetAction(Button::Y, Action{"Invert"_i18n, [this](){
-            m_marked.resize(m_components.size(), 0);
-            marks::OnY(m_marked.size(), [this](size_t i) -> u8& { return m_marked[i]; });
-        }});
-    } else if (m_tab == Tab::Saves) {
-        SetAction(Button::X, Action{"Create save slot"_i18n, [this](){
-            PromptCreateSaveSlot(CurrentEntry().app_id, CurrentEntry().GetName(), m_saves, [this](){ LoadGame(); });
-        }});
-        RemoveAction(Button::Y);
+        SetAction(Button::START, Action{"Game actions"_i18n, [this](){ ShowGameActions(); }});
     } else {
-        RemoveAction(Button::X);
-        RemoveAction(Button::Y); // SyncModHint() puts Enable / Disable there
-        m_mod_hint = 0;
+        SetAction(Button::START, Action{m_tab == Tab::Mods ? "Mod Actions"_i18n : "Save Actions"_i18n, [this](){ ShowCurrentActions(); }});
     }
+
+    // left / right switch mods, so the list must not page with them.
+    m_list->SetPageJump(m_tab != Tab::Mods);
+    if (m_tab == Tab::Mods) {
+        SetAction(Button::LEFT, Action{"Disable"_i18n, [this](){
+            if (!m_header_focus) SwitchMods(RowTargets(), false);
+        }});
+        SetAction(Button::RIGHT, Action{"Enable"_i18n, [this](){
+            if (!m_header_focus) SwitchMods(RowTargets(), true);
+        }});
+    } else {
+        RemoveAction(Button::LEFT);
+        RemoveAction(Button::RIGHT);
+    }
+}
+
+auto DbiDetailsMenu::RowTargets() const -> std::vector<size_t> {
+    const auto rows = m_tab == Tab::Mods ? m_mods.size() : m_saves.size();
+    auto out = marks::Marked(rows, [this](size_t i) -> bool { return i < m_row_marks.size() && m_row_marks[i]; });
+    // the row under the cursor counts even when it takes no tick (an interrupted switch).
+    if (out.empty() && m_row_index >= 0 && static_cast<size_t>(m_row_index) < rows) {
+        out.push_back(m_row_index);
+    }
+    return out;
 }
 
 // the ticked rows, or just the one under the cursor when none is ticked.

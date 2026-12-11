@@ -2,6 +2,7 @@
 
 #include "fs.hpp"
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@ struct GameSaveRow {
     FsSaveDataExtraData extra{};
     Result extra_rc{0};
     bool has_extra{false};
+    bool missing{false}; // a user without a save yet: info holds only the game and the user
 };
 
 auto GetSaveSpaceLabel(u8 space_id) -> std::string;
@@ -24,7 +26,8 @@ void PromptCreateSaveSlot(
     u64 app_id,
     const std::string& game_name,
     const std::vector<GameSaveRow>& current_saves,
-    std::function<void()> on_refresh
+    std::function<void()> on_refresh,
+    std::optional<AccountUid> user = std::nullopt // nullopt: ask which user
 );
 
 void PromptIncreaseSaveSize(

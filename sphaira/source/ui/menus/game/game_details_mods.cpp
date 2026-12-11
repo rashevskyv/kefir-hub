@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <optional>
 
 namespace sphaira::ui::menu::game {
 namespace {
@@ -34,7 +35,23 @@ auto BlockedText() -> std::string {
 
 } // namespace
 
+auto DbiDetailsMenu::ModKey(size_t row) const -> std::string {
+    if (const auto* loader = LoaderModAt(row)) {
+        return loader->home + "/" + loader->name;
+    }
+    return (m_mods[row].loose ? "p:" : "m:") + m_mods[row].name;
+}
+
 void DbiDetailsMenu::LoadMods() {
+    // switching renames folders, so a reload may reorder the list: ticks are kept by mod.
+    std::vector<std::string> ticked;
+    if (m_tab == Tab::Mods) {
+        for (size_t i = 0; i < m_row_marks.size() && i < m_mods.size(); i++) {
+            if (m_row_marks[i]) {
+                ticked.push_back(ModKey(i));
+            }
+        }
+    }
     const auto app_id = CurrentEntry().app_id;
     m_mods_locked = mods::IsLocked(app_id);
     m_mods = mods::Load(app_id);
@@ -57,6 +74,10 @@ void DbiDetailsMenu::LoadMods() {
     }
 #endif
     if (m_tab == Tab::Mods) {
+        m_row_marks.assign(m_mods.size(), 0);
+        for (size_t i = 0; i < m_mods.size(); i++) {
+            m_row_marks[i] = CanMark(i) && std::ranges::find(ticked, ModKey(i)) != ticked.end();
+        }
         m_row_index = std::clamp<s64>(m_row_index, 0, std::max<s64>(CurrentCount(), 1) - 1);
     }
 }
@@ -95,35 +116,66 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
     draw(760, 17.f, secondary, on || off ? kind : "Interrupted. Press A."_i18n);
 }
 
-void DbiDetailsMenu::SetMod(mods::Mod mod, bool enable) {
+// switches every chosen mod that is not there yet, then reloads and says so once.
+void DbiDetailsMenu::SwitchMods(const std::vector<size_t>& rows, bool enable) {
+    struct Wanted {
+        mods::Mod mod;
+        std::optional<mods::LoaderMod> loader;
+    };
+    std::vector<Wanted> work; // copies: switching reloads the lists
+    std::vector<std::string> groups;
+    for (const auto row : rows) {
+        if (row >= m_mods.size()) {
+            continue; // the cheats row
+        }
+        const auto& mod = m_mods[row];
+        if (mod.state == mods::State::Blocked) {
+            App::Push<OptionBox>(BlockedText(), "OK"_i18n);
+            return;
+        }
+        const auto* loader = LoaderModAt(row);
+        // ponytail: every LayeredFS mod is one group; two that touch different titles (game and
+        // DLC) could be on together, switch those one by one.
+        groups.push_back(loader ? (mods::OneAtATime(loader->loader) ? loader->home : std::string{})
+            : std::string{mod.layered ? "LayeredFS" : ""});
+        if (mod.state != (enable ? mods::State::On : mods::State::Off)) {
+            work.push_back({mod, loader ? std::optional{*loader} : std::nullopt});
+        }
+    }
+    if (enable && mods::ExclusiveClash(groups)) {
+        App::Notify("Only one of these mods can be on at a time."_i18n);
+        return;
+    }
+    if (work.empty()) {
+        return;
+    }
+
+    Result failed{};
     std::vector<std::string> turned_off;
-    const auto rc = mod.loose ? mods::SetLoosePatchEnabled(mod.name, m_module_id, enable)
-        : mods::SetEnabled(CurrentEntry().app_id, mod.name, enable, &turned_off);
+    for (const auto& [mod, loader] : work) {
+        Result rc{};
+#ifdef __SWITCH2__
+        if (loader) {
+            rc = mods::SetLoaderMod(*loader, enable);
+        } else
+#endif
+        rc = mod.loose ? mods::SetLoosePatchEnabled(mod.name, m_module_id, enable)
+            : mods::SetEnabled(CurrentEntry().app_id, mod.name, enable, &turned_off);
+        if (R_FAILED(rc)) {
+            failed = rc;
+        }
+    }
     ProbeModsFolder(CurrentEntry()); // the badge turns grey when nothing is left on
     LoadMods();
-    if (R_FAILED(rc)) {
-        App::PushErrorBox(rc, rc == FsError_PathAlreadyExists ? BlockedText()
-            : rc == FsError_TargetLocked ? mods::LockedText() : "A file is in use. Close the game, then finish the action."_i18n);
+    if (R_FAILED(failed)) {
+        App::PushErrorBox(failed, failed == FsError_PathAlreadyExists ? BlockedText()
+            : failed == FsError_TargetLocked ? mods::LockedText() : "A file is in use. Close the game, then finish the action."_i18n);
         return;
     }
     for (const auto& other : turned_off) {
         App::Notify("Turned off: "_i18n + ModLabel(other));
     }
     App::Notify("Applies at the next start of the game"_i18n);
-}
-
-void DbiDetailsMenu::ToggleMod() {
-#ifdef __SWITCH2__
-    if (const auto* loader = LoaderModAt(m_row_index)) {
-        const auto mod = *loader; // the reload replaces the list
-        SwitchLoaderMod(mod, !mod.on, [this](){ LoadMods(); });
-        return;
-    }
-#endif
-    if (m_row_index < static_cast<s64>(m_mods.size())) {
-        const auto& mod = m_mods[m_row_index];
-        SetMod(mod, mod.state == mods::State::Off);
-    }
 }
 
 void DbiDetailsMenu::RenameMod(const std::string& name) {
@@ -143,27 +195,70 @@ void DbiDetailsMenu::RenameMod(const std::string& name) {
     LoadMods();
 }
 
-void DbiDetailsMenu::ConfirmDeleteMod(const std::string& name) {
-    App::Push<OptionBox>("Delete this mod?"_i18n + "\n" + ModLabel(name),
-        "Back"_i18n, "Delete"_i18n, 0, [this, name](auto op_index){
+void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
+    std::vector<std::string> names;          // the game's own mods
+    std::vector<mods::LoaderMod> of_loaders; // Switch 2
+    std::string list;
+    for (const auto row : rows) {
+        const auto* loader = LoaderModAt(row);
+        // a hand-made patch folder and "all of mods/" are never deleted from here.
+        if (loader ? loader->name == "." : m_mods[row].loose) {
+            continue;
+        }
+        if (loader) {
+            of_loaders.push_back(*loader);
+        } else {
+            names.push_back(m_mods[row].name);
+        }
+        list += (list.empty() ? "" : ", ") + ModLabel(m_mods[row].name);
+    }
+    if (list.empty()) {
+        return;
+    }
+    const auto question = names.size() + of_loaders.size() > 1 ? "Delete these mods?"_i18n : "Delete this mod?"_i18n;
+    App::Push<OptionBox>(question + "\n" + list,
+        "Back"_i18n, "Delete"_i18n, 0, [this, names, of_loaders, list](auto op_index){
             if (!op_index || !*op_index) {
                 return;
             }
             const auto app_id = CurrentEntry().app_id;
-            App::Push<ProgressBox>(0, "Deleting"_i18n, ModLabel(name), [app_id, name](auto) -> Result {
-                return mods::Delete(app_id, name);
+            App::Push<ProgressBox>(0, "Deleting"_i18n, list, [app_id, names, of_loaders](auto) -> Result {
+                for (const auto& name : names) {
+                    R_TRY(mods::Delete(app_id, name));
+                }
+#ifdef __SWITCH2__
+                for (const auto& mod : of_loaders) {
+                    R_TRY(mods::DeleteLoaderMod(mod));
+                }
+#endif
+                R_SUCCEED();
             }, [this](Result rc){
                 App::PushErrorBox(rc, "Delete failed!"_i18n);
                 auto& entry = CurrentEntry();
                 ProbeModsFolder(entry);
                 m_mods_size = entry.layeredfs ? ModsFolderSize(entry.app_id) : 0;
+                m_row_marks.clear();
                 LoadMods();
             });
         });
 }
 
+// A and +: the menu of the ticked mods, or of the row under the cursor.
 void DbiDetailsMenu::ShowModActions() {
-    if (m_row_index >= static_cast<s64>(m_mods.size())) {
+    const auto targets = RowTargets();
+    if (targets.size() > 1) {
+        auto options = std::make_unique<Sidebar>("Mod Actions"_i18n, Sidebar::Side::RIGHT);
+        ON_SCOPE_EXIT(App::Push(std::move(options)));
+        const auto count = " (" + std::to_string(targets.size()) + ")";
+        options->Add<SidebarEntryCallback>("Enable"_i18n + count, [this, targets](){ SwitchMods(targets, true); }, true)->SetIcon(ActionIcon::Toggle);
+        options->Add<SidebarEntryCallback>("Disable"_i18n + count, [this, targets](){ SwitchMods(targets, false); }, true)->SetIcon(ActionIcon::Toggle);
+        options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets](){ ConfirmDeleteModRows(targets); }, true)->SetIcon(ActionIcon::Delete);
+        options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true)->SetIcon(ActionIcon::Folder);
+        return;
+    }
+
+    const auto row = targets.empty() ? static_cast<size_t>(m_row_index) : targets.front();
+    if (row >= m_mods.size()) {
         if (!CHEAT_ROWS) {
             return; // an empty list
         }
@@ -177,13 +272,13 @@ void DbiDetailsMenu::ShowModActions() {
     }
 
 #ifdef __SWITCH2__
-    if (const auto* loader = LoaderModAt(m_row_index)) {
-        ShowLoaderModActions(*loader, [this](){ LoadMods(); });
+    if (const auto* loader = LoaderModAt(row)) {
+        ShowLoaderModActions({*loader}, [this](){ LoadMods(); });
         return;
     }
 #endif
 
-    const auto mod = m_mods[m_row_index];
+    const auto mod = m_mods[row];
     if (mod.state == mods::State::Blocked) {
         App::Push<OptionBox>(BlockedText(), "Back"_i18n, "Open mods folder"_i18n, 1, [this](auto op_index){
             if (op_index && *op_index) {
@@ -197,7 +292,7 @@ void DbiDetailsMenu::ShowModActions() {
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     const auto add_switch = [&](const std::string& label, bool enable) {
-        options->Add<SidebarEntryCallback>(label, [this, mod, enable](){ SetMod(mod, enable); }, true)->SetIcon(ActionIcon::Toggle);
+        options->Add<SidebarEntryCallback>(label, [this, row, enable](){ SwitchMods({row}, enable); }, true)->SetIcon(ActionIcon::Toggle);
     };
     if (mod.state == mods::State::Fix) {
         add_switch("Finish enabling"_i18n, true);
@@ -211,32 +306,10 @@ void DbiDetailsMenu::ShowModActions() {
     if (mod.state != mods::State::Fix) {
         options->Add<SidebarEntryCallback>("Rename"_i18n, [this, name = mod.name](){ RenameMod(name); }, true)->SetIcon(ActionIcon::Edit);
     }
-    options->Add<SidebarEntryCallback>("Delete"_i18n, [this, name = mod.name](){
-        ConfirmDeleteMod(name);
+    options->Add<SidebarEntryCallback>("Delete"_i18n, [this, row](){
+        ConfirmDeleteModRows({row});
     }, true)->SetIcon(ActionIcon::Delete);
     options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true)->SetIcon(ActionIcon::Folder);
-}
-
-// Y says what it will do to the row under the cursor. Synced from Update(), like the A
-// hint: an action must not replace itself while it runs.
-void DbiDetailsMenu::SyncModHint() {
-    if (m_tab != Tab::Mods) {
-        return;
-    }
-    u8 want = 0;
-    if (!m_header_focus && m_row_index < static_cast<s64>(m_mods.size())) {
-        const auto state = m_mods[m_row_index].state;
-        want = state == mods::State::Off ? 1 : state == mods::State::On ? 2 : 0;
-    }
-    if (want == m_mod_hint) {
-        return;
-    }
-    m_mod_hint = want;
-    if (want) {
-        SetAction(Button::Y, Action{want == 1 ? "Enable"_i18n : "Disable"_i18n, [this](){ ToggleMod(); }});
-    } else {
-        RemoveAction(Button::Y);
-    }
 }
 
 void DbiDetailsMenu::ShowTickets() {

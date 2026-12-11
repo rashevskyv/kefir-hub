@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.582 — Game card: tick mods and saves; right/left switches mods; + opens their menu
+- Mods tab: X ticks, Y inverts, right enables and left disables the ticked mods, + opens Mod Actions. Saves tab: X/Y tick users (users without a save are grey rows), + opens Save Actions: backup, restore one chosen backup to all ticked users, delete, create, increase size. The same on the Switch 2 NUP card.
+- host tests: quick pass, i18n contract pass; nro: built (Switch 1 and 2), not released; switch: pending (tick several mods and switch them; restore one backup to two users, one of them without a save; delete a save; NUP card, both tabs).
+
 ## v0.14.581 — Mods list: ON is bold green, OFF is plain grey
 - Game Details (both consoles) and the NUP game card.
 - host tests: quick pass; nro: built (Switch 1 and 2), released as 0.14.581; switch: pending. The user reports that the kaiHEN update (0.14.579) works on Switch 2.
