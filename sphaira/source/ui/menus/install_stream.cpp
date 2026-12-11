@@ -221,9 +221,10 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
         // a plain tar (not .kefir-sd.tar) is a mod: it only writes into the mod folders. The refused
         // files are in the log and a notice; the Delete question of the inbox is not asked for a stream.
         u32 refused{};
-        const auto rc = sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN,
-                                           sd_bundle::PolicyFor(path::ExtractBasename(source->GetPath().s)), &refused);
-        if (refused) {
+        const auto policy = sd_bundle::PolicyFor(path::ExtractBasename(source->GetPath().s));
+        const auto rc = sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN, policy, &refused);
+        // a bundle refuses other things (Nintendo, emuMMC, bootloader): this text is for plain archives
+        if (refused && policy == sd_bundle::Policy::Plain) {
             evman::push(evman::FunctionalEventData{[refused]() {
                 App::Notify("Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):"_i18n + " " + std::to_string(refused));
             }}, false);

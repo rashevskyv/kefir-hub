@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.596 — second review round
+- The Kefir update swaps /kefir with safe_swap (kefir.khub_old comes back at the next start after a cut); Stop is shielded before the check; Swap restores a lone .khub_old first.
+- KeepUserHekateIni skips the final Kefir file and treats autoboot_list=1 as an update entry only while !kefir_updater.ini is on the card. A bundle stream no longer shows the plain-archive notice.
+- host tests: `--quick` pass · changed sources syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.595 — review fixes for the plain archives and the Kefir update
 - A plain archive (not .kefir-sd) can no longer use `.kefir/` rules or inner archives to write outside switch/, atmosphere/contents and atmosphere/exefs_patches. Saves that stay are no longer counted as refused files; a streamed plain tar now shows a notice with the refused count.
 - KeepUserHekateIni always saves the newest user hekate_ipl.ini (not an update entry: it has autoboot_list=1). update.te and install.bat keep only its [config] block; Kefir boot entries win.

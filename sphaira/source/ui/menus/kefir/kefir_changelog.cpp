@@ -106,21 +106,25 @@ auto MergeDirectory(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src
 
 // The update boot entry (/kefir/bootloader/hekate_ipl.ini) replaces the user's hekate_ipl.ini.
 // update.te keeps the [config] block of the user's file (Kefir's boot entries win), so the file is
-// saved first. The newest user file wins over an older save. The boot entry is never saved: not this
-// package's, and not an older one (it has autoboot_list=1, which starts the updater).
+// saved first. The newest user file wins over an older save. Never saved: the boot entry of this
+// package, the final Kefir file (an earlier try put it there), and an older boot entry (it has
+// autoboot_list=1 and the !kefir_updater.ini entry is still on the card; autoboot_list=1 alone is a
+// normal hekate setting).
 void KeepUserHekateIni(fs::FsNativeSd& fs) {
     constexpr const char* KEEP = "/config/kefir/keep/hekate_ipl.ini";
 
-    std::vector<u8> user, boot;
+    std::vector<u8> user, boot, final_file;
     if (R_FAILED(fs.read_entire_file("/bootloader/hekate_ipl.ini", user))) {
         return;
     }
     fs.read_entire_file("/kefir/bootloader/hekate_ipl.ini", boot);
-    if (user == boot) {
+    fs.read_entire_file("/kefir/bootloader/hekate_ipl_.ini", final_file);
+    if (user == boot || user == final_file) {
         return;
     }
     const std::string text{user.begin(), user.end()};
-    if (text.starts_with("autoboot_list=1") || text.find("\nautoboot_list=1") != std::string::npos) {
+    const bool list_autoboot = text.starts_with("autoboot_list=1") || text.find("\nautoboot_list=1") != std::string::npos;
+    if (list_autoboot && fs.FileExists("/bootloader/ini/!kefir_updater.ini")) {
         return;
     }
 
@@ -211,21 +215,20 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
 
     // From here the steps are short and a half-done update is worse than a finished one: a confirmed
     // Stop waits for the end. Before this point Stop still leaves the card as it was.
-    R_TRY(pbox->ShouldExitResult());
     pbox->SetCancelDeferred(true);
     ON_SCOPE_EXIT(pbox->SetCancelDeferred(false));
+    R_TRY(pbox->ShouldExitResult()); // a Stop confirmed before the shield went up
 
-    if (fs.DirExists(KEFIR_PATH)) {
-        R_TRY(fs.DeleteDirectoryRecursively(KEFIR_PATH));
-    }
-    R_TRY(fs.RenameDirectory(KEFIR_STAGING, KEFIR_PATH));
+    // the old /kefir goes aside (kefir.khub_old) until the new one is in place; the Hub restores it at
+    // its next start if a cut comes in between
+    R_UNLESS(safe_swap::Swap(KEFIR_PATH, KEFIR_STAGING.s, [&fs](const std::string& p) { fs.DeleteDirectoryRecursively(fs::FsPath{p}); }), fsdevGetLastResult());
     R_TRY(fs.Commit());
 
     KeepUserHekateIni(fs);
 
     // Every file is copied next to its target and swapped in (SafeCopy). The files that start the update
     // at the next boot (hekate_ipl.ini, the !kefir_updater.ini entry) go last: a cut before them
-    // leaves the card booting the old Kefir, and a retry is safe.
+    // leaves the card booting normally (some bootloader files may already be new), and a retry is safe.
     if (fs.FileExists("/kefir/payload.bin")) {
         R_TRY(SafeCopy(pbox, fs, "/kefir/payload.bin", "/payload.bin"));
     }

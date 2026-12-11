@@ -30,7 +30,12 @@ auto EndsWith(const std::string& s, const char* suffix) -> bool {
 auto Swap(const std::string& dest, const std::string& next, const Discard& discard) -> bool {
     const auto old = dest + OLD_SUFFIX;
     if (Exists(old)) {
-        discard(old); // left by an earlier cut
+        // left by an earlier cut: when dest is gone it is the only original, so it goes back first
+        if (!Exists(dest)) {
+            std::rename(old.c_str(), dest.c_str());
+        } else {
+            discard(old);
+        }
     }
 
     const bool had = Exists(dest);

@@ -59,6 +59,11 @@ int main() {
     assert(Swap(sd + "/d", sd + "/d_new", Rm));
     assert(Exists(sd + "/d/y.txt") && !Exists(sd + "/d/x.txt") && !Exists(sd + "/d" + OLD_SUFFIX));
 
+    // a stale .khub_old with dest gone is the only original: it goes back, then the swap goes on
+    Put(sd + "/orig.bin" + OLD_SUFFIX, "original");
+    assert(!Swap(sd + "/orig.bin", sd + "/nothing2" + NEW_SUFFIX, Rm)); // no new file: the original is back
+    assert(Read(sd + "/orig.bin") == "original" && !Exists(sd + "/orig.bin" + OLD_SUFFIX));
+
     // the new file is missing: the old one stays, the call fails
     Put(sd + "/keep.bin", "keep");
     assert(!Swap(sd + "/keep.bin", sd + "/nothing" + NEW_SUFFIX, Rm));
