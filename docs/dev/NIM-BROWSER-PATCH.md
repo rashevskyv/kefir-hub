@@ -1,0 +1,36 @@
+# nim browser patch (web applet check)
+
+Before the web applet opens, system module `nim` (program id `0100000000000025`) runs `nn.nim.SafeSystemVersionTask`.
+It sends `GET https://bvc-hac-lp1.cdn.nintendo.net/<major>-<minor>-<micro>`:
+
+| Answer | Result |
+|--------|--------|
+| 404 | the browser opens |
+| 200 | "update the system" |
+| no answer (DNS goes to 127.0.0.1 on emuMMC) | 2137-0510, "This function is unavailable" |
+
+The Nextendo server used to answer 404. It is gone, so the browser failed on emuMMC.
+
+## The patch
+
+An IPS patch for `nim`: the first two instructions of the task become `mov w0, wzr; ret`. The check always succeeds,
+with no network, no hosts line and no `ssl` patch. File name = build id of the `nim` NSO,
+folder `atmosphere/exefs_patches/nim_browser_check/<BUILD ID>.ips` (21 bytes).
+
+`tools/nim/browser_patch.py` finds the task by code, not by offset:
+the URL builder is the only function that writes `https://` and `bvc-hac-` with immediates;
+its only caller is the task; the task must also hold the 2137-0510 result (`0x3FC89`).
+If one of these does not match, it raises instead of guessing.
+Verified by hand on 23.0.1 and 23.6.0: task at `0x1411a0` in the NSO image (IPS offset `0x1412a0`).
+
+## New firmware
+
+```
+python tools/nim/make_browser_patch.py --keys <prod.keys> --out <folder> 23.7.0
+```
+
+It downloads the small cnmt NCAs and the `nim` NCA from `kefircfw/nx-firmware`, decrypts them with your own
+`prod.keys` (the keys of that firmware generation are needed), and writes `<build id>.ips`.
+Delete `<folder>/.cache` afterwards. Keys are only read.
+
+Test: `tests/test_nim_browser_patch_contract.py` (synthetic image, no firmware).

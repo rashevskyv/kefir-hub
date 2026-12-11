@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — tool: nim patch that lets the system browser open without a server
+- `tools/nim/make_browser_patch.py` builds an IPS patch for the `nim` module (task `SafeSystemVersionTask` returns success at once), found by code for every firmware 17.0.0–23.6.0 (11 builds); files are in the Kefir package, `atmosphere/exefs_patches/nim_browser_check/`. Notes: `docs/dev/NIM-BROWSER-PATCH.md`.
+- host tests: contract test pass · nro: not built · switch: pending (restart the console on emuMMC, open the browser)
+
 ## v0.14.590 — a mod merge that did not end is not started again by itself
 - A merge that was cancelled, failed, or ended Kefir Hub (out of memory) left the state "agreed, out of date", so the next visit to the Mods tab started the same merge at once. Now `merge::Refresh` reports the leftover work folder (`Status::stopped`) and the Hub waits: the row "Merged files of mods" shows `[FIX]` until A → Enable or Disable. Docs: two console shot markers for the question and the row.
 - From the third review: a refused switch or Disable (the game holds a merged file) changes nothing now, the manifest included (before, the state went to "out of date" and a merge started by itself); `Run` sets its marks before it looks through the mods, so a cancel there keeps the answer and counts as stopped; a Hub folder whose manifest cannot be written is removed instead of looking like a user's mod; the stopped mark stays until the user acts. These last fixes had no review after them.
