@@ -4676,5 +4676,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Mods ir izslēgts. Ieslēdziet to spēles cilnē Modi.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Lai pievienotu modu, atveriet Faili, atlasiet tā arhīvu vai mapi, nospiediet + un izvēlieties Instalēt kā modu.",
   "Mods that are off are deleted too. Cheats are kept.": "Izslēgtās modifikācijas arī tiek dzēstas. Čīti tiek saglabāti.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Spēļu ielādētājs izmanto šīs spēles modifikāciju mapi. Atveriet ielādētāju, lai tas atliktu failus atpakaļ."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Spēļu ielādētājs izmanto šīs spēles modifikāciju mapi. Atveriet ielādētāju, lai tas atliktu failus atpakaļ.",
+  "Reload": "Pārlādēt",
+  "kaiHEN: installed game": "kaiHEN: instalēta spēle",
+  "Reload kaiHEN": "Pārlādēt kaiHEN",
+  "Downloading new firmware files": "Lejupielādē jaunus programmaparatūras failus",
+  "Where to install the mod?": "Kur instalēt modifikāciju?",
+  "Copying firmware files the console already has": "Tiek kopēti programmaparatūras faili, kas konsolē jau ir",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN netika pārlādēts. Hub tagad aizveras. Restartējiet konsoli.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN ir pārlādēts. Hub tagad aizvērsies. Atveriet to vēlreiz no HOME izvēlnes.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN ir atjaunināts. Pārlādēt to tagad bez konsoles pārstartēšanas? Pēc tam Hub aizvērsies.",
+  "Reloading kaiHEN": "Pārlādē kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN netika pārlādēts. Lai izmantotu jauno versiju, restartējiet konsoli.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Palaist kaiHEN no microSD kartes bez konsoles pārstartēšanas. Pēc tam Hub aizvērsies.",
+  "Mods are off until you restart the console.": "Modifikācijas ir izslēgtas, līdz pārstartējat konsoli."
 }

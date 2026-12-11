@@ -15,6 +15,13 @@ Update Kefir, install system firmware (update or downgrade), and keep Kefir Hub 
 -->
 
 <!-- draft
+- since v0.14.579, Switch 2: kaiHEN can be reloaded without a console restart. It needs a kaiHEN release with hot reload both running and on the card (merged into kaiHEN on 2026-12-07, after release 20261201.1); the first installation of such a release still needs one console restart
+- after an update the Hub asks to reload now: [[Reload]] or [[Later]]; with an older kaiHEN it asks for a console restart, as before
+- kaiHEN tab: **+** → [[Reload kaiHEN]] (only shown when it can work), for example after you copied kaiHEN to the card from a PC; plugins restart too
+- after the reload the Hub closes to the HOME Menu; open it again as usual
+-->
+
+<!-- draft
 - the [[Homebrew]] tab has a Kefir Updater tile with its own icon and the line [[Run to update Kefir]], for users of the old Kefir Updater
 - **A** on that tile shows the way here: the **R** button in the footer is framed and pressed, the page slides to [[Tools]], the [[Updater]] tile pulses, then this Updater opens; **A** or **B** skips the animation
 - after that the Kefir Updater tile is gone from the list for good; [[Options]] (**+**) on the tile → [[Remove]] removes it without the animation

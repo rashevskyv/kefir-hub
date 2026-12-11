@@ -4733,5 +4733,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "模组已关闭。请在游戏的“模组”选项卡中开启。",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "要添加模组，请打开“文件”，选择其压缩包或文件夹，按 + 并选择“作为模组安装”。",
   "Mods that are off are deleted too. Cheats are kept.": "关闭的模组也会一并删除。作弊码会保留。",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "游戏加载器正在使用此游戏的 mods 文件夹。请打开加载器以将文件放回原处。"
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "游戏加载器正在使用此游戏的 mods 文件夹。请打开加载器以将文件放回原处。",
+  "Reload": "重新加载",
+  "kaiHEN: installed game": "kaiHEN：已安装游戏",
+  "Reload kaiHEN": "重新加载 kaiHEN",
+  "Downloading new firmware files": "正在下载新固件文件",
+  "Where to install the mod?": "将模组安装到何处？",
+  "Copying firmware files the console already has": "正在复制主机已有的固件文件",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN 未重新加载。Hub 即将关闭。请重启主机。",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN 已重新加载。Hub 即将关闭，请从 HOME 菜单重新打开。",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN 已更新。是否在不重启主机的情况下立即重新加载？随后 Hub 将关闭。",
+  "Reloading kaiHEN": "正在重新加载 kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN 未重新加载。请重启主机以使用新版本。",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "无需重启主机即可启动 microSD 卡上的 kaiHEN。随后 Hub 将关闭。",
+  "Mods are off until you restart the console.": "在重新启动主机前，Mod 处于关闭状态。"
 }

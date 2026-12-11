@@ -4676,5 +4676,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Modifikatsioon on välja lülitatud. Lülita see sisse mängu vahekaardil Modifikatsioonid.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Modi lisamiseks ava Failid, vali selle arhiiv või kaust, vajuta + ja vali Paigalda modina.",
   "Mods that are off are deleted too. Cheats are kept.": "Väljas modifikatsioonid kustutatakse samuti. Koodid jäävad alles.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Mängulaadur kasutab selle mängu modifikatsioonide kausta. Ava laadur, et see paneks failid tagasi."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Mängulaadur kasutab selle mängu modifikatsioonide kausta. Ava laadur, et see paneks failid tagasi.",
+  "Reload": "Laadi uuesti",
+  "kaiHEN: installed game": "kaiHEN: paigaldatud mäng",
+  "Reload kaiHEN": "Laadi kaiHEN uuesti",
+  "Downloading new firmware files": "Uute püsivarafailide allalaadimine",
+  "Where to install the mod?": "Kuhu modifikatsioon paigaldada?",
+  "Copying firmware files the console already has": "Konsoolil juba olemasolevate püsivarafailide kopeerimine",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN ei laadinud uuesti. Hub suletakse nüüd. Taaskäivita konsool.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN on uuesti laaditud. Hub sulgub nüüd. Ava see uuesti HOME-menüüst.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN on uuendatud. Laadida see nüüd konsooli taaskäivitamata uuesti? Pärast seda suletakse Hub.",
+  "Reloading kaiHEN": "kaiHENi uuesti laadimine",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN ei laadinud uuesti. Uue versiooni kasutamiseks taaskäivita konsool.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Käivita kaiHEN microSD-kaardilt ilma konsooli taaskäivitamata. Seejärel suletakse Hub.",
+  "Mods are off until you restart the console.": "Modifikatsioonid on väljas, kuni taaskäivitad konsooli."
 }

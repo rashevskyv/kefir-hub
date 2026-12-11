@@ -4676,5 +4676,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Mod kapalı. Oyunun Modlar sekmesinden açın.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Mod eklemek için Dosyalar'ı açın, arşivini veya klasörünü seçin, + tuşuna basın ve Mod olarak kur'u seçin.",
   "Mods that are off are deleted too. Cheats are kept.": "Kapalı modlar da silinir. Hileler korunur.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Bir oyun yükleyici bu oyunun mod klasörünü kullanıyor. Dosyaları geri koyması için yükleyiciyi açın."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Bir oyun yükleyici bu oyunun mod klasörünü kullanıyor. Dosyaları geri koyması için yükleyiciyi açın.",
+  "Reload": "Yeniden yükle",
+  "kaiHEN: installed game": "kaiHEN: yüklü oyun",
+  "Reload kaiHEN": "kaiHEN'i yeniden yükle",
+  "Downloading new firmware files": "Yeni firmware dosyaları indiriliyor",
+  "Where to install the mod?": "Mod nereye kurulsun?",
+  "Copying firmware files the console already has": "Konsolda zaten bulunan firmware dosyaları kopyalanıyor",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN yeniden yüklenmedi. Hub şimdi kapanıyor. Konsolu yeniden başlatın.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN yeniden yüklendi. Hub şimdi kapanıyor. HOME Menüsünden tekrar açın.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN güncellendi. Konsolu yeniden başlatmadan şimdi yeniden yüklensin mi? Ardından Hub kapanır.",
+  "Reloading kaiHEN": "kaiHEN yeniden yükleniyor",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN yeniden yüklenmedi. Yeni sürümü kullanmak için konsolu yeniden başlatın.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Konsolu yeniden başlatmadan microSD karttaki kaiHEN'i başlatın. Ardından Hub kapanır.",
+  "Mods are off until you restart the console.": "Konsolu yeniden başlatana kadar modlar kapalı kalır."
 }

@@ -4681,5 +4681,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "MODが無効です。ゲームの「MOD」タブで有効にしてください。",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "MODを追加するには「ファイル」を開き、アーカイブまたはフォルダを選択して＋を押し、「MODとしてインストール」を選びます。",
   "Mods that are off are deleted too. Cheats are kept.": "オフのModも削除されます。チートは保持されます。",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "ゲームローダーがこのゲームのmodsフォルダーを使用しています。ファイルを戻すためにローダーを開いてください。"
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "ゲームローダーがこのゲームのmodsフォルダーを使用しています。ファイルを戻すためにローダーを開いてください。",
+  "Reload": "再読み込み",
+  "kaiHEN: installed game": "kaiHEN：インストール済みゲーム",
+  "Reload kaiHEN": "kaiHENを再読み込み",
+  "Downloading new firmware files": "新しいファームウェアファイルをダウンロード中",
+  "Where to install the mod?": "MODのインストール先を選択",
+  "Copying firmware files the console already has": "本体にすでにあるファームウェアファイルをコピー中",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHENは再読み込みされませんでした。Hubを終了します。本体を再起動してください。",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHENを再読み込みしました。Hubを終了します。HOMEメニューから再度開いてください。",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHENが更新されました。本体を再起動せずに今すぐ再読み込みしますか？その後Hubは終了します。",
+  "Reloading kaiHEN": "kaiHEN を再読み込み中",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHENが再読み込みされませんでした。新しいバージョンを使うには本体を再起動してください。",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "本体を再起動せずにmicroSDカードのkaiHENを起動します。その後、Hubは終了します。",
+  "Mods are off until you restart the console.": "本体を再起動するまでModは無効のままです。"
 }

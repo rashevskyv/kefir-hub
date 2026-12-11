@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.579 — Switch 2: reload kaiHEN without a console restart
+- After a kaiHEN update the Hub offers Reload (also Updater → + → Reload kaiHEN), when the running kaiHEN and the one on the card have hot reload (kaihen PR #65, not in a release yet; newest is 20261201.1). The Hub closes to HOME afterwards. Release tags like `1.0.0` now count as newer than the dated ones.
+- host tests: quick pass; nro: built (Switch 2, on a tree that also held another session's uncommitted mod-loader edits; Switch 1 not built); switch: pending (needs a kaiHEN with hot reload: reload after an update, + → Reload kaiHEN, Hub closes to HOME, mods and plugins work after it).
+
 ## v0.14.578 — Mods tab on Switch 2 (kaiHEN); grey LayeredFS badge when every mod is off
 - Switch 2 gets the Mods tab and "Install as mod" for `/kaihen/contents/<id>`. A folder that a game loader is using is never listed or changed, also not by "Delete mods" or from the PC (MTP). Forcing a game language is off there (kaiHEN reads no config.ini). The badge is grey when no mod is on.
 - host tests: quick pass; nro: built (Switch 1 and 2); switch: pending (turn a kaiHEN mod off and on, start the game; grey badge).

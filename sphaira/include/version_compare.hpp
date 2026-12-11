@@ -86,6 +86,15 @@ inline auto IsNewer(const std::string& current, const std::string& candidate) ->
     return IsLower(current, candidate);
 }
 
+// IsNewer for release tags that were dates ("20261201.1", kaiHEN) and go on as "1.0.0": every date is older.
+inline auto IsNewerRelease(const std::string& current, const std::string& candidate) -> bool {
+    const auto key = [](const std::string& v) {
+        const auto parts = Parse(v);
+        return !parts.empty() && parts.front() >= 20000000 ? "0." + v : v;
+    };
+    return IsNewer(key(current), key(candidate));
+}
+
 inline auto IsEqual(const std::string& a, const std::string& b) -> bool {
     return !IsLower(a, b) && !IsLower(b, a);
 }

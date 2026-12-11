@@ -4682,5 +4682,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Der Mod ist deaktiviert. Aktiviere ihn im Mods-Tab des Spiels.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Um einen Mod hinzuzufügen, öffne Dateien, wähle sein Archiv oder seinen Ordner, drücke + und wähle Als Mod installieren.",
   "Mods that are off are deleted too. Cheats are kept.": "Deaktivierte Mods werden ebenfalls gelöscht. Cheats bleiben erhalten.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Ein Game-Loader verwendet den Mod-Ordner dieses Spiels. Öffne den Loader, damit er die Dateien zurücklegt."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Ein Game-Loader verwendet den Mod-Ordner dieses Spiels. Öffne den Loader, damit er die Dateien zurücklegt.",
+  "Reload": "Neu laden",
+  "kaiHEN: installed game": "kaiHEN: Installiertes Spiel",
+  "Reload kaiHEN": "kaiHEN neu laden",
+  "Downloading new firmware files": "Lade neue Firmware-Dateien herunter",
+  "Where to install the mod?": "Wohin soll der Mod installiert werden?",
+  "Copying firmware files the console already has": "Kopieren von Firmware-Dateien, die die Konsole bereits hat",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN wurde nicht neu geladen. Der Hub wird jetzt geschlossen. Starte die Konsole neu.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN wurde neu geladen. Der Hub wird jetzt geschlossen. Öffne ihn erneut über das HOME-Menü.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN wurde aktualisiert. Jetzt ohne Konsolenneustart neu laden? Danach schließt sich der Hub.",
+  "Reloading kaiHEN": "kaiHEN wird neu geladen",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN wurde nicht neu geladen. Starte die Konsole neu, um die neue Version zu nutzen.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "kaiHEN auf der microSD-Karte ohne Neustart der Konsole starten. Der Hub schließt sich danach.",
+  "Mods are off until you restart the console.": "Mods bleiben bis zum Neustart der Konsole deaktiviert."
 }

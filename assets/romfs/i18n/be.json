@@ -4676,5 +4676,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Мод адключаны. Уключыце яго ва ўкладцы «Моды» гульні.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Каб дадаць мод, адкрыйце «Файлы», выберыце яго архіў або папку, націсніце + і абярыце «Усталяваць як мод».",
   "Mods that are off are deleted too. Cheats are kept.": "Выключаныя моды таксама выдаляюцца. Чыты захоўваюцца.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Загрузчык гульні выкарыстоўвае папку модаў гэтай гульні. Адкрыйце загрузчык, каб ён вярнуў файлы на месца."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Загрузчык гульні выкарыстоўвае папку модаў гэтай гульні. Адкрыйце загрузчык, каб ён вярнуў файлы на месца.",
+  "Reload": "Перазагрузіць",
+  "kaiHEN: installed game": "kaiHEN: усталяваная гульня",
+  "Reload kaiHEN": "Перазагрузіць kaiHEN",
+  "Downloading new firmware files": "Спампоўванне новых файлаў прашыўкі",
+  "Where to install the mod?": "Куды ўсталяваць мод?",
+  "Copying firmware files the console already has": "Капіраванне файлаў прашыўкі, якія ўжо ёсць у кансолі",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN не перазагрузіўся. Хаб зараз закрываецца. Перазапусціце кансоль.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN перазагружаны. Hub зараз закрыецца. Адкрыйце яго зноў з меню HOME.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN абноўлены. Перазагрузіць яго зараз без перазапуску кансолі? Пасля гэтага Hub зачыніцца.",
+  "Reloading kaiHEN": "Перазагрузка kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN не перазагрузіўся. Каб выкарыстоўваць новую версію, перазапусціце кансоль.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Запусціць kaiHEN на карце microSD без перазапуску кансолі. Пасля гэтага Hub зачыніцца.",
+  "Mods are off until you restart the console.": "Моды выключацца пасля перазапуску кансолі."
 }

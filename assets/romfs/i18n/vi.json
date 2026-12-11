@@ -4681,5 +4681,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Mod đang tắt. Hãy bật nó trong tab Mod của trò chơi.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Để thêm mod, hãy mở Tệp, chọn tệp lưu trữ hoặc thư mục của mod, nhấn + và chọn Cài đặt làm mod.",
   "Mods that are off are deleted too. Cheats are kept.": "Mod đang tắt cũng bị xóa. Cheat được giữ lại.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Trình tải game đang dùng thư mục mod của game này. Hãy mở trình tải để đưa các tệp trở lại."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Trình tải game đang dùng thư mục mod của game này. Hãy mở trình tải để đưa các tệp trở lại.",
+  "Reload": "Tải lại",
+  "kaiHEN: installed game": "kaiHEN: trò chơi đã cài đặt",
+  "Reload kaiHEN": "Tải lại kaiHEN",
+  "Downloading new firmware files": "Đang tải tệp firmware mới",
+  "Where to install the mod?": "Cài đặt mod ở đâu?",
+  "Copying firmware files the console already has": "Đang sao chép tệp firmware mà máy đã có",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN không tải lại. Hub sẽ đóng ngay bây giờ. Hãy khởi động lại máy.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN đã được tải lại. Hub sẽ đóng ngay bây giờ. Hãy mở lại từ Menu HOME.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN đã được cập nhật. Tải lại ngay bây giờ mà không cần khởi động lại máy? Sau đó Hub sẽ đóng.",
+  "Reloading kaiHEN": "Đang tải lại kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN chưa tải lại. Hãy khởi động lại máy để dùng phiên bản mới.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Khởi chạy kaiHEN trên thẻ microSD mà không cần khởi động lại máy. Hub sẽ đóng sau đó.",
+  "Mods are off until you restart the console.": "Mod sẽ tắt cho đến khi bạn khởi động lại máy."
 }

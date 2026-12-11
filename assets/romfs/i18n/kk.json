@@ -4695,5 +4695,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Mod öşiruli. Ony oyynnyñ Modtar qoyyndysynda qosyñyz.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Mod qosū üşın Fayldar bölıgın aşyp, onyñ arhıvın nemese qaltasyn tañdañyz, + basyñyz jäne Mod retınde ornatū tarmağın tañdañyz.",
   "Mods that are off are deleted too. Cheats are kept.": "Öşırūlı modtar da öşırıledı. Çitter saqtalady.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Oıyn júktegishi bul oıynyñ modtar qaltasyn paıdalanyp tur. Faıldardy qaıtaryp qoıý üşin júktegişti aşyñyz."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Oıyn júktegishi bul oıynyñ modtar qaltasyn paıdalanyp tur. Faıldardy qaıtaryp qoıý üşin júktegişti aşyñyz.",
+  "Reload": "Qaıta júkteý",
+  "kaiHEN: installed game": "kaiHEN: ornatylğan oıyn",
+  "Reload kaiHEN": "kaiHEN-dı qaıta júkteý",
+  "Downloading new firmware files": "Jaña firmware faildary jükteude",
+  "Where to install the mod?": "Modty qaida ornatu kerek?",
+  "Copying firmware files the console already has": "Konsolda bar myqty firmware faildaryn köşırw",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN qaıta jüktelmedi. Hub qazir jabylady. Konsoldy qaıta iske qosyńyz.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN qaıta júkteldi. Hub qazir jabylady. Ony HOME mázirinen qaıta ashyńyz.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN jañartyldy. Konsoldy qaıta jūmysqa qospaı qazir qaıta jüktesiz be? Sodan keıin Hub jabylady.",
+  "Reloading kaiHEN": "kaiHEN qaıta júktelýde",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN qaıta júktelmedi. Jańa nusqany paıdalaný úshin konsoldy qaıta iske qosyńyz.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Konsoldy qaıta jüktemeı microSD kartasyndağy kaiHEN-di iske qosyńyz. Sodan keıin Hub jabylady.",
+  "Mods are off until you restart the console.": "Konsoldy qaıta qostanǵanşa modtar öşirilgen küıde qalady."
 }

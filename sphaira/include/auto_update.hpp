@@ -98,13 +98,13 @@ inline auto ReleaseNotesBetween(std::span<const ReleaseNote> releases, const std
     const bool known = !version::Parse(installed).empty();
     std::vector<const ReleaseNote*> picked;
     for (const auto& r : releases) {
-        const bool after_installed = known ? version::IsNewer(installed, r.tag) : version::IsEqual(r.tag, target);
-        if (after_installed && !version::IsNewer(target, r.tag)) {
+        const bool after_installed = known ? version::IsNewerRelease(installed, r.tag) : version::IsEqual(r.tag, target);
+        if (after_installed && !version::IsNewerRelease(target, r.tag)) {
             picked.push_back(&r);
         }
     }
     std::stable_sort(picked.begin(), picked.end(), [](const ReleaseNote* a, const ReleaseNote* b) {
-        return version::IsNewer(b->tag, a->tag);
+        return version::IsNewerRelease(b->tag, a->tag);
     });
 
     std::string out;

@@ -4676,5 +4676,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Mod mati. Aktifkan di tab Mod game.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Untuk menambahkan mod, buka File, pilih arsip atau foldernya, tekan + lalu pilih Pasang sebagai mod.",
   "Mods that are off are deleted too. Cheats are kept.": "Mod yang mati juga dihapus. Cheat tetap disimpan.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Game loader sedang menggunakan folder mod game ini. Buka loader agar file dikembalikan."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Game loader sedang menggunakan folder mod game ini. Buka loader agar file dikembalikan.",
+  "Reload": "Muat ulang",
+  "kaiHEN: installed game": "kaiHEN: game terpasang",
+  "Reload kaiHEN": "Muat ulang kaiHEN",
+  "Downloading new firmware files": "Mengunduh file firmware baru",
+  "Where to install the mod?": "Di mana memasang mod?",
+  "Copying firmware files the console already has": "Menyalin file firmware yang sudah dimiliki konsol",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN tidak dimuat ulang. Hub ditutup sekarang. Mulai ulang konsol.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN dimuat ulang. Hub akan ditutup sekarang. Buka kembali dari Menu HOME.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN telah diperbarui. Muat ulang sekarang tanpa me重启 konsol? Hub akan ditutup setelahnya.",
+  "Reloading kaiHEN": "Memuat ulang kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN tidak dimuat ulang. Mulai ulang konsol untuk menggunakan versi baru.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Jalankan kaiHEN di kartu microSD tanpa memulai ulang konsol. Hub akan tertutup setelahnya.",
+  "Mods are off until you restart the console.": "Mod nonaktif sampai Anda memulai ulang konsol."
 }

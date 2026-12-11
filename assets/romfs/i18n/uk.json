@@ -3603,7 +3603,8 @@
   "The cycle is measured again from now": "Цикл міряється знову від зараз",
   "Next: unplug the charger and the Hub starts the drain, or press A for the menu. Done: ": "Далі: від'єднайте зарядку, і Hub почне розряд, або натисніть A для меню. Виконано: ",
   "Checking the firmware store": "Перевірка сховища прошивок",
-  "Copying from the console": "Копіювання з консолі",
+  "Copying firmware files the console already has": "Копіювання файлів прошивки, які вже є в консолі",
+  "Downloading new firmware files": "Завантаження нових файлів прошивки",
   "Only the files your console does not have yet are downloaded; the firmware is prepared in /firmware.": "Завантажуються лише файли, яких у консолі ще немає; прошивка готується в /firmware.",
   "INSTALLED": "ВСТАНОВЛЕНА",
   "Align the charge to the voltage": "Вирівняти заряд за напругою",
@@ -4603,5 +4604,16 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Мод вимкнено. Увімкніть його у вкладці «Моди» гри.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Щоб додати мод, відкрийте «Файли», виберіть його архів або теку, натисніть + і виберіть «Встановити як мод».",
   "Mods that are off are deleted too. Cheats are kept.": "Вимкнені моди також видаляються. Чіти зберігаються.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Завантажувач гри використовує теку модів цієї гри. Відкрийте завантажувач, щоб він повернув файли на місце."
+  "kaiHEN: installed game": "kaiHEN: встановлена гра",
+  "Where to install the mod?": "Куди встановити мод?",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Завантажувач гри використовує теку модів цієї гри. Відкрийте завантажувач, щоб він повернув файли на місце.",
+  "Reload": "Перезавантажити",
+  "Reload kaiHEN": "Перезавантажити kaiHEN",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN не перезавантажився. Hub зараз закриється. Перезапустіть консоль.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN перезавантажено. Hub зараз закриється. Відкрийте його знову з меню HOME.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN оновлено. Перезавантажити його зараз без перезапуску консолі? Після цього Hub закриється.",
+  "Reloading kaiHEN": "Перезавантаження kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN не перезавантажився. Перезапустіть консоль, щоб скористатися новою версією.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Запустити kaiHEN на картці microSD без перезапуску консолі. Після цього Hub закриється.",
+  "Mods are off until you restart the console.": "Моди вимкнені, доки ви не перезапустите консоль."
 }

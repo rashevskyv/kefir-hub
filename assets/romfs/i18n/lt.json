@@ -4676,5 +4676,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Modifikacija išjungta. Įjunkite ją žaidimo skirtuke „Modifikacijos“.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Norėdami pridėti modifikaciją, atidarykite Failus, pasirinkite jos archyvą arba aplanką, paspauskite + ir pasirinkite Įdiegti kaip modifikaciją.",
   "Mods that are off are deleted too. Cheats are kept.": "Išjungti modifikacijos taip pat šalinami. Čytai išsaugomi.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Žaidimų įkėlėjas naudoja šio žaidimo modifikacijų aplanką. Atidarykite įkėlėją, kad grąžintų failus."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Žaidimų įkėlėjas naudoja šio žaidimo modifikacijų aplanką. Atidarykite įkėlėją, kad grąžintų failus.",
+  "Reload": "Įkelti iš naujo",
+  "kaiHEN: installed game": "kaiHEN: įdiegtas žaidimas",
+  "Reload kaiHEN": "Įkelti kaiHEN iš naujo",
+  "Downloading new firmware files": "Atsiunčiami nauji programinės aparatinės įrangos failai",
+  "Where to install the mod?": "Kur įdiegti modifikaciją?",
+  "Copying firmware files the console already has": "Kopijuojami programinės aparatinės įrangos failai, kuriuos konsolė jau turi",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN nebuvo įkeltas iš naujo. Hub dabar užsidaro. Iš naujo paleiskite konsolę.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN įkelta iš naujo. Hub dabar užsidarys. Atidarykite iš naujo per HOME meniu.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN atnaujintas. Įkelti jį iš naujo dabar neperkraunant konsolės? Po to Hub užsidarys.",
+  "Reloading kaiHEN": "Iš naujo įkeliama kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN nebuvo įkeltas iš naujo. Norėdami naudoti naują versiją, iš naujo paleiskite konsolę.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Paleisti kaiHEN iš microSD kortelės neperkraunant konsolės. Po to Hub užsidarys.",
+  "Mods are off until you restart the console.": "Modifikacijos išjungtos, kol neiš naujo paleisite konsolės."
 }

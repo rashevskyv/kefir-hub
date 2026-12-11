@@ -80,6 +80,11 @@ void Sw2Menu::DisplayOptions() {
     auto options = std::make_unique<Sidebar>("Updater Options"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
+    if (kaihen_update::CanReload()) {
+        options->Add<SidebarEntryCallback>("Reload kaiHEN"_i18n, [](){
+            kaihen_update::Reload();
+        }, true, "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that."_i18n);
+    }
     options->Add<SidebarEntryCallback>("Add fork link"_i18n, [this](){
         kaihen_update::AddFork(this->GetToken(), [this](){ Reload(); });
     }, "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip."_i18n);

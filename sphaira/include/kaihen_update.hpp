@@ -148,6 +148,11 @@ void InstallFrom(const std::string& repo); // the user chose this build: ask, th
 auto Builds() -> std::vector<Build>;    // the known ones, then the user's own
 void AddFork(std::stop_token token, const std::function<void()>& done); // done is not called after token stops
 void RemoveFork(const std::function<void()>& done);
+
+// kaihen_reload.cpp: replace the running kaiHEN with the one on the card, without a console restart
+auto HenCanReload() -> bool; // the running one can
+auto CanReload() -> bool;    // and the one on the card can be reloaded into
+void Reload();               // the Hub closes to the HOME Menu afterwards
 #endif
 
 } // namespace sphaira::kaihen_update

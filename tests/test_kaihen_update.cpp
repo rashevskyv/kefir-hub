@@ -83,8 +83,22 @@ static int test_kaihen_notes() {
     return 0;
 }
 
+// dates came before 1.0.0
+static int test_release_order() {
+    using version::IsNewerRelease;
+    CHECK(auto_update::ReleaseNotesBetween(std::vector<auto_update::ReleaseNote>{{ .tag = "1.0.0", .body = "Reload." }},
+        "20261201.1", "1.0.0", "kaiHEN").find("Reload.") != std::string::npos);
+    CHECK(IsNewerRelease("20261201", "20261201.1"));
+    CHECK(IsNewerRelease("20261201.1", "1.0.0"));
+    CHECK(!IsNewerRelease("1.0.0", "20261201.1"));
+    CHECK(IsNewerRelease("1.0.0", "1.0.1"));
+    CHECK(!IsNewerRelease("1.0.0", "1.0.0"));
+    CHECK(!IsNewerRelease("?", "1.0.0"));
+    return 0;
+}
+
 int main() {
-    if (test_map_entry() || test_sha256_from_body() || test_kaihen_notes()) {
+    if (test_map_entry() || test_sha256_from_body() || test_kaihen_notes() || test_release_order()) {
         return 1;
     }
     std::printf("test_kaihen_update: %d checks passed\n", g_checks);

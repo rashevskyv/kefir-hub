@@ -93,7 +93,16 @@ void Run(const std::string& repo, const std::string& tag, const std::string& url
             return;
         }
         WriteText(REPO_PATH, repo);
-        App::Push<ui::OptionBox>("kaiHEN is updated. Restart the console before you start it again."_i18n, "OK"_i18n);
+        if (!CanReload()) {
+            App::Push<ui::OptionBox>("kaiHEN is updated. Restart the console before you start it again."_i18n, "OK"_i18n);
+            return;
+        }
+        App::Push<ui::OptionBox>("kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that."_i18n,
+            "Later"_i18n, "Reload"_i18n, 1, [](auto op) {
+                if (op && *op == 1) {
+                    Reload();
+                }
+            });
     });
 }
 
@@ -164,7 +173,7 @@ void Fetch(const std::string& repo, bool manual) {
             }
             if (!manual) {
                 const auto installed = InstalledVersion();
-                const bool newer = installed == "?" || version::IsNewer(installed, release.tag);
+                const bool newer = installed == "?" || version::IsNewerRelease(installed, release.tag);
                 if (g_offered || !newer || ReadText(SKIP_PATH) == SkipKey(repo, release.tag)) {
                     log_write("[kaiHEN] card %s, latest %s: nothing to offer\n", installed.c_str(), release.tag.c_str());
                     return true;
@@ -196,6 +205,17 @@ auto InstalledVersion() -> std::string {
     ON_SCOPE_EXIT(yyjson_doc_free(doc));
     const char* v = yyjson_get_str(yyjson_obj_get(yyjson_doc_get_root(doc), "version"));
     return v && *v ? v : "?";
+}
+
+auto CanReload() -> bool {
+    const auto text = ReadText(SYSTEM_JSON);
+    auto doc = yyjson_read(text.data(), text.size(), YYJSON_READ_NOFLAG);
+    if (!doc) {
+        return false;
+    }
+    ON_SCOPE_EXIT(yyjson_doc_free(doc));
+    // "hen_reload" is the version of the handover between two kaiHENs
+    return yyjson_get_int(yyjson_obj_get(yyjson_doc_get_root(doc), "hen_reload")) == 1 && HenCanReload();
 }
 
 auto SelectedRepo() -> std::string {

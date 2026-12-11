@@ -4681,5 +4681,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "Modden är avstängd. Slå på den under spelets Moddar-flik.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "För att lägga till en modd, öppna Filer, välj dess arkiv eller mapp, tryck + och välj Installera som modd.",
   "Mods that are off are deleted too. Cheats are kept.": "Avstängda moddar tas också bort. Fusk behålls.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "En spelladdare använder spelets moddmapp. Öppna laddaren så att den lägger tillbaka filerna."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "En spelladdare använder spelets moddmapp. Öppna laddaren så att den lägger tillbaka filerna.",
+  "Reload": "Ladda om",
+  "kaiHEN: installed game": "kaiHEN: installerat spel",
+  "Reload kaiHEN": "Ladda om kaiHEN",
+  "Downloading new firmware files": "Laddar ner nya firmware-filer",
+  "Where to install the mod?": "Var ska modden installeras?",
+  "Copying firmware files the console already has": "Kopierar firmwarefiler som konsolen redan har",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN laddades inte om. Hubben stängs nu. Starta om konsolen.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN har laddats om. Hubben stängs nu. Öppna den igen från HOME-menyn.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN är uppdaterad. Ladda om nu utan att starta om konsolen? Hubben stängs efteråt.",
+  "Reloading kaiHEN": "Laddar om kaiHEN",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN laddades inte om. Starta om konsolen för att använda den nya versionen.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Starta kaiHEN på microSD-kortet utan att starta om konsolen. Hubben stängs efteråt.",
+  "Mods are off until you restart the console.": "Moddar är avstängda tills du startar om konsolen."
 }

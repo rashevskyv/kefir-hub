@@ -4681,5 +4681,18 @@
   "The mod is off. Turn it on in the game's Mods tab.": "모드가 꺼져 있습니다. 게임의 모드 탭에서 켜세요.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "모드를 추가하려면 파일을 열고 압축 파일이나 폴더를 선택한 뒤 +를 눌러 모드로 설치를 선택하세요.",
   "Mods that are off are deleted too. Cheats are kept.": "꺼진 모드도 함께 삭제됩니다. 치트는 유지됩니다.",
-  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "게임 로더가 이 게임의 mods 폴더를 사용 중입니다. 파일을 되돌리도록 로더를 여세요."
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "게임 로더가 이 게임의 mods 폴더를 사용 중입니다. 파일을 되돌리도록 로더를 여세요.",
+  "Reload": "새로고침",
+  "kaiHEN: installed game": "kaiHEN: 설치된 게임",
+  "Reload kaiHEN": "kaiHEN 다시 불러오기",
+  "Downloading new firmware files": "새 펌웨어 파일 다운로드 중",
+  "Where to install the mod?": "모드를 어디에 설치할까요?",
+  "Copying firmware files the console already has": "콘솔에 이미 있는 펌웨어 파일 복사 중",
+  "kaiHEN did not reload. The Hub closes now. Restart the console.": "kaiHEN이 다시 로드되지 않았습니다. Hub가 지금 닫힙니다. 콘솔을 다시 시작하세요.",
+  "kaiHEN is reloaded. The Hub closes now. Open it again from the HOME Menu.": "kaiHEN을 다시 불러왔습니다. Hub를 지금 닫습니다. HOME 메뉴에서 다시 여세요.",
+  "kaiHEN is updated. Reload it now, without a console restart? The Hub closes after that.": "kaiHEN이 업데이트되었습니다. 콘솔을 재시작하지 않고 지금 다시 불러올까요? 그 후 Hub가 닫힙니다.",
+  "Reloading kaiHEN": "kaiHEN 다시 불러오는 중",
+  "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN이 다시 로드되지 않았습니다. 새 버전을 사용하려면 콘솔을 다시 시작하세요.",
+  "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "본체를 다시 시작하지 않고 microSD 카드의 kaiHEN을 실행합니다. 그 후 Hub가 종료됩니다.",
+  "Mods are off until you restart the console.": "본체를 다시 시작할 때까지 모드가 꺼진 상태로 유지됩니다."
 }
