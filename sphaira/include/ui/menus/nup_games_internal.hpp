@@ -5,6 +5,7 @@
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
 #include "nup_preview.hpp"
+#include "mod_loader_store.hpp"
 
 #include <functional>
 #include <string>
@@ -21,14 +22,9 @@ struct Game {
     int image{};
     bool icon_tried{};
     bool update_beside{};               // another NUP of the same game holds an update
-    struct Mod {
-        std::string launcher;           // the launcher whose folder holds it
-        std::string name;               // "mods" (the default set) or the folder under modsets/
-        std::string path;
-    };
-    std::vector<Mod> mods;              // the mod sets of every launcher's folder of the game
+    std::vector<sphaira::mods::LoaderMod> mods; // what every loader holds for the game
     u32 parts{1};                       // the file and the later parts of a split dump
-    bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info is empty): only BreRun's library runs it (LayeredFS)
+    bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info holds only the title id): only BreRun's library runs it (LayeredFS)
 };
 
 // a list row is taller than the other lists: a bigger icon and room for the pills
@@ -38,9 +34,6 @@ struct RowText {
     ScrollingText name;
     ScrollingText path;
 };
-
-// finds the mod sets in the launchers' folder of this game
-void ProbeMods(Game& g);
 
 // one list row; the caller has drawn the background / outline
 void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, const Game& g, RowText& text);

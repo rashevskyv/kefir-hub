@@ -280,7 +280,7 @@ auto DownloadFirmwareFromStore(ProgressBox* pbox, const std::string& version) ->
 
     s64 done = 0;
     std::vector<size_t> to_download = plan.download;
-    pbox->NewTransfer("Copying from the console"_i18n);
+    pbox->NewTransfer("Copying firmware files the console already has"_i18n + ": " + std::to_string(plan.copy.size()));
     for (const auto index : plan.copy) {
         R_TRY(pbox->ShouldExitResult());
         const auto& nca = ncas[index];
@@ -292,7 +292,7 @@ auto DownloadFirmwareFromStore(ProgressBox* pbox, const std::string& version) ->
             to_download.push_back(index);
         }
     }
-    pbox->NewTransfer("Downloading"_i18n + " " + version);
+    pbox->NewTransfer("Downloading new firmware files"_i18n + ": " + std::to_string(to_download.size()));
     for (const auto index : to_download) {
         const auto& nca = ncas[index];
         R_TRY(DownloadNca(store, nca, std::string{DEST} + "/" + nca.name, pbox, done, plan.total_bytes));

@@ -6,6 +6,7 @@
 #include "ui/popup_list.hpp"
 #include "ui/scrolling_text.hpp"
 #include "mod_store.hpp"
+#include "mod_loader_store.hpp"
 
 #include <functional>
 #include <memory>
@@ -81,6 +82,11 @@ struct DbiDetailsMenu final : MenuBase {
     std::vector<GameTicketRow> m_tickets{};
     std::vector<GameSaveRow> m_saves{};
     std::vector<mods::Mod> m_mods{};
+    std::vector<mods::LoaderMod> m_loader_mods{}; // Switch 2: the loaders' mods, the last rows of m_mods
+    auto LoaderModAt(s64 row) const -> const mods::LoaderMod* {
+        const auto i = row - static_cast<s64>(m_mods.size() - m_loader_mods.size());
+        return i >= 0 && i < static_cast<s64>(m_loader_mods.size()) ? &m_loader_mods[i] : nullptr;
+    }
     bool m_mods_locked{}; // a game loader's files are in the mods folder: none are listed
     mods::ModuleId m_module_id{}; // build id of m_module_id_game, for patches put there by hand
     u64 m_module_id_game{};

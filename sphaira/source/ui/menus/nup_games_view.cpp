@@ -4,10 +4,8 @@
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
 #include "defines.hpp"
-#include "fs.hpp"
 #include "i18n.hpp"
 #include "nup_badges.hpp"
-#include "nup_launch.hpp"
 
 #include <algorithm>
 
@@ -23,18 +21,14 @@ struct Pill {
 
 const NVGcolor MEMORY_COL = nvgRGBA(90, 100, 130, 255);
 
-auto TitleHex(const Game& g) -> std::string {
-    char id[17];
-    std::snprintf(id, sizeof(id), "%016lX", g.info.title_id);
-    return id;
-}
-
 auto BadgePills(const Game& g) -> std::vector<Pill> {
     std::vector<Pill> out;
     const nup_badges::Input in{g.info.has_base, g.info.has_update || g.update_beside, g.info.dlc_count,
         static_cast<uint32_t>(g.mods.size()), g.switch1};
+    const bool all_off = std::ranges::none_of(g.mods, &mods::LoaderMod::on);
     for (auto& b : nup_badges::Make(in)) {
-        out.push_back({std::move(b.text), game::GameBadgeColour(b.kind)});
+        const bool grey = all_off && std::string_view{b.kind} == "LayeredFS";
+        out.push_back({std::move(b.text), grey ? nvgRGBA(105, 105, 105, 255) : game::GameBadgeColour(b.kind)});
     }
     return out;
 }
@@ -73,34 +67,6 @@ float DrawPillRow(NVGcontext* vg, float x, float y, float h, float font, const s
 }
 
 } // namespace
-
-void ProbeMods(Game& g) {
-    fs::FsNativeSd sd;
-    const auto list = [&sd](const std::string& dir, u32 mode) {
-        fs::Dir d;
-        std::vector<FsDirectoryEntry> entries;
-        if (R_FAILED(sd.OpenDirectory(fs::FsPath{dir}, mode, &d)) || R_FAILED(d.ReadAll(entries))) {
-            return std::vector<FsDirectoryEntry>{};
-        }
-        d.Close();
-        return entries;
-    };
-    std::vector<std::string> seen;
-    for (const auto& home : nup_launch::GameHomes(TitleHex(g))) {
-        const auto key = nup_launch::FolderKey(home.dir);
-        if (std::ranges::find(seen, key) != seen.end()) {
-            continue;
-        }
-        seen.push_back(key);
-        // mods/: the set a launcher lays over the game when game.cfg names none; empty means no mods
-        if (!list(home.dir + "/mods", FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles).empty()) {
-            g.mods.push_back({home.launcher, "mods", home.dir + "/mods"});
-        }
-        for (const auto& e : list(home.dir + "/modsets", FsDirOpenMode_ReadDirs)) {
-            g.mods.push_back({home.launcher, e.name, home.dir + "/modsets/" + e.name});
-        }
-    }
-}
 
 void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, const Game& g, RowText& text) {
     const float icon = v.h - 16.f;

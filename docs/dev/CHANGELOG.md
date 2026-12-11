@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.580 — Switch 2: mods of the game loaders; choose where a mod goes
+- The Mods tab (Game Details and the NUP game card) lists the mods of NX2 Flow, N Launcher and BreRun; Y switches them, and they can be deleted. "Install as mod" asks: kaiHEN or a loader. The mod menu has icons. The firmware download now says that files the console already has are copied, and how many.
+- host tests: quick pass; nro: not built; switch: pending (turn a loader mod on and off and start the game through that loader; install an archive into a loader; BreRun, N Launcher, NX2 Flow are all unverified on hardware).
+
 ## v0.14.579 — Switch 2: reload kaiHEN without a console restart
 - After a kaiHEN update the Hub offers Reload (also Updater → + → Reload kaiHEN), when the running kaiHEN and the one on the card have hot reload (kaihen PR #65, not in a release yet; newest is 20261201.1). The Hub closes to HOME afterwards. Release tags like `1.0.0` now count as newer than the dated ones.
 - host tests: quick pass; nro: built (Switch 2, on a tree that also held another session's uncommitted mod-loader edits; Switch 1 not built); switch: pending (needs a kaiHEN with hot reload: reload after an update, + → Reload kaiHEN, Hub closes to HOME, mods and plugins work after it).

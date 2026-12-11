@@ -5,6 +5,9 @@
 #include "ui/menus/cheats_menu.hpp"
 #include "ui/menus/cheats/cheat_files_menu.hpp"
 #include "ui/menus/cheats/cheats_lookup.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/loader_mod_actions.hpp"
+#endif
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
@@ -35,7 +38,12 @@ void DbiDetailsMenu::LoadMods() {
     const auto app_id = CurrentEntry().app_id;
     m_mods_locked = mods::IsLocked(app_id);
     m_mods = mods::Load(app_id);
-#ifndef __SWITCH2__ // no cheats and no hand-made patch folders on kaiHEN
+#ifdef __SWITCH2__
+    m_loader_mods = mods::LoadLoaderMods(app_id);
+    for (const auto& mod : m_loader_mods) {
+        m_mods.push_back({mods::LoaderModLabel(mod), mod.on ? mods::State::On : mods::State::Off});
+    }
+#else // no cheats and no hand-made patch folders on kaiHEN
     m_cheat_files = mods::CountCheatFiles(app_id);
     // the build id comes out of the game's files: read once, and only when the tab is open.
     if (m_tab == Tab::Mods && m_module_id_game != app_id && mods::HasLoosePatchFolders()) {
@@ -73,7 +81,12 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
     const auto colour = theme->GetColour(on ? ThemeEntryID_HIGHLIGHT_1 : off ? ThemeEntryID_TEXT_INFO : ThemeEntryID_ERROR);
     gfx::drawTextBold(vg, v.x + 15, mid, 18.f, colour, on ? "[ON]" : off ? "[OFF]" : "[FIX]", NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     draw(105, 20.f, primary, ModLabel(mod.name));
+#ifdef __SWITCH2__ // who reads the mod: kaiHEN itself or a game loader
+    const auto* loader = LoaderModAt(index);
+    const auto kind = std::string{loader ? mods::LoaderName(loader->loader) : "kaiHEN"};
+#else
     const auto kind = !mod.patch ? std::string{"LayeredFS"} : !mod.layered ? "Patch"_i18n : "LayeredFS + " + "Patch"_i18n;
+#endif
     draw(760, 17.f, secondary, on || off ? kind : "Interrupted. Press A."_i18n);
 }
 
@@ -95,6 +108,13 @@ void DbiDetailsMenu::SetMod(mods::Mod mod, bool enable) {
 }
 
 void DbiDetailsMenu::ToggleMod() {
+#ifdef __SWITCH2__
+    if (const auto* loader = LoaderModAt(m_row_index)) {
+        const auto mod = *loader; // the reload replaces the list
+        SwitchLoaderMod(mod, !mod.on, [this](){ LoadMods(); });
+        return;
+    }
+#endif
     if (m_row_index < static_cast<s64>(m_mods.size())) {
         const auto& mod = m_mods[m_row_index];
         SetMod(mod, mod.state == mods::State::Off);
@@ -107,7 +127,8 @@ void DbiDetailsMenu::RenameMod(const std::string& name) {
         return;
     }
     out = mods::SafeName(out);
-    for (const auto& mod : m_mods) {
+    for (size_t i = 0; i < m_mods.size() - m_loader_mods.size(); i++) {
+        const auto& mod = m_mods[i];
         if (!mods::Same(mod.name, name) && mods::Same(mod.name, out)) {
             App::Push<OptionBox>("A mod with this name is already installed."_i18n, "OK"_i18n);
             return;
@@ -150,6 +171,13 @@ void DbiDetailsMenu::ShowModActions() {
         return;
     }
 
+#ifdef __SWITCH2__
+    if (const auto* loader = LoaderModAt(m_row_index)) {
+        ShowLoaderModActions(*loader, [this](){ LoadMods(); });
+        return;
+    }
+#endif
+
     const auto mod = m_mods[m_row_index];
     if (mod.state == mods::State::Blocked) {
         App::Push<OptionBox>(BlockedText(), "Back"_i18n, "Open mods folder"_i18n, 1, [this](auto op_index){
@@ -164,7 +192,7 @@ void DbiDetailsMenu::ShowModActions() {
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     const auto add_switch = [&](const std::string& label, bool enable) {
-        options->Add<SidebarEntryCallback>(label, [this, mod, enable](){ SetMod(mod, enable); }, true);
+        options->Add<SidebarEntryCallback>(label, [this, mod, enable](){ SetMod(mod, enable); }, true)->SetIcon(ActionIcon::Toggle);
     };
     if (mod.state == mods::State::Fix) {
         add_switch("Finish enabling"_i18n, true);
@@ -176,12 +204,12 @@ void DbiDetailsMenu::ShowModActions() {
         return; // somebody else's folder: switched, never renamed or deleted
     }
     if (mod.state != mods::State::Fix) {
-        options->Add<SidebarEntryCallback>("Rename"_i18n, [this, name = mod.name](){ RenameMod(name); }, true);
+        options->Add<SidebarEntryCallback>("Rename"_i18n, [this, name = mod.name](){ RenameMod(name); }, true)->SetIcon(ActionIcon::Edit);
     }
     options->Add<SidebarEntryCallback>("Delete"_i18n, [this, name = mod.name](){
         ConfirmDeleteMod(name);
     }, true)->SetIcon(ActionIcon::Delete);
-    options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true);
+    options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true)->SetIcon(ActionIcon::Folder);
 }
 
 // Y says what it will do to the row under the cursor. Synced from Update(), like the A

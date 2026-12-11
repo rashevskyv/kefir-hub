@@ -18,6 +18,7 @@
 #include "nro.hpp"
 #include "nup_launch.hpp"
 #include "nup_preview.hpp"
+#include "remote_shop.hpp"
 #include "sw2_dump.hpp"
 #include "title_info.hpp"
 
@@ -75,6 +76,9 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
             if (sw1 == Switch1::Game) {
                 Game g{path, Switch1Name(path), e.file_size};
                 g.switch1 = true;
+                if (u64 id{}; shop::ParseTitleId(path, id)) { // all that is known without unpacking it
+                    g.info.title_id = id & ~u64{0xFFF};
+                }
                 out.push_back(std::move(g));
             }
             continue;
@@ -85,6 +89,22 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
             out.push_back({path, std::move(title), e.file_size, std::move(info)});
         }
     }
+}
+
+// every game of the scan folders and N Launcher's own, by name
+auto ScanAll(fs::FsNativeSd& sd) -> std::vector<Game> {
+    std::vector<Game> out;
+    for (const auto* root : SCAN_ROOTS) {
+        Scan(sd, root, 0, out);
+    }
+    std::vector<u8> cfg;
+    if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{NLAUNCHER_CFG}, cfg))) {
+        if (const auto folder = NLauncherGamesFolder({reinterpret_cast<const char*>(cfg.data()), cfg.size()}); !folder.empty()) {
+            Scan(sd, folder, 0, out);
+        }
+    }
+    std::ranges::sort(out, [](const auto& a, const auto& b) { return a.name < b.name; });
+    return out;
 }
 
 auto FindFirst(std::span<const char* const> paths) -> std::string {
@@ -197,7 +217,7 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
     } else {
         choices.push_back({"NX2 BreRun (download)"_i18n, [=] { DownloadBreRun(game); }});
     }
-    if (details && !game.switch1) {
+    if (details && game.info.title_id) {
         choices.push_back({"Details"_i18n, std::move(details)});
     }
 
@@ -251,6 +271,15 @@ struct Menu final : grid::Menu {
     }
 
     auto GetShortTitle() const -> const char* override { return "NUP"; }
+
+    // the game's card may have switched or deleted a mod
+    void OnFocusGained() override {
+        grid::Menu::OnFocusGained();
+        if (!m_view.empty() && Current().info.title_id) {
+            auto& g = m_all[m_view[m_index]];
+            g.mods = mods::LoadLoaderMods(g.info.title_id);
+        }
+    }
 
     void Update(Controller* controller, TouchInfo* touch) override {
         MenuBase::Update(controller, touch);
@@ -402,7 +431,7 @@ private:
     }
 
     void Details() {
-        if (!m_view.empty() && !Current().switch1) { // a Switch 1 dump has no NUP facts to show
+        if (!m_view.empty() && Current().info.title_id) { // a Switch 1 dump: only if its name has the id
             ShowInfo(Current(), m_donor_info,[g = Current()] { ChooseLauncher(g, {}); });
         }
     }
@@ -481,19 +510,21 @@ private:
 
 } // namespace
 
-void Open(MenuBase* games) {
-    std::vector<Game> games_found;
+auto Titles() -> std::vector<std::pair<u64, std::string>> {
     fs::FsNativeSd sd;
-    for (const auto* root : SCAN_ROOTS) {
-        Scan(sd, root, 0, games_found);
-    }
-    std::vector<u8> cfg;
-    if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{NLAUNCHER_CFG}, cfg))) {
-        if (const auto folder = NLauncherGamesFolder({reinterpret_cast<const char*>(cfg.data()), cfg.size()}); !folder.empty()) {
-            Scan(sd, folder, 0, games_found);
+    std::vector<std::pair<u64, std::string>> out;
+    for (const auto& g : ScanAll(sd)) {
+        const auto id = g.info.title_id;
+        if (id && std::ranges::none_of(out, [id](const auto& o) { return o.first == id; })) {
+            out.emplace_back(id, g.name);
         }
     }
-    std::ranges::sort(games_found, [](const auto& a, const auto& b) { return a.name < b.name; });
+    return out;
+}
+
+void Open(MenuBase* games) {
+    fs::FsNativeSd sd;
+    auto games_found = ScanAll(sd);
     // an update NUP beside its base marks the base too; mods and split parts for the pills and details
     for (auto& g : games_found) {
         g.update_beside = std::ranges::any_of(games_found, [&g](const Game& o) {
@@ -501,7 +532,7 @@ void Open(MenuBase* games) {
         });
         const auto files = DumpFiles(sd, g.path);
         g.parts = static_cast<u32>(files.size());
-        if (g.switch1) { // the size of all 7-Zip parts; no title id to find mods by
+        if (g.switch1) { // the size of all 7-Zip parts
             for (size_t i = 1; i < files.size(); i++) {
                 fs::File f;
                 s64 size{};
@@ -509,9 +540,10 @@ void Open(MenuBase* games) {
                     g.size += size;
                 }
             }
-            continue;
         }
-        ProbeMods(g);
+        if (g.info.title_id) {
+            g.mods = mods::LoadLoaderMods(g.info.title_id);
+        }
     }
 
     // the donor: the game whose process the Hub runs in. A NUP runs in that process, so it gets the

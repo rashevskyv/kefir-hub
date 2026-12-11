@@ -228,6 +228,9 @@ An empty folder does nothing; copy the mod's files into it.
 - badge: the [[Mods]] / LayeredFS pill shows only when the mods folder holds a mod (config.ini or cheats alone do not count); it is grey when every mod is off
 - Switch 2: the tab works with kaiHEN mods in kaihen/contents/<title id>; no Cheats row; patches and cheats in a package are skipped
 - Switch 2: when a game loader (NX2 Flow, BreRun, N Launcher) has put a game's files into that folder, the tab lists nothing and says to open the loader; the Hub changes nothing there
+- Switch 2: the tab also lists the mods of the loaders (NX2 Flow, N Launcher, BreRun); the right column says who reads the mod: kaiHEN or the loader; on / off writes the same file the loader uses, so both show the same; loaders that take one mod at a time switch the others off
+- Switch 2, tab NUP games: the game card, tab [[Mods]]: **Y** = [[Enable]] / [[Disable]], **X** = [[Mod Actions]] ([[Delete]], [[Open mods folder]]); a Switch 1 dump has a card when its file name holds the title id
+- Switch 2, [[Install as mod]] with a loader on the card asks [[Where to install the mod?]]: [[kaiHEN: installed game]] or a loader; for a loader it then asks the game (from the NUP games on the card) and copies only the RomFS files
 -->
 
 ## Manage save slots

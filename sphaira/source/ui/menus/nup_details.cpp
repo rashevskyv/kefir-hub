@@ -5,6 +5,7 @@
 #include "ui/menus/game/game_internal.hpp"
 #include "ui/menus/game/game_save_manager.hpp"
 #include "ui/menus/grid_menu_base.hpp"
+#include "ui/menus/loader_mod_actions.hpp"
 #include "ui/list.hpp"
 #include "ui/nvg_util.hpp"
 #include "yati/nx/ncm.hpp"
@@ -90,6 +91,50 @@ struct DetailsMenu final : MenuBase {
         );
         m_list = std::make_unique<List>(1, 4, Vec4{40, 97, 1200, 539}, Vec4{45, 382, 1190, 54}, Vec2{0, 5});
         Load();
+        if (g.switch1) {
+            m_tab = Tab_Mods; // there is no content list for a Switch 1 dump
+        }
+    }
+
+    void LoadMods() {
+        fs::FsNativeSd sd;
+        m_loader_mods = mods::LoadLoaderMods(m_game.info.title_id);
+        m_mods.clear();
+        for (const auto& m : m_loader_mods) {
+            const auto path = mods::LoaderModPath(m);
+            DirSize size;
+            SumDir(sd, path, 0, size);
+            m_mods.push_back({mods::LoaderName(m.loader), std::string{m.on ? "[ON]  " : "[OFF]  "} + mods::LoaderModLabel(m),
+                path + " \xC2\xB7 " + Describe(size)});
+        }
+        m_row = std::clamp<s64>(m_row, 0, std::max<s64>(Count(), 1) - 1);
+    }
+
+    // Mods tab: Y switches the mod under the cursor, X has the rest. Synced from Update(): an
+    // action must not replace itself while it runs.
+    void SyncModActions() {
+        const bool on_mod = m_tab == Tab_Mods && m_row < static_cast<s64>(m_loader_mods.size());
+        const u8 want = !on_mod ? 0 : m_loader_mods[m_row].on ? 2 : 1;
+        if (want == m_mod_hint) {
+            return;
+        }
+        m_mod_hint = want;
+        if (!want) {
+            RemoveAction(Button::Y);
+            RemoveAction(Button::X);
+            return;
+        }
+        SetAction(Button::Y, Action{want == 1 ? "Enable"_i18n : "Disable"_i18n, [this]() {
+            if (m_row < static_cast<s64>(m_loader_mods.size())) { // a delete may have shortened the list
+                const auto mod = m_loader_mods[m_row]; // the reload replaces the list
+                SwitchLoaderMod(mod, !mod.on, [this]() { LoadMods(); });
+            }
+        }});
+        SetAction(Button::X, Action{"Mod Actions"_i18n, [this]() {
+            if (m_row < static_cast<s64>(m_loader_mods.size())) {
+                ShowLoaderModActions(m_loader_mods[m_row], [this]() { LoadMods(); });
+            }
+        }});
     }
 
     auto GetShortTitle() const -> const char* override { return "Game Details"; }
@@ -146,12 +191,7 @@ struct DetailsMenu final : MenuBase {
             m_save_bytes += allocated;
         }
         std::ranges::stable_sort(m_saves, {}, &Row::program);
-
-        for (const auto& m : m_game.mods) {
-            DirSize size;
-            SumDir(sd, m.path, 0, size);
-            m_mods.push_back({m.launcher, m.name, m.path + " \xC2\xB7 " + Describe(size)});
-        }
+        LoadMods();
     }
 
     auto Rows() const -> const std::vector<Row>& {
@@ -175,6 +215,7 @@ struct DetailsMenu final : MenuBase {
             return;
         }
         m_list->OnUpdate(controller, touch, m_row, Count(), [this](bool, auto i) { m_row = i; }, this);
+        SyncModActions();
     }
 
     // a bold label, then its value at one column; a value wider than the column scrolls
@@ -209,15 +250,16 @@ struct DetailsMenu final : MenuBase {
 
         char id[17];
         std::snprintf(id, sizeof(id), "%016lX", g.info.title_id);
-        // "3 (BreRun, N Launcher)": how many mod sets, and whose folders hold them
-        std::string mods;
-        for (const auto& m : g.mods) {
-            if (mods.find(m.launcher) == std::string::npos) {
-                mods += (mods.empty() ? "" : ", ") + m.launcher;
+        // "3 (BreRun, N Launcher)": how many mods, and whose folders hold them
+        std::string summary;
+        for (const auto& m : m_loader_mods) {
+            const std::string launcher = mods::LoaderName(m.loader);
+            if (summary.find(launcher) == std::string::npos) {
+                summary += (summary.empty() ? "" : ", ") + launcher;
             }
         }
-        if (!mods.empty()) {
-            mods = std::to_string(g.mods.size()) + " (" + mods + ")";
+        if (!summary.empty()) {
+            summary = std::to_string(m_loader_mods.size()) + " (" + summary + ")";
         }
         // the donor's second line: does the game fit in it, and the donor's memory
         std::string fit = g.fit == nup_preview::Fit::Unknown ? std::string{} : g.fit == nup_preview::Fit::Fits ? "Fits"_i18n : "Too big"_i18n;
@@ -230,7 +272,7 @@ struct DetailsMenu final : MenuBase {
             {"Title ID"_i18n, id},
             {"Version"_i18n, g.info.version + (g.info.has_update ? " (v" + std::to_string(g.info.update_version) + ")" : "")},
             {"Memory"_i18n, npdm::Describe(g.info.memory)},
-            {"Mods"_i18n, mods.empty() ? "None"_i18n : mods},
+            {"Mods"_i18n, summary.empty() ? "None"_i18n : summary},
         }, SCROLL_LEFT);
         DrawStats(vg, theme, 810.f, {112.f, 142.f}, 425.f, {
             {"Donor"_i18n, m_donor.name},
@@ -319,6 +361,8 @@ struct DetailsMenu final : MenuBase {
     Donor m_donor;
     std::unique_ptr<List> m_list;
     std::vector<Row> m_mods;
+    std::vector<mods::LoaderMod> m_loader_mods; // the same rows as m_mods
+    u8 m_mod_hint{}; // the Y action on the Mods tab: 0 none, 1 Enable, 2 Disable
     std::vector<Row> m_saves;
     u64 m_save_bytes{};
     std::string m_last_played;
