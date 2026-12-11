@@ -17,6 +17,10 @@ namespace sphaira::mods {
 
 inline constexpr const char* BUILD_INFO_FILE = "romfs_build_info.txt";
 inline constexpr const char* LOW_MEMORY_KEY = "enable_incremental_romfs_build"; // section [atmosphere]
+// patch core 0040: with both keys on, Kefir reads the romfs of every enabled_ mod folder
+// (mod_plan.hpp, Title::stack). The Hub only asks for this key and never writes it: a
+// Kefir without the patch does not know it.
+inline constexpr const char* STACK_KEY = "layered_mod_folders";
 
 enum class Builder : uint8_t {
     LowMemory, // the new builder: memory follows the number of mod files
@@ -27,6 +31,9 @@ enum class Builder : uint8_t {
 struct BuildInfo {
     Builder builder{};
     uint32_t ms{}; // how long the build took
+    // several mods at once: files that a mod with a higher priority hid. The top romfs wins
+    // over the mod folders, and of two folders the first by name wins.
+    uint32_t hidden{};
 };
 
 // nullopt: not the file, or a builder this Hub does not know.
@@ -45,7 +52,11 @@ inline auto ParseBuildInfo(std::string_view text) -> std::optional<BuildInfo> {
     } else {
         return std::nullopt;
     }
-    out.ms = static_cast<uint32_t>(std::strtoul(detail::Value(text, "build_ms").value_or("0").c_str(), nullptr, 10));
+    const auto number = [&](const char* key) {
+        return static_cast<uint32_t>(std::strtoul(detail::Value(text, key).value_or("0").c_str(), nullptr, 10));
+    };
+    out.ms = number("build_ms");
+    out.hidden = number("hidden_files");
     return out;
 }
 

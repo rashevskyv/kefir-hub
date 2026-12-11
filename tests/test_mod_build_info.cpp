@@ -10,7 +10,11 @@ int main() {
     const auto info = ParseBuildInfo(
         "builder=incremental\nincremental_tried=1\nincremental_stage=5\nincremental_result=0x00000000\n"
         "classic_result=0x00000000\nmod_dirs=12\nmod_files=340\nreplaced_files=300\nnew_files=40\nnew_dirs=2\nbuild_ms=812\n");
-    assert(info && info->builder == Builder::LowMemory && info->ms == 812);
+    assert(info && info->builder == Builder::LowMemory && info->ms == 812 && info->hidden == 0);
+
+    // several mod folders at once (patch 0040): files that a mod with a higher priority hid
+    const auto stacked = ParseBuildInfo("builder=incremental\nmod_roots=3\nhidden_files=17\nbuild_ms=900\n");
+    assert(stacked && stacked->hidden == 17 && stacked->ms == 900);
 
     // the new builder failed or was not tried (romfs.bin): the classic one built the mods
     const auto classic = ParseBuildInfo("builder=classic\r\nincremental_tried=0\r\nbuild_ms=12400\r\n");

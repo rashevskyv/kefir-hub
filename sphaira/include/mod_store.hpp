@@ -23,6 +23,10 @@ auto PatchFolderPath(u64 app_id, std::string_view name) -> fs::FsPath;
 auto IsLocked(u64 app_id) -> bool;
 auto LockedText() -> std::string;
 
+// this Kefir reads the romfs of every enabled_ folder of a game, so mods that are only a
+// romfs are on together (mod_plan.hpp, Title::stack). False on any other loader.
+auto CanStack() -> bool;
+
 // sorted by name, the unnamed mod last.
 auto Load(u64 app_id) -> std::vector<Mod>;
 auto CountCheatFiles(u64 app_id) -> size_t;

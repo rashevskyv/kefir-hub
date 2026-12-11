@@ -42,7 +42,11 @@ auto BuildInfoText(const mods::BuildInfo& info) -> std::string {
     }
     char time[32];
     std::snprintf(time, sizeof(time), "%.1f ", info.ms / 1000.0);
-    return (info.builder == mods::Builder::LowMemory ? "low memory"_i18n + " · " : std::string{}) + time + "sec"_i18n;
+    auto text = (info.builder == mods::Builder::LowMemory ? "low memory"_i18n + " · " : std::string{}) + time + "sec"_i18n;
+    if (info.hidden) { // two mods that are on hold the same file: one of them wins it
+        text += " · " + std::to_string(info.hidden) + " " + "files overlap"_i18n;
+    }
+    return text;
 }
 #endif
 
@@ -157,10 +161,10 @@ void DbiDetailsMenu::SwitchMods(const std::vector<size_t>& rows, bool enable) {
             return;
         }
         const auto* loader = LoaderModAt(row);
-        // ponytail: every LayeredFS mod is one group; two that touch different titles (game and
-        // DLC) could be on together, switch those one by one.
+        // ponytail: every LayeredFS mod that does not stack is one group; two that touch
+        // different titles (game and DLC) could be on together, switch those one by one.
         groups.push_back(loader ? (mods::OneAtATime(loader->loader) ? loader->home : std::string{})
-            : std::string{mod.layered ? "LayeredFS" : ""});
+            : std::string{mod.layered && !mod.stacks ? "LayeredFS" : ""});
         if (mod.state != (enable ? mods::State::On : mods::State::Off)) {
             work.push_back({mod, loader ? std::optional{*loader} : std::nullopt});
         }

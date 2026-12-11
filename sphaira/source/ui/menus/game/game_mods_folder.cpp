@@ -55,9 +55,15 @@ void ProbeModsFolder(Entry& entry) {
     entry.layeredfs = std::ranges::any_of(list, [](const FsDirectoryEntry& e) {
         return mods::IsModEntry(e.name, e.type == FsDirEntryType_Dir);
     });
-    // the game only reads parts at the top of the folder: none there means nothing is on.
-    entry.mods_off = entry.layeredfs && std::ranges::none_of(list, [](const FsDirectoryEntry& e) {
-        return mods::IsPartEntry(e.name, e.type == FsDirEntryType_Dir);
+    // the game reads the parts at the top of the folder and, on a Kefir that stacks mods, the
+    // romfs of the enabled_ folders: none of them means nothing is on.
+    entry.mods_off = entry.layeredfs && std::ranges::none_of(list, [&](const FsDirectoryEntry& e) {
+        const bool dir = e.type == FsDirEntryType_Dir;
+        if (mods::IsPartEntry(e.name, dir)) {
+            return true;
+        }
+        const auto folder = dir && mods::CanStack() ? mods::ParseFolderName(e.name) : std::nullopt;
+        return folder && folder->enabled && sd.DirExists(fs::AppendPath(fs::AppendPath(path, e.name), "romfs"));
     });
 }
 

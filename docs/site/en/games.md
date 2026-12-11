@@ -238,6 +238,11 @@ An empty folder does nothing; copy the mod's files into it.
 - Switch 2, [[Install as mod]] with a loader on the card asks [[Where to install the mod?]]: [[kaiHEN: installed game]] or a loader; for a loader it then asks the game (from the NUP games on the card) and copies only the RomFS files
 - (v0.14.586) Switch 1, with [[Low-memory mod loading]] on in [[Kefir Settings]]: the right column of a LayeredFS mod that is ON also says how Kefir loaded the mods at the game's last start: [[low memory]] and the time in seconds (the new loading worked); only the time (the old loading was used, normal for a `romfs.bin` mod); [[not loaded]] (the game ran without its mods)
 - it is read from `romfs_build_info.txt` in the game's mods folder; while the switch is on, Kefir writes that file at every start of the game with mods; the file is not a mod and the Hub does not change it; [[Delete mods]] removes it
+- (v0.14.587) Switch 1, several mods at once: on a Kefir that has it (patch core 0040) and with [[Low-memory mod loading]] on, a LayeredFS mod that holds only a `romfs` folder is switched on next to the other mods; nothing is switched off; **A** on each mod, or tick several mods and choose [[Enable]]
+- a mod with any other part (`exefs`, `exefs.nsp`, `romfs.bin`, `manual_html`) is still one per game: switching it on switches off only the other mod of that kind ([[Turned off: ]]), the `romfs`-only mods stay on
+- when two mods that are on hold the same file, the game sees one of them: the mod that was on in the old way (files at the top of the mods folder) wins, then the mods by name, A before B; files are never merged; after the next start of the game the right column of a mod that is ON says how many files were hidden: [[files overlap]]
+- at most 31 such mods on per game; mods of DLC are one at a time
+- with [[Low-memory mod loading]] off, or on Atmosphère without it: one LayeredFS mod per game as before; mods left on together show `[FIX]` ([[Interrupted. Press A.]]): [[Finish enabling]] makes that mod the active one and switches the others off, [[Finish disabling]] switches it off; no file is lost
 -->
 
 ## Manage save slots

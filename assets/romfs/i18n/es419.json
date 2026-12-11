@@ -4705,8 +4705,9 @@
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Iniciar kaiHEN en la tarjeta microSD sin reiniciar la consola. El Hub se cerrará después.",
   "Mods are off until you restart the console.": "Los mods quedan desactivados hasta reiniciar la consola.",
   "Low-memory mod loading": "Carga de mods con poca memoria",
-  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "Carga los mods de los juegos con mucha menos memoria. Para juegos grandes con mods en el firmware 20.0.0 y posteriores.",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later. Several mods of one game can then be on together.": "Carga los mods de los juegos con mucha menos memoria. Para juegos grandes con mods en el firmware 20.0.0 y posteriores. Así, varios mods de un mismo juego pueden estar activados a la vez.",
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Opción experimental.\n\nKefir carga los mods de los juegos de una forma nueva que necesita mucha menos memoria. Si un juego con mods no inicia o sus mods no funcionan, desactiva esta opción.",
   "low memory": "poca memoria",
-  "not loaded": "no cargado"
+  "not loaded": "no cargado",
+  "files overlap": "archivos se superponen"
 }

@@ -4718,8 +4718,9 @@
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Konsoldy qaıta jüktemeı microSD kartasyndağy kaiHEN-di iske qosyńyz. Sodan keıin Hub jabylady.",
   "Mods are off until you restart the console.": "Konsoldy qaıta qostanǵanşa modtar öşirilgen küıde qalady.",
   "Low-memory mod loading": "Modtardy az jadpen jükteu",
-  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "Oiyn modtaryn äldeqaida az jadpen jükteidi. Firmware 20.0.0 jäne odan jaña nūsqalardağy modtary bar ülken oiyndar üşin.",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later. Several mods of one game can then be on together.": "Oiyn modtaryn äldeqaida az jadpen jükteidi. Firmware 20.0.0 jäne odan jaña nūsqalardağy modtary bar ülken oiyndar üşin. Sonda bir oiynnyñ birneşe mody qatar qosuly bola alady.",
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Eksperimenttik opsia.\n\nKefir oiyn modtaryn äldeqaida az jad qajet etetin jaña täsilmen jükteidi. Modtary bar oiyn iske qosylmasa nemese modtary jūmys istemese, mūny öşiriñiz.",
   "low memory": "az jad",
-  "not loaded": "jüktelmegen"
+  "not loaded": "jüktelmegen",
+  "files overlap": "fail qabattasady"
 }

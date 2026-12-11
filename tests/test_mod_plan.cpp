@@ -12,8 +12,12 @@ namespace {
 // the title folder in memory: every file and folder as a path; folders end in '/'.
 using Tree = std::set<std::string>;
 
+// what the loader can do while a test runs: Kefir with patch 0040 stacks mod folders.
+bool g_stack = false;
+
 auto Read(const Tree& tree) -> Title {
     Title t;
+    t.stack = g_stack;
     const auto children = [&](const std::string& dir) {
         std::vector<std::string> out;
         for (const auto& p : tree) {
@@ -179,6 +183,8 @@ void CheckInterrupted(const Tree& start, const Plan& plan, int depth) {
         auto tree = start;
         Run(tree, plan, k);
         assert(Files(tree) == Files(start));
+        // a mod never falls apart into two
+        assert(ReadTitle(Read(tree)).size() == ReadTitle(Read(start)).size());
         for (const auto& m : ReadTitle(Read(tree))) {
             assert(m.state != State::Blocked);
             auto off = tree;
@@ -209,6 +215,96 @@ void Interrupted() {
     CheckInterrupted(kUkOn, PlanDisable(Read(kUkOn), "Uk"), 1);
     const Tree hand{"romfs/", "romfs/h.bin", "exefs/", "exefs/main"};
     CheckInterrupted(hand, PlanDisable(Read(hand), ""), 1);
+}
+
+// Kefir reads the romfs of every enabled_ folder: mods that are only a romfs are on together.
+void Stacking() {
+    const Tree start{
+        "disabled_A/", "disabled_A/romfs/", "disabled_A/romfs/a.bin",
+        "disabled_B/", "disabled_B/romfs/", "disabled_B/romfs/b.bin",
+        "disabled_C/", "disabled_C/romfs/", "disabled_C/romfs/c.bin", "disabled_C/exefs/", "disabled_C/exefs/main",
+        "disabled_D/", "disabled_D/exefs.nsp",
+    };
+    g_stack = true;
+    auto tree = start;
+    assert(Displaced(Read(tree), "A").empty());
+    assert(PlanEnable(Read(tree), "A")->size() == 1); // one rename
+    Run(tree, PlanEnable(Read(tree), "A"));
+    Run(tree, PlanEnable(Read(tree), "B"));
+    assert(tree.count("enabled_A/romfs/a.bin") && tree.count("enabled_B/romfs/b.bin"));
+    assert(StateOf(tree, "A") == State::On && StateOf(tree, "B") == State::On);
+    assert(PlanEnable(Read(tree), "A")->empty()); // already on
+
+    // a mod with an exefs goes to the top and leaves the stacked ones on
+    assert(Displaced(Read(tree), "C").empty());
+    Run(tree, PlanEnable(Read(tree), "C"));
+    assert(tree.count("romfs/c.bin") && tree.count("exefs/main") && tree.count("enabled_C/"));
+    assert(StateOf(tree, "A") == State::On && StateOf(tree, "B") == State::On && StateOf(tree, "C") == State::On);
+    // the next one at the top switches off only the one that was there
+    assert(Displaced(Read(tree), "D") == std::vector<std::string>{"C"});
+    Run(tree, PlanEnable(Read(tree), "D"));
+    assert(StateOf(tree, "C") == State::Off && StateOf(tree, "D") == State::On && StateOf(tree, "A") == State::On);
+    assert(tree.count("exefs.nsp") && tree.count("disabled_C/romfs/c.bin"));
+
+    // off again is one rename, and takes nothing from the top
+    assert(PlanDisable(Read(tree), "A")->size() == 1);
+    Run(tree, PlanDisable(Read(tree), "A"));
+    assert(StateOf(tree, "A") == State::Off && tree.count("disabled_A/romfs/a.bin") && tree.count("exefs.nsp"));
+    assert(*DeleteTargets(Read(tree), "B") == std::vector<std::string>{"enabled_B"});
+    Run(tree, PlanRename(Read(tree), "B", "B2"));
+    assert(StateOf(tree, "B2") == State::On && tree.count("enabled_B2/romfs/b.bin"));
+
+    // parts put at the top by hand are their own mod next to a stacked one
+    const Tree hand{"romfs/", "romfs/h.bin", "enabled_X/", "enabled_X/romfs/", "enabled_X/romfs/x.bin"};
+    assert(StateOf(hand, "X") == State::On && StateOf(hand, "") == State::On);
+    assert(*DeleteTargets(Read(hand), "") == std::vector<std::string>{"romfs"});
+    // the mod that was on in the old way (parts at the top) stacks after its next switch
+    auto old = kStart;
+    Run(old, PlanDisable(Read(old), "HD"));
+    Run(old, PlanEnable(Read(old), "HD"));
+    assert(old.count("enabled_HD/romfs/hd.bin") && StateOf(old, "HD") == State::On);
+
+    // what the loader does not read is not on: a longer folder name, a 32nd folder
+    const auto long_name = std::string(MAX_FOLDER - ENABLED_PREFIX.size() + 1, 'x');
+    assert(StateOf({"enabled_" + long_name + "/", "enabled_" + long_name + "/romfs/"}, long_name) == State::Fix);
+    assert(StateOf({"enabled_" + long_name.substr(1) + "/", "enabled_" + long_name.substr(1) + "/romfs/"}, long_name.substr(1)) == State::On);
+    Tree many{"disabled_last/", "disabled_last/romfs/"};
+    for (size_t i = 0; i < MAX_STACKED - 1; i++) {
+        many.insert("enabled_m" + std::to_string(i) + "/");
+        many.insert("enabled_m" + std::to_string(i) + "/romfs/");
+    }
+    assert(PlanEnable(Read(many), "last"));
+    many.insert("enabled_one_more/");
+    many.insert("enabled_one_more/romfs/");
+    assert(!PlanEnable(Read(many), "last"));
+
+    // a switch that is interrupted: the mod with an exefs never passes for a stacked one
+    Interrupted();
+    CheckInterrupted(start, PlanEnable(Read(start), "C"), 1);
+    tree = start;
+    Run(tree, PlanEnable(Read(tree), "C"));
+    CheckInterrupted(tree, PlanDisable(Read(tree), "C"), 1);
+
+    // the same folders on a loader that does not stack (the setting went off, Kefir was
+    // downgraded): nothing is on by itself, and one press makes one mod the active one
+    const Tree two{"enabled_A/", "enabled_A/romfs/", "enabled_A/romfs/a.bin", "enabled_B/", "enabled_B/romfs/", "enabled_B/romfs/b.bin"};
+    assert(StateOf(two, "A") == State::On && StateOf(two, "B") == State::On);
+    const Tree mixed{"romfs/", "romfs/c.bin", "enabled_C/", "enabled_A/", "enabled_A/romfs/", "enabled_A/romfs/a.bin"};
+    assert(StateOf(mixed, "A") == State::On && StateOf(mixed, "C") == State::On);
+    g_stack = false;
+    assert(StateOf(two, "A") == State::Fix && StateOf(two, "B") == State::Fix);
+    assert(Displaced(Read(two), "B") == std::vector<std::string>{"A"});
+    tree = two;
+    Run(tree, PlanEnable(Read(tree), "B"));
+    assert(StateOf(tree, "B") == State::On && StateOf(tree, "A") == State::Off && tree.count("romfs/b.bin"));
+    // the parts at the top stay with the empty folder, whatever the names are
+    assert(StateOf(mixed, "C") == State::On && StateOf(mixed, "A") == State::Fix);
+    tree = mixed;
+    Run(tree, PlanDisable(Read(tree), "A"));
+    assert(StateOf(tree, "A") == State::Off && StateOf(tree, "C") == State::On && tree.count("romfs/c.bin"));
+    tree = mixed;
+    Run(tree, PlanEnable(Read(tree), "A"));
+    assert(StateOf(tree, "A") == State::On && StateOf(tree, "C") == State::Off && tree.count("disabled_C/romfs/c.bin"));
 }
 
 void UntouchedFiles() {
@@ -276,6 +372,7 @@ int main() {
     States();
     Switching();
     Interrupted();
+    Stacking();
     UntouchedFiles();
     RenameAndDelete();
     Patches();

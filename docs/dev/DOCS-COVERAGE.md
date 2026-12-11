@@ -116,6 +116,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Kefir Hub self-update | Settings → General → Auto-update | auto_update.cpp | updater#update-kefir-hub | doc |
 | Overclock, 40MB, USB 3.0, redirect saves, 8GB DRAM | Tools → Kefir Settings | settings_kefir.cpp, settings_tweaks.cpp | kefir-settings#settings | partial: defaults, 40MB meaning |
 | Low-memory mod loading (Kefir with patch core 0039 only) and its result on the Mods tab | Tools → Kefir Settings; Game Details → Mods | settings_kefir.cpp, game_details_mods.cpp, mod_build_info.hpp | kefir-settings#settings, games#mods | draft (v0.14.586) |
+| Several LayeredFS mods of a game on together (Kefir with patch core 0040 only), files overlap count | Game Details → Mods; Tools → Kefir Settings | mod_plan.hpp, mod_store.cpp, game_details_mods.cpp, game_mods_folder.cpp | games#mods, kefir-settings#settings | draft (v0.14.587) |
 | Translate system interface | Kefir Settings | settings_translate*.cpp | kefir-settings#translate-the-system-interface | doc |
 | Nextendo (emuMMC default, sysNAND option in Semi-stock) | Kefir Settings > Nextendo | settings_nextendo.cpp, nextendo_apply.cpp | — | removed in v0.14.574 |
 | Module Manager | Tools → Tools | uninstaller_menu.cpp | system-tools#module-manager | doc |

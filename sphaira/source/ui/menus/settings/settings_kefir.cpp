@@ -225,7 +225,7 @@ auto BuildKefirItems() -> std::vector<SettingsItem> {
     if (HasLowMemoryMods()) {
         items.emplace_back(MakeKefirToggle({
             "Low-memory mod loading"_i18n,
-            "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later."_i18n,
+            "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later. Several mods of one game can then be on together."_i18n,
             [](){
                 return IniValueEquals(ATMOSPHERE_CONFIG, "atmosphere", mods::LOW_MEMORY_KEY, "u8!0x1");
             },

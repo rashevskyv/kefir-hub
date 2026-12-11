@@ -4756,8 +4756,9 @@
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "無需重新啟動主機即可啟動 microSD 卡上的 kaiHEN。隨後 Hub 將關閉。",
   "Mods are off until you restart the console.": "在重新啟動主機前，Mod 處於關閉狀態。",
   "Low-memory mod loading": "低記憶體載入模組",
-  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "以少得多的記憶體載入遊戲模組。適用於韌體 20.0.0 及更新版本上帶模組的大型遊戲。",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later. Several mods of one game can then be on together.": "以少得多的記憶體載入遊戲模組。適用於韌體 20.0.0 及更新版本上帶模組的大型遊戲。這樣同一遊戲的多個模組可以同時啟用。",
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "實驗性選項。\n\nKefir 以一種占用記憶體少得多的新方式載入遊戲模組。如果帶模組的遊戲無法啟動，或模組沒有作用，請關閉此選項。",
   "low memory": "低記憶體",
-  "not loaded": "未載入"
+  "not loaded": "未載入",
+  "files overlap": "個檔案重疊"
 }

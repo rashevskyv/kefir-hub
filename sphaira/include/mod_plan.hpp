@@ -5,6 +5,13 @@
 // sit at the top, next to an empty "enabled_<name>" folder that keeps its name. A mod that
 // is off is a "disabled_<name>" folder with its parts inside. An IPS patch that is off is
 // renamed to *.ips.off. Pure logic, host-tested in tests/test_mod_plan.cpp.
+//
+// Several mods at once (Title::stack): a Kefir with patch core 0040 also reads the romfs of
+// every "enabled_<name>" folder. There a mod that is only a romfs stays in its folder and is
+// switched by one rename, next to any number of others. A mod with any other part (exefs,
+// romfs.bin...) still goes to the top, one at a time. The loader's rules, which this file
+// must match: the folder name is at most MAX_FOLDER bytes, at most MAX_STACKED folders, the
+// top romfs wins over the folders, and of two folders the first by name wins a shared file.
 
 #include "release_text.hpp"
 
@@ -23,6 +30,8 @@ inline constexpr std::string_view PARTS[]{"romfs", "romfs.bin", "romfs.replace",
 inline constexpr std::string_view ENABLED_PREFIX{"enabled_"};
 inline constexpr std::string_view DISABLED_PREFIX{"disabled_"};
 inline constexpr size_t MAX_NAME = 48;
+inline constexpr size_t MAX_FOLDER = 64;  // "enabled_<name>", in bytes
+inline constexpr size_t MAX_STACKED = 31; // enabled folders the loader reads
 // where an install writes before it becomes a mod. Not a mod itself.
 inline constexpr std::string_view STAGING{"new_tmp"};
 
@@ -43,11 +52,13 @@ struct Folder {
 struct Title {
     std::vector<std::string> top{}; // parts at the top of the title folder
     std::vector<Folder> folders{};
+    bool stack{}; // the loader also reads the romfs of every enabled_ folder
 };
 
 struct Mod {
     std::string name; // empty: parts at the top that no folder names (put there by hand)
     State state{};
+    bool stacks{};  // only a romfs, and the loader stacks: on together with other mods
     bool layered{}; // has files in the game's or a DLC's title folder
     bool patch{};   // has IPS patches
     bool loose{};   // a patch folder put there by hand; `name` is the folder
@@ -193,16 +204,33 @@ inline auto Find(const Title& t, std::string_view name, bool enabled) -> const F
     return nullptr;
 }
 
-// the enabled folder the parts at the top belong to: the first by name. Two enabled
+// the mod is read from its own folder: on, or to be on, next to other mods.
+inline auto Stacks(const Title& t, const Folder& f) -> bool {
+    return t.stack && f.parts.size() == 1 && Same(f.parts[0], "romfs") && ENABLED_PREFIX.size() + f.name.size() <= MAX_FOLDER;
+}
+
+// the enabled folder the parts at the top belong to: an empty one first (a folder with parts
+// is another mod, or a switch that was interrupted), then the first by name. Two such
 // folders only happen when someone made one by hand.
 inline auto Owner(const Title& t) -> const Folder* {
     const Folder* out = nullptr;
     for (const auto& f : t.folders) {
-        if (f.enabled && (!out || release::detail::Lower(f.name) < release::detail::Lower(out->name))) {
+        if (!f.enabled || Stacks(t, f)) {
+            continue;
+        }
+        if (!out || (f.parts.empty() && !out->parts.empty()) ||
+            (f.parts.empty() == out->parts.empty() && release::detail::Lower(f.name) < release::detail::Lower(out->name))) {
             out = &f;
         }
     }
     return out;
+}
+
+// romfs leaves a folder first and enters it last, so a switch that was interrupted never
+// leaves a folder holding only a romfs: that is what a stacked mod looks like.
+inline auto Ordered(std::vector<std::string> parts, bool romfs_first) -> std::vector<std::string> {
+    std::stable_partition(parts.begin(), parts.end(), [&](auto& p) { return Same(p, "romfs") == romfs_first; });
+    return parts;
 }
 
 inline auto Names(const Title& t) -> std::vector<std::string> {
@@ -220,14 +248,15 @@ inline auto ReadTitle(const Title& t) -> std::vector<Mod> {
     const auto owner = detail::Owner(t);
     for (const auto& f : t.folders) {
         auto state = State::Off;
+        const bool stacks = detail::Stacks(t, f);
         if (f.enabled) {
-            state = State::Fix;
+            state = stacks ? State::On : State::Fix;
             if (&f == owner) {
                 const bool clash = std::any_of(f.parts.begin(), f.parts.end(), [&](auto& p) { return detail::Has(t.top, p); });
                 state = clash ? State::Blocked : f.parts.empty() ? State::On : State::Fix;
             }
         }
-        out.push_back({f.name, state});
+        out.push_back({f.name, state, stacks});
     }
     if (!owner && !t.top.empty()) {
         out.push_back({"", State::On});
@@ -256,7 +285,7 @@ inline auto PlanDisable(const Title& t, std::string_view name) -> Plan {
         const auto fresh = UniqueName(detail::Names(t), "Mod");
         const auto dir = FolderName(fresh, true);
         steps.push_back({true, "", dir});
-        for (const auto& p : t.top) {
+        for (const auto& p : detail::Ordered(t.top, false)) {
             steps.push_back({false, p, dir + "/" + p});
         }
         steps.push_back({false, dir, FolderName(fresh, false)});
@@ -272,7 +301,7 @@ inline auto PlanDisable(const Title& t, std::string_view name) -> Plan {
     }
     const auto dir = FolderName(f->name, true);
     if (f == owner) {
-        for (const auto& p : t.top) {
+        for (const auto& p : detail::Ordered(t.top, false)) {
             if (detail::Has(f->parts, p)) {
                 return std::nullopt;
             }
@@ -283,7 +312,28 @@ inline auto PlanDisable(const Title& t, std::string_view name) -> Plan {
     return steps;
 }
 
-// switch `name` on (or finish it). Whatever else is active is switched off first.
+// the active mods that switching `name` on switches off: none for a mod that stacks, else
+// every mod that does not stack.
+inline auto Displaced(const Title& t, std::string_view name) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    const auto on = detail::Find(t, name, true);
+    const auto mine = on ? on : detail::Find(t, name, false);
+    if (!mine || detail::Stacks(t, *mine)) {
+        return out;
+    }
+    if (HasUnnamed(t)) {
+        out.emplace_back();
+    }
+    for (const auto& f : t.folders) {
+        if (f.enabled && !Same(f.name, name) && !detail::Stacks(t, f)) {
+            out.push_back(f.name);
+        }
+    }
+    return out;
+}
+
+// switch `name` on (or finish it). The active mods it cannot share the game with
+// (Displaced) are switched off first.
 inline auto PlanEnable(const Title& t, std::string_view name) -> Plan {
     const auto on = detail::Find(t, name, true);
     const auto off = detail::Find(t, name, false);
@@ -292,6 +342,19 @@ inline auto PlanEnable(const Title& t, std::string_view name) -> Plan {
     }
 
     std::vector<Step> steps;
+    if (detail::Stacks(t, on ? *on : *off)) {
+        if (off) {
+            // ponytail: the loader's limit counts every enabled folder with a romfs.
+            const auto read = std::count_if(t.folders.begin(), t.folders.end(), [](auto& f) {
+                return f.enabled && detail::Has(f.parts, "romfs");
+            });
+            if (static_cast<size_t>(read) >= MAX_STACKED) {
+                return std::nullopt;
+            }
+            steps.push_back({false, FolderName(off->name, false), FolderName(off->name, true)});
+        }
+        return steps;
+    }
     Title now = t;
     const auto switch_off = [&](const std::string& other) {
         const auto plan = PlanDisable(now, other);
@@ -319,7 +382,7 @@ inline auto PlanEnable(const Title& t, std::string_view name) -> Plan {
         std::string other;
         for (const auto& f : now.folders) {
             // the owner first: it holds the parts at the top
-            if (f.enabled && !Same(f.name, name) && (other.empty() || &f == detail::Owner(now))) {
+            if (f.enabled && !Same(f.name, name) && !detail::Stacks(now, f) && (other.empty() || &f == detail::Owner(now))) {
                 other = f.name;
             }
         }
@@ -336,7 +399,7 @@ inline auto PlanEnable(const Title& t, std::string_view name) -> Plan {
     if (off) {
         steps.push_back({false, FolderName(f.name, false), dir});
     }
-    for (const auto& p : f.parts) {
+    for (const auto& p : detail::Ordered(f.parts, true)) {
         if (detail::Has(now.top, p)) {
             return std::nullopt;
         }

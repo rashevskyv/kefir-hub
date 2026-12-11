@@ -37,6 +37,7 @@
 - the mods stay where they are, nothing is converted; games only; a mod packed into `romfs.bin` is always built the old way
 - if a game with mods does not start or its mods do not work with it on: switch it off
 - what happened at the game's last start shows in Game Details, tab [[Mods]] (see games.md, Mods)
+- (v0.14.587) with it on, and on a Kefir build that has it (patch core 0040), several LayeredFS mods of one game can be on together (see games.md, Mods); switching it off makes those mods show `[FIX]` on the tab [[Mods]] until one is chosen
 -->
 
 !!! warning

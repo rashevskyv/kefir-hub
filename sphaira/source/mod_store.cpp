@@ -1,5 +1,6 @@
 #include "mod_store.hpp"
 
+#include "mod_build_info.hpp"
 #include "mod_install_plan.hpp"
 #include "mod_staged.hpp"
 #include "defines.hpp"
@@ -42,8 +43,9 @@ auto IsPartEntry(const FsDirectoryEntry& e) -> bool {
     return mods::IsPartEntry(e.name, e.type == FsDirEntryType_Dir);
 }
 
-auto ReadFolder(fs::Fs& fs, const fs::FsPath& root) -> Title {
+auto ReadFolder(fs::Fs& fs, const fs::FsPath& root, bool stack) -> Title {
     Title out;
+    out.stack = stack;
     for (const auto& e : List(fs, root)) {
         if (IsPartEntry(e)) {
             out.top.emplace_back(e.name);
@@ -71,7 +73,7 @@ auto PatchModName(u64 app_id, const char* dir) -> std::string {
 auto Scan(fs::Fs& fs, u64 app_id) -> Card {
     Card card;
     const auto game_path = title::GetContentsPath(app_id);
-    card.titles.push_back({game_path, ReadFolder(fs, game_path)});
+    card.titles.push_back({game_path, ReadFolder(fs, game_path, CanStack())});
 
     const auto contents = release::detail::Parent(game_path.s);
     for (const auto& e : List(fs, contents)) {
@@ -81,7 +83,7 @@ auto Scan(fs::Fs& fs, u64 app_id) -> Card {
         const auto id = release::detail::ParseHex(e.name);
         if (id != app_id && GameOf(id) == app_id) {
             const auto path = fs::AppendPath(contents, e.name);
-            card.titles.push_back({path, ReadFolder(fs, path)});
+            card.titles.push_back({path, ReadFolder(fs, path, false)}); // ponytail: one mod per DLC folder, the layout every loader reads
         }
     }
 
@@ -189,7 +191,9 @@ auto Mods(const Card& card) -> std::vector<Mod> {
     };
     for (const auto& t : card.titles) {
         for (const auto& m : ReadTitle(t.title)) {
-            add(m.name, m.state).layered = true;
+            auto& mod = add(m.name, m.state);
+            mod.stacks = m.stacks && (mod.stacks || !mod.layered); // in every folder it has
+            mod.layered = true;
         }
     }
     for (const auto& p : card.patches) {
@@ -294,6 +298,29 @@ auto LockedText() -> std::string {
     return "A game loader is using this game's mods folder. Open the loader so it puts the files back."_i18n;
 }
 
+auto CanStack() -> bool {
+#ifdef __SWITCH2__
+    return false;
+#else
+    // the values Kefir started with: its fs.mitm reads the same ones, and they change only
+    // with a reboot.
+    static const bool can = [] {
+        if (R_FAILED(setsysInitialize())) {
+            return false;
+        }
+        const auto on = [](const char* key) {
+            u8 value{};
+            u64 size{};
+            return R_SUCCEEDED(setsysGetSettingsItemValue("atmosphere", key, &value, sizeof(value), &size)) && size == 1 && value == 1;
+        };
+        const bool out = on(LOW_MEMORY_KEY) && on(STACK_KEY);
+        setsysExit();
+        return out;
+    }();
+    return can;
+#endif
+}
+
 auto Load(u64 app_id) -> std::vector<Mod> {
     fs::FsNativeSd fs;
     const auto card = Scan(fs, app_id);
@@ -333,10 +360,9 @@ Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<
             R_UNLESS(std::count_if(here.begin(), here.end(), [&](auto& m) { return Same(m.name, name); }) == 1 &&
                 std::none_of(here.begin(), here.end(), [&](auto& m) { return Same(m.name, name) && m.state == State::Blocked; }),
                 FsError_PathAlreadyExists);
-            for (const auto& m : here) {
-                if (m.state != State::Off && !Same(m.name, name) &&
-                    std::none_of(others.begin(), others.end(), [&](auto& o) { return Same(o, m.name); })) {
-                    others.push_back(m.name);
+            for (const auto& other : Displaced(t.title, name)) {
+                if (std::none_of(others.begin(), others.end(), [&](auto& o) { return Same(o, other); })) {
+                    others.push_back(other);
                 }
             }
         }
