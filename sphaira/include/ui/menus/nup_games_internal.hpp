@@ -25,6 +25,7 @@ struct Game {
     std::vector<sphaira::mods::LoaderMod> mods; // what every loader holds for the game
     u32 parts{1};                       // the file and the later parts of a split dump
     bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info holds only the title id): only BreRun's library runs it (LayeredFS)
+    bool selected{};                    // ticked in the list (X / Y)
 };
 
 // a list row is taller than the other lists: a bigger icon and room for the pills

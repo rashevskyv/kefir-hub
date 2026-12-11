@@ -102,6 +102,7 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
     } else {
         choices.push_back({"NX2 BreRun (download)"_i18n, [=] { DownloadBreRun(game); }});
     }
+    const bool from_list = static_cast<bool>(details); // the card only starts the game
     if (details && game.info.title_id) {
         choices.push_back({"Details"_i18n, std::move(details)});
     }
@@ -110,7 +111,7 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
     for (const auto& c : choices) {
         items.push_back(c.label);
     }
-    App::Push<PopupList>("Start with"_i18n, items, [choices](auto op) {
+    App::Push<PopupList>(from_list ? "Actions"_i18n : "Start with"_i18n, items, [choices](auto op) {
         if (op && *op >= 0 && *op < static_cast<s64>(choices.size())) {
             choices[*op].run();
         }

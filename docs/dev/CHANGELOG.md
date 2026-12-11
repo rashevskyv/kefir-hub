@@ -2,9 +2,13 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.583 — Switch 2 NUP games: tick several games; Details on A; sort by console
+- X ticks a game, Y inverts, B drops the ticks (as in Installed Games). A: launchers and Details. + : Open in file browser, Delete the ticked games. New sort "Switch 2 / Switch 1"; the sort "Fits" is now called "Enough memory". The launcher code moved to nup_games_launch.cpp.
+- host tests: quick pass, i18n contract pass; nro: built (Switch 2 only; only Switch 2 code changed), not released; switch: pending (delete several ticked games).
+
 ## v0.14.582 — Game card: tick mods and saves; right/left switches mods; + opens their menu
 - Mods tab: X ticks, Y inverts, right enables and left disables the ticked mods, + opens Mod Actions. Saves tab: X/Y tick users (users without a save are grey rows), + opens Save Actions: backup, restore one chosen backup to all ticked users, delete, create, increase size. The same on the Switch 2 NUP card.
-- host tests: quick pass, i18n contract pass; nro: built (Switch 1 and 2), not released; switch: pending (tick several mods and switch them; restore one backup to two users, one of them without a save; delete a save; NUP card, both tabs).
+- host tests: quick pass, i18n contract pass; nro: built (Switch 1 and 2), not released; switch: the user reports that backup and restore work on Switch 2. Pending: tick several mods and switch them; delete a save; NUP card, both tabs.
 
 ## v0.14.581 — Mods list: ON is bold green, OFF is plain grey
 - Game Details (both consoles) and the NUP game card.

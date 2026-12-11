@@ -1,7 +1,9 @@
 #include "ui/menus/nup_games.hpp"
 #include "ui/menus/nup_games_internal.hpp"
 #include "ui/menus/grid_menu_base.hpp"
+#include "ui/menus/filebrowser.hpp"
 #include "ui/list.hpp"
+#include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
@@ -104,7 +106,7 @@ auto ScanAll(fs::FsNativeSd& sd) -> std::vector<Game> {
     return out;
 }
 
-enum SortBy { SortBy_Name, SortBy_Size, SortBy_Fit };
+enum SortBy { SortBy_Name, SortBy_Size, SortBy_Fit, SortBy_Console };
 
 // the game file and the later parts of a split one beside it
 auto DumpFiles(fs::FsNativeSd& sd, const std::string& path) -> std::vector<std::string> {
@@ -135,6 +137,11 @@ auto DumpFiles(fs::FsNativeSd& sd, const std::string& path) -> std::vector<std::
 }
 
 struct Menu final : grid::Menu {
+    // the tick of a shown row (ui/marks.hpp). Above its users: the type is deduced.
+    auto Mark() {
+        return [this](size_t i) -> bool& { return m_all[m_view[i]].selected; };
+    }
+
     Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, Donor info)
     : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor}, m_donor_info{std::move(info)} {
         for (auto& g : m_all) {
@@ -149,16 +156,27 @@ struct Menu final : grid::Menu {
                 SetPop();
             }
         });
+        // the buttons of the installed games' list: X ticks, Y inverts, B drops the ticks.
         SetAction(Button::B, Action{"Back"_i18n, [this, games]() {
+            if (marks::Count(m_view.size(), Mark())) {
+                marks::SetAll(m_view.size(), false, Mark());
+                return;
+            }
             games->SetPop();
             SetPop();
         }});
-        SetAction(Button::A, Action{"Start with"_i18n, [this]() {
+        SetAction(Button::A, Action{"Actions"_i18n, [this]() {
             if (!m_view.empty()) {
                 ChooseLauncher(Current(), [this] { Details(); });
             }
         }});
-        SetAction(Button::Y, Action{"Details"_i18n, [this]() { Details(); }});
+        SetAction(Button::X, Action{"Select"_i18n, [this]() {
+            if (const auto next = marks::Toggle(m_view.size(), m_index, Mark()); next != m_index) {
+                SetIndex(next);
+                m_list->EnsureVisible(m_index, m_view.size());
+            }
+        }});
+        SetAction(Button::Y, Action{"Invert"_i18n, [this]() { marks::OnY(m_view.size(), Mark()); }});
         SetAction(Button::START, Action{"Options"_i18n, [this]() { Options(); }});
         SetLayout(m_layout.Get());
         Refresh();
@@ -214,8 +232,9 @@ struct Menu final : grid::Menu {
             DrawHbMenuHeader(vg, theme, g.image, g.name.c_str(), npdm::Describe(g.info.memory).c_str(), grid::FormatBytes(g.size).c_str(), g.path.c_str());
         }
 
+        const bool any_marked = marks::Count(m_view.size(), Mark()) > 0;
         bool loaded_icon = false; // one icon per frame: each is a read from the card
-        m_list->Draw(vg, theme, m_view.size(), m_index, [this, layout, &loaded_icon](auto* vg, auto* theme, auto v, auto pos) {
+        m_list->Draw(vg, theme, m_view.size(), m_index, [this, layout, any_marked, &loaded_icon](auto* vg, auto* theme, auto v, auto pos) {
             auto& g = m_all[m_view[pos]];
             if (!g.icon_tried && !loaded_icon) {
                 g.icon_tried = loaded_icon = true;
@@ -228,11 +247,14 @@ struct Menu final : grid::Menu {
                 } else {
                     DrawElement(v, ThemeEntryID_GRID);
                 }
+                if (g.selected) {
+                    gfx::drawMarkedRow(vg, theme, v);
+                }
                 DrawListRow(vg, theme, v, selected, g, selected ? m_row_text : m_idle_text);
                 return;
             }
             const auto memory = npdm::Describe(g.info.memory);
-            const auto icon = DrawEntry(vg, theme, layout, v, selected, g.image, g.name.c_str(), memory.c_str(), grid::FormatBytes(g.size).c_str());
+            const auto icon = DrawEntry(vg, theme, layout, v, selected, g.image, g.name.c_str(), memory.c_str(), grid::FormatBytes(g.size).c_str(), g.selected);
             DrawTilePills(vg, icon, g);
             if (g.fit != Fit::Unknown) { // the fit as a dot in the icon's corner
                 nvgBeginPath(vg);
@@ -240,6 +262,7 @@ struct Menu final : grid::Menu {
                 nvgFillColor(vg, g.fit == Fit::Fits ? nvgRGB(30, 130, 60) : nvgRGB(170, 45, 45));
                 nvgFill(vg);
             }
+            DrawSelectionMark(vg, theme, layout, v, v, g.selected, any_marked);
         });
     }
 
@@ -271,6 +294,8 @@ private:
             std::ranges::transform(name, name.begin(), ::tolower);
             if (name.find(query) != std::string::npos) {
                 m_view.push_back(i);
+            } else {
+                m_all[i].selected = false; // a hidden tick would join a later Delete unseen
             }
         }
         const auto sort = m_sort.Get();
@@ -281,7 +306,8 @@ private:
             // fits first, then the unknown ones, then too big
             const auto rank = [](Fit f) { return f == Fit::Fits ? 0 : f == Fit::Unknown ? 1 : 2; };
             int c = sort == SortBy_Size ? (a.size > b.size) - (a.size < b.size)
-                  : sort == SortBy_Fit ? rank(a.fit) - rank(b.fit) : 0;
+                  : sort == SortBy_Fit ? rank(a.fit) - rank(b.fit)
+                  : sort == SortBy_Console ? a.switch1 - b.switch1 : 0; // Switch 2 first
             if (!c) {
                 c = a.name.compare(b.name);
             }
@@ -300,7 +326,7 @@ private:
             SetLayout(i);
             SetIndex(0);
         }, m_layout.Get(), "Choose how games are displayed on screen."_i18n)->SetIcon(ActionIcon::Layout);
-        const SidebarEntryArray::Items sorts{"Alphabetical"_i18n, "Size"_i18n, "Fits"_i18n};
+        const SidebarEntryArray::Items sorts{"Alphabetical"_i18n, "Size"_i18n, "Enough memory"_i18n, "Switch 2 / Switch 1"_i18n};
         options->Add<SidebarEntryArray>("Sort"_i18n, sorts, [this](s64& i) {
             m_sort.Set(i);
             Refresh();
@@ -310,9 +336,6 @@ private:
             m_order.Set(i);
             Refresh();
         }, m_order.Get())->SetIcon(ActionIcon::Sort);
-        if (!m_view.empty()) {
-            options->Add<SidebarEntryCallback>("Details"_i18n, [this]() { Details(); }, true);
-        }
         options->Add<SidebarEntryCallback>("Search"_i18n, [this]() {
             std::string out;
             if (R_SUCCEEDED(swkbd::ShowText(out, "Search games"_i18n.c_str(), m_query.c_str(), 0, 128))) {
@@ -326,10 +349,25 @@ private:
                 Refresh();
             }, "Show every game again."_i18n)->SetIcon(ActionIcon::Delete);
         }
-        if (!m_view.empty()) {
-            options->Add<SidebarEntryCallback>("Delete"_i18n, [this]() { Delete(); }, true,
-                "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
+        if (m_view.empty()) {
+            return;
         }
+        // what is done with the ticked games, or with the one under the cursor
+        std::vector<std::string> targets;
+        for (const auto i : marks::Targets(m_view.size(), m_index, Mark())) {
+            targets.push_back(m_all[m_view[i]].path);
+        }
+        options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
+        if (targets.size() == 1) {
+            const auto folder = targets.front().substr(0, targets.front().find_last_of('/'));
+            options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [folder]() {
+                constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
+                App::Push<filebrowser::Menu>(MenuFlag_None, sd, fs::FsPath{folder.empty() ? "/" : folder});
+            }, true)->SetIcon(ActionIcon::Folder);
+        }
+        const auto count = targets.size() > 1 ? " (" + std::to_string(targets.size()) + ")" : std::string{};
+        options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets]() { Delete(targets); }, true,
+            "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
     }
 
     void Details() {
@@ -349,33 +387,62 @@ private:
         }
     }
 
-    void Delete() {
-        const auto& g = Current();
-        const auto path = g.path;
-        App::Push<OptionBox>("Are you sure you want to delete "_i18n + g.name + "?", "Back"_i18n, "Delete"_i18n, 0, [this, path](auto op) {
+    auto Find(const std::string& path) {
+        return std::ranges::find_if(m_all, [&path](const Game& e) { return e.path == path; });
+    }
+
+    // `paths`: games of the list, at least one
+    void Delete(const std::vector<std::string>& paths) {
+        std::string question;
+        int image{};
+        if (paths.size() == 1) {
+            const auto it = Find(paths.front());
+            if (it == m_all.end()) {
+                return;
+            }
+            question = "Are you sure you want to delete "_i18n + it->name + "?";
+            image = it->image;
+        } else {
+            question = "Delete the selected games?"_i18n + " (" + std::to_string(paths.size()) + ")";
+            for (size_t i = 0; i < paths.size() && i < 4; i++) {
+                if (const auto it = Find(paths[i]); it != m_all.end()) {
+                    question += "\n" + it->name;
+                }
+            }
+            if (paths.size() > 4) {
+                question += "\n...";
+            }
+        }
+        App::Push<OptionBox>(question, "Back"_i18n, "Delete"_i18n, 0, [this, paths](auto op) {
             if (!op || !*op) {
                 return;
             }
             fs::FsNativeSd sd;
             Result rc{};
-            for (const auto& file : DumpFiles(sd, path)) {
-                log_write("[NUP] delete %s\n", file.c_str());
-                if (const auto r = sd.DeleteFile(fs::FsPath{file}); R_FAILED(r)) {
-                    rc = r;
+            for (const auto& path : paths) {
+                Result failed{};
+                for (const auto& file : DumpFiles(sd, path)) {
+                    log_write("[NUP] delete %s\n", file.c_str());
+                    if (const auto r = sd.DeleteFile(fs::FsPath{file}); R_FAILED(r)) {
+                        failed = r;
+                    }
+                }
+                if (R_FAILED(failed)) {
+                    rc = failed; // it stays in the list
+                    continue;
+                }
+                if (const auto it = Find(path); it != m_all.end()) {
+                    if (it->image) {
+                        nvgDeleteImage(App::GetVg(), it->image);
+                    }
+                    m_all.erase(it);
                 }
             }
             if (R_FAILED(rc)) {
                 App::PushErrorBox(rc, "Could not delete the game."_i18n);
             }
-            const auto it = std::ranges::find_if(m_all, [&path](const Game& e) { return e.path == path; });
-            if (it != m_all.end() && R_SUCCEEDED(rc)) {
-                if (it->image) {
-                    nvgDeleteImage(App::GetVg(), it->image);
-                }
-                m_all.erase(it);
-                Refresh();
-            }
-        }, g.image);
+            Refresh();
+        }, image);
     }
 
     void SetIndex(s64 index) {
