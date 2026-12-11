@@ -4706,5 +4706,13 @@
   "files overlap": "failai persidengia",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo nebeveikia, bet vis dar yra jūsų microSD kortelėje. Dėl jo sertifikatų tikrinimas lieka išjungtas ir gali neveikti žiniatinklio naršyklė. Pašalinti dabar?",
   "Nextendo is removed. Restart the console to finish.": "Nextendo pašalintas. Kad užbaigtumėte, paleiskite konsolę iš naujo.",
-  "Could not remove Nextendo": "Nepavyko pašalinti Nextendo"
+  "Could not remove Nextendo": "Nepavyko pašalinti Nextendo",
+  "Merged files of mods": "Sujungti modų failai",
+  "Out of date. Press A.": "Pasenę. Paspauskite A.",
+  "Merging": "Jungiama",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "Keli įjungti modai keičia tuos pačius failus. Kefir Hub gali sujungti šiuos failus, kad modai veiktų kartu. Jūsų modai nekeičiami. Tai galima išjungti modų sąraše. Sujungti?",
+  "Shared files": "Bendri failai",
+  "merged": "sujungta",
+  "first mod wins": "laimi pirmas modas",
+  "Merge failed!": "Sujungti nepavyko!"
 }

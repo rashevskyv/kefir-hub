@@ -4711,5 +4711,13 @@
   "files overlap": "個のファイルが重複",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo は終了しましたが、microSD カードに残っています。証明書の確認が無効のままになり、ウェブブラウザーが動かなくなることがあります。今すぐ削除しますか？",
   "Nextendo is removed. Restart the console to finish.": "Nextendo を削除しました。本体を再起動すると完了します。",
-  "Could not remove Nextendo": "Nextendo を削除できませんでした"
+  "Could not remove Nextendo": "Nextendo を削除できませんでした",
+  "Merged files of mods": "MODの統合ファイル",
+  "Out of date. Press A.": "古くなっています。Aを押してください。",
+  "Merging": "統合中",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "有効な複数のMODが同じファイルを変更しています。Kefir HubはMODが一緒に動くようにこれらのファイルを統合できます。MOD自体は変更されません。MOD一覧でオフにできます。統合しますか？",
+  "Shared files": "共有ファイル",
+  "merged": "統合済み",
+  "first mod wins": "最初のMODが優先",
+  "Merge failed!": "統合に失敗しました！"
 }

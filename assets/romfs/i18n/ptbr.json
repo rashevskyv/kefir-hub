@@ -4737,5 +4737,13 @@
   "files overlap": "arquivos se sobrepõem",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "O Nextendo foi encerrado, mas continua no seu cartão microSD. Ele mantém a verificação de certificados desativada e pode impedir o navegador web de funcionar. Remover agora?",
   "Nextendo is removed. Restart the console to finish.": "O Nextendo foi removido. Reinicie o console para concluir.",
-  "Could not remove Nextendo": "Não foi possível remover o Nextendo"
+  "Could not remove Nextendo": "Não foi possível remover o Nextendo",
+  "Merged files of mods": "Arquivos mesclados dos mods",
+  "Out of date. Press A.": "Desatualizado. Pressione A.",
+  "Merging": "Mesclando",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "Vários mods ativos alteram os mesmos arquivos. O Kefir Hub pode mesclar esses arquivos para que os mods funcionem juntos. Seus mods não são alterados. Você pode desativar isso na lista de mods. Mesclar?",
+  "Shared files": "Arquivos compartilhados",
+  "merged": "mesclado",
+  "first mod wins": "o primeiro mod vence",
+  "Merge failed!": "Falha ao mesclar!"
 }

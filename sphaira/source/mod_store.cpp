@@ -2,6 +2,7 @@
 
 #include "mod_build_info.hpp"
 #include "mod_install_plan.hpp"
+#include "mod_merge_store.hpp"
 #include "mod_staged.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -51,6 +52,9 @@ auto ReadFolder(fs::Fs& fs, const fs::FsPath& root, bool stack) -> Title {
             out.top.emplace_back(e.name);
         } else if (e.type == FsDirEntryType_Dir) {
             if (auto folder = ParseFolderName(e.name)) {
+                if (Same(folder->name, merge::MERGED_NAME) && merge::IsOurs(fs, root, folder->enabled)) {
+                    continue; // made by Kefir Hub from the mods: not a mod
+                }
                 for (const auto& inner : List(fs, fs::AppendPath(root, e.name))) {
                     if (IsPartEntry(inner)) {
                         folder->parts.emplace_back(inner.name);
@@ -327,6 +331,12 @@ auto Load(u64 app_id) -> std::vector<Mod> {
     return Locked(fs, card) ? std::vector<Mod>{} : Mods(card);
 }
 
+auto StackedRoots(u64 app_id) -> std::vector<std::string> {
+    fs::FsNativeSd fs;
+    const auto card = Scan(fs, app_id);
+    return Locked(fs, card) ? std::vector<std::string>{} : merge::Roots(card.titles[0].title);
+}
+
 auto CountCheatFiles(u64 app_id) -> size_t {
     fs::FsNativeSd fs;
     const auto files = List(fs, fs::AppendPath(title::GetContentsPath(app_id), "cheats"));
@@ -340,6 +350,7 @@ Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<
     fs::FsNativeSd fs;
     auto card = Scan(fs, app_id);
     R_UNLESS(!Locked(fs, card), FsError_TargetLocked);
+    R_TRY(merge::Invalidate(fs, card.titles[0].path)); // made for the mods that were on until now
     if (name.empty()) {
         if (enable) {
             R_SUCCEED(); // it is on by definition
@@ -402,6 +413,7 @@ Result Rename(u64 app_id, const std::string& name, const std::string& new_name) 
     if (Same(name, to)) {
         R_SUCCEED();
     }
+    R_TRY(merge::Invalidate(fs, card.titles[0].path)); // a new name is a new place in the loader's order
     for (const auto& m : Mods(card)) {
         R_UNLESS(!Same(m.name, to), FsError_PathAlreadyExists);
     }
@@ -429,6 +441,7 @@ Result Delete(u64 app_id, const std::string& name) {
     fs::FsNativeSd fs;
     const auto card = Scan(fs, app_id);
     R_UNLESS(!Locked(fs, card), FsError_TargetLocked);
+    R_TRY(merge::Invalidate(fs, card.titles[0].path));
     std::vector<fs::FsPath> paths;
     for (const auto& t : card.titles) {
         if (name.empty() ? HasUnnamed(t.title) : Occupies(t.title, name)) {

@@ -7,6 +7,7 @@
 #include "ui/popup_list.hpp"
 #include "ui/scrolling_text.hpp"
 #include "mod_build_info.hpp"
+#include "mod_merge_store.hpp"
 #include "mod_store.hpp"
 #include "mod_loader_store.hpp"
 
@@ -55,7 +56,7 @@ struct DbiDetailsMenu final : MenuBase {
     void SyncSelectActions();
     auto Marks() -> std::vector<u8>& { return m_tab == Tab::Content ? m_marked : m_row_marks; }
     auto CanMark(size_t row) const -> bool {
-        return m_tab != Tab::Mods || (row < m_mods.size() && m_mods[row].state != mods::State::Blocked && m_mods[row].state != mods::State::Fix);
+        return m_tab != Tab::Mods || (row < m_mods.size() && m_mods[row].state != mods::State::Blocked && m_mods[row].state != mods::State::Fix && !m_mods[row].generated);
     }
     // the ticked rows of the Saves or Mods tab, or the one under the cursor when none is ticked.
     auto RowTargets() const -> std::vector<size_t>;
@@ -76,6 +77,14 @@ struct DbiDetailsMenu final : MenuBase {
     void ConfirmDeleteModRows(const std::vector<size_t>& rows);
     auto ModKey(size_t row) const -> std::string; // a tick follows its mod through a reload
     void RenameMod(const std::string& name);
+#ifndef __SWITCH2__
+    // the files several mods changed, merged for the game (mod_merge_store.hpp).
+    void AfterModsChanged();
+    void StartMerge();
+    void SetMerge(bool on);
+    void ShowMergeActions();
+    mods::merge::Status m_merge{};
+#endif
     void ShowTickets();
     // saves that exist: the other rows of the Saves tab are users without one.
     auto SaveCount() const -> size_t {

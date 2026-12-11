@@ -4725,5 +4725,13 @@
   "files overlap": "fail qabattasady",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo jūmysyn toqtatty, bıraq ol älı microSD kartañyzda tūr. Ol sertifikattardy tekserudı öşırulı küide ūstaidy jäne veb-brauzerdı toqtatuy mümkın. Ony qazır joiu kerek pe?",
   "Nextendo is removed. Restart the console to finish.": "Nextendo joiyldy. Aiaqtau üşın konsöldı qaita ıske qosyñyz.",
-  "Could not remove Nextendo": "Nextendo-ny joiu mümkın bolmady"
+  "Could not remove Nextendo": "Nextendo-ny joiu mümkın bolmady",
+  "Merged files of mods": "Modtardyñ biriktirilgen faildary",
+  "Out of date. Press A.": "Eskirgen. A basyñyz.",
+  "Merging": "Biriktiru",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "Qosylğan birneşe mod birdei faildardy özgertedi. Kefir Hub modtar birge jūmys isteui üşin osy faildardy biriktire alady. Modtaryñyz özgermeidi. Mūny modtar tiziminde öşiruge bolady. Biriktiru kerek pe?",
+  "Shared files": "Ortaq faildar",
+  "merged": "biriktirildi",
+  "first mod wins": "birinşi mod jeñedi",
+  "Merge failed!": "Biriktiru sätsiz aiaqtaldy!"
 }

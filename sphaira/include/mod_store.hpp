@@ -26,6 +26,9 @@ auto LockedText() -> std::string;
 // this Kefir reads the romfs of every enabled_ folder of a game, so mods that are only a
 // romfs are on together (mod_plan.hpp, Title::stack). False on any other loader.
 auto CanStack() -> bool;
+// the romfs folders the loader layers for the game, first wins: "" is the romfs at the top
+// of the title folder, the others are mods that are on (mod_merge_plan.hpp, Roots).
+auto StackedRoots(u64 app_id) -> std::vector<std::string>;
 
 // sorted by name, the unnamed mod last.
 auto Load(u64 app_id) -> std::vector<Mod>;

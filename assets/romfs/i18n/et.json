@@ -4706,5 +4706,13 @@
   "files overlap": "faili kattuvad",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo on suletud, kuid see on endiselt sinu microSD-kaardil. See hoiab sertifikaatide kontrolli väljas ja võib veebibrauseri töö peatada. Kas eemaldada kohe?",
   "Nextendo is removed. Restart the console to finish.": "Nextendo on eemaldatud. Lõpetamiseks taaskäivita konsool.",
-  "Could not remove Nextendo": "Nextendot ei õnnestunud eemaldada"
+  "Could not remove Nextendo": "Nextendot ei õnnestunud eemaldada",
+  "Merged files of mods": "Modide ühendatud failid",
+  "Out of date. Press A.": "Aegunud. Vajuta A.",
+  "Merging": "Ühendamine",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "Mitu sisselülitatud modi muudavad samu faile. Kefir Hub saab need failid ühendada, et modid töötaksid koos. Sinu mode ei muudeta. Selle saab modide loendis välja lülitada. Ühendada?",
+  "Shared files": "Jagatud failid",
+  "merged": "ühendatud",
+  "first mod wins": "esimene mod võidab",
+  "Merge failed!": "Ühendamine ebaõnnestus!"
 }

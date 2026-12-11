@@ -59,8 +59,13 @@ void DbiDetailsMenu::OnFocusGained() {
         MenuBase::OnFocusGained();
         // mods may have just been added (or removed) in the file browser this
         // menu pushed, so the folder state is re-read rather than cached.
+        LoadMods(); // first: it removes merged files that no mod is left for
         ProbeModsFolder(CurrentEntry());
-        LoadMods();
+#ifndef __SWITCH2__
+        if (m_tab == Tab::Mods) {
+            AfterModsChanged(); // a mod installed in that browser
+        }
+#endif
         // a restore or a delete from the Saves tab has just ended.
         if (m_tab == Tab::Saves) {
             LoadSaves(CurrentEntry().app_id);
@@ -259,7 +264,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         gfx::drawText(vg, 265, 289, 14.f, info, hint.c_str());
 
         const std::array<std::string, 3> tab_names{"Content"_i18n, "Saves"_i18n, "Mods"_i18n};
-        const std::array<size_t, 3> tab_counts{m_components.size(), SaveCount(), m_mods.size()};
+        const std::array<size_t, 3> tab_counts{m_components.size(), SaveCount(), m_mods.size() - std::ranges::count(m_mods, true, &mods::Mod::generated)};
 
         // the tab bar and the content panel share the POPUP surface tone, so the
         // selected tab reads as one continuous surface with the list below it.
@@ -511,6 +516,9 @@ void DbiDetailsMenu::SetTab(Tab tab) {
         SyncSelectActions();
         if (tab == Tab::Mods) {
             LoadMods();
+#ifndef __SWITCH2__
+            AfterModsChanged();
+#endif
         }
     }
 

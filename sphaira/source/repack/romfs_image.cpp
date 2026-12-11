@@ -5,6 +5,8 @@
 
 #include "defines.hpp"
 #include "log.hpp"
+#include "title_info.hpp"
+#include "title_nsp.hpp"
 #include "ui/progress_box.hpp"
 
 #include <algorithm>
@@ -40,6 +42,32 @@ Result ListImage(const ReadFn& read, std::vector<RomfsFile>& out) {
     R_TRY(read(files.data(), h.fileTableOff, files.size()));
     R_UNLESS(WalkRomfs(dirs, files, h.fileDataOff, out), Result_RepackBadRomfs);
     R_SUCCEED();
+}
+
+Result OpenInstalledRomfs(const keys::Keys& keys, u64 app_id, ProgramRomfs& out, std::vector<RomfsFile>& files) {
+    struct Program {
+        title::ContentInfoEntry entry;
+        NcmContentInfo* nca{};
+    };
+    const auto latest = [app_id](u32 flags, Program& p) {
+        title::MetaEntries metas;
+        if (R_FAILED(title::GetMetaEntries(app_id, metas, flags)) || metas.empty()) return false;
+        const auto meta = std::ranges::max_element(metas, {}, [](const auto& m) { return m.version; });
+        if (R_FAILED(title::BuildContentEntry(*meta, p.entry))) return false;
+        const auto it = std::ranges::find_if(p.entry.content_infos, [](const auto& c) {
+            return c.content_type == NcmContentType_Program && c.id_offset == 0;
+        });
+        p.nca = it == p.entry.content_infos.end() ? nullptr : &*it;
+        return p.nca != nullptr;
+    };
+    Program base, patch;
+    R_UNLESS(latest(title::ContentFlag_Application, base), Result_GameEmptyMetaEntries);
+    const bool patched = latest(title::ContentFlag_Patch, patch);
+
+    R_TRY(OpenProgramRomfs(keys, &title::GetNcmCs(base.entry.status.storageID), base.nca->content_id,
+        patched ? &title::GetNcmCs(patch.entry.status.storageID) : nullptr, patched ? &patch.nca->content_id : nullptr, out));
+    const auto game = out;
+    return ListImage([game](void* buf, u64 off, u64 size) { return game.storage->Read2(buf, game.offset + off, size); }, files);
 }
 
 namespace {

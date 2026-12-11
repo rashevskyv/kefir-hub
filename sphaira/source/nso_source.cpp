@@ -22,20 +22,6 @@ struct Romfs {
     std::vector<repack::RomfsFile> files;
 };
 
-auto LatestProgram(u64 tid, u32 flags, title::ContentInfoEntry& out) -> bool {
-    title::MetaEntries metas;
-    if (R_FAILED(title::GetMetaEntries(tid, metas, flags)) || metas.empty()) return false;
-    const auto it = std::ranges::max_element(metas, {}, [](const auto& m) { return m.version; });
-    return R_SUCCEEDED(title::BuildContentEntry(*it, out));
-}
-
-auto FindProgram(title::ContentInfoEntry& e) -> NcmContentInfo* {
-    const auto it = std::ranges::find_if(e.content_infos, [](const auto& c) {
-        return c.content_type == NcmContentType_Program && c.id_offset == 0;
-    });
-    return it == e.content_infos.end() ? nullptr : &*it;
-}
-
 // The installed app's romfs, the update on top of the base, as the game sees it. Needs prod.keys.
 bool OpenRomfs(nso::System s, Romfs& out, std::string& error) {
     const u64 tid = nso::Info(s).base_tid;
@@ -44,22 +30,10 @@ bool OpenRomfs(nso::System s, Romfs& out, std::string& error) {
         error = "prod.keys is needed to read the official game list";
         return false;
     }
-    title::ContentInfoEntry base;
-    NcmContentInfo* base_prog = nullptr;
-    if (!LatestProgram(tid, title::ContentFlag_Application, base) || !(base_prog = FindProgram(base))) {
+    const Result rc = repack::OpenInstalledRomfs(keys, tid, out.game, out.files);
+    if (rc == Result_GameEmptyMetaEntries) {
         error = "The Nintendo Switch Online app for this ROM is not installed";
         return false;
-    }
-    title::ContentInfoEntry patch;
-    NcmContentInfo* patch_prog = nullptr;
-    if (LatestProgram(tid, title::ContentFlag_Patch, patch)) patch_prog = FindProgram(patch);
-
-    auto& base_cs = title::GetNcmCs(base.status.storageID);
-    auto* patch_cs = patch_prog ? &title::GetNcmCs(patch.status.storageID) : nullptr;
-    Result rc = repack::OpenProgramRomfs(keys, &base_cs, base_prog->content_id, patch_cs, patch_prog ? &patch_prog->content_id : nullptr, out.game);
-    if (R_SUCCEEDED(rc)) {
-        const auto g = out.game;
-        rc = repack::ListImage([g](void* buf, u64 off, u64 size) { return g.storage->Read2(buf, g.offset + off, size); }, out.files);
     }
     if (R_FAILED(rc)) {
         log_write("[nso] cannot read the romfs of %016lX: 0x%X\n", tid, rc);

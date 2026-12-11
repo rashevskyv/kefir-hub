@@ -31,7 +31,7 @@ inline constexpr std::string_view ENABLED_PREFIX{"enabled_"};
 inline constexpr std::string_view DISABLED_PREFIX{"disabled_"};
 inline constexpr size_t MAX_NAME = 48;
 inline constexpr size_t MAX_FOLDER = 64;  // "enabled_<name>", in bytes
-inline constexpr size_t MAX_STACKED = 31; // enabled folders the loader reads
+inline constexpr size_t MAX_STACKED = 30; // the loader reads 31 enabled folders: one is kept for mod_merge_plan.hpp
 // where an install writes before it becomes a mod. Not a mod itself.
 inline constexpr std::string_view STAGING{"new_tmp"};
 
@@ -62,6 +62,7 @@ struct Mod {
     bool layered{}; // has files in the game's or a DLC's title folder
     bool patch{};   // has IPS patches
     bool loose{};   // a patch folder put there by hand; `name` is the folder
+    bool generated{}; // not a mod: the merged files Kefir Hub makes from the mods (mod_merge_plan.hpp)
 };
 
 // one step, paths relative to the title folder (or to the patch folder).

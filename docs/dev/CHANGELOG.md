@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.589 — mods that change the same files work together: the Hub merges those files after one question
+- Switch 1, Kefir with stacked mods. After every change of a game's mods (and when the Mods tab opens) the Hub looks through the mods that are on. When several hold the same archive it asks once; after Yes it merges the SARC archives (plain, Yaz0, zstd; nested ones too) and the resource size table (RSTB, RESTBL) 3-way against the game's own files (read from its NCAs, `prod.keys`) into the generated folder `enabled_!merged`, and merges again by itself after every later change or game update. The row "Merged files of mods" in the list switches it off (`disabled_!merged` keeps the answer) and lists every shared file. The mods are never changed. `MAX_STACKED` 31 → 30. Design: `docs/dev/MODS-DESIGN.md` §5.11.
+- Known limit: mods changed from a PC (not in the Hub) and a game update are seen only when the Mods tab of the game opens; until then the game gets the old merged files.
+- host tests: `--quick` pass, the three merge tests also under ASan/UBSan; the full run stops on the archive.org http fixture and 8 older doc labels, neither from this change · nro: built · switch: pending (base read from NCA, a merged archive and a stored zstd frame in a real game, the updated size table, memory from the Album, the question and the row, rename of a folder the game holds)
+
 ## v0.14.588 — Nextendo leftovers are removed on request; the browser check no longer needs its server
 - The silent cleanup of 0.14.574 left files written by the Prelude app or an old Hub, and the Nextendo browser line. Now at every start the Hub looks for a Nextendo setup (marked hosts file or lines to its servers, `nextendo_*` patches, browser certificates, Semi-stock stash) and asks to remove it. Remove restores the user hosts file, `add_defaults_to_dns_hosts=1` and `blank_prodinfo_emummc=1`, then offers a restart. Nothing is removed without a yes.
 - Web browser: the version check line (`bvc-hac-lp1.cdn.nintendo.net`) pointed at the dead Nextendo server. It now points at GitHub Pages, which answers 404 (= the browser may open). A hosts file over 64 KB is no longer overwritten by this line.

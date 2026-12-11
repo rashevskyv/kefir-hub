@@ -14,6 +14,11 @@ namespace sphaira::repack {
 using ReadFn = std::function<Result(void*, u64, u64)>;
 Result ListImage(const ReadFn& read, std::vector<RomfsFile>& out);
 
+// The romfs of an installed game as the game itself has it, the newest update on top of the
+// base, and its files. Read from the game's NCAs, so no LayeredFS mod is in it.
+// Result_GameEmptyMetaEntries: the game is not installed.
+Result OpenInstalledRomfs(const keys::Keys& keys, u64 app_id, ProgramRomfs& out, std::vector<RomfsFile>& files);
+
 // A RomFS image built on the fly: the game's files with the title's LayeredFS mod on top, in the
 // order Atmosphère applies them: loose files in <contents>/romfs, then <contents>/romfs.bin, then
 // the game. Nothing is written to the SD card; Read() assembles any range of the image.

@@ -4706,5 +4706,13 @@
   "files overlap": "file tumpang tindih",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo sudah ditutup, tetapi masih ada di kartu microSD Anda. Nextendo membuat pemeriksaan sertifikat tetap nonaktif dan dapat menghentikan browser web. Hapus sekarang?",
   "Nextendo is removed. Restart the console to finish.": "Nextendo telah dihapus. Mulai ulang konsol untuk menyelesaikan.",
-  "Could not remove Nextendo": "Tidak dapat menghapus Nextendo"
+  "Could not remove Nextendo": "Tidak dapat menghapus Nextendo",
+  "Merged files of mods": "File gabungan mod",
+  "Out of date. Press A.": "Kedaluwarsa. Tekan A.",
+  "Merging": "Menggabungkan",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "Beberapa mod yang aktif mengubah file yang sama. Kefir Hub dapat menggabungkan file ini agar mod bekerja bersama. Mod Anda tidak diubah. Anda dapat mematikannya di daftar mod. Gabungkan?",
+  "Shared files": "File bersama",
+  "merged": "digabung",
+  "first mod wins": "mod pertama menang",
+  "Merge failed!": "Penggabungan gagal!"
 }

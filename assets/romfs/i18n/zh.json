@@ -4763,5 +4763,13 @@
   "files overlap": "个文件重叠",
   "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo 已停止运营，但它仍在你的 microSD 卡上。它会让证书检查一直关闭，并可能导致网页浏览器无法使用。现在删除吗？",
   "Nextendo is removed. Restart the console to finish.": "Nextendo 已删除。重启主机即可完成。",
-  "Could not remove Nextendo": "无法删除 Nextendo"
+  "Could not remove Nextendo": "无法删除 Nextendo",
+  "Merged files of mods": "模组的合并文件",
+  "Out of date. Press A.": "已过期。请按 A。",
+  "Merging": "正在合并",
+  "Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?": "多个已启用的模组修改了相同的文件。Kefir Hub 可以合并这些文件，让模组一起工作。你的模组不会被修改。可以在模组列表中关闭此功能。要合并吗？",
+  "Shared files": "共享文件",
+  "merged": "已合并",
+  "first mod wins": "第一个模组优先",
+  "Merge failed!": "合并失败！"
 }

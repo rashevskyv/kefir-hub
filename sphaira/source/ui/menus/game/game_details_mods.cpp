@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <optional>
+#include <set>
 
 namespace sphaira::ui::menu::game {
 namespace {
@@ -48,6 +49,19 @@ auto BuildInfoText(const mods::BuildInfo& info) -> std::string {
     }
     return text;
 }
+
+// the game and the mods that are on together, as one text.
+auto MergeKey(u64 app_id) -> std::string {
+    auto key = std::to_string(app_id);
+    for (const auto& root : mods::StackedRoots(app_id)) {
+        key += "/" + root;
+    }
+    return key;
+}
+
+// what AfterModsChanged looked at in this run of Kefir Hub: a game with nothing to merge is
+// walked once, and a merge that failed is not tried in a loop. Only the UI thread uses it.
+std::set<std::string> g_merge_checked;
 #endif
 
 } // namespace
@@ -79,6 +93,12 @@ void DbiDetailsMenu::LoadMods() {
     }
 #else // no cheats and no hand-made patch folders on kaiHEN
     m_cheat_files = mods::CountCheatFiles(app_id);
+    m_merge = mods::merge::Refresh(app_id, !m_mods.empty());
+    if (m_merge.kind != mods::merge::Kind::None) { // not a mod: the row that switches the merged files
+        mods::Mod row{std::string{mods::merge::MERGED_NAME}, mods::merge::StateOf(m_merge.kind)};
+        row.generated = true;
+        m_mods.push_back(std::move(row));
+    }
     // Kefir writes the file only while the setting is on: with it off the file is an old one.
     m_build_info.reset();
     std::vector<u8> info;
@@ -130,12 +150,21 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
         gfx::drawTextBold(vg, v.x + 15, mid, 18.f, on ? nvgRGB(60, 190, 80) : theme->GetColour(ThemeEntryID_ERROR),
             on ? "[ON]" : "[FIX]", NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     }
-    draw(105, 20.f, primary, ModLabel(mod.name));
+    draw(105, 20.f, primary, mod.generated ? "Merged files of mods"_i18n : ModLabel(mod.name));
 #ifdef __SWITCH2__ // who reads the mod: kaiHEN itself or a game loader
     const auto* loader = LoaderModAt(index);
     const auto kind = std::string{loader ? mods::LoaderName(loader->loader) : "kaiHEN"};
 #else
     auto kind = !mod.patch ? std::string{"LayeredFS"} : !mod.layered ? "Patch"_i18n : "LayeredFS + " + "Patch"_i18n;
+    if (mod.generated) {
+        const auto merged = m_merge.manifest.Merged();
+        const auto rest = m_merge.manifest.files.size() - merged;
+        kind = !on ? std::string{} : std::to_string(merged) + " " + "merged"_i18n + (rest ? " · " + std::to_string(rest) + " " + "first mod wins"_i18n : std::string{});
+        if (!on && !off) {
+            draw(760, 17.f, secondary, "Out of date. Press A."_i18n);
+            return;
+        }
+    } else
     if (on && mod.layered && m_build_info) {
         kind += " · " + BuildInfoText(*m_build_info);
     }
@@ -151,11 +180,22 @@ void DbiDetailsMenu::SwitchMods(const std::vector<size_t>& rows, bool enable) {
     };
     std::vector<Wanted> work; // copies: switching reloads the lists
     std::vector<std::string> groups;
+#ifndef __SWITCH2__
+    if (rows.size() == 1 && rows[0] < m_mods.size() && m_mods[rows[0]].generated) {
+        if (m_merge.kind != (enable ? mods::merge::Kind::On : mods::merge::Kind::Off)) {
+            SetMerge(enable);
+        }
+        return;
+    }
+#endif
     for (const auto row : rows) {
         if (row >= m_mods.size()) {
             continue; // the cheats row
         }
         const auto& mod = m_mods[row];
+        if (mod.generated) {
+            continue; // switched from its own menu
+        }
         if (mod.state == mods::State::Blocked) {
             App::Push<OptionBox>(BlockedText(), "OK"_i18n);
             return;
@@ -192,8 +232,8 @@ void DbiDetailsMenu::SwitchMods(const std::vector<size_t>& rows, bool enable) {
             failed = rc;
         }
     }
-    ProbeModsFolder(CurrentEntry()); // the badge turns grey when nothing is left on
     LoadMods();
+    ProbeModsFolder(CurrentEntry()); // the badge turns grey when nothing is left on
     if (R_FAILED(failed)) {
         App::PushErrorBox(failed, failed == FsError_PathAlreadyExists ? BlockedText()
             : failed == FsError_TargetLocked ? mods::LockedText() : "A file is in use. Close the game, then finish the action."_i18n);
@@ -203,7 +243,111 @@ void DbiDetailsMenu::SwitchMods(const std::vector<size_t>& rows, bool enable) {
         App::Notify("Turned off: "_i18n + ModLabel(other));
     }
     App::Notify("Applies at the next start of the game"_i18n);
+#ifndef __SWITCH2__
+    AfterModsChanged();
+#endif
 }
+
+#ifndef __SWITCH2__
+// the mods of the game changed. Files that several mods changed are merged for the game
+// (mod_merge_store.hpp): the user is asked once, then it is done after every change.
+void DbiDetailsMenu::AfterModsChanged() {
+    using mods::merge::Kind;
+    if (m_merge.kind == Kind::On || m_merge.kind == Kind::Off) {
+        return;
+    }
+    const auto app_id = CurrentEntry().app_id;
+    if (mods::StackedRoots(app_id).size() < 2 || !g_merge_checked.insert(MergeKey(app_id)).second) {
+        return;
+    }
+    if (m_merge.kind == Kind::Pending) {
+        StartMerge(); // agreed before
+        return;
+    }
+    const auto found = std::make_shared<u32>();
+    App::Push<ProgressBox>(0, "Checking..."_i18n, CurrentEntry().GetName(), [app_id, found](auto pbox) -> Result {
+        return mods::merge::Check(pbox, app_id, *found);
+    }, [this, app_id, found](Result rc){
+        if (R_FAILED(rc) || !*found) {
+            return; // nothing to merge: asked at the next change
+        }
+        App::Push<OptionBox>("Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?"_i18n,
+            "Not now"_i18n, "Yes"_i18n, 1, [this, app_id](auto op_index){
+                if (op_index && *op_index) {
+                    StartMerge();
+                    return;
+                }
+                mods::merge::SetOff(app_id); // the row in the list keeps the answer and switches it back on
+                LoadMods();
+            });
+    });
+}
+
+// the row of the merged files, switched like a mod.
+void DbiDetailsMenu::SetMerge(bool on) {
+    if (on) {
+        StartMerge();
+        return;
+    }
+    App::PushErrorBox(mods::merge::SetOff(CurrentEntry().app_id), "A file is in use. Close the game, then finish the action."_i18n);
+    LoadMods();
+    App::Notify("Applies at the next start of the game"_i18n);
+}
+
+void DbiDetailsMenu::StartMerge() {
+    struct Out {
+        mods::merge::Manifest manifest;
+        bool no_game{};
+    };
+    const auto out = std::make_shared<Out>();
+    const auto app_id = CurrentEntry().app_id;
+    App::Push<ProgressBox>(0, "Merging"_i18n, CurrentEntry().GetName(), [app_id, out](auto pbox) -> Result {
+        return mods::merge::Run(pbox, app_id, out->manifest, out->no_game);
+    }, [this, app_id, out](Result rc){
+        LoadMods();
+        if (rc == Result_TransferCancelled) {
+            return; // the row says it is out of date
+        }
+        if (R_SUCCEEDED(rc) && !out->no_game) {
+            g_merge_checked.erase(MergeKey(app_id)); // the next change of these mods merges again
+        }
+        if (R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Merge failed!"_i18n);
+        } else if (out->no_game) {
+            App::Push<OptionBox>("The console keys (prod.keys) are missing, outdated or do not fit this console. Kefir Hub needs them to read and rebuild the game."_i18n, "OK"_i18n);
+        } else if (!out->manifest.files.empty()) {
+            App::Notify("Merged files of mods"_i18n + ": " + std::to_string(out->manifest.Merged()));
+        }
+    });
+}
+
+// A on the row of the merged files.
+void DbiDetailsMenu::ShowMergeActions() {
+    using mods::merge::Kind;
+    auto options = std::make_unique<Sidebar>("Merged files of mods"_i18n, Sidebar::Side::RIGHT);
+    ON_SCOPE_EXIT(App::Push(std::move(options)));
+    if (m_merge.kind != Kind::On) {
+        options->Add<SidebarEntryCallback>("Enable"_i18n, [this](){ SetMerge(true); }, true)->SetIcon(ActionIcon::Toggle);
+    }
+    if (m_merge.kind != Kind::Off) {
+        options->Add<SidebarEntryCallback>("Disable"_i18n, [this](){ SetMerge(false); }, true)->SetIcon(ActionIcon::Toggle);
+    }
+    if (m_merge.kind == Kind::On && !m_merge.manifest.files.empty()) {
+        options->Add<SidebarEntryCallback>("Shared files"_i18n, [this](){
+            const auto& manifest = m_merge.manifest;
+            PopupList::Items items;
+            for (const auto& f : manifest.files) {
+                std::string names;
+                for (const auto root : f.roots) {
+                    names += (names.empty() ? "" : " + ") + ModLabel(manifest.roots[root]);
+                }
+                items.emplace_back("[" + (f.merged ? "merged"_i18n : "first mod wins"_i18n) + "] " + f.path + " · " + names);
+            }
+            App::Push<PopupList>("Shared files"_i18n + ": " + std::to_string(items.size()) + " · " + "merged"_i18n + ": " + std::to_string(manifest.Merged()), items, [](auto){});
+        }, true)->SetIcon(ActionIcon::Folder);
+    }
+}
+#endif
 
 void DbiDetailsMenu::RenameMod(const std::string& name) {
     std::string out;
@@ -220,6 +364,9 @@ void DbiDetailsMenu::RenameMod(const std::string& name) {
     }
     App::PushErrorBox(mods::Rename(CurrentEntry().app_id, name, out), "Rename failed!"_i18n);
     LoadMods();
+#ifndef __SWITCH2__
+    AfterModsChanged();
+#endif
 }
 
 void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
@@ -229,7 +376,7 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
     for (const auto row : rows) {
         const auto* loader = LoaderModAt(row);
         // a hand-made patch folder and "all of mods/" are never deleted from here.
-        if (loader ? loader->name == "." : m_mods[row].loose) {
+        if (loader ? loader->name == "." : m_mods[row].loose || m_mods[row].generated) {
             continue;
         }
         if (loader) {
@@ -262,10 +409,13 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
             }, [this](Result rc){
                 App::PushErrorBox(rc, "Delete failed!"_i18n);
                 auto& entry = CurrentEntry();
+                m_row_marks.clear();
+                LoadMods(); // first: it removes merged files that no mod is left for
                 ProbeModsFolder(entry);
                 m_mods_size = entry.layeredfs ? ModsFolderSize(entry.app_id) : 0;
-                m_row_marks.clear();
-                LoadMods();
+#ifndef __SWITCH2__
+                AfterModsChanged();
+#endif
             });
         });
 }
@@ -306,6 +456,12 @@ void DbiDetailsMenu::ShowModActions() {
 #endif
 
     const auto mod = m_mods[row];
+#ifndef __SWITCH2__
+    if (mod.generated) {
+        ShowMergeActions();
+        return;
+    }
+#endif
     if (mod.state == mods::State::Blocked) {
         App::Push<OptionBox>(BlockedText(), "Back"_i18n, "Open mods folder"_i18n, 1, [this](auto op_index){
             if (op_index && *op_index) {
