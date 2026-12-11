@@ -4,7 +4,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.578 — Mods tab on Switch 2 (kaiHEN); grey LayeredFS badge when every mod is off
 - Switch 2 gets the Mods tab and "Install as mod" for `/kaihen/contents/<id>`. A folder that a game loader is using is never listed or changed, also not by "Delete mods" or from the PC (MTP). Forcing a game language is off there (kaiHEN reads no config.ini). The badge is grey when no mod is on.
-- host tests: quick pass; nro: not built; switch: pending (turn a kaiHEN mod off and on, start the game; grey badge).
+- host tests: quick pass; nro: built (Switch 1 and 2); switch: pending (turn a kaiHEN mod off and on, start the game; grey badge).
 
 ## v0.14.577 — LayeredFS badge only for real mods; mod strings translated
 - A game folder with only `config.ini` (forced language) or `cheats/` no longer shows the LayeredFS badge. The Cheats row of the Mods tab is not indented. New mod strings translated into all languages.

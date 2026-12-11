@@ -30,10 +30,12 @@ void ReloadEntry(std::vector<Entry>* entries, u64 app_id) {
     }
 }
 
+#ifndef __SWITCH2__
 auto LanguageText(u64 app_id) -> std::string {
     const auto idx = forced_language::IndexOf(forced_language::Get(app_id));
     return idx < 0 ? "Console language"_i18n : i18n::get(forced_language::LANGS[idx].name);
 }
+#endif
 
 } // namespace
 
