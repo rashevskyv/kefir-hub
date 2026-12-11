@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.588 — Nextendo leftovers are removed on request; the browser check no longer needs its server
+- The silent cleanup of 0.14.574 left files written by the Prelude app or an old Hub, and the Nextendo browser line. Now at every start the Hub looks for a Nextendo setup (marked hosts file or lines to its servers, `nextendo_*` patches, browser certificates, Semi-stock stash) and asks to remove it. Remove restores the user hosts file, `add_defaults_to_dns_hosts=1` and `blank_prodinfo_emummc=1`, then offers a restart. Nothing is removed without a yes.
+- Web browser: the version check line (`bvc-hac-lp1.cdn.nintendo.net`) pointed at the dead Nextendo server. It now points at GitHub Pages, which answers 404 (= the browser may open). A hosts file over 64 KB is no longer overwritten by this line.
+- host tests: quick pass, i18n contract pass; nro: built (Switch 1; Switch 2 compiles, its link waits for the mod merge work of another session); switch: pending (browser opens with the new line; box on a card with Nextendo; Remove, restart, no box again).
+
 ## v0.14.587 — several LayeredFS mods of a game on together (Kefir with patch core 0040)
 - Kefirosphere patch core 0040 makes fs.mitm read the romfs of every `enabled_<name>` folder of a game next to the top `romfs`. With it (`mods::CanStack`: set:sys answers 1 for `enable_incremental_romfs_build` and `layered_mod_folders`) a mod that is only a `romfs` stays in its folder and is switched by one rename; nothing else is switched off. A mod with exefs / romfs.bin / manual_html still goes to the top, one per game, and displaces only the other mod of that kind (`mods::Displaced`). On any other loader the rules are unchanged, and mods left stacked show `[FIX]`.
 - `mod_plan.hpp`: `Title::stack`, `Mod::stacks`, the top's owner prefers the empty `enabled_` folder, romfs moves first on enable and last on disable so an interrupted switch never looks like a stacked mod. Mods tab: ticking several stacking mods no longer says "Only one of these mods", the row shows "N files overlap" from `hidden_files` of `romfs_build_info.txt`; the LayeredFS badge counts stacked folders as on. One new string and one longer description, translated by hand (the translation proxy was down).

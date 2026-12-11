@@ -4708,5 +4708,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "実験的なオプションです。\n\nKefirは、はるかに少ないメモリで済む新しい方法でゲームのMODを読み込みます。MODを入れたゲームが起動しない場合や、MODが動作しない場合は、オフにしてください。",
   "low memory": "省メモリ",
   "not loaded": "未読み込み",
-  "files overlap": "個のファイルが重複"
+  "files overlap": "個のファイルが重複",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo は終了しましたが、microSD カードに残っています。証明書の確認が無効のままになり、ウェブブラウザーが動かなくなることがあります。今すぐ削除しますか？",
+  "Nextendo is removed. Restart the console to finish.": "Nextendo を削除しました。本体を再起動すると完了します。",
+  "Could not remove Nextendo": "Nextendo を削除できませんでした"
 }

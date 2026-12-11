@@ -484,7 +484,8 @@ App::App(const char* argv0) {
 #endif
 
 #ifndef __SWITCH2__ // Switch 2: Nextendo edits Atmosphère hosts and PRODINFO
-    // Nextendo: bring hosts, the PRODINFO key and the dns_mitm keys in line with the settings (no network here)
+    // Nextendo is paused: this only keeps the browser check line (OfferCleanup removes the rest, asked below).
+    // With KEFIR_NEXTENDO on it brings hosts, the PRODINFO key and the dns_mitm keys in line (no network here)
     {
         bool changed{};
         const auto rc = nextendo::Reconcile(changed);
@@ -715,6 +716,9 @@ App::App(const char* argv0) {
     } else {
         sd_inbox::OfferAtStartup(); // first, so a box OfferDeleteHubNro opens is drawn over it
         ui::menu::homebrew::OfferDeleteHubNro();
+#ifndef __SWITCH2__
+        nextendo::OfferCleanup(); // last: it is drawn over the other offers
+#endif
     }
 #if DOCS_DEMO
     demo::StartScene();

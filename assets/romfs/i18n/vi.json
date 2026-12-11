@@ -4708,5 +4708,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Tùy chọn thử nghiệm.\n\nKefir tải mod của trò chơi theo cách mới cần ít bộ nhớ hơn nhiều. Nếu trò chơi có mod không khởi động được hoặc mod không hoạt động, hãy tắt tùy chọn này.",
   "low memory": "ít bộ nhớ",
   "not loaded": "chưa tải",
-  "files overlap": "tệp trùng nhau"
+  "files overlap": "tệp trùng nhau",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo đã ngừng hoạt động nhưng vẫn còn trên thẻ microSD của bạn. Nó khiến việc kiểm tra chứng chỉ bị tắt và có thể làm trình duyệt web không hoạt động. Gỡ bỏ ngay?",
+  "Nextendo is removed. Restart the console to finish.": "Đã gỡ Nextendo. Khởi động lại máy để hoàn tất.",
+  "Could not remove Nextendo": "Không thể gỡ Nextendo"
 }

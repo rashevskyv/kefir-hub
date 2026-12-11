@@ -252,6 +252,14 @@ Hub завантажує список останніх оновлень ігор
 
 ### [[Web browser]] { #web-browser }
 
+<!-- draft (v0.14.588): Nextendo cleanup and the browser
+- Nextendo has shut down. At every start the Hub looks for what it left on the card: its hosts file or lines, its patch folders, its browser certificates
+- found: a box asks [[Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?]] with [[No]] and [[Remove]]; after [[No]] it comes back at the next start; there is no "do not ask again"
+- [[Remove]] deletes all of it, brings the user's own hosts file back, switches the default DNS blocks and the blank PRODINFO of the emuMMC back on, then offers [[Restart]]
+- the web browser: on the emuMMC the Hub keeps one line for bvc-hac-lp1.cdn.nintendo.net in the hosts file (a public GitHub server that lets the browser open); Kefir's own certificate patch is needed
+- linked Nextendo accounts on user profiles are not touched: unlink them in Users
+-->
+
 [[Web browser]] (Tools, група Settings) — сторінка з [[Enter an address]] і [[Favourites]]. Адресу можна ввести на клавіатурі консолі або надіслати з телефона чи комп'ютера (сторінка з QR-кодом, як в інших текстових полях; «https://» додається, якщо його бракує). [[Add to favourites]] стоїть над списком.
 
 - На закладці **A** відкриває її у власному браузері консолі (той самий аплет, що запускає BrowseNX). **X** ([[Select]]) вибирає її, **Y** ([[Invert]]) інвертує позначки, як у файловому менеджері.

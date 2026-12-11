@@ -81,13 +81,20 @@ int main() {
     const auto fixed = WithBrowserCheckLine(user, "1.1.1.1");
     assert(fixed == "# mine\r\n2.2.2.2 example.com\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
     assert(WithBrowserCheckLine(fixed, "1.1.1.1") == fixed); // stable: no write on the next start
-    // Nextendo paused: only our line goes; another address for the host and a commented line stay
-    assert(WithoutBrowserCheckLine(fixed, "1.1.1.1") == "# mine\r\n2.2.2.2 example.com\n");
-    assert(WithoutBrowserCheckLine(fixed, "9.9.9.9") == fixed);
-    assert(WithoutBrowserCheckLine(WithBrowserCheckLine("", "1.1.1.1"), "1.1.1.1").empty());
-    assert(WithoutBrowserCheckLine("11.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n", "1.1.1.1") == "11.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
     assert(WithBrowserCheckLine("# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n", "1.1.1.1") ==
            "# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
+
+    // leftovers: lines to a Nextendo server go, the user's lines, comments and a longer address stay
+    const std::vector<std::string> servers{"1.1.1.1", "2.2.2.2"};
+    const auto mixed = SplitServerLines("# 1.1.1.1 a\r\n  1.1.1.1\tconntest.nintendowifi.net\r\n11.1.1.1 b\n2.2.2.2 c", servers);
+    assert(mixed.nextendo && !mixed.browser_check && mixed.rest == "# 1.1.1.1 a\r\n11.1.1.1 b\n");
+    // the browser check line alone (Kefir shipped it) is not a Nextendo setup
+    const auto only_check = SplitServerLines("1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\r\n", servers);
+    assert(!only_check.nextendo && only_check.browser_check && only_check.rest.empty());
+    const auto clean = SplitServerLines("9.9.9.9 example.com\n", servers);
+    assert(!clean.nextendo && !clean.browser_check && clean.rest == "9.9.9.9 example.com\n");
+    // the new browser server is not a Nextendo one: the Hub does not ask again after the cleanup
+    assert(!SplitServerLines(WithBrowserCheckLine("", kBrowserCheckIp), {SnapshotIps().main, SnapshotIps().nncs2}).browser_check);
 
     std::puts("test_nextendo_hosts: ok");
     return 0;

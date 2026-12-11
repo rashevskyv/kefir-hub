@@ -4703,5 +4703,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Opsi eksperimental.\n\nKefir memuat mod game dengan cara baru yang membutuhkan memori jauh lebih sedikit. Jika game dengan mod tidak mau berjalan, atau mod-nya tidak berfungsi, matikan opsi ini.",
   "low memory": "hemat memori",
   "not loaded": "tidak dimuat",
-  "files overlap": "file tumpang tindih"
+  "files overlap": "file tumpang tindih",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo sudah ditutup, tetapi masih ada di kartu microSD Anda. Nextendo membuat pemeriksaan sertifikat tetap nonaktif dan dapat menghentikan browser web. Hapus sekarang?",
+  "Nextendo is removed. Restart the console to finish.": "Nextendo telah dihapus. Mulai ulang konsol untuk menyelesaikan.",
+  "Could not remove Nextendo": "Tidak dapat menghapus Nextendo"
 }

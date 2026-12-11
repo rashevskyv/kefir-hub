@@ -14,6 +14,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace sphaira::nextendo {
 
@@ -150,12 +151,14 @@ inline auto PlanRemove(FileState s) -> RemoveAction {
     return (s == FileState::Current || s == FileState::Stale) ? RemoveAction::Delete : RemoveAction::Leave;
 }
 
-// The browser check: before the system browser opens, nim asks this host for the browser version list. Kefir's
-// dns_mitm sends every unmatched *nintendo* name to 127.0.0.1 on the emuMMC, so the browser shows "This function is
-// unavailable"; the real CDN answers "update the system". The Nextendo server answers with no limit (its self-signed
-// certificate passes thanks to the ssl patch in disable_ca_verification). So with Nextendo off the Hub keeps this one
-// line, with the current Nextendo IP, in the hosts file dns_mitm reads.
+// The browser check: before the system browser opens, nim asks https://<this host>/<firmware version>. 200 means
+// "update the system", 404 means the browser may open, no answer means "This function is unavailable" (Kefir's
+// dns_mitm sends the name to 127.0.0.1 on the emuMMC). So the Hub keeps one line in the hosts file dns_mitm reads,
+// with a server that answers 404. The Nextendo server did that until it shut down.
 inline constexpr std::string_view kBrowserCheckHost = "bvc-hac-lp1.cdn.nintendo.net";
+// GitHub Pages: 404 for a host it has no site for. Its certificate does not match the name; the ssl patch of Kefir
+// (atmosphere/exefs_patches/disable_ca_verification) accepts it.
+inline constexpr std::string_view kBrowserCheckIp = "185.199.108.153";
 
 // `text` with exactly one "<ip> bvc-hac-lp1.cdn.nintendo.net" line at the end; any older line for that host goes.
 inline auto WithBrowserCheckLine(std::string_view text, std::string_view ip) -> std::string {
@@ -182,15 +185,35 @@ inline auto WithBrowserCheckLine(std::string_view text, std::string_view ip) -> 
     return out;
 }
 
-// `text` without the line WithBrowserCheckLine added for this ip. A line with another address is the user's own.
-inline auto WithoutBrowserCheckLine(std::string_view text, std::string_view ip) -> std::string {
-    const auto line = std::string{ip} + ' ' + std::string{kBrowserCheckHost} + '\n';
-    std::string out{text};
-    for (auto pos = out.find(line); pos != std::string::npos; pos = out.find(line, pos)) {
-        if (pos == 0 || out[pos - 1] == '\n') {
-            out.erase(pos, line.size());
+// A hosts text split by the Nextendo servers: `rest` has no line that points at one of `ips`.
+// `nextendo`: such a line named something else than the browser check, so the card still runs a Nextendo setup.
+// The browser check line alone is not one: Kefir shipped it, and the Hub rewrites it without asking.
+struct ServerLines {
+    std::string rest;
+    bool nextendo = false;
+    bool browser_check = false;
+};
+
+inline auto SplitServerLines(std::string_view text, const std::vector<std::string>& ips) -> ServerLines {
+    constexpr std::string_view kSpace = " \t\r";
+    ServerLines out;
+    for (std::size_t pos = 0; pos < text.size();) {
+        const auto end = text.find('\n', pos);
+        const auto line = text.substr(pos, end == std::string_view::npos ? end : end - pos + 1);
+        pos += line.size();
+        auto body = line.substr(0, line.find('\n'));
+        body.remove_prefix(std::min(body.find_first_not_of(kSpace), body.size()));
+        const auto ip = body.substr(0, body.find_first_of(kSpace));
+        if (std::find(ips.begin(), ips.end(), ip) == ips.end()) {
+            out.rest.append(line);
+            continue;
+        }
+        body.remove_prefix(ip.size());
+        body.remove_prefix(std::min(body.find_first_not_of(kSpace), body.size()));
+        if (body.substr(0, body.find_first_of(kSpace)) == kBrowserCheckHost) {
+            out.browser_check = true;
         } else {
-            pos += line.size();
+            out.nextendo = true;
         }
     }
     return out;

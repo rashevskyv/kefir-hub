@@ -275,6 +275,14 @@ The emuMMC is one container: the list has a line [[emuMMC]] with the sum, and it
 
 ### [[Web browser]] { #web-browser }
 
+<!-- draft (v0.14.588): Nextendo cleanup and the browser
+- Nextendo has shut down. At every start the Hub looks for what it left on the card: its hosts file or lines, its patch folders, its browser certificates
+- found: a box asks [[Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?]] with [[No]] and [[Remove]]; after [[No]] it comes back at the next start; there is no "do not ask again"
+- [[Remove]] deletes all of it, brings the user's own hosts file back, switches the default DNS blocks and the blank PRODINFO of the emuMMC back on, then offers [[Restart]]
+- the web browser: on the emuMMC the Hub keeps one line for bvc-hac-lp1.cdn.nintendo.net in the hosts file (a public GitHub server that lets the browser open); Kefir's own certificate patch is needed
+- linked Nextendo accounts on user profiles are not touched: unlink them in Users
+-->
+
 [[Web browser]] (Tools, Settings group): a page with [[Enter an address]] and the [[Favourites]]; the address comes from the console keyboard or is sent from a phone or a computer (the QR page, as in other text fields; "https://" is added when missing); [[Add to favourites]] sits above the list; on a favourite **A** opens it in the console's own browser (the same applet BrowseNX starts), **X** [[Select]]s it and **Y** [[Invert]]s the marks, as in the File Browser; **START** ([[Options]]) offers [[Open]], [[Add to favourites]] and [[Remove]] for the marked favourites, or for the one under the cursor when none is marked; the favourites are kept in `/config/kefir/web_favorites.txt`; it needs the full memory, so start Kefir Hub from a game (hold **R** while launching it); on firmware 20.0.0 to 22.5.0 the system browser asks for a system update and opens no page, so the row only says that firmware 23.0.1 or newer is needed ([[The browser needs firmware 23.0.1 or newer. Update the firmware in the Updater first.]]).
 
 ## Battery calibration {#battery-calibration}

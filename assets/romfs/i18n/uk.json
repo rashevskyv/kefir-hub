@@ -4629,5 +4629,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Експериментальна опція.\n\nKefir завантажує моди ігор новим способом, якому потрібно значно менше пам'яті. Якщо гра з модами не запускається або її моди не працюють, вимкніть це.",
   "low memory": "мало пам'яті",
   "not loaded": "не завантажено",
-  "files overlap": "файлів перекриваються"
+  "files overlap": "файлів перекриваються",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo припинив роботу, але досі лишається на вашій карті microSD. Він тримає перевірку сертифікатів вимкненою і може ламати веббраузер. Видалити його зараз?",
+  "Nextendo is removed. Restart the console to finish.": "Nextendo видалено. Перезавантажте консоль, щоб завершити.",
+  "Could not remove Nextendo": "Не вдалося видалити Nextendo"
 }

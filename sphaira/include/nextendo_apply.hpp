@@ -56,5 +56,12 @@ auto OnlinePlayers(u64 app_id) -> std::optional<int>;
 // Make the card match the settings (see MakePlan). `changed` is set when a file or key was really written:
 // the console must restart for dns_mitm and exosphere to read it. Cheap when nothing differs; no network.
 auto Reconcile(bool& changed) -> Result;
+// With Nextendo paused Reconcile only keeps the browser check line. These two are the cleanup:
+// true while the card still carries a Nextendo setup (hosts file or lines, patches, browser certificates).
+auto HasLeftovers() -> bool;
+// Removes all of it and brings the user's hosts file back. The console must restart afterwards.
+auto RemoveLeftovers() -> Result;
+// A box that asks to remove the leftovers. Shown at every start until they are gone (nextendo_cleanup_box.cpp).
+void OfferCleanup();
 
 } // namespace sphaira::nextendo

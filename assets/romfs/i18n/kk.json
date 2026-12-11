@@ -4722,5 +4722,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Eksperimenttik opsia.\n\nKefir oiyn modtaryn äldeqaida az jad qajet etetin jaña täsilmen jükteidi. Modtary bar oiyn iske qosylmasa nemese modtary jūmys istemese, mūny öşiriñiz.",
   "low memory": "az jad",
   "not loaded": "jüktelmegen",
-  "files overlap": "fail qabattasady"
+  "files overlap": "fail qabattasady",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo jūmysyn toqtatty, bıraq ol älı microSD kartañyzda tūr. Ol sertifikattardy tekserudı öşırulı küide ūstaidy jäne veb-brauzerdı toqtatuy mümkın. Ony qazır joiu kerek pe?",
+  "Nextendo is removed. Restart the console to finish.": "Nextendo joiyldy. Aiaqtau üşın konsöldı qaita ıske qosyñyz.",
+  "Could not remove Nextendo": "Nextendo-ny joiu mümkın bolmady"
 }

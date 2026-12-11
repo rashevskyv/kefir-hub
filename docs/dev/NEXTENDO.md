@@ -4,8 +4,9 @@ Nextendo Network shut down. The code, tests and data stay in the repo; the Hub i
 
 With `KEFIR_NEXTENDO=OFF` (the default):
 - no Nextendo page, launch-dialog button, game badge or network request;
-- at start the Hub takes its Nextendo files off the SD card (hosts file, patches, browser check line) and restores
-  the user's own hosts file. The user's on/off choice stays in the Hub config;
+- at every start the Hub looks for Nextendo on the SD card (hosts file or lines, patches, certificates) and asks to
+  remove it (v0.14.588, `OfferCleanup`); the user's own hosts file comes back. The on/off choice stays in the Hub config;
+- the browser check line stays, now to GitHub Pages (`kBrowserCheckIp`, answers 404 = no update needed);
 - `romfs/nextendo/sd` (patch files) is not packed into the NRO.
 
 ## Bring it back

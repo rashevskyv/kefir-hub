@@ -40,6 +40,13 @@ constexpr const char* ROMFS_SD = "romfs:/nextendo/sd/"; // the Hub's own copy of
 constexpr const char* STASH = "/config/semistock/nextendo"; // where the Semi-stock package puts them
 constexpr u64 SSL_PROGRAM_ID = 0x0100000000000024;
 constexpr std::size_t MAX_HOSTS_SIZE = 64 * 1024; // a hosts file bigger than this is surely not ours
+constexpr const char* OVERSIZED_HOSTS = "# oversized file, not ours\n"; // what ReadHosts says about such a file
+
+struct HostsFile {
+    const char* path;
+    const char* backup; // where the user's own file went when Nextendo took its place
+};
+constexpr HostsFile HOSTS_FILES[] = {{HOSTS_EMU, BACKUP_EMU}, {HOSTS_SYS, BACKUP_SYS}, {HOSTS_DEFAULT, nullptr}};
 
 option::OptionBool g_emu{"nextendo", "emu_enabled", false};
 option::OptionBool g_sys{"nextendo", "sysnand_enabled", false};
@@ -58,7 +65,7 @@ auto ReadHosts(const char* path) -> std::optional<std::string> {
     }
     auto text = ReadTextFile(path);
     if (text.size() > MAX_HOSTS_SIZE) {
-        return std::string{"# oversized file, not ours\n"}; // reads as a user file, which is backed up before any write
+        return std::string{OVERSIZED_HOSTS}; // reads as a user file, which is backed up before any write
     }
     return text;
 }
@@ -140,6 +147,30 @@ auto PatchesPresent() -> bool {
         }
     }
     return false;
+}
+
+// Nextendo files in the Semi-stock stash. The package makes that folder, and moves the whole 0803 folder into it,
+// also when there is no Nextendo, so only nextendo_* folders and the browser certificates count.
+auto StashLeftovers() -> std::vector<std::string> {
+    constexpr std::size_t kLive = sizeof("atmosphere/") - 1; // the stash has the same layout below this part
+    std::vector<std::string> out;
+    for (const auto* root : PATCH_ROOTS) {
+        const std::string dir = std::string{STASH} + "/" + (root + kLive);
+        for (const auto& name : ListDir(dir.c_str())) {
+            if (name.rfind(kPatchPrefix, 0) == 0) {
+                out.push_back(dir + name);
+            }
+        }
+    }
+    for (const auto& f : kPatchFiles) {
+        if (!IsInPatchRoot(f.path)) {
+            const auto path = std::string{STASH} + "/" + (f.path + kLive);
+            if (fs::FileExists(path.c_str())) {
+                out.push_back(path);
+            }
+        }
+    }
+    return out;
 }
 
 // The files of this Hub, nothing more in the nextendo_* folders, written for this tag.
@@ -248,15 +279,27 @@ auto Backup(const char* hosts, const char* backup) -> Result {
     return CopyFileSimple(hosts, backup);
 }
 
-// Nextendo off on the emuMMC: the browser check host goes to the Nextendo server (see kBrowserCheckHost), in the
-// hosts file dns_mitm reads. A Nextendo file has the line already and is left alone.
-auto EnsureBrowserCheckLine(bool& changed) -> Result {
-    const char* path = fs::FileExists(HOSTS_EMU) ? HOSTS_EMU : HOSTS_DEFAULT;
+// Every address Nextendo used: the ones in this Hub and the ones it refreshed from the newest release.
+auto NextendoIps() -> std::vector<std::string> {
+    const auto used = ServerIpsInUse();
+    return {kSnapshotIp, kSnapshotIpNncs2, used.main, used.nncs2};
+}
+
+auto IsNextendoHosts(const std::string& text) -> bool {
+    return HasMark(text) || SplitServerLines(text, NextendoIps()).nextendo;
+}
+
+// The browser check host goes to a server that answers 404 (see kBrowserCheckHost), in the hosts file dns_mitm
+// reads. `add`: write the line where there is none; without it only a line to the dead Nextendo server is
+// replaced. A Nextendo file is left alone, and so is a file too big to rewrite.
+auto EnsureBrowserCheckLine(bool add, bool& changed) -> Result {
+    const char* own = App::IsEmummc() ? HOSTS_EMU : HOSTS_SYS;
+    const char* path = fs::FileExists(own) ? own : HOSTS_DEFAULT;
     const auto text = ReadHosts(path).value_or("");
-    if (HasMark(text)) {
+    if (HasMark(text) || text == OVERSIZED_HOSTS || (!add && !SplitServerLines(text, NextendoIps()).browser_check)) {
         R_SUCCEED();
     }
-    const auto wanted = WithBrowserCheckLine(text, ServerIpsInUse().main);
+    const auto wanted = WithBrowserCheckLine(text, kBrowserCheckIp);
     if (wanted == text) {
         R_SUCCEED();
     }
@@ -271,27 +314,6 @@ auto EnsureBrowserCheckLine(bool& changed) -> Result {
     log_write("[nextendo] %s: browser check line written, dns_mitm reload 0x%X\n", path, rc);
     if (R_FAILED(rc)) {
         changed = true;
-    }
-    R_SUCCEED();
-}
-
-// Nextendo paused: take back the browser check line an earlier Hub added, its server is gone.
-auto DropBrowserCheckLine() -> Result {
-    for (const auto* path : {HOSTS_EMU, HOSTS_DEFAULT}) {
-        const auto text = ReadHosts(path);
-        if (!text || HasMark(*text)) {
-            continue;
-        }
-        const auto wanted = WithoutBrowserCheckLine(*text, ServerIpsInUse().main);
-        if (wanted == *text) {
-            continue;
-        }
-        if (wanted.find_first_not_of(" \t\r\n") == std::string::npos) {
-            R_TRY(DeletePath(path));
-        } else {
-            R_TRY(WriteText(path, wanted));
-        }
-        log_write("[nextendo] %s: browser check line removed\n", path);
     }
     R_SUCCEED();
 }
@@ -350,8 +372,69 @@ auto SslBuildIdText() -> std::string {
     return mods.empty() ? std::string{} : BuildIdHex(mods.front());
 }
 
+auto HasLeftovers() -> bool {
+    std::scoped_lock lock{g_mutex};
+    for (const auto& f : HOSTS_FILES) {
+        if (IsNextendoHosts(ReadHosts(f.path).value_or(""))) {
+            return true;
+        }
+    }
+    return PatchesPresent() || !StashLeftovers().empty();
+}
+
+auto RemoveLeftovers() -> Result {
+    std::scoped_lock lock{g_mutex};
+    bool changed{};
+    for (const auto& f : HOSTS_FILES) {
+        const auto text = ReadHosts(f.path).value_or("");
+        if (!IsNextendoHosts(text)) {
+            continue;
+        }
+        // Nextendo switched the default blocks off and gave the emuMMC the real PRODINFO: undo that first
+        R_TRY(EnsureIni(SETTINGS_INI, "atmosphere", "add_defaults_to_dns_hosts", "u8!0x1", changed));
+        if (std::strcmp(f.path, HOSTS_SYS)) { // Semi-stock owns the sysMMC key
+            R_TRY(EnsureIni(EXOSPHERE_INI, "exosphere", "blank_prodinfo_emummc", "1", changed));
+        }
+        if (HasMark(text)) {
+            R_TRY(DeletePath(f.path));
+            if (f.backup) {
+                R_TRY(RestoreBackup(f.path, f.backup));
+            }
+        }
+        log_write("[nextendo] %s: Nextendo removed\n", f.path);
+    }
+    // lines Nextendo left in a user's own file, a restored backup included
+    for (const auto& f : HOSTS_FILES) {
+        const auto text = ReadHosts(f.path).value_or("");
+        if (!IsNextendoHosts(text)) {
+            continue;
+        }
+        const auto rest = SplitServerLines(text, NextendoIps()).rest;
+        if (HasMark(text) || rest.find_first_not_of(" \t\r\n") == std::string::npos) {
+            R_TRY(DeletePath(f.path));
+        } else {
+            R_TRY(WriteText(f.path, rest));
+        }
+    }
+    R_TRY(RemovePatches());
+    for (const auto& path : StashLeftovers()) {
+        R_TRY(DeletePath(path));
+    }
+    R_TRY(EnsureBrowserCheckLine(App::IsEmummc(), changed)); // not on sysNAND: its check reached Nintendo before
+    g_restart_needed = true; // the patches and exosphere.ini are read at boot
+    fsdevCommitDevice("sdmc");
+    log_write("[nextendo] leftovers removed\n");
+    R_SUCCEED();
+}
+
 auto Reconcile(bool& changed) -> Result {
     std::scoped_lock lock{g_mutex};
+    // Nextendo paused: nothing is removed without a yes (RemoveLeftovers). Only the browser is kept working.
+    if (!kEnabled) {
+        R_TRY(EnsureBrowserCheckLine(App::IsEmummc(), changed));
+        g_restart_needed = g_restart_needed.load() || changed; // dns_mitm did not reload the hosts file
+        R_SUCCEED();
+    }
     const auto expected = Expected();
     R_UNLESS(!expected.empty(), MAKERESULT(Module_Libnx, LibnxError_BadInput));
 
@@ -401,10 +484,8 @@ auto Reconcile(bool& changed) -> Result {
                 break;
         }
     }
-    if (in.mode == Mode::EmuMMC && !kEnabled) {
-        R_TRY(DropBrowserCheckLine());
-    } else if (in.mode == Mode::EmuMMC && !(in.emu_enabled && in.firmware_ok)) {
-        R_TRY(EnsureBrowserCheckLine(changed));
+    if (in.mode == Mode::EmuMMC && !(in.emu_enabled && in.firmware_ok)) {
+        R_TRY(EnsureBrowserCheckLine(true, changed));
     }
 
     if (changed) {

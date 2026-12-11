@@ -4760,5 +4760,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "實驗性選項。\n\nKefir 以一種占用記憶體少得多的新方式載入遊戲模組。如果帶模組的遊戲無法啟動，或模組沒有作用，請關閉此選項。",
   "low memory": "低記憶體",
   "not loaded": "未載入",
-  "files overlap": "個檔案重疊"
+  "files overlap": "個檔案重疊",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "Nextendo 已停止營運，但它仍在你的 microSD 卡上。它會讓憑證檢查持續關閉，並可能導致網頁瀏覽器無法使用。要現在刪除嗎？",
+  "Nextendo is removed. Restart the console to finish.": "Nextendo 已刪除。重新啟動主機即可完成。",
+  "Could not remove Nextendo": "無法刪除 Nextendo"
 }

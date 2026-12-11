@@ -4734,5 +4734,8 @@
   "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Opção experimental.\n\nO Kefir carrega os mods dos jogos de uma forma nova que precisa de muito menos memória. Se um jogo com mods não iniciar ou os mods dele não funcionarem, desative esta opção.",
   "low memory": "pouca memória",
   "not loaded": "não carregado",
-  "files overlap": "arquivos se sobrepõem"
+  "files overlap": "arquivos se sobrepõem",
+  "Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?": "O Nextendo foi encerrado, mas continua no seu cartão microSD. Ele mantém a verificação de certificados desativada e pode impedir o navegador web de funcionar. Remover agora?",
+  "Nextendo is removed. Restart the console to finish.": "O Nextendo foi removido. Reinicie o console para concluir.",
+  "Could not remove Nextendo": "Não foi possível remover o Nextendo"
 }
