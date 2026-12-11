@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.585 — Fan module follows tskin, not the SoC
+- The module that runs an applied fan curve until the reboot looked up the SoC temperature in the tskin curve, so the fan was louder than set (user report). It now reads tskin from tc; a SoC at 80 C or more still forces full speed. A silent sensor keeps the last speed for 10 s (it was 100 % at once).
+- Build: a rebuilt module was not copied into the romfs again; the packaging rule now depends on the file.
+- host tests: quick pass, i18n contract pass; nro: built (Switch 1 and 2, the new module is inside both); switch: pending (apply a curve, leave the screen, compare the fan with the curve at the tskin shown; sleep and wake).
+
 ## v0.14.584 — NUP games: icons of Switch 1 dumps; console number on the icon; clearer mark
 - Switch 1 NSP / NSZ / XCI dumps show their own icon, read from the Control NCA with the keys of /switch/prod.keys (a 7-Zip split dump keeps the default icon). Every icon of the tab has "1" or "2" in its bottom right corner. The bar of a marked row is 30% wider in every list; in NUP games and the grid menus' List layout the icon moved right, clear of the bar.
 - host tests: quick pass; nro: built (both consoles), not released; switch: pending (icons of NSP dumps; the mark in List layout).

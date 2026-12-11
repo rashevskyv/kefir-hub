@@ -121,6 +121,12 @@ so you hear each change at once. When you leave the screen, the console controls
 The module runs until the next reboot. After a reboot the console applies the saved curve itself, and the module does not run.
 The module leaves no files on the microSD card.
 
+<!-- draft (v0.14.585): fan module
+- the fan module reads the same temperature as the console does: the skin temperature (tskin). Before, it read the processor (SoC), so the fan was louder than the curve until a reboot
+- a processor at 80 °C or more still gives full speed
+- if the sensors give nothing (just after a wake), the fan keeps its speed for 10 seconds, then runs at full speed
+-->
+
 ### Edit the curve
 
 1. Press **X** ([[Mode]]) to switch between the handheld and the docked curve.

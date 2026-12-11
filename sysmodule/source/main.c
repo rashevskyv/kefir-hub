@@ -1,5 +1,7 @@
 #include <switch.h>
 
+#include "fan_input.h"
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,6 +12,7 @@
 #define CONFIG_PATH "sdmc:/atmosphere/config/system_settings.ini"
 #define FAN_MAX_SEGMENTS 16
 #define FAN_LOOP_SLEEP_NS 500000000LL
+#define FAN_MAX_SENSOR_MISSES 20 // 10 s
 
 typedef struct {
     s32 temp_min_milli_c;
@@ -301,12 +304,22 @@ static bool ReadSocTemperatureMilliC(s32* out_temp_milli_c) {
         return true;
     }
 
-    if (g_tc_ready && R_SUCCEEDED(tcGetSkinTemperatureMilliC(&temp_milli)) && temp_milli > 0) {
-        *out_temp_milli_c = temp_milli;
-        return true;
+    return false;
+}
+
+static bool ReadCurveTemperatureMilliC(s32* out_temp_milli_c) {
+    s32 skin = 0;
+    if (!g_tc_ready || R_FAILED(tcGetSkinTemperatureMilliC(&skin))) {
+        skin = 0;
     }
 
-    return false;
+    s32 soc = 0;
+    if (!ReadSocTemperatureMilliC(&soc)) {
+        soc = 0;
+    }
+
+    *out_temp_milli_c = fan_input_milli_c(skin, soc);
+    return *out_temp_milli_c > 0;
 }
 
 static void set_default_tables(FanConfig* config) {
@@ -476,16 +489,19 @@ int main(int argc, char* argv[]) {
     // Kefir Hub starts this module after the user leaves the fan curve menu with a new curve
     // and terminates it before it opens the menu again: the curve read above stays valid until
     // then. After a reboot tc applies the same curve itself and this module does not run.
+    // a sensor can be silent for a moment (after a wake): the fan keeps its speed that long,
+    // and goes to full speed only if the silence lasts.
+    int misses = 0;
     while (true) {
         s32 temp_milli_c = 0;
-        bool temp_ok = ReadSocTemperatureMilliC(&temp_milli_c);
-
-        float fan_level = 1.0f;
-        if (temp_ok) {
-            fan_level = calculate_fan_level(&config, temp_milli_c, is_console_mode());
+        if (ReadCurveTemperatureMilliC(&temp_milli_c)) {
+            misses = 0;
+            fanControllerSetRotationSpeedLevel(&controller, calculate_fan_level(&config, temp_milli_c, is_console_mode()));
+        } else if (misses < FAN_MAX_SENSOR_MISSES) {
+            misses++;
+        } else {
+            fanControllerSetRotationSpeedLevel(&controller, 1.0f);
         }
-
-        fanControllerSetRotationSpeedLevel(&controller, fan_level);
 
         svcSleepThread(FAN_LOOP_SLEEP_NS);
     }

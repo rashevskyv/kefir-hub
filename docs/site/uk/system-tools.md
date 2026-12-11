@@ -123,6 +123,12 @@ Hub завантажує список останніх оновлень ігор
 Модуль працює до наступного перезавантаження. Після перезавантаження консоль сама застосовує збережену криву, і модуль не запускається.
 Модуль не лишає файлів на карті microSD.
 
+<!-- draft (v0.14.585): fan module
+- the fan module reads the same temperature as the console does: the skin temperature (tskin). Before, it read the processor (SoC), so the fan was louder than the curve until a reboot
+- a processor at 80 °C or more still gives full speed
+- if the sensors give nothing (just after a wake), the fan keeps its speed for 10 seconds, then runs at full speed
+-->
+
 ### Відредагуйте криву
 
 1. Натисніть **X** ([[Mode]]), щоб перемкнутися між кривою для портативного режиму й для док-станції.

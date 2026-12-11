@@ -33,7 +33,8 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E make_directory ${sphaira_fan_romfs_dir}
     COMMAND ${CMAKE_COMMAND} -E copy ${SPHAIRA_FAN_EXEFS_NSP} ${sphaira_fan_romfs_dir}/exefs.nsp
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/sysmodule/toolbox.json ${sphaira_fan_romfs_dir}/toolbox.json
-    DEPENDS sphaira_fan_exefs ${CMAKE_SOURCE_DIR}/sysmodule/toolbox.json
+    # the target orders the build; the file makes a rebuilt module get copied again
+    DEPENDS sphaira_fan_exefs ${SPHAIRA_FAN_EXEFS_NSP} ${CMAKE_SOURCE_DIR}/sysmodule/toolbox.json
     COMMENT "Embedding fan sysmodule into romfs"
     VERBATIM
 )
