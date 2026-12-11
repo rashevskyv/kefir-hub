@@ -289,9 +289,12 @@ void DbiDetailsMenu::SetMerge(bool on) {
         StartMerge();
         return;
     }
-    App::PushErrorBox(mods::merge::SetOff(CurrentEntry().app_id), "A file is in use. Close the game, then finish the action."_i18n);
+    const auto rc = mods::merge::SetOff(CurrentEntry().app_id);
+    App::PushErrorBox(rc, "A file is in use. Close the game, then finish the action."_i18n);
     LoadMods();
-    App::Notify("Applies at the next start of the game"_i18n);
+    if (R_SUCCEEDED(rc)) {
+        App::Notify("Applies at the next start of the game"_i18n);
+    }
 }
 
 void DbiDetailsMenu::StartMerge() {

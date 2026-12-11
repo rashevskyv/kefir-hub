@@ -264,14 +264,15 @@ auto IsOurs(fs::Fs& fs, const fs::FsPath& title_folder, bool enabled) -> bool {
 }
 
 Result Invalidate(fs::Fs& fs, const fs::FsPath& title_folder) {
+    // first the step the game can refuse: then nothing has changed, the stopped mark included.
+    if (IsOurs(fs, title_folder, true)) {
+        R_TRY(Empty(fs, MergedFolder(title_folder)));
+    }
     // a merge that was stopped. The manifest is written into it first: without one it is not ours.
     if (const auto staging = Sub(title_folder, MERGING); fs.FileExists(Sub(staging, MANIFEST))) {
         R_TRY(fs.DeleteDirectoryRecursively(staging));
     } else if (fs.DirExists(staging)) {
         fs.DeleteDirectory(staging); // an empty one is a merge that stopped before its manifest; else it stays
-    }
-    if (IsOurs(fs, title_folder, true)) {
-        R_TRY(Empty(fs, MergedFolder(title_folder)));
     }
     R_SUCCEED();
 }
@@ -291,7 +292,11 @@ auto Refresh(u64 app_id, bool any_mods) -> Status {
     };
     const auto roots = StackedRoots(app_id);
     if (roots.size() < 2) { // nothing to merge, no row
-        if ((empty() || R_SUCCEEDED(Invalidate(fs, title_folder))) && !any_mods) { // while a mod is left the answer stays
+        if (any_mods) { // while a mod is left the answer stays
+            if (!empty()) {
+                Invalidate(fs, title_folder);
+            }
+        } else if (R_SUCCEEDED(Invalidate(fs, title_folder))) { // the work folder of a stopped merge goes too
             Remove(fs, title_folder, true);
             Remove(fs, title_folder, false);
         }
@@ -319,9 +324,11 @@ auto Refresh(u64 app_id, bool any_mods) -> Status {
 Result SetOff(u64 app_id) {
     fs::FsNativeSd fs;
     const auto title_folder = title::GetContentsPath(app_id);
+    const bool off = IsOurs(fs, title_folder, false);
+    R_UNLESS(off || !fs.DirExists(MergedFolder(title_folder, false)), FsError_PathAlreadyExists); // a mod of the user's has the name: nothing changes
     R_TRY(Invalidate(fs, title_folder));
     R_TRY(Remove(fs, title_folder, true));
-    if (!IsOurs(fs, title_folder, false)) {
+    if (!off) {
         R_TRY(CreateOurs(fs, MergedFolder(title_folder, false)));
     }
     R_SUCCEED();
@@ -348,11 +355,12 @@ Result Run(ui::ProgressBox* pbox, u64 app_id, Manifest& out, bool& no_game) {
     // the marks first, before the slow look through the mods: the user's yes is kept from here
     // on, and a merge that stops anywhere below leaves the work folder, so it is known as stopped.
     const auto folder = MergedFolder(title_folder);
+    const auto staging = Sub(title_folder, MERGING);
+    R_UNLESS(!fs.DirExists(staging), FsError_PathAlreadyExists); // not ours (Invalidate removed ours): nothing changes
     if (!IsOurs(fs, title_folder, true)) {
         R_TRY(CreateOurs(fs, folder));
     }
-    const auto staging = Sub(title_folder, MERGING);
-    R_TRY(fs.CreateDirectory(staging)); // fails on a folder that is not ours: Invalidate removed ours
+    R_TRY(fs.CreateDirectory(staging));
     R_TRY(WriteManifestFile(fs, staging, {}));
     R_TRY(Remove(fs, title_folder, false)); // the user switched it on again
 
