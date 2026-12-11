@@ -4680,5 +4680,6 @@
   "A mod with this name is already installed. Replace it?": "이 이름의 모드가 이미 설치되어 있습니다. 교체할까요?",
   "The mod is off. Turn it on in the game's Mods tab.": "모드가 꺼져 있습니다. 게임의 모드 탭에서 켜세요.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "모드를 추가하려면 파일을 열고 압축 파일이나 폴더를 선택한 뒤 +를 눌러 모드로 설치를 선택하세요.",
-  "Mods that are off are deleted too. Cheats are kept.": "꺼진 모드도 함께 삭제됩니다. 치트는 유지됩니다."
+  "Mods that are off are deleted too. Cheats are kept.": "꺼진 모드도 함께 삭제됩니다. 치트는 유지됩니다.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "게임 로더가 이 게임의 mods 폴더를 사용 중입니다. 파일을 되돌리도록 로더를 여세요."
 }

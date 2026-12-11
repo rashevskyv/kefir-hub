@@ -64,7 +64,7 @@ inline auto LooksLikeMod(std::string_view name, bool is_dir, bool in_archive) ->
     if (!is_dir) {
         return IsFilePart(name);
     }
-    for (const std::string_view dir : {"atmosphere", "contents", "exefs_patches", "romfs", "exefs"}) {
+    for (const std::string_view dir : {"atmosphere", "kaihen", "contents", "exefs_patches", "romfs", "exefs"}) {
         if (Same(name, dir)) {
             return true;
         }
@@ -87,7 +87,7 @@ inline auto Classify(std::string_view path) -> Entry {
     }
 
     for (size_t i = 0; i < n; i++) {
-        const auto j = low(i) == "atmosphere" ? i + 1 : i;
+        const auto j = low(i) == "atmosphere" || low(i) == "kaihen" ? i + 1 : i; // the CFW's folder
         size_t rest = n;
         if ((low(j) == "contents" || low(j) == "titles") && hex16(j + 1)) {
             out.tid = text::ParseHex(parts[j + 1]);

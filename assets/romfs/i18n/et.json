@@ -4675,5 +4675,6 @@
   "A mod with this name is already installed. Replace it?": "Selle nimega modifikatsioon on juba installitud. Kas asendada see?",
   "The mod is off. Turn it on in the game's Mods tab.": "Modifikatsioon on välja lülitatud. Lülita see sisse mängu vahekaardil Modifikatsioonid.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Modi lisamiseks ava Failid, vali selle arhiiv või kaust, vajuta + ja vali Paigalda modina.",
-  "Mods that are off are deleted too. Cheats are kept.": "Väljas modifikatsioonid kustutatakse samuti. Koodid jäävad alles."
+  "Mods that are off are deleted too. Cheats are kept.": "Väljas modifikatsioonid kustutatakse samuti. Koodid jäävad alles.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Mängulaadur kasutab selle mängu modifikatsioonide kausta. Ava laadur, et see paneks failid tagasi."
 }

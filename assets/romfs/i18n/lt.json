@@ -4675,5 +4675,6 @@
   "A mod with this name is already installed. Replace it?": "Modifikacija šiuo pavadinimu jau įdiegta. Pakeisti?",
   "The mod is off. Turn it on in the game's Mods tab.": "Modifikacija išjungta. Įjunkite ją žaidimo skirtuke „Modifikacijos“.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Norėdami pridėti modifikaciją, atidarykite Failus, pasirinkite jos archyvą arba aplanką, paspauskite + ir pasirinkite Įdiegti kaip modifikaciją.",
-  "Mods that are off are deleted too. Cheats are kept.": "Išjungti modifikacijos taip pat šalinami. Čytai išsaugomi."
+  "Mods that are off are deleted too. Cheats are kept.": "Išjungti modifikacijos taip pat šalinami. Čytai išsaugomi.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Žaidimų įkėlėjas naudoja šio žaidimo modifikacijų aplanką. Atidarykite įkėlėją, kad grąžintų failus."
 }

@@ -303,9 +303,12 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             return;
         }
 
+        const auto how_to_add = "To add a mod, open Files, select its archive or folder, press + and choose Install as mod."_i18n;
         if (!CurrentCount()) {
-            const auto empty = m_tab == Tab::Content ? "No installed components"_i18n : "No save data found for this title"_i18n;
-            gfx::drawText(vg, 640, 475, 22.f, info, empty.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+            const auto empty = m_tab == Tab::Content ? "No installed components"_i18n
+                : m_tab == Tab::Saves ? "No save data found for this title"_i18n
+                : m_mods_locked ? mods::LockedText() : how_to_add;
+            gfx::drawText(vg, 640, 475, m_tab == Tab::Mods ? 18.f : 22.f, info, empty.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             return;
         }
 
@@ -379,7 +382,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         });
 
         if (m_tab == Tab::Mods && m_mods.empty()) {
-            const auto how = "To add a mod, open Files, select its archive or folder, press + and choose Install as mod."_i18n;
+            const auto how = m_mods_locked ? mods::LockedText() : how_to_add;
             gfx::drawText(vg, 640, 500, 18.f, info, how.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         }
     }
@@ -388,7 +391,7 @@ auto DbiDetailsMenu::CurrentCount() const -> size_t {
     switch (m_tab) {
         case Tab::Content: return m_components.size();
         case Tab::Saves: return m_saves.size();
-        case Tab::Mods: return m_mods.size() + 1; // the Cheats row
+        case Tab::Mods: return m_mods.size() + CHEAT_ROWS;
     }
     return 0;
 }
@@ -537,7 +540,11 @@ void DbiDetailsMenu::SyncActionHint() {
 
 auto DbiDetailsMenu::HeaderItemHint(u8 item) -> std::string {
         switch (item) {
+#ifdef __SWITCH2__
+            case HeaderItem_Languages: return "Languages"_i18n;
+#else
             case HeaderItem_Languages: return "Choose the language this game starts in"_i18n;
+#endif
 #ifdef __SWITCH2__
             case HeaderItem_Mods: return "Open /kaihen/contents/<Title ID>, where kaiHEN loads mods from"_i18n;
 #else

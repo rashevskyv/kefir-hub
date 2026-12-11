@@ -9,6 +9,7 @@
 #include "ui/sidebar.hpp"
 #include "repack/repack.hpp"
 #include "romfs_pack.hpp"
+#include "mod_store.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
@@ -51,6 +52,14 @@ auto GameLanguages(u64 app_id) -> std::vector<int> {
 void OpenGameModsFolder(Entry& entry) {
     const auto path = title::GetContentsPath(entry.app_id);
     if (entry.mods_folder) {
+        if (mods::IsLocked(entry.app_id)) { // in Files nothing stops a delete, so say it first
+            App::Push<OptionBox>(mods::LockedText(), "Back"_i18n, "Open mods folder"_i18n, 0, [path](auto op_index){
+                if (op_index && *op_index) {
+                    BrowseSd(path);
+                }
+            });
+            return;
+        }
         BrowseSd(path);
         return;
     }
@@ -215,8 +224,9 @@ void ConfirmArchiveGame(const Entry& entry, std::function<void()> on_done) {
 
 void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
     ProbeModsFolder(entry);
+    const bool has_mods = entry.layeredfs && !mods::IsLocked(entry.app_id);
     const auto buf = "Are you sure you want to delete "_i18n + entry.GetName() + "?";
-    const auto on_pick = [app_id = entry.app_id, with_mods_ok = entry.layeredfs, on_done](auto op_index){
+    const auto on_pick = [app_id = entry.app_id, with_mods_ok = has_mods, on_done](auto op_index){
         if (!op_index || !*op_index) {
             return;
         }
@@ -235,7 +245,7 @@ void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
             }
         });
     };
-    if (entry.layeredfs) {
+    if (has_mods) {
         App::Push<OptionBox>(buf, "Back"_i18n, "Delete"_i18n, "Delete with mods"_i18n, 0, on_pick, entry.image);
     } else {
         App::Push<OptionBox>(buf, "Back"_i18n, "Delete"_i18n, 0, on_pick, entry.image);

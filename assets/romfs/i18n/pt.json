@@ -4706,5 +4706,6 @@
   "A mod with this name is already installed. Replace it?": "Já está instalado um mod com este nome. Substituir?",
   "The mod is off. Turn it on in the game's Mods tab.": "O mod está desativado. Ative-o no separador Mods do jogo.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Para adicionar um mod, abra Ficheiros, selecione o respetivo arquivo ou pasta, prima + e escolha Instalar como mod.",
-  "Mods that are off are deleted too. Cheats are kept.": "Os mods desligados também são apagados. Os cheats são mantidos."
+  "Mods that are off are deleted too. Cheats are kept.": "Os mods desligados também são apagados. Os cheats são mantidos.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Um carregador de jogos está a usar a pasta de mods deste jogo. Abre o carregador para que devolva os ficheiros."
 }

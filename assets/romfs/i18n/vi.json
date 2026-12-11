@@ -4680,5 +4680,6 @@
   "A mod with this name is already installed. Replace it?": "Bản mod có tên này đã được cài đặt. Thay thế không?",
   "The mod is off. Turn it on in the game's Mods tab.": "Mod đang tắt. Hãy bật nó trong tab Mod của trò chơi.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Để thêm mod, hãy mở Tệp, chọn tệp lưu trữ hoặc thư mục của mod, nhấn + và chọn Cài đặt làm mod.",
-  "Mods that are off are deleted too. Cheats are kept.": "Mod đang tắt cũng bị xóa. Cheat được giữ lại."
+  "Mods that are off are deleted too. Cheats are kept.": "Mod đang tắt cũng bị xóa. Cheat được giữ lại.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Trình tải game đang dùng thư mục mod của game này. Hãy mở trình tải để đưa các tệp trở lại."
 }

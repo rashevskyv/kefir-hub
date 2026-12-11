@@ -4680,5 +4680,6 @@
   "A mod with this name is already installed. Replace it?": "この名前のMODはすでにインストールされています。置き換えますか？",
   "The mod is off. Turn it on in the game's Mods tab.": "MODが無効です。ゲームの「MOD」タブで有効にしてください。",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "MODを追加するには「ファイル」を開き、アーカイブまたはフォルダを選択して＋を押し、「MODとしてインストール」を選びます。",
-  "Mods that are off are deleted too. Cheats are kept.": "オフのModも削除されます。チートは保持されます。"
+  "Mods that are off are deleted too. Cheats are kept.": "オフのModも削除されます。チートは保持されます。",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "ゲームローダーがこのゲームのmodsフォルダーを使用しています。ファイルを戻すためにローダーを開いてください。"
 }

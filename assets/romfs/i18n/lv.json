@@ -4675,5 +4675,6 @@
   "A mod with this name is already installed. Replace it?": "Modifikācija ar šādu nosaukumu jau ir instalēta. Aizstāt to?",
   "The mod is off. Turn it on in the game's Mods tab.": "Mods ir izslēgts. Ieslēdziet to spēles cilnē Modi.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Lai pievienotu modu, atveriet Faili, atlasiet tā arhīvu vai mapi, nospiediet + un izvēlieties Instalēt kā modu.",
-  "Mods that are off are deleted too. Cheats are kept.": "Izslēgtās modifikācijas arī tiek dzēstas. Čīti tiek saglabāti."
+  "Mods that are off are deleted too. Cheats are kept.": "Izslēgtās modifikācijas arī tiek dzēstas. Čīti tiek saglabāti.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Spēļu ielādētājs izmanto šīs spēles modifikāciju mapi. Atveriet ielādētāju, lai tas atliktu failus atpakaļ."
 }

@@ -4602,5 +4602,6 @@
   "A mod with this name is already installed. Replace it?": "Мод із такою назвою вже встановлено. Замінити його?",
   "The mod is off. Turn it on in the game's Mods tab.": "Мод вимкнено. Увімкніть його у вкладці «Моди» гри.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Щоб додати мод, відкрийте «Файли», виберіть його архів або теку, натисніть + і виберіть «Встановити як мод».",
-  "Mods that are off are deleted too. Cheats are kept.": "Вимкнені моди також видаляються. Чіти зберігаються."
+  "Mods that are off are deleted too. Cheats are kept.": "Вимкнені моди також видаляються. Чіти зберігаються.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Завантажувач гри використовує теку модів цієї гри. Відкрийте завантажувач, щоб він повернув файли на місце."
 }

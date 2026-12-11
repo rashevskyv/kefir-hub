@@ -7,6 +7,7 @@
 #include "dumper.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
+#include "mod_store.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
 #include "repack/repack.hpp"
@@ -92,7 +93,7 @@ void Menu::DeleteGames(bool with_mods) {
             R_TRY(DeleteApplicationKeepSave(e.app_id));
             if (with_mods) {
                 ProbeModsFolder(e);
-                if (e.layeredfs) {
+                if (e.layeredfs && !mods::IsLocked(e.app_id)) { // a loader's files stay
                     R_TRY(DeleteGameMods(e.app_id));
                 }
             }

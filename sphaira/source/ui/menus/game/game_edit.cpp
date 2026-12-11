@@ -126,11 +126,13 @@ void ShowEditGame(std::vector<Entry>* entries, u64 app_id) {
     config.show_author = true;
     config.show_version = true;
     config.show_forwarder_options = false;
+#ifndef __SWITCH2__ // a language cannot be forced under kaiHEN
     if (!langs.empty()) {
         config.links.push_back({"Language"_i18n, [app_id]{ return LanguageText(app_id); },
             [app_id, langs]{ ShowGameLanguage(app_id, langs); },
             "Start this game in the chosen language instead of the console language. Applies on the next launch."_i18n});
     }
+#endif
     config.links.push_back({"Restrictions"_i18n, {}, [app_id]{ ShowGameRestrictions(app_id); },
         "Linked Nintendo Account, screenshots and video capture. Changing them needs sigpatches."_i18n});
 

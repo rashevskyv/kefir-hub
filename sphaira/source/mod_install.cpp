@@ -108,6 +108,9 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
         }
         fs.DeleteDirectoryRecursively(patch_staging);
     };
+    for (const auto tid : titles) {
+        R_UNLESS(!IsLocked(tid), FsError_TargetLocked); // before anything is touched there
+    }
     clean(); // what an interrupted install left behind
 
     std::map<std::string, std::string> places; // source entry -> where it goes
@@ -115,6 +118,12 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     std::set<u64> written;
     bool patches{};
     for (const auto& w : writes) {
+#ifdef __SWITCH2__ // kaiHEN reads no cheats, and its patch folders belong to the loaders
+        if (w.kind != Kind::Payload) {
+            job.skipped++;
+            continue;
+        }
+#endif
         std::string dest;
         if (w.kind == Kind::Payload) {
             dest = contents(w.tid, STAGING) + "/" + w.dest;
@@ -208,6 +217,10 @@ void Install(JobPtr job) {
 }
 
 void AskName(JobPtr job) {
+    if (IsLocked(job->game)) {
+        App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
+        return;
+    }
     const bool several = job->variants.size() > 1 && !job->variant.root.empty();
     const auto suggested = DefaultModName(several ? text::Basename(job->variant.root) : SourceName(*job));
     std::string out;

@@ -665,7 +665,7 @@ void utilsReplaceIllegalCharacters(char *str, bool ascii_only)
 auto GetContentsPath(u64 app_id) -> fs::FsPath {
     fs::FsPath path;
 #ifdef __SWITCH2__
-    std::snprintf(path, sizeof(path), "/kaihen/contents/%016lX", app_id); // kaiHEN LayeredFS root
+    std::snprintf(path, sizeof(path), "/kaihen/contents/%016lx", app_id); // kaiHEN LayeredFS root; it writes the id in lower case
 #else
     std::snprintf(path, sizeof(path), "/atmosphere/contents/%016lX", app_id);
 #endif

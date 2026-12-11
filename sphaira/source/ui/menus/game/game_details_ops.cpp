@@ -40,7 +40,11 @@ void DbiDetailsMenu::ActivateHeaderItem() {
                     App::Notify("No language data"_i18n);
                     break;
                 }
+#ifdef __SWITCH2__
+                App::Notify("Not available"_i18n); // a language cannot be forced under kaiHEN
+#else
                 ShowForceLanguage();
+#endif
             }   break;
             case HeaderItem_Mods: OpenModsFolder(); break;
             case HeaderItem_Components: SetTab(Tab::Content); break;
@@ -353,7 +357,7 @@ void DbiDetailsMenu::ShowGameActions() {
             }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n)->SetIcon(ActionIcon::Compress);
         }
 #endif
-        if (CurrentEntry().layeredfs) {
+        if (CurrentEntry().layeredfs && !m_mods_locked) {
             options->Add<SidebarEntryCallback>("Delete mods"_i18n, [this](){
                 ConfirmDeleteMods(CurrentEntry().app_id, CurrentEntry().GetName(), [this](){
                     ProbeModsFolder(CurrentEntry());

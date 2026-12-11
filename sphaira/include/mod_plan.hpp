@@ -18,7 +18,8 @@
 
 namespace sphaira::mods {
 
-inline constexpr std::string_view PARTS[]{"romfs", "romfs.bin", "exefs", "exefs.nsp", "manual_html"};
+// romfs.replace is kaiHEN's (Switch 2): it makes romfs.bin replace the whole RomFS.
+inline constexpr std::string_view PARTS[]{"romfs", "romfs.bin", "romfs.replace", "exefs", "exefs.nsp", "manual_html"};
 inline constexpr std::string_view ENABLED_PREFIX{"enabled_"};
 inline constexpr std::string_view DISABLED_PREFIX{"disabled_"};
 inline constexpr size_t MAX_NAME = 48;
@@ -69,9 +70,14 @@ inline auto IsPart(std::string_view name) -> bool {
     return std::any_of(std::begin(PARTS), std::end(PARTS), [&](auto p) { return Same(p, name); });
 }
 
-// these two parts are files, the others are folders.
+// these parts are files, the others are folders.
 inline auto IsFilePart(std::string_view name) -> bool {
-    return Same(name, "romfs.bin") || Same(name, "exefs.nsp");
+    return Same(name, "romfs.bin") || Same(name, "romfs.replace") || Same(name, "exefs.nsp");
+}
+
+// an entry on the card that is a part. kaiHEN also takes romfs.bin as a folder of pieces.
+inline auto IsPartEntry(std::string_view name, bool is_dir) -> bool {
+    return IsPart(name) && (Same(name, "romfs.bin") || IsFilePart(name) != is_dir);
 }
 
 // "disabled_HD textures" -> {"HD textures", enabled = false}.
@@ -92,7 +98,7 @@ inline auto FolderName(std::string_view name, bool enabled) -> std::string {
 // an entry of a title folder that means "this game has a mod": a part, or a mod folder.
 // config.ini (the forced language) and cheats/ are not mods.
 inline auto IsModEntry(std::string_view name, bool is_dir) -> bool {
-    return IsPart(name) ? IsFilePart(name) != is_dir : is_dir && ParseFolderName(name).has_value();
+    return IsPartEntry(name, is_dir) || (is_dir && ParseFolderName(name).has_value());
 }
 
 // cut to `max` bytes without splitting a UTF-8 character.

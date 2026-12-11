@@ -1,4 +1,5 @@
 #include "haze/haze_game_proxy_internal.hpp"
+#include "mod_store.hpp"
 
 namespace sphaira::haze {
 
@@ -138,6 +139,7 @@ Result FsGameProxy::CreateDirectory(const char* path) {
     R_UNLESS(pp.kind == sphaira::mtp::PathKind::ModsPath, FsError_NotImplemented);
     fs::FsPath sd_path;
     R_TRY(ModsSdPath(pp, sd_path));
+    R_UNLESS(!sphaira::mods::IsLocked(m_games.at(pp.game).app_id), FsError_TargetLocked);
     return m_sd.CreateDirectoryRecursively(sd_path);
 }
 
@@ -196,6 +198,9 @@ Result FsGameProxy::OpenFile(const char *path, u32 mode, FsFile *out_file) {
         fs::FsPath sd_path;
         R_TRY(ModsSdPath(pp, sd_path));
         R_UNLESS(!pp.filename.empty(), FsError_PathNotFound);
+        if (mode & (FsOpenMode_Write | FsOpenMode_Append)) {
+            R_UNLESS(!sphaira::mods::IsLocked(m_games.at(pp.game).app_id), FsError_TargetLocked);
+        }
         R_TRY(m_sd.OpenFile(sd_path, mode, &handle->sd));
         handle->is_sd = true;
         auto raw = handle.release();

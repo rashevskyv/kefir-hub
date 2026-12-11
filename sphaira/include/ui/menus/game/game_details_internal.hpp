@@ -16,10 +16,11 @@ namespace sphaira::ui::menu::game {
 
 struct DbiDetailsMenu final : MenuBase {
     enum class Tab : u8 { Content, Saves, Mods };
-#ifdef __SWITCH2__
-    static constexpr s64 TABS = 2; // no Mods tab there: kaiHEN mods are not managed
-#else
     static constexpr s64 TABS = 3;
+#ifdef __SWITCH2__
+    static constexpr s64 CHEAT_ROWS = 0; // kaiHEN reads no cheats
+#else
+    static constexpr s64 CHEAT_ROWS = 1; // the last row of the Mods tab
 #endif
 
     DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
@@ -80,6 +81,7 @@ struct DbiDetailsMenu final : MenuBase {
     std::vector<GameTicketRow> m_tickets{};
     std::vector<GameSaveRow> m_saves{};
     std::vector<mods::Mod> m_mods{};
+    bool m_mods_locked{}; // a game loader's files are in the mods folder: none are listed
     mods::ModuleId m_module_id{}; // build id of m_module_id_game, for patches put there by hand
     u64 m_module_id_game{};
     size_t m_cheat_files{};

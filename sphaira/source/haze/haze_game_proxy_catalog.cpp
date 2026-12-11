@@ -1,6 +1,7 @@
 #include "haze/haze_game_proxy_internal.hpp"
 #include "ui/menus/game/game_internal.hpp"
 #include "keys_dump.hpp"
+#include "mod_store.hpp"
 
 namespace sphaira::haze {
 
@@ -296,7 +297,10 @@ Result FsGameProxy::ModsSdItem(const char* path, fs::FsPath& out) const {
         log_write("[MTP-GAMES] rejecting write to %s\n", path);
         R_THROW(FsError_NotImplemented);
     }
-    return ModsSdPath(pp, out);
+    R_TRY(ModsSdPath(pp, out));
+    // Switch 2: a game loader's files are not changed from the PC either.
+    R_UNLESS(!sphaira::mods::IsLocked(m_games.at(pp.game).app_id), FsError_TargetLocked);
+    R_SUCCEED();
 }
 
 Result FsGameProxy::DeleteGame(u64 app_id) {

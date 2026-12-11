@@ -1,7 +1,9 @@
 #include "mod_store.hpp"
 
 #include "mod_install_plan.hpp"
+#include "mod_staged.hpp"
 #include "defines.hpp"
+#include "i18n.hpp"
 #include "title_info.hpp"
 
 #include <algorithm>
@@ -37,7 +39,7 @@ auto List(fs::Fs& fs, const fs::FsPath& path) -> std::vector<FsDirectoryEntry> {
 }
 
 auto IsPartEntry(const FsDirectoryEntry& e) -> bool {
-    return IsPart(e.name) && IsFilePart(e.name) == (e.type == FsDirEntryType_File);
+    return mods::IsPartEntry(e.name, e.type == FsDirEntryType_Dir);
 }
 
 auto ReadFolder(fs::Fs& fs, const fs::FsPath& root) -> Title {
@@ -83,6 +85,7 @@ auto Scan(fs::Fs& fs, u64 app_id) -> Card {
         }
     }
 
+#ifndef __SWITCH2__ // mod patches are Atmosphère's; kaiHEN's patch folders belong to the loaders
     for (const auto& e : List(fs, PATCHES_ROOT)) {
         if (e.type != FsDirEntryType_Dir) {
             continue;
@@ -100,7 +103,50 @@ auto Scan(fs::Fs& fs, u64 app_id) -> Card {
             card.patches.push_back(std::move(patch));
         }
     }
+#endif
     return card;
+}
+
+#ifdef __SWITCH2__
+auto Names(fs::Fs& fs, const fs::FsPath& path) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    for (const auto& e : List(fs, path)) {
+        out.emplace_back(e.name);
+    }
+    return out;
+}
+#endif
+
+auto Locked(fs::Fs& fs, const fs::FsPath& folder, u64 id) -> bool {
+#ifdef __SWITCH2__
+    if (fs.FileExists(LOADER_RETURNING) || fs.DirExists(LOADER_RETURNING)) {
+        return true;
+    }
+    for (const auto* journal : LOADER_JOURNALS) {
+        if (!fs.FileExists(journal)) {
+            continue;
+        }
+        std::vector<u8> data;
+        if (R_FAILED(fs.read_entire_file(journal, data))) {
+            return true;
+        }
+        const auto named = JournalFolder({reinterpret_cast<const char*>(data.data()), data.size()});
+        if (!named || *named == id) {
+            return true;
+        }
+    }
+    return LooksStaged(Names(fs, folder), Names(fs, fs::AppendPath(folder, "exefs")));
+#else
+    return false;
+#endif
+}
+
+// the game's folder or one of its DLC's is a loader's.
+auto Locked(fs::Fs& fs, const Card& card) -> bool {
+    return std::any_of(card.titles.begin(), card.titles.end(), [&fs](const TitleFolder& t) {
+        const auto name = release::detail::Basename(t.path.s);
+        return Locked(fs, t.path, release::detail::ParseHex(name));
+    });
 }
 
 // stops at the first error: every step is one rename, so what is done stays consistent
@@ -235,9 +281,23 @@ auto PatchFolderPath(u64 app_id, std::string_view name) -> fs::FsPath {
     return path;
 }
 
+auto IsLocked(u64 app_id) -> bool {
+#ifdef __SWITCH2__
+    fs::FsNativeSd fs;
+    return Locked(fs, Scan(fs, app_id)); // the game's folder or a DLC's
+#else
+    return false;
+#endif
+}
+
+auto LockedText() -> std::string {
+    return "A game loader is using this game's mods folder. Open the loader so it puts the files back."_i18n;
+}
+
 auto Load(u64 app_id) -> std::vector<Mod> {
     fs::FsNativeSd fs;
-    return Mods(Scan(fs, app_id));
+    const auto card = Scan(fs, app_id);
+    return Locked(fs, card) ? std::vector<Mod>{} : Mods(card);
 }
 
 auto CountCheatFiles(u64 app_id) -> size_t {
@@ -252,6 +312,7 @@ auto CountCheatFiles(u64 app_id) -> size_t {
 Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<std::string>* turned_off) {
     fs::FsNativeSd fs;
     auto card = Scan(fs, app_id);
+    R_UNLESS(!Locked(fs, card), FsError_TargetLocked);
     if (name.empty()) {
         if (enable) {
             R_SUCCEED(); // it is on by definition
@@ -310,6 +371,7 @@ Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<
 Result Rename(u64 app_id, const std::string& name, const std::string& new_name) {
     fs::FsNativeSd fs;
     const auto card = Scan(fs, app_id);
+    R_UNLESS(!Locked(fs, card), FsError_TargetLocked);
     const auto to = SafeName(new_name);
     if (Same(name, to)) {
         R_SUCCEED();
@@ -340,6 +402,7 @@ Result Rename(u64 app_id, const std::string& name, const std::string& new_name) 
 Result Delete(u64 app_id, const std::string& name) {
     fs::FsNativeSd fs;
     const auto card = Scan(fs, app_id);
+    R_UNLESS(!Locked(fs, card), FsError_TargetLocked);
     std::vector<fs::FsPath> paths;
     for (const auto& t : card.titles) {
         if (name.empty() ? HasUnnamed(t.title) : Occupies(t.title, name)) {

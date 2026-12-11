@@ -15,13 +15,12 @@ namespace sphaira::ui::menu::filebrowser {
 
 void FsView::AddModRow() {
     m_has_mod_row = false;
-#ifndef __SWITCH2__
     const bool in_archive = m_fs_entry.type == FsType::Archive && m_archive_return_entry.type == FsType::Sd;
     if (m_menu->IsFolderPicker() || (!IsSd() && !in_archive)) {
         return;
     }
-    // the card's root and /atmosphere hold the installed mods, not ones to install.
-    if (IsSd() && (m_path == m_fs->Root() || !strncasecmp(m_path.s, "/atmosphere", 11))) {
+    // the card's root, /atmosphere and /kaihen hold the installed mods, not ones to install.
+    if (IsSd() && (m_path == m_fs->Root() || !strncasecmp(m_path.s, "/atmosphere", 11) || !strncasecmp(m_path.s, "/kaihen", 7))) {
         return;
     }
     const auto looks = [in_archive](const FileEntry& e) {
@@ -41,7 +40,6 @@ void FsView::AddModRow() {
     m_mod_entry_index = static_cast<u32>(m_entries.size());
     m_entries.emplace_back(row);
     m_has_mod_row = true;
-#endif
 }
 
 // prepend the pinned synthetic rows so they are always first, whatever the sort order:
@@ -77,7 +75,6 @@ void FsView::InstallCurrentFolderAsMod() {
 }
 
 void FsView::AddModInstallOption(Sidebar* options) {
-#ifndef __SWITCH2__ // kaiHEN mods are not managed
     const bool in_archive = m_fs_entry.type == FsType::Archive && m_archive_return_entry.type == FsType::Sd;
     if ((!IsSd() && !in_archive) || m_menu->IsFolderPicker() || m_selected_count || m_entries_current.empty() || IsParentEntry(m_index)) {
         return;
@@ -93,7 +90,6 @@ void FsView::AddModInstallOption(Sidebar* options) {
     options->Add<SidebarEntryCallback>("Install as mod"_i18n, [source, archive, inner](){
         mods::StartInstall(source, archive, inner);
     }, true, "Add this archive or folder as a named mod of a game. You can turn the mod on and off in Games."_i18n);
-#endif
 }
 
 } // namespace sphaira::ui::menu::filebrowser

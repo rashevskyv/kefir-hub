@@ -6,7 +6,6 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
-#include "mod_store.hpp"
 #include "nextendo_apply.hpp"
 #include "ui/error_box.hpp"
 #include "ui/option_box.hpp"
@@ -190,25 +189,6 @@ auto ContentFlagFromMetaType(u8 meta_type) -> u32 {
     return title::ContentMetaTypeToContentFlag(meta_type);
 }
 
-// a /atmosphere/contents/<tid> holding only config.ini or cheats/ is not a mod, so the badge
-// (and the details stat) distinguish "no folder", "no mods in it" and "mods present".
-// ponytail: the game's own folder only; a mod made only of DLC files or patches gets no badge.
-void ProbeModsFolder(Entry& entry) {
-    fs::FsNativeSd sd;
-    const auto path = title::GetContentsPath(entry.app_id);
-    entry.mods_folder = sd.DirExists(path);
-    entry.layeredfs = false;
-
-    fs::Dir dir;
-    std::vector<FsDirectoryEntry> list;
-    if (entry.mods_folder && R_SUCCEEDED(sd.OpenDirectory(path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir)) &&
-        R_SUCCEEDED(dir.ReadAll(list))) {
-        entry.layeredfs = std::ranges::any_of(list, [](const FsDirectoryEntry& e) {
-            return mods::IsModEntry(e.name, e.type == FsDirEntryType_Dir);
-        });
-    }
-}
-
 Result LoadGameSummary(Entry& entry) {
     if (entry.summary_attempted) {
         return entry.summary_result;
@@ -301,6 +281,8 @@ auto BuildMoveSummary(const title::MovePlan& plan, NcmStorageId target) -> std::
 
 // The one dynamic badge label. Main thread only, and every caller uses the labels before it collects again.
 static char g_online_label[48];
+// the same word as the LayeredFS badge; GameBadgeColour tells them apart by address and draws it grey.
+static constexpr char LAYEREDFS_OFF[] = "LayeredFS";
 
 auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
     std::array<const char*, kMaxGameBadges>& out) -> std::size_t
@@ -313,6 +295,13 @@ auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
         e.installed_flags & title::ContentFlag_AddOnContent,
         e.layeredfs,
         include_storage, out);
+    if (e.mods_off) {
+        for (std::size_t i = 0; i < n; i++) {
+            if (!std::strcmp(out[i], LAYEREDFS_OFF)) {
+                out[i] = LAYEREDFS_OFF;
+            }
+        }
+    }
     // Nextendo supports the installed game (nullopt also while Nextendo is off): "Online 16"
     const auto players = (e.installed && (e.content_flags & title::ContentFlag_Application)) ? nextendo::OnlinePlayers(e.app_id) : std::nullopt;
     if (players && n < kMaxGameBadges) {
@@ -325,6 +314,9 @@ auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
 auto GameBadgeColour(const char* label) -> NVGcolor {
     if (label == g_online_label) {
         return nvgRGBA(0, 150, 90, 255);
+    }
+    if (label == LAYEREDFS_OFF) {
+        return nvgRGBA(105, 105, 105, 255);
     }
     if (!std::strcmp(label, "SD")) {
         return nvgRGBA(0, 128, 160, 255);
@@ -520,81 +512,6 @@ Result DeleteApplicationKeepSave(u64 app_id) {
     ON_SCOPE_EXIT(serviceClose(&srv));
 
     return ns::DeleteApplicationRecord(srv_ptr, app_id);
-}
-
-namespace {
-
-auto IsCheatsDir(const FsDirectoryEntry& e) -> bool {
-    return e.type == FsDirEntryType_Dir && !strcasecmp(e.name, "cheats");
-}
-
-auto ReadEntries(fs::Fs& fs, const fs::FsPath& path, std::vector<FsDirectoryEntry>& out) -> Result {
-    fs::Dir dir;
-    R_TRY(fs.OpenDirectory(path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir));
-    return dir.ReadAll(out);
-}
-
-auto TreeSize(fs::Fs& fs, const fs::FsPath& path) -> s64 {
-    std::vector<FsDirectoryEntry> entries;
-    if (R_FAILED(ReadEntries(fs, path, entries))) {
-        return 0;
-    }
-    s64 total{};
-    for (const auto& e : entries) {
-        total += e.type == FsDirEntryType_Dir ? TreeSize(fs, fs::AppendPath(path, e.name)) : e.file_size;
-    }
-    return total;
-}
-
-} // namespace
-
-auto ModsFolderSize(u64 app_id) -> s64 {
-    fs::FsNativeSd sd;
-    const auto root = title::GetContentsPath(app_id);
-    std::vector<FsDirectoryEntry> entries;
-    if (R_FAILED(ReadEntries(sd, root, entries))) {
-        return 0;
-    }
-    s64 total{};
-    for (const auto& e : entries) {
-        if (!IsCheatsDir(e)) {
-            total += e.type == FsDirEntryType_Dir ? TreeSize(sd, fs::AppendPath(root, e.name)) : e.file_size;
-        }
-    }
-    return total;
-}
-
-Result DeleteGameMods(u64 app_id) {
-    fs::FsNativeSd sd;
-    const auto root = title::GetContentsPath(app_id);
-#ifndef __SWITCH2__
-    // what lives outside the game's folder: mods in DLC folders, and patch folders.
-    for (const auto& mod : mods::Load(app_id)) {
-        mods::Delete(app_id, mod.name); // what is left in the game's folder goes below
-    }
-    R_TRY(mods::DeletePatchFolders(app_id));
-    if (!sd.DirExists(root)) {
-        R_SUCCEED();
-    }
-#endif
-    std::vector<FsDirectoryEntry> entries;
-    R_TRY(ReadEntries(sd, root, entries));
-    bool kept_cheats{};
-    for (const auto& e : entries) {
-        const auto path = fs::AppendPath(root, e.name);
-        if (IsCheatsDir(e)) {
-            kept_cheats = true;
-        } else if (e.type == FsDirEntryType_Dir) {
-            R_TRY(sd.DeleteDirectoryRecursively(path));
-        } else {
-            R_TRY(sd.DeleteFile(path));
-        }
-    }
-    // an empty contents folder would still read as "Mods folder: Empty".
-    if (!kept_cheats) {
-        R_TRY(sd.DeleteDirectory(root));
-    }
-    R_SUCCEED();
 }
 
 } // namespace sphaira::ui::menu::game

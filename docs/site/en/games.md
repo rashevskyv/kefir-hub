@@ -225,7 +225,9 @@ An empty folder does nothing; copy the mod's files into it.
 - cheats inside the package are added; existing cheat files are not replaced
 - IPS patch folders put into atmosphere/exefs_patches by hand appear after the tab is opened; they can be switched, not renamed or deleted
 - [[Delete mods]] also removes mods that are off, DLC mods and the patch folders the Hub installed
-- not on Switch 2
+- badge: the [[Mods]] / LayeredFS pill shows only when the mods folder holds a mod (config.ini or cheats alone do not count); it is grey when every mod is off
+- Switch 2: the tab works with kaiHEN mods in kaihen/contents/<title id>; no Cheats row; patches and cheats in a package are skipped
+- Switch 2: when a game loader (NX2 Flow, BreRun, N Launcher) has put a game's files into that folder, the tab lists nothing and says to open the loader; the Hub changes nothing there
 -->
 
 ## Manage save slots

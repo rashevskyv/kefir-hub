@@ -4732,5 +4732,6 @@
   "A mod with this name is already installed. Replace it?": "已安裝同名模組。是否取代？",
   "The mod is off. Turn it on in the game's Mods tab.": "模組已關閉。請在遊戲的「模組」分頁中開啟。",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "若要新增模組，請開啟「檔案」，選取其壓縮檔或資料夾，按下 + 並選擇「安裝為模組」。",
-  "Mods that are off are deleted too. Cheats are kept.": "關閉的模組也會一併刪除。作弊碼會保留。"
+  "Mods that are off are deleted too. Cheats are kept.": "關閉的模組也會一併刪除。作弊碼會保留。",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "遊戲載入器正在使用此遊戲的 mods 資料夾。請開啟載入器以將檔案放回原處。"
 }

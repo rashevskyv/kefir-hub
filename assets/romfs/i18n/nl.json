@@ -4680,5 +4680,6 @@
   "A mod with this name is already installed. Replace it?": "Er is al een mod met deze naam geïnstalleerd. Vervangen?",
   "The mod is off. Turn it on in the game's Mods tab.": "De mod is uitgeschakeld. Schakel deze in op het tabblad Mods van de game.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Om een mod toe te voegen, open je Bestanden, selecteer je het archief of de map, druk je op + en kies je Installeren als mod.",
-  "Mods that are off are deleted too. Cheats are kept.": "Uitgeschakelde mods worden ook verwijderd. Cheats blijven behouden."
+  "Mods that are off are deleted too. Cheats are kept.": "Uitgeschakelde mods worden ook verwijderd. Cheats blijven behouden.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Een gameloader gebruikt de mods-map van deze game. Open de loader zodat deze de bestanden terugzet."
 }

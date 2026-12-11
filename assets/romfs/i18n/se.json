@@ -4680,5 +4680,6 @@
   "A mod with this name is already installed. Replace it?": "En mod med det här namnet är redan installerad. Ersätt den?",
   "The mod is off. Turn it on in the game's Mods tab.": "Modden är avstängd. Slå på den under spelets Moddar-flik.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "För att lägga till en modd, öppna Filer, välj dess arkiv eller mapp, tryck + och välj Installera som modd.",
-  "Mods that are off are deleted too. Cheats are kept.": "Avstängda moddar tas också bort. Fusk behålls."
+  "Mods that are off are deleted too. Cheats are kept.": "Avstängda moddar tas också bort. Fusk behålls.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "En spelladdare använder spelets moddmapp. Öppna laddaren så att den lägger tillbaka filerna."
 }

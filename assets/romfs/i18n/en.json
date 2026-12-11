@@ -4599,5 +4599,6 @@
   "Cheats added: ": "Cheats added: ",
   "Rename failed!": "Rename failed!",
   "Mods that are off are deleted too. Cheats are kept.": "Mods that are off are deleted too. Cheats are kept.",
-  "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "To add a mod, open Files, select its archive or folder, press + and choose Install as mod."
+  "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "A game loader is using this game's mods folder. Open the loader so it puts the files back."
 }

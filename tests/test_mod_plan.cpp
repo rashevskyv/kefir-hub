@@ -1,4 +1,5 @@
 #include "mod_plan.hpp"
+#include "mod_staged.hpp"
 
 #include <cassert>
 #include <cstdio>
@@ -104,7 +105,18 @@ void Names() {
     assert(IsModEntry("romfs", true) && IsModEntry("exefs", true) && IsModEntry("romfs.bin", false));
     assert(IsModEntry("disabled_HD", true) && IsModEntry("enabled_HD", true));
     assert(!IsModEntry("config.ini", false) && !IsModEntry("cheats", true) && !IsModEntry("flags", true));
-    assert(!IsModEntry("romfs", false) && !IsModEntry("romfs.bin", true) && !IsModEntry("disabled_x", false));
+    assert(!IsModEntry("romfs", false) && !IsModEntry("disabled_x", false));
+    assert(IsModEntry("romfs.bin", true) && IsModEntry("romfs.replace", false) && !IsModEntry("romfs.replace", true));
+
+    // Switch 2: a title folder that a game loader owns. The journal is the one read from a console.
+    assert(JournalFolder("nx2-flow layered 1\nhome\tsdmc:/nx2-brerun/native-switch/010007400ff24000-d3143bcc40bd7b2d\n"
+                         "folder\t01002da013484000\nkept\t0\ndonor\t01002da013484000\n") == 0x01002DA013484000ULL);
+    assert(JournalFolder("folder\t01002DA013484000\r\n") == 0x01002DA013484000ULL);
+    assert(JournalFolder("layered 01002da013484000 sdmc:/x\n") == 0x01002DA013484000ULL); // the older format
+    assert(!JournalFolder("") && !JournalFolder("   ") && !JournalFolder("nx2-flow layered 1\n") && !JournalFolder("folder\tx\n"));
+    assert(LooksStaged({"exefs", "romfs.bin", "romfs.whole", "romfs.replace"}, {"main", "main.npdm", "sdk"}));
+    assert(LooksStaged({"exefs"}, {"sdk.nx2"}) && LooksStaged({"nx2.ini"}, {}));
+    assert(!LooksStaged({"romfs"}, {}) && !LooksStaged({"romfs.bin", "romfs.replace"}, {}) && !LooksStaged({"exefs"}, {"main"}));
     assert(SafeName("  .name. ") == "name");
     assert(SafeName(std::string(100, 'x')).size() == MAX_NAME);
     // 2-byte letters: the cut keeps whole characters

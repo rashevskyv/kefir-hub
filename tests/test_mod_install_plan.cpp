@@ -29,6 +29,9 @@ void Paths() {
     Is("atmosphere/contents/0100ABCD12340000/cheats/AABB.txt", Kind::Cheat, "", GAME, "AABB.txt");
 
     Is("./Mod\\romfs\\a", Kind::Payload, "Mod", 0, "romfs/a");
+    // a mod packed for kaiHEN (Switch 2)
+    Is("Mod/kaihen/contents/0100abcd12340000/romfs/a", Kind::Payload, "Mod", GAME, "romfs/a");
+    Is("kaihen/contents/0100ABCD12340000/romfs.replace", Kind::Payload, "", GAME, "romfs.replace");
 
     for (const auto* skip : {"romfs/../../../evil", "contents/0100ABCD12340000/romfs/./a", "readme.txt","Mod/screenshot.png", "romfs", "romfs.bin/x",
             "atmosphere/contents/0100ABCD12340000/config.ini", "atmosphere/contents/0100ABCD12340000/flags/boot2.flag",

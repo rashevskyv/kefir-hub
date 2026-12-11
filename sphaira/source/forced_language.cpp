@@ -26,6 +26,9 @@ auto Get(std::uint64_t app_id) -> std::string {
 }
 
 bool Set(std::uint64_t app_id, std::string_view code) {
+#ifdef __SWITCH2__
+    return false; // kaiHEN reads no config.ini, and the folder may be a game loader's
+#endif
     const auto path = ConfigPath(app_id);
     if (code.empty()) {
         // removing the key leaves the rest of the file (cheats, override_nacp, ...) as it was.

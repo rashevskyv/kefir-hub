@@ -23,9 +23,10 @@ struct Entry {
     // /atmosphere/contents/<tid> exists. an empty one is not a mod, so it does
     // not set layeredfs - it only means there is nothing left to create.
     bool mods_folder{};
-    // that folder holds something, i.e. LayeredFS actually loads files for
-    // this title.
+    // that folder holds a mod, on or off.
     bool layeredfs{};
+    // every one of its mods is off: the LayeredFS badge is grey.
+    bool mods_off{};
     bool on_gamecard{};
     // seen on a game card before (card_titles.hpp): with its card out it is not archived, it waits for the card
     bool card_title{};

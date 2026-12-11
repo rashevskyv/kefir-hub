@@ -4675,5 +4675,6 @@
   "A mod with this name is already installed. Replace it?": "A mod with this name is already installed. Replace it?",
   "The mod is off. Turn it on in the game's Mods tab.": "The mod is off. Turn it on in the game's Mods tab.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.",
-  "Mods that are off are deleted too. Cheats are kept.": "Mods that are off are deleted too. Cheats are kept."
+  "Mods that are off are deleted too. Cheats are kept.": "Mods that are off are deleted too. Cheats are kept.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "A game loader is using this game's mods folder. Open the loader so it puts the files back."
 }

@@ -32,9 +32,10 @@ auto BlockedText() -> std::string {
 } // namespace
 
 void DbiDetailsMenu::LoadMods() {
-#ifndef __SWITCH2__ // no Mods tab there
     const auto app_id = CurrentEntry().app_id;
+    m_mods_locked = mods::IsLocked(app_id);
     m_mods = mods::Load(app_id);
+#ifndef __SWITCH2__ // no cheats and no hand-made patch folders on kaiHEN
     m_cheat_files = mods::CountCheatFiles(app_id);
     // the build id comes out of the game's files: read once, and only when the tab is open.
     if (m_tab == Tab::Mods && m_module_id_game != app_id && mods::HasLoosePatchFolders()) {
@@ -48,7 +49,7 @@ void DbiDetailsMenu::LoadMods() {
     }
 #endif
     if (m_tab == Tab::Mods) {
-        m_row_index = std::min<s64>(m_row_index, m_mods.size()); // the last row is Cheats
+        m_row_index = std::clamp<s64>(m_row_index, 0, std::max<s64>(CurrentCount(), 1) - 1);
     }
 }
 
@@ -80,9 +81,11 @@ void DbiDetailsMenu::SetMod(mods::Mod mod, bool enable) {
     std::vector<std::string> turned_off;
     const auto rc = mod.loose ? mods::SetLoosePatchEnabled(mod.name, m_module_id, enable)
         : mods::SetEnabled(CurrentEntry().app_id, mod.name, enable, &turned_off);
+    ProbeModsFolder(CurrentEntry()); // the badge turns grey when nothing is left on
     LoadMods();
     if (R_FAILED(rc)) {
-        App::PushErrorBox(rc, rc == FsError_PathAlreadyExists ? BlockedText() : "A file is in use. Close the game, then finish the action."_i18n);
+        App::PushErrorBox(rc, rc == FsError_PathAlreadyExists ? BlockedText()
+            : rc == FsError_TargetLocked ? mods::LockedText() : "A file is in use. Close the game, then finish the action."_i18n);
         return;
     }
     for (const auto& other : turned_off) {
@@ -135,6 +138,9 @@ void DbiDetailsMenu::ConfirmDeleteMod(const std::string& name) {
 
 void DbiDetailsMenu::ShowModActions() {
     if (m_row_index >= static_cast<s64>(m_mods.size())) {
+        if (!CHEAT_ROWS) {
+            return; // an empty list
+        }
         const auto& entry = CurrentEntry();
         hats::GameCheatInfo game{};
         game.title_id = entry.app_id;

@@ -4694,5 +4694,6 @@
   "A mod with this name is already installed. Replace it?": "Osınday atauı bar mod ornatılğan. Onı almastıru kerek pe?",
   "The mod is off. Turn it on in the game's Mods tab.": "Mod öşiruli. Ony oyynnyñ Modtar qoyyndysynda qosyñyz.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Mod qosū üşın Fayldar bölıgın aşyp, onyñ arhıvın nemese qaltasyn tañdañyz, + basyñyz jäne Mod retınde ornatū tarmağın tañdañyz.",
-  "Mods that are off are deleted too. Cheats are kept.": "Öşırūlı modtar da öşırıledı. Çitter saqtalady."
+  "Mods that are off are deleted too. Cheats are kept.": "Öşırūlı modtar da öşırıledı. Çitter saqtalady.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Oıyn júktegishi bul oıynyñ modtar qaltasyn paıdalanyp tur. Faıldardy qaıtaryp qoıý üşin júktegişti aşyñyz."
 }

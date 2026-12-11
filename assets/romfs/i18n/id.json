@@ -4675,5 +4675,6 @@
   "A mod with this name is already installed. Replace it?": "Mod dengan nama ini sudah terpasang. Ganti?",
   "The mod is off. Turn it on in the game's Mods tab.": "Mod mati. Aktifkan di tab Mod game.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Untuk menambahkan mod, buka File, pilih arsip atau foldernya, tekan + lalu pilih Pasang sebagai mod.",
-  "Mods that are off are deleted too. Cheats are kept.": "Mod yang mati juga dihapus. Cheat tetap disimpan."
+  "Mods that are off are deleted too. Cheats are kept.": "Mod yang mati juga dihapus. Cheat tetap disimpan.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Game loader sedang menggunakan folder mod game ini. Buka loader agar file dikembalikan."
 }

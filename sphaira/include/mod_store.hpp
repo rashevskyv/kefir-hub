@@ -18,6 +18,11 @@ namespace sphaira::mods {
 inline constexpr const char* PATCHES_ROOT = "/atmosphere/exefs_patches";
 auto PatchFolderPath(u64 app_id, std::string_view name) -> fs::FsPath;
 
+// Switch 2: a game loader's files are in this title folder (mod_staged.hpp). Nothing in it
+// is listed or changed; the functions below answer FsError_TargetLocked.
+auto IsLocked(u64 app_id) -> bool;
+auto LockedText() -> std::string;
+
 // sorted by name, the unnamed mod last.
 auto Load(u64 app_id) -> std::vector<Mod>;
 auto CountCheatFiles(u64 app_id) -> size_t;

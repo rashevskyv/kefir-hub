@@ -4675,5 +4675,6 @@
   "A mod with this name is already installed. Replace it?": "Bu ada sahip bir mod zaten yüklü. Değiştirilsin mi?",
   "The mod is off. Turn it on in the game's Mods tab.": "Mod kapalı. Oyunun Modlar sekmesinden açın.",
   "To add a mod, open Files, select its archive or folder, press + and choose Install as mod.": "Mod eklemek için Dosyalar'ı açın, arşivini veya klasörünü seçin, + tuşuna basın ve Mod olarak kur'u seçin.",
-  "Mods that are off are deleted too. Cheats are kept.": "Kapalı modlar da silinir. Hileler korunur."
+  "Mods that are off are deleted too. Cheats are kept.": "Kapalı modlar da silinir. Hileler korunur.",
+  "A game loader is using this game's mods folder. Open the loader so it puts the files back.": "Bir oyun yükleyici bu oyunun mod klasörünü kullanıyor. Dosyaları geri koyması için yükleyiciyi açın."
 }
