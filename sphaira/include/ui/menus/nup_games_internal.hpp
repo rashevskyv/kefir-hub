@@ -48,6 +48,9 @@ struct Donor {
     std::string memory; // "RM 3072 MiB · SR 512 MiB"
 };
 
+// the popup with the launchers that can start the game, and "Details" when `details` is set
+void ChooseLauncher(const Game& game, std::function<void()> details);
+
 // the full-screen card of a game, laid out like the installed games' Game Details; A runs `start`
 void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start);
 
