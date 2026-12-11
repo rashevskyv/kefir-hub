@@ -268,6 +268,10 @@ struct Menu final : grid::Menu {
 
 private:
     static auto LoadIcon(NVGcontext* vg, const Game& g) -> int {
+        if (g.switch1) {
+            auto data = ReadSwitch1Icon(g.path);
+            return data.empty() ? 0 : nvgCreateImageMem(vg, 0, data.data(), data.size());
+        }
         if (!g.info.icon_size) {
             return 0;
         }

@@ -21,6 +21,24 @@ constexpr u8 HEADER_KEY_SRC[0x20] = {
     0x1C, 0x9B, 0x7B, 0xFA, 0xF6, 0x28, 0x18, 0x3D, 0x71, 0xF6, 0x4D, 0x73, 0xF1, 0x50, 0xB9, 0xD2
 };
 
+// "<prefix>XX = <32 hex>" goes into slot XX of the section
+bool find_key(const char* key, const char* value, const char* search_key, KeySection& key_section) {
+    if (!std::strncmp(key, search_key, std::strlen(search_key))) {
+        // get key index.
+        char* end;
+        const auto key_value_str = key + std::strlen(search_key);
+        const auto index = std::strtoul(key_value_str, &end, 0x10);
+        if (end && end != key_value_str && index < 0x20) {
+            KeyEntry keak;
+            parse_hex_key(std::addressof(keak), value);
+            key_section[index] = keak;
+            return true;
+        }
+    }
+
+    return false;
+}
+
 } // namespace
 
 void parse_hex_key(void* key, const char* hex) {
@@ -32,24 +50,23 @@ void parse_hex_key(void* key, const char* hex) {
     *(u64*)((u8*)key + 8) = std::byteswap(std::strtoul(upp, nullptr, 0x10));
 }
 
-Result parse_keys(Keys& out, bool read_from_file) {
-    static constexpr auto find_key = [](const char* key, const char* value, const char* search_key, KeySection& key_section) -> bool {
-        if (!std::strncmp(key, search_key, std::strlen(search_key))) {
-            // get key index.
-            char* end;
-            const auto key_value_str = key + std::strlen(search_key);
-            const auto index = std::strtoul(key_value_str, &end, 0x10);
-            if (end && end != key_value_str && index < 0x20) {
-                KeyEntry keak;
-                parse_hex_key(std::addressof(keak), value);
-                key_section[index] = keak;
-                return true;
-            }
+Result parse_keys_file(Keys& out) {
+    static constexpr auto cb = [](const mTCHAR*, const mTCHAR* key, const mTCHAR* value, void* user) -> int {
+        auto& keys = *static_cast<Keys*>(user);
+        if (!std::strcmp(key, "header_key") && std::strlen(value) >= 0x40) {
+            parse_hex_key(keys.header_key, value);
+            parse_hex_key(keys.header_key + 0x10, value + 0x20);
+        } else if (!find_key(key, value, "key_area_key_application_", keys.key_area_key[nca::KeyAreaEncryptionKeyIndex_Application])) {
+            find_key(key, value, "titlekek_", keys.titlekek);
         }
-
-        return false;
+        return 1;
     };
 
+    R_UNLESS(ini_browse(cb, std::addressof(out), "/switch/prod.keys"), 0x1);
+    R_SUCCEED();
+}
+
+Result parse_keys(Keys& out, bool read_from_file) {
     static constexpr auto find_key_single = [](const char* key, const char* value, const char* search_key, KeyEntry& key_entry) -> bool {
         if (!std::strcmp(key, search_key)) {
             parse_hex_key(std::addressof(key_entry), value);

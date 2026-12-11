@@ -66,11 +66,21 @@ float DrawPillRow(NVGcontext* vg, float x, float y, float h, float font, const s
     return x;
 }
 
+// which console the game is for, in the bottom right corner of its icon
+void DrawConsoleNumber(NVGcontext* vg, const Vec4& icon, const Game& g) {
+    const float size = icon.w < 130.f ? 24.f : 30.f;
+    const Pill number{g.switch1 ? "1" : "2", g.switch1 ? nvgRGB(200, 30, 40) : nvgRGB(30, 100, 210)};
+    DrawPill(vg, icon.x + icon.w - size - 4.f, icon.y + icon.h - size - 4.f, size, size, size - 4.f, number);
+}
+
 } // namespace
 
 void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, const Game& g, RowText& text) {
     const float icon = v.h - 16.f;
-    gfx::drawImage(vg, Vec4{v.x + 8.f, v.y + 8.f, icon, icon}, g.image ?: App::GetDefaultImage(), 5);
+    const float icon_x = v.x + 13.f; // clear of the bar of a marked row
+    const Vec4 icon_rect{icon_x, v.y + 8.f, icon, icon};
+    gfx::drawImage(vg, icon_rect, g.image ?: App::GetDefaultImage(), 5);
+    DrawConsoleNumber(vg, icon_rect, g);
 
     // right to left: the size (always last), the fit pill, RM over SR
     const auto info_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
@@ -98,7 +108,7 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
         x -= w + 12.f;
     }
 
-    const float text_x = v.x + 8.f + icon + 14.f;
+    const float text_x = icon_x + icon + 14.f;
     const float clip = x - text_x;
     const auto align = NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE;
     text.name.Draw(vg, selected, text_x, v.y + 24.f, clip, 21.f, align, theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT), g.name);
@@ -123,6 +133,7 @@ void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g) {
     };
     draw_column(BadgePills(g), icon.y + 5.f, true);
     draw_column(MemoryPills(g, false), icon.y + icon.h - 5.f, false);
+    DrawConsoleNumber(vg, icon, g);
 }
 
 } // namespace sphaira::ui::menu::nup_games

@@ -67,4 +67,8 @@ struct Keys {
 void parse_hex_key(void* key, const char* hex);
 Result parse_keys(Keys& out, bool read_from_file);
 
+// header_key, the application key area keys and titlekeks from /switch/prod.keys alone,
+// without spl: for reading a Switch 1 dump on Switch 2.
+Result parse_keys_file(Keys& out);
+
 } // namespace sphaira::keys

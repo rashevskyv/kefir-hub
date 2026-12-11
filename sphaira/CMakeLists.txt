@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.583)
+set(sphaira_VERSION 0.14.584)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -634,7 +634,7 @@ if (USE_NVJPG)
 endif()
 
 if (NINTENDO_SWITCH2)
-    target_sources(sphaira PRIVATE source/app_gles.cpp source/kaihen_update.cpp source/kaihen_reload.cpp source/ui/menus/kefir/kefir_sw2.cpp source/ui/menus/nup_games.cpp source/ui/menus/nup_games_launch.cpp source/ui/menus/nup_games_view.cpp source/ui/menus/nup_details.cpp source/mod_loader_store.cpp source/ui/menus/loader_mod_actions.cpp)
+    target_sources(sphaira PRIVATE source/app_gles.cpp source/kaihen_update.cpp source/kaihen_reload.cpp source/ui/menus/kefir/kefir_sw2.cpp source/ui/menus/nup_games.cpp source/ui/menus/nup_games_icon.cpp source/ui/menus/nup_games_launch.cpp source/ui/menus/nup_games_view.cpp source/ui/menus/nup_details.cpp source/mod_loader_store.cpp source/ui/menus/loader_mod_actions.cpp)
     target_link_libraries(sphaira PRIVATE EGL) # OunceVK: EGL + GLES3, the nanovg renderer
 endif()
 

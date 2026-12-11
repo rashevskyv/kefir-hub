@@ -152,7 +152,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
         }
 
         const float icon_size = 46.f;
-        const float icon_x = x + 10.f;
+        const float icon_x = x + 13.f; // clear of the bar of a marked row
         const float icon_y = y + (h - icon_size) / 2.f;
         if (draw_image) {
             gfx::drawImage(vg, Vec4{icon_x, icon_y, icon_size, icon_size}, image ?: App::GetDefaultImage(), 4);

@@ -49,6 +49,9 @@ struct Donor {
     std::string memory; // "RM 3072 MiB · SR 512 MiB"
 };
 
+// the icon (JPEG) of a Switch 1 dump, from inside it; empty when it cannot be read
+auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8>;
+
 // the popup with the launchers that can start the game, and "Details" when `details` is set
 void ChooseLauncher(const Game& game, std::function<void()> details);
 

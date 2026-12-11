@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.584 — NUP games: icons of Switch 1 dumps; console number on the icon; clearer mark
+- Switch 1 NSP / NSZ / XCI dumps show their own icon, read from the Control NCA with the keys of /switch/prod.keys (a 7-Zip split dump keeps the default icon). Every icon of the tab has "1" or "2" in its bottom right corner. The bar of a marked row is 30% wider in every list; in NUP games and the grid menus' List layout the icon moved right, clear of the bar.
+- host tests: quick pass; nro: built (both consoles), not released; switch: pending (icons of NSP dumps; the mark in List layout).
+
 ## v0.14.583 — Switch 2 NUP games: tick several games; Details on A; sort by console
 - X ticks a game, Y inverts, B drops the ticks (as in Installed Games). A: launchers and Details. + : Open in file browser, Delete the ticked games. New sort "Switch 2 / Switch 1"; the sort "Fits" is now called "Enough memory". The launcher code moved to nup_games_launch.cpp.
 - host tests: quick pass, i18n contract pass; nro: built (Switch 2 only; only Switch 2 code changed), not released; switch: pending (delete several ticked games).

@@ -136,6 +136,7 @@ Moving copies the content to the other storage, switches the game over to the ne
 - (v0.14.529) A on a Switch 1 dump offers [[NX2 BreRun: game library]]: BreRun opens its library, and A on the game's card there starts it through LayeredFS (with a donor; RomFS mod sets apply). The earlier `--switch1-menu` opened Compatibility mode, which does not start games
 - (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: view options, then [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor)
 - (v0.14.583) [[Sort]]: [[Alphabetical]], [[Size]], [[Enough memory]] (games that fit the donor's memory first), [[Switch 2 / Switch 1]] (NUP games first, then Switch 1 dumps)
+- (v0.14.584) every icon has a number in its corner: **2** = a Switch 2 game, **1** = a Switch 1 dump. A Switch 1 `.nsp` / `.nsz` / `.xci` shows its own icon; this needs `/switch/prod.keys` on the card. A split `.001` dump has no icon
 -->
 
 From the details screen: press **+** → [[Dump all components]], or on the [[Content]] tab **A** → [[Dump NSP]] for a single part.
