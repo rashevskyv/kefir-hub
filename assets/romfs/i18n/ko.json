@@ -4702,5 +4702,10 @@
   "Reloading kaiHEN": "kaiHEN 다시 불러오는 중",
   "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN이 다시 로드되지 않았습니다. 새 버전을 사용하려면 콘솔을 다시 시작하세요.",
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "본체를 다시 시작하지 않고 microSD 카드의 kaiHEN을 실행합니다. 그 후 Hub가 종료됩니다.",
-  "Mods are off until you restart the console.": "본체를 다시 시작할 때까지 모드가 꺼진 상태로 유지됩니다."
+  "Mods are off until you restart the console.": "본체를 다시 시작할 때까지 모드가 꺼진 상태로 유지됩니다.",
+  "Low-memory mod loading": "저메모리 모드 로딩",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "훨씬 적은 메모리로 게임 모드를 불러옵니다. 펌웨어 20.0.0 이상에서 모드를 쓰는 대용량 게임용입니다.",
+  "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "실험적 옵션입니다.\n\nKefir가 훨씬 적은 메모리를 쓰는 새로운 방식으로 게임 모드를 불러옵니다. 모드를 넣은 게임이 실행되지 않거나 모드가 작동하지 않으면 이 옵션을 끄세요.",
+  "low memory": "저메모리",
+  "not loaded": "불러오지 못함"
 }

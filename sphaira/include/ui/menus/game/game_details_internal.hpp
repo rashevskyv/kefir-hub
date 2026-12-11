@@ -6,6 +6,7 @@
 #include "ui/list.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/scrolling_text.hpp"
+#include "mod_build_info.hpp"
 #include "mod_store.hpp"
 #include "mod_loader_store.hpp"
 
@@ -105,6 +106,7 @@ struct DbiDetailsMenu final : MenuBase {
     mods::ModuleId m_module_id{}; // build id of m_module_id_game, for patches put there by hand
     u64 m_module_id_game{};
     size_t m_cheat_files{};
+    std::optional<mods::BuildInfo> m_build_info{}; // how Kefir built the mods at the game's last start
     std::function<void(Entry, std::vector<u64>)> m_dump_callback{};
     std::function<void(Entry, u32)> m_repack_callback{};
     std::function<void(s64)> m_selection_callback{};

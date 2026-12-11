@@ -26,6 +26,7 @@
 | F3 | У теці гри Atmosphère відкриває лише фіксовані імена: `romfs/`, `romfs.bin`, `exefs/`, `exefs.nsp`, `manual_html/`, `cheats/`, `config.ini`. Теки з іншими іменами не діють. | `fsmitm_layered_romfs_storage.cpp:390-402`, `fs_code.cpp:116,133,287`, `fs_mitm_service.cpp:34` |
 | F4 | Atmosphère сама створює `contents/<tid>/romfs_metadata.bin`. Це не мод. | `fsmitm_romfs.cpp:833` |
 | F5 | Чити: `contents/<tid>/cheats/<8 байтів build id>.txt` і `cheats/toggles.txt`. | `dmnt_cheat_api.cpp:1076,1113` |
+| F6 | Kefir (патч Kefirosphere core 0039) має другий збирач LayeredFS, який потребує значно менше пам'яті. Формат мода той самий: `romfs/` у теці гри. Перемикач: `enable_incremental_romfs_build` у `[atmosphere]` файлу `system_settings.ini`, типово вимкнено. З увімкненим перемикачем Atmosphère пише `contents/<tid>/romfs_build_info.txt` за кожного запуску гри з модами. Це не мод. Мод у `romfs.bin` завжди збирає старий збирач. | `fsmitm_layered_romfs_storage.cpp` (`InitializeImpl`, `WriteBuildInfo`), `mod_build_info.hpp` |
 
 ## 3. Терміни
 
@@ -56,7 +57,8 @@
 Чому не перейменовувати всю теку `contents/<TID>`: це вимкнуло б також чити, мову гри й накладки NSO.
 
 Hub рухає лише частини, теки `enabled_*`, `disabled_*`, `new_tmp` і файли в теках патчів `<TID> *`.
-Hub ніколи не чіпає `cheats/`, `config.ini`, `romfs_metadata.bin`, `icon.jpg` та інші теки патчів.
+Hub ніколи не чіпає `cheats/`, `config.ini`, `romfs_metadata.bin`, `romfs_build_info.txt`, `icon.jpg` та інші теки патчів.
+`romfs_build_info.txt` Hub лише читає: вкладка `Mods` показує на рядку активного мода, який збирач спрацював і за який час.
 
 ## 5. Правила
 

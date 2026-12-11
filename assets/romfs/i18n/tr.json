@@ -4697,5 +4697,10 @@
   "Reloading kaiHEN": "kaiHEN yeniden yükleniyor",
   "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN yeniden yüklenmedi. Yeni sürümü kullanmak için konsolu yeniden başlatın.",
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Konsolu yeniden başlatmadan microSD karttaki kaiHEN'i başlatın. Ardından Hub kapanır.",
-  "Mods are off until you restart the console.": "Konsolu yeniden başlatana kadar modlar kapalı kalır."
+  "Mods are off until you restart the console.": "Konsolu yeniden başlatana kadar modlar kapalı kalır.",
+  "Low-memory mod loading": "Düşük bellekli mod yükleme",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "Oyun modlarını çok daha az bellekle yükler. Firmware 20.0.0 ve sonrasında modlu büyük oyunlar içindir.",
+  "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Deneysel seçenek.\n\nKefir, oyun modlarını çok daha az bellek gerektiren yeni bir yöntemle yükler. Modlu bir oyun açılmazsa veya modları çalışmazsa bunu kapatın.",
+  "low memory": "düşük bellek",
+  "not loaded": "yüklenmedi"
 }

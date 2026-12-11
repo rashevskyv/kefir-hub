@@ -235,6 +235,8 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - Switch 2: the tab also lists the mods of the loaders (NX2 Flow, N Launcher, BreRun); the right column says who reads the mod: kaiHEN or the loader; on / off writes the same file the loader uses, so both show the same; loaders that take one mod at a time switch the others off
 - Switch 2, tab NUP games: the game card, tab [[Mods]]: the same buttons (**X**, **Y**, **Left** / **Right**, **+** = [[Mod Actions]]); a Switch 1 dump has a card when its file name holds the title id
 - Switch 2, [[Install as mod]] with a loader on the card asks [[Where to install the mod?]]: [[kaiHEN: installed game]] or a loader; for a loader it then asks the game (from the NUP games on the card) and copies only the RomFS files
+- (v0.14.586) Switch 1, with [[Low-memory mod loading]] on in [[Kefir Settings]]: the right column of a LayeredFS mod that is ON also says how Kefir loaded the mods at the game's last start: [[low memory]] and the time in seconds (the new loading worked); only the time (the old loading was used, normal for a `romfs.bin` mod); [[not loaded]] (the game ran without its mods)
+- it is read from `romfs_build_info.txt` in the game's mods folder; while the switch is on, Kefir writes that file at every start of the game with mods; the file is not a mod and the Hub does not change it; [[Delete mods]] removes it
 -->
 
 ## Слоти збережень

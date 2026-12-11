@@ -4702,5 +4702,10 @@
   "Reloading kaiHEN": "Đang tải lại kaiHEN",
   "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN chưa tải lại. Hãy khởi động lại máy để dùng phiên bản mới.",
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Khởi chạy kaiHEN trên thẻ microSD mà không cần khởi động lại máy. Hub sẽ đóng sau đó.",
-  "Mods are off until you restart the console.": "Mod sẽ tắt cho đến khi bạn khởi động lại máy."
+  "Mods are off until you restart the console.": "Mod sẽ tắt cho đến khi bạn khởi động lại máy.",
+  "Low-memory mod loading": "Tải mod tiết kiệm bộ nhớ",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "Tải mod của trò chơi với lượng bộ nhớ ít hơn nhiều. Dành cho trò chơi lớn có mod trên firmware 20.0.0 trở lên.",
+  "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Tùy chọn thử nghiệm.\n\nKefir tải mod của trò chơi theo cách mới cần ít bộ nhớ hơn nhiều. Nếu trò chơi có mod không khởi động được hoặc mod không hoạt động, hãy tắt tùy chọn này.",
+  "low memory": "ít bộ nhớ",
+  "not loaded": "chưa tải"
 }

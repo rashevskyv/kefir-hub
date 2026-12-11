@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.586 — Kefir's low-memory mod loading: a switch and its result on the Mods tab
+- Kefir Settings: "Low-memory mod loading" writes `enable_incremental_romfs_build` to system_settings.ini (Kefirosphere patch core 0039, a LayeredFS builder whose memory follows the number of mod files). Shown only when set.mitm knows the key or the ini already has it. The mod format is the same, so nothing else in the Mods tab changes.
+- Mods tab: with the switch on, the row of an active LayeredFS mod says how Kefir built the mods at the game's last start (from `romfs_build_info.txt`): "low memory" + seconds, only seconds (classic builder), or "not loaded". Pure parser `mod_build_info.hpp` with a host test. Five new strings, translated by hand into the 25 languages (the translation proxy was down).
+- host tests: quick pass, i18n contract pass; nro: not built; switch: pending (Kefir without patch 0039: Kefir Settings opens and the switch is hidden, this is the Hub's first set:sys query for a key the system may not know; Kefir with patch 0039: the switch appears, reboot, start a game with mods, open its Mods tab).
+
 ## v0.14.585 — Fan module follows tskin, not the SoC
 - The module that runs an applied fan curve until the reboot looked up the SoC temperature in the tskin curve, so the fan was louder than set (user report). It now reads tskin from tc; a SoC at 80 C or more still forces full speed. A silent sensor keeps the last speed for 10 s (it was 100 % at once).
 - Build: a rebuilt module was not copied into the romfs again; the packaging rule now depends on the file.

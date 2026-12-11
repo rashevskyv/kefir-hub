@@ -30,6 +30,15 @@
 | [[8GB DRAM status]] | Лише для консолей із фізично впаяними 8 ГБ оперативної пам'яті. Перезавантажує консоль у TegraExplorer, щоб застосувати або прибрати конфігурацію 8 ГБ. Якщо консоль завантажилася з увімкненим параметром, 8 ГБ на місці й працюють. | існує `/tegraexplorer/scripts/Remove_8GB-RAM_config.te`. Консоль без 8 ГБ з увімкненим параметром не завантажується, тож «увімкнено» буває лише на справжній консолі з 8 ГБ. | Вимк. |
 | [[Translate Interface]] | Відкриває інструменти перекладу системи. Див. нижче. | — | — |
 
+<!-- draft (v0.14.586): new switch, a table row after [[40MB Memory]]
+- [[Low-memory mod loading]]: experimental; Kefir builds the LayeredFS mods of a game with far less memory (it follows the number of mod files, not the size of the game); for big games with mods on firmware 20.0.0 and later that fail to start with mods
+- it writes `enable_incremental_romfs_build` to `[atmosphere]` in `/atmosphere/config/system_settings.ini`; reboots; On when = the key is `u8!0x1`; default Off
+- shown only when this Kefir build has the new mod loading (or when the key is already in the file)
+- the mods stay where they are, nothing is converted; games only; a mod packed into `romfs.bin` is always built the old way
+- if a game with mods does not start or its mods do not work with it on: switch it off
+- what happened at the game's last start shows in Game Details, tab [[Mods]] (see games.md, Mods)
+-->
+
 !!! warning
     [[Redirect Emunand saves to SD]] змінює місце, звідки читаються збереження emuMMC. Доки ви не вимкнете параметр, збереження можуть здаватися зниклими.
 

@@ -4697,5 +4697,10 @@
   "Reloading kaiHEN": "Iš naujo įkeliama kaiHEN",
   "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN nebuvo įkeltas iš naujo. Norėdami naudoti naują versiją, iš naujo paleiskite konsolę.",
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Paleisti kaiHEN iš microSD kortelės neperkraunant konsolės. Po to Hub užsidarys.",
-  "Mods are off until you restart the console.": "Modifikacijos išjungtos, kol neiš naujo paleisite konsolės."
+  "Mods are off until you restart the console.": "Modifikacijos išjungtos, kol neiš naujo paleisite konsolės.",
+  "Low-memory mod loading": "Modų įkėlimas naudojant mažai atminties",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "Įkelia žaidimų modus naudodamas daug mažiau atminties. Dideliems žaidimams su modais, kai programinė įranga yra 20.0.0 ar naujesnė.",
+  "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Eksperimentinė parinktis.\n\nKefir įkelia žaidimų modus nauju būdu, kuriam reikia daug mažiau atminties. Jei žaidimas su modais nepasileidžia arba jo modai neveikia, išjunkite šią parinktį.",
+  "low memory": "mažai atminties",
+  "not loaded": "neįkelta"
 }

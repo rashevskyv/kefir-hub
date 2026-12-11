@@ -5,6 +5,7 @@
 #include "ui/menus/cheats_menu.hpp"
 #include "ui/menus/cheats/cheat_files_menu.hpp"
 #include "ui/menus/cheats/cheats_lookup.hpp"
+#include "ui/menus/settings/settings_fs_utils.hpp"
 #ifdef __SWITCH2__
 #include "ui/menus/loader_mod_actions.hpp"
 #endif
@@ -32,6 +33,18 @@ auto ModLabel(const std::string& name) -> std::string {
 auto BlockedText() -> std::string {
     return "This mod and the game folder hold the same part. Remove one of them in the mods folder."_i18n;
 }
+
+#ifndef __SWITCH2__
+// "low memory · 0.8 sec": how Kefir built the mods at the game's last start, and how long it took.
+auto BuildInfoText(const mods::BuildInfo& info) -> std::string {
+    if (info.builder == mods::Builder::None) {
+        return "not loaded"_i18n;
+    }
+    char time[32];
+    std::snprintf(time, sizeof(time), "%.1f ", info.ms / 1000.0);
+    return (info.builder == mods::Builder::LowMemory ? "low memory"_i18n + " · " : std::string{}) + time + "sec"_i18n;
+}
+#endif
 
 } // namespace
 
@@ -62,6 +75,13 @@ void DbiDetailsMenu::LoadMods() {
     }
 #else // no cheats and no hand-made patch folders on kaiHEN
     m_cheat_files = mods::CountCheatFiles(app_id);
+    // Kefir writes the file only while the setting is on: with it off the file is an old one.
+    m_build_info.reset();
+    std::vector<u8> info;
+    if (settings::detail::IniValueEquals("/atmosphere/config/system_settings.ini", "atmosphere", mods::LOW_MEMORY_KEY, "u8!0x1") &&
+        R_SUCCEEDED(fs::FsNativeSd().read_entire_file(fs::AppendPath(title::GetContentsPath(app_id), mods::BUILD_INFO_FILE), info))) {
+        m_build_info = mods::ParseBuildInfo({reinterpret_cast<const char*>(info.data()), info.size()});
+    }
     // the build id comes out of the game's files: read once, and only when the tab is open.
     if (m_tab == Tab::Mods && m_module_id_game != app_id && mods::HasLoosePatchFolders()) {
         m_module_id = hats::GetBuildIdFromInstalledNcaDetailed(app_id).module_id;
@@ -111,7 +131,10 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
     const auto* loader = LoaderModAt(index);
     const auto kind = std::string{loader ? mods::LoaderName(loader->loader) : "kaiHEN"};
 #else
-    const auto kind = !mod.patch ? std::string{"LayeredFS"} : !mod.layered ? "Patch"_i18n : "LayeredFS + " + "Patch"_i18n;
+    auto kind = !mod.patch ? std::string{"LayeredFS"} : !mod.layered ? "Patch"_i18n : "LayeredFS + " + "Patch"_i18n;
+    if (on && mod.layered && m_build_info) {
+        kind += " · " + BuildInfoText(*m_build_info);
+    }
 #endif
     draw(760, 17.f, secondary, on || off ? kind : "Interrupted. Press A."_i18n);
 }

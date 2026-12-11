@@ -6,6 +6,7 @@
 #include "ui/menus/settings/settings_translations.hpp"
 #include "ui/menus/settings/settings_tweaks.hpp"
 #include "hats_version.hpp"
+#include "mod_build_info.hpp"
 #include "nextendo_apply.hpp"
 #include "version_compare.hpp"
 
@@ -29,6 +30,22 @@ namespace sphaira::ui::menu::settings {
 using namespace detail;
 
 constexpr const char* ATMOSPHERE_CONFIG = "/atmosphere/config/system_settings.ini";
+
+// This Kefir has the low-memory LayeredFS builder (Kefirosphere patch core 0039): its set.mitm
+// knows the key. set.mitm also answers for any key found in the ini, so with the key written
+// there (by the Hub or by hand) the question proves nothing and the switch stays visible.
+auto HasLowMemoryMods() -> bool {
+    if (!ReadIniRawValue(ATMOSPHERE_CONFIG, "atmosphere", mods::LOW_MEMORY_KEY).empty()) {
+        return true;
+    }
+    if (R_FAILED(setsysInitialize())) {
+        return false;
+    }
+    u64 size{};
+    const auto rc = setsysGetSettingsItemValueSize("atmosphere", mods::LOW_MEMORY_KEY, &size);
+    setsysExit();
+    return R_SUCCEEDED(rc) && size == 1;
+}
 
 void ToggleKefirSetting(const KefirSetting& setting) {
     const auto enabled = !setting.get();
@@ -200,6 +217,24 @@ auto BuildKefirItems() -> std::vector<SettingsItem> {
             },
             Apply40Mb,
             "",
+            0.5f,
+        }));
+    }
+    // ponytail: a missing key reads as off, which is the default of patch 0039 today. When
+    // Kefir ships it on by default, read "not u8!0x0" here and in game_details_mods.cpp.
+    if (HasLowMemoryMods()) {
+        items.emplace_back(MakeKefirToggle({
+            "Low-memory mod loading"_i18n,
+            "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later."_i18n,
+            [](){
+                return IniValueEquals(ATMOSPHERE_CONFIG, "atmosphere", mods::LOW_MEMORY_KEY, "u8!0x1");
+            },
+            [](bool enabled) -> Result {
+                R_TRY(SetIniValue(ATMOSPHERE_CONFIG, "atmosphere", mods::LOW_MEMORY_KEY, enabled ? "u8!0x1" : "u8!0x0"));
+                RebootAfterSetting();
+                R_SUCCEED();
+            },
+            "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off."_i18n,
             0.5f,
         }));
     }

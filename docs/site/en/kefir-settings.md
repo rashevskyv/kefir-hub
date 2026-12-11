@@ -30,6 +30,15 @@ so it shows the real state, not what you last chose.
 | [[8GB DRAM status]] | Only for consoles with physically soldered 8GB RAM. Reboots into TegraExplorer to apply or remove the 8GB configuration. If the console boots with it On, the 8GB RAM is there and works. | `/tegraexplorer/scripts/Remove_8GB-RAM_config.te` exists. A console without 8GB RAM does not boot with it on, so On shows only on a real 8GB console. | Off |
 | [[Translate Interface]] | Opens the system translation tools. See below. | — | — |
 
+<!-- draft (v0.14.586): new switch, a table row after [[40MB Memory]]
+- [[Low-memory mod loading]]: experimental; Kefir builds the LayeredFS mods of a game with far less memory (it follows the number of mod files, not the size of the game); for big games with mods on firmware 20.0.0 and later that fail to start with mods
+- it writes `enable_incremental_romfs_build` to `[atmosphere]` in `/atmosphere/config/system_settings.ini`; reboots; On when = the key is `u8!0x1`; default Off
+- shown only when this Kefir build has the new mod loading (or when the key is already in the file)
+- the mods stay where they are, nothing is converted; games only; a mod packed into `romfs.bin` is always built the old way
+- if a game with mods does not start or its mods do not work with it on: switch it off
+- what happened at the game's last start shows in Game Details, tab [[Mods]] (see games.md, Mods)
+-->
+
 [[40MB Memory]] is shown only on firmware 20.0.0 to 22.x, and on firmware 23.0.0 and later with Atmosphère below 1.12.1 (or when the Atmosphère version cannot be read). Firmware up to 19.0.1 has 40 MB itself, and Atmosphère 1.12.1 gives 40 MB on firmware 23.0.0 and later, so the switch is not needed there.
 
 !!! warning

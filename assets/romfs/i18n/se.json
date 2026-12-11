@@ -4702,5 +4702,10 @@
   "Reloading kaiHEN": "Laddar om kaiHEN",
   "kaiHEN did not reload. Restart the console to use the new version.": "kaiHEN laddades inte om. Starta om konsolen för att använda den nya versionen.",
   "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that.": "Starta kaiHEN på microSD-kortet utan att starta om konsolen. Hubben stängs efteråt.",
-  "Mods are off until you restart the console.": "Moddar är avstängda tills du startar om konsolen."
+  "Mods are off until you restart the console.": "Moddar är avstängda tills du startar om konsolen.",
+  "Low-memory mod loading": "Minnessnål laddning av moddar",
+  "Loads game mods with far less memory. For big games with mods on firmware 20.0.0 and later.": "Laddar spelmoddar med mycket mindre minne. För stora spel med moddar på firmware 20.0.0 och senare.",
+  "Experimental option.\n\nKefir loads the mods of games in a new way that needs far less memory. If a game with mods does not start, or its mods do not work, switch this off.": "Experimentellt alternativ.\n\nKefir laddar spelens moddar på ett nytt sätt som kräver mycket mindre minne. Om ett spel med moddar inte startar eller om moddarna inte fungerar, stäng av det här.",
+  "low memory": "lite minne",
+  "not loaded": "inte laddat"
 }
