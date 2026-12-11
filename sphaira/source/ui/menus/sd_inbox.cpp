@@ -52,13 +52,17 @@ void DeleteArchive(fs::FsNativeSd& fs, const std::string& path) {
 } // namespace
 
 // after the install: delete the bundles, or keep them and remember them (KEPT_FILE) so the
-// next start does not install them again. B keeps.
-void AskDelete(std::vector<std::string> paths) {
+// next start does not install them again. B keeps. When `refused` files were not written (a mod
+// archive may only write into a few folders), the choice starts on Keep: the archive is the only copy.
+void AskDelete(std::vector<std::string> paths, u32 refused) {
     std::string list;
     for (const auto& p : paths) {
         list += "\n" + Name(p);
     }
-    App::Push<ui::OptionBox>("Delete the installed file?"_i18n + list, "Keep"_i18n, "Delete"_i18n, 1, [paths](auto op) {
+    if (refused) {
+        list += "\n\n" + "Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):"_i18n + " " + std::to_string(refused);
+    }
+    App::Push<ui::OptionBox>("Delete the installed file?"_i18n + list, "Keep"_i18n, "Delete"_i18n, refused ? 0 : 1, [paths](auto op) {
         fs::FsNativeSd fs;
         if (op && *op) {
             for (const auto& p : paths) {
@@ -88,24 +92,25 @@ namespace {
 // for the next try. Then it asks whether to delete the installed ones.
 void RunBundles(std::vector<std::string> paths) {
     auto installed = std::make_shared<std::vector<std::string>>();
-    App::Push<ui::ProgressBox>(0, "Installing "_i18n, Name(paths.front()), [paths, installed](auto pbox) -> Result {
+    auto refused = std::make_shared<u32>(0);
+    App::Push<ui::ProgressBox>(0, "Installing "_i18n, Name(paths.front()), [paths, installed, refused](auto pbox) -> Result {
         for (const auto& p : paths) {
             pbox->SetTitle(Name(p));
-            const auto rc = sd_bundle::ReceiveLocal(pbox, fs::FsPath{p.c_str()});
+            const auto rc = sd_bundle::ReceiveLocal(pbox, fs::FsPath{p.c_str()}, refused.get());
             log_write("[INBOX] %s: 0x%X\n", p.c_str(), rc);
             R_TRY(rc);
             installed->push_back(p);
             App::Notify("Installed "_i18n + Name(p));
         }
         R_SUCCEED();
-    }, [installed](Result rc) {
+    }, [installed, refused](Result rc) {
         if (rc == Result_TransferCancelled) {
             App::Notify("Install cancelled"_i18n);
         } else {
             App::PushErrorBox(rc, "File install failed!"_i18n);
         }
         if (!installed->empty()) {
-            AskDelete(*installed);
+            AskDelete(*installed, *refused);
         }
     });
 }

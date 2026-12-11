@@ -200,8 +200,9 @@ Result InstallArchiveFromStream(ui::InstallProgress* pbox, Stream* source) {
     copied = true;
 
     pbox->SetInstallTitle(name);
-    R_TRY(sd_bundle::ReceiveLocal(pbox, full));
-    evman::push(evman::FunctionalEventData{[path = std::string{full.s}]() { sd_inbox::AskDelete({path}); }}, false);
+    u32 refused{};
+    R_TRY(sd_bundle::ReceiveLocal(pbox, full, &refused));
+    evman::push(evman::FunctionalEventData{[path = std::string{full.s}, refused]() { sd_inbox::AskDelete({path}, refused); }}, false);
     R_SUCCEED();
 }
 
@@ -215,7 +216,10 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
     }
     // a tar is unpacked while it streams, like an NSP is installed.
     if (sd_bundle::IsTarStream(source->GetPath().s)) {
-        return sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN);
+        // a plain tar (not .kefir-sd.tar) is a mod: it only writes into the mod folders. The refused
+        // files are in the log; the Delete question of the inbox is not asked for a stream.
+        return sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN,
+                                  sd_bundle::PolicyFor(path::ExtractBasename(source->GetPath().s)));
     }
     if (sd_bundle::IsDropArchive(source->GetPath().s)) {
         return InstallArchiveFromStream(pbox, source);

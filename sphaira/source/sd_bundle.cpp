@@ -257,8 +257,9 @@ Result WriteSaveMember(ui::InstallProgress* p, struct archive* a, SaveTarget& t,
 }
 
 // a port's save that is already on the console stays: a reinstall must not reset progress.
-bool Allowed(fs::Fs& fs, std::string_view path) {
-    return IsWritable(path) && !(IsSaveData(path) && fs.FileExists(fs::AppendPath("/", std::string{path}.c_str())));
+bool Allowed(fs::Fs& fs, std::string_view path, Policy policy = Policy::Bundle) {
+    const bool writable = policy == Policy::Plain ? IsPlainWritable(path) : IsWritable(path);
+    return writable && !(IsSaveData(path) && fs.FileExists(fs::AppendPath("/", std::string{path}.c_str())));
 }
 
 // extracts the entries of an archive on the microSD that the rules map.
@@ -281,7 +282,7 @@ Result ExtractLocal(ui::InstallProgress* p, const fs::FsPath& archive_path, cons
     return ExtractRules(p, fs, archive_path, rules);
 }
 
-Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size) {
+Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Policy policy, u32* refused) {
     R_UNLESS(size > 0, Result_ArchiveRead);
     p->SetInstallTransfer("Writing files to the microSD"_i18n); // else the last package's step stays on screen
     fs::FsNativeSd fs;
@@ -291,7 +292,13 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size) {
     ON_SCOPE_EXIT(archive_read_free(a));
     R_TRY(OpenTar(a, s));
 
-    const auto allowed = [&fs](std::string_view path) { return Allowed(fs, path); };
+    const auto allowed = [&fs, policy](std::string_view path) {
+        const bool ok = Allowed(fs, path, policy);
+        if (!ok && policy == Policy::Plain) {
+            log_write("[SDBUNDLE] not allowed for an archive: %s\n", std::string{path}.c_str());
+        }
+        return ok;
+    };
 
     std::vector<Rule> rules;
     s64 written{};
@@ -341,17 +348,21 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size) {
 
     log_write("[SDBUNDLE] done: %u files, %u archives, %u kept or refused, %lld bytes\n",
         files, archives, skipped, (long long)written);
+    if (refused) {
+        *refused += skipped;
+    }
     R_SUCCEED();
 }
 
-Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path) {
+Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path, u32* refused) {
     fs::FsNativeSd fs;
+    const auto policy = PolicyFor(path::ExtractBasename(path.s));
     if (IsTarStream(path.s)) {
         yati::source::File source{&fs, path};
         R_TRY(source.GetOpenResult());
         s64 size{};
         R_TRY(source.GetSize(&size));
-        return Receive(p, &source, size);
+        return Receive(p, &source, size, policy, refused);
     }
 
     p->SetInstallTransfer("Writing files to the microSD"_i18n);
@@ -382,9 +393,19 @@ Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path) {
         }
     }
 
-    return archive::ExtractMapped(p, &fs, path, [&fs](std::string_view e) -> std::optional<std::string> {
+    return archive::ExtractMapped(p, &fs, path, [&fs, policy, refused](std::string_view e) -> std::optional<std::string> {
         const auto clean = CleanEntry(e);
-        if (!clean || clean->starts_with(META_DIR) || !Allowed(fs, *clean)) {
+        if (!clean || clean->starts_with(META_DIR)) {
+            return std::nullopt;
+        }
+        if (!Allowed(fs, *clean, policy)) {
+            // a folder entry has no file to refuse; a rejected file is counted and logged.
+            if (!clean->ends_with('/')) {
+                if (refused) {
+                    (*refused)++;
+                }
+                log_write("[SDBUNDLE] not allowed for an archive: %s\n", clean->c_str());
+            }
             return std::nullopt;
         }
         return "/" + *clean;

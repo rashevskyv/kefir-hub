@@ -93,6 +93,28 @@ auto MergeDirectory(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src
     R_SUCCEED();
 }
 
+// The update boot entry (/kefir/bootloader/hekate_ipl.ini) replaces the user's hekate_ipl.ini.
+// update.te puts the user's file back when it differs from what Kefir shipped last time, so the
+// file is saved first. A file saved by an interrupted try stays, and the boot entry is never saved.
+void KeepUserHekateIni(fs::FsNativeSd& fs) {
+    constexpr const char* KEEP = "/config/kefir/keep/hekate_ipl.ini";
+    if (fs.FileExists(KEEP)) {
+        return;
+    }
+
+    std::vector<u8> user, boot;
+    if (R_FAILED(fs.read_entire_file("/bootloader/hekate_ipl.ini", user))) {
+        return;
+    }
+    fs.read_entire_file("/kefir/bootloader/hekate_ipl.ini", boot);
+    if (user == boot) {
+        return;
+    }
+
+    fs.CreateDirectoryRecursivelyWithPath(KEEP);
+    log_write("[KEFIR] saved the user's hekate_ipl.ini: 0x%X\n", fs.write_entire_file(KEEP, user));
+}
+
 auto CopyIfExists(ProgressBox* pbox, fs::FsNativeSd& fs, const fs::FsPath& src, const fs::FsPath& dst) -> Result {
     if (!fs.FileExists(src)) {
         R_SUCCEED();
@@ -180,6 +202,8 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
     }
     R_TRY(fs.RenameDirectory(KEFIR_STAGING, KEFIR_PATH));
     R_TRY(fs.Commit());
+
+    KeepUserHekateIni(fs);
 
     if (fs.FileExists("/kefir/payload.bin")) {
         if (fs.FileExists("/payload.bin")) {

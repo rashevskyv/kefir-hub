@@ -41,6 +41,29 @@ int main() {
     assert(!IsWritable("emuMMC/RAW1/x"));
     assert(!IsWritable(".kefir/rules"));
     assert(!IsWritable("../x"));
+    assert(!IsWritable("bootloader/hekate_ipl.ini"));
+    assert(!IsWritable("BOOTLOADER/hekate_ipl.ini"));        // FAT ignores the letter case
+    assert(!IsWritable("nintendo/Contents/x") && !IsWritable("EMUMMC/x"));
+    assert(IsWritable("bootloaders/x"));                     // a whole folder name, not a prefix
+
+    // a mod archive (no .kefir-sd.*) writes only into the mod folders.
+    assert(PolicyFor("Mod.zip") == Policy::Plain && PolicyFor("Mod.7z") == Policy::Plain && PolicyFor("Mod.tar.gz") == Policy::Plain);
+    assert(PolicyFor("A - UA.kefir-sd.tar") == Policy::Bundle && PolicyFor("A - UA.kefir-sd.zip") == Policy::Bundle);
+    assert(IsPlainWritable("switch/app/app.nro"));
+    assert(IsPlainWritable("Switch/app/app.nro"));
+    assert(IsPlainWritable("atmosphere/contents/0100B7C00933A000/cheats/a.txt"));
+    assert(IsPlainWritable("ATMOSPHERE/Contents/0100B7C00933A000/romfs/a.bin"));
+    assert(IsPlainWritable("atmosphere/exefs_patches/Mod 60fps/0100B7C00933A000.ips"));
+    assert(!IsPlainWritable("atmosphere/config/system_settings.ini"));
+    assert(!IsPlainWritable("atmosphere/package3"));
+    assert(!IsPlainWritable("atmosphere/contents"));          // the folder name alone is no file inside it
+    assert(!IsPlainWritable("atmosphere/contents_x/a"));
+    assert(!IsPlainWritable("switchx/a"));
+    assert(!IsPlainWritable("config/sys-clk/config.ini"));
+    assert(!IsPlainWritable("payload.bin"));
+    assert(!IsPlainWritable("bootloader/hekate_ipl.ini"));
+    assert(!IsPlainWritable("Mod-1.0/atmosphere/contents/a")); // a wrapper folder is not stripped
+    assert(!IsPlainWritable("../switch/a"));
 
     assert(IsSaveData("switch/simpsons/save/slot1.bin"));
     assert(IsSaveData("switch/dkc1/Saves/a"));

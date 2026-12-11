@@ -107,13 +107,31 @@ inline auto MapEntry(std::string_view entry, const std::vector<Rule>& rules) -> 
     return std::nullopt;
 }
 
-// never written from a bundle: system folders of the microSD.
+// never written from a bundle: system folders of the microSD (FAT: any letter case).
 inline auto IsWritable(std::string_view sd_path) -> bool {
     if (!CleanEntry(sd_path) || sd_path.starts_with(META_DIR)) {
         return false;
     }
     const auto first = sd_path.substr(0, sd_path.find('/'));
-    return first != "Nintendo" && first != "emuMMC" && first != "bootloader";
+    return !path::EqualsIC(first, "Nintendo") && !path::EqualsIC(first, "emuMMC") && !path::EqualsIC(first, "bootloader");
+}
+
+// a bundle (.kefir-sd.*) says where its files go. Any other archive dropped into the inbox or
+// sent to the install drive is a mod: it may only write into these folders.
+enum class Policy { Bundle, Plain };
+
+inline auto PolicyFor(std::string_view name) -> Policy {
+    return IsBundleName(name) || IsZipBundleName(name) ? Policy::Bundle : Policy::Plain;
+}
+
+inline auto IsPlainWritable(std::string_view sd_path) -> bool {
+    if (!IsWritable(sd_path)) {
+        return false;
+    }
+    const auto under = [sd_path](std::string_view dir) {
+        return sd_path.size() > dir.size() && sd_path[dir.size()] == '/' && path::EqualsIC(sd_path.substr(0, dir.size()), dir);
+    };
+    return under("switch") || under("atmosphere/contents") || under("atmosphere/exefs_patches");
 }
 
 // a port's own save: kept when the console already has it (a reinstall must not reset progress).

@@ -4510,6 +4510,7 @@
   "Extract the archive copied over MTP?": "Extract the archive copied over MTP?",
   "Archives copied over MTP": "Archives copied over MTP",
   "Delete the installed file?": "Delete the installed file?",
+  "Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):": "Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):",
   "Install the microSD bundles from /_install/?": "Install the microSD bundles from /_install/?",
   "Add folder sync": "Add folder sync",
   "Already in the list.": "Already in the list.",

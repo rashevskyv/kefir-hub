@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.592 — a mod archive writes only into mod folders; Kefir update keeps hekate_ipl.ini
+- An archive that is not a `.kefir-sd.*` bundle (inbox, MTP, install drive) writes only into `switch/`, `atmosphere/contents/` and `atmosphere/exefs_patches/`; the other files are counted, logged, and the delete question starts on Keep. The protected folders (`Nintendo`, `emuMMC`, `bootloader`) ignore letter case.
+- Kefir update: Hub saves the user's `hekate_ipl.ini` to `/config/kefir/keep/` before the update boot entry replaces it; `update.te` puts it back when it differs from the shipped copy.
+- host tests: `--quick` pass · nro: not built · switch: pending
+
 ## unreleased — tool: nim patch that lets the system browser open without a server
 - `tools/nim/make_browser_patch.py` builds an IPS patch for the `nim` module (task `SafeSystemVersionTask` returns success at once), found by code for every firmware 17.0.0–23.6.0 (11 builds); files are in the Kefir package, `atmosphere/exefs_patches/nim_browser_check/`. Notes: `docs/dev/NIM-BROWSER-PATCH.md`.
 - host tests: contract test pass · nro: not built · switch: pending (restart the console on emuMMC, open the browser)

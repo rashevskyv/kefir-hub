@@ -4513,6 +4513,7 @@
   "Extract the archive copied over MTP?": "Розпакувати архів, скопійований через MTP?",
   "Archives copied over MTP": "Архіви, скопійовані через MTP",
   "Delete the installed file?": "Видалити встановлений файл?",
+  "Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):": "Не встановлено файлів (дозволено лише switch/, atmosphere/contents і atmosphere/exefs_patches):",
   "Install the microSD bundles from /_install/?": "Встановити пакети microSD з /_install/?",
   "Add folder sync": "Додати синхронізацію папки",
   "Extracted": "Видобуто",
