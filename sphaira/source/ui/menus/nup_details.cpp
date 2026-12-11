@@ -104,8 +104,7 @@ struct DetailsMenu final : MenuBase {
             const auto path = mods::LoaderModPath(m);
             DirSize size;
             SumDir(sd, path, 0, size);
-            m_mods.push_back({mods::LoaderName(m.loader), std::string{m.on ? "[ON]  " : "[OFF]  "} + mods::LoaderModLabel(m),
-                path + " \xC2\xB7 " + Describe(size)});
+            m_mods.push_back({mods::LoaderName(m.loader), mods::LoaderModLabel(m), path + " \xC2\xB7 " + Describe(size)});
         }
         m_row = std::clamp<s64>(m_row, 0, std::max<s64>(Count(), 1) - 1);
     }
@@ -348,7 +347,16 @@ struct DetailsMenu final : MenuBase {
             nvgSave(vg);
             nvgIntersectScissor(vg, v.x, v.y, v.w - 10.f, v.h);
             gfx::drawTextBold(vg, v.x + 15, v.y + 7, 18.f, tag_col, tag.c_str());
-            gfx::drawTextArgs(vg, v.x + 15 + (b[2] - b[0]) + 12.f, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary, "%s", r.title.c_str());
+            auto title_x = v.x + 15 + (b[2] - b[0]) + 12.f;
+            if (m_tab == Tab_Mods) { // on: bold green; off: plain grey
+                if (m_loader_mods[index].on) {
+                    gfx::drawTextBold(vg, title_x, v.y + 7, 18.f, nvgRGB(60, 190, 80), "[ON]");
+                } else {
+                    gfx::drawText(vg, title_x, v.y + 7, 18.f, nvgRGB(130, 130, 130), "[OFF]");
+                }
+                title_x += 62.f;
+            }
+            gfx::drawTextArgs(vg, title_x, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary, "%s", r.title.c_str());
             gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "%s", r.detail.c_str());
             nvgRestore(vg);
         });

@@ -78,8 +78,13 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
     const auto& mod = m_mods[index];
     const auto on = mod.state == mods::State::On;
     const auto off = mod.state == mods::State::Off;
-    const auto colour = theme->GetColour(on ? ThemeEntryID_HIGHLIGHT_1 : off ? ThemeEntryID_TEXT_INFO : ThemeEntryID_ERROR);
-    gfx::drawTextBold(vg, v.x + 15, mid, 18.f, colour, on ? "[ON]" : off ? "[OFF]" : "[FIX]", NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    // on: bold green; off: plain grey; an interrupted switch: bold in the error colour
+    if (off) {
+        draw(15, 18.f, nvgRGB(130, 130, 130), "[OFF]");
+    } else {
+        gfx::drawTextBold(vg, v.x + 15, mid, 18.f, on ? nvgRGB(60, 190, 80) : theme->GetColour(ThemeEntryID_ERROR),
+            on ? "[ON]" : "[FIX]", NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    }
     draw(105, 20.f, primary, ModLabel(mod.name));
 #ifdef __SWITCH2__ // who reads the mod: kaiHEN itself or a game loader
     const auto* loader = LoaderModAt(index);
