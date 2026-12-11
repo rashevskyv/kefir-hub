@@ -1,6 +1,7 @@
 """Make the nim IPS patch that lets the system browser open (see browser_patch.py) for firmware versions.
 
   python tools/nim/make_browser_patch.py --keys E:/Switch/prod.keys --out D:/work/nim_browser_check 23.0.1 23.6.0
+  python tools/nim/make_browser_patch.py --keys A/prod.keys B/prod.keys --out <folder> --since 17.0.0
 
 Per version: the small *.cnmt.nca files of the version are read to find the nim program NCA (0100000000000025), that
 one NCA is downloaded from the nx-firmware store (https://github.com/kefircfw/nx-firmware), decrypted with your own
@@ -9,6 +10,7 @@ Put the files in atmosphere/exefs_patches/nim_browser_check/ of the Kefir packag
 """
 import argparse
 import json
+import re
 import struct
 import sys
 import urllib.request
@@ -22,10 +24,14 @@ NIM = 0x0100000000000025
 INDEX = "https://raw.githubusercontent.com/kefircfw/nx-firmware/main/index.json"
 
 
-def fetch(url, dest):
-    if not dest.exists():
+def fetch(url, dest, refresh=False):
+    if refresh or not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(url, dest)
+        try:
+            urllib.request.urlretrieve(url, dest)
+        except OSError:
+            if not dest.exists():  # offline: an old copy of the index is better than none
+                raise
     return dest
 
 
@@ -51,32 +57,47 @@ def nim_program_nca(version, keys, cache, index):
     raise SystemExit(f"{version}: nim not found in the store")
 
 
+def versions_since(index, since):
+    """Plain x.y.z versions of the store at or above `since`, oldest first (re-release names like 19.0.1r are skipped)."""
+    def key(v):
+        return tuple(int(x) for x in v.split("."))
+    found = [v["version"] for v in index["versions"] if re.fullmatch(r"\d+\.\d+\.\d+", v["version"])]
+    return sorted((v for v in found if key(v) >= key(since)), key=key)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("versions", nargs="+", help="firmware versions, e.g. 23.6.0")
-    ap.add_argument("--keys", required=True, help="prod.keys with the keys of these firmwares")
+    ap.add_argument("versions", nargs="*", help="firmware versions, e.g. 23.6.0")
+    ap.add_argument("--since", help="every firmware of the store from this version on, e.g. 17.0.0")
+    ap.add_argument("--keys", nargs="+", required=True, help="prod.keys files (merged; missing files are ignored)")
     ap.add_argument("--out", required=True, help="folder for the .ips files")
-    ap.add_argument("--cache", default=None, help="download folder (default: <out>/.cache, delete it afterwards)")
+    ap.add_argument("--cache", default=None, help="download folder, kept between runs (default: <out>/.cache: delete it afterwards)")
     args = ap.parse_args()
     out = Path(args.out)
     cache = Path(args.cache) if args.cache else out / ".cache"
-    keys = load_keys(args.keys)
-    index = json.loads(fetch(INDEX, cache / "index.json").read_text())
+    keys = {}
+    for path in args.keys:
+        if Path(path).is_file():
+            keys = {**load_keys(path), **keys}
+    if not keys:
+        sys.exit("no prod.keys found: " + ", ".join(args.keys))
+    index = json.loads(fetch(INDEX, cache / "index.json", refresh=True).read_text())
+    versions = args.versions + (versions_since(index, args.since) if args.since else [])
     out.mkdir(parents=True, exist_ok=True)
     failed = 0
-    for version in args.versions:
+    for version in versions:
         try:
             nca = Nca(nim_program_nca(version, keys, cache, index), keys)
             fs, data = nca.section(0)
             nso = Nso(pfs0_files(fs, data)["main"])
             patch, where = make_patch(bytes(nso.image), nso.segments[0][2])
-        except (ValueError, KeyError, SystemExit, NotImplementedError) as e:
-            print(f"{version}: FAILED: {e!r}")
+        except (ValueError, KeyError, SystemExit, NotImplementedError, OSError) as e:
+            print(f"{version}: FAILED: {e!r}", flush=True)
             failed += 1
             continue
         path = out / f"{nso.build_id_hex()}.ips"
         path.write_bytes(patch)
-        print(f"{version}: nim build id {nso.build_id_hex()}, task at 0x{where:x} -> {path.name}")
+        print(f"{version}: nim build id {nso.build_id_hex()}, task at 0x{where:x} -> {path.name}", flush=True)
     sys.exit(1 if failed else 0)
 
 

@@ -23,14 +23,23 @@ its only caller is the task; the task must also hold the 2137-0510 result (`0x3F
 If one of these does not match, it raises instead of guessing.
 Verified by hand on 23.0.1 and 23.6.0: task at `0x1411a0` in the NSO image (IPS offset `0x1412a0`).
 
-## New firmware
+## Kefir build
+
+`D:\git\dev\Kefirosphere\build.py` runs the component `NimPatch` (on by default, `NimPatch` in `build_config.json`
+turns it off) after the logo patcher. It writes `D:\git\dev\_kefir\kefir\atmosphere\exefs_patches\nim_browser_check\`
+for every firmware from 17.0.0 that the store has, so a new firmware gets its patch with the next build.
+Keys: `KEFIR_PROD_KEYS`, `~/.switch/prod.keys`, `E:/Switch/prod.keys` (merged; the newest generation is needed).
+A firmware that fails is reported in the log; the build goes on and the older files stay.
+The download cache is `D:\git\dev\Kefirosphere\scratch\nim_cache` (about 40 MB, kept between builds).
+
+By hand:
 
 ```
-python tools/nim/make_browser_patch.py --keys <prod.keys> --out <folder> 23.7.0
+python tools/nim/make_browser_patch.py --keys <prod.keys> --out <folder> --cache <cache> --since 17.0.0
 ```
 
+Firmware 12.x–16.x is not covered (the code of `nim` is different there).
 It downloads the small cnmt NCAs and the `nim` NCA from `kefircfw/nx-firmware`, decrypts them with your own
-`prod.keys` (the keys of that firmware generation are needed), and writes `<build id>.ips`.
-Delete `<folder>/.cache` afterwards. Keys are only read.
+`prod.keys` and writes `<build id>.ips`. Keys are only read.
 
 Test: `tests/test_nim_browser_patch_contract.py` (synthetic image, no firmware).
