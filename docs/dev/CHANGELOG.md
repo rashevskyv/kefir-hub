@@ -4,7 +4,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.581 — Mods list: ON is bold green, OFF is plain grey
 - Game Details (both consoles) and the NUP game card.
-- host tests: quick pass; nro: not built (the two changed files compile for Switch 2); switch: pending.
+- host tests: quick pass; nro: built (Switch 1 and 2), released as 0.14.581; switch: pending. The user reports that the kaiHEN update (0.14.579) works on Switch 2.
 
 ## v0.14.580 — Switch 2: mods of the game loaders; choose where a mod goes
 - The Mods tab (Game Details and the NUP game card) lists the mods of NX2 Flow, N Launcher and BreRun; Y switches them, and they can be deleted. "Install as mod" asks: kaiHEN or a loader. The mod menu has icons. The firmware download now says that files the console already has are copied, and how many.
