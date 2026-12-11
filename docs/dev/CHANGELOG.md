@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.593 — the Trash takes the boot quarantine of hekate
+- The boot guard in hekate (patch 0019) moves third-party boot files to `/config/kefir/trash/q<n>` after two starts that did not finish. The Hub stamps such an item (time 0) at its start, says so once, and restores it from the Trash like any other item (30 days).
+- host tests: `--quick` pass · nro: not built · switch: pending (hekate guard and Ultrahand flag need a console)
+
 ## v0.14.592 — a mod archive writes only into mod folders; Kefir update keeps hekate_ipl.ini
 - An archive that is not a `.kefir-sd.*` bundle (inbox, MTP, install drive) writes only into `switch/`, `atmosphere/contents/` and `atmosphere/exefs_patches/`; the other files are counted, logged, and the delete question starts on Keep. The protected folders (`Nintendo`, `emuMMC`, `bootloader`) ignore letter case.
 - Kefir update: Hub saves the user's `hekate_ipl.ini` to `/config/kefir/keep/` before the update boot entry replaces it; `update.te` puts it back when it differs from the shipped copy.

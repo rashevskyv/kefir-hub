@@ -26,6 +26,7 @@ auto KindName(const std::string& kind) -> std::string {
     if (kind == "profile") return "Profile backup"_i18n;
     if (kind == "user") return "User profile and its saves"_i18n;
     if (kind == "mods") return "Mods of removed games"_i18n;
+    if (kind == "quarantine") return "Boot quarantine"_i18n;
     return kind;
 }
 
@@ -128,7 +129,24 @@ auto RemovedUserSavesDeleter() -> decltype(cleanup::Options::delete_user_saves) 
 }
 
 void PurgeOnStart() {
+    // a start that failed: hekate (the boot guard) moved third-party boot files here. Say so once; it is
+    // new while its time is 0, and Purge stamps it.
+    std::size_t quarantined = 0;
+    for (const auto& it : trash::List(trash::SD)) {
+        if (it.kind == "quarantine" && it.when == 0) {
+            quarantined++;
+        }
+    }
+
     const auto removed = trash::Purge(trash::SD, std::time(nullptr), LowSpace);
+    if (quarantined) {
+        App::Push<OptionBox>("The last start of the console did not finish. Kefir moved third-party boot files (KIPs, patches, sysmodule flags) out of the way. They are in the Trash for 30 days."_i18n,
+            "Keep"_i18n, "Open the Trash"_i18n, 1, [](auto op) {
+                if (op && *op) {
+                    Open();
+                }
+            });
+    }
     if (removed) {
         log_write("[TRASH] purged %zu\n", removed);
         App::Notify("Trash: old items removed: "_i18n + std::to_string(removed));

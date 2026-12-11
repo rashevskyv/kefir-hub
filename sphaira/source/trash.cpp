@@ -210,6 +210,15 @@ auto Purge(const std::string& sd, std::time_t now, const std::function<bool()>& 
     std::size_t removed = 0;
     // oldest first
     for (auto it = items.rbegin(); it != items.rend(); ++it) {
+        // an item that hekate made (the boot guard quarantine) has time 0: it has no clock there. It starts
+        // its 30 days now.
+        if (it->when == 0) {
+            if (auto f = std::fopen((sd + DIR + "/" + it->id + "/info.txt").c_str(), "w")) {
+                std::fprintf(f, "%s\n%s\n%lld\n", OneLine(it->kind).c_str(), OneLine(it->label).c_str(), static_cast<long long>(now));
+                std::fclose(f);
+            }
+            continue;
+        }
         const bool old = now - it->when > static_cast<std::time_t>(MAX_AGE_DAYS) * 24 * 60 * 60;
         if (!old && !(low_space && low_space())) {
             continue;

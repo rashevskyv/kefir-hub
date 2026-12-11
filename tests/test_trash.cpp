@@ -89,6 +89,14 @@ int main() {
     assert(Purge(sd, now + 200, [&] { return calls++ < 1; }) == 1);
     assert(List(sd).empty());
 
+    // an item hekate made has time 0: Purge stamps it and keeps it, even when the card is low on space.
+    Put(sd + DIR + "/q1/info.txt", "quarantine\nFailed start\n0\n");
+    Put(sd + DIR + "/q1/files/atmosphere/kips/hoc.kip", "kip");
+    assert(Purge(sd, now + 200, [] { return true; }) == 0);
+    assert(List(sd).size() == 1 && List(sd)[0].when == now + 200 && List(sd)[0].kind == "quarantine");
+    assert(Purge(sd, now + 200 + 31 * 24 * 60 * 60, nullptr) == 1);
+    assert(List(sd).empty());
+
     // journal: one line per action, kept between runs
     assert(FormatLine("delete", "a\nb", "", now).find(" | delete | a b | no copy\n") != std::string::npos);
     const auto journal = Read(sd + JOURNAL);
