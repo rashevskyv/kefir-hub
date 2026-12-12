@@ -289,31 +289,21 @@ auto IsNextendoHosts(const std::string& text) -> bool {
     return HasMark(text) || SplitServerLines(text, NextendoIps()).nextendo;
 }
 
-// The browser check host goes to a server that answers 404 (see kBrowserCheckHost), in the hosts file dns_mitm
-// reads. `add`: write the line where there is none; without it only a line to the dead Nextendo server is
-// replaced. A Nextendo file is left alone, and so is a file too big to rewrite.
-auto EnsureBrowserCheckLine(bool add, bool& changed) -> Result {
-    const char* own = App::IsEmummc() ? HOSTS_EMU : HOSTS_SYS;
-    const char* path = fs::FileExists(own) ? own : HOSTS_DEFAULT;
-    const auto text = ReadHosts(path).value_or("");
-    if (HasMark(text) || text == OVERSIZED_HOSTS || (!add && !SplitServerLines(text, NextendoIps()).browser_check)) {
-        R_SUCCEED();
-    }
-    const auto wanted = WithBrowserCheckLine(text, kBrowserCheckIp);
-    if (wanted == text) {
-        R_SUCCEED();
-    }
-    R_TRY(WriteText(path, wanted));
-    // dns_mitm re-reads the hosts file on sfdnsres 65000 (AtmosphereReloadHostsFile): no console restart then.
-    Service sfdnsres;
-    Result rc = smGetService(&sfdnsres, "sfdnsres");
-    if (R_SUCCEEDED(rc)) {
-        rc = serviceDispatch(&sfdnsres, 65000);
-        serviceClose(&sfdnsres);
-    }
-    log_write("[nextendo] %s: browser check line written, dns_mitm reload 0x%X\n", path, rc);
-    if (R_FAILED(rc)) {
-        changed = true;
+// The browser check is answered by Kefir's nim patch now. Drop the hosts line an older Kefir or Hub wrote for it
+// (the dead Nextendo server, or GitHub Pages). A Nextendo file is left alone, and so is a file too big to rewrite.
+auto DropBrowserCheckLine() -> Result {
+    auto ips = NextendoIps();
+    ips.emplace_back(kBrowserCheckIp);
+    for (const auto& f : HOSTS_FILES) {
+        const auto text = ReadHosts(f.path).value_or("");
+        if (HasMark(text) || text == OVERSIZED_HOSTS) {
+            continue;
+        }
+        const auto rest = WithoutBrowserCheckLine(text, ips);
+        if (rest != text) {
+            R_TRY(WriteText(f.path, rest));
+            log_write("[nextendo] %s: old browser check line removed\n", f.path);
+        }
     }
     R_SUCCEED();
 }
@@ -420,7 +410,7 @@ auto RemoveLeftovers() -> Result {
     for (const auto& path : StashLeftovers()) {
         R_TRY(DeletePath(path));
     }
-    R_TRY(EnsureBrowserCheckLine(App::IsEmummc(), changed)); // not on sysNAND: its check reached Nintendo before
+    R_TRY(DropBrowserCheckLine());
     g_restart_needed = true; // the patches and exosphere.ini are read at boot
     fsdevCommitDevice("sdmc");
     log_write("[nextendo] leftovers removed\n");
@@ -429,11 +419,9 @@ auto RemoveLeftovers() -> Result {
 
 auto Reconcile(bool& changed) -> Result {
     std::scoped_lock lock{g_mutex};
-    // Nextendo paused: nothing is removed without a yes (RemoveLeftovers). Only the browser is kept working.
+    // Nextendo paused: nothing is removed without a yes (RemoveLeftovers). Only the old browser check line goes.
     if (!kEnabled) {
-        R_TRY(EnsureBrowserCheckLine(App::IsEmummc(), changed));
-        g_restart_needed = g_restart_needed.load() || changed; // dns_mitm did not reload the hosts file
-        R_SUCCEED();
+        R_RETURN(DropBrowserCheckLine());
     }
     const auto expected = Expected();
     R_UNLESS(!expected.empty(), MAKERESULT(Module_Libnx, LibnxError_BadInput));
@@ -484,10 +472,6 @@ auto Reconcile(bool& changed) -> Result {
                 break;
         }
     }
-    if (in.mode == Mode::EmuMMC && !(in.emu_enabled && in.firmware_ok)) {
-        R_TRY(EnsureBrowserCheckLine(true, changed));
-    }
-
     if (changed) {
         g_restart_needed = true;
         fsdevCommitDevice("sdmc");

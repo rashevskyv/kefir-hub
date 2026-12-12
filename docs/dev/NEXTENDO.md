@@ -6,7 +6,8 @@ With `KEFIR_NEXTENDO=OFF` (the default):
 - no Nextendo page, launch-dialog button, game badge or network request;
 - at every start the Hub looks for Nextendo on the SD card (hosts file or lines, patches, certificates) and asks to
   remove it (v0.14.588, `OfferCleanup`); the user's own hosts file comes back. The on/off choice stays in the Hub config;
-- the browser check line stays, now to GitHub Pages (`kBrowserCheckIp`, answers 404 = no update needed);
+- the browser check is answered by Kefir's nim patch (`docs/dev/NIM-BROWSER-PATCH.md`), not by a hosts line; the Hub
+  removes the old `bvc-hac-lp1` line (dead Nextendo server or GitHub Pages `kBrowserCheckIp`) at every start (v0.14.610);
 - `romfs/nextendo/sd` (patch files) is not packed into the NRO.
 
 ## Bring it back

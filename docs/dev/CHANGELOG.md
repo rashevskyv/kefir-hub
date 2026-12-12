@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.610 — the browser check no longer needs a hosts line
+- Confirmed on a console: Kefir's nim patch (`nim_browser_check`, firmware 17.0.0–23.6.0) makes the system browser open. The Hub no longer writes the `bvc-hac-lp1.cdn.nintendo.net` line (v0.14.588 machinery removed); at every start it deletes the old line (dead Nextendo server or GitHub Pages) from the hosts files and leaves other lines as they are. Firmware 12–16 has no browser check; firmware above 23.6.0 needs a new patch (Kefirosphere `NimPatch` step) until the `nim_mitm` patch 0042 is tested.
+- host tests: quick pass; nro: not built; switch: pending (a console that had the GitHub line: it is gone after the start, the browser still opens).
+
 ## v0.14.608 — file times: Properties, time in the file row, FTP in UTC; fan module holds speed on a short tskin gap
 - Files: the row shows date and time; File Options → Properties shows Created, Modified, Accessed. FTP LIST and MDTM send UTC (local → UTC with the console time zone rule), so Windows Explorer no longer shows +2 h; MDTM gains seconds. Fan module: a tskin read gap under 10 s keeps the speed instead of following the hotter SoC (SoC >= 80 C still forces full speed).
 - host tests: quick pass; nro: not built; switch: pending (Explorer FTP times = console time, Properties view, fan after wake with the module running).

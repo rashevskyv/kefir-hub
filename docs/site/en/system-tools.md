@@ -279,7 +279,7 @@ The emuMMC is one container: the list has a line [[emuMMC]] with the sum, and it
 - Nextendo has shut down. At every start the Hub looks for what it left on the card: its hosts file or lines, its patch folders, its browser certificates
 - found: a box asks [[Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?]] with [[No]] and [[Remove]]; after [[No]] it comes back at the next start; there is no "do not ask again"
 - [[Remove]] deletes all of it, brings the user's own hosts file back, switches the default DNS blocks and the blank PRODINFO of the emuMMC back on, then offers [[Restart]]
-- the web browser: on the emuMMC the Hub keeps one line for bvc-hac-lp1.cdn.nintendo.net in the hosts file (a public GitHub server that lets the browser open); Kefir's own certificate patch is needed
+- the web browser (v0.14.610): Kefir's own nim patch (firmware 17.0.0 to 23.6.0) answers the system's version check, so the browser opens with no hosts line; the Hub removes the old bvc-hac-lp1.cdn.nintendo.net line (dead Nextendo server or GitHub) from the hosts files at the start, with no question
 - linked Nextendo accounts on user profiles are not touched: unlink them in Users
 -->
 

@@ -75,14 +75,18 @@ int main() {
     assert(!ParseConfigIps("#define NEXTENDO_SERVER_IP_DEFAULT \"1.1.1.1\"\n")); // second IP missing
     assert(!ParseConfigIps("#define NEXTENDO_SERVER_IP_DEFAULT\n\"1.1.1.1\"\n#define NEXTENDO_SERVER_IP_NNCSD2 \"2.2.2.2\"\n"));
 
-    // browser check line: added once at the end, an older IP replaced, a comment and other hosts kept
-    assert(WithBrowserCheckLine("", "1.1.1.1") == "1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
-    const std::string user = "# mine\r\n9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\r\n2.2.2.2 example.com";
-    const auto fixed = WithBrowserCheckLine(user, "1.1.1.1");
-    assert(fixed == "# mine\r\n2.2.2.2 example.com\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
-    assert(WithBrowserCheckLine(fixed, "1.1.1.1") == fixed); // stable: no write on the next start
-    assert(WithBrowserCheckLine("# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n", "1.1.1.1") ==
-           "# 9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\n1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\n");
+    // old browser check line: only a line of ours goes (a listed ip); a user's ip, a comment, other hosts and the
+    // line endings stay
+    const std::vector<std::string> ours{"1.1.1.1", std::string{kBrowserCheckIp}};
+    assert(WithoutBrowserCheckLine("", ours).empty());
+    assert(WithoutBrowserCheckLine("1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\r\n", ours).empty());
+    const std::string user = "# mine\r\n9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\r\n185.199.108.153 example.com\r\n"
+                             "185.199.108.153\tbvc-hac-lp1.cdn.nintendo.net\r\n# 1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\r\n2.2.2.2 b";
+    assert(WithoutBrowserCheckLine(user, ours) ==
+           "# mine\r\n9.9.9.9 bvc-hac-lp1.cdn.nintendo.net\r\n185.199.108.153 example.com\r\n"
+           "# 1.1.1.1 bvc-hac-lp1.cdn.nintendo.net\r\n2.2.2.2 b");
+    const auto done = WithoutBrowserCheckLine(user, ours);
+    assert(WithoutBrowserCheckLine(done, ours) == done); // stable: no write on the next start
 
     // leftovers: lines to a Nextendo server go, the user's lines, comments and a longer address stay
     const std::vector<std::string> servers{"1.1.1.1", "2.2.2.2"};
@@ -93,8 +97,8 @@ int main() {
     assert(!only_check.nextendo && only_check.browser_check && only_check.rest.empty());
     const auto clean = SplitServerLines("9.9.9.9 example.com\n", servers);
     assert(!clean.nextendo && !clean.browser_check && clean.rest == "9.9.9.9 example.com\n");
-    // the new browser server is not a Nextendo one: the Hub does not ask again after the cleanup
-    assert(!SplitServerLines(WithBrowserCheckLine("", kBrowserCheckIp), {SnapshotIps().main, SnapshotIps().nncs2}).browser_check);
+    // the GitHub Pages line of Hub 0.14.588 is not a Nextendo one: it never starts the leftovers prompt
+    assert(!SplitServerLines("185.199.108.153 bvc-hac-lp1.cdn.nintendo.net\n", {SnapshotIps().main, SnapshotIps().nncs2}).browser_check);
 
     std::puts("test_nextendo_hosts: ok");
     return 0;
