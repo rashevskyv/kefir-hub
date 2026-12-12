@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.599 — saves and DLC requirement
+- Save restore: the short pieces of a deep save tree (/.khub_long) are put back on every exit after the commit; if that fails the user is told. A backup tells the user too when the pieces could not be put back.
+- Reset required version: a DLC that was lowered keeps its original demand in /config/kefir/dlc_required.txt (first value stays), and the manual reset lists the lowered DLC in a notice.
+- host tests: new test_dlc_required_log, `--quick` pass · changed sources syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.598 — copy_files.txt stays inside Kefir folders
 - CopyListedFiles writes only under /bootloader, /atmosphere, /switch, /config, /kefir and /payload.bin; lines with .. or other targets are refused and logged.
 - host tests: `--quick` pass · kefir_changelog.cpp syntax-checked with the Switch compiler · nro: not built · switch: pending

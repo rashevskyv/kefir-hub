@@ -5,6 +5,7 @@
 #include "log.hpp"
 #include "fs.hpp"
 #include "haze_helper.hpp"
+#include "evman.hpp"
 #include "download.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -380,6 +381,9 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
             bool changed{};
             if (R_FAILED(RelinkLongPaths(&*save, &changed))) {
                 log_write("[SAVE] long paths were not moved back\n");
+                evman::push(evman::FunctionalEventData{[]() {
+                    App::Notify("The save could not be put back together after the backup. Check it before you play."_i18n);
+                }}, false);
             }
         }
     );

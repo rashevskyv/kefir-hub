@@ -136,7 +136,14 @@ Result MoveApplication(u64 app_id, NcmStorageId target_storage, ui::ProgressBox*
 int ResetRaisedLaunchVersions();
 // one game: the system's "newest version" list and the launch-required version point at the installed
 // version, so the launch does not offer "a new update is available" (what DBI's "Reset required version" does).
-Result ResetRequiredVersion(u64 app_id);
+// A DLC that asks for a newer game than the installed one gets that demand lowered too; it is listed in
+// `lowered` (when given) and its original value is kept in dlc_required.txt.
+struct LoweredDlc {
+    u64 id;
+    u32 required;
+    u32 installed;
+};
+Result ResetRequiredVersion(u64 app_id, std::vector<LoweredDlc>* lowered = nullptr);
 
 inline bool IsPlaceholderName(const char* name) {
     return name && (__builtin_strcmp(name, "Corrupted") == 0);

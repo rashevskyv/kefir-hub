@@ -253,25 +253,36 @@ void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
 }
 
 void ResetRequiredVersions(std::vector<Entry> targets) {
-    App::Push<ProgressBox>(0, "Reset required version"_i18n, "", [targets](auto pbox) -> Result {
+    // DLC that asked for a newer game than the installed one are lowered too: the user is told which
+    const auto lowered = std::make_shared<std::vector<title::LoweredDlc>>();
+    App::Push<ProgressBox>(0, "Reset required version"_i18n, "", [targets, lowered](auto pbox) -> Result {
         Result first_error{};
         size_t done{};
         for (const auto& e : targets) {
             R_TRY(pbox->ShouldExitResult());
             pbox->SetTitle(e.GetName());
             // an archived game or a DLC alone has no installed version: it does not stop the others
-            if (const auto rc = title::ResetRequiredVersion(e.app_id); R_SUCCEEDED(rc)) {
+            if (const auto rc = title::ResetRequiredVersion(e.app_id, lowered.get()); R_SUCCEEDED(rc)) {
                 done++;
             } else if (R_SUCCEEDED(first_error)) {
                 first_error = rc;
             }
         }
         return done ? 0 : first_error;
-    }, [](Result rc){
+    }, [lowered](Result rc){
         if (R_SUCCEEDED(rc)) {
             App::Notify("Done"_i18n);
         } else if (rc != Result_TransferCancelled) {
             App::PushErrorBox(rc, "Reset required version"_i18n);
+        }
+        if (!lowered->empty()) {
+            std::string text = "A DLC was made for a newer version of the game than the installed one. Its demand was lowered to the installed version, so it may not work until you install the game update. The original values are saved in /config/kefir/dlc_required.txt."_i18n + "\n";
+            for (const auto& d : *lowered) {
+                char line[96];
+                std::snprintf(line, sizeof(line), "\n%016lX: v%u -> v%u", d.id, d.required, d.installed);
+                text += line;
+            }
+            App::Push<OptionBox>(text, "OK"_i18n);
         }
     });
 }

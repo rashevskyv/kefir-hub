@@ -6,6 +6,7 @@
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "haze_helper.hpp"
+#include "evman.hpp"
 #include "threaded_file_transfer.hpp"
 #include "minizip_helper.hpp"
 #include "ui/progress_box.hpp"
@@ -474,6 +475,29 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         log_write("finished save restore commit\n");
     } // End lexical RW scope: save_fs is destroyed here!
 
+    // The commit above kept the tree in short pieces (/.khub_long). Whatever fails from here on, they
+    // go back: a save that stays in pieces is unreadable for the game. If even that fails, the user is told.
+    bool relinked{};
+    const auto relink = [&]() -> Result {
+        fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
+        R_TRY(save_fs.GetFsOpenResult());
+        bool changed{};
+        R_TRY(RelinkLongPaths(&save_fs, &changed));
+        if (changed) {
+            R_TRY(save_fs.Commit());
+        }
+        relinked = true;
+        R_SUCCEED();
+    };
+    ON_SCOPE_EXIT(
+        if (!relinked && R_FAILED(relink())) {
+            log_write("[SAVE] restore: long paths were not moved back\n");
+            evman::push(evman::FunctionalEventData{[]() {
+                App::Notify("The save was restored in pieces and could not be put together. Restore it again."_i18n);
+            }}, false);
+        }
+    );
+
     // Reread live extra data to verify save identity after restore
     if (target_entry.save_data_id != 0) {
         FsSaveDataExtraData post_live{};
@@ -505,15 +529,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     }
 
     // the backup of a too deep tree carries it in short pieces: put them back.
-    {
-        fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
-        R_TRY(save_fs.GetFsOpenResult());
-        bool changed{};
-        R_TRY(RelinkLongPaths(&save_fs, &changed));
-        if (changed) {
-            R_TRY(save_fs.Commit());
-        }
-    }
+    R_TRY(relink());
 
     // Explicit checked close of source reader
     source_reader_open = false;

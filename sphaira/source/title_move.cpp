@@ -5,6 +5,7 @@
 #include "app.hpp"
 #include "log.hpp"
 
+#include "dlc_required_log.hpp"
 #include "yati/nx/nca.hpp"
 #include "yati/nx/ncm.hpp"
 #include "yati/nx/ns.hpp"
@@ -421,7 +422,7 @@ int ResetRaisedLaunchVersions() {
 
 // an installed dlc may demand a newer game than the installed one, and the system then offers the
 // update at every launch. Lower that demand in the dlc's meta to the installed version.
-static Result LowerDlcRequiredVersion(u64 app_id, u32 installed) {
+static Result LowerDlcRequiredVersion(u64 app_id, u32 installed, std::vector<LoweredDlc>* lowered) {
     MetaEntries dlcs;
     R_TRY(GetMetaEntries(app_id, dlcs, ContentFlag_AddOnContent));
     for (const auto& status : dlcs) {
@@ -452,6 +453,11 @@ static Result LowerDlcRequiredVersion(u64 app_id, u32 installed) {
         }
         log_write("[launch version] dlc %016lX asks for game %u, installed %u: lowered\n",
                   key.id, ext.required_application_version, installed);
+        // keep what the DLC asked for, so the change can be undone by hand
+        dlc_required::Remember(dlc_required::LOG_PATH, key.id, ext.required_application_version);
+        if (lowered) {
+            lowered->push_back({key.id, ext.required_application_version, installed});
+        }
         ext.required_application_version = installed;
         std::memcpy(meta.data() + sizeof(header), &ext, sizeof(ext));
         R_TRY(ncmContentMetaDatabaseSet(&session.db, &key, meta.data(), meta.size()));
@@ -460,7 +466,7 @@ static Result LowerDlcRequiredVersion(u64 app_id, u32 installed) {
     R_SUCCEED();
 }
 
-Result ResetRequiredVersion(u64 app_id) {
+Result ResetRequiredVersion(u64 app_id, std::vector<LoweredDlc>* lowered) {
     if (hosversionBefore(6,0,0)) {
         R_SUCCEED();
     }
@@ -500,7 +506,7 @@ Result ResetRequiredVersion(u64 app_id) {
                   available, rc_available, required, rc_required, launch);
     };
     log_state("before");
-    if (const Result rc = LowerDlcRequiredVersion(app_id, installed); R_FAILED(rc)) {
+    if (const Result rc = LowerDlcRequiredVersion(app_id, installed, lowered); R_FAILED(rc)) {
         log_write("[launch version] dlc of %016lX not lowered: 0x%X\n", app_id, rc);
     }
 
