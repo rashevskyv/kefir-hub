@@ -287,6 +287,19 @@ void ResetRequiredVersions(std::vector<Entry> targets) {
     });
 }
 
+void RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id) {
+    std::optional<u32> restored;
+    if (const auto rc = title::RestoreDlcRequiredVersion(app_id, dlc_id, restored); R_FAILED(rc)) {
+        App::PushErrorBox(rc, "Restore required version"_i18n);
+    } else if (!restored) {
+        App::Notify("The Hub did not lower this DLC. Nothing to restore."_i18n);
+    } else {
+        char text[96];
+        std::snprintf(text, sizeof(text), "The DLC asks for game version v%u again."_i18n.c_str(), *restored);
+        App::Notify(text);
+    }
+}
+
 void AddDumpEntries(Sidebar* options, u32 flags, std::function<void(u32)> dump) {
     auto dump_entry = options->Add<SidebarEntryCallback>("Dump"_i18n, [flags, dump](){
         auto sub = std::make_unique<Sidebar>("Select content to dump"_i18n, Sidebar::Side::RIGHT);

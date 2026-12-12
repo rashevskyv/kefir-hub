@@ -144,6 +144,9 @@ struct LoweredDlc {
     u32 installed;
 };
 Result ResetRequiredVersion(u64 app_id, std::vector<LoweredDlc>* lowered = nullptr);
+// puts back the game version a DLC asked for before the reset lowered it (dlc_required.txt).
+// `restored` is that version, or empty when the Hub never lowered this DLC.
+Result RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id, std::optional<u32>& restored);
 
 inline bool IsPlaceholderName(const char* name) {
     return name && (__builtin_strcmp(name, "Corrupted") == 0);

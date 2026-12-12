@@ -474,6 +474,12 @@ void DbiDetailsMenu::ShowCurrentActions() {
                 }, true, "Delete this installed component. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
             }
 
+            if (component.status.meta_type == NcmContentMetaType_AddOnContent) {
+                options->Add<SidebarEntryCallback>("Restore required version"_i18n, [this, component](){
+                    RestoreDlcRequiredVersion(CurrentEntry().app_id, component.status.application_id);
+                }, "Puts back the game version this DLC asked for before the Hub lowered it."_i18n);
+            }
+
             options->Add<SidebarEntryCallback>("Content information"_i18n, [component](){
                 char message[512];
                 std::snprintf(message, sizeof(message),

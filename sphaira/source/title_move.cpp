@@ -420,9 +420,9 @@ int ResetRaisedLaunchVersions() {
     return reset;
 }
 
-// an installed dlc may demand a newer game than the installed one, and the system then offers the
-// update at every launch. Lower that demand in the dlc's meta to the installed version.
-static Result LowerDlcRequiredVersion(u64 app_id, u32 installed, std::vector<LoweredDlc>* lowered) {
+// walks the installed dlc of a game; `pick(dlc id, demand)` answers the demand to write, or the same
+// number to leave that dlc alone.
+static Result EditDlcRequiredVersion(u64 app_id, const std::function<u32(u64, u32)>& pick) {
     MetaEntries dlcs;
     R_TRY(GetMetaEntries(app_id, dlcs, ContentFlag_AddOnContent));
     for (const auto& status : dlcs) {
@@ -448,21 +448,47 @@ static Result LowerDlcRequiredVersion(u64 app_id, u32 installed, std::vector<Low
         }
         std::memcpy(&header, meta.data(), sizeof(header));
         std::memcpy(&ext, meta.data() + sizeof(header), sizeof(ext));
-        if (header.extended_header_size < sizeof(ext) || ext.required_application_version <= installed) {
+        if (header.extended_header_size < sizeof(ext)) {
             continue;
         }
-        log_write("[launch version] dlc %016lX asks for game %u, installed %u: lowered\n",
-                  key.id, ext.required_application_version, installed);
-        // keep what the DLC asked for, so the change can be undone by hand
-        dlc_required::Remember(dlc_required::LOG_PATH, key.id, ext.required_application_version);
-        if (lowered) {
-            lowered->push_back({key.id, ext.required_application_version, installed});
+        const u32 want = pick(key.id, ext.required_application_version);
+        if (want == ext.required_application_version) {
+            continue;
         }
-        ext.required_application_version = installed;
+        ext.required_application_version = want;
         std::memcpy(meta.data() + sizeof(header), &ext, sizeof(ext));
         R_TRY(ncmContentMetaDatabaseSet(&session.db, &key, meta.data(), meta.size()));
         R_TRY(ncmContentMetaDatabaseCommit(&session.db));
     }
+    R_SUCCEED();
+}
+
+// an installed dlc may demand a newer game than the installed one, and the system then offers the
+// update at every launch. Lower that demand in the dlc's meta to the installed version.
+static Result LowerDlcRequiredVersion(u64 app_id, u32 installed, std::vector<LoweredDlc>* lowered) {
+    return EditDlcRequiredVersion(app_id, [&](u64 id, u32 required) -> u32 {
+        if (required <= installed) {
+            return required;
+        }
+        log_write("[launch version] dlc %016lX asks for game %u, installed %u: lowered\n", id, required, installed);
+        // keep what the DLC asked for, so the change can be undone (RestoreDlcRequiredVersion)
+        dlc_required::Remember(dlc_required::LOG_PATH, id, required);
+        if (lowered) {
+            lowered->push_back({id, required, installed});
+        }
+        return installed;
+    });
+}
+
+Result RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id, std::optional<u32>& restored) {
+    restored = dlc_required::FindOriginal(dlc_required::ReadText(dlc_required::LOG_PATH), dlc_id);
+    if (!restored) {
+        R_SUCCEED(); // the Hub never lowered this one
+    }
+    R_TRY(EditDlcRequiredVersion(app_id, [&](u64 id, u32 required) -> u32 {
+        return id == dlc_id ? *restored : required;
+    }));
+    dlc_required::Forget(dlc_required::LOG_PATH, dlc_id);
     R_SUCCEED();
 }
 

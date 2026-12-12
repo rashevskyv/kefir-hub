@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.600 — restore the required version of a DLC
+- Game card, Content tab, DLC menu: "Restore required version" puts back the game version the DLC asked for before the reset lowered it (value from /config/kefir/dlc_required.txt; the line is removed after the restore).
+- host tests: `--quick` pass (dlc_required_log extended) · changed sources syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.599 — saves and DLC requirement
 - Save restore: the short pieces of a deep save tree (/.khub_long) are put back on every exit after the commit; if that fails the user is told. A backup tells the user too when the pieces could not be put back.
 - Reset required version: a DLC that was lowered keeps its original demand in /config/kefir/dlc_required.txt (first value stays), and the manual reset lists the lowered DLC in a notice.

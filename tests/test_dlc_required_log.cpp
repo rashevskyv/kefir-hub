@@ -27,6 +27,16 @@ int main() {
     t = AddOriginal("0100ABCD00012001=1", 0x0100ABCD00012002ULL, 2);
     assert(t == "0100ABCD00012001=1\n0100ABCD00012002=2\n");
 
+    // find and remove
+    const std::string two = "0100ABCD00012001=65536\n0100ABCD00012002=131072\n";
+    assert(sphaira::dlc_required::FindOriginal(two, 0x0100ABCD00012002ULL) == 131072u);
+    assert(sphaira::dlc_required::FindOriginal(two, 0x0100ABCD00012001ULL) == 65536u);
+    assert(!sphaira::dlc_required::FindOriginal(two, 0x0100ABCD00012003ULL));
+    assert(sphaira::dlc_required::RemoveOriginal(two, 0x0100ABCD00012001ULL) == "0100ABCD00012002=131072\n");
+    assert(sphaira::dlc_required::RemoveOriginal(two, 0x0100ABCD00012002ULL) == "0100ABCD00012001=65536\n");
+    assert(sphaira::dlc_required::RemoveOriginal(two, 0x0100ABCD00012003ULL) == two);
+    assert(sphaira::dlc_required::RemoveOriginal("0100ABCD00012001=7", 0x0100ABCD00012001ULL).empty()); // no final newline
+
     // the file: made with its folder, the first value stays
     const std::string dir = "/tmp/dlc_required_test";
     std::filesystem::remove_all(dir);
