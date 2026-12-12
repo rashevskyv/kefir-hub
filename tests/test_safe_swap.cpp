@@ -64,6 +64,12 @@ int main() {
     assert(!Swap(sd + "/orig.bin", sd + "/nothing2" + NEW_SUFFIX, Rm)); // no new file: the original is back
     assert(Read(sd + "/orig.bin") == "original" && !Exists(sd + "/orig.bin" + OLD_SUFFIX));
 
+    // the same, and a new file is there: the restored original is discarded, the new one moves in
+    Put(sd + "/orig2.bin" + OLD_SUFFIX, "original");
+    Put(sd + "/orig2.bin" + NEW_SUFFIX, "new");
+    assert(Swap(sd + "/orig2.bin", sd + "/orig2.bin" + NEW_SUFFIX, Rm));
+    assert(Read(sd + "/orig2.bin") == "new" && !Exists(sd + "/orig2.bin" + OLD_SUFFIX));
+
     // the new file is missing: the old one stays, the call fails
     Put(sd + "/keep.bin", "keep");
     assert(!Swap(sd + "/keep.bin", sd + "/nothing" + NEW_SUFFIX, Rm));

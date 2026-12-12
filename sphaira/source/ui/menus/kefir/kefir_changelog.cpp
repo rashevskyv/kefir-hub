@@ -221,7 +221,15 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
 
     // the old /kefir goes aside (kefir.khub_old) until the new one is in place; the Hub restores it at
     // its next start if a cut comes in between
-    R_UNLESS(safe_swap::Swap(KEFIR_PATH, KEFIR_STAGING.s, [&fs](const std::string& p) { fs.DeleteDirectoryRecursively(fs::FsPath{p}); }), fsdevGetLastResult());
+    const auto discard = [&fs](const std::string& p) { fs.DeleteDirectoryRecursively(fs::FsPath{p}); };
+    if (!safe_swap::Swap(KEFIR_PATH, KEFIR_STAGING.s, discard)) {
+        const auto rc = fsdevGetLastResult();
+        R_THROW(R_SUCCEEDED(rc) ? MAKERESULT(Module_Libnx, LibnxError_IoError) : rc);
+    }
+    // a failed discard must not survive: update.te removes /kefir, and the next start would restore it
+    if (fs.DirExists("/kefir.khub_old")) {
+        discard("/kefir.khub_old");
+    }
     R_TRY(fs.Commit());
 
     KeepUserHekateIni(fs);
