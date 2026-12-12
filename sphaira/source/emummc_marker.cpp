@@ -20,19 +20,34 @@ auto RepairEmummcMarkers() -> int {
         return 0;
     }
 
+    EmummcIni ini;
+    std::vector<u8> ini_data;
+    if (R_SUCCEEDED(sd.read_entire_file("/emuMMC/emummc.ini", ini_data))) {
+        ini = ParseEmummcIni({reinterpret_cast<const char*>(ini_data.data()), ini_data.size()});
+    }
+
     int added = 0;
     for (const auto& e : entries) {
         if (e.type != FsDirEntryType_Dir) {
             continue;
         }
         const std::string base = std::string("/emuMMC/") + e.name;
-        if (!EmummcNeedsFileBasedMarker(sd.FileExists((base + "/raw_based").c_str()),
-                                        sd.FileExists((base + "/file_based").c_str()),
-                                        sd.FileExists((base + "/eMMC/00").c_str()))) {
+        const auto need = NeededEmummcMarker(e.name, sd.FileExists((base + "/raw_based").c_str()),
+                                             sd.FileExists((base + "/file_based").c_str()),
+                                             sd.FileExists((base + "/eMMC/00").c_str()), ini);
+        if (need == EmummcMarker::None) {
             continue;
         }
-        const auto rc = sd.CreateFile((base + "/file_based").c_str());
-        log_write("[emummc] added the file_based marker to %s rc=0x%X\n", base.c_str(), rc);
+        // raw_based holds the first sector as 4 bytes, little endian; file_based is empty
+        std::vector<u8> data;
+        if (need == EmummcMarker::RawBased) {
+            for (int i = 0; i < 4; i++) {
+                data.push_back(static_cast<u8>(ini.sector >> (8 * i)));
+            }
+        }
+        const auto file = base + (need == EmummcMarker::RawBased ? "/raw_based" : "/file_based");
+        const auto rc = sd.write_entire_file(file.c_str(), data);
+        log_write("[emummc] added %s rc=0x%X\n", file.c_str(), rc);
         added += R_SUCCEEDED(rc);
     }
     if (added) {

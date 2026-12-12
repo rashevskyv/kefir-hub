@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.607 — the right emuMMC marker: file_based or raw_based
+- emuMMC: the missing marker is told by the folder. The folder `emuMMC/emummc.ini` points at with a non-zero `sector` gets `raw_based` (the sector, 4 bytes); a folder with `eMMC/00` gets an empty `file_based`; any other folder is left alone.
+
 ## v0.14.606 — missing file_based marker of an emuMMC
 - emuMMC: at start, a `/emuMMC/<name>` folder that holds `eMMC/00` but neither `raw_based` nor `file_based` gets an empty `file_based`. Without it Nyx does not list the emuMMC, and a user who turned it off could not turn it on again.
 
