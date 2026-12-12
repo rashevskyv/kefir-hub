@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.602 — a mod with the same name: Update, Replace or Rename
+- The question is a list: Update, Replace, Rename, Back. Rename asks for another name (suggested: the name and " 2") and asks again if that one exists too.
+- host tests: `--quick` pass · mod_install.cpp syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.601 — mod with the same name: Update or Replace
 - Installing a mod under a name that exists asks: Update (the new files are written into the mod folders it already has, nothing is deleted, on/off stays, merged files are invalidated first) or Replace (the old mod goes, as before). A game loader folder on Switch 2 keeps Replace only.
 - host tests: `--quick` pass · mod_install.cpp syntax-checked with the Switch compiler · nro: not built · switch: pending

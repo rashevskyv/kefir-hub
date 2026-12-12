@@ -332,18 +332,19 @@ auto TargetLocked(const Job& job) -> bool {
     return IsLocked(job.game);
 }
 
-void AskName(JobPtr job) {
+void AskName(JobPtr job, const std::string& again = {}) {
     if (TargetLocked(*job)) {
         App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
         return;
     }
     const bool several = job->variants.size() > 1 && !job->variant.root.empty();
-    const auto suggested = DefaultModName(several ? text::Basename(job->variant.root) : SourceName(*job));
+    const auto suggested = !again.empty() ? again : DefaultModName(several ? text::Basename(job->variant.root) : SourceName(*job));
     std::string out;
     if (R_FAILED(swkbd::ShowText(out, "Mod name"_i18n.c_str(), suggested.c_str(), 1, MAX_NAME)) || out.empty()) {
         return;
     }
     job->name = SafeName(out);
+    job->update = job->replace = job->keep_off = false; // a rename asks again: nothing of the first name stays
     if (const auto off = Existing(*job)) {
         job->keep_off = *off;
         bool can_update = true;
@@ -352,14 +353,26 @@ void AskName(JobPtr job) {
 #endif
         if (can_update) {
             // Update: the new files go over the old ones, nothing is deleted. Replace: the old mod goes.
-            App::Push<ui::OptionBox>("A mod with this name is already installed.\n\nUpdate: the new files are written over the old ones, nothing is deleted.\nReplace: the old mod is deleted first."_i18n,
-                "Back"_i18n, "Update"_i18n, "Replace"_i18n, 1, [job](auto op) {
-                    if (op && (*op == 1 || *op == 2)) {
-                        job->update = *op == 1;
-                        job->replace = *op == 2;
-                        Install(job);
-                    }
-                });
+            // Rename: the new mod keeps its own folder under another name.
+            auto list = std::make_unique<ui::PopupList>("A mod with this name is already installed."_i18n, ui::PopupList::Items{
+                "Update: new files over the old ones, nothing is deleted"_i18n,
+                "Replace: delete the old mod, then install"_i18n,
+                "Rename: install under another name"_i18n,
+                "Back"_i18n,
+            }, [job, name = job->name](std::optional<s64> op) {
+                if (!op || *op < 0 || *op > 2) {
+                    return;
+                }
+                if (*op == 2) {
+                    AskName(job, name + " 2");
+                    return;
+                }
+                job->update = *op == 0;
+                job->replace = *op == 1;
+                Install(job);
+            });
+            list->SetMenuStyle(true);
+            App::Push(std::move(list));
             return;
         }
         job->replace = true;
