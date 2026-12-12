@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.606 — missing file_based marker of an emuMMC
+- emuMMC: at start, a `/emuMMC/<name>` folder that holds `eMMC/00` but neither `raw_based` nor `file_based` gets an empty `file_based`. Without it Nyx does not list the emuMMC, and a user who turned it off could not turn it on again.
+
 ## v0.14.605 — folder sync never writes into the console folders
 - folder sync: a local folder below `/Nintendo`, `/emuMMC` or `/bootloader` (any letter case) is refused, in the list file, in a mod's `folder_sync.d` entry and in the menu.
 

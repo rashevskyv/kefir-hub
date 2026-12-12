@@ -1,6 +1,7 @@
 #include "app_frame_buffer.hpp"
 #include "app.hpp"
 #include "joycon_mouse.hpp"
+#include "emummc_marker.hpp"
 #include "fancontrol_cleanup.hpp"
 #include "hbp_bridge.hpp"
 #include "title_info.hpp"
@@ -441,6 +442,10 @@ App::App(const char* argv0) {
 
     // FunControl is gone from Kefir: remove it from a console that still has it
     RemoveFunControl();
+#ifndef __SWITCH2__ // Switch 2: no emuMMC
+    // an emuMMC without the file_based marker is missing from hekate's list: add the empty marker
+    RepairEmummcMarkers();
+#endif
     // a battery drain that ended without restoring the screen (crash, switch-off) leaves the brightness changed
     battery::RestoreDrainBrightness();
     // the boot notice "open Kefir Hub" stays until it is tapped: the Hub is open now, so it goes
