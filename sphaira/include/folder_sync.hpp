@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
@@ -70,6 +71,13 @@ inline auto SafeRelPath(std::string_view path) -> bool {
 
 // the console's own folders: a sync of mods or translations never writes below them (FAT: any letter case)
 inline auto ProtectedTopDir(std::string_view name) -> bool {
+    // FAT drops a trailing dot or space, and a short name (NINTEN~1) is the same folder: refuse both
+    while (!name.empty() && (name.back() == '.' || name.back() == ' ')) {
+        name.remove_suffix(1);
+    }
+    if (name.find('~') != std::string_view::npos) {
+        return true;
+    }
     for (const std::string_view p : {"nintendo", "emummc", "bootloader"}) {
         if (name.size() == p.size() && std::equal(name.begin(), name.end(), p.begin(), [](char a, char b) {
                 return std::tolower(static_cast<unsigned char>(a)) == b;
@@ -275,13 +283,29 @@ inline auto PathSafeName(std::string out) -> std::string {
     return out;
 }
 
-// the file name of an entry's manifest: repo, remote folder, name and the local folder, without anything a
-// path would not take. The local folder is in it: two entries of one repo for two folders keep two manifests.
-inline auto StateName(const Entry& e) -> std::string {
-    return PathSafeName(e.repo + "_" + e.remote_dir + "_" + e.name + "_" + e.local_dir);
+// FNV-1a of the raw text, 8 hex digits: tells apart names that PathSafeName turns into the same text
+inline auto ShortHash(std::string_view text) -> std::string {
+    std::uint32_t h = 2166136261u;
+    for (const char c : text) {
+        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+    }
+    static constexpr char HEX[] = "0123456789abcdef";
+    std::string out(8, '0');
+    for (int i = 7; i >= 0; i--, h >>= 4) {
+        out[static_cast<size_t>(i)] = HEX[h & 15];
+    }
+    return out;
 }
 
-// the name before v0.14.604 (no local folder): read when the new manifest does not exist yet
+// the file name of an entry's manifest: repo, remote folder, name and the local folder, without anything a
+// path would not take, cut to fit a FAT name, and a hash of the raw text. The local folder is in it: two entries
+// of one repo for two folders keep two manifests.
+inline auto StateName(const Entry& e) -> std::string {
+    const auto raw = e.repo + "_" + e.remote_dir + "_" + e.name + "_" + e.local_dir;
+    return PathSafeName(raw).substr(0, 120) + "_" + ShortHash(raw);
+}
+
+// the name before v0.14.604 (no local folder): its file is moved to the new name once, at load
 inline auto LegacyStateName(const Entry& e) -> std::string {
     return PathSafeName(e.repo + "_" + e.remote_dir + "_" + e.name);
 }

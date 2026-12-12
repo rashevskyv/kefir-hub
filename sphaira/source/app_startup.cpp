@@ -443,7 +443,7 @@ App::App(const char* argv0) {
     // FunControl is gone from Kefir: remove it from a console that still has it
     RemoveFunControl();
 #ifndef __SWITCH2__ // Switch 2: no emuMMC
-    // an emuMMC without the file_based marker is missing from hekate's list: add the empty marker
+    // an emuMMC without the file_based marker is missing from hekate's list: add the missing marker (file_based or raw_based)
     RepairEmummcMarkers();
 #endif
     // a battery drain that ended without restoring the screen (crash, switch-off) leaves the brightness changed

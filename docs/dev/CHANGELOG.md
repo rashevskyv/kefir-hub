@@ -6,6 +6,12 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - Files: the row shows date and time; File Options → Properties shows Created, Modified, Accessed. FTP LIST and MDTM send UTC (local → UTC with the console time zone rule), so Windows Explorer no longer shows +2 h; MDTM gains seconds. Fan module: a tskin read gap under 10 s keeps the speed instead of following the hotter SoC (SoC >= 80 C still forces full speed).
 - host tests: quick pass; nro: not built; switch: pending (Explorer FTP times = console time, Properties view, fan after wake with the module running).
 
+## v0.14.609 — review fixes for v0.14.604–607
+- folder sync: the manifest name is cut to fit FAT and ends with a hash, so folders whose names differ only in characters a file name cannot take no longer share one; an old manifest is moved once at load to its only entry (shared ones are dropped), no longer read as a fallback.
+- folder sync: `Nintendo.`, `emuMMC ` and short names (`NINTEN~1`) are refused like the real folders; a refused folder has its own message and a dropped saved entry is logged.
+- saves: the deep-folder notice comes after the backup is written.
+- emuMMC marker: a marker that failed to write is deleted.
+
 ## v0.14.607 — the right emuMMC marker: file_based or raw_based
 - emuMMC: the missing marker is told by the folder. The folder `emuMMC/emummc.ini` points at with a non-zero `sector` gets `raw_based` (the sector, 4 bytes); a folder with `eMMC/00` gets an empty `file_based`; any other folder is left alone.
 

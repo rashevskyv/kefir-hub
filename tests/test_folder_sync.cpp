@@ -24,6 +24,7 @@ int main() {
     assert(CleanLocalDir("switch//x") == "/switch/x");
     // the console's own folders are refused in any letter case; a deeper folder of that name is fine
     assert(CleanLocalDir("/Nintendo/Contents").empty() && CleanLocalDir("sdmc:/emuMMC").empty() && CleanLocalDir("/BOOTLOADER/res").empty());
+    assert(CleanLocalDir("/Nintendo./x").empty() && CleanLocalDir("/emuMMC /x").empty() && CleanLocalDir("/NINTEN~1/x").empty());
     assert(CleanLocalDir("/switch/bootloader") == "/switch/bootloader" && CleanLocalDir("/nintendo2") == "/nintendo2");
     assert(CleanLocalDir("/switch/../x").empty() && CleanLocalDir("/").empty() && CleanLocalDir("").empty());
     assert(SafeRelPath("a/b.txt") && !SafeRelPath("../a") && !SafeRelPath("a/../b") && !SafeRelPath("a\\b") && !SafeRelPath(""));
@@ -57,6 +58,13 @@ int main() {
     Entry e2 = *e;
     e2.local_dir = "/switch/other";
     assert(StateName(*e) != StateName(e2) && LegacyStateName(*e) == LegacyStateName(e2));
+    // names that PathSafeName makes equal still differ; a long name is cut to fit a FAT file name
+    Entry e3 = *e, e4 = *e;
+    e3.local_dir = "/switch/a.b";
+    e4.local_dir = "/switch/a b";
+    assert(StateName(e3) != StateName(e4));
+    e3.local_dir = "/" + std::string(250, 'x');
+    assert(StateName(e3).size() <= 140);
     // a mod's file adds its folder once; a second copy of the mod changes nothing, the user's name stays
     std::vector<Entry> list{q};
     assert(!AddNew(list, {"other name", "o/r", "dev", "files/content", "/switch/x"}));

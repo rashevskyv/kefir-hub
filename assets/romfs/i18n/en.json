@@ -439,6 +439,7 @@
   "Update: new files over the old ones, nothing is deleted": "Update: new files over the old ones, nothing is deleted",
   "Replace: delete the old mod, then install": "Replace: delete the old mod, then install",
   "Rename: install under another name": "Rename: install under another name",
+  "This is not a folder on the card, or it belongs to the console (Nintendo, emuMMC, bootloader).": "This is not a folder on the card, or it belongs to the console (Nintendo, emuMMC, bootloader).",
   "The mod was turned off: it may be half updated.": "The mod was turned off: it may be half updated.",
   "This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure.": "This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure.",
   "Restore required version": "Restore required version",

@@ -321,6 +321,15 @@ auto Menu::BuildSavePath(const Entry& e, bool is_auto, const fs::FsPath& backup_
     return path;
 }
 
+// the file name stays the usual one (DBI lists backups by it): the user is told after the backup exists
+static void NotifyDeepSave(bool flattened) {
+    if (flattened) {
+        evman::push(evman::FunctionalEventData{[]() {
+            App::Notify("This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure."_i18n);
+        }}, false);
+    }
+}
+
 Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& location, const Entry& e, bool compressed, bool is_auto, const fs::FsPath& backup_root, fs::FsPath* out_path) const {
     if (out_path) *out_path = {};
     if (e.save_data_id == 0) {
@@ -394,12 +403,6 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
         save.emplace((FsSaveDataType)e.save_data_type, save_data_space_id, &attr, false);
         R_TRY(save->GetFsOpenResult());
         R_TRY(FlattenLongPaths(&*save, &flattened));
-        if (flattened) {
-            // the file name stays the usual one (DBI lists backups by it): the user is told instead
-            evman::push(evman::FunctionalEventData{[]() {
-                App::Notify("This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure."_i18n);
-            }}, false);
-        }
         collections.clear();
         R_TRY(filebrowser::FsView::get_collections(&*save, "/", "", collections));
     } else {
@@ -534,6 +537,7 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
 
         pub_state = BackupPubState::Published;
         if (out_path) *out_path = path;
+        NotifyDeepSave(flattened);
         R_SUCCEED();
     } else {
         const auto temp_path = path + ".temp";
@@ -547,6 +551,7 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
         R_TRY(fs->RenameFile(temp_path, path));
 
         if (out_path) *out_path = path;
+        NotifyDeepSave(flattened);
         R_SUCCEED();
     }
 }

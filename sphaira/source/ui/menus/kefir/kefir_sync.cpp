@@ -11,6 +11,7 @@
 #include "app.hpp"
 #include "download.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 
 #include <yyjson.h>
 
@@ -37,11 +38,6 @@ auto StatePath(const Entry& e) -> fs::FsPath {
 auto ReadManifest(const Entry& e, std::string& commit) -> folder_sync::Manifest {
     folder_sync::Manifest out;
     auto doc = yyjson_read_file(StatePath(e).s, YYJSON_READ_NOFLAG, nullptr, nullptr);
-    if (!doc) {
-        // a manifest from before the local folder was part of the name
-        const auto legacy = std::string(folder_sync::STATE_DIR) + "/" + folder_sync::LegacyStateName(e) + ".json";
-        doc = yyjson_read_file(legacy.c_str(), YYJSON_READ_NOFLAG, nullptr, nullptr);
-    }
     if (!doc) {
         return out;
     }
@@ -91,6 +87,9 @@ auto ReadList(const std::string& path) -> std::vector<Entry> {
         if (e.name.empty()) {
             e.name = e.repo.substr(e.repo.find('/') + 1);
         }
+        if (e.local_dir.empty()) {
+            log_write("[sync] entry %s dropped: its local folder is not allowed\n", e.name.c_str());
+        }
         const bool repo_ok = std::count(e.repo.begin(), e.repo.end(), '/') == 1 && e.repo.find_first_of(" :\\?#") == std::string::npos;
         if (repo_ok && !e.local_dir.empty() && (e.remote_dir.empty() || folder_sync::SafeRelPath(e.remote_dir))) {
             out.push_back(std::move(e));
@@ -102,8 +101,36 @@ auto ReadList(const std::string& path) -> std::vector<Entry> {
 
 } // namespace
 
+namespace {
+
+// Before v0.14.604 a manifest was named without the local folder. One entry of the list that maps to such a file
+// takes it over; entries that share it cannot tell whose it is, so it goes: their next sync writes everything
+// again and removes nothing it did not write.
+void MigrateLegacyManifests(const std::vector<Entry>& list) {
+    fs::FsNativeSd sd;
+    for (const auto& e : list) {
+        const fs::FsPath legacy{std::string(folder_sync::STATE_DIR) + "/" + folder_sync::LegacyStateName(e) + ".json"};
+        if (!sd.FileExists(legacy)) {
+            continue;
+        }
+        const auto sharing = std::ranges::count_if(list, [&e](const Entry& o) {
+            return folder_sync::LegacyStateName(o) == folder_sync::LegacyStateName(e);
+        });
+        const auto current = StatePath(e);
+        if (sharing == 1 && !sd.FileExists(current)) {
+            sd.RenameFile(legacy, current);
+        } else {
+            sd.DeleteFile(legacy);
+        }
+    }
+}
+
+} // namespace
+
 auto SyncLoad() -> std::vector<Entry> {
-    return ReadList(std::string(folder_sync::LIST_PATH));
+    auto list = ReadList(std::string(folder_sync::LIST_PATH));
+    MigrateLegacyManifests(list);
+    return list;
 }
 
 void SyncImport() {
@@ -199,7 +226,7 @@ namespace {
 void SyncStore(Entry entry, const std::string& dir, const std::function<void()>& done) {
     entry.local_dir = folder_sync::CleanLocalDir(dir);
     if (entry.local_dir.empty()) {
-        App::Notify("This is not a folder on the card."_i18n);
+        App::Notify("This is not a folder on the card, or it belongs to the console (Nintendo, emuMMC, bootloader)."_i18n);
         return;
     }
     auto list = SyncLoad();

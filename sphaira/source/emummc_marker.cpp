@@ -48,7 +48,11 @@ auto RepairEmummcMarkers() -> int {
         const auto file = base + (need == EmummcMarker::RawBased ? "/raw_based" : "/file_based");
         const auto rc = sd.write_entire_file(file.c_str(), data);
         log_write("[emummc] added %s rc=0x%X\n", file.c_str(), rc);
-        added += R_SUCCEEDED(rc);
+        if (R_FAILED(rc)) {
+            sd.DeleteFile(file.c_str()); // a half written raw_based would read as sector 0 and stay for good
+            continue;
+        }
+        added++;
     }
     if (added) {
         sd.Commit();

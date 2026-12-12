@@ -1713,6 +1713,7 @@
   "Update: new files over the old ones, nothing is deleted": "Оновити: нові файли поверх старих, нічого не видаляється",
   "Replace: delete the old mod, then install": "Замінити: видалити старий мод і встановити новий",
   "Rename: install under another name": "Перейменувати: встановити під іншою назвою",
+  "This is not a folder on the card, or it belongs to the console (Nintendo, emuMMC, bootloader).": "Це не тека на картці, або вона належить консолі (Nintendo, emuMMC, bootloader).",
   "The mod was turned off: it may be half updated.": "Мод вимкнено: його оновлено лише частково.",
   "This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure.": "У цього збереження дуже глибокі теки. Бекап зберігає їх короткими шматками: з початковою структурою його відновить лише Kefir Hub.",
   "Restore required version": "Відновити необхідну версію",
