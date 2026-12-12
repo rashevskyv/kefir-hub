@@ -421,7 +421,7 @@ auto Reconcile(bool& changed) -> Result {
     std::scoped_lock lock{g_mutex};
     // Nextendo paused: nothing is removed without a yes (RemoveLeftovers). Only the old browser check line goes.
     if (!kEnabled) {
-        R_RETURN(DropBrowserCheckLine());
+        return DropBrowserCheckLine();
     }
     const auto expected = Expected();
     R_UNLESS(!expected.empty(), MAKERESULT(Module_Libnx, LibnxError_BadInput));

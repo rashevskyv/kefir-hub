@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.612 — build fix
+- `nextendo_apply.cpp` used `R_RETURN`, which the Hub does not define (from v0.14.610); a plain `return` now.
+- host tests: quick pass; nro: built (Switch 1; Switch 2 not built); switch: pending.
+
 ## v0.14.611 — Properties: last access without a false 00:00:00; fan state in the log
 - Files → Properties: FAT keeps only the date of the last access, so the line shows the date alone. Opening the fan curve screen logs once who drives the fan (`[FAN] at open`: tc control, skin, SoC, PCB, fan level), to find the spin-up to ~50% after a long sleep (OLED, HOS 23.0.1; cause open).
 - host tests: quick pass; nro: not built; switch: FTP and file row times of v0.14.608 verified; pending: last access line, `[FAN] at open` after a long sleep.
