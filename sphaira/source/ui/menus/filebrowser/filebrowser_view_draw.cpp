@@ -2,6 +2,7 @@
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
 #include "path_util.hpp"
+#include "fs_time.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -238,7 +239,8 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         const auto name_x = x + x_offset + 65;
-        const auto name_w = w - (75 + x_offset + 65 + 50);
+        // the right column holds "dd/mm/yyyy hh:mm" (about 130 px): keep long names clear of it.
+        const auto name_w = w - (75 + x_offset + 65 + 100);
 
         // a title id says nothing on its own, so the game/module name goes under
         // it as a second, smaller, dimmer line -- the id stays the row's name.
@@ -282,10 +284,9 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
             }
 
             if (e.time_stamp.is_valid) {
-                const auto t = (time_t)(e.time_stamp.modified);
-                struct tm tm{};
-                localtime_r(&t, &tm);
-                gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) + 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(text_id), "%02u/%02u/%u", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900);
+                char when[24];
+                fstime::FormatLocal(e.time_stamp.modified, when, sizeof(when));
+                gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) + 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(text_id), "%s", when);
             }
             if (!m_fs->IsNative() && e.metadata_failed) {
                 gfx::drawTextArgs(vg, x + w - text_xoffset, y + h / 2.f, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,

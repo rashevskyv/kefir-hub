@@ -475,3 +475,40 @@ static int vfs_fs_rename(const char* src, const char* dst) {
         message(STATUS "[ftpsrv-patch] applied vfs_nx_fs.c mutation callbacks")
     endif()
 endif()
+
+# --- 5. src/ftpsrv.c : file times in UTC -----------------------------------
+# Switch file times are local wall-clock seconds; upstream prints them as if they
+# were UTC, so clients show them shifted by the zone offset (Windows Explorer reads
+# LIST as UTC: +2 h in Ukraine). unpack_time is the one place LIST and MDTM turn a
+# time into digits: it now converts local -> UTC first (sphaira_ftp_local_to_utc in
+# source/ftpsrv_time.cpp). MDTM also gets the seconds its format string dropped.
+if(EXISTS "src/ftpsrv.c")
+    file(READ "src/ftpsrv.c" src)
+    if(src MATCHES "sphaira: file times in UTC")
+        message(STATUS "[ftpsrv-patch] ftpsrv.c file times already patched")
+    else()
+        set(ut_old
+"static struct tm* unpack_time(const time_t* timer, struct tm* buf) {
+    struct tm* r;
+")
+        set(ut_new
+"/* sphaira: file times in UTC (local FS time converted by the Hub). */
+extern long long sphaira_ftp_local_to_utc(long long local);
+static struct tm* unpack_time(const time_t* local_timer, struct tm* buf) {
+    const time_t utc = (time_t)sphaira_ftp_local_to_utc((long long)*local_timer);
+    const time_t* timer = &utc;
+    struct tm* r;
+")
+        set(md_old "ftp_client_msg(session, 213, \"%04d%02d%02d%02d%02d\", tm.tm_year")
+        set(md_new "ftp_client_msg(session, 213, \"%04d%02d%02d%02d%02d%02d\", tm.tm_year")
+        string(FIND "${src}" "${ut_old}" ut_pos)
+        string(FIND "${src}" "${md_old}" md_pos)
+        if(ut_pos EQUAL -1 OR md_pos EQUAL -1)
+            message(FATAL_ERROR "[ftpsrv-patch] failed to apply file time patch to ftpsrv.c")
+        endif()
+        string(REPLACE "${ut_old}" "${ut_new}" src "${src}")
+        string(REPLACE "${md_old}" "${md_new}" src "${src}")
+        file(WRITE "src/ftpsrv.c" "${src}")
+        message(STATUS "[ftpsrv-patch] applied file time UTC patch")
+    endif()
+endif()

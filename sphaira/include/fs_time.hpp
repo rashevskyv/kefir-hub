@@ -1,0 +1,35 @@
+#pragma once
+
+// File times. Switch FS timestamps are local wall-clock seconds (not UTC), so they are read with
+// gmtime_r: no zone is applied a second time. FTP times (LIST, MDTM) are UTC: LocalToUtc undoes the zone.
+// No libnx: host-tested by tests/test_fs_time.cpp.
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <ctime>
+
+namespace sphaira::fstime {
+
+// "23/11/2026 14:05" (with_seconds: "23/11/2026 14:05:09") from a local-time FS timestamp.
+inline void FormatLocal(std::uint64_t local, char* out, std::size_t size, bool with_seconds = false) {
+    const auto t = static_cast<time_t>(local);
+    struct tm tm{};
+    if (!gmtime_r(&t, &tm)) {
+        std::snprintf(out, size, "-");
+        return;
+    }
+    if (with_seconds) {
+        std::snprintf(out, size, "%02d/%02d/%04d %02d:%02d:%02d", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900, tm.tm_hour, tm.tm_min, tm.tm_sec);
+    } else {
+        std::snprintf(out, size, "%02d/%02d/%04d %02d:%02d", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900, tm.tm_hour, tm.tm_min);
+    }
+}
+
+// Several UTC instants can show the same local clock (DST end) and none can (DST start gap).
+// The caller asks the time service for them; the first one wins, none leaves the value as it was.
+inline std::int64_t LocalToUtc(std::int64_t local, const std::int64_t* candidates, int count) {
+    return count > 0 ? candidates[0] : local;
+}
+
+} // namespace sphaira::fstime

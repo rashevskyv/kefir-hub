@@ -94,6 +94,8 @@ private:
     void AddRomfsPackOption(Sidebar* options);
     // "Install as mod" for an archive or a folder (filebrowser_mod_install.cpp).
     void AddModInstallOption(Sidebar* options);
+    // "Properties": created / modified / last used time (filebrowser_properties.cpp).
+    void AddPropertiesOption(Sidebar* options);
     // after the listing is read: adds the "Install as mod" row when the folder looks like a mod.
     void AddModRow();
     void PinRows(); // puts the synthetic rows above the sorted listing

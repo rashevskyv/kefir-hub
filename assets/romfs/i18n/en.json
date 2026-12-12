@@ -4656,5 +4656,9 @@
   "Shared files": "Shared files",
   "merged": "merged",
   "first mod wins": "first mod wins",
-  "Merge failed!": "Merge failed!"
+  "Merge failed!": "Merge failed!",
+  "Modified": "Modified",
+  "Accessed": "Accessed",
+  "Date and time are not available.": "Date and time are not available.",
+  "Show the created, modified and last used time of the selected item.": "Show the created, modified and last used time of the selected item."
 }

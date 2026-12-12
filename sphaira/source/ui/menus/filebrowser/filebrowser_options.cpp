@@ -205,6 +205,7 @@ void FsView::DisplayOptions() {
     }
     AddRomfsPackOption(options.get());
     AddModInstallOption(options.get());
+    if (!is_root) AddPropertiesOption(options.get());
     if (IsSd() && m_entries_current.size()) rom::AddFrontendOptionsFor(options.get(), m_path.s, GetSelectedEntries());
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {

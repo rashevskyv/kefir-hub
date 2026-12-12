@@ -307,10 +307,17 @@ static bool ReadSocTemperatureMilliC(s32* out_temp_milli_c) {
     return false;
 }
 
-static bool ReadCurveTemperatureMilliC(s32* out_temp_milli_c) {
+// skin_misses counts the reads in a row without tskin, up to FAN_MAX_SENSOR_MISSES.
+static bool ReadCurveTemperatureMilliC(s32* out_temp_milli_c, int* skin_misses) {
     s32 skin = 0;
     if (!g_tc_ready || R_FAILED(tcGetSkinTemperatureMilliC(&skin))) {
         skin = 0;
+    }
+
+    if (skin > 0) {
+        *skin_misses = 0;
+    } else if (*skin_misses < FAN_MAX_SENSOR_MISSES) {
+        (*skin_misses)++;
     }
 
     s32 soc = 0;
@@ -318,7 +325,7 @@ static bool ReadCurveTemperatureMilliC(s32* out_temp_milli_c) {
         soc = 0;
     }
 
-    *out_temp_milli_c = fan_input_milli_c(skin, soc);
+    *out_temp_milli_c = fan_input_milli_c(skin, soc, *skin_misses >= FAN_MAX_SENSOR_MISSES);
     return *out_temp_milli_c > 0;
 }
 
@@ -489,17 +496,14 @@ int main(int argc, char* argv[]) {
     // Kefir Hub starts this module after the user leaves the fan curve menu with a new curve
     // and terminates it before it opens the menu again: the curve read above stays valid until
     // then. After a reboot tc applies the same curve itself and this module does not run.
-    // a sensor can be silent for a moment (after a wake): the fan keeps its speed that long,
-    // and goes to full speed only if the silence lasts.
-    int misses = 0;
+    // tskin can be silent for a moment (after a wake): the fan keeps its speed that long.
+    // If the silence lasts, the SoC temperature is used; with no sensor at all, full speed.
+    int skin_misses = 0;
     while (true) {
         s32 temp_milli_c = 0;
-        if (ReadCurveTemperatureMilliC(&temp_milli_c)) {
-            misses = 0;
+        if (ReadCurveTemperatureMilliC(&temp_milli_c, &skin_misses)) {
             fanControllerSetRotationSpeedLevel(&controller, calculate_fan_level(&config, temp_milli_c, is_console_mode()));
-        } else if (misses < FAN_MAX_SENSOR_MISSES) {
-            misses++;
-        } else {
+        } else if (skin_misses >= FAN_MAX_SENSOR_MISSES) {
             fanControllerSetRotationSpeedLevel(&controller, 1.0f);
         }
 
