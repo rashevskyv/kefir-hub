@@ -123,6 +123,12 @@ Moving copies the content to the other storage, switches the game over to the ne
 - it sets the version the console asks for at game start to zero, and lowers the game's newest-version entry to the installed update; use it after deleting an update to start the older version; an online check can bring the question back
 - it does not remove the update, does not back anything up, and does not change DLC (on Switch 2); a save made by a newer version may not load in an older one
 -->
+<!-- draft (v0.14.614): Switch 2 update backup
+- Switch 2: [[Game Details]], content tab, on an update: [[Back up and delete update]] copies the update to `/config/kefir/update_backup/` on the memory card, deletes it and resets the required version; the game then starts in its older version
+- the older version may not read saves made after the update; back up saves first
+- the game options then show [[Restore update]] with the version number; it installs the saved update again, only when the game is installed and has no update; the backup stays on the card
+- both are refused for the game the Hub was started from
+-->
 <!-- draft (v0.14.507): Switch 2 NUP games tab
 - pills like installed games: [[Base]], [[DLC]] (with a count when more than one), [[Update]] (an update inside the .nup, or an update-only .nup of the same game beside it), LayeredFS (the game has mod sets in NX2 BreRun's folder `nup-<title id>/modsets/`, with a count when more than one); RM and SR as two pills, one under the other
 - List layout: taller rows, bigger icon; name, path (scrolls), the pills under them; on the right RM over SR, [[Fits]] / [[Too big]], and the size always last (it no longer scrolls with the path)

@@ -4544,6 +4544,7 @@
   "Folder on the card": "Папка на картці",
   "No folder syncs.": "Немає синхронізацій папок.",
   "GitHub folder link": "Посилання на папку GitHub",
+  "Link": "Посилання",
   "Keep a folder of a GitHub repository on the card. Paste its link, for example https://github.com/user/repo/tree/main/folder.": "Тримати на картці папку з репозиторію GitHub. Вставте посилання на неї, наприклад https://github.com/user/repo/tree/main/folder.",
   "NUP": "NUP",
   "Remove folder sync": "Видалити синхронізацію папки",
@@ -4664,5 +4665,13 @@
   "Modified": "Змінено",
   "Accessed": "Востаннє відкрито",
   "Date and time are not available.": "Дата і час недоступні.",
-  "Show the created, modified and last used time of the selected item.": "Показати час створення, зміни та останнього використання вибраного елемента."
+  "Show the created, modified and last used time of the selected item.": "Показати час створення, зміни та останнього використання вибраного елемента.",
+  "Back up and delete update": "Зробити бекап і видалити оновлення",
+  "Copies this update to /config/kefir/update_backup/ on the memory card, then deletes it. The game starts in its older version.": "Копіює це оновлення в /config/kefir/update_backup/ на картці пам'яті, потім видаляє його. Гра запускатиметься у старішій версії.",
+  "Back up this update to the memory card, then delete it?\n\nThe older version may not read saves made after the update. Back up your saves first.": "Зробити бекап цього оновлення на картку пам'яті й видалити його?\n\nСтаріша версія може не прочитати збереження, створені після оновлення. Спершу зробіть бекап збережень.",
+  "Backing up": "Створення бекапу",
+  "Restore update": "Відновити оновлення",
+  "Installs the update saved by \"Back up and delete update\". The backup stays on the card.": "Встановлює оновлення, збережене пунктом «Зробити бекап і видалити оновлення». Бекап лишається на картці.",
+  "Close this game first: the Hub is running inside it.": "Спершу закрийте цю гру: Hub працює всередині неї.",
+  "The game must be installed and have no update. Delete the installed update first.": "Гра має бути встановлена й не мати оновлення. Спершу видаліть установлене оновлення."
 }

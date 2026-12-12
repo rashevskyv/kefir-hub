@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.613)
+set(sphaira_VERSION 0.14.614)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -373,6 +373,7 @@ add_executable(sphaira
     source/threaded_file_transfer_preflight.cpp
     source/threaded_file_transfer_verify.cpp
     source/threaded_file_transfer_zip_io.cpp
+    source/title_backup.cpp
     source/title_info.cpp
     source/title_move.cpp
     source/title_nacp.cpp

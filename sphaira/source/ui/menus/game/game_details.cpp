@@ -474,6 +474,15 @@ void DbiDetailsMenu::ShowCurrentActions() {
                 }, true, "Delete this installed component. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
             }
 
+#ifdef __SWITCH2__
+            if (component.status.meta_type == NcmContentMetaType_Patch &&
+                (component.status.storageID == NcmStorageId_BuiltInUser || component.status.storageID == NcmStorageId_SdCard)) {
+                options->Add<SidebarEntryCallback>("Back up and delete update"_i18n, [this, component](){
+                    ConfirmBackupAndDelete(component);
+                }, true, "Copies this update to /config/kefir/update_backup/ on the memory card, then deletes it. The game starts in its older version."_i18n)->SetIcon(ActionIcon::Delete);
+            }
+#endif
+
             if (component.status.meta_type == NcmContentMetaType_AddOnContent) {
                 options->Add<SidebarEntryCallback>("Restore required version"_i18n, [this, component](){
                     RestoreDlcRequiredVersion(CurrentEntry().app_id, component.status.application_id);

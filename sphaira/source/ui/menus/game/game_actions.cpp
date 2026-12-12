@@ -23,6 +23,32 @@
 namespace sphaira::ui::menu::game {
 namespace {
 
+#ifdef __SWITCH2__
+void RestoreUpdateBackup(u64 app_id, u32 version, std::function<void()> on_changed) {
+    if (title::IsHostGame(app_id)) {
+        App::Push<OptionBox>("Close this game first: the Hub is running inside it."_i18n, "OK"_i18n);
+        return;
+    }
+    title::MetaEntries base, update;
+    const auto rc_base = title::GetMetaEntries(app_id, base, title::ContentFlag_Application);
+    const auto rc_update = title::GetMetaEntries(app_id, update, title::ContentFlag_Patch);
+    if (R_FAILED(rc_base) || R_FAILED(rc_update) || base.empty() || !update.empty()) {
+        App::Push<OptionBox>("The game must be installed and have no update. Delete the installed update first."_i18n, "OK"_i18n);
+        return;
+    }
+    App::Push<ProgressBox>(0, "Restoring"_i18n, "", [app_id, version](auto pbox) -> Result {
+        return title::RestoreUpdate(app_id, version, pbox);
+    }, [on_changed](Result rc){
+        if (R_SUCCEEDED(rc)) {
+            App::Notify("Done"_i18n);
+        } else if (rc != Result_TransferCancelled) {
+            App::PushErrorBox(rc, "Restore failed!"_i18n);
+        }
+        on_changed();
+    });
+}
+#endif
+
 void BrowseSd(const fs::FsPath& path) {
     constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
     App::Push<filebrowser::Menu>(MenuFlag_None, sd, path);
@@ -333,6 +359,11 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
             ShowMetaRecords(*e);
         }
     }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
+    for (const auto version : title::ListUpdateBackups(app_id)) {
+        options->Add<SidebarEntryCallback>("Restore update"_i18n + " v" + std::to_string(version), [app_id, version, on_changed](){
+            RestoreUpdateBackup(app_id, version, on_changed);
+        }, true, "Installs the update saved by \"Back up and delete update\". The backup stays on the card."_i18n);
+    }
     return;
 #endif
     ProbeModsFolder(*e);

@@ -1,4 +1,5 @@
 #include "title_info.hpp"
+#include "title_internal.hpp"
 #include "defines.hpp"
 #include "ui/types.hpp"
 #include "i18n.hpp"
@@ -26,26 +27,6 @@ namespace {
 constexpr bool IsMovableStorage(u8 storage_id) {
     return storage_id == NcmStorageId_SdCard || storage_id == NcmStorageId_BuiltInUser;
 }
-
-// a move runs on a worker thread while the menu underneath keeps issuing ncm
-// requests from its Draw() (icons, per-title sizes). the kernel serialises
-// requests per session, so sharing the global handles would park every frame
-// behind a multi-MiB transfer and freeze the ui - the move gets its own.
-struct NcmSession {
-    NcmContentStorage cs{};
-    NcmContentMetaDatabase db{};
-
-    Result Open(u8 storage_id) {
-        R_TRY(ncmOpenContentStorage(std::addressof(cs), (NcmStorageId)storage_id));
-        R_TRY(ncmOpenContentMetaDatabase(std::addressof(db), (NcmStorageId)storage_id));
-        R_SUCCEED();
-    }
-
-    ~NcmSession() {
-        ncmContentStorageClose(std::addressof(cs));
-        ncmContentMetaDatabaseClose(std::addressof(db));
-    }
-};
 
 // sets the launch-required version of a game; ns and avm must be initialised.
 Result PushLaunchVersion(u64 app_id, u32 version) {
@@ -114,6 +95,8 @@ Result ResetRequiredVersionSw2(u64 app_id, u32 installed) {
 }
 #endif
 
+} // namespace
+
 // resolves the ncm meta key of a component on its own storage, plus the ncas it
 // is made of.
 Result GetComponentContents(NcmContentMetaDatabase& db, const NsApplicationContentMetaStatus& status, NcmContentMetaKey& key, std::vector<NcmContentInfo>& infos) {
@@ -134,6 +117,8 @@ Result GetComponentContents(NcmContentMetaDatabase& db, const NsApplicationConte
     return ncm::GetContentInfos(std::addressof(db), std::addressof(key), infos);
 }
 
+namespace {
+
 auto SumContentSize(const std::vector<NcmContentInfo>& infos) -> u64 {
     u64 total{};
     for (const auto& info : infos) {
@@ -143,43 +128,6 @@ auto SumContentSize(const std::vector<NcmContentInfo>& infos) -> u64 {
     }
     return total;
 }
-
-// undoes everything a component copy placed on the target storage. armed until
-// Commit(), which is only reached once the application record points at the new
-// storage - up to that moment the source copy is still whole and still the one
-// the system launches from.
-struct MoveRollback {
-    NcmContentStorage* cs{};
-    NcmContentMetaDatabase* db{};
-    std::vector<NcmPlaceHolderId> placeholders{};
-    std::vector<NcmContentId> registered{};
-    NcmContentMetaKey meta_key{};
-    bool has_meta{};
-    bool committed{};
-
-    void Commit() {
-        committed = true;
-    }
-
-    ~MoveRollback() {
-        if (committed) {
-            return;
-        }
-
-        log_write("[MOVE] rolling back %zu placeholders, %zu ncas, meta: %u\n", placeholders.size(), registered.size(), has_meta);
-
-        if (has_meta) {
-            ncmContentMetaDatabaseRemove(db, std::addressof(meta_key));
-            ncmContentMetaDatabaseCommit(db);
-        }
-        for (const auto& id : registered) {
-            ncmContentStorageDelete(cs, std::addressof(id));
-        }
-        for (const auto& id : placeholders) {
-            ncmContentStorageDeletePlaceHolder(cs, std::addressof(id));
-        }
-    }
-};
 
 Result ReadApplicationRecords(ns::AppManager& am, u64 app_id, std::vector<ncm::ContentStorageRecord>& records) {
     // the whole list is re-pushed by the caller, so a truncated read would silently drop
@@ -199,6 +147,8 @@ Result ReadApplicationRecords(ns::AppManager& am, u64 app_id, std::vector<ncm::C
     }
     R_SUCCEED();
 }
+
+} // namespace
 
 // rewrites the application record so the moved key resolves to its new storage.
 // ns keeps its own copy of "which storage holds which meta key" and it is that
@@ -236,6 +186,8 @@ Result RepointApplicationRecord(u64 app_id, const NcmContentMetaKey& key, NcmSto
     }
     R_SUCCEED();
 }
+
+namespace {
 
 // copy -> register -> repoint the record -> only then delete the source.
 // done/total drive one continuous progress bar across every component of a title.

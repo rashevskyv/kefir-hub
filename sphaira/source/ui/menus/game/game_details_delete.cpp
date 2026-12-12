@@ -115,4 +115,35 @@ void DbiDetailsMenu::ConfirmDeleteComponents(std::vector<GameComponentRow> rows)
         });
 }
 
+#ifdef __SWITCH2__
+void DbiDetailsMenu::ConfirmBackupAndDelete(GameComponentRow row) {
+    const auto app_id = CurrentEntry().app_id;
+    if (title::IsHostGame(app_id)) {
+        App::Push<OptionBox>("Close this game first: the Hub is running inside it."_i18n, "OK"_i18n);
+        return;
+    }
+    App::Push<OptionBox>(
+        "Back up this update to the memory card, then delete it?\n\nThe older version may not read saves made after the update. Back up your saves first."_i18n,
+        "Back"_i18n, "Delete"_i18n, 0, [this, row, app_id](auto op_index){
+            if (!op_index || *op_index != 1) {
+                return;
+            }
+            // which step failed: the error title must not claim a lost backup after the delete
+            const auto step = std::make_shared<std::atomic<int>>(0);
+            App::Push<ProgressBox>(0, "Backing up"_i18n, "", [row, app_id, step](ProgressBox* pbox) -> Result {
+                R_TRY(title::BackupUpdate(row.status, pbox));
+                *step = 1;
+                R_TRY(title::DeleteComponent(row.status));
+                *step = 2;
+                return title::ResetRequiredVersion(app_id);
+            }, [this, step](Result rc){
+                if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+                    App::PushErrorBox(rc, *step == 0 ? "Backup failed!"_i18n : *step == 1 ? "Delete failed!"_i18n : "Reset required version"_i18n);
+                }
+                LoadGame();
+            });
+        });
+}
+#endif
+
 } // namespace sphaira::ui::menu::game

@@ -65,6 +65,9 @@ struct DbiDetailsMenu final : MenuBase {
     auto DeleteTargets() const -> std::vector<GameComponentRow>;
     void AddDumpSelected(Sidebar* options);
     void ConfirmDeleteComponents(std::vector<GameComponentRow> rows);
+#ifdef __SWITCH2__
+    void ConfirmBackupAndDelete(GameComponentRow row);
+#endif
     void MoveComponentRows(std::vector<GameComponentRow> rows, NcmStorageId target);
     auto CurrentCount() const -> size_t;
     auto TabHeaderItem() const -> u8;

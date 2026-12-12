@@ -4540,6 +4540,7 @@
   "Extracted: ExeFS and RomFS files. NUP: one archive.": "Extracted: ExeFS and RomFS files. NUP: one archive.",
   "Folder on the card": "Folder on the card",
   "GitHub folder link": "GitHub folder link",
+  "Link": "Link",
   "Keep a folder of a GitHub repository on the card. Paste its link, for example https://github.com/user/repo/tree/main/folder.": "Keep a folder of a GitHub repository on the card. Paste its link, for example https://github.com/user/repo/tree/main/folder.",
   "NUP": "NUP",
   "No folder syncs.": "No folder syncs.",
@@ -4661,5 +4662,13 @@
   "Modified": "Modified",
   "Accessed": "Accessed",
   "Date and time are not available.": "Date and time are not available.",
-  "Show the created, modified and last used time of the selected item.": "Show the created, modified and last used time of the selected item."
+  "Show the created, modified and last used time of the selected item.": "Show the created, modified and last used time of the selected item.",
+  "Back up and delete update": "Back up and delete update",
+  "Copies this update to /config/kefir/update_backup/ on the memory card, then deletes it. The game starts in its older version.": "Copies this update to /config/kefir/update_backup/ on the memory card, then deletes it. The game starts in its older version.",
+  "Back up this update to the memory card, then delete it?\n\nThe older version may not read saves made after the update. Back up your saves first.": "Back up this update to the memory card, then delete it?\n\nThe older version may not read saves made after the update. Back up your saves first.",
+  "Backing up": "Backing up",
+  "Restore update": "Restore update",
+  "Installs the update saved by \"Back up and delete update\". The backup stays on the card.": "Installs the update saved by \"Back up and delete update\". The backup stays on the card.",
+  "Close this game first: the Hub is running inside it.": "Close this game first: the Hub is running inside it.",
+  "The game must be installed and have no update. Delete the installed update first.": "The game must be installed and have no update. Delete the installed update first."
 }

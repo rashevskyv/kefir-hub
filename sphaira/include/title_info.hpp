@@ -128,6 +128,14 @@ Result GetMovePlan(u64 app_id, NcmStorageId target_storage, MovePlan& out);
 Result MoveComponents(const std::vector<NsApplicationContentMetaStatus>& statuses, NcmStorageId target_storage, ui::ProgressBox* pbox = nullptr);
 // removes one installed component (an update, a DLC) with its files. The save data stays.
 Result DeleteComponent(const NsApplicationContentMetaStatus& status);
+// copies an installed update to /config/kefir/update_backup/ (title_backup.cpp).
+Result BackupUpdate(const NsApplicationContentMetaStatus& status, ui::ProgressBox* pbox);
+// installs a backed up update again; the caller checks that no update is installed.
+Result RestoreUpdate(u64 app_id, u32 version, ui::ProgressBox* pbox);
+// true when this process runs inside that game (kaiHEN): its content must not change under it.
+bool IsHostGame(u64 app_id);
+// versions of this game's complete update backups, oldest first.
+std::vector<u32> ListUpdateBackups(u64 app_id);
 Result MoveApplication(u64 app_id, NcmStorageId target_storage, ui::ProgressBox* pbox = nullptr);
 
 // at start-up: a game whose launch-required version (avm) is above its newest installed base or update asks
