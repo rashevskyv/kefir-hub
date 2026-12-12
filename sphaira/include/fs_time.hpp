@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 
 namespace sphaira::fstime {
@@ -23,6 +24,14 @@ inline void FormatLocal(std::uint64_t local, char* out, std::size_t size, bool w
         std::snprintf(out, size, "%02d/%02d/%04d %02d:%02d:%02d", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900, tm.tm_hour, tm.tm_min, tm.tm_sec);
     } else {
         std::snprintf(out, size, "%02d/%02d/%04d %02d:%02d", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900, tm.tm_hour, tm.tm_min);
+    }
+}
+
+// Last access: FAT keeps only the date, so a value at midnight shows the date alone.
+inline void FormatAccessed(std::uint64_t local, char* out, std::size_t size) {
+    FormatLocal(local, out, size, true);
+    if (local % 86400 == 0 && std::strlen(out) > 10) {
+        out[10] = '\0';
     }
 }
 

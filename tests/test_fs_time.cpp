@@ -18,6 +18,12 @@ int main() {
     FormatLocal(static_cast<std::uint64_t>(local), buf, sizeof(buf), true);
     assert(!std::strcmp(buf, "12/12/2026 10:05:09"));
 
+    // access time: midnight (FAT) shows the date only, any other time shows the full time
+    FormatAccessed(static_cast<std::uint64_t>(local - local % 86400), buf, sizeof(buf));
+    assert(!std::strcmp(buf, "12/12/2026"));
+    FormatAccessed(static_cast<std::uint64_t>(local), buf, sizeof(buf));
+    assert(!std::strcmp(buf, "12/12/2026 10:05:09"));
+
     // Kyiv winter: local 10:05:09 is 08:05:09 UTC (offset +2 h)
     const std::int64_t utc_candidates[] = {local - 2 * 3600};
     const auto utc = LocalToUtc(local, utc_candidates, 1);

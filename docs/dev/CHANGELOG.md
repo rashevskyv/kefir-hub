@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.611 — Properties: last access without a false 00:00:00; fan state in the log
+- Files → Properties: FAT keeps only the date of the last access, so the line shows the date alone. Opening the fan curve screen logs once who drives the fan (`[FAN] at open`: tc control, skin, SoC, PCB, fan level), to find the spin-up to ~50% after a long sleep (OLED, HOS 23.0.1; cause open).
+- host tests: quick pass; nro: not built; switch: FTP and file row times of v0.14.608 verified; pending: last access line, `[FAN] at open` after a long sleep.
+
 ## v0.14.610 — the browser check no longer needs a hosts line
 - Confirmed on a console: Kefir's nim patch (`nim_browser_check`, firmware 17.0.0–23.6.0) makes the system browser open. The Hub no longer writes the `bvc-hac-lp1.cdn.nintendo.net` line (v0.14.588 machinery removed); at every start it deletes the old line (dead Nextendo server or GitHub Pages) from the hosts files and leaves other lines as they are. Firmware 12–16 has no browser check; firmware above 23.6.0 needs a new patch (Kefirosphere `NimPatch` step) until the `nim_mitm` patch 0042 is tested.
 - host tests: quick pass; nro: not built; switch: pending (a console that had the GitHub line: it is gone after the start, the browser still opens).

@@ -57,6 +57,21 @@ FanCurveSensorReader::FanCurveSensorReader() {
         log_write("[FAN] fan controller open: 0x%X\n", rc);
         m_fan_controller_open = R_SUCCEEDED(rc);
         if (m_fan_controller_open) {
+            // state when the screen opens: before tc is disabled and before any fan level is set.
+            bool tc_on{};
+            s32 skin{-1}, soc{-1}, pcb{-1};
+            float level{};
+            const int tc_control = R_SUCCEEDED(tcIsFanControlEnabled(&tc_on)) ? tc_on : -1;
+            if (R_FAILED(tcGetSkinTemperatureMilliC(&skin))) skin = -1;
+            float c{};
+            if (m_ts_session_open && R_SUCCEEDED(tsSessionGetTemperature(&m_ts_session, &c))) soc = static_cast<s32>(c * 1000.0f);
+            TsSession pcb_session{};
+            if (m_ts_available && R_SUCCEEDED(tsOpenSession(&pcb_session, TsDeviceCode_LocationInternal))) {
+                if (R_SUCCEEDED(tsSessionGetTemperature(&pcb_session, &c))) pcb = static_cast<s32>(c * 1000.0f);
+                tsSessionClose(&pcb_session);
+            }
+            const bool fan_ok = R_SUCCEEDED(fanControllerGetRotationSpeedLevel(&m_fan_controller, &level));
+            log_write("[FAN] at open: tc_control=%d skin=%d soc=%d pcb=%d fan=%d%%\n", tc_control, skin, soc, pcb, fan_ok ? static_cast<int>(level * 100.0f + 0.5f) : -1);
             tcDisableFanControl();
         }
     }

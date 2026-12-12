@@ -30,7 +30,8 @@ void FsView::AddPropertiesOption(Sidebar* options) {
             };
             line("Created"_i18n.c_str(), ts.created);
             line("Modified"_i18n.c_str(), ts.modified);
-            line("Accessed"_i18n.c_str(), ts.accessed);
+            fstime::FormatAccessed(ts.accessed, when, sizeof(when)); // FAT keeps only the date
+            text += std::string("Accessed"_i18n.c_str()) + ": " + when + "\n";
         } else {
             text += "Date and time are not available."_i18n;
         }
