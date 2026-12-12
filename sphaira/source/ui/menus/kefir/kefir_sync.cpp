@@ -250,9 +250,9 @@ void SyncStore(Entry entry, const std::string& dir, const std::function<void()>&
 }
 
 // browse the card (that also has "Create folder with Title ID"), or type the path here or on a phone / PC
-void SyncAskFolder(const Entry& entry, const std::function<void()>& done) {
+void SyncAskFolder(const Entry& entry, const std::function<void(const std::string&)>& picked) {
     App::Push<OptionBox>("Folder on the card"_i18n, "Back"_i18n, "Type the path"_i18n, "Browse"_i18n, 2,
-        [entry, done](auto op) {
+        [entry, picked](auto op) {
             if (!op || *op == 0) {
                 return;
             }
@@ -261,14 +261,12 @@ void SyncAskFolder(const Entry& entry, const std::function<void()>& done) {
                 opts.title = opts.guide = "Folder on the card"_i18n;
                 opts.default_text = entry.local_dir;
                 opts.max_length = 200;
-                remote_input::PromptTextInput(opts, [entry, done](const std::string& dir) {
-                    SyncStore(entry, dir, done);
-                });
+                remote_input::PromptTextInput(opts, picked);
                 return;
             }
             auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
-            browser->SetFolderPicker([entry, done](const fs::FsPath& folder) {
-                SyncStore(entry, folder.toString(), done);
+            browser->SetFolderPicker([picked](const fs::FsPath& folder) {
+                picked(folder.toString());
             }, "Select folder"_i18n, "Keep the GitHub folder in this folder?"_i18n);
             App::Push(std::move(browser));
         });
@@ -287,7 +285,9 @@ void SyncAdd(const std::function<void()>& done) {
             App::Notify("This is not a link to a GitHub folder."_i18n);
             return;
         }
-        SyncAskFolder(*entry, done);
+        SyncAskFolder(*entry, [entry = *entry, done](const std::string& dir) {
+            SyncStore(entry, dir, done);
+        });
     });
 }
 
@@ -300,7 +300,76 @@ auto Find(std::vector<Entry>& list, const Entry& entry) {
     });
 }
 
+// saves `next` in the place of `old`
+void SyncReplace(const Entry& old, const Entry& next, const std::function<void()>& done) {
+    auto list = SyncLoad();
+    const auto it = Find(list, old);
+    if (it == list.end()) {
+        return;
+    }
+    auto others = list;
+    others.erase(others.begin() + (it - list.begin()));
+    if (!folder_sync::AddNew(others, next)) {
+        App::Notify("Already in the list."_i18n);
+        return;
+    }
+    std::string commit;
+    const auto files = ReadManifest(old, commit);
+    fs::FsNativeSd().DeleteFile(StatePath(old));
+    // same card folder: keep what was written, without the commit, so the row offers the update.
+    // Another folder: the old files stay where they are, and the new folder gets everything.
+    if (old.local_dir == next.local_dir && !files.empty()) {
+        WriteText(StatePath(next), folder_sync::ManifestToJson("", files));
+    }
+    *it = next;
+    Save(list);
+    done();
+}
+
+void SyncEditLink(const Entry& entry, const std::function<void()>& done) {
+    remote_input::Options opts;
+    opts.title = opts.guide = "GitHub folder link"_i18n;
+    opts.default_text = folder_sync::EntryLink(entry);
+    opts.max_length = 300;
+    remote_input::PromptTextInput(opts, [entry, done](const std::string& link) {
+        const auto parsed = folder_sync::ParseLink(link);
+        if (!parsed) {
+            App::Notify("This is not a link to a GitHub folder."_i18n);
+            return;
+        }
+        auto next = entry;
+        next.repo = parsed->repo;
+        next.branch = parsed->branch;
+        next.remote_dir = parsed->remote_dir;
+        if (folder_sync::EntryLink(next) != folder_sync::EntryLink(entry)) {
+            SyncReplace(entry, next, done);
+        }
+    });
+}
+
 } // namespace
+
+void SyncEdit(const folder_sync::Entry& entry, const std::function<void()>& done) {
+    App::Push<OptionBox>(entry.name + "\n\n" + folder_sync::EntryLink(entry) + "\n" + entry.local_dir,
+        "Back"_i18n, "Link"_i18n, "Folder"_i18n, 1, [entry, done](auto op) {
+            if (!op || *op == 0) {
+                return;
+            }
+            if (*op == 1) {
+                SyncEditLink(entry, done);
+                return;
+            }
+            SyncAskFolder(entry, [entry, done](const std::string& dir) {
+                auto next = entry;
+                next.local_dir = folder_sync::CleanLocalDir(dir);
+                if (next.local_dir.empty()) {
+                    App::Notify("This is not a folder on the card, or it belongs to the console (Nintendo, emuMMC, bootloader)."_i18n);
+                } else if (next.local_dir != entry.local_dir) {
+                    SyncReplace(entry, next, done);
+                }
+            });
+        });
+}
 
 void SyncRename(const folder_sync::Entry& entry, const std::function<void()>& done) {
     remote_input::Options opts;

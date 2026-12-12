@@ -159,6 +159,18 @@ inline auto ParseLink(std::string_view link) -> std::optional<Entry> {
     return e;
 }
 
+// the link ParseLink reads back as this entry's repo, branch and remote folder
+inline auto EntryLink(const Entry& e) -> std::string {
+    auto link = "https://github.com/" + e.repo;
+    if (!e.remote_dir.empty() || e.branch != "main") {
+        link += "/tree/" + e.branch;
+        if (!e.remote_dir.empty()) {
+            link += "/" + e.remote_dir;
+        }
+    }
+    return link;
+}
+
 // a path segment for a URL: the bytes outside A-Za-z0-9-._~ become %XX ('/' stays)
 inline auto UrlEncodePath(std::string_view path) -> std::string {
     static constexpr char hex[] = "0123456789ABCDEF";

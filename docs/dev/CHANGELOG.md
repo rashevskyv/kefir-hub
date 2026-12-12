@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.615 — Updater: Edit a folder sync
+- Apps tab → **+** on a folder sync → Edit: change the GitHub link (same card folder: the row offers the update) or the card folder (the new folder gets all files, the old ones stay).
+- host tests: quick pass; nro: compiled in the parallel session's builds of the same tree, not released; switch: pending (edit the link, then the folder, then Update).
+
 ## v0.14.614 — Switch 2: back up an update and delete it; restore it later
 - Game Details → Content → update → "Back up and delete update" copies the NCAs and the meta record to `/config/kefir/update_backup/<id>/v<version>/`, deletes the update and resets the required version. Game options → "Restore update v…" installs it again (only with no update installed). Refused for the game the Hub runs inside. NCA hashes are not checked, sizes are (as VersionForge `content.c`).
 - host tests: quick pass, i18n contract fails on keys not yet translated into the other 24 languages; nro: built (Switch 1 and 2), not released; switch: pending (Switch 2: back up a small update → `info.bin` in the folder, older version starts; Restore update → game updated; cancel during backup → update stays, no folder).

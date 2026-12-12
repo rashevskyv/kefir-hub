@@ -207,7 +207,7 @@
 - **X** ([[Refresh]]) checks again
 - посилання (синхронізація папки, форк) спершу питають [[Manual (Keyboard)]] чи [[From Phone / PC]] (QR-код / вебсторінка); папка на картці — [[Browse]] (вибір папки, там є [[Create folder with Title ID]]) чи [[Type the path]]
 - останнє питання синхронізації — [[Name shown in the Updater]] (пропонується назва репозиторію)
-- вкладка [[Apps]]: верхній рядок [[Add folder sync]] додає папку (A). **+** — меню лише вибраного рядка: [[Update]]; у синхронізації папки також [[Rename]] і [[Delete]] (питає; файли лишаються на картці)
+- вкладка [[Apps]]: верхній рядок [[Add folder sync]] додає папку (A). **+** — меню лише вибраного рядка: [[Update]]; у синхронізації папки також [[Rename]], [[Edit]] (посилання GitHub або папка на картці; нова папка отримує всі файли, старі лишаються) і [[Delete]] (питає; файли лишаються на картці)
 - folder sync: the Hub asks [[GitHub folder link]] (for example https://github.com/user/repo/tree/main/folder, the repo alone also works) and then [[Folder on the card]] (default /switch/<folder name>)
 - the folder is a row of the tab: [[Installed:]] and [[Newest:]] are the short ids of its last commit, [[UPDATE]] when the folder changed; **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay
 - the list is /config/kefir/folder_sync.json, a JSON array of name, repo, branch, remote_dir, local_dir; it can be edited on a PC

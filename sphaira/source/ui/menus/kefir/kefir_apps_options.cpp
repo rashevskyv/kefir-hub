@@ -29,6 +29,10 @@ void AppsTab::DisplayOptions() {
         App::PopToMenu();
         SyncRename(entry, [this]() { Refresh(); });
     })->SetIcon(ActionIcon::Edit);
+    options->Add<SidebarEntryCallback>("Edit"_i18n, [this, entry = *row.sync](){
+        App::PopToMenu();
+        SyncEdit(entry, [this]() { Refresh(); });
+    })->SetIcon(ActionIcon::Edit);
     options->Add<SidebarEntryCallback>("Delete"_i18n, [this, entry = *row.sync](){
         App::PopToMenu();
         SyncRemove(entry, [this]() { Refresh(); });

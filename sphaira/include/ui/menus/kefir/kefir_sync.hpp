@@ -25,6 +25,7 @@ auto SyncRun(ProgressBox* pbox, const folder_sync::Entry& e, const std::string& 
 
 void SyncAdd(const std::function<void()>& done);    // asks for a link and a folder, saves, calls done
 void SyncRename(const folder_sync::Entry& entry, const std::function<void()>& done); // asks the new name
+void SyncEdit(const folder_sync::Entry& entry, const std::function<void()>& done);   // asks: the link or the card folder
 void SyncRemove(const folder_sync::Entry& entry, const std::function<void()>& done); // asks to confirm; the files stay
 
 } // namespace sphaira::ui::menu::kefir
