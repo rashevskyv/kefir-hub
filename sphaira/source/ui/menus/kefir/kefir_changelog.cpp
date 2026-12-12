@@ -9,6 +9,7 @@
 #include "auto_update.hpp"
 #include "i18n.hpp"
 #include "safe_swap.hpp"
+#include "sd_bundle_rules.hpp"
 #include "download.hpp"
 #include "threaded_file_transfer.hpp"
 #include "ui/list.hpp"
@@ -167,6 +168,11 @@ auto CopyListedFiles(ProgressBox* pbox, fs::FsNativeSd& fs, const char* list_pat
         fs::FsPath dst{entry.substr(sep + 1)};
         if (!fs.FileExists(src) && src.s[0] == '/') {
             src = std::string{KEFIR_PATH} + src.s;
+        }
+        // the list may come from an archive: only Kefir's own folders are written
+        if (!sd_bundle::IsCopyListTarget(dst.s) || !sd_bundle::IsCopyListSource(src.s)) {
+            log_write("[KEFIR] copy list: refused %s\n", entry.c_str());
+            continue;
         }
         R_TRY(CopyIfExists(pbox, fs, src, dst));
     }

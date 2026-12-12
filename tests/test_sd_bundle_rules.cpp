@@ -65,6 +65,23 @@ int main() {
     assert(!IsPlainWritable("Mod-1.0/atmosphere/contents/a")); // a wrapper folder is not stripped
     assert(!IsPlainWritable("../switch/a"));
 
+    assert(IsCopyListTarget("/bootloader/hekate_ipl.ini"));
+    assert(IsCopyListTarget("/atmosphere/exefs_patches/x/a.ips"));
+    assert(IsCopyListTarget("/Switch/app.nro"));            // FAT: any letter case
+    assert(IsCopyListTarget("/config/kefir/a.ini"));
+    assert(IsCopyListTarget("/payload.bin"));
+    assert(!IsCopyListTarget("/Nintendo/Contents/a"));
+    assert(!IsCopyListTarget("/emuMMC/RAW1/a"));
+    assert(!IsCopyListTarget("/switch/../Nintendo/a"));
+    assert(!IsCopyListTarget("/switch\\..\\Nintendo\\a"));
+    assert(!IsCopyListTarget("switch/a"));                  // not absolute
+    assert(!IsCopyListTarget("/switch/"));                  // a folder, not a file
+    assert(!IsCopyListTarget("/switch"));                   // the folder name alone
+    assert(!IsCopyListTarget("/boot.dat"));
+    assert(!IsCopyListTarget("/switchx/a"));
+    assert(IsCopyListSource("/kefir/a/b.bin") && IsCopyListSource("kefir/a"));
+    assert(!IsCopyListSource("/kefir/../x") && !IsCopyListSource("../x"));
+
     assert(IsSaveData("switch/simpsons/save/slot1.bin"));
     assert(IsSaveData("switch/dkc1/Saves/a"));
     assert(!IsSaveData("switch/port/save"));                 // a file named "save" is data

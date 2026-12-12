@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.598 — copy_files.txt stays inside Kefir folders
+- CopyListedFiles writes only under /bootloader, /atmosphere, /switch, /config, /kefir and /payload.bin; lines with .. or other targets are refused and logged.
+- host tests: `--quick` pass · kefir_changelog.cpp syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.597 — third review round
 - The Kefir update error path returns a real error code; a failed discard of the old /kefir is retried at once so the next start does not restore it.
 - test_safe_swap: stale .khub_old + missing dest + a good swap.

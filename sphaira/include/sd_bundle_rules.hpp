@@ -134,6 +134,30 @@ inline auto IsPlainWritable(std::string_view sd_path) -> bool {
     return under("switch") || under("atmosphere/contents") || under("atmosphere/exefs_patches");
 }
 
+// copy_files.txt of a Kefir package ("src|dst" lines): the files it may write. A list comes from an
+// archive, so a line can not reach outside the folders Kefir manages (FAT: any letter case).
+inline auto IsCopyListTarget(std::string_view sd_path) -> bool {
+    if (!sd_path.starts_with('/')) {
+        return false;
+    }
+    const auto clean = CleanEntry(sd_path.substr(1));
+    if (!clean || clean->ends_with('/')) {
+        return false;
+    }
+    const auto slash = clean->find('/');
+    const auto first = std::string_view{*clean}.substr(0, slash);
+    if (slash == clean->npos) {
+        return path::EqualsIC(first, "payload.bin");
+    }
+    return std::ranges::any_of(std::initializer_list<std::string_view>{"bootloader", "atmosphere", "switch", "config", "kefir"},
+        [first](std::string_view root) { return path::EqualsIC(first, root); });
+}
+
+// the source is only read, but it must stay a clean path (no "..").
+inline auto IsCopyListSource(std::string_view sd_path) -> bool {
+    return CleanEntry(sd_path.starts_with('/') ? sd_path.substr(1) : sd_path).has_value();
+}
+
 // a port's own save: kept when the console already has it (a reinstall must not reset progress).
 inline auto IsSaveData(std::string_view sd_path) -> bool {
     size_t start = 0;
