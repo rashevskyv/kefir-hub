@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.601 — mod with the same name: Update or Replace
+- Installing a mod under a name that exists asks: Update (the new files are written into the mod folders it already has, nothing is deleted, on/off stays, merged files are invalidated first) or Replace (the old mod goes, as before). A game loader folder on Switch 2 keeps Replace only.
+- host tests: `--quick` pass · mod_install.cpp syntax-checked with the Switch compiler · nro: not built · switch: pending
+
 ## v0.14.600 — restore the required version of a DLC
 - Game card, Content tab, DLC menu: "Restore required version" puts back the game version the DLC asked for before the reset lowered it (value from /config/kefir/dlc_required.txt; the line is removed after the restore).
 - host tests: `--quick` pass (dlc_required_log extended) · changed sources syntax-checked with the Switch compiler · nro: not built · switch: pending

@@ -436,6 +436,7 @@
   "Options": "Options",
   "Split": "Split",
   "OK": "OK",
+  "A mod with this name is already installed.\n\nUpdate: the new files are written over the old ones, nothing is deleted.\nReplace: the old mod is deleted first.": "A mod with this name is already installed.\n\nUpdate: the new files are written over the old ones, nothing is deleted.\nReplace: the old mod is deleted first.",
   "Restore required version": "Restore required version",
   "Puts back the game version this DLC asked for before the Hub lowered it.": "Puts back the game version this DLC asked for before the Hub lowered it.",
   "The Hub did not lower this DLC. Nothing to restore.": "The Hub did not lower this DLC. Nothing to restore.",

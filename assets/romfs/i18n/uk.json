@@ -1710,6 +1710,7 @@
   "Include saves from all user accounts.": "Включати збереження всіх облікових записів.",
   "Include saves from this user account.": "Включати збереження цього облікового запису.",
   "Done": "Виконано",
+  "A mod with this name is already installed.\n\nUpdate: the new files are written over the old ones, nothing is deleted.\nReplace: the old mod is deleted first.": "Мод з такою назвою вже встановлено.\n\nОновити: нові файли записуються поверх старих, нічого не видаляється.\nЗамінити: спершу видаляється старий мод.",
   "Restore required version": "Відновити необхідну версію",
   "Puts back the game version this DLC asked for before the Hub lowered it.": "Повертає версію гри, яку DLC вимагав до того, як Hub її знизив.",
   "The Hub did not lower this DLC. Nothing to restore.": "Hub не знижував вимогу цього DLC. Нічого відновлювати.",

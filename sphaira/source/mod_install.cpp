@@ -5,6 +5,7 @@
 
 #include "mod_install_plan.hpp"
 #include "mod_store.hpp"
+#include "mod_merge_store.hpp"
 #include "mod_loader_store.hpp"
 #ifdef __SWITCH2__
 #include "ui/menus/nup_games.hpp"
@@ -41,7 +42,8 @@ struct Job {
     u64 game{};
     std::string name;
     bool replace{};
-    bool keep_off{}; // the mod being replaced was off: so is its replacement
+    bool update{};   // same name: the files go into the folders the mod already has; nothing is deleted
+    bool keep_off{}; // the mod being replaced or updated was off: so is the result
     bool left_off{}; // installed, but it could not be switched on
 
     size_t files{}, cheats{}, skipped{};
@@ -182,6 +184,11 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     };
     const std::string patch_staging = PatchFolderPath(job.game, STAGING).s;
 
+    // an update writes into the mod's own folders (on or off as it is now); a new mod or a replacement
+    // is written next to them and renamed in.
+    const auto own = FolderName(job.name, !job.keep_off);
+    const auto patch_home = job.update ? PatchFolderPath(job.game, job.name).s : patch_staging;
+
     std::set<u64> titles;
     for (const auto& w : writes) {
         if (w.kind == Kind::Payload) {
@@ -198,6 +205,10 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
         R_UNLESS(!IsLocked(tid), FsError_TargetLocked); // before anything is touched there
     }
     clean(); // what an interrupted install left behind
+    if (job.update) {
+        // the merged files of this game are made for the old files of the mod
+        R_TRY(mods::merge::Invalidate(fs, title::GetContentsPath(job.game)));
+    }
 
     std::map<std::string, std::string> places; // source entry -> where it goes
     std::set<std::string> taken;
@@ -212,9 +223,11 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
 #endif
         std::string dest;
         if (w.kind == Kind::Payload) {
-            dest = contents(w.tid, STAGING) + "/" + w.dest;
+            dest = contents(w.tid, job.update ? own : std::string{STAGING}) + "/" + w.dest;
         } else if (w.kind == Kind::Patch) {
-            dest = patch_staging + "/" + w.dest;
+            // a patch of a mod that is on is "<buildid>.ips", of one that is off "<buildid>.ips.off"
+            const bool on_now = job.update && !job.keep_off && w.dest.ends_with(".off");
+            dest = patch_home + "/" + (on_now ? w.dest.substr(0, w.dest.size() - 4) : w.dest);
         } else {
             dest = contents(job.game, "cheats/" + w.dest);
             if (fs.FileExists(dest)) { // the user's own cheats are not replaced
@@ -239,6 +252,10 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     if (const auto rc = CopyFiles(pbox, fs, job, places); R_FAILED(rc)) {
         clean();
         return rc;
+    }
+    if (job.update) {
+        job.left_off = job.keep_off;
+        R_SUCCEED(); // the files are in place and the mod is as on or off as it was
     }
 
     if (job.replace) {
@@ -328,8 +345,24 @@ void AskName(JobPtr job) {
     }
     job->name = SafeName(out);
     if (const auto off = Existing(*job)) {
-        job->replace = true;
         job->keep_off = *off;
+        bool can_update = true;
+#ifdef __SWITCH2__
+        can_update = !job->loader; // a game loader's folder is written whole
+#endif
+        if (can_update) {
+            // Update: the new files go over the old ones, nothing is deleted. Replace: the old mod goes.
+            App::Push<ui::OptionBox>("A mod with this name is already installed.\n\nUpdate: the new files are written over the old ones, nothing is deleted.\nReplace: the old mod is deleted first."_i18n,
+                "Back"_i18n, "Update"_i18n, "Replace"_i18n, 1, [job](auto op) {
+                    if (op && (*op == 1 || *op == 2)) {
+                        job->update = *op == 1;
+                        job->replace = *op == 2;
+                        Install(job);
+                    }
+                });
+            return;
+        }
+        job->replace = true;
         App::Push<ui::OptionBox>("A mod with this name is already installed. Replace it?"_i18n,
             "Back"_i18n, "Replace"_i18n, 0, [job](auto op) {
                 if (op && *op) {

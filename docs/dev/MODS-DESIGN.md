@@ -362,7 +362,7 @@ Hub не може їх відрізнити. Наступне вимкнення
 | `MSG_BLOCKED` | `This mod and the game folder hold the same part. Remove one of them in the mods folder.` |
 | `MSG_OTHER_TID` | `This mod is made for another title ID. Choose the game to install it for.` |
 | `MSG_NOT_A_MOD` | `No mod files found here.` |
-| `MSG_REPLACE_MOD` | `A mod with this name is already installed. Replace it?` + кнопка `Replace` |
+| `MSG_REPLACE_MOD` | `A mod with this name is already installed.` + кнопки `Update` (нові файли поверх старих, нічого не видаляється; мод лишається ввімкненим чи вимкненим, `merge::Invalidate` перед записом) і `Replace` (старий мод видаляється). У теці лодера Switch 2 лише `Replace` |
 | `MSG_INSTALLED` | `Mod installed` та `files`, `cheats added`, `skipped` |
 | `MSG_APPLIES_NEXT_START` | `Applies at the next start of the game` |
 | `MSG_CLOSE_GAME` | `A file is in use. Close the game, then finish the action.` |
@@ -459,7 +459,7 @@ Hub не може їх відрізнити. Наступне вимкнення
 
 ## 13. Чек-лист рев'ю (Opus)
 
-1. Перемикання виконує лише `rename` і `mkdir`. Видалення є лише в `Delete`, у заміні мода і в чищенні `new_tmp`.
+1. Перемикання виконує лише `rename` і `mkdir`. Видалення є лише в `Delete`, у заміні мода (`Replace`) і в чищенні `new_tmp`. `Update` нічого не видаляє.
 2. Жоден `rename` не має цілі, яка існує. Тест це доводить.
 3. Після збою на будь-якому кроці стан є `Fix`, і обидва завершення працюють. Тест це доводить.
 4. Код не може зачепити `cheats/`, `config.ini`, `romfs_metadata.bin`, теки патчів без префікса `<TID> `.
