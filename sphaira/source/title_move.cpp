@@ -485,9 +485,16 @@ Result RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id, std::optional<u32>& res
     if (!restored) {
         R_SUCCEED(); // the Hub never lowered this one
     }
+    bool seen{}; // the walk reached this DLC and could read its meta
     R_TRY(EditDlcRequiredVersion(app_id, [&](u64 id, u32 required) -> u32 {
-        return id == dlc_id ? *restored : required;
+        if (id != dlc_id) {
+            return required;
+        }
+        seen = true;
+        return std::max(required, *restored); // never lower a demand that is higher already
     }));
+    // a DLC that is gone, on a gamecard or with a short meta keeps its line: the value is not lost
+    R_UNLESS(seen, MAKERESULT(Module_Libnx, LibnxError_NotFound));
     dlc_required::Forget(dlc_required::LOG_PATH, dlc_id);
     R_SUCCEED();
 }

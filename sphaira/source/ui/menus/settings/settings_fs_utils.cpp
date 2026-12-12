@@ -39,16 +39,29 @@ auto ReadLines(const std::string& path) -> std::vector<std::string> {
 auto WriteLines(const std::string& path, const std::vector<std::string>& lines) -> Result {
     R_TRY(EnsureParentDirectory(path));
 
-    std::ofstream file{path, std::ios::binary | std::ios::trunc};
-    if (!file) {
-        R_THROW(Result_FsUnknownStdioError);
-    }
-
-    for (const auto& line : lines) {
-        file << line << '\n';
+    // written next to the target and swapped in: a cut leaves the old file whole (system_settings.ini
+    // is read by Atmosphere at boot; a half file loses every setting after the cut)
+    const auto next = path + safe_swap::NEW_SUFFIX;
+    {
+        std::ofstream file{next, std::ios::binary | std::ios::trunc};
         if (!file) {
             R_THROW(Result_FsUnknownStdioError);
         }
+
+        for (const auto& line : lines) {
+            file << line << '\n';
+        }
+        file.close();
+        if (!file) {
+            DeletePath(next);
+            R_THROW(Result_FsUnknownStdioError);
+        }
+    }
+
+    if (!safe_swap::Swap(path, next, [](const std::string& p) { DeletePath(p); })) {
+        const auto rc = fsdevGetLastResult();
+        DeletePath(next);
+        R_THROW(R_SUCCEEDED(rc) ? Result_FsUnknownStdioError : rc);
     }
 
     R_SUCCEED();
@@ -291,6 +304,7 @@ void SweepInterruptedFiles() {
     n += safe_swap::Sweep("/bootloader", 3, discard);
     n += safe_swap::Sweep("/switch", 2, discard);
     n += safe_swap::Sweep("/config", 3, discard);
+    n += safe_swap::Sweep("/atmosphere/config", 1, discard); // system_settings.ini, written by WriteLines
 
     // the Kefir update unpacks to /kefir.new and swaps; a cut leaves the folder and the zip behind
     for (const char* leftover : {"/kefir.new", "/config/kefir-updater/atmo.zip"}) {

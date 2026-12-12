@@ -439,6 +439,7 @@
   "Update: new files over the old ones, nothing is deleted": "Update: new files over the old ones, nothing is deleted",
   "Replace: delete the old mod, then install": "Replace: delete the old mod, then install",
   "Rename: install under another name": "Rename: install under another name",
+  "The mod was turned off: it may be half updated.": "The mod was turned off: it may be half updated.",
   "Restore required version": "Restore required version",
   "Puts back the game version this DLC asked for before the Hub lowered it.": "Puts back the game version this DLC asked for before the Hub lowered it.",
   "The Hub did not lower this DLC. Nothing to restore.": "The Hub did not lower this DLC. Nothing to restore.",

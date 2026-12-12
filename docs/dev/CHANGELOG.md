@@ -2,6 +2,18 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.603 — small fixes from the audit (group 7) and the review of v0.14.598–602
+- settings: `system_settings.ini` and the other ini files that the Hub rewrites are written next to the file and swapped in (a cut leaves the old file whole); `/atmosphere/config` is swept at start.
+- battery: the charge-cut watchdog thread is stopped and closed at exit; the drain page waits only for burn threads that really started.
+- App Store: a manifest line with a path that does not fit the buffer is skipped (was cut).
+- kaiHEN (Switch 2): the zip is listed first; nothing is written when it has no `HEN_PATH`.
+- mods: Update first turns the mod off (renames only), writes into its `disabled_` folders and turns it on again; a failed update leaves it off and says so. Rename proposes a free name (`UniqueName`).
+- DLC required version: Restore keeps the stored value when the DLC was not reached; a higher value replaces a lower one; the log is read as digits only and its folders are made without `std::filesystem`.
+- saves: the relink of the `/.khub_long` pieces is armed before the first write, so a cut unzip puts them back too.
+- copy list: a backslash in a path is refused as written.
+- docs: ARCHITECTURE.md (20 menus, the thread gap closed), plan.md header.
+- host tests: `--quick` pass · changed Switch 1 sources syntax-checked · kaihen_update.cpp (Switch 2) not compiled · nro: not built · switch: pending
+
 ## v0.14.602 — a mod with the same name: Update, Replace or Rename
 - The question is a list: Update, Replace, Rename, Back. Rename asks for another name (suggested: the name and " 2") and asks again if that one exists too.
 - host tests: `--quick` pass · mod_install.cpp syntax-checked with the Switch compiler · nro: not built · switch: pending

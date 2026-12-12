@@ -199,6 +199,31 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         return FsError_InvalidSize;
     }
 
+    // The unzip commits as it goes and keeps the tree in short pieces (/.khub_long). Whatever fails once the
+    // save is touched (armed), they go back: a save that stays in pieces is unreadable for the game. The guard
+    // runs after the writing mount below is closed. If even that fails, the user is told.
+    bool armed{};
+    bool relinked{};
+    const auto relink = [&]() -> Result {
+        fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
+        R_TRY(save_fs.GetFsOpenResult());
+        bool changed{};
+        R_TRY(RelinkLongPaths(&save_fs, &changed));
+        if (changed) {
+            R_TRY(save_fs.Commit());
+        }
+        relinked = true;
+        R_SUCCEED();
+    };
+    ON_SCOPE_EXIT(
+        if (armed && !relinked && R_FAILED(relink())) {
+            log_write("[SAVE] restore: long paths were not moved back\n");
+            evman::push(evman::FunctionalEventData{[]() {
+                App::Notify("The save was restored in pieces and could not be put together. Restore it again."_i18n);
+            }}, false);
+        }
+    );
+
     // Lexical RW scope: open the save file system for writing
     {
         fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
@@ -455,6 +480,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         if (out_mutation_started) {
             *out_mutation_started = true;
         }
+        armed = true;
 
         // ponytail: held mount and byte comparison verify correspondence at check time, but do not provide snapshot isolation against concurrent external mutation; true atomic save transactions require filesystem-level snapshot support.
         if (!was_newly_created) {
@@ -474,29 +500,6 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         R_TRY(save_fs.Commit());
         log_write("finished save restore commit\n");
     } // End lexical RW scope: save_fs is destroyed here!
-
-    // The commit above kept the tree in short pieces (/.khub_long). Whatever fails from here on, they
-    // go back: a save that stays in pieces is unreadable for the game. If even that fails, the user is told.
-    bool relinked{};
-    const auto relink = [&]() -> Result {
-        fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
-        R_TRY(save_fs.GetFsOpenResult());
-        bool changed{};
-        R_TRY(RelinkLongPaths(&save_fs, &changed));
-        if (changed) {
-            R_TRY(save_fs.Commit());
-        }
-        relinked = true;
-        R_SUCCEED();
-    };
-    ON_SCOPE_EXIT(
-        if (!relinked && R_FAILED(relink())) {
-            log_write("[SAVE] restore: long paths were not moved back\n");
-            evman::push(evman::FunctionalEventData{[]() {
-                App::Notify("The save was restored in pieces and could not be put together. Restore it again."_i18n);
-            }}, false);
-        }
-    );
 
     // Reread live extra data to verify save identity after restore
     if (target_entry.save_data_id != 0) {

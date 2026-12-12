@@ -162,7 +162,11 @@ DrainMenu::DrainMenu(int cycle, std::optional<CalibRun> calib)
         if (R_SUCCEEDED(create_rc)) {
             const Result start_rc = threadStart(&m_threads[i]);
             log_write("[Battery] burn thread %d created, start rc 0x%X\n", i, start_rc);
-            m_started[i] = true;
+            if (R_SUCCEEDED(start_rc)) {
+                m_started[i] = true; // only a started thread is waited for at the exit
+            } else {
+                threadClose(&m_threads[i]);
+            }
         } else {
             log_write("[Battery] burn thread %d NOT created: 0x%X\n", i, create_rc);
         }

@@ -70,16 +70,20 @@ auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& s
         }
     }
 
-    // ponytail: files are replaced one by one; a failure half way leaves a mixed kaiHEN, which the next update fixes
+    // the names first, nothing written: a fork with another zip layout must not replace part of kaiHEN
     const bool hub_is_hbmenu = HubIsHbmenu();
-    bool has_hen{};
-    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [hub_is_hbmenu, &has_hen](std::string_view entry) {
-        auto out = MapEntry(entry, hub_is_hbmenu);
-        has_hen |= out && *out == HEN_PATH;
-        return out;
-    }));
-    // a fork with another zip layout must not be reported as installed
+    std::vector<std::string> names;
+    R_TRY(archive::List(pbox, &fs, ZIP_PATH, names));
+    const bool has_hen = std::ranges::any_of(names, [hub_is_hbmenu](const std::string& name) {
+        const auto out = MapEntry(name, hub_is_hbmenu);
+        return out && *out == HEN_PATH;
+    });
     R_UNLESS(has_hen, Result_AppstoreFailedParseManifest);
+
+    // ponytail: files are replaced one by one; a failure half way leaves a mixed kaiHEN, which the next update fixes
+    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [hub_is_hbmenu](std::string_view entry) {
+        return MapEntry(entry, hub_is_hbmenu);
+    }));
     fs.DeleteFile("/switch/ounceshell.nro"); // releases before 20261127 had OunceShell here; its tool deletes it too
     R_SUCCEED();
 }

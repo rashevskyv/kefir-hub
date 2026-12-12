@@ -170,7 +170,9 @@ auto CopyListedFiles(ProgressBox* pbox, fs::FsNativeSd& fs, const char* list_pat
             src = std::string{KEFIR_PATH} + src.s;
         }
         // the list may come from an archive: only Kefir's own folders are written
-        if (!sd_bundle::IsCopyListTarget(dst.s) || !sd_bundle::IsCopyListSource(src.s)) {
+        // (a backslash is refused as it is written: the check reads it as a slash, the card does not)
+        if (std::string_view{dst.s}.find('\\') != std::string_view::npos || std::string_view{src.s}.find('\\') != std::string_view::npos ||
+            !sd_bundle::IsCopyListTarget(dst.s) || !sd_bundle::IsCopyListSource(src.s)) {
             log_write("[KEFIR] copy list: refused %s\n", entry.c_str());
             continue;
         }

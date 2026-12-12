@@ -37,5 +37,6 @@ void HizSet(bool on);
 void HizTick(int mv, int avg_ma, int pct);
 void HizStartCheck();
 void HizRelease(); // the input back, the flag removed, the log closed
+void StopWatchdog(); // at the Hub's exit, after HizRelease: the watchdog thread ends and is closed
 
 } // namespace sphaira::battery::charge

@@ -317,8 +317,11 @@ void HizReleaseLocked() {
 
 // The cut is only for the open drain page (owner, 2026-11-01): the page renews it every second. When the page is closed, covered by
 // another one, or the Hub goes to the background, nobody renews it and this thread gives the input back within seconds.
+Thread g_hiz_dog{};
+std::atomic<bool> g_hiz_dog_stop{false};
+
 void HizWatchdog(void*) {
-    for (;;) {
+    while (!g_hiz_dog_stop) {
         svcSleepThread(500'000'000ULL);
         std::scoped_lock lock{g_hiz_mu};
         if (g_hiz && armTicksToNs(armGetSystemTick() - g_hiz_tick) > HIZ_LEASE_NS) {
@@ -329,13 +332,18 @@ void HizWatchdog(void*) {
 }
 
 void EnsureWatchdog() {
-    static Thread dog{};
     if (g_hiz_dog_started) {
         return;
     }
-    if (R_SUCCEEDED(threadCreate(&dog, HizWatchdog, nullptr, nullptr, 0x8000, 0x2C, -2)) && R_SUCCEEDED(threadStart(&dog))) {
-        g_hiz_dog_started = true;
-    } else {
+    g_hiz_dog_stop = false;
+    if (R_SUCCEEDED(threadCreate(&g_hiz_dog, HizWatchdog, nullptr, nullptr, 0x8000, 0x2C, -2))) {
+        if (R_SUCCEEDED(threadStart(&g_hiz_dog))) {
+            g_hiz_dog_started = true;
+        } else {
+            threadClose(&g_hiz_dog);
+        }
+    }
+    if (!g_hiz_dog_started) {
         log_write("[Charge] the watchdog thread did not start: the cut ends with the page only\n");
     }
 }
@@ -344,6 +352,16 @@ void EnsureWatchdog() {
 
 auto HizActive() -> bool {
     return g_hiz;
+}
+
+void StopWatchdog() {
+    if (!g_hiz_dog_started) {
+        return;
+    }
+    g_hiz_dog_stop = true;
+    threadWaitForExit(&g_hiz_dog); // the thread sleeps 0.5 s at most between two looks at the flag
+    threadClose(&g_hiz_dog);
+    g_hiz_dog_started = false;
 }
 
 auto StartCutoffTestIfAsked() -> bool {

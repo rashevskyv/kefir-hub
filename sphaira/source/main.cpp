@@ -260,6 +260,7 @@ void userAppExit(void) {
     if (sphaira::battery::charge::HizActive()) {
         sphaira::battery::charge::HizRelease();
     }
+    sphaira::battery::charge::StopWatchdog();
     psmExit();
     plExit();
 

@@ -247,9 +247,14 @@ auto ParseManifest(std::span<const char> view) -> ManifestEntries {
             continue;
         }
 
+        // a path that does not fit with its end byte is a broken line: skipped, not cut (the buffer is zeroed below)
+        if (line.size() - 3 >= sizeof(ManifestEntry::path)) {
+            continue;
+        }
+
         ManifestEntry entry{};
         entry.command = line[0];
-        std::strncpy(entry.path, line.data() + 3, line.size() - 3);
+        std::memcpy(entry.path, line.data() + 3, line.size() - 3);
         entries.emplace_back(entry);
     }
 

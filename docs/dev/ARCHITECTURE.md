@@ -31,7 +31,7 @@ Graph: `graphify explain "<symbol>"`, `graphify path "A" "B"` (repo-root `graphi
 | `tools/` | `i18n-translate/` (translation batch tool), `module_catalog/` (sysmodule catalog generator) |
 | `docs/wiki/` | User documentation; `docs/dev/` developer docs (this file, CHANGELOG, audits, hardware checklist) |
 
-## The 19 `Menu` structs
+## The 20 `Menu` structs
 
 Always qualify (`ui::menu::save::Menu`), grep with the header path. Base classes: `MenuBase` (`ui/menus/menu_base.hpp`)
 and `grid::Menu` (shared grid/list layouts).
@@ -57,6 +57,7 @@ and `grid::Menu` (shared grid/list layouts).
 | `themezer` | `themezer.hpp` | Themezer browser |
 | `theme_creator` | `theme_creator.hpp` | Image to `.nxtheme` creator |
 | `tools` | `tools_menu.hpp` | Tools hub grid |
+| `sysinfo` | `system_info_menu.hpp` | System information page |
 
 ## Threads
 
@@ -88,8 +89,8 @@ Every plain `g_*` scalar carries `// main thread only` or `// guarded by <mutex>
 
 Lifecycle (plan 3.3, table in CHANGELOG v0.13.933): every thread above is joined (`threadWaitForExit`) and closed by its
 module's `Exit`/`Stop`/destructor, or by ON_SCOPE_EXIT for the transfer/installer workers. Error paths that create a thread
-and then fail must `threadClose` it (`utils::CreateThread` does this itself). Known gap: if `threadStart` fails in
-`ProgressBox` or `download.cpp`, teardown still waits on the unstarted thread.
+and then fail must `threadClose` it (`utils::CreateThread` does this itself).  If `threadStart` fails, the thread is closed
+and its started flag stays false (`ProgressBox`, `download.cpp`, the battery drain page), so teardown does not wait on it.
 
 ## God nodes
 

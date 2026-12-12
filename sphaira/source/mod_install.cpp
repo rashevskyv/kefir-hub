@@ -45,6 +45,7 @@ struct Job {
     bool update{};   // same name: the files go into the folders the mod already has; nothing is deleted
     bool keep_off{}; // the mod being replaced or updated was off: so is the result
     bool left_off{}; // installed, but it could not be switched on
+    bool switched_off{}; // an update turned the mod off to write into it: when it fails, the mod stays off
 
     size_t files{}, cheats{}, skipped{};
     std::vector<std::string> turned_off;
@@ -184,9 +185,10 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     };
     const std::string patch_staging = PatchFolderPath(job.game, STAGING).s;
 
-    // an update writes into the mod's own folders (on or off as it is now); a new mod or a replacement
-    // is written next to them and renamed in.
-    const auto own = FolderName(job.name, !job.keep_off);
+    // an update writes into the mod's own "disabled_" folders: a mod that is on is switched off first (renames
+    // only; a mod that does not stack has its parts at the top of the game folder, and only the switch-off moves
+    // them back) and on again at the end. A new mod or a replacement is written next to them and renamed in.
+    const auto own = FolderName(job.name, false);
     const auto patch_home = job.update ? PatchFolderPath(job.game, job.name).s : patch_staging;
 
     std::set<u64> titles;
@@ -208,6 +210,10 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     if (job.update) {
         // the merged files of this game are made for the old files of the mod
         R_TRY(mods::merge::Invalidate(fs, title::GetContentsPath(job.game)));
+        if (!job.keep_off) {
+            R_TRY(SetEnabled(job.game, job.name, false)); // fails before anything is written: nothing changed
+            job.switched_off = true;
+        }
     }
 
     std::map<std::string, std::string> places; // source entry -> where it goes
@@ -225,9 +231,7 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
         if (w.kind == Kind::Payload) {
             dest = contents(w.tid, job.update ? own : std::string{STAGING}) + "/" + w.dest;
         } else if (w.kind == Kind::Patch) {
-            // a patch of a mod that is on is "<buildid>.ips", of one that is off "<buildid>.ips.off"
-            const bool on_now = job.update && !job.keep_off && w.dest.ends_with(".off");
-            dest = patch_home + "/" + (on_now ? w.dest.substr(0, w.dest.size() - 4) : w.dest);
+            dest = patch_home + "/" + w.dest; // "<buildid>.ips.off": the mod is off while it is written
         } else {
             dest = contents(job.game, "cheats/" + w.dest);
             if (fs.FileExists(dest)) { // the user's own cheats are not replaced
@@ -235,8 +239,9 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
                 continue;
             }
         }
-        // room for the longest folder name the files will sit under later.
-        if (dest.size() + MAX_NAME + DISABLED_PREFIX.size() >= FS_MAX_PATH || !taken.insert(text::Lower(dest)).second) {
+        // room for the longest folder name the files will sit under later (an update already writes under it).
+        const std::size_t reserve = job.update && w.kind != Kind::Cheat ? 0 : MAX_NAME + DISABLED_PREFIX.size();
+        if (dest.size() + reserve >= FS_MAX_PATH || !taken.insert(text::Lower(dest)).second) {
             job.skipped++;
             continue;
         }
@@ -251,11 +256,15 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
 
     if (const auto rc = CopyFiles(pbox, fs, job, places); R_FAILED(rc)) {
         clean();
-        return rc;
+        return rc; // an update that fails leaves the mod off: its files may be half old, half new
     }
     if (job.update) {
+        // the mod is updated whatever happens now: failing to switch it on again is not a failed update
         job.left_off = job.keep_off;
-        R_SUCCEED(); // the files are in place and the mod is as on or off as it was
+        if (!job.keep_off) {
+            job.left_off = R_FAILED(SetEnabled(job.game, job.name, true, &job.turned_off));
+        }
+        R_SUCCEED();
     }
 
     if (job.replace) {
@@ -286,6 +295,9 @@ void Install(JobPtr job) {
     }, [job](Result rc) {
         if (R_FAILED(rc)) {
             App::PushErrorBox(rc, "Install failed!"_i18n);
+            if (job->switched_off) {
+                App::Notify("The mod was turned off: it may be half updated."_i18n);
+            }
             return;
         }
         auto message = "Mod installed"_i18n + ": " + job->name + "\n" + std::to_string(job->files) + " " + "files"_i18n;
@@ -321,6 +333,15 @@ auto Existing(const Job& job) -> std::optional<bool> {
         }
     }
     return std::nullopt;
+}
+
+// the names of the mods already in the game: a new name is chosen next to them
+auto TakenNames(u64 game) -> std::vector<std::string> {
+    std::vector<std::string> names;
+    for (const auto& mod : Load(game)) {
+        names.push_back(mod.name);
+    }
+    return names;
 }
 
 auto TargetLocked(const Job& job) -> bool {
@@ -364,7 +385,7 @@ void AskName(JobPtr job, const std::string& again = {}) {
                     return;
                 }
                 if (*op == 2) {
-                    AskName(job, name + " 2");
+                    AskName(job, UniqueName(TakenNames(job->game), name));
                     return;
                 }
                 job->update = *op == 0;
