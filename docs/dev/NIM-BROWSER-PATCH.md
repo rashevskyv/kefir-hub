@@ -11,7 +11,15 @@ It sends `GET https://bvc-hac-lp1.cdn.nintendo.net/<major>-<minor>-<micro>`:
 
 The Nextendo server used to answer 404. It is gone, so the browser failed on emuMMC.
 
-## The patch
+## Preferred way: nim mitm in Atmosphère (no offsets)
+
+Kefirosphere patch `0042` (`D:\git\dev\Kefirosphere\patches\core\0042-KEFIR-ams_mitm-nim-mitm-makes-the-safe-system-versio.patch`)
+adds the `ams_mitm` module `nim_mitm`. It mitm-s `nim` for `ns` and the web applets and answers command 142
+(`RequestCheckSafeSystemVersion`, 17.0.0+) with a finished async task: a signaled event and `Get()` = success.
+Other `nim` commands are forwarded. It needs nothing per firmware. Compiled with `ams_mitm` in WSL; **not tested on a console**.
+The IPS patch below stays as a fallback while the mitm is not proven; then turn `NimPatch` off in `build_config.json`.
+
+## The IPS patch
 
 An IPS patch for `nim`: the first two instructions of the task become `mov w0, wzr; ret`. The check always succeeds,
 with no network, no hosts line and no `ssl` patch. File name = build id of the `nim` NSO,
