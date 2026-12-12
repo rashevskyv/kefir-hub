@@ -251,15 +251,24 @@ inline auto ManifestToJson(const std::string& commit, const Manifest& files) -> 
     return out + "\n}}\n";
 }
 
-// the file name of an entry's manifest: its name without anything a path would not take
-inline auto StateName(const Entry& e) -> std::string {
-    std::string out = e.repo + "_" + e.remote_dir + "_" + e.name;
+inline auto PathSafeName(std::string out) -> std::string {
     for (auto& c : out) {
         if (!std::isalnum(static_cast<unsigned char>(c)) && c != '-' && c != '_') {
             c = '_';
         }
     }
     return out;
+}
+
+// the file name of an entry's manifest: repo, remote folder, name and the local folder, without anything a
+// path would not take. The local folder is in it: two entries of one repo for two folders keep two manifests.
+inline auto StateName(const Entry& e) -> std::string {
+    return PathSafeName(e.repo + "_" + e.remote_dir + "_" + e.name + "_" + e.local_dir);
+}
+
+// the name before v0.14.604 (no local folder): read when the new manifest does not exist yet
+inline auto LegacyStateName(const Entry& e) -> std::string {
+    return PathSafeName(e.repo + "_" + e.remote_dir + "_" + e.name);
 }
 
 } // namespace sphaira::folder_sync

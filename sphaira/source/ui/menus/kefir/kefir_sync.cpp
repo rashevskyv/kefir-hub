@@ -38,6 +38,11 @@ auto ReadManifest(const Entry& e, std::string& commit) -> folder_sync::Manifest 
     folder_sync::Manifest out;
     auto doc = yyjson_read_file(StatePath(e).s, YYJSON_READ_NOFLAG, nullptr, nullptr);
     if (!doc) {
+        // a manifest from before the local folder was part of the name
+        const auto legacy = std::string(folder_sync::STATE_DIR) + "/" + folder_sync::LegacyStateName(e) + ".json";
+        doc = yyjson_read_file(legacy.c_str(), YYJSON_READ_NOFLAG, nullptr, nullptr);
+    }
+    if (!doc) {
         return out;
     }
     auto root = yyjson_doc_get_root(doc);
@@ -45,7 +50,8 @@ auto ReadManifest(const Entry& e, std::string& commit) -> folder_sync::Manifest 
     size_t idx, max;
     yyjson_val *key, *val;
     yyjson_obj_foreach(yyjson_obj_get(root, "files"), idx, max, key, val) {
-        if (yyjson_get_str(key) && yyjson_get_str(val)) {
+        // the file may be edited on a PC: a path that leaves the folder is not kept
+        if (yyjson_get_str(key) && yyjson_get_str(val) && folder_sync::SafeRelPath(yyjson_get_str(key))) {
             out[yyjson_get_str(key)] = yyjson_get_str(val);
         }
     }

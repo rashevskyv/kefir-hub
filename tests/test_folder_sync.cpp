@@ -50,6 +50,10 @@ int main() {
     assert(EntriesToJson({q}).find("\"name\": \"a\\\"b\"") != std::string::npos);
     assert(ManifestToJson("c1", {{"d/b.bin", "s2"}}).find("\"d/b.bin\": \"s2\"") != std::string::npos);
     assert(StateName(*e).find('/') == std::string::npos);
+    // the same repo for two local folders: two manifests; the old name has no local folder
+    Entry e2 = *e;
+    e2.local_dir = "/switch/other";
+    assert(StateName(*e) != StateName(e2) && LegacyStateName(*e) == LegacyStateName(e2));
     // a mod's file adds its folder once; a second copy of the mod changes nothing, the user's name stays
     std::vector<Entry> list{q};
     assert(!AddNew(list, {"other name", "o/r", "dev", "files/content", "/switch/x"}));

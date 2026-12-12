@@ -394,6 +394,12 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
         save.emplace((FsSaveDataType)e.save_data_type, save_data_space_id, &attr, false);
         R_TRY(save->GetFsOpenResult());
         R_TRY(FlattenLongPaths(&*save, &flattened));
+        if (flattened) {
+            // the file name stays the usual one (DBI lists backups by it): the user is told instead
+            evman::push(evman::FunctionalEventData{[]() {
+                App::Notify("This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure."_i18n);
+            }}, false);
+        }
         collections.clear();
         R_TRY(filebrowser::FsView::get_collections(&*save, "/", "", collections));
     } else {

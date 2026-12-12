@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.604 — folder sync manifests per local folder; deep-save backup notice; DBI package renamed
+- folder sync: the manifest name now has the local folder in it, so two entries of one repo for two folders keep two manifests; an old manifest is read as a fallback; a manifest path that leaves its folder is dropped.
+- saves: a backup that had to shorten very deep folders tells the user that only Kefir Hub restores it with the original structure.
+- DBI translations package moved to `/config/sphaira/packages/Software/DBI/Multilanguage`.
+
 ## v0.14.603 — small fixes from the audit (group 7) and the review of v0.14.598–602
 - settings: `system_settings.ini` and the other ini files that the Hub rewrites are written next to the file and swapped in (a cut leaves the old file whole); `/atmosphere/config` is swept at start.
 - battery: the charge-cut watchdog thread is stopped and closed at exit; the drain page waits only for burn threads that really started.

@@ -440,6 +440,7 @@
   "Replace: delete the old mod, then install": "Replace: delete the old mod, then install",
   "Rename: install under another name": "Rename: install under another name",
   "The mod was turned off: it may be half updated.": "The mod was turned off: it may be half updated.",
+  "This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure.": "This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure.",
   "Restore required version": "Restore required version",
   "Puts back the game version this DLC asked for before the Hub lowered it.": "Puts back the game version this DLC asked for before the Hub lowered it.",
   "The Hub did not lower this DLC. Nothing to restore.": "The Hub did not lower this DLC. Nothing to restore.",

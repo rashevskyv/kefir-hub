@@ -1714,6 +1714,7 @@
   "Replace: delete the old mod, then install": "Замінити: видалити старий мод і встановити новий",
   "Rename: install under another name": "Перейменувати: встановити під іншою назвою",
   "The mod was turned off: it may be half updated.": "Мод вимкнено: його оновлено лише частково.",
+  "This save has very deep folders. The backup keeps them in short pieces: only Kefir Hub restores it with the original structure.": "У цього збереження дуже глибокі теки. Бекап зберігає їх короткими шматками: з початковою структурою його відновить лише Kefir Hub.",
   "Restore required version": "Відновити необхідну версію",
   "Puts back the game version this DLC asked for before the Hub lowered it.": "Повертає версію гри, яку DLC вимагав до того, як Hub її знизив.",
   "The Hub did not lower this DLC. Nothing to restore.": "Hub не знижував вимогу цього DLC. Нічого відновлювати.",
