@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.613 — Switch 2: Reset required version
+- Switch 2 Games options show "Reset required version" (as VersionForge `launch_check.c`, MIT): launch version 0 in avm and ns (cmd 36), then the game's update entry in the system version list gets the installed version. Deleting an update and the start-up reset write both copies too. No update backup or DLC rewrite on Switch 2. Log: `[launch version] sw2`.
+- host tests: quick pass; nro: built (Switch 1 and 2), not released; switch: pending (Switch 2: delete an update, or take a game that asks for it → Reset required version → the older game starts; no notice; send the log line).
+
 ## v0.14.612 — build fix
 - `nextendo_apply.cpp` used `R_RETURN`, which the Hub does not define (from v0.14.610); a plain `return` now.
 - host tests: quick pass; nro: built (Switch 1; Switch 2 not built); switch: pending.

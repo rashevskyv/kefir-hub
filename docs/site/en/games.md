@@ -118,6 +118,11 @@ Moving copies the content to the other storage, switches the game over to the ne
 - Switch 2 now shows: move to microSD/NAND (whole game and single components), delete components, delete the game, archive, create save, mods folder and delete mods
 - still hidden on Switch 2 (they need keys or sigpatches): edit game data, send to another console, create repack, compress, force language, restrictions, pack into romfs.bin, open the content in the file browser
 -->
+<!-- draft (v0.14.613): Switch 2 reset required version
+- Switch 2 now also has [[Reset required version]] in the game options (one, several or all selected games)
+- it sets the version the console asks for at game start to zero, and lowers the game's newest-version entry to the installed update; use it after deleting an update to start the older version; an online check can bring the question back
+- it does not remove the update, does not back anything up, and does not change DLC (on Switch 2); a save made by a newer version may not load in an older one
+-->
 <!-- draft (v0.14.507): Switch 2 NUP games tab
 - pills like installed games: [[Base]], [[DLC]] (with a count when more than one), [[Update]] (an update inside the .nup, or an update-only .nup of the same game beside it), LayeredFS (the game has mod sets in NX2 BreRun's folder `nup-<title id>/modsets/`, with a count when more than one); RM and SR as two pills, one under the other
 - List layout: taller rows, bigger icon; name, path (scrolls), the pills under them; on the right RM over SR, [[Fits]] / [[Too big]], and the size always last (it no longer scrolls with the path)

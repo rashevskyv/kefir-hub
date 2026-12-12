@@ -47,6 +47,73 @@ struct NcmSession {
     }
 };
 
+// sets the launch-required version of a game; ns and avm must be initialised.
+Result PushLaunchVersion(u64 app_id, u32 version) {
+    R_TRY(avmPushLaunchVersion(app_id, version));
+#ifdef __SWITCH2__
+    // Switch 2: ns keeps its own copy. As VersionForge launch_check.c (MIT): IApplicationManagerInterface 36.
+    Service am{};
+    R_TRY(nsGetApplicationManagerInterface(&am));
+    ON_SCOPE_EXIT(serviceClose(&am));
+    const struct { u32 version; u32 pad; u64 app_id; } in{version, 0, app_id};
+    R_TRY(serviceDispatchIn(&am, 36, in));
+#endif
+    R_SUCCEED();
+}
+
+#ifdef __SWITCH2__
+// VersionForge's two steps: the launch-required version becomes 0, then the update's entry in the
+// system version list gets the installed version (no "A new update is available"). Only the first
+// step decides the result: a game that is not in the list has no notice to hide.
+Result ResetRequiredVersionSw2(u64 app_id, u32 installed) {
+    u32 before{}, after{};
+    avmGetLaunchRequiredVersion(app_id, &before);
+    const Result rc = PushLaunchVersion(app_id, 0);
+    const Result rc_after = avmGetLaunchRequiredVersion(app_id, &after);
+
+    std::vector<AvmVersionListEntry> list(0x10000);
+    u32 count{};
+    Result rc_list = avmListVersionList(list.data(), list.size(), &count);
+    bool listed{};
+    // a full buffer may be truncated: importing it would drop entries
+    if (R_SUCCEEDED(rc_list) && count < list.size()) {
+        list.resize(count);
+        for (auto& e : list) {
+            if (e.application_id != (app_id | 0x800)) {
+                continue;
+            }
+            listed = true;
+            if (e.version <= installed) {
+                break;
+            }
+            e.version = installed;
+            e.required = std::min(e.required, installed);
+
+            AvmVersionListImporter importer{};
+            if (R_SUCCEEDED(rc_list = avmGetVersionListImporter(&importer))) {
+                ON_SCOPE_EXIT(avmVersionListImporterClose(&importer));
+                rc_list = avmVersionListImporterSetTimestamp(&importer, static_cast<u64>(std::time(nullptr)) + 1);
+                if (R_SUCCEEDED(rc_list)) {
+                    rc_list = avmVersionListImporterSetData(&importer, list.data(), static_cast<u32>(list.size()));
+                }
+                if (R_SUCCEEDED(rc_list)) {
+                    rc_list = avmVersionListImporterFlush(&importer);
+                }
+            }
+            break;
+        }
+    }
+
+    log_write("[launch version] sw2 %016lX installed %u: launch %u -> %u, push 0x%X read 0x%X, "
+              "list 0x%X count %u listed %d\n",
+              app_id, installed, before, after, rc, rc_after, rc_list, count, listed);
+    R_TRY(rc);
+    R_TRY(rc_after);
+    R_UNLESS(!after, MAKERESULT(Module_Libnx, LibnxError_ShouldNotHappen));
+    R_SUCCEED();
+}
+#endif
+
 // resolves the ncm meta key of a component on its own storage, plus the ncas it
 // is made of.
 Result GetComponentContents(NcmContentMetaDatabase& db, const NsApplicationContentMetaStatus& status, NcmContentMetaKey& key, std::vector<NcmContentInfo>& infos) {
@@ -375,7 +442,7 @@ Result DeleteComponent(const NsApplicationContentMetaStatus& status) {
     // an update from the eShop or another installer raises the launch-required version;
     // with the update gone the base would ask for it again.
     if (key.type == NcmContentMetaType_Patch && hosversionAtLeast(6,0,0) && R_SUCCEEDED(avmInitialize())) {
-        log_write("[DELETE] launch version reset %016lX: 0x%X\n", app_id, avmPushLaunchVersion(app_id, 0));
+        log_write("[DELETE] launch version reset %016lX: 0x%X\n", app_id, PushLaunchVersion(app_id, 0));
         avmExit();
     }
     R_SUCCEED();
@@ -412,7 +479,7 @@ int ResetRaisedLaunchVersions() {
             if (required <= installed) {
                 continue;
             }
-            const auto rc = avmPushLaunchVersion(record.application_id, 0);
+            const auto rc = PushLaunchVersion(record.application_id, 0);
             log_write("[launch version] %016lX required %u > installed %u: reset 0x%X\n", record.application_id, required, installed, rc);
             reset += R_SUCCEEDED(rc);
         }
@@ -516,6 +583,10 @@ Result ResetRequiredVersion(u64 app_id, std::vector<LoweredDlc>* lowered) {
 
     R_TRY(avmInitialize());
     ON_SCOPE_EXIT(avmExit());
+
+#ifdef __SWITCH2__
+    return ResetRequiredVersionSw2(app_id, installed);
+#endif
 
     // Same steps as DBI "Reset required version": the system's lists of the newest version of every
     // game (filled from the eShop) get the installed one, in avm and in ns. The version list is keyed
