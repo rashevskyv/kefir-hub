@@ -29,10 +29,18 @@ inline constexpr std::string_view STATE_DIR = "/config/kefir/folder_sync"; // on
 // a mod ships its own file here (one entry or an array); the Hub moves it into the list
 inline constexpr std::string_view DROP_DIR = "/config/kefir/folder_sync.d";
 
+// equal when only the letter case differs: a FAT path and a GitHub owner/name are the same then
+inline auto SameText(std::string_view a, std::string_view b) -> bool {
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](unsigned char x, unsigned char y) {
+        return std::tolower(x) == std::tolower(y);
+    });
+}
+
 // false when the list already keeps that folder of that repo in that card folder, whatever its name
 inline auto AddNew(std::vector<Entry>& list, const Entry& entry) -> bool {
     for (const auto& e : list) {
-        if (e.repo == entry.repo && e.remote_dir == entry.remote_dir && e.local_dir == entry.local_dir) {
+        // remote_dir is a path in git: there the case counts
+        if (SameText(e.repo, entry.repo) && e.remote_dir == entry.remote_dir && SameText(e.local_dir, entry.local_dir)) {
             return false;
         }
     }

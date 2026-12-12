@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.616 — folder sync: letter case makes no second row
+- A mod's drop file with `…DEC000` no longer adds a second entry beside `…dec000`: the card folder and owner/repo compare without case (the folder inside the repo keeps case).
+- host tests: quick pass; nro: not built; switch: pending.
+
 ## v0.14.615 — Updater: Edit a folder sync
 - Apps tab → **+** on a folder sync → Edit: change the GitHub link (same card folder: the row offers the update) or the card folder (the new folder gets all files, the old ones stay).
 - host tests: quick pass; nro: compiled in the parallel session's builds of the same tree, not released; switch: pending (edit the link, then the folder, then Update).

@@ -69,6 +69,9 @@ int main() {
     std::vector<Entry> list{q};
     assert(!AddNew(list, {"other name", "o/r", "dev", "files/content", "/switch/x"}));
     assert(AddNew(list, {"b", "o/r", "main", "files/content", "/switch/y"}) && list.size() == 2 && list[0].name == "a\"b");
+    // FAT and GitHub names ignore the letter case, a path in git does not
+    assert(!AddNew(list, {"c", "O/R", "main", "files/content", "/Switch/Y"}));
+    assert(AddNew(list, {"c", "o/r", "main", "Files/content", "/switch/y"}));
     for (const auto* link : {"https://github.com/a/b", "https://github.com/a/b/tree/dev", "https://github.com/a/b/tree/main/files/x"}) {
         assert(EntryLink(*ParseLink(link)) == link);
     }

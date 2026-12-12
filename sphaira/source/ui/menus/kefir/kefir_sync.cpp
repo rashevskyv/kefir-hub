@@ -364,7 +364,7 @@ void SyncEdit(const folder_sync::Entry& entry, const std::function<void()>& done
                 next.local_dir = folder_sync::CleanLocalDir(dir);
                 if (next.local_dir.empty()) {
                     App::Notify("This is not a folder on the card, or it belongs to the console (Nintendo, emuMMC, bootloader)."_i18n);
-                } else if (next.local_dir != entry.local_dir) {
+                } else if (!folder_sync::SameText(next.local_dir, entry.local_dir)) {
                     SyncReplace(entry, next, done);
                 }
             });
