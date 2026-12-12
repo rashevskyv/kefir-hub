@@ -68,7 +68,19 @@ inline auto SafeRelPath(std::string_view path) -> bool {
     return !Segments(path).empty();
 }
 
-// "sdmc:/switch/x/" -> "/switch/x"; empty when it is not a folder below the root
+// the console's own folders: a sync of mods or translations never writes below them (FAT: any letter case)
+inline auto ProtectedTopDir(std::string_view name) -> bool {
+    for (const std::string_view p : {"nintendo", "emummc", "bootloader"}) {
+        if (name.size() == p.size() && std::equal(name.begin(), name.end(), p.begin(), [](char a, char b) {
+                return std::tolower(static_cast<unsigned char>(a)) == b;
+            })) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// "sdmc:/switch/x/" -> "/switch/x"; empty when it is not a folder below the root or is below a protected one
 inline auto CleanLocalDir(std::string_view dir) -> std::string {
     if (dir.starts_with("sdmc:")) {
         dir.remove_prefix(5);
@@ -78,6 +90,9 @@ inline auto CleanLocalDir(std::string_view dir) -> std::string {
     }
     std::string out;
     for (const auto& s : Segments(dir)) {
+        if (out.empty() && ProtectedTopDir(s)) {
+            return {};
+        }
         out += "/" + s;
     }
     return out;

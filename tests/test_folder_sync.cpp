@@ -22,6 +22,9 @@ int main() {
     assert(CleanLocalDir("sdmc:/switch/wwhd/Mods/picoripi-ua/content") == "/switch/wwhd/Mods/picoripi-ua/content");
     assert(CleanLocalDir("/switch/x/") == "/switch/x");
     assert(CleanLocalDir("switch//x") == "/switch/x");
+    // the console's own folders are refused in any letter case; a deeper folder of that name is fine
+    assert(CleanLocalDir("/Nintendo/Contents").empty() && CleanLocalDir("sdmc:/emuMMC").empty() && CleanLocalDir("/BOOTLOADER/res").empty());
+    assert(CleanLocalDir("/switch/bootloader") == "/switch/bootloader" && CleanLocalDir("/nintendo2") == "/nintendo2");
     assert(CleanLocalDir("/switch/../x").empty() && CleanLocalDir("/").empty() && CleanLocalDir("").empty());
     assert(SafeRelPath("a/b.txt") && !SafeRelPath("../a") && !SafeRelPath("a/../b") && !SafeRelPath("a\\b") && !SafeRelPath(""));
 

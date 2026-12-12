@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.605 — folder sync never writes into the console folders
+- folder sync: a local folder below `/Nintendo`, `/emuMMC` or `/bootloader` (any letter case) is refused, in the list file, in a mod's `folder_sync.d` entry and in the menu.
+
 ## v0.14.604 — folder sync manifests per local folder; deep-save backup notice; DBI package renamed
 - folder sync: the manifest name now has the local folder in it, so two entries of one repo for two folders keep two manifests; an old manifest is read as a fallback; a manifest path that leaves its folder is dropped.
 - saves: a backup that had to shorten very deep folders tells the user that only Kefir Hub restores it with the original structure.
