@@ -5,6 +5,7 @@
 #include "path_util.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "forwarder_auto_install.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
@@ -77,24 +78,28 @@ void Menu::StartInstall() {
             }
         }
         if (compressed) {
-            std::string msg = std::to_string(compressed) + " " + "of the selected packages are compressed (NSZ/XCZ). Kefir Hub is running in Applet Mode, which has too little memory to unpack them: they will not install."_i18n;
-            msg += "\n\n" + "To install them: close Kefir Hub, start any game while holding R (Title Mode) and open Kefir Hub from there."_i18n;
-            App::Push<OptionBox>(msg, "Cancel"_i18n, "Skip them"_i18n, "Try anyway"_i18n, 1, [this](auto choice) {
-                if (!choice || *choice == 0) {
-                    return;
-                }
-                if (*choice == 1) {
-                    SCOPED_MUTEX(&m_mutex);
-                    for (auto& entry : m_queue) {
-                        if (entry.selected && IsCompressedPackage(entry.file_name)) {
-                            entry.selected = false;
-                            entry.sync_dirty = true;
-                        }
+            const std::string headline = std::to_string(compressed) + " " + "of the selected packages are compressed (NSZ/XCZ). Kefir Hub is running in Applet Mode, which has too little memory to unpack them: they will not install."_i18n;
+            const auto ask = [this, headline](const std::string& how) {
+                App::Push<OptionBox>(headline + "\n\n" + how, "Cancel"_i18n, "Skip them"_i18n, "Try anyway"_i18n, 1, [this](auto choice) {
+                    if (!choice || *choice == 0) {
+                        return;
                     }
-                    RecomputePlan();
-                }
-                ContinueStartInstall();
-            });
+                    if (*choice == 1) {
+                        SCOPED_MUTEX(&m_mutex);
+                        for (auto& entry : m_queue) {
+                            if (entry.selected && IsCompressedPackage(entry.file_name)) {
+                                entry.selected = false;
+                                entry.sync_dirty = true;
+                            }
+                        }
+                        RecomputePlan();
+                    }
+                    ContinueStartInstall();
+                });
+            };
+            forwarder_auto::LeadToHomeIcon(headline,
+                [ask]() { ask("To install them: close Kefir Hub and open it from its HOME Menu icon."_i18n); },
+                [ask]() { ask("To install them: close Kefir Hub, start any game while holding R (Title Mode) and open Kefir Hub from there."_i18n); });
             return;
         }
     }

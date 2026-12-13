@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.621 — the NSZ warning of a card install leads to the HOME Menu icon too
+- Applet Mode, NSZ/XCZ in the queue: with a Hub icon the warning says to open it; without one the Hub asks to add it first. "Start a game holding R" stays for those who answer no. One shared offer for MTP, FTP and the card queue.
+- host tests: quick pass; changed files syntax-check for both consoles; nro: not built; switch: pending.
+
 ## v0.14.620 — Ownfoil: Options is on +
 - The Ownfoil store opens Options with + (it was X); the "no servers" hint says so in all languages.
 - host tests: quick pass; nro: not built; switch: pending.

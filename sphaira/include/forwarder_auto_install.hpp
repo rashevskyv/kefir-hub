@@ -2,7 +2,15 @@
 
 #include "owo.hpp"
 
+#include <functional>
+#include <string>
+
 namespace sphaira::forwarder_auto {
+
+// Applet Mode cannot do an install (UI thread). `with_icon` runs when the Hub has a HOME Menu icon.
+// Without one the user is asked, once per run, to add it (`headline` says why); `without_icon` runs
+// when that way is closed.
+void LeadToHomeIcon(const std::string& headline, std::function<void()> with_icon, std::function<void()> without_icon);
 
 // The options of the Hub's own HOME icon. Not the user's homebrew forwarder settings: with some of
 // them (42-bit) the icon does not start.

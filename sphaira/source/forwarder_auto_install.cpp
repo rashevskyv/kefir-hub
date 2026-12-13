@@ -10,6 +10,8 @@
 #include "nro.hpp"
 #include "owo.hpp"
 #include "ui/option_box.hpp"
+#include "ui/progress_box.hpp"
+#include "ui/menus/install_share.hpp"
 #include "ui/first_start.hpp"
 #include <switch.h>
 #include <vector>
@@ -355,7 +357,63 @@ void ThreadFunc(void*) {
     NotifyUi(plan);
 }
 
+#ifndef __SWITCH2__ // Switch 2: no forwarder install (see StartCheck)
+void InstallHubHomeIcon() {
+    OwoConfig config{};
+    if (!ui::menu::MakeHubForwarderConfig(config)) {
+        return; // the error box says why
+    }
+    config.options = HubIconOptions();
+    App::Push<ui::ProgressBox>(0, "Installing Forwarder"_i18n, config.name, [config](auto pbox) mutable -> Result {
+        return App::Install(pbox, config);
+    }, [](Result rc) {
+        if (R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Failed to install forwarder"_i18n);
+            return;
+        }
+        App::PlaySoundEffect(SoundEffect_Install);
+        App::Push<ui::OptionBox>("The Kefir Hub icon is on the HOME Menu now.\n\nPress HOME, open Kefir Hub from that icon and install again."_i18n, "OK"_i18n, [](auto){});
+    });
+}
+#endif
+
 } // namespace
+
+void LeadToHomeIcon([[maybe_unused]] const std::string& headline, [[maybe_unused]] std::function<void()> with_icon, std::function<void()> without_icon) {
+#ifndef __SWITCH2__
+    if (IsHubForwarderInstalled()) {
+        with_icon();
+        return;
+    }
+    // asked once per run: an FTP client retries, and boxes must not pile up.
+    static enum { NotAsked, Asking, Answered } s_offer;
+    if (s_offer == Asking) {
+        return;
+    }
+    if (s_offer == NotAsked) {
+        s_offer = Asking;
+        // the Hub installs no title into sysMMC by itself (ban risk), and only the user knows
+        // whether sysMMC is their main system: ask.
+        const bool emummc = App::IsEmummc();
+        App::Push<ui::OptionBox>(
+            headline + "\n\n" + (emummc
+                ? "Add the Kefir Hub icon to the HOME Menu? Started from that icon, Kefir Hub has all the memory."_i18n
+                : "Do you use this system (sysMMC) as your main one? If yes, Kefir Hub adds its icon to the HOME Menu. Started from that icon, it has all the memory.\n\nAnswer No if you keep sysMMC clean for online play."_i18n),
+            emummc ? "Back"_i18n : "No"_i18n,
+            emummc ? "Install"_i18n : "Yes"_i18n,
+            0, [without_icon](auto op_index) {
+                s_offer = Answered;
+                if (op_index && *op_index) {
+                    InstallHubHomeIcon();
+                } else {
+                    without_icon();
+                }
+            });
+        return;
+    }
+#endif
+    without_icon();
+}
 
 void ShowDeferredNotice() {
     if (const auto* key = g_deferred_notice.exchange(nullptr)) {
