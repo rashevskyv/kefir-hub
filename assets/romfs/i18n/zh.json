@@ -2069,7 +2069,7 @@
   "Cache cleared.": "缓存已清除。",
   "Network access required": "需要网络连接",
   "Connecting to ": "正在连接 ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "尚未保存任何 Ownfoil 服务器。\n\n按 X 手动添加，或在下方搜索网络。",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "尚未保存任何 Ownfoil 服务器。\n\n按 + 手动添加，或在下方搜索网络。",
   "Remote": "远程",
   "New": "新",
   "Searching the network...": "正在搜索网络...",

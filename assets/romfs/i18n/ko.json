@@ -2015,7 +2015,7 @@
   "Cache cleared.": "캐시를 지웠습니다.",
   "Network access required": "네트워크 연결이 필요합니다",
   "Connecting to ": "에 연결하는 중",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "저장된 Ownfoil 서버가 없습니다.\n\nX로 직접 추가하거나, 아래에서 네트워크를 검색하세요.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "저장된 Ownfoil 서버가 없습니다.\n\n+로 직접 추가하거나, 아래에서 네트워크를 검색하세요.",
   "Remote": "원격",
   "New": "신규",
   "Searching the network...": "네트워크 검색 중...",

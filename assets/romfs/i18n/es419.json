@@ -2016,7 +2016,7 @@
   "Cache cleared.": "Caché vaciada.",
   "Network access required": "Se requiere acceso a la red",
   "Connecting to ": "Conectando con ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "No hay servidores Ownfoil guardados.\n\nPulsa X para añadir uno a mano, o busca en la red abajo.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "No hay servidores Ownfoil guardados.\n\nPulsa + para añadir uno a mano, o busca en la red abajo.",
   "Remote": "Remoto",
   "New": "Nuevo",
   "Searching the network...": "Buscando en la red...",

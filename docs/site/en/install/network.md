@@ -138,7 +138,7 @@ Find it on the network:
    [[This shop is private. Set up a login now?]]. [[Yes]] opens the server form, [[No]] saves the server without a
    login and connects.
 
-Or add it by hand: press **X** ([[Options]]) and select [[Add server]]. Fill in the [[Ownfoil Server]] form and select
+Or add it by hand: press **+** ([[Options]]) and select [[Add server]]. Fill in the [[Ownfoil Server]] form and select
 [[Save]].
 
 | Field | What to enter |

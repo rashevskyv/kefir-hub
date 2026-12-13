@@ -2601,7 +2601,7 @@
   "Cache cleared.": "Vahemälu on tühjendatud.",
   "Network access required": "Vajalik on võrgurakendus",
   "Connecting to ": "Ühenduse loomine: ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Salvestatud Ownfoili servereid pole.\n\nServeri käsitsi lisamiseks vajutage X või otsige allpool olevast võrgust.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Salvestatud Ownfoili servereid pole.\n\nServeri käsitsi lisamiseks vajutage + või otsige allpool olevast võrgust.",
   "Remote": "Kaug",
   "New": "Uus",
   "Searching the network...": "Võrgu otsimine...",

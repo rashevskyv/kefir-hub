@@ -2654,7 +2654,7 @@
   "Cache cleared.": "Cache cleared.",
   "Network access required": "Network access required",
   "Connecting to ": "Connecting to ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.",
   "Remote": "Remote",
   "New": "New",
   "Searching the network...": "Searching the network...",

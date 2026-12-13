@@ -2015,7 +2015,7 @@
   "Cache cleared.": "Cache gewist.",
   "Network access required": "Netwerktoegang vereist",
   "Connecting to ": "Verbinden met ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Geen Ownfoil-servers opgeslagen.\n\nDruk op X om er handmatig een toe te voegen, of doorzoek hieronder het netwerk.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Geen Ownfoil-servers opgeslagen.\n\nDruk op + om er handmatig een toe te voegen, of doorzoek hieronder het netwerk.",
   "Remote": "Extern",
   "New": "Nieuw",
   "Searching the network...": "Netwerk doorzoeken...",

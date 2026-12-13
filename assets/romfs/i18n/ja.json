@@ -2015,7 +2015,7 @@
   "Cache cleared.": "キャッシュを削除しました。",
   "Network access required": "ネットワーク接続が必要です",
   "Connecting to ": "に接続中",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "保存されたOwnfoilサーバーがありません。\n\nXボタンで手動追加するか、下のボタンでネットワークを検索してください。",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "保存されたOwnfoilサーバーがありません。\n\n+ボタンで手動追加するか、下のボタンでネットワークを検索してください。",
   "Remote": "リモート",
   "New": "新規",
   "Searching the network...": "ネットワークを検索中...",

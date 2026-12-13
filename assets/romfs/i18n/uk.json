@@ -2722,7 +2722,7 @@
   "Cache cleared.": "Кеш очищено.",
   "Network access required": "Потрібен доступ до мережі",
   "Connecting to ": "Підключення до ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Немає збережених серверів Ownfoil.\n\nНатисніть X, щоб додати вручну, або виконайте пошук у мережі нижче.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Немає збережених серверів Ownfoil.\n\nНатисніть +, щоб додати вручну, або виконайте пошук у мережі нижче.",
   "Remote": "Віддалено",
   "New": "Новий",
   "Searching the network...": "Пошук у мережі...",

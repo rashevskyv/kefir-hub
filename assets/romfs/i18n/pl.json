@@ -2602,7 +2602,7 @@
   "Cache cleared.": "Pamięć podręczna została wyczyszczona.",
   "Network access required": "Wymagany dostęp do sieci",
   "Connecting to ": "Łączenie z ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Brak zapisanych serwerów Ownfoil.\n\nNaciśnij X, aby dodać go ręcznie, lub wyszukaj sieć poniżej.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Brak zapisanych serwerów Ownfoil.\n\nNaciśnij +, aby dodać go ręcznie, lub wyszukaj sieć poniżej.",
   "Remote": "Zdalny",
   "New": "Nowy",
   "Searching the network...": "Wyszukiwanie w sieci...",

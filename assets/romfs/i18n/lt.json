@@ -2577,7 +2577,7 @@
   "Cache cleared.": "Talpykla išvalyta.",
   "Network access required": "Reikalinga prieiga prie tinklo",
   "Connecting to ": "Jungiamasi prie ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Nėra išsaugotų Ownfoil serverių.\n\nPaspauskite X, kad pridėtumėte rankiniu būdu, arba ieškokite tinkle žemiau.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Nėra išsaugotų Ownfoil serverių.\n\nPaspauskite +, kad pridėtumėte rankiniu būdu, arba ieškokite tinkle žemiau.",
   "Remote": "Nutolęs",
   "New": "Naujas",
   "Searching the network...": "Išieškoma tinkle...",

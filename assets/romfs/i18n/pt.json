@@ -2043,7 +2043,7 @@
   "Cache cleared.": "Cache limpo.",
   "Network access required": "É necessário acesso à rede",
   "Connecting to ": "Conectando a ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Nenhum servidor Ownfoil salvo.\n\nPressione X para adicionar um manualmente, ou busque na rede abaixo.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Nenhum servidor Ownfoil salvo.\n\nPressione + para adicionar um manualmente, ou busque na rede abaixo.",
   "Remote": "Remoto",
   "New": "Novo",
   "Searching the network...": "Buscando na rede...",

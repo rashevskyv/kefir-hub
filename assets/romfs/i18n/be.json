@@ -2628,7 +2628,7 @@
   "Cache cleared.": "Кэш ачышчаны.",
   "Network access required": "Патрабуецца доступ да сеткі",
   "Connecting to ": "Падключэнне да ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Няма захаваных сервераў Ownfoil.\n\nНацісніце X, каб дадаць у ручным рэжыме, або знайдзіце ў сетцы ніжэй.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Няма захаваных сервераў Ownfoil.\n\nНацісніце +, каб дадаць у ручным рэжыме, або знайдзіце ў сетцы ніжэй.",
   "Remote": "Удалены",
   "New": "Новы",
   "Searching the network...": "Пошук у сетцы...",

@@ -2627,7 +2627,7 @@
   "Cache cleared.": "Cache dibersihkan.",
   "Network access required": "Akses jaringan diperlukan",
   "Connecting to ": "Menghubungkan ke ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Tidak ada server Ownfoil yang disimpan.\n\nTekan X untuk menambahkannya secara manual, atau cari di jaringan di bawah.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Tidak ada server Ownfoil yang disimpan.\n\nTekan + untuk menambahkannya secara manual, atau cari di jaringan di bawah.",
   "Remote": "Jarak Jauh",
   "New": "Baru",
   "Searching the network...": "Mencari jaringan...",

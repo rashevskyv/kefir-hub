@@ -2502,7 +2502,7 @@
   "Cache cleared.": "Kešatmiņa notīrīta.",
   "Network access required": "Nepieciešama piekļuve tīklam",
   "Connecting to ": "Savienojas ar ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Nav saglabātu Ownfoil serveru.\n\nNospiediet X, lai pievienotu to manuāli, vai meklējiet tīklā zemāk.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Nav saglabātu Ownfoil serveru.\n\nNospiediet +, lai pievienotu to manuāli, vai meklējiet tīklā zemāk.",
   "Remote": "Attālināts",
   "New": "Jauns",
   "Searching the network...": "Meklē tīklā...",

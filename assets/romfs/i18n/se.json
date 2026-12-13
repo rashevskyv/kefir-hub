@@ -2015,7 +2015,7 @@
   "Cache cleared.": "Cachen rensades.",
   "Network access required": "Nätverksåtkomst krävs",
   "Connecting to ": "Ansluter till ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Inga Ownfoil-servrar sparade.\n\nTryck på X för att lägga till en manuellt, eller sök i nätverket nedan.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Inga Ownfoil-servrar sparade.\n\nTryck på + för att lägga till en manuellt, eller sök i nätverket nedan.",
   "Remote": "Fjärr",
   "New": "Ny",
   "Searching the network...": "Söker i nätverket...",

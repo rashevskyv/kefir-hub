@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.620 — Ownfoil: Options is on +
+- The Ownfoil store opens Options with + (it was X); the "no servers" hint says so in all languages.
+- host tests: quick pass; nro: not built; switch: pending.
+
 ## v0.14.619 — Applet Mode refusal leads to the HOME Menu icon
 - A refused MTP/FTP install: with a Hub icon it says to open it; without one it asks to add it (on sysMMC: only if it is the main system). "Start a game holding R" is now the answer to "No". The MTP connect notice follows the icon.
 - host tests: quick pass; changed files syntax-check for both consoles; nro: not built; switch: pending (drop a game over MTP from Album on a console with no Hub icon).

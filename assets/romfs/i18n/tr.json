@@ -2623,7 +2623,7 @@
   "Cache cleared.": "Önbellek temizlendi.",
   "Network access required": "Ağ erişimi gerekiyor",
   "Connecting to ": "Bağlanılıyor: ",
-  "No Ownfoil servers saved.\n\nPress X to add one by hand, or search the network below.": "Kaydedilmiş Ownfoil sunucusu yok.\n\nElle eklemek için X tuşuna basın veya aşağıdaki ağı arayın.",
+  "No Ownfoil servers saved.\n\nPress + to add one by hand, or search the network below.": "Kaydedilmiş Ownfoil sunucusu yok.\n\nElle eklemek için + tuşuna basın veya aşağıdaki ağı arayın.",
   "Remote": "Uzak",
   "New": "Yeni",
   "Searching the network...": "Ağ aranıyor...",
