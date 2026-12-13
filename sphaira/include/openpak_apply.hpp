@@ -15,7 +15,12 @@
 namespace sphaira::openpak {
 
 // Build switch (CMake option KEFIR_OPENPAK). false: no UI, no network, both settings read as off.
+// Always off on Switch 2: the patches and the card layout are for Atmosphere on Switch 1.
+#ifdef __SWITCH2__
+inline constexpr bool kEnabled = false;
+#else
 inline constexpr bool kEnabled = KEFIR_OPENPAK;
+#endif
 
 // The download page and the account live here.
 inline constexpr const char* kSignUpUrl = "https://openpak.org/register";

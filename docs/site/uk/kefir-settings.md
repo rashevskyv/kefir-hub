@@ -73,43 +73,21 @@
 
 ## OpenPak {#openpak}
 
-[OpenPak](https://openpak.org/) — це замінний онлайн-сервіс для підтримуваних ігор. Онлайн-сервіси цих ігор ідуть на сервери OpenPak замість серверів Nintendo. OpenPak вимкнено, доки ви його не ввімкнете. OpenPak Switch Patcher не потрібен: його роботу виконує Kefir Hub.
-
-**Де:** [[Tools]] → [[Kefir Settings]] → [[OpenPak]]
+<!-- draft (v0.14.626): OpenPak
+- [OpenPak](https://openpak.org/) = replacement online service for supported games; their online services go to OpenPak instead of Nintendo. Off until switched on. Switch 1 only.
+- where: [[Tools]] → [[Kefir Settings]] → [[OpenPak]]
+- needs: internet on the emuMMC, a free account (https://openpak.org/register)
+- switch on: [[OpenPak on emuMMC]], hold A; the Hub gets the server list from openpak.org, writes the files, restarts the console if a file changed; no server list = a box says so, nothing changes
+- account: [[OpenPak account]] → [[Sign in]] → choose a profile → the console's own account link screen. OpenPak says it shows a QR code and a six-digit code for openpak.org (OWNER: check on a console)
+- then start a supported game and open its online mode
+- switch off: the same row, hold A; the Hub removes its hosts block and patch files, the user's own lines and patches stay
+- rows: [[OpenPak on emuMMC]] (off by default); [[OpenPak on sysNAND (Semi-stock)]] (only in Semi-stock, off by default); [[OpenPak account]]; [[System firmware]] (description: ssl ID the patch must match); [[Server]]; [[Release in this Hub]] (OpenPak Switch Patcher release of the patches; says when a newer one exists); [[Status]] (only when OpenPak cannot work: [[No patch for this firmware]] → update Kefir Hub; [[Not in use]] → neither emuMMC nor Semi-stock)
+- files: marked block in `atmosphere/hosts/emummc.txt`, `openpak_*` folders in `atmosphere/exefs_patches` and `atmosphere/nro_patches`, browser certificates in `atmosphere/contents/0100000000000803`
+- warning for the sysNAND option: eShop and other official online features may stop working; no PRODINFO protection; leaving Semi-stock switches it off
+- limits (do not promise more than this): the Hub does not install the OpenPak sysmodule or their system certificate store; peer-to-peer matches on the emuMMC will probably fail until Kefir's DNS patch changes; no online player count
+-->
 
 <!-- shot: kefir-settings-openpak | OpenPak page on the emuMMC: OpenPak on emuMMC switched on, OpenPak account, System firmware, Server and Release rows -->
-
-Потрібні інтернет на emuMMC і безкоштовний обліковий запис OpenPak. Створіть його на [сайті OpenPak](https://openpak.org/register).
-
-Щоб увімкнути OpenPak:
-
-1. Запустіть Kefir на emuMMC і відкрийте Kefir Hub.
-2. Відкрийте [[Tools]] → [[Kefir Settings]] → [[OpenPak]].
-3. Виберіть [[OpenPak on emuMMC]] і утримуйте **A**.
-4. Kefir Hub отримує список серверів з openpak.org і записує файли OpenPak на карту пам'яті. Якщо файл змінився, консоль перезапускається.
-5. Виберіть [[OpenPak account]] → [[Sign in]] і профіль. Консоль покаже QR-код і шестизначний код. Введіть код на openpak.org.
-6. Запустіть підтримувану гру і відкрийте її мережевий режим.
-
-Щоб вимкнути OpenPak, знову виберіть [[OpenPak on emuMMC]] і утримуйте **A**. Kefir Hub прибирає свої рядки hosts і файли патчів. Ваші рядки та патчі лишаються.
-
-| Рядок | Що показує |
-|---|---|
-| [[OpenPak on emuMMC]] | Увімкнено чи ні. За замовчуванням вимкнено. |
-| [[OpenPak on sysNAND (Semi-stock)]] | Видно лише під час Semi-stock. За замовчуванням вимкнено. |
-| [[OpenPak account]] | QR-код на сторінку реєстрації та [[Sign in]]. |
-| [[System firmware]] | Встановлена прошивка. В описі — ssl ID, з яким має збігтися патч OpenPak. |
-| [[Server]] | Адреса сервера OpenPak. |
-| [[Release in this Hub]] | Реліз OpenPak Switch Patcher, з якого взято патчі. |
-| [[Status]] | Видно лише тоді, коли OpenPak не може працювати (див. нижче). |
-
-Kefir Hub записує: позначений блок у `atmosphere/hosts/emummc.txt`, теки `openpak_*` у `atmosphere/exefs_patches` і `atmosphere/nro_patches`, сертифікати браузера в `atmosphere/contents/0100000000000803`.
-
-!!! warning
-    [[OpenPak on sysNAND (Semi-stock)]] спрямовує сервіси Nintendo оригінальної системи на OpenPak. eShop та інші офіційні онлайн-функції можуть перестати працювати. У Semi-stock немає захисту PRODINFO. Вихід із Semi-stock вимикає цей пункт.
-
-**[[Status]]: [[No patch for this firmware]].** Цей Kefir Hub не має патча OpenPak для встановленої прошивки, тому OpenPak вимкнено. Оновіть Kefir Hub.
-
-**[[Status]]: [[Not in use]].** Консоль не працює ні в emuMMC, ні в Semi-stock. Запустіть Kefir на emuMMC.
 
 ## Проблеми
 

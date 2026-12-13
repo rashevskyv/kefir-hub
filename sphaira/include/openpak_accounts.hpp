@@ -1,8 +1,7 @@
 #pragma once
 
 // Which user profiles are linked to OpenPak: the Hub remembers the profiles it signed in (the console does not
-// say which service an account link belongs to), and the account screen marks them. Pure rules; host test
-// tests/test_openpak_accounts.cpp.
+// say which service an account link belongs to), and the account screen marks them. Pure rules.
 
 #include <algorithm>
 #include <string>

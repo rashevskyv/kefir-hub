@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.626 — OpenPak is off on Switch 2
+- Switch 2 shows no OpenPak and writes nothing for it; a failed switch-on no longer leaves the row on. User docs are draft blocks.
+- host tests: quick pass · nro: built (Switch 1 and Switch 2) · switch: pending.
+
 ## v0.14.625 — OpenPak replaces Nextendo
 - Kefir Settings → OpenPak does the OpenPak Switch Patcher's job (signed domain list from openpak.org, patches v0.3.39, account link); Nextendo stays only as leftover removal. Not ported and the open Kefir dns_mitm patch 0010 issue: docs/dev/OPENPAK.md. openpak-sync.yml has its schedule off.
 - host tests: no new failures (archive.org fixture, EN/UK parity, 8 doc labels fail as at 0.14.624; fetch and ceiling parsing have no host test) · nro: built · switch: pending (all of it).

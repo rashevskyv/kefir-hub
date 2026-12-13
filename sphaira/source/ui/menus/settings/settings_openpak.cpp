@@ -63,7 +63,10 @@ auto ApplyChoice(void (*store)(bool), bool enabled) -> Result {
     }
     store(enabled);
     bool changed{};
-    R_TRY(op::Reconcile(changed));
+    if (const auto rc = op::Reconcile(changed); R_FAILED(rc)) {
+        store(!enabled); // the row must not show a choice that the card does not have
+        R_THROW(rc);
+    }
     if (changed) {
         RebootAfterSetting();
     }

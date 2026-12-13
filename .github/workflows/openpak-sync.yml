@@ -75,9 +75,9 @@ jobs:
         run: |
           (dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-zstd switch-libarchive) || \
           (dkp-pacman -Scc --noconfirm && dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-zstd switch-libarchive)
-          cmake --preset Release
-          cmake --build --preset Release --parallel 4
-          cp build/Release/kefir-hub.nro kefir-hub.nro
+          cmake --preset ReleaseWithInstall
+          cmake --build --preset ReleaseWithInstall --parallel 4
+          cp build/ReleaseWithInstall/kefir-hub.nro kefir-hub.nro
           # the Switch 2 (ns2hbmenu) build ships in every release too
           cmake --preset Switch2
           cmake --build --preset Switch2 --parallel 4
