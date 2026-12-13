@@ -105,6 +105,7 @@ private:
     void UpdateFullscreenAction();
     void UpdateImageSubHeading();
     void ToggleCurrentSelection();
+    auto IsMarkRow() -> bool override { return std::ranges::any_of(m_image_selected, [](u8 m) { return m; }); }
     void InvertSelection();
     void DisplayImageOptions();
     void DeleteImages();

@@ -132,6 +132,10 @@ struct DetailsMenu final : MenuBase {
     }
 
     // a folder on the card takes no tick: the saves menu works on console saves.
+    auto IsMarkRow() -> bool override {
+        return m_row < Count() && CanMark(m_row) && std::ranges::any_of(m_marks, [](u8 m) { return m; });
+    }
+
     auto CanMark(size_t i) const -> bool {
         return m_tab == Tab_Mods || (m_tab == Tab_Saves && m_saves[i].donor >= 0);
     }

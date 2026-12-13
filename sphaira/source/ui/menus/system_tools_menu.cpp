@@ -582,29 +582,13 @@ void SystemToolsMenu::SetOptions(std::function<void(const std::vector<size_t>&)>
     }});
 }
 
+auto SystemToolsMenu::IsMarkRow() -> bool {
+    // m_pane_mode: the picture has the focus, A belongs to it
+    return !m_pane_mode && m_index < static_cast<s64>(m_items.size()) && m_items[m_index].selectable
+        && !marks::Marked(m_items.size(), MarkOf(m_items), Markable(m_items)).empty();
+}
+
 void SystemToolsMenu::OnSelect() {
-    if (m_on_marked) {
-        const auto marked = marks::Marked(m_items.size(), MarkOf(m_items), Markable(m_items));
-        const auto& here = m_items[m_index];
-        // a row that is not a file (the filter row) does its own thing
-        if (!marked.empty() && (here.selectable || !here.action)) {
-            // A on a file that is not the only marked one: the user may mean the marks or just this file
-            if (here.selectable && here.action && !(marked.size() == 1 && marked[0] == static_cast<size_t>(m_index))) {
-                App::Push<ui::OptionBox>("Marked files: "_i18n + std::to_string(marked.size()) + "\n" + "Download all the marked files or only the file under the cursor?"_i18n,
-                    "All marked"_i18n, "Only this file"_i18n, 0, [this, marked](auto op) {
-                        if (!op) return;
-                        if (*op == 0) {
-                            m_on_marked(marked);
-                        } else if (m_items[m_index].action) {
-                            m_items[m_index].action();
-                        }
-                    });
-                return;
-            }
-            m_on_marked(marked);
-            return;
-        }
-    }
     if (!m_items.empty() && m_items[m_index].action) {
         m_items[m_index].action();
     }

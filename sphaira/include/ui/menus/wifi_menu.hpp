@@ -46,6 +46,7 @@ private:
     std::vector<Item> m_items{};
     s64 m_index{0};
     s64 m_selected_count{0};
+    auto IsMarkRow() -> bool override { return m_selected_count > 0; }
     std::unique_ptr<List> m_list{};
 
     bool m_connecting{false};

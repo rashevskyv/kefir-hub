@@ -354,6 +354,7 @@ private:
     const u64 m_app_id_filter{};
     s64 m_index{}; // where i am in the array
     s64 m_selected_count{};
+    auto IsMarkRow() -> bool override { return m_selected_count > 0; }
     // index in m_entries where the backup tiles begin; live saves occupy
     // [0, m_backup_start), backup tiles occupy [m_backup_start, size).
     s64 m_backup_start{};

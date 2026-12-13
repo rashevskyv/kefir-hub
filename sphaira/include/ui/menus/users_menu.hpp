@@ -85,6 +85,7 @@ private:
     std::vector<Item> m_items;
     s64 m_index{};
     s64 m_selected_count{};
+    auto IsMarkRow() -> bool override { return m_selected_count > 0; }
     std::unique_ptr<List> m_list;
     ScrollingText m_name_scroll{};
     ScrollingText m_status_scroll{};

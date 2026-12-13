@@ -231,6 +231,9 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
 - **X** ticks a mod, **Y** inverts the ticks; **Right** = [[Enable]] and **Left** = [[Disable]] for the ticked mods, or for the focused mod when none is ticked
 - **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]; with several mods ticked: [[Enable]], [[Disable]], [[Delete]], [[Open mods folder]]
+<!-- draft (v0.14.618): A in selection mode
+- while mods are ticked, **A** ticks or unticks; [[Mod Actions]] opens with **+**
+-->
 - enabling several ticked mods of which only one can be on changes nothing and says [[Only one of these mods can be on at a time.]]
 - one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
 - switching renames folders only (disabled_<name> inside atmosphere/contents/<Title ID>, patch files get .ips.off); applies at the next start of the game
@@ -282,6 +285,9 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 
 <!-- draft
 - replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; **+** opens [[Game actions]] only on the [[Content]] tab
+<!-- draft (v0.14.618): A in selection mode
+- while rows are ticked, **A** ticks or unticks; [[Save Actions]] opens with **+**
+-->
 - a user without a save of the game has a grey row, [[No save yet. A restore creates it.]]; it can be ticked
 - [[Save Actions]]: [[Backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Delete]] (a backup is made first); [[Backup and restore]]
 - with one row only: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save

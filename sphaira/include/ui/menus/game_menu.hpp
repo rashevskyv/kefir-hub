@@ -152,6 +152,7 @@ private:
     std::vector<Entry> m_entries{};
     s64 m_index{}; // where i am in the array
     s64 m_selected_count{};
+    auto IsMarkRow() -> bool override { return m_selected_count > 0; }
     std::unique_ptr<List> m_list{};
     bool m_dirty{};
     GameCardWatch m_card_watch{}; // a card put in or taken out while the list is open: rescan

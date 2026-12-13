@@ -248,7 +248,7 @@ void Widget::Update(Controller* controller, TouchInfo* touch) {
                 if (static_cast<u64>(button) & static_cast<u64>(Button::ANY_BUTTON)) {
                     App::PlaySoundEffect(SoundEffect_Focus);
                 }
-                action.Invoke(true);
+                Resolve(button, action).Invoke(true);
                 m_pending_button = Button::NONE;
                 break;
             }
@@ -337,11 +337,20 @@ auto Widget::FireAction(Button b, u8 type) -> bool {
     for (const auto& [button, action] : m_actions) {
         if (button == b && (action.m_type & type)) {
             App::PlaySoundEffect(SoundEffect_Focus);
-            action.Invoke(true);
+            Resolve(button, action).Invoke(true);
             return true;
         }
     }
     return false;
+}
+
+auto Widget::Resolve(Button button, const Action& action) -> const Action& {
+    if (button == Button::A && IsMarkRow()) {
+        if (const auto it = m_actions.find(Button::X); it != m_actions.end()) {
+            return it->second;
+        }
+    }
+    return action;
 }
 
 void Widget::SetupUiButtons(uiButtons& buttons, const Vec2& button_pos) {
@@ -444,8 +453,14 @@ auto Widget::GetUiButtons(const Actions& actions, const Vec2& button_pos) -> uiB
 }
 
 auto Widget::GetUiButtons() -> uiButtons& {
-    if (m_ui_buttons_dirty) {
-        m_ui_buttons = GetUiButtons(m_actions, m_button_pos);
+    const auto mark_row = IsMarkRow();
+    if (m_ui_buttons_dirty || mark_row != m_mark_row) {
+        auto actions = m_actions;
+        if (const auto x = actions.find(Button::X); mark_row && x != actions.end() && actions.contains(Button::A)) {
+            actions.insert_or_assign(Button::A, x->second);
+        }
+        m_mark_row = mark_row;
+        m_ui_buttons = GetUiButtons(actions, m_button_pos);
         m_ui_buttons_dirty = false;
     }
 

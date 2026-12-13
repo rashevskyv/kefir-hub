@@ -54,6 +54,9 @@ struct DbiDetailsMenu final : MenuBase {
     void ShowCreateRepackSidebar();
     // X / Y tick rows on every tab, + opens the tab's menu (game_details_delete.cpp).
     void SyncSelectActions();
+    auto IsMarkRow() -> bool override {
+        return !m_header_focus && CanMark(m_row_index) && std::ranges::any_of(Marks(), [](u8 m) { return m; });
+    }
     auto Marks() -> std::vector<u8>& { return m_tab == Tab::Content ? m_marked : m_row_marks; }
     auto CanMark(size_t row) const -> bool {
         return m_tab != Tab::Mods || (row < m_mods.size() && m_mods[row].state != mods::State::Blocked && m_mods[row].state != mods::State::Fix && !m_mods[row].generated);

@@ -153,6 +153,7 @@ private:
 
     s64 m_index{}; // where i am in the array
     s64 m_selected_count{};
+    auto IsMarkRow() -> bool override;
     std::unique_ptr<List> m_list{};
     bool m_dirty{};
     u64 m_scan_fp{}; // FingerprintInstalledNros() at the last scan

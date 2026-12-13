@@ -430,6 +430,8 @@ struct Menu final : MenuBase {
     using FolderPickCallback = std::function<void(const fs::FsPath&)>;
     void SetFolderPicker(FolderPickCallback cb, std::string title = {}, std::string confirm = {}, std::string create_name = {});
     auto IsFolderPicker() const -> bool { return static_cast<bool>(m_on_folder_picked); }
+    // the view's buttons are dispatched by this menu, so it answers for the view.
+    auto IsMarkRow() -> bool override;
     // confirm and commit the chosen folder (asks first, then closes the picker).
     void ConfirmFolderPick(const fs::FsPath& folder);
 

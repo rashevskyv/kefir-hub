@@ -87,6 +87,11 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 - з 0.14.406: коли якісь елементи вибрано, дотик до будь-якого елемента перемикає його позначку (як **X**), курсор лишається на ньому; елемент не відкривається; коли нічого не вибрано, дотик працює як раніше
 - з 0.14.406: кожен список із позначками **X** / **Y** показує у футері **ZR+Y** [[Select all / none]] поруч із **Y** [[Invert]]
 - з 0.14.406: на плитках і в списках із прапорцями позначка — квадратна рамка кольору підсвічування теми; у вибраного елемента всередині менший зафарбований квадрат (раніше була галочка)
+<!-- draft (v0.14.618): A in selection mode
+- in a list where something is selected, **A** does the same as **X** (selects or unselects the row under the cursor) and the footer says [[Select]] next to **A**
+- applies to games, saves, homebrew, the file browser, users, Wi-Fi, backup lists, mods, ROM lists; rows that cannot be selected (folders in homebrew, "..") keep their usual **A**
+- actions on the selection are in **+**; with nothing selected **A** works as before; screens where **A** confirms the selection (restore from a list, install queue, archive extraction, cheat download) are unchanged
+-->
 -->
 
 <!-- draft (Fire 1.1.2 port): Joy-Con mouse (Switch 2 only)

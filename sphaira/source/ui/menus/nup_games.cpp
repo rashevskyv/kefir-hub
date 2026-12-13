@@ -142,6 +142,8 @@ struct Menu final : grid::Menu {
         return [this](size_t i) -> bool& { return m_all[m_view[i]].selected; };
     }
 
+    auto IsMarkRow() -> bool override { return marks::Count(m_view.size(), Mark()) > 0; }
+
     Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, Donor info)
     : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor}, m_donor_info{std::move(info)} {
         for (auto& g : m_all) {

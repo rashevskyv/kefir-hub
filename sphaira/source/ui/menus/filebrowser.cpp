@@ -188,6 +188,10 @@ void Menu::ConfirmFolderPick(const fs::FsPath& folder) {
         });
 }
 
+auto Menu::IsMarkRow() -> bool {
+    return !IsFolderPicker() && view->m_selected_count && !view->IsParentEntry(view->m_index);
+}
+
 void Menu::AddSelectedEntries(SelectedType type) {
     auto entries = view->GetSelectedEntries();
     if (entries.empty()) {

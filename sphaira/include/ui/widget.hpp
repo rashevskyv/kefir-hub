@@ -109,6 +109,10 @@ struct Widget : public Object {
         return {};
     }
 
+    // Selection mode: something is ticked (X / Y) and the row under the cursor can be ticked.
+    // A then does what X does, and the footer says so.
+    virtual auto IsMarkRow() -> bool { return false; }
+
     auto HasAction(Button button) const -> bool;
     void SetAction(Button button, Action action);
     void SetActions(std::same_as<std::pair<Button, Action>> auto ...args) {
@@ -166,7 +170,11 @@ struct Widget : public Object {
     static void SetupUiButtons(uiButtons& buttons, const Vec2& button_pos = {1220, 675});
     static auto GetUiButtons(const Actions& actions, const Vec2& button_pos = {1220, 675}) -> uiButtons;
 
+    // the action a button runs now: see IsMarkRow().
+    auto Resolve(Button button, const Action& action) -> const Action&;
+
     Actions m_actions{};
+    bool m_mark_row{}; // IsMarkRow() of the laid out hint row
     uiButtons m_ui_buttons{};
     bool m_ui_buttons_dirty{true};
     Vec2 m_button_pos{1220, 675};

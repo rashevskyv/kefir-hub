@@ -374,6 +374,10 @@ void Menu::OnLayoutChange() {
 
 
 // X / Y marks (ui/marks.hpp): only apps take a mark, folders and the updater stub do not.
+auto Menu::IsMarkRow() -> bool {
+    return m_selected_count && !m_entries_current.empty() && !GetEntry().is_dir && !IsKefirUpdaterStub(GetEntry());
+}
+
 void Menu::ToggleCurrentSelection() {
     const auto app = [this](size_t i) { const auto& e = GetEntry(i); return !e.is_dir && !IsKefirUpdaterStub(e); };
     const auto next = marks::Toggle(m_entries_current.size(), m_index, [this](size_t i) -> auto& { return GetEntry(i).selected; }, app);

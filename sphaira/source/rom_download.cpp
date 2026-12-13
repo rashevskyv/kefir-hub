@@ -233,11 +233,6 @@ void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
     menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    // A with rows marked downloads them (A on another file asks: the marked ones or only that one)
-    menu->SetOnMarked([c, archive, hits, shown, first, refresh](const std::vector<size_t>& marked) {
-        const auto picked = MarkedHits(hits, shown, first, marked);
-        if (!picked.empty()) jobs::Run(archive.name, InnerJobs(c, picked), refresh);
-    });
     menu->SetOptions([c, archive, hits, shown, first, refresh, reopen](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
@@ -354,10 +349,6 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
     menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    menu->SetOnMarked([c, hits, shown, first, refresh](const std::vector<size_t>& marked) {
-        const auto files = MarkedHits(hits, shown, first, marked);
-        if (!files.empty()) jobs::Run(c.label, ToJobs(c, files), refresh);
-    });
     menu->SetOptions([c, hits, shown, first, reopen, refresh](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
