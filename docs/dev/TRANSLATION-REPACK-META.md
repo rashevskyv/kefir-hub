@@ -2,6 +2,20 @@
 
 Status: research only. No source changed. Labels: **VERIFIED** (read in code or a source this session), **LIKELY** (strong evidence, not proven), **UNKNOWN** (needs a test).
 
+## Published contract (supersedes the on-card record of section 1)
+
+The translation repos publish `kefir_translation.json` inside the mod's `enabled_<name>` / `disabled_<name>` folder
+(Switch 2: `/kaihen/contents/<TID>/...`). Extend it only additively.
+
+```json
+{"format": 1, "title_id": "0400486024DEC000", "translation": {"name": "Українізація", "lang": "uk", "version": "9"}}
+```
+
+Publisher limits: the file is at most 4 KiB; `version` is at most 16 printable ASCII characters. Else the Hub
+shows nothing. The Hub shows `translation.version` (a string, new on every publish) in Game Details → Mods (`mod_translation.hpp`).
+Where the design below differs (a record in the title folder root, an int `version`), the contract wins. The
+`kefir_lang.json` pack inside an NSP is a separate thing and is unchanged.
+
 ## 0. Key finding: half of this already exists
 
 | Fact | Label |

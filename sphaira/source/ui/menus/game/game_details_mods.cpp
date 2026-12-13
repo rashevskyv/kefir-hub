@@ -151,11 +151,13 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
             on ? "[ON]" : "[FIX]", NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     }
     draw(105, 20.f, primary, mod.generated ? "Merged files of mods"_i18n : ModLabel(mod.name));
+    const auto version = mod.translation.empty() ? std::string{} : " · " + mod.translation;
 #ifdef __SWITCH2__ // who reads the mod: kaiHEN itself or a game loader
     const auto* loader = LoaderModAt(index);
-    const auto kind = std::string{loader ? mods::LoaderName(loader->loader) : "kaiHEN"};
+    const auto kind = std::string{loader ? mods::LoaderName(loader->loader) : "kaiHEN"} + version;
 #else
     auto kind = !mod.patch ? std::string{"LayeredFS"} : !mod.layered ? "Patch"_i18n : "LayeredFS + " + "Patch"_i18n;
+    kind += version;
     if (mod.generated) {
         const auto merged = m_merge.manifest.Merged();
         const auto rest = m_merge.manifest.files.size() - merged;

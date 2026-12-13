@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.762 — Mods tab shows the version of a translation
+- Game Details → Mods reads `kefir_translation.json` from the mod's enabled_ / disabled_ folder and shows `translation.version` after the reader ("kaiHEN · v9"). The file is not a mod part. A missing or broken file changes nothing.
+- host tests: test_mod_plan pass; quick run: only test_nand_archive_contract fails (CRLF scripts in a worktree); nro: built on the v0.14.622 base (Switch 1 and 2), not released; switch: pending (Zelda OoT, "Українізація": version shown, disable and enable keep it).
+
 ## v0.14.761 — the Onyx theme, merged into dev (branch claude/onyx-look-c38a30)
 The four entries below are the branch versions 0.14.746-749. Their numbers are not the 0.14.746-749 of dev.
 

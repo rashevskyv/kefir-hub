@@ -4,6 +4,7 @@
 #include "mod_install_plan.hpp"
 #include "mod_merge_store.hpp"
 #include "mod_staged.hpp"
+#include "mod_translation.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "title_info.hpp"
@@ -60,6 +61,13 @@ auto ReadFolder(fs::Fs& fs, const fs::FsPath& root, bool stack) -> Title {
                 for (const auto& inner : List(fs, fs::AppendPath(root, e.name))) {
                     if (IsPartEntry(inner)) {
                         folder->parts.emplace_back(inner.name);
+                    } else if (inner.type == FsDirEntryType_File && Same(inner.name, TRANSLATION_FILE) &&
+                        inner.file_size <= static_cast<s64>(MAX_TRANSLATION_FILE)) {
+                        std::vector<u8> data;
+                        const auto path = fs::AppendPath(fs::AppendPath(root, e.name), inner.name);
+                        if (R_SUCCEEDED(fs.read_entire_file(path, data))) {
+                            folder->translation = TranslationVersion({reinterpret_cast<const char*>(data.data()), data.size()});
+                        }
                     }
                 }
                 out.folders.push_back(std::move(*folder));
@@ -200,6 +208,13 @@ auto Mods(const Card& card) -> std::vector<Mod> {
             auto& mod = add(m.name, m.state);
             mod.stacks = m.stacks && (mod.stacks || !mod.layered); // in every folder it has
             mod.layered = true;
+        }
+        for (const auto& f : t.title.folders) { // the game's folder is first and wins
+            for (auto& [mod, states] : found) {
+                if (mod.translation.empty() && Same(mod.name, f.name)) {
+                    mod.translation = f.translation;
+                }
+            }
         }
     }
     for (const auto& p : card.patches) {

@@ -1,4 +1,5 @@
 #include "mod_plan.hpp"
+#include "mod_translation.hpp"
 #include "mod_staged.hpp"
 
 #include <cassert>
@@ -374,9 +375,34 @@ void Patches() {
     assert(Combine({State::On, State::Blocked}) == State::Blocked);
 }
 
+void Translation() {
+    // the contract's file; Cyrillic raw or \u-escaped, unknown keys are ignored
+    assert(TranslationVersion(R"({"format": 1, "title_id": "0400486024DEC000",
+        "translation": {"name": "Українізація", "lang": "uk", "version": "9"}})") == "v9");
+    assert(TranslationVersion(R"({"new": [1, {"version": "x"}], "translation": {"name": "\u0423 \"a\"", "version": "9"}})") == "v9");
+    for (const auto* bad : {"", "{", "[]", R"({"version": "9"})", R"({"translation": {"version": 9}})",
+             R"({"translation": {"version": "9"}} x)", R"({"translation": {"version": "9"})"}) {
+        assert(TranslationVersion(bad).empty());
+    }
+    // over the publisher limit of 16 characters
+    for (const auto* bad : {R"({"translation": {"version": "12345678901234567"}})"}) {
+        assert(TranslationVersion(bad).empty());
+    }
+
+    // the file is not a part: it changes no state and only travels with its folder
+    assert(!IsPartEntry(TRANSLATION_FILE, false) && !IsModEntry(TRANSLATION_FILE, false));
+    Tree tree{"romfs/", "romfs/a", "enabled_U/", "enabled_U/kefir_translation.json"};
+    assert(ReadTitle(Read(tree))[0].state == State::On);
+    Run(tree, PlanDisable(Read(tree), "U"));
+    assert(tree.count("disabled_U/kefir_translation.json") && tree.count("disabled_U/romfs/a"));
+    Run(tree, PlanEnable(Read(tree), "U"));
+    assert(tree.count("enabled_U/kefir_translation.json") && tree.count("romfs/a"));
+}
+
 } // namespace
 
 int main() {
+    Translation();
     Names();
     States();
     Switching();

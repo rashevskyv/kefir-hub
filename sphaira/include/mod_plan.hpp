@@ -49,6 +49,7 @@ struct Folder {
     std::string name;
     bool enabled{};
     std::vector<std::string> parts{};
+    std::string translation{}; // "v9" from its kefir_translation.json (mod_translation.hpp)
 };
 
 struct Title {
@@ -65,6 +66,7 @@ struct Mod {
     bool patch{};   // has IPS patches
     bool loose{};   // a patch folder put there by hand; `name` is the folder
     bool generated{}; // not a mod: the merged files Kefir Hub makes from the mods (mod_merge_plan.hpp)
+    std::string translation{};
 };
 
 // one step, paths relative to the title folder (or to the patch folder).
