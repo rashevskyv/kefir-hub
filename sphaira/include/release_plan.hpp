@@ -177,10 +177,10 @@ inline auto SdPath(const std::vector<std::string_view>& parts) -> std::optional<
         if (low == "switch" || low == "atmosphere") {
             return SdSplit{i, low + "/" + Join(parts, i + 1, parts.size())};
         }
-        // bare LayeredFS folder: <TID>/romfs or <TID>/exefs, without atmosphere/contents above it
+        // bare LayeredFS folder: <TID>/romfs, /exefs or /romfslite*, without atmosphere/contents above it
         if (IsHex16(parts[i]) && i + 2 < parts.size()) {
             const auto next = Lower(parts[i + 1]);
-            if (next == "romfs" || next == "exefs") {
+            if (next == "romfs" || next == "exefs" || next == "romfslite" || next == "romfsliteex") {
                 return SdSplit{i, "atmosphere/contents/" + Join(parts, i, parts.size())};
             }
         }

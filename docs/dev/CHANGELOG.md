@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.627 — mods: `romfsliteex` / `romfslite` move with the rest of the mod
+- Disabling a mod left its `romfsliteex` folder at the top of the game's folder. Both names are mod parts now: off and on, install from a folder or archive, delete, the LayeredFS badge. A mod that was already split shows the leftover folder as [[Unnamed mod]]: move it into the mod's `disabled_<name>` folder by hand once.
+- host tests: quick pass; nro: not built; switch: pending (disable and enable a RomFSLite EX mod: both folders move).
+
 ## v0.14.626 — OpenPak is off on Switch 2
 - Switch 2 shows no OpenPak and writes nothing for it; a failed switch-on no longer leaves the row on. User docs are draft blocks.
 - host tests: quick pass · nro: built (Switch 1 and Switch 2) · switch: pending.

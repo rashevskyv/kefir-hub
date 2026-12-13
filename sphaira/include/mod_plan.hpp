@@ -26,7 +26,9 @@
 namespace sphaira::mods {
 
 // romfs.replace is kaiHEN's (Switch 2): it makes romfs.bin replace the whole RomFS.
-inline constexpr std::string_view PARTS[]{"romfs", "romfs.bin", "romfs.replace", "exefs", "exefs.nsp", "manual_html"};
+// romfslite and romfsliteex are read by a mod's own exefs code, so they must go on and off with it.
+inline constexpr std::string_view PARTS[]{"romfs", "romfs.bin", "romfs.replace", "exefs", "exefs.nsp", "manual_html",
+                                          "romfslite", "romfsliteex"};
 inline constexpr std::string_view ENABLED_PREFIX{"enabled_"};
 inline constexpr std::string_view DISABLED_PREFIX{"disabled_"};
 inline constexpr size_t MAX_NAME = 48;

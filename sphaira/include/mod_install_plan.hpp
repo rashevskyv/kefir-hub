@@ -64,7 +64,7 @@ inline auto LooksLikeMod(std::string_view name, bool is_dir, bool in_archive) ->
     if (!is_dir) {
         return IsFilePart(name);
     }
-    for (const std::string_view dir : {"atmosphere", "kaihen", "contents", "exefs_patches", "romfs", "exefs"}) {
+    for (const std::string_view dir : {"atmosphere", "kaihen", "contents", "exefs_patches", "romfs", "exefs", "romfslite", "romfsliteex"}) {
         if (Same(name, dir)) {
             return true;
         }

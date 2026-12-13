@@ -112,6 +112,15 @@ void Names() {
     assert(!IsModEntry("romfs", false) && !IsModEntry("disabled_x", false));
     assert(IsModEntry("romfs.bin", true) && IsModEntry("romfs.replace", false) && !IsModEntry("romfs.replace", true));
 
+    // RomFSLite files go off and on together with the exefs code that reads them
+    Tree lite{"exefs/", "exefs/subsdk9", "RomFSLiteEX/", "RomFSLiteEX/data.bin", "enabled_Lite/"};
+    Run(lite, PlanDisable(Read(lite), "Lite"));
+    assert((lite == Tree{"disabled_Lite/", "disabled_Lite/exefs/", "disabled_Lite/exefs/subsdk9",
+                         "disabled_Lite/RomFSLiteEX/", "disabled_Lite/RomFSLiteEX/data.bin"}));
+    Run(lite, PlanEnable(Read(lite), "Lite"));
+    assert(lite.count("RomFSLiteEX/data.bin") && lite.count("exefs/subsdk9"));
+    assert(IsModEntry("romfslite", true));
+
     // Switch 2: a title folder that a game loader owns. The journal is the one read from a console.
     assert(JournalFolder("nx2-flow layered 1\nhome\tsdmc:/nx2-brerun/native-switch/010007400ff24000-d3143bcc40bd7b2d\n"
                          "folder\t01002da013484000\nkept\t0\ndonor\t01002da013484000\n") == 0x01002DA013484000ULL);
