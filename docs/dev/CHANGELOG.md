@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.617 — MTP/FTP install: a refusal instead of a crash in Applet Mode
+- A dropped game (or other install file) in Applet Mode aborted the Hub: the 72 MB stream buffer did not fit. Now the Hub checks for the room first, refuses the file and says to start a game while holding R.
+- The notice on MTP connect says the same (it named only NSZ before). USB install keeps the old text.
+- host tests: quick pass; the two files compile; nro: not built; switch: pending (drop a game over MTP in Applet Mode).
+
 ## v0.14.616 — folder sync: letter case makes no second row
 - A mod's drop file with `…DEC000` no longer adds a second entry beside `…dec000`: the card folder and owner/repo compare without case (the folder inside the repo keeps case).
 - host tests: quick pass; nro: not built; switch: pending.

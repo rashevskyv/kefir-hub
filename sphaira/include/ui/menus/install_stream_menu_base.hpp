@@ -18,6 +18,8 @@ extern std::atomic<int> INSTALL_STATE;
 
 struct Stream final : yati::source::Stream {
     Stream(const fs::FsPath& path, std::stop_token token);
+    // false: too little memory for the buffer, and the constructor would abort. Ask before it.
+    static bool HasRoom();
 
     Result ReadChunk(void* buf, s64 size, u64* bytes_read) override;
     bool Push(const void* buf, s64 size);

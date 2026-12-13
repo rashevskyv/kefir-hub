@@ -233,7 +233,7 @@ void haze_callback(const ::haze::CallbackData *data) {
             log_write("[LIBHAZE] Opening Session\n");
             App::Notify("MTP connected"_i18n);
             if (App::IsApplet()) {
-                App::Notify("Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation."_i18n);
+                App::Notify("Applet Mode has too little memory to install games over MTP. Start any game while holding R and open Kefir Hub from there."_i18n);
             }
             break;
         case ::haze::CallbackType_CloseSession:

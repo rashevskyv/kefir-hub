@@ -160,6 +160,29 @@ bool BackgroundInstaller::OnInstallStart(const char* path, ui::menu::dbi::Transp
             break;
         }
     }
+    // Applet Mode has too little memory for the stream buffer: say so, do not abort.
+    if (!Stream::HasRoom()) {
+        // FTP asks again for the same file until its queue wait ends: one log line and notice per 10 s.
+        static u64 last_notify_ns; // only the holder of s_installing is here
+        const auto now = armTicksToNs(armGetSystemTick());
+        if (!last_notify_ns || now - last_notify_ns >= 10'000'000'000ULL) {
+            last_notify_ns = now;
+            log_write_error("[BackgroundInstaller] not enough memory to install, refused: %s", path);
+            evman::push(evman::FunctionalEventData {
+                []() {
+                    App::PlaySoundEffect(SoundEffect_Error);
+                    App::Notify(App::IsApplet()
+                        ? "Cannot install: Applet Mode has too little memory. Start any game while holding R and open Kefir Hub from there."_i18n
+                        : "Cannot install: not enough free memory. Restart Kefir Hub and try again."_i18n);
+                }
+            }, false);
+        }
+        // a Finished left by the last install would make OnInstallWrite swallow the file as a success.
+        INSTALL_STATE = InstallState_None;
+        s_installing = false;
+        return false;
+    }
+
     s_stop_source = std::stop_source();
     {
         mutexLock(&s_mutex);

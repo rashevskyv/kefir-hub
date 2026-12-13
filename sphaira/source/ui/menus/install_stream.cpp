@@ -12,6 +12,7 @@
 #include "log.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/progress_box.hpp"
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 
@@ -37,6 +38,10 @@ constexpr u64 MAX_BUFFER_HARD_SIZE = 1024ULL*1024ULL*32ULL;
 // ReadChunk() compacts once half the buffer is consumed, so the vector is at
 // most ~2x the unread data: reserve that once and it never reallocates.
 constexpr u64 MAX_BUFFER_RESERVE_SIZE = MAX_BUFFER_HARD_SIZE*2 + 1024ULL*1024ULL*8ULL;
+
+// what the installer itself needs next to that buffer.
+// ponytail: a fixed guess; measure the installer's peak if it still runs out of memory.
+constexpr u64 INSTALL_HEADROOM = 1024ULL*1024ULL*16ULL;
 
 // Push() blocking is normal and frequent, and a burst of short pauses is
 // expected while the pipeline paces itself; only a genuinely long stall risks
@@ -240,6 +245,16 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
         override.sd_card_install = target == 1;
     }
     return yati::InstallFromSource(pbox, source, source->GetPath(), override);
+}
+
+// the app is built with -fno-exceptions: a failed reserve() in the constructor aborts the whole
+// process. Ask malloc (what operator new uses) for the room first; Applet Mode does not have it.
+bool Stream::HasRoom() {
+    // volatile: gcc may otherwise drop the malloc/free pair and answer true.
+    void* volatile room = std::malloc(MAX_BUFFER_RESERVE_SIZE + INSTALL_HEADROOM);
+    const bool ok = room != nullptr;
+    std::free(room);
+    return ok;
 }
 
 Stream::Stream(const fs::FsPath& path, std::stop_token token) {

@@ -57,6 +57,8 @@
 *[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*
 Kefir Hub запущено з Альбому, і йому бракує пам'яті. Запускайте його з іконки на HOME Menu. Щоб створити
 іконку, відкрийте [[Tools]], натисніть **+** ([[Install & Share]]) і виберіть [[Install Title Mode forwarder]]. Див. [Початок роботи](getting-started.md).
+По MTP та FTP ігри там не встановлюються взагалі. Kefir Hub відхиляє файл і повідомляє
+*[[Cannot install: Applet Mode has too little memory. Start any game while holding R and open Kefir Hub from there.]]*
 
 *[[Install failed: another installation is in progress.]]* Одночасно працює лише одне встановлення. Дочекайтеся, поки поточне завершиться.
 
