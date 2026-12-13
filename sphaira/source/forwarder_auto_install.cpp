@@ -372,7 +372,7 @@ void InstallHubHomeIcon() {
             return;
         }
         App::PlaySoundEffect(SoundEffect_Install);
-        App::Push<ui::OptionBox>("The Kefir Hub icon is on the HOME Menu now.\n\nPress HOME, open Kefir Hub from that icon and install again."_i18n, "OK"_i18n, [](auto){});
+        App::Push<ui::OptionBox>("The Kefir Hub icon is on the HOME Menu now.\n\nPress HOME, open Kefir Hub from that icon and try again."_i18n, "OK"_i18n, [](auto){});
     });
 }
 #endif

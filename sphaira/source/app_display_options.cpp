@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "forwarder_auto_install.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include "web.hpp"
@@ -21,14 +22,16 @@ namespace sphaira {
 extern App* g_app;
 
 void App::ShowTitleModeHelp(const std::string& feature) {
-    std::string message;
-    if (!feature.empty()) {
-        message = feature + " requires Title Mode.\n\n";
-    }
-    message += "Recommended: hold R while launching an installed game and keep holding it "
-        "until hbmenu opens, then launch Kefir Hub. You can also install Kefir Hub's "
-        "HOME Menu forwarder from Tools -> Install & Share -> Web Server.";
-    App::Push<ui::OptionBox>(message, "Back"_i18n, "OK"_i18n, 0, [](auto){});
+    const std::string headline = feature.empty()
+        ? "Title Mode gives Kefir Hub all the memory."_i18n
+        : feature + " " + "requires Title Mode."_i18n;
+    const auto show = [headline](const std::string& how) {
+        App::Push<ui::OptionBox>(headline + "\n\n" + how, "OK"_i18n, [](auto){});
+    };
+    // the way to Title Mode is the HOME icon; a start through a game is for those without one.
+    forwarder_auto::LeadToHomeIcon(headline,
+        [show]() { show("Close Kefir Hub and open it from its HOME Menu icon."_i18n); },
+        [show]() { show("Hold R while launching an installed game and keep holding it until hbmenu opens, then launch Kefir Hub. You can also add the HOME Menu icon of Kefir Hub from Tools -> Install & Share -> Web Server."_i18n); });
 }
 
 void App::DisplayInstallOptions(bool left_side) {

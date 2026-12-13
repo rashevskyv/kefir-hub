@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.622 — the Title Mode help leads to the HOME Menu icon
+- Web browser in Applet Mode, and "How to enter Title Mode": with a Hub icon it says to open it; without one the Hub asks to add it, and the start through a game is the answer to "No". The help is now translated.
+- host tests: quick pass; changed files syntax-check for both consoles; nro: not built; switch: pending.
+
 ## v0.14.621 — the NSZ warning of a card install leads to the HOME Menu icon too
 - Applet Mode, NSZ/XCZ in the queue: with a Hub icon the warning says to open it; without one the Hub asks to add it first. "Start a game holding R" stays for those who answer no. One shared offer for MTP, FTP and the card queue.
 - host tests: quick pass; changed files syntax-check for both consoles; nro: not built; switch: pending.
