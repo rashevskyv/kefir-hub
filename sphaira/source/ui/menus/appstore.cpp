@@ -29,7 +29,17 @@ Menu::Menu(u32 flags) : grid::Menu{"AppStore"_i18n, flags} {
     fs.CreateDirectoryRecursively("/switch/sphaira/cache/appstore/banners");
     fs.CreateDirectoryRecursively("/switch/sphaira/cache/appstore/screens");
 
+    // Y is the shortcut to the same entry of the options.
+    const auto search = [this](){
+        std::string out;
+        if (R_SUCCEEDED(swkbd::ShowText(out)) && !out.empty()) {
+            SetSearch(out);
+            log_write("got %s\n", out.c_str());
+        }
+    };
+
     this->SetActions(
+        std::make_pair(Button::Y, Action{"Search"_i18n, search}),
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){
             if (m_is_author) {
                 m_is_author = false;
@@ -66,7 +76,7 @@ Menu::Menu(u32 flags) : grid::Menu{"AppStore"_i18n, flags} {
             }
             App::Push<EntryMenu>(m_entries[m_entries_current[m_index]], m_default_image, *this);
         }}),
-        std::make_pair(Button::START, Action{"Options"_i18n, [this](){
+        std::make_pair(Button::START, Action{"Options"_i18n, [this, search](){
             auto options = std::make_unique<Sidebar>("AppStore Options"_i18n, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
 
@@ -121,13 +131,7 @@ Menu::Menu(u32 flags) : grid::Menu{"AppStore"_i18n, flags} {
                 OnLayoutChange();
             }, current_layout - 1, "Choose how apps are displayed on screen."_i18n);
 
-            options->Add<SidebarEntryCallback>("Search"_i18n, [this](){
-                std::string out;
-                if (R_SUCCEEDED(swkbd::ShowText(out)) && !out.empty()) {
-                    SetSearch(out);
-                    log_write("got %s\n", out.c_str());
-                }
-            }, "Search for apps by name or keyword."_i18n);
+            options->Add<SidebarEntryCallback>("Search"_i18n, search, "Search for apps by name or keyword."_i18n);
 
             options->Add<SidebarEntryCallback>("Update all apps"_i18n, [this](){
                 UpdateAllApps();

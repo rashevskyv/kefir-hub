@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.623 — App Store: Y searches
+- Y in the App Store list opens the search, the same as Options -> Search.
+- host tests: quick pass; nro: built; switch: pending.
+
 ## v0.14.622 — the Title Mode help leads to the HOME Menu icon
 - Web browser in Applet Mode, and "How to enter Title Mode": with a Hub icon it says to open it; without one the Hub asks to add it, and the start through a game is the answer to "No". The help is now translated.
 - host tests: quick pass; changed files syntax-check for both consoles; nro: not built; switch: pending.

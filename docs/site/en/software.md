@@ -81,7 +81,7 @@ Press **+** ([[AppStore Options]]) in the list.
 | [[Sort]] | [[Updated]], [[Downloads]], [[Size]] or [[Alphabetical]]. | [[Updated]] |
 | [[Order]] | [[Descending]] or [[Ascending]]. | [[Descending]] |
 | [[Layout]] | [[Icon]], [[Grid]] or [[HB Menu]]. | [[Grid]] |
-| [[Search]] | Search by name or keyword. Press **B** to leave the search results. | — |
+| [[Search]] | Search by name or keyword. **Y** in the list does the same. Press **B** to leave the search results. | — |
 
 [[More by Author]] on an app page shows all apps by the same author. Press **B** to return to the full list.
 
