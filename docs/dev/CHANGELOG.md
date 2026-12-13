@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.624 — translations for release
+- The new strings are translated into all shipped languages; Kazakh is kept in Latin script.
+- host tests: i18n deployment contract pass; other full-run failures as before; nro: built; switch: pending.
+
 ## v0.14.623 — App Store: Y searches
 - Y in the App Store list opens the search, the same as Options -> Search.
 - host tests: quick pass; nro: built; switch: pending.
