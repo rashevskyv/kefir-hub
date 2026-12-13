@@ -55,9 +55,7 @@
 - the game list has a pane with the cover and facts (size, system, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]] from the libretro database; no description, no free source); the facts appear after the first picture of a system is fetched; **right** moves to the cover, **A** opens it full screen, **B** closes; the cover cache is capped at 1 GB (oldest removed first)
 - the Emulators page has [[Get RetroArch]] and [[Get Tico]] rows when that emulator is not on the card; **A** opens the Homebrew App Store, **B** returns to the Emulators page; the game facts appear in the pane by themselves when they have been downloaded
 - the file manager (SD, folder `/roms/<console>`) offers [[Add to RetroArch]] and [[Add to Tico]] in the START options for the marked files
-<!-- draft (v0.14.618): A in selection mode
-- ROM lists: while files are marked, **A** marks or unmarks (it no longer downloads the marked files and no longer asks "all marked or only this file"); download them with **+** → [[Download the marked files]]
--->
+- (v0.14.618) ROM lists and [[On the card]]: while files are marked, **A** marks or unmarks (it no longer downloads or starts, and no longer asks "all marked or only this file"); download marked files with **+** → [[Download the marked files]]
 - **START** on files: [[Add to RetroArch]] (writes the game into the RetroArch playlist of its system with the downloaded cover, no duplicates), [[Add to Tico]] (copies only the cover for Tico; Tico must have `/roms` as a game folder); shown only when the frontend is on the card
 -->
 

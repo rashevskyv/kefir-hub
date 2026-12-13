@@ -87,11 +87,9 @@ Some dangerous actions ask you to hold **A** until a bar fills up.
 - since 0.14.406: while some items are selected, a tap on any item flips its mark (like **X**) and the cursor stays on it; it does not open the item; with nothing selected a tap works as before
 - since 0.14.406: every list with **X** / **Y** marks shows **ZR+Y** [[Select all / none]] in the footer next to **Y** [[Invert]]
 - since 0.14.406: on tiles and in check lists the mark is a square outline in the theme highlight colour; a selected item has a smaller filled square inside it (it was a tick)
-<!-- draft (v0.14.618): A in selection mode
-- in a list where something is selected, **A** does the same as **X** (selects or unselects the row under the cursor) and the footer says [[Select]] next to **A**
-- applies to games, saves, homebrew, the file browser, users, Wi-Fi, backup lists, mods, ROM lists; rows that cannot be selected (folders in homebrew, "..") keep their usual **A**
-- actions on the selection are in **+**; with nothing selected **A** works as before; screens where **A** confirms the selection (restore from a list, install queue, archive extraction, cheat download) are unchanged
--->
+- (v0.14.618) in a list where something is selected, **A** does the same as **X** (selects or unselects the row under the cursor) and the footer says [[Select]] next to **A**
+- (v0.14.618) applies to games, saves, homebrew, the file browser, users, Wi-Fi, backup lists, mods, ROM lists, the image viewer; rows that cannot be selected (folders in homebrew, "..") keep their usual **A**
+- (v0.14.618) actions on the selection are in **+**; with nothing selected **A** works as before; screens where **A** confirms the selection (restore from a list, install queue, archive extraction, cheat download, tick pop-ups, profile backup) are unchanged
 -->
 
 <!-- draft (Fire 1.1.2 port): Joy-Con mouse (Switch 2 only)
