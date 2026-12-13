@@ -7,7 +7,7 @@
 #include "ui/menus/settings/settings_tweaks.hpp"
 #include "hats_version.hpp"
 #include "mod_build_info.hpp"
-#include "nextendo_apply.hpp"
+#include "openpak_apply.hpp"
 #include "version_compare.hpp"
 
 #include "app.hpp"
@@ -311,20 +311,20 @@ auto BuildKefirItems() -> std::vector<SettingsItem> {
         3.f,
     }));
 
-    if (::sphaira::nextendo::kEnabled) {
+    if (::sphaira::openpak::kEnabled) {
         items.emplace_back(SettingsItem{
-            "Nextendo"_i18n,
-            "Online play for supported games on the emuMMC, through the Nextendo Network."_i18n,
+            "OpenPak"_i18n,
+            "Online play for supported games on the emuMMC, through OpenPak."_i18n,
             [](){
                 return std::string{};
             },
             [](){
-                App::Push<ui::menu::settings::NextendoMenu>();
+                App::Push<ui::menu::settings::OpenPakMenu>();
             },
             SettingsItemKind::Folder,
         });
         // green = on, red = off; drawn right after the label, the arrow keeps the right edge
-        items.back().lamp = [](){ return ::sphaira::nextendo::Active() ? 1 : 0; };
+        items.back().lamp = [](){ return ::sphaira::openpak::Active() ? 1 : 0; };
     }
 
     items.emplace_back(SettingsItem{
@@ -381,9 +381,9 @@ void KefirSettingsMenu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
 
     if (hint::TakeFirst(FirstRunHint::KefirSettings)) {
-        App::Push<OptionBox>(::sphaira::nextendo::kEnabled
+        App::Push<OptionBox>(::sphaira::openpak::kEnabled
             ? "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, "
-              "Redirect Emunand saves to SD, 8GB DRAM status, Nextendo and Translate Interface.\n\n"
+              "Redirect Emunand saves to SD, 8GB DRAM status, OpenPak and Translate Interface.\n\n"
               "DBI and the Homebrew App Store are in Tools → Software."_i18n
             : "Here is what used to be in the Ultrahand overlay: Overclock status, 40MB Memory, USB 3.0, "
               "Redirect Emunand saves to SD, 8GB DRAM status and Translate Interface.\n\n"

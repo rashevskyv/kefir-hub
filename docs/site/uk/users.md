@@ -130,11 +130,12 @@ Kefir Hub може створити таку прив'язку без інтер
 розділі `[config]` задайте `account_link_prompt_skip=0`.
 
 <!-- draft
-- the reminder buttons are [[Later]] and [[Link and reboot]]
+- the reminder buttons are [[Later]], [[Link through OpenPak]] and [[Link and reboot]]
+- [[Link through OpenPak]] links nothing by itself; it shows the [[OpenPak account]] box: a QR code to https://openpak.org/register, [[Later]] and [[Sign in]] (see Kefir Settings → OpenPak); a profile with a donor link cannot sign in, unlink it first
 - [[Don't remind again]] moved: [[Later]] now opens a box with [[Close]] and [[Don't remind again]]
 -->
 
-<!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link and reboot -->
+<!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link through OpenPak, Link and reboot -->
 
 ## Резервна копія і відновлення профілів та годин {#back-up-and-restore-profiles-play-hours}
 Розділ [[CONSOLE MOVE]] в [[Options]] копіює всі профілі консолі разом з наіграними годинами (час гри, який показують

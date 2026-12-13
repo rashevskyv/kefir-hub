@@ -1,0 +1,145 @@
+# Robot: a new OpenPak Switch Patcher release becomes a new Kefir Hub release with no human step.
+# Every strict check of tools/openpak/sync.py stops the run and sends a warning instead.
+name: openpak-sync
+
+on:
+  # Off until OpenPak is released and checked on a console (docs/dev/OPENPAK.md). Then uncomment.
+  # schedule:
+  #   - cron: "23 4 * * *" # once a day; GitHub may delay it
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "release again even when the OpenPak tag is already in the Hub"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # commit and release
+  issues: write
+
+concurrency:
+  group: openpak-sync
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  # no container: the daily "anything new?" check takes seconds
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.tag.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: master }
+      - id: tag
+        run: |
+          set -euo pipefail
+          latest=$(gh api repos/openpak/switch-patcher/releases/latest -q .tag_name)
+          have=$(sed -n 's/.*kPinnedTag = "\([^"]*\)".*/\1/p' sphaira/include/openpak_snapshot.hpp)
+          echo "latest=$latest have=$have"
+          new=0
+          if [ "$latest" != "$have" ] || [ "${{ inputs.force }}" = "true" ]; then new=1; fi
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: check
+    if: needs.check.outputs.new == '1'
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+      # the same devkitPro pacman cache as build.yml: the preset needs these portlibs
+      volumes:
+        - ${{ github.workspace }}/.pacman-cache:/var/cache/pacman/pkg
+    steps:
+      - run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          apt-get update
+          apt-get install -y --no-install-recommends g++ zstd python3 curl
+
+      # master = released code only; unreleased work waits on dev and never ships by itself
+      - uses: actions/checkout@v4
+        with: { ref: master, fetch-depth: 0 }
+
+      - name: Sync OpenPak
+        id: sync
+        run: python3 tools/openpak/sync.py --bump ${{ inputs.force && '--force' || '' }} | tee -a "$GITHUB_OUTPUT"
+
+      - name: Host tests
+        if: steps.sync.outputs.changed == '1'
+        run: tests/run.sh --quick
+
+      - name: Build
+        if: steps.sync.outputs.changed == '1'
+        run: |
+          (dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-zstd switch-libarchive) || \
+          (dkp-pacman -Scc --noconfirm && dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-zstd switch-libarchive)
+          cmake --preset Release
+          cmake --build --preset Release --parallel 4
+          cp build/Release/kefir-hub.nro kefir-hub.nro
+          # the Switch 2 (ns2hbmenu) build ships in every release too
+          cmake --preset Switch2
+          cmake --build --preset Switch2 --parallel 4
+          cp build/Switch2/kefir-hub.nro hub-switch2.nro
+
+      - name: Commit, tag and release
+        if: steps.sync.outputs.changed == '1'
+        env:
+          VERSION: ${{ steps.sync.outputs.version }}
+          TAG: ${{ steps.sync.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sphaira/include/openpak_snapshot.hpp assets/romfs/openpak sphaira/CMakeLists.txt docs/dev/CHANGELOG.md
+          git commit -m "v$VERSION: OpenPak $TAG (robot)"
+          # master moved in the meantime: no release from a tree that was not the one tested
+          git push origin HEAD:master
+          gh release create "$VERSION" kefir-hub.nro hub-switch2.nro --latest \
+            --title "Kefir Hub $VERSION (OpenPak $TAG)" --notes-file build/openpak_sync/release.md
+
+      # dev must get the release, or the next release from dev conflicts on the version and the CHANGELOG
+      - name: Merge master into dev
+        id: merge
+        if: steps.sync.outputs.changed == '1'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          git fetch origin dev
+          git checkout -B dev origin/dev
+          python3 tools/dev/merge_master.py
+          git push origin dev
+
+      - name: Notify about a release
+        if: steps.sync.outputs.changed == '1'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MERGE: ${{ steps.merge.outcome }}
+          VERSION: ${{ steps.sync.outputs.version }}
+        run: |
+          body=build/openpak_sync/summary.md
+          printf '\nKefir Hub %s: %s/%s/releases/tag/%s\n' "$VERSION" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$VERSION" >> $body
+          if [ "$MERGE" != success ]; then echo "⚠️ master не злився в dev: зроби вручну (tools/dev/merge_master.py)" >> $body; fi
+          [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || curl -sS -o /dev/null "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+            --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$(cat $body)"
+          { echo "@${GITHUB_REPOSITORY_OWNER}"; echo; cat $body; } > issue.md
+          url=$(gh issue create -R "$GITHUB_REPOSITORY" --title "OpenPak: Kefir Hub $VERSION випущено" --body-file issue.md)
+          gh issue close "$url" -R "$GITHUB_REPOSITORY"
+
+      - name: Notify about a problem
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          reason=$(cat build/openpak_sync/refused.txt 2>/dev/null || echo "крок workflow впав")
+          text="⚠️ OpenPak sync зупинився: $reason
+          $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || curl -sS -o /dev/null "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+            --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$text"
+          # one open issue for it: a second failure the next day adds nothing
+          if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'OpenPak sync in:title' -q '.[].number' --json number)" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "OpenPak sync зупинився" --body "@${GITHUB_REPOSITORY_OWNER} $text"
+          fi

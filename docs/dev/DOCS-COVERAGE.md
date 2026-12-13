@@ -45,7 +45,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Per-profile backup/restore, user backup library | **unreachable** | users_profile.cpp:78, users_restore*.cpp, users_manage*.cpp | — | none: no menu reaches it (dead code) |
 | Link / unlink Nintendo Account (donor) | Users options | account/account_link_*.cpp | users#link-profiles-to-a-nintendo-account-offline | partial: online/eShop risk |
 | Startup link reminder | launch | main_menu.cpp:51 | users#the-link-reminder-at-startup | partial (draft) |
-| Nextendo account (sign-up QR, Sign in, switch-on) | Kefir Settings → Nextendo → Nextendo account | nextendo_link_box.cpp | — | removed in v0.14.574 (docs/dev/NEXTENDO.md) |
+| OpenPak account (sign-up QR, Sign in, switch-on) | Kefir Settings → OpenPak → OpenPak account | openpak_link_box.cpp | kefir-settings#openpak | partial: [USER] console check |
 | Profiles and play hours backup/restore (TegraExplorer) | Users → CONSOLE MOVE | users/users_nand*.cpp, account/nand_transfer*.cpp | users#back-up, users#restore | doc; unfinished dump choices documented; users-unfinished-dump: [USER] Switch shot pending |
 | Manage backups, receive from another console | Users → Manage Backups | users_nand_library*.cpp, install_share.cpp:374 | users#manage-backups, console-transfer | doc |
 | Undo profile restore | hekate → TegraExplorer | account_restore.cpp | console-transfer#undo-a-profiles-restore | doc |
@@ -119,7 +119,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Several LayeredFS mods of a game on together (Kefir with patch core 0040 only), files overlap count | Game Details → Mods; Tools → Kefir Settings | mod_plan.hpp, mod_store.cpp, game_details_mods.cpp, game_mods_folder.cpp | games#mods, kefir-settings#settings | draft (v0.14.587) |
 | Files several mods change: asked once after a change of the mods, then merged by itself (SARC archives, size tables) into `enabled_!merged`; row `Merged files of mods` switches it off and lists the files | Game Details → Mods | mod_merge*.hpp, mod_merge_store.cpp, game_details_mods.cpp | games#mods | draft (v0.14.589) |
 | Translate system interface | Kefir Settings | settings_translate*.cpp | kefir-settings#translate-the-system-interface | doc |
-| Nextendo (emuMMC default, sysNAND option in Semi-stock) | Kefir Settings > Nextendo | settings_nextendo.cpp, nextendo_apply.cpp | — | removed in v0.14.574 |
+| OpenPak (emuMMC, sysNAND option in Semi-stock) | Kefir Settings > OpenPak | settings_openpak.cpp, openpak_apply.cpp | kefir-settings#openpak | doc (shot kefir-settings-openpak [USER]) |
 | Module Manager | Tools → Tools | uninstaller_menu.cpp | system-tools#module-manager | doc |
 | Fan curve | Tools → Tools | settings_fancurve*.cpp | system-tools#fan-curve | doc |
 | Wi-Fi manager | Tools → Tools | wifi_menu.cpp, wifi_manager.cpp | system-tools#wi-fi | doc |

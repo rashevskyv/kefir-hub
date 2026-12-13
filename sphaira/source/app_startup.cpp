@@ -7,7 +7,8 @@
 #include "title_info.hpp"
 #include "battery_page.hpp"
 #include "account/account_restore.hpp"
-#include "nextendo_apply.hpp"
+#include "nextendo_cleanup.hpp"
+#include "openpak_apply.hpp"
 #include "app_paths.hpp"
 #include "defines.hpp"
 #include "log.hpp"
@@ -488,14 +489,16 @@ App::App(const char* argv0) {
     m_is_emummc = false;
 #endif
 
-#ifndef __SWITCH2__ // Switch 2: Nextendo edits Atmosphère hosts and PRODINFO
-    // Nextendo is paused: this only keeps the browser check line (OfferCleanup removes the rest, asked below).
-    // With KEFIR_NEXTENDO on it brings hosts, the PRODINFO key and the dns_mitm keys in line (no network here)
+#ifndef __SWITCH2__ // Switch 2: OpenPak edits Atmosphère hosts and PRODINFO
+    // The old browser check line goes; the rest of Nextendo is offered for removal below. OpenPak matches its settings.
+    // No network here.
     {
+        if (const auto rc = nextendo::DropBrowserCheckLine(); R_FAILED(rc)) {
+            log_write("[nextendo] browser check line: 0x%X\n", rc);
+        }
         bool changed{};
-        const auto rc = nextendo::Reconcile(changed);
-        if (R_FAILED(rc)) {
-            log_write("[nextendo] reconcile failed: 0x%X\n", rc);
+        if (const auto rc = openpak::Reconcile(changed); R_FAILED(rc)) {
+            log_write("[openpak] reconcile failed: 0x%X\n", rc);
         }
     }
 #endif
@@ -548,7 +551,7 @@ App::App(const char* argv0) {
     mark("launch versions");
 
     curl::Init();
-    nextendo::RefreshServerIpsAsync(); // only while Nextendo is active, once a day
+    openpak::RefreshNetworkAsync(); // only while OpenPak is active, once a day
 
 #ifdef USE_NVJPG
     // this has to be init before deko3d.

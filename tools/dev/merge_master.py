@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Bring the robot's Prelude-Nextendo releases from origin/master into the work branch (dev).
+"""Bring the robot's OpenPak releases from origin/master into the work branch (dev).
 
-The robot (.github/workflows/prelude-sync.yml) commits to master and bumps sphaira_VERSION there, so every
+The robot (.github/workflows/openpak-sync.yml) commits to master and bumps sphaira_VERSION there, so every
 merge conflicts on two places: the version line and the top of docs/dev/CHANGELOG.md. This script resolves
 exactly those two (the higher version wins, both CHANGELOG entries are kept) and stops on any other conflict.
 

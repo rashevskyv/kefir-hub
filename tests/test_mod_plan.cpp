@@ -353,7 +353,7 @@ void Patches() {
 
     // patch folders put there by hand
     assert(IsLoosePatchFolder("60fps") && IsLoosePatchFolder("0100ABCD12340000"));
-    assert(!IsLoosePatchFolder("0100ABCD12340000 60fps") && !IsLoosePatchFolder("Nextendo_ssl"));
+    assert(!IsLoosePatchFolder("0100ABCD12340000 60fps") && !IsLoosePatchFolder("Nextendo_ssl") && !IsLoosePatchFolder("openpak_ssl"));
     const ModuleId id{0xAB, 0xCD, 0x01}; // the rest is zero
     assert(IsPatchFor("ABCD01.ips", id) && IsPatchFor("abcd010000.ips.off", id));
     assert(!IsPatchFor("ABCD.ips", id) && !IsPatchFor("ABCD02.ips", id) && !IsPatchFor("ABCD01.txt", id));

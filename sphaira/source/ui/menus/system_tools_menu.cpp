@@ -24,7 +24,7 @@
 #include "swkbd.hpp"
 #include "web.hpp"
 #include "web_favorites.hpp"
-#include "nextendo_apply.hpp"
+#include "openpak_apply.hpp"
 #include "utils/utils.hpp"
 #include "fs.hpp"
 #include "ui/remote_input.hpp"
@@ -169,9 +169,9 @@ void ShowUrl(const std::string& url) {
 }
 
 void OpenUrl(const std::string& url) {
-    // the Hub changed the hosts file (Nextendo on/off, a new server IP): dns_mitm reads it only at boot, and until
+    // the Hub changed the hosts file (OpenPak on/off, new rules from openpak.org): dns_mitm reads it only at boot, and until
     // then the browser check host may point nowhere and the browser says "This function is unavailable"
-    if (sphaira::nextendo::RestartNeeded()) {
+    if (sphaira::openpak::RestartNeeded()) {
         App::Push<ui::OptionBox>(
             "Kefir Hub changed the network settings. Restart the console, or the browser may not open."_i18n,
             "Open anyway"_i18n, "Restart"_i18n, 1, [url](auto op) {

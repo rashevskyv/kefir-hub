@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.624)
+set(sphaira_VERSION 0.14.625)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -116,7 +116,7 @@ add_executable(sphaira
     source/ui/menus/settings/settings_software.cpp
     source/ui/menus/settings/settings_dbi.cpp
     source/ui/menus/settings/settings_kefir.cpp
-    source/ui/menus/settings/settings_nextendo.cpp
+    source/ui/menus/settings/settings_openpak.cpp
     source/ui/menus/settings/settings_themes.cpp
     source/ui/menus/settings/settings_translate.cpp
     source/ui/menus/settings/settings_sources.cpp
@@ -263,7 +263,7 @@ add_executable(sphaira
     source/ui/image_viewport.cpp
     source/ui/action_icon.cpp
     source/ui/option_box.cpp
-    source/ui/nextendo_link_box.cpp
+    source/ui/openpak_link_box.cpp
     source/ui/popup_list.cpp
     source/ui/popup_multi_select.cpp
     source/ui/zip_extract_box.cpp
@@ -386,9 +386,11 @@ add_executable(sphaira
     source/battery_page.cpp
     source/battery_write.cpp
     source/battery_charge.cpp
-    source/nextendo_apply.cpp
+    source/openpak_apply.cpp
+    source/openpak_refresh.cpp
+    source/openpak/ed25519.c
+    source/nextendo_cleanup.cpp
     source/ui/nextendo_cleanup_box.cpp
-    source/nextendo_refresh.cpp
     source/battery_drain.cpp
     source/battery_drain_sample.cpp
     source/battery_drain_draw.cpp
@@ -493,9 +495,9 @@ target_compile_definitions(sphaira PRIVATE
     -DBUILD_SMB2
 )
 
-# Nextendo online is paused: the network shut down. ON brings it back (docs/dev/NEXTENDO.md).
-option(KEFIR_NEXTENDO "Nextendo online in the Hub" OFF)
-target_compile_definitions(sphaira PRIVATE KEFIR_NEXTENDO=$<BOOL:${KEFIR_NEXTENDO}>)
+# OpenPak online (docs/dev/OPENPAK.md). OFF hides it from the Hub.
+option(KEFIR_OPENPAK "OpenPak online in the Hub" ON)
+target_compile_definitions(sphaira PRIVATE KEFIR_OPENPAK=$<BOOL:${KEFIR_OPENPAK}>)
 
 # waits for the server to release transfer memory before free() (main.cpp, crash 2026-12-04).
 target_link_options(sphaira PRIVATE -Wl,--wrap=tmemClose)

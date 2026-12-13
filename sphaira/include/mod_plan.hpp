@@ -498,9 +498,10 @@ inline auto PlanPatches(const std::vector<std::string>& files, bool enable) -> P
 
 using ModuleId = std::array<uint8_t, 0x20>;
 
-// not one the Hub manages: its own are "<title id> <name>", the "nextendo_" ones are Nextendo's.
+// not one the Hub manages: its own are "<title id> <name>", the "openpak_" and "nextendo_" ones are those services'.
 inline auto IsLoosePatchFolder(std::string_view name) -> bool {
-    if (release::detail::Lower(name).starts_with("nextendo_")) {
+    const auto lower = release::detail::Lower(name);
+    if (lower.starts_with("openpak_") || lower.starts_with("nextendo_")) {
         return false;
     }
     return !(name.size() > 16 && name[16] == ' ' && release::detail::IsHex16(name.substr(0, 16)));

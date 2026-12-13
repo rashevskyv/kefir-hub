@@ -127,11 +127,12 @@ There is no menu switch to turn the reminder back on. To do it, open `/config/ke
 `account_link_prompt_skip=0` in the `[config]` section.
 
 <!-- draft
-- the reminder buttons are [[Later]] and [[Link and reboot]]
+- the reminder buttons are [[Later]], [[Link through OpenPak]] and [[Link and reboot]]
+- [[Link through OpenPak]] links nothing by itself; it shows the [[OpenPak account]] box: a QR code to https://openpak.org/register, [[Later]] and [[Sign in]] (see Kefir Settings → OpenPak); a profile with a donor link cannot sign in, unlink it first
 - [[Don't remind again]] moved: [[Later]] now opens a box with [[Close]] and [[Don't remind again]]
 -->
 
-<!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link and reboot -->
+<!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link through OpenPak, Link and reboot -->
 
 ## Back up and restore profiles & play hours
 The [[CONSOLE MOVE]] part of [[Options]] copies every profile on the console together with the play hours

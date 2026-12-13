@@ -189,11 +189,11 @@ private:
 };
 
 
-struct NextendoMenu final : MenuBase {
-    NextendoMenu();
-    ~NextendoMenu();
+struct OpenPakMenu final : MenuBase {
+    OpenPakMenu();
+    ~OpenPakMenu();
 
-    auto GetShortTitle() const -> const char* override { return "Nextendo"; }
+    auto GetShortTitle() const -> const char* override { return "OpenPak"; }
     void OnFocusGained() override;
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;

@@ -76,6 +76,46 @@ If no translation exists for your firmware, the first row shows your firmware an
 !!! tip
     Every firmware install from the [Updater](updater.md) removes installed translations. Install the translation again afterwards.
 
+## OpenPak {#openpak}
+
+[OpenPak](https://openpak.org/) is a replacement online service for supported games. The online services of these games go to the OpenPak servers instead of the Nintendo servers. OpenPak is off until you switch it on. You do not need the OpenPak Switch Patcher: Kefir Hub does its work.
+
+**Where:** [[Tools]] → [[Kefir Settings]] → [[OpenPak]]
+
+<!-- shot: kefir-settings-openpak | OpenPak page on the emuMMC: OpenPak on emuMMC switched on, OpenPak account, System firmware, Server and Release rows -->
+
+You need internet on the emuMMC and a free OpenPak account. Create the account on the [OpenPak site](https://openpak.org/register).
+
+To switch OpenPak on:
+
+1. Start Kefir on the emuMMC and open Kefir Hub.
+2. Open [[Tools]] → [[Kefir Settings]] → [[OpenPak]].
+3. Select [[OpenPak on emuMMC]] and hold **A**.
+4. Kefir Hub gets the server list from openpak.org and writes the OpenPak files to the memory card. If a file changed, the console restarts.
+5. Select [[OpenPak account]] → [[Sign in]] and choose a profile. The console shows a QR code and a six-digit code. Enter the code on openpak.org.
+6. Start a supported game and open its online mode.
+
+To switch OpenPak off, select [[OpenPak on emuMMC]] again and hold **A**. Kefir Hub removes its hosts lines and patch files. Your own hosts lines and patches stay.
+
+| Row | What it shows |
+|---|---|
+| [[OpenPak on emuMMC]] | On or off. Off by default. |
+| [[OpenPak on sysNAND (Semi-stock)]] | Shown only while Semi-stock is on. Off by default. |
+| [[OpenPak account]] | A QR code to the sign-up page, and [[Sign in]]. |
+| [[System firmware]] | The installed firmware. The description shows the ssl ID that the OpenPak patch must match. |
+| [[Server]] | The OpenPak server address. |
+| [[Release in this Hub]] | The OpenPak Switch Patcher release of the patch files. |
+| [[Status]] | Shown only when OpenPak cannot work (see below). |
+
+Kefir Hub writes these files: a marked block in `atmosphere/hosts/emummc.txt`, the `openpak_*` folders in `atmosphere/exefs_patches` and `atmosphere/nro_patches`, and the browser certificates in `atmosphere/contents/0100000000000803`.
+
+!!! warning
+    [[OpenPak on sysNAND (Semi-stock)]] sends the Nintendo services of the original system to OpenPak. The eShop and other official online features may stop working. Semi-stock has no PRODINFO protection. Leaving Semi-stock switches this option off.
+
+**[[Status]]: [[No patch for this firmware]].** This Kefir Hub has no OpenPak patch for the installed firmware, so OpenPak is off. Update Kefir Hub.
+
+**[[Status]]: [[Not in use]].** The console runs neither the emuMMC nor Semi-stock. Start Kefir on the emuMMC.
+
 ## Problems
 
 **"Failed to apply Kefir setting".** A file could not be written. Check that the memory card is not full or write-protected, then try again.

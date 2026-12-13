@@ -675,6 +675,9 @@ Rules for this phase:
 
 ## Phase N — Nextendo built into Kefir (decided 2026-10-23, updated 2026-10-24)
 
+- [x] Closed 2026-12-14: Nextendo shut down, OpenPak replaces it (v0.14.625, docs/dev/OPENPAK.md). Items below are history.
+- [ ] **[USER]** console checks of OpenPak (docs/dev/OPENPAK.md, "Console checks").
+
 Goal: a user who installs Kefir or Kefir Hub gets Nextendo online on emuMMC with no button press.
 Source of truth: `NextendoNetwork/Prelude-Nextendo`, pinned to a release tag (latest checked: v4.0.11).
 Never track `main`. Formats from that tag: `source/nextendo_hosts.h` (hosts template, `%s` = server IP,

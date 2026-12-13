@@ -13,13 +13,13 @@
 #include "ui/about_box.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
-#include "ui/nextendo_link_box.hpp"
+#include "ui/openpak_link_box.hpp"
 
 #include "account/account_link.hpp"
 #include "app.hpp"
 #include "auto_update.hpp"
 #include "log.hpp"
-#include "nextendo_apply.hpp"
+#include "openpak_apply.hpp"
 #include "download.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -73,8 +73,8 @@ void CheckLaunchAccountLinkPrompt() {
     }
     account_link::SetLaunchLinkPrompted(true);
 
-    // 3-button layout matches updates: top Minus = Nextendo; bottom B = Later (then "Don't remind again"), + = Link.
-    // Without Nextendo in this build: Later and Link only.
+    // 3-button layout matches updates: top Minus = OpenPak; bottom B = Later (then "Don't remind again"), + = Link.
+    // Without OpenPak in this build: Later and Link only.
     const auto message =
         "Some user profiles are not linked to a Nintendo Account.\n\n"
         "Kefir Hub can safely link them using built-in donors. Each unlinked profile receives a different donor. This does not delete or modify game saves. "
@@ -84,10 +84,10 @@ void CheckLaunchAccountLinkPrompt() {
         if (!op) {
             return;
         }
-        if (*op == (::sphaira::nextendo::kEnabled ? 2 : 1)) {
+        if (*op == (::sphaira::openpak::kEnabled ? 2 : 1)) {
             StartLaunchAccountLink();
         } else if (*op == 1) {
-            nextendo_link::PushGuide();
+            openpak_link::PushGuide();
         } else {
             App::Push<OptionBox>(
                 "You can link later in Tools → Users → Link Nintendo Account. Some games require a linked account to start."_i18n,
@@ -103,10 +103,10 @@ void CheckLaunchAccountLinkPrompt() {
                 });
         }
     };
-    if (::sphaira::nextendo::kEnabled) {
-        // with Nextendo on, one A press must not link the profiles to donors
-        App::Push<OptionBox>(message, "Later"_i18n, "Link through Nextendo"_i18n, "Link and reboot"_i18n,
-            ::sphaira::nextendo::Active() ? 1 : 2, on_choice);
+    if (::sphaira::openpak::kEnabled) {
+        // with OpenPak on, one A press must not link the profiles to donors
+        App::Push<OptionBox>(message, "Later"_i18n, "Link through OpenPak"_i18n, "Link and reboot"_i18n,
+            ::sphaira::openpak::Active() ? 1 : 2, on_choice);
     } else {
         App::Push<OptionBox>(message, "Later"_i18n, "Link and reboot"_i18n, 1, on_choice);
     }

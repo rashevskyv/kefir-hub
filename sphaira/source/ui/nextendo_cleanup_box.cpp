@@ -1,7 +1,7 @@
 // Nextendo has shut down: the Hub asks at every start to remove what it left on the card. There is no
 // "don't ask again" on purpose: the leftovers keep certificate checks off.
 
-#include "nextendo_apply.hpp"
+#include "nextendo_cleanup.hpp"
 
 #include "app.hpp"
 #include "i18n.hpp"
@@ -12,7 +12,7 @@
 namespace sphaira::nextendo {
 
 void OfferCleanup() {
-    if (kEnabled || !HasLeftovers()) {
+    if (!HasLeftovers()) {
         return;
     }
     log_write("[nextendo] leftovers on the card\n");

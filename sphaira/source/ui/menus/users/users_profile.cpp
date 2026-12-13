@@ -459,7 +459,7 @@ void Menu::ConfirmUnlinkNintendoAccount() {
         }
     } else {
         // a profile whose link status cannot be read is unlinked too: its link data is the likely reason the read
-        // fails (seen after Nextendo was switched off). The unlink keeps a rollback copy.
+        // fails (seen after a replacement server was switched off). The unlink keeps a rollback copy.
         for (const auto& u : m_items) {
             if (u.horizon_linked || !u.linked_known) {
                 targets.push_back(u.uid);

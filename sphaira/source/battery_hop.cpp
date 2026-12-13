@@ -43,7 +43,7 @@ constexpr const char* RESCUE_SRC = "/config/semistock/restore.te";
 constexpr const char* RESCUE_DST = "/tegraexplorer/scripts/Return_to_emuMMC.te";
 constexpr const char* LYT = "/atmosphere/contents/0100000000001000/romfs/lyt"; // home menu theme: the sysMMC firmware may not fit it
 constexpr const char* LYT_STASH = "/config/ultrahand/romfs/lyt";
-constexpr const char* STASH = "/config/semistock/nextendo"; // Nextendo patches switch certificate checks off: never live in the sysMMC
+constexpr const char* STASH = "/config/semistock/nextendo"; // OpenPak patches change certificate checks: never live in the sysMMC (the folder name is the Semi-stock package's)
 constexpr const char* CERTS = "/atmosphere/contents/0100000000000803";
 constexpr const char* PATCH_DIRS[] = {"exefs_patches", "nro_patches"};
 
@@ -102,7 +102,7 @@ auto SemiStockOff(std::string& why) -> bool {
         back &= R_SUCCEEDED(MoveAll(stash + "/" + dir, std::string{"/atmosphere/"} + dir, ""));
     }
     back &= R_SUCCEEDED(MovePath(stash + "/contents/0100000000000803", CERTS));
-    if (back) { // a file that did not move stays in the stash; the Hub writes its own Nextendo patches anyway
+    if (back) { // a file that did not move stays in the stash; the Hub writes its own OpenPak patches anyway
         DeletePath(stash);
     }
     DeletePath(RESCUE_DST);
@@ -132,7 +132,9 @@ auto SemiStockOn(std::string& why) -> bool {
         R_TRY(MovePath(LYT, LYT_STASH));
         for (const auto* dir : PATCH_DIRS) {
             R_TRY(sd.CreateDirectoryRecursively(stash + "/" + dir));
-            R_TRY(MoveAll(std::string{"/atmosphere/"} + dir, stash + "/" + dir, "nextendo_"));
+            for (const auto* prefix : {"openpak_", "nextendo_"}) {
+                R_TRY(MoveAll(std::string{"/atmosphere/"} + dir, stash + "/" + dir, prefix));
+            }
         }
         R_TRY(MovePath(CERTS, stash + "/contents/0100000000000803"));
         R_TRY(SetIniValue(EXO_INI, "exosphere", "blank_prodinfo_sysmmc", "0"));
