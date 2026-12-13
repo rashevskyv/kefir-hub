@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.619 — Applet Mode refusal leads to the HOME Menu icon
+- A refused MTP/FTP install: with a Hub icon it says to open it; without one it asks to add it (on sysMMC: only if it is the main system). "Start a game holding R" is now the answer to "No". The MTP connect notice follows the icon.
+- host tests: quick pass; changed files syntax-check for both consoles; nro: not built; switch: pending (drop a game over MTP from Album on a console with no Hub icon).
+
 ## v0.14.618 — Selection mode: A does what X does
 - While something is ticked, A ticks / unticks the row (footer: "Select") in games, saves, homebrew, file browser, users, Wi-Fi, backup and mod lists, image viewer, ROM lists; actions on the ticked rows stay on +.
 - Unchanged (A is their only confirm): restore pickers, install queue, extract box, cheat download. host tests: quick pass; nro: not built; switch: pending.

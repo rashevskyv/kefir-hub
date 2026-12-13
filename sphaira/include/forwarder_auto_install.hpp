@@ -1,6 +1,12 @@
 #pragma once
 
+#include "owo.hpp"
+
 namespace sphaira::forwarder_auto {
+
+// The options of the Hub's own HOME icon. Not the user's homebrew forwarder settings: with some of
+// them (42-bit) the icon does not start.
+auto HubIconOptions() -> ForwarderOptions;
 
 void StartCheck();
 void StopCheck();

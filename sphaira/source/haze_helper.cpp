@@ -4,6 +4,7 @@
 #include "fs.hpp"
 #include "log.hpp"
 #include "evman.hpp"
+#include "forwarder_auto_install.hpp"
 #include "i18n.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/menus/homebrew.hpp"
@@ -233,7 +234,12 @@ void haze_callback(const ::haze::CallbackData *data) {
             log_write("[LIBHAZE] Opening Session\n");
             App::Notify("MTP connected"_i18n);
             if (App::IsApplet()) {
-                App::Notify("Applet Mode has too little memory to install games over MTP. Start any game while holding R and open Kefir Hub from there."_i18n);
+                // the HOME icon query uses ns: on the UI thread. Without an icon the offer comes on the first drop.
+                evman::push(evman::FunctionalEventData{[]() {
+                    App::Notify(forwarder_auto::IsHubForwarderInstalled()
+                        ? "Applet Mode has too little memory to install games over MTP. Open Kefir Hub from its HOME Menu icon."_i18n
+                        : "Applet Mode has too little memory to install games over MTP."_i18n);
+                }}, false);
             }
             break;
         case ::haze::CallbackType_CloseSession:

@@ -9,7 +9,14 @@
 #include <string>
 #include <vector>
 
+namespace sphaira {
+struct OwoConfig;
+}
+
 namespace sphaira::ui::menu {
+
+// fills the config of the Hub's own HOME icon; false: an error box was shown.
+auto MakeHubForwarderConfig(OwoConfig& config) -> bool;
 
 struct ConsoleTransferItem {
     std::string label;

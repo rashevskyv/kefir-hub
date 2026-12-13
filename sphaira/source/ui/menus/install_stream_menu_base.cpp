@@ -10,7 +10,12 @@
 #include "ui/menus/dbi_menu.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/dbi/install_queue_state.hpp"
+#include "ui/menus/install_share.hpp"
+#include "ui/option_box.hpp"
+#include "ui/progress_box.hpp"
 #include "sd_bundle_rules.hpp"
+#include "forwarder_auto_install.hpp"
+#include "owo.hpp"
 #include "evman.hpp"
 #include <cstdio>
 #include <cstring>
@@ -27,6 +32,68 @@ Mutex BackgroundInstaller::s_mutex{};
 
 static Thread s_install_thread{};
 static std::atomic<bool> s_install_thread_created{false}; // set by the transport thread that starts a worker, read on teardown
+
+static void NotifyStartThroughGame() {
+    App::Notify("Cannot install: Applet Mode has too little memory. Start any game while holding R and open Kefir Hub from there."_i18n);
+}
+
+#ifndef __SWITCH2__ // Switch 2: no forwarder install (see forwarder_auto::StartCheck)
+static void InstallHubHomeIcon() {
+    OwoConfig config{};
+    if (!MakeHubForwarderConfig(config)) {
+        return; // the error box says why
+    }
+    config.options = forwarder_auto::HubIconOptions();
+    App::Push<ui::ProgressBox>(0, "Installing Forwarder"_i18n, config.name, [config](auto pbox) mutable -> Result {
+        return App::Install(pbox, config);
+    }, [](Result rc) {
+        if (R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Failed to install forwarder"_i18n);
+            return;
+        }
+        App::PlaySoundEffect(SoundEffect_Install);
+        App::Push<ui::OptionBox>("The Kefir Hub icon is on the HOME Menu now.\n\nPress HOME, open Kefir Hub from that icon and send the file again."_i18n, "OK"_i18n, [](auto){});
+    });
+}
+#endif
+
+// Applet Mode refused an install (UI thread). The way to all the memory is the Hub's HOME icon;
+// a start through a game is the last resort.
+static void TellAppletRefusal() {
+#ifndef __SWITCH2__
+    if (forwarder_auto::IsHubForwarderInstalled()) {
+        App::Notify("Cannot install: Applet Mode has too little memory. Open Kefir Hub from its HOME Menu icon and send the file again."_i18n);
+        return;
+    }
+    // asked once per run: an FTP client retries, and boxes must not pile up.
+    static enum { NotAsked, Asking, Answered } s_offer;
+    if (s_offer == Asking) {
+        return;
+    }
+    if (s_offer == NotAsked) {
+        s_offer = Asking;
+        // the Hub installs no title into sysMMC by itself (ban risk), and only the user knows
+        // whether sysMMC is their main system: ask.
+        const bool emummc = App::IsEmummc();
+        App::Push<ui::OptionBox>(
+            emummc
+                ? "Cannot install: Applet Mode has too little memory.\n\nAdd the Kefir Hub icon to the HOME Menu? Started from that icon, Kefir Hub has all the memory."_i18n
+                : "Cannot install: Applet Mode has too little memory.\n\nDo you use this system (sysMMC) as your main one? If yes, Kefir Hub adds its icon to the HOME Menu. Started from that icon, it has all the memory.\n\nAnswer No if you keep sysMMC clean for online play."_i18n,
+            emummc ? "Back"_i18n : "No"_i18n,
+            emummc ? "Install"_i18n : "Yes"_i18n,
+            0, [](auto op_index) {
+                s_offer = Answered;
+                if (op_index && *op_index) {
+                    InstallHubHomeIcon();
+                } else {
+                    NotifyStartThroughGame();
+                }
+            });
+        return;
+    }
+#endif
+    NotifyStartThroughGame();
+}
 
 static void JoinInstallThread() {
     if (s_install_thread_created) {
@@ -171,9 +238,11 @@ bool BackgroundInstaller::OnInstallStart(const char* path, ui::menu::dbi::Transp
             evman::push(evman::FunctionalEventData {
                 []() {
                     App::PlaySoundEffect(SoundEffect_Error);
-                    App::Notify(App::IsApplet()
-                        ? "Cannot install: Applet Mode has too little memory. Start any game while holding R and open Kefir Hub from there."_i18n
-                        : "Cannot install: not enough free memory. Restart Kefir Hub and try again."_i18n);
+                    if (App::IsApplet()) {
+                        TellAppletRefusal();
+                    } else {
+                        App::Notify("Cannot install: not enough free memory. Restart Kefir Hub and try again."_i18n);
+                    }
                 }
             }, false);
         }

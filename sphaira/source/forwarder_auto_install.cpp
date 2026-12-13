@@ -271,14 +271,7 @@ auto InstallKefirHubForwarder(u64 kefirhub_tid) -> bool {
         config.author = nro_author;
     }
 
-    ForwarderOptions options{};
-    options.address_space = ForwarderAddressSpaceDefault(); // 39-bit (42-bit did not start on 23.0.1)
-    options.core_mode = CpuCoreMode::Three;
-    options.screenshot = true;
-    options.video_capture = true;
-    options.profile_selection = false;
-    options.svc_debug_mode = ForwarderSvcDebugMode::Disabled;
-    config.options = options;
+    config.options = HubIconOptions();
 
     const auto rc = install_forwarder(nullptr, config, NcmStorageId_SdCard);
     if (R_FAILED(rc)) {
@@ -370,7 +363,23 @@ void ShowDeferredNotice() {
     }
 }
 
+auto HubIconOptions() -> ForwarderOptions {
+    ForwarderOptions options{};
+    options.address_space = ForwarderAddressSpaceDefault(); // 39-bit (42-bit did not start on 23.0.1)
+    options.core_mode = CpuCoreMode::Three;
+    options.screenshot = true;
+    options.video_capture = true;
+    options.profile_selection = false;
+    options.svc_debug_mode = ForwarderSvcDebugMode::Disabled;
+    return options;
+}
+
 auto IsHubForwarderInstalled() -> bool {
+    // ns may be closed here: without it IsInstalled says "not installed".
+    if (R_FAILED(nsInitialize())) {
+        return false;
+    }
+    ON_SCOPE_EXIT(nsExit());
     return IsInstalled(KEFIR_HUB_FORWARDER_TID);
 }
 

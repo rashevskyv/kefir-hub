@@ -57,8 +57,9 @@ screen can update only a few times per second. The transfer keeps going and fini
 *[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*
 Kefir Hub was started from the Album and has little memory. Start it from its HOME Menu icon instead. To create the
 icon, open [[Tools]], press **+** ([[Install & Share]]) and choose [[Install Title Mode forwarder]]. See [Getting started](getting-started.md).
-Over MTP and FTP, games do not install there at all. Kefir Hub refuses the file and says
-*[[Cannot install: Applet Mode has too little memory. Start any game while holding R and open Kefir Hub from there.]]*
+Over MTP and FTP, games do not install there at all. Kefir Hub refuses the file. If there is no HOME Menu icon
+yet, it offers to add one (on sysMMC it first asks if this is your main system). Then press HOME, open the icon and
+send the file again. If you answer no, start any game while holding **R** and open Kefir Hub from there.
 
 *[[Install failed: another installation is in progress.]]* Only one install runs at a time. Wait for the current one to finish.
 

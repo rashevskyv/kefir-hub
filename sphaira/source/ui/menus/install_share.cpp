@@ -35,6 +35,27 @@
 #include <yyjson.h>
 
 namespace sphaira::ui::menu {
+
+auto MakeHubForwarderConfig(OwoConfig& config) -> bool {
+    config.nro_path = App::GetReplaceHbmenuEnable() ? "/hbmenu.nro" : App::GetExePath().toString();
+    config.title_id = forwarder_auto::KEFIR_HUB_FORWARDER_TID;
+
+    const auto rc = nro_get_nacp(App::GetExePath(), config.nacp);
+    if (R_FAILED(rc)) {
+        App::PushErrorBox(rc, "Failed to read the current NRO metadata"_i18n);
+        return false;
+    }
+
+    config.icon = nro_get_icon(App::GetExePath());
+    if (config.icon.empty()) {
+        App::PushErrorBox(FsError_PathNotFound, "The current NRO does not contain a forwarder icon"_i18n);
+        return false;
+    }
+    config.name = nacp_util::GetName(config.nacp);
+    config.author = nacp_util::GetAuthor(config.nacp);
+    return true;
+}
+
 namespace {
 
 void StartShareServerNow() {
@@ -114,22 +135,9 @@ void StartConsoleTransferShare(const std::vector<std::string>& roots) {
 void InstallTitleModeForwarder() {
     const bool replace_hbmenu = App::GetReplaceHbmenuEnable();
     OwoConfig config{};
-    config.nro_path = replace_hbmenu ? "/hbmenu.nro" : App::GetExePath().toString();
-    config.title_id = forwarder_auto::KEFIR_HUB_FORWARDER_TID;
-
-    const auto rc = nro_get_nacp(App::GetExePath(), config.nacp);
-    if (R_FAILED(rc)) {
-        App::PushErrorBox(rc, "Failed to read the current NRO metadata"_i18n);
+    if (!MakeHubForwarderConfig(config)) {
         return;
     }
-
-    config.icon = nro_get_icon(App::GetExePath());
-    if (config.icon.empty()) {
-        App::PushErrorBox(FsError_PathNotFound, "The current NRO does not contain a forwarder icon"_i18n);
-        return;
-    }
-    config.name = nacp_util::GetName(config.nacp);
-    config.author = nacp_util::GetAuthor(config.nacp);
 
     const auto prompt = replace_hbmenu
         ? "Install a HOME Menu forwarder for Kefir Hub?\n\n"
