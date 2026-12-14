@@ -12,7 +12,7 @@ host tests: quick pass · nro: built (Switch and Switch 2) · switch: pending (1
 
 ## v0.14.640 — required versions reset after a system update; manual save backup can be minimized
 On start, newer system software than last time (`[config] last_firmware[_emummc]`) runs Reset required version for every game. Manual backup and its auto-sync run as the R3 corner badge; meanwhile another backup, restore and delete say "still running".
-host tests: quick pass · nro: built · switch: pending (lower `last_firmware` in config.ini → start: progress box, `[launch version]` lines, no non-zero `import`; back up → R3 → leave Saves → done toast; Restore during it is refused).
+host tests: quick pass · nro: built · switch: verified 2026-12-14 (v0.14.642, emuMMC: reset for 17 games, every `import` 0x0; the manual backup minimises and expands). Not checked: Restore refused while it runs, Stop, auto-sync in the badge.
 
 ## v0.14.639 — a game keeps one name: the title cache stores the name shown first
 The first load took the system's language choice, the title cache took its own, so a game's name (and backup folder) changed after a restart. Names cached before stay until the title cache is cleared.
