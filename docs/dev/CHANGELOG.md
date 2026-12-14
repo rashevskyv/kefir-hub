@@ -3,7 +3,8 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## v0.14.636 — crash in the auto backup: no hidden icon textures, GPU blocks in the log
-Crash 0x367 (deko3d could not make a GPU memory block) under `ProgressBox::Draw` after ~128 auto backups. The badge and the saver make no icon texture now; `[GPU] block N` lines log pool growth. Root cause of the failed block is not proven. host tests: pass, nro: built, switch: pending
+Crash 0x367 (deko3d could not make a GPU memory block) under `ProgressBox::Draw` after ~128 auto backups. The badge and the saver make no icon texture now; `[GPU] block N` lines log pool growth. Root cause of the failed block is not proven (`DkResult_Fail`, not out of memory).
+host tests: quick pass · nro: built · switch: pending (back up all saves by hand with the box open, then read `[GPU] block` in log.txt: a rising number = the icon create/delete leaks).
 
 ## v0.14.635 — Reset required version: several games never end in an error
 Games that cannot be reset are skipped silently, also when none of the selected ones can be. One game still shows the error.
