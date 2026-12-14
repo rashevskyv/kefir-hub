@@ -42,6 +42,10 @@ private:
     };
 
     void SetIndex(s64 index);
+    // the profiles, plus the "Create OpenPak account" tile while OpenPak is on
+    auto RowCount() const -> s64 { return static_cast<s64>(m_items.size()) + (m_openpak ? 1 : 0); }
+    auto OnCreateTile() const -> bool { return m_openpak && m_index == static_cast<s64>(m_items.size()); }
+    void DrawCreateTile(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected);
     void Refresh();
     void FreeImages();
     void OnLayoutChange();
@@ -86,6 +90,7 @@ private:
     std::vector<Item> m_items;
     s64 m_index{};
     s64 m_selected_count{};
+    bool m_openpak{}; // OpenPak is loaded on this boot
     auto IsMarkRow() -> bool override { return m_selected_count > 0; }
     std::unique_ptr<List> m_list;
     ScrollingText m_name_scroll{};

@@ -6,9 +6,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 `themes/` and `atmosphere/exefs_patches/` entries of a theme zip now go to the SD root, not inside `/themes/` (Mario BG Modern 2.0).
 host tests: not run · nro: built · switch: pending (download "Mario BG Dark", check `/themes/Mario BG Modern/`).
 
-## v0.14.632 — File Browser: the AppStore now searches for the media player; Switch 2 gets KaiPlayer / KaiVideo
-The "No media player found" (and NXMP) prompt opens the store with the player searched; an empty result says so. Switch 2 offers KaiPlayer (music) or KaiVideo: they do not take a file path, so the file is picked again inside.
-host tests: pending · nro: pending · switch: pending (open an .mp3 with no player, install, open it again).
+## v0.14.633 — OpenPak: "Create account" and "Link to OpenPak" on the Users page
+Users has a "Create OpenPak account" tile after the profiles and a sidebar entry that opens openpak.org/register in the console browser.
+"Sign in to OpenPak" did nothing; "Link to OpenPak" asks about the account, then opens the console's profile page (Link Nintendo Account).
+host tests: quick pass · nro: built (Switch 1) · switch: pending (the profile page and the tile).
 
 ## v0.14.631 — OpenPak: sign in from the Users page, account reminder, game badges
 The account box opens Users (create a profile there, then Sign in to OpenPak); a reminder at start; badges OpenPak Live/Beta/Alpha on installed games.

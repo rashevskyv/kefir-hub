@@ -7,6 +7,7 @@
 #include "account/account_link.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 #include "openpak_accounts.hpp"
 #include "openpak_apply.hpp"
 #include "option.hpp"
@@ -14,7 +15,7 @@
 #include "ui/menus/settings/settings_translations.hpp"
 #include "web.hpp"
 
-#include <switch/applets/psel.h>
+#include <switch.h>
 
 #include <cstring>
 #include <string>
@@ -100,17 +101,21 @@ auto MarkOf(const account_link::User& u) -> op::AccountMark {
     return mark;
 }
 
-void ConsoleLink(const AccountUid& uid) {
-    // ponytail: EnsureNetworkServiceAccountAvailable is what games call for an unlinked profile;
-    // not checked on a console yet. If it fails, the box gives the System Settings steps.
-    PselUiSettings ui{};
-    auto rc = pselUiCreate(&ui, PselUiMode_EnsureNetworkServiceAccountAvailable);
-    if (R_SUCCEEDED(rc)) {
-        ui.settings.invalid_uid_list[0] = uid;
-        AccountUid out{};
-        rc = pselUiShow(&ui, &out);
+auto IsLinked(const AccountUid& uid) -> bool {
+    for (const auto& u : account_link::ListUsers()) {
+        if (u.uid_hex == account_link::UidHex(uid)) {
+            return u.linked_known && u.horizon_linked;
+        }
     }
+    return false;
+}
+
+// The console's own page of the profile: it carries "Link Nintendo Account", which OpenPak answers.
+// ponytail: not checked on a console yet; the log line says what the console returned.
+void ConsoleLink(const AccountUid& uid) {
+    const auto rc = friendsLaShowMyProfileForHomeMenu(uid);
     App::ResetTouchAfterApplet();
+    log_write("[openpak] profile page: 0x%X, linked %d\n", rc, IsLinked(uid));
     if (R_FAILED(rc)) {
         if (!IsCancel(rc)) {
             PushManualSteps(rc);
@@ -118,7 +123,9 @@ void ConsoleLink(const AccountUid& uid) {
         return;
     }
     // remembered so that the account list can mark the profile as OpenPak
-    g_signed_in.Set(op::FormatRecord(op::Remember(op::ParseRecord(g_signed_in.Get()), account_link::UidHex(uid))));
+    if (IsLinked(uid)) {
+        g_signed_in.Set(op::FormatRecord(op::Remember(op::ParseRecord(g_signed_in.Get()), account_link::UidHex(uid))));
+    }
 }
 
 // The Users page: a profile is made there, and its options carry "Sign in to OpenPak".
@@ -137,7 +144,14 @@ auto IsSignedIn(const account_link::User& u) -> bool {
     return op::kEnabled && MarkOf(u) == op::AccountMark::OpenPak;
 }
 
-void SignInProfile(const account_link::User& u, const std::function<void()>& done) {
+void CreateAccount() {
+    if (const auto rc = WebShow(op::kSignUpUrl); R_FAILED(rc) && !App::IsApplet()) { // applet mode has its own box
+        App::PushErrorBox(rc, "Could not open the browser. Open openpak.org/register on your phone."_i18n);
+    }
+    App::ResetTouchAfterApplet();
+}
+
+void LinkProfile(const account_link::User& u, const std::function<void()>& done) {
     if (!op::Active() || op::RestartNeeded()) {
         SwitchOnFirst();
         return;
@@ -146,15 +160,27 @@ void SignInProfile(const account_link::User& u, const std::function<void()>& don
         App::Push<OptionBox>(MarkText(m) + ".", "OK"_i18n);
         return;
     }
-    ConsoleLink(u.uid);
-    done();
+    App::Push<OptionBox>(
+        "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account."_i18n,
+        "Create account"_i18n, "I have an account"_i18n, 1,
+        [uid = u.uid, done](auto op) {
+            if (!op) {
+                return;
+            }
+            if (*op != 1) {
+                CreateAccount();
+                return;
+            }
+            ConsoleLink(uid);
+            done();
+        });
 }
 
 void PushGuide() {
     App::Push<OptionBox>(
         "Online play on OpenPak needs a free OpenPak account.\n"
         "No account yet: scan the code and sign up on the phone.\n"
-        "Then select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak."_i18n,
+        "Then select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak."_i18n,
         "Later"_i18n, "Sign in"_i18n, 1,
         [](auto op) {
             if (op && *op == 1) {
@@ -169,7 +195,7 @@ auto RemindAccount() -> bool {
     }
     App::Push<OptionBox>(
         "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\n"
-        "Then open Users, select the profile and choose Sign in to OpenPak."_i18n,
+        "Then open Users, select the profile and choose Link to OpenPak."_i18n,
         "Later"_i18n, "Open Users"_i18n, 1,
         [](auto op) {
             if (op && *op == 1) {

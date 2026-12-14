@@ -116,6 +116,7 @@ void Menu::OnLayoutChange() {
 
 void Menu::Refresh() {
     FreeImages();
+    m_openpak = openpak::Active() && !openpak::RestartNeeded();
     const auto listed = account_link::ListUsers();
     m_items.clear();
     m_selected_count = 0;
@@ -129,15 +130,20 @@ void Menu::Refresh() {
 }
 
 void Menu::SetIndex(s64 index) {
-    if (m_items.empty()) {
+    if (!RowCount()) {
         m_index = 0;
         SetTitleSubHeading("No user profiles"_i18n, true);
         SetSubHeading("");
         return;
     }
-    m_index = std::clamp<s64>(index, 0, static_cast<s64>(m_items.size() - 1));
+    m_index = std::clamp<s64>(index, 0, RowCount() - 1);
     if (!m_index) {
         m_list->SetYoff(0);
+    }
+    if (OnCreateTile()) {
+        SetTitleSubHeading("Create OpenPak account"_i18n, true);
+        SetSubHeading("");
+        return;
     }
     const auto& item = m_items[m_index];
     SetTitleSubHeading(item.nickname + "  ·  " + (item.openpak ? "Linked to OpenPak"_i18n : StatusLabel(item)), true);
@@ -179,6 +185,9 @@ auto Menu::TryLoadAvatar(Item& u) -> bool {
 }
 
 void Menu::ToggleCurrentSelection() {
+    if (OnCreateTile()) {
+        return;
+    }
     const auto next = marks::Toggle(m_items.size(), m_index, marks::Selected(m_items));
     m_selected_count = marks::Count(m_items.size(), marks::Selected(m_items));
     if (next != m_index) {
@@ -219,10 +228,10 @@ auto Menu::SelectedUids(bool all) const -> std::vector<AccountUid> {
 
 void Menu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
-    if (m_items.empty()) {
+    if (!RowCount()) {
         return;
     }
-    m_list->OnUpdate(controller, touch, m_index, m_items.size(), [this](bool touch, auto i) {
+    m_list->OnUpdate(controller, touch, m_index, RowCount(), [this](bool touch, auto i) {
         if (touch && m_selected_count) {
             // marks on: a tap flips the mark of the tapped row (X); the cursor stays on it
             SetIndex(i);
@@ -240,7 +249,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
-    if (m_items.empty()) {
+    if (!RowCount()) {
         gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 24.f,
             NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE,
             theme->GetColour(ThemeEntryID_TEXT_INFO),
@@ -249,7 +258,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }
 
     int loaded{};
-    m_list->Draw(vg, theme, m_items.size(), m_index, [this, &loaded](auto* vg, auto* theme, Vec4 v, auto i) {
+    m_list->Draw(vg, theme, RowCount(), m_index, [this, &loaded](auto* vg, auto* theme, Vec4 v, auto i) {
+        if (i >= static_cast<s64>(m_items.size())) {
+            DrawCreateTile(vg, theme, v, m_index == i);
+            return;
+        }
         auto& item = m_items[i];
         if (loaded < 2 && TryLoadAvatar(item)) {
             loaded++;
@@ -353,15 +366,42 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }
 }
 
+void Menu::DrawCreateTile(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected) {
+    if (selected) {
+        gfx::drawRectOutline(vg, theme, 4.f, v, 5.f);
+    } else {
+        DrawElement(v, ThemeEntryID_GRID);
+    }
+    const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
+    const auto label = "Create OpenPak account"_i18n;
+    nvgSave(vg);
+    nvgIntersectScissor(vg, v.x, v.y, v.w, v.h);
+    if (m_layout.Get() == LayoutType::LayoutType_Grid) {
+        // a square icon tile: the name is in the title bar
+        gfx::drawTextArgs(vg, v.x + v.w / 2.f, v.y + v.h / 2.f, 72.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, colour, "+");
+    } else {
+        gfx::drawTextArgs(vg, v.x + v.w / 2.f, v.y + v.h / 2.f, 18.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, colour,
+            "+  %s", label.c_str());
+    }
+    nvgRestore(vg);
+}
+
 void Menu::ShowContextMenu() {
+    if (OnCreateTile()) {
+        openpak_link::CreateAccount();
+        return;
+    }
     auto options = std::make_unique<Sidebar>(
         m_items.empty() ? "Users"_i18n : m_items[m_index].nickname, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    if (!m_items.empty() && openpak::Active()) {
+    if (m_openpak && !m_items.empty() && !m_items[m_index].openpak) {
         options->Add<SidebarEntryHeader>("OPENPAK");
-        options->Add<SidebarEntryCallback>("Sign in to OpenPak"_i18n, [this](){
-            openpak_link::SignInProfile(m_items[m_index], [this](){ Refresh(); });
+        options->Add<SidebarEntryCallback>("Create OpenPak account"_i18n, [](){
+            openpak_link::CreateAccount();
+        }, true, "Opens the sign-up page of openpak.org in the console's browser."_i18n)->SetIcon(ActionIcon::Insert);
+        options->Add<SidebarEntryCallback>("Link to OpenPak"_i18n, [this](){
+            openpak_link::LinkProfile(m_items[m_index], [this](){ Refresh(); });
         }, true, "Link this profile to your OpenPak account on the console's own screen."_i18n)->SetIcon(ActionIcon::Join);
     }
 
