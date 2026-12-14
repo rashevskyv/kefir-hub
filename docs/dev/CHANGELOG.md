@@ -2,9 +2,13 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.632 — File Browser: the AppStore now searches for the media player; Switch 2 gets KaiPlayer / KaiVideo
+The "No media player found" (and NXMP) prompt opens the store with the player searched; an empty result says so. Switch 2 offers KaiPlayer (music) or KaiVideo: they do not take a file path, so the file is picked again inside.
+host tests: pending · nro: pending · switch: pending (open an .mp3 with no player, install, open it again).
+
 ## v0.14.631 — OpenPak: sign in from the Users page, account reminder, game badges
 The account box opens Users (create a profile there, then Sign in to OpenPak); a reminder at start; badges OpenPak Live/Beta/Alpha on installed games.
-host tests: quick pass · nro: built (Switch 1) · switch: pending.
+host tests: quick pass · nro: built (Switch 1) · switch: Users-page sign-in entry and game badges verified by the owner.
 
 ## v0.14.630 — game details: the game version next to the file version number
 - Content tab: the base game and the update rows show `v720896 (1.4.3)`, each from its own Control NCA (before, only the base row had it, with the update's version: `1.4.3 (v0)`). The delete question shows the same.
