@@ -920,6 +920,9 @@ The number is not always the version without periods, so compare against the gam
       on the card, started from hekate "More Configs"). A re-merge of a *ready merged export* is not enough: TKMM
       renames the pack's old shader archive (`material.Product.110...bfsha`) to the new name, and the game crashes.
 - [ ] MV5 **[USER]** console check.
+- [ ] MV6 Combine several mods into one in the mod manager, as TKMM does (owner, 2026-12-14): pick mods and their
+      order, get one merged mod. TOTK needs the MV4 engine (tables, packs, ResourceSizeTable), so the MV4 decision
+      covers both. Other games: file-list conflicts and load order only (MI5).
 
 ---
 
