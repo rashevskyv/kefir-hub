@@ -90,7 +90,7 @@ void DbiDetailsMenu::ConfirmDeleteComponents(std::vector<GameComponentRow> rows)
 
     std::string list;
     for (const auto& r : rows) {
-        list += std::string{ncm::GetMetaTypeStr(r.status.meta_type)} + " v" + std::to_string(r.status.version) + "\n";
+        list += std::string{ncm::GetMetaTypeStr(r.status.meta_type)} + " " + r.VersionText() + "\n";
     }
 
     App::Push<OptionBox>(

@@ -162,6 +162,7 @@ void DbiDetailsMenu::LoadGame() {
                 component.status = status;
                 component.content_count = info.content_infos.size();
                 component.rights_count = info.ncm_rights_id.size();
+                component.display_version = title::ReadDisplayVersion(status);
                 for (const auto& content : info.content_infos) {
                     u64 size{};
                     ncmContentInfoSizeToU64(&content, &size);

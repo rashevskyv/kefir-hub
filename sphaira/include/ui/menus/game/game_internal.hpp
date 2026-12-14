@@ -48,6 +48,13 @@ struct GameComponentRow {
     u64 size{};
     u32 content_count{};
     u32 rights_count{};
+    std::string display_version{}; // "1.4.3"; empty for add-on content or if unreadable
+
+    // "v720896 (1.4.3)"
+    auto VersionText() const -> std::string {
+        auto text = "v" + std::to_string(status.version);
+        return display_version.empty() ? text : text + " (" + display_version + ")";
+    }
 };
 
 struct GameTicketRow {

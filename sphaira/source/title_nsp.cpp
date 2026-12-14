@@ -19,6 +19,21 @@
 #include <span>
 
 namespace sphaira::title {
+
+auto ReadDisplayVersion(const NsApplicationContentMetaStatus& status) -> std::string {
+    if (status.meta_type != NcmContentMetaType_Application && status.meta_type != NcmContentMetaType_Patch) {
+        return {}; // add-on content has no control data
+    }
+    u64 program_id;
+    fs::FsPath path;
+    char display[sizeof(NacpStruct::display_version) + 1]{};
+    if (R_FAILED(GetControlPathFromStatus(status, &program_id, &path))
+        || R_FAILED(nca::ParseControl(path, program_id, display, sizeof(NacpStruct::display_version), nullptr, offsetof(NacpStruct, display_version)))) {
+        return {};
+    }
+    return display;
+}
+
 namespace {
 
 auto isRightsIdValid(FsRightsId id) -> bool {
@@ -37,23 +52,18 @@ auto ClipSize(s64 off, s64 size, s64 file_size) -> s64 {
 auto BuildNspPath(const char* name, const NsApplicationContentMetaStatus& status, bool app_folder) -> fs::FsPath {
     const std::string safe_name = ResolveExportTitleName(name, status.application_id);
 
-    char version[sizeof(NacpStruct::display_version) + 1]{};
+    std::string version;
     if (status.meta_type == NcmContentMetaType_Patch) {
-        u64 program_id;
-        fs::FsPath path;
-        if (R_SUCCEEDED(GetControlPathFromStatus(status, &program_id, &path))) {
-            char display_version[0x10];
-            if (R_SUCCEEDED(nca::ParseControl(path, program_id, display_version, sizeof(display_version), nullptr, offsetof(NacpStruct, display_version)))) {
-                std::snprintf(version, sizeof(version), "%s ", display_version);
-            }
+        if (const auto display = ReadDisplayVersion(status); !display.empty()) {
+            version = display + " ";
         }
     }
 
     fs::FsPath path;
     if (app_folder) {
-        std::snprintf(path, sizeof(path), "%s/%s %s[%016lX][v%u][%s].nsp", safe_name.c_str(), safe_name.c_str(), version, status.application_id, status.version, ncm::GetMetaTypeShortStr(status.meta_type));
+        std::snprintf(path, sizeof(path), "%s/%s %s[%016lX][v%u][%s].nsp", safe_name.c_str(), safe_name.c_str(), version.c_str(), status.application_id, status.version, ncm::GetMetaTypeShortStr(status.meta_type));
     } else {
-        std::snprintf(path, sizeof(path), "%s %s[%016lX][v%u][%s].nsp", safe_name.c_str(), version, status.application_id, status.version, ncm::GetMetaTypeShortStr(status.meta_type));
+        std::snprintf(path, sizeof(path), "%s %s[%016lX][v%u][%s].nsp", safe_name.c_str(), version.c_str(), status.application_id, status.version, ncm::GetMetaTypeShortStr(status.meta_type));
     }
 
     return path;

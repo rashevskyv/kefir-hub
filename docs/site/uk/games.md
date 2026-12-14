@@ -45,6 +45,8 @@
 
 <!-- shot: games-details | Game Details screen: header stats, Content tab with base game and one update -->
 
+<!-- draft (v0.14.630): each base game and update row of the [[Content]] tab shows the number of the file and the version of the game, for example `v720896 (1.4.3)`; add-on content shows the number only; the question before [[Delete selected components]] shows the same -->
+
 Що робить **A** на рядку вкладки:
 
 - рядок [[Content]]: відкриває [[Component Actions]] — [[Open in file browser]] (перегляд файлів компонента, лише читання), [[Dump NSP]] (вивантажити тільки цей компонент), [[Move component to SD]] або [[Move component to NAND]], [[Delete]], [[Content information]];

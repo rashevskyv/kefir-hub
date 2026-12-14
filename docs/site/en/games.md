@@ -45,6 +45,8 @@ To let the console pick for you, press **+** and choose [[Launch random game]], 
 
 <!-- shot: games-details | Game Details screen: header stats, Content tab with base game and one update -->
 
+<!-- draft (v0.14.630): each base game and update row of the [[Content]] tab shows the number of the file and the version of the game, for example `v720896 (1.4.3)`; add-on content shows the number only; the question before [[Delete selected components]] shows the same -->
+
 What **A** does on a tab row:
 
 - [[Content]] row: opens [[Component Actions]] — [[Open in file browser]] (browse the component's files, read-only), [[Dump NSP]] (export only this component), [[Move component to SD]] or [[Move component to NAND]], [[Delete]], [[Content information]].

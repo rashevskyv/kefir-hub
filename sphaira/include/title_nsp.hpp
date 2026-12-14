@@ -71,6 +71,9 @@ struct NspEntry {
 // its own to size a component and count its contents.
 Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentInfoEntry& out);
 
+// the version the game shows ("1.4.3") from the Control NCA of an installed base game or update; empty if unreadable.
+auto ReadDisplayVersion(const NsApplicationContentMetaStatus& status) -> std::string;
+
 // builds one NspEntry per installed component of app_id matching flags
 // (ContentFlag_*). name is the game's display name, used to name the nsp;
 // app_folder puts each nsp inside its own "<name>/" folder (dump layout).

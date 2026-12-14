@@ -347,15 +347,9 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                 gfx::drawTextArgs(vg, v.x + 105, v.y + 6, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary,
                     "%s", ncm::GetMetaTypeStr(row.status.meta_type));
 
-                // the Application row shows the NACP display version (e.g. 1.0.4);
-                // updates/DLC show the raw content-meta version.
-                if (row.status.meta_type == NcmContentMetaType_Application && m_display_version[0]) {
-                    gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                        "%s (v%u)", m_display_version, row.status.version);
-                } else {
-                    gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                        "v%u", row.status.version);
-                }
+                // the content-meta version, then the version the game shows, when the row has one.
+                gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
+                    "%s", row.VersionText().c_str());
 
                 gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
                     "Title ID  %016lX", row.status.application_id);
