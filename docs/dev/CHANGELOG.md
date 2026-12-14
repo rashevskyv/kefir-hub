@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.647 — "Install as mod": the game list shows installed games; the others are behind a row
+Archived games no longer count as installed (also in "Create folder with Title ID"). B steps back; B on the first list asks before stopping the install.
+host tests: quick pass · nro: built (Switch 1) · switch: pending (install a mod: only installed games, then "Not installed games", B back, B again asks).
+
 ## v0.14.646 — OpenPak: the "link a Nintendo Account" screen; the reminder asks to link a profile
 "Link to OpenPak" now opens the screen a new profile gets (IntroduceExternalNetworkServiceAccountForRegistration).
 The start reminder asks to link a profile instead of making an account and a new profile.

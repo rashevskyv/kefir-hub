@@ -4701,5 +4701,7 @@
   "Restore update": "Restore update",
   "Installs the update saved by \"Back up and delete update\". The backup stays on the card.": "Installs the update saved by \"Back up and delete update\". The backup stays on the card.",
   "Close this game first: the Hub is running inside it.": "Close this game first: the Hub is running inside it.",
-  "The game must be installed and have no update. Delete the installed update first.": "The game must be installed and have no update. Delete the installed update first."
+  "The game must be installed and have no update. Delete the installed update first.": "The game must be installed and have no update. Delete the installed update first.",
+  "Not installed games": "Not installed games",
+  "Stop installing the mod?": "Stop installing the mod?"
 }

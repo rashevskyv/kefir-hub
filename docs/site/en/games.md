@@ -250,6 +250,7 @@ An empty folder does nothing; copy the mod's files into it.
 - files that were already in the mods folder show as [[Unnamed mod]]
 - FIX = a switch was interrupted; **A** → [[Finish enabling]] or [[Finish disabling]]
 - install: in Files select an archive or a folder, **+** → [[Install as mod]]; or open the archive and press **A** on the [[Install as mod]] row at the top; pick the game if asked; type a name or keep the offered one; the new mod is turned on
+- (v0.14.647) the game choice of [[Install as mod]] lists the installed games only (an archived game is not installed); the last row [[Not installed games]] opens the others; **B** there goes back to the installed games; **B** on the first list asks [[Stop installing the mod?]]
 - cheats inside the package are added; existing cheat files are not replaced
 - IPS patch folders put into atmosphere/exefs_patches by hand appear after the tab is opened; they can be switched, not renamed or deleted
 - [[Delete mods]] also removes mods that are off, DLC mods and the patch folders the Hub installed

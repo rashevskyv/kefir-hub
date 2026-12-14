@@ -4704,5 +4704,7 @@
   "Restore update": "Відновити оновлення",
   "Installs the update saved by \"Back up and delete update\". The backup stays on the card.": "Встановлює оновлення, збережене пунктом «Зробити бекап і видалити оновлення». Бекап лишається на картці.",
   "Close this game first: the Hub is running inside it.": "Спершу закрийте цю гру: Hub працює всередині неї.",
-  "The game must be installed and have no update. Delete the installed update first.": "Гра має бути встановлена й не мати оновлення. Спершу видаліть установлене оновлення."
+  "The game must be installed and have no update. Delete the installed update first.": "Гра має бути встановлена й не мати оновлення. Спершу видаліть установлене оновлення.",
+  "Not installed games": "Невстановлені ігри",
+  "Stop installing the mod?": "Перервати встановлення мода?"
 }
