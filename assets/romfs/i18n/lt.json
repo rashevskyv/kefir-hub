@@ -4760,6 +4760,8 @@
   "Create account": "Sukurti paskyrą",
   "I have an account": "Turiu paskyrą",
   "Could not open the browser. Open openpak.org/register on your phone.": "Nepavyko atverti naršyklės. Telefone atverkite openpak.org/register.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Sukurkite OpenPak paskyrą: nuskaitykite kodą telefonu arba atidarykite registracijos puslapį konsolės naršyklėje.",
+  "Open browser": "Atidaryti naršyklę",
   "Create OpenPak account": "Sukurti OpenPak paskyrą",
   "Link to OpenPak": "Susieti su OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Atveria openpak.org registracijos puslapį konsolės naršyklėje.",

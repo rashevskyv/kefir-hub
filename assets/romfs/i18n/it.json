@@ -4765,6 +4765,8 @@
   "Create account": "Crea account",
   "I have an account": "Ho già un account",
   "Could not open the browser. Open openpak.org/register on your phone.": "Impossibile aprire il browser. Apri openpak.org/register sul telefono.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Crea un account OpenPak: scansiona il codice con il telefono o apri la pagina di registrazione nel browser della console.",
+  "Open browser": "Apri il browser",
   "Create OpenPak account": "Crea account OpenPak",
   "Link to OpenPak": "Collega a OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Apre la pagina di registrazione di openpak.org nel browser della console.",

@@ -4765,6 +4765,8 @@
   "Create account": "Tạo tài khoản",
   "I have an account": "Tôi đã có tài khoản",
   "Could not open the browser. Open openpak.org/register on your phone.": "Không thể mở trình duyệt. Hãy mở openpak.org/register trên điện thoại.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Tạo tài khoản OpenPak: quét mã bằng điện thoại hoặc mở trang đăng ký trong trình duyệt của máy.",
+  "Open browser": "Mở trình duyệt",
   "Create OpenPak account": "Tạo tài khoản OpenPak",
   "Link to OpenPak": "Liên kết với OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Mở trang đăng ký của openpak.org trong trình duyệt của máy.",

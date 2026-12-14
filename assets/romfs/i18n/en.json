@@ -28,6 +28,8 @@
   "Create account": "Create account",
   "I have an account": "I have an account",
   "Could not open the browser. Open openpak.org/register on your phone.": "Could not open the browser. Open openpak.org/register on your phone.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.",
+  "Open browser": "Open browser",
   "Create OpenPak account": "Create OpenPak account",
   "Link to OpenPak": "Link to OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Opens the sign-up page of openpak.org in the console's browser.",

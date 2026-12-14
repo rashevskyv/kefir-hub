@@ -4765,6 +4765,8 @@
   "Create account": "アカウントを作成",
   "I have an account": "アカウントを持っています",
   "Could not open the browser. Open openpak.org/register on your phone.": "ブラウザを開けませんでした。スマートフォンでopenpak.org/registerを開いてください。",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "OpenPakアカウントを作成します。スマートフォンでコードを読み取るか、本体のブラウザで登録ページを開いてください。",
+  "Open browser": "ブラウザを開く",
   "Create OpenPak account": "OpenPakアカウントを作成",
   "Link to OpenPak": "OpenPakにリンク",
   "Opens the sign-up page of openpak.org in the console's browser.": "本体のブラウザでopenpak.orgの登録ページを開きます。",

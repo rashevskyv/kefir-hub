@@ -145,10 +145,18 @@ auto IsSignedIn(const account_link::User& u) -> bool {
 }
 
 void CreateAccount() {
-    if (const auto rc = WebShow(op::kSignUpUrl); R_FAILED(rc) && !App::IsApplet()) { // applet mode has its own box
-        App::PushErrorBox(rc, "Could not open the browser. Open openpak.org/register on your phone."_i18n);
-    }
-    App::ResetTouchAfterApplet();
+    App::Push<OptionBox>(
+        "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser."_i18n,
+        "Close"_i18n, "Open browser"_i18n, 1,
+        [](auto op) {
+            if (!op || *op != 1) {
+                return;
+            }
+            if (const auto rc = WebShow(op::kSignUpUrl); R_FAILED(rc) && !App::IsApplet()) { // applet mode has its own box
+                App::PushErrorBox(rc, "Could not open the browser. Open openpak.org/register on your phone."_i18n);
+            }
+            App::ResetTouchAfterApplet();
+        }, CreateQrImage(op::kSignUpUrl), true);
 }
 
 void LinkProfile(const account_link::User& u, const std::function<void()>& done) {

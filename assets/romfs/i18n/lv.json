@@ -4760,6 +4760,8 @@
   "Create account": "Izveidot kontu",
   "I have an account": "Man ir konts",
   "Could not open the browser. Open openpak.org/register on your phone.": "Neizdevās atvērt pārlūku. Tālrunī atveriet openpak.org/register.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Izveidojiet OpenPak kontu: noskenējiet kodu ar tālruni vai atveriet reģistrācijas lapu konsoles pārlūkā.",
+  "Open browser": "Atvērt pārlūku",
   "Create OpenPak account": "Izveidot OpenPak kontu",
   "Link to OpenPak": "Saistīt ar OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Atver openpak.org reģistrācijas lapu konsoles pārlūkā.",

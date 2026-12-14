@@ -4760,6 +4760,8 @@
   "Create account": "Buat akun",
   "I have an account": "Saya punya akun",
   "Could not open the browser. Open openpak.org/register on your phone.": "Tidak dapat membuka browser. Buka openpak.org/register di ponsel Anda.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Buat akun OpenPak: pindai kode dengan ponsel, atau buka halaman pendaftaran di browser konsol.",
+  "Open browser": "Buka browser",
   "Create OpenPak account": "Buat akun OpenPak",
   "Link to OpenPak": "Tautkan ke OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Membuka halaman pendaftaran openpak.org di browser konsol.",

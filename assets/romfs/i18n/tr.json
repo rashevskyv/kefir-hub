@@ -4760,6 +4760,8 @@
   "Create account": "Hesap oluştur",
   "I have an account": "Hesabım var",
   "Could not open the browser. Open openpak.org/register on your phone.": "Tarayıcı açılamadı. Telefonunuzda openpak.org/register adresini açın.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Bir OpenPak hesabı oluşturun: kodu telefonla tarayın veya kayıt sayfasını konsolun tarayıcısında açın.",
+  "Open browser": "Tarayıcıyı aç",
   "Create OpenPak account": "OpenPak hesabı oluştur",
   "Link to OpenPak": "OpenPak'e bağla",
   "Opens the sign-up page of openpak.org in the console's browser.": "openpak.org kayıt sayfasını konsolun tarayıcısında açar.",

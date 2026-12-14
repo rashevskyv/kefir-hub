@@ -4779,6 +4779,8 @@
   "Create account": "Akkaunt jasau",
   "I have an account": "Menıñ akkauntym bar",
   "Could not open the browser. Open openpak.org/register on your phone.": "Brauzerdı aşu mümkın bolmady. Telefonda openpak.org/register aşyñyz.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "OpenPak тіркелгісін жасаңыз: кодты телефонмен сканерлеңіз немесе тіркелу бетін консоль браузерінде ашыңыз.",
+  "Open browser": "Браузерді ашу",
   "Create OpenPak account": "OpenPak akkauntyn jasau",
   "Link to OpenPak": "OpenPak-ke bailanystyru",
   "Opens the sign-up page of openpak.org in the console's browser.": "Konsol brauzerınde openpak.org tırkelu betın aşady.",

@@ -4760,6 +4760,8 @@
   "Create account": "Loo konto",
   "I have an account": "Mul on konto",
   "Could not open the browser. Open openpak.org/register on your phone.": "Brauserit ei õnnestunud avada. Ava telefonis openpak.org/register.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Loo OpenPaki konto: skanni kood telefoniga või ava registreerimisleht konsooli brauseris.",
+  "Open browser": "Ava brauser",
   "Create OpenPak account": "Loo OpenPak konto",
   "Link to OpenPak": "Lingi OpenPakiga",
   "Opens the sign-up page of openpak.org in the console's browser.": "Avab konsooli brauseris openpak.org registreerimislehe.",

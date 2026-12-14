@@ -4760,6 +4760,8 @@
   "Create account": "Стварыць уліковы запіс",
   "I have an account": "У мяне ёсць уліковы запіс",
   "Could not open the browser. Open openpak.org/register on your phone.": "Не ўдалося адкрыць браўзер. Адкрыйце openpak.org/register на тэлефоне.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Стварыце ўліковы запіс OpenPak: адскануйце код тэлефонам або адкрыйце старонку рэгістрацыі ў браўзеры кансолі.",
+  "Open browser": "Адкрыць браўзер",
   "Create OpenPak account": "Стварыць уліковы запіс OpenPak",
   "Link to OpenPak": "Прывязаць да OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Адкрывае старонку рэгістрацыі openpak.org у браўзеры кансолі.",

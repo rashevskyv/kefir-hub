@@ -27,6 +27,8 @@
   "Create account": "Створити обліковий запис",
   "I have an account": "У мене є обліковий запис",
   "Could not open the browser. Open openpak.org/register on your phone.": "Не вдалося відкрити браузер. Відкрийте openpak.org/register на телефоні.",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Створіть акаунт OpenPak: відскануйте код телефоном або відкрийте сторінку реєстрації в браузері консолі.",
+  "Open browser": "Відкрити браузер",
   "Create OpenPak account": "Створити обліковий запис OpenPak",
   "Link to OpenPak": "Прив’язати до OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Відкриває сторінку реєстрації openpak.org у браузері консолі.",

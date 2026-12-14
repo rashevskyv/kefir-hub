@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.643 — OpenPak "Create account": QR code or the console browser
+The box shows the QR code of openpak.org/register and an "Open browser" button, instead of opening the browser at once.
+host tests: quick pass · nro: built (Switch 1) · switch: pending. 0.14.633 "Link to OpenPak" opens the right page (owner check).
+
 ## v0.14.642 — the Backups list shows a backup made in the badge
 A list read while the backup ran stayed without the new copy.
 host tests: quick pass · nro: built · switch: pending (back up, R3, open the Backups tab at once, switch tabs after the toast: the new copy is there).

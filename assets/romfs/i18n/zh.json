@@ -4817,6 +4817,8 @@
   "Create account": "创建账号",
   "I have an account": "我已有账号",
   "Could not open the browser. Open openpak.org/register on your phone.": "无法打开浏览器。请在手机上打开 openpak.org/register。",
+  "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "创建 OpenPak 账户：用手机扫描二维码，或在主机浏览器中打开注册页面。",
+  "Open browser": "打开浏览器",
   "Create OpenPak account": "创建 OpenPak 账号",
   "Link to OpenPak": "关联到 OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "在主机浏览器中打开 openpak.org 的注册页面。",
