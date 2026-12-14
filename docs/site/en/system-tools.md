@@ -127,6 +127,12 @@ The module leaves no files on the microSD card.
 - if the sensors give nothing (just after a wake), the fan keeps its speed for 10 seconds, then runs at full speed
 -->
 
+<!-- draft (v0.14.628): the console follows the curve exactly
+- before: after a reboot the console also sped the fan up when it got warm fast (20 % and more on a cold console after sleep or while a game loads)
+- now [[Apply]] also writes `rate_select = str!table` to `[tc]` in `system_settings.ini`: after a reboot the fan depends only on the temperature and the curve
+- a curve saved before this version: open [[Fan curve]], press [[Apply]] once and reboot
+-->
+
 ### Edit the curve
 
 1. Press **X** ([[Mode]]) to switch between the handheld and the docked curve.

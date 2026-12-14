@@ -489,6 +489,8 @@ auto ApplyFanCurves(const std::vector<FanCurvePoint>& handheld, const std::vecto
     R_TRY(SetIniValue("/atmosphere/config/system_settings.ini", "tc", "use_configurations_on_fwdbg", "u8!0x1"));
     R_TRY(SetIniRawValue("/atmosphere/config/system_settings.ini", "tc", "tskin_rate_table_handheld_on_fwdbg", handheld_value));
     R_TRY(SetIniRawValue("/atmosphere/config/system_settings.ini", "tc", "tskin_rate_table_console_on_fwdbg", docked_value));
+    // tc also spins up on fast heating, above the curve; "table" leaves only the curve. No quotes: tc compares the exact word.
+    R_TRY(SetIniRawValue("/atmosphere/config/system_settings.ini", "tc", "rate_select", "str!table"));
     fsdevCommitDevice("sdmc");
     R_SUCCEED();
 }

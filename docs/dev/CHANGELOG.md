@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.628 — fan curve: the console follows it exactly
+- Apply also writes `rate_select = str!table` to `[tc]`: tc no longer spins the fan up on fast heating (20 %+ on a cold console). A curve saved earlier needs one Apply and a reboot.
+- host tests: quick pass; nro: not built; switch: the ini line is verified on an OLED (23.0.1), Hub writing it is pending; the top temperature in a heavy game is pending.
+
 ## v0.14.627 — mods: `romfsliteex` / `romfslite` move with the rest of the mod
 - Disabling a mod left its `romfsliteex` folder at the top of the game's folder. Both names are mod parts now: off and on, install from a folder or archive, delete, the LayeredFS badge. A mod that was already split shows the leftover folder as [[Unnamed mod]]: move it into the mod's `disabled_<name>` folder by hand once.
 - host tests: quick pass; nro: not built; switch: pending (disable and enable a RomFSLite EX mod: both folders move).
