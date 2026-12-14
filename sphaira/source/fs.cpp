@@ -64,16 +64,6 @@ constexpr std::string_view READONLY_FILES[]{
     "/switch/reboot_to_payload.nro",
 };
 
-bool is_read_only_root(std::string_view path) {
-    for (auto p : READONLY_ROOT_FOLDERS) {
-        if (path.starts_with(p)) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 bool is_read_only_file(std::string_view path) {
     for (auto p : READONLY_FILES) {
         if (path == p) {
@@ -85,6 +75,16 @@ bool is_read_only_file(std::string_view path) {
 }
 
 } // namespace
+
+bool is_read_only_root(std::string_view path) {
+    for (auto p : READONLY_ROOT_FOLDERS) {
+        if (path.starts_with(p)) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 bool is_read_only(std::string_view path) {
     if (is_read_only_root(path)) {

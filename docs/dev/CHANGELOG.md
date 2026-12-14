@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.648 — mods install from an archive on three threads
+One thread reads and unpacks, one creates folders and files at their final size, one writes; the card is committed every 256 files instead of twice per file. Other extractions are unchanged.
+host tests: quick pass · nro: built (Switch 1) · switch: pending (install the TOTK zip: 0.14.645 took 18 min; compare, and send the "[ARCHIVE] native:" log line; then start the game).
+
 ## v0.14.647 — "Install as mod": the game list shows installed games; the others are behind a row
 Archived games no longer count as installed (also in "Create folder with Title ID"). B steps back; B on the first list asks before stopping the install.
 host tests: quick pass · nro: built (Switch 1) · switch: pending (install a mod: only installed games, then "Not installed games", B back, B again asks).

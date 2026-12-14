@@ -1,4 +1,5 @@
 #include "archive_extract.hpp"
+#include "archive_extract_native.hpp"
 #include "archive_extract_plan.hpp"
 #include "archive_volumes.hpp"
 #include "defines.hpp"
@@ -40,6 +41,9 @@ struct Source {
     s64 base{}; // bytes in the volumes before the current one
     bool read_failed{};
     std::vector<u8> buf = std::vector<u8>(256 * 1024);
+    NativeExtract* native{};
+    ui::InstallProgress* progress{};
+    s64 bytes_read{};
 
     // progress over every volume.
     s64 Done() const { return base + off; }
@@ -76,6 +80,9 @@ struct Source {
             paths.emplace_back((dir + name).c_str());
         }
         for (const auto& p : paths) {
+            if (native) {
+                R_TRY(native->Check());
+            }
             fs::File f;
             s64 sz{};
             R_TRY(fs->OpenFile(p, FsOpenMode_Read, &f));
@@ -93,11 +100,27 @@ struct Source {
 
 la_ssize_t OnRead(struct archive* a, void* user, const void** out) {
     auto src = static_cast<Source::Volume*>(user)->source;
+    if (src->native && R_FAILED(src->native->Check())) {
+        archive_set_error(a, ECANCELED, "extraction stopped");
+        return -1;
+    }
     u64 bytes{};
-    if (R_FAILED(src->file.Read(src->off, src->buf.data(), src->buf.size(), 0, &bytes))) {
+    const auto start = src->native ? armGetSystemTick() : 0;
+    const auto rc = src->file.Read(src->off, src->buf.data(), src->buf.size(), 0, &bytes);
+    if (src->native) {
+        src->native->source_read_ticks += armGetSystemTick() - start;
+    }
+    if (R_FAILED(rc)) {
         src->read_failed = true;
+        if (src->native) {
+            src->native->Fail(Result_ArchiveSourceRead);
+        }
         archive_set_error(a, EIO, "read failed");
         return -1;
+    }
+    if (src->native && src->bytes_read < src->total) {
+        src->bytes_read += std::min<s64>(bytes, src->total - src->bytes_read);
+        src->progress->UpdateInstallTransfer(src->bytes_read, src->total);
     }
     src->off += bytes;
     *out = src->buf.data();
@@ -113,8 +136,15 @@ la_int64_t OnSeek(struct archive*, void* user, la_int64_t offset, int whence) {
 
 int OnSwitch(struct archive* a, void*, void* next) {
     const auto v = static_cast<Source::Volume*>(next);
+    if (v->source->native && R_FAILED(v->source->native->Check())) {
+        archive_set_error(a, ECANCELED, "extraction stopped");
+        return ARCHIVE_FATAL;
+    }
     if (R_FAILED(v->source->OpenVolume(v->index))) {
         v->source->read_failed = true;
+        if (v->source->native) {
+            v->source->native->Fail(Result_ArchiveSourceRead);
+        }
         archive_set_error(a, EIO, "volume missing");
         return ARCHIVE_FATAL;
     }
@@ -123,16 +153,15 @@ int OnSwitch(struct archive* a, void*, void* next) {
 
 // the most specific reason libarchive stopped: our own drive read, no memory, or bad data.
 Result Failure(struct archive* a, const Source& src, Result otherwise) {
+    Result rc = otherwise;
     if (src.read_failed) {
-        return Result_ArchiveSourceRead;
+        rc = Result_ArchiveSourceRead;
+    } else if (archive_errno(a) == ENOMEM) {
+        rc = Result_ArchiveNoMemory;
+    } else if (IsSolidRar(archive_error_string(a))) {
+        rc = Result_ArchiveSolidRar;
     }
-    if (archive_errno(a) == ENOMEM) {
-        return Result_ArchiveNoMemory;
-    }
-    if (IsSolidRar(archive_error_string(a))) {
-        return Result_ArchiveSolidRar;
-    }
-    return otherwise;
+    return src.native ? src.native->Fail(rc) : rc;
 }
 
 Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, const fs::FsPath& dest, const Source& src) {
@@ -157,6 +186,27 @@ Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, cons
         }
         R_TRY(out.Write(offset, block, size, FsWriteOption_None));
         pbox->UpdateInstallTransfer(src.Done(), src.total);
+    }
+}
+
+Result QueueEntry(struct archive* a, const Source& src, const fs::FsPath& dest, s64 file_size) {
+    auto& native = *src.native;
+    R_TRY(native.BeginFile(dest, file_size));
+    while (true) {
+        R_TRY(native.Check());
+        const void* data{};
+        size_t size{};
+        la_int64_t offset{};
+        const auto status = archive_read_data_block(a, &data, &size, &offset);
+        if (status == ARCHIVE_EOF) {
+            return native.EndFile();
+        }
+        if (status != ARCHIVE_OK) {
+            const auto rc = Failure(a, src, Result_ArchiveDamaged);
+            log_write("[ARCHIVE] data: %s\n", archive_error_string(a));
+            return rc;
+        }
+        R_TRY(native.Fail(native.WriteData(offset, data, size)));
     }
 }
 
@@ -185,10 +235,13 @@ std::optional<std::string> RarPath(fs::Fs* fs, const fs::FsPath& archive_path) {
 }
 
 // the unpacked size of every file: the progress total (reading headers is cheap).
-Result RarTotal(const std::string& path, s64* total) {
+Result RarTotal(const std::string& path, s64* total, NativeExtract* native) {
     rar::Reader r;
     R_TRY(RarResult(r.Open(path, false)));
     while (true) {
+        if (native) {
+            R_TRY(native->Check());
+        }
         rar::Entry e;
         bool end{};
         R_TRY(RarResult(r.Next(&e, &end)));
@@ -202,9 +255,10 @@ Result RarTotal(const std::string& path, s64* total) {
 
 // RAR through UnRAR: solid RAR4, RAR5 and split sets. Entries are written as UnRAR pushes
 // their data; cancel and write errors stop it from inside the data callback.
-Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, const Place& place) {
+Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, const Place& place,
+              NativeExtract* native) {
     s64 total{}, done{};
-    if (const auto rc = RarTotal(path, &total); R_FAILED(rc)) {
+    if (const auto rc = RarTotal(path, &total, native); R_FAILED(rc)) {
         log_write("[ARCHIVE] rar list %s: 0x%X\n", path.c_str(), rc);
         R_THROW(rc);
     }
@@ -219,11 +273,12 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
     const rar::Reader::Sink skip = [&](const void*, size_t n) {
         done += n;
         pbox->UpdateInstallTransfer(done, total);
-        sink_rc = pbox->CheckCancelled();
+        sink_rc = native ? native->Check() : pbox->CheckCancelled();
         return R_SUCCEEDED(sink_rc);
     };
     const rar::Reader::Sink write = [&](const void* data, size_t n) {
-        if (R_FAILED(sink_rc = pbox->CheckCancelled()) || R_FAILED(sink_rc = out.Write(off, data, n, FsWriteOption_None))) {
+        sink_rc = native ? native->WriteData(off, data, n) : pbox->CheckCancelled();
+        if (R_FAILED(sink_rc) || (!native && R_FAILED(sink_rc = out.Write(off, data, n, FsWriteOption_None)))) {
             return false;
         }
         off += n;
@@ -232,14 +287,16 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
         return true;
     };
     const auto check = [&](rar::Error e) -> Result {
+        const auto rc = e == rar::Error::Stopped ? sink_rc : RarResult(e);
+        const auto first = native ? native->Fail(rc) : rc;
         if (e != rar::Error::None) {
             log_write("[ARCHIVE] rar %s: error %d\n", path.c_str(), static_cast<int>(e));
         }
-        return e == rar::Error::Stopped ? sink_rc : RarResult(e);
+        return first;
     };
 
     while (true) {
-        R_TRY(pbox->CheckCancelled());
+        R_TRY(native ? native->Check() : pbox->CheckCancelled());
         rar::Entry e;
         bool end{};
         R_TRY(check(r.Next(&e, &end)));
@@ -261,6 +318,13 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
             continue;
         }
 
+        if (native) {
+            R_TRY(native->BeginFile(*dest, e.size));
+            off = 0;
+            R_TRY(check(r.Read(write)));
+            R_TRY(native->EndFile());
+            continue;
+        }
         R_TRY(fs->CreateDirectoryRecursivelyWithPath(*dest));
         fs->DeleteFile(*dest);
         R_TRY(fs->CreateFile(*dest));
@@ -272,16 +336,20 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
     }
 }
 
-Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const Place& place) {
+Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const Place& place,
+           NativeExtract* native = nullptr) {
     if (const auto rar_path = RarPath(fs, archive_path)) {
-        return RunRar(pbox, fs, *rar_path, place);
+        return RunRar(pbox, fs, *rar_path, place, native);
     }
 
     Source src;
     src.fs = fs;
+    src.native = native;
+    src.progress = pbox;
     R_TRY(src.Open(archive_path));
 
     auto a = archive_read_new();
+    R_UNLESS(a, Result_ArchiveNoMemory);
     ON_SCOPE_EXIT(archive_read_free(a));
     archive_read_support_filter_all(a);
     archive_read_support_format_all(a);
@@ -294,26 +362,35 @@ Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path
     for (size_t i = 1; i < src.volumes.size(); i++) {
         archive_read_append_callback_data(a, &src.volumes[i]);
     }
+    if (native) {
+        pbox->UpdateInstallTransfer(0, src.total);
+    }
     if (archive_read_open1(a) != ARCHIVE_OK) {
+        const auto rc = Failure(a, src, Result_ArchiveUnsupported);
         log_write("[ARCHIVE] open %s: %s\n", archive_path.s, archive_error_string(a));
-        R_THROW(Failure(a, src, Result_ArchiveUnsupported));
+        R_THROW(rc);
     }
 
-    pbox->UpdateInstallTransfer(0, src.total);
+    if (!native) {
+        pbox->UpdateInstallTransfer(0, src.total);
+    }
     struct archive_entry* entry;
     while (true) {
-        R_TRY(pbox->CheckCancelled());
+        R_TRY(native ? native->Check() : pbox->CheckCancelled());
         const auto r = archive_read_next_header(a, &entry);
         if (r == ARCHIVE_EOF) {
             break;
         }
-        if (r < ARCHIVE_WARN) {
+        if (r < ARCHIVE_WARN || (native && r == ARCHIVE_RETRY)) {
+            const auto rc = Failure(a, src, Result_ArchiveDamaged);
             log_write("[ARCHIVE] header: %s\n", archive_error_string(a));
-            R_THROW(Failure(a, src, Result_ArchiveDamaged));
+            R_THROW(rc);
         }
 
         // skipped entries write nothing, and a listing skips all of them: move the bar here too.
-        pbox->UpdateInstallTransfer(src.Done(), src.total);
+        if (!native) {
+            pbox->UpdateInstallTransfer(src.Done(), src.total);
+        }
 
         const char* name = archive_entry_pathname_utf8(entry);
         if (!name) {
@@ -324,15 +401,24 @@ Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path
         const s64 mtime = archive_entry_mtime_is_set(entry) ? archive_entry_mtime(entry) : 0;
         const auto dest = (type == AE_IFREG || type == AE_IFDIR) ? place(name ? name : "", raw, type == AE_IFDIR, mtime) : std::nullopt;
         if (!dest) {
-            archive_read_data_skip(a);
+            const auto status = archive_read_data_skip(a);
+            if (native && status < ARCHIVE_OK) {
+                R_THROW(Failure(a, src, Result_ArchiveDamaged));
+            }
             continue;
         }
 
         if (type == AE_IFDIR) {
             R_TRY(fs->CreateDirectoryRecursively(*dest));
+        } else if (native) {
+            const s64 size = archive_entry_size_is_set(entry) ? archive_entry_size(entry) : -1;
+            R_TRY(QueueEntry(a, src, *dest, size));
         } else {
             R_TRY(WriteEntry(pbox, a, fs, *dest, src));
         }
+    }
+    if (native) {
+        pbox->UpdateInstallTransfer(src.total, src.total);
     }
 
     R_SUCCEED();
@@ -371,7 +457,8 @@ Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path
     return Run(pbox, fs, archive_path, place);
 }
 
-Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, const EntryMap& map) {
+Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path,
+                     const EntryMap& map, bool pipelined) {
     const auto place = [&](const char* name, bool, bool is_dir, s64) -> std::optional<fs::FsPath> {
         if (is_dir) {
             return std::nullopt; // folders come with their files
@@ -382,6 +469,10 @@ Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath
         }
         return fs::FsPath{*dest};
     };
+    if (pipelined && fs->IsNative()) {
+        NativeExtract native{*static_cast<fs::FsNative*>(fs), *progress};
+        return native.Run([&] { return Run(progress, fs, archive_path, place, &native); });
+    }
     return Run(progress, fs, archive_path, place);
 }
 

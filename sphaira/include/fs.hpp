@@ -253,6 +253,7 @@ struct Dir {
 };
 
 bool is_read_only(std::string_view path);
+bool is_read_only_root(std::string_view path);
 
 FsPath AppendPath(const fs::FsPath& root_path, const fs::FsPath& file_path);
 
@@ -373,6 +374,10 @@ struct Fs {
 
     void SetIgnoreReadOnly(bool enable) {
         m_ignore_read_only = enable;
+    }
+
+    bool IgnoresReadOnly() const {
+        return m_ignore_read_only;
     }
 
 protected:

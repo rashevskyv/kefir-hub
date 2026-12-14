@@ -101,7 +101,7 @@ Result CopyFiles(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const Job& job, cons
         return archive::ExtractMapped(pbox, &fs, job.source, [&places](std::string_view entry) -> std::optional<std::string> {
             const auto it = places.find(std::string{entry});
             return it == places.end() ? std::nullopt : std::optional{it->second};
-        });
+        }, true);
     }
     const auto parent = text::Parent(job.source.s);
     for (const auto& [from, to] : places) {

@@ -29,7 +29,10 @@ using EntryMap = std::function<std::optional<std::string>(std::string_view entry
 
 // Extracts the files `map` places (folders are made for them); progress through the install
 // interface, so an install session (DBI USB) can run it on its own thread.
-Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, const EntryMap& map);
+// `pipelined` (native fs only): separate threads create and write the files, commits are batched.
+// Only for a map that does not look at already extracted files.
+Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path,
+                     const EntryMap& map, bool pipelined = false);
 
 // The names of the files in the archive: headers only, nothing is written.
 Result List(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, std::vector<std::string>& names);

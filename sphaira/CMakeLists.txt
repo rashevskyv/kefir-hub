@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.647)
+set(sphaira_VERSION 0.14.648)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -381,6 +381,7 @@ add_executable(sphaira
     source/sw2_dump.cpp
     source/sw2_nup.cpp
     source/archive_extract.cpp
+    source/archive_extract_native.cpp
     source/rar_reader.cpp
     source/sd_bundle.cpp
     source/battery_page.cpp
