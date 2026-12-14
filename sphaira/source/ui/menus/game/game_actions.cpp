@@ -294,7 +294,8 @@ void ResetRequiredVersions(std::vector<Entry> targets) {
                 first_error = rc;
             }
         }
-        return done ? 0 : first_error;
+        // with several games the ones that cannot be reset are skipped silently
+        return done || targets.size() > 1 ? 0 : first_error;
     }, [lowered](Result rc){
         if (R_SUCCEEDED(rc)) {
             App::Notify("Done"_i18n);

@@ -125,6 +125,9 @@ Moving copies the content to the other storage, switches the game over to the ne
 - it sets the version the console asks for at game start to zero, and lowers the game's newest-version entry to the installed update; use it after deleting an update to start the older version; an online check can bring the question back
 - it does not remove the update, does not back anything up, and does not change DLC (on Switch 2); a save made by a newer version may not load in an older one
 -->
+<!-- draft (v0.14.635): reset required version for several games
+- with several games selected, [[Reset required version]] resets the ones it can and skips the others without an error
+-->
 <!-- draft (v0.14.614): Switch 2 update backup
 - Switch 2: [[Game Details]], content tab, on an update: [[Back up and delete update]] copies the update to `/config/kefir/update_backup/` on the memory card, deletes it and resets the required version; the game then starts in its older version
 - the older version may not read saves made after the update; back up saves first

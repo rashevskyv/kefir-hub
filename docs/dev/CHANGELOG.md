@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.635 — Reset required version: several games never end in an error
+Games that cannot be reset are skipped silently, also when none of the selected ones can be. One game still shows the error.
+host tests: quick pass · nro: not built · switch: pending (select archived games only → Reset required version → no error box).
+
 ## unreleased — Themes: a pack laid out from the SD root unpacks to the right place
 `themes/` and `atmosphere/exefs_patches/` entries of a theme zip now go to the SD root, not inside `/themes/` (Mario BG Modern 2.0).
 host tests: not run · nro: built · switch: pending (download "Mario BG Dark", check `/themes/Mario BG Modern/`).
