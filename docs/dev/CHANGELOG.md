@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.638 — save backups: find a game's copy when its folder has another name
+A game's name, and so its backup folder, can change between runs. A copy of another user in the current folder stopped the search, so Backup wrote a duplicate and Restore did not list the older copy (Mario + Rabbids).
+host tests: quick pass · nro: not built (LTO link error while other sessions edited the tree; the file passes a syntax check) · switch: pending (back up Mario + Rabbids again → "already up to date").
+
 ## v0.14.636 — crash in the auto backup: no hidden icon textures, GPU blocks in the log
 Crash 0x367 (deko3d could not make a GPU memory block) under `ProgressBox::Draw` after ~128 auto backups. The badge and the saver make no icon texture now; `[GPU] block N` lines log pool growth. Root cause of the failed block is not proven (`DkResult_Fail`, not out of memory).
 host tests: quick pass · nro: built · switch: pending (back up all saves by hand with the box open, then read `[GPU] block` in log.txt: a rising number = the icon create/delete leaks).

@@ -146,7 +146,10 @@ auto CollectDbiBackups(fs::Fs* fs, const Entry& e, const fs::FsPath& backup_root
         scan_game_dir(fs::AppendPath(dbi_root, game_folder));
     }
 
-    if (out.empty()) {
+    // the game's name, and so its folder, can differ between two backups: look in the other folders when this one
+    // holds no copy of this save. "No files at all" is not enough: a copy of another user hid the own one (2026-12-14).
+    // ponytail: a newer copy elsewhere stays unseen while this folder has an older one; scan always if that matters.
+    if (std::ranges::none_of(out, [&](const fs::FsPath& p) { return DbiBackupMatchesEntry(p, e); })) {
         for (const auto& root_str : dbi_roots) {
             const auto dbi_root = fs::AppendPath(fs->Root(), root_str);
             filebrowser::FsDirCollection root{};
