@@ -4736,7 +4736,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Žaidimui internetu dar reikia nemokamos OpenPak paskyros. Po paleidimo iš naujo užsiregistruokite ir prijunkite profilį čia:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Susikurkite OpenPak paskyrą arba prijunkite prie jos profilį.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Pirmiausia įjunkite OpenPak: Kefir nustatymai → OpenPak. Prisijunkite, kai konsolė pasileis iš naujo.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub įjungs OpenPak emuMMC ir paleis konsolę iš naujo. Po paleidimo iš naujo vėl pasirinkite „Prisijungti“.",
   "Link through OpenPak": "Susieti per OpenPak",
   "OpenPak on emuMMC": "OpenPak emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak sysNAND (Semi-stock)",
@@ -4763,11 +4762,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Sukurkite OpenPak paskyrą: nuskaitykite kodą telefonu arba atidarykite registracijos puslapį konsolės naršyklėje.",
   "Open browser": "Atidaryti naršyklę",
   "Create OpenPak account": "Sukurti OpenPak paskyrą",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub įjungs OpenPak emuMMC ir paleis konsolę iš naujo. Po paleidimo iš naujo vėl pasirinkite „Susieti profilį“.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Norėdami žaisti internetu per OpenPak, susiekite vartotojo profilį su savo OpenPak paskyra.\nPaskyros dar neturite: nuskaitykite kodą ir užsiregistruokite telefone.\nTada pasirinkite Susieti profilį, pažymėkite profilį ir pasirinkite Susieti su OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak įjungtas. Norėdami žaisti internetu, susiekite vartotojo profilį su savo OpenPak paskyra.\nSkiltyje Vartotojai pažymėkite profilį ir pasirinkite Susieti su OpenPak.",
+  "Link a profile": "Susieti profilį",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Susieti profilį galėsite vėliau: Kefir nustatymai → OpenPak → OpenPak paskyra.",
   "Link to OpenPak": "Susieti su OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Atveria openpak.org registracijos puslapį konsolės naršyklėje.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Žaisti internetu per OpenPak reikia nemokamos OpenPak paskyros.\nPaskyros dar neturite: nuskaitykite kodą ir užsiregistruokite telefone.\nTada pasirinkite Prisijungti: atsivers Vartotojai. Jei reikia, sukurkite naują profilį, pažymėkite jį ir pasirinkite Susieti su OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak įjungtas. Susikurkite OpenPak paskyrą (nuskaitykite kodą) ir naują vartotojo profilį jai.\nTada atverkite Vartotojai, pažymėkite profilį ir pasirinkite Susieti su OpenPak.",
-  "Open Users": "Atverti Vartotojai",
-  "Link this profile to your OpenPak account on the console's own screen.": "Susiekite šį profilį su savo OpenPak paskyra pačios konsolės ekrane.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Prisijungti galėsite vėliau: Kefir nustatymai → OpenPak → OpenPak paskyra."
+  "Link this profile to your OpenPak account on the console's own screen.": "Susiekite šį profilį su savo OpenPak paskyra pačios konsolės ekrane."
 }

@@ -4741,7 +4741,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Online spelen vraagt ook een gratis OpenPak-account. Meld je na de herstart hier aan en log in met een profiel:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Maak een OpenPak-account aan, of meld er een profiel mee aan.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Zet eerst OpenPak aan: Kefir-instellingen → OpenPak. Meld je aan nadat de console opnieuw is opgestart.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub zet OpenPak aan op de emuMMC en start de console opnieuw op. Kies na de herstart opnieuw ‘Aanmelden’.",
   "Link through OpenPak": "Koppelen via OpenPak",
   "OpenPak on emuMMC": "OpenPak op emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak op sysNAND (Semi-stock)",
@@ -4768,11 +4767,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Maak een OpenPak-account: scan de code met je telefoon of open de registratiepagina in de browser van de console.",
   "Open browser": "Browser openen",
   "Create OpenPak account": "OpenPak-account aanmaken",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub zet OpenPak aan op de emuMMC en start de console opnieuw op. Kies na de herstart opnieuw ‘Profiel koppelen’.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Koppel een gebruikersprofiel aan je OpenPak-account om online te spelen via OpenPak.\nNog geen account: scan de code en registreer je op de telefoon.\nKies daarna Profiel koppelen, kies het profiel en selecteer Koppelen aan OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak staat aan. Koppel een gebruikersprofiel aan je OpenPak-account om online te spelen.\nSelecteer in Gebruikers het profiel en kies Koppelen aan OpenPak.",
+  "Link a profile": "Profiel koppelen",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Je kunt later een profiel koppelen: Kefir-instellingen → OpenPak → OpenPak-account.",
   "Link to OpenPak": "Koppelen aan OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Opent de registratiepagina van openpak.org in de browser van de console.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Voor online spelen via OpenPak is een gratis OpenPak-account nodig.\nNog geen account: scan de code en registreer je op de telefoon.\nKies daarna Aanmelden: Gebruikers wordt geopend. Maak zo nodig een nieuw profiel aan, selecteer het en kies Koppelen aan OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak staat aan. Maak een OpenPak-account aan (scan de code) en een nieuw gebruikersprofiel ervoor.\nOpen daarna Gebruikers, selecteer het profiel en kies Koppelen aan OpenPak.",
-  "Open Users": "Gebruikers openen",
-  "Link this profile to your OpenPak account on the console's own screen.": "Koppel dit profiel aan je OpenPak-account op het scherm van de console zelf.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Je kunt je later aanmelden: Kefir-instellingen → OpenPak → OpenPak-account."
+  "Link this profile to your OpenPak account on the console's own screen.": "Koppel dit profiel aan je OpenPak-account op het scherm van de console zelf."
 }

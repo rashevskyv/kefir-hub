@@ -4736,7 +4736,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Võrgumänguks on vaja ka tasuta OpenPak kontot. Pärast taaskäivitamist registreeru ja logi profiiliga sisse siin:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Loo OpenPak konto või logi profiiliga sellesse sisse.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Lülita esmalt OpenPak sisse: Kefiri seaded → OpenPak. Logi sisse pärast konsooli taaskäivitust.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub lülitab emuMMC-s OpenPak sisse ja taaskäivitab konsooli. Pärast taaskäivitust vali uuesti „Logi sisse“.",
   "Link through OpenPak": "Seo OpenPak kaudu",
   "OpenPak on emuMMC": "OpenPak emuMMC-l",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak sysNAND-is (Semi-stock)",
@@ -4763,11 +4762,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Loo OpenPaki konto: skanni kood telefoniga või ava registreerimisleht konsooli brauseris.",
   "Open browser": "Ava brauser",
   "Create OpenPak account": "Loo OpenPak konto",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub lülitab emuMMC-s OpenPak sisse ja taaskäivitab konsooli. Pärast taaskäivitust vali uuesti „Lingi profiil“.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "OpenPakiga võrgus mängimiseks lingi kasutajaprofiil oma OpenPak kontoga.\nKontot veel pole: skanni kood ja registreeru telefonis.\nSeejärel vali Lingi profiil, vali profiil ja siis Lingi OpenPakiga.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak on sisse lülitatud. Võrgus mängimiseks lingi kasutajaprofiil oma OpenPak kontoga.\nVali jaotises Kasutajad profiil ja siis Lingi OpenPakiga.",
+  "Link a profile": "Lingi profiil",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Profiili saab linkida ka hiljem: Kefiri seaded → OpenPak → OpenPak konto.",
   "Link to OpenPak": "Lingi OpenPakiga",
   "Opens the sign-up page of openpak.org in the console's browser.": "Avab konsooli brauseris openpak.org registreerimislehe.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "OpenPakiga võrgus mängimiseks on vaja tasuta OpenPak kontot.\nKontot veel pole: skanni kood ja registreeru telefonis.\nSeejärel vali Logi sisse: avaneb Kasutajad. Vajaduse korral loo uus profiil, vali see ja siis Lingi OpenPakiga.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak on sisse lülitatud. Loo OpenPak konto (skanni kood) ja selle jaoks uus kasutajaprofiil.\nSeejärel ava Kasutajad, vali profiil ja siis Lingi OpenPakiga.",
-  "Open Users": "Ava Kasutajad",
-  "Link this profile to your OpenPak account on the console's own screen.": "Seo see profiil oma OpenPak kontoga konsooli enda ekraanil.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Sisse saab logida ka hiljem: Kefiri seaded → OpenPak → OpenPak konto."
+  "Link this profile to your OpenPak account on the console's own screen.": "Seo see profiil oma OpenPak kontoga konsooli enda ekraanil."
 }

@@ -4793,7 +4793,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "線上遊戲還需要一個免費的 OpenPak 帳號。重新啟動後，請在此註冊並以設定檔登入：",
   "Sign up for an OpenPak account, or sign a profile in to it.": "註冊 OpenPak 帳號，或以使用者登入該帳號。",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "請先開啟 OpenPak：開菲爾設定 → OpenPak。主機重新啟動後再登入。",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub 將在 emuMMC 上開啟 OpenPak 並重新啟動主機。重新啟動後，請再次選擇「登入」。",
   "Link through OpenPak": "透過 OpenPak 連動",
   "OpenPak on emuMMC": "emuMMC 上的 OpenPak",
   "OpenPak on sysNAND (Semi-stock)": "sysNAND 上的 OpenPak（Semi-stock）",
@@ -4820,11 +4819,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "建立 OpenPak 帳號：用手機掃描 QR 碼，或在主機瀏覽器中開啟註冊頁面。",
   "Open browser": "開啟瀏覽器",
   "Create OpenPak account": "建立 OpenPak 帳號",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub 將在 emuMMC 上開啟 OpenPak 並重新啟動主機。重新啟動後，請再次選擇「關聯使用者資料」。",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "若要在 OpenPak 上線上遊玩，請將使用者資料關聯至你的 OpenPak 帳號。\n還沒有帳號：掃描 QR 碼，在手機上註冊。\n接著選擇「關聯使用者資料」，選取使用者資料並選擇「關聯至 OpenPak」。",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak 已開啟。若要線上遊玩，請將使用者資料關聯至你的 OpenPak 帳號。\n在「用戶」中選取該使用者資料並選擇「關聯至 OpenPak」。",
+  "Link a profile": "關聯使用者資料",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "你可以稍後關聯使用者資料：開菲爾設定 → OpenPak → OpenPak 帳號。",
   "Link to OpenPak": "關聯至 OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "在主機瀏覽器中開啟 openpak.org 的註冊頁面。",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "在 OpenPak 上線上遊玩需要一個免費的 OpenPak 帳號。\n還沒有帳號：掃描 QR 碼，在手機上註冊。\n接著選擇「登入」：將開啟「用戶」。如有需要，建立新的使用者資料，選取它並選擇「關聯至 OpenPak」。",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak 已開啟。請註冊 OpenPak 帳號（掃描 QR 碼），並為它建立新的使用者資料。\n接著開啟「用戶」，選取該使用者資料並選擇「關聯至 OpenPak」。",
-  "Open Users": "開啟「用戶」",
-  "Link this profile to your OpenPak account on the console's own screen.": "在主機本身的畫面上將此使用者資料連結到你的 OpenPak 帳號。",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "你可以稍後登入：開菲爾設定 → OpenPak → OpenPak 帳號。"
+  "Link this profile to your OpenPak account on the console's own screen.": "在主機本身的畫面上將此使用者資料連結到你的 OpenPak 帳號。"
 }

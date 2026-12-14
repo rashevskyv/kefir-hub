@@ -4742,7 +4742,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Für das Online-Spiel ist zusätzlich ein kostenloses OpenPak-Konto nötig. Registriere dich nach dem Neustart und melde ein Profil hier an:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Ein OpenPak-Konto erstellen oder ein Profil damit anmelden.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Schalte zuerst OpenPak ein: Kefir-Einstellungen → OpenPak. Melde dich nach dem Neustart der Konsole an.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub schaltet OpenPak auf der emuMMC ein und startet die Konsole neu. Wähle nach dem Neustart erneut „Anmelden“.",
   "Link through OpenPak": "Über OpenPak verknüpfen",
   "OpenPak on emuMMC": "OpenPak auf emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak auf sysNAND (Semi-stock)",
@@ -4769,11 +4768,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Erstelle ein OpenPak-Konto: Scanne den Code mit dem Handy oder öffne die Registrierung im Browser der Konsole.",
   "Open browser": "Browser öffnen",
   "Create OpenPak account": "OpenPak-Konto erstellen",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub schaltet OpenPak auf der emuMMC ein und startet die Konsole neu. Wähle nach dem Neustart erneut „Profil verknüpfen“.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Um über OpenPak online zu spielen, verknüpfe ein Benutzerprofil mit deinem OpenPak-Konto.\nNoch kein Konto: Code scannen und auf dem Handy registrieren.\nDann Profil verknüpfen wählen, das Profil auswählen und Mit OpenPak verknüpfen wählen.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak ist aktiviert. Um online zu spielen, verknüpfe ein Benutzerprofil mit deinem OpenPak-Konto.\nWähle in Benutzer das Profil und dann Mit OpenPak verknüpfen.",
+  "Link a profile": "Profil verknüpfen",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Du kannst ein Profil später verknüpfen: Kefir-Einstellungen → OpenPak → OpenPak-Konto.",
   "Link to OpenPak": "Mit OpenPak verknüpfen",
   "Opens the sign-up page of openpak.org in the console's browser.": "Öffnet die Registrierungsseite von openpak.org im Browser der Konsole.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Für das Online-Spielen über OpenPak braucht man ein kostenloses OpenPak-Konto.\nNoch kein Konto: Code scannen und auf dem Handy registrieren.\nDann Anmelden wählen: Benutzer wird geöffnet. Bei Bedarf ein neues Profil erstellen, es auswählen und Mit OpenPak verknüpfen wählen.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak ist aktiviert. Erstelle ein OpenPak-Konto (Code scannen) und ein neues Benutzerprofil dafür.\nÖffne dann Benutzer, wähle das Profil und wähle Mit OpenPak verknüpfen.",
-  "Open Users": "Benutzer öffnen",
-  "Link this profile to your OpenPak account on the console's own screen.": "Verknüpfe dieses Profil auf dem Bildschirm der Konsole mit deinem OpenPak-Konto.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Du kannst dich später anmelden: Kefir-Einstellungen → OpenPak → OpenPak-Konto."
+  "Link this profile to your OpenPak account on the console's own screen.": "Verknüpfe dieses Profil auf dem Bildschirm der Konsole mit deinem OpenPak-Konto."
 }

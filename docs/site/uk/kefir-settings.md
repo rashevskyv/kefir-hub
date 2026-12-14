@@ -78,9 +78,9 @@
 - where: [[Tools]] → [[Kefir Settings]] → [[OpenPak]]
 - needs: internet on the emuMMC, a free account (https://openpak.org/register)
 - switch on: [[OpenPak on emuMMC]], hold A; the Hub gets the server list from openpak.org, writes the files, restarts the console if a file changed; no server list = a box says so, nothing changes
-- account: [[OpenPak account]] → QR to sign up → [[Sign in]] opens [[Users]]; [[Create user]] there if needed. While OpenPak is on, [[Users]] has a [[Create OpenPak account]] tile after the profiles (opens a box with a QR code of https://openpak.org/register and [[Open browser]] for the console browser, which needs title mode). Select an unlinked profile → A → [[Create OpenPak account]] or [[Link to OpenPak]] → the box asks [[Create account]] / [[I have an account]] → the console's own profile page → Link Nintendo Account, which OpenPak answers (OWNER: check on a console)
+- account: [[OpenPak account]] → QR to sign up → [[Link a profile]] opens [[Users]]; [[Create user]] there if needed. While OpenPak is on, [[Users]] has a [[Create OpenPak account]] tile after the profiles (opens a box with a QR code of https://openpak.org/register and [[Open browser]] for the console browser, which needs title mode). Select an unlinked profile → A → [[Create OpenPak account]] or [[Link to OpenPak]] → the box asks [[Create account]] / [[I have an account]] → the console's own "You can now link a Nintendo Account" screen, which OpenPak answers (OWNER: check on a console)
 - a profile the Hub signed in shows [[Linked to OpenPak]] in [[Users]]
-- at Hub start, while OpenPak is on and no profile was signed in: a box reminds to make an account and a new profile ([[Open Users]] / [[Later]]; [[Don't remind again]] in the next box)
+- at Hub start, while OpenPak is on and no profile was signed in: a box asks to link a user profile to the OpenPak account ([[Link a profile]] / [[Later]]; [[Don't remind again]] in the next box)
 - games list: installed games that OpenPak serves carry a badge OpenPak Live / OpenPak Beta / OpenPak Alpha (status from openpak.org, read once a day, only while OpenPak is on)
 - then start a supported game and open its online mode
 - switch off: the same row, hold A; the Hub removes its hosts block and patch files, the user's own lines and patches stay

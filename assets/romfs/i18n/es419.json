@@ -4742,7 +4742,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Para jugar en línea también se necesita una cuenta gratuita de OpenPak. Después del reinicio, regístrate e inicia sesión con un perfil aquí:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Crea una cuenta de OpenPak o inicia sesión en ella con un perfil.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Activa primero OpenPak: Ajustes de Kefir → OpenPak. Inicia sesión después de reiniciar la consola.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub activa OpenPak en la emuMMC y reinicia la consola. Tras el reinicio, elige «Iniciar sesión» de nuevo.",
   "Link through OpenPak": "Vincular con OpenPak",
   "OpenPak on emuMMC": "OpenPak en emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak en sysNAND (Semi-stock)",
@@ -4769,11 +4768,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Crea una cuenta de OpenPak: escanea el código con el celular o abre la página de registro en el navegador de la consola.",
   "Open browser": "Abrir navegador",
   "Create OpenPak account": "Crear cuenta de OpenPak",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub activa OpenPak en la emuMMC y reinicia la consola. Tras el reinicio, elige «Vincular un perfil» de nuevo.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Para jugar en línea con OpenPak, vincula un perfil de usuario a tu cuenta de OpenPak.\nSi aún no tienes cuenta: escanea el código y regístrate en el teléfono.\nLuego selecciona Vincular un perfil, elige el perfil y selecciona Vincular con OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak está activado. Para jugar en línea, vincula un perfil de usuario a tu cuenta de OpenPak.\nEn Usuarios, selecciona el perfil y elige Vincular con OpenPak.",
+  "Link a profile": "Vincular un perfil",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Puedes vincular un perfil más tarde: Ajustes de Kefir → OpenPak → Cuenta de OpenPak.",
   "Link to OpenPak": "Vincular con OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Abre la página de registro de openpak.org en el navegador de la consola.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Para jugar en línea con OpenPak se necesita una cuenta de OpenPak gratuita.\nSi aún no tienes cuenta: escanea el código y regístrate en el teléfono.\nLuego selecciona Iniciar sesión: se abre Usuarios. Si es necesario, crea un perfil nuevo, selecciónalo y elige Vincular con OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak está activado. Crea una cuenta de OpenPak (escanea el código) y un nuevo perfil de usuario para ella.\nLuego abre Usuarios, selecciona el perfil y elige Vincular con OpenPak.",
-  "Open Users": "Abrir Usuarios",
-  "Link this profile to your OpenPak account on the console's own screen.": "Vincula este perfil con tu cuenta de OpenPak en la propia pantalla de la consola.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Puedes iniciar sesión más tarde: Ajustes de Kefir → OpenPak → Cuenta de OpenPak."
+  "Link this profile to your OpenPak account on the console's own screen.": "Vincula este perfil con tu cuenta de OpenPak en la propia pantalla de la consola."
 }

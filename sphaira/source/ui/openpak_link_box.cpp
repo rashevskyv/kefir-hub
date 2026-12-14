@@ -57,7 +57,7 @@ void SwitchOnFirst() {
     }
 
     App::Push<OptionBox>(
-        "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again."_i18n,
+        "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again."_i18n,
         "Cancel"_i18n, "Switch on"_i18n, 1,
         [](auto op) {
             if (!op || *op != 1) {
@@ -110,13 +110,14 @@ auto IsLinked(const AccountUid& uid) -> bool {
     return false;
 }
 
-// The console's "link a Nintendo Account" screen of this profile (the one a new profile gets); OpenPak answers its
-// sign-in page. libnx has no call for it: the mode takes the profile id in the first slot.
+// The console's "You can now link a Nintendo Account" screen of this profile (the one a new profile gets); OpenPak
+// answers its sign-in page. libnx has no call for it: the mode takes the profile id in the first slot.
+// The plain IntroduceExternalNetworkServiceAccount mode shows another screen (checked on a console).
 // ponytail: only the mode's name is documented; if the console shows something else, the next step is acc:su's
 // CreateProcedureToLinkWithNintendoAccount with the web applet.
 void ConsoleLink(const AccountUid& uid) {
     PselUiSettings ui{};
-    auto rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccount);
+    auto rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccountForRegistration);
     if (R_SUCCEEDED(rc)) {
         ui.settings.invalid_uid_list[0] = uid;
         AccountUid out{};
@@ -194,10 +195,10 @@ void LinkProfile(const account_link::User& u, const std::function<void()>& done)
 
 void PushGuide() {
     App::Push<OptionBox>(
-        "Online play on OpenPak needs a free OpenPak account.\n"
+        "To play online on OpenPak, link a user profile to your OpenPak account.\n"
         "No account yet: scan the code and sign up on the phone.\n"
-        "Then select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak."_i18n,
-        "Later"_i18n, "Sign in"_i18n, 1,
+        "Then select Link a profile, choose the profile and select Link to OpenPak."_i18n,
+        "Later"_i18n, "Link a profile"_i18n, 1,
         [](auto op) {
             if (op && *op == 1) {
                 OpenUsers();
@@ -210,23 +211,23 @@ auto RemindAccount() -> bool {
         return false;
     }
     App::Push<OptionBox>(
-        "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\n"
-        "Then open Users, select the profile and choose Link to OpenPak."_i18n,
-        "Later"_i18n, "Open Users"_i18n, 1,
+        "OpenPak is on. To play online, link a user profile to your OpenPak account.\n"
+        "In Users, select the profile and choose Link to OpenPak."_i18n,
+        "Later"_i18n, "Link a profile"_i18n, 1,
         [](auto op) {
             if (op && *op == 1) {
                 App::Push<menu::users::Menu>();
                 return;
             }
             App::Push<OptionBox>(
-                "You can sign in later: Kefir Settings → OpenPak → OpenPak account."_i18n,
+                "You can link a profile later: Kefir Settings → OpenPak → OpenPak account."_i18n,
                 "Close"_i18n, "Don't remind again"_i18n, 0,
                 [](auto op) {
                     if (op && *op == 1) {
                         g_no_reminder.Set(true);
                     }
                 });
-        }, CreateQrImage(op::kSignUpUrl), true);
+        });
     return true;
 }
 

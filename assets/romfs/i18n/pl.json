@@ -4736,7 +4736,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Gra online wymaga też darmowego konta OpenPak. Po ponownym uruchomieniu zarejestruj się i zaloguj profil tutaj:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Załóż konto OpenPak lub zaloguj do niego profil.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Najpierw włącz OpenPak: Kefir Settings → OpenPak. Zaloguj się po ponownym uruchomieniu konsoli.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub włączy OpenPak na emuMMC i uruchomi konsolę ponownie. Po ponownym uruchomieniu znów wybierz „Zaloguj się”.",
   "Link through OpenPak": "Połącz przez OpenPak",
   "OpenPak on emuMMC": "OpenPak na emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak na sysNAND (Semi-stock)",
@@ -4763,11 +4762,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Utwórz konto OpenPak: zeskanuj kod telefonem lub otwórz stronę rejestracji w przeglądarce konsoli.",
   "Open browser": "Otwórz przeglądarkę",
   "Create OpenPak account": "Utwórz konto OpenPak",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub włączy OpenPak na emuMMC i uruchomi konsolę ponownie. Po ponownym uruchomieniu znów wybierz „Połącz profil”.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Aby grać online przez OpenPak, połącz profil użytkownika ze swoim kontem OpenPak.\nNie masz jeszcze konta: zeskanuj kod i zarejestruj się na telefonie.\nPotem wybierz Połącz profil, wskaż profil i wybierz Połącz z OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak jest włączony. Aby grać online, połącz profil użytkownika ze swoim kontem OpenPak.\nW sekcji Użytkownicy zaznacz profil i wybierz Połącz z OpenPak.",
+  "Link a profile": "Połącz profil",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Profil możesz połączyć później: Kefir Settings → OpenPak → Konto OpenPak.",
   "Link to OpenPak": "Połącz z OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Otwiera stronę rejestracji openpak.org w przeglądarce konsoli.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Gra online przez OpenPak wymaga darmowego konta OpenPak.\nNie masz jeszcze konta: zeskanuj kod i zarejestruj się na telefonie.\nPotem wybierz Zaloguj się: otworzą się Użytkownicy. W razie potrzeby utwórz nowy profil, zaznacz go i wybierz Połącz z OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak jest włączony. Załóż konto OpenPak (zeskanuj kod) i utwórz dla niego nowy profil użytkownika.\nNastępnie otwórz Użytkownicy, zaznacz profil i wybierz Połącz z OpenPak.",
-  "Open Users": "Otwórz Użytkownicy",
-  "Link this profile to your OpenPak account on the console's own screen.": "Połącz ten profil ze swoim kontem OpenPak na ekranie samej konsoli.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Możesz zalogować się później: Kefir Settings → OpenPak → Konto OpenPak."
+  "Link this profile to your OpenPak account on the console's own screen.": "Połącz ten profil ze swoim kontem OpenPak na ekranie samej konsoli."
 }

@@ -4741,7 +4741,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "온라인 플레이에는 무료 OpenPak 계정도 필요합니다. 재시작 후 여기에서 가입하고 프로필로 로그인하세요:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "OpenPak 계정을 만들거나 프로필로 로그인합니다.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "먼저 OpenPak를 켜세요: Kefir 설정 → OpenPak. 본체가 다시 시작된 뒤 로그인하세요.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub가 emuMMC에서 OpenPak를 켜고 본체를 다시 시작합니다. 다시 시작한 뒤 '로그인'을 다시 선택하세요.",
   "Link through OpenPak": "OpenPak로 연동",
   "OpenPak on emuMMC": "emuMMC의 OpenPak",
   "OpenPak on sysNAND (Semi-stock)": "sysNAND의 OpenPak (세미 스탁)",
@@ -4768,11 +4767,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "OpenPak 계정 만들기: 휴대전화로 코드를 스캔하거나 본체 브라우저에서 가입 페이지를 여세요.",
   "Open browser": "브라우저 열기",
   "Create OpenPak account": "OpenPak 계정 만들기",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub가 emuMMC에서 OpenPak를 켜고 본체를 다시 시작합니다. 다시 시작한 뒤 '프로필 연동'을 다시 선택하세요.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "OpenPak에서 온라인 플레이를 하려면 사용자 프로필을 OpenPak 계정에 연동하세요.\n계정이 아직 없으면: 코드를 스캔하고 휴대전화에서 가입하세요.\n그런 다음 프로필 연동을 선택하고, 프로필을 고른 뒤 OpenPak에 연동을 고르세요.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak이 켜져 있습니다. 온라인 플레이를 하려면 사용자 프로필을 OpenPak 계정에 연동하세요.\n사용자에서 프로필을 선택하고 OpenPak에 연동을 고르세요.",
+  "Link a profile": "프로필 연동",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "나중에 프로필을 연동할 수 있습니다: Kefir 설정 → OpenPak → OpenPak 계정.",
   "Link to OpenPak": "OpenPak에 연동",
   "Opens the sign-up page of openpak.org in the console's browser.": "본체 브라우저에서 openpak.org의 가입 페이지를 엽니다.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "OpenPak에서 온라인 플레이를 하려면 무료 OpenPak 계정이 필요합니다.\n계정이 아직 없으면: 코드를 스캔하고 휴대전화에서 가입하세요.\n그런 다음 로그인을 선택하면 사용자 화면이 열립니다. 필요하면 새 프로필을 만들고, 선택한 뒤 OpenPak에 연동을 고르세요.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak이 켜져 있습니다. OpenPak 계정을 만들고(코드 스캔) 이 계정에 사용할 새 사용자 프로필을 만드세요.\n그런 다음 사용자를 열고 프로필을 선택한 뒤 OpenPak에 연동을 고르세요.",
-  "Open Users": "사용자 열기",
-  "Link this profile to your OpenPak account on the console's own screen.": "본체 화면에서 이 프로필을 OpenPak 계정에 연결합니다.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "나중에 로그인할 수 있습니다: Kefir 설정 → OpenPak → OpenPak 계정."
+  "Link this profile to your OpenPak account on the console's own screen.": "본체 화면에서 이 프로필을 OpenPak 계정에 연결합니다."
 }

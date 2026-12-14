@@ -4736,7 +4736,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Çevrimiçi oyun için ücretsiz bir OpenPak hesabı da gerekir. Yeniden başlatmadan sonra buradan kaydolun ve bir profille giriş yapın:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Bir OpenPak hesabı oluşturun ya da bir profille oturum açın.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Önce OpenPak'yu açın: Kefir Ayarları → OpenPak. Konsol yeniden başladıktan sonra oturum açın.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub emuMMC'de OpenPak'yu açar ve konsolu yeniden başlatır. Yeniden başlattıktan sonra \"Oturum aç\" seçeneğini tekrar seçin.",
   "Link through OpenPak": "OpenPak ile bağla",
   "OpenPak on emuMMC": "emuMMC üzerinde OpenPak",
   "OpenPak on sysNAND (Semi-stock)": "sysNAND üzerinde OpenPak (Semi-stock)",
@@ -4763,11 +4762,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Bir OpenPak hesabı oluşturun: kodu telefonla tarayın veya kayıt sayfasını konsolun tarayıcısında açın.",
   "Open browser": "Tarayıcıyı aç",
   "Create OpenPak account": "OpenPak hesabı oluştur",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub emuMMC'de OpenPak'yu açar ve konsolu yeniden başlatır. Yeniden başlattıktan sonra \"Profil bağla\" seçeneğini tekrar seçin.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "OpenPak üzerinde çevrimiçi oynamak için bir kullanıcı profilini OpenPak hesabınıza bağlayın.\nHenüz hesabınız yoksa: kodu tarayın ve telefondan kaydolun.\nArdından Profil bağla seçeneğini seçin, profili belirleyin ve OpenPak'e bağla seçeneğini seçin.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak açık. Çevrimiçi oynamak için bir kullanıcı profilini OpenPak hesabınıza bağlayın.\nKullanıcılar ekranında profili seçin ve OpenPak'e bağla seçeneğini seçin.",
+  "Link a profile": "Profil bağla",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Daha sonra profil bağlayabilirsiniz: Kefir Ayarları → OpenPak → OpenPak hesabı.",
   "Link to OpenPak": "OpenPak'e bağla",
   "Opens the sign-up page of openpak.org in the console's browser.": "openpak.org kayıt sayfasını konsolun tarayıcısında açar.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "OpenPak üzerinde çevrimiçi oyun için ücretsiz bir OpenPak hesabı gerekir.\nHenüz hesabınız yoksa: kodu tarayın ve telefondan kaydolun.\nArdından Oturum aç seçeneğini seçin: Kullanıcılar açılır. Gerekirse yeni bir profil oluşturun, onu seçin ve OpenPak'e bağla seçeneğini seçin.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak açık. Bir OpenPak hesabı oluşturun (kodu tarayın) ve bunun için yeni bir kullanıcı profili oluşturun.\nArdından Kullanıcılar ekranını açın, profili seçin ve OpenPak'e bağla seçeneğini seçin.",
-  "Open Users": "Kullanıcılar ekranını aç",
-  "Link this profile to your OpenPak account on the console's own screen.": "Bu profili konsolun kendi ekranında OpenPak hesabınıza bağlayın.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Daha sonra oturum açabilirsiniz: Kefir Ayarları → OpenPak → OpenPak hesabı."
+  "Link this profile to your OpenPak account on the console's own screen.": "Bu profili konsolun kendi ekranında OpenPak hesabınıza bağlayın."
 }

@@ -4742,7 +4742,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Le jeu en ligne demande aussi un compte OpenPak gratuit. Après le redémarrage, inscrivez-vous et connectez un profil ici :",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Créer un compte OpenPak, ou y connecter un profil.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Activez d’abord OpenPak : Paramètres Kefir → OpenPak. Connectez-vous après le redémarrage de la console.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub active OpenPak sur l’emuMMC et redémarre la console. Après le redémarrage, choisissez de nouveau « Se connecter ».",
   "Link through OpenPak": "Associer via OpenPak",
   "OpenPak on emuMMC": "OpenPak sur emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak sur sysNAND (Semi-stock)",
@@ -4769,11 +4768,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Créez un compte OpenPak : balayez le code avec un téléphone ou ouvrez la page d'inscription dans le navigateur de la console.",
   "Open browser": "Ouvrir le navigateur",
   "Create OpenPak account": "Créer un compte OpenPak",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub active OpenPak sur l’emuMMC et redémarre la console. Après le redémarrage, choisissez de nouveau « Associer un profil ».",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Pour jouer en ligne sur OpenPak, associez un profil utilisateur à votre compte OpenPak.\nPas encore de compte : balayez le code et inscrivez-vous sur le téléphone.\nChoisissez ensuite Associer un profil, sélectionnez le profil et choisissez Associer à OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak est activé. Pour jouer en ligne, associez un profil utilisateur à votre compte OpenPak.\nDans Utilisateurs, sélectionnez le profil et choisissez Associer à OpenPak.",
+  "Link a profile": "Associer un profil",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Vous pourrez associer un profil plus tard : Paramètres Kefir → OpenPak → Compte OpenPak.",
   "Link to OpenPak": "Associer à OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Ouvre la page d'inscription d'openpak.org dans le navigateur de la console.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Le jeu en ligne sur OpenPak nécessite un compte OpenPak gratuit.\nPas encore de compte : balayez le code et inscrivez-vous sur le téléphone.\nChoisissez ensuite Se connecter : Utilisateurs s'ouvre. Créez un nouveau profil au besoin, sélectionnez-le et choisissez Associer à OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak est activé. Créez un compte OpenPak (balayez le code) et un nouveau profil utilisateur pour ce compte.\nOuvrez ensuite Utilisateurs, sélectionnez le profil et choisissez Associer à OpenPak.",
-  "Open Users": "Ouvrir Utilisateurs",
-  "Link this profile to your OpenPak account on the console's own screen.": "Associez ce profil à votre compte OpenPak sur l'écran même de la console.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Vous pourrez vous connecter plus tard : Paramètres Kefir → OpenPak → Compte OpenPak."
+  "Link this profile to your OpenPak account on the console's own screen.": "Associez ce profil à votre compte OpenPak sur l'écran même de la console."
 }

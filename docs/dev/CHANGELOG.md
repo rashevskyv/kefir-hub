@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.646 — OpenPak: the "link a Nintendo Account" screen; the reminder asks to link a profile
+"Link to OpenPak" now opens the screen a new profile gets (IntroduceExternalNetworkServiceAccountForRegistration).
+The start reminder asks to link a profile instead of making an account and a new profile.
+host tests: not run · nro: not built · switch: pending (the screen; log line "[openpak] link screen:").
+
 ## v0.14.645 — "Install as mod" works from the file browser; the bar moves while an archive is listed
 The installed-games list was asked without an ns session (error 0xE401 unless the Games menu held one). Listing an archive now moves the progress bar.
 host tests: quick pass · nro: built (Switch 1) · switch: pending (from /games, open a mod zip, Install as mod: the bar moves, the game list opens, the mod installs).

@@ -4755,7 +4755,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Onlain oiyn üşin tegin OpenPak tirkelgisi de qajet. Qaita iske qosylğannan keiin osy jerde tirkelip, profilmen kiriñiz:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "OpenPak akkauntyn jasañyz nemese oğan profilmen kiriñiz.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Aldymen OpenPak-ny qosyñyz: Kefir parametrleri → OpenPak. Konsol qaita qosylğannan keiin kiriñiz.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub emuMMC-de OpenPak-ny qosyp, konsoldi qaita iske qosady. Qaita iske qosylğannan keiin «Kiru» tarmağyn qaita tañdañyz.",
   "Link through OpenPak": "OpenPak arqyly bailanystyru",
   "OpenPak on emuMMC": "emuMMC-degi OpenPak",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak sysNAND jüiesinde (Semi-stock)",
@@ -4782,11 +4781,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "OpenPak тіркелгісін жасаңыз: кодты телефонмен сканерлеңіз немесе тіркелу бетін консоль браузерінде ашыңыз.",
   "Open browser": "Браузерді ашу",
   "Create OpenPak account": "OpenPak akkauntyn jasau",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub emuMMC-de OpenPak-ny qosyp, konsoldi qaita iske qosady. Qaita iske qosylğannan keiin «Profildı bailanystyru» tarmağyn qaita tañdañyz.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "OpenPak arqyly onlain oinau üşın paidalanuşy profilın OpenPak akkauntyñyzğa bailanystyryñyz.\nAkkaunt äzır joq bolsa: kodty skanerlep, telefonda tırkelıñız.\nSodan keiın Profildı bailanystyru tañdañyz, profildı tañdañyz da, OpenPak-ke bailanystyru tarmağyn tañdañyz.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak qosulı. Onlain oinau üşın paidalanuşy profilın OpenPak akkauntyñyzğa bailanystyryñyz.\nQoldanuşylar bölımınde profildı tañdañyz da, OpenPak-ke bailanystyru tarmağyn tañdañyz.",
+  "Link a profile": "Profildı bailanystyru",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Profildı keiınırek te bailanystyruğa bolady: Kefir parametrleri → OpenPak → OpenPak akkaunty.",
   "Link to OpenPak": "OpenPak-ke bailanystyru",
   "Opens the sign-up page of openpak.org in the console's browser.": "Konsol brauzerınde openpak.org tırkelu betın aşady.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "OpenPak arqyly onlain oinau üşın tegın OpenPak akkaunty kerek.\nAkkaunt äzır joq bolsa: kodty skanerlep, telefonda tırkelıñız.\nSodan keiın Kiru tañdañyz: Qoldanuşylar aşylady. Qajet bolsa jaña profil jasap, ony tañdañyz da, OpenPak-ke bailanystyru tarmağyn tañdañyz.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak qosulı. OpenPak akkauntyn (kodty skanerleñız) jäne oğan arnalğan jaña paidalanuşy profilın jasañyz.\nSodan keiın Qoldanuşylar bölımın aşyp, profildı tañdañyz da, OpenPak-ke bailanystyru tarmağyn tañdañyz.",
-  "Open Users": "Qoldanuşylar bölımın aşu",
-  "Link this profile to your OpenPak account on the console's own screen.": "Bul profildı konsoldıñ öz ekranynda OpenPak akkauntyñyzğa bailanystyryñyz.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Keiınırek te kıruge bolady: Kefir parametrleri → OpenPak → OpenPak akkaunty."
+  "Link this profile to your OpenPak account on the console's own screen.": "Bul profildı konsoldıñ öz ekranynda OpenPak akkauntyñyzğa bailanystyryñyz."
 }

@@ -4741,7 +4741,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "オンラインプレイには無料の OpenPak アカウントも必要です。再起動後、ここで登録してプロフィールでサインインしてください：",
   "Sign up for an OpenPak account, or sign a profile in to it.": "OpenPakアカウントを作成するか、プロフィールでサインインします。",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "先にOpenPakをオンにしてください：Kefir設定 → OpenPak。本体の再起動後にサインインしてください。",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir HubがemuMMCでOpenPakをオンにし、本体を再起動します。再起動後、もう一度「サインイン」を選んでください。",
   "Link through OpenPak": "OpenPakでリンク",
   "OpenPak on emuMMC": "emuMMC上のOpenPak",
   "OpenPak on sysNAND (Semi-stock)": "sysNAND上のOpenPak（セミストック）",
@@ -4768,11 +4767,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "OpenPakアカウントを作成します。スマートフォンでコードを読み取るか、本体のブラウザで登録ページを開いてください。",
   "Open browser": "ブラウザを開く",
   "Create OpenPak account": "OpenPakアカウントを作成",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir HubがemuMMCでOpenPakをオンにし、本体を再起動します。再起動後、もう一度「プロフィールをリンク」を選んでください。",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "OpenPakでオンラインプレイをするには、ユーザープロフィールをOpenPakアカウントにリンクしてください。\nアカウントがない場合：コードを読み取り、スマートフォンで登録してください。\n次に「プロフィールをリンク」を選び、プロフィールを選んで「OpenPakにリンク」を選んでください。",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPakは有効です。オンラインプレイをするには、ユーザープロフィールをOpenPakアカウントにリンクしてください。\n「ユーザー」でプロフィールを選び、「OpenPakにリンク」を選んでください。",
+  "Link a profile": "プロフィールをリンク",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "プロフィールは後でリンクできます：Kefir設定 → OpenPak → OpenPakアカウント。",
   "Link to OpenPak": "OpenPakにリンク",
   "Opens the sign-up page of openpak.org in the console's browser.": "本体のブラウザでopenpak.orgの登録ページを開きます。",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "OpenPakでのオンラインプレイには、無料のOpenPakアカウントが必要です。\nアカウントがない場合：コードを読み取り、スマートフォンで登録してください。\n次に「サインイン」を選ぶと「ユーザー」が開きます。必要なら新しいプロフィールを作成し、それを選んで「OpenPakにリンク」を選んでください。",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPakは有効です。OpenPakアカウントを作成し（コードを読み取る）、そのための新しいユーザープロフィールを作成してください。\n次に「ユーザー」を開き、プロフィールを選んで「OpenPakにリンク」を選んでください。",
-  "Open Users": "「ユーザー」を開く",
-  "Link this profile to your OpenPak account on the console's own screen.": "本体の画面で、このプロフィールをOpenPakアカウントに連携します。",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "後でサインインできます：Kefir設定 → OpenPak → OpenPakアカウント。"
+  "Link this profile to your OpenPak account on the console's own screen.": "本体の画面で、このプロフィールをOpenPakアカウントに連携します。"
 }

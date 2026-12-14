@@ -4736,7 +4736,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Main online juga memerlukan akun OpenPak gratis. Setelah mulai ulang, daftar dan masukkan profil ke akun itu di sini:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Daftar akun OpenPak, atau masukkan profil ke akun itu.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Aktifkan OpenPak terlebih dahulu: Pengaturan Kefir → OpenPak. Masuk setelah konsol dimulai ulang.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub mengaktifkan OpenPak di emuMMC dan memulai ulang konsol. Setelah dimulai ulang, pilih \"Masuk\" lagi.",
   "Link through OpenPak": "Tautkan lewat OpenPak",
   "OpenPak on emuMMC": "OpenPak di emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak di sysNAND (Semi-stock)",
@@ -4763,11 +4762,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Buat akun OpenPak: pindai kode dengan ponsel, atau buka halaman pendaftaran di browser konsol.",
   "Open browser": "Buka browser",
   "Create OpenPak account": "Buat akun OpenPak",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub mengaktifkan OpenPak di emuMMC dan memulai ulang konsol. Setelah dimulai ulang, pilih \"Tautkan profil\" lagi.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Untuk bermain online di OpenPak, tautkan profil pengguna ke akun OpenPak Anda.\nBelum punya akun: pindai kode dan daftar di ponsel.\nLalu pilih Tautkan profil, pilih profilnya dan pilih Tautkan ke OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak aktif. Untuk bermain online, tautkan profil pengguna ke akun OpenPak Anda.\nDi Pengguna, pilih profilnya dan pilih Tautkan ke OpenPak.",
+  "Link a profile": "Tautkan profil",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Anda bisa menautkan profil nanti: Pengaturan Kefir → OpenPak → Akun OpenPak.",
   "Link to OpenPak": "Tautkan ke OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Membuka halaman pendaftaran openpak.org di browser konsol.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Bermain online di OpenPak memerlukan akun OpenPak gratis.\nBelum punya akun: pindai kode dan daftar di ponsel.\nLalu pilih Masuk: Pengguna akan terbuka. Buat profil baru jika perlu, pilih profil itu dan pilih Tautkan ke OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak aktif. Buat akun OpenPak (pindai kode) dan profil pengguna baru untuk akun itu.\nLalu buka Pengguna, pilih profilnya dan pilih Tautkan ke OpenPak.",
-  "Open Users": "Buka Pengguna",
-  "Link this profile to your OpenPak account on the console's own screen.": "Tautkan profil ini ke akun OpenPak Anda di layar konsol itu sendiri.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Anda bisa masuk nanti: Pengaturan Kefir → OpenPak → Akun OpenPak."
+  "Link this profile to your OpenPak account on the console's own screen.": "Tautkan profil ini ke akun OpenPak Anda di layar konsol itu sendiri."
 }

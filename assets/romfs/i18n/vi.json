@@ -4741,7 +4741,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Chơi trực tuyến còn cần một tài khoản OpenPak miễn phí. Sau khi khởi động lại, hãy đăng ký và đăng nhập một hồ sơ tại đây:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Tạo tài khoản OpenPak, hoặc đăng nhập hồ sơ vào tài khoản đó.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Hãy bật OpenPak trước: Cài đặt Kefir → OpenPak. Đăng nhập sau khi máy khởi động lại.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub bật OpenPak trên emuMMC và khởi động lại máy. Sau khi khởi động lại, chọn \"Đăng nhập\" lần nữa.",
   "Link through OpenPak": "Liên kết qua OpenPak",
   "OpenPak on emuMMC": "OpenPak trên emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak trên sysNAND (Semi-stock)",
@@ -4768,11 +4767,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Tạo tài khoản OpenPak: quét mã bằng điện thoại hoặc mở trang đăng ký trong trình duyệt của máy.",
   "Open browser": "Mở trình duyệt",
   "Create OpenPak account": "Tạo tài khoản OpenPak",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub bật OpenPak trên emuMMC và khởi động lại máy. Sau khi khởi động lại, chọn \"Liên kết hồ sơ\" lần nữa.",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Để chơi trực tuyến trên OpenPak, hãy liên kết một hồ sơ người dùng với tài khoản OpenPak của bạn.\nChưa có tài khoản: quét mã và đăng ký trên điện thoại.\nSau đó chọn Liên kết hồ sơ, chọn hồ sơ và chọn Liên kết với OpenPak.",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak đang bật. Để chơi trực tuyến, hãy liên kết một hồ sơ người dùng với tài khoản OpenPak của bạn.\nTrong Người dùng, chọn hồ sơ và chọn Liên kết với OpenPak.",
+  "Link a profile": "Liên kết hồ sơ",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Bạn có thể liên kết hồ sơ sau: Cài đặt Kefir → OpenPak → Tài khoản OpenPak.",
   "Link to OpenPak": "Liên kết với OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Mở trang đăng ký của openpak.org trong trình duyệt của máy.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Chơi trực tuyến trên OpenPak cần một tài khoản OpenPak miễn phí.\nChưa có tài khoản: quét mã và đăng ký trên điện thoại.\nSau đó chọn Đăng nhập: mục Người dùng sẽ mở. Tạo hồ sơ mới nếu cần, chọn hồ sơ đó và chọn Liên kết với OpenPak.",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak đang bật. Tạo tài khoản OpenPak (quét mã) và một hồ sơ người dùng mới cho tài khoản đó.\nSau đó mở Người dùng, chọn hồ sơ và chọn Liên kết với OpenPak.",
-  "Open Users": "Mở Người dùng",
-  "Link this profile to your OpenPak account on the console's own screen.": "Liên kết hồ sơ này với tài khoản OpenPak của bạn ngay trên màn hình máy.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Bạn có thể đăng nhập sau: Cài đặt Kefir → OpenPak → Tài khoản OpenPak."
+  "Link this profile to your OpenPak account on the console's own screen.": "Liên kết hồ sơ này với tài khoản OpenPak của bạn ngay trên màn hình máy."
 }

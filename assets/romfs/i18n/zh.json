@@ -4793,7 +4793,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "在线游戏还需要一个免费的 OpenPak 账户。重启后，请在此注册并用档案登录：",
   "Sign up for an OpenPak account, or sign a profile in to it.": "注册 OpenPak 账号，或用用户登录该账号。",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "请先开启 OpenPak：开菲尔设置 → OpenPak。主机重启后再登录。",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub 将在 emuMMC 上开启 OpenPak 并重启主机。重启后，请再次选择“登录”。",
   "Link through OpenPak": "通过 OpenPak 关联",
   "OpenPak on emuMMC": "emuMMC 上的 OpenPak",
   "OpenPak on sysNAND (Semi-stock)": "sysNAND 上的 OpenPak（Semi-stock）",
@@ -4820,11 +4819,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "创建 OpenPak 账户：用手机扫描二维码，或在主机浏览器中打开注册页面。",
   "Open browser": "打开浏览器",
   "Create OpenPak account": "创建 OpenPak 账号",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub 将在 emuMMC 上开启 OpenPak 并重启主机。重启后，请再次选择“关联用户资料”。",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "要在 OpenPak 上联机游戏，请将一个用户资料关联到你的 OpenPak 账号。\n还没有账号：扫描二维码，在手机上注册。\n然后选择“关联用户资料”，选中用户资料并选择“关联到 OpenPak”。",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak 已开启。要联机游戏，请将一个用户资料关联到你的 OpenPak 账号。\n在“用户”中选中该用户资料并选择“关联到 OpenPak”。",
+  "Link a profile": "关联用户资料",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "你可以稍后关联用户资料：开菲尔设置 → OpenPak → OpenPak 账号。",
   "Link to OpenPak": "关联到 OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "在主机浏览器中打开 openpak.org 的注册页面。",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "在 OpenPak 上联机游戏需要一个免费的 OpenPak 账号。\n还没有账号：扫描二维码，在手机上注册。\n然后选择“登录”：将打开“用户”。如有需要，新建一个用户资料，选中它并选择“关联到 OpenPak”。",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak 已开启。请注册 OpenPak 账号（扫描二维码），并为它新建一个用户资料。\n然后打开“用户”，选中该用户资料并选择“关联到 OpenPak”。",
-  "Open Users": "打开“用户”",
-  "Link this profile to your OpenPak account on the console's own screen.": "在主机自带的画面上将此用户资料关联到你的 OpenPak 账号。",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "你可以稍后登录：开菲尔设置 → OpenPak → OpenPak 账号。"
+  "Link this profile to your OpenPak account on the console's own screen.": "在主机自带的画面上将此用户资料关联到你的 OpenPak 账号。"
 }

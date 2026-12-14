@@ -4736,7 +4736,6 @@
   "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:": "Для гульні анлайн патрэбны яшчэ і бясплатны ўліковы запіс OpenPak. Пасля перазапуску зарэгіструйцеся і ўвайдзіце ў яго з профілем тут:",
   "Sign up for an OpenPak account, or sign a profile in to it.": "Стварыце ўліковы запіс OpenPak або ўвайдзіце ў яго з профілю.",
   "Switch on OpenPak first: Kefir Settings → OpenPak. Sign in after the console restarts.": "Спачатку ўключыце OpenPak: Налады Kefir → OpenPak. Увайдзіце пасля перазапуску кансолі.",
-  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Sign in again.": "Kefir Hub уключыць OpenPak на emuMMC і перазапусціць кансоль. Пасля перазапуску зноў выберыце «Увайсці».",
   "Link through OpenPak": "Прывязаць праз OpenPak",
   "OpenPak on emuMMC": "OpenPak на emuMMC",
   "OpenPak on sysNAND (Semi-stock)": "OpenPak на sysNAND (Semi-stock)",
@@ -4763,11 +4762,12 @@
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Стварыце ўліковы запіс OpenPak: адскануйце код тэлефонам або адкрыйце старонку рэгістрацыі ў браўзеры кансолі.",
   "Open browser": "Адкрыць браўзер",
   "Create OpenPak account": "Стварыць уліковы запіс OpenPak",
+  "Kefir Hub switches on OpenPak on the emuMMC and restarts the console. After the restart, select Link a profile again.": "Kefir Hub уключыць OpenPak на emuMMC і перазапусціць кансоль. Пасля перазапуску зноў выберыце «Прывязаць профіль».",
+  "To play online on OpenPak, link a user profile to your OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Link a profile, choose the profile and select Link to OpenPak.": "Каб гуляць анлайн праз OpenPak, прывяжыце профіль карыстальніка да свайго ўліковага запісу OpenPak.\nЯшчэ няма ўліковага запісу: адскануйце код і зарэгіструйцеся на тэлефоне.\nПотым выберыце «Прывязаць профіль», выберыце профіль і націсніце «Прывязаць да OpenPak».",
+  "OpenPak is on. To play online, link a user profile to your OpenPak account.\nIn Users, select the profile and choose Link to OpenPak.": "OpenPak уключаны. Каб гуляць анлайн, прывяжыце профіль карыстальніка да свайго ўліковага запісу OpenPak.\nУ «Карыстальніках» выберыце профіль і націсніце «Прывязаць да OpenPak».",
+  "Link a profile": "Прывязаць профіль",
+  "You can link a profile later: Kefir Settings → OpenPak → OpenPak account.": "Прывязаць профіль можна пазней: Налады Kefir → OpenPak → Уліковы запіс OpenPak.",
   "Link to OpenPak": "Прывязаць да OpenPak",
   "Opens the sign-up page of openpak.org in the console's browser.": "Адкрывае старонку рэгістрацыі openpak.org у браўзеры кансолі.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Link to OpenPak.": "Для анлайн-гульні праз OpenPak патрэбен бясплатны ўліковы запіс OpenPak.\nЯшчэ няма ўліковага запісу: адскануйце код і зарэгіструйцеся на тэлефоне.\nПотым выберыце «Увайсці»: адкрыюцца «Карыстальнікі». Калі трэба, стварыце новы профіль, выберыце яго і націсніце «Прывязаць да OpenPak».",
-  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Link to OpenPak.": "OpenPak уключаны. Стварыце ўліковы запіс OpenPak (адскануйце код) і новы профіль карыстальніка для яго.\nПотым адкрыйце «Карыстальнікі», выберыце профіль і націсніце «Прывязаць да OpenPak».",
-  "Open Users": "Адкрыць «Карыстальнікі»",
-  "Link this profile to your OpenPak account on the console's own screen.": "Звяжыце гэты профіль са сваім уліковым запісам OpenPak на экране самой кансолі.",
-  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Увайсці можна пазней: Налады Kefir → OpenPak → Уліковы запіс OpenPak."
+  "Link this profile to your OpenPak account on the console's own screen.": "Звяжыце гэты профіль са сваім уліковым запісам OpenPak на экране самой кансолі."
 }
