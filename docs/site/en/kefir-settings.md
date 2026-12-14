@@ -83,13 +83,16 @@ If no translation exists for your firmware, the first row shows your firmware an
 - where: [[Tools]] → [[Kefir Settings]] → [[OpenPak]]
 - needs: internet on the emuMMC, a free account (https://openpak.org/register)
 - switch on: [[OpenPak on emuMMC]], hold A; the Hub gets the server list from openpak.org, writes the files, restarts the console if a file changed; no server list = a box says so, nothing changes
-- account: [[OpenPak account]] → [[Sign in]] → choose a profile → the console's own account link screen. OpenPak says it shows a QR code and a six-digit code for openpak.org (OWNER: check on a console)
+- account: [[OpenPak account]] → QR to sign up → [[Sign in]] opens [[Users]]; [[Create user]] there if needed; select the profile → options → [[Sign in to OpenPak]] → the console's own account link screen. OpenPak says it shows a QR code and a six-digit code for openpak.org (OWNER: check on a console)
+- a profile the Hub signed in shows [[Linked to OpenPak]] in [[Users]]
+- at Hub start, while OpenPak is on and no profile was signed in: a box reminds to make an account and a new profile ([[Open Users]] / [[Later]]; [[Don't remind again]] in the next box)
+- games list: installed games that OpenPak serves carry a badge OpenPak Live / OpenPak Beta / OpenPak Alpha (status from openpak.org, read once a day, only while OpenPak is on)
 - then start a supported game and open its online mode
 - switch off: the same row, hold A; the Hub removes its hosts block and patch files, the user's own lines and patches stay
 - rows: [[OpenPak on emuMMC]] (off by default); [[OpenPak on sysNAND (Semi-stock)]] (only in Semi-stock, off by default); [[OpenPak account]]; [[System firmware]] (description: ssl ID the patch must match); [[Server]]; [[Release in this Hub]] (OpenPak Switch Patcher release of the patches; says when a newer one exists); [[Status]] (only when OpenPak cannot work: [[No patch for this firmware]] → update Kefir Hub; [[Not in use]] → neither emuMMC nor Semi-stock)
 - files: marked block in `atmosphere/hosts/emummc.txt`, `openpak_*` folders in `atmosphere/exefs_patches` and `atmosphere/nro_patches`, browser certificates in `atmosphere/contents/0100000000000803`
 - warning for the sysNAND option: eShop and other official online features may stop working; no PRODINFO protection; leaving Semi-stock switches it off
-- limits (do not promise more than this): the Hub does not install the OpenPak sysmodule or their system certificate store; peer-to-peer matches on the emuMMC will probably fail until Kefir's DNS patch changes; no online player count
+- limits (do not promise more than this): the Hub does not install the OpenPak sysmodule or their system certificate store; peer-to-peer matches need a Kefir with the new DNS patch (not checked on a console); no online player count
 -->
 
 <!-- shot: kefir-settings-openpak | OpenPak page on the emuMMC: OpenPak on emuMMC switched on, OpenPak account, System firmware, Server and Release rows -->

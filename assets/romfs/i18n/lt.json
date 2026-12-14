@@ -4756,5 +4756,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "OpenPak serverio adresas, kurį pateikė openpak.org.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "OpenPak Switch Patcher pataisos, AGPL-3.0 licencija.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub nepavyko atverti prisijungimo. Prisijunkite per Sistemos nustatymai → Naudotojai → profilis → Susieti Nintendo Account ir vadovaukitės openpak.org.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "Žaidimui internetu per OpenPak reikia nemokamos OpenPak paskyros.\nDar neturite paskyros: nuskaitykite kodą ir užsiregistruokite telefone.\nTada pasirinkite Prisijungti ir išsirinkite profilį. Prireikus Kefir Hub įjungs OpenPak; tada konsolė parodys QR kodą ir šešių skaitmenų kodą, skirtą openpak.org."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "Žaisti internetu per OpenPak reikia nemokamos OpenPak paskyros.\nPaskyros dar neturite: nuskaitykite kodą ir užsiregistruokite telefone.\nTada pasirinkite Prisijungti: atsivers Vartotojai. Jei reikia, sukurkite naują profilį, pažymėkite jį ir pasirinkite Prisijungti prie OpenPak.",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak įjungtas. Susikurkite OpenPak paskyrą (nuskaitykite kodą) ir naują vartotojo profilį jai.\nTada atverkite Vartotojai, pažymėkite profilį ir pasirinkite Prisijungti prie OpenPak.",
+  "Open Users": "Atverti Vartotojai",
+  "Sign in to OpenPak": "Prisijungti prie OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "Susiekite šį profilį su savo OpenPak paskyra pačios konsolės ekrane.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Prisijungti galėsite vėliau: Kefir nustatymai → OpenPak → OpenPak paskyra."
 }

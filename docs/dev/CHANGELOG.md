@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.631 — OpenPak: sign in from the Users page, account reminder, game badges
+The account box opens Users (create a profile there, then Sign in to OpenPak); a reminder at start; badges OpenPak Live/Beta/Alpha on installed games.
+host tests: quick pass · nro: built (Switch 1) · switch: pending.
+
 ## v0.14.630 — game details: the game version next to the file version number
 - Content tab: the base game and the update rows show `v720896 (1.4.3)`, each from its own Control NCA (before, only the base row had it, with the update's version: `1.4.3 (v0)`). The delete question shows the same.
 - host tests: quick pass; nro: built (Switch 1); switch: pending (open a game with an update: both rows show their own version).

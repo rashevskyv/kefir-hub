@@ -3,6 +3,7 @@
 #include "fs.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "openpak_apply.hpp"
 #include "swkbd.hpp"
 #include "utils/utils.hpp"
 
@@ -509,6 +510,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
 void Menu::OnFocusGained() {
     MenuBase::OnFocusGained();
+    openpak::RefreshTitlesAsync(); // the OpenPak badges
     if (m_entries.empty()) {
         ScanHomebrew();
         return;

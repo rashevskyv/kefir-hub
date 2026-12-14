@@ -4756,5 +4756,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "Адрас сервера OpenPak, як яго падаў openpak.org.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "Патчы з OpenPak Switch Patcher, ліцэнзія AGPL-3.0.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub не змог адкрыць уваход. Увайдзіце праз Сістэмныя налады → Карыстальнікі → профіль → Звязаць Nintendo Account і выконвайце інструкцыі openpak.org.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "Для гульні па сетцы ў OpenPak патрэбны бясплатны ўліковы запіс OpenPak.\nЯшчэ няма ўліковага запісу: адскануйце код і зарэгіструйцеся на тэлефоне.\nПотым выберыце «Увайсці» і пазначце профіль. Kefir Hub пры неабходнасці ўключыць OpenPak; затым кансоль пакажа QR-код і шасцізначны код для openpak.org."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "Для анлайн-гульні праз OpenPak патрэбен бясплатны ўліковы запіс OpenPak.\nЯшчэ няма ўліковага запісу: адскануйце код і зарэгіструйцеся на тэлефоне.\nПотым выберыце «Увайсці»: адкрыюцца «Карыстальнікі». Калі трэба, стварыце новы профіль, выберыце яго і націсніце «Увайсці ў OpenPak».",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak уключаны. Стварыце ўліковы запіс OpenPak (адскануйце код) і новы профіль карыстальніка для яго.\nПотым адкрыйце «Карыстальнікі», выберыце профіль і націсніце «Увайсці ў OpenPak».",
+  "Open Users": "Адкрыць «Карыстальнікі»",
+  "Sign in to OpenPak": "Увайсці ў OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "Звяжыце гэты профіль са сваім уліковым запісам OpenPak на экране самой кансолі.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Увайсці можна пазней: Налады Kefir → OpenPak → Уліковы запіс OpenPak."
 }

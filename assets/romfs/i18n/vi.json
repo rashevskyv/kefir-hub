@@ -4761,5 +4761,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "Địa chỉ máy chủ OpenPak do openpak.org cung cấp.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "Bản vá của OpenPak Switch Patcher, giấy phép AGPL-3.0.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub không mở được màn hình đăng nhập. Hãy đăng nhập từ Cài đặt hệ thống → Người dùng → hồ sơ → Liên kết tài khoản Nintendo và làm theo openpak.org.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "Chơi trực tuyến trên OpenPak cần có tài khoản OpenPak miễn phí.\nChưa có tài khoản: quét mã và đăng ký trên điện thoại.\nSau đó chọn Đăng nhập và chọn hồ sơ. Kefir Hub sẽ bật OpenPak nếu cần; máy sau đó hiển thị mã QR và mã sáu chữ số cho openpak.org."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "Chơi trực tuyến trên OpenPak cần một tài khoản OpenPak miễn phí.\nChưa có tài khoản: quét mã và đăng ký trên điện thoại.\nSau đó chọn Đăng nhập: mục Người dùng sẽ mở. Tạo hồ sơ mới nếu cần, chọn hồ sơ đó và chọn Đăng nhập vào OpenPak.",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak đang bật. Tạo tài khoản OpenPak (quét mã) và một hồ sơ người dùng mới cho tài khoản đó.\nSau đó mở Người dùng, chọn hồ sơ và chọn Đăng nhập vào OpenPak.",
+  "Open Users": "Mở Người dùng",
+  "Sign in to OpenPak": "Đăng nhập vào OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "Liên kết hồ sơ này với tài khoản OpenPak của bạn ngay trên màn hình máy.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Bạn có thể đăng nhập sau: Cài đặt Kefir → OpenPak → Tài khoản OpenPak."
 }

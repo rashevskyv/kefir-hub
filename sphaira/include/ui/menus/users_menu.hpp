@@ -38,6 +38,7 @@ private:
         int image{};
         bool selected{};
         bool avatar_tried{};
+        bool openpak{}; // signed in to OpenPak by the Hub
     };
 
     void SetIndex(s64 index);

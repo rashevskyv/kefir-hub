@@ -4756,5 +4756,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "OpenPaki serveri aadress, nagu openpak.org selle andis.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "OpenPak Switch Patcher paigad, AGPL-3.0 litsents.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub ei saanud sisselogimist avada. Logi sisse: Süsteemi seaded → Kasutajad → profiil → Lingi Nintendo Account, ja järgi openpak.org juhiseid.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "OpenPaki võrgumänguks on vaja tasuta OpenPaki kontot.\nKontot veel pole: skanni kood ja registreeru telefonis.\nSeejärel vali Logi sisse ja vali profiil. Vajaduse korral lülitab Kefir Hub OpenPaki sisse; siis näitab konsool QR-koodi ja kuuekohalist koodi openpak.org jaoks."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "OpenPakiga võrgus mängimiseks on vaja tasuta OpenPak kontot.\nKontot veel pole: skanni kood ja registreeru telefonis.\nSeejärel vali Logi sisse: avaneb Kasutajad. Vajaduse korral loo uus profiil, vali see ja siis Logi OpenPaki sisse.",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak on sisse lülitatud. Loo OpenPak konto (skanni kood) ja selle jaoks uus kasutajaprofiil.\nSeejärel ava Kasutajad, vali profiil ja siis Logi OpenPaki sisse.",
+  "Open Users": "Ava Kasutajad",
+  "Sign in to OpenPak": "Logi OpenPaki sisse",
+  "Link this profile to your OpenPak account on the console's own screen.": "Seo see profiil oma OpenPak kontoga konsooli enda ekraanil.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Sisse saab logida ka hiljem: Kefiri seaded → OpenPak → OpenPak konto."
 }

@@ -4761,5 +4761,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "Adres van de OpenPak-server, zoals opgegeven door openpak.org.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "Patches van OpenPak Switch Patcher, AGPL-3.0-licentie.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub kon het aanmelden niet openen. Meld je aan via Systeeminstellingen → Gebruikers → het profiel → Nintendo Account koppelen en volg openpak.org.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "Voor online spelen via OpenPak heb je een gratis OpenPak-account nodig.\nNog geen account: scan de code en registreer je op de telefoon.\nSelecteer daarna Aanmelden en kies het profiel. Kefir Hub zet OpenPak zo nodig aan; de console toont dan een QR-code en een zescijferige code voor openpak.org."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "Voor online spelen via OpenPak is een gratis OpenPak-account nodig.\nNog geen account: scan de code en registreer je op de telefoon.\nKies daarna Aanmelden: Gebruikers wordt geopend. Maak zo nodig een nieuw profiel aan, selecteer het en kies Aanmelden bij OpenPak.",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak staat aan. Maak een OpenPak-account aan (scan de code) en een nieuw gebruikersprofiel ervoor.\nOpen daarna Gebruikers, selecteer het profiel en kies Aanmelden bij OpenPak.",
+  "Open Users": "Gebruikers openen",
+  "Sign in to OpenPak": "Aanmelden bij OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "Koppel dit profiel aan je OpenPak-account op het scherm van de console zelf.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Je kunt je later aanmelden: Kefir-instellingen → OpenPak → OpenPak-account."
 }

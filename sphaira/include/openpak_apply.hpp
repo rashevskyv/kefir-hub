@@ -58,6 +58,13 @@ auto FetchNetwork() -> bool;
 // The same in the background, at most once a day and only while OpenPak is active; applies a change.
 void RefreshNetworkAsync();
 
+// Badge of an installed game from the OpenPak title list ("OpenPak Live"), nullptr when OpenPak is off or does not
+// serve the game. Main thread only.
+auto TitleBadge(u64 app_id) -> const char*;
+// Downloads the title list, at most once a day and only while OpenPak is active. At Hub start the network is
+// often not up yet, so the games list asks again.
+void RefreshTitlesAsync();
+
 // The release this Hub carries, and the newest OpenPak Switch Patcher release (empty: not read).
 struct Versions {
     std::string hub;

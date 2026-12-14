@@ -4761,5 +4761,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "OpenPak-serverns adress, så som openpak.org angav den.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "Patchar från OpenPak Switch Patcher, AGPL-3.0-licens.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub kunde inte öppna inloggningen. Logga in via Systeminställningar → Användare → profilen → Länka Nintendo Account och följ openpak.org.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "Onlinespel på OpenPak kräver ett kostnadsfritt OpenPak-konto.\nInget konto än: skanna koden och registrera dig på telefonen.\nVälj sedan Logga in och välj profilen. Kefir Hub slår på OpenPak vid behov; konsolen visar sedan en QR-kod och en sexsiffrig kod för openpak.org."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "Onlinespel på OpenPak kräver ett gratis OpenPak-konto.\nInget konto än: skanna koden och registrera dig på telefonen.\nVälj sedan Logga in: Användare öppnas. Skapa en ny profil vid behov, markera den och välj Logga in på OpenPak.",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak är på. Skapa ett OpenPak-konto (skanna koden) och en ny användarprofil för det.\nÖppna sedan Användare, markera profilen och välj Logga in på OpenPak.",
+  "Open Users": "Öppna Användare",
+  "Sign in to OpenPak": "Logga in på OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "Koppla den här profilen till ditt OpenPak-konto på konsolens egen skärm.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Du kan logga in senare: Kefir-inställningar → OpenPak → OpenPak-konto."
 }

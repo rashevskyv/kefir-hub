@@ -447,7 +447,8 @@ void MainMenu::OnFocusGained() {
 #ifdef __SWITCH2__
         sw2dump::StartNupHasher();
 #endif
-        if (!users::OfferPendingRestore()) {
+        // with OpenPak on, its own reminder comes first: a donor link would make the profile unusable for it
+        if (!users::OfferPendingRestore() && !openpak_link::RemindAccount()) {
             CheckLaunchAccountLinkPrompt();
         }
     }

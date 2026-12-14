@@ -5,6 +5,8 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "openpak_apply.hpp"
+#include "ui/openpak_link_box.hpp"
 #include "image.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
@@ -120,6 +122,7 @@ void Menu::Refresh() {
     for (auto& u : listed) {
         Item item;
         static_cast<account_link::User&>(item) = std::move(u);
+        item.openpak = openpak_link::IsSignedIn(item);
         m_items.push_back(std::move(item));
     }
     SetIndex(m_index);
@@ -137,7 +140,7 @@ void Menu::SetIndex(s64 index) {
         m_list->SetYoff(0);
     }
     const auto& item = m_items[m_index];
-    SetTitleSubHeading(item.nickname + "  ·  " + StatusLabel(item), true);
+    SetTitleSubHeading(item.nickname + "  ·  " + (item.openpak ? "Linked to OpenPak"_i18n : StatusLabel(item)), true);
     SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(m_items.size()));
 }
 
@@ -252,7 +255,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             loaded++;
         }
         const auto layout = m_layout.Get();
-        const auto status = StatusLabel(item);
+        const auto status = item.openpak ? "Linked to OpenPak"_i18n : StatusLabel(item);
         Vec4 image_v;
         if (layout == LayoutType::LayoutType_List) {
             const auto selected = m_index == i;
@@ -354,6 +357,13 @@ void Menu::ShowContextMenu() {
     auto options = std::make_unique<Sidebar>(
         m_items.empty() ? "Users"_i18n : m_items[m_index].nickname, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
+
+    if (!m_items.empty() && openpak::Active()) {
+        options->Add<SidebarEntryHeader>("OPENPAK");
+        options->Add<SidebarEntryCallback>("Sign in to OpenPak"_i18n, [this](){
+            openpak_link::SignInProfile(m_items[m_index], [this](){ Refresh(); });
+        }, true, "Link this profile to your OpenPak account on the console's own screen."_i18n)->SetIcon(ActionIcon::Join);
+    }
 
     options->Add<SidebarEntryHeader>("PROFILE"_i18n);
     options->Add<SidebarEntryCallback>("Create user"_i18n, [this](){

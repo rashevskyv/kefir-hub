@@ -10,17 +10,14 @@
 #include "openpak_accounts.hpp"
 #include "openpak_apply.hpp"
 #include "option.hpp"
-#include "ui/popup_list.hpp"
+#include "ui/menus/users_menu.hpp"
 #include "ui/menus/settings/settings_translations.hpp"
 #include "web.hpp"
 
 #include <switch/applets/psel.h>
 
 #include <cstring>
-#include <memory>
-#include <optional>
 #include <string>
-#include <vector>
 
 namespace sphaira::ui::openpak_link {
 namespace {
@@ -82,6 +79,7 @@ void SwitchOnFirst() {
 
 // Profiles the Hub signed in to OpenPak (the console does not say which service a link belongs to).
 option::OptionString g_signed_in{"openpak", "signed_in_uids", ""};
+option::OptionBool g_no_reminder{"openpak", "no_account_reminder", false};
 
 auto MarkText(op::AccountMark m) -> std::string {
     switch (m) {
@@ -93,44 +91,13 @@ auto MarkText(op::AccountMark m) -> std::string {
     }
 }
 
-// The console's own selector shows no link state. This list shows it, so a profile that is linked to OpenPak
-// (or to something else) is seen before the sign-in starts.
-void PickProfile(void (*then)(const AccountUid&)) {
+auto MarkOf(const account_link::User& u) -> op::AccountMark {
     auto record = op::ParseRecord(g_signed_in.Get());
-    const auto users = account_link::ListUsers();
-    if (users.empty()) {
-        return;
+    const auto mark = op::MarkFor(u.linked_known, u.horizon_linked, op::IsRecorded(record, u.uid_hex));
+    if (u.linked_known && !u.horizon_linked && op::IsRecorded(record, u.uid_hex)) {
+        g_signed_in.Set(op::FormatRecord(op::Forget(std::move(record), u.uid_hex))); // unlinked meanwhile
     }
-
-    auto marks = std::make_shared<std::vector<op::AccountMark>>();
-    PopupList::Items names;
-    std::vector<std::string> notes;
-    for (const auto& u : users) {
-        auto m = op::MarkFor(u.linked_known, u.horizon_linked, op::IsRecorded(record, u.uid_hex));
-        if (u.linked_known && !u.horizon_linked) {
-            record = op::Forget(std::move(record), u.uid_hex); // unlinked meanwhile
-        }
-        marks->push_back(m);
-        names.push_back(u.nickname);
-        notes.push_back(MarkText(m));
-    }
-    g_signed_in.Set(op::FormatRecord(record));
-
-    auto list = std::make_unique<PopupList>(
-        "OpenPak account"_i18n, names,
-        [users, marks, then](std::optional<s64> i) {
-            if (!i || *i < 0 || *i >= static_cast<s64>(users.size())) {
-                return;
-            }
-            const auto m = (*marks)[*i];
-            if (op::CanSignIn(m)) {
-                then(users[*i].uid);
-            } else {
-                App::Push<OptionBox>(MarkText(m) + ".", "OK"_i18n);
-            }
-        });
-    list->SetMenuStyle(true).SetDescriptions(std::move(notes));
-    App::Push(std::move(list));
+    return mark;
 }
 
 void ConsoleLink(const AccountUid& uid) {
@@ -154,28 +121,71 @@ void ConsoleLink(const AccountUid& uid) {
     g_signed_in.Set(op::FormatRecord(op::Remember(op::ParseRecord(g_signed_in.Get()), account_link::UidHex(uid))));
 }
 
-void SignIn() {
+// The Users page: a profile is made there, and its options carry "Sign in to OpenPak".
+void OpenUsers() {
     // without OpenPak loaded on this boot, the link screen would go to Nintendo
     if (!op::Active() || op::RestartNeeded()) {
         SwitchOnFirst();
         return;
     }
-    PickProfile(ConsoleLink);
+    App::Push<menu::users::Menu>();
 }
 
 } // namespace
+
+auto IsSignedIn(const account_link::User& u) -> bool {
+    return op::kEnabled && MarkOf(u) == op::AccountMark::OpenPak;
+}
+
+void SignInProfile(const account_link::User& u, const std::function<void()>& done) {
+    if (!op::Active() || op::RestartNeeded()) {
+        SwitchOnFirst();
+        return;
+    }
+    if (const auto m = MarkOf(u); !op::CanSignIn(m)) {
+        App::Push<OptionBox>(MarkText(m) + ".", "OK"_i18n);
+        return;
+    }
+    ConsoleLink(u.uid);
+    done();
+}
 
 void PushGuide() {
     App::Push<OptionBox>(
         "Online play on OpenPak needs a free OpenPak account.\n"
         "No account yet: scan the code and sign up on the phone.\n"
-        "Then select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org."_i18n,
+        "Then select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak."_i18n,
         "Later"_i18n, "Sign in"_i18n, 1,
         [](auto op) {
             if (op && *op == 1) {
-                SignIn();
+                OpenUsers();
             }
         }, CreateQrImage(op::kSignUpUrl), true);
+}
+
+auto RemindAccount() -> bool {
+    if (!op::Active() || op::RestartNeeded() || g_no_reminder.Get() || !op::ParseRecord(g_signed_in.Get()).empty()) {
+        return false;
+    }
+    App::Push<OptionBox>(
+        "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\n"
+        "Then open Users, select the profile and choose Sign in to OpenPak."_i18n,
+        "Later"_i18n, "Open Users"_i18n, 1,
+        [](auto op) {
+            if (op && *op == 1) {
+                App::Push<menu::users::Menu>();
+                return;
+            }
+            App::Push<OptionBox>(
+                "You can sign in later: Kefir Settings → OpenPak → OpenPak account."_i18n,
+                "Close"_i18n, "Don't remind again"_i18n, 0,
+                [](auto op) {
+                    if (op && *op == 1) {
+                        g_no_reminder.Set(true);
+                    }
+                });
+        }, CreateQrImage(op::kSignUpUrl), true);
+    return true;
 }
 
 } // namespace sphaira::ui::openpak_link

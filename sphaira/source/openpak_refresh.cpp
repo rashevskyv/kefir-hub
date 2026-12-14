@@ -4,6 +4,7 @@
 
 #include "openpak_apply.hpp"
 #include "openpak_snapshot.hpp"
+#include "openpak_titles.hpp"
 
 #include "download.hpp"
 #include "log.hpp"
@@ -18,6 +19,7 @@ extern "C" {
 #include <ctime>
 #include <mutex>
 #include <sys/stat.h>
+#include <unordered_map>
 
 namespace sphaira::openpak {
 
@@ -31,6 +33,9 @@ constexpr const char* kCeilingFile = "/config/kefir/openpak/ceiling.json"; // th
 constexpr const char* kProfileFile = "/config/kefir/openpak/profile.json";
 constexpr std::size_t kMaxCeiling = 64 * 1024;
 constexpr std::size_t kMaxProfile = 256 * 1024;
+constexpr const char* kTitlesUrl = "https://openpak.org/api/v1/titles";
+constexpr const char* kTitlesFile = "/config/kefir/openpak/titles.json";
+constexpr std::size_t kMaxTitles = 2 * 1024 * 1024;
 
 option::OptionLong g_last_refresh{"openpak", "last_refresh", 0};
 option::OptionLong g_ceiling_version{"openpak", "ceiling_version", 0}; // highest ever accepted: no rollback
@@ -135,11 +140,11 @@ auto ReadProfile(const std::string& text, const std::vector<std::string>& famili
     return out;
 }
 
-auto ReadFile(const char* path) -> std::string {
+auto ReadFile(const char* path, std::size_t max = kMaxProfile) -> std::string {
     std::string out;
     if (FILE* f = std::fopen(path, "rb")) {
         char buf[4096];
-        for (std::size_t n; out.size() <= kMaxProfile && (n = std::fread(buf, 1, sizeof(buf), f)) > 0;) {
+        for (std::size_t n; out.size() <= max && (n = std::fread(buf, 1, sizeof(buf), f)) > 0;) {
             out.append(buf, n);
         }
         std::fclose(f);
@@ -182,6 +187,34 @@ auto Accept(const std::vector<u8>& envelope, const std::vector<u8>& profile) -> 
     return true;
 }
 
+// Title list: main thread only (the games list draws from it, OnComplete arrives there too).
+option::OptionLong g_last_titles{"openpak", "last_titles", 0};
+std::unordered_map<u64, TitleStatus> g_titles;
+bool g_titles_loaded{};
+bool g_titles_busy{};
+
+auto ParseTitles(const std::string& text) -> std::unordered_map<u64, TitleStatus> {
+    std::unordered_map<u64, TitleStatus> out;
+    if (text.size() > kMaxTitles) {
+        return out;
+    }
+    const Doc doc{text.data(), text.size()};
+    std::size_t i, n;
+    yyjson_val* title;
+    yyjson_arr_foreach(yyjson_obj_get(doc.root(), "titles"), i, n, title) {
+        const auto status = ParseTitleStatus(Str(title, "status"));
+        if (status == TitleStatus::None || Str(title, "console") != "Switch") {
+            continue;
+        }
+        for (const auto& id : Strings(yyjson_obj_get(title, "title_ids"))) {
+            if (const auto tid = ParseTitleId(id)) {
+                out[tid] = status;
+            }
+        }
+    }
+    return out;
+}
+
 // Main thread only (OnComplete arrives through the event loop, see download.cpp).
 Versions g_versions{kPinnedTag, {}};
 std::int64_t g_versions_checked{};
@@ -206,7 +239,42 @@ auto FetchNetwork() -> bool {
     return ok || !LoadNetwork().rules.empty();
 }
 
+void RefreshTitlesAsync() {
+    const std::int64_t now = std::time(nullptr);
+    const std::int64_t last = g_last_titles.Get();
+    struct stat st{};
+    if (g_titles_busy || !Active() || (last > 0 && now >= last && now - last < 24 * 60 * 60 && !stat(kTitlesFile, &st))) {
+        return;
+    }
+    g_titles_busy = true;
+    curl::Api().ToMemoryAsync(curl::Url{kTitlesUrl}, curl::StopToken{}, curl::OnComplete{[](auto& result) {
+        g_titles_busy = false;
+        if (!result.success) {
+            return;
+        }
+        auto titles = ParseTitles({result.data.begin(), result.data.end()});
+        if (titles.empty() || !SaveFile(kTitlesFile, result.data)) {
+            return;
+        }
+        g_titles = std::move(titles);
+        g_titles_loaded = true;
+        g_last_titles.Set(static_cast<long>(std::time(nullptr)));
+    }});
+}
+
+auto TitleBadge(u64 app_id) -> const char* {
+    if (!g_titles_loaded) {
+        g_titles_loaded = true;
+        if (Active()) { // the setting changes only with a restart
+            g_titles = ParseTitles(ReadFile(kTitlesFile, kMaxTitles));
+        }
+    }
+    const auto it = g_titles.find(app_id);
+    return it == g_titles.end() ? nullptr : TitleBadgeText(it->second);
+}
+
 void RefreshNetworkAsync() {
+    RefreshTitlesAsync();
     const std::int64_t now = std::time(nullptr);
     const std::int64_t last = g_last_refresh.Get();
     if (!Active() || (last > 0 && now >= last && now - last < 24 * 60 * 60)) {

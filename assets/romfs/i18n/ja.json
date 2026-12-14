@@ -4761,5 +4761,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "openpak.org から提供された OpenPak サーバーのアドレスです。",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "OpenPak Switch Patcher のパッチ、AGPL-3.0 ライセンス。",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub はサインイン画面を開けませんでした。本体の設定 → ユーザー → プロフィール → Nintendo Accountをリンク からサインインし、openpak.org の案内に従ってください。",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "OpenPak でのオンラインプレイには、無料の OpenPak アカウントが必要です。\nアカウントがない場合: コードを読み取り、スマートフォンで登録してください。\n次に「サインイン」を選び、プロフィールを選択します。必要に応じて Kefir Hub が OpenPak をオンにします。その後、本体に openpak.org 用の QR コードと 6 桁のコードが表示されます。"
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "OpenPakでのオンラインプレイには、無料のOpenPakアカウントが必要です。\nアカウントがない場合：コードを読み取り、スマートフォンで登録してください。\n次に「サインイン」を選ぶと「ユーザー」が開きます。必要なら新しいプロフィールを作成し、それを選んで「OpenPakにサインイン」を選んでください。",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPakは有効です。OpenPakアカウントを作成し（コードを読み取る）、そのための新しいユーザープロフィールを作成してください。\n次に「ユーザー」を開き、プロフィールを選んで「OpenPakにサインイン」を選んでください。",
+  "Open Users": "「ユーザー」を開く",
+  "Sign in to OpenPak": "OpenPakにサインイン",
+  "Link this profile to your OpenPak account on the console's own screen.": "本体の画面で、このプロフィールをOpenPakアカウントに連携します。",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "後でサインインできます：Kefir設定 → OpenPak → OpenPakアカウント。"
 }

@@ -4813,5 +4813,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "OpenPak 伺服器位址，由 openpak.org 提供。",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "來自 OpenPak Switch Patcher 的修補程式，AGPL-3.0 授權。",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub 無法開啟登入畫面。請從 主機設定 → 使用者 → 使用者檔案 → 關聯 Nintendo Account 登入，並依照 openpak.org 的說明操作。",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "在 OpenPak 上連線遊玩需要免費的 OpenPak 帳戶。\n還沒有帳戶：掃描代碼並在手機上註冊。\n接著選取「登入」並選擇使用者檔案。如有需要，Kefir Hub 會開啟 OpenPak；隨後主機會顯示 QR 碼和用於 openpak.org 的六位數代碼。"
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "在 OpenPak 上線上遊玩需要一個免費的 OpenPak 帳號。\n還沒有帳號：掃描 QR 碼，在手機上註冊。\n接著選擇「登入」：將開啟「用戶」。如有需要，建立新的使用者資料，選取它並選擇「登入 OpenPak」。",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak 已開啟。請註冊 OpenPak 帳號（掃描 QR 碼），並為它建立新的使用者資料。\n接著開啟「用戶」，選取該使用者資料並選擇「登入 OpenPak」。",
+  "Open Users": "開啟「用戶」",
+  "Sign in to OpenPak": "登入 OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "在主機本身的畫面上將此使用者資料連結到你的 OpenPak 帳號。",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "你可以稍後登入：開菲爾設定 → OpenPak → OpenPak 帳號。"
 }

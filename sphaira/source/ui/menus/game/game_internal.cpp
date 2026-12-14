@@ -5,6 +5,8 @@
 #include "fs.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "openpak_apply.hpp"
+#include "openpak_titles.hpp"
 #include "image.hpp"
 #include "ui/error_box.hpp"
 #include "ui/option_box.hpp"
@@ -299,10 +301,24 @@ auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
             }
         }
     }
+    if (e.installed && (e.content_flags & title::ContentFlag_Application) && n < kMaxGameBadges) {
+        if (const auto badge = openpak::TitleBadge(e.app_id)) {
+            out[n++] = badge;
+        }
+    }
     return n;
 }
 
 auto GameBadgeColour(const char* label) -> NVGcolor {
+    if (label == openpak::kBadgeLive) {
+        return nvgRGBA(0, 150, 90, 255);
+    }
+    if (label == openpak::kBadgeBeta) {
+        return nvgRGBA(170, 120, 0, 255);
+    }
+    if (label == openpak::kBadgeAlpha) {
+        return nvgRGBA(120, 80, 160, 255);
+    }
     if (label == LAYEREDFS_OFF) {
         return nvgRGBA(105, 105, 105, 255);
     }

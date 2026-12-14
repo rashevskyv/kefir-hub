@@ -4762,5 +4762,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "Adresse des OpenPak-Servers, wie von openpak.org angegeben.",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "Patches von OpenPak Switch Patcher, Lizenz AGPL-3.0.",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub konnte die Anmeldung nicht öffnen. Melde dich über Systemeinstellungen → Benutzer → das Profil → Nintendo Account verknüpfen an und folge openpak.org.",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "Für das Online-Spielen über OpenPak brauchst du ein kostenloses OpenPak-Konto.\nNoch kein Konto: Scanne den Code und registriere dich am Smartphone.\nWähle dann Anmelden und das Profil. Kefir Hub aktiviert OpenPak bei Bedarf; die Konsole zeigt danach einen QR-Code und einen sechsstelligen Code für openpak.org."
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "Für das Online-Spielen über OpenPak braucht man ein kostenloses OpenPak-Konto.\nNoch kein Konto: Code scannen und auf dem Handy registrieren.\nDann Anmelden wählen: Benutzer wird geöffnet. Bei Bedarf ein neues Profil erstellen, es auswählen und Bei OpenPak anmelden wählen.",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak ist aktiviert. Erstelle ein OpenPak-Konto (Code scannen) und ein neues Benutzerprofil dafür.\nÖffne dann Benutzer, wähle das Profil und wähle Bei OpenPak anmelden.",
+  "Open Users": "Benutzer öffnen",
+  "Sign in to OpenPak": "Bei OpenPak anmelden",
+  "Link this profile to your OpenPak account on the console's own screen.": "Verknüpfe dieses Profil auf dem Bildschirm der Konsole mit deinem OpenPak-Konto.",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "Du kannst dich später anmelden: Kefir-Einstellungen → OpenPak → OpenPak-Konto."
 }

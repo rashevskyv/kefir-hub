@@ -4813,5 +4813,10 @@
   "Address of the OpenPak server, as openpak.org gave it.": "OpenPak 服务器地址，由 openpak.org 提供。",
   "Patches of OpenPak Switch Patcher, AGPL-3.0 license.": "来自 OpenPak Switch Patcher 的补丁，AGPL-3.0 许可证。",
   "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org.": "Kefir Hub 无法打开登录界面。请从 主机设置 → 用户 → 用户档案 → 关联 Nintendo Account 登录，并按照 openpak.org 的说明操作。",
-  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in and choose the profile. Kefir Hub switches on OpenPak if needed; the console then shows a QR code and a six-digit code for openpak.org.": "在 OpenPak 上联机游玩需要免费的 OpenPak 账户。\n还没有账户：扫描二维码并在手机上注册。\n然后选择“登录”并选择用户档案。如有需要，Kefir Hub 会开启 OpenPak；随后主机会显示 QR 码和用于 openpak.org 的六位代码。"
+  "Online play on OpenPak needs a free OpenPak account.\nNo account yet: scan the code and sign up on the phone.\nThen select Sign in: Users opens. Create a new profile if needed, select it and choose Sign in to OpenPak.": "在 OpenPak 上联机游戏需要一个免费的 OpenPak 账号。\n还没有账号：扫描二维码，在手机上注册。\n然后选择“登录”：将打开“用户”。如有需要，新建一个用户资料，选中它并选择“登录 OpenPak”。",
+  "OpenPak is on. Create an OpenPak account (scan the code) and a new user profile for it.\nThen open Users, select the profile and choose Sign in to OpenPak.": "OpenPak 已开启。请注册 OpenPak 账号（扫描二维码），并为它新建一个用户资料。\n然后打开“用户”，选中该用户资料并选择“登录 OpenPak”。",
+  "Open Users": "打开“用户”",
+  "Sign in to OpenPak": "登录 OpenPak",
+  "Link this profile to your OpenPak account on the console's own screen.": "在主机自带的画面上将此用户资料关联到你的 OpenPak 账号。",
+  "You can sign in later: Kefir Settings → OpenPak → OpenPak account.": "你可以稍后登录：开菲尔设置 → OpenPak → OpenPak 账号。"
 }
