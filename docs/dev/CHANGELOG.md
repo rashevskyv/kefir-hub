@@ -12,7 +12,7 @@ host tests: quick pass · nro: not built (LTO link error while other sessions ed
 
 ## v0.14.636 — crash in the auto backup: no hidden icon textures, GPU blocks in the log
 Crash 0x367 (deko3d could not make a GPU memory block) under `ProgressBox::Draw` after ~128 auto backups. The badge and the saver make no icon texture now; `[GPU] block N` lines log pool growth. Root cause of the failed block is not proven (`DkResult_Fail`, not out of memory).
-host tests: quick pass · nro: built · switch: pending (back up all saves by hand with the box open, then read `[GPU] block` in log.txt: a rising number = the icon create/delete leaks).
+host tests: quick pass · nro: built · switch: pending (open Games and every Saves tab, scroll to the end, then count the `[GPU] block` lines in log.txt: menu icons may be what grows the pool).
 
 ## v0.14.635 — Reset required version: several games never end in an error
 Games that cannot be reset are skipped silently, also when none of the selected ones can be. One game still shows the error.
