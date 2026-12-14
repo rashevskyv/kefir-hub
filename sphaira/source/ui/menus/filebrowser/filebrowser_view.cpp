@@ -16,6 +16,7 @@
 #include "ui/menus/appstore.hpp"
 #ifdef __SWITCH2__
 #include "ui/menus/music_menu.hpp"
+#include "ui/menus/video_menu.hpp"
 #endif
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/uninstaller_menu.hpp"
@@ -184,6 +185,8 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                         songs.emplace_back(GetNewPath(i));
                     }
                     App::Push<music::Menu>(std::move(songs), song);
+                } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), video::EXTENSIONS)) {
+                    App::Push<video::Menu>(GetNewPathCurrent());
 #endif
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network) && path::IsAnyOfIC(entry.GetExtension(), ZIP_EXTENSIONS)) {
                     // browse inside the archive; if the zip is also a ROM (assoc
@@ -263,31 +266,21 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                             }
                         );
 #ifdef __SWITCH2__
-                    // of the audio left to other apps, KaiPlayer plays only these.
-                    } else if (path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) || path::EqualsIC(entry.GetExtension(), "aac")) {
+                    // the Hub plays media itself: these are formats or places it cannot.
+                    } else if (path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) || path::IsAnyOfIC(entry.GetExtension(), AUDIO_EXTENSIONS)) {
+                        App::Notify("Cannot play this file"_i18n);
 #else
                     } else if (path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) || path::IsAnyOfIC(entry.GetExtension(), AUDIO_EXTENSIONS)) {
-#endif
-                        // no media player installed: offer one from the AppStore.
-                        std::string player = "SwitchWave";
-                        auto message = "No media player found, open AppStore to install SwitchWave?"_i18n;
-#ifdef __SWITCH2__
-                        // SwitchWave has no Switch 2 build.
-                        // m4a is in the video list, but it is music.
-                        const bool video = path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) && !path::EqualsIC(entry.GetExtension(), "m4a");
-                        player = video ? "KaiVideo" : "KaiPlayer";
-                        if (const auto at = message.find("SwitchWave"); at != std::string::npos) {
-                            message.replace(at, std::strlen("SwitchWave"), player);
-                        }
-#endif
+                        // no media player installed: offer SwitchWave from the AppStore.
                         App::Push<OptionBox>(
-                            message,
-                            "No"_i18n, "Yes"_i18n, 1, [this, player](auto op_index){
+                            "No media player found, open AppStore to install SwitchWave?"_i18n,
+                            "No"_i18n, "Yes"_i18n, 1, [this](auto op_index){
                                 if (op_index && *op_index) {
                                     m_menu->m_loaded_assoc_entries = false; // rescan players on return
-                                    App::Push<ui::menu::appstore::Menu>(MenuFlag_None, player);
+                                    App::Push<ui::menu::appstore::Menu>(MenuFlag_None, "SwitchWave");
                                 }
                             });
+#endif
                     } else {
                         log_write("assoc list is empty\n");
                     }

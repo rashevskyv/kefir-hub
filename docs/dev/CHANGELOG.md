@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.641 — Switch 2: Kefir Hub plays video, M4A, AAC and Opus itself
+FFmpeg (devkitPro's Switch 1 build) is linked in: A on a video file plays it full screen (CPU decoding); music now includes M4A, AAC, ALAC, Opus. Switch 2 no longer offers KaiPlayer / KaiVideo / SwitchWave.
+host tests: quick pass · nro: built (Switch and Switch 2) · switch: pending (1080p H.264 MP4 and MKV: picture, sound, sync, pause, seek; an .m4a and an .opus).
+
 ## v0.14.640 — required versions reset after a system update; manual save backup can be minimized
 On start, newer system software than last time (`[config] last_firmware[_emummc]`) runs Reset required version for every game. Manual backup and its auto-sync run as the R3 corner badge; meanwhile another backup, restore and delete say "still running".
 host tests: quick pass · nro: built · switch: pending (lower `last_firmware` in config.ini → start: progress box, `[launch version]` lines, no non-zero `import`; back up → R3 → leave Saves → done toast; Restore during it is refused).

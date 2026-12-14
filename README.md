@@ -123,7 +123,8 @@ Kefir Hub is derived from Sphaira; upstream links and attribution are retained b
 - [libusbhsfs](https://github.com/DarkMatterCore/libusbhsfs)
 - [libnxtc](https://github.com/DarkMatterCore/libnxtc)
 - [oss-nvjpg](https://github.com/averne/oss-nvjpg)
-- [KaiPlayer](https://github.com/mizuiroame/kaiplayer) by Mizuiro, MIT (audio decoders of the built-in music player on Switch 2)
+- [KaiPlayer](https://github.com/mizuiroame/kaiplayer) by Mizuiro, MIT (audio decoders of the built-in player on Switch 2)
+- [FFmpeg](https://ffmpeg.org/), GPL build of devkitPro's switch-ffmpeg (video and audio on Switch 2)
 - [nsz](https://github.com/nicoboss/nsz)
 - [themezer](https://themezer.net/)
 - Everyone who has contributed to this project!

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.640)
+set(sphaira_VERSION 0.14.641)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -654,11 +654,21 @@ if (NINTENDO_SWITCH2)
     )
     FetchContent_MakeAvailable(kaiplayer)
     set(kai ${kaiplayer_SOURCE_DIR}/source)
-    add_library(kaiaudio STATIC ${kai}/decoder.c ${kai}/codecs_impl.c ${kai}/dsd.c ${kai}/util.c ${kai}/resampler.c source/music/kai_glue.c)
+    add_library(kaiaudio STATIC ${kai}/decoder.c ${kai}/codecs_impl.c ${kai}/dsd.c ${kai}/util.c ${kai}/resampler.c
+        ${kai}/ffaudio.c ${kai}/tags_vorbis.c ${kai}/tags_text.c ${kai}/bookchap.c source/music/kai_glue.c)
     target_include_directories(kaiaudio PUBLIC ${kai} PRIVATE ${kaiplayer_SOURCE_DIR}/third_party)
     target_compile_options(kaiaudio PRIVATE -w -O2)
-    target_sources(sphaira PRIVATE source/ui/menus/music_menu.cpp)
-    target_link_libraries(sphaira PRIVATE kaiaudio)
+    target_sources(sphaira PRIVATE source/ui/menus/music_menu.cpp source/ui/menus/video_menu.cpp source/music/thread_stack.c)
+    # FFmpeg's decoder threads need more than libounce's 128 KB of stack.
+    target_link_options(sphaira PRIVATE -Wl,--wrap=__syscall_thread_create)
+    # FFmpeg: devkitPro's switch-ffmpeg (built for Switch 1, the CPU code runs on Switch 2 too).
+    set(ffmpeg_dir ${DEVKITPRO}/portlibs/switch)
+    target_include_directories(kaiaudio PRIVATE ${ffmpeg_dir}/include)
+    # after the Switch 2 headers: the Switch 1 portlibs have their own EGL and friends.
+    set_source_files_properties(source/ui/menus/video_menu.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${ffmpeg_dir}/include")
+    target_link_libraries(sphaira PRIVATE kaiaudio
+        ${ffmpeg_dir}/lib/libavformat.a ${ffmpeg_dir}/lib/libavcodec.a ${ffmpeg_dir}/lib/libswscale.a ${ffmpeg_dir}/lib/libswresample.a
+        ${ffmpeg_dir}/lib/libavutil.a ${ffmpeg_dir}/lib/libdav1d.a bz2 z)
 endif()
 
 target_include_directories(sphaira PRIVATE

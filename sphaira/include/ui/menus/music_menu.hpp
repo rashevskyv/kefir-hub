@@ -8,8 +8,8 @@
 
 namespace sphaira::ui::menu::music {
 
-// the formats the built-in decoders (KaiPlayer's) play.
-inline constexpr std::string_view EXTENSIONS[] = {"mp3", "flac", "wav", "ogg", "oga", "dsf", "dff"};
+// the formats the built-in decoders (KaiPlayer's, with FFmpeg) play.
+inline constexpr std::string_view EXTENSIONS[] = {"mp3", "flac", "wav", "ogg", "oga", "dsf", "dff", "m4a", "m4b", "aac", "opus"};
 
 // plays one song; the other songs of the folder are on L / R.
 struct Menu final : MenuBase {

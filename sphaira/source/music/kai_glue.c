@@ -1,5 +1,5 @@
 // What KaiPlayer's decoders (decoder.c) need from the rest of KaiPlayer:
-// card files only (no network), and no FFmpeg (no AAC, ALAC, Opus).
+// card files only (no network).
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -44,13 +44,5 @@ int64_t kfileSize(KFile *file)
     return size;
 }
 
-bool ffaudioIsFile(const char *path) { (void)path; return false; }
-bool ffaudioOggIsOpus(KFile *f) { (void)f; return false; }
-FfAudio *ffaudioOpen(KFile *f) { (void)f; return NULL; }
-void ffaudioClose(FfAudio *a) { (void)a; }
-uint32_t ffaudioChannels(const FfAudio *a) { (void)a; return 0; }
-uint32_t ffaudioSampleRate(const FfAudio *a) { (void)a; return 0; }
-uint64_t ffaudioTotalFrames(const FfAudio *a) { (void)a; return 0; }
-uint64_t ffaudioRead(FfAudio *a, float *out, uint64_t frames) { (void)a; (void)out; (void)frames; return 0; }
-bool ffaudioSeek(FfAudio *a, uint64_t frame) { (void)a; (void)frame; return false; }
-void ffaudioFormat(const FfAudio *a, AudioFormat *out) { (void)a; (void)out; }
+
+bool kfileFailed(const KFile *file) { return ferror(file->f) != 0; }

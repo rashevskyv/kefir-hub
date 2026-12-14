@@ -269,13 +269,11 @@ Kefir Hub knows which installed apps can open which files: emulator cores, media
 
 Press **A** on the file and choose the app in the list. The app starts with that file.
 
-<!-- draft v0.14.632: a video or audio file with no player installed: Kefir Hub asks to open the App Store and
-searches it for the player. Switch: SwitchWave. Switch 2: KaiPlayer (music) or KaiVideo (video). The Kai players
-start but do not open the chosen file: pick it again inside the player. -->
-
-<!-- draft v0.14.634: Switch 2 only: A on MP3, FLAC, WAV, OGG, OGA, DSF or DFF on the microSD card plays it in
-Kefir Hub, no other app. A pause, left/right jump 10 s, L/R previous/next song of the folder, B back. No library,
-playlists or equalizer. M4A, AAC and Opus still need KaiPlayer. -->
+<!-- draft v0.14.641: a video or audio file with no player installed on Switch 1: Kefir Hub asks to open the App Store
+and searches it for SwitchWave. Switch 2: no other app is needed. A on a file on the microSD card plays it in Kefir Hub.
+Music (MP3, FLAC, WAV, OGG, OGA, DSF, DFF, M4A, M4B, AAC, ALAC, Opus): A pause, left/right jump 10 s, L/R previous/next
+song of the folder, B back. Video (MP4, MKV, AVI, MOV, M4V, WEBM, TS, MPG, VOB, FLV, WMV): full screen, A pause,
+left/right jump 10 s, B back. Video is decoded on the CPU; no subtitles, sound track choice, library or playlists. -->
 
 For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
 App Store.
