@@ -293,6 +293,7 @@ auto ProgressBox::SetImage(int image) -> ProgressBox& {
     mutexLock(&m_mutex);
     m_image_pending = image;
     m_is_image_pending = true;
+    m_image_data.clear(); // an icon still waiting to be shown belongs to the previous item
     mutexUnlock(&m_mutex);
     return *this;
 }

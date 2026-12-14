@@ -215,8 +215,12 @@ void DrawSpeedPlot(NVGcontext* vg, Theme* theme, const Vec4& plot, const std::ar
 
 auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     mutexLock(&m_mutex);
+    // a badge or the screensaver shows no icon: no GPU texture for it, the data waits until the box is on screen
+    // (the auto backup made and dropped one per game behind its badge; a crash hit there, 2026-12-14).
     std::vector<u8> image_data{};
-    std::swap(m_image_data, image_data);
+    if (!m_minimized && !m_saver.OwnsScreen()) {
+        std::swap(m_image_data, image_data);
+    }
     const double elapsed = m_timestamp.GetSecondsD();
     // once a second: every figure on the box changes with the samples, faster reads as flicker.
     if (elapsed >= 1.0) {

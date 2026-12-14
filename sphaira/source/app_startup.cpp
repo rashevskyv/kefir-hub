@@ -46,6 +46,8 @@ extern "C" NVGcontext* nvgCreateDk(nvg::DkRenderer* renderer, int flags);
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include <malloc.h>
 
 extern "C" {
     extern u32 __nx_applet_exit_mode;
@@ -59,6 +61,21 @@ bool LoadThemeMeta(const fs::FsPath& path, ThemeMeta& meta);
 namespace {
 
 #ifndef __SWITCH2__
+// big GPU memory blocks (the CMemPool blocks) in the log: deko3d only aborts when it cannot make one, so the log
+// must already tell how far the pools had grown (crash 0x367 in an auto backup, 2026-12-14).
+DkResult deko3d_alloc_cb(void* userData, size_t alignment, size_t size, void** out) {
+    *out = memalign(alignment, size);
+    if (size >= 1024 * 1024) {
+        static unsigned count{};
+        log_write("[GPU] block %u: %zu KiB%s\n", ++count, size / 1024, *out ? "" : " (no memory)");
+    }
+    return *out ? DkResult_Success : DkResult_OutOfMemory;
+}
+
+void deko3d_free_cb(void* userData, void* mem) {
+    free(mem);
+}
+
 void deko3d_error_cb(void* userData, const char* context, DkResult result, const char* message) {
     switch (result) {
         case DkResult_Success:
@@ -573,6 +590,8 @@ App::App(const char* argv0) {
     // Create the deko3d device
     this->device = dk::DeviceMaker{}
         .setCbDebug(deko3d_error_cb)
+        .setCbAlloc(deko3d_alloc_cb)
+        .setCbFree(deko3d_free_cb)
         .create();
 
     // Create the main queue
