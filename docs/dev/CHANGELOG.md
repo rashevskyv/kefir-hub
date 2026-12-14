@@ -13,7 +13,7 @@ host tests: quick pass · nro: built (Switch 1) · switch: pending (the profile 
 
 ## v0.14.632 — File Browser: the AppStore now searches for the media player; Switch 2 gets KaiPlayer / KaiVideo
 The "No media player found" (and NXMP) prompt opens the store with the player searched; an empty result says so. Switch 2 offers KaiPlayer (music) or KaiVideo: they do not take a file path, so the file is picked again inside.
-host tests: pending · nro: pending · switch: pending (open an .mp3 with no player, install, open it again).
+host tests: C++ suites pass, the doc-label check fails on 8 older labels · nro: built (Switch 1 and 2) · switch: pending (open an .mp3 with no player, install, open it again).
 
 ## v0.14.631 — OpenPak: sign in from the Users page, account reminder, game badges
 The account box opens Users (create a profile there, then Sign in to OpenPak); a reminder at start; badges OpenPak Live/Beta/Alpha on installed games.

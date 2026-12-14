@@ -1063,6 +1063,7 @@
   "Play the selected media file using NXMP player.": "Play the selected media file using NXMP player.",
   "NXMP not found, open AppStore to install?": "NXMP not found, open AppStore to install?",
   "No media player found, open AppStore to install SwitchWave?": "No media player found, open AppStore to install SwitchWave?",
+  "not found in the AppStore": "not found in the AppStore",
   "Add network location": "Add network location",
   "Connecting to SMB...": "Connecting to SMB...",
   "Enter location name (e.g. My NAS)": "Enter location name (e.g. My NAS)",
