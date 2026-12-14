@@ -904,6 +904,22 @@ Report: a 2.7 GB TOTK mod zip (TKMM export: `exefs/` + `RomfsLiteEX/TKMM001..013
 
 ---
 
+## Phase MV — a mod must match the game version (owner, 2026-12-14, NOT STARTED)
+Case: a TOTK pack merged for 1.2.x, game 1.4.3. 19 of its 21 `.Product.NNN` files have names the game never reads
+(RSDB and ResourceSizeTable 121 vs 143, GameDataList 110 vs 140). The clean game starts, with the pack it crashes.
+The number is not always the version without periods, so compare against the game's real file names.
+- [ ] MV1 Pure check: mod file list + game romfs file list → `<stem>.Product.NNN.<ext>` files whose stem the game
+      has under another number. Header + host test.
+- [ ] MV2 Read the installed game's romfs file names on the console. Run MV1 when a mod is installed or enabled and
+      after a game update; warn in plain words, naming both versions.
+- [ ] MV3 `kefir-mod.ini` (MI4): keep the game version at install and the version the mod was made for; show both.
+- [ ] MV4 Rebuild a mod for the installed version. **Owner decides first:** (a) own TOTK merger in C++ (TkSharp port:
+      vanilla checksums, RSDB, GameDataList, RSTB, BYML, SARC, zstd dictionaries) — large; (b) hand off to TKMM-NX
+      (TKMM-Team's Linux that runs TKMM on the Switch); (c) rebuild on a PC, the Hub only warns.
+- [ ] MV5 **[USER]** console check.
+
+---
+
 ## Not to do (from audit)
 - No refactor of `App`; no new abstractions, registries, interfaces with one implementation.
 - No file splits for their own sake; the 600-line cap is already met.
