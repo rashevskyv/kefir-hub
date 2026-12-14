@@ -913,16 +913,10 @@ The number is not always the version without periods, so compare against the gam
 - [ ] MV2 Read the installed game's romfs file names on the console. Run MV1 when a mod is installed or enabled and
       after a game update; warn in plain words, naming both versions.
 - [ ] MV3 `kefir-mod.ini` (MI4): keep the game version at install and the version the mod was made for; show both.
-- [ ] MV4 Rebuild a mod for the installed version. **Owner decides first:** (a) own TOTK merger in C++ (TkSharp port:
-      vanilla checksums, RSDB, GameDataList, RSTB, BYML, SARC, zstd dictionaries) — large; (b) hand off to TKMM-NX
-      (TKMM-Team's Linux that runs TKMM on the Switch); (c) rebuild on a PC, the Hub only warns.
-      Facts (2026-12-14): TKMM and TkSharp are MIT, C#/.NET. TKMM-NX v2.2.4 is a 322 MB zip (`tkmm/` + `bootloader/`
-      on the card, started from hekate "More Configs"). A re-merge of a *ready merged export* is not enough: TKMM
-      renames the pack's old shader archive (`material.Product.110...bfsha`) to the new name, and the game crashes.
-- [ ] MV5 **[USER]** console check.
-- [ ] MV6 Combine several mods into one in the mod manager, as TKMM does (owner, 2026-12-14): pick mods and their
-      order, get one merged mod. TOTK needs the MV4 engine (tables, packs, ResourceSizeTable), so the MV4 decision
-      covers both. Other games: file-list conflicts and load order only (MI5).
+- [ ] MV4 **[USER]** console check.
+
+No mod merging or rebuilding in the Hub (owner, 2026-12-14): it works for TOTK only, and TKMM already does it on a PC
+and on the Switch (TKMM-NX).
 
 ---
 
