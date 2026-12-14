@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.629 — OpenPak patches v0.3.42
+Adds the OpenPak ssl patch for system firmware 23.6.0 and new D2R trust patches.
+host tests: quick pass · nro: built · switch: pending.
+
 ## v0.14.628 — fan curve: the console follows it exactly
 - Apply also writes `rate_select = str!table` to `[tc]`: tc no longer spins the fan up on fast heating (20 %+ on a cold console). A curve saved earlier needs one Apply and a reboot.
 - host tests: quick pass; nro: not built; switch: the ini line is verified on an OLED (23.0.1), Hub writing it is pending; the top temperature in a heavy game is pending.

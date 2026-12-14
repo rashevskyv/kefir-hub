@@ -30,14 +30,14 @@ commented out: it runs from `master`, so switch it on only after OpenPak is rele
 | save data cloud, eShop | outside this change |
 | online player count badge | OpenPak has no public API for it |
 
-## Open: Kefir dns_mitm patch 0010
-On the emuMMC, patch 0010 (Kefirosphere) answers every unmatched `*nintendo*` name with 127.0.0.1. The NAT check
-names (`nncs1-%`, `nncs2-%`) must not be answered, so peer-to-peer matches will probably fail there until the patch
-skips them when the hosts file has the OpenPak block. Not tested on a console.
+## Kefir dns_mitm patch 0010
+Kefirosphere `8bfef0794`: with the OpenPak block the fallback that answers `*nintendo*` with 127.0.0.1 leaves the NAT
+check names (`nncs1-*`, `nncs2-*`) alone, and it is on for the sysMMC too. A console needs a `package3` built with it.
+Not tested on a console.
 
 ## Console checks
 1. emuMMC: switch on, restart, sign a profile in (QR + six-digit code on openpak.org).
-2. One supported game online; one peer-to-peer match (see patch 0010).
+2. One supported game online; one peer-to-peer match (needs patch 0010).
 3. Switch off: hosts file as before, no `openpak_*` folder, no CA bundle left.
 4. Semi-stock: nothing of OpenPak live unless its sysNAND option is on.
 
