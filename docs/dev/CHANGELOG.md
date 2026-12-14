@@ -6,6 +6,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 Games that cannot be reset are skipped silently, also when none of the selected ones can be. One game still shows the error.
 host tests: quick pass · nro: not built · switch: pending (select archived games only → Reset required version → no error box).
 
+## v0.14.634 — Switch 2: Kefir Hub plays music itself
+A on MP3 / FLAC / WAV / OGG / DSD on the card plays it in the Hub (decoders of KaiPlayer, MIT): pause, ±10 s, L/R songs of the folder. M4A, AAC, Opus still go to KaiPlayer.
+host tests: quick pass, decoder glue checked once on the PC · nro: built (Switch 2; Switch 1 not rebuilt) · switch: pending (open an .mp3: sound, pause, seek, next song, B stops it).
+
 ## unreleased — Themes: a pack laid out from the SD root unpacks to the right place
 `themes/` and `atmosphere/exefs_patches/` entries of a theme zip now go to the SD root, not inside `/themes/` (Mario BG Modern 2.0).
 host tests: not run · nro: built · switch: pending (download "Mario BG Dark", check `/themes/Mario BG Modern/`).

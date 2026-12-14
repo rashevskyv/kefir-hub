@@ -273,6 +273,10 @@ Press **A** on the file and choose the app in the list. The app starts with that
 searches it for the player. Switch: SwitchWave. Switch 2: KaiPlayer (music) or KaiVideo (video). The Kai players
 start but do not open the chosen file: pick it again inside the player. -->
 
+<!-- draft v0.14.634: Switch 2 only: A on MP3, FLAC, WAV, OGG, OGA, DSF or DFF on the microSD card plays it in
+Kefir Hub, no other app. A pause, left/right jump 10 s, L/R previous/next song of the folder, B back. No library,
+playlists or equalizer. M4A, AAC and Opus still need KaiPlayer. -->
+
 For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
 App Store.
 

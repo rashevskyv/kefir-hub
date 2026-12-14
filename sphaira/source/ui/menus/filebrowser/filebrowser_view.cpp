@@ -14,6 +14,9 @@
 #include "ui/menus/file_viewer.hpp"
 #include "ui/menus/theme_creator.hpp"
 #include "ui/menus/appstore.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/music_menu.hpp"
+#endif
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/uninstaller_menu.hpp"
 #include "ui/menus/save_menu.hpp"
@@ -166,6 +169,22 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                     App::ConfirmInstall([this](){ InstallFiles(); });
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), IMAGE_EXTENSIONS)) {
                     OpenImageViewer();
+#ifdef __SWITCH2__
+                } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), music::EXTENSIONS)) {
+                    std::vector<fs::FsPath> songs;
+                    s64 song{};
+                    for (u32 i = 0; i < m_entries_current.size(); i++) {
+                        const auto& e = GetEntry(i);
+                        if (!e.IsFile() || !path::IsAnyOfIC(e.GetExtension(), music::EXTENSIONS)) {
+                            continue;
+                        }
+                        if (static_cast<s64>(i) == m_index) {
+                            song = songs.size();
+                        }
+                        songs.emplace_back(GetNewPath(i));
+                    }
+                    App::Push<music::Menu>(std::move(songs), song);
+#endif
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network) && path::IsAnyOfIC(entry.GetExtension(), ZIP_EXTENSIONS)) {
                     // browse inside the archive; if the zip is also a ROM (assoc
                     // match), offer both browsing and launching.
@@ -243,7 +262,12 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                                 }
                             }
                         );
+#ifdef __SWITCH2__
+                    // of the audio left to other apps, KaiPlayer plays only these.
+                    } else if (path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) || path::EqualsIC(entry.GetExtension(), "aac")) {
+#else
                     } else if (path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) || path::IsAnyOfIC(entry.GetExtension(), AUDIO_EXTENSIONS)) {
+#endif
                         // no media player installed: offer one from the AppStore.
                         std::string player = "SwitchWave";
                         auto message = "No media player found, open AppStore to install SwitchWave?"_i18n;
