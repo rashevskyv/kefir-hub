@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — Themes: a pack laid out from the SD root unpacks to the right place
+`themes/` and `atmosphere/exefs_patches/` entries of a theme zip now go to the SD root, not inside `/themes/` (Mario BG Modern 2.0).
+host tests: not run · nro: built · switch: pending (download "Mario BG Dark", check `/themes/Mario BG Modern/`).
+
 ## v0.14.632 — File Browser: the AppStore now searches for the media player; Switch 2 gets KaiPlayer / KaiVideo
 The "No media player found" (and NXMP) prompt opens the store with the player searched; an empty result says so. Switch 2 offers KaiPlayer (music) or KaiVideo: they do not take a file path, so the file is picked again inside.
 host tests: pending · nro: pending · switch: pending (open an .mp3 with no player, install, open it again).

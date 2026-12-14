@@ -161,7 +161,14 @@ auto InstallThemePackage(sphaira::ui::ProgressBox* pbox, const std::string& name
     pbox->NewTransfer("Extracting " + name);
 
     std::vector<std::string> nxtheme_paths;
-    auto filter = [&](const fs::FsPath& /*entry_name*/, fs::FsPath& path) -> bool {
+    auto filter = [&](const fs::FsPath& entry_name, fs::FsPath& path) -> bool {
+        // A pack can be laid out from the SD root (themes/ plus the qlaunch patch it needs).
+        // Only these two folders leave /themes/.
+        const std::string_view entry{entry_name.s};
+        if (entry.starts_with("themes/") || entry.starts_with("atmosphere/exefs_patches/")) {
+            path = fs::AppendPath("/", entry_name);
+        }
+
         std::string_view sv{path.s};
         const std::string_view suffix{".nxtheme"};
         if (sv.size() >= suffix.size()) {
