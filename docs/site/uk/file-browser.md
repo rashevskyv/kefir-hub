@@ -275,6 +275,10 @@ Kefir Hub знає, які встановлені застосунки можу�
 
 Натисніть **A** на файлі й виберіть застосунок у списку. Застосунок запуститься з цим файлом.
 
+<!-- draft v0.14.632: a video or audio file with no player installed: Kefir Hub asks to open the App Store and
+searches it for the player. Switch: SwitchWave. Switch 2: KaiPlayer (music) or KaiVideo (video). The Kai players
+start but do not open the chosen file: pick it again inside the player. -->
+
 Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
 відкрити App Store.
 

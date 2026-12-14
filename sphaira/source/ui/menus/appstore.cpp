@@ -23,7 +23,7 @@
 #include <vector>
 
 namespace sphaira::ui::menu::appstore {
-Menu::Menu(u32 flags) : grid::Menu{"AppStore"_i18n, flags} {
+Menu::Menu(u32 flags, std::string search_term) : grid::Menu{"AppStore"_i18n, flags}, m_pending_search{std::move(search_term)} {
     fs::FsNativeSd fs;
     fs.CreateDirectoryRecursively("/switch/sphaira/cache/appstore/icons");
     fs.CreateDirectoryRecursively("/switch/sphaira/cache/appstore/banners");
@@ -270,7 +270,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }
 
     if (m_entries_current.empty()) {
-        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 36.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "Empty!"_i18n.c_str());
+        const auto text = m_is_search && !m_is_author ? m_search_term + ": " + "not found in the AppStore"_i18n : "Empty!"_i18n;
+        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 36.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", text.c_str());
         return;
     }
 

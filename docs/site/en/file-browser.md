@@ -269,6 +269,10 @@ Kefir Hub knows which installed apps can open which files: emulator cores, media
 
 Press **A** on the file and choose the app in the list. The app starts with that file.
 
+<!-- draft v0.14.632: a video or audio file with no player installed: Kefir Hub asks to open the App Store and
+searches it for the player. Switch: SwitchWave. Switch 2: KaiPlayer (music) or KaiVideo (video). The Kai players
+start but do not open the chosen file: pick it again inside the player. -->
+
 For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
 App Store.
 

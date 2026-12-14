@@ -282,7 +282,12 @@ static void LoadAssocEntriesPath(const fs::FsPath& path, std::vector<FileAssocEn
             file_exists = fs::FsNativeSd().FileExists(assoc.path);
         } else {
             const auto nro_name = assoc.name + ".nro";
-            for (const auto& nro : homebrew::GetNroEntries()) {
+            // the usual AppStore folder: found even before the homebrew list rescans.
+            const auto usual = "/switch/" + assoc.name + "/" + nro_name;
+            if (fs::FsNativeSd().FileExists(usual.c_str())) {
+                assoc.path = usual.c_str();
+                file_exists = true;
+            } else for (const auto& nro : homebrew::GetNroEntries()) {
                 const auto len = std::strlen(nro.path);
                 if (len < nro_name.length()) {
                     continue;

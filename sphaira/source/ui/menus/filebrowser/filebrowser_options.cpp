@@ -313,7 +313,7 @@ void FsView::DisplayOptions() {
                         "NXMP not found, open AppStore to install?"_i18n,
                         "No"_i18n, "Yes"_i18n, 1, [](auto op_index){
                             if (op_index && *op_index) {
-                                App::Push<ui::menu::appstore::Menu>(MenuFlag_None);
+                                App::Push<ui::menu::appstore::Menu>(MenuFlag_None, "NXMP");
                             }
                         }
                     );

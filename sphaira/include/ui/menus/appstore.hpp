@@ -156,7 +156,8 @@ enum OrderType {
 using LayoutType = grid::LayoutType;
 
 struct Menu final : grid::Menu {
-    Menu(u32 flags);
+    // search: applied once, when the catalogs arrive.
+    Menu(u32 flags, std::string search = {});
     ~Menu();
 
     auto GetShortTitle() const -> const char* override { return "Store"; };
@@ -217,6 +218,7 @@ private:
     std::unique_ptr<List> m_list{};
 
     std::string m_search_term{};
+    std::string m_pending_search{};
     std::string m_author_term{};
     s64 m_entry_search_jump_back{};
     s64 m_entry_author_jump_back{};

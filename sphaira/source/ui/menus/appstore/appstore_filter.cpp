@@ -178,6 +178,10 @@ void Menu::ScanHomebrew() {
     SetFilter();
     SetIndex(0);
     Sort();
+
+    if (!m_pending_search.empty()) {
+        SetSearch(std::exchange(m_pending_search, {}));
+    }
 }
 
 void Menu::Sort() {

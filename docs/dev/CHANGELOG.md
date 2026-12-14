@@ -11,6 +11,10 @@ Users has a "Create OpenPak account" tile after the profiles and a sidebar entry
 "Sign in to OpenPak" did nothing; "Link to OpenPak" asks about the account, then opens the console's profile page (Link Nintendo Account).
 host tests: quick pass · nro: built (Switch 1) · switch: pending (the profile page and the tile).
 
+## v0.14.632 — File Browser: the AppStore now searches for the media player; Switch 2 gets KaiPlayer / KaiVideo
+The "No media player found" (and NXMP) prompt opens the store with the player searched; an empty result says so. Switch 2 offers KaiPlayer (music) or KaiVideo: they do not take a file path, so the file is picked again inside.
+host tests: pending · nro: pending · switch: pending (open an .mp3 with no player, install, open it again).
+
 ## v0.14.631 — OpenPak: sign in from the Users page, account reminder, game badges
 The account box opens Users (create a profile there, then Sign in to OpenPak); a reminder at start; badges OpenPak Live/Beta/Alpha on installed games.
 host tests: quick pass · nro: built (Switch 1) · switch: Users-page sign-in entry and game badges verified by the owner.

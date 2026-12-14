@@ -244,12 +244,24 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                             }
                         );
                     } else if (path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) || path::IsAnyOfIC(entry.GetExtension(), AUDIO_EXTENSIONS)) {
-                        // no media player installed: offer SwitchWave from the AppStore.
+                        // no media player installed: offer one from the AppStore.
+                        std::string player = "SwitchWave";
+                        auto message = "No media player found, open AppStore to install SwitchWave?"_i18n;
+#ifdef __SWITCH2__
+                        // SwitchWave has no Switch 2 build.
+                        // m4a is in the video list, but it is music.
+                        const bool video = path::IsAnyOfIC(entry.GetExtension(), VIDEO_EXTENSIONS) && !path::EqualsIC(entry.GetExtension(), "m4a");
+                        player = video ? "KaiVideo" : "KaiPlayer";
+                        if (const auto at = message.find("SwitchWave"); at != std::string::npos) {
+                            message.replace(at, std::strlen("SwitchWave"), player);
+                        }
+#endif
                         App::Push<OptionBox>(
-                            "No media player found, open AppStore to install SwitchWave?"_i18n,
-                            "No"_i18n, "Yes"_i18n, 1, [](auto op_index){
+                            message,
+                            "No"_i18n, "Yes"_i18n, 1, [this, player](auto op_index){
                                 if (op_index && *op_index) {
-                                    App::Push<ui::menu::appstore::Menu>(MenuFlag_None);
+                                    m_menu->m_loaded_assoc_entries = false; // rescan players on return
+                                    App::Push<ui::menu::appstore::Menu>(MenuFlag_None, player);
                                 }
                             });
                     } else {
