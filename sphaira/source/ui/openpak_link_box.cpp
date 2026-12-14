@@ -110,12 +110,20 @@ auto IsLinked(const AccountUid& uid) -> bool {
     return false;
 }
 
-// The console's own page of the profile: it carries "Link Nintendo Account", which OpenPak answers.
-// ponytail: not checked on a console yet; the log line says what the console returned.
+// The console's "link a Nintendo Account" screen of this profile (the one a new profile gets); OpenPak answers its
+// sign-in page. libnx has no call for it: the mode takes the profile id in the first slot.
+// ponytail: only the mode's name is documented; if the console shows something else, the next step is acc:su's
+// CreateProcedureToLinkWithNintendoAccount with the web applet.
 void ConsoleLink(const AccountUid& uid) {
-    const auto rc = friendsLaShowMyProfileForHomeMenu(uid);
+    PselUiSettings ui{};
+    auto rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccount);
+    if (R_SUCCEEDED(rc)) {
+        ui.settings.invalid_uid_list[0] = uid;
+        AccountUid out{};
+        rc = pselUiShow(&ui, &out);
+    }
     App::ResetTouchAfterApplet();
-    log_write("[openpak] profile page: 0x%X, linked %d\n", rc, IsLinked(uid));
+    log_write("[openpak] link screen: 0x%X, linked %d\n", rc, IsLinked(uid));
     if (R_FAILED(rc)) {
         if (!IsCancel(rc)) {
             PushManualSteps(rc);

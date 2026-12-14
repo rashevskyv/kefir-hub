@@ -6,6 +6,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 The installed-games list was asked without an ns session (error 0xE401 unless the Games menu held one). Listing an archive now moves the progress bar.
 host tests: quick pass · nro: built (Switch 1) · switch: pending (from /games, open a mod zip, Install as mod: the bar moves, the game list opens, the mod installs).
 
+## v0.14.644 — "Link to OpenPak" opens the account link screen, not the profile page
+It now calls the console's IntroduceExternalNetworkServiceAccount screen for the chosen profile.
+host tests: quick pass · nro: built (Switch 1) · switch: pending (which screen it shows; log line "[openpak] link screen:").
+
 ## v0.14.643 — OpenPak "Create account": QR code or the console browser
 The box shows the QR code of openpak.org/register and an "Open browser" button, instead of opening the browser at once.
 host tests: quick pass · nro: built (Switch 1) · switch: pending. 0.14.633 "Link to OpenPak" opens the right page (owner check).
