@@ -30,6 +30,35 @@
 #include <ctime>
 
 namespace sphaira::ui::menu::save {
+namespace {
+
+// UI thread only: set at the start of a manual backup, cleared by its done callback.
+bool g_backup_running{};
+
+// a save job as the app's transfer box: R3 puts it into the corner badge and back, the menus stay usable.
+// with another transfer running it is a plain modal box. the job and `done` must not use the menu
+// they were started from: the user may close it.
+void PushSaveBox(const std::string& action, ProgressBoxCallback job, std::function<void(Result rc, bool minimized)> done, bool minimized = false) {
+    if (App::HasActiveTransfer()) {
+        App::Push<ProgressBox>(0, action, "", std::move(job), [done](Result rc){ done(rc, false); });
+        return;
+    }
+    const auto box = std::make_shared<ProgressBox*>(nullptr);
+    auto pbox = std::make_unique<ProgressBox>(0, action, "", std::move(job),
+        [box, done](Result rc){ done(rc, (*box)->IsMinimized()); }); // the box calls it, so it is still alive
+    *box = pbox.get();
+    pbox->SetMinimized(minimized);
+    App::PushTransfer(std::move(pbox));
+}
+
+} // namespace
+
+auto BlockedByRunningBackup() -> bool {
+    if (g_backup_running) {
+        App::Notify("A save backup is still running. Wait until it ends."_i18n);
+    }
+    return g_backup_running;
+}
 
 void Menu::BackupSaves(std::vector<std::reference_wrapper<Entry>>& entries) {
     std::vector<Entry> copy;
@@ -59,10 +88,15 @@ auto Menu::BackupSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const fs
 }
 
 void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root) {
+    if (BlockedByRunningBackup()) {
+        return;
+    }
     auto created_paths = std::make_shared<std::vector<fs::FsPath>>(entries.size());
     auto up_to_date = std::make_shared<size_t>(0);
     m_backup_cache_valid = false; // this writes backups
-    App::Push<ProgressBox>(0, "Backup"_i18n, "", [this, entries, location, backup_root, created_paths, up_to_date](auto pbox) mutable -> Result {
+    const auto helper = std::make_shared<Menu>(MenuFlag_None); // the box may outlive this menu
+    g_backup_running = true;
+    PushSaveBox("Backup"_i18n, [helper, entries, location, backup_root, created_paths, up_to_date](auto pbox) mutable -> Result {
         // a save unchanged since its newest backup would only be written again, byte for byte.
         fs::FsStdio stdio_fs;
         fs::FsNativeSd sd_fs;
@@ -78,14 +112,15 @@ void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& loc
             auto& e = entries[i];
             // the entry may not have loaded yet.
             detail::LoadControlEntry(e);
-            if (can_probe && IsBackupUpToDate(probe_fs, e, backup_root)) {
+            if (can_probe && helper->IsBackupUpToDate(probe_fs, e, backup_root)) {
                 (*up_to_date)++;
                 continue;
             }
-            R_TRY(BackupSaveInternal(pbox, location, e, App::GetSaveCompressBackup(), false, backup_root, &(*created_paths)[i]));
+            R_TRY(helper->BackupSaveInternal(pbox, location, e, App::GetSaveCompressBackup(), false, backup_root, &(*created_paths)[i]));
         }
         R_SUCCEED();
-    }, [this, entries, location, created_paths, up_to_date](Result rc){
+    }, [helper, entries, location, created_paths, up_to_date](Result rc, bool minimized){
+        g_backup_running = false;
         App::PushErrorBox(rc, "Backup failed!"_i18n);
 
         if (R_SUCCEEDED(rc)) {
@@ -103,8 +138,8 @@ void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& loc
             if (App::GetSaveAutosync()) {
                 if (const auto picked = PickSyncLocation()) {
                     const auto loc = *picked;
-                    m_backup_cache_valid = false; // this writes backups
-                    App::Push<ProgressBox>(0, "Auto-syncing saves..."_i18n, "", [this, entries, loc, location, created_paths](auto pbox) mutable -> Result {
+                    // stays in the badge when the backup ended there
+                    PushSaveBox("Auto-syncing saves..."_i18n, [entries, loc, location, created_paths](auto pbox) mutable -> Result {
                         // the bar runs on synthetic per-file units, so a byte-rate
                         // readout would be nonsense - show only percentage/ETA.
                         pbox->SetHideSpeed(true);
@@ -187,13 +222,13 @@ void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& loc
                             pbox->UpdateTransfer(static_cast<s64>(i + 1) * SYNC_PROGRESS_SCALE, total_units);
                         }
                         R_SUCCEED();
-                    }, [](Result rc){
+                    }, [](Result rc, bool){
                         if (R_FAILED(rc)) {
                             App::PushErrorBox(rc, "Auto-sync failed!"_i18n);
                         } else {
                             App::Notify("Auto-sync successful!"_i18n);
                         }
-                    });
+                    }, minimized);
                 }
             }
         }

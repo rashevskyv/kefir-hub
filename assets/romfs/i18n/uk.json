@@ -2996,6 +2996,8 @@
   "Saves backed up: ": "Збережень скопійовано: ",
   "Auto backup of changed saves": "Автобекап змінених збережень",
   "Auto backup of saves is running. Wait until it ends.": "Триває автобекап збережень. Дочекайтеся його завершення.",
+  "A save backup is still running. Wait until it ends.": "Бекап збережень ще триває. Дочекайтеся його завершення.",
+  "The system software was updated. Resetting the required version of the games.": "Системне ПЗ оновлено. Скидається потрібна версія ігор.",
   "Looking for changed saves": "Шукаю змінені збереження",
   "Waiting for the clock sync": "Чекаю синхронізації годинника",
   "Auto backup of saves is running.": "Триває автобекап збережень.",

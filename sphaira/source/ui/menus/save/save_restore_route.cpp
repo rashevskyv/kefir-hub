@@ -138,7 +138,7 @@ auto Menu::MakeBackupGroupFromLiveEntry(const Entry& live, const fs::FsPath& bac
 
 void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::optional<BackupSource> source_filter, std::optional<bool> copy, const std::vector<AccountUid>& dests) {
     entries = ExpandGameGroups(entries);
-    if (entries.empty()) return;
+    if (entries.empty() || BlockedByRunningBackup()) return;
     if (entries.size() > 1 && !copy) {
         ConfirmBatchRestore(entries, [this, entries, location, backup_root, source_filter, dests](bool answer) {
             StartRestore(entries, location, backup_root, source_filter, answer, dests);

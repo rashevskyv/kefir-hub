@@ -130,6 +130,9 @@ Press **B** to stop. Kefir Hub asks [[Are you sure you wish to cancel?]] first.
 Some tasks can run in the background while you keep using Kefir Hub: the install queue, MTP and web
 transfers, and the download of a Kefir Hub update.
 
+<!-- draft (v0.14.640): the manual save backup is also a background task (**R3**), add it to the list above
+-->
+
 1. Press **R3**. The task shrinks to a badge in the top right corner with its progress.
 2. Press **R3** again, or tap the badge, to bring the window back.
 

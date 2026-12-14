@@ -64,6 +64,12 @@ Kefir Hub копіює лише змінені збереження. Він по
 
 Коли частина вибраних збережень була скопійована, а інша частина залишилася незмінною, у діалоговому вікні з'являються рядки "[[Backups created:]] N" та "[[Already up to date:]] M". Два користувачі з однаковим псевдонімом розрізняються скрізь у розділі збережень за останніми 4 символами їхнього ідентифікатора користувача, наприклад "nin10do (B486)" та "nin10do (9BBD)": у списку [[ACCOUNTS]] параметрів резервного копіювання чи відновлення, а також під час підтвердження відновлення. Пункт [[Restore for user]] встановлює курсор на користувача, який створив цю резервну копію. Після відновлення діалогове вікно перелічує [[Safety copies of the replaced saves:]] та вказує, як скасувати дію: [[File Browser]] → `recovery.zip` → **+** → [[Restore save data]]. Резервні копії двох користувачів однієї гри, зроблені протягом однієї секунди, більше не призводять до збою всього пакету; другий файл отримує наступну секунду у своєму імені.
 
+<!-- draft (v0.14.640): a manual backup can be minimized
+- press **R3** in the backup progress window: it shrinks to a badge in the top right corner and you keep using Kefir Hub; **R3** again opens it; the upload of [[Auto-sync after backup]] stays in the badge too
+- until the backup ends, another backup, restore and delete of saves answer [[A save backup is still running. Wait until it ends.]]
+- when another background task already runs, the window cannot be minimized
+-->
+
 ## Де лежать резервні копії
 Типова папка: `/dumps` на карті пам'яті.
 

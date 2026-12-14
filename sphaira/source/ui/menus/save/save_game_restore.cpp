@@ -19,6 +19,9 @@
 namespace sphaira::ui::menu::save {
 
 void Menu::RestorePickedBackup(u64 app_id, u8 type, std::vector<AccountUid> dests) {
+    if (BlockedByRunningBackup()) {
+        return;
+    }
     auto found = std::make_shared<std::vector<Entry>>();
     App::Push<ProgressBox>(0, "Checking backups..."_i18n, "", [this, found, app_id, type](auto pbox) -> Result {
         std::vector<Entry> all;

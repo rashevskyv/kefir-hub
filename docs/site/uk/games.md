@@ -128,6 +128,12 @@
 <!-- draft (v0.14.635): reset required version for several games
 - with several games selected, [[Reset required version]] resets the ones it can and skips the others without an error
 -->
+<!-- draft (v0.14.640): required versions are reset after a system software update
+- when Kefir Hub starts and the system software is newer than at its previous start (updated by the Hub or in any other way), it runs [[Reset required version]] for every installed game by itself; a progress window shows the game names, [[Stop]] cancels
+- it does not ask; games that cannot be reset are skipped; a DLC whose demand was lowered is listed afterwards, as with the manual action
+- the first start of this Kefir Hub version only remembers the system software version; a downgrade does nothing; sysMMC and emuMMC are counted separately
+-->
+
 <!-- draft (v0.14.614): Switch 2 update backup
 - Switch 2: [[Game Details]], content tab, on an update: [[Back up and delete update]] copies the update to `/config/kefir/update_backup/` on the memory card, deletes it and resets the required version; the game then starts in its older version
 - the older version may not read saves made after the update; back up saves first

@@ -53,7 +53,7 @@ auto Menu::DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const st
 
 void Menu::DeleteSaves(std::vector<Entry> entries) {
     entries = ExpandGameGroups(entries);
-    if (entries.empty()) {
+    if (entries.empty() || BlockedByRunningBackup()) {
         return;
     }
 

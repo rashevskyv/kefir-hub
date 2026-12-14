@@ -15,7 +15,10 @@
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "yati/nx/ncm.hpp"
+#include "firmware_change.hpp"
+#include "log.hpp"
 
+#include <minIni.h>
 #include <algorithm>
 #include <cstdio>
 #include <memory>
@@ -281,11 +284,14 @@ void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
 void ResetRequiredVersions(std::vector<Entry> targets) {
     // DLC that asked for a newer game than the installed one are lowered too: the user is told which
     const auto lowered = std::make_shared<std::vector<title::LoweredDlc>>();
-    App::Push<ProgressBox>(0, "Reset required version"_i18n, "", [targets, lowered](auto pbox) -> Result {
+    App::Push<ProgressBox>(0, "Reset required version"_i18n, "", [targets, lowered](auto pbox) mutable -> Result {
         Result first_error{};
         size_t done{};
-        for (const auto& e : targets) {
+        const bool has_title = R_SUCCEEDED(title::Init());
+        ON_SCOPE_EXIT(if (has_title) { title::Exit(); });
+        for (auto& e : targets) {
             R_TRY(pbox->ShouldExitResult());
+            LoadControlEntry(e); // entries made after a firmware update carry the id only
             pbox->SetTitle(e.GetName());
             // an archived game or a DLC alone has no installed version: it does not stop the others
             if (const auto rc = title::ResetRequiredVersion(e.app_id, lowered.get()); R_SUCCEEDED(rc)) {
@@ -312,6 +318,36 @@ void ResetRequiredVersions(std::vector<Entry> targets) {
             App::Push<OptionBox>(text, "OK"_i18n);
         }
     });
+}
+
+void ResetRequiredVersionsAfterFirmwareUpdate() {
+#if !DOCS_DEMO
+    // sysMMC and emuMMC share /config/kefir and may run different system software
+    const char* key = App::IsEmummc() ? "last_firmware_emummc" : "last_firmware";
+    const long before = ini_getl("config", key, 0, App::CONFIG_PATH);
+    const long now = hosversionGet();
+    if (before == now) {
+        return;
+    }
+    // remembered before the work, so a crash or a Stop does not run it again at every start
+    ini_putl("config", key, now, App::CONFIG_PATH);
+    if (!FirmwareRaised(before, now) || R_FAILED(nsInitialize())) {
+        return;
+    }
+    ON_SCOPE_EXIT(nsExit());
+
+    std::vector<Entry> targets;
+    title::ForEachApplicationRecord([&](std::span<const NsApplicationRecord> records) {
+        for (const auto& record : records) {
+            targets.emplace_back().app_id = record.application_id;
+        }
+    });
+    log_write("[launch version] system software 0x%lX -> 0x%lX: reset for %zu games\n", before, now, targets.size());
+    if (!targets.empty()) {
+        App::Notify("The system software was updated. Resetting the required version of the games."_i18n);
+        ResetRequiredVersions(std::move(targets));
+    }
+#endif
 }
 
 void RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id) {

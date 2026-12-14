@@ -130,6 +130,9 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 Деякі завдання можуть працювати у фоні, поки ви далі користуєтеся Kefir Hub: черга встановлення, передавання
 через MTP і вебсервер, завантаження оновлення Kefir Hub.
 
+<!-- draft (v0.14.640): the manual save backup is also a background task (**R3**), add it to the list above
+-->
+
 1. Натисніть **R3**. Завдання згорнеться у значок із прогресом у правому верхньому куті.
 2. Натисніть **R3** ще раз або торкніться значка, щоб повернути вікно.
 

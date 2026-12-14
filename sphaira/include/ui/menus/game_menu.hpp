@@ -174,4 +174,7 @@ private:
     option::OptionBool m_title_cache{INI_SECTION, "title_cache", true};
 };
 
+// on Hub start: the system software is newer than at the last run → "Reset required version" for every game.
+void ResetRequiredVersionsAfterFirmwareUpdate();
+
 } // namespace sphaira::ui::menu::game

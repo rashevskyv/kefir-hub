@@ -391,5 +391,7 @@ void StartAutoBackup();
 void OpenWhenAutoBackupEnds(std::function<void()> open);
 // asks a running auto backup to stop after the save it copies now; false when none runs.
 auto StopAutoBackup() -> bool;
+// a manual backup runs (maybe as a corner badge): says so and returns true. Backup, restore and delete wait for it.
+auto BlockedByRunningBackup() -> bool;
 
 } // namespace sphaira::ui::menu::save

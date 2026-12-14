@@ -10,6 +10,7 @@
 #include "ui/menus/trash_menu.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/menus/save_menu.hpp"
+#include "ui/menus/game_menu.hpp"
 #include "ui/about_box.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
@@ -444,6 +445,8 @@ void MainMenu::OnFocusGained() {
         settings::detail::SweepInterruptedFiles();
         trash_page::PurgeOnStart();
         save::StartAutoBackup();
+        // after it: its box counts as a running job, which the auto backup does not start over
+        game::ResetRequiredVersionsAfterFirmwareUpdate();
 #ifdef __SWITCH2__
         sw2dump::StartNupHasher();
 #endif

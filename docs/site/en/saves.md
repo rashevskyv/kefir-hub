@@ -64,6 +64,12 @@ Kefir Hub backs up only saves that changed. It compares each save with its newes
 
 When some selected saves were backed up and some were unchanged, the dialog reads "[[Backups created:]] N" and "[[Already up to date:]] M" on two lines. Two users with the same nickname are told apart everywhere in Saves by the last 4 characters of their user ID, for example "nin10do (B486)" and "nin10do (9BBD)": in the [[ACCOUNTS]] list of [[Backup Options]] / [[Restore Options]] and in the restore confirmation. [[Restore for user]] puts the cursor on the user who made that backup. After a restore the dialog lists the [[Safety copies of the replaced saves:]] and says how to undo: [[File Browser]] → `recovery.zip` → **+** → [[Restore save data]]. Backups of two users of one game made within the same second no longer fail the whole batch; the second file gets the next second in its name.
 
+<!-- draft (v0.14.640): a manual backup can be minimized
+- press **R3** in the backup progress window: it shrinks to a badge in the top right corner and you keep using Kefir Hub; **R3** again opens it; the upload of [[Auto-sync after backup]] stays in the badge too
+- until the backup ends, another backup, restore and delete of saves answer [[A save backup is still running. Wait until it ends.]]
+- when another background task already runs, the window cannot be minimized
+-->
+
 ## Where backups are stored
 Default folder: `/dumps` on the microSD card.
 

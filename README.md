@@ -66,7 +66,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 - Ownfoil client, FTP server, NX-Link, Remote Input from phone or PC, Wi-Fi connection manager.
 
 **Saves and accounts** — [Save Management](docs/wiki/Save-Management.md), [User Profiles](docs/wiki/User-Profiles-and-Account-Link.md), [Console Transfer](docs/wiki/Console-Transfer.md)
-- Save Hub: installed, deleted and backup tabs; Kefir Hub, DBI, JKSV and Checkpoint backups, ZIP or folder.
+- Save Hub: installed, deleted and backup tabs; Kefir Hub, DBI, JKSV and Checkpoint backups, ZIP or folder. A running backup can be minimised (R3).
 - Restore for uninstalled games, Restore All, Game Tools save-slot manager, raw NAND save drives, WebDAV sync.
 - User profiles: creation, avatars, offline Nintendo Account linking from RomFS donors, Official vs Fake status.
 - Console Transfer: profiles, play hours and save packs over Wi-Fi, with automated TegraExplorer dump/restore.
