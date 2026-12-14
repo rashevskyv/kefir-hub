@@ -312,6 +312,9 @@ Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path
             R_THROW(Failure(a, src, Result_ArchiveDamaged));
         }
 
+        // skipped entries write nothing, and a listing skips all of them: move the bar here too.
+        pbox->UpdateInstallTransfer(src.Done(), src.total);
+
         const char* name = archive_entry_pathname_utf8(entry);
         if (!name) {
             name = archive_entry_pathname(entry);

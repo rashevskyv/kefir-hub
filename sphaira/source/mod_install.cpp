@@ -552,7 +552,7 @@ void StartInstall(const fs::FsPath& source, bool is_archive, const std::string& 
         return Scan(pbox, *job);
     }, [job](Result rc) {
         if (R_FAILED(rc)) {
-            App::PushErrorBox(rc, "Failed"_i18n);
+            App::PushErrorBox(rc, "Install failed!"_i18n);
             return;
         }
         ChooseVariant(job);

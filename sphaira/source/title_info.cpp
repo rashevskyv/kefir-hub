@@ -580,6 +580,10 @@ Result ForEachApplicationRecord(const std::function<void(std::span<const NsAppli
     std::vector<NsApplicationRecord> records(ENTRY_CHUNK_COUNT);
     s32 offset{};
 
+    // only some menus hold an ns session open: without one the list fails with "invalid handle".
+    R_TRY(nsInitialize());
+    ON_SCOPE_EXIT(nsExit());
+
     while (true) {
         s32 count{};
         if (const auto rc = nsListApplicationRecord(records.data(), records.size(), offset, &count); R_FAILED(rc)) {
