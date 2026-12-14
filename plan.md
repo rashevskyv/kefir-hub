@@ -916,6 +916,9 @@ The number is not always the version without periods, so compare against the gam
 - [ ] MV4 Rebuild a mod for the installed version. **Owner decides first:** (a) own TOTK merger in C++ (TkSharp port:
       vanilla checksums, RSDB, GameDataList, RSTB, BYML, SARC, zstd dictionaries) — large; (b) hand off to TKMM-NX
       (TKMM-Team's Linux that runs TKMM on the Switch); (c) rebuild on a PC, the Hub only warns.
+      Facts (2026-12-14): TKMM and TkSharp are MIT, C#/.NET. TKMM-NX v2.2.4 is a 322 MB zip (`tkmm/` + `bootloader/`
+      on the card, started from hekate "More Configs"). A re-merge of a *ready merged export* is not enough: TKMM
+      renames the pack's old shader archive (`material.Product.110...bfsha`) to the new name, and the game crashes.
 - [ ] MV5 **[USER]** console check.
 
 ---
