@@ -332,9 +332,7 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
                         const auto* raw_full = reinterpret_cast<const u8*>(control.get());
                         decoded = TryParseNacpV2(raw_full, actual_size, result->lang.name, result->lang.author);
                     }
-                    // the cache picks its own entry from the raw NACP, which in v2 is junk: give it the decoded name.
                     if (decoded) {
-                        for (auto& entry : control->nacp.lang_data.lang) entry = result->lang;
 #ifdef __SWITCH2__
                         control->nacp.titles_data_format = 0; // plain entries now: else the cache reads them as deflate
 #endif
@@ -355,6 +353,9 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
 
             // add new entry to cache, if valid.
             if (valid && !demo_title) {
+                // the cache picks its own language from the NACP (in v2 the raw one is junk): give it the entry
+                // shown now, else the next start shows another name and save backups go to another folder.
+                for (auto& entry : control->nacp.lang_data.lang) entry = result->lang;
                 if (!nxtcAddEntry(app_id, &control->nacp, result->icon.size(), result->icon.data(), true)) {
                     log_write("[NXTC] %016lX not cached, icon %zu\n", app_id, result->icon.size());
                 }

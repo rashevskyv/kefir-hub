@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.639 — required versions reset after a system update; manual save backup can be minimized
+On start, newer system software than last time (`[config] last_firmware[_emummc]`) runs Reset required version for every game. Manual backup and its auto-sync run as the R3 corner badge; meanwhile another backup, restore and delete say "still running".
+host tests: quick pass · nro: pending · switch: pending (lower `last_firmware` in config.ini → start: progress box, `[launch version]` lines, no non-zero `import`; back up → R3 → leave Saves → done toast; Restore during it is refused).
+
 ## v0.14.638 — save backups: find a game's copy when its folder has another name
 A game's name, and so its backup folder, can change between runs. A copy of another user in the current folder stopped the search, so Backup wrote a duplicate and Restore did not list the older copy (Mario + Rabbids).
 host tests: quick pass · nro: not built (LTO link error while other sessions edited the tree; the file passes a syntax check) · switch: pending (back up Mario + Rabbids again → "already up to date").
