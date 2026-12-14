@@ -368,6 +368,9 @@ private:
     bool m_dirty{};
     mutable std::vector<Entry> m_backup_cache{}; // last ReadBackupEntries() result, see ScanHomebrew()
     mutable bool m_backup_cache_valid{};
+    // a manual backup that ended in the badge wrote files the cache does not have
+    void DropStaleBackupCache() const;
+    mutable u32 m_backups_seen{};
     bool m_backup_scan_pending{}; // the current view needs the library; Update() starts the scan
     struct BackupScanJob; // thread + progress, see save_menu_scan.cpp
     std::unique_ptr<BackupScanJob> m_backup_scan{};

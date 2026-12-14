@@ -187,6 +187,7 @@ auto Menu::CollectBackupEntriesForRestore(
     const std::vector<Entry>* pool_ptr = nullptr;
 
     if (is_default_sd) {
+        DropStaleBackupCache();
         if (!m_backup_cache_valid) {
             ReadBackupEntries(m_backup_cache);
             m_backup_cache_valid = true;
@@ -294,6 +295,7 @@ auto Menu::GetAvailableBackupSources(
     const std::vector<Entry>* pool_ptr = nullptr;
 
     if (is_default_sd) {
+        DropStaleBackupCache();
         if (!m_backup_cache_valid) {
             ReadBackupEntries(m_backup_cache);
             m_backup_cache_valid = true;

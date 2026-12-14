@@ -62,6 +62,7 @@ void Menu::ScanHomebrew(bool keep_backup_cache) {
     if (!keep_backup_cache) {
         m_backup_cache_valid = false;
     }
+    DropStaleBackupCache();
     m_backup_scan_pending = false; // set again below if this view needs the library
 
     FreeEntries();

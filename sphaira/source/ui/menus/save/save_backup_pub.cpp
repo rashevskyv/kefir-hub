@@ -34,6 +34,7 @@ namespace {
 
 // UI thread only: set at the start of a manual backup, cleared by its done callback.
 bool g_backup_running{};
+u32 g_backups_done{};
 
 // a save job as the app's transfer box: R3 puts it into the corner badge and back, the menus stay usable.
 // with another transfer running it is a plain modal box. the job and `done` must not use the menu
@@ -58,6 +59,10 @@ auto BlockedByRunningBackup() -> bool {
         App::Notify("A save backup is still running. Wait until it ends."_i18n);
     }
     return g_backup_running;
+}
+
+void Menu::DropStaleBackupCache() const {
+    if (std::exchange(m_backups_seen, g_backups_done) != g_backups_done) m_backup_cache_valid = false;
 }
 
 void Menu::BackupSaves(std::vector<std::reference_wrapper<Entry>>& entries) {
@@ -121,6 +126,7 @@ void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& loc
         R_SUCCEED();
     }, [helper, entries, location, created_paths, up_to_date](Result rc, bool minimized){
         g_backup_running = false;
+        g_backups_done++;
         App::PushErrorBox(rc, "Backup failed!"_i18n);
 
         if (R_SUCCEEDED(rc)) {
