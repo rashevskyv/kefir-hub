@@ -8,7 +8,7 @@
 namespace sphaira::swkbd {
 namespace {
 
-Result ShowInternal(bool numpad, std::string& out, const char* guide, const char* initial, s64 len_min, s64 len_max) {
+Result ShowInternal(bool numpad, std::string& out, const char* guide, const char* initial, s64 len_min, s64 len_max, bool password = false) {
     // scripted input: a "text <string>" line answers the keyboard (tools/dev/hub-input.ps1).
     if (sphaira::demo::TakeText(out)) {
         R_SUCCEED();
@@ -22,6 +22,10 @@ Result ShowInternal(bool numpad, std::string& out, const char* guide, const char
 
     if (numpad) {
         swkbdConfigSetType(&c, SwkbdType_NumPad);
+    }
+
+    if (password) {
+        swkbdConfigSetPasswordFlag(&c, true);
     }
 
     if (guide) {
@@ -57,6 +61,10 @@ Result ShowInternal(bool numpad, std::string& out, const char* guide, const char
 
 Result ShowText(std::string& out, const char* guide, const char* initial, s64 len_min, s64 len_max) {
     return ShowInternal(false, out, guide, initial, len_min, len_max);
+}
+
+Result ShowPassword(std::string& out, const char* guide, s64 len_min, s64 len_max) {
+    return ShowInternal(false, out, guide, nullptr, len_min, len_max, true);
 }
 
 Result ShowNumPad(s64& out, const char* guide, const char* initial, s64 len_min, s64 len_max) {

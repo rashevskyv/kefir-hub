@@ -9,6 +9,7 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "openpak_accounts.hpp"
+#include "openpak_account.hpp"
 #include "openpak_apply.hpp"
 #include "option.hpp"
 #include "ui/menus/users_menu.hpp"
@@ -245,7 +246,7 @@ Result LinkExistingProfile(AccountUid uid) {
 }
 
 
-void ConsoleLink(const AccountUid& uid) {
+void ConsoleLink(const AccountUid& uid, const std::string& name) {
     const auto rc = LinkExistingProfile(uid);
     App::ResetTouchAfterApplet();
     log_write("[openpak] link screen: 0x%X, linked %d\n", rc, IsLinked(uid));
@@ -258,6 +259,7 @@ void ConsoleLink(const AccountUid& uid) {
     // remembered so that the account list can mark the profile as OpenPak
     if (IsLinked(uid)) {
         g_signed_in.Set(op::FormatRecord(op::Remember(op::ParseRecord(g_signed_in.Get()), account_link::UidHex(uid))));
+        op::AccountRememberProfile(account_link::UidHex(uid), name);
     }
 }
 
@@ -307,7 +309,7 @@ void LinkProfile(const account_link::User& u, const std::function<void()>& done)
         known ? "Sign in with the same OpenPak account as before. If the console refuses it, create a new account with a different e-mail."_i18n
               : "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account."_i18n,
         "Create account"_i18n, known ? "Link to OpenPak"_i18n : "I have an account"_i18n, 1,
-        [uid = u.uid, done](auto op) {
+        [uid = u.uid, name = u.nickname, done](auto op) {
             if (!op) {
                 return;
             }
@@ -315,7 +317,7 @@ void LinkProfile(const account_link::User& u, const std::function<void()>& done)
                 CreateAccount();
                 return;
             }
-            ConsoleLink(uid);
+            ConsoleLink(uid, name);
             done();
         });
 }

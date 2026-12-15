@@ -163,7 +163,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
 
     if (has_post) {
         CURL_EASY_SETOPT_LOG(curl, CURLOPT_POSTFIELDS, e.GetFields().c_str());
-        log_write("setting post field: %s\n", e.GetFields().c_str());
+        log_write("setting post field: %zu bytes\n", e.GetFields().size()); // the size only: a body can hold a password
     }
 
     struct curl_slist* list = NULL;

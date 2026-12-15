@@ -6,6 +6,8 @@
 namespace sphaira::swkbd {
 
 Result ShowText(std::string& out, const char* guide = nullptr, const char* initial = nullptr, s64 len_min = -1, s64 len_max = FS_MAX_PATH);
+// typed characters are hidden
+Result ShowPassword(std::string& out, const char* guide = nullptr, s64 len_min = -1, s64 len_max = 128);
 Result ShowNumPad(s64& out, const char* guide = nullptr, const char* initial = nullptr, s64 len_min = -1, s64 len_max = FS_MAX_PATH);
 
 } // namespace sphaira::swkbd

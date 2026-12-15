@@ -8,6 +8,7 @@
 
 #include "app.hpp"
 #include "i18n.hpp"
+#include "openpak_account.hpp"
 #include "openpak_apply.hpp"
 #include "ui/openpak_link_box.hpp"
 #include "ui/option_box.hpp"
@@ -121,6 +122,13 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
         "Sign up for an OpenPak account, or sign a profile in to it."_i18n,
         [](){ return std::string{}; },
         [](){ openpak_link::PushGuide(); },
+    });
+
+    items.emplace_back(SettingsItem{
+        "Account details"_i18n,
+        "Shows the OpenPak account you signed in with, and the profiles linked while it was signed in."_i18n,
+        [](){ return op::AccountSignedIn() ? op::AccountInfoSaved().handle : "Not signed in"_i18n; },
+        [](){ openpak_link::ShowAccountDetails(); },
     });
 
     items.emplace_back(SettingsItem{
