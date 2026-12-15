@@ -12,6 +12,8 @@
 #include <string>
 #include <vector>
 
+namespace sphaira::ui { struct ProgressBox; }
+
 namespace sphaira::mods {
 
 // exefs_patches/<title id> <mod name>/ holds the IPS files of a mod.
@@ -39,7 +41,11 @@ auto CountCheatFiles(u64 app_id) -> size_t;
 // added to `turned_off` ("" is the unnamed mod).
 Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<std::string>* turned_off = nullptr);
 Result Rename(u64 app_id, const std::string& name, const std::string& new_name);
-Result Delete(u64 app_id, const std::string& name);
+// with a progress box the files go one by one with a bar: one recursive delete holds the card for the
+// whole tree, and the console answers nothing meanwhile (2026-12-15).
+Result Delete(u64 app_id, const std::string& name, ui::ProgressBox* pbox = nullptr);
+// the folders (or files) at `paths`, as above.
+Result RemoveTrees(ui::ProgressBox* pbox, fs::Fs& fs, const std::vector<fs::FsPath>& paths);
 // every patch folder of the game, for "Delete mods".
 Result DeletePatchFolders(u64 app_id);
 

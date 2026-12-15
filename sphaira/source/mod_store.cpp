@@ -7,6 +7,8 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "title_info.hpp"
+#include "ui/menus/filebrowser_delete_tree.hpp"
+#include "ui/progress_box.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -437,7 +439,36 @@ Result Rename(u64 app_id, const std::string& name, const std::string& new_name) 
     R_SUCCEED();
 }
 
-Result Delete(u64 app_id, const std::string& name) {
+Result RemoveTrees(ui::ProgressBox* pbox, fs::Fs& fs, const std::vector<fs::FsPath>& paths) {
+    if (!pbox) {
+        for (const auto& path : paths) {
+            R_TRY(fs.DirExists(path) ? fs.DeleteDirectoryRecursively(path) : fs.DeleteFile(path));
+        }
+        R_SUCCEED();
+    }
+    namespace tree = ui::menu::filebrowser::delete_tree;
+    s64 total{}, done{};
+    for (const auto& path : paths) {
+        total++;
+        if (fs.DirExists(path)) {
+            R_TRY(tree::Count(pbox, &fs, path, total));
+        }
+    }
+    pbox->NewTransfer("Deleting..."_i18n);
+    pbox->UpdateTransfer(0, total);
+    for (const auto& path : paths) {
+        if (fs.DirExists(path)) {
+            R_TRY(tree::Delete(pbox, &fs, path, done, total));
+        } else {
+            R_TRY(pbox->ShouldExitResult());
+            R_TRY(fs.DeleteFile(path));
+            pbox->UpdateTransfer(++done, total);
+        }
+    }
+    R_SUCCEED();
+}
+
+Result Delete(u64 app_id, const std::string& name, ui::ProgressBox* pbox) {
     fs::FsNativeSd fs;
     const auto card = Scan(fs, app_id);
     R_UNLESS(!Locked(fs, card), FsError_TargetLocked);
@@ -457,10 +488,7 @@ Result Delete(u64 app_id, const std::string& name) {
             paths.push_back(p.path);
         }
     }
-    for (const auto& path : paths) {
-        R_TRY(fs.DirExists(path) ? fs.DeleteDirectoryRecursively(path) : fs.DeleteFile(path));
-    }
-    R_SUCCEED();
+    return RemoveTrees(pbox, fs, paths);
 }
 
 Result DeletePatchFolders(u64 app_id) {

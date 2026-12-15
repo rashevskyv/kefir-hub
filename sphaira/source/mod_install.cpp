@@ -17,7 +17,6 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
-#include "ui/menus/filebrowser_delete_tree.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
@@ -204,23 +203,18 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
             titles.insert(w.tid);
         }
     }
-    // entry by entry: one recursive delete holds the card for the whole tree and hung the console on
-    // the 17k files an aborted unpack left (2026-12-15); here the card is free between calls and cancel works.
-    const auto remove = [&](const fs::FsPath& path) -> Result {
-        namespace tree = ui::menu::filebrowser::delete_tree;
-        if (!fs.DirExists(path)) {
-            R_SUCCEED();
-        }
-        s64 total{1}, done{};
-        R_TRY(tree::Count(pbox, &fs, path, total));
-        return tree::Delete(pbox, &fs, path, done, total);
-    };
+    // file by file with a bar (see mods::Delete): the 17k files an aborted unpack left hung the console (2026-12-15).
     const auto clean = [&]() -> Result {
-        pbox->NewTransfer("Deleting..."_i18n);
+        std::vector<fs::FsPath> stale;
         for (const auto tid : titles) {
-            R_TRY(remove(fs::FsPath{contents(tid, STAGING).c_str()}));
+            if (const fs::FsPath path{contents(tid, STAGING).c_str()}; fs.DirExists(path)) {
+                stale.push_back(path);
+            }
         }
-        return remove(fs::FsPath{patch_staging.c_str()});
+        if (const fs::FsPath path{patch_staging.c_str()}; fs.DirExists(path)) {
+            stale.push_back(path);
+        }
+        return RemoveTrees(pbox, fs, stale);
     };
     for (const auto tid : titles) {
         R_UNLESS(!IsLocked(tid), FsError_TargetLocked); // before anything is touched there
@@ -293,7 +287,7 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
             clean();
             return rc;
         }
-        R_TRY(Delete(job.game, job.name)); // the new copy stays in the staging folder
+        R_TRY(Delete(job.game, job.name, pbox)); // the new copy stays in the staging folder
     }
     for (const auto tid : written) {
         R_TRY(fs.RenameDirectory(contents(tid, STAGING), contents(tid, FolderName(job.name, false))));

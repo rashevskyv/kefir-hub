@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.654 — deleting a mod shows a bar and goes file by file (one recursive delete froze every button on the console)
+mods::Delete and the staging clean-up share mods::RemoveTrees; "Delete all mods" of a game is not changed yet.
+host tests: quick pass · nro: built (Switch 1) · switch: pending
+
 ## v0.14.653 — mod unpacking with two writer lanes (experiment; LANES = 1 in archive_extract_native.cpp gives v0.14.651)
 Files go to a lane by their folder. v0.14.651 took 614 s for the TOTK zip (one writer: create 246 s, write 213 s, open 60 s, close 56 s).
 host tests: quick pass · nro: built (Switch 1) · switch: pending (compare wall_ms in the "[ARCHIVE] native:" line with 614 s)

@@ -399,9 +399,9 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
                 return;
             }
             const auto app_id = CurrentEntry().app_id;
-            App::Push<ProgressBox>(0, "Deleting"_i18n, list, [app_id, names, of_loaders](auto) -> Result {
+            App::Push<ProgressBox>(0, "Deleting"_i18n, list, [app_id, names, of_loaders](auto pbox) -> Result {
                 for (const auto& name : names) {
-                    R_TRY(mods::Delete(app_id, name));
+                    R_TRY(mods::Delete(app_id, name, pbox));
                 }
 #ifdef __SWITCH2__
                 for (const auto& mod : of_loaders) {
