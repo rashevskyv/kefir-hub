@@ -8,7 +8,7 @@ host tests: quick pass · nro: built (Switch 1) · switch: pending (compare wall
 
 ## v0.14.652 — "Link to OpenPak": a floating registration request + the Add-user screen
 Mode 7 is a "sign in to a temporary other account" dialog. Link now creates a floating registration request (acc:su 210), shows mode 8 with its session id, then registers the Nintendo Account for the profile (cmd 103). Every step logs "[acclink]".
-host tests: not run · nro: not built · switch: pending (a guess chain: work size 1 MiB, cmd 103 on an existing profile; read the "[acclink]" lines if it fails).
+host tests: quick pass · nro: built (Switch 1) · switch: verified by the owner (Link opens the OpenPak sign-in page; 1 MiB work memory and cmd 103 on an existing profile work).
 
 ## v0.14.650 — "Link to OpenPak": back to the existing-profile screen (mode 7)
 Mode 8 is the Add-user step: it takes a registration request id, not a profile id, and failed with 2124-0281.
