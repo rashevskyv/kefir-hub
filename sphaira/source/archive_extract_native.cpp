@@ -32,7 +32,8 @@ Result Start(Thread& thread, ThreadFunc fn, void* arg, int core) {
 
 Result NativeExtract::Run(const std::function<Result()>& read) {
     const auto start = armGetSystemTick();
-    Thread creator{}, writer{};
+    log_write("[ARCHIVE] native: start\n");
+    Thread writer{};
     auto rc = Check();
     if (R_SUCCEEDED(rc)) {
         rc = Start(writer, [](void* arg) {
@@ -47,21 +48,13 @@ Result NativeExtract::Run(const std::function<Result()>& read) {
     }
     const bool writer_started = R_SUCCEEDED(rc);
     if (writer_started) {
-        rc = Start(creator, [](void* arg) {
-            auto& self = *static_cast<NativeExtract*>(arg);
-            self.m_state.Fail(self.CreateFiles());
-            self.m_ready.Finish();
-        }, this, 1);
-    }
-    const bool creator_started = R_SUCCEEDED(rc);
-    if (creator_started) {
         rc = read();
         if (R_SUCCEEDED(rc)) {
             rc = Check();
         }
     }
     m_state.Fail(rc);
-    m_pending.Finish();
+    m_ready.Finish();
     m_data.Finish();
 
     if (writer_started) {
@@ -72,10 +65,6 @@ Result NativeExtract::Run(const std::function<Result()>& read) {
         Check();
         m_state.Fail(threadWaitForExit(&writer));
         threadClose(&writer);
-    }
-    if (creator_started) {
-        m_state.Fail(threadWaitForExit(&creator));
-        threadClose(&creator);
     }
 
     log_write("[ARCHIVE] native: files=%llu MiB=%.2f wall_ms=%.2f OnRead_ms=%.2f mkdir_ms=%.2f "
@@ -100,7 +89,7 @@ Result NativeExtract::Fail(Result rc) {
 Result NativeExtract::BeginFile(const fs::FsPath& path, s64 size) {
     R_TRY(Check());
     m_file_size = size;
-    m_pending.Push(FileJob{path, size}, 0, [&] { Check(); });
+    m_ready.Push(FileJob{path, size}, 0, [&] { Check(); });
     return m_state.Error();
 }
 
@@ -139,65 +128,43 @@ Result NativeExtract::EndFile() {
     return SendChunk(true);
 }
 
-Result NativeExtract::CreateFiles() {
+Result NativeExtract::Create(const FileJob& job) {
     auto* fs = &m_fs.m_fs;
-    std::set<std::string, std::less<>> parents;
-    u64 created{};
-    FileJob job;
-    while (m_pending.Pop(job)) {
-        R_TRY(m_state.Error());
-        const std::string_view path{job.path.s};
-        R_UNLESS(m_fs.IgnoresReadOnly() || !fs::is_read_only_root(path), Result_FsReadOnly);
-        const auto last_slash = path.find_last_of('/');
-        if (last_slash != path.npos && last_slash && !parents.contains(path.substr(0, last_slash))) {
-            for (auto i = path.find('/', 1); i <= last_slash; i = path.find('/', i + 1)) {
-                const auto parent = path.substr(0, i);
-                if (parent.ends_with(':') || parents.contains(parent)) {
-                    continue;
-                }
-                R_TRY(m_state.Error());
-                const auto rc = Timed(m_mkdir_ticks, [&] { return fsFsCreateDirectory(fs, fs::FsPath{parent}); });
-                if (rc != FsError_PathAlreadyExists) {
-                    R_TRY(rc);
-                }
-                parents.emplace(parent);
+    const std::string_view path{job.path.s};
+    R_UNLESS(m_fs.IgnoresReadOnly() || !fs::is_read_only_root(path), Result_FsReadOnly);
+    const auto last_slash = path.find_last_of('/');
+    if (last_slash != path.npos && last_slash && !m_parents.contains(path.substr(0, last_slash))) {
+        for (auto i = path.find('/', 1); i <= last_slash; i = path.find('/', i + 1)) {
+            const auto parent = path.substr(0, i);
+            if (parent.ends_with(':') || m_parents.contains(parent)) {
+                continue;
             }
-        }
-
-        const auto create = [&] {
-            const auto size = std::max<s64>(0, job.size);
-            const auto flags = size >= 4LL * 1024 * 1024 * 1024 ? FsCreateOption_BigFile : 0;
-            return Timed(m_create_ticks, [&] { return fsFsCreateFile(fs, job.path, size, flags); });
-        };
-        R_TRY(m_state.Error());
-        auto rc = create();
-        if (rc == FsError_PathAlreadyExists) {
-            R_UNLESS(m_fs.IgnoresReadOnly() || !fs::is_read_only(path), Result_FsReadOnly);
-            // A previous entry can map to the same FAT path. Let the writer close it first.
-            {
-                std::unique_lock lock{m_state.mutex};
-                if (!m_state.Wait(lock, [&] { return m_files == created; })) {
-                    return m_state.Error();
-                }
+            const auto rc = Timed(m_mkdir_ticks, [&] { return fsFsCreateDirectory(fs, fs::FsPath{parent}); });
+            if (rc != FsError_PathAlreadyExists) {
+                R_TRY(rc);
             }
-            R_TRY(m_state.Error());
-            R_TRY(Timed(m_create_ticks, [&] { return fsFsDeleteFile(fs, job.path); }));
-            R_TRY(m_state.Error());
-            rc = create();
+            m_parents.emplace(parent);
         }
-        R_TRY(rc);
-        if (!m_ready.Push(std::move(job))) {
-            break;
-        }
-        ++created;
     }
-    return m_state.Error();
+
+    // an empty file that grows as it is written, like every other extraction: no space is reserved up front.
+    const auto create = [&] {
+        return Timed(m_create_ticks, [&] { return fsFsCreateFile(fs, job.path, 0, 0); });
+    };
+    auto rc = create();
+    if (rc == FsError_PathAlreadyExists) {
+        R_UNLESS(m_fs.IgnoresReadOnly() || !fs::is_read_only(path), Result_FsReadOnly);
+        R_TRY(Timed(m_create_ticks, [&] { return fsFsDeleteFile(fs, job.path); }));
+        rc = create();
+    }
+    return rc;
 }
 
 Result NativeExtract::WriteFile(const FileJob& job) {
     FsFile file{};
-    const u32 mode = FsOpenMode_Write | (job.size < 0 ? FsOpenMode_Append : 0);
+    const u32 mode = FsOpenMode_Write | FsOpenMode_Append;
     R_TRY(m_state.Error());
+    R_TRY(Create(job));
     R_TRY(Timed(m_open_ticks, [&] { return fsFsOpenFile(&m_fs.m_fs, job.path, mode, &file); }));
     ON_SCOPE_EXIT(Timed(m_close_ticks, [&] { fsFileClose(&file); }));
 
@@ -236,6 +203,9 @@ Result NativeExtract::WriteFiles() {
         m_state.changed.notify_all();
         if (m_files % COMMIT_INTERVAL == 0) {
             R_TRY(commit());
+        }
+        if (m_files % 1000 == 0) {
+            log_write("[ARCHIVE] native: %llu files written\n", static_cast<unsigned long long>(m_files));
         }
     }
     return commit();

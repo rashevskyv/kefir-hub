@@ -98,9 +98,15 @@ Result Scan(ui::ProgressBox* pbox, Job& job) {
 // `places`: source entry -> where it goes
 Result CopyFiles(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const Job& job, const std::map<std::string, std::string>& places) {
     if (job.archive) {
-        return archive::ExtractMapped(pbox, &fs, job.source, [&places](std::string_view entry) -> std::optional<std::string> {
+        // the speed plot of the install view, and the file that is being unpacked under the title
+        pbox->SetShowGraph(true).NewTransfer("");
+        return archive::ExtractMapped(pbox, &fs, job.source, [&places, pbox](std::string_view entry) -> std::optional<std::string> {
             const auto it = places.find(std::string{entry});
-            return it == places.end() ? std::nullopt : std::optional{it->second};
+            if (it == places.end()) {
+                return std::nullopt;
+            }
+            pbox->SetTransfer(text::Basename(it->second));
+            return it->second;
         }, true);
     }
     const auto parent = text::Parent(job.source.s);

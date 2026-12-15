@@ -3,6 +3,9 @@
 #include "archive_extract.hpp"
 #include "archive_extract_queue.hpp"
 
+#include <set>
+#include <string>
+
 namespace sphaira::archive {
 
 class NativeExtract {
@@ -31,15 +34,15 @@ private:
     };
 
     Result SendChunk(bool last);
-    Result CreateFiles();
+    Result Create(const FileJob& job);
     Result WriteFiles();
     Result WriteFile(const FileJob& job);
 
     fs::FsNative& m_fs;
     ui::InstallProgress& m_progress;
     ExtractQueueState m_state;
-    ExtractQueue<FileJob> m_pending{m_state, 128};
     ExtractQueue<FileJob> m_ready{m_state, 128};
+    std::set<std::string, std::less<>> m_parents;
     ExtractQueue<Chunk> m_data{m_state, 256, 4 * 1024 * 1024};
     Chunk m_chunk;
     s64 m_file_size{-1};

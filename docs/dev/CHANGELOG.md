@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.649 — mod unpacking: the files are created by the writer thread, grow as they are written (v0.14.648 froze the console); speed plot and the file name on the install box
+host tests: quick pass · nro: built (Switch 1) · switch: pending (install the TOTK zip again; the log has "[ARCHIVE] native:" lines)
+
 ## v0.14.648 — mods install from an archive on three threads
 One thread reads and unpacks, one creates folders and files at their final size, one writes; the card is committed every 256 files instead of twice per file. Other extractions are unchanged.
 host tests: quick pass · nro: built (Switch 1) · switch: pending (install the TOTK zip: 0.14.645 took 18 min; compare, and send the "[ARCHIVE] native:" log line; then start the game).
