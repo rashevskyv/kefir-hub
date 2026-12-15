@@ -301,9 +301,12 @@ void LinkProfile(const account_link::User& u, const std::function<void()>& done)
         App::Push<OptionBox>(MarkText(m) + ".", "OK"_i18n);
         return;
     }
+    // an account was already linked through the Hub: no "have an account?" question, and the one-profile limit is unknown
+    const auto known = !op::ParseRecord(g_signed_in.Get()).empty();
     App::Push<OptionBox>(
-        "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account."_i18n,
-        "Create account"_i18n, "I have an account"_i18n, 1,
+        known ? "Sign in with the same OpenPak account as before. If the console refuses it, create a new account with a different e-mail."_i18n
+              : "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account."_i18n,
+        "Create account"_i18n, known ? "Link to OpenPak"_i18n : "I have an account"_i18n, 1,
         [uid = u.uid, done](auto op) {
             if (!op) {
                 return;
