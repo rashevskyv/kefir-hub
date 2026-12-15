@@ -110,14 +110,14 @@ auto IsLinked(const AccountUid& uid) -> bool {
     return false;
 }
 
-// The console's "You can now link a Nintendo Account" screen of this profile (the one a new profile gets); OpenPak
-// answers its sign-in page. libnx has no call for it: the mode takes the profile id in the first slot.
-// The plain IntroduceExternalNetworkServiceAccount mode shows another screen (checked on a console).
-// ponytail: only the mode's name is documented; if the console shows something else, the next step is acc:su's
+// The console's link screen for an existing profile (mode 7, the profile id at offset 8). Mode 8 (ForRegistration) is
+// the Add-user step: it takes the id of a floating registration request there, not a profile id, and ends in error
+// 2124-0281 (checked on a console; the decompiled SDK in github.com/vexcited/fefw shows the union).
+// ponytail: mode 7 was not followed to the sign-in page on a console yet; the fallback is acc:su
 // CreateProcedureToLinkWithNintendoAccount with the web applet.
 void ConsoleLink(const AccountUid& uid) {
     PselUiSettings ui{};
-    auto rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccountForRegistration);
+    auto rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccount);
     if (R_SUCCEEDED(rc)) {
         ui.settings.invalid_uid_list[0] = uid;
         AccountUid out{};
