@@ -250,6 +250,7 @@ An empty folder does nothing; copy the mod's files into it.
 - files that were already in the mods folder show as [[Unnamed mod]]
 - FIX = a switch was interrupted; **A** → [[Finish enabling]] or [[Finish disabling]]
 - install: in Files select an archive or a folder, **+** → [[Install as mod]]; or open the archive and press **A** on the [[Install as mod]] row at the top; pick the game if asked; type a name or keep the offered one; the new mod is turned on
+- (v0.14.657) while a mod is deleted the box names the file being removed and shows the files done, the total and the files per second; a long game name in the details header scrolls.
 - (v0.14.656) installing and deleting a mod can be minimised with R3 and show the speed plot; the "Mod installed" window shows the time spent, average and max speed; archives sent from the PC and unpacked on the console (inbox, SD bundles, Files › Extract) use the faster writer.
 - (v0.14.654) deleting a mod, and cleaning what an aborted install left, shows a bar and the file count; it deletes file by file, so **B** cancels it and the console answers while it works
 - (v0.14.647) the game choice of [[Install as mod]] lists the installed games only (an archived game is not installed); the last row [[Not installed games]] opens the others; **B** there goes back to the installed games; **B** on the first list asks [[Stop installing the mod?]]

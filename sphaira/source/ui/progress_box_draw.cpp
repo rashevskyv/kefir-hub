@@ -328,8 +328,14 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         }
         info.elapsed_ns = static_cast<u64>(transfer_seconds * 1e9);
         // the saver plots 96 samples of a read and a write line; a box has only the one speed.
-        info.has_graph = true;
+        info.has_graph = !hide_speed;
         info.has_read = false;
+        if (hide_speed) { // the counts are not bytes: a plot and a MiB/s would sit at zero
+            char buf[96];
+            std::snprintf(buf, sizeof(buf), "%lld / %lld %s · %.0f %s/s", static_cast<long long>(offset), static_cast<long long>(size),
+                "files"_i18n.c_str(), average_speed, "files"_i18n.c_str());
+            info.stats_text = buf;
+        }
         const size_t n = std::min<size_t>(graph_count, info.write_history.size());
         for (size_t i = 0; i < n; i++) {
             info.write_history[i] = graph[(graph_index + graph.size() - n + i) % graph.size()];

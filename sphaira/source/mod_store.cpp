@@ -454,7 +454,7 @@ Result RemoveTrees(ui::ProgressBox* pbox, fs::Fs& fs, const std::vector<fs::FsPa
             R_TRY(tree::Count(pbox, &fs, path, total));
         }
     }
-    pbox->NewTransfer("Deleting..."_i18n);
+    pbox->NewTransfer("Deleting..."_i18n).SetHideSpeed(true); // the bar counts files, not bytes
     pbox->UpdateTransfer(0, total);
     for (const auto& path : paths) {
         if (fs.DirExists(path)) {

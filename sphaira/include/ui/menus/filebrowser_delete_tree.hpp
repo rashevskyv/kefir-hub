@@ -1,6 +1,7 @@
 #pragma once
 
 #include "fs.hpp"
+#include "i18n.hpp"
 #include "ui/progress_box.hpp"
 #include <vector>
 
@@ -36,6 +37,18 @@ inline Result Count(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& 
     R_SUCCEED();
 }
 
+// the file name and the rate under the bar, and a short pause so the UI and the other card users get a turn
+// (18k deletes in a row left the console deaf to the buttons, 2026-12-15).
+inline void Progress(ProgressBox* pbox, const char* name, s64 done, s64 total) {
+    if (done % 16 == 0) {
+        const auto seconds = pbox->GetStats().seconds;
+        pbox->SetTransfer(name);
+        pbox->SetAltLine(std::to_string(done) + " / " + std::to_string(total) + " · " +
+            std::to_string(seconds > 0 ? static_cast<s64>(done / seconds) : 0) + " " + "files"_i18n + "/s");
+    }
+    svcSleepThread(1'000'000);
+}
+
 // deletes `path` and everything under it; `done` counts every file and folder removed, `path` included.
 inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total) {
     std::vector<FsDirectoryEntry> entries;
@@ -48,6 +61,7 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
         } else {
             R_TRY(fs->DeleteFile(child));
             pbox->UpdateTransfer(++done, total);
+            Progress(pbox, e.name, done, total);
         }
     }
     R_TRY(fs->DeleteDirectory(path));

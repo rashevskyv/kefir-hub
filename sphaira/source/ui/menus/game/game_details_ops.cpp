@@ -99,6 +99,7 @@ void DbiDetailsMenu::LoadGame() {
         m_language_idx.clear();
         m_forced_language = forced_language::Get(entry.app_id);
         m_language_scroll.Reset();
+        m_title_scroll.Reset();
         for (auto& scroll : m_stat_label_scrolls) {
             scroll.Reset();
         }

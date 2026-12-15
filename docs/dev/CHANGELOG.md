@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.657 — deleting shows the file name and the files/s; the game name scrolls in the details header
+Deleting a mod (and every delete_tree user) names the file being removed, shows done / total and files per second, and sleeps 1 ms per file so the buttons answer. The screensaver of a delete shows "done / total files · files/s" instead of a speed plot stuck at zero. A game name wider than the left column scrolls instead of running over "Play time". host tests: not run; nro: built after this entry; switch: pending.
+
 ## v0.14.656 — mod install and delete can be minimised; install summary; fast unpack for archives from the PC
 R3 minimises the install and the delete box (the speed plot stays in the minimised-capable box); the "Mod installed" window shows time spent, average and max speed. One writer lane again (two gave no gain). The pipelined unpack now also serves sd_inbox, SD bundles, kaiHEN and the file browser Extract (repeated destinations wait for the writer). host tests: quick green; nro: built; switch: pending (R3, plot, leaving the menu while deleting, overwrite policies, speed).
 

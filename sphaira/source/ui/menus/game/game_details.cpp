@@ -161,7 +161,8 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         gfx::drawImage(vg, cover, entry.image ? entry.image : App::GetDefaultImage(), 7.f);
         DrawGameBadges(vg, theme, cover, entry);
 
-        gfx::drawTextArgs(vg, 265, 105, 28.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text, "%s", entry.GetName());
+        // the name ends before the right column (x = 810): a longer one scrolls instead of running over "Play time"
+        m_title_scroll.Draw(vg, true, 265.f, 105.f, 525.f, 28.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text, entry.GetName());
         gfx::drawTextArgs(vg, 265, 140, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info, "%s", entry.GetAuthor());
 
         // a stat is a bold label (labels have no bold font, so drawTextBold
