@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.660 — OpenPak: Accounts (several accounts, an account page), link asks for the account, Restart row
+Kefir Settings → OpenPak → Accounts replaces "OpenPak account" and "Account details": accounts are listed, added by sign-in (keyboard) or sign-up page, each has a page (name, e-mail, friend codes, platforms, cloud saves, friends, linked profiles). "Link to OpenPak" needs an account and asks which one. "Restart needed" opens the hold-A dialog; no grey lamp on the release row. The one-account keys of 0.14.659 migrate on first use.
+host tests: quick pass (see the build) · nro: not built · switch: pending (several accounts, details page, link with the chosen account, Restart row).
+
 ## v0.14.659 — OpenPak: "Account details" (sign in from the console)
 Kefir Settings → OpenPak → Account details: sign in with the OpenPak e-mail and password (masked keyboard; openpak.org gets the password, Hub keeps only the token), see the account name, e-mail, friend code and the profiles linked while it was signed in. The curl layer no longer logs POST bodies (size only).
 host tests: quick pass (see the build) · nro: not built · switch: pending (sign-in, wrong password, sign-out, a profile listed after a link).

@@ -36,5 +36,19 @@ int main() {
     const auto back = ParseProfileLinks(text);
     assert(back.size() == 2 && back[1].uid_hex == "AA" && back[1].handle == "h2" && back[0].name == "Dad  x");
     assert(ParseProfileLinks("junk;;|a|b").empty());
+    const std::string me2 = R"({"display_name":"Ann","handle":"ann123","friend_codes":[{"kind":"handle","label":"OpenPak","code":"ann123"},{"kind":"switch","label":"Switch","code":"SW-1}2-3"}],"linked_platforms":[{"namespace":"switch","link_id":"x"},{"namespace":"3ds"}],"email":"a@b.c"})";
+    assert(ParseMe(me2).name == "Ann");
+    const auto codes = ParseFriendCodes(me2);
+    assert(codes.size() == 2 && codes[1].label == "Switch" && codes[1].value == "SW-1}2-3");
+    const auto plats = ParsePlatforms(me2);
+    assert(plats.size() == 2 && plats[0] == "switch" && plats[1] == "3ds");
+    assert(ParsePlatforms("{}").empty() && ParsePlatforms(R"({"linked_platforms":[]})").empty());
+
+    const auto fr = ParseFriends(R"({"friends":[{"display_name":"Bob","online":true,"title_name":"Mario"},{"display_name":"Cy","online":false}]})");
+    assert(fr.size() == 2 && fr[0].online && fr[0].title == "Mario" && !fr[1].online);
+
+    const auto st = ParseStorage(R"({"connected":true,"kind":"dropbox","usage":{"allowance_used":1200,"allowance":25000000}})");
+    assert(st.connected && st.kind == "dropbox" && st.used == 1200 && st.allowance == 25000000);
+    assert(!ParseStorage("{}").connected);
     return 0;
 }

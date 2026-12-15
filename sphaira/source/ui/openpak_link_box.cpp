@@ -3,6 +3,8 @@
 #include "ui/openpak_link_box.hpp"
 
 #include "ui/option_box.hpp"
+#include "ui/popup_list.hpp"
+#include "ui/menus/settings_menu.hpp"
 
 #include "account/account_link.hpp"
 #include "app.hpp"
@@ -246,7 +248,7 @@ Result LinkExistingProfile(AccountUid uid) {
 }
 
 
-void ConsoleLink(const AccountUid& uid, const std::string& name) {
+void ConsoleLink(const AccountUid& uid, const std::string& name, const std::string& handle) {
     const auto rc = LinkExistingProfile(uid);
     App::ResetTouchAfterApplet();
     log_write("[openpak] link screen: 0x%X, linked %d\n", rc, IsLinked(uid));
@@ -259,8 +261,12 @@ void ConsoleLink(const AccountUid& uid, const std::string& name) {
     // remembered so that the account list can mark the profile as OpenPak
     if (IsLinked(uid)) {
         g_signed_in.Set(op::FormatRecord(op::Remember(op::ParseRecord(g_signed_in.Get()), account_link::UidHex(uid))));
-        op::AccountRememberProfile(account_link::UidHex(uid), name);
+        op::AccountRememberProfile(account_link::UidHex(uid), name, handle);
     }
+}
+
+void PushAccounts() {
+    App::Push<menu::settings::OpenPakListMenu>("Accounts"_i18n, [](){ return menu::settings::BuildOpenPakAccountsItems(); });
 }
 
 // The Users page: a profile is made there, and its options carry "Sign in to OpenPak".
@@ -303,36 +309,54 @@ void LinkProfile(const account_link::User& u, const std::function<void()>& done)
         App::Push<OptionBox>(MarkText(m) + ".", "OK"_i18n);
         return;
     }
-    // an account was already linked through the Hub: no "have an account?" question, and the one-profile limit is unknown
-    const auto known = !op::ParseRecord(g_signed_in.Get()).empty();
-    App::Push<OptionBox>(
-        known ? "Sign in with the same OpenPak account as before. If the console refuses it, create a new account with a different e-mail."_i18n
-              : "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account."_i18n,
-        "Create account"_i18n, known ? "Link to OpenPak"_i18n : "I have an account"_i18n, 1,
-        [uid = u.uid, name = u.nickname, done](auto op) {
-            if (!op) {
-                return;
+    const auto accounts = op::Accounts();
+    if (accounts.empty()) {
+        App::Push<OptionBox>(
+            "Add an OpenPak account first: Kefir Settings → OpenPak → Accounts."_i18n,
+            "Close"_i18n, "Accounts"_i18n, 1,
+            [](auto op) {
+                if (op && *op == 1) {
+                    PushAccounts();
+                }
+            });
+        return;
+    }
+    // the system's own screen asks for the account; Hub records the one chosen here for this profile
+    const auto start = [uid = u.uid, name = u.nickname, done](const std::string& handle) {
+        std::string text = "On the next screen the console asks for the e-mail and password. Enter the account %s. Kefir Hub cannot see which account you enter; it records %s for this profile."_i18n;
+        for (auto pos = text.find("%s"); pos != std::string::npos; pos = text.find("%s", pos + handle.size())) {
+            text.replace(pos, 2, handle);
+        }
+        App::Push<OptionBox>(text, "Cancel"_i18n, "Link to OpenPak"_i18n, 1, [uid, name, handle, done](auto op) {
+            if (op && *op == 1) {
+                ConsoleLink(uid, name, handle);
+                done();
             }
-            if (*op != 1) {
-                CreateAccount();
-                return;
-            }
-            ConsoleLink(uid, name);
-            done();
         });
+    };
+    if (accounts.size() == 1) {
+        start(accounts[0].info.handle);
+        return;
+    }
+    std::vector<std::string> labels;
+    std::vector<std::string> handles;
+    for (const auto& a : accounts) {
+        labels.push_back(a.info.handle + (a.info.email.empty() ? "" : " (" + a.info.email + ")"));
+        handles.push_back(a.info.handle);
+    }
+    App::Push<PopupList>("Link to which account?"_i18n, labels, [handles, start](auto index) {
+        if (index && *index >= 0 && static_cast<size_t>(*index) < handles.size()) {
+            start(handles[*index]);
+        }
+    });
 }
 
 void PushGuide() {
-    App::Push<OptionBox>(
-        "To play online on OpenPak, link a user profile to your OpenPak account.\n"
-        "No account yet: scan the code and sign up on the phone.\n"
-        "Then select Link a profile, choose the profile and select Link to OpenPak."_i18n,
-        "Later"_i18n, "Link a profile"_i18n, 1,
-        [](auto op) {
-            if (op && *op == 1) {
-                OpenUsers();
-            }
-        }, CreateQrImage(op::kSignUpUrl), true);
+    if (op::Accounts().empty()) {
+        PushAccounts();
+        return;
+    }
+    OpenUsers();
 }
 
 auto RemindAccount() -> bool {
@@ -340,16 +364,16 @@ auto RemindAccount() -> bool {
         return false;
     }
     App::Push<OptionBox>(
-        "OpenPak is on. To play online, link a user profile to your OpenPak account.\n"
-        "In Users, select the profile and choose Link to OpenPak."_i18n,
-        "Later"_i18n, "Link a profile"_i18n, 1,
+        "OpenPak is on. To play online, add an OpenPak account and link a user profile to it.\n"
+        "Kefir Settings → OpenPak → Accounts."_i18n,
+        "Later"_i18n, "Accounts"_i18n, 1,
         [](auto op) {
             if (op && *op == 1) {
-                App::Push<menu::users::Menu>();
+                PushGuide();
                 return;
             }
             App::Push<OptionBox>(
-                "You can link a profile later: Kefir Settings → OpenPak → OpenPak account."_i18n,
+                "You can add an account later: Kefir Settings → OpenPak → Accounts."_i18n,
                 "Close"_i18n, "Don't remind again"_i18n, 0,
                 [](auto op) {
                     if (op && *op == 1) {

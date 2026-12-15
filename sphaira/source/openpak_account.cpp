@@ -4,32 +4,93 @@
 #include "log.hpp"
 #include "option.hpp"
 
+#include <algorithm>
+
 namespace sphaira::openpak {
 namespace {
 
 constexpr const char* kApi = "https://openpak.org/api/v1";
+constexpr const char* kIni = "openpak";
 
-option::OptionString g_token{"openpak", "account_token", ""};
-option::OptionString g_handle{"openpak", "account_handle", ""};
-option::OptionString g_email{"openpak", "account_email", ""};
-option::OptionString g_friend{"openpak", "account_friend_code", ""};
-option::OptionString g_profiles{"openpak", "account_profiles", ""};
+// one list of handles, and four keys for each: acct_<handle>_token / _email / _name / _friend
+option::OptionString g_list{kIni, "accounts", ""};
+option::OptionString g_profiles{kIni, "account_profiles", ""};
+
+auto Field(const std::string& handle, const char* what) -> option::OptionString {
+    return {kIni, "acct_" + handle + "_" + what, ""};
+}
+
+auto Handles() -> std::vector<std::string> {
+    std::vector<std::string> out;
+    const auto s = g_list.Get();
+    for (size_t start = 0; start < s.size();) {
+        auto end = s.find(',', start);
+        if (end == std::string::npos) {
+            end = s.size();
+        }
+        if (end > start) {
+            out.emplace_back(s.substr(start, end - start));
+        }
+        start = end + 1;
+    }
+    return out;
+}
+
+void SaveHandles(const std::vector<std::string>& v) {
+    std::string s;
+    for (const auto& h : v) {
+        s += (s.empty() ? "" : ",") + h;
+    }
+    g_list.Set(s);
+}
+
+// the first version kept one account in four flat keys: move it into the list, once
+void Migrate() {
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    option::OptionString token{kIni, "account_token", ""};
+    option::OptionString handle{kIni, "account_handle", ""};
+    if (token.Get().empty() || handle.Get().empty() || !g_list.Get().empty()) {
+        return;
+    }
+    const auto h = handle.Get();
+    Field(h, "token").Set(token.Get());
+    Field(h, "email").Set(option::OptionString{kIni, "account_email", ""}.Get());
+    Field(h, "friend").Set(option::OptionString{kIni, "account_friend_code", ""}.Get());
+    SaveHandles({h});
+    for (const char* k : {"account_token", "account_handle", "account_email", "account_friend_code"}) {
+        option::OptionString{kIni, k, ""}.Set("");
+    }
+}
 
 auto Text(const curl::ApiResult& r) -> std::string {
     return {r.data.begin(), r.data.end()};
 }
 
-void Forget() {
-    g_token.Set("");
-    g_handle.Set("");
-    g_email.Set("");
-    g_friend.Set("");
+auto Get(const std::string& path, const std::string& token) -> curl::ApiResult {
+    return curl::Api().ToMemory(curl::Url{std::string{kApi} + path}, curl::Bearer{token});
 }
 
-// ponytail: blocking request on the UI thread; the sign-in box is modal anyway.
-auto FetchMe(const std::string& token) -> long {
-    const auto r = curl::Api().ToMemory(curl::Url{std::string{kApi} + "/me"}, curl::Bearer{token});
-    if (!r.success) {
+// ponytail: blocking requests on the UI thread; the sign-in and the details page are modal anyway.
+auto Save(const std::string& token, const AccountInfo& a) -> void {
+    auto list = Handles();
+    if (std::find(list.begin(), list.end(), a.handle) == list.end()) {
+        list.push_back(a.handle);
+        SaveHandles(list);
+    }
+    Field(a.handle, "token").Set(token);
+    Field(a.handle, "email").Set(a.email);
+    Field(a.handle, "name").Set(a.name);
+    Field(a.handle, "friend").Set(a.friend_code);
+}
+
+// 200 = saved. 401 = the token is gone for this account.
+auto FetchMe(const std::string& handle, const std::string& token) -> long {
+    const auto r = Get("/me", token);
+    if (!r.success && !r.code) {
         return 0;
     }
     if (r.code == 200) {
@@ -37,25 +98,28 @@ auto FetchMe(const std::string& token) -> long {
         if (a.handle.empty()) {
             return 0;
         }
-        g_token.Set(token);
-        g_handle.Set(a.handle);
-        g_email.Set(a.email);
-        g_friend.Set(a.friend_code);
+        Save(token, a);
+        return 200;
+    }
+    if (r.code == 401 && !handle.empty()) {
+        Field(handle, "token").Set("");
     }
     return r.code;
 }
 
 } // namespace
 
-auto AccountSignedIn() -> bool {
-    return !g_token.Get().empty() && !g_handle.Get().empty();
+auto Accounts() -> std::vector<AccountSummary> {
+    Migrate();
+    std::vector<AccountSummary> out;
+    for (const auto& h : Handles()) {
+        out.push_back({{h, Field(h, "email").Get(), Field(h, "friend").Get(), Field(h, "name").Get()}, !Field(h, "token").Get().empty()});
+    }
+    return out;
 }
 
-auto AccountInfoSaved() -> AccountInfo {
-    return {g_handle.Get(), g_email.Get(), g_friend.Get()};
-}
-
-auto AccountSignIn(const std::string& email, const std::string& password) -> SignInKind {
+auto AccountSignIn(const std::string& email, const std::string& password, std::string& handle_out) -> SignInKind {
+    Migrate();
     auto body = TokenBody(email, password);
     const auto r = curl::Api().ToMemory(curl::Url{std::string{kApi} + "/token"}, curl::Fields{body},
         curl::Header{{"Content-Type", "application/json"}});
@@ -68,33 +132,65 @@ auto AccountSignIn(const std::string& email, const std::string& password) -> Sig
     if (answer.kind != SignInKind::Token) {
         return answer.kind;
     }
-    return FetchMe(answer.token) == 200 ? SignInKind::Token : SignInKind::Failed;
+    const auto me = Get("/me", answer.token);
+    const auto info = me.code == 200 ? ParseMe(Text(me)) : AccountInfo{};
+    if (info.handle.empty()) {
+        return SignInKind::Failed;
+    }
+    Save(answer.token, info);
+    handle_out = info.handle;
+    return SignInKind::Token;
 }
 
-void AccountSignOut() {
-    if (const auto token = g_token.Get(); !token.empty()) {
+void AccountSignOut(const std::string& handle) {
+    if (const auto token = Field(handle, "token").Get(); !token.empty()) {
         curl::Api().ToMemory(curl::Url{std::string{kApi} + "/token"}, curl::CustomRequest{"DELETE"}, curl::Bearer{token});
     }
-    Forget();
+    auto list = Handles();
+    std::erase(list, handle);
+    SaveHandles(list);
+    for (const char* k : {"token", "email", "name", "friend"}) {
+        Field(handle, k).Set("");
+    }
 }
 
-auto AccountRefresh() -> bool {
-    const auto token = g_token.Get();
+auto AccountRefresh(const std::string& handle) -> bool {
+    const auto token = Field(handle, "token").Get();
+    return !token.empty() && FetchMe(handle, token) == 200;
+}
+
+auto AccountFetchDetails(const std::string& handle) -> AccountDetails {
+    AccountDetails d;
+    const auto token = Field(handle, "token").Get();
     if (token.empty()) {
-        return false;
+        return d;
     }
-    const auto code = FetchMe(token);
-    if (code == 401) {
-        Forget();
+    const auto me = Get("/me", token);
+    if (me.code == 401) {
+        Field(handle, "token").Set("");
     }
-    return code == 200;
+    if (me.code != 200) {
+        return d;
+    }
+    const auto me_text = Text(me);
+    d.me = ParseMe(me_text);
+    d.email_verified = JsonTrue(me_text, "email_verified");
+    d.friend_codes = ParseFriendCodes(me_text);
+    d.platforms = ParsePlatforms(me_text);
+    d.ok = !d.me.handle.empty();
+    Save(token, d.me);
+    if (const auto f = Get("/me/friends", token); f.code == 200) {
+        d.friends = ParseFriends(Text(f));
+    }
+    if (const auto s = Get("/me/saves/storage", token); s.code == 200) {
+        d.storage = ParseStorage(Text(s));
+        d.storage_known = true;
+    }
+    return d;
 }
 
-void AccountRememberProfile(const std::string& uid_hex, const std::string& name) {
-    if (!AccountSignedIn()) {
-        return;
-    }
-    g_profiles.Set(FormatProfileLinks(RememberProfileLink(ParseProfileLinks(g_profiles.Get()), {uid_hex, name, g_handle.Get()})));
+void AccountRememberProfile(const std::string& uid_hex, const std::string& name, const std::string& handle) {
+    g_profiles.Set(FormatProfileLinks(RememberProfileLink(ParseProfileLinks(g_profiles.Get()), {uid_hex, name, handle})));
 }
 
 auto AccountProfiles() -> std::vector<ProfileLink> {

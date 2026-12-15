@@ -104,12 +104,141 @@ struct AccountInfo {
     std::string handle;
     std::string email;
     std::string friend_code;
+    std::string name; // display_name
 };
 
 // GET /me. An answer without a handle is not an account.
 inline auto ParseMe(std::string_view body) -> AccountInfo {
-    AccountInfo a{JsonString(body, "handle"), JsonString(body, "email"), JsonString(body, "friend_code")};
+    AccountInfo a{JsonString(body, "handle"), JsonString(body, "email"), JsonString(body, "friend_code"), JsonString(body, "display_name")};
     return a;
+}
+
+// The number after "key": (0 when missing). Used for storage usage.
+inline auto JsonNumber(std::string_view json, std::string_view key) -> long long {
+    const auto needle = "\"" + std::string{key} + "\"";
+    for (size_t pos = json.find(needle); pos != std::string_view::npos; pos = json.find(needle, pos + 1)) {
+        auto i = json.find_first_not_of(" \n\t\r", pos + needle.size());
+        if (i == std::string_view::npos || json[i] != ':') {
+            continue;
+        }
+        i = json.find_first_not_of(" \n\t\r", i + 1);
+        long long v = 0;
+        bool any = false;
+        for (; i != std::string_view::npos && i < json.size() && json[i] >= '0' && json[i] <= '9'; i++) {
+            v = v * 10 + (json[i] - '0');
+            any = true;
+        }
+        return any ? v : 0;
+    }
+    return 0;
+}
+
+// true when "key": true
+inline auto JsonTrue(std::string_view json, std::string_view key) -> bool {
+    const auto needle = "\"" + std::string{key} + "\"";
+    const auto pos = json.find(needle);
+    if (pos == std::string_view::npos) {
+        return false;
+    }
+    const auto i = json.find_first_not_of(" \n\t\r:", pos + needle.size());
+    return i != std::string_view::npos && json.substr(i, 4) == "true";
+}
+
+// The objects of an array value: "key": [ {...}, {...} ]. Braces inside strings do not count.
+inline auto JsonObjects(std::string_view json, std::string_view key) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    const auto needle = "\"" + std::string{key} + "\"";
+    for (size_t pos = json.find(needle); pos != std::string_view::npos; pos = json.find(needle, pos + 1)) {
+        auto i = json.find_first_not_of(" \n\t\r", pos + needle.size());
+        if (i == std::string_view::npos || json[i] != ':') {
+            continue;
+        }
+        i = json.find_first_not_of(" \n\t\r", i + 1);
+        if (i == std::string_view::npos || json[i] != '[') {
+            return out;
+        }
+        int depth = 0;
+        size_t start = 0;
+        bool in_str = false;
+        for (i++; i < json.size(); i++) {
+            const char c = json[i];
+            if (in_str) {
+                in_str = !(c == '"');
+                if (c == '\\') {
+                    i++;
+                }
+            } else if (c == '"') {
+                in_str = true;
+            } else if (c == '{') {
+                if (!depth++) {
+                    start = i;
+                }
+            } else if (c == '}') {
+                if (--depth == 0) {
+                    out.emplace_back(json.substr(start, i - start + 1));
+                }
+            } else if (c == ']' && !depth) {
+                break;
+            }
+        }
+        return out;
+    }
+    return out;
+}
+
+struct Labelled {
+    std::string label;
+    std::string value;
+};
+
+// GET /me: friend_codes[] {label, code}, linked_platforms[] {namespace}.
+inline auto ParseFriendCodes(std::string_view me) -> std::vector<Labelled> {
+    std::vector<Labelled> out;
+    for (const auto& o : JsonObjects(me, "friend_codes")) {
+        if (auto code = JsonString(o, "code"); !code.empty()) {
+            out.push_back({JsonString(o, "label"), std::move(code)});
+        }
+    }
+    return out;
+}
+
+inline auto ParsePlatforms(std::string_view me) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    for (const auto& o : JsonObjects(me, "linked_platforms")) {
+        if (auto ns = JsonString(o, "namespace"); !ns.empty()) {
+            out.push_back(std::move(ns));
+        }
+    }
+    return out;
+}
+
+struct Friend {
+    std::string name;
+    bool online{};
+    std::string title; // what the friend plays, if known
+};
+
+// GET /me/friends: friends[] {display_name, online, title_name}.
+inline auto ParseFriends(std::string_view body) -> std::vector<Friend> {
+    std::vector<Friend> out;
+    for (const auto& o : JsonObjects(body, "friends")) {
+        if (auto name = JsonString(o, "display_name"); !name.empty()) {
+            out.push_back({std::move(name), JsonTrue(o, "online"), JsonString(o, "title_name")});
+        }
+    }
+    return out;
+}
+
+struct Storage {
+    bool connected{};
+    std::string kind;
+    long long used{};
+    long long allowance{};
+};
+
+// GET /me/saves/storage: connected, kind, usage {allowance_used, allowance}.
+inline auto ParseStorage(std::string_view body) -> Storage {
+    return {JsonTrue(body, "connected"), JsonString(body, "kind"), JsonNumber(body, "allowance_used"), JsonNumber(body, "allowance")};
 }
 
 // Which profile of this console was linked while which account was signed in: "uid|name|handle;uid|name|handle".

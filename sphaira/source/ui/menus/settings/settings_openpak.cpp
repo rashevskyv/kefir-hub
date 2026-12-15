@@ -11,6 +11,7 @@
 #include "openpak_account.hpp"
 #include "openpak_apply.hpp"
 #include "ui/openpak_link_box.hpp"
+#include "ui/hold_confirm_box.hpp"
 #include "ui/option_box.hpp"
 
 #include <algorithm>
@@ -89,8 +90,8 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
     }
 
     // switching on is not enough: online play also needs an account, so the confirm box says where to make one
-    const auto account_note = "Online play also needs a free OpenPak account. After the restart, sign up and sign a profile in here:"_i18n +
-        "\n" + "Kefir Settings"_i18n + " → OpenPak → " + "OpenPak account"_i18n;
+    const auto account_note = "Online play also needs a free OpenPak account. After the restart, add an account here and link a profile to it:"_i18n +
+        "\n" + "Kefir Settings"_i18n + " → OpenPak → " + "Accounts"_i18n;
 
     KefirSetting emu{
         "OpenPak on emuMMC"_i18n,
@@ -118,17 +119,10 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
     }
 
     items.emplace_back(SettingsItem{
-        "OpenPak account"_i18n,
-        "Sign up for an OpenPak account, or sign a profile in to it."_i18n,
-        [](){ return std::string{}; },
-        [](){ openpak_link::PushGuide(); },
-    });
-
-    items.emplace_back(SettingsItem{
-        "Account details"_i18n,
-        "Shows the OpenPak account you signed in with, and the profiles linked while it was signed in."_i18n,
-        [](){ return op::AccountSignedIn() ? op::AccountInfoSaved().handle : "Not signed in"_i18n; },
-        [](){ openpak_link::ShowAccountDetails(); },
+        "Accounts"_i18n,
+        "OpenPak accounts saved on this console. Add one here before you link a profile."_i18n,
+        [](){ const auto n = op::Accounts().size(); return n ? std::to_string(n) : "None"_i18n; },
+        [](){ App::Push<OpenPakListMenu>("Accounts"_i18n, [](){ return BuildOpenPakAccountsItems(); }); },
     });
 
     items.emplace_back(SettingsItem{
@@ -166,8 +160,10 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
             }
         },
     };
-    // red only while an update exists; no lamp otherwise
-    release.lamp = [](){ return op::UpdateAvailable(op::CurrentVersions()) ? 0 : -1; };
+    // red only while an update exists; no lamp otherwise (a lamp function, even one that answers -1, draws a grey dot)
+    if (op::UpdateAvailable(op::CurrentVersions())) {
+        release.lamp = [](){ return 0; };
+    }
     items.emplace_back(std::move(release));
 
     if (op::RestartNeeded()) {
@@ -175,7 +171,13 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
             "Restart needed"_i18n,
             "Restart the console so that the changes take effect."_i18n,
             [](){ return std::string{"!"}; },
-            {},
+            [](){
+                App::Push<HoldConfirmBox>("Restart the console so that the changes take effect."_i18n, 0.5f, [](bool ok){
+                    if (ok) {
+                        RebootAfterSetting();
+                    }
+                });
+            },
         });
     }
 

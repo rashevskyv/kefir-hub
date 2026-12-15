@@ -210,6 +210,33 @@ private:
     float m_row_h{66.f}; // grows so that the longest description fits its row
 };
 
+// The OpenPak accounts page and an account's page: a list built by a function, rebuilt when it gets focus or a row ran.
+auto BuildOpenPakAccountsItems() -> std::vector<SettingsItem>;
+auto BuildOpenPakAccountDetails(const std::string& handle) -> std::vector<SettingsItem>;
+
+struct OpenPakListMenu final : MenuBase {
+    OpenPakListMenu(std::string title, std::function<std::vector<SettingsItem>()> build);
+    ~OpenPakListMenu();
+
+    auto GetShortTitle() const -> const char* override { return "OpenPak"; }
+    void OnFocusGained() override;
+    void Update(Controller* controller, TouchInfo* touch) override;
+    void Draw(NVGcontext* vg, Theme* theme) override;
+
+private:
+    void SetIndex(s64 index);
+    void OnSelect();
+    void MakeList();
+    void Rebuild();
+
+private:
+    std::function<std::vector<SettingsItem>()> m_build;
+    std::vector<SettingsItem> m_items;
+    s64 m_index{};
+    std::unique_ptr<List> m_list;
+    float m_row_h{66.f};
+};
+
 struct ThemesMenu final : MenuBase {
     ThemesMenu();
     ~ThemesMenu();
