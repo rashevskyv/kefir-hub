@@ -120,16 +120,12 @@ void Extract(std::string archive, std::string dest, bool replace) {
         fs::FsNativeSd fs;
         fs.CreateDirectoryRecursively(fs::FsPath{dest.c_str()});
         if (replace) {
-            return archive::Extract(pbox, &fs, fs::FsPath{archive.c_str()}, fs::FsPath{dest.c_str()});
+            return archive::Extract(pbox, &fs, fs::FsPath{archive.c_str()}, fs::FsPath{dest.c_str()}, {}, true);
         }
         // without replace: a file that is already there is skipped.
-        return archive::ExtractMapped(pbox, &fs, fs::FsPath{archive.c_str()}, [&fs, &dest](std::string_view e) -> std::optional<std::string> {
-            auto out = Destination(dest, e);
-            if (!out || fs.FileExists(fs::FsPath{out->c_str()})) {
-                return std::nullopt;
-            }
-            return out;
-        });
+        return archive::ExtractMapped(pbox, &fs, fs::FsPath{archive.c_str()},
+            [&dest](std::string_view e) { return Destination(dest, e); },
+            true, [&fs](std::string_view path) { return !fs.FileExists(fs::FsPath{path}); });
     }, [](Result rc) {
         if (rc == Result_TransferCancelled) {
             App::Notify("Extraction cancelled."_i18n);

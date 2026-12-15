@@ -270,12 +270,14 @@ bool Allowed(fs::Fs& fs, std::string_view path, Policy policy = Policy::Bundle) 
 Result ExtractRules(ui::InstallProgress* p, fs::Fs& fs, const fs::FsPath& archive_path, const std::vector<Rule>& rules) {
     const auto map = [&](std::string_view e) -> std::optional<std::string> {
         auto out = MapEntry(e, rules);
-        if (!out || !Allowed(fs, *out)) {
+        if (!out) {
             return std::nullopt;
         }
         return "/" + *out;
     };
-    return archive::ExtractMapped(p, &fs, archive_path, map);
+    return archive::ExtractMapped(p, &fs, archive_path, map, true, [&fs](std::string_view dest) {
+        return Allowed(fs, dest.substr(1));
+    });
 }
 
 } // namespace
@@ -387,7 +389,7 @@ Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path, u32* refused
         }
         meta.push_back(clean->substr(META_DIR.size()));
         return std::string{TMP_DIR} + "/" + meta.back();
-    }));
+    }, true));
     ON_SCOPE_EXIT(for (const auto& m : meta) { fs.DeleteFile(fs::AppendPath(TMP_DIR, m.c_str())); });
 
     std::vector<Rule> rules;
@@ -404,22 +406,20 @@ Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path, u32* refused
         }
     }
 
-    return archive::ExtractMapped(p, &fs, path, [&fs, policy, refused](std::string_view e) -> std::optional<std::string> {
+    return archive::ExtractMapped(p, &fs, path, [](std::string_view e) -> std::optional<std::string> {
         const auto clean = CleanEntry(e);
         if (!clean || clean->starts_with(META_DIR)) {
             return std::nullopt;
         }
-        if (!Allowed(fs, *clean, policy)) {
-            // a folder entry has no file to refuse; a rejected file is counted and logged.
-            if (!clean->ends_with('/')) {
-                if (refused && !KeptSave(fs, *clean)) {
-                    (*refused)++;
-                }
-                log_write("[SDBUNDLE] not allowed for an archive: %s\n", clean->c_str());
-            }
-            return std::nullopt;
-        }
         return "/" + *clean;
+    }, true, [&fs, policy, refused](std::string_view dest) {
+        const auto clean = dest.substr(1);
+        if (Allowed(fs, clean, policy)) return true;
+        if (!clean.ends_with('/')) {
+            if (refused && !KeptSave(fs, clean)) ++*refused;
+            log_write("[SDBUNDLE] not allowed for an archive: %s\n", clean.data());
+        }
+        return false;
     });
 }
 

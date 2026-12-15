@@ -107,8 +107,9 @@ void DrawMiniBadgeOverall(NVGcontext* vg, Theme* theme, const std::string& name,
     bar(y + 62.f, done, total);
 }
 
-// write-speed plot as in the DBI install view: 1/2/5 x 10^n MiB/s grid, newest sample on the right,
-auto ShortDuration(double seconds) -> std::string {
+} // namespace
+
+auto ProgressBox::ShortDuration(double seconds) -> std::string {
     const auto s = static_cast<u64>(std::max(0.0, seconds));
     char buf[32]{};
     if (s >= 3600) {
@@ -119,6 +120,9 @@ auto ShortDuration(double seconds) -> std::string {
     return buf;
 }
 
+namespace {
+
+// write-speed plot as in the DBI install view: 1/2/5 x 10^n MiB/s grid, newest sample on the right,
 // a "Now" figure averaged over the last few samples, the "Average" of the whole transfer, the time
 // since it began and the time left at the average. `history` is a ring, `index` the next slot.
 template<size_t N>
@@ -151,8 +155,8 @@ void DrawSpeedPlot(NVGcontext* vg, Theme* theme, const Vec4& plot, const std::ar
     };
     figure(0, "Now"_i18n, mib(now_mib));
     figure(1, "Average"_i18n, mib(average / MIB));
-    figure(2, "Time elapsed"_i18n, ShortDuration(elapsed));
-    figure(3, "Time left"_i18n, average > 0.0 ? ShortDuration((double)left_bytes / average) : std::string{"-"});
+    figure(2, "Time elapsed"_i18n, ProgressBox::ShortDuration(elapsed));
+    figure(3, "Time left"_i18n, average > 0.0 ? ProgressBox::ShortDuration((double)left_bytes / average) : std::string{"-"});
 
     if (count < 2) {
         return;
@@ -237,6 +241,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         m_speed_sample_index = (m_speed_sample_index + 1) % m_speed_samples.size();
         m_speed_sample_count = std::min(m_speed_sample_count + 1, m_speed_samples.size());
         m_graph[m_graph_index] = static_cast<s64>(current_speed);
+        m_max_speed = std::max(m_max_speed, m_graph[m_graph_index]);
         m_graph_index = (m_graph_index + 1) % m_graph.size();
         m_graph_count = std::min(m_graph_count + 1, m_graph.size());
 
@@ -272,8 +277,9 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     // the one speed the time left comes from, for the box and the screensaver alike (the saver used the
     // whole-run average and showed less time than the box during a slowing unzip, 2026-12-04).
     // with the plot on screen it follows the plot's "Average", else the recent speed.
+    const bool show_graph = m_show_graph.load();
     const s64 eta_speed = speed_sample_count < 3 ? 0
-        : (m_show_graph && average_speed >= 1.0 ? static_cast<s64>(average_speed) : speed);
+        : (show_graph && average_speed >= 1.0 ? static_cast<s64>(average_speed) : speed);
     auto image = m_image;
 
     if (m_is_image_pending) {
@@ -358,11 +364,8 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     const s64 overall_total = m_overall_total.load();
     const s64 overall_done = std::clamp<s64>(m_overall_done.load(), 0, std::max<s64>(overall_total, 0));
     const bool overall_open = m_overall_open.load();
-    const bool show_overall = overall_total > 0 && !m_show_graph;
-    if (m_detached || show_overall) {
-        m_pos.h = 360.f;
-        m_pos.y = (SCREEN_HEIGHT / 2.f) - (m_pos.h / 2.f);
-    }
+    const bool show_overall = overall_total > 0 && !show_graph;
+    UpdateLayout(show_graph, show_overall);
 
     // a detached box sits over a live menu: a lighter dim there, the full one for a modal box.
     gfx::dimBackground(vg, m_detached ? 110 : 180);
@@ -394,7 +397,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         gfx::drawImage(vg, GetX() + 25, GetY() + 25, 120, 120, image, 5);
     }
 
-    if (m_show_graph && !m_detached) {
+    if (show_graph) {
         DrawSpeedPlot(vg, theme, Vec4{m_pos.x + 70.f, m_pos.y + 196.f, m_pos.w - 220.f, 120.f}, graph, graph_count, graph_index,
             average_speed, transfer_seconds, left_bytes);
     }
@@ -409,7 +412,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             "%s %lld / %lld", "Done:"_i18n.c_str(), static_cast<long long>(overall_done), static_cast<long long>(overall_total));
         gfx::drawTextArgs(vg, bar.x + bar.w + 15.f, bar.y + bar.h / 2.f, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT),
             "%d%%", static_cast<int>(fraction * 100.f));
-    } else if (overall_open && !m_show_graph) {
+    } else if (overall_open && !show_graph) {
         // a job of unknown size (files pushed from the PC over MTP): one bar for the current file, and under it a line
         // with what is copied so far and the average speed of the whole batch
         const double mib = static_cast<double>(m_overall_bytes.load()) / (1024.0 * 1024.0);
@@ -542,7 +545,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     }
     if (!transfer.empty()) {
         // with the "Copied so far" line above the bar, the file name goes right under the title: at 160 they overlapped.
-        const float transfer_y = overall_open && !show_overall && !m_show_graph ? 134 : (alt.empty() ? 160 : 180);
+        const float transfer_y = overall_open && !show_overall && !show_graph ? 134 : (alt.empty() ? 160 : 180);
         draw_text(m_scroll_transfer, transfer, m_pos.y + transfer_y, 18, 12, ThemeEntryID_TEXT_INFO);
     }
 

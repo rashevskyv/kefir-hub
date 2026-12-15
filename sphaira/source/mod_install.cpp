@@ -15,6 +15,7 @@
 #include "title_info.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "evman.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include "ui/option_box.hpp"
@@ -48,6 +49,8 @@ struct Job {
     bool switched_off{}; // an update turned the mod off to write into it: when it fails, the mod stays off
 
     size_t files{}, cheats{}, skipped{};
+    double wall_seconds{};
+    ui::ProgressBox::Stats stats{};
     std::vector<std::string> turned_off;
     std::optional<LoaderMod> loader; // Switch 2: the game loader chosen instead of kaiHEN
 };
@@ -287,6 +290,8 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
             clean();
             return rc;
         }
+        job.stats = pbox->GetStats(); // Delete starts a new transfer counted in files
+        pbox->SetShowGraph(false);
         R_TRY(Delete(job.game, job.name, pbox)); // the new copy stays in the staging folder
     }
     for (const auto tid : written) {
@@ -303,8 +308,16 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
 }
 
 void Install(JobPtr job) {
-    App::Push<ui::ProgressBox>(0, "Installing"_i18n, job->name, [job](auto pbox) -> Result {
-        return WriteMod(pbox, *job);
+    if (App::HasActiveTransfer() || App::GetProgressActive()) {
+        App::Notify("Another transfer is in progress."_i18n);
+        return;
+    }
+    auto box = std::make_unique<ui::ProgressBox>(0, "Installing"_i18n, job->name, [job](auto pbox) -> Result {
+        const TimeStamp start;
+        const auto rc = WriteMod(pbox, *job);
+        job->wall_seconds = start.GetSecondsD();
+        if (!job->stats.seconds) job->stats = pbox->GetStats();
+        return rc;
     }, [job](Result rc) {
         if (R_FAILED(rc)) {
             App::PushErrorBox(rc, "Install failed!"_i18n);
@@ -314,6 +327,14 @@ void Install(JobPtr job) {
             return;
         }
         auto message = "Mod installed"_i18n + ": " + job->name + "\n" + std::to_string(job->files) + " " + "files"_i18n;
+        const auto speed = [](s64 bytes) {
+            char buf[32];
+            std::snprintf(buf, sizeof(buf), "%.1f MiB/s", bytes / (1024.0 * 1024.0));
+            return std::string{buf};
+        };
+        message += "\n" + "Time spent"_i18n + ": " + ui::ProgressBox::ShortDuration(job->wall_seconds);
+        message += "\n" + "Average speed"_i18n + ": " + speed(job->stats.average);
+        message += "\n" + "Max speed"_i18n + ": " + speed(job->stats.max);
         if (job->cheats) {
             message += "\n" + "Cheats added: "_i18n + std::to_string(job->cheats);
         }
@@ -326,6 +347,7 @@ void Install(JobPtr job) {
         message += "\n" + (job->left_off ? "The mod is off. Turn it on in the game's Mods tab."_i18n : "Applies at the next start of the game"_i18n);
         App::Push<ui::OptionBox>(message, "OK"_i18n);
     });
+    App::PushTransfer(std::move(box));
 }
 
 // the mod of that name already in the target; the value says whether it is off.
@@ -568,7 +590,8 @@ void StartInstall(const fs::FsPath& source, bool is_archive, const std::string& 
             App::PushErrorBox(rc, "Install failed!"_i18n);
             return;
         }
-        ChooseVariant(job);
+        // A single variant and game can reach Install before this scan box clears GetProgressActive().
+        evman::push(evman::FunctionalEventData{[job] { ChooseVariant(job); }}, false);
     });
 }
 

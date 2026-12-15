@@ -83,7 +83,7 @@ auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& s
     // ponytail: files are replaced one by one; a failure half way leaves a mixed kaiHEN, which the next update fixes
     R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [hub_is_hbmenu](std::string_view entry) {
         return MapEntry(entry, hub_is_hbmenu);
-    }));
+    }, true));
     fs.DeleteFile("/switch/ounceshell.nro"); // releases before 20261127 had OunceShell here; its tool deletes it too
     R_SUCCEED();
 }

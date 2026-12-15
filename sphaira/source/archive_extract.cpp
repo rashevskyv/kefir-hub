@@ -212,7 +212,7 @@ Result QueueEntry(struct archive* a, const Source& src, const fs::FsPath& dest, 
 
 // where an entry goes, or nullopt to skip it; `is_dir` entries only make their folder.
 // `mtime`: unix seconds, 0 = not stored.
-using Place = std::function<std::optional<fs::FsPath>(const char* name, bool raw, bool is_dir, s64 mtime)>;
+using Place = std::function<std::optional<fs::FsPath>(const char* name, bool raw, bool is_dir, s64 mtime, NativeExtract*)>;
 
 // the first volume of a .rar set as a path UnRAR can fopen(), or nullopt: not a rar, or
 // a drive stdio cannot reach (UnRAR opens files by name). Stdio mounts (network, usb) are
@@ -301,10 +301,14 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
         bool end{};
         R_TRY(check(r.Next(&e, &end)));
         if (end) {
+            if (native) pbox->UpdateInstallTransfer(total, total);
             R_SUCCEED();
         }
 
-        const auto dest = (e.is_file || e.is_dir) ? place(e.name.c_str(), false, e.is_dir, static_cast<s64>(e.mtime)) : std::nullopt;
+        const auto dest = (e.is_file || e.is_dir) ? place(e.name.c_str(), false, e.is_dir, static_cast<s64>(e.mtime), native) : std::nullopt;
+        if (native) {
+            R_TRY(native->Check());
+        }
         if (!dest || e.is_dir) {
             if (!dest) {
                 log_write("[ARCHIVE] skipping %s\n", e.name.c_str());
@@ -336,8 +340,8 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
     }
 }
 
-Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const Place& place,
-           NativeExtract* native = nullptr) {
+Result ReadArchive(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const Place& place,
+                   NativeExtract* native) {
     if (const auto rar_path = RarPath(fs, archive_path)) {
         return RunRar(pbox, fs, *rar_path, place, native);
     }
@@ -399,7 +403,10 @@ Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path
         const bool raw = archive_format(a) == ARCHIVE_FORMAT_RAW;
         const auto type = archive_entry_filetype(entry);
         const s64 mtime = archive_entry_mtime_is_set(entry) ? archive_entry_mtime(entry) : 0;
-        const auto dest = (type == AE_IFREG || type == AE_IFDIR) ? place(name ? name : "", raw, type == AE_IFDIR, mtime) : std::nullopt;
+        const auto dest = (type == AE_IFREG || type == AE_IFDIR) ? place(name ? name : "", raw, type == AE_IFDIR, mtime, native) : std::nullopt;
+        if (native) {
+            R_TRY(native->Check());
+        }
         if (!dest) {
             const auto status = archive_read_data_skip(a);
             if (native && status < ARCHIVE_OK) {
@@ -424,6 +431,14 @@ Result Run(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& archive_path
     R_SUCCEED();
 }
 
+Result Run(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, const Place& place, bool pipelined = false) {
+    if (pipelined && fs->IsNative()) {
+        NativeExtract native{*static_cast<fs::FsNative*>(fs), *progress};
+        return native.Run([&] { return ReadArchive(progress, fs, archive_path, place, &native); });
+    }
+    return ReadArchive(progress, fs, archive_path, place, nullptr);
+}
+
 } // namespace
 
 Result RarResult(rar::Error e) {
@@ -440,26 +455,30 @@ Result RarResult(rar::Error e) {
     return Result_ArchiveDamaged;
 }
 
-Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const fs::FsPath& out_dir, const WriteFilter& write) {
+Result Extract(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& archive_path, const fs::FsPath& out_dir,
+               const WriteFilter& write, bool pipelined) {
     pbox->NewTransfer("Extracting "_i18n);
-    const auto place = [&](const char* name, bool raw, bool is_dir, s64 mtime) -> std::optional<fs::FsPath> {
+    const auto place = [&](const char* name, bool raw, bool is_dir, s64 mtime, NativeExtract* native) -> std::optional<fs::FsPath> {
         const auto rel = OutputPath(name, raw, archive_path.s);
         if (!rel) {
             return std::nullopt;
         }
         auto dest = fs::AppendPath(out_dir, rel->c_str());
+        if (native && R_FAILED(native->WaitForPath(dest))) {
+            return std::nullopt;
+        }
         if (!is_dir && write && !write(*rel, dest, mtime)) {
             return std::nullopt;
         }
         pbox->SetTransfer(*rel);
         return dest;
     };
-    return Run(pbox, fs, archive_path, place);
+    return Run(pbox, fs, archive_path, place, pipelined);
 }
 
 Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path,
-                     const EntryMap& map, bool pipelined) {
-    const auto place = [&](const char* name, bool, bool is_dir, s64) -> std::optional<fs::FsPath> {
+                     const EntryMap& map, bool pipelined, const DestinationFilter& write) {
+    const auto place = [&](const char* name, bool, bool is_dir, s64, NativeExtract* native) -> std::optional<fs::FsPath> {
         if (is_dir) {
             return std::nullopt; // folders come with their files
         }
@@ -467,13 +486,13 @@ Result ExtractMapped(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath
         if (!dest) {
             return std::nullopt;
         }
-        return fs::FsPath{*dest};
+        const fs::FsPath path{*dest};
+        if ((native && R_FAILED(native->WaitForPath(path))) || (write && !write(*dest))) {
+            return std::nullopt;
+        }
+        return path;
     };
-    if (pipelined && fs->IsNative()) {
-        NativeExtract native{*static_cast<fs::FsNative*>(fs), *progress};
-        return native.Run([&] { return Run(progress, fs, archive_path, place, &native); });
-    }
-    return Run(progress, fs, archive_path, place);
+    return Run(progress, fs, archive_path, place, pipelined);
 }
 
 Result List(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, std::vector<std::string>& names) {
@@ -495,7 +514,7 @@ Result List(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive
         }
     }
     // nothing is placed, so every entry is skipped: only the headers are read.
-    return Run(progress, fs, archive_path, [&names](const char* name, bool raw, bool is_dir, s64) -> std::optional<fs::FsPath> {
+    return Run(progress, fs, archive_path, [&names](const char* name, bool raw, bool is_dir, s64, NativeExtract*) -> std::optional<fs::FsPath> {
         if (!raw && !is_dir) {
             names.emplace_back(name);
         }

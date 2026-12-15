@@ -26,6 +26,11 @@ int main() {
     assert(OutputPath("data", true, "/noext") == "noext");
     assert(!OutputPath("data", true, "/.gz"));
 
+    using sphaira::archive::DestinationKey;
+    assert(DestinationKey("/Mods//FILE.txt") == DestinationKey("/mods/file.TXT"));
+    assert(DestinationKey("/Ігри/Save") == DestinationKey("/ігри/save"));
+    assert(DestinationKey("/a/file") != DestinationKey("/b/file"));
+
     // a file that is already there: written only as the user chose.
     using sphaira::archive::ShouldWrite;
     using sphaira::archive::Overwrite;

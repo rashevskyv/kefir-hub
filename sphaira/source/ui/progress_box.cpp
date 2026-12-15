@@ -121,11 +121,15 @@ ProgressBox::~ProgressBox() {
     App::SetAutoSleepDisabled(false);
 }
 
+void ProgressBox::UpdateLayout(bool graph, bool overall) {
+    m_pos.h = (m_detached || overall) ? 360.f : 315.f;
+    if (graph) m_pos.h += 140.f;
+    m_pos.y = (SCREEN_HEIGHT / 2.f) - (m_pos.h / 2.f);
+}
+
 auto ProgressBox::Update(Controller* controller, TouchInfo* touch) -> void {
-    if (m_detached) {
-        m_pos.h = 360.f;
-        m_pos.y = (SCREEN_HEIGHT / 2.f) - (m_pos.h / 2.f);
-    }
+    const bool graph = m_show_graph.load();
+    UpdateLayout(graph, !graph && m_overall_total.load() > 0);
 
     // any job can run for hours: Minus, or the blank timeout of the
     // settings, hands the screen to the screensaver; any input brings the box back.
@@ -208,36 +212,35 @@ auto ProgressBox::SetAltLine(const std::string& text) -> ProgressBox& {
     return *this;
 }
 
-auto ProgressBox::NewTransfer(const std::string& transfer)  -> ProgressBox& {
-    if (m_muted) return *this;
-    mutexLock(&m_mutex);
-    m_transfer = transfer;
-    m_size = 0;
-    m_offset = 0;
-    m_last_offset = 0;
-    m_speed = 0;
-    m_speed_samples.fill(0);
-    m_speed_sample_count = 0;
-    m_speed_sample_index = 0;
-    m_timestamp.Update();
-    m_transfer_start.Update();
-    mutexUnlock(&m_mutex);
-    Yield();
-    return *this;
+auto ProgressBox::GetStats() const -> Stats {
+    SCOPED_MUTEX(&m_mutex);
+    const auto seconds = m_transfer_start.GetSecondsD();
+    return {seconds, seconds > 0 ? static_cast<s64>(m_offset / seconds) : 0, m_max_speed};
 }
 
-auto ProgressBox::NewTransferForce(const std::string& transfer)  -> ProgressBox& {
-    mutexLock(&m_mutex);
-    m_transfer = transfer;
+auto ProgressBox::NewTransfer(const std::string& transfer) -> ProgressBox& {
+    return m_muted ? *this : NewTransferForce(transfer);
+}
+
+void ProgressBox::ResetTransferLocked() {
     m_size = 0;
     m_offset = 0;
     m_last_offset = 0;
     m_speed = 0;
+    m_max_speed = 0;
+    m_average = 0;
+    m_graph_count = m_graph_index = 0;
     m_speed_samples.fill(0);
     m_speed_sample_count = 0;
     m_speed_sample_index = 0;
     m_timestamp.Update();
     m_transfer_start.Update();
+}
+
+auto ProgressBox::NewTransferForce(const std::string& transfer) -> ProgressBox& {
+    mutexLock(&m_mutex);
+    m_transfer = transfer;
+    ResetTransferLocked();
     mutexUnlock(&m_mutex);
     Yield();
     return *this;
@@ -255,15 +258,7 @@ auto ProgressBox::SetTransfer(const std::string& transfer) -> ProgressBox& {
 auto ProgressBox::ResetTransferProgress() -> ProgressBox& {
     if (m_muted) return *this;
     mutexLock(&m_mutex);
-    m_size = 0;
-    m_offset = 0;
-    m_last_offset = 0;
-    m_speed = 0;
-    m_speed_samples.fill(0);
-    m_speed_sample_count = 0;
-    m_speed_sample_index = 0;
-    m_timestamp.Update();
-    m_transfer_start.Update();
+    ResetTransferLocked();
     mutexUnlock(&m_mutex);
     Yield();
     return *this;
@@ -440,10 +435,8 @@ auto ProgressBox::CopyFile(const fs::FsPath& src_path, const fs::FsPath& dst_pat
 }
 
 auto ProgressBox::SetShowGraph(bool show) -> ProgressBox& {
+    // Called from workers. Only the UI thread changes the box geometry.
     m_show_graph = show;
-    // a taller popup keeps the plot between the text lines and the bar
-    m_pos.h = show ? 455.f : 315.f;
-    m_pos.y = (SCREEN_HEIGHT / 2.f) - (m_pos.h / 2.f);
     return *this;
 }
 

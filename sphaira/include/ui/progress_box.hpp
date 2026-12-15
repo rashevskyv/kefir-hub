@@ -40,6 +40,9 @@ struct ProgressBox final : Widget, InstallProgress {
 
     auto SetActionName(const std::string& action) -> ProgressBox&;
     auto SetTitle(const std::string& title) -> ProgressBox&;
+    struct Stats { double seconds; s64 average; s64 max; };
+    Stats GetStats() const;
+    static auto ShortDuration(double seconds) -> std::string;
     auto NewTransfer(const std::string& transfer) -> ProgressBox&;
     // changes only the transfer label, keeping offset/size/speed. used when one
     // progress bar spans several steps (e.g. a multi-component title move).
@@ -152,6 +155,8 @@ struct ProgressBox final : Widget, InstallProgress {
 
 private:
     void FreeImage();
+    void UpdateLayout(bool graph, bool overall);
+    void ResetTransferLocked();
 
 public:
     struct ThreadData {
@@ -165,7 +170,7 @@ public:
 
 private:
     UEvent m_uevent{};
-    Mutex m_mutex{};
+    mutable Mutex m_mutex{};
     Thread m_thread{};
     bool m_boosted{false}; // this box holds one boost reference
     bool m_thread_started{false}; // set once in the constructor, read in the destructor (main thread)
@@ -186,8 +191,9 @@ private:
     s64 m_offset{};
     s64 m_last_offset{};
     s64 m_speed{};
+    s64 m_max_speed{};
     std::array<s64, 8> m_speed_samples{};
-    // one sample per 0.5 s, kept for the optional speed plot.
+    // one sample per second, kept for the optional speed plot.
     static constexpr size_t GRAPH_HISTORY = 120;
     std::array<s64, GRAPH_HISTORY> m_graph{};
     size_t m_graph_count{};

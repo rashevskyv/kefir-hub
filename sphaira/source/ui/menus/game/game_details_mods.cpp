@@ -398,8 +398,12 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
             if (!op_index || !*op_index) {
                 return;
             }
+            if (App::HasActiveTransfer() || App::GetProgressActive()) {
+                App::Notify("Another transfer is in progress."_i18n);
+                return;
+            }
             const auto app_id = CurrentEntry().app_id;
-            App::Push<ProgressBox>(0, "Deleting"_i18n, list, [app_id, names, of_loaders](auto pbox) -> Result {
+            auto box = std::make_unique<ui::ProgressBox>(0, "Deleting"_i18n, list, [app_id, names, of_loaders](auto pbox) -> Result {
                 for (const auto& name : names) {
                     R_TRY(mods::Delete(app_id, name, pbox));
                 }
@@ -409,10 +413,13 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
                 }
 #endif
                 R_SUCCEED();
-            }, [this](Result rc){
+            }, [this, app_id, lifetime = std::weak_ptr<int>{m_lifetime}](Result rc){
                 App::PushErrorBox(rc, "Delete failed!"_i18n);
+                if (lifetime.expired() || CurrentEntry().app_id != app_id) {
+                    return;
+                }
                 auto& entry = CurrentEntry();
-                m_row_marks.clear();
+                if (m_tab == Tab::Mods) m_row_marks.clear();
                 LoadMods(); // first: it removes merged files that no mod is left for
                 ProbeModsFolder(entry);
                 m_mods_size = entry.layeredfs ? ModsFolderSize(entry.app_id) : 0;
@@ -420,6 +427,7 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
                 AfterModsChanged();
 #endif
             });
+            App::PushTransfer(std::move(box));
         });
 }
 

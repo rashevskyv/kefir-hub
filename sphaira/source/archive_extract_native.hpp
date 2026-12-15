@@ -21,6 +21,7 @@ public:
     Result Run(const std::function<Result()>& read);
     Result Check();
     Result Fail(Result rc);
+    Result WaitForPath(const fs::FsPath& path);
     Result BeginFile(const fs::FsPath& path, s64 size);
     Result WriteData(s64 offset, const void* data, size_t size);
     Result EndFile();
@@ -28,7 +29,7 @@ public:
     u64 source_read_ticks{};
 
 private:
-    static constexpr unsigned LANES = 2;
+    static constexpr unsigned LANES = 1;
 
     struct FileJob {
         fs::FsPath path;
@@ -63,6 +64,7 @@ private:
     fs::FsNative& m_fs;
     ui::InstallProgress& m_progress;
     ExtractQueueState m_state;
+    std::set<std::string> m_pending; // queued or open files, guarded by m_state.mutex
     std::deque<Lane> m_lanes;
     size_t m_done{};
     size_t m_current{};

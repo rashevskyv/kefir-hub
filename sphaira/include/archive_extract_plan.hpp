@@ -44,6 +44,20 @@ inline auto OutputPath(std::string_view entry, bool raw, std::string_view archiv
 // (2026-12-05: a .kefir-sd.tar was written silently over a copy of the same game).
 enum class Overwrite { All, Older, Keep };
 
+// Only used to serialize potentially identical SD destinations. A collision just waits
+// for another file to close. Treat non-ASCII case variants conservatively.
+inline auto DestinationKey(std::string_view path) -> std::string {
+    std::string key;
+    key.reserve(path.size());
+    for (unsigned char c : path) {
+        if (c == '/' && !key.empty() && key.back() == '/') continue;
+        if (c >= 0x80 && c < 0xc0) continue; // UTF-8 continuation
+        if (c >= 0xc0) c = '?';
+        key += static_cast<char>(c >= 'A' && c <= 'Z' ? c + 'a' - 'A' : c);
+    }
+    return key;
+}
+
 // whether the entry is written. `have` and `entry` are unix seconds; 0 = unknown, and an unknown
 // time is not "older": Older replaces only what is known to be older than the archive's copy.
 inline bool ShouldWrite(bool exists, Overwrite ow, long long have, long long entry) {

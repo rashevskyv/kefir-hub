@@ -155,7 +155,7 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
                 const auto o = static_cast<archive::Overwrite>(ow);
                 return archive::ShouldWrite(true, o, o == archive::Overwrite::Older ? Mtime(m_fs.get(), dest) : 0, mtime);
             };
-            R_TRY(archive::Extract(pbox, m_fs.get(), zip_out, dir_path, first));
+            R_TRY(archive::Extract(pbox, m_fs.get(), zip_out, dir_path, first, true));
             if (waiting.empty()) {
                 continue;
             }
@@ -171,7 +171,7 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
                 return waiting.contains(rel) &&
                     archive::ShouldWrite(true, ow, ow == archive::Overwrite::Older ? Mtime(m_fs.get(), dest) : 0, mtime);
             };
-            R_TRY(archive::Extract(pbox, m_fs.get(), zip_out, dir_path, second));
+            R_TRY(archive::Extract(pbox, m_fs.get(), zip_out, dir_path, second, true));
         }
 
         R_SUCCEED();

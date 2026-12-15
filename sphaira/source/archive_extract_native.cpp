@@ -1,4 +1,5 @@
 #include "archive_extract_native.hpp"
+#include "archive_extract_plan.hpp"
 
 #include <string_view>
 
@@ -32,7 +33,7 @@ Result Start(Thread& thread, ThreadFunc fn, void* arg, int core) {
 
 Result NativeExtract::Run(const std::function<Result()>& read) {
     const auto start = armGetSystemTick();
-    log_write("[ARCHIVE] native: start\n");
+    log_write("[ARCHIVE] native: start lanes=%u\n", LANES);
     size_t started = 0;
     auto rc = Check();
     while (R_SUCCEEDED(rc) && started < LANES) {
@@ -108,6 +109,14 @@ Result NativeExtract::Fail(Result rc) {
     return m_state.Error();
 }
 
+// A repeated destination must be closed before the reader checks existence or mtime.
+Result NativeExtract::WaitForPath(const fs::FsPath& path) {
+    const auto key = DestinationKey(path.s);
+    std::unique_lock lock{m_state.mutex};
+    m_state.Wait(lock, [&] { return !m_pending.contains(key); }, [&] { Check(); });
+    return m_state.Error();
+}
+
 Result NativeExtract::BeginFile(const fs::FsPath& path, s64 size) {
     R_TRY(Check());
     const std::string_view name{path.s};
@@ -119,6 +128,10 @@ Result NativeExtract::BeginFile(const fs::FsPath& path, s64 size) {
     }
     m_current = hash % LANES;
     m_file_size = size;
+    {
+        std::lock_guard lock{m_state.mutex};
+        m_pending.insert(DestinationKey(path.s));
+    }
     m_lanes[m_current].m_ready.Push(FileJob{path, size}, 0, [&] { Check(); });
     return m_state.Error();
 }
@@ -229,17 +242,19 @@ Result NativeExtract::Lane::WriteFiles() {
         u64 files = 0;
         {
             std::lock_guard lock{m_state.mutex};
+            m_owner.m_pending.erase(DestinationKey(job.path.s));
             ++m_files;
             for (const auto& lane : m_owner.m_lanes) {
                 files += lane.m_files;
             }
         }
+        m_state.changed.notify_all();
         svcSleepThread(1'000'000); // the card is free for the UI and the log between two files
         if (m_files % COMMIT_INTERVAL == 0) {
             R_TRY(commit());
         }
         if (files % 1000 == 0) {
-            log_write("[ARCHIVE] native: %llu files written\n", static_cast<unsigned long long>(files));
+            log_write("[ARCHIVE] native: %llu files written lanes=%u\n", static_cast<unsigned long long>(files), LANES);
         }
     }
     return commit();

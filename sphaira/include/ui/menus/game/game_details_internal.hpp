@@ -111,6 +111,7 @@ struct DbiDetailsMenu final : MenuBase {
     std::shared_ptr<save::Menu> m_save_helper{}; // does the work of the Saves tab
     std::vector<GameTicketRow> m_tickets{};
     std::vector<GameSaveRow> m_saves{};
+    std::shared_ptr<int> m_lifetime{std::make_shared<int>()};
     std::vector<mods::Mod> m_mods{};
     std::vector<mods::LoaderMod> m_loader_mods{}; // Switch 2: the loaders' mods, the last rows of m_mods
     auto LoaderModAt(s64 row) const -> const mods::LoaderMod* {

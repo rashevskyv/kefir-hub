@@ -304,7 +304,7 @@ Result ReceiveItems(ProgressBox* pbox, const ReceiveChoice& choice, const std::v
         if (item.dir && choice.unpack) {
             R_TRY(sd.CreateDirectoryRecursively(target));
             pbox->NewTransfer("Unpacking"_i18n + " " + item.name);
-            R_TRY(archive::Extract(pbox, &sd, tmp, target));
+            R_TRY(archive::Extract(pbox, &sd, tmp, target, {}, true));
             sd.DeleteFile(tmp);
         } else {
             sd.DeleteFile(target);
