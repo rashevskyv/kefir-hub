@@ -4815,6 +4815,7 @@
   "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account.": "关联用户资料需要 OpenPak 账号。在下一个画面中选择“关联 Nintendo Account”。",
   "Create account": "创建账号",
   "I have an account": "我已有账号",
+  "Sign in with the same OpenPak account as before. If the console refuses it, create a new account with a different e-mail.": "请使用之前相同的 OpenPak 账号登录。如果主机拒绝,请用另一个电子邮箱创建新账号。",
   "Could not open the browser. Open openpak.org/register on your phone.": "无法打开浏览器。请在手机上打开 openpak.org/register。",
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "创建 OpenPak 账户：用手机扫描二维码，或在主机浏览器中打开注册页面。",
   "Open browser": "打开浏览器",

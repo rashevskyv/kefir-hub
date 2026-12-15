@@ -4763,6 +4763,7 @@
   "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account.": "프로필을 연동하려면 OpenPak 계정이 필요합니다. 다음 화면에서 닌텐도 어카운트 연동을 선택하세요.",
   "Create account": "계정 만들기",
   "I have an account": "계정이 있습니다",
+  "Sign in with the same OpenPak account as before. If the console refuses it, create a new account with a different e-mail.": "이전과 같은 OpenPak 계정으로 로그인하세요. 본체가 거부하면 다른 이메일로 새 계정을 만드세요.",
   "Could not open the browser. Open openpak.org/register on your phone.": "브라우저를 열 수 없습니다. 휴대전화에서 openpak.org/register를 여세요.",
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "OpenPak 계정 만들기: 휴대전화로 코드를 스캔하거나 본체 브라우저에서 가입 페이지를 여세요.",
   "Open browser": "브라우저 열기",

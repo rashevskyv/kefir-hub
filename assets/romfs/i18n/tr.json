@@ -4758,6 +4758,7 @@
   "To link a profile you need an OpenPak account. On the next screen choose Link Nintendo Account.": "Bir profili bağlamak için OpenPak hesabı gerekir. Sonraki ekranda Nintendo Hesabını Bağla seçeneğini seçin.",
   "Create account": "Hesap oluştur",
   "I have an account": "Hesabım var",
+  "Sign in with the same OpenPak account as before. If the console refuses it, create a new account with a different e-mail.": "Daha önceki OpenPak hesabıyla oturum aç. Konsol hesabı reddederse farklı bir e-postayla yeni bir hesap oluştur.",
   "Could not open the browser. Open openpak.org/register on your phone.": "Tarayıcı açılamadı. Telefonunuzda openpak.org/register adresini açın.",
   "Create an OpenPak account: scan the code with a phone, or open the sign-up page in the console's browser.": "Bir OpenPak hesabı oluşturun: kodu telefonla tarayın veya kayıt sayfasını konsolun tarayıcısında açın.",
   "Open browser": "Tarayıcıyı aç",
