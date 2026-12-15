@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.661 — OpenPak: sign in from a phone, button bar, account page with sections
+Accounts: "Sign in | Create account" bar under the list; sign-in asks phone/PC (one page, e-mail + password) or console keyboard; an account page has sections on the left (X refresh, Y website, + sign out); Users options get "Accounts". "Sign in again" no longer removes the account before the new sign-in succeeds.
+host tests: quick pass · nro: built · switch: pending (phone sign-in, bar with d-pad and touch, account page, Users options).
+
 ## v0.14.660 — OpenPak: Accounts (several accounts, an account page), link asks for the account, Restart row
 Kefir Settings → OpenPak → Accounts replaces "OpenPak account" and "Account details": accounts are listed, added by sign-in (keyboard) or sign-up page, each has a page (name, e-mail, friend codes, platforms, cloud saves, friends, linked profiles). "Link to OpenPak" needs an account and asks which one. "Restart needed" opens the hold-A dialog; no grey lamp on the release row. The one-account keys of 0.14.659 migrate on first use.
 host tests: quick pass (see the build) · nro: not built · switch: pending (several accounts, details page, link with the chosen account, Restart row).

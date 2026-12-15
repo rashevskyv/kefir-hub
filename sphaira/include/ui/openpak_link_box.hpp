@@ -9,6 +9,8 @@
 namespace sphaira::ui::openpak_link {
 
 void PushGuide();
+// Kefir Settings > OpenPak > Accounts.
+void PushAccounts();
 // The sign-up page of openpak.org in the console's browser.
 void CreateAccount();
 // The Users page: the sidebar entry of a profile, and its mark.

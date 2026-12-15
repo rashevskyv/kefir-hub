@@ -131,6 +131,7 @@ button:disabled{background:#3f3f46;color:#71717a;cursor:not-allowed}
 <script>
 const titleEl=document.getElementById('title'),guideEl=document.getElementById('guide'),container=document.getElementById('input-container'),pasteBtn=document.getElementById('paste-btn'),sendBtn=document.getElementById('send-btn'),msg=document.getElementById('msg'),hintEl=document.getElementById('hint');
 let field=document.getElementById('text-input');
+let pass=null;
 let T={hint:'Type or paste the text, then press Send.',send:'Send',paste:'Paste',sending:'Sending to the console...',sent:'Sent. You can close this page.',rejected:'The console did not accept the text.',offline:'Could not reach the console.',empty:'Type or paste the text first.'};
 const isPhone=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches);
 if(!isPhone){pasteBtn.style.display='none';}
@@ -149,6 +150,13 @@ async function init(){
       if(cfg.secret)field.type='password';
       field.placeholder=cfg.placeholder||'';
       if(cfg.default_text)field.value=cfg.default_text;
+      if(cfg.password_label){
+        field.type='email';field.autocomplete='username';
+        pass=document.createElement('input');
+        pass.type='password';pass.autocomplete='current-password';pass.placeholder=cfg.password_label;pass.style.marginTop='10px';
+        container.appendChild(pass);
+        pasteBtn.style.display='none';
+      }
       hintEl.textContent=T.hint;sendBtn.textContent=T.send;pasteBtn.textContent=T.paste;
     }
   }catch(e){}
@@ -193,11 +201,11 @@ async function send(){
   const isArea=field.tagName==='TEXTAREA';
   const val=isArea?field.value:collapseSchemes(field.value);
   if(!isArea&&val)field.value=val;
-  if(!val){msg.className='msg err';msg.textContent=T.empty;return;}
+  if(!val||(pass&&!pass.value)){msg.className='msg err';msg.textContent=T.empty;return;}
   sending=true;
   sendBtn.disabled=true;pasteBtn.disabled=true;msg.className='msg';msg.textContent=T.sending;
   try{
-    const res=await fetch('/input',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:val});
+    const res=await fetch('/input',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:pass?val.trim()+'\n'+pass.value:val});
     if(res.ok){msg.className='msg ok';msg.textContent='✓ '+T.sent;}
     else{msg.className='msg err';msg.textContent=T.rejected;sending=false;sendBtn.disabled=false;pasteBtn.disabled=false;}
   }catch(e){msg.className='msg err';msg.textContent=T.offline;sending=false;sendBtn.disabled=false;pasteBtn.disabled=false;}

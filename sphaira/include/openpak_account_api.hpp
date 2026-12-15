@@ -84,6 +84,20 @@ inline auto JsonString(std::string_view json, std::string_view key) -> std::stri
     return {};
 }
 
+// What the phone page posts: "e-mail\npassword". The e-mail is trimmed, the password is taken as typed.
+inline auto SplitCredentials(std::string_view in, std::string& email, std::string& password) -> bool {
+    const auto nl = in.find('\n');
+    if (nl == std::string_view::npos) {
+        return false;
+    }
+    const auto head = in.substr(0, nl);
+    const auto first = head.find_first_not_of(" \t\r");
+    const auto last = head.find_last_not_of(" \t\r");
+    email = first == std::string_view::npos ? std::string{} : std::string{head.substr(first, last - first + 1)};
+    password = std::string{in.substr(nl + 1)};
+    return !email.empty() && !password.empty();
+}
+
 enum class SignInKind { Token, TwoFactor, Rejected, Suspended, Failed };
 
 struct SignInAnswer {

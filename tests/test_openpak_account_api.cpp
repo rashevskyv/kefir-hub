@@ -50,5 +50,9 @@ int main() {
     const auto st = ParseStorage(R"({"connected":true,"kind":"dropbox","usage":{"allowance_used":1200,"allowance":25000000}})");
     assert(st.connected && st.kind == "dropbox" && st.used == 1200 && st.allowance == 25000000);
     assert(!ParseStorage("{}").connected);
+
+    std::string email, pass;
+    assert(SplitCredentials(" a@b.c \n pa ss ", email, pass) && email == "a@b.c" && pass == " pa ss ");
+    assert(!SplitCredentials("a@b.c", email, pass) && !SplitCredentials("\nx", email, pass) && !SplitCredentials("a@b.c\n", email, pass));
     return 0;
 }

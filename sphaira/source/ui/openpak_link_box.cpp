@@ -265,10 +265,6 @@ void ConsoleLink(const AccountUid& uid, const std::string& name, const std::stri
     }
 }
 
-void PushAccounts() {
-    App::Push<menu::settings::OpenPakListMenu>("Accounts"_i18n, [](){ return menu::settings::BuildOpenPakAccountsItems(); });
-}
-
 // The Users page: a profile is made there, and its options carry "Sign in to OpenPak".
 void OpenUsers() {
     // without OpenPak loaded on this boot, the link screen would go to Nintendo
@@ -280,6 +276,10 @@ void OpenUsers() {
 }
 
 } // namespace
+
+void PushAccounts() {
+    App::Push<menu::settings::OpenPakAccountsMenu>();
+}
 
 auto IsSignedIn(const account_link::User& u) -> bool {
     return op::kEnabled && MarkOf(u) == op::AccountMark::OpenPak;

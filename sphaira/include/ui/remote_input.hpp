@@ -13,6 +13,8 @@ struct Options {
     bool multiline{false};
     bool editor{false};
     bool secret{false}; // a password: the browser field hides what is typed
+    // set: the page asks for an e-mail and a password; the result is "e-mail\npassword"
+    std::string password_label{};
     int min_length{1};
     int max_length{4096};
 };

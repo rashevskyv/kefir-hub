@@ -395,14 +395,19 @@ void Menu::ShowContextMenu() {
         m_items.empty() ? "Users"_i18n : m_items[m_index].nickname, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    if (m_openpak && !m_items.empty() && !m_items[m_index].openpak) {
+    if (m_openpak) {
         options->Add<SidebarEntryHeader>("OPENPAK");
-        options->Add<SidebarEntryCallback>("Create OpenPak account"_i18n, [](){
-            openpak_link::CreateAccount();
-        }, true, "Opens the sign-up page of openpak.org in the console's browser."_i18n)->SetIcon(ActionIcon::Insert);
-        options->Add<SidebarEntryCallback>("Link to OpenPak"_i18n, [this](){
-            openpak_link::LinkProfile(m_items[m_index], [this](){ Refresh(); });
-        }, true, "Link this profile to your OpenPak account on the console's own screen."_i18n)->SetIcon(ActionIcon::Join);
+        if (!m_items.empty() && !m_items[m_index].openpak) {
+            options->Add<SidebarEntryCallback>("Create OpenPak account"_i18n, [](){
+                openpak_link::CreateAccount();
+            }, true, "Opens the sign-up page of openpak.org in the console's browser."_i18n)->SetIcon(ActionIcon::Insert);
+            options->Add<SidebarEntryCallback>("Link to OpenPak"_i18n, [this](){
+                openpak_link::LinkProfile(m_items[m_index], [this](){ Refresh(); });
+            }, true, "Link this profile to your OpenPak account on the console's own screen."_i18n)->SetIcon(ActionIcon::Join);
+        }
+        options->Add<SidebarEntryCallback>("Accounts"_i18n, [](){
+            openpak_link::PushAccounts();
+        }, true);
     }
 
     options->Add<SidebarEntryHeader>("PROFILE"_i18n);

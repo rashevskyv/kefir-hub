@@ -137,7 +137,7 @@ void HandleRemoteInputPost(Socket sock, const std::string& req, bool draft = fal
         }
     }
 
-    if (!opts.multiline && !opts.editor) {
+    if (!opts.multiline && !opts.editor && opts.password_label.empty()) { // a password is taken as typed
         const auto first = body.find_first_not_of(" \t\r\n");
         const auto last = body.find_last_not_of(" \t\r\n");
         if (first == std::string::npos) {
@@ -169,6 +169,7 @@ void HandleRemoteInputConfig(Socket sock) {
     json += "\"guide\":\"" + JsonEscape(opts.guide) + "\",";
     json += "\"placeholder\":\"" + JsonEscape(opts.placeholder) + "\",";
     json += "\"default_text\":\"" + JsonEscape(opts.editor ? std::string{} : opts.default_text) + "\",";
+    json += "\"password_label\":\"" + JsonEscape(opts.password_label) + "\",";
     json += "\"multiline\":" + std::string(opts.multiline ? "true" : "false") + ",";
     json += "\"secret\":" + std::string(opts.secret ? "true" : "false") + ",";
     json += "\"editor\":" + std::string(opts.editor ? "true" : "false") + ",";

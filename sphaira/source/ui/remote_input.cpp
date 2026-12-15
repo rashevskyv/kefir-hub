@@ -66,6 +66,7 @@ void SetRemoteInputActive(bool active) {
         g_received_text.clear();
         g_draft_text.clear();
         g_commit_text.clear();
+        g_current_options.default_text.clear(); // may hold a password
     }
 }
 
@@ -78,7 +79,9 @@ void SetReceivedText(const std::string& text) {
     std::lock_guard lock(g_mutex);
     g_received_text = text;
     g_received = true;
-    g_current_options.default_text = text;
+    if (g_current_options.password_label.empty()) { // /input/config echoes it: never a password
+        g_current_options.default_text = text;
+    }
     g_has_draft = false;
 }
 

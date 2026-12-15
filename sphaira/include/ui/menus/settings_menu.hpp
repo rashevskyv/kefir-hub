@@ -1,5 +1,6 @@
 #pragma once
 
+#include "openpak_account.hpp"
 #include "ui/list.hpp"
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
@@ -210,13 +211,13 @@ private:
     float m_row_h{66.f}; // grows so that the longest description fits its row
 };
 
-// The OpenPak accounts page and an account's page: a list built by a function, rebuilt when it gets focus or a row ran.
-auto BuildOpenPakAccountsItems() -> std::vector<SettingsItem>;
-auto BuildOpenPakAccountDetails(const std::string& handle) -> std::vector<SettingsItem>;
+// The sign-in: e-mail and password from a phone / PC (one page) or the console keyboard. done: the account's handle.
+void OpenPakSignIn(std::function<void(const std::string& handle)> done);
 
-struct OpenPakListMenu final : MenuBase {
-    OpenPakListMenu(std::string title, std::function<std::vector<SettingsItem>()> build);
-    ~OpenPakListMenu();
+// Kefir Settings > OpenPak > Accounts: the saved accounts, "Sign in | Create account" under them.
+struct OpenPakAccountsMenu final : MenuBase {
+    OpenPakAccountsMenu();
+    ~OpenPakAccountsMenu();
 
     auto GetShortTitle() const -> const char* override { return "OpenPak"; }
     void OnFocusGained() override;
@@ -224,17 +225,46 @@ struct OpenPakListMenu final : MenuBase {
     void Draw(NVGcontext* vg, Theme* theme) override;
 
 private:
-    void SetIndex(s64 index);
+    void Select(s64 index, int bar);
     void OnSelect();
     void MakeList();
     void Rebuild();
 
 private:
-    std::function<std::vector<SettingsItem>()> m_build;
     std::vector<SettingsItem> m_items;
     s64 m_index{};
+    int m_bar{-1}; // -1: the list has the cursor, 0: "Sign in", 1: "Create account"
     std::unique_ptr<List> m_list;
-    float m_row_h{66.f};
+    float m_row_h{66.f}; // grows so that the longest description fits its row
+};
+
+// One account: sections on the left, what openpak.org says about the chosen one on the right.
+struct OpenPakAccountMenu final : MenuBase {
+    OpenPakAccountMenu(std::string handle);
+    ~OpenPakAccountMenu();
+
+    auto GetShortTitle() const -> const char* override { return "OpenPak"; }
+    void OnFocusGained() override;
+    void Update(Controller* controller, TouchInfo* touch) override;
+    void Draw(NVGcontext* vg, Theme* theme) override;
+
+private:
+    void Fetch();
+    void SetSection(s64 section);
+    void BuildRows();
+    void SignInAgain();
+    void MakeList();
+
+private:
+    std::string m_handle;
+    ::sphaira::openpak::AccountDetails m_details;
+    std::vector<SettingsItem> m_rows;
+    s64 m_section{};
+    s64 m_row{};
+    bool m_in_rows{}; // the cursor is on the right side
+    float m_row_h{66.f}; // grows so that the longest description fits its row
+    std::unique_ptr<List> m_sections;
+    std::unique_ptr<List> m_list;
 };
 
 struct ThemesMenu final : MenuBase {
