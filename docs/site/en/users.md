@@ -103,7 +103,7 @@ The launch offer to link unlinked profiles never comes on sysMMC. [[Link Nintend
     The donor link is not your Nintendo Account. The same donor accounts are built into every copy of Kefir Hub.
 
 ## Remove a Nintendo Account link
-1. Mark the linked profiles to unlink with **X**. With nothing marked, all linked profiles are unlinked.
+1. Mark the linked profiles to unlink with **X**. With nothing marked, only the profile under the cursor is unlinked.
 2. Press **A**, choose [[Unlink Nintendo Account]]. Kefir Hub offers to back up all profiles first: choose [[Backup all accounts]] or [[Skip]].
    Then confirm with [[Unlink and reboot]].
 3. The console reboots.
@@ -196,7 +196,7 @@ profiles and whether play hours are inside.
 | [[Receive from another console]] | Downloads backups from another console, see [Console Transfer](console-transfer.md). |
 | [[Restore from another console]] | Downloads one backup from another console and restores it. |
 | [[Link Nintendo Account]] | Links all unlinked profiles with built-in donors; reboots. |
-| [[Unlink Nintendo Account]] | Removes the link from marked (or all) linked profiles; reboots. |
+| [[Unlink Nintendo Account]] | Removes the link from marked profiles, or from the profile under the cursor; reboots. |
 | [[Layout]] | [[List]], [[Icon]] or [[Grid]]. Default: [[Grid]]. |
 
 <!-- shot: users-options | Options sidebar of the Users screen: PROFILE, CONSOLE MOVE, NINTENDO ACCOUNT, VIEW -->

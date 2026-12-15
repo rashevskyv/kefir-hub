@@ -457,13 +457,13 @@ void Menu::ConfirmUnlinkNintendoAccount() {
                 targets.push_back(u.uid);
             }
         }
-    } else {
-        // a profile whose link status cannot be read is unlinked too: its link data is the likely reason the read
-        // fails (seen after a replacement server was switched off). The unlink keeps a rollback copy.
-        for (const auto& u : m_items) {
-            if (u.horizon_linked || !u.linked_known) {
-                targets.push_back(u.uid);
-            }
+    } else if (!OnCreateTile() && !m_items.empty()) {
+        // only the profile under the cursor. A profile whose link status cannot be read is unlinked too: its link
+        // data is the likely reason the read fails (seen after a replacement server was switched off). The unlink
+        // keeps a rollback copy.
+        const auto& u = m_items[m_index];
+        if (u.horizon_linked || !u.linked_known) {
+            targets.push_back(u.uid);
         }
     }
 
@@ -474,7 +474,7 @@ void Menu::ConfirmUnlinkNintendoAccount() {
 
     const auto msg = (m_selected_count > 0)
         ? "Unlink Nintendo Account from the selected linked profiles? Link data is removed from the system save. The console will reboot immediately."_i18n
-        : "Unlink Nintendo Account from all linked profiles? Link data is removed from the system save. The console will reboot immediately."_i18n;
+        : "Unlink Nintendo Account from the current profile? Link data is removed from the system save. The console will reboot immediately."_i18n;
 
     // the profile pack holds the Nintendo link, so a backup first lets the user undo the unlink.
     AskProfileBackup([this, msg, targets = std::move(targets)](bool) mutable {

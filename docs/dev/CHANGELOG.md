@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.655 — Users: "Unlink Nintendo Account" unlinks only the profile under the cursor
+With nothing marked it used to unlink every linked profile (and every profile whose link status could not be read); marked profiles are still unlinked together.
+host tests: not run · nro: not built · switch: pending (unlink one profile with nothing marked: the others stay linked).
+
 ## v0.14.654 — deleting a mod shows a bar and goes file by file (one recursive delete froze every button on the console)
 mods::Delete and the staging clean-up share mods::RemoveTrees; "Delete all mods" of a game is not changed yet.
 host tests: quick pass · nro: built (Switch 1) · switch: pending

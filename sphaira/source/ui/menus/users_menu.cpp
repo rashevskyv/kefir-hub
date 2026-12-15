@@ -446,7 +446,7 @@ void Menu::ShowContextMenu() {
         }, true, "Link all currently unlinked profiles using built-in Nintendo Account donors. Each unlinked profile receives a different donor. Already linked profiles will not be changed. Console will reboot."_i18n)->SetIcon(ActionIcon::Join);
         options->Add<SidebarEntryCallback>("Unlink Nintendo Account"_i18n, [this](){
             ConfirmUnlinkNintendoAccount();
-        }, true, "Remove Nintendo Account link data from selected profiles, or from all linked profiles if none are selected. Console will reboot."_i18n)->SetIcon(ActionIcon::Cut);
+        }, true, "Remove Nintendo Account link data from the selected profiles, or from the current profile if none are selected. Console will reboot."_i18n)->SetIcon(ActionIcon::Cut);
     }
 
     options->Add<SidebarEntryHeader>("VIEW"_i18n);
