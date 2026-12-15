@@ -17,6 +17,7 @@
 
 #include <switch.h>
 
+#include <cstddef>
 #include <cstring>
 #include <string>
 
@@ -110,19 +111,142 @@ auto IsLinked(const AccountUid& uid) -> bool {
     return false;
 }
 
-// The console's link screen for an existing profile (mode 7, the profile id at offset 8). Mode 8 (ForRegistration) is
-// the Add-user step: it takes the id of a floating registration request there, not a profile id, and ends in error
-// 2124-0281 (checked on a console; the decompiled SDK in github.com/vexcited/fefw shows the union).
-// ponytail: mode 7 was not followed to the sign-in page on a console yet; the fallback is acc:su
-// CreateProcedureToLinkWithNintendoAccount with the web applet.
-void ConsoleLink(const AccountUid& uid) {
-    PselUiSettings ui{};
-    auto rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccount);
+static_assert(sizeof(PselUiSettings) == 0xA0);
+static_assert(offsetof(PselUiSettings, settings.invalid_uid_list) == 8);
+
+// GUESS: size of the work memory for the floating request. Must be page-aligned. If step 210 fails,
+// try 0x80000 and 0x200000 before you drop this path.
+constexpr size_t kWorkSize = 0x100000;
+
+constexpr u64 kAsyncTimeoutNs = 90'000'000'000ULL; // network registration; calibrate on a console
+constexpr u64 kCancelTimeoutNs = 15'000'000'000ULL;
+
+// Waits for an IAsyncContext and returns its result. The context is closed here.
+Result FinishAsync(Service* ctx) {
+    Handle h = INVALID_HANDLE;
+    Result rc = serviceDispatch(ctx, 0, // GetSystemEvent
+        .out_handle_attrs = { SfOutHandleAttr_HipcCopy },
+        .out_handles = &h);
+    log_write("[acclink] async GetSystemEvent: 0x%X\n", rc);
     if (R_SUCCEEDED(rc)) {
-        ui.settings.invalid_uid_list[0] = uid;
-        AccountUid out{};
-        rc = pselUiShow(&ui, &out);
+        Event ev{};
+        eventLoadRemote(&ev, h, false); // manual clear, as the SDK attaches it
+        rc = waitSingle(waiterForEvent(&ev), kAsyncTimeoutNs);
+        log_write("[acclink] async wait: 0x%X\n", rc);
+        if (rc == KERNELRESULT(TimedOut)) {
+            const Result crc = serviceDispatch(ctx, 1); // Cancel
+            const Result wrc = waitSingle(waiterForEvent(&ev), kCancelTimeoutNs);
+            log_write("[acclink] async Cancel: 0x%X, wait after cancel: 0x%X\n", crc, wrc);
+        }
+        eventClose(&ev);
     }
+
+    u8 done = 0;
+    Result drc = serviceDispatchOut(ctx, 2, done); // HasDone
+    if (R_FAILED(rc) && rc != KERNELRESULT(TimedOut)) {
+        // The event did not work (bad handle?). The registration still runs: poll, do not cancel.
+        log_write("[acclink] async: event path failed, polling HasDone\n");
+        for (u64 waited = 0; R_SUCCEEDED(drc) && !done && waited < kAsyncTimeoutNs; waited += 100'000'000ULL) {
+            svcSleepThread(100'000'000ULL);
+            drc = serviceDispatchOut(ctx, 2, done);
+        }
+        if (done) {
+            rc = 0;
+        }
+    }
+    const Result res = serviceDispatch(ctx, 3);          // GetResult
+    log_write("[acclink] async HasDone: 0x%X done=%u, GetResult: 0x%X\n", drc, done, res);
+    serviceClose(ctx);
+    return R_FAILED(rc) ? rc : res;
+}
+
+// The server unmaps the work memory after the request closes. Free it only when it is ours again.
+void ReleaseWorkMemory(TransferMemory* t) {
+    tmemCloseHandle(t); // no-op when already closed
+    for (int i = 0; i < 300; i++) { // 3 s
+        MemoryInfo mi{};
+        u32 pi = 0;
+        if (R_SUCCEEDED(svcQueryMemory(&mi, &pi, (u64)t->src_addr)) && (mi.perm & Perm_Rw) == Perm_Rw) {
+            tmemClose(t); // frees src_addr
+            return;
+        }
+        svcSleepThread(10'000'000);
+    }
+    // ponytail: leak 1 MiB instead of freeing memory the account process still maps (that would crash the heap).
+    log_write("[acclink] work memory still locked: leaked %zu bytes\n", t->size);
+}
+
+// The system link flow for an existing profile (mode 8 + the registration request).
+// Path under test: floating registration request + psel mode 8 + cmd 103.
+Result LinkExistingProfile(AccountUid uid) {
+    Service accsu{};
+    Result rc = smGetService(&accsu, "acc:su");
+    log_write("[acclink] open acc:su: 0x%X\n", rc);
+    if (R_FAILED(rc)) {
+        return rc;
+    }
+
+    TransferMemory tmem{};
+    rc = tmemCreate(&tmem, kWorkSize, Perm_None); // CONFIRMED permission 0; GUESS size
+    log_write("[acclink] tmemCreate(0x%zX): 0x%X\n", kWorkSize, rc);
+    if (R_FAILED(rc)) {
+        serviceClose(&accsu);
+        return rc;
+    }
+
+    Service req{};
+    const u32 size = (u32)kWorkSize;
+    rc = serviceDispatchIn(&accsu, 210, size, // CreateFloatingRegistrationRequest
+        .in_num_handles = 1,
+        .in_handles = { tmem.handle }, // libnx sends in-handles as copy handles
+        .out_num_objects = 1,
+        .out_objects = &req);
+    log_write("[acclink] cmd 210 CreateFloatingRegistrationRequest: 0x%X\n", rc);
+    tmemCloseHandle(&tmem); // CONFIRMED: the SDK closes its handle here, success or not
+    const bool have_req = R_SUCCEEDED(rc);
+
+    if (have_req) {
+        u8 session_id[0x10]{};
+        rc = serviceDispatchOut(&req, 0, session_id); // GetSessionId
+        log_write("[acclink] GetSessionId: 0x%X\n", rc);
+
+        if (R_SUCCEEDED(rc)) {
+            PselUiSettings ui{};
+            rc = pselUiCreate(&ui, PselUiMode_IntroduceExternalNetworkServiceAccountForRegistration); // mode 8
+            if (R_SUCCEEDED(rc)) {
+                // CONFIRMED: session id at offset 8, the rest zero
+                std::memcpy(&ui.settings.invalid_uid_list[0], session_id, sizeof(session_id));
+                rc = pselUiShow(&ui, nullptr);
+            }
+            log_write("[acclink] psel mode 8: 0x%X\n", rc); // "Later"/cancel arrives here as a failure: nothing is registered
+        }
+
+        if (R_SUCCEEDED(rc)) {
+            u64 nsa_id = 0; // diagnostic: shows whether the applet filled the request
+            const Result irc = serviceDispatchOut(&req, 12, nsa_id); // GetAccountId
+            log_write("[acclink] GetAccountId: 0x%X id=%016llX\n", irc, (unsigned long long)nsa_id);
+
+            Service ctx{};
+            rc = serviceDispatchIn(&req, 103, uid, // RegisterNetworkServiceAccountWithUidAsync. GUESS for an existing profile
+                .out_num_objects = 1,
+                .out_objects = &ctx);
+            log_write("[acclink] cmd 103 RegisterNetworkServiceAccountWithUidAsync: 0x%X\n", rc);
+            if (R_SUCCEEDED(rc)) {
+                rc = FinishAsync(&ctx);
+                log_write("[acclink] register result: 0x%X\n", rc);
+            }
+        }
+        serviceClose(&req); // before the work memory
+    }
+
+    ReleaseWorkMemory(&tmem);
+    serviceClose(&accsu);
+    return rc;
+}
+
+
+void ConsoleLink(const AccountUid& uid) {
+    const auto rc = LinkExistingProfile(uid);
     App::ResetTouchAfterApplet();
     log_write("[openpak] link screen: 0x%X, linked %d\n", rc, IsLinked(uid));
     if (R_FAILED(rc)) {
