@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.653 — mod unpacking with two writer lanes (experiment; LANES = 1 in archive_extract_native.cpp gives v0.14.651)
+Files go to a lane by their folder. v0.14.651 took 614 s for the TOTK zip (one writer: create 246 s, write 213 s, open 60 s, close 56 s).
+host tests: quick pass · nro: built (Switch 1) · switch: pending (compare wall_ms in the "[ARCHIVE] native:" line with 614 s)
+
 ## v0.14.652 — "Link to OpenPak": a floating registration request + the Add-user screen
 Mode 7 is a "sign in to a temporary other account" dialog. Link now creates a floating registration request (acc:su 210), shows mode 8 with its session id, then registers the Nintendo Account for the profile (cmd 103). Every step logs "[acclink]".
 host tests: not run · nro: not built · switch: pending (a guess chain: work size 1 MiB, cmd 103 on an existing profile; read the "[acclink]" lines if it fails).

@@ -1,6 +1,6 @@
 #include "archive_extract_native.hpp"
 
-#include <set>
+#include <string_view>
 
 namespace sphaira::archive {
 namespace {
@@ -33,46 +33,68 @@ Result Start(Thread& thread, ThreadFunc fn, void* arg, int core) {
 Result NativeExtract::Run(const std::function<Result()>& read) {
     const auto start = armGetSystemTick();
     log_write("[ARCHIVE] native: start\n");
-    Thread writer{};
+    size_t started = 0;
     auto rc = Check();
-    if (R_SUCCEEDED(rc)) {
-        rc = Start(writer, [](void* arg) {
-            auto& self = *static_cast<NativeExtract*>(arg);
-            self.m_state.Fail(self.WriteFiles());
+    while (R_SUCCEEDED(rc) && started < LANES) {
+        auto& lane = m_lanes[started];
+        rc = Start(lane.m_thread, [](void* arg) {
+            auto& writer = *static_cast<Lane*>(arg);
+            writer.m_state.Fail(writer.WriteFiles());
             {
-                std::lock_guard lock{self.m_state.mutex};
-                self.m_writer_done = true;
+                std::lock_guard lock{writer.m_state.mutex};
+                ++writer.m_owner.m_done;
             }
-            self.m_state.changed.notify_all();
-        }, this, 2);
+            writer.m_state.changed.notify_all();
+        }, &lane, started == 0 ? 2 : 1);
+        if (R_SUCCEEDED(rc)) {
+            ++started;
+        }
     }
-    const bool writer_started = R_SUCCEEDED(rc);
-    if (writer_started) {
+    if (R_SUCCEEDED(rc)) {
         rc = read();
         if (R_SUCCEEDED(rc)) {
             rc = Check();
         }
     }
     m_state.Fail(rc);
-    m_ready.Finish();
-    m_data.Finish();
-
-    if (writer_started) {
-        {
-            std::unique_lock lock{m_state.mutex};
-            m_state.Wait(lock, [&] { return m_writer_done; }, [&] { Check(); });
-        }
-        Check();
-        m_state.Fail(threadWaitForExit(&writer));
-        threadClose(&writer);
+    for (auto& lane : m_lanes) {
+        lane.m_ready.Finish();
+        lane.m_data.Finish();
     }
 
-    log_write("[ARCHIVE] native: files=%llu MiB=%.2f wall_ms=%.2f OnRead_ms=%.2f mkdir_ms=%.2f "
+    {
+        std::unique_lock lock{m_state.mutex};
+        m_state.Wait(lock, [&] { return m_done == started; }, [&] { Check(); });
+    }
+    Check();
+    for (size_t i = 0; i < started; ++i) {
+        auto& thread = m_lanes[i].m_thread;
+        m_state.Fail(threadWaitForExit(&thread));
+        threadClose(&thread);
+    }
+
+    u64 files{}, bytes{}, mkdir_ticks{}, create_ticks{}, open_ticks{}, write_ticks{}, close_ticks{}, commit_ticks{};
+    std::string counts;
+    for (const auto& lane : m_lanes) {
+        if (!counts.empty()) {
+            counts += '+';
+        }
+        counts += std::to_string(lane.m_files);
+        files += lane.m_files;
+        bytes += lane.m_bytes;
+        mkdir_ticks += lane.m_mkdir_ticks;
+        create_ticks += lane.m_create_ticks;
+        open_ticks += lane.m_open_ticks;
+        write_ticks += lane.m_write_ticks;
+        close_ticks += lane.m_close_ticks;
+        commit_ticks += lane.m_commit_ticks;
+    }
+    log_write("[ARCHIVE] native: files=%llu lane_files=%s lanes=%u MiB=%.2f wall_ms=%.2f OnRead_ms=%.2f mkdir_ms=%.2f "
               "create_ms=%.2f open_ms=%.2f write_ms=%.2f close_ms=%.2f commit_ms=%.2f\n",
-              static_cast<unsigned long long>(m_files), m_bytes / (1024.0 * 1024.0),
+              static_cast<unsigned long long>(files), counts.c_str(), LANES, bytes / (1024.0 * 1024.0),
               Milliseconds(armGetSystemTick() - start), Milliseconds(source_read_ticks),
-              Milliseconds(m_mkdir_ticks), Milliseconds(m_create_ticks), Milliseconds(m_open_ticks),
-              Milliseconds(m_write_ticks), Milliseconds(m_close_ticks), Milliseconds(m_commit_ticks));
+              Milliseconds(mkdir_ticks), Milliseconds(create_ticks), Milliseconds(open_ticks),
+              Milliseconds(write_ticks), Milliseconds(close_ticks), Milliseconds(commit_ticks));
     return m_state.Error();
 }
 
@@ -88,15 +110,23 @@ Result NativeExtract::Fail(Result rc) {
 
 Result NativeExtract::BeginFile(const fs::FsPath& path, s64 size) {
     R_TRY(Check());
+    const std::string_view name{path.s};
+    const auto slash = name.rfind('/');
+    const auto parent = name.substr(0, slash == name.npos ? 0 : slash);
+    u32 hash = 2166136261u; // FNV-1a
+    for (unsigned char c : parent) {
+        hash = (hash ^ c) * 16777619u;
+    }
+    m_current = hash % LANES;
     m_file_size = size;
-    m_ready.Push(FileJob{path, size}, 0, [&] { Check(); });
+    m_lanes[m_current].m_ready.Push(FileJob{path, size}, 0, [&] { Check(); });
     return m_state.Error();
 }
 
 Result NativeExtract::SendChunk(bool last) {
     m_chunk.last = last;
     const auto bytes = m_chunk.data.capacity();
-    m_data.Push(std::move(m_chunk), bytes, [&] { Check(); });
+    m_lanes[m_current].m_data.Push(std::move(m_chunk), bytes, [&] { Check(); });
     m_chunk = {};
     return m_state.Error();
 }
@@ -128,7 +158,7 @@ Result NativeExtract::EndFile() {
     return SendChunk(true);
 }
 
-Result NativeExtract::Create(const FileJob& job) {
+Result NativeExtract::Lane::Create(const FileJob& job) {
     auto* fs = &m_fs.m_fs;
     const std::string_view path{job.path.s};
     R_UNLESS(m_fs.IgnoresReadOnly() || !fs::is_read_only_root(path), Result_FsReadOnly);
@@ -160,7 +190,7 @@ Result NativeExtract::Create(const FileJob& job) {
     return rc;
 }
 
-Result NativeExtract::WriteFile(const FileJob& job) {
+Result NativeExtract::Lane::WriteFile(const FileJob& job) {
     FsFile file{};
     const u32 mode = FsOpenMode_Write | FsOpenMode_Append;
     R_TRY(m_state.Error());
@@ -176,7 +206,7 @@ Result NativeExtract::WriteFile(const FileJob& job) {
                 return fsFileWrite(&file, chunk.offset, chunk.data.data(), chunk.data.size(), FsWriteOption_None);
             });
             if (R_FAILED(rc)) {
-                return Fail(rc);
+                return m_owner.Fail(rc);
             }
             m_bytes += chunk.data.size();
         }
@@ -188,7 +218,7 @@ Result NativeExtract::WriteFile(const FileJob& job) {
     return Result_ArchiveDamaged;
 }
 
-Result NativeExtract::WriteFiles() {
+Result NativeExtract::Lane::WriteFiles() {
     const auto commit = [&] {
         R_TRY(m_state.Error());
         return Timed(m_commit_ticks, [&] { return fsFsCommit(&m_fs.m_fs); });
@@ -196,17 +226,20 @@ Result NativeExtract::WriteFiles() {
     FileJob job;
     while (m_ready.Pop(job)) {
         R_TRY(WriteFile(job));
+        u64 files = 0;
         {
             std::lock_guard lock{m_state.mutex};
             ++m_files;
+            for (const auto& lane : m_owner.m_lanes) {
+                files += lane.m_files;
+            }
         }
-        m_state.changed.notify_all();
         svcSleepThread(1'000'000); // the card is free for the UI and the log between two files
         if (m_files % COMMIT_INTERVAL == 0) {
             R_TRY(commit());
         }
-        if (m_files % 1000 == 0) {
-            log_write("[ARCHIVE] native: %llu files written\n", static_cast<unsigned long long>(m_files));
+        if (files % 1000 == 0) {
+            log_write("[ARCHIVE] native: %llu files written\n", static_cast<unsigned long long>(files));
         }
     }
     return commit();
