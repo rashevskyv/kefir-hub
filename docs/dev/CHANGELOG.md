@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.625 — App Store: big downloads go to the SD card
+- The 300 MiB limit compared Entry::filesize (KiB) as bytes, so every app was downloaded to memory and apps past ~1 GiB failed; the check is now `IsLargeAppstoreDownload` in appstore_util.hpp, in KiB.
+- host tests: pass (`tests/run.sh --quick`), nro: not built, switch: pending.
+
 ## v0.14.624 — translations for release
 - The new strings are translated into all shipped languages; Kazakh is kept in Latin script.
 - host tests: i18n deployment contract pass; other full-run failures as before; nro: built; switch: pending.
