@@ -17,6 +17,7 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
+#include "ui/menus/filebrowser_delete_tree.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
@@ -203,16 +204,28 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
             titles.insert(w.tid);
         }
     }
-    const auto clean = [&] {
-        for (const auto tid : titles) {
-            fs.DeleteDirectoryRecursively(contents(tid, STAGING));
+    // entry by entry: one recursive delete holds the card for the whole tree and hung the console on
+    // the 17k files an aborted unpack left (2026-12-15); here the card is free between calls and cancel works.
+    const auto remove = [&](const fs::FsPath& path) -> Result {
+        namespace tree = ui::menu::filebrowser::delete_tree;
+        if (!fs.DirExists(path)) {
+            R_SUCCEED();
         }
-        fs.DeleteDirectoryRecursively(patch_staging);
+        s64 total{1}, done{};
+        R_TRY(tree::Count(pbox, &fs, path, total));
+        return tree::Delete(pbox, &fs, path, done, total);
+    };
+    const auto clean = [&]() -> Result {
+        pbox->NewTransfer("Deleting..."_i18n);
+        for (const auto tid : titles) {
+            R_TRY(remove(fs::FsPath{contents(tid, STAGING).c_str()}));
+        }
+        return remove(fs::FsPath{patch_staging.c_str()});
     };
     for (const auto tid : titles) {
         R_UNLESS(!IsLocked(tid), FsError_TargetLocked); // before anything is touched there
     }
-    clean(); // what an interrupted install left behind
+    R_TRY(clean()); // what an interrupted install left behind
     if (job.update) {
         // the merged files of this game are made for the old files of the mod
         R_TRY(mods::merge::Invalidate(fs, title::GetContentsPath(job.game)));

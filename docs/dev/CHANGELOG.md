@@ -6,7 +6,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 Mode 8 is the Add-user step: it takes a registration request id, not a profile id, and failed with 2124-0281.
 host tests: not run · nro: not built · switch: pending (does "Link" open the OpenPak sign-in page).
 
-## v0.14.650 — mod install: leftovers of an aborted unpack are deleted file by file with a bar (one recursive delete hung the console)
+## v0.14.651 — mod install: leftovers of an aborted unpack are deleted file by file with a bar (one recursive delete hung the console)
 host tests: quick pass · nro: built (Switch 1) · switch: pending (install the TOTK zip after an aborted one)
 
 ## v0.14.649 — mod unpacking: the files are created by the writer thread, grow as they are written (v0.14.648 froze the console); speed plot and the file name on the install box

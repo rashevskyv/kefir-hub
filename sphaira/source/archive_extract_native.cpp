@@ -201,6 +201,7 @@ Result NativeExtract::WriteFiles() {
             ++m_files;
         }
         m_state.changed.notify_all();
+        svcSleepThread(1'000'000); // the card is free for the UI and the log between two files
         if (m_files % COMMIT_INTERVAL == 0) {
             R_TRY(commit());
         }
