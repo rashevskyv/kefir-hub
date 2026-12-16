@@ -39,6 +39,7 @@ auto GetCodeMessage(Result rc) -> const char* {
         case FsError_PathNotFound: return "FsError_PathNotFound";
         case FsError_PathAlreadyExists: return "FsError_PathAlreadyExists";
         case FsError_TargetLocked: return "FsError_TargetLocked";
+        case FsError_DirectoryNotEmpty: return "FsError_DirectoryNotEmpty";
         case FsError_TooLongPath: return "FsError_TooLongPath";
         case FsError_InvalidCharacter: return "FsError_InvalidCharacter";
         case FsError_InvalidOffset: return "FsError_InvalidOffset";
@@ -196,6 +197,8 @@ auto GetErrorDescription(Result rc) -> std::string {
             return "The specified file or directory path was not found."_i18n;
         case FsError_PathAlreadyExists:
             return "A file or directory with this name already exists."_i18n;
+        case FsError_DirectoryNotEmpty:
+            return "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again."_i18n;
         case FsError_TooLongPath:
             return "The path is too long. The Switch filesystem has a 768-character limit."_i18n;
         case FsError_InvalidCharacter:
@@ -300,6 +303,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case FsError_TargetLocked:
         case FsError_PathNotFound:
         case FsError_PathAlreadyExists:
+        case FsError_DirectoryNotEmpty:
         case FsError_TooLongPath:
         case FsError_InvalidCharacter:
         case Result_FsReadOnly:
@@ -387,7 +391,8 @@ ErrorBox::ErrorBox(Result code, const std::string& message) : ErrorBox{message} 
         m_message += "\n\n" + desc;
     }
 
-    log_write("[ERROR] Code: 0x%X Module: %s Description: %u\n", R_VALUE(code), m_code_module.c_str(), R_DESCRIPTION(code));
+    // errors.txt survives restarts, so a user can send the error box text and code later
+    log_write_error("%s | Code: 0x%X Module: %s Description: %u", m_message.c_str(), R_VALUE(code), m_code_module.c_str(), R_DESCRIPTION(code));
 }
 
 auto ErrorBox::Update(Controller* controller, TouchInfo* touch) -> void {

@@ -574,6 +574,7 @@
   "Create Switch Theme": "Switch Teması Oluştur",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Dosya sistem veya başka bir uygulama tarafından kilitlendi. Az önce bir ekran görüntüsü aldıysanız, biraz bekleyip tekrar deneyin.",
   "The specified file or directory path was not found.": "Belirtilen dosya veya dizin yolu bulunamadı.",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Klasör boş değil: içindeki bazı dosyalar silinemedi. Bunları bir bilgisayardan silip tekrar deneyin.",
   "A file or directory with this name already exists.": "Bu isimde bir dosya veya dizin zaten var.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Yol çok uzun. Switch dosya sisteminin 768 karakter sınırı vardır.",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "İsim geçersiz karakterler içeriyor. *, ?, : vb. karakterler kullanmayın.",

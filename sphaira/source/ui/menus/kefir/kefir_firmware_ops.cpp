@@ -319,7 +319,7 @@ auto DisarmDowngradeFix() -> bool {
     const auto remove = [&](const char* path) {
         if (sd.FileExists(path)) {
             const auto rc = sd.DeleteFile(path);
-            if (R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_PathNotFoundFsDev) {
+            if (R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_DirectoryNotEmpty) {
                 ok = false;
             }
         }

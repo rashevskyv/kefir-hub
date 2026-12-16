@@ -537,6 +537,7 @@
   "Create Switch Theme": "创建 Switch 主题",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "文件被系统或其他应用程序锁定。如果您只是截取了屏幕截图，请稍等片刻，然后重试。",
   "The specified file or directory path was not found.": "未找到指定的文件或目录路径。",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "文件夹不为空：其中部分文件无法删除。请在电脑上删除后重试。",
   "A file or directory with this name already exists.": "同名的文件或目录已存在。",
   "The path is too long. The Switch filesystem has a 768-character limit.": "路太长了。 Switch 文件系统有 768 个字符的限制。",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "该名称包含无效字符。请勿使用 *、?、: 等字符。",

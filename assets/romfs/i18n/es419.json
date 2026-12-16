@@ -472,6 +472,7 @@
   "Create Switch Theme": "Crear tema de cambio",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "El archivo está bloqueado por el sistema u otra aplicación. Si acabas de tomar una captura de pantalla, espera un momento y vuelve a intentarlo.",
   "The specified file or directory path was not found.": "No se encontró la ruta del archivo o directorio especificado.",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "La carpeta no está vacía: no se pudieron eliminar algunos archivos. Elimínalos desde una PC e inténtalo de nuevo.",
   "A file or directory with this name already exists.": "Ya existe un archivo o directorio con este nombre.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "El camino es demasiado largo. El sistema de archivos Switch tiene un límite de 768 caracteres.",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "El nombre contiene caracteres no válidos. No utilice caracteres como *, ?, :, etc.",

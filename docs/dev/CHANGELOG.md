@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.671 — a folder delete names what failed; 0x1002 is "folder not empty"; 3 session logs
+A user's File Browser delete stopped with "Failed to delete files" and 0x1002 (2002-0008 DirectoryNotEmpty, mislabeled `FsError_PathNotFoundFsDev`): the folder kept entries its listing did not show. The entry-by-entry delete now finishes such a folder with one recursive call; the error box names the file or folder and explains the code; every coded error box goes to errors.txt; log.prev2.txt keeps a third session.
+host tests: fail only in untouched http fixture + docs/site labels · nro: not built · switch: pending (delete a folder; read errors.txt and log.prev*.txt after 3 starts).
+
 ## v0.14.670 — OpenPak needs system firmware 22.5.0 or newer
 A console on 18.x could switch OpenPak on and then got 2124-4798 while linking. Below 22.5.0 the switch stays off and a box says the firmware is outdated; Update firmware opens the Updater on the Firmware tab; an OpenPak already on is removed from the card at the next start.
 host tests: quick pass · nro: built · switch: pending.

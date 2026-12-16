@@ -185,10 +185,21 @@ auto log_file_init() -> bool {
     // keep the previous session's log: after a crash or an odd exit it is the only record of what
     // happened, and the next launch would otherwise wipe it. A log that never ended (freeze, power
     // loss) goes to log.unclean.txt, so the next normal start cannot rotate it away from log.prev.txt.
+    // Clean logs keep the last 3 sessions: log.txt, log.prev.txt, log.prev2.txt (a user's report often comes
+    // after a restart or two).
     g_prev_unclean = log_is_unclean(logpath.c_str());
-    std::string prev = logpath;
-    if (const auto dot = prev.rfind('.'); dot != std::string::npos) {
-        prev.insert(dot, g_prev_unclean ? ".unclean" : ".prev");
+    const auto slot = [](const char* tag) {
+        std::string p = logpath;
+        if (const auto dot = p.rfind('.'); dot != std::string::npos) {
+            p.insert(dot, tag);
+        }
+        return p;
+    };
+    const auto prev = slot(g_prev_unclean ? ".unclean" : ".prev");
+    if (!g_prev_unclean) {
+        const auto prev2 = slot(".prev2");
+        remove(prev2.c_str());
+        rename(prev.c_str(), prev2.c_str());
     }
     remove(prev.c_str());
     rename(logpath.c_str(), prev.c_str());

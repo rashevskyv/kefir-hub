@@ -1,7 +1,9 @@
 #pragma once
 
+#include "defines.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 #include "ui/progress_box.hpp"
 #include <vector>
 
@@ -50,21 +52,33 @@ inline void Progress(ProgressBox* pbox, const char* name, s64 done, s64 total) {
 }
 
 // deletes `path` and everything under it; `done` counts every file and folder removed, `path` included.
-inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total) {
+// On failure `failed` names the file or folder that could not be deleted, for the error box.
+inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed) {
     std::vector<FsDirectoryEntry> entries;
+    failed = path;
     R_TRY(List(fs, path, entries));
     for (const auto& e : entries) {
         R_TRY(pbox->ShouldExitResult());
         const auto child = Join(path, e.name);
         if (e.type == FsDirEntryType_Dir) {
-            R_TRY(Delete(pbox, fs, child, done, total));
+            R_TRY(Delete(pbox, fs, child, done, total, failed));
         } else {
+            failed = child;
             R_TRY(fs->DeleteFile(child));
             pbox->UpdateTransfer(++done, total);
             Progress(pbox, e.name, done, total);
         }
     }
-    R_TRY(fs->DeleteDirectory(path));
+    failed = path;
+    if (const auto rc = fs->DeleteDirectory(path); rc == FsError_DirectoryNotEmpty) {
+        // the listing missed some entries (0x1002 on the console, 2026-12-17): the native call removes the rest
+        log_write("[DELETE] %s not empty after its listing was deleted, deleting recursively\n", path.s);
+        if (R_FAILED(fs->DeleteDirectoryRecursively(path))) {
+            return rc;
+        }
+    } else {
+        R_TRY(rc);
+    }
     pbox->UpdateTransfer(++done, total);
     R_SUCCEED();
 }

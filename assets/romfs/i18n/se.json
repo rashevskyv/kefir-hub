@@ -472,6 +472,7 @@
   "Create Switch Theme": "Skapa Switch-tema",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Filen låses av systemet eller en annan app. Om du precis tog en skärmdump, vänta en stund och försök igen.",
   "The specified file or directory path was not found.": "Den angivna filen eller katalogsökvägen hittades inte.",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Mappen är inte tom: vissa filer i den kunde inte tas bort. Ta bort dem från en dator och försök igen.",
   "A file or directory with this name already exists.": "En fil eller katalog med detta namn finns redan.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Vägen är för lång. Switch-filsystemet har en begränsning på 768 tecken.",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "Namnet innehåller ogiltiga tecken. Använd inte tecken som *, ?, : osv.",

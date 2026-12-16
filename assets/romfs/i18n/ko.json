@@ -472,6 +472,7 @@
   "Create Switch Theme": "스위치 테마 만들기",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "파일이 시스템이나 다른 앱에 의해 잠겨 있습니다. 방금 스크린샷을 찍었다면 잠시 기다렸다가 다시 시도해 보세요.",
   "The specified file or directory path was not found.": "지정된 파일 또는 디렉터리 경로를 찾을 수 없습니다.",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "폴더가 비어 있지 않습니다. 일부 파일을 삭제할 수 없습니다. PC에서 삭제한 후 다시 시도하세요.",
   "A file or directory with this name already exists.": "이 이름을 가진 파일이나 디렉터리가 이미 존재합니다.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "경로가 너무 깁니다. 스위치 파일 시스템에는 768자 제한이 있습니다.",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "이름에 잘못된 문자가 포함되어 있습니다. *, ?, : 등과 같은 문자를 사용하지 마십시오.",

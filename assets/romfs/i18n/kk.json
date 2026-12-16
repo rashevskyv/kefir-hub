@@ -549,6 +549,7 @@
   "Create Switch Theme": "Switch taqyrybyn jasau",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Fail jüiemen nemese basqa qoldanbamen qūlyptalğan. Eger siz jaña ğana skrinşot jasağan bolsañyz, biraz kütip, qaitalap köriñiz.",
   "The specified file or directory path was not found.": "Körsetilgen fail nemese katalog joly tabylmady.",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Qalta bos emes: ishindegi keıbir faıldardy joıý múmkin bolmady. Olardy DK arqyly joıyp, qaıtalap kórińiz.",
   "A file or directory with this name already exists.": "Būl ataudağy fail nemese katalog būrynnan bar.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Jol tym ūzyn. Switch fail jüiesiniñ 768 tañbadan tūratyn şekteui bar.",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "Atauda jaramsyz tañbalar bar. *, ?, : jäne t.b. siaqty tañbalardy paidalanbañyz.",

@@ -451,6 +451,7 @@
   "Create Switch Theme": "Стварыць тэму Switch",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Файл заблакаваны сістэмай ці іншым прыкладаннем. Калі вы толькі што зрабілі скрыншот, пачакайце хвіліну і паспрабуйце зноў.",
   "The specified file or directory path was not found.": "Паказаны шлях да файла ці дырэкторыі не знойдзены.",
+  "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Тэчка не пустая: частку файлаў у ёй не ўдалося выдаліць. Выдаліце іх з ПК і паспрабуйце зноў.",
   "A file or directory with this name already exists.": "Файл або дырэкторыя з такім іменем ужо існуе.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Шлях занадта доўгі. Файлавая сістэма Switch мае ліміт у 768 сімвалаў.",
   "The name contains invalid characters. Do not use characters like *, ?, :, etc.": "Імя змяшчае недапушчальныя сімвалы. Не выкарыстоўвайце такія сімвалы, як *, ?, : і г.д.",

@@ -72,7 +72,9 @@ void FsView::OnDeleteCallback() {
         m_menu->RefreshViews();
         log_write("did delete\n");
     } else {
-        App::Push<ProgressBox>(0, "Deleting"_i18n, "", [this](auto pbox) -> Result {
+        // the file or folder that failed, named in the error box
+        auto failed = std::make_shared<fs::FsPath>();
+        App::Push<ProgressBox>(0, "Deleting"_i18n, "", [this, failed](auto pbox) -> Result {
             auto& selected = m_menu->m_selected;
             auto src_fs = selected.m_view->GetFs();
             if (selected.m_view->IsSd()) {
@@ -100,9 +102,10 @@ void FsView::OnDeleteCallback() {
 
                     if (p.IsDir()) {
                         log_write("deleting dir: %s\n", full_path.s);
-                        R_TRY(delete_tree::Delete(pbox, src_fs, full_path, done, total));
+                        R_TRY(delete_tree::Delete(pbox, src_fs, full_path, done, total, *failed));
                     } else {
                         log_write("deleting file: %s\n", full_path.s);
+                        *failed = full_path;
                         R_TRY(src_fs->DeleteFile(full_path));
                         pbox->UpdateTransfer(++done, total); // DeleteTree counts a folder itself
                     }
@@ -124,8 +127,10 @@ void FsView::OnDeleteCallback() {
             }
 
             return DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections);
-        }, [this](Result rc){
-            App::PushErrorBox(rc, "Failed to delete files"_i18n);
+        }, [this, failed](Result rc){
+            if (rc != Result_TransferCancelled) {
+                App::PushErrorBox(rc, failed->empty() ? "Failed to delete files"_i18n : "Failed to delete files"_i18n + "\n" + failed->toString());
+            }
 
             m_menu->RefreshViews();
             log_write("did delete\n");

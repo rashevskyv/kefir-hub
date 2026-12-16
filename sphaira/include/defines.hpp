@@ -33,7 +33,7 @@ enum SvcError {
 
 enum FsError {
     FsError_PathNotFound = 0x202,
-    FsError_PathNotFoundFsDev = 0x1002,
+    FsError_DirectoryNotEmpty = 0x1002, // 2002-0008
     FsError_PathAlreadyExists = 0x402,
     FsError_TargetNotFound = 0x7D402,
     FsError_TargetLocked = 0xE02,

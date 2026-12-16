@@ -184,7 +184,8 @@ void FsView::RestoreSaveFile(const FileEntry& entry) {
 }
 
 void FsView::DeletePaths(std::vector<fs::FsPath> paths) {
-    App::Push<ui::ProgressBox>(0, "Deleting"_i18n, "", [this, paths](auto pbox) -> Result {
+    auto failed = std::make_shared<fs::FsPath>(); // the file or folder that failed, named in the error box
+    App::Push<ui::ProgressBox>(0, "Deleting"_i18n, "", [this, paths, failed](auto pbox) -> Result {
         pbox->SetHideSpeed(true);
         s64 total = 0;
         for (const auto& p : paths) {
@@ -196,16 +197,17 @@ void FsView::DeletePaths(std::vector<fs::FsPath> paths) {
         s64 done = 0;
         for (const auto& p : paths) {
             if (m_fs->DirExists(p)) {
-                R_TRY(delete_tree::Delete(pbox, m_fs.get(), p, done, total));
+                R_TRY(delete_tree::Delete(pbox, m_fs.get(), p, done, total, *failed));
             } else {
+                *failed = p;
                 R_TRY(m_fs->DeleteFile(p));
                 pbox->UpdateTransfer(++done, total);
             }
         }
         R_SUCCEED();
-    }, [this](Result rc){
+    }, [this, failed](Result rc){
         if (rc != Result_TransferCancelled) {
-            App::PushErrorBox(rc, "Delete failed!"_i18n);
+            App::PushErrorBox(rc, failed->empty() ? "Delete failed!"_i18n : "Delete failed!"_i18n + "\n" + failed->toString());
         }
         Scan(m_path);
     });

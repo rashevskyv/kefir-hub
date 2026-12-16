@@ -510,7 +510,7 @@ auto InstallInterfaceTranslation(ProgressBox* pbox, InterfaceTranslationEntry en
         }
         // a file the running system holds (TargetLocked) stays; CopyFileSimple accepts it when it is the same
         for (const auto path : TRANSLATION_PATHS) {
-            if (const auto rc = DeletePath(path); R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_PathNotFoundFsDev && rc != FsError_TargetLocked) {
+            if (const auto rc = DeletePath(path); R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_DirectoryNotEmpty && rc != FsError_TargetLocked) {
                 R_THROW(rc);
             }
         }
@@ -530,7 +530,7 @@ auto RemoveInterfaceTranslation(ProgressBox* pbox) -> Result {
         pbox->NewTransfer("Removing translations..."_i18n);
     }
     for (const auto path : TRANSLATION_PATHS) {
-        if (const auto rc = DeletePath(path); R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_PathNotFoundFsDev && rc != FsError_TargetLocked) {
+        if (const auto rc = DeletePath(path); R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_DirectoryNotEmpty && rc != FsError_TargetLocked) {
             R_THROW(rc);
         }
     }
