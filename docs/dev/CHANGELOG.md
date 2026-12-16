@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.665 — OpenPak patches v0.3.45
+Patch folders +0/-0, 86 files.
+host tests: pass (quick) | nro: built | switch: pending
+
 ## v0.14.664 — unlink: say what happens, revoke on openpak.org
 The unlink and delete boxes name the profile and account and say the backup is of all profiles and changes nothing. A local unlink left the link on the OpenPak server: Hub now calls DELETE /me/links/switch (not when another profile here uses the account).
 host tests: quick pass · nro: built · switch: pending (server answer: log line "[openpak] revoke switch link").
@@ -926,7 +930,7 @@ host tests: pass (quick) | nro: not built | switch: pending (Nextendo page rows;
 
 ## v0.14.395.1 — Prelude-Nextendo v5.0.2 (robot)
 Hosts +0/-0 lines, patch folders +0/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## v0.14.436 — translate the Nextendo version and account strings and the Updater Update all strings
 19 strings (16 of v0.14.434, 3 of v0.14.435) in the 24 other languages, through the translate proxy; %s kept, no other key changed. i18n deployment contract: pass.
@@ -934,7 +938,7 @@ host tests: not run (i18n only; deployment contract pass) | nro: not built | swi
 
 ## v0.14.395 — Prelude-Nextendo v5.0.2 (robot)
 Hosts +0/-0 lines, patch folders +0/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## v0.14.435 — Updater: Update all (Y), updates first, pipensx and NXThemesInstaller
 Apps tab: Y updates every app with an update; apps with an update are listed first and only they have the accent name colour; pipensx (GitLab) and NXThemesInstaller get update info like the other Kefir package apps.
@@ -1111,7 +1115,7 @@ host tests: pass (quick) | nro: built (local, sent by nxlink) | switch: pending 
 
 ## v0.14.391 — Prelude-Nextendo v5.0.1 (robot)
 Hosts +0/-0 lines, patch folders +0/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## unreleased
 chore: robot releases keep the released version and add an index (0.14.395 -> 0.14.395.1; a 4th number because the update check reads only numbers, "-1" would look like the same version); the version floor from dev is gone. Tests: sync contract robot_version, version_compare 4-part cases.
@@ -1587,15 +1591,15 @@ host tests: not run (i18n contract: pass), nro: not built, switch: pending
 
 ## v0.14.287 (origin robot, merged in v0.14.364) — Prelude-Nextendo v5.0.0 (robot)
 Hosts +0/-0 lines, patch folders +0/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## v0.14.286 (origin robot, merged in v0.14.364) — Prelude-Nextendo v4.0.21 (robot)
 Hosts +0/-0 lines, patch folders +0/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## v0.14.285 (origin robot, merged in v0.14.364) — Prelude-Nextendo v4.0.19 (robot)
 Hosts +0/-0 lines, patch folders +0/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## v0.14.284 — i18n: the 43 missing strings (battery calibration, Nextendo) translated in every language
 Filled by tools/i18n-translate for the release; the deployment i18n contract passes. Verification: host tests: not run, nro: built, switch: pending.
@@ -1713,7 +1717,7 @@ host tests: pass (--quick) | nro: built (0.14.252) | switch: pending (a real set
 
 ## v0.14.251 — Prelude-Nextendo v4.0.18 (robot)
 Hosts +3/-0 lines, patch folders +1/-0.
-host tests: pass (quick) | nro: built (CI) | switch: pending
+host tests: pass (quick) | nro: built | switch: pending
 
 ## v0.14.251 — Emulators: Popular lists real sets, a second progress bar, the GitHub row is gone, Keep opens the files (owner, 2026-10-31)
 `Popular on archive.org` now asks for the sets of the console only: its name in the title, the title calls it a set, a collection or a pack, no login-only items, no emulators, BIOS packs, 3DS CIAs or sets that name another system of the table (checked live on all 57 consoles). Typed search keeps the looser match and also skips login-only items. A download of several files has a second bar for the whole list, by bytes. The BIOS page no longer ends with a non-clickable `github.com/Abdess/retrobios` row. In `Add a collection`, choosing a set now saves it and opens its files at once (`Keep and open the collection`), where a set opens into its games.
