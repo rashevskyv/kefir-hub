@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.668 — Kefir install: reboot warning before the download, automatic reboot after it
+One-button notice before the download; no "Reboot now?" question after unpacking (the Kefir-then-firmware chain still reboots after the firmware). New string in 25 languages; updater docs EN/UK and video 06 script updated.
+host tests: quick + i18n contract pass · nro: not built · switch: pending.
+
 ## v0.14.667 — Updater: "Update all" (Y) only on the Apps tab
 The Kefir and Firmware tabs no longer show or react to the Y "Update all" button.
 host tests: quick pass · nro: not built · switch: pending.

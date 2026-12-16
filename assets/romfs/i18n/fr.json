@@ -2368,7 +2368,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Les thèmes personnalisés et les traductions ont été supprimés pour éviter des erreurs sur la nouvelle version du micrologiciel.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "La console va redémarrer vers TegraExplorer pour terminer la correction de rétrogradation.",
   "Reboot now?": "Redémarrer maintenant ?",
-  "Kefir package installed.": "Package Kefir installé.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Une fois Kefir téléchargé et décompressé, la console redémarrera automatiquement.",
   "Validating firmware contents...": "Validation du contenu du micrologiciel...",
   "Firmware validation failed": "Échec de la validation du micrologiciel",
   "Firmware update failed": "Échec de la mise à jour du micrologiciel",

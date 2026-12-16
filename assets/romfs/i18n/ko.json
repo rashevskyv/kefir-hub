@@ -2367,7 +2367,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "새 펌웨어 버전에서 오류를 방지하기 위해 커스텀 테마와 번역이 제거되었습니다.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "다운그레이드 수정을 완료하기 위해 콘솔이 TegraExplorer로 재부팅됩니다.",
   "Reboot now?": "지금 재부팅하시겠습니까?",
-  "Kefir package installed.": "Kefir 패키지가 설치되었습니다.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir 다운로드와 압축 해제가 끝나면 본체가 자동으로 재부팅됩니다.",
   "Validating firmware contents...": "펌웨어 콘텐츠를 검증하는 중...",
   "Firmware validation failed": "펌웨어 검증 실패",
   "Firmware update failed": "펌웨어 업데이트 실패",

@@ -76,6 +76,7 @@ private:
     void InstallKefir(const UpdaterEntry& entry, std::function<void()> on_success = {});
     // the install itself, after the changelog was read: space check, network, download, reboot prompt
     void RunKefirInstall(const UpdaterEntry& entry, std::function<void()> on_success = {});
+    void StartKefirInstall(const UpdaterEntry& entry, std::function<void()> on_success);
     void SetTab(UpdaterTab tab);
     void SyncKefirPage(); // the Kefir tab shows the changelog of the Kefir entry the links offer
     void DrawKefirTab(NVGcontext* vg, Theme* theme);

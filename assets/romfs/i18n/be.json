@@ -2209,7 +2209,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Карыстальніцкія тэмы і пераклады былі выдалены, каб прадухіліць памылкі на новай версіі прашыўкі.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Кансоль перазагрузіцца ў TegraExplorer, каб завяршыць выпраўленне адкату.",
   "Reboot now?": "Перазагрузіць зараз?",
-  "Kefir package installed.": "Пакет Kefir усталяваны.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Пасля таго як Kefir будзе спампаваны і распакаваны, кансоль аўтаматычна перазагрузіцца.",
   "Validating firmware contents...": "Праверка змесціва прашыўкі...",
   "Firmware validation failed": "Праверка прашыўкі не ўдалася",
   "Firmware update failed": "Абнаўленне прашыўкі не ўдалося",

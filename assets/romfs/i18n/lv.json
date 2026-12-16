@@ -2083,7 +2083,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Pielāgotās tēmas un tulkojumi tika noņemti, lai novērstu kļūdas jaunajā programmaparatūras versijā.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Konsole restartēsies uz TegraExplorer, lai pabeigtu novecojušās versijas labojumu.",
   "Reboot now?": "Restartēt tagad?",
-  "Kefir package installed.": "Kefir pakotne instalēta.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kad Kefir būs lejupielādēts un izpakots, konsole automātiski restartēsies.",
   "Validating firmware contents...": "Notiek programmaparatūras satura pārbaude...",
   "Firmware validation failed": "Programmaparatūras pārbaude neizdevās",
   "Firmware update failed": "Programmaparatūras atjaunināšana neizdevās",

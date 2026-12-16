@@ -2418,7 +2418,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Se eliminaron los temas personalizados y las traducciones para evitar errores en la nueva versión del firmware.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "La consola se reiniciará en TegraExplorer para completar la corrección del downgrade.",
   "Reboot now?": "¿Reiniciar ahora?",
-  "Kefir package installed.": "Paquete Kefir instalado.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Cuando Kefir se haya descargado y descomprimido, la consola se reiniciará automáticamente.",
   "Validating firmware contents...": "Validando contenido del firmware...",
   "Firmware validation failed": "Error al validar el firmware",
   "Firmware update failed": "Error al actualizar el firmware",

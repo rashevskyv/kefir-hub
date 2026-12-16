@@ -2421,7 +2421,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "已移除自訂主題與翻譯，以防止在新韌體版本上出現錯誤。",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "主機將重新啟動至 TegraExplorer 以完成降級修復。",
   "Reboot now?": "現在重新啟動？",
-  "Kefir package installed.": "Kefir 軟體包已安裝。",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir 下載並解壓縮完成後，主機將自動重新啟動。",
   "Validating firmware contents...": "正在驗證韌體內容...",
   "Firmware validation failed": "韌體驗證失敗",
   "Firmware update failed": "韌體更新失敗",

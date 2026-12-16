@@ -2338,7 +2338,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Користувацькі теми та переклади було видалено для запобігання помилкам на новій версії прошивки.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Консоль перезавантажиться в TegraExplorer для завершення фіксу даунгрейду.",
   "Reboot now?": "Перезавантажити зараз?",
-  "Kefir package installed.": "Пакет Kefir встановлено.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Після того як Kefir буде завантажено й розпаковано, консоль автоматично перезавантажиться.",
   "Validating firmware contents...": "Перевірка вмісту прошивки...",
   "Firmware validation failed": "Помилка перевірки прошивки",
   "Firmware update failed": "Помилка оновлення прошивки",

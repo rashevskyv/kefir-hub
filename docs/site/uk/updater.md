@@ -87,15 +87,21 @@
 - scroll with **D-pad**, the sticks, **L**/**R** page keys, or drag the text with a finger
 - the button ([[Install]] / [[Update]] / [[Reinstall]]) sits at the very end of the text and turns green when you reach it; press **A** or tap it
 - **A** before the end shows: [[Read the changelog to the end, then press]] «button» [[at the very bottom.]]
-- steps 5-6 (download, unpack, reboot prompt) stay the same
+- steps 5-6 (warning, download, unpack, automatic reboot) stay the same
+- before the download a message with one button appears: [[After Kefir is downloaded and unpacked, the console reboots automatically.]] [[Continue]] starts it, **B** cancels
+- there is no reboot question at the end any more: the console reboots by itself right after unpacking
+-->
+
+<!-- draft
+- when a firmware needs a newer Kefir first ([[Update Kefir]] in the firmware prompt), Kefir installs without the warning and without a reboot; the reboot comes after the firmware
 -->
 
 1. У розділі **KEFIR** виберіть потрібну версію й натисніть **A**.
 2. Відкриється вікно зі списком змін між вашою та вибраною версією (українською, якщо мова інтерфейсу — українська).
 3. Прокрутіть до кінця кнопкою **D-pad** донизу (**L** / **R** гортають сторінками). Кнопка [[Install]] стає доступною, лише коли ви дійдете до кінця.
 4. Натисніть **D-pad** донизу ще раз, щоб вибрати [[Install]], і натисніть **A**.
-5. Kefir Hub завантажить пакет і розпакує його в `/kefir` на карті пам'яті. Також він оновить `payload.bin` і файли завантажувача.
-6. Наприкінці з'явиться повідомлення «[[Kefir package installed.]] [[Reboot now?]]». Виберіть [[Reboot]], щоб перезавантажити консоль зараз, або [[Later]].
+5. З'явиться повідомлення «[[After Kefir is downloaded and unpacked, the console reboots automatically.]]». Натисніть [[Continue]], щоб почати, або **B**, щоб скасувати.
+6. Kefir Hub завантажить пакет і розпакує його в `/kefir` на карті пам'яті. Також він оновить `payload.bin` і файли завантажувача. Потім консоль перезавантажиться сама.
 
 Після перезавантаження оновлення завершується саме. Нічого робити не потрібно.
 

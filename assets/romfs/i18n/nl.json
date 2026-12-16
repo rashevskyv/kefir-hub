@@ -2442,7 +2442,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Aangepaste thema's en vertalingen zijn verwijderd om fouten op de nieuwe firmwareversie te voorkomen.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "De console wordt herstart naar TegraExplorer om de downgrade-fix te voltooien.",
   "Reboot now?": "Nu herstarten?",
-  "Kefir package installed.": "Kefir-pakket geïnstalleerd.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Nadat Kefir is gedownload en uitgepakt, start de console automatisch opnieuw op.",
   "Validating firmware contents...": "Firmware-inhoud valideren...",
   "Firmware validation failed": "Firmware-validatie mislukt",
   "Firmware update failed": "Firmware-update mislukt",

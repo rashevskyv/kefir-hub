@@ -2034,7 +2034,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Yeni ürün yazılımı sürümünde hataları önlemek için özel temalar ve çeviriler kaldırıldı.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Sürüm düşürme düzeltmesini tamamlamak için konsol TegraExplorer'a yeniden başlatılacak.",
   "Reboot now?": "Şimdi yeniden başlatılsın mı?",
-  "Kefir package installed.": "Kefir paketi yüklendi.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir indirilip açıldıktan sonra konsol otomatik olarak yeniden başlatılır.",
   "Validating firmware contents...": "Ürün yazılımı içeriği doğrulanıyor...",
   "Firmware validation failed": "Ürün yazılımı doğrulaması başarısız oldu",
   "Firmware update failed": "Ürün yazılımı güncellemesi başarısız oldu",

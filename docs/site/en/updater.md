@@ -87,15 +87,21 @@ If it is not connected yet, the list loads by itself once it connects. Press **X
 - scroll with **D-pad**, the sticks, **L**/**R** page keys, or drag the text with a finger
 - the button ([[Install]] / [[Update]] / [[Reinstall]]) sits at the very end of the text and turns green when you reach it; press **A** or tap it
 - **A** before the end shows: [[Read the changelog to the end, then press]] «button» [[at the very bottom.]]
-- steps 5-6 (download, unpack, reboot prompt) stay the same
+- steps 5-6 (warning, download, unpack, automatic reboot) stay the same
+- before the download a message with one button appears: [[After Kefir is downloaded and unpacked, the console reboots automatically.]] [[Continue]] starts it, **B** cancels
+- there is no reboot question at the end any more: the console reboots by itself right after unpacking
+-->
+
+<!-- draft
+- when a firmware needs a newer Kefir first ([[Update Kefir]] in the firmware prompt), Kefir installs without the warning and without a reboot; the reboot comes after the firmware
 -->
 
 1. In the **KEFIR** section, select the version you want and press **A**.
 2. A changelog window opens. It lists the changes between your version and the selected one (in Ukrainian when the interface language is Ukrainian).
 3. Scroll to the bottom with **D-pad** down (**L** / **R** scroll a page). [[Install]] unlocks only after you reach the end.
 4. Press **D-pad** down once more to select [[Install]], then press **A**.
-5. Kefir Hub downloads the package and unpacks it to `/kefir` on the memory card. It also updates `payload.bin` and the bootloader files.
-6. When it finishes, the message "[[Kefir package installed.]] [[Reboot now?]]" appears. Choose [[Reboot]] to restart now, or [[Later]].
+5. The message "[[After Kefir is downloaded and unpacked, the console reboots automatically.]]" appears. Press [[Continue]] to start, or **B** to cancel.
+6. Kefir Hub downloads the package and unpacks it to `/kefir` on the memory card. It also updates `payload.bin` and the bootloader files. Then the console reboots by itself.
 
 After the reboot the update finishes by itself. You do not need to do anything.
 

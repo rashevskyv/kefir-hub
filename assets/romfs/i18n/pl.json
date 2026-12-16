@@ -2209,7 +2209,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Niestandardowe motywy i tłumaczenia zostały usunięte, aby zapobiec błędom w nowej wersji oprogramowania układowego.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Konsola uruchomi się ponownie w programie TegraExplorer, aby ukończyć poprawkę powrotu do starszej wersji.",
   "Reboot now?": "Uruchomić ponownie teraz?",
-  "Kefir package installed.": "Pakiet Kefir został zainstalowany.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Po pobraniu i rozpakowaniu Kefir konsola automatycznie uruchomi się ponownie.",
   "Validating firmware contents...": "Trwa sprawdzanie poprawności zawartości oprogramowania układowego...",
   "Firmware validation failed": "Sprawdzanie poprawności oprogramowania układowego nie powiodło się",
   "Firmware update failed": "Aktualizacja oprogramowania układowego nie powiodła się",

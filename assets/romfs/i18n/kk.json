@@ -2061,7 +2061,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Jaña proşivka nūsqasynda qatelerdi boldyrmau üşin retteletin taqyryptar men audarmalar joiyldy.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Tömendetu tüzetuin aiaqtau üşin konsol TegraExplorer rejimine qaita jükteledi.",
   "Reboot now?": "Qazir qaita jükteu kerek pe?",
-  "Kefir package installed.": "Kefir paketi ornatyldy.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir jüktelip, arhivten şyğarylğannan keiin konsol avtomatty türde qaita jükteledi.",
   "Validating firmware contents...": "Proşivka mazmūny tekserilude...",
   "Firmware validation failed": "Proşivkany tekseru sätsiz aiaqtaldy",
   "Firmware update failed": "Proşivkany jañartu sätsiz aiaqtaldy",

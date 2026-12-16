@@ -2392,7 +2392,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Các chủ đề và bản dịch tùy chỉnh đã được xóa để tránh lỗi trên phiên bản firmware mới.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Máy sẽ khởi động lại vào TegraExplorer để hoàn tất bản sửa lỗi hạ cấp.",
   "Reboot now?": "Khởi động lại ngay?",
-  "Kefir package installed.": "Đã cài đặt gói Kefir.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Sau khi Kefir được tải xuống và giải nén, máy sẽ tự động khởi động lại.",
   "Validating firmware contents...": "Đang xác thực nội dung firmware...",
   "Firmware validation failed": "Xác thực firmware thất bại",
   "Firmware update failed": "Cập nhật firmware thất bại",

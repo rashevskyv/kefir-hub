@@ -2184,7 +2184,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Tema kustom dan terjemahan telah dihapus untuk mencegah error pada versi firmware baru.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Konsol akan melakukan reboot ke TegraExplorer untuk menyelesaikan perbaikan downgrade.",
   "Reboot now?": "Reboot sekarang?",
-  "Kefir package installed.": "Paket Kefir terinstal.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Setelah Kefir diunduh dan diekstrak, konsol akan dimulai ulang secara otomatis.",
   "Validating firmware contents...": "Memvalidasi konten firmware...",
   "Firmware validation failed": "Validasi firmware gagal",
   "Firmware update failed": "Pembaruan firmware gagal",

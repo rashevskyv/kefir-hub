@@ -125,6 +125,23 @@ void Menu::RunKefirInstall(const UpdaterEntry& entry, std::function<void()> on_s
     if (!EnoughSdSpace(KEFIR_NEED_MB)) {
         return;
     }
+    // Kefir without a reboot is useless: say so before the download, then reboot without asking.
+    // The Kefir-then-firmware chain (on_success) reboots after the firmware instead.
+    if (!on_success) {
+        App::Push<OptionBox>(
+            "After Kefir is downloaded and unpacked, the console reboots automatically."_i18n,
+            "Continue"_i18n,
+            [this, entry](auto op_index) {
+                if (op_index) {
+                    StartKefirInstall(entry, nullptr);
+                }
+            });
+        return;
+    }
+    StartKefirInstall(entry, std::move(on_success));
+}
+
+void Menu::StartKefirInstall(const UpdaterEntry& entry, std::function<void()> on_success) {
     net::RequireConnection([this, entry, on_success = std::move(on_success)]() mutable {
         App::Push<ProgressBox>(0, "Installing"_i18n, entry.name,
             [entry](auto pbox) -> Result {
@@ -151,14 +168,9 @@ void Menu::RunKefirInstall(const UpdaterEntry& entry, std::function<void()> on_s
                     return;
                 }
 
-                App::Push<OptionBox>(
-                    "Kefir package installed."_i18n + "\n\n" + "Reboot now?"_i18n,
-                    "Later"_i18n, "Reboot"_i18n, 1,
-                    [](auto op_index) {
-                        if (op_index && *op_index == 1) {
-                            utils::requestForcedReboot();
-                        }
-                    });
+                if (const Result reboot_rc = utils::requestForcedReboot(); R_FAILED(reboot_rc)) {
+                    App::PushErrorBox(reboot_rc, "Failed to reboot"_i18n);
+                }
             });
     });
 }

@@ -2134,7 +2134,7 @@
   "Custom themes and translations were removed to prevent errors on the new firmware version.": "Kohandatud teemad ja tõlked eemaldati, et vältida vigu uuel püsivara versioonil.",
   "Console will reboot to TegraExplorer to complete the downgrade fix.": "Konsool taaskäivitub versiooni alandamise paranduse lõpuleviimiseks TegraExplorer'isse.",
   "Reboot now?": "Taaskäivitada kohe?",
-  "Kefir package installed.": "Kefir pakett on installitud.",
+  "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kui Kefir on alla laaditud ja lahti pakitud, taaskäivitub konsool automaatselt.",
   "Validating firmware contents...": "Püsivara sisu valideerimine...",
   "Firmware validation failed": "Püsivara valideerimine ebaõnnestus",
   "Firmware update failed": "Püsivara värskendamine ebaõnnestus",
