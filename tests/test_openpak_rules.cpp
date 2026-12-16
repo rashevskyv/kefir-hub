@@ -48,6 +48,10 @@ int main() {
     assert(rules[3].address == "145.241.228.207");
     assert(ProfileRules(p, {}).empty());
 
+    const auto hos = [](unsigned major, unsigned minor, unsigned micro) { return (major << 16) | (minor << 8) | micro; };
+    assert(FirmwareTooOld(hos(18, 0, 0)) && FirmwareTooOld(hos(22, 4, 9)));
+    assert(!FirmwareTooOld(hos(22, 5, 0)) && !FirmwareTooOld(hos(23, 6, 0)));
+
     assert(IsNewerTag("v0.3.40", "v0.3.39") && IsNewerTag("v0.4.0", "v0.3.39"));
     assert(!IsNewerTag("v0.3.39", "v0.3.39") && !IsNewerTag("", "v0.3.39") && !IsNewerTag("nightly", "v0.3.39"));
 

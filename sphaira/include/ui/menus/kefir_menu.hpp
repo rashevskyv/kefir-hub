@@ -54,7 +54,8 @@ struct UpdaterEntry {
 struct Menu final : MenuBase {
     // manual_firmware: a firmware folder to validate and install on first focus
     // (the File Browser passes a folder of firmware NCAs here).
-    explicit Menu(std::optional<fs::FsPath> manual_firmware = std::nullopt);
+    // tab: the one shown first (OpenPak sends an outdated console straight to Firmware).
+    explicit Menu(std::optional<fs::FsPath> manual_firmware = std::nullopt, UpdaterTab tab = UpdaterTab::Kefir);
     ~Menu();
 
     auto GetShortTitle() const -> const char* override { return "Updater"; }

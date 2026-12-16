@@ -12,6 +12,7 @@
 #include "openpak_account.hpp"
 #include "openpak_apply.hpp"
 #include "option.hpp"
+#include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/users_menu.hpp"
 #include "ui/menus/settings/settings_translations.hpp"
 #include "web.hpp"
@@ -41,9 +42,7 @@ void PushManualSteps(Result rc) {
 // restart the startup link reminder leads back to Sign in. Semi-stock keeps its own warning on the OpenPak page.
 void SwitchOnFirst() {
     if (!op::FirmwareOk()) {
-        App::Push<OptionBox>(
-            "This Kefir Hub has no OpenPak patch for this system firmware yet, so OpenPak is off. A newer Kefir Hub adds it when OpenPak supports the firmware."_i18n,
-            "OK"_i18n);
+        PushFirmwareBox();
         return;
     }
     switch (op::CurrentMode()) {
@@ -270,6 +269,28 @@ auto Fill(std::string text, std::initializer_list<std::string> values) -> std::s
         pos += v.size();
     }
     return text;
+}
+
+auto FirmwareNote() -> std::string {
+    const auto v = hosversionGet();
+    if (!op::FirmwareTooOld(v)) {
+        return "This Kefir Hub has no OpenPak patch for this system firmware yet, so OpenPak is off. A newer Kefir Hub adds it when OpenPak supports the firmware."_i18n;
+    }
+    const auto current = std::to_string(HOSVER_MAJOR(v)) + "." + std::to_string(HOSVER_MINOR(v)) + "." + std::to_string(HOSVER_MICRO(v));
+    return Fill("Your system firmware %s is outdated. OpenPak needs %s or newer. Update the firmware."_i18n,
+        {current, std::string{op::kMinFirmwareText}});
+}
+
+void PushFirmwareBox() {
+    if (!op::FirmwareTooOld(hosversionGet())) {
+        App::Push<OptionBox>(FirmwareNote(), "OK"_i18n);
+        return;
+    }
+    App::Push<OptionBox>(FirmwareNote(), "Later"_i18n, "Update firmware"_i18n, 1, [](auto op_index) {
+        if (op_index && *op_index == 1) {
+            App::Push<menu::kefir::Menu>(std::nullopt, menu::kefir::UpdaterTab::Firmware);
+        }
+    });
 }
 
 // The Users page with the OpenPak accounts beside the profiles.

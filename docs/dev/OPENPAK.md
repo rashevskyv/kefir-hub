@@ -17,6 +17,10 @@ Only while OpenPak is on for the current mode, and only after the user switched 
 | Rules (host tests) | `openpak_{hosts,rules,plan,patches,accounts}.hpp` |
 | Card and network | `openpak_apply.cpp`, `openpak_refresh.cpp` |
 
+## Minimum firmware
+22.5.0 (`kMinFirmware`, the oldest one OpenPak Switch Patcher accepts). The ssl patches also match older firmware, but
+the server serves only the newer sign-in API (`/v8` dauth, `/v5` aauth): linking on 18.x ended in 2124-4798.
+
 ## Release watcher
 `.github/workflows/openpak-sync.yml` runs `sync.py`, host tests and a build, then releases. Its `schedule` is
 commented out: it runs from `master`, so switch it on only after OpenPak is released and checked on a console.

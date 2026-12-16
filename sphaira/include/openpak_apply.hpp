@@ -35,7 +35,8 @@ void SetSysEnabled(bool enabled);
 auto CurrentMode() -> Mode;
 // A file or key changed since the console started: dns_mitm and exosphere read them only at boot.
 auto RestartNeeded() -> bool;
-// This Hub carries an ssl patch for the build ID of the running ssl module (no firmware list to keep).
+// The firmware is not older than kMinFirmware, and this Hub carries an ssl patch for the build ID of the
+// running ssl module (no list of newer firmwares to keep).
 // True also when the ID cannot be read: then the games only fail to connect, Nintendo is never reached.
 auto FirmwareOk() -> bool;
 // Build ID of the running ssl module (40 hex digits), empty when it cannot be read.

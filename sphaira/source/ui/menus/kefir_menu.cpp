@@ -20,8 +20,9 @@
 namespace sphaira::ui::menu::kefir {
 using namespace detail;
 
-Menu::Menu(std::optional<fs::FsPath> manual_firmware) : MenuBase{"Updater"_i18n, MenuFlag_None}, m_pending_manual_firmware{std::move(manual_firmware)} {
+Menu::Menu(std::optional<fs::FsPath> manual_firmware, UpdaterTab tab) : MenuBase{"Updater"_i18n, MenuFlag_None}, m_pending_manual_firmware{std::move(manual_firmware)} {
     RefreshSystemInfo();
+    m_tab = tab;
     if (m_pending_manual_firmware) {
         m_tab = UpdaterTab::Firmware; // the File Browser sent a firmware: its tab is the one that matters
     }

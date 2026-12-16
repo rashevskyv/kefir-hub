@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.670 — OpenPak needs system firmware 22.5.0 or newer
+A console on 18.x could switch OpenPak on and then got 2124-4798 while linking. Below 22.5.0 the switch stays off and a box says the firmware is outdated; Update firmware opens the Updater on the Firmware tab; an OpenPak already on is removed from the card at the next start.
+host tests: quick pass · nro: built · switch: pending.
+
 ## v0.14.669 — Download Kefir Cheats: pick the installed games, no unpacking of the whole pack
 The full pack (switch-cheats-db contents.zip) goes through the 60FPS/GFX flow: downloaded into memory, only installed games are read, a tick list (games with a file for the installed version start ticked), cheats merged by name. It no longer unpacks ~2,200 title folders into /atmosphere/contents (on FAT32 a folder holds ~32k such names; a user saw FsError_PathNotFound). Docs EN/UK drafts, video 08 script and subs updated.
 host tests: quick pass (full run: archive.org http fixture and 8 doc labels in other pages fail, not this change) · nro: built (ReleaseWithInstall) · switch: pending (full pack on a console with several games).

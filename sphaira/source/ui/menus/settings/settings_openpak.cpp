@@ -46,18 +46,25 @@ auto StatusLamp() -> int {
 }
 
 auto StatusText() -> std::string {
-    return op::FirmwareOk() ? "Not in use"_i18n : "No patch for this firmware"_i18n;
+    if (op::FirmwareOk()) {
+        return "Not in use"_i18n;
+    }
+    return op::FirmwareTooOld(hosversionGet()) ? "Firmware too old"_i18n : "No patch for this firmware"_i18n;
 }
 
 auto StatusHelp() -> std::string {
     if (!op::FirmwareOk()) {
-        return "This Kefir Hub has no OpenPak patch for this system firmware yet, so OpenPak is off. A newer Kefir Hub adds it when OpenPak supports the firmware."_i18n;
+        return openpak_link::FirmwareNote();
     }
     return "OpenPak works on the emuMMC, or on the sysNAND while Semi-stock is on."_i18n;
 }
 
 // A toggle: store the choice, make the card match, restart only if something was really written.
 auto ApplyChoice(void (*store)(bool), bool enabled) -> Result {
+    if (enabled && !op::FirmwareOk()) {
+        openpak_link::PushFirmwareBox();
+        R_SUCCEED();
+    }
     // the server list comes from openpak.org: without it there is nothing to write
     if (enabled && !op::FetchNetwork()) {
         App::Push<OptionBox>("Could not get the server list from openpak.org. Connect to the internet and try again."_i18n, "OK"_i18n);
@@ -87,6 +94,9 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
             {},
         });
         items.back().lamp = StatusLamp;
+        if (!op::FirmwareOk()) {
+            items.back().action = [](){ openpak_link::PushFirmwareBox(); };
+        }
     }
 
     // switching on is not enough: online play also needs an account, so the confirm box says where to make one

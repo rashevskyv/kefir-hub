@@ -16,6 +16,10 @@ void PushGuide();
 void PushAccounts();
 // The sign-up page of openpak.org in the console's browser.
 void CreateAccount();
+// Why OpenPak::FirmwareOk() is false: the firmware is too old, or this Hub has no patch for it yet.
+auto FirmwareNote() -> std::string;
+// The box for that case; on an outdated firmware it opens the Updater on its Firmware tab.
+void PushFirmwareBox();
 // Links the profile on the console's own screen; handle is the account the owner chose for it.
 void LinkTo(const account_link::User& u, const std::string& handle, const std::function<void()>& done);
 // What the owner reads before that screen.

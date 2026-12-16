@@ -280,6 +280,9 @@ auto CurrentMode() -> Mode {
 }
 
 auto FirmwareOk() -> bool {
+    if (FirmwareTooOld(hosversionGet())) {
+        return false;
+    }
     auto state = g_ssl_state.load();
     if (state < 0) {
         state = static_cast<int>(ReadSslState());
