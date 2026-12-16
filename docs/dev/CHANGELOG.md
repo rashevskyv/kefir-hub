@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.666 — translations of 13 strings in 24 languages
+host tests: i18n contract pass · nro: built · switch: pending.
+
 ## v0.14.665 — OpenPak patches v0.3.45
 Patch folders +0/-0, 86 files.
 host tests: pass (quick) | nro: built | switch: pending
