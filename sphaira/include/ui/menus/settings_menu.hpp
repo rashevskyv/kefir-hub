@@ -214,30 +214,6 @@ private:
 // The sign-in: e-mail and password from a phone / PC (one page) or the console keyboard. done: the account's handle.
 void OpenPakSignIn(std::function<void(const std::string& handle)> done);
 
-// Kefir Settings > OpenPak > Accounts: the saved accounts, "Sign in | Create account" under them.
-struct OpenPakAccountsMenu final : MenuBase {
-    OpenPakAccountsMenu();
-    ~OpenPakAccountsMenu();
-
-    auto GetShortTitle() const -> const char* override { return "OpenPak"; }
-    void OnFocusGained() override;
-    void Update(Controller* controller, TouchInfo* touch) override;
-    void Draw(NVGcontext* vg, Theme* theme) override;
-
-private:
-    void Select(s64 index, int bar);
-    void OnSelect();
-    void MakeList();
-    void Rebuild();
-
-private:
-    std::vector<SettingsItem> m_items;
-    s64 m_index{};
-    int m_bar{-1}; // -1: the list has the cursor, 0: "Sign in", 1: "Create account"
-    std::unique_ptr<List> m_list;
-    float m_row_h{66.f}; // grows so that the longest description fits its row
-};
-
 // One account: sections on the left, what openpak.org says about the chosen one on the right.
 struct OpenPakAccountMenu final : MenuBase {
     OpenPakAccountMenu(std::string handle);

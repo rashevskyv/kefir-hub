@@ -122,7 +122,7 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
         "Accounts"_i18n,
         "OpenPak accounts saved on this console. Add one here before you link a profile."_i18n,
         [](){ const auto n = op::Accounts().size(); return n ? std::to_string(n) : "None"_i18n; },
-        [](){ App::Push<OpenPakAccountsMenu>(); },
+        [](){ openpak_link::PushAccounts(); },
     });
 
     items.emplace_back(SettingsItem{

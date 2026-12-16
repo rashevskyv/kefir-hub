@@ -34,26 +34,37 @@ inline auto CanSignIn(AccountMark m) -> bool {
     return m == AccountMark::NotLinked || m == AccountMark::Unknown;
 }
 
-// The record is a comma separated list of 32-digit profile ids.
-inline auto ParseRecord(std::string_view s) -> std::vector<std::string> {
-    std::vector<std::string> out;
-    std::string cur;
-    const auto flush = [&] {
-        if (cur.size() == 32 && std::all_of(cur.begin(), cur.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F'); })) {
-            if (std::find(out.begin(), out.end(), cur) == out.end()) {
-                out.push_back(cur);
-            }
-        }
-        cur.clear();
-    };
+// A profile id in one form: 32 upper case hex digits. The Hub shows ids with dashes (account_link::UidHex);
+// empty when the text is not a profile id.
+inline auto NormId(std::string_view s) -> std::string {
+    std::string out;
     for (char c : s) {
-        if (c == ',') {
-            flush();
-        } else {
-            cur.push_back(c >= 'a' && c <= 'f' ? static_cast<char>(c - 32) : c);
+        if (c >= 'a' && c <= 'f') {
+            c = static_cast<char>(c - 32);
+        }
+        if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F')) {
+            out.push_back(c);
+        } else if (c != '-') {
+            return {};
         }
     }
-    flush();
+    return out.size() == 32 ? out : std::string{};
+}
+
+// The record is a comma separated list of profile ids.
+inline auto ParseRecord(std::string_view s) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    for (size_t start = 0; start < s.size();) {
+        auto end = s.find(',', start);
+        if (end == std::string_view::npos) {
+            end = s.size();
+        }
+        const auto id = NormId(s.substr(start, end - start));
+        start = end + 1;
+        if (!id.empty() && std::find(out.begin(), out.end(), id) == out.end()) {
+            out.push_back(id);
+        }
+    }
     return out;
 }
 
@@ -65,21 +76,26 @@ inline auto FormatRecord(const std::vector<std::string>& ids) -> std::string {
     return out;
 }
 
-inline auto IsRecorded(const std::vector<std::string>& ids, const std::string& id) -> bool {
-    return std::find(ids.begin(), ids.end(), id) != ids.end();
+inline auto IsRecorded(const std::vector<std::string>& ids, std::string_view id) -> bool {
+    return std::find(ids.begin(), ids.end(), NormId(id)) != ids.end();
 }
 
 // A profile that is readable and not linked any more (unlinked in System Settings or in the Hub) leaves the record.
-inline auto Forget(std::vector<std::string> ids, const std::string& id) -> std::vector<std::string> {
-    ids.erase(std::remove(ids.begin(), ids.end(), id), ids.end());
+inline auto Forget(std::vector<std::string> ids, std::string_view id) -> std::vector<std::string> {
+    ids.erase(std::remove(ids.begin(), ids.end(), NormId(id)), ids.end());
     return ids;
 }
 
-inline auto Remember(std::vector<std::string> ids, const std::string& id) -> std::vector<std::string> {
-    if (!IsRecorded(ids, id)) {
-        ids.push_back(id);
+inline auto Remember(std::vector<std::string> ids, std::string_view id) -> std::vector<std::string> {
+    if (!NormId(id).empty() && !IsRecorded(ids, id)) {
+        ids.push_back(NormId(id));
     }
     return ids;
+}
+
+// Order of the profile rows on the Users page: linked pairs, profiles that can be linked, linked elsewhere.
+inline auto RowRank(AccountMark m) -> int {
+    return m == AccountMark::OpenPak || m == AccountMark::OpenPakUnread ? 0 : CanSignIn(m) ? 1 : 2;
 }
 
 } // namespace sphaira::openpak

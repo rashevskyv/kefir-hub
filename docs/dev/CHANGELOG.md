@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.663 — OpenPak: profiles and accounts on one page
+Fix: the link record was written with dashes and read without, so no profile was ever seen as linked to OpenPak. The Users page shows console profiles and OpenPak accounts side by side (bar Sign in | Create account); Kefir Settings and the start reminder open it; the separate Accounts page and the profile pop-up are gone. Settings rows are centred vertically.
+host tests: quick pass · nro: built · switch: pending.
+
 ## v0.14.662 — OpenPak: the start reminder knows what is missing
 Silent while a profile is linked to OpenPak (read from the console, not only from the record). Otherwise one box: add an account, or link the profile (directly when there is one profile and one account), or go to Users when every profile is linked elsewhere. No second box.
 host tests: quick pass · nro: built · switch: pending (no account, unlinked profile, linked profile = no box).

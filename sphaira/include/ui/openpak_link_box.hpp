@@ -1,21 +1,27 @@
 #pragma once
 
 #include "account/account_link.hpp"
+#include "openpak_accounts.hpp"
 
 #include <functional>
+#include <initializer_list>
+#include <string>
 
 // OpenPak account: a QR code to the sign-up page and Sign in. Sign in switches OpenPak on if needed
-// (emuMMC, one restart), then opens the Users page; a profile there opens the console's own account link screen.
+// (emuMMC, one restart); linking opens the console's own account link screen.
 namespace sphaira::ui::openpak_link {
 
 void PushGuide();
-// Kefir Settings > OpenPak > Accounts.
+// The Users page with the OpenPak accounts beside the profiles.
 void PushAccounts();
 // The sign-up page of openpak.org in the console's browser.
 void CreateAccount();
-// The Users page: the sidebar entry of a profile, and its mark.
-void LinkProfile(const account_link::User& u, const std::function<void()>& done);
-auto IsSignedIn(const account_link::User& u) -> bool;
+// Links the profile on the console's own screen; handle is the account the owner chose for it.
+void LinkTo(const account_link::User& u, const std::string& handle, const std::function<void()>& done);
+// What the owner reads before that screen.
+auto LinkNote(const std::string& handle) -> std::string;
+auto MarkOf(const account_link::User& u) -> openpak::AccountMark;
+auto Fill(std::string text, std::initializer_list<std::string> values) -> std::string;
 // At Hub start: OpenPak is on and no profile was signed in yet. True when the box was shown.
 auto RemindAccount() -> bool;
 

@@ -58,12 +58,19 @@ void DrawLinkDot(NVGcontext* vg, const Vec4& image_v, const account_link::User& 
 
 } // namespace
 
-Menu::Menu() : grid::Menu{"Users"_i18n, MenuFlag_None} {
+Menu::Menu(bool openpak) : grid::Menu{"Users"_i18n, MenuFlag_None}, m_openpak_asked{openpak} {
     if (m_layout.Get() == LayoutType::LayoutType_HbMenu) {
         m_layout.Set(LayoutType::LayoutType_GridDetail);
     }
+    m_openpak = openpak::kEnabled && (m_openpak_asked || openpak::Active() || !openpak::Accounts().empty());
     this->SetActions(
-        std::make_pair(Button::A, Action{"Options"_i18n, [this](){ ShowContextMenu(); }}),
+        std::make_pair(Button::A, Action{"Options"_i18n, [this](){
+            if (m_bar >= 0) {
+                RunBar();
+            } else {
+                ShowContextMenu();
+            }
+        }}),
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){
             if (m_selected_count) {
                 ClearSelection();
@@ -86,6 +93,12 @@ void Menu::OnFocusGained() {
     MenuBase::OnFocusGained();
     if (m_items.empty()) {
         Refresh();
+    } else if (m_openpak) {
+        LoadOpenPak(); // signed in or out meanwhile; the rows keep their order and marks
+        SetIndex(m_index); // the row may be gone
+        if (m_bar >= 0) {
+            SelectBar(m_bar);
+        }
     }
 }
 
@@ -105,7 +118,11 @@ void Menu::OnLayoutChange() {
     m_status_scroll.Reset();
     m_uid_scroll.Reset();
     grid::Menu::OnLayoutChange(m_list, m_layout.Get());
-    if (m_layout.Get() == LayoutType::LayoutType_Grid) {
+    if (m_openpak) {
+        m_list = std::make_unique<List>(1, 5, Vec4{75.f, 124.f, 1145.f, 428.f}, Vec4{75.f, 124.f, 1130.f, 80.f}, Vec2{0.f, 6.f});
+        m_list->SetLayout(List::Layout::GRID);
+        m_list->SetPageJump(false);
+    } else if (m_layout.Get() == LayoutType::LayoutType_Grid) {
         const Vec4 content_pos{40, 97, 1200, 539};
         const Vec2 pad{10, 40};
         const Vec4 v{93, 150, 174, 174};
@@ -116,15 +133,19 @@ void Menu::OnLayoutChange() {
 
 void Menu::Refresh() {
     FreeImages();
-    m_openpak = openpak::Active() && !openpak::RestartNeeded();
     const auto listed = account_link::ListUsers();
     m_items.clear();
     m_selected_count = 0;
     for (auto& u : listed) {
         Item item;
         static_cast<account_link::User&>(item) = std::move(u);
-        item.openpak = openpak_link::IsSignedIn(item);
         m_items.push_back(std::move(item));
+    }
+    if (m_openpak) {
+        LoadOpenPak();
+        std::stable_sort(m_items.begin(), m_items.end(), [](const Item& a, const Item& b){
+            return openpak::RowRank(a.mark) < openpak::RowRank(b.mark);
+        });
     }
     SetIndex(m_index);
 }
@@ -140,14 +161,14 @@ void Menu::SetIndex(s64 index) {
     if (!m_index) {
         m_list->SetYoff(0);
     }
-    if (OnCreateTile()) {
-        SetTitleSubHeading("Create OpenPak account"_i18n, true);
-        SetSubHeading("");
-        return;
+    if (!OnProfileRow()) {
+        SetTitleSubHeading(FreeAccount().info.handle + "  ·  " + "No profile linked"_i18n, true);
+    } else {
+        const auto& item = m_items[m_index];
+        const bool linked = m_openpak && openpak::RowRank(item.mark) == 0;
+        SetTitleSubHeading(item.nickname + "  ·  " + (linked ? "Linked to OpenPak"_i18n : StatusLabel(item)), true);
     }
-    const auto& item = m_items[m_index];
-    SetTitleSubHeading(item.nickname + "  ·  " + (item.openpak ? "Linked to OpenPak"_i18n : StatusLabel(item)), true);
-    SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(m_items.size()));
+    SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(RowCount()));
 }
 
 auto Menu::StatusLabel(const account_link::User& u) const -> std::string {
@@ -185,7 +206,7 @@ auto Menu::TryLoadAvatar(Item& u) -> bool {
 }
 
 void Menu::ToggleCurrentSelection() {
-    if (OnCreateTile()) {
+    if (!OnProfileRow() || m_bar >= 0) {
         return;
     }
     const auto next = marks::Toggle(m_items.size(), m_index, marks::Selected(m_items));
@@ -228,6 +249,9 @@ auto Menu::SelectedUids(bool all) const -> std::vector<AccountUid> {
 
 void Menu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
+    if (m_openpak && UpdateBar(controller, touch)) {
+        return;
+    }
     if (!RowCount()) {
         return;
     }
@@ -249,6 +273,10 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
+    if (m_openpak) {
+        DrawOpenPak(vg, theme);
+        return;
+    }
     if (!RowCount()) {
         gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 24.f,
             NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE,
@@ -259,16 +287,12 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
     int loaded{};
     m_list->Draw(vg, theme, RowCount(), m_index, [this, &loaded](auto* vg, auto* theme, Vec4 v, auto i) {
-        if (i >= static_cast<s64>(m_items.size())) {
-            DrawCreateTile(vg, theme, v, m_index == i);
-            return;
-        }
         auto& item = m_items[i];
         if (loaded < 2 && TryLoadAvatar(item)) {
             loaded++;
         }
         const auto layout = m_layout.Get();
-        const auto status = item.openpak ? "Linked to OpenPak"_i18n : StatusLabel(item);
+        const auto status = StatusLabel(item);
         Vec4 image_v;
         if (layout == LayoutType::LayoutType_List) {
             const auto selected = m_index == i;
@@ -366,48 +390,14 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }
 }
 
-void Menu::DrawCreateTile(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected) {
-    if (selected) {
-        gfx::drawRectOutline(vg, theme, 4.f, v, 5.f);
-    } else {
-        DrawElement(v, ThemeEntryID_GRID);
-    }
-    const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
-    const auto label = "Create OpenPak account"_i18n;
-    nvgSave(vg);
-    nvgIntersectScissor(vg, v.x, v.y, v.w, v.h);
-    if (m_layout.Get() == LayoutType::LayoutType_Grid) {
-        // a square icon tile: the name is in the title bar
-        gfx::drawTextArgs(vg, v.x + v.w / 2.f, v.y + v.h / 2.f, 72.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, colour, "+");
-    } else {
-        gfx::drawTextArgs(vg, v.x + v.w / 2.f, v.y + v.h / 2.f, 18.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, colour,
-            "+  %s", label.c_str());
-    }
-    nvgRestore(vg);
-}
-
 void Menu::ShowContextMenu() {
-    if (OnCreateTile()) {
-        openpak_link::CreateAccount();
-        return;
-    }
+    const bool profile = OnProfileRow() && !m_items.empty();
     auto options = std::make_unique<Sidebar>(
-        m_items.empty() ? "Users"_i18n : m_items[m_index].nickname, Sidebar::Side::RIGHT);
+        profile ? m_items[m_index].nickname : m_openpak && RowCount() ? FreeAccount().info.handle : "Users"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    if (m_openpak) {
-        options->Add<SidebarEntryHeader>("OPENPAK");
-        if (!m_items.empty() && !m_items[m_index].openpak) {
-            options->Add<SidebarEntryCallback>("Create OpenPak account"_i18n, [](){
-                openpak_link::CreateAccount();
-            }, true, "Opens the sign-up page of openpak.org in the console's browser."_i18n)->SetIcon(ActionIcon::Insert);
-            options->Add<SidebarEntryCallback>("Link to OpenPak"_i18n, [this](){
-                openpak_link::LinkProfile(m_items[m_index], [this](){ Refresh(); });
-            }, true, "Link this profile to your OpenPak account on the console's own screen."_i18n)->SetIcon(ActionIcon::Join);
-        }
-        options->Add<SidebarEntryCallback>("Accounts"_i18n, [](){
-            openpak_link::PushAccounts();
-        }, true);
+    if (m_openpak && RowCount()) {
+        AddOpenPakOptions(*options);
     }
 
     options->Add<SidebarEntryHeader>("PROFILE"_i18n);
@@ -415,7 +405,7 @@ void Menu::ShowContextMenu() {
         ConfirmCreate();
     }, true, "Add a new local profile (up to 8)."_i18n)->SetIcon(ActionIcon::Insert);
 
-    if (!m_items.empty()) {
+    if (profile) {
         options->Add<SidebarEntryCallback>("Rename"_i18n, [this](){
             ConfirmRename();
         }, true, "Change this profile's display name."_i18n)->SetIcon(ActionIcon::Edit);
@@ -445,7 +435,7 @@ void Menu::ShowContextMenu() {
     }, true, "Download and restore a backup from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Redo);
 
     options->Add<SidebarEntryHeader>("NINTENDO ACCOUNT"_i18n);
-    if (!m_items.empty()) {
+    if (!m_items.empty() && (OnProfileRow() || m_selected_count)) {
         options->Add<SidebarEntryCallback>("Link Nintendo Account"_i18n, [this](){
             ConfirmLinkNintendoAccount();
         }, true, "Link all currently unlinked profiles using built-in Nintendo Account donors. Each unlinked profile receives a different donor. Already linked profiles will not be changed. Console will reboot."_i18n)->SetIcon(ActionIcon::Join);
@@ -454,19 +444,21 @@ void Menu::ShowContextMenu() {
         }, true, "Remove Nintendo Account link data from the selected profiles, or from the current profile if none are selected. Console will reboot."_i18n)->SetIcon(ActionIcon::Cut);
     }
 
-    options->Add<SidebarEntryHeader>("VIEW"_i18n);
-    SidebarEntryArray::Items layout_items;
-    layout_items.push_back("List"_i18n);
-    layout_items.push_back("Icon"_i18n);
-    layout_items.push_back("Grid"_i18n);
-    auto layout_index = m_layout.Get();
-    if (layout_index > LayoutType::LayoutType_GridDetail) {
-        layout_index = LayoutType::LayoutType_GridDetail;
+    if (!m_openpak) { // the OpenPak view has one layout
+        options->Add<SidebarEntryHeader>("VIEW"_i18n);
+        SidebarEntryArray::Items layout_items;
+        layout_items.push_back("List"_i18n);
+        layout_items.push_back("Icon"_i18n);
+        layout_items.push_back("Grid"_i18n);
+        auto layout_index = m_layout.Get();
+        if (layout_index > LayoutType::LayoutType_GridDetail) {
+            layout_index = LayoutType::LayoutType_GridDetail;
+        }
+        options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
+            m_layout.Set(index_out);
+            OnLayoutChange();
+        }, layout_index, "Choose how user profiles are displayed."_i18n);
     }
-    options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
-        m_layout.Set(index_out);
-        OnLayoutChange();
-    }, layout_index, "Choose how user profiles are displayed."_i18n);
 }
 
 } // namespace sphaira::ui::menu::users

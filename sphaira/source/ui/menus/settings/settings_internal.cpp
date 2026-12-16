@@ -256,9 +256,9 @@ auto DrawSettingsIndicator(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsI
         nvgFill(vg);
         if (!value_text.empty()) {
             gfx::drawText(
-                vg, cx - d - 10.f, v.y + 21.f, 18.f,
+                vg, cx - d - 10.f, cy, 18.f,
                 theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT_INFO),
-                value_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_TOP
+                value_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE
             );
         }
         return true;
@@ -323,8 +323,22 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
     const auto text_x = SettingsItemTextX(item, v.x);
     const auto text_offset = text_x - v.x;
 
+    // the text is centred in the row: the title alone, or the title and its description as one block
+    float block = 20.f;
+    if (!item.description.empty()) {
+        float b[4]{};
+        nvgSave(vg);
+        nvgFontSize(vg, 14.f);
+        nvgTextLineHeight(vg, 1.f);
+        nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+        nvgTextBoxBounds(vg, 0.f, 0.f, v.w - 18.f - value_width - text_offset, item.description.c_str(), nullptr, b);
+        nvgRestore(vg);
+        block = 29.f + (b[3] - b[1]);
+    }
+    const float top = v.y + std::max(0.f, (v.h - block) / 2.f);
+
     gfx::drawTextBox(
-        vg, text_x, v.y + 10.f, 20.f, v.w - 18.f - value_width - text_offset,
+        vg, text_x, top, 20.f, v.w - 18.f - value_width - text_offset,
         theme->GetColour(label_id), item.label.c_str()
     );
     if (label_lamp) {
@@ -332,22 +346,22 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
         nvgFontSize(vg, 20.f);
         gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
         nvgBeginPath(vg);
-        nvgCircle(vg, text_x + (bounds[2] - bounds[0]) + 16.f, v.y + 22.f, 7.f);
+        nvgCircle(vg, text_x + (bounds[2] - bounds[0]) + 16.f, top + 12.f, 7.f);
         nvgFillColor(vg, IndicatorColour(item.lamp()));
         nvgFill(vg);
     }
     if (!item.description.empty()) {
         gfx::drawTextBox(
-            vg, text_x, v.y + 39.f, 14.f, v.w - 18.f - value_width - text_offset,
+            vg, text_x, top + 29.f, 14.f, v.w - 18.f - value_width - text_offset,
             theme->GetColour(ThemeEntryID_TEXT_INFO), item.description.c_str()
         );
     }
 
     if (!DrawSettingsIndicator(vg, theme, v, item, selected, value) && !value.empty()) {
         gfx::drawText(
-            vg, v.x + v.w - 20.f, v.y + 21.f, 18.f,
+            vg, v.x + v.w - 20.f, v.y + v.h / 2.f, 18.f,
             SettingsValueColour(theme, value, selected),
-            value.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_TOP
+            value.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE
         );
     }
 

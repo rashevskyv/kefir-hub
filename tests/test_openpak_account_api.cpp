@@ -1,4 +1,5 @@
 #include "openpak_account_api.hpp"
+#include "openpak_accounts.hpp"
 
 #include <cassert>
 #include <cstdio>
@@ -54,5 +55,14 @@ int main() {
     std::string email, pass;
     assert(SplitCredentials(" a@b.c \n pa ss ", email, pass) && email == "a@b.c" && pass == " pa ss ");
     assert(!SplitCredentials("a@b.c", email, pass) && !SplitCredentials("\nx", email, pass) && !SplitCredentials("a@b.c\n", email, pass));
+
+    // the link record: the Hub shows profile ids with dashes, and must read back what it wrote (a console config)
+    const std::string uid = "c7248a82-713d-1000-9bbd-d75f01b8eb40";
+    const auto record = ParseRecord(uid);
+    assert(record.size() == 1 && IsRecorded(record, uid));
+    assert(MarkFor(true, true, IsRecorded(record, uid)) == AccountMark::OpenPak);
+    assert(ParseRecord(FormatRecord(Remember({}, uid))) == record && Forget(record, uid).empty());
+    assert(ParseRecord("junk,,123").empty() && NormId("zz").empty());
+    assert(RowRank(AccountMark::OpenPak) < RowRank(AccountMark::NotLinked) && RowRank(AccountMark::NotLinked) < RowRank(AccountMark::OtherLink));
     return 0;
 }

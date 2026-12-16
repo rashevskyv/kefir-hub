@@ -457,7 +457,7 @@ void Menu::ConfirmUnlinkNintendoAccount() {
                 targets.push_back(u.uid);
             }
         }
-    } else if (!OnCreateTile() && !m_items.empty()) {
+    } else if (OnProfileRow() && !m_items.empty()) {
         // only the profile under the cursor. A profile whose link status cannot be read is unlinked too: its link
         // data is the likely reason the read fails (seen after a replacement server was switched off). The unlink
         // keeps a rollback copy.

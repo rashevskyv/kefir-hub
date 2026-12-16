@@ -3,6 +3,8 @@
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/list.hpp"
 #include "account/account_link.hpp"
+#include "openpak_account.hpp"
+#include "openpak_accounts.hpp"
 #include "option.hpp"
 
 #include <functional>
@@ -14,6 +16,10 @@ namespace sphaira::account_user {
 struct Pack;
 }
 
+namespace sphaira::ui {
+struct Sidebar;
+}
+
 namespace sphaira::ui::menu::save {
 struct Entry;
 }
@@ -23,7 +29,8 @@ namespace sphaira::ui::menu::users {
 using LayoutType = grid::LayoutType;
 
 struct Menu final : grid::Menu {
-    Menu();
+    // openpak: show the OpenPak column even before OpenPak is on (opened from Kefir Settings or the reminder)
+    explicit Menu(bool openpak = false);
     ~Menu();
 
     auto GetShortTitle() const -> const char* override { return "Users"; }
@@ -38,14 +45,23 @@ private:
         int image{};
         bool selected{};
         bool avatar_tried{};
-        bool openpak{}; // signed in to OpenPak by the Hub
+        openpak::AccountMark mark{openpak::AccountMark::Unknown};
+        std::string account; // handle of the OpenPak account recorded for this profile
     };
 
     void SetIndex(s64 index);
-    // the profiles, plus the "Create OpenPak account" tile while OpenPak is on
-    auto RowCount() const -> s64 { return static_cast<s64>(m_items.size()) + (m_openpak ? 1 : 0); }
-    auto OnCreateTile() const -> bool { return m_openpak && m_index == static_cast<s64>(m_items.size()); }
-    void DrawCreateTile(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected);
+    // OpenPak view (users/users_openpak.cpp): the profile rows, then the accounts with no profile; a bar below
+    auto RowCount() const -> s64 { return static_cast<s64>(m_items.size() + (m_openpak ? m_free_accounts.size() : 0)); }
+    auto OnProfileRow() const -> bool { return m_index < static_cast<s64>(m_items.size()); }
+    auto FreeAccount() const -> const openpak::AccountSummary&;
+    auto FindAccount(const std::string& handle) const -> const openpak::AccountSummary*;
+    void LoadOpenPak();
+    void SelectBar(int bar);
+    auto UpdateBar(Controller* controller, TouchInfo* touch) -> bool;
+    void RunBar();
+    void DrawOpenPak(NVGcontext* vg, Theme* theme);
+    void DrawPairRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64 i);
+    void AddOpenPakOptions(class sphaira::ui::Sidebar& options);
     void Refresh();
     void FreeImages();
     void OnLayoutChange();
@@ -90,7 +106,11 @@ private:
     std::vector<Item> m_items;
     s64 m_index{};
     s64 m_selected_count{};
-    bool m_openpak{}; // OpenPak is loaded on this boot
+    bool m_openpak{}; // the OpenPak column is shown
+    bool m_openpak_asked{};
+    std::vector<openpak::AccountSummary> m_accounts;
+    std::vector<size_t> m_free_accounts; // indices into m_accounts
+    int m_bar{-1};                       // Sign in | Create account, -1 = the list has the cursor
     auto IsMarkRow() -> bool override { return m_selected_count > 0; }
     std::unique_ptr<List> m_list;
     ScrollingText m_name_scroll{};

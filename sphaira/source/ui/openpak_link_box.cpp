@@ -3,8 +3,6 @@
 #include "ui/openpak_link_box.hpp"
 
 #include "ui/option_box.hpp"
-#include "ui/popup_list.hpp"
-#include "ui/menus/settings_menu.hpp"
 
 #include "account/account_link.hpp"
 #include "app.hpp"
@@ -86,25 +84,6 @@ void SwitchOnFirst() {
 // Profiles the Hub signed in to OpenPak (the console does not say which service a link belongs to).
 option::OptionString g_signed_in{"openpak", "signed_in_uids", ""};
 option::OptionBool g_no_reminder{"openpak", "no_account_reminder", false};
-
-auto MarkText(op::AccountMark m) -> std::string {
-    switch (m) {
-        case op::AccountMark::NotLinked: return "Not linked: can sign in"_i18n;
-        case op::AccountMark::OpenPak: return "Linked to OpenPak"_i18n;
-        case op::AccountMark::OtherLink: return "Linked to another account: unlink it first"_i18n;
-        case op::AccountMark::OpenPakUnread: return "OpenPak (link status cannot be read now)"_i18n;
-        default: return "Link status cannot be read"_i18n;
-    }
-}
-
-auto MarkOf(const account_link::User& u) -> op::AccountMark {
-    auto record = op::ParseRecord(g_signed_in.Get());
-    const auto mark = op::MarkFor(u.linked_known, u.horizon_linked, op::IsRecorded(record, u.uid_hex));
-    if (u.linked_known && !u.horizon_linked && op::IsRecorded(record, u.uid_hex)) {
-        g_signed_in.Set(op::FormatRecord(op::Forget(std::move(record), u.uid_hex))); // unlinked meanwhile
-    }
-    return mark;
-}
 
 auto IsLinked(const AccountUid& uid) -> bool {
     for (const auto& u : account_link::ListUsers()) {
@@ -266,6 +245,19 @@ void ConsoleLink(const AccountUid& uid, const std::string& name, const std::stri
     }
 }
 
+// one box, once per start: "Later" | "Don't remind again" | the one thing that is missing
+void Remind(const std::string& text, const std::string& action, std::function<void()> go) {
+    App::Push<OptionBox>(text, "Later"_i18n, "Don't remind again"_i18n, action, 2, [go = std::move(go)](auto op) {
+        if (op && *op == 1) {
+            g_no_reminder.Set(true);
+        } else if (op && *op == 2) {
+            go();
+        }
+    });
+}
+
+} // namespace
+
 // the %s places of a translated text, filled in order
 auto Fill(std::string text, std::initializer_list<std::string> values) -> std::string {
     size_t pos{};
@@ -280,35 +272,22 @@ auto Fill(std::string text, std::initializer_list<std::string> values) -> std::s
     return text;
 }
 
-// one box, once per start: "Later" | "Don't remind again" | the one thing that is missing
-void Remind(const std::string& text, const std::string& action, std::function<void()> go) {
-    App::Push<OptionBox>(text, "Later"_i18n, "Don't remind again"_i18n, action, 2, [go = std::move(go)](auto op) {
-        if (op && *op == 1) {
-            g_no_reminder.Set(true);
-        } else if (op && *op == 2) {
-            go();
-        }
-    });
-}
-
-// The Users page: a profile is made there, and its options carry "Sign in to OpenPak".
-void OpenUsers() {
-    // without OpenPak loaded on this boot, the link screen would go to Nintendo
-    if (!op::Active() || op::RestartNeeded()) {
-        SwitchOnFirst();
-        return;
-    }
-    App::Push<menu::users::Menu>();
-}
-
-} // namespace
-
+// The Users page with the OpenPak accounts beside the profiles.
 void PushAccounts() {
-    App::Push<menu::settings::OpenPakAccountsMenu>();
+    App::Push<menu::users::Menu>(true);
 }
 
-auto IsSignedIn(const account_link::User& u) -> bool {
-    return op::kEnabled && MarkOf(u) == op::AccountMark::OpenPak;
+void PushGuide() {
+    PushAccounts();
+}
+
+auto MarkOf(const account_link::User& u) -> op::AccountMark {
+    auto record = op::ParseRecord(g_signed_in.Get());
+    const auto mark = op::MarkFor(u.linked_known, u.horizon_linked, op::IsRecorded(record, u.uid_hex));
+    if (u.linked_known && !u.horizon_linked && op::IsRecorded(record, u.uid_hex)) {
+        g_signed_in.Set(op::FormatRecord(op::Forget(std::move(record), u.uid_hex))); // unlinked meanwhile
+    }
+    return mark;
 }
 
 void CreateAccount() {
@@ -326,60 +305,18 @@ void CreateAccount() {
         }, CreateQrImage(op::kSignUpUrl), true);
 }
 
-void LinkProfile(const account_link::User& u, const std::function<void()>& done) {
+auto LinkNote(const std::string& handle) -> std::string {
+    return Fill("On the next screen the console asks for the e-mail and password. Enter the account %s. Kefir Hub cannot see which account you enter; it records %s for this profile."_i18n, {handle, handle});
+}
+
+void LinkTo(const account_link::User& u, const std::string& handle, const std::function<void()>& done) {
+    // without OpenPak loaded on this boot, the link screen would go to Nintendo
     if (!op::Active() || op::RestartNeeded()) {
         SwitchOnFirst();
         return;
     }
-    if (const auto m = MarkOf(u); !op::CanSignIn(m)) {
-        App::Push<OptionBox>(MarkText(m) + ".", "OK"_i18n);
-        return;
-    }
-    const auto accounts = op::Accounts();
-    if (accounts.empty()) {
-        App::Push<OptionBox>(
-            "Add an OpenPak account first: Kefir Settings → OpenPak → Accounts."_i18n,
-            "Close"_i18n, "Accounts"_i18n, 1,
-            [](auto op) {
-                if (op && *op == 1) {
-                    PushAccounts();
-                }
-            });
-        return;
-    }
-    // the system's own screen asks for the account; Hub records the one chosen here for this profile
-    const auto start = [uid = u.uid, name = u.nickname, done](const std::string& handle) {
-        const auto text = Fill("On the next screen the console asks for the e-mail and password. Enter the account %s. Kefir Hub cannot see which account you enter; it records %s for this profile."_i18n, {handle, handle});
-        App::Push<OptionBox>(text, "Cancel"_i18n, "Link to OpenPak"_i18n, 1, [uid, name, handle, done](auto op) {
-            if (op && *op == 1) {
-                ConsoleLink(uid, name, handle);
-                done();
-            }
-        });
-    };
-    if (accounts.size() == 1) {
-        start(accounts[0].info.handle);
-        return;
-    }
-    std::vector<std::string> labels;
-    std::vector<std::string> handles;
-    for (const auto& a : accounts) {
-        labels.push_back(a.info.handle + (a.info.email.empty() ? "" : " (" + a.info.email + ")"));
-        handles.push_back(a.info.handle);
-    }
-    App::Push<PopupList>("Link to which account?"_i18n, labels, [handles, start](auto index) {
-        if (index && *index >= 0 && static_cast<size_t>(*index) < handles.size()) {
-            start(handles[*index]);
-        }
-    });
-}
-
-void PushGuide() {
-    if (op::Accounts().empty()) {
-        PushAccounts();
-        return;
-    }
-    OpenUsers();
+    ConsoleLink(u.uid, u.nickname, handle);
+    done();
 }
 
 // Silent when a profile is already linked to OpenPak. Otherwise it names what is missing and does it from the box.
@@ -390,7 +327,7 @@ auto RemindAccount() -> bool {
     std::vector<account_link::User> free; // profiles that can be linked now
     for (const auto& u : account_link::ListUsers()) {
         const auto mark = MarkOf(u);
-        if (mark == op::AccountMark::OpenPak || mark == op::AccountMark::OpenPakUnread) {
+        if (op::RowRank(mark) == 0) {
             return false;
         }
         if (op::CanSignIn(mark)) {
@@ -403,7 +340,7 @@ auto RemindAccount() -> bool {
         Remind("OpenPak is on. To play online, add an OpenPak account."_i18n, "Accounts"_i18n, [](){ PushAccounts(); });
     } else if (free.empty()) {
         Remind("OpenPak is on, but every user profile is linked to another account. Unlink one or create a new profile to play online."_i18n,
-            "Users"_i18n, [](){ OpenUsers(); });
+            "Users"_i18n, [](){ PushAccounts(); });
     } else if (free.size() == 1 && accounts.size() == 1) {
         // nothing to choose: this box is the confirmation, the console's screen comes next
         const auto u = free.front();
@@ -411,21 +348,8 @@ auto RemindAccount() -> bool {
         Remind(Fill("OpenPak is on. Link the profile %s to your OpenPak account %s to play online. The console asks for the e-mail and password on the next screen."_i18n, {u.nickname, handle}),
             "Link to OpenPak"_i18n, [u, handle](){ ConsoleLink(u.uid, u.nickname, handle); });
     } else {
-        Remind("OpenPak is on, but no user profile is linked to it. Link one to play online."_i18n, "Link to OpenPak"_i18n, [free](){
-            if (free.size() == 1) {
-                LinkProfile(free.front(), [](){});
-                return;
-            }
-            std::vector<std::string> names;
-            for (const auto& u : free) {
-                names.push_back(u.nickname);
-            }
-            App::Push<PopupList>("Link a profile"_i18n, names, [free](auto index) {
-                if (index && *index >= 0 && static_cast<size_t>(*index) < free.size()) {
-                    LinkProfile(free[*index], [](){});
-                }
-            });
-        });
+        Remind("OpenPak is on, but no user profile is linked to it. Link one to play online."_i18n, "Link to OpenPak"_i18n,
+            [](){ PushAccounts(); });
     }
     return true;
 }
