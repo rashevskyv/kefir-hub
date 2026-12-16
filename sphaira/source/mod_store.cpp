@@ -456,9 +456,10 @@ Result RemoveTrees(ui::ProgressBox* pbox, fs::Fs& fs, const std::vector<fs::FsPa
     }
     pbox->NewTransfer("Deleting..."_i18n).SetHideSpeed(true); // the bar counts files, not bytes
     pbox->UpdateTransfer(0, total);
+    fs::FsPath failed; // the caller's error box names the mod, not the file
     for (const auto& path : paths) {
         if (fs.DirExists(path)) {
-            R_TRY(tree::Delete(pbox, &fs, path, done, total));
+            R_TRY(tree::Delete(pbox, &fs, path, done, total, failed));
         } else {
             R_TRY(pbox->ShouldExitResult());
             R_TRY(fs.DeleteFile(path));

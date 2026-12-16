@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.672 — build fix
+`mod_store.cpp` called `delete_tree::Delete` without the new `failed` argument from v0.14.671.
+host tests: not run (no logic change) · nro: built (ReleaseWithInstall, as 0.14.671 + this fix) · switch: pending.
+
 ## v0.14.671 — a folder delete names what failed; 0x1002 is "folder not empty"; 3 session logs
 A user's File Browser delete stopped with "Failed to delete files" and 0x1002 (2002-0008 DirectoryNotEmpty, mislabeled `FsError_PathNotFoundFsDev`): the folder kept entries its listing did not show. The entry-by-entry delete now finishes such a folder with one recursive call; the error box names the file or folder and explains the code; every coded error box goes to errors.txt; log.prev2.txt keeps a third session.
 host tests: fail only in untouched http fixture + docs/site labels · nro: not built · switch: pending (delete a folder; read errors.txt and log.prev*.txt after 3 starts).
