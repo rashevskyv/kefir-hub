@@ -57,11 +57,6 @@ Menu::Menu(std::optional<fs::FsPath> manual_firmware) : MenuBase{"Updater"_i18n,
             RefreshSystemInfo();
             FetchLinks();
         }}),
-        std::make_pair(Button::Y, Action{"Update all"_i18n, [this](){
-            if (m_tab == UpdaterTab::Apps) {
-                m_apps->UpdateAll();
-            }
-        }}),
         std::make_pair(Button::START, Action{"Options"_i18n, [this](){
             DisplayOptions();
         }})
@@ -469,8 +464,13 @@ void Menu::SetTab(UpdaterTab tab) {
         return;
     }
     m_tab = tab;
-    if (m_tab == UpdaterTab::Apps && !m_apps) {
-        m_apps = std::make_unique<AppsTab>(UPDATER_KEFIR_PAGE);
+    if (m_tab == UpdaterTab::Apps) {
+        if (!m_apps) {
+            m_apps = std::make_unique<AppsTab>(UPDATER_KEFIR_PAGE);
+        }
+        SetAction(Button::Y, Action{"Update all"_i18n, [this](){ m_apps->UpdateAll(); }});
+    } else {
+        RemoveAction(Button::Y); // "Update all" belongs to the Apps tab only
     }
     App::PlaySoundEffect(SoundEffect_Focus);
     UpdateSubheading();

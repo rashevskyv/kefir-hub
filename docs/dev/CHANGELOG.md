@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.667 — Updater: "Update all" (Y) only on the Apps tab
+The Kefir and Firmware tabs no longer show or react to the Y "Update all" button.
+host tests: quick pass · nro: not built · switch: pending.
+
 ## v0.14.666 — translations of 13 strings in 24 languages
 host tests: i18n contract pass · nro: built · switch: pending.
 
