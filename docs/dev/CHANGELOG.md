@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.664 — unlink: say what happens, revoke on openpak.org
+The unlink and delete boxes name the profile and account and say the backup is of all profiles and changes nothing. A local unlink left the link on the OpenPak server: Hub now calls DELETE /me/links/switch (not when another profile here uses the account).
+host tests: quick pass · nro: built · switch: pending (server answer: log line "[openpak] revoke switch link").
+
 ## v0.14.663 — OpenPak: profiles and accounts on one page
 Fix: the link record was written with dashes and read without, so no profile was ever seen as linked to OpenPak. The Users page shows console profiles and OpenPak accounts side by side (bar Sign in | Create account); Kefir Settings and the start reminder open it; the separate Accounts page and the profile pop-up are gone. Settings rows are centred vertically.
 host tests: quick pass · nro: built · switch: pending.

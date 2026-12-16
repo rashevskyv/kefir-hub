@@ -1,3 +1,4 @@
+#include "ui/openpak_link_box.hpp"
 #include "ui/menus/users_menu.hpp"
 #include "ui/menus/users/users_internal.hpp"
 
@@ -153,7 +154,15 @@ void Menu::ConfirmDelete() {
 
     // the backups are asked first and the hold-A confirm comes last, so the user sees the
     // warning about a missing backup right before the point of no return.
-    AskProfileBackup([this, uids](bool profile_backed) {
+    std::string names;
+    for (const auto& u : m_items) {
+        for (const auto& uid : uids) {
+            if (u.uid.uid[0] == uid.uid[0] && u.uid.uid[1] == uid.uid[1]) {
+                names += (names.empty() ? "" : ", ") + u.nickname;
+            }
+        }
+    }
+    AskProfileBackup(openpak_link::Fill("You are deleting: %s."_i18n, {names}), [this, uids](bool profile_backed) {
         auto saves = CollectSaves(uids);
         if (saves.empty()) {
             ConfirmDeleteHold(uids.size(), profile_backed, {});
@@ -196,11 +205,16 @@ void Menu::ConfirmDeleteHold(size_t count, bool backed_up, std::vector<save::Ent
 }
 
 // one question before any change to the profiles: a pack of every profile (name, avatar,
-// Nintendo link) restores what a delete or an unlink removes. next(true) after a good backup.
-void Menu::AskProfileBackup(std::function<void(bool)> next) {
+// account link) restores what a delete or an unlink removes. next(true) after a good backup.
+// about: what is going to happen; the box then says what the backup holds, so it is not read as a change.
+void Menu::AskProfileBackup(const std::string& about, std::function<void(bool)> next) {
+    std::string names;
+    for (const auto& base : App::GetAccountList()) {
+        names += (names.empty() ? "" : ", ") + std::string{base.nickname};
+    }
     App::Push<OptionBox>(
-        "Back up all user profiles on this console now (name, avatar, Nintendo link)?"_i18n,
-        "Skip"_i18n, "Backup all accounts"_i18n, 1,
+        about + "\n\n" + openpak_link::Fill("You can save a backup to the SD card first. It is only possible for all profiles at once: %s. The backup changes nothing on the console: it copies the name, avatar and account link of each profile."_i18n, {names}),
+        "Without backup"_i18n, "Back up all profiles"_i18n, 1,
         [next](auto op) {
             if (!op) {
                 return;
@@ -451,10 +465,17 @@ void Menu::ConfirmUnlinkNintendoAccount() {
     }
 
     std::vector<AccountUid> targets;
+    std::string names;
+    std::string account; // the OpenPak account, when the one profile has a recorded one
+    const auto add = [&](const Item& u) {
+        targets.push_back(u.uid);
+        names += (names.empty() ? "" : ", ") + u.nickname;
+        account = m_openpak && targets.size() == 1 && openpak::RowRank(u.mark) == 0 ? u.account : std::string{};
+    };
     if (m_selected_count > 0) {
         for (const auto& u : m_items) {
             if (u.selected && (u.horizon_linked || !u.linked_known)) {
-                targets.push_back(u.uid);
+                add(u);
             }
         }
     } else if (OnProfileRow() && !m_items.empty()) {
@@ -463,7 +484,7 @@ void Menu::ConfirmUnlinkNintendoAccount() {
         // keeps a rollback copy.
         const auto& u = m_items[m_index];
         if (u.horizon_linked || !u.linked_known) {
-            targets.push_back(u.uid);
+            add(u);
         }
     }
 
@@ -472,34 +493,74 @@ void Menu::ConfirmUnlinkNintendoAccount() {
         return;
     }
 
-    const auto msg = (m_selected_count > 0)
-        ? "Unlink Nintendo Account from the selected linked profiles? Link data is removed from the system save. The console will reboot immediately."_i18n
-        : "Unlink Nintendo Account from the current profile? Link data is removed from the system save. The console will reboot immediately."_i18n;
+    const auto about = (account.empty()
+        ? openpak_link::Fill("You are removing the account link from: %s."_i18n, {names})
+        : openpak_link::Fill("You are removing the link between the profile %s and the OpenPak account %s."_i18n, {names, account}))
+        + " " + "The profile, its games and saves stay."_i18n;
+    auto msg = openpak_link::Fill("Remove the account link from: %s? The console restarts at once."_i18n, {names});
 
-    // the profile pack holds the Nintendo link, so a backup first lets the user undo the unlink.
-    AskProfileBackup([this, msg, targets = std::move(targets)](bool) mutable {
+    // OpenPak keeps the link on its server: revoke it there too, unless a profile that stays uses that account
+    std::vector<std::string> revoke;
+    const auto links = openpak::AccountProfiles();
+    const auto is_target = [&](const Item& u) {
+        return std::any_of(targets.begin(), targets.end(), [&](const AccountUid& t){ return t.uid[0] == u.uid.uid[0] && t.uid[1] == u.uid.uid[1]; });
+    };
+    const auto handle_of = [&](const Item& u) -> std::string {
+        if (openpak::RowRank(openpak_link::MarkOf(u)) == 0) {
+            for (const auto& link : links) {
+                if (link.uid_hex == u.uid_hex) {
+                    return link.handle;
+                }
+            }
+        }
+        return {};
+    };
+    for (const auto& u : m_items) {
+        const auto handle = is_target(u) ? handle_of(u) : std::string{};
+        if (handle.empty() || std::find(revoke.begin(), revoke.end(), handle) != revoke.end()) {
+            continue;
+        }
+        if (std::any_of(m_items.begin(), m_items.end(), [&](const Item& o){ return !is_target(o) && handle_of(o) == handle; })) {
+            msg += "\n\n" + openpak_link::Fill("The account %s stays linked on openpak.org: another profile of this console uses it."_i18n, {handle});
+        } else {
+            msg += "\n\n" + openpak_link::Fill("Kefir Hub also removes the Switch link of the account %s on openpak.org."_i18n, {handle});
+            revoke.push_back(handle);
+        }
+    }
+
+    // the profile pack holds the link, so a backup first lets the user undo the unlink.
+    AskProfileBackup(about, [this, msg, targets = std::move(targets), revoke = std::move(revoke)](bool) mutable {
         App::Push<OptionBox>(
             msg,
             "Cancel"_i18n, "Unlink and reboot"_i18n, 1,
-            [this, targets = std::move(targets)](auto op) mutable {
+            [this, targets = std::move(targets), revoke = std::move(revoke)](auto op) mutable {
                 if (op && *op == 1) {
-                    RunUnlinkNintendoAccount(std::move(targets));
+                    RunUnlinkNintendoAccount(std::move(targets), std::move(revoke));
                 }
             });
     });
 }
 
-void Menu::RunUnlinkNintendoAccount(std::vector<AccountUid> uids) {
+void Menu::RunUnlinkNintendoAccount(std::vector<AccountUid> uids, std::vector<std::string> revoke) {
+    auto server_kept = std::make_shared<bool>(false);
     App::Push<ProgressBox>(0, "Unlink Nintendo Account"_i18n, "Unlinking account..."_i18n,
-        [uids = std::move(uids)](auto pbox) -> Result {
+        [uids = std::move(uids), revoke = std::move(revoke), server_kept](auto pbox) -> Result {
             pbox->NewTransfer("Removing Nintendo Account link"_i18n);
             u32 count = 0;
             R_TRY(account_link::UnlinkLinkedProfiles(uids, count));
+            for (const auto& handle : revoke) {
+                if (!openpak::AccountRevokeSwitchLink(handle)) {
+                    *server_kept = true;
+                }
+            }
             R_SUCCEED();
         },
-        [](Result rc) {
+        [server_kept](Result rc) {
             if (R_FAILED(rc)) {
                 App::Push<OptionBox>("Failed to unlink Nintendo Account."_i18n, "OK"_i18n);
+            } else if (*server_kept) {
+                App::Push<OptionBox>("The profile is unlinked on this console, but openpak.org still shows the link. Open openpak.org/account → Linked platforms → Revoke link."_i18n,
+                    "Restart"_i18n, [](auto) { utils::requestForcedReboot(); });
             } else {
                 utils::requestForcedReboot();
             }

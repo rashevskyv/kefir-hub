@@ -89,9 +89,10 @@ private:
     void RunPrepareRestoreSnapshot(std::vector<account_user::Pack> packs);
     void ConfirmDelete();
     void ConfirmDeleteHold(size_t count, bool backed_up, std::vector<save::Entry> save_backup);
-    static void AskProfileBackup(std::function<void(bool)> next);
+    static void AskProfileBackup(const std::string& about, std::function<void(bool)> next);
     void RunLinkNintendoAccount();
-    void RunUnlinkNintendoAccount(std::vector<AccountUid> uids);
+    // revoke: OpenPak accounts whose Switch link is also removed on openpak.org
+    void RunUnlinkNintendoAccount(std::vector<AccountUid> uids, std::vector<std::string> revoke);
     void RunRename(const std::string& nickname);
     void RunSetAvatar(std::vector<u8> jpeg);
     void RunBackup(std::vector<AccountUid> uids, bool overwrite_existing = false);

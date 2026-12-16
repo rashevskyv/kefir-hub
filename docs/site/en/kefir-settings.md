@@ -89,6 +89,7 @@ If no translation exists for your firmware, the first row shows your firmware an
 - a profile the Hub signed in shows [[Linked to OpenPak]] in [[Users]]
 - at Hub start, only while OpenPak is on and no profile is linked to it: one box with [[Later]] / [[Don't remind again]] / the missing step.
 - v0.14.663: the accounts are on the [[Users]] page (also opened from Kefir Settings → OpenPak → [[Accounts]]): [[Console profiles]] left, [[OpenPak accounts]] right, a linked pair on one row, [[Sign in]] | [[Create account]] below. A on a row: [[Link to %s]], [[Link profile %s]], [[Account details]], [[Unlink from OpenPak]] or [[Sign out]]. No pop-up list to choose a profile.
+- v0.14.664: before an unlink or a delete, a box says what happens and what the backup holds: [[Without backup]] / [[Back up all profiles]]. The backup is always of all profiles and changes nothing. Unlinking an OpenPak profile also revokes the Switch link on openpak.org, unless another profile of the console uses that account.
 - games list: installed games that OpenPak serves carry a badge OpenPak Live / OpenPak Beta / OpenPak Alpha (status from openpak.org, read once a day, only while OpenPak is on)
 - then start a supported game and open its online mode
 - switch off: the same row, hold A; the Hub removes its hosts block and patch files, the user's own lines and patches stay

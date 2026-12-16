@@ -154,6 +154,26 @@ void AccountSignOut(const std::string& handle) {
     }
 }
 
+auto AccountRevokeSwitchLink(const std::string& handle) -> bool {
+    const auto token = Field(handle, "token").Get();
+    if (token.empty()) {
+        return false;
+    }
+    const auto me = Get("/me", token);
+    if (me.code != 200) {
+        return false;
+    }
+    const auto platforms = ParsePlatforms(Text(me));
+    if (std::find(platforms.begin(), platforms.end(), "switch") == platforms.end()) {
+        log_write("[openpak] revoke: no switch link on the server (%zu platforms)\n", platforms.size());
+        return true;
+    }
+    // a local unlink does not reach the server: the same call as "Revoke link" on openpak.org/account
+    const auto r = curl::Api().ToMemory(curl::Url{std::string{kApi} + "/me/links/switch"}, curl::CustomRequest{"DELETE"}, curl::Bearer{token});
+    log_write("[openpak] revoke switch link: %ld\n", r.code);
+    return r.code >= 200 && r.code < 300;
+}
+
 auto AccountRefresh(const std::string& handle) -> bool {
     const auto token = Field(handle, "token").Get();
     return !token.empty() && FetchMe(handle, token) == 200;

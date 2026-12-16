@@ -22,6 +22,8 @@ auto Accounts() -> std::vector<AccountSummary>;
 auto AccountSignIn(const std::string& email, const std::string& password, std::string& handle_out) -> SignInKind;
 // Asks openpak.org to drop the token, then forgets the account here (the profile list keeps its handle).
 void AccountSignOut(const std::string& handle);
+// Removes the account's Switch link on openpak.org. True = the server holds none now. Blocking.
+auto AccountRevokeSwitchLink(const std::string& handle) -> bool;
 // Fetches /me again. A refused token marks the account "sign in again"; returns false then.
 auto AccountRefresh(const std::string& handle) -> bool;
 
