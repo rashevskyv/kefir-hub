@@ -130,10 +130,10 @@ void CheatsMenu::SetIndex(s64 index) {
 void CheatsMenu::OnSelect() {
     switch (m_index) {
         case 0: // Download full KefirUpdater cheats pack
-            PromptKefirCheatsDownload("Kefir Cheats", KEFIR_CHEATS_URL);
+            PromptCheatPackDownload("Kefir Cheats", KEFIR_CHEATS_URL, true);
             break;
         case 1: // Download KefirUpdater 60FPS/GFX pack
-            PromptGfxCheatsDownload(); // the user picks the games; nothing else is touched
+            PromptCheatPackDownload("60FPS/GFX Cheats", KEFIR_CHEATS_GFX_URL, false);
             break;
         case 2: // Download exact cheats from nx-cheats-db
             App::Push<CheatGameSelectMenu>(CheatSource::NxDb);

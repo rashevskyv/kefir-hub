@@ -21,6 +21,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 
 namespace sphaira::ui::menu::hats {
 namespace {
@@ -33,8 +34,9 @@ struct PackGame {
     std::vector<std::pair<std::string, std::string>> files; // build id, cheat text
 };
 
-// title id -> its cheat files, read from the pack zip in memory (it is under 1 MB).
-auto ReadPack(std::vector<u8> zip, std::map<u64, std::vector<std::pair<std::string, std::string>>>& out) -> Result {
+// title id -> its cheat files, read from the pack zip in memory (the full pack is ~4 MB);
+// only the titles in `wanted` (the installed games) are read.
+auto ReadPack(std::vector<u8> zip, const std::set<u64>& wanted, std::map<u64, std::vector<std::pair<std::string, std::string>>>& out) -> Result {
     mz::MzMem mem{std::move(zip), 0};
     zlib_filefunc64_def funcs;
     mz::FileFuncMem(&mem, &funcs);
@@ -49,7 +51,7 @@ auto ReadPack(std::vector<u8> zip, std::map<u64, std::vector<std::pair<std::stri
             continue;
         }
         const auto path = detail::ParsePackCheatPath(name);
-        if (!path || info.uncompressed_size > 1024 * 1024 || unzOpenCurrentFile(zf) != UNZ_OK) {
+        if (!path || !wanted.contains(path->title_id) || info.uncompressed_size > 1024 * 1024 || unzOpenCurrentFile(zf) != UNZ_OK) {
             continue;
         }
         std::string text(info.uncompressed_size, '\0');
@@ -88,11 +90,11 @@ auto InstallGames(ProgressBox* pbox, const std::vector<PackGame>& games) -> Resu
             R_TRY(fs.write_entire_file(path, std::vector<u8>(merged.text.begin(), merged.text.end())));
         }
     }
-    log_write("[Cheats] GFX pack: %zu games, %zu cheats added, %zu over the limits\n", games.size(), added, dropped);
+    log_write("[Cheats] pack: %zu games, %zu cheats added, %zu over the limits\n", games.size(), added, dropped);
     R_SUCCEED();
 }
 
-void ShowGamePicker(std::shared_ptr<std::vector<PackGame>> games) {
+void ShowGamePicker(const char* title, std::shared_ptr<std::vector<PackGame>> games, bool tick_installed_version) {
     if (games->empty()) {
         App::Notify("No installed game has cheats in this pack"_i18n);
         return;
@@ -108,8 +110,13 @@ void ShowGamePicker(std::shared_ptr<std::vector<PackGame>> games) {
     items.emplace_back("Install for ticked games"_i18n);
     descriptions.emplace_back("Adds the pack's cheats to these games. Cheats you already have stay as they are."_i18n);
     auto checks = std::make_shared<std::vector<bool>>(games->size(), false);
+    if (tick_installed_version) {
+        for (size_t i = 0; i < games->size(); i++) {
+            (*checks)[i] = (*games)[i].for_installed_version.value_or(false);
+        }
+    }
 
-    auto popup = std::make_unique<PopupList>("60FPS/GFX Cheats"_i18n, std::move(items), [games, checks](auto op_index) {
+    auto popup = std::make_unique<PopupList>(i18n::get(title), std::move(items), [title, games, checks](auto op_index) {
         if (!op_index) {
             return;
         }
@@ -123,7 +130,7 @@ void ShowGamePicker(std::shared_ptr<std::vector<PackGame>> games) {
             App::Notify("Tick at least one game"_i18n);
             return;
         }
-        App::Push<ProgressBox>(0, "Installing cheats..."_i18n, "60FPS/GFX Cheats"_i18n,
+        App::Push<ProgressBox>(0, "Installing cheats..."_i18n, i18n::get(title),
             [chosen](auto pbox) -> Result { return InstallGames(pbox, *chosen); },
             [](Result rc) {
                 if (R_SUCCEEDED(rc)) {
@@ -140,22 +147,27 @@ void ShowGamePicker(std::shared_ptr<std::vector<PackGame>> games) {
 
 } // namespace
 
-void PromptGfxCheatsDownload() {
+void PromptCheatPackDownload(const char* title, const char* url, bool tick_installed_version) {
     auto games = std::make_shared<std::vector<PackGame>>();
-    App::Push<ProgressBox>(0, "Downloading..."_i18n, "60FPS/GFX Cheats"_i18n,
-        [games](auto pbox) -> Result {
+    App::Push<ProgressBox>(0, "Downloading..."_i18n, i18n::get(title),
+        [games, url](auto pbox) -> Result {
             pbox->NewTransfer("Downloading cheats pack..."_i18n);
             auto result = curl::Api().ToMemory(
-                curl::Url{KEFIR_CHEATS_GFX_URL},
+                curl::Url{url},
                 curl::OnProgress{pbox->OnDownloadProgressCallback()}
             );
             R_UNLESS(result.success && !result.data.empty(), Result_CurlFailedEasyInit);
 
+            auto installed = detail::EnumerateInstalledGames();
+            std::set<u64> wanted;
+            for (const auto& game : installed) {
+                wanted.insert(game.title_id);
+            }
             std::map<u64, std::vector<std::pair<std::string, std::string>>> pack;
-            R_TRY(ReadPack(std::move(result.data), pack));
+            R_TRY(ReadPack(std::move(result.data), wanted, pack));
 
             // only games on the console; the installed version's Build ID comes from the cheat scan cache.
-            for (auto& game : detail::EnumerateInstalledGames()) {
+            for (auto& game : installed) {
                 const auto it = pack.find(game.title_id);
                 if (it == pack.end()) {
                     continue;
@@ -175,12 +187,12 @@ void PromptGfxCheatsDownload() {
             std::sort(games->begin(), games->end(), [](const auto& a, const auto& b) { return a.name < b.name; });
             R_SUCCEED();
         },
-        [games](Result rc) {
+        [title, games, tick_installed_version](Result rc) {
             if (R_FAILED(rc)) {
                 App::PushErrorBox(rc, "Failed to install cheats pack"_i18n);
                 return;
             }
-            ShowGamePicker(games);
+            ShowGamePicker(title, games, tick_installed_version);
         });
 }
 

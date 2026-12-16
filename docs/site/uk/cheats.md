@@ -26,6 +26,15 @@ Kefir Hub встановлює, показує й видаляє файли чі
 
 Пункт [[Download Kefir Cheats]] працює як і раніше: розпаковує весь набір і перезаписує файли з такими самими назвами.
 
+<!-- draft
+- [[Download Kefir Cheats]] now works like [[Download 60FPS/GFX Cheats]]: no [[Download]] confirmation; after the download the same list of installed games with cheats in the pack opens; [[Install for ticked games]] adds cheats to the ticked games only
+- in the [[Download Kefir Cheats]] list, games marked [[For the installed version.]] start ticked; in the [[Download 60FPS/GFX Cheats]] list nothing starts ticked (as before)
+- neither item unpacks the whole pack into `/atmosphere` any more: no folders are made for games that are not on the console, and existing cheats with the same name are kept, not overwritten
+- remove from this section: step 2 "Підтвердіть кнопкою [[Download]]", "розпаковується в `/atmosphere`", "Наявні файли чітів з такими самими назвами перезаписуються", and the paragraph saying [[Download Kefir Cheats]] works as before
+-->
+
+
+
 <!-- shot: cheats-gfx-picker | 60FPS/GFX Cheats list with one installed game and the install row -->
 
 ## Завантажити чіти для однієї гри

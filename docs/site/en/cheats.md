@@ -29,6 +29,13 @@ When you use [[Download 60FPS/GFX Cheats]], it does not install the whole pack d
 
 The pack's cheats are added to the game's cheat file by name: cheats you already have (same name) stay as they are, and other games are not touched. The file still goes through the same limits. If nothing installed has cheats in the pack, the screen shows [[No installed game has cheats in this pack]]. Choosing [[Download Kefir Cheats]] still unpacks the whole pack and overwrites files with the same name.
 
+<!-- draft
+- [[Download Kefir Cheats]] now works like [[Download 60FPS/GFX Cheats]]: no [[Download]] confirmation; after the download the same list of installed games with cheats in the pack opens; [[Install for ticked games]] adds cheats to the ticked games only
+- in the [[Download Kefir Cheats]] list, games marked [[For the installed version.]] start ticked; in the [[Download 60FPS/GFX Cheats]] list nothing starts ticked (as before)
+- neither item unpacks the whole pack into `/atmosphere` any more: no folders are made for games that are not on the console, and existing cheats with the same name are kept, not overwritten
+- remove from this section: step 2 "Confirm with [[Download]]", "is unpacked into `/atmosphere`", "Existing cheat files with the same name are overwritten", and the last sentence about [[Download Kefir Cheats]] unpacking the whole pack
+-->
+
 <!-- shot: cheats-gfx-picker | 60FPS/GFX Cheats list with one installed game and the install row -->
 
 ## Download cheats for one game
