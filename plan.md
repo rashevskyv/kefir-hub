@@ -967,6 +967,12 @@ Batch 2 — features (owner decisions 2026-12-17):
       bottom: seek bar with times, play/pause, audio track, subtitles, aspect, settings), hides by itself.
       D-pad left/right: seek 5 s, repeats while held. Left stick: smooth scrub, speed by tilt. X / Y: audio track /
       subtitles. D-pad up/down: volume. Right stick up/down: screen brightness. Resume from the last position.
+      Switch 2 base (owner, 2026-12-17): KaiVideo (github.com/mizuiroame/kaivideo, MIT, v1.18) — hardware
+      H.264/VP9/AV1/VP8 through libounce videoDecoder*, CPU for the rest, separate threads, tracks, styled
+      subtitles, resume, speed, Playback list. Its own browser lists only mp4/m4v/mkv/webm/ts (owner saw AVI, MOV,
+      WMV missing): ours opens every container our FFmpeg reads. Take its engine + copy its player UI in nanovg,
+      owner's controls win where they differ (its up/down = Playback list / stats). No network/Jellyfin/Plex/IPTV.
+      Switch 1 keeps the Fire core plan (nvtegra) with the same UI.
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
 - [ ] FP21 From 1.0.9..1.1.2 (verify pass): [DONE v0.14.690] Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
       [SEEDED v0.14.691, 598 keys; run the tool, then add hu to languages.json and the test count] Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
