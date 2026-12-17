@@ -16,6 +16,7 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/channel_layout.h>
+#include <libavutil/pixdesc.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 }
@@ -150,6 +151,28 @@ auto OpenCodec(AVFormatContext* format, AVMediaType type, int& index) -> AVCodec
     return nullptr;
 }
 
+// ponytail: one log line per second with the time each stage of the decode thread took;
+// remove once the player is replaced (FP18).
+struct StageTimes {
+    u64 read{}, decode{}, scale{}, audio{}, wait{};
+    int shown{}, dropped{}, late{};
+    u64 since{armGetSystemTick()};
+
+    static u64 Now() { return armGetSystemTick(); }
+    static double Ms(u64 ticks) { return armTicksToNs(ticks) / 1e6; }
+
+    void Report(double clock) {
+        const auto now = Now();
+        const auto span = now - since;
+        if (armTicksToNs(span) < 1'000'000'000ULL) {
+            return;
+        }
+        log_write("[video] t=%.1f read %.0f decode %.0f scale %.0f audio %.0f wait %.0f ms/s, frames %d dropped %d late %d\n",
+            clock, Ms(read), Ms(decode), Ms(scale), Ms(audio), Ms(wait), shown, dropped, late);
+        *this = {};
+    }
+};
+
 auto FormatTime(double seconds) -> std::string {
     const auto s = static_cast<int>(std::max(seconds, 0.0));
     char buf[16];
@@ -219,6 +242,9 @@ void Menu::Decode() {
     if (!video) {
         return fail("no video this build can decode");
     }
+    log_write("[video] %s %dx%d %s threads %d type %d, audio %s %d Hz\n", video->codec->name, video->width, video->height,
+        av_get_pix_fmt_name(video->pix_fmt) ? av_get_pix_fmt_name(video->pix_fmt) : "?", video->thread_count, video->active_thread_type,
+        audio ? audio->codec->name : "none", audio ? audio->sample_rate : 0);
 
     auto output = std::make_unique<Audio>();
     SwrContext* resample{};
@@ -249,8 +275,10 @@ void Menu::Decode() {
     bool draining{};
     int dropped{};
     bool need_picture{true};
+    StageTimes stage;
 
     while (!m_quit) {
+        stage.Report(m_clock);
         if (const auto jump = m_seek.exchange(0)) {
             skip_until = std::max(m_clock.load() + jump, 0.0);
             if (av_seek_frame(format, -1, static_cast<int64_t>((skip_until + origin) * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD) >= 0) {
@@ -276,13 +304,17 @@ void Menu::Decode() {
         }
         // a jump while paused still needs one picture: the queue has room then.
         if (full) {
+            const auto t = StageTimes::Now();
             svcSleepThread(5'000'000);
+            stage.wait += StageTimes::Now() - t;
             continue;
         }
 
         AVCodecContext* codec{};
         if (!draining) {
+            auto t = StageTimes::Now();
             const auto rc = av_read_frame(format, packet);
+            stage.read += StageTimes::Now() - t;
             if (rc < 0) {
                 draining = true;
                 avcodec_send_packet(video, nullptr);
@@ -290,7 +322,9 @@ void Menu::Decode() {
             } else {
                 codec = packet->stream_index == video_index ? video : packet->stream_index == audio_index ? audio : nullptr;
                 if (codec) {
+                    t = StageTimes::Now();
                     avcodec_send_packet(codec, packet);
+                    stage.decode += StageTimes::Now() - t;
                 }
                 av_packet_unref(packet);
             }
@@ -305,7 +339,13 @@ void Menu::Decode() {
             continue;
         }
 
-        while (!m_quit && avcodec_receive_frame(codec, frame) >= 0) {
+        const auto receive = [&]{
+            const auto t = StageTimes::Now();
+            const auto rc = avcodec_receive_frame(codec, frame);
+            stage.decode += StageTimes::Now() - t;
+            return rc;
+        };
+        while (!m_quit && receive() >= 0) {
             ON_SCOPE_EXIT(av_frame_unref(frame));
 
             if (codec == audio) {
@@ -317,12 +357,14 @@ void Menu::Decode() {
                 if (samples <= 0) {
                     continue;
                 }
+                const auto t = StageTimes::Now();
                 pcm.resize(samples * 4);
                 u8* out = pcm.data();
                 const auto got = swr_convert(resample, &out, samples, const_cast<const u8**>(frame->extended_data), frame->nb_samples);
                 if (got > 0) {
                     output->Write(pcm.data(), got * 4, time_of(audio_index), m_quit, m_seek, m_paused, m_clock);
                 }
+                stage.audio += StageTimes::Now() - t;
                 continue;
             }
 
@@ -333,8 +375,12 @@ void Menu::Decode() {
             }
             // too late to be shown is not worth converting, but a decoder slower than
             // the file must still show a picture now and then.
-            if (!m_paused && time < m_clock - 0.2 && ++dropped < 8) {
-                continue;
+            if (!m_paused && time < m_clock - 0.2) {
+                stage.late++;
+                if (++dropped < 8) {
+                    stage.dropped++;
+                    continue;
+                }
             }
             dropped = 0;
 
@@ -348,12 +394,17 @@ void Menu::Decode() {
                 return fail("unsupported picture format");
             }
 
+            auto t = StageTimes::Now();
             Frame out{time, std::vector<u8>(static_cast<size_t>(w) * h * 4)};
             u8* planes[4]{out.rgba.data()};
             const int strides[4]{w * 4};
             sws_scale(scale, frame->data, frame->linesize, 0, frame->height, planes, strides);
+            stage.scale += StageTimes::Now() - t;
+            stage.shown++;
 
             // one packet may give several frames: wait for room.
+            t = StageTimes::Now();
+            ON_SCOPE_EXIT(stage.wait += StageTimes::Now() - t);
             while (!m_quit && !m_seek) {
                 {
                     SCOPED_MUTEX(&m_mutex);

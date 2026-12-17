@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.695 — video player logs the time of each decode stage (Switch 2)
+Once per second `[video] read / decode / scale / audio / wait ms, frames, dropped, late` in log.txt, plus the codec, size, pixel format and decoder threads at open. Temporary: finds why AVI/MOV stutter before the FP18 player work.
+host tests: not run (Switch 2 only code) · nro: not built · switch: pending (play the AVI with the log on)
+
 ## v0.14.694 — media info in Properties of a video/audio file (Switch 2)
 New `source/media_info.cpp` probes the file head with FFmpeg (5 MB / 5 s limits, sync in the Properties box) and returns plain strings: container, duration, bitrate, video/audio streams, subtitle count. Four new i18n keys (Container, Bitrate, Audio, Subtitles) in all languages. CMake: `set_source_files_properties(source/media_info.cpp ... -idirafter;${ffmpeg_dir}/include)` in the Switch 2 block.
 host tests: pass · nro: not built · switch: pending (Properties of mkv/mp4/mp3 on Switch 2; the FFmpeg code is not compiled on the host)
