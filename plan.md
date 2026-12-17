@@ -952,6 +952,13 @@ Batch 2 — features (owner decisions 2026-12-17):
       Switch 2: CPU decode, frames through nanovg/GLES. Our player UI (≤600-line files), resume position.
       Replaces video_menu.cpp; KaiPlayer stays for music only if the core cannot play a format it plays.
       Measure NRO size and applet free memory before/after (code is resident all the time).
+      Owner test on Switch 2, v0.14.670 (2026-12-17): FLAC/MP3 play; AVI (MPEG-4 ASP 1280x720 / SP 800x600, mp3)
+      and a MOV lag although MPEG-4 is cheap on CPU, so the cause is our pipeline (one thread reads, decodes,
+      sws-converts to RGBA and feeds audio), not missing hardware decode. Needs: separate demux/decode/audio threads,
+      YUV textures + shader instead of RGBA sws, frame drop when late; probe NVDEC under kaiHEN on Switch 2.
+      UI: on-screen controls (pause, seek bar, +-10 s, tracks, info). File browser: Properties shows codec,
+      resolution, bitrate, duration, audio; hide "Play with NX-MP" on Switch 2 (and when NX-MP is absent);
+      group the video file options.
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
 - [ ] FP21 From 1.0.9..1.1.2 (verify pass): [DONE v0.14.690] Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
       [SEEDED v0.14.691, 598 keys; run the tool, then add hu to languages.json and the test count] Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
