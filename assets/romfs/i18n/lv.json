@@ -694,6 +694,8 @@
   "Enable background music from the current theme.": "Iespējot fona mūziku no pašreizējā motīva.",
   "Animated waves": "Animēti viļņi",
   "Enable animated background waves in the bottom bar.": "Iespējot animētus fona viļņus apakšējā joslā.",
+  "Switch 2 cursor": "Switch 2 kursors",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Zīmē izvēles kursoru kā rotējošu četrkrāsu gredzenu, kā Switch 2.",
   "Sphaira theme options": "Sphaira motīva opcijas",
   "Select the Sphaira interface theme and music options.": "Atlasiet Sphaira saskarnes motīva un mūzikas opcijas.",
   "Background services and network downloads.": "Fona pakalpojumi un tīkla lejupielādes.",

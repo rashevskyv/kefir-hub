@@ -1,4 +1,5 @@
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_cursor_s2.hpp"
 #include "log.hpp"
 #include <cstddef>
 #include <cstdio>
@@ -76,6 +77,10 @@ void drawRectIntenal(NVGcontext* vg, const Vec4& v, const NVGpaint& p, float rou
 }
 
 void drawRectOutlineInternal(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float corner_radius = 4.0F) {
+    if (drawCursorSwitch2(vg, theme, size, v, corner_radius)) {
+        return;
+    }
+
     float gradientX, gradientY, color;
     getHighlightAnimation(&gradientX, &gradientY, &color);
 

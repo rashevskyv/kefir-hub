@@ -781,6 +781,8 @@
   "Enable background music from the current theme.": "Geçerli temadan arka plan müziğini etkinleştir.",
   "Animated waves": "Animasyonlu dalgalar",
   "Enable animated background waves in the bottom bar.": "Alt çubukta animasyonlu arka plan dalgalarını etkinleştirin.",
+  "Switch 2 cursor": "Switch 2 imleci",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Seçim imlecini Switch 2'deki gibi dönen dört renkli bir halka olarak çizer.",
   "Sphaira theme options": "Sphaira tema seçenekleri",
   "Select the Sphaira interface theme and music options.": "Sphaira arayüz temasını ve müzik seçeneklerini seçin.",
   "Background services and network downloads.": "Arka plan servisleri ve ağ indirmeleri.",

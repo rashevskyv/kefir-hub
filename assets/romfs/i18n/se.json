@@ -508,6 +508,8 @@
   "Enable background music from the current theme.": "Aktivera bakgrundsmusik från det aktuella temat.",
   "Animated waves": "Animerade vågor",
   "Enable animated background waves in the bottom bar.": "Aktivera animerade bakgrundsvågor i den nedre raden.",
+  "Switch 2 cursor": "Switch 2-markör",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Ritar markeringsmarkören som en roterande fyrfärgad ring, som på Switch 2.",
   "Sphaira theme options": "Alternativ för Sphaira-tema",
   "Select the Sphaira interface theme and music options.": "Välj Sphaira-gränssnittstema och musikalternativ.",
   "Background services and network downloads.": "Bakgrundstjänster och nätverksnedladdningar.",

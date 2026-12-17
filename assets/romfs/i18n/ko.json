@@ -512,6 +512,8 @@
   "Enable background music from the current theme.": "현재 테마의 배경 음악을 활성화합니다.",
   "Animated waves": "애니메이션 웨이브",
   "Enable animated background waves in the bottom bar.": "하단 바에서 배경 애니메이션 웨이브를 활성화합니다.",
+  "Switch 2 cursor": "Switch 2 커서",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "선택 커서를 Switch 2처럼 회전하는 4색 링으로 표시합니다.",
   "Sphaira theme options": "Sphaira 테마 옵션",
   "Select the Sphaira interface theme and music options.": "Sphaira 인터페이스 테마 및 음악 옵션을 선택합니다.",
   "Background services and network downloads.": "백그라운드 서비스 및 네트워크 다운로드.",

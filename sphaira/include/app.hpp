@@ -197,6 +197,7 @@ public:
     static auto GetForwarderCpuCores() -> long;
     static void SetForwarderCpuCores(long cores);
     static auto GetAnimatedWavesEnable() -> bool;
+    static auto GetSwitch2Cursor() -> bool;
     static auto GetWaveColorDark() -> std::string;
     static auto GetWaveColorLight() -> std::string;
     static auto Get12HourTimeEnable() -> bool;
@@ -287,6 +288,7 @@ public:
     static void SetInstallReserveMb(long reserve_mb);
     static void SetInstallReserveSdMb(long reserve_mb);
     static void SetAnimatedWavesEnable(bool enable);
+    static void SetSwitch2Cursor(bool enable);
     static void Set12HourTimeEnable(bool enable);
     static void SetLanguage(const std::string& code, bool prompt_restart = true);
     static void SetTextScrollSpeed(long index);
@@ -518,6 +520,7 @@ public:
     option::OptionBool m_replace_hbmenu{INI_SECTION, "replace_hbmenu", false};
     option::OptionString m_theme_path{INI_SECTION, "theme", DEFAULT_THEME_PATH};
     option::OptionBool m_animated_waves{INI_SECTION, "animated_waves", true};
+    option::OptionBool m_switch2_cursor{INI_SECTION, "switch2_cursor", false};
     option::OptionString m_wave_color_dark{INI_SECTION, "wave_color_dark", ""};
     option::OptionString m_wave_color_light{INI_SECTION, "wave_color_light", ""};
     option::OptionBool m_12hour_time{INI_SECTION, "12hour_time", false};

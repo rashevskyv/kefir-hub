@@ -508,6 +508,8 @@
   "Enable background music from the current theme.": "Schakel achtergrondmuziek van het huidige thema in.",
   "Animated waves": "Geanimeerde golven",
   "Enable animated background waves in the bottom bar.": "Schakel geanimeerde achtergrondgolven in de onderste balk in.",
+  "Switch 2 cursor": "Switch 2-cursor",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Tekent de selectiecursor als een draaiende ring in vier kleuren, zoals op de Switch 2.",
   "Sphaira theme options": "Sphaira-thema-opties",
   "Select the Sphaira interface theme and music options.": "Selecteer het Sphaira-interfacethema en de muziekopties.",
   "Background services and network downloads.": "Achtergronddiensten en netwerkdownloads.",

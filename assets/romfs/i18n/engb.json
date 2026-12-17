@@ -808,6 +808,8 @@
   "Enable background music from the current theme.": "Enable background music from the current theme.",
   "Animated waves": "Animated waves",
   "Enable animated background waves in the bottom bar.": "Enable animated background waves in the bottom bar.",
+  "Switch 2 cursor": "Switch 2 cursor",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Draw the selection cursor as a turning four colour ring, like on Switch 2.",
   "Sphaira theme options": "Sphaira theme options",
   "Select the Sphaira interface theme and music options.": "Select the Sphaira interface theme and music options.",
   "Background services and network downloads.": "Background services and network downloads.",

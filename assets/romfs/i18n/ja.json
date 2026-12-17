@@ -512,6 +512,8 @@
   "Enable background music from the current theme.": "現在のテーマのBGMを有効にします。",
   "Animated waves": "アニメーションウェーブ",
   "Enable animated background waves in the bottom bar.": "ボトムバーのアニメーション背景ウェーブを有効にします。",
+  "Switch 2 cursor": "Switch 2風カーソル",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "選択カーソルを、Switch 2のような回転する4色のリングで表示します。",
   "Sphaira theme options": "Sphairaテーマオプション",
   "Select the Sphaira interface theme and music options.": "Sphairaインターフェースのテーマと音楽のオプションを選択します。",
   "Background services and network downloads.": "バックグラウンドサービスとネットワークダウンロード。",

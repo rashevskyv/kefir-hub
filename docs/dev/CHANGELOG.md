@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.687 — Switch 2 cursor option and built-in Switch 2 Dark / Light themes (Fire 1.1.4)
+New option "Switch 2 cursor" (Settings → Appearance, off by default): the selection cursor becomes a turning four colour ring with a glow, using each card's own corner radius (card rounding is unchanged). Theme key `cursor_style = switch2` turns it on for a theme; the two new themes `switch2_dark_theme.ini` / `switch2_light_theme.ini` (from upstream) use it. Drawing is in the new `ui/nvg_cursor_s2.cpp`.
+host tests: pass (quick, i18n contract) · nro: not built · switch: pending (ring looks right on cards, tiles and sidebars, also on Switch 2; both themes in the list)
+
 ## unreleased — keep awake while a job runs: already done, checked (Fire 1.1.4)
 No code change. `ProgressBox` (ctor/dtor) already holds an `App::SetAutoSleepDisabled` reference, so every job in a progress box (extract, copy/move/delete, dump, backup/restore, firmware, game compress, install queue, downloads) keeps the console awake; yati, curl transfers, stream installs, music and web/FTP/MTP file activity hold their own. Menus hold none. The helper also sets the media playback state, which keeps the screen from dimming; left as is (the transfer screensaver dims the screen itself).
 host tests: not run (no code) · nro: not built · switch: pending (copy a big file with the sleep timeout at 1 minute: the console stays awake, then sleeps after the job)

@@ -428,6 +428,7 @@ void Menu::BuildCategories() {
                     }
                 }},
                 MakeBoolItem("Animated waves"_i18n, "Enable animated background waves in the bottom bar."_i18n, App::GetAnimatedWavesEnable, App::SetAnimatedWavesEnable),
+                MakeBoolItem("Switch 2 cursor"_i18n, "Draw the selection cursor as a turning four colour ring, like on Switch 2."_i18n, App::GetSwitch2Cursor, App::SetSwitch2Cursor),
                 MakeFolderItem("Kefir Hub theme options"_i18n, "Select the Kefir Hub interface theme and visual options."_i18n, BuildThemeOptionItems),
             }
         },

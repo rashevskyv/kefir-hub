@@ -61,6 +61,7 @@ constexpr ThemeIdPair THEME_ENTRIES[] = {
 
 struct ThemeData {
     std::string elements[ThemeEntryID_MAX]{};
+    std::string cursor_style{};
 };
 
 auto LoadThemeMeta(const fs::FsPath& path, ThemeMeta& meta) -> bool {
@@ -131,6 +132,9 @@ void LoadThemeInternal(ThemeMeta meta, ThemeData& theme_data, int inherit_level 
         auto theme_data = static_cast<ThemeData*>(UserData);
 
         if (!std::strcmp(Section, "theme")) {
+            if (!std::strcmp(Key, "cursor_style")) {
+                theme_data->cursor_style = Value;
+            }
             for (auto& e : THEME_ENTRIES) {
                 if (!std::strcmp(Key, e.label)) {
                     theme_data->elements[e.id] = Value;
@@ -263,6 +267,7 @@ void App::LoadTheme(const ThemeMeta& meta) {
     ThemeData theme_data{};
     LoadThemeInternal(meta, theme_data);
     m_theme.meta = meta;
+    m_theme.cursor_switch2 = !strcasecmp(theme_data.cursor_style.c_str(), "switch2");
 
     if (R_SUCCEEDED(romfsInit())) {
         ON_SCOPE_EXIT(romfsExit());

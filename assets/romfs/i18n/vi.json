@@ -508,6 +508,8 @@
   "Enable background music from the current theme.": "Bật nhạc nền từ chủ đề hiện tại.",
   "Animated waves": "Sóng hoạt hình",
   "Enable animated background waves in the bottom bar.": "Bật sóng nền động ở thanh dưới cùng.",
+  "Switch 2 cursor": "Con trỏ Switch 2",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Vẽ con trỏ chọn dưới dạng vòng bốn màu xoay, giống như trên Switch 2.",
   "Sphaira theme options": "Tùy chọn chủ đề Sphaira",
   "Select the Sphaira interface theme and music options.": "Chọn chủ đề giao diện Sphaira và các tùy chọn âm nhạc.",
   "Background services and network downloads.": "Dịch vụ nền và tải xuống mạng.",

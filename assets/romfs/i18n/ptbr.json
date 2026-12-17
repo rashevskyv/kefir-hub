@@ -551,6 +551,8 @@
   "Enable background music from the current theme.": "Ative a música de fundo do tema atual.",
   "Animated waves": "Ondas animadas",
   "Enable animated background waves in the bottom bar.": "Ative ondas de fundo animadas na barra inferior.",
+  "Switch 2 cursor": "Cursor do Switch 2",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Desenha o cursor de seleção como um anel giratório de quatro cores, como no Switch 2.",
   "Sphaira theme options": "Opções de tema Sphaira",
   "Select the Sphaira interface theme and music options.": "Selecione o tema da interface Sphaira e as opções de música.",
   "Background services and network downloads.": "Serviços em segundo plano e downloads de rede.",

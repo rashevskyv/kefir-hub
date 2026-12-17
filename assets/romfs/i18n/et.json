@@ -756,6 +756,8 @@
   "Enable background music from the current theme.": "Luba taustamuusika praegusest teemast.",
   "Animated waves": "Animeeritud lained",
   "Enable animated background waves in the bottom bar.": "Luba animeeritud taustalained alumisel ribal.",
+  "Switch 2 cursor": "Switch 2 kursor",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Joonistab valikukursori pöörleva neljavärvilise rõngana, nagu Switch 2-l.",
   "Sphaira theme options": "Sphaira teema valikud",
   "Select the Sphaira interface theme and music options.": "Vali Sphaira liidese teema ja muusika valikud.",
   "Background services and network downloads.": "Taustateenused ja võrguallalaadimised.",

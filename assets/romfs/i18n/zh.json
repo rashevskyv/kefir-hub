@@ -572,6 +572,8 @@
   "Enable background music from the current theme.": "启用当前主题的背景音乐。",
   "Animated waves": "动画波浪",
   "Enable animated background waves in the bottom bar.": "在底部栏中启用动画背景波浪。",
+  "Switch 2 cursor": "Switch 2 光标",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "将选择光标绘制为旋转的四色圆环，与 Switch 2 相同。",
   "Sphaira theme options": "Sphaira 主题选项",
   "Select the Sphaira interface theme and music options.": "选择 Sphaira 界面主题和音乐选项。",
   "Background services and network downloads.": "后台服务和网络下载。",

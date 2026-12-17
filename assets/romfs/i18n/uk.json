@@ -1034,6 +1034,8 @@
   "Enable background music from the current theme.": "Увімкнути фонову музику з поточної теми.",
   "Animated waves": "Анімовані хвилі",
   "Enable animated background waves in the bottom bar.": "Увімкніть анімовані фонові хвилі на нижній панелі.",
+  "Switch 2 cursor": "Курсор як на Switch 2",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Малювати курсор вибору як чотирикольорове кільце, що обертається, як на Switch 2.",
   "Sphaira theme options": "Параметри теми Sphaira",
   "Select the Sphaira interface theme and music options.": "Виберіть тему інтерфейсу Sphaira та параметри музики.",
   "Background services and network downloads.": "Фонові служби та мережеві завантаження.",

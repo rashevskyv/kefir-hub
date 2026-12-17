@@ -807,6 +807,8 @@
   "Enable background music from the current theme.": "Włącz muzykę w tle z bieżącego motywu.",
   "Animated waves": "Animowane fale",
   "Enable animated background waves in the bottom bar.": "Włącz animowane fale w tle na dolnym pasku.",
+  "Switch 2 cursor": "Kursor Switch 2",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Rysuje kursor wyboru jako obracający się czterokolorowy pierścień, jak na Switch 2.",
   "Sphaira theme options": "Opcje motywu Sphaira",
   "Select the Sphaira interface theme and music options.": "Wybierz motyw interfejsu Sphaira oraz opcje muzyki.",
   "Background services and network downloads.": "Usługi w tle i pobieranie z sieci.",

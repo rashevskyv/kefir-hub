@@ -756,6 +756,8 @@
   "Enable background music from the current theme.": "Aktifkan musik latar belakang dari tema saat ini.",
   "Animated waves": "Gelombang animasi",
   "Enable animated background waves in the bottom bar.": "Aktifkan gelombang latar belakang animasi di bilah bawah.",
+  "Switch 2 cursor": "Kursor Switch 2",
+  "Draw the selection cursor as a turning four colour ring, like on Switch 2.": "Gambar kursor pilihan sebagai cincin empat warna yang berputar, seperti di Switch 2.",
   "Sphaira theme options": "Opsi tema Sphaira",
   "Select the Sphaira interface theme and music options.": "Pilih tema antarmuka Sphaira dan opsi musik.",
   "Background services and network downloads.": "Layanan latar belakang dan unduhan jaringan.",

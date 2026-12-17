@@ -122,6 +122,12 @@ This changes Kefir Hub only, not the console's Home menu.
 Custom Kefir Hub themes (`.ini` files) placed in `/config/kefir/themes/` appear in the same list.
 See also [Settings](settings.md).
 
+<!-- draft
+- new option [[Switch 2 cursor]] in [[Settings]] → [[Appearance]], default off: it draws the selection cursor as a turning four colour ring with a soft glow, like on Switch 2; it follows the corner rounding of each card
+- built-in themes "Switch 2 Dark" and "Switch 2 Light" are added to the [[Theme]] list; they use the Switch 2 cursor and the Switch 2 system palette, no matter how [[Switch 2 cursor]] is set
+- a custom theme can ask for the same cursor with the line `cursor_style = switch2` in its `[theme]` section
+-->
+
 ## Problems
 
 **"Failed to download theme".** Check the internet connection and try again.

@@ -251,6 +251,10 @@ void App::SetSaverField(long field, bool enable) {
     g_app->m_saver_fields.Set(enable ? (fields | field) : (fields & ~field));
 }
 
+auto App::GetSwitch2Cursor() -> bool {
+    return g_app->m_switch2_cursor.Get();
+}
+
 auto App::GetAnimatedWavesEnable() -> bool {
     return g_app->m_animated_waves.Get();
 }
@@ -515,6 +519,10 @@ void App::SetInstallReserveMb(long reserve_mb) {
 
 void App::SetInstallReserveSdMb(long reserve_mb) {
     g_app->m_install_reserve_sd_mb.Set(reserve_mb);
+}
+
+void App::SetSwitch2Cursor(bool enable) {
+    g_app->m_switch2_cursor.Set(enable);
 }
 
 void App::SetAnimatedWavesEnable(bool enable) {
