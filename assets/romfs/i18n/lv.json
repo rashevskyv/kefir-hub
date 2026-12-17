@@ -4874,5 +4874,17 @@
   "Container": "Konteiners",
   "Bitrate": "Bitu ātrums",
   "Audio": "Audio",
-  "Subtitles": "Subtitri"
+  "Subtitles": "Subtitri",
+  "Play": "Atskaņot",
+  "Hide": "Paslēpt",
+  "Volume": "Skaļums",
+  "Playback": "Atskaņošana",
+  "CC": "CC",
+  "Picture": "Attēls",
+  "Fit": "Pielāgot",
+  "Original": "Oriģināls",
+  "Audio delay": "Audio aizture",
+  "Subtitle delay": "Subtitru aizture",
+  "Buffering...": "Buferizē...",
+  "5 s": "5 s"
 }

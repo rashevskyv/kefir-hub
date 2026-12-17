@@ -601,5 +601,17 @@
   "Container": "Konténer",
   "Bitrate": "Bitráta",
   "Audio": "Hang",
-  "Subtitles": "Feliratok"
+  "Subtitles": "Feliratok",
+  "Play": "Lejátszás",
+  "Hide": "Elrejtés",
+  "Volume": "Hangerő",
+  "Playback": "Lejátszás",
+  "CC": "CC",
+  "Picture": "Kép",
+  "Fit": "Illesztés",
+  "Original": "Eredeti",
+  "Audio delay": "Hang késleltetése",
+  "Subtitle delay": "Felirat késleltetése",
+  "Buffering...": "Pufferelés...",
+  "5 s": "5 mp"
 }

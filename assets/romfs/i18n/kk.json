@@ -4893,5 +4893,17 @@
   "Container": "Konteiner",
   "Bitrate": "Bitreit",
   "Audio": "Dybys",
-  "Subtitles": "Subtitrler"
+  "Subtitles": "Subtitrler",
+  "Play": "Oinatu",
+  "Hide": "Jasyru",
+  "Volume": "Dybys",
+  "Playback": "Oinatu",
+  "CC": "CC",
+  "Picture": "Sýret",
+  "Fit": "Syidyru",
+  "Original": "Original",
+  "Audio delay": "Dybys kidirisi",
+  "Subtitle delay": "Subtitrler kidirisi",
+  "Buffering...": "Buferleu...",
+  "5 s": "5 s"
 }

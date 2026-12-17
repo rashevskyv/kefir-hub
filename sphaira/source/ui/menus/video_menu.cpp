@@ -5,47 +5,416 @@
 #include "i18n.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 
 namespace sphaira::ui::menu::video {
 namespace {
 
-constexpr int SEEK_STEP = 10;
+constexpr s32 STICK_DEAD = 8000, STICK_MAX = 32767;
+constexpr double SEEK_STEP = 5.0, SEEK_BIG = 60.0;
+constexpr double REPEAT_FIRST = 0.4, REPEAT_NEXT = 0.18;   // the D-pad, held
 
-auto FormatTime(double seconds) -> std::string {
-    const auto s = static_cast<int>(std::max(seconds, 0.0));
-    char buf[16];
-    std::snprintf(buf, sizeof(buf), "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+// the row ids; a track or a chapter uses its own number (>= 0)
+constexpr int ROW_OFF = -1, SET_SPEED = -2, SET_VOLUME = -3, SET_PICTURE = -4, SET_AUDIO_DELAY = -5, SET_SUB_DELAY = -6;
+constexpr double SPEEDS[] = {0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0};
+
+auto Ticks(double seconds) -> u64 { return armNsToTicks(static_cast<u64>(seconds * 1e9)); }
+
+auto Tilt(s32 axis) -> double {
+    const auto a = std::abs(axis);
+    return a <= STICK_DEAD ? 0.0 : static_cast<double>(a - STICK_DEAD) / (STICK_MAX - STICK_DEAD);
+}
+
+auto Format(const char* fmt, double value) -> std::string {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), fmt, value);
     return buf;
 }
 
 } // namespace
 
 Menu::Menu(const fs::FsPath& path) : MenuBase{"Video"_i18n, MenuFlag_None}, m_path{path} {
-    const auto osd = [this](){ m_osd_until = armGetSystemTick() + armNsToTicks(3'000'000'000ULL); };
-    this->SetActions(
-        std::make_pair(Button::A, Action{"Pause"_i18n, [this, osd](){ m_engine.SetPaused(!m_engine.Paused()); osd(); }}),
-        std::make_pair(Button::B, Action{"Back"_i18n, [this](){ SetPop(); }}),
-        std::make_pair(Button::LEFT, Action{[this, osd](){ m_engine.Seek(m_engine.Clock() - SEEK_STEP); osd(); }}),
-        std::make_pair(Button::RIGHT, Action{[this, osd](){ m_engine.Seek(m_engine.Clock() + SEEK_STEP); osd(); }})
-    );
-
-    osd();
     App::SetAutoSleepDisabled(true);
     m_engine.Start(m_path.s, 0.0);
+    m_last_tick = armGetSystemTick();
+    ShowBar();
 }
 
 Menu::~Menu() {
+    m_brightness.Restore();
     if (m_image) {
         nvgDeleteImage(App::GetVg(), m_image);
     }
     App::SetAutoSleepDisabled(false);
 }
 
+void Menu::ShowBar() {
+    m_bar_hidden = false;
+    m_bar_until = armGetSystemTick() + Ticks(4.0);
+}
+
+auto Menu::BarVisible() const -> bool {
+    return !m_bar_hidden && (m_panel != PanelKind::None || m_engine.Paused() || m_scrub >= 0 || armGetSystemTick() < m_bar_until);
+}
+
+void Menu::ChangeVolume(int delta) {
+    m_engine.SetVolume(m_engine.Volume() + delta);
+    m_volume_until = armGetSystemTick() + Ticks(1.2);
+}
+
+void Menu::OpenPanel(PanelKind kind) {
+    m_panel = kind;
+    const auto rows = BuildRows();
+    m_cursor = 0;
+    // on the row that is on now; else on the first one that can be picked
+    for (int i = static_cast<int>(rows.size()) - 1; i >= 0; i--) {
+        if (rows[i].kind != Row::Kind::Separator) {
+            m_cursor = i;
+        }
+    }
+    for (int i = 0; i < static_cast<int>(rows.size()); i++) {
+        if (rows[i].kind == Row::Kind::Item && rows[i].checked) {
+            m_cursor = i;
+            break;
+        }
+    }
+}
+
+void Menu::TogglePanel(PanelKind kind) {
+    if (m_panel == kind) {
+        m_panel = PanelKind::None;
+    } else {
+        OpenPanel(kind);
+    }
+}
+
+void Menu::MoveCursor(int dir) {
+    const auto rows = BuildRows();
+    for (int i = m_cursor + dir; i >= 0 && i < static_cast<int>(rows.size()); i += dir) {
+        if (rows[i].kind != Row::Kind::Separator) {
+            m_cursor = i;
+            return;
+        }
+    }
+}
+
+auto Menu::BuildRows() -> std::vector<Row> {
+    std::vector<Row> rows;
+    switch (m_panel) {
+        case PanelKind::Audio: {
+            for (const auto& track : m_engine.AudioTracks()) {
+                rows.push_back({Row::Kind::Item, track.stream, track.label, {}, track.stream == m_engine.AudioStream()});
+            }
+            if (rows.empty()) {
+                rows.push_back({Row::Kind::Item, ROW_OFF, "Off"_i18n, {}, true});
+            }
+            break;
+        }
+        case PanelKind::CC: {
+            rows.push_back({Row::Kind::Item, ROW_OFF, "Off"_i18n, {}, m_engine.SubStream() < 0});
+            for (const auto& track : m_engine.SubTracks()) {
+                rows.push_back({Row::Kind::Item, track.stream, track.label, {}, track.stream == m_engine.SubStream()});
+            }
+            break;
+        }
+        case PanelKind::Playback: {
+            const auto chapters = m_engine.Chapters();
+            const auto position = m_engine.Clock();
+            int current = -1;
+            for (int i = 0; i < static_cast<int>(chapters.size()); i++) {
+                if (chapters[i].start <= position + 0.5) {
+                    current = i;
+                }
+            }
+            for (int i = 0; i < static_cast<int>(chapters.size()); i++) {
+                rows.push_back({Row::Kind::Item, i, chapters[i].title, FormatClock(chapters[i].start), i == current});
+            }
+            if (!chapters.empty()) {
+                rows.push_back({Row::Kind::Separator, 0, {}, {}, false});
+            }
+            const std::string pictures[] = {"Fit"_i18n, "Fill"_i18n, "Original"_i18n};
+            rows.push_back({Row::Kind::Setting, SET_SPEED, "Speed"_i18n, Format("%gx", m_engine.Speed()), false});
+            rows.push_back({Row::Kind::Setting, SET_VOLUME, "Volume"_i18n, Format("%.0f%%", m_engine.Volume()), false});
+            rows.push_back({Row::Kind::Setting, SET_PICTURE, "Picture"_i18n, pictures[m_picture], false});
+            rows.push_back({Row::Kind::Setting, SET_AUDIO_DELAY, "Audio delay"_i18n, Format("%+.1f s", m_engine.AudioDelay()), false});
+            rows.push_back({Row::Kind::Setting, SET_SUB_DELAY, "Subtitle delay"_i18n, Format("%+.1f s", m_engine.SubDelay()), false});
+            break;
+        }
+        case PanelKind::None:
+            break;
+    }
+    return rows;
+}
+
+// A on the row under the cursor.
+void Menu::Activate() {
+    const auto rows = BuildRows();
+    if (m_cursor < 0 || m_cursor >= static_cast<int>(rows.size())) {
+        return;
+    }
+    const auto& row = rows[m_cursor];
+    if (row.kind == Row::Kind::Setting) {
+        Adjust(1);
+    } else if (m_panel == PanelKind::Audio && row.id >= 0) {
+        m_engine.SelectAudio(row.id);
+    } else if (m_panel == PanelKind::CC) {
+        m_engine.SelectSub(row.id);
+    } else if (m_panel == PanelKind::Playback && row.id >= 0) {
+        const auto chapters = m_engine.Chapters();
+        if (row.id < static_cast<int>(chapters.size())) {
+            m_engine.Seek(chapters[row.id].start);
+            m_panel = PanelKind::None;
+        }
+    }
+}
+
+// left / right on a setting.
+void Menu::Adjust(int dir) {
+    const auto rows = BuildRows();
+    if (m_cursor < 0 || m_cursor >= static_cast<int>(rows.size()) || rows[m_cursor].kind != Row::Kind::Setting) {
+        return;
+    }
+    const auto delay = [dir](double now) { return std::clamp(std::round((now + dir * 0.1) * 10.0) / 10.0, -10.0, 10.0); };
+    switch (rows[m_cursor].id) {
+        case SET_SPEED: {
+            int at = 0;
+            for (int i = 0; i < static_cast<int>(std::size(SPEEDS)); i++) {
+                if (std::abs(SPEEDS[i] - m_engine.Speed()) < std::abs(SPEEDS[at] - m_engine.Speed())) {
+                    at = i;
+                }
+            }
+            const int count = static_cast<int>(std::size(SPEEDS));
+            m_engine.SetSpeed(SPEEDS[std::clamp(at + dir, 0, count - 1)]);
+            break;
+        }
+        case SET_VOLUME:
+            ChangeVolume(dir * 10);
+            break;
+        case SET_PICTURE:
+            m_picture = (m_picture + dir + 3) % 3;
+            break;
+        case SET_AUDIO_DELAY:
+            m_engine.SetAudioDelay(delay(m_engine.AudioDelay()));
+            break;
+        case SET_SUB_DELAY:
+            m_engine.SetSubDelay(delay(m_engine.SubDelay()));
+            break;
+        default:
+            break;
+    }
+}
+
+// the list is open: it takes the D-pad and A.
+void Menu::Panel(Controller* c) {
+    if (c->GotDown(Button::DPAD_UP) || c->GotDown(Button::LS_UP)) {
+        MoveCursor(-1);
+    }
+    if (c->GotDown(Button::DPAD_DOWN) || c->GotDown(Button::LS_DOWN)) {
+        MoveCursor(1);
+    }
+    if (c->GotDown(Button::DPAD_LEFT) || c->GotDown(Button::LS_LEFT)) {
+        Adjust(-1);
+    }
+    if (c->GotDown(Button::DPAD_RIGHT) || c->GotDown(Button::LS_RIGHT)) {
+        Adjust(1);
+    }
+    if (c->GotDown(Button::A)) {
+        Activate();
+    }
+}
+
+void Menu::Buttons(Controller* c, double dt) {
+    if (c->GotDown(Button::B)) {
+        if (m_panel != PanelKind::None) {
+            m_panel = PanelKind::None;
+        } else {
+            SetPop();
+            return;
+        }
+    }
+    if (c->GotDown(Button::X)) {
+        TogglePanel(PanelKind::Audio);
+    }
+    if (c->GotDown(Button::Y)) {
+        TogglePanel(PanelKind::CC);
+    }
+    if (c->GotDown(Button::START)) {
+        TogglePanel(PanelKind::Playback);
+    }
+    if (c->GotDown(Button::SELECT)) {
+        m_panel = PanelKind::None;
+        m_bar_hidden = true;
+    }
+    if (m_panel != PanelKind::None) {
+        Panel(c);
+        return;
+    }
+
+    if (c->GotDown(Button::A)) {
+        m_engine.SetPaused(!m_engine.Paused());
+    }
+    if (c->GotDown(Button::L)) {
+        m_engine.Seek(m_engine.Clock() - SEEK_BIG);
+    }
+    if (c->GotDown(Button::R)) {
+        m_engine.Seek(m_engine.Clock() + SEEK_BIG);
+    }
+    if (c->GotDown(Button::L2)) {
+        m_engine.Seek(0.0);
+    }
+    if (c->GotDown(Button::DPAD_UP)) {
+        ChangeVolume(5);
+    }
+    if (c->GotDown(Button::DPAD_DOWN)) {
+        ChangeVolume(-5);
+    }
+
+    // D-pad left / right: 5 s at the press, then again while it is held. The pad's own repeat is not used.
+    const int dir = c->GotHeld(Button::DPAD_RIGHT) - c->GotHeld(Button::DPAD_LEFT);
+    if (dir == 0) {
+        m_repeat_dir = 0;
+    } else if (dir != m_repeat_dir) {
+        m_repeat_dir = dir;
+        m_repeat_wait = REPEAT_FIRST;
+        m_engine.Seek(m_engine.Clock() + dir * SEEK_STEP);
+    } else if ((m_repeat_wait -= dt) <= 0) {
+        m_repeat_wait = REPEAT_NEXT;
+        m_engine.Seek(m_engine.Clock() + dir * SEEK_STEP);
+    }
+}
+
+// left stick X scrubs (speed grows with the tilt, the seek happens on release); right stick Y is the brightness.
+void Menu::Sticks(Controller* c, double dt) {
+    const auto x = Tilt(c->m_stick_l.x);
+    if (m_panel == PanelKind::None && x > 0) {
+        if (m_scrub < 0) {
+            m_scrub = m_engine.Clock();
+        }
+        const auto rate = 10.0 + 230.0 * x * x; // seconds per second
+        m_scrub = std::clamp(m_scrub + (c->m_stick_l.x > 0 ? 1 : -1) * rate * dt, 0.0, std::max(m_engine.Duration(), 0.0));
+    } else if (m_scrub >= 0) {
+        m_engine.Seek(m_scrub);
+        m_scrub = -1;
+    }
+
+    if (const auto y = Tilt(c->m_stick_r.y); y > 0) {
+        m_brightness.Change(static_cast<float>((c->m_stick_r.y > 0 ? 1 : -1) * y * dt * 0.6));
+        m_brightness_until = armGetSystemTick() + Ticks(1.2);
+    }
+}
+
+void Menu::Touch(TouchInfo* touch) {
+    const auto hit = HitTest(m_osd, static_cast<float>(touch->cur.x), static_cast<float>(touch->cur.y));
+    switch (hit.what) {
+        case Hit::Back:
+            SetPop();
+            break;
+        case Hit::Pause:
+            m_engine.SetPaused(!m_engine.Paused());
+            ShowBar();
+            break;
+        case Hit::Playback:
+            TogglePanel(PanelKind::Playback);
+            break;
+        case Hit::Audio:
+            TogglePanel(PanelKind::Audio);
+            break;
+        case Hit::CC:
+            TogglePanel(PanelKind::CC);
+            break;
+        case Hit::Seek:
+            m_engine.Seek(hit.fraction * m_engine.Duration());
+            ShowBar();
+            break;
+        case Hit::Row:
+            m_cursor = hit.row;
+            Activate();
+            break;
+        case Hit::None:
+            break;
+        case Hit::Outside:
+            // the picture: closes the list, else shows / hides the bar
+            if (m_panel != PanelKind::None) {
+                m_panel = PanelKind::None;
+            } else if (m_osd.bar) {
+                m_bar_hidden = true;
+            } else {
+                ShowBar();
+            }
+            break;
+    }
+}
+
+void Menu::Fill() {
+    const auto now = armGetSystemTick();
+    auto& o = m_osd;
+    o.bar = BarVisible() && m_engine.Error().empty();
+    o.paused = m_engine.Paused();
+    o.title = std::string_view{m_path.s}.substr(std::string_view{m_path.s}.find_last_of('/') + 1);
+    o.info = m_engine.Info();
+    if (m_engine.Speed() != 1.0) {
+        o.info += "  " + Format("%gx", m_engine.Speed());
+    }
+    o.position = m_engine.Clock();
+    o.duration = m_engine.Duration();
+    o.scrub = m_scrub;
+    if (!m_chapters_loaded && m_engine.Opened()) {
+        m_chapters_loaded = true;
+        for (const auto& chapter : m_engine.Chapters()) {
+            m_chapter_times.push_back(chapter.start);
+        }
+    }
+    o.chapters = m_chapter_times;
+    o.panel = m_panel;
+    o.panel_title = m_panel == PanelKind::Audio ? "Audio"_i18n : m_panel == PanelKind::CC ? "Subtitles"_i18n : "Playback"_i18n;
+    o.rows = BuildRows();
+    o.cursor = m_cursor;
+    o.volume = now < m_volume_until ? m_engine.Volume() / 200.f : -1.f;
+    o.volume_text = Format("%.0f%%", m_engine.Volume());
+    o.brightness = now < m_brightness_until ? m_brightness.value : -1.f;
+    o.brightness_text = Format("%.0f%%", m_brightness.value * 100.0);
+    o.subtitle = m_engine.SubtitleText();
+    o.dim = m_brightness.Dim();
+
+    // the queues stayed dry for a moment
+    if (m_engine.Buffering()) {
+        m_dry_since = m_dry_since ? m_dry_since : now;
+    } else {
+        m_dry_since = 0;
+    }
+    o.status.clear();
+    if (!m_engine.Opened() && m_engine.Error().empty()) {
+        o.status = "Loading"_i18n + "...";
+    } else if (m_dry_since && now - m_dry_since > Ticks(0.4)) {
+        o.status = "Buffering..."_i18n;
+    }
+}
+
 void Menu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
+
+    const auto now = armGetSystemTick();
+    const auto dt = std::min(armTicksToNs(now - m_last_tick) / 1e9, 0.1);
+    m_last_tick = now;
+
     if (m_engine.Ended()) {
         SetPop();
+        return;
     }
+
+    const bool was_hidden = m_bar_hidden;
+    Buttons(controller, dt);
+    Sticks(controller, dt);
+    if (touch->is_clicked) {
+        Touch(touch);
+    }
+    // any input shows the bar, except the one that hides it
+    const bool input = controller->m_kdown || Tilt(controller->m_stick_l.x) > 0 || Tilt(controller->m_stick_r.y) > 0;
+    if (input && (!m_bar_hidden || was_hidden)) {
+        ShowBar();
+    }
+    Fill();
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
@@ -66,26 +435,17 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
     }
 
-    const auto centre = NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE;
     if (m_image) {
-        const auto scale = std::min(SCREEN_WIDTH / static_cast<float>(m_image_w), SCREEN_HEIGHT / static_cast<float>(m_image_h));
+        const auto fit = SCREEN_WIDTH / static_cast<float>(m_image_w), fit_h = SCREEN_HEIGHT / static_cast<float>(m_image_h);
+        const auto scale = m_picture == 0 ? std::min(fit, fit_h) : m_picture == 1 ? std::max(fit, fit_h) : 1.f;
         const auto dw = m_image_w * scale, dh = m_image_h * scale;
         gfx::drawImage(vg, (SCREEN_WIDTH - dw) / 2, (SCREEN_HEIGHT - dh) / 2, dw, dh, m_image);
     }
 
-    const auto error = m_engine.Error();
-    if (!error.empty()) {
-        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 28.f, centre, nvgRGB(255, 255, 255), "%s", "Cannot play this file"_i18n.c_str());
-    } else if (m_engine.Paused() || armGetSystemTick() < m_osd_until) {
-        constexpr float x = 80.f, width = 1120.f, y = 660.f;
-        const double position = m_engine.Clock(), duration = m_engine.Duration();
-        const auto done = duration > 0 ? static_cast<float>(std::clamp(position / duration, 0.0, 1.0)) : 0.f;
-        gfx::drawRect(vg, 0.f, 620.f, SCREEN_WIDTH, 100.f, nvgRGBA(0, 0, 0, 160));
-        gfx::drawRect(vg, x, y, width, 8.f, nvgRGB(90, 90, 90), 4.f);
-        gfx::drawRect(vg, x, y, width * done, 8.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED), 4.f);
-        gfx::drawTextArgs(vg, x, y + 30.f, 22.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, nvgRGB(255, 255, 255), "%s", FormatTime(position).c_str());
-        gfx::drawTextArgs(vg, x + width, y + 30.f, 22.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, nvgRGB(255, 255, 255), "%s", FormatTime(duration).c_str());
+    if (const auto error = m_engine.Error(); !error.empty()) {
+        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, nvgRGB(255, 255, 255), "%s", "Cannot play this file"_i18n.c_str());
     }
+    DrawOsd(vg, theme, m_osd);
 }
 
 } // namespace sphaira::ui::menu::video

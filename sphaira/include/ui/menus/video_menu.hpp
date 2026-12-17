@@ -1,14 +1,17 @@
 #pragma once
 
 #include "ui/menus/menu_base.hpp"
+#include "ui/menus/video_brightness.hpp"
+#include "ui/menus/video_osd.hpp"
 #include "fs.hpp"
 #include "video/video_engine.hpp"
 
 namespace sphaira::ui::menu::video {
 
-inline constexpr std::string_view EXTENSIONS[] = {"mp4", "mkv", "avi", "mov", "m4v", "webm", "ts", "m2ts", "mts", "mpg", "mpeg", "m2v", "vob", "flv", "wmv"};
+inline constexpr std::string_view EXTENSIONS[] = {"mp4", "mkv", "avi", "mov", "m4v", "webm", "ts", "m2ts", "mts", "mpg", "mpeg", "m2v", "vob", "flv", "wmv", "3gp", "ogv"};
 
 // full screen player: FFmpeg decodes on the CPU (video/video_engine.hpp), audout plays the sound.
+// The controls and the look follow KaiVideo (MIT, github.com/mizuiroame/kaivideo).
 struct Menu final : MenuBase {
     Menu(const fs::FsPath& path);
     ~Menu();
@@ -19,9 +22,41 @@ struct Menu final : MenuBase {
     void Draw(NVGcontext* vg, Theme* theme) override;
 
 private:
+    void Buttons(Controller* controller, double dt);
+    void Panel(Controller* controller);
+    void Touch(TouchInfo* touch);
+    void Sticks(Controller* controller, double dt);
+    void Fill();                                   // m_osd from the state
+    auto BuildRows() -> std::vector<Row>;
+    void OpenPanel(PanelKind kind);
+    void TogglePanel(PanelKind kind);
+    void MoveCursor(int dir);
+    void Activate();
+    void Adjust(int dir);
+    void ChangeVolume(int delta);
+    void ShowBar();
+    auto BarVisible() const -> bool;
+
     const fs::FsPath m_path;
     sphaira::video::Engine m_engine;
-    u64 m_osd_until{};
+    Osd m_osd;
+    Brightness m_brightness;
+
+    u64 m_last_tick{};
+    u64 m_bar_until{};
+    bool m_bar_hidden{};
+    PanelKind m_panel{PanelKind::None};
+    int m_cursor{};
+    int m_picture{};               // 0 fit, 1 fill, 2 original
+    double m_scrub{-1};
+    int m_repeat_dir{};
+    double m_repeat_wait{};
+    u64 m_volume_until{};
+    u64 m_brightness_until{};
+    u64 m_dry_since{};
+    std::vector<double> m_chapter_times;
+    bool m_chapters_loaded{};
+
     int m_image{};
     int m_image_w{}, m_image_h{};
 };

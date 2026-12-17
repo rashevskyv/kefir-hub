@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.697)
+set(sphaira_VERSION 0.14.698)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -667,7 +667,7 @@ if (NINTENDO_SWITCH2)
         ${kai}/ffaudio.c ${kai}/tags_vorbis.c ${kai}/tags_text.c ${kai}/bookchap.c source/music/kai_glue.c)
     target_include_directories(kaiaudio PUBLIC ${kai} PRIVATE ${kaiplayer_SOURCE_DIR}/third_party)
     target_compile_options(kaiaudio PRIVATE -w -O2)
-    target_sources(sphaira PRIVATE source/ui/menus/music_menu.cpp source/ui/menus/video_menu.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/music/thread_stack.c)
+    target_sources(sphaira PRIVATE source/ui/menus/music_menu.cpp source/ui/menus/video_menu.cpp source/ui/menus/video_osd.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/music/thread_stack.c)
     # FFmpeg's decoder threads need more than libounce's 128 KB of stack.
     target_link_options(sphaira PRIVATE -Wl,--wrap=__syscall_thread_create)
     # FFmpeg: devkitPro's switch-ffmpeg (built for Switch 1, the CPU code runs on Switch 2 too).

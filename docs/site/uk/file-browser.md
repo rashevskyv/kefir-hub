@@ -303,6 +303,21 @@ Music (MP3, FLAC, WAV, OGG, OGA, DSF, DFF, M4A, M4B, AAC, ALAC, Opus): A pause, 
 song of the folder, B back. Video (MP4, MKV, AVI, MOV, M4V, WEBM, TS, MPG, VOB, FLV, WMV): full screen, A pause,
 left/right jump 10 s, B back. Video is decoded on the CPU; no subtitles, sound track choice, library or playlists. -->
 
+<!-- draft v0.14.698: Switch 2 video player, the look and the controls of KaiVideo (MIT).
+Supported files: MP4, MKV, AVI, MOV, M4V, WEBM, TS, M2TS, MPG, VOB, FLV, WMV, 3GP, OGV.
+Bottom bar (any button, or a tap on the picture; hides after 4 s, always shown while paused; [[Hide]] hides it): pause/play
+icon, file name, buttons [[Playback]] / [[Audio]] / [[CC]], time "position / length", progress bar with chapter ticks,
+a row of button hints. Round x at the top left (or B) goes back; B first closes an open list. Tap the bar to jump.
+Lists (panel over the picture): [[Audio]] = sound tracks (X); [[CC]] = subtitle tracks and [[Off]] (Y); text subtitles
+only (SubRip, ASS, mov_text, WebVTT) and an .srt with the file name next to the video; no picture subtitles (PGS, DVD).
+[[Playback]] (+) = chapters, [[Speed]] 0.5-2.0x (the pitch moves with it), [[Volume]] 0-200 %, [[Picture]]
+([[Fit]] / [[Fill]] / [[Original]]), [[Audio delay]], [[Subtitle delay]]. In a list: up/down choose, left/right change, A picks, B closes.
+Controls: A pause/play; D-pad left/right jump 5 s, repeating while held; left stick X: smooth scrub (faster with more tilt,
+the target time shows on the bar, the jump happens on release); L/R minus/plus 1 minute; ZL back to the start;
+D-pad up/down volume (a slider shows); right stick up/down screen brightness (a slider shows; the player gives the
+setting back when it closes; if the console does not take it, the screen is darkened with a black layer); X audio list,
+Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when the data runs dry. -->
+
 Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
 відкрити App Store.
 

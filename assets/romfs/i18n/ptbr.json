@@ -4905,5 +4905,17 @@
   "Container": "Contêiner",
   "Bitrate": "Taxa de bits",
   "Audio": "Áudio",
-  "Subtitles": "Legendas"
+  "Subtitles": "Legendas",
+  "Play": "Reproduzir",
+  "Hide": "Ocultar",
+  "Volume": "Volume",
+  "Playback": "Reprodução",
+  "CC": "CC",
+  "Picture": "Imagem",
+  "Fit": "Ajustar",
+  "Original": "Original",
+  "Audio delay": "Atraso do áudio",
+  "Subtitle delay": "Atraso da legenda",
+  "Buffering...": "Carregando...",
+  "5 s": "5 s"
 }

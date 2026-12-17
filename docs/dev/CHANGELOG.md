@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.698 — Switch 2 video player: KaiVideo-style bar and lists, owner's controls
+Bottom bar (file name, Playback / Audio / CC, time, progress with chapter ticks, hints), lists for audio tracks, text subtitles (embedded + .srt, no libass) and Playback (chapters, speed, volume, picture, delays). D-pad left/right 5 s repeating, left stick scrub, L/R 1 min, ZL start, D-pad up/down volume, right stick brightness (lbl, black overlay if lbl fails), X/Y/+/- lists and hide, touch. 3GP and OGV added.
+host tests: pass · nro: built · switch: pending (lbl brightness on Switch 2, sticks, subtitles, tap targets)
+
 ## v0.14.697 — Switch 2 video player: demux, audio and video in three threads
 The measured cause of the lag (the one decode thread waited ~1000 ms/s on audout, so 22 of 25 frames/s came late and were dropped) is gone: a demux thread fills an audio and a video packet queue (bounded by bytes and seconds), an audio thread feeds audout (the sound stays the master clock), a video thread decodes and converts. A seek, pause and the end reach all three threads. The log line per second now shows the queue fill in seconds and frames shown / dropped / late. Engine in `sphaira/source/video/`; text subtitle parser with a host test (`tests/test_video_subs.cpp`).
 host tests: pass (video_subs) · nro: built · switch: pending (play the lagging AVI and MOV, read the `[video]` line in log.txt: dropped should be near 0)

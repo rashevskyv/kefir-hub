@@ -4880,5 +4880,17 @@
   "Container": "Conteneur",
   "Bitrate": "Débit",
   "Audio": "Audio",
-  "Subtitles": "Sous-titres"
+  "Subtitles": "Sous-titres",
+  "Play": "Lecture",
+  "Hide": "Masquer",
+  "Volume": "Volume",
+  "Playback": "Lecture",
+  "CC": "CC",
+  "Picture": "Image",
+  "Fit": "Ajuster",
+  "Original": "Original",
+  "Audio delay": "Décalage audio",
+  "Subtitle delay": "Décalage des sous-titres",
+  "Buffering...": "Mise en mémoire tampon...",
+  "5 s": "5 s"
 }

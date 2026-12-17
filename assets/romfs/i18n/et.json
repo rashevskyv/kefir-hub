@@ -4874,5 +4874,17 @@
   "Container": "Konteiner",
   "Bitrate": "Bitikiirus",
   "Audio": "Heli",
-  "Subtitles": "Subtiitrid"
+  "Subtitles": "Subtiitrid",
+  "Play": "Esita",
+  "Hide": "Peida",
+  "Volume": "Helitugevus",
+  "Playback": "Taasesitus",
+  "CC": "CC",
+  "Picture": "Pilt",
+  "Fit": "Sobita",
+  "Original": "Originaal",
+  "Audio delay": "Heli viivitus",
+  "Subtitle delay": "Subtiitrite viivitus",
+  "Buffering...": "Puhverdamine...",
+  "5 s": "5 s"
 }

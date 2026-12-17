@@ -4874,5 +4874,17 @@
   "Container": "Kontainer",
   "Bitrate": "Bitrate",
   "Audio": "Audio",
-  "Subtitles": "Subjudul"
+  "Subtitles": "Subjudul",
+  "Play": "Putar",
+  "Hide": "Sembunyikan",
+  "Volume": "Volume",
+  "Playback": "Pemutaran",
+  "CC": "CC",
+  "Picture": "Gambar",
+  "Fit": "Sesuaikan",
+  "Original": "Asli",
+  "Audio delay": "Jeda audio",
+  "Subtitle delay": "Jeda subjudul",
+  "Buffering...": "Buffering...",
+  "5 s": "5 dtk"
 }

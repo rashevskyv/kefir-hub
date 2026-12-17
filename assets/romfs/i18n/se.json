@@ -4879,5 +4879,17 @@
   "Container": "Behållare",
   "Bitrate": "Bithastighet",
   "Audio": "Ljud",
-  "Subtitles": "Undertexter"
+  "Subtitles": "Undertexter",
+  "Play": "Spela",
+  "Hide": "Dölj",
+  "Volume": "Volym",
+  "Playback": "Uppspelning",
+  "CC": "CC",
+  "Picture": "Bild",
+  "Fit": "Anpassa",
+  "Original": "Original",
+  "Audio delay": "Ljudfördröjning",
+  "Subtitle delay": "Undertextfördröjning",
+  "Buffering...": "Buffrar...",
+  "5 s": "5 s"
 }

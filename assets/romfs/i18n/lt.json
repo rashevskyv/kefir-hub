@@ -4874,5 +4874,17 @@
   "Container": "Konteineris",
   "Bitrate": "Bitų sparta",
   "Audio": "Garsas",
-  "Subtitles": "Subtitrai"
+  "Subtitles": "Subtitrai",
+  "Play": "Leisti",
+  "Hide": "Slėpti",
+  "Volume": "Garsas",
+  "Playback": "Atkūrimas",
+  "CC": "CC",
+  "Picture": "Vaizdas",
+  "Fit": "Priderinti",
+  "Original": "Originalas",
+  "Audio delay": "Garso vėlinimas",
+  "Subtitle delay": "Subtitrų vėlinimas",
+  "Buffering...": "Kaupiama...",
+  "5 s": "5 s"
 }

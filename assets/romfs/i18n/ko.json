@@ -4879,5 +4879,17 @@
   "Container": "컨테이너",
   "Bitrate": "비트레이트",
   "Audio": "오디오",
-  "Subtitles": "자막"
+  "Subtitles": "자막",
+  "Play": "재생",
+  "Hide": "숨기기",
+  "Volume": "볼륨",
+  "Playback": "재생 설정",
+  "CC": "CC",
+  "Picture": "화면",
+  "Fit": "맞춤",
+  "Original": "원본",
+  "Audio delay": "오디오 지연",
+  "Subtitle delay": "자막 지연",
+  "Buffering...": "버퍼링 중...",
+  "5 s": "5초"
 }

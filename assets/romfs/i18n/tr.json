@@ -4874,5 +4874,17 @@
   "Container": "Kapsayıcı",
   "Bitrate": "Bit hızı",
   "Audio": "Ses",
-  "Subtitles": "Altyazılar"
+  "Subtitles": "Altyazılar",
+  "Play": "Oynat",
+  "Hide": "Gizle",
+  "Volume": "Ses",
+  "Playback": "Oynatma",
+  "CC": "CC",
+  "Picture": "Görüntü",
+  "Fit": "Sığdır",
+  "Original": "Orijinal",
+  "Audio delay": "Ses gecikmesi",
+  "Subtitle delay": "Altyazı gecikmesi",
+  "Buffering...": "Arabelleğe alınıyor...",
+  "5 s": "5 sn"
 }

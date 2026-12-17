@@ -4879,5 +4879,17 @@
   "Container": "コンテナ",
   "Bitrate": "ビットレート",
   "Audio": "オーディオ",
-  "Subtitles": "字幕"
+  "Subtitles": "字幕",
+  "Play": "再生",
+  "Hide": "隠す",
+  "Volume": "音量",
+  "Playback": "再生設定",
+  "CC": "CC",
+  "Picture": "画面",
+  "Fit": "フィット",
+  "Original": "オリジナル",
+  "Audio delay": "音声の遅延",
+  "Subtitle delay": "字幕の遅延",
+  "Buffering...": "バッファリング中...",
+  "5 s": "5秒"
 }

@@ -4874,5 +4874,17 @@
   "Container": "Kontener",
   "Bitrate": "Przepływność",
   "Audio": "Audio",
-  "Subtitles": "Napisy"
+  "Subtitles": "Napisy",
+  "Play": "Odtwarzaj",
+  "Hide": "Ukryj",
+  "Volume": "Głośność",
+  "Playback": "Odtwarzanie",
+  "CC": "CC",
+  "Picture": "Obraz",
+  "Fit": "Dopasuj",
+  "Original": "Oryginał",
+  "Audio delay": "Opóźnienie dźwięku",
+  "Subtitle delay": "Opóźnienie napisów",
+  "Buffering...": "Buforowanie...",
+  "5 s": "5 s"
 }

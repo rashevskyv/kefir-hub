@@ -4931,5 +4931,17 @@
   "Container": "容器",
   "Bitrate": "比特率",
   "Audio": "音频",
-  "Subtitles": "字幕"
+  "Subtitles": "字幕",
+  "Play": "播放",
+  "Hide": "隐藏",
+  "Volume": "音量",
+  "Playback": "播放设置",
+  "CC": "CC",
+  "Picture": "画面",
+  "Fit": "适应",
+  "Original": "原始",
+  "Audio delay": "音频延迟",
+  "Subtitle delay": "字幕延迟",
+  "Buffering...": "缓冲中...",
+  "5 s": "5秒"
 }

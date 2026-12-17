@@ -4797,5 +4797,17 @@
   "Container": "Container",
   "Bitrate": "Bitrate",
   "Audio": "Audio",
-  "Subtitles": "Subtitles"
+  "Subtitles": "Subtitles",
+  "Play": "Play",
+  "Hide": "Hide",
+  "Volume": "Volume",
+  "Playback": "Playback",
+  "CC": "CC",
+  "Picture": "Picture",
+  "Fit": "Fit",
+  "Original": "Original",
+  "Audio delay": "Audio delay",
+  "Subtitle delay": "Subtitle delay",
+  "Buffering...": "Buffering...",
+  "5 s": "5 s"
 }

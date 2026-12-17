@@ -4879,5 +4879,17 @@
   "Container": "Vùng chứa",
   "Bitrate": "Tốc độ bit",
   "Audio": "Âm thanh",
-  "Subtitles": "Phụ đề"
+  "Subtitles": "Phụ đề",
+  "Play": "Phát",
+  "Hide": "Ẩn",
+  "Volume": "Âm lượng",
+  "Playback": "Phát lại",
+  "CC": "CC",
+  "Picture": "Hình ảnh",
+  "Fit": "Vừa khít",
+  "Original": "Gốc",
+  "Audio delay": "Độ trễ âm thanh",
+  "Subtitle delay": "Độ trễ phụ đề",
+  "Buffering...": "Đang tải đệm...",
+  "5 s": "5 giây"
 }

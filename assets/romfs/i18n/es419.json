@@ -4880,5 +4880,17 @@
   "Container": "Contenedor",
   "Bitrate": "Tasa de bits",
   "Audio": "Audio",
-  "Subtitles": "Subtítulos"
+  "Subtitles": "Subtítulos",
+  "Play": "Reproducir",
+  "Hide": "Ocultar",
+  "Volume": "Volumen",
+  "Playback": "Reproducción",
+  "CC": "CC",
+  "Picture": "Imagen",
+  "Fit": "Ajustar",
+  "Original": "Original",
+  "Audio delay": "Retraso de audio",
+  "Subtitle delay": "Retraso de subtítulos",
+  "Buffering...": "Almacenando en búfer...",
+  "5 s": "5 s"
 }

@@ -4880,5 +4880,17 @@
   "Container": "Container",
   "Bitrate": "Bitrate",
   "Audio": "Audio",
-  "Subtitles": "Untertitel"
+  "Subtitles": "Untertitel",
+  "Play": "Wiedergabe",
+  "Hide": "Ausblenden",
+  "Volume": "Lautstärke",
+  "Playback": "Wiedergabe",
+  "CC": "CC",
+  "Picture": "Bild",
+  "Fit": "Einpassen",
+  "Original": "Original",
+  "Audio delay": "Audioverzögerung",
+  "Subtitle delay": "Untertitelverzögerung",
+  "Buffering...": "Puffern...",
+  "5 s": "5 Sek."
 }
