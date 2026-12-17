@@ -63,7 +63,7 @@ struct Entry {
     Device device{};
     devoptab_t devoptab{};
     fs::FsPath mount{};
-    char name[32]{};
+    char name[FS_MAX_PATH]{};
     s32 ref_count{};
 
     ~Entry() {

@@ -21,6 +21,7 @@ if [ -n "$SRC_DIR" ]; then
     grep -q "data_header.length >= sizeof(PtpUsbBulkContainer)" "source/ptp_responder_ptp_operations.cpp"
     grep -q 'Kefir Hub/%s (HOS/%s)' "source/ptp_responder_ptp_operations.cpp"
     grep -q 'R_TRY(db.AddString(device_version));' "source/ptp_responder_ptp_operations.cpp"
+    grep -q 'info.object_compressed_size == 0xFFFFFFFFU ? FsCreateOption_BigFile' "source/ptp_responder_ptp_operations.cpp"
     grep -q 'buf.resize(' "source/threaded_file_transfer.cpp"
     awk '/buf\.resize\(.*bytes_read\)/{r=NR} /if \(!bytes_read\)/{b=NR} END{exit (r>0 && b>0 && r<b) ? 0 : 1}' "source/threaded_file_transfer.cpp"
 

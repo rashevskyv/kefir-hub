@@ -1,4 +1,4 @@
-# libhaze patch recover: sections 21 to 25 (local abort re-enumerates MTP in device mode; host cancel
+# libhaze patch recover: sections 21 to 27 (local abort re-enumerates MTP in device mode; host cancel
 # drops the partial file; SendObjectPropList is logged; the class Cancel Request is honoured)
 
 # Replace `old` with `new` in `file` unless `marker` (a string only the new shape has) is present.
@@ -261,3 +261,12 @@ haze_patch_once("include/haze/ptp_responder_types.hpp"
     "    constexpr auto MtpDeviceModel          = \"Nintendo Switch\";"
     "#ifdef __SWITCH2__\n    constexpr auto MtpDeviceModel          = \"Nintendo Switch 2\";\n#else\n    constexpr auto MtpDeviceModel          = \"Nintendo Switch\";\n#endif"
     "ptp_responder_types.hpp Switch 2 model name")
+
+# --- 27. SendObjectInfo (PTP path) creates a file of 4 GiB or more as BigFile ---
+# object_compressed_size is 0xFFFFFFFF for 4 GiB and above (or unknown). FAT32 needs the BigFile create
+# option for such a file, else the create fails. The size stays 0: the stream install takes it as unknown.
+haze_patch_once("source/ptp_responder_ptp_operations.cpp"
+    "sphaira: a file of 4 GiB or more needs BigFile"
+    "            R_TRY(Fs(obj).CreateFile(obj->GetName(), 0, 0));\n            WriteCallbackFile(CallbackType_CreateFile, obj->GetName());"
+    "            /* sphaira: a file of 4 GiB or more needs BigFile on FAT32 (the size field reads 0xFFFFFFFF). */\n            R_TRY(Fs(obj).CreateFile(obj->GetName(), 0, info.object_compressed_size == 0xFFFFFFFFU ? FsCreateOption_BigFile : 0));\n            WriteCallbackFile(CallbackType_CreateFile, obj->GetName());"
+    "ptp_responder_ptp_operations.cpp SendObjectInfo BigFile")

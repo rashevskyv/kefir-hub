@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.676 — libhaze BigFile on SendObjectInfo, SMB mount name buffer, option label (Fire 1.1.x)
+A new libhaze patch step creates a file as BigFile when the PTP size field reads 4 GiB or more (ec909022, step 27 at the end of the chain). The devoptab mount name buffer is FS_MAX_PATH (65d49f6a). The en.json value of 'Created nested folder' is now 'Create nested folder' (the key stays).
+host tests: pass (--quick, test_patch_libhaze) · nro: not built · switch: pending (5 GB file to FAT32 over MTP from a host that uses SendObjectInfo; long SMB share names)
+
 ## v0.14.675 — NCZ out-of-memory result, install not failed after the title is installed, install without microSD, error hints (Fire 1.1.x)
 NCZ zstd out of memory has its own result and hint, the Applet hint reuses the hold-R text (63266afe, ac8a6dfd). The launch version push retries and no longer fails an installed title (674b8ab2). Install to system memory works without a microSD (c08a581d). Error hints for refused signatures (0x1FB402), tickets (0x291) and microSD (0x1FC05, 0x21005), all hidden from the issue report (1fb42f9d). Also fixes two log lines of v0.14.674 that had a broken newline.
 host tests: pass (--quick) · nro: not built · switch: pending (install without microSD, Applet NCZ install, install with missing signature patches)

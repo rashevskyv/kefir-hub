@@ -928,7 +928,7 @@ Batch 1 — safe fixes (no owner decision):
 - [x] FP2 Key generations 0x15–0x17 (ff53f91e); title language entry first (ada9b9d7); display version in NSP names (988efb79).
 - [x] FP3 Install: NCZ zstd OOM result + applet hint (63266afe, ac8a6dfd); install not failed once installed (674b8ab2);
       install to NAND without microSD (c08a581d); error hints for signatures/tickets/microSD (1fb42f9d), in `ShouldShowIssue`.
-- [ ] FP4 libhaze: BigFile on the SendObjectInfo path (ec909022) as one `haze_patch_once` step; SMB mount name buffer (65d49f6a);
+- [x] FP4 libhaze: BigFile on the SendObjectInfo path (ec909022) as one `haze_patch_once` step; SMB mount name buffer (65d49f6a);
       en.json "Create nested folder".
 - [ ] FP5 Build checkpoint (`test-build`).
 - [ ] FP6 Ownfoil queue: one key per file (d91289f4); WebDAV getlastmodified dates (ff880e14); lazy theme list (fb7050e1).
