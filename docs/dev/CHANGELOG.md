@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.711 — cancelling an app download no longer shows an error
+Pressing B while an app downloads (Software → NXLoad and the other GitHub apps) showed "Failed to run package action" with code 0x2DF9. The cancel now ends silently.
+host tests: not run · nro: not built · switch: pending (cancel a download of NXLoad: no error box)
+
 ## v0.14.710 — video player: hold L/R, "-" stays in the player, button labels fit
 Holding L or R repeats the 1 min jump. "-" hides the bar in the player and no longer goes to the Hub main menu. The Playback/Audio/CC buttons are wider and shrink a long label to fit.
 host tests: not run · nro: built (Switch 1, Switch 2) · switch: pending (hold L/R, "-", long labels in uk/de)

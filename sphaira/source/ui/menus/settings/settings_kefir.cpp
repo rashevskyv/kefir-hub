@@ -111,6 +111,9 @@ void RunPackageAction(const PackageAction& action) {
                 return action.run(pbox);
             },
             [](Result rc){
+                if (rc == Result_TransferCancelled) {
+                    return; // the user cancelled: no error box
+                }
                 if (R_FAILED(rc)) {
                     App::PushErrorBox(rc, "Failed to run package action"_i18n);
                 } else {

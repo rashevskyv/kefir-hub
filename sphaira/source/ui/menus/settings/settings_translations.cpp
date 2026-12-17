@@ -50,6 +50,8 @@ auto DownloadFile(ProgressBox* pbox, const std::string& label, const std::string
         curl::Path{dst},
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
+    // the user pressed B in the progress box: curl stops with "aborted by callback", which is not a failure
+    R_UNLESS(result.success || !pbox->ShouldExit(), Result_TransferCancelled);
     R_UNLESS(result.success, Result_CurlFailedEasyInit);
     R_SUCCEED();
 }
