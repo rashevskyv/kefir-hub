@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.699 — Switch 2 video player: resume and a progress strip in the file list
+The player stores the position per file (full path incl. the mount, last 500, `/config/kefir/video_resume.txt`) when it closes and every 30 s, and continues 3 s before it (from the start after 95 %). The file browser draws a thin strip under the name of a started video. Logic in `sphaira/include/video_resume.hpp` with `tests/test_video_resume.cpp`.
+host tests: pass · nro: built · switch: pending (stop, reopen, strip in the list)
+
 ## v0.14.698 — Switch 2 video player: KaiVideo-style bar and lists, owner's controls
 Bottom bar (file name, Playback / Audio / CC, time, progress with chapter ticks, hints), lists for audio tracks, text subtitles (embedded + .srt, no libass) and Playback (chapters, speed, volume, picture, delays). D-pad left/right 5 s repeating, left stick scrub, L/R 1 min, ZL start, D-pad up/down volume, right stick brightness (lbl, black overlay if lbl fails), X/Y/+/- lists and hide, touch. 3GP and OGV added.
 host tests: pass · nro: built · switch: pending (lbl brightness on Switch 2, sticks, subtitles, tap targets)

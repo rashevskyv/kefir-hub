@@ -42,9 +42,13 @@ private:
     Osd m_osd;
     Brightness m_brightness;
 
+    void SavePosition(bool ended);
+
     u64 m_last_tick{};
+    u64 m_save_tick{};
     u64 m_bar_until{};
     bool m_bar_hidden{};
+    bool m_ended{};
     PanelKind m_panel{PanelKind::None};
     int m_cursor{};
     int m_picture{};               // 0 fit, 1 fill, 2 original

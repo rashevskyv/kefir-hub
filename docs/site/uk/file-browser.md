@@ -316,7 +316,8 @@ Controls: A pause/play; D-pad left/right jump 5 s, repeating while held; left st
 the target time shows on the bar, the jump happens on release); L/R minus/plus 1 minute; ZL back to the start;
 D-pad up/down volume (a slider shows); right stick up/down screen brightness (a slider shows; the player gives the
 setting back when it closes; if the console does not take it, the screen is darkened with a black layer); X audio list,
-Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when the data runs dry. -->
+Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when the data runs dry.
+v0.14.699: the player remembers the place of each video (/config/kefir/video_resume.txt, the last 500, keyed by the full path with its mount) and continues 3 s before it; a video watched to more than 95 % starts from the beginning. Switch 2: in the file list a thin progress strip under the name of a video that was started. -->
 
 Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
 відкрити App Store.

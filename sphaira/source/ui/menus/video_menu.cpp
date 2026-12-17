@@ -3,6 +3,7 @@
 #include "app.hpp"
 #include "frame_pacing.hpp"
 #include "i18n.hpp"
+#include "video/video_resume_store.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -36,12 +37,27 @@ auto Format(const char* fmt, double value) -> std::string {
 
 Menu::Menu(const fs::FsPath& path) : MenuBase{"Video"_i18n, MenuFlag_None}, m_path{path} {
     App::SetAutoSleepDisabled(true);
-    m_engine.Start(m_path.s, 0.0);
-    m_last_tick = armGetSystemTick();
+    // continue where it stopped
+    double start = 0.0;
+    if (const auto stored = video_resume::Lookup(m_path.s)) {
+        start = video_resume::StartPosition(*stored);
+    }
+    m_engine.Start(m_path.s, start);
+    m_last_tick = m_save_tick = armGetSystemTick();
     ShowBar();
 }
 
+void Menu::SavePosition(bool ended) {
+    const auto duration = m_engine.Duration();
+    if (m_engine.Opened() && duration > 0) {
+        video_resume::Remember(m_path.s, ended ? duration : m_engine.Clock(), duration);
+    }
+}
+
 Menu::~Menu() {
+    if (!m_ended) {
+        SavePosition(false);
+    }
     m_brightness.Restore();
     if (m_image) {
         nvgDeleteImage(App::GetVg(), m_image);
@@ -399,8 +415,14 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
     m_last_tick = now;
 
     if (m_engine.Ended()) {
+        m_ended = true;
+        SavePosition(true);
         SetPop();
         return;
+    }
+    if (now - m_save_tick > Ticks(30.0)) {
+        m_save_tick = now; // a power-off keeps the place
+        SavePosition(false);
     }
 
     const bool was_hidden = m_bar_hidden;
