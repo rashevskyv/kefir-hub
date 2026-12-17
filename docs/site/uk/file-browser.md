@@ -320,6 +320,11 @@ Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when 
 v0.14.699: the player remembers the place of each video (/config/kefir/video_resume.txt, the last 500, keyed by the full path with its mount) and continues 3 s before it; a video watched to more than 95 % starts from the beginning. Switch 2: in the file list a thin progress strip under the name of a video that was started.
 v0.14.700: A on a video in a network folder (SMB, WebDAV, FTP, NFS) or on a USB drive also plays it; the player reads ahead up to 20 s and shows [[Buffering...]] when the link is too slow. -->
 
+<!-- draft v0.14.703-707: the video player is also on Switch 1 (same look and controls as on Switch 2, resume position, progress strip in the file list).
+A on a video file on the microSD card, a network folder or a USB drive opens it in Kefir Hub; [[Play with NXMP]] stays in the + list (shown only when NXMP is installed).
+Switch 1 decodes with the hardware (H.264, H.265, VP8, VP9, MPEG-1/2/4, VC-1, WMV3), the GPU draws the picture; every other codec (older WMV, MS-MPEG4, H.263, FLV, AV1) is decoded on the CPU, and a file that the hardware cannot play (a profile it lacks, repeated errors) continues in software from the same place. Music files (MP3, FLAC, ...) play in Kefir Hub on Switch 1 as well.
+Launched from the Album (applet mode) the player keeps smaller buffers because an applet has little memory: a very large file may stutter there; start Kefir Hub from a game or the HOME icon for those. -->
+
 Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
 відкрити App Store.
 
