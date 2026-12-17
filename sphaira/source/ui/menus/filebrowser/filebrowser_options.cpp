@@ -171,6 +171,61 @@ void FsView::DisplayOptions() {
         return true;
     };
 
+#ifndef __SWITCH2__ // external player (NXMP): not available on Switch 2; Switch 1 shows it only when installed
+    if (HasNxmp() && (IsSd() || m_fs_entry.type == FsType::Network) && m_entries_current.size() && !m_selected_count) {
+        if (check_all_ext(VIDEO_EXTENSIONS) || check_all_ext(AUDIO_EXTENSIONS)) {
+            options->Add<SidebarEntryCallback>("Play with NXMP"_i18n, [this](){
+                if (HasNxmp()) {
+                    std::string play_url;
+                    if (m_fs_entry.type == FsType::Network) {
+                        std::string raw_url = m_fs_entry.url.toString();
+                        std::string user = m_fs_entry.user.toString();
+                        std::string pass = m_fs_entry.pass.toString();
+#ifdef BUILD_SMB2
+                        std::string server;
+                        std::string share;
+                        ParseSmbUrl(raw_url, server, share);
+                        raw_url = "smb://";
+                        if (!user.empty()) {
+                            std::string creds = UrlEncode(user);
+                            if (!pass.empty()) {
+                                creds += ":" + UrlEncode(pass);
+                            }
+                            creds += "@";
+                            raw_url += creds;
+                        }
+                        raw_url += server;
+                        if (!share.empty()) {
+                            raw_url += "/" + UrlEncode(share, true);
+                        }
+                        std::string rel_path = GetNewPathCurrent().toString();
+                        if (rel_path.starts_with("smb2:")) {
+                            rel_path = rel_path.substr(5);
+                        }
+                        play_url = raw_url + UrlEncode(rel_path, true);
+#else
+                        if (!user.empty()) {
+                            std::string creds = user;
+                            if (!pass.empty()) {
+                                creds += ":" + pass;
+                            }
+                            creds += "@";
+                            raw_url.insert(6, creds);
+                        }
+                        std::string rel_path = GetNewPathCurrent().toString();
+                        play_url = raw_url + rel_path;
+#endif
+                        nro_launch(GetNxmpPath(), nro_add_arg(play_url));
+                    } else {
+                        play_url = GetNewPathCurrent().toString();
+                        nro_launch(GetNxmpPath(), nro_add_arg_file(play_url));
+                    }
+                }
+            }, "Play the selected media file using NXMP player."_i18n);
+        }
+    }
+#endif
+
 #ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
     if (m_entries_current.size()) {
         if (check_all_ext(INSTALL_EXTENSIONS)) {
@@ -259,68 +314,6 @@ void FsView::DisplayOptions() {
         }
     }
 #endif
-
-    if ((IsSd() || m_fs_entry.type == FsType::Network) && m_entries_current.size() && !m_selected_count) {
-        if (check_all_ext(VIDEO_EXTENSIONS) || check_all_ext(AUDIO_EXTENSIONS)) {
-            options->Add<SidebarEntryCallback>("Play with NXMP"_i18n, [this](){
-                if (HasNxmp()) {
-                    std::string play_url;
-                    if (m_fs_entry.type == FsType::Network) {
-                        std::string raw_url = m_fs_entry.url.toString();
-                        std::string user = m_fs_entry.user.toString();
-                        std::string pass = m_fs_entry.pass.toString();
-#ifdef BUILD_SMB2
-                        std::string server;
-                        std::string share;
-                        ParseSmbUrl(raw_url, server, share);
-                        raw_url = "smb://";
-                        if (!user.empty()) {
-                            std::string creds = UrlEncode(user);
-                            if (!pass.empty()) {
-                                creds += ":" + UrlEncode(pass);
-                            }
-                            creds += "@";
-                            raw_url += creds;
-                        }
-                        raw_url += server;
-                        if (!share.empty()) {
-                            raw_url += "/" + UrlEncode(share, true);
-                        }
-                        std::string rel_path = GetNewPathCurrent().toString();
-                        if (rel_path.starts_with("smb2:")) {
-                            rel_path = rel_path.substr(5);
-                        }
-                        play_url = raw_url + UrlEncode(rel_path, true);
-#else
-                        if (!user.empty()) {
-                            std::string creds = user;
-                            if (!pass.empty()) {
-                                creds += ":" + pass;
-                            }
-                            creds += "@";
-                            raw_url.insert(6, creds);
-                        }
-                        std::string rel_path = GetNewPathCurrent().toString();
-                        play_url = raw_url + rel_path;
-#endif
-                        nro_launch(GetNxmpPath(), nro_add_arg(play_url));
-                    } else {
-                        play_url = GetNewPathCurrent().toString();
-                        nro_launch(GetNxmpPath(), nro_add_arg_file(play_url));
-                    }
-                } else {
-                    App::Push<OptionBox>(
-                        "NXMP not found, open AppStore to install?"_i18n,
-                        "No"_i18n, "Yes"_i18n, 1, [](auto op_index){
-                            if (op_index && *op_index) {
-                                App::Push<ui::menu::appstore::Menu>(MenuFlag_None, "NXMP");
-                            }
-                        }
-                    );
-                }
-            }, "Play the selected media file using NXMP player."_i18n);
-        }
-    }
 
     if (!is_root && !m_menu->m_selected.Empty() && (m_menu->m_selected.Type() == SelectedType::Cut || m_menu->m_selected.Type() == SelectedType::Copy)) {
         auto paste_entry = options->Add<SidebarEntryCallback>("Paste"_i18n, [this](){

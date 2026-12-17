@@ -300,6 +300,11 @@ left/right jump 10 s, B back. Video is decoded on the CPU; no subtitles, sound t
 For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
 App Store.
 
+<!-- draft
+- [[Play with NXMP]] is hidden on Switch 2, and on Switch 1 when NXMP is not on the card (no App Store offer any more)
+- in the **+** list the play entry for video and audio files is now the first one, before install, edit and file operations
+-->
+
 !!! tip
     You can add your own rules. Put an `.ini` file in `/config/kefir/assoc/`, named after the app's `.nro`
     (for example `mgba.ini` for `mgba.nro`), with `supported_extensions=` (for example `smc|sfc`) and, for emulators,

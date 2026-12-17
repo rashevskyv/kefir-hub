@@ -306,6 +306,11 @@ left/right jump 10 s, B back. Video is decoded on the CPU; no subtitles, sound t
 Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
 відкрити App Store.
 
+<!-- draft
+- [[Play with NXMP]] прихований на Switch 2, а на Switch 1 — коли NXMP немає на картці (пропозиції App Store більше немає)
+- у списку **+** пункт відтворення для відео й аудіо тепер перший, перед встановленням, редагуванням і файловими діями
+-->
+
 !!! tip
     Можна додати власні правила. Покладіть файл `.ini` у `/config/kefir/assoc/` з назвою `.nro` застосунку
     (наприклад, `mgba.ini` для `mgba.nro`) і рядками `supported_extensions=` (наприклад, `smc|sfc`) та, для емуляторів,

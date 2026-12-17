@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.693 — "Play with NXMP" hidden on Switch 2 and when NXMP is missing; play entry first in file options
+The external-player entry no longer shows on Switch 2, and on Switch 1 only when `nxmp.nro` is on the card (the App Store offer is gone); it moved to the top of the file options list (no category widget used, only the order).
+host tests: pass · nro: not built · switch: pending (options list of a video file on Switch 1 and 2)
+
 ## v0.14.692 — translations compressed in the romfs, one language read at start (Fire 1.1.4)
 The build turns every `assets/romfs/i18n/*.json` into `<code>.json.zst` (zstd -19) plus `index.tsv` (code, language name); `i18n.cpp` lists languages from the index and decompresses only `en` and the selected language. The i18n folder shrinks from 13.1 MB to 3.0 MB (26 files). Source json stays plain in the repo; the SD override stays plain json.
 host tests: pass (quick) · nro: not built · switch: pending (language list, language change, SD override)
