@@ -973,6 +973,10 @@ Batch 2 — features (owner decisions 2026-12-17):
       WMV missing): ours opens every container our FFmpeg reads. Take its engine + copy its player UI in nanovg,
       owner's controls win where they differ (its up/down = Playback list / stats). No network/Jellyfin/Plex/IPTV.
       Switch 1 keeps the Fire core plan (nvtegra) with the same UI.
+      Owner, later the same day: engine port ON HOLD (its gain on the problem files is unproven). Fix OUR player
+      (audio in its own thread, packet queues), copy KaiVideo's player UI, plus: a watched-progress strip under
+      the file name in the file browser (as KaiVideo's Files list), and playback from network folders (SMB,
+      WebDAV, FTP, NFS that the file browser already mounts).
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
 - [ ] FP21 From 1.0.9..1.1.2 (verify pass): [DONE v0.14.690] Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
       [SEEDED v0.14.691, 598 keys; run the tool, then add hu to languages.json and the test count] Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
