@@ -2,6 +2,14 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.684 — firmware error 0x24410 (2016-0290) explained
+ams:su (ams_mitm) holds one firmware install per boot and never clears it. A second install after a failed or stopped one in the same boot got 0x00024410 and the generic "create an issue" text. The error box now says: an earlier attempt is still held, restart the console, install again (25 languages).
+host tests: pass except old failures (13 untranslated keys, libhaze patch fixture, http fixture) · nro: built · switch: pending (install fails → install again without restart → the new text).
+
+## v0.14.684 — build checkpoint FP9 (v0.14.678–683)
+Switch 1 (ReleaseWithInstall) and Switch 2 build with no error; nanovg step 2 and libhaze steps 27–29 apply. No code change.
+host tests: pass (--quick per commit) · nro: built (Switch 1 + Switch 2) · switch: pending (see 678–683).
+
 ## v0.14.683 — 32-bit homebrew through hbl32, part 1 (Fire 1.1.4)
 hbl32 0.5.2 (byte-identical to Fire) is embedded. A 32-bit NRO starts over a game opened with R (back to HOME) or from the Hub's HOME icon (back to /hbmenu.nro) through a one-start `atmosphere/contents/<id>/exefs.nsp` + `/switch/hbl32/next/<id>.cfg`, refused when the title has an ExeFS mod; an interrupted start is cleaned at the next Hub start. Forwarders of 32-bit NROs; the homebrew scan reads the 32-bit flag (3 reads per NRO, not 4) and shows "32-bit". Album and Switch 2: refused with a message. Ported by Codex, reviewed.
 host tests: pass (test_launch32) · nro: not built · switch: pending (64-bit NRO still starts; R + game → 32-bit NRO → HOME; Hub icon → 32-bit NRO → Hub; 32-bit forwarder, path with spaces; refusal in Album, on Switch 2, with an ExeFS mod; temp files gone afterwards).
