@@ -85,7 +85,7 @@ public:
     auto Error() -> std::string;
     auto Clock() -> double;
     auto Duration() const -> double { return m_duration; }
-    void Seek(double position);          // absolute, seconds
+    void Seek(double position, bool exact = true); // absolute, seconds; !exact = the nearest key frame
     void SetPaused(bool paused);
     bool Paused() const { return m_paused; }
     void SetSpeed(double speed);         // the pitch changes with it (no atempo filter in this build)
@@ -156,6 +156,8 @@ private:
     std::atomic<double> m_skip_until{};
     std::atomic<bool> m_seek_pending{};
     std::atomic<double> m_seek_target{};
+    std::atomic<bool> m_seek_exact{true};
+    std::atomic<bool> m_seek_forward{true};
     std::atomic<bool> m_paused{};
     std::atomic<double> m_speed{1.0};
     std::atomic<int> m_volume{100};

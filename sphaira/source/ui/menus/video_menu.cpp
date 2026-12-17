@@ -271,10 +271,10 @@ void Menu::Buttons(Controller* c, double dt) {
         m_engine.SetPaused(!m_engine.Paused());
     }
     if (c->GotDown(Button::L)) {
-        m_engine.Seek(m_engine.Clock() - SEEK_BIG);
+        m_engine.Seek(m_engine.Clock() - SEEK_BIG, false);
     }
     if (c->GotDown(Button::R)) {
-        m_engine.Seek(m_engine.Clock() + SEEK_BIG);
+        m_engine.Seek(m_engine.Clock() + SEEK_BIG, false);
     }
     if (c->GotDown(Button::L2)) {
         m_engine.Seek(0.0);
@@ -310,7 +310,7 @@ void Menu::Sticks(Controller* c, double dt) {
         const auto rate = 10.0 + 230.0 * x * x; // seconds per second
         m_scrub = std::clamp(m_scrub + (c->m_stick_l.x > 0 ? 1 : -1) * rate * dt, 0.0, std::max(m_engine.Duration(), 0.0));
     } else if (m_scrub >= 0) {
-        m_engine.Seek(m_scrub);
+        m_engine.Seek(m_scrub, false);
         m_scrub = -1;
     }
 
@@ -340,7 +340,7 @@ void Menu::Touch(TouchInfo* touch) {
             TogglePanel(PanelKind::CC);
             break;
         case Hit::Seek:
-            m_engine.Seek(hit.fraction * m_engine.Duration());
+            m_engine.Seek(hit.fraction * m_engine.Duration(), false);
             ShowBar();
             break;
         case Hit::Row:

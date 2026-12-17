@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.702 — video player: L/R, the stick and a tap on the bar jump to the nearest key frame
+These jumps decoded every frame up to the exact second, which takes seconds on a 1080p H.264 file, so the picture froze and then leaped. Now they show the nearest key frame in the direction of the jump at once; the D-pad 5 s steps and chapters stay exact.
+host tests: not run (Switch 2 only code) · nro: built (Switch 2) · switch: pending (L/R on a 1080p MKV and on a WMV)
+
 ## v0.14.701 — video player: reading stops only when both streams have enough
 As ffplay: the demux thread waited when EITHER packet queue was full, so a file that stores the picture more than 6 s ahead of the sound would starve the sound and freeze. Now it waits when both have enough; a ceiling of twice the byte limit per queue caps the memory.
 host tests: not run (Switch 2 only code) · nro: built (Switch 2) · switch: pending (same as v0.14.697)

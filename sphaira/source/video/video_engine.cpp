@@ -231,14 +231,16 @@ void Engine::SetSpeed(double speed) {
     m_speed = std::clamp(speed, 0.25, 4.0);
 }
 
-void Engine::Seek(double position) {
+void Engine::Seek(double position, bool exact) {
     position = std::max(position, 0.0);
     if (m_duration > 0) {
         position = std::min<double>(position, m_duration);
     }
+    SCOPED_MUTEX(&m_mutex);
+    m_seek_forward = position >= ClockLocked();
+    m_seek_exact = exact;
     m_seek_target = position;
     m_seek_pending = true;
-    SCOPED_MUTEX(&m_mutex);
     SetClock(position);
     m_resync = true;
     m_resync_tick = armGetSystemTick();
@@ -520,11 +522,19 @@ void Engine::DoSeek(double target) {
     m_video_done = false;
     m_audio_done = m_audio_stream < 0;
     m_seek_pending = false;
-    if (av_seek_frame(m_format, -1, static_cast<int64_t>((target + m_origin) * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD) < 0) {
+    // exact: from the key frame before the target, the frames up to it are decoded and not shown.
+    // fast (L/R, scrub, a tap on the bar): the nearest key frame in the direction of the jump is shown
+    // at once, as a 1080p H.264 file can need seconds to decode up to an exact target.
+    const auto ts = static_cast<int64_t>((target + m_origin) * AV_TIME_BASE);
+    const bool exact = m_seek_exact;
+    const auto rc = exact ? av_seek_frame(m_format, -1, ts, AVSEEK_FLAG_BACKWARD)
+        : m_seek_forward ? avformat_seek_file(m_format, -1, ts, ts, INT64_MAX, 0)
+        : avformat_seek_file(m_format, -1, INT64_MIN, ts, ts, 0);
+    if (rc < 0 && (exact || av_seek_frame(m_format, -1, ts, AVSEEK_FLAG_BACKWARD) < 0)) {
         log_write("[video] seek to %.1f failed\n", target);
         return;
     }
-    m_skip_until = target;
+    m_skip_until = exact ? target : -1.0;
     m_aq.Flush();
     m_vq.Flush();
     SCOPED_MUTEX(&m_mutex);
