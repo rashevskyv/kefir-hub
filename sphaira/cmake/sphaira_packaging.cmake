@@ -2,6 +2,9 @@
 
 # copy the romfs
 file(COPY ${CMAKE_SOURCE_DIR}/assets/romfs DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+# the translations go into the romfs as <code>.json.zst plus index.tsv (the source .json files stay in assets/romfs)
+set(sphaira_compress_i18n ${CMAKE_COMMAND} -DDIR=${CMAKE_CURRENT_BINARY_DIR}/romfs/i18n -P ${CMAKE_CURRENT_LIST_DIR}/compress_i18n.cmake)
+execute_process(COMMAND ${sphaira_compress_i18n} COMMAND_ERROR_IS_FATAL ANY)
 
 # create assets target
 dkp_add_asset_target(sphaira_romfs ${CMAKE_CURRENT_BINARY_DIR}/romfs)
@@ -18,7 +21,8 @@ add_custom_target(sphaira_romfs_sync
         ${CMAKE_SOURCE_DIR}/assets/romfs
         ${CMAKE_CURRENT_BINARY_DIR}/romfs
     COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/romfs/nextendo
-    DEPENDS ${sphaira_romfs_source_files}
+    COMMAND ${sphaira_compress_i18n}
+    DEPENDS ${sphaira_romfs_source_files} ${CMAKE_CURRENT_LIST_DIR}/compress_i18n.cmake
 )
 add_dependencies(sphaira_romfs sphaira_romfs_sync)
 set_property(TARGET sphaira_romfs APPEND PROPERTY DKP_ASSET_FILES ${sphaira_romfs_source_files})

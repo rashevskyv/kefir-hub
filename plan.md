@@ -940,7 +940,7 @@ Batch 2 — features (owner decisions 2026-12-17):
 - [x] FP11 Idle 30 fps after 500 ms without input (always on); free-function module + host test (f75dd5a1 D).
 - [x] FP12 Keep awake while a job runs: every long job (extract, install, copy, dump, download) holds an
       `App::SetAutoSleepDisabled` reference; menus let the console sleep. No menu option (owner).
-- [ ] FP13 i18n zstd-compressed in romfs + build-time language index; start reads one language (15d53ead).
+- [x] FP13 i18n zstd-compressed in romfs + build-time language index; start reads one language (15d53ead).
 - [x] FP14 Switch 2 style cursor (option, off by default) + built-in Switch 2 Dark/Light themes (3ac3bb48, 795c157a).
 - [ ] FP15 Build checkpoint (Switch 1 + Switch 2).
 - [ ] FP16 Collections: our homebrew folders also hold installed games (title ids), covers kept.

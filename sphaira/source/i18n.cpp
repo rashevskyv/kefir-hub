@@ -1,8 +1,10 @@
 #include "i18n.hpp"
+#include "i18n_index.hpp"
 #include "fs.hpp"
 #include "log.hpp"
 #include "app_paths.hpp"
 #include <yyjson.h>
+#include <zstd.h>
 #include <vector>
 #include <unordered_map>
 #include <algorithm>
@@ -29,6 +31,42 @@ std::unordered_map<std::string, std::string> g_tr_cache;
 std::vector<LanguageDef> g_available_languages;
 bool g_languages_scanned = false; // main thread only (written by ScanAvailableLanguages at startup; ProgressBox workers only read it later)
 std::string g_current_lang_code = "en";
+
+// romfs:/i18n/<code>.json.zst -> plain json bytes. Only the languages in use are read.
+bool ReadRomfsLanguage(std::string_view code, std::vector<u8>& out) {
+    const fs::FsPath path = "romfs:/i18n/" + std::string{code} + ".json.zst";
+    std::vector<u8> packed;
+    if (R_FAILED(fs::FsStdio().read_entire_file(path, packed)) || packed.empty()) {
+        return false;
+    }
+
+    auto stream = ZSTD_createDStream();
+    if (!stream) {
+        return false;
+    }
+    ON_SCOPE_EXIT(ZSTD_freeDStream(stream));
+
+    out.clear();
+    ZSTD_inBuffer in{packed.data(), packed.size(), 0};
+    size_t remaining = 1;
+    while (remaining) {
+        const auto offset = out.size();
+        out.resize(offset + 256 * 1024);
+
+        ZSTD_outBuffer buffer{out.data() + offset, out.size() - offset, 0};
+        const auto consumed = in.pos;
+        remaining = ZSTD_decompressStream(stream, &buffer, &in);
+        out.resize(offset + buffer.pos);
+
+        // a cut file never finishes the frame.
+        if (ZSTD_isError(remaining) || (!buffer.pos && in.pos == consumed)) {
+            log_write("[i18n] cannot decompress %s\n", path.s);
+            out.clear();
+            return false;
+        }
+    }
+    return true;
+}
 
 std::string get_internal(std::string_view str) {
     if (str.starts_with("__")) {
@@ -77,90 +115,17 @@ void ScanAvailableLanguages() {
     g_available_languages.clear();
     R_TRY_RESULT(romfsInit(), );
     ON_SCOPE_EXIT(romfsExit());
+    g_languages_scanned = true;
 
-    DIR* dir = opendir("romfs:/i18n");
-    if (!dir) {
-        dir = opendir("romfs:/i18n/");
-    }
-    if (!dir) {
-        g_languages_scanned = true;
+    // The build writes the list of languages next to the compressed files, so no language file is opened here.
+    std::vector<u8> data;
+    if (R_FAILED(fs::FsStdio().read_entire_file(fs::FsPath{"romfs:/i18n/index.tsv"}, data)) || data.empty()) {
         return;
     }
-    ON_SCOPE_EXIT(closedir(dir));
 
-    while (auto d = readdir(dir)) {
-        if (d->d_name[0] == '.') {
-            continue;
-        }
-
-        const std::string filename = d->d_name;
-        if (!filename.ends_with(".json") || filename.length() <= 5) {
-            continue;
-        }
-
-        const std::string code = filename.substr(0, filename.length() - 5);
-        if (code.empty() || code == "ru") {
-            continue;
-        }
-
-        const fs::FsPath full_path = "romfs:/i18n/" + filename;
-        std::vector<u8> data;
-        if (R_FAILED(fs::FsStdio().read_entire_file(full_path, data)) || data.empty()) {
-            continue;
-        }
-
-        yyjson_doc* doc = yyjson_read((const char*)data.data(), data.size(),
-            YYJSON_READ_ALLOW_TRAILING_COMMAS | YYJSON_READ_ALLOW_COMMENTS | YYJSON_READ_ALLOW_INVALID_UNICODE);
-        if (!doc) {
-            continue;
-        }
-        ON_SCOPE_EXIT(yyjson_doc_free(doc));
-
-        yyjson_val* root = yyjson_doc_get_root(doc);
-        if (!root || !yyjson_is_obj(root)) {
-            continue;
-        }
-
-        yyjson_val* name_val = yyjson_obj_get(root, "__language_name");
-        if (!name_val || !yyjson_is_str(name_val)) {
-            continue;
-        }
-
-        const char* name_str = yyjson_get_str(name_val);
-        const size_t name_len = yyjson_get_len(name_val);
-        if (!name_str || name_len == 0) {
-            continue;
-        }
-
-        bool has_translation = false;
-        yyjson_obj_iter iter;
-        yyjson_obj_iter_init(root, &iter);
-        yyjson_val* key;
-        while ((key = yyjson_obj_iter_next(&iter))) {
-            const char* text = yyjson_get_str(key);
-            yyjson_val* value = yyjson_obj_iter_get_val(key);
-            if (text && strncmp(text, "__", 2) && yyjson_is_str(value) && yyjson_get_len(value)) {
-                has_translation = true;
-                break;
-            }
-        }
-        if (!has_translation) {
-            continue;
-        }
-
-        g_available_languages.push_back(LanguageDef{
-            .code = code,
-            .name = std::string(name_str, name_len)
-        });
+    for (auto& e : ParseLanguageIndex({(const char*)data.data(), data.size()})) {
+        g_available_languages.push_back(LanguageDef{.code = std::move(e.code), .name = std::move(e.name)});
     }
-
-    std::sort(g_available_languages.begin(), g_available_languages.end(), [](const LanguageDef& a, const LanguageDef& b) {
-        const int cmp = strcasecmp(a.name.c_str(), b.name.c_str());
-        if (cmp != 0) return cmp < 0;
-        return a.name < b.name;
-    });
-
-    g_languages_scanned = true;
 }
 
 std::span<const LanguageDef> GetSupportedLanguages() {
@@ -291,9 +256,7 @@ bool init(std::string_view code) {
     ON_SCOPE_EXIT(romfsExit());
 
     // Load romfs built-in English fallback first
-    const fs::FsPath en_path = "romfs:/i18n/en.json";
-    Result rc = fs::FsStdio().read_entire_file(en_path, g_en_data);
-    if (R_SUCCEEDED(rc)) {
+    if (ReadRomfsLanguage("en", g_en_data)) {
         en_json = yyjson_read((const char*)g_en_data.data(), g_en_data.size(),
             YYJSON_READ_ALLOW_TRAILING_COMMAS | YYJSON_READ_ALLOW_COMMENTS | YYJSON_READ_ALLOW_INVALID_UNICODE);
         if (en_json) {
@@ -312,9 +275,7 @@ bool init(std::string_view code) {
     g_current_lang_code = lang_name;
 
     if (lang_name != "en") {
-        const fs::FsPath romfs_path = "romfs:/i18n/" + lang_name + ".json";
-        rc = fs::FsStdio().read_entire_file(romfs_path, g_romfs_data);
-        if (R_SUCCEEDED(rc)) {
+        if (ReadRomfsLanguage(lang_name, g_romfs_data)) {
             romfs_json = yyjson_read((const char*)g_romfs_data.data(), g_romfs_data.size(),
                 YYJSON_READ_ALLOW_TRAILING_COMMAS | YYJSON_READ_ALLOW_COMMENTS | YYJSON_READ_ALLOW_INVALID_UNICODE);
             if (romfs_json) {
@@ -325,7 +286,7 @@ bool init(std::string_view code) {
 
     // Try loading SDMC override translation
     const fs::FsPath sdmc_path = paths::I18N + lang_name + ".json";
-    rc = fs::FsNativeSd().read_entire_file(sdmc_path, g_sdmc_data);
+    const Result rc = fs::FsNativeSd().read_entire_file(sdmc_path, g_sdmc_data);
     if (R_SUCCEEDED(rc)) {
         sdmc_json = yyjson_read((const char*)g_sdmc_data.data(), g_sdmc_data.size(),
             YYJSON_READ_ALLOW_TRAILING_COMMAS | YYJSON_READ_ALLOW_COMMENTS | YYJSON_READ_ALLOW_INVALID_UNICODE);

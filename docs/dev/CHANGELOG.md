@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.692 — translations compressed in the romfs, one language read at start (Fire 1.1.4)
+The build turns every `assets/romfs/i18n/*.json` into `<code>.json.zst` (zstd -19) plus `index.tsv` (code, language name); `i18n.cpp` lists languages from the index and decompresses only `en` and the selected language. The i18n folder shrinks from 13.1 MB to 3.0 MB (26 files). Source json stays plain in the repo; the SD override stays plain json.
+host tests: pass (quick) · nro: not built · switch: pending (language list, language change, SD override)
+
 ## v0.14.691 — Hungarian UI language, seeded from upstream hu.json (Fire 1.1.4, FP21b)
 `assets/romfs/i18n/hu.json` has 598 of 4794 keys (the ones upstream already translated); the rest shows in English until `tools/i18n-translate` runs for `hu`. Not yet in `languages.json`, so the parity test stays green; the app lists it from the bundled JSON. README language list updated.
 host tests: i18n contract pass · nro: not built · switch: pending (Hungarian in the Language list; ő and ű draw with the font)

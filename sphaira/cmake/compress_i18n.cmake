@@ -1,0 +1,42 @@
+# cmake -DDIR=<build romfs/i18n> -P compress_i18n.cmake
+# The translations are most of the romfs. This turns every <code>.json in DIR into <code>.json.zst
+# and writes DIR/index.tsv ("<code>\t<__language_name>" per line) so the app lists the languages
+# without opening them. Every *.json in the folder is picked up, no list to keep.
+file(GLOB files "${DIR}/*.json")
+list(SORT files)
+set(index "")
+foreach (file ${files})
+    get_filename_component(code "${file}" NAME_WE)
+    file(READ "${file}" text)
+
+    # same rule as the old loader: a language needs a name and at least one translated key.
+    string(JSON name ERROR_VARIABLE err GET "${text}" "__language_name")
+    set(listed FALSE)
+    if (NOT err AND NOT name STREQUAL "")
+        string(JSON count LENGTH "${text}")
+        math(EXPR last "${count} - 1")
+        foreach (i RANGE ${last})
+            string(JSON key MEMBER "${text}" ${i})
+            if (NOT key MATCHES "^__")
+                string(JSON type TYPE "${text}" "${key}")
+                if (type STREQUAL "STRING")
+                    string(JSON value GET "${text}" "${key}")
+                    if (NOT value STREQUAL "")
+                        set(listed TRUE)
+                        break()
+                    endif()
+                endif()
+            endif()
+        endforeach()
+    endif()
+    if (listed)
+        string(APPEND index "${code}\t${name}\n")
+    endif()
+
+    file(REMOVE "${file}.zst")
+    file(ARCHIVE_CREATE OUTPUT "${file}.zst" PATHS "${file}" FORMAT raw COMPRESSION Zstd COMPRESSION_LEVEL 19)
+    file(REMOVE "${file}")
+endforeach()
+if (files)
+    file(WRITE "${DIR}/index.tsv" "${index}")
+endif()
