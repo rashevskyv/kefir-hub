@@ -38,6 +38,10 @@ Changes are saved to the microSD card as soon as you make them. There is no Save
 | [[Restart Kefir Hub]] | Closes and reopens Kefir Hub. | |
 | [[Exit]] | Closes Kefir Hub. | |
 
+<!-- draft
+- new interface language Hungarian (Magyar) in the [[Language]] list; the translation is partial for now, so strings that are not translated yet show in English
+-->
+
 ### L button on the main screen {#l-button}
 
 **Where:** [[Settings]] → [[General]] → [[L button on the main screen]]

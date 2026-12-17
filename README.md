@@ -25,7 +25,7 @@ The **Updater** stays and offers **Install** for the Kefir pack instead of **Upd
 
 ## Languages
 
-Kefir Hub speaks 26 languages. The first start asks for one; change it later in **Settings -> General -> Language**.
+Kefir Hub speaks 27 languages. The first start asks for one; change it later in **Settings -> General -> Language**.
 
 Belarusian, Chinese (Simplified), Chinese (Traditional), Dutch, English, English (UK), Estonian, French, French (Canada),
 German, Indonesian, Italian, Japanese, Kazakh, Korean, Latvian, Lithuanian, Polish, Portuguese (Brazil), Portuguese (Portugal),

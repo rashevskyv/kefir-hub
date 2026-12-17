@@ -38,6 +38,10 @@
 | [[Restart Kefir Hub]] | Закриває і знову відкриває Kefir Hub. | |
 | [[Exit]] | Закриває Kefir Hub. | |
 
+<!-- draft
+- new interface language Hungarian (Magyar) in the [[Language]] list; the translation is partial for now, so strings that are not translated yet show in English
+-->
+
 ### Кнопка L на головному екрані {#l-button}
 
 **Де:** [[Settings]] → [[General]] → [[L button on the main screen]]

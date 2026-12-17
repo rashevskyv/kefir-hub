@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.691 — Hungarian UI language, seeded from upstream hu.json (Fire 1.1.4, FP21b)
+`assets/romfs/i18n/hu.json` has 598 of 4794 keys (the ones upstream already translated); the rest shows in English until `tools/i18n-translate` runs for `hu`. Not yet in `languages.json`, so the parity test stays green; the app lists it from the bundled JSON. README language list updated.
+host tests: i18n contract pass · nro: not built · switch: pending (Hungarian in the Language list; ő and ű draw with the font)
+
 ## v0.14.690 — Ownfoil catalog cards show Installing / Waiting for titles in the install queue (Fire 1.1.2, FP21a)
 The install page adds a queue key per title id to the job's keys; `InstallQueue::GetPendingState(key)` tells Running or Waiting and the card draws the tag with the existing tag style (a running job wins over a waiting one).
 host tests: not run (no pure logic) · nro: not built · switch: pending (queue two titles from an Ownfoil server: first card says Installing, second Waiting; tags vanish when done)
