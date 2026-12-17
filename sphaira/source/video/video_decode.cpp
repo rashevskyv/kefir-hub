@@ -321,7 +321,12 @@ void Engine::VideoLoop() {
 #ifndef __SWITCH2__
             wait_flush = false;
         } else if (wait_flush) {
-            continue; // from before the seek that goes with the new decoder
+            // from before the seek that goes with the new decoder. If that seek failed (a source that cannot
+            // seek) no new serial comes: the next key frame starts the software decoder instead.
+            if (!(item.pkt->flags & AV_PKT_FLAG_KEY)) {
+                continue;
+            }
+            wait_flush = false;
 #endif
         }
         auto t0 = armGetSystemTick();

@@ -43,7 +43,7 @@ void UseAllCores(Handle thread) {
 
 extern "C" int __wrap_pthread_create(pthread_t* thread, const pthread_attr_t* attr, void* (*entry)(void*), void* arg) {
     using namespace sphaira::video;
-    if (attr || !g_ffmpeg_threads) {
+    if (!g_ffmpeg_threads) {
         return __real_pthread_create(thread, attr, entry, arg);
     }
 
@@ -51,10 +51,11 @@ extern "C" int __wrap_pthread_create(pthread_t* thread, const pthread_attr_t* at
     if (!start) {
         return ENOMEM;
     }
+    // a caller with its own attributes (libdav1d) keeps them; the others get the larger stack.
     pthread_attr_t larger;
     pthread_attr_init(&larger);
     pthread_attr_setstacksize(&larger, 256 * 1024);
-    const auto rc = __real_pthread_create(thread, &larger, [](void* user) -> void* {
+    const auto rc = __real_pthread_create(thread, attr ? attr : &larger, [](void* user) -> void* {
         const auto s = *static_cast<Start*>(user);
         delete static_cast<Start*>(user);
         UseAllCores(CUR_THREAD_HANDLE);

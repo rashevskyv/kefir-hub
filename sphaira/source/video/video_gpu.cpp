@@ -177,6 +177,10 @@ auto GpuOut::OpenDecoder(AVStream* stream, AVFormatContext* format) -> AVCodecCo
     if (rc < 0) {
         log_write("[video] cannot open the video decoder %s: %d\n", decoder->name, rc);
         avcodec_free_context(&codec);
+        if (hardware) {
+            m_allow = false; // as Fire: a decoder that will not open (low memory, no channel) falls to the CPU
+            return OpenDecoder(stream, format);
+        }
         return nullptr;
     }
     log_write("[video] decoder %s, %s\n", decoder->name, hardware ? "hardware" : "software");
