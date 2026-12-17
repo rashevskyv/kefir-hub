@@ -311,7 +311,8 @@ the target time shows on the bar, the jump happens on release); L/R minus/plus 1
 D-pad up/down volume (a slider shows); right stick up/down screen brightness (a slider shows; the player gives the
 setting back when it closes; if the console does not take it, the screen is darkened with a black layer); X audio list,
 Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when the data runs dry.
-v0.14.699: the player remembers the place of each video (/config/kefir/video_resume.txt, the last 500, keyed by the full path with its mount) and continues 3 s before it; a video watched to more than 95 % starts from the beginning. Switch 2: in the file list a thin progress strip under the name of a video that was started. -->
+v0.14.699: the player remembers the place of each video (/config/kefir/video_resume.txt, the last 500, keyed by the full path with its mount) and continues 3 s before it; a video watched to more than 95 % starts from the beginning. Switch 2: in the file list a thin progress strip under the name of a video that was started.
+v0.14.700: A on a video in a network folder (SMB, WebDAV, FTP, NFS) or on a USB drive also plays it; the player reads ahead up to 20 s and shows [[Buffering...]] when the link is too slow. -->
 
 For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
 App Store.

@@ -21,6 +21,7 @@
 struct AVFormatContext;
 struct AVCodecContext;
 struct AVPacket;
+struct AVIOContext;
 
 namespace sphaira::video {
 
@@ -51,6 +52,7 @@ struct PacketQueue {
     PacketQueue(size_t max_bytes, double max_seconds) : m_max_bytes{max_bytes}, m_max_seconds{max_seconds} {}
     ~PacketQueue() { Clear(); }
 
+    void SetLimits(size_t max_bytes, double max_seconds);
     bool Full();
     void Push(AVPacket* pkt, double time); // takes the packet's data
     bool Pop(Item& out);
@@ -66,8 +68,8 @@ private:
     std::deque<Item> m_items;
     std::deque<double> m_times;
     size_t m_bytes{};
-    const size_t m_max_bytes;
-    const double m_max_seconds;
+    size_t m_max_bytes;
+    double m_max_seconds;
 };
 
 class Engine {
@@ -140,6 +142,8 @@ private:
 
     AVFormatContext* m_format{};
     AVCodecContext* m_vcodec{};
+    AVIOContext* m_avio{};                 // network, USB: our own reader (read-ahead of 1 MB)
+    void* m_io{};
     int m_video_index{-1};
     double m_origin{};
     std::map<int, AVCodecContext*> m_sub_decoders;

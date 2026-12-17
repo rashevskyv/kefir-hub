@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.700 — Switch 2 video player: videos from SMB, WebDAV, FTP, NFS and USB folders
+A on a video in a network or USB folder opens the player (was: microSD only). Paths that are not on the card (`smb2:/...`, `ums0:/...`) are read through our own AVIO reader (stdio over the devoptab mount, 1 MB read-ahead); the packet queues grow to 20 s there, "Buffering..." shows when they run dry.
+host tests: pass · nro: built · switch: pending (play from SMB and WebDAV; seek; a slow link)
+
 ## v0.14.699 — Switch 2 video player: resume and a progress strip in the file list
 The player stores the position per file (full path incl. the mount, last 500, `/config/kefir/video_resume.txt`) when it closes and every 30 s, and continues 3 s before it (from the start after 95 %). The file browser draws a thin strip under the name of a started video. Logic in `sphaira/include/video_resume.hpp` with `tests/test_video_resume.cpp`.
 host tests: pass · nro: built · switch: pending (stop, reopen, strip in the list)

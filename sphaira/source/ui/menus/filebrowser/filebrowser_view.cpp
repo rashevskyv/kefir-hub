@@ -185,7 +185,7 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                         songs.emplace_back(GetNewPath(i));
                     }
                     App::Push<music::Menu>(std::move(songs), song);
-                } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), video::EXTENSIONS)) {
+                } else if ((IsSd() || m_fs_entry.type == FsType::Network || m_fs_entry.type == FsType::Stdio) && path::IsAnyOfIC(entry.GetExtension(), video::EXTENSIONS)) {
                     App::Push<video::Menu>(GetNewPathCurrent());
 #endif
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network) && path::IsAnyOfIC(entry.GetExtension(), ZIP_EXTENSIONS)) {
