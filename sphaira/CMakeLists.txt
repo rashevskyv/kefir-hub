@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.707)
+set(sphaira_VERSION 0.14.708)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -655,25 +655,27 @@ if (NINTENDO_SWITCH2)
     target_sources(sphaira PRIVATE source/app_gles.cpp source/kaihen_update.cpp source/kaihen_reload.cpp source/ui/menus/kefir/kefir_sw2.cpp source/ui/menus/nup_games.cpp source/ui/menus/nup_games_icon.cpp source/ui/menus/nup_games_launch.cpp source/ui/menus/nup_games_view.cpp source/ui/menus/nup_details.cpp source/mod_loader_store.cpp source/ui/menus/loader_mod_actions.cpp)
     target_link_libraries(sphaira PRIVATE EGL) # OunceVK: EGL + GLES3, the nanovg renderer
 
-    # built-in music: the decoders of KaiPlayer (MIT), not the app.
-    FetchContent_Declare(kaiplayer
-        GIT_REPOSITORY https://github.com/mizuiroame/kaiplayer.git
-        GIT_TAG ac0f9c7c7d40233fd238b60806b4779e82ebb16d
-        SOURCE_SUBDIR source # no CMakeLists.txt there: fetch only.
-    )
-    FetchContent_MakeAvailable(kaiplayer)
-    set(kai ${kaiplayer_SOURCE_DIR}/source)
-    add_library(kaiaudio STATIC ${kai}/decoder.c ${kai}/codecs_impl.c ${kai}/dsd.c ${kai}/util.c ${kai}/resampler.c
-        ${kai}/ffaudio.c ${kai}/tags_vorbis.c ${kai}/tags_text.c ${kai}/bookchap.c source/music/kai_glue.c)
-    target_include_directories(kaiaudio PUBLIC ${kai} PRIVATE ${kaiplayer_SOURCE_DIR}/third_party)
-    target_compile_options(kaiaudio PRIVATE -w -O2)
-    target_sources(sphaira PRIVATE source/ui/menus/music_menu.cpp source/music/thread_stack.c)
     # FFmpeg's decoder threads need more than libounce's 128 KB of stack.
+    target_sources(sphaira PRIVATE source/music/thread_stack.c)
     target_link_options(sphaira PRIVATE -Wl,--wrap=__syscall_thread_create)
-    set(ffmpeg_dir ${DEVKITPRO}/portlibs/switch)
-    target_include_directories(kaiaudio PRIVATE ${ffmpeg_dir}/include)
-    target_link_libraries(sphaira PRIVATE kaiaudio)
 endif()
+
+# built-in music, both consoles: the decoders of KaiPlayer (MIT), not the app.
+FetchContent_Declare(kaiplayer
+    GIT_REPOSITORY https://github.com/mizuiroame/kaiplayer.git
+    GIT_TAG ac0f9c7c7d40233fd238b60806b4779e82ebb16d
+    SOURCE_SUBDIR source # no CMakeLists.txt there: fetch only.
+)
+FetchContent_MakeAvailable(kaiplayer)
+set(kai ${kaiplayer_SOURCE_DIR}/source)
+add_library(kaiaudio STATIC ${kai}/decoder.c ${kai}/codecs_impl.c ${kai}/dsd.c ${kai}/util.c ${kai}/resampler.c
+    ${kai}/ffaudio.c ${kai}/tags_vorbis.c ${kai}/tags_text.c ${kai}/bookchap.c source/music/kai_glue.c)
+target_include_directories(kaiaudio PUBLIC ${kai} PRIVATE ${kaiplayer_SOURCE_DIR}/third_party)
+target_compile_options(kaiaudio PRIVATE -w -O2)
+target_sources(sphaira PRIVATE source/ui/menus/music_menu.cpp)
+set(ffmpeg_dir ${DEVKITPRO}/portlibs/switch)
+target_include_directories(kaiaudio PRIVATE ${ffmpeg_dir}/include)
+target_link_libraries(sphaira PRIVATE kaiaudio)
 
 # the built-in video player, both consoles: devkitPro's switch-ffmpeg (built for Switch 1, the CPU code runs on Switch 2 too).
 target_sources(sphaira PRIVATE source/ui/menus/video_menu.cpp source/ui/menus/video_osd.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/video/video_resume.cpp source/video/video_engine_subs.cpp)

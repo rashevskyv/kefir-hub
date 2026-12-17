@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.708 — music on Switch 1
+KaiPlayer's decoders (MP3, FLAC, WAV, OGG, DSF/DFF, M4A, AAC, ALAC, Opus; MIT, fetched the same way as on Switch 2) and the music player now build for Switch 1 with no new library: they use stdio, audout and the FFmpeg that the video player already links. A on a music file on the microSD card opens it, as on Switch 2. NRO 26,044,921 bytes. Only the libounce stack wrapper stays Switch 2.
+host tests: quick green · nro: built (Switch 1) · switch: pending (an MP3 and a FLAC play, L/R next song)
+
 ## v0.14.707 — video player on Switch 1: FFmpeg threads on every core, Original size
 The threads that the CPU decoder starts (software H.264 10-bit, WMV, AV1 ...) got homebrew's small stack and stayed on the core of the UI thread; while a decoder opens they now get 256 KB and all our cores (`video_threads.cpp`, `--wrap=pthread_create`, other pthread users unchanged), and the demux/audio/video threads of the engine also use all cores. [[Original]] never draws larger than the screen (a 1080p picture is no longer cut down to 720p on Switch 1).
 host tests: quick green · nro: built (Switch 1) · switch: pending (a CPU-decoded file, e.g. WMV or 10-bit H.264, plays at full rate)

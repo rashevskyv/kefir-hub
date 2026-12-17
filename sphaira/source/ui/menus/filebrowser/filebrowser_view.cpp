@@ -14,9 +14,7 @@
 #include "ui/menus/file_viewer.hpp"
 #include "ui/menus/theme_creator.hpp"
 #include "ui/menus/appstore.hpp"
-#ifdef __SWITCH2__
 #include "ui/menus/music_menu.hpp"
-#endif
 #include "ui/menus/video_menu.hpp"
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/uninstaller_menu.hpp"
@@ -170,7 +168,6 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                     App::ConfirmInstall([this](){ InstallFiles(); });
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), IMAGE_EXTENSIONS)) {
                     OpenImageViewer();
-#ifdef __SWITCH2__
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), music::EXTENSIONS)) {
                     std::vector<fs::FsPath> songs;
                     s64 song{};
@@ -185,7 +182,6 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                         songs.emplace_back(GetNewPath(i));
                     }
                     App::Push<music::Menu>(std::move(songs), song);
-#endif
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network || m_fs_entry.type == FsType::Stdio) && path::IsAnyOfIC(entry.GetExtension(), video::EXTENSIONS)) {
                     App::Push<video::Menu>(GetNewPathCurrent());
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network) && path::IsAnyOfIC(entry.GetExtension(), ZIP_EXTENSIONS)) {
