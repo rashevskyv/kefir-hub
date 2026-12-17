@@ -34,6 +34,37 @@ auto ReadDisplayVersion(const NsApplicationContentMetaStatus& status) -> std::st
     return display;
 }
 
+// the same for a component whose contents are already listed: the control nca is read by its exact
+// content id, so an update that is only on the game card (no latest meta key) still gets its version.
+auto ReadDisplayVersion(const ContentInfoEntry& info) -> std::string {
+    const auto it = std::ranges::find_if(info.content_infos, [](const NcmContentInfo& c) {
+        return c.content_type == NcmContentType_Control;
+    });
+    if (it == info.content_infos.end()) {
+        log_write("[NSP] no control nca for %016lX
+", info.status.application_id);
+        return {};
+    }
+
+    auto& cs = GetNcmCs(info.status.storageID);
+    u64 program_id;
+    fs::FsPath path;
+    char display[sizeof(NacpStruct::display_version) + 1]{};
+    auto rc = ncmContentStorageGetProgramId(&cs, &program_id, &it->content_id, static_cast<FsContentAttributes>(it->attr & FsContentAttributes_All));
+    if (R_SUCCEEDED(rc)) {
+        rc = ncmContentStorageGetPath(&cs, path.s, sizeof(path), &it->content_id);
+    }
+    if (R_SUCCEEDED(rc)) {
+        rc = nca::ParseControl(path, program_id, display, sizeof(NacpStruct::display_version), nullptr, offsetof(NacpStruct, display_version));
+    }
+    if (R_FAILED(rc)) {
+        log_write("[NSP] display version of %016lX storage %u not readable: 0x%X
+", info.status.application_id, info.status.storageID, rc);
+        return {};
+    }
+    return display;
+}
+
 namespace {
 
 auto isRightsIdValid(FsRightsId id) -> bool {
@@ -49,12 +80,13 @@ auto ClipSize(s64 off, s64 size, s64 file_size) -> s64 {
     return std::min(size, file_size - off);
 }
 
-auto BuildNspPath(const char* name, const NsApplicationContentMetaStatus& status, bool app_folder) -> fs::FsPath {
+auto BuildNspPath(const char* name, const ContentInfoEntry& info, bool app_folder) -> fs::FsPath {
+    const auto& status = info.status;
     const std::string safe_name = ResolveExportTitleName(name, status.application_id);
 
     std::string version;
     if (status.meta_type == NcmContentMetaType_Patch) {
-        if (const auto display = ReadDisplayVersion(status); !display.empty()) {
+        if (const auto display = ReadDisplayVersion(info); !display.empty()) {
             version = display + " ";
         }
     }
@@ -338,7 +370,7 @@ Result BuildNspEntries(u64 app_id, const char* name, u32 flags, bool app_folder,
         NspEntry nsp;
         Result rc = BuildContentEntry(status, info);
         if (R_SUCCEEDED(rc)) {
-            rc = BuildNspEntryFromInfoEntries(name, BuildNspPath(name, info.status, app_folder), std::span(&info, 1), keys, nsp);
+            rc = BuildNspEntryFromInfoEntries(name, BuildNspPath(name, info, app_folder), std::span(&info, 1), keys, nsp);
         }
         if (R_FAILED(rc)) {
             log_write("[NSP] %016lX type %u skipped: 0x%X\n", status.application_id, status.meta_type, rc);

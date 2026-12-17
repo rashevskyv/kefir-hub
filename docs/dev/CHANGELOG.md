@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.674 — key generations 21-23, title language entry first, display version by control content id (Fire 1.1.x)
+NCA key generations 0x15-0x17 get names (ff53f91e). The title name takes the system-language NACP entry first, then ns (ada9b9d7). The display version of an exported update is read by the control content id found for the entry, so updates only on the game card keep it in the NSP name (988efb79).
+host tests: pass (--quick) · nro: not built · switch: pending (zh-CN console game names; export of a game card update NSP name)
+
 ## v0.14.673 — forwarder romfs with 3+ files, forwarder meta NCA size (Fire 1.1.x)
 Romfs files after the second are linked in order (9a554f29). The forwarder meta records the size of its NCA, and `ncm::GetContentSize` reads the real size from the storage at export, move, backup and the NCM filesystem (84f3197b).
 host tests: not run · nro: not built · switch: pending (export, move and backup of an old and a new forwarder)

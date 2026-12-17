@@ -74,6 +74,9 @@ Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentIn
 // the version the game shows ("1.4.3") from the Control NCA of an installed base game or update; empty if unreadable.
 auto ReadDisplayVersion(const NsApplicationContentMetaStatus& status) -> std::string;
 
+// the same for a component whose contents are already listed (reads the control nca by its content id).
+auto ReadDisplayVersion(const ContentInfoEntry& info) -> std::string;
+
 // builds one NspEntry per installed component of app_id matching flags
 // (ContentFlag_*). name is the game's display name, used to name the nsp;
 // app_folder puts each nsp inside its own "<name>/" folder (dump layout).

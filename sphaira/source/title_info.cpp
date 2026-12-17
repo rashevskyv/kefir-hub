@@ -316,8 +316,12 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
             FakeNacpEntry(result.get());
         } else {
             bool valid = true;
-            NacpLanguageEntry* lang;
-            if (R_SUCCEEDED(nsGetApplicationDesiredLanguage(&control->nacp, &lang))) {
+            NacpLanguageEntry* lang{};
+            // ns can pick English on a console set to another language (zh-CN): take the entry for the
+            // system language first, as the other lists do, and ask ns only when that name is empty.
+            const bool has_lang = (R_SUCCEEDED(nacpGetLanguageEntry(&control->nacp, &lang)) && lang && lang->name[0])
+                || (R_SUCCEEDED(nsGetApplicationDesiredLanguage(&control->nacp, &lang)) && lang);
+            if (has_lang) {
                 result->lang = *lang;
 
                 // NACP v2 fallback: a name that is not text means the new compressed format (FW 20.0+)
