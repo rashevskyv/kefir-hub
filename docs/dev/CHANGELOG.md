@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.697 — Switch 2 video player: demux, audio and video in three threads
+The measured cause of the lag (the one decode thread waited ~1000 ms/s on audout, so 22 of 25 frames/s came late and were dropped) is gone: a demux thread fills an audio and a video packet queue (bounded by bytes and seconds), an audio thread feeds audout (the sound stays the master clock), a video thread decodes and converts. A seek, pause and the end reach all three threads. The log line per second now shows the queue fill in seconds and frames shown / dropped / late. Engine in `sphaira/source/video/`; text subtitle parser with a host test (`tests/test_video_subs.cpp`).
+host tests: pass (video_subs) · nro: built · switch: pending (play the lagging AVI and MOV, read the `[video]` line in log.txt: dropped should be near 0)
+
 ## v0.14.696 — NTFS USB drives work
 libusbhsfs is now built with NTFS (`USBHSFS_NTFS`, devkitPro package `switch-ntfs-3g`); before, only FAT32/exFAT mounted although the "No USB drive" hint named NTFS. ext4 stays off. Build needs `switch-ntfs-3g` installed.
 host tests: not run · nro: built · switch: pending (mount an NTFS drive, browse, copy a file both ways)
