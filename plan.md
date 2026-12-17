@@ -958,7 +958,15 @@ Batch 2 — features (owner decisions 2026-12-17):
       YUV textures + shader instead of RGBA sws, frame drop when late; probe NVDEC under kaiHEN on Switch 2.
       UI: on-screen controls (pause, seek bar, +-10 s, tracks, info). File browser: Properties shows codec,
       resolution, bitrate, duration, audio; hide "Play with NX-MP" on Switch 2 (and when NX-MP is absent);
-      group the video file options.
+      group the video file options. (Done v0.14.693–694, Properties on Switch 2 only.)
+      Measured v0.14.695 (AVI, Switch 2): decode 4 ms/s, sws 12 ms/s, read 7 ms/s, audio wait ~1000 ms/s; per second
+      3 frames shown, 22 dropped as late. Cause: one thread; the AVI stores sound ~0.5 s ahead of the picture, the
+      thread blocks on the audio buffer, the picture arrives late and is dropped. Fix = upstream core (demux queue,
+      separate audio and video threads), not hardware decode.
+      Owner controls (2026-12-17), mobile-player style: a tap / A on the video shows an overlay (top: title, back;
+      bottom: seek bar with times, play/pause, audio track, subtitles, aspect, settings), hides by itself.
+      D-pad left/right: seek 5 s, repeats while held. Left stick: smooth scrub, speed by tilt. X / Y: audio track /
+      subtitles. D-pad up/down: volume. Right stick up/down: screen brightness. Resume from the last position.
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
 - [ ] FP21 From 1.0.9..1.1.2 (verify pass): [DONE v0.14.690] Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
       [SEEDED v0.14.691, 598 keys; run the tool, then add hu to languages.json and the test count] Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
