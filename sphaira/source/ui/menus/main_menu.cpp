@@ -18,6 +18,7 @@
 
 #include "account/account_link.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "auto_update.hpp"
 #include "log.hpp"
 #include "openpak_apply.hpp"
@@ -368,10 +369,16 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
     // the dots and a released swipe all slide. Eased here, not in Update: Update stops while a hint is on top.
     if (!m_dragging) {
         const float rest = SlideRest();
+        if (m_slide != rest) {
+            frame_pacing::MarkActive(); // the slide eases per frame
+        }
         m_slide += (rest - m_slide) * 0.25f;
         if (std::abs(rest - m_slide) < 0.5f) {
             m_slide = rest;
         }
+    }
+    if (m_peek_frame >= 0) {
+        frame_pacing::MarkActive(); // the Tools peek counts frames in Update
     }
     const float peek = m_peek_frame >= 0 && m_current_menu == m_centre_menu.get() && !m_dragging
         ? PEEK_DIST * std::sin(3.14159265f * m_peek_frame / PEEK_FRAMES) : 0.f;

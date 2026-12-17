@@ -1,6 +1,7 @@
 #include "ui/scrolling_text.hpp"
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include <cstdarg>
 
 namespace sphaira::ui {
@@ -48,6 +49,7 @@ void ScrollingText::Draw(NVGcontext* vg, bool focus, float x, float y, float w, 
     if (focus) {
         const auto scroll_amount = GetTextScrollSpeed();
         if (bounds[2] > w) {
+            frame_pacing::MarkActive(); // scrolls per frame
             value_str += "        ";
             nvgTextBounds(vg, 0, 0, value_str.c_str(), nullptr, bounds);
 

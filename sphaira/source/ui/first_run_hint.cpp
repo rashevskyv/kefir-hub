@@ -1,6 +1,7 @@
 #include "ui/first_run_hint.hpp"
 
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "option.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/updater_guide_timeline.hpp"
@@ -103,6 +104,7 @@ void UpdaterGuide::Update(Controller* controller, TouchInfo*) {
 }
 
 void UpdaterGuide::Draw(NVGcontext* vg, Theme* theme) {
+    frame_pacing::MarkActive(); // animated by frame count
     using namespace updater_guide;
     const auto phase = PhaseAt(m_frame);
     // the spotlight of HintBox: R first, the Updater tile last, nothing while the page slides
@@ -162,6 +164,7 @@ void HintBox::Update(Controller* controller, TouchInfo* touch) {
 }
 
 void HintBox::Draw(NVGcontext* vg, Theme* theme) {
+    frame_pacing::MarkActive(); // animated by frame count
     const auto& m_text = m_steps[m_step].text;
     const auto& m_frame = m_steps[m_step].frame;
     // A spotlight: the dim has a hole over the target, so the target stays bright, and the frame is a stroke only

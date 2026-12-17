@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.686 — idle frame pacing: 30 fps after 500 ms without activity (Fire 1.1.4)
+After 500 ms without input, events, a job, a transfer or an animating widget the loop draws every second frame and sleeps one frame (60 → 30 fps, always on, never stops drawing). Pure logic in `sphaira/include/frame_pacing.hpp`; widgets that animate per frame call `frame_pacing::MarkActive()` (progress box, scrolling title, toast, main page slide and peek, video, hint boxes).
+host tests: pass (test_frame_pacing) · nro: not built · switch: pending (menu looks the same while moving; a long title still scrolls smoothly; a toast fades at 60; Switch 2 same)
+
 ## v0.14.685 — firmware error 0x24410 (2016-0290) explained; 13 missing translations
 ams:su (ams_mitm) holds one firmware install per boot and never clears it. A second install after a failed or stopped one in the same boot got 0x00024410 and the generic "create an issue" text. The error box now says: an earlier attempt is still held, restart the console, install again. The 13 strings no language had (32-bit homebrew, text search, install hints) are translated in all 25 languages.
 host tests: i18n contract pass; old failures untouched (libhaze patch fixture, http fixture) · nro: not built · switch: pending (install fails → install again without restart → the new text).

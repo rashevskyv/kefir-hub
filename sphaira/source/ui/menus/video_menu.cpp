@@ -1,6 +1,7 @@
 #include "ui/menus/video_menu.hpp"
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 
@@ -394,6 +395,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
+    frame_pacing::MarkActive(); // video plays at its own rate: never below 60 fps
     gfx::drawRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, nvgRGB(0, 0, 0));
 
     Frame show{-1, {}};

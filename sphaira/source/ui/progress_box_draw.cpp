@@ -1,6 +1,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
 #include <cstring>
@@ -218,6 +219,7 @@ void DrawSpeedPlot(NVGcontext* vg, Theme* theme, const Vec4& plot, const std::ar
 } // namespace
 
 auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
+    frame_pacing::MarkActive();
     mutexLock(&m_mutex);
     // a badge or the screensaver shows no icon: no GPU texture for it, the data waits until the box is on screen
     // (the auto backup made and dropped one per game behind its badge; a crash hit there, 2026-12-14).

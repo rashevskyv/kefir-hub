@@ -4,6 +4,8 @@
 #include "battery_page.hpp"
 #include "auto_update.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
+#include "ui/install_queue.hpp"
 #include "defines.hpp"
 #include "evman.hpp"
 #include "haze_helper.hpp"
@@ -81,6 +83,7 @@ void App::Loop() {
     m_delta_time = 1.0;
 
     bool mtp_initialized = false;
+    frame_pacing::State pacing{start, false};
 
     while (!m_quit && ([] {
         g_loop_stage = 0;
@@ -126,6 +129,8 @@ void App::Loop() {
         // fire all events in in a 3ms timeslice
         TimeStamp ts_event;
         const u64 event_timeout = 3;
+        bool had_events = false;
+        bool fb_resized = false;
 
         // limit events to a max per frame in order to not block for too long.
         while (true) {
@@ -138,6 +143,7 @@ void App::Loop() {
             if (!event.has_value()) {
                 break;
             }
+            had_events = true;
 
             std::visit([this](auto&& arg){
                 using T = std::decay_t<decltype(arg)>;
@@ -217,6 +223,7 @@ void App::Loop() {
         if (fb.size.x != s_width || fb.size.y != s_height) {
             s_width = fb.size.x;
             s_height = fb.size.y;
+            fb_resized = true;
             m_scale = fb.scale;
             this->destroyFramebufferResources();
             this->createFramebufferResources();
@@ -235,8 +242,22 @@ void App::Loop() {
         auto_update::Poll();
         g_loop_stage = 2;
         this->Update();
-        g_loop_stage = 3;
-        this->Draw();
+        // idle: 30 fps after 500 ms without input or activity (always on). A skipped frame sleeps one frame.
+        // Active: input, events, a resize, a job, a transfer, or a Draw() that asked (frame_pacing::MarkActive).
+        bool active = frame_pacing::TakeRequest() || had_events || fb_resized
+            || m_controller.m_kdown || m_controller.m_kheld || m_controller.m_kup
+            || m_touch_info.touch_count || m_touch_info.is_touching || m_touch_info.is_clicked || m_touch_info.is_end
+            || App::GetProgressActive() || m_active_transfer_pbox || ui::InstallQueue::Get().IsBusy();
+        if (!active) {
+            SCOPED_MUTEX(&m_install_session_mutex);
+            active = (bool)m_active_install_session;
+        }
+        if (frame_pacing::ShouldDraw(pacing, armTicksToNs(armGetSystemTick()), active)) {
+            g_loop_stage = 3;
+            this->Draw();
+        } else {
+            svcSleepThread(16'000'000);
+        }
 
         // check how long this frame took.
         const u64 now = armTicksToNs(armGetSystemTick());

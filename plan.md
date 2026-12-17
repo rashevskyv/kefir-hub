@@ -937,7 +937,7 @@ Batch 1 — safe fixes (no owner decision):
 - [x] FP9 Build checkpoint.
 Batch 2 — features (owner decisions 2026-12-17):
 - [x] FP10 libhaze: object heap grows on demand (~28 000 objects limit), folder rename fix — new `haze_patch_once` steps.
-- [ ] FP11 Idle 30 fps after 500 ms without input (always on); free-function module + host test (f75dd5a1 D).
+- [x] FP11 Idle 30 fps after 500 ms without input (always on); free-function module + host test (f75dd5a1 D).
 - [ ] FP12 Keep awake while a job runs: every long job (extract, install, copy, dump, download) holds an
       `App::SetAutoSleepDisabled` reference; menus let the console sleep. No menu option (owner).
 - [ ] FP13 i18n zstd-compressed in romfs + build-time language index; start reads one language (15d53ead).

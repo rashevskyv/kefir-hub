@@ -2,6 +2,7 @@
 #include "ui/nvg_util.hpp"
 #include "defines.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include <algorithm>
 #include <optional>
 
@@ -86,6 +87,9 @@ auto NotifMananger::Draw(NVGcontext* vg, Theme* theme, Entries& entries) -> void
     // auto y = 130.f;
     auto y = 4.f;
     std::optional<Entries::iterator> delete_pos{std::nullopt};
+    if (!entries.empty()) {
+        frame_pacing::MarkActive(); // a toast counts down per frame
+    }
 
     for (auto itr = entries.begin(); itr != entries.end(); ++itr) {
         itr->Draw(vg, theme, y);
