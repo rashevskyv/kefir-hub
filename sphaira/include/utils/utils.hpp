@@ -47,6 +47,13 @@ bool ensureTegraExplorerPayload(fs::FsPath& out, const char* target_path = nullp
 // Find TegraExplorer.bin under /bootloader/payloads (any casing), ensuring RomFS version check.
 bool findTegraExplorerPayload(fs::FsPath& out);
 
+// Put Kefir's Lockpick_RCM.bin (from RomFS) into /bootloader/payloads, replacing a different file there.
+bool ensureLockpickPayload(fs::FsPath& out);
+
+// TegraExplorer + Lockpick into /bootloader/payloads: the first step of a Kefir update, so the payloads the
+// update and the key dump need are on the card before anything else changes. False if either failed.
+bool stageKefirPayloads();
+
 // Restore hekate_ipl.ini from backup
 // Returns true if restored, false if no backup existed
 bool restoreHekateIni();

@@ -385,6 +385,47 @@ bool findTegraExplorerPayload(fs::FsPath& out) {
     return ensureTegraExplorerPayload(out);
 }
 
+// Kefir's hekate hands the key dump to /bootloader/payloads/Lockpick_RCM.bin and TegraExplorer calls it
+// back, so the file must be the Kefir build (AUTORUN_TE), not a stock Lockpick. The build has no version
+// footer: the card copy is replaced whenever it differs from the one inside the Hub.
+bool ensureLockpickPayload(fs::FsPath& out) {
+    constexpr const char* TARGET = "/bootloader/payloads/Lockpick_RCM.bin";
+
+    std::vector<u8> romfs_data;
+    if (R_SUCCEEDED(romfsInit())) {
+        if (R_FAILED(fs::read_entire_file("romfs:/tegra/Lockpick_RCM.bin", romfs_data))) {
+            romfs_data.clear();
+        }
+        romfsExit();
+    }
+    if (romfs_data.empty()) {
+        log_write("ensureLockpickPayload: no Lockpick_RCM.bin in romfs\n");
+        return findLockpickPayload(out);
+    }
+
+    fs::FsNativeSd sd;
+    std::vector<u8> sd_data;
+    if (sd.FileExists(TARGET) && R_SUCCEEDED(sd.read_entire_file(TARGET, sd_data)) && sd_data == romfs_data) {
+        out = TARGET;
+        return true;
+    }
+    log_write("ensureLockpickPayload: writing Lockpick_RCM.bin (%zu bytes) to %s\n", romfs_data.size(), TARGET);
+    if (!safeWritePayloadFile(sd, TARGET, romfs_data)) {
+        return false;
+    }
+    out = TARGET;
+    return true;
+}
+
+bool stageKefirPayloads() {
+    fs::FsPath te;
+    fs::FsPath lp;
+    const bool te_ok = ensureTegraExplorerPayload(te);
+    const bool lp_ok = ensureLockpickPayload(lp);
+    log_write("stageKefirPayloads: TegraExplorer %s, Lockpick %s\n", te_ok ? "ok" : "FAILED", lp_ok ? "ok" : "FAILED");
+    return te_ok && lp_ok;
+}
+
 // Restore hekate_ipl.ini from backup
 bool restoreHekateIni() {
     FILE* f_bak = fopen(HEKATE_INI_BAK_PATH, "rb");

@@ -188,6 +188,10 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
 
     R_TRY(fs.CreateDirectoryRecursively(CACHE_DIR));
 
+    // TegraExplorer and Lockpick first: the update and the key dump after it need them on the card.
+    // A failure is logged and does not stop the update (the pack brings its own copies).
+    utils::stageKefirPayloads();
+
     if (fs.FileExists(AMS_ZIP)) {
         fs.DeleteFile(AMS_ZIP);
     }

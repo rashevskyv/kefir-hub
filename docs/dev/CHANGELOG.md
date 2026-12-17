@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.704 — Kefir update puts TegraExplorer and Lockpick on the card first
+The Hub now carries Kefir's Lockpick_RCM.bin (the AUTORUN_TE build, 2.0.6) next to TegraExplorer. Before a Kefir update downloads anything, both go to /bootloader/payloads; a Lockpick that differs from ours is replaced. A failure is logged and does not stop the update.
+host tests: not run · nro: not built · switch: pending (update Kefir with an empty /bootloader/payloads, then with a stock Lockpick_RCM.bin there)
+
 ## v0.14.703 — video player on Switch 1 (CPU decode, build wiring)
 The Switch 2 video player (FFmpeg, our engine, KaiVideo-style UI, resume position, progress strip in the file list) is now compiled for Switch 1 too and opens on A for every video file (SwitchWave and NXMP stay in the options). Still CPU decode and RGBA, so heavy files are slow; hardware decode and a GPU draw follow. NRO 11,975,529 -> 25,738,089 bytes (static FFmpeg).
 host tests: not run (build wiring only) · nro: built (Switch 1) · switch: pending (a 720p MP4 plays with sound)
