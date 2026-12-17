@@ -212,6 +212,10 @@ auto GetErrorDescription(Result rc) -> std::string {
             return "The name contains invalid characters. Do not use characters like *, ?, :, etc."_i18n;
         case Result_FsReadOnly:
             return "This directory or file is write-protected."_i18n;
+        // 2016-0290, ams:su CardUpdateAlreadySetup: ams_mitm keeps one update per boot and
+        // never clears it. An earlier install in this boot (failed or stopped) blocks the next one.
+        case MAKERESULT(Module_Ns, 290):
+            return "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again."_i18n;
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:
         case UsbError_UrbBadStatus:
@@ -328,6 +332,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case FsError_TooLongPath:
         case FsError_InvalidCharacter:
         case Result_FsReadOnly:
+        case MAKERESULT(Module_Ns, 290):
         case Result_GameMoveNotEnoughSpace:
         case FsError_UsableSpaceNotEnoughSdCard:
         case FsError_UsableSpaceNotEnoughMmcUser:

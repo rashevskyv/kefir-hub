@@ -36,7 +36,7 @@
   "Remove the account link from: %s? The console restarts at once.": "Remove the account link from: %s? The console restarts at once.",
   "The account %s stays linked on openpak.org: another profile of this console uses it.": "The account %s stays linked on openpak.org: another profile of this console uses it.",
   "Kefir Hub also removes the Switch link of the account %s on openpak.org.": "Kefir Hub also removes the Switch link of the account %s on openpak.org.",
-  "The profile is unlinked on this console, but openpak.org still shows the link. Open openpak.org/account \u2192 Linked platforms \u2192 Revoke link.": "The profile is unlinked on this console, but openpak.org still shows the link. Open openpak.org/account → Linked platforms → Revoke link.",
+  "The profile is unlinked on this console, but openpak.org still shows the link. Open openpak.org/account → Linked platforms → Revoke link.": "The profile is unlinked on this console, but openpak.org still shows the link. Open openpak.org/account → Linked platforms → Revoke link.",
   "Link to %s": "Link to %s",
   "Link profile %s": "Link profile %s",
   "Unlink from OpenPak": "Unlink from OpenPak",
@@ -4789,5 +4789,6 @@
   "Next match": "Next match",
   "Previous match": "Previous match",
   "Find words in the lines of this file.": "Find words in the lines of this file.",
-  "The keyboard can't edit this line": "The keyboard can't edit this line"
+  "The keyboard can't edit this line": "The keyboard can't edit this line",
+  "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.": "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again."
 }

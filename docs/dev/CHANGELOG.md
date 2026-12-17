@@ -2,9 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
-## v0.14.684 — firmware error 0x24410 (2016-0290) explained
-ams:su (ams_mitm) holds one firmware install per boot and never clears it. A second install after a failed or stopped one in the same boot got 0x00024410 and the generic "create an issue" text. The error box now says: an earlier attempt is still held, restart the console, install again (25 languages).
-host tests: pass except old failures (13 untranslated keys, libhaze patch fixture, http fixture) · nro: built · switch: pending (install fails → install again without restart → the new text).
+## v0.14.685 — firmware error 0x24410 (2016-0290) explained; 13 missing translations
+ams:su (ams_mitm) holds one firmware install per boot and never clears it. A second install after a failed or stopped one in the same boot got 0x00024410 and the generic "create an issue" text. The error box now says: an earlier attempt is still held, restart the console, install again. The 13 strings no language had (32-bit homebrew, text search, install hints) are translated in all 25 languages.
+host tests: i18n contract pass; old failures untouched (libhaze patch fixture, http fixture) · nro: not built · switch: pending (install fails → install again without restart → the new text).
 
 ## v0.14.684 — build checkpoint FP9 (v0.14.678–683)
 Switch 1 (ReleaseWithInstall) and Switch 2 build with no error; nanovg step 2 and libhaze steps 27–29 apply. No code change.
