@@ -73,6 +73,8 @@ auto GetCodeMessage(Result rc) -> const char* {
         case Result_FsFailedStdioOpendir: return "SphairaError_FsFailedStdioOpendir";
         case Result_NroBadMagic: return "SphairaError_NroBadMagic";
         case Result_NroBadSize: return "SphairaError_NroBadSize";
+        case Result_Nro32NeedsForwarder: return "SphairaError_Nro32NeedsForwarder";
+        case Result_Nro32OverrideExists: return "SphairaError_Nro32OverrideExists";
         case Result_AppFailedMusicDownload: return "SphairaError_AppFailedMusicDownload";
         case Result_CurlFailedEasyInit: return "SphairaError_CurlFailedEasyInit";
         case Result_DumpFailedNetworkUpload: return "SphairaError_DumpFailedNetworkUpload";
@@ -192,6 +194,10 @@ auto GetCodeMessage(Result rc) -> const char* {
 
 auto GetErrorDescription(Result rc) -> std::string {
     switch (rc) {
+        case Result_Nro32NeedsForwarder:
+            return "Hold R while starting a game, or open Kefir Hub from its HOME Menu icon. The icon must start /hbmenu.nro."_i18n;
+        case Result_Nro32OverrideExists:
+            return "This title has an ExeFS mod. Hold R while starting a different game, or open Kefir Hub from its HOME Menu icon."_i18n;
         case FsError_TargetLocked:
             return "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again."_i18n;
         case FsError_PathNotFound:
@@ -313,6 +319,8 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_NtpRecvFailed:
         case Result_NtpBadReply:
         case Result_NtpSetTimeFailed:
+        case Result_Nro32NeedsForwarder:
+        case Result_Nro32OverrideExists:
         case FsError_TargetLocked:
         case FsError_PathNotFound:
         case FsError_PathAlreadyExists:

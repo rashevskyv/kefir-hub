@@ -182,7 +182,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         if (has_star) {
             title_text = std::string("\u2605 ") + title_text;
         }
-        const std::string version = IsKefirUpdaterStub(e) ? std::string{"Run to update Kefir"_i18n} : std::string{e.GetDisplayVersion()};
+        std::string version = IsKefirUpdaterStub(e) ? std::string{"Run to update Kefir"_i18n} : std::string{e.GetDisplayVersion()};
+        if (e.is_32bit) version = "32-bit"_i18n + "  " + version;
         DrawHbMenuHeader(vg, theme, e.image, title_text.c_str(), e.GetAuthor(), version.c_str(), e.GetName());
     }
 
@@ -245,6 +246,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         const auto layout = m_layout.Get();
         const auto selected = pos == m_index;
+        if (e.is_32bit) card_version = "32-bit"_i18n + "  " + card_version;
         // the file name takes the author's line: builds of one app share the title and the author, only the file differs
         auto subtitle = layout != grid::LayoutType_HbMenu ? GetNroFilename(e) : std::string{e.GetAuthor()};
         if (e.is_dir) {

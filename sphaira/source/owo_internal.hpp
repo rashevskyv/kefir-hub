@@ -123,6 +123,10 @@ auto write_padding(BufHelper& buf, u64 off, u64 block) -> u64;
 auto romfs_build(const FileEntries& entries, u64 *out_size) -> std::vector<u8>;
 void build_romfs_into_file(const FileEntries& entries, BufHelper& buf);
 
+auto build_pfs0(const FileEntries& entries) -> std::vector<u8>;
+#ifndef __SWITCH2__
+auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch) -> Result;
+#endif
 auto patch_npdm(std::vector<u8>& npdm, const NpdmPatch& patch) -> bool;
 void patch_nacp(NacpStruct& nacp, const NcapPatch& patch);
 void add_file_entry(FileEntries& entries, const char* name, const void* data, u64 size);

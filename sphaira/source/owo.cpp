@@ -16,6 +16,10 @@
 #include "yati/nx/crypto.hpp"
 
 #include "owo_internal.hpp"
+#ifndef __SWITCH2__
+#include "launch32_plan.hpp"
+#include "nro.hpp"
+#endif
 #include "defines.hpp"
 #include "app.hpp"
 #include "nacp_util.hpp"
@@ -36,6 +40,26 @@ constexpr const u8 HBL_NPDM_DATA[]{
 };
 
 } // namespace
+
+#ifndef __SWITCH2__
+auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch) -> Result {
+    static constexpr u8 main_data[]{
+        #embed <hbl32/main>
+    };
+    static constexpr u8 npdm_data[]{
+        #embed <hbl32/main.npdm>
+    };
+    add_file_entry(entries, "main", main_data);
+    add_file_entry(entries, "main.npdm", npdm_data);
+    std::memset(patch.title_name, 0, sizeof(patch.title_name));
+    std::memcpy(patch.title_name, "hbl32", sizeof("hbl32"));
+    if (patch.address_space != ForwarderAddressSpace::Bit32NoAlias) {
+        patch.address_space = ForwarderAddressSpace::Bit32;
+    }
+    R_UNLESS(patch_npdm(entries[1].data, patch), Result_OwoBadArgs);
+    R_SUCCEED();
+}
+#endif
 
 auto owo_default_title_id(const std::string& nro_path, const std::string& args) -> u64 {
     u64 hash_data[SHA256_HASH_SIZE / sizeof(u64)];
@@ -90,12 +114,34 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
             pbox->NewTransfer("Creating Program"_i18n).UpdateTransfer(0, 8);
         }
         FileEntries exefs;
-        add_file_entry(exefs, "main", HBL_MAIN_DATA);
-        add_file_entry(exefs, "main.npdm", HBL_NPDM_DATA);
+        NpdmPatch patch{};
+        patch.tid = tid;
+        patch.address_space = options.address_space;
+        patch.svc_debug_mode = options.svc_debug_mode;
+        patch.core_mode = options.core_mode;
+        std::string_view next_path = config.nro_path;
+#ifndef __SWITCH2__
+        // Check here too: silent installs bypass the editor. Keep argv and the title hash quoted.
+        const auto path = launch32::Unquote(next_path);
+        bool arm32{};
+        if (tid != forwarder_auto::KEFIR_HUB_FORWARDER_TID) {
+            R_TRY(nro_is_32bit(nro_normalise_path(std::string{path}), arm32));
+        }
+        if (arm32) {
+            R_UNLESS(path.size() < FS_MAX_PATH && config.args.size() < 2048, Result_OwoBadArgs);
+            next_path = path;
+            R_TRY(build_hbl32_exefs(exefs, patch));
+        } else
+#endif
+        {
+            add_file_entry(exefs, "main", HBL_MAIN_DATA);
+            add_file_entry(exefs, "main.npdm", HBL_NPDM_DATA);
+            R_UNLESS(patch_npdm(exefs[1].data, patch), Result_OwoBadArgs);
+        }
 
         FileEntries romfs;
         add_file_entry(romfs, "/nextArgv", config.args.data(), config.args.length());
-        add_file_entry(romfs, "/nextNroPath", config.nro_path.data(), config.nro_path.length());
+        add_file_entry(romfs, "/nextNroPath", next_path.data(), next_path.size());
 
         FileEntries logo;
         if (!config.logo.empty()) {
@@ -104,13 +150,6 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         if (!config.gif.empty()) {
             add_file_entry(logo, "StartupMovie.gif", config.gif);
         }
-
-        NpdmPatch npdm_patch;
-        npdm_patch.tid = tid;
-        npdm_patch.address_space = options.address_space;
-        npdm_patch.svc_debug_mode = options.svc_debug_mode;
-        npdm_patch.core_mode = options.core_mode;
-        R_UNLESS(patch_npdm(exefs[1].data, npdm_patch), Result_OwoBadArgs);
 
         nca_entries.emplace_back(
             create_program_nca(tid, keys, exefs, romfs, logo)

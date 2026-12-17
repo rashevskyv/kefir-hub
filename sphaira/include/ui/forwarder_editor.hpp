@@ -41,6 +41,7 @@ struct Config {
     bool show_version{};
     bool show_platform_title{};
     bool show_forwarder_options{true};
+    bool is_32bit{};
     std::vector<Link> links{}; // shown after the other rows, before the submit row
     CreateCallback on_create;
 };

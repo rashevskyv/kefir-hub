@@ -1,4 +1,5 @@
 #include "nro.hpp"
+#include "launch32_plan.hpp"
 #include "defines.hpp"
 #include "evman.hpp"
 #include "app.hpp"
@@ -21,6 +22,15 @@ struct NroData {
     NroHeader header;
 };
 
+auto read_header(fs::File& f, NroData& data, bool& is_32bit) -> Result {
+    u64 read{};
+    R_TRY(f.Read(0, &data, sizeof(data), FsReadOption_None, &read));
+    R_UNLESS(read == sizeof(data), Result_NroBadSize);
+    R_UNLESS(data.header.magic == NROHEADER_MAGIC, Result_NroBadMagic);
+    is_32bit = launch32::IsArm32(data.start.unused);
+    R_SUCCEED();
+}
+
 auto nro_parse_internal(fs::Fs* fs, const fs::FsPath& path, NroEntry& entry) -> Result {
     entry.path = path;
 
@@ -37,13 +47,11 @@ auto nro_parse_internal(fs::Fs* fs, const fs::FsPath& path, NroEntry& entry) -> 
     fs::File f;
     R_TRY(fs->OpenFile(entry.path, FsOpenMode_Read, &f));
 
-    // todo: buffer reads to 16k to avoid 2 fs read calls per entry.
-    NroData data;
-    u64 bytes_read;
-    R_TRY(f.Read(0, &data, sizeof(data), FsReadOption_None, &bytes_read));
-    R_UNLESS(data.header.magic == NROHEADER_MAGIC, Result_NroBadMagic);
+    NroData data{};
+    R_TRY(read_header(f, data, entry.is_32bit));
 
-    NroAssetHeader asset;
+    u64 bytes_read{};
+    NroAssetHeader asset{};
     R_TRY(f.Read(data.header.size, &asset, sizeof(asset), FsReadOption_None, &bytes_read));
     // R_UNLESS(asset.magic == NROASSETHEADER_MAGIC, Result_NroBadMagic);
 
@@ -52,7 +60,7 @@ auto nro_parse_internal(fs::Fs* fs, const fs::FsPath& path, NroEntry& entry) -> 
 
     // some .nro (vgedit) have bad nacp, fake the nacp
     auto& nacp = entry.nacp;
-    if (asset.magic != NROASSETHEADER_MAGIC || asset.nacp.offset == 0 || asset.nacp.size != sizeof(NacpStruct)) {
+    if (bytes_read != sizeof(asset) || asset.magic != NROASSETHEADER_MAGIC || asset.nacp.offset == 0 || asset.nacp.size != sizeof(NacpStruct)) {
         std::memset(&asset, 0, sizeof(asset));
         std::memset(&nacp, 0, sizeof(nacp));
 
@@ -70,8 +78,13 @@ auto nro_parse_internal(fs::Fs* fs, const fs::FsPath& path, NroEntry& entry) -> 
         entry.is_nacp_valid = false;
     } else {
         entry.size += sizeof(asset) + asset.icon.size + asset.nacp.size + asset.romfs.size;
-        R_TRY(f.Read(data.header.size + asset.nacp.offset, &nacp.lang, sizeof(nacp.lang), FsReadOption_None, &bytes_read));
-        R_TRY(f.Read(data.header.size + asset.nacp.offset + offsetof(NacpStruct, display_version), nacp.display_version, sizeof(nacp.display_version), FsReadOption_None, &bytes_read));
+        // Read through display_version once. Keep only the first language and version.
+        constexpr auto version = offsetof(NacpStruct, display_version);
+        std::vector<u8> buf(version + sizeof(nacp.display_version));
+        R_TRY(f.Read(data.header.size + asset.nacp.offset, buf.data(), buf.size(), FsReadOption_None, &bytes_read));
+        R_UNLESS(bytes_read == buf.size(), Result_NroBadSize);
+        std::memcpy(&nacp.lang, buf.data(), sizeof(nacp.lang));
+        std::memcpy(nacp.display_version, buf.data() + version, sizeof(nacp.display_version));
 
         // lazy load the icons
         entry.icon_size = asset.icon.size;
@@ -233,6 +246,14 @@ auto nro_verify(std::span<const u8> data) -> Result {
     R_UNLESS(nro.header.magic == NROHEADER_MAGIC, Result_NroBadMagic);
 
     R_SUCCEED();
+}
+
+auto nro_is_32bit(const fs::FsPath& path, bool& is_32bit) -> Result {
+    fs::FsNativeSd sd;
+    fs::File file;
+    R_TRY(sd.OpenFile(path, FsOpenMode_Read, &file));
+    NroData data{};
+    return read_header(file, data, is_32bit);
 }
 
 auto nro_parse(const fs::FsPath& path, NroEntry& entry) -> Result {

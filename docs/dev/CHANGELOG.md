@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.683 — 32-bit homebrew through hbl32, part 1 (Fire 1.1.4)
+hbl32 0.5.2 (byte-identical to Fire) is embedded. A 32-bit NRO starts over a game opened with R (back to HOME) or from the Hub's HOME icon (back to /hbmenu.nro) through a one-start `atmosphere/contents/<id>/exefs.nsp` + `/switch/hbl32/next/<id>.cfg`, refused when the title has an ExeFS mod; an interrupted start is cleaned at the next Hub start. Forwarders of 32-bit NROs; the homebrew scan reads the 32-bit flag (3 reads per NRO, not 4) and shows "32-bit". Album and Switch 2: refused with a message. Ported by Codex, reviewed.
+host tests: pass (test_launch32) · nro: not built · switch: pending (64-bit NRO still starts; R + game → 32-bit NRO → HOME; Hub icon → 32-bit NRO → Hub; 32-bit forwarder, path with spaces; refusal in Album, on Switch 2, with an ExeFS mod; temp files gone afterwards).
+
 ## v0.14.682 — libhaze: object heap grows on demand, folder rename keeps children (Fire 1.1.4)
 Patch steps 28 and 29 in `patch_libhaze_recover.cmake`: blocks of the MTP object heap are allocated as needed (the 2 fixed blocks closed the session at about 28 000 objects); a renamed folder renames its children with the same handles, a deleted folder unregisters them, a case-only rename no longer registers a freed object.
 host tests: pass (patch script on the patched libhaze copy, `tests/run.sh --quick`) · nro: not built · switch: pending (browse a large SD card over MTP; rename and delete a folder with files, case-only rename)

@@ -56,8 +56,10 @@ public:
     , m_show_version{config.show_version}
     , m_show_platform_title{config.show_platform_title}
     , m_show_forwarder_options{config.show_forwarder_options}
+    , m_is_32bit{config.is_32bit}
     , m_links{std::move(config.links)}
     , m_on_create{std::move(config.on_create)} {
+        if (m_is_32bit) m_values.options.address_space = ForwarderAddressSpace::Bit32;
         SetActions(
             std::make_pair(Button::A, Action{"Select"_i18n, [this](){ Activate(); }}),
             std::make_pair(Button::B, Action{"Back"_i18n, [this](){ SetPop(); }})
@@ -308,7 +310,9 @@ private:
                     case ForwarderAddressSpace::Bit36: m_values.options.address_space = ForwarderAddressSpace::Bit32; break;
                     case ForwarderAddressSpace::Bit32: m_values.options.address_space = ForwarderAddressSpace::Bit32NoAlias; break;
                     // 42-bit is offered as the last step: a choice on purpose, not the default
-                    case ForwarderAddressSpace::Bit32NoAlias: m_values.options.address_space = ForwarderAddressSpace::Bit42; break;
+                    case ForwarderAddressSpace::Bit32NoAlias:
+                        m_values.options.address_space = m_is_32bit ? ForwarderAddressSpace::Bit32 : ForwarderAddressSpace::Bit42;
+                        break;
                 }
                 break;
             case Row::CpuCores:
@@ -508,7 +512,7 @@ private:
         if (const auto* link = LinkOf(row)) {
             return link->hint;
         }
-        if (row == Row::AddressSpace) {
+        if (row == Row::AddressSpace && !m_is_32bit) {
             return "How much virtual memory the app gets. Leave Automatic (39-bit). 42-bit is the widest, but such a forwarder may not start (it did not on 23.0.1); try it only on purpose. 36-bit: only if an old app does not start. 32-bit and 32-bit (no alias): only when the app itself asks for it (Wine-NX, Box64)."_i18n;
         }
         return {};
@@ -527,7 +531,7 @@ private:
             case Row::AddressSpace:
                 switch (m_values.options.address_space) {
                     case ForwarderAddressSpace::Bit36: return "36-bit"_i18n;
-                    case ForwarderAddressSpace::Bit32: return "32-bit"_i18n;
+                    case ForwarderAddressSpace::Bit32: return m_is_32bit ? "32-bit (Default)"_i18n : "32-bit"_i18n;
                     case ForwarderAddressSpace::Bit32NoAlias: return "32-bit (no alias)"_i18n;
                     case ForwarderAddressSpace::Bit42: return "42-bit"_i18n;
                     case ForwarderAddressSpace::Bit39: break;
@@ -565,6 +569,7 @@ private:
     const bool m_show_version;
     const bool m_show_platform_title;
     const bool m_show_forwarder_options;
+    const bool m_is_32bit;
     const std::vector<Link> m_links;
     const CreateCallback m_on_create;
     std::vector<Row> m_rows;

@@ -10,6 +10,8 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "nro.hpp"
+#include "launch32.hpp"
+#include "ui/option_box.hpp"
 #include "nxlink.h"
 #include "web.hpp"
 #include "ui/nvg_util.hpp"
@@ -140,23 +142,35 @@ void App::Loop() {
             std::visit([this](auto&& arg){
                 using T = std::decay_t<decltype(arg)>;
                 if constexpr(std::is_same_v<T, evman::LaunchNroEventData>) {
-                    log_write("[LaunchNroEventData] got event\n");
-                    u64 timestamp = 0;
-                    timeGetCurrentTime(TimeType_LocalSystemClock, &timestamp);
+                    if (m_quit) return;
+                    // nxlink queues launches from its worker. Only this thread can prepare one.
                     const auto nro_path = nro_normalise_path(arg.path);
-
-                    // update timestamp
-                    ini_putl(nro_path.c_str(), "timestamp", timestamp, App::PLAYLOG_PATH);
-                    log_write("updating timestamp for: %s %lu\n", nro_path.c_str(), timestamp);
-
-                    // envSetNextLoad belongs on this thread. nxlink used to call
-                    // nro_launch from its worker, which set the next NRO while
-                    // Draw/teardown were still running.
-                    if (R_FAILED(envSetNextLoad(arg.path.c_str(), arg.argv.c_str()))) {
-                        log_write("[LaunchNroEventData] envSetNextLoad failed for %s\n", arg.path.c_str());
-                        App::Notify("Failed to launch"_i18n);
+                    bool arm32{};
+                    auto rc = nro_is_32bit(nro_path, arm32);
+                    if (R_SUCCEEDED(rc)) {
+                        if (arm32) {
+#ifndef __SWITCH2__
+                            if (App::IsApplet()) {
+                                App::ShowTitleModeHelp("32-bit homebrew"_i18n);
+                                return;
+                            }
+                            rc = launch32::Prepare(arg.path, arg.argv);
+#else
+                            App::Push<ui::OptionBox>("Switch 2 cannot run 32-bit homebrew."_i18n, "OK"_i18n, [](auto){});
+                            return;
+#endif
+                        } else {
+                            rc = envSetNextLoad(arg.path.c_str(), arg.argv.c_str());
+                        }
+                    }
+                    if (R_FAILED(rc)) {
+                        log_write("[LaunchNroEventData] failed for %s: 0x%X\n", arg.path.c_str(), rc);
+                        App::PushErrorBox(rc, "Failed to launch"_i18n);
                         return;
                     }
+                    u64 timestamp{};
+                    timeGetCurrentTime(TimeType_LocalSystemClock, &timestamp);
+                    ini_putl(nro_path.c_str(), "timestamp", timestamp, App::PLAYLOG_PATH);
                     log_write("set launch with path: %s argv: %s\n", arg.path.c_str(), arg.argv.c_str());
 
                     // force disable pop-back to main menu.

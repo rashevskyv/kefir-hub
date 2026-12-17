@@ -32,6 +32,9 @@ void ShowRomForwarderEditor(const FileAssocEntry& assoc, const RomDatabaseIndexs
     editor.values.version = nacp.display_version;
     editor.values.icon = GetRomIcon(file_name, db_indexs, nro);
     editor.values.options = App::GetForwarderOptions();
+#ifndef __SWITCH2__
+    editor.is_32bit = nro.is_32bit;
+#endif
     // search steamgriddb for the rom, not for "core | rom".
     editor.steam_query = file_name;
     editor.icon_source = db_indexs.empty() ? assoc.name : "Boxart"_i18n;

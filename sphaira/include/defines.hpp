@@ -306,6 +306,8 @@ enum class SphairaResult : Result {
     UsbRemoteError,
     // zstd ran out of memory (or the frame window is too large) while decompressing an ncz.
     YatiNczZstdOutOfMemory,
+    Nro32NeedsForwarder,
+    Nro32OverrideExists,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -463,6 +465,8 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(UsbBadPacketCrc),
     MAKE_SPHAIRA_RESULT_ENUM(UsbRemoteError),
     MAKE_SPHAIRA_RESULT_ENUM(YatiNczZstdOutOfMemory),
+    MAKE_SPHAIRA_RESULT_ENUM(Nro32NeedsForwarder),
+    MAKE_SPHAIRA_RESULT_ENUM(Nro32OverrideExists),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

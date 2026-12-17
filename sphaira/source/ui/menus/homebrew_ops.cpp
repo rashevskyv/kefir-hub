@@ -99,6 +99,9 @@ Result Menu::InstallHomebrew(const fs::FsPath& path, const std::vector<u8>& icon
     editor.values.version = std::string(config.nacp.display_version, strnlen(config.nacp.display_version, sizeof(config.nacp.display_version)));
     editor.values.icon = icon;
     editor.values.options = App::GetForwarderOptions();
+#ifndef __SWITCH2__
+    R_TRY(nro_is_32bit(path, editor.is_32bit));
+#endif
     editor.steam_query = editor.values.title;
     editor.show_author = true;
     editor.show_version = true;

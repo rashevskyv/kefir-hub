@@ -33,6 +33,7 @@ struct NroEntry {
     int image{}; // nvg image
     int x,y,w,h{}; // image
     bool is_nacp_valid{};
+    bool is_32bit{};
     bool selected{};
     bool is_dir{}; // a row of the Homebrew menu that is a (virtual) folder: size is how many apps it holds
     u32 folder_id{};
@@ -52,6 +53,7 @@ struct NroEntry {
 };
 
 auto nro_verify(std::span<const u8> data) -> Result;
+auto nro_is_32bit(const fs::FsPath& path, bool& is_32bit) -> Result;
 auto nro_parse(const fs::FsPath& path, NroEntry& entry) -> Result;
 
 /**

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstddef>
 #include "app.hpp"
+#include "launch32.hpp"
 #include "battery_charge.hpp"
 #include "log.hpp"
 #include "net.hpp"
@@ -13,6 +14,9 @@ int main(int argc, char** argv) {
     // hbloader always passes our path; an emulator (Eden) starts the .nro with no argv.
     static char default_path[] = "sdmc:/switch/kefir-hub.nro";
     auto app = std::make_unique<sphaira::App>(argc && argv ? argv[0] : default_path);
+#ifndef __SWITCH2__
+    sphaira::launch32::Cleanup();
+#endif
     app->Loop();
     return 0;
 }
@@ -277,6 +281,9 @@ void userAppExit(void) {
 
     sphaira::App::SetBoostMode(false);
     svcSleepThread(50'000'000);
+#ifndef __SWITCH2__
+    sphaira::launch32::Finish(); // returns only for a normal exit or a failed restart
+#endif
     appletUnlockExit();
 }
 
