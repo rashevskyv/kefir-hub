@@ -130,8 +130,10 @@ set(YYJSON_DISABLE_NON_STANDARD ON)
 set(YYJSON_DISABLE_UTF8_VALIDATION ON)
 set(YYJSON_DISABLE_UNALIGNED_MEMORY_ACCESS OFF)
 
-# enable this if you want ntfs and ext4 support, at the cost of a huge final binary size.
+# NTFS only (needs the devkitPro package switch-ntfs-3g). USBHSFS_GPL would add ext4 too,
+# at the cost of a bigger binary. FAT32/exFAT are always on.
 set(USBHSFS_GPL OFF)
+set(USBHSFS_NTFS ON)
 set(USBHSFS_SXOS_DISABLE ON)
 
 set(ENABLE_DOCUMENTATION OFF CACHE BOOL "Build documentation" FORCE)

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.696 — NTFS USB drives work
+libusbhsfs is now built with NTFS (`USBHSFS_NTFS`, devkitPro package `switch-ntfs-3g`); before, only FAT32/exFAT mounted although the "No USB drive" hint named NTFS. ext4 stays off. Build needs `switch-ntfs-3g` installed.
+host tests: not run · nro: built · switch: pending (mount an NTFS drive, browse, copy a file both ways)
+
 ## v0.14.695 — video player logs the time of each decode stage (Switch 2)
 Once per second `[video] read / decode / scale / audio / wait ms, frames, dropped, late` in log.txt, plus the codec, size, pixel format and decoder threads at open. Temporary: finds why AVI/MOV stutter before the FP18 player work.
 host tests: not run (Switch 2 only code) · nro: not built · switch: pending (play the AVI with the log on)
