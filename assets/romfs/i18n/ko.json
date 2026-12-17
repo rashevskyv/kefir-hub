@@ -4875,5 +4875,9 @@
   "Previous match": "이전 일치 항목",
   "Find words in the lines of this file.": "이 파일의 줄에서 단어를 찾습니다.",
   "The keyboard can't edit this line": "키보드로 이 줄을 편집할 수 없습니다",
-  "Phone connected": "휴대폰이 연결됨"
+  "Phone connected": "휴대폰이 연결됨",
+  "Container": "컨테이너",
+  "Bitrate": "비트레이트",
+  "Audio": "오디오",
+  "Subtitles": "자막"
 }

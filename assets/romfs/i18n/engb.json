@@ -4870,5 +4870,9 @@
   "Previous match": "Previous match",
   "Find words in the lines of this file.": "Find words in the lines of this file.",
   "The keyboard can't edit this line": "The keyboard can't edit this line",
-  "Phone connected": "Phone connected"
+  "Phone connected": "Phone connected",
+  "Container": "Container",
+  "Bitrate": "Bitrate",
+  "Audio": "Audio",
+  "Subtitles": "Subtitles"
 }

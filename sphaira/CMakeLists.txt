@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.693)
+set(sphaira_VERSION 0.14.694)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -61,6 +61,7 @@ add_executable(sphaira
     source/ui/menus/filebrowser/filebrowser_options_advanced.cpp
     source/ui/menus/filebrowser/filebrowser_properties.cpp
     source/ftpsrv_time.cpp
+    source/media_info.cpp
     source/ui/menus/filebrowser/filebrowser_share.cpp
     source/ui/menus/filebrowser/filebrowser_title_folder.cpp
     source/ui/menus/filebrowser/filebrowser_sources.cpp
@@ -674,6 +675,7 @@ if (NINTENDO_SWITCH2)
     target_include_directories(kaiaudio PRIVATE ${ffmpeg_dir}/include)
     # after the Switch 2 headers: the Switch 1 portlibs have their own EGL and friends.
     set_source_files_properties(source/ui/menus/video_menu.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${ffmpeg_dir}/include")
+    set_source_files_properties(source/media_info.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${ffmpeg_dir}/include")
     target_link_libraries(sphaira PRIVATE kaiaudio
         ${ffmpeg_dir}/lib/libavformat.a ${ffmpeg_dir}/lib/libavcodec.a ${ffmpeg_dir}/lib/libswscale.a ${ffmpeg_dir}/lib/libswresample.a
         ${ffmpeg_dir}/lib/libavutil.a ${ffmpeg_dir}/lib/libdav1d.a bz2 z)

@@ -4870,5 +4870,9 @@
   "Previous match": "Poprzednie dopasowanie",
   "Find words in the lines of this file.": "Znajdź słowa w wierszach tego pliku.",
   "The keyboard can't edit this line": "Klawiatura nie może edytować tego wiersza",
-  "Phone connected": "Telefon podłączony"
+  "Phone connected": "Telefon podłączony",
+  "Container": "Kontener",
+  "Bitrate": "Przepływność",
+  "Audio": "Audio",
+  "Subtitles": "Napisy"
 }

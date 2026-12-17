@@ -4870,5 +4870,9 @@
   "Previous match": "Iepriekšējā atbilstība",
   "Find words in the lines of this file.": "Meklēt vārdus šī faila rindās.",
   "The keyboard can't edit this line": "Tastatūra nevar rediģēt šo rindu",
-  "Phone connected": "Tālrunis pievienots"
+  "Phone connected": "Tālrunis pievienots",
+  "Container": "Konteiners",
+  "Bitrate": "Bitu ātrums",
+  "Audio": "Audio",
+  "Subtitles": "Subtitri"
 }

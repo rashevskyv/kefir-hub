@@ -4876,5 +4876,9 @@
   "Previous match": "Vorheriger Treffer",
   "Find words in the lines of this file.": "Wörter in den Zeilen dieser Datei suchen.",
   "The keyboard can't edit this line": "Die Tastatur kann diese Zeile nicht bearbeiten",
-  "Phone connected": "Telefon verbunden"
+  "Phone connected": "Telefon verbunden",
+  "Container": "Container",
+  "Bitrate": "Bitrate",
+  "Audio": "Audio",
+  "Subtitles": "Untertitel"
 }

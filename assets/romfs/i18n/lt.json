@@ -4870,5 +4870,9 @@
   "Previous match": "Ankstesnis atitikmuo",
   "Find words in the lines of this file.": "Ieškoti žodžių šio failo eilutėse.",
   "The keyboard can't edit this line": "Klaviatūra negali redaguoti šios eilutės",
-  "Phone connected": "Telefonas prijungtas"
+  "Phone connected": "Telefonas prijungtas",
+  "Container": "Konteineris",
+  "Bitrate": "Bitų sparta",
+  "Audio": "Garsas",
+  "Subtitles": "Subtitrai"
 }

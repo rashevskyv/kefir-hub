@@ -597,5 +597,9 @@
   "Browse": "Böngészés",
   "Not enough memory to decompress this NCZ. It may use a compression window that is too large.": "Nincs elég memória az NCZ kicsomagolásához. Lehet, hogy túl nagy tömörítési ablakot használ.",
   "The console can't use the microSD card for games right now. Restart the console, or set Install location to System memory.": "A konzol most nem tudja játékokhoz használni a microSD-kártyát. Indítsd újra a konzolt, vagy válaszd a Rendszermemória lehetőséget a „Telepítés helye” beállításnál.",
-  "The keyboard can't edit this line": "Ez a sor nem szerkeszthető a billentyűzettel"
+  "The keyboard can't edit this line": "Ez a sor nem szerkeszthető a billentyűzettel",
+  "Container": "Konténer",
+  "Bitrate": "Bitráta",
+  "Audio": "Hang",
+  "Subtitles": "Feliratok"
 }

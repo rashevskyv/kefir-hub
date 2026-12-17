@@ -4875,5 +4875,9 @@
   "Previous match": "Föregående träff",
   "Find words in the lines of this file.": "Sök ord på raderna i den här filen.",
   "The keyboard can't edit this line": "Tangentbordet kan inte redigera den här raden",
-  "Phone connected": "Telefon ansluten"
+  "Phone connected": "Telefon ansluten",
+  "Container": "Behållare",
+  "Bitrate": "Bithastighet",
+  "Audio": "Ljud",
+  "Subtitles": "Undertexter"
 }

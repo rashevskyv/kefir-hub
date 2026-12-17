@@ -4870,5 +4870,9 @@
   "Previous match": "Önceki eşleşme",
   "Find words in the lines of this file.": "Bu dosyanın satırlarında kelime ara.",
   "The keyboard can't edit this line": "Klavye bu satırı düzenleyemiyor",
-  "Phone connected": "Telefon bağlandı"
+  "Phone connected": "Telefon bağlandı",
+  "Container": "Kapsayıcı",
+  "Bitrate": "Bit hızı",
+  "Audio": "Ses",
+  "Subtitles": "Altyazılar"
 }

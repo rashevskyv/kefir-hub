@@ -4901,5 +4901,9 @@
   "Previous match": "Correspondência anterior",
   "Find words in the lines of this file.": "Procurar palavras nas linhas deste arquivo.",
   "The keyboard can't edit this line": "O teclado não pode editar esta linha",
-  "Phone connected": "Celular conectado"
+  "Phone connected": "Celular conectado",
+  "Container": "Contêiner",
+  "Bitrate": "Taxa de bits",
+  "Audio": "Áudio",
+  "Subtitles": "Legendas"
 }

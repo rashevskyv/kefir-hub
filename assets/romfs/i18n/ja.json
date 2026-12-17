@@ -4875,5 +4875,9 @@
   "Previous match": "前の一致",
   "Find words in the lines of this file.": "このファイルの行内の単語を検索します。",
   "The keyboard can't edit this line": "キーボードではこの行を編集できません",
-  "Phone connected": "スマートフォンが接続されました"
+  "Phone connected": "スマートフォンが接続されました",
+  "Container": "コンテナ",
+  "Bitrate": "ビットレート",
+  "Audio": "オーディオ",
+  "Subtitles": "字幕"
 }

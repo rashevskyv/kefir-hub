@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.694 — media info in Properties of a video/audio file (Switch 2)
+New `source/media_info.cpp` probes the file head with FFmpeg (5 MB / 5 s limits, sync in the Properties box) and returns plain strings: container, duration, bitrate, video/audio streams, subtitle count. Four new i18n keys (Container, Bitrate, Audio, Subtitles) in all languages. CMake: `set_source_files_properties(source/media_info.cpp ... -idirafter;${ffmpeg_dir}/include)` in the Switch 2 block.
+host tests: pass · nro: not built · switch: pending (Properties of mkv/mp4/mp3 on Switch 2; the FFmpeg code is not compiled on the host)
+
 ## v0.14.693 — "Play with NXMP" hidden on Switch 2 and when NXMP is missing; play entry first in file options
 The external-player entry no longer shows on Switch 2, and on Switch 1 only when `nxmp.nro` is on the card (the App Store offer is gone); it moved to the top of the file options list (no category widget used, only the order).
 host tests: pass · nro: not built · switch: pending (options list of a video file on Switch 1 and 2)

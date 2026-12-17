@@ -303,6 +303,7 @@ App Store.
 <!-- draft
 - [[Play with NXMP]] is hidden on Switch 2, and on Switch 1 when NXMP is not on the card (no App Store offer any more)
 - in the **+** list the play entry for video and audio files is now the first one, before install, edit and file operations
+- Switch 2 only: [[Properties]] of a video or audio file on the SD card also shows [[Container]], [[Duration]], [[Bitrate]], one [[Video]] line per video stream (codec and profile, size, frame rate), one [[Audio]] line per audio stream (codec, sample rate, channels, language) and the number of [[Subtitles]] streams; only the first 5 MB of the file are read
 -->
 
 !!! tip

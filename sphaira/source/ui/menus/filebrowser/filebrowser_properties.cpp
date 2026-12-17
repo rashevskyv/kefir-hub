@@ -5,6 +5,9 @@
 #include "fs.hpp"
 #include "fs_time.hpp"
 #include "i18n.hpp"
+#include "media_info.hpp"
+#include "path_util.hpp"
+#include "ui/menus/filebrowser_assoc.hpp"
 
 #include <string>
 
@@ -35,6 +38,20 @@ void FsView::AddPropertiesOption(Sidebar* options) {
         } else {
             text += "Date and time are not available."_i18n;
         }
+
+#ifdef __SWITCH2__ // FFmpeg is linked only here
+        if (IsSd() && entry.IsFile() && (path::IsAnyOfIC(entry.GetExtension(), detail::VIDEO_EXTENSIONS) || path::IsAnyOfIC(entry.GetExtension(), detail::AUDIO_EXTENSIONS))) {
+            const auto mi = media::Probe(GetNewPath(entry).s);
+            if (!mi.container.empty()) {
+                text += "\n" + std::string("Container"_i18n) + ": " + mi.container + "\n";
+                if (!mi.duration.empty()) text += std::string("Duration"_i18n) + ": " + mi.duration + "\n";
+                if (!mi.bitrate.empty()) text += std::string("Bitrate"_i18n) + ": " + mi.bitrate + "\n";
+                for (const auto& v : mi.video) text += std::string("Video"_i18n) + ": " + v + "\n";
+                for (const auto& a : mi.audio) text += std::string("Audio"_i18n) + ": " + a + "\n";
+                if (mi.subtitles) text += std::string("Subtitles"_i18n) + ": " + std::to_string(mi.subtitles) + "\n";
+            }
+        }
+#endif
 
         App::Push<OptionBox>(text, "OK"_i18n);
     }, "Show the created, modified and last used time of the selected item."_i18n);

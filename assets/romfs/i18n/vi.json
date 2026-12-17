@@ -4875,5 +4875,9 @@
   "Previous match": "Kết quả trước",
   "Find words in the lines of this file.": "Tìm từ trong các dòng của tệp này.",
   "The keyboard can't edit this line": "Bàn phím không thể chỉnh sửa dòng này",
-  "Phone connected": "Đã kết nối điện thoại"
+  "Phone connected": "Đã kết nối điện thoại",
+  "Container": "Vùng chứa",
+  "Bitrate": "Tốc độ bit",
+  "Audio": "Âm thanh",
+  "Subtitles": "Phụ đề"
 }

@@ -4927,5 +4927,9 @@
   "Previous match": "上一个匹配项",
   "Find words in the lines of this file.": "在此文件的行中查找单词。",
   "The keyboard can't edit this line": "键盘无法编辑此行",
-  "Phone connected": "手机已连接"
+  "Phone connected": "手机已连接",
+  "Container": "容器",
+  "Bitrate": "比特率",
+  "Audio": "音频",
+  "Subtitles": "字幕"
 }
