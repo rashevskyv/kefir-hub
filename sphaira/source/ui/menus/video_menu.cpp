@@ -18,6 +18,7 @@ namespace {
 constexpr s32 STICK_DEAD = 8000, STICK_MAX = 32767;
 constexpr double SEEK_STEP = 5.0, SEEK_BIG = 60.0;
 constexpr double REPEAT_FIRST = 0.4, REPEAT_NEXT = 0.18;   // the D-pad, held
+constexpr double REPEAT_BIG = 0.3;                         // L / R, held: a jump needs time to show its picture
 
 // the row ids; a track or a chapter uses its own number (>= 0)
 constexpr int ROW_OFF = -1, SET_SPEED = -2, SET_VOLUME = -3, SET_PICTURE = -4, SET_AUDIO_DELAY = -5, SET_SUB_DELAY = -6;
@@ -40,6 +41,8 @@ auto Format(const char* fmt, double value) -> std::string {
 
 Menu::Menu(const fs::FsPath& path) : MenuBase{"Video"_i18n, MenuFlag_None}, m_path{path} {
     App::SetAutoSleepDisabled(true);
+    // "-" belongs to the player (it hides the bar): not the Hub's "go to the main menu".
+    RemoveAction(Button::SELECT);
     // continue where it stopped
     double start = 0.0;
     if (const auto stored = video_resume::Lookup(m_path.s)) {
@@ -275,11 +278,17 @@ void Menu::Buttons(Controller* c, double dt) {
     if (c->GotDown(Button::A)) {
         m_engine.SetPaused(!m_engine.Paused());
     }
-    if (c->GotDown(Button::L)) {
-        m_engine.Seek(m_engine.Clock() - SEEK_BIG, false);
-    }
-    if (c->GotDown(Button::R)) {
-        m_engine.Seek(m_engine.Clock() + SEEK_BIG, false);
+    // L / R: 1 min at the press, then again while it is held.
+    const int big = c->GotHeld(Button::R) - c->GotHeld(Button::L);
+    if (big == 0) {
+        m_big_dir = 0;
+    } else if (big != m_big_dir) {
+        m_big_dir = big;
+        m_big_wait = REPEAT_FIRST;
+        m_engine.Seek(m_engine.Clock() + big * SEEK_BIG, false);
+    } else if ((m_big_wait -= dt) <= 0) {
+        m_big_wait = REPEAT_BIG;
+        m_engine.Seek(m_engine.Clock() + big * SEEK_BIG, false);
     }
     if (c->GotDown(Button::L2)) {
         m_engine.Seek(0.0);

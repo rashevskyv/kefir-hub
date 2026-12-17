@@ -62,6 +62,8 @@ private:
     double m_scrub{-1};
     int m_repeat_dir{};
     double m_repeat_wait{};
+    int m_big_dir{};        // L / R held: 1 min, again while held
+    double m_big_wait{};
     u64 m_volume_until{};
     u64 m_brightness_until{};
     u64 m_dry_since{};

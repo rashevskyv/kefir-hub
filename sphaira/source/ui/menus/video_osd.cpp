@@ -13,9 +13,9 @@ constexpr float PROGRESS_X = 32.f, PROGRESS_W = 1216.f, PROGRESS_Y = 664.f;
 constexpr float BTN_Y = 612.f, BTN_H = 36.f;
 struct BarButton { float x, w; PanelKind kind; };
 constexpr BarButton BUTTONS[] = {
-    {790.f, 104.f, PanelKind::Playback},
-    {906.f, 76.f, PanelKind::Audio},
-    {994.f, 56.f, PanelKind::CC},
+    {746.f, 164.f, PanelKind::Playback},
+    {922.f, 104.f, PanelKind::Audio},
+    {1038.f, 60.f, PanelKind::CC},
 };
 
 constexpr float PANEL_X = 830.f, PANEL_W = 410.f, PANEL_BOTTOM = 596.f;
@@ -169,7 +169,7 @@ void DrawBar(NVGcontext* vg, const Theme* theme, const Osd& osd) {
         gfx::drawRect(vg, 50.f, 614.f, 8.f, 32.f, White(), 2.f);
     }
     nvgSave(vg);
-    nvgIntersectScissor(vg, 72.f, 600.f, 700.f, 60.f);
+    nvgIntersectScissor(vg, 72.f, 600.f, 660.f, 60.f);
     gfx::drawTextBold(vg, 72.f, 630.f, 24.f, White(), osd.title.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     nvgRestore(vg);
 
@@ -179,7 +179,13 @@ void DrawBar(NVGcontext* vg, const Theme* theme, const Osd& osd) {
     for (const auto& b : BUTTONS) {
         const bool open = osd.panel == b.kind;
         gfx::drawRect(vg, b.x, BTN_Y, b.w, BTN_H, open ? White() : nvgRGBA(60, 60, 66, 235), 6.f);
-        gfx::drawTextBold(vg, b.x + b.w / 2, BTN_Y + BTN_H / 2, 20.f, open ? nvgRGB(20, 20, 20) : White(), labels[label++].c_str(),
+        // a longer translation shrinks to fit the button
+        const auto& text = labels[label++];
+        float size = 20.f;
+        if (const auto w = TextWidth(vg, size, text); w > b.w - 20.f) {
+            size = std::max(12.f, size * (b.w - 20.f) / w);
+        }
+        gfx::drawTextBold(vg, b.x + b.w / 2, BTN_Y + BTN_H / 2, size, open ? nvgRGB(20, 20, 20) : White(), text.c_str(),
             NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
     }
 

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.710 — video player: hold L/R, "-" stays in the player, button labels fit
+Holding L or R repeats the 1 min jump. "-" hides the bar in the player and no longer goes to the Hub main menu. The Playback/Audio/CC buttons are wider and shrink a long label to fit.
+host tests: not run · nro: built (Switch 1, Switch 2) · switch: pending (hold L/R, "-", long labels in uk/de)
+
 ## v0.14.709 — video player Switch 1: fixes after review
 A failed hardware decoder now falls to the CPU (open failure, and a source that cannot seek no longer freezes the picture); AV1 threads use every core.
 host tests: not run · nro: built (Switch 1, Switch 2) · switch: pending (hardware decode, fallback)
