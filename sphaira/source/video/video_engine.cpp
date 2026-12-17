@@ -86,6 +86,12 @@ bool PacketQueue::Full() {
     return m_bytes >= m_max_bytes || (m_times.size() > 1 && m_times.back() - m_times.front() >= m_max_seconds);
 }
 
+// the memory ceiling: twice the normal limit, for a file that stores one stream far ahead of the other.
+bool PacketQueue::Over() {
+    SCOPED_MUTEX(&m_mutex);
+    return m_bytes >= m_max_bytes * 2;
+}
+
 void PacketQueue::Push(AVPacket* pkt, double time) {
     auto copy = av_packet_alloc();
     if (!copy) {
@@ -551,7 +557,10 @@ void Engine::DemuxLoop() {
         if (m_seek_pending) {
             DoSeek(m_seek_target);
         }
-        if (m_demux_eof || m_aq.Full() || m_vq.Full()) {
+        // as ffplay: stop reading only when both streams have enough, so a file that stores the picture
+        // far ahead of the sound (or the reverse) does not starve the other stream; Over() caps the memory.
+        const bool enough = (!m_audio_active || m_aq.Full()) && m_vq.Full();
+        if (m_demux_eof || enough || m_aq.Over() || m_vq.Over()) {
             svcSleepThread(m_demux_eof ? 20'000'000 : 5'000'000);
             continue;
         }

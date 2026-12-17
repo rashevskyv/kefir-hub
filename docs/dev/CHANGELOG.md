@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.701 — video player: reading stops only when both streams have enough
+As ffplay: the demux thread waited when EITHER packet queue was full, so a file that stores the picture more than 6 s ahead of the sound would starve the sound and freeze. Now it waits when both have enough; a ceiling of twice the byte limit per queue caps the memory.
+host tests: not run (Switch 2 only code) · nro: built (Switch 2) · switch: pending (same as v0.14.697)
+
 ## v0.14.700 — Switch 2 video player: videos from SMB, WebDAV, FTP, NFS and USB folders
 A on a video in a network or USB folder opens the player (was: microSD only). Paths that are not on the card (`smb2:/...`, `ums0:/...`) are read through our own AVIO reader (stdio over the devoptab mount, 1 MB read-ahead); the packet queues grow to 20 s there, "Buffering..." shows when they run dry.
 host tests: pass · nro: built · switch: pending (play from SMB and WebDAV; seek; a slow link)

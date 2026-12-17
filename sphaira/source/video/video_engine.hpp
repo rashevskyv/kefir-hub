@@ -51,6 +51,7 @@ struct PacketQueue {
 
     PacketQueue(size_t max_bytes, double max_seconds) : m_max_bytes{max_bytes}, m_max_seconds{max_seconds} {}
     ~PacketQueue() { Clear(); }
+    bool Over();
 
     void SetLimits(size_t max_bytes, double max_seconds);
     bool Full();
