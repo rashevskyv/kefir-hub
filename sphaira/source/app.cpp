@@ -154,6 +154,13 @@ void DrawElement(float x, float y, float w, float h, ThemeEntryID id) {
 }
 
 void DrawElement(const Vec4& v, ThemeEntryID id) {
+    // the frame was cleared to this colour (recordStaticCommands): the first full screen quad of it is redundant.
+    if (id == ThemeEntryID_BACKGROUND && g_app->m_skip_base_bg
+        && v.x <= 0.f && v.y <= 0.f && v.w >= SCREEN_WIDTH && v.h >= SCREEN_HEIGHT) {
+        g_app->m_skip_base_bg = false;
+        return;
+    }
+
     const auto& e = g_app->m_theme.elements[id];
 
     switch (e.type) {
@@ -526,26 +533,42 @@ void App::destroyFramebufferResources() {
 }
 
 void App::recordStaticCommands() {
+    if (!this->render_cmdbuf) {
+        this->render_cmdbuf = dk::CmdBufMaker{this->device}.create();
+        this->render_cmdmem = this->pool_data->allocate(this->StaticCmdSize);
+    }
+
+    // a theme change records the list again: the GPU may still run the old one.
+    this->queue.waitIdle();
+    this->render_cmdbuf.clear();
+    this->render_cmdbuf.addMemory(this->render_cmdmem.getMemBlock(), this->render_cmdmem.getOffset(), this->render_cmdmem.getSize());
+
     // Initialize state structs with deko3d defaults
     dk::RasterizerState rasterizerState;
     dk::ColorState colorState;
     dk::ColorWriteState colorWriteState;
-    dk::BlendState blendState;
 
     // Configure the viewport and scissor
-    this->cmdbuf.setViewports(0, { { 0.0f, 0.0f, (float)s_width, (float)s_height, 0.0f, 1.0f } });
-    this->cmdbuf.setScissors(0, { { 0, 0, (u32)s_width, (u32)s_height } });
+    this->render_cmdbuf.setViewports(0, { { 0.0f, 0.0f, (float)s_width, (float)s_height, 0.0f, 1.0f } });
+    this->render_cmdbuf.setScissors(0, { { 0, 0, (u32)s_width, (u32)s_height } });
 
-    // Clear the color and depth buffers
-    this->cmdbuf.clearColor(0, DkColorMask_RGBA, 0.2f, 0.3f, 0.3f, 1.0f);
-    this->cmdbuf.clearDepthStencil(true, 1.0f, 0xFF, 0);
+    // Clear the color and depth buffers. An opaque colour BACKGROUND is the clear colour, so the menu
+    // does not draw a full screen quad of it (App::Draw, DrawElement); anything else keeps the old colour.
+    const auto& bg = m_theme.elements[ThemeEntryID_BACKGROUND];
+    m_bg_cleared = bg.type == ElementType::Colour && bg.colour.a >= 1.f;
+    if (m_bg_cleared) {
+        this->render_cmdbuf.clearColor(0, DkColorMask_RGBA, bg.colour.r, bg.colour.g, bg.colour.b, 1.0f);
+    } else {
+        this->render_cmdbuf.clearColor(0, DkColorMask_RGBA, 0.2f, 0.3f, 0.3f, 1.0f);
+    }
+    this->render_cmdbuf.clearDepthStencil(true, 1.0f, 0xFF, 0);
 
     // Bind required state
-    this->cmdbuf.bindRasterizerState(rasterizerState);
-    this->cmdbuf.bindColorState(colorState);
-    this->cmdbuf.bindColorWriteState(colorWriteState);
+    this->render_cmdbuf.bindRasterizerState(rasterizerState);
+    this->render_cmdbuf.bindColorState(colorState);
+    this->render_cmdbuf.bindColorWriteState(colorWriteState);
 
-    this->render_cmdlist = this->cmdbuf.finishList();
+    this->render_cmdlist = this->render_cmdbuf.finishList();
 }
 #endif
 

@@ -334,12 +334,18 @@ void App::Draw() {
                 }
             }
 
+            // the frame is cleared to the theme background (deko3d, opaque colour): the first widget drawn
+            // skips its full screen BACKGROUND quad, see DrawElement.
+            bool first_drawn = true;
             for (auto it = draw_it; ; it--) {
                 const auto& p = *it;
 
                 // draw all normal (non-modal) content/widgets on top of the menu first.
                 if (!p->IsHidden() && !p->IsModal()) {
+                    m_skip_base_bg = m_bg_cleared && first_drawn;
+                    first_drawn = false;
                     p->Draw(vg, &m_theme);
+                    m_skip_base_bg = false;
                 }
 
                 if (it == m_widgets.rbegin()) {

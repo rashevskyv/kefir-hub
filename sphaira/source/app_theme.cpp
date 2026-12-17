@@ -272,6 +272,13 @@ void App::LoadTheme(const ThemeMeta& meta) {
             m_theme.elements[e.id] = LoadElement(theme_data.elements[e.id], e.type);
         }
     }
+
+#ifndef __SWITCH2__
+    // the frame is cleared to the BACKGROUND colour of the theme: record that list again.
+    if (this->render_cmdbuf) {
+        this->recordStaticCommands();
+    }
+#endif
 }
 
 // todo: only use opendir on if romfs, otherwise use native fs

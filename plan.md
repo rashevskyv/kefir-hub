@@ -933,7 +933,7 @@ Batch 1 — safe fixes (no owner decision):
 - [x] FP5 Build checkpoint (`test-build`).
 - [x] FP6 Ownfoil queue: one key per file (d91289f4); WebDAV getlastmodified dates (ff880e14); lazy theme list (fb7050e1).
 - [x] FP7 Text viewer: in-file search, mixed line breaks, extensions jsonc/diz/cht/pchtxt/ssa (1efe385d).
-- [ ] FP8 nanovg: one uniform upload per frame + uniform size bug; clear to theme background (f75dd5a1 A, B).
+- [x] FP8 nanovg: one uniform upload per frame + uniform size bug; clear to theme background (f75dd5a1 A, B).
 - [ ] FP9 Build checkpoint.
 Batch 2 — features (owner decisions 2026-12-17):
 - [ ] FP10 libhaze: object heap grows on demand (~28 000 objects limit), folder rename fix — new `haze_patch_once` steps.
@@ -946,12 +946,12 @@ Batch 2 — features (owner decisions 2026-12-17):
 - [ ] FP16 Collections: our homebrew folders also hold installed games (title ids), covers kept.
 - [ ] FP17 hbl32 full: blob + 32-bit forwarders, launch over a game (R) and from the Hub icon programs, update offer,
       save forwarder as NSP, exefs32 cleanup, faster homebrew scan. Not on Switch 2 / Album. Build checkpoint.
-- [ ] FP18 Video plugin (Switch 1): our own build of the plugin tree (FFmpeg nvtegra, libass), loader, our player UI
-      (≤600-line files), resume position. Plugin delivery: owner discusses separately.
-      Switch 2 (owner, 2026-12-17): the same plugin core (demux, decode, libass subtitles, tracks, chapters, thumbnails)
-      linked statically into the NRO and called through the same `SphVideoPlugin` table (kaiHEN cannot load code);
-      CPU decode, frames drawn through nanovg/GLES. It replaces our video_menu.cpp; KaiPlayer stays for music only
-      if the plugin core cannot play a format it plays.
+- [ ] FP18 Media player built into the NRO on both consoles (owner, 2026-12-17: no plugin file, no loader, no
+      host_symbols ABI). Take upstream's plugin core (demux, decode, libass subtitles, tracks, chapters, speed,
+      thumbnails) as ordinary sources linked statically. Switch 1: nvtegra hardware decode, deko3d draw as upstream.
+      Switch 2: CPU decode, frames through nanovg/GLES. Our player UI (≤600-line files), resume position.
+      Replaces video_menu.cpp; KaiPlayer stays for music only if the core cannot play a format it plays.
+      Measure NRO size and applet free memory before/after (code is resident all the time).
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
 - [ ] FP21 From 1.0.9..1.1.2 (verify pass): Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
       Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
