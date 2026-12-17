@@ -1,10 +1,13 @@
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
 
 #include "app.hpp"
+#include "device_last_path.hpp"
 #include "fs.hpp"
 #include "location.hpp"
 #include "path_util.hpp"
 
+#include <minIni.h>
+#include <sys/stat.h>
 #include <cstdio>
 #include <string>
 #include <string_view>
@@ -105,6 +108,37 @@ bool HasExtraRootSources() {
         || !location::GetStdio(false).empty()
         || !location::GetMtpHostDevices(false).empty()
         || !location::Load().empty();
+}
+
+namespace {
+constexpr const char* DEVICE_PATHS_SECTION = "device_paths";
+} // namespace
+
+void RememberDevicePath(const FsEntry& entry, const fs::FsPath& path) {
+    if (entry.type != FsType::Stdio) {
+        return;
+    }
+    const auto key = device_last_path::Key(entry.name.s);
+    const auto relative = device_last_path::Relative(entry.root.s, path.s);
+    char saved[FS_MAX_PATH]{};
+    ini_gets(DEVICE_PATHS_SECTION, key.c_str(), "", saved, sizeof(saved), App::CONFIG_PATH);
+    if (relative != saved) { // every listing lands here: write the card only on a change
+        ini_puts(DEVICE_PATHS_SECTION, key.c_str(), relative.c_str(), App::CONFIG_PATH);
+    }
+}
+
+auto LastDevicePath(const FsEntry& entry) -> fs::FsPath {
+    char saved[FS_MAX_PATH]{};
+    ini_gets(DEVICE_PATHS_SECTION, device_last_path::Key(entry.name.s).c_str(), "", saved, sizeof(saved), App::CONFIG_PATH);
+    if (!saved[0]) {
+        return entry.root;
+    }
+    const auto full = device_last_path::Join(entry.root.s, saved);
+    struct stat st{};
+    if (full.size() >= FS_MAX_PATH || stat(full.c_str(), &st) || !S_ISDIR(st.st_mode)) {
+        return entry.root; // the folder was deleted or renamed, or this is another phone
+    }
+    return full.c_str();
 }
 
 auto IdentifyPayload(fs::Fs* fs, const fs::FsPath& file_path) -> std::string {

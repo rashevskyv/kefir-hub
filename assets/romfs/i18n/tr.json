@@ -4869,5 +4869,6 @@
   "Next match": "Sonraki eşleşme",
   "Previous match": "Önceki eşleşme",
   "Find words in the lines of this file.": "Bu dosyanın satırlarında kelime ara.",
-  "The keyboard can't edit this line": "Klavye bu satırı düzenleyemiyor"
+  "The keyboard can't edit this line": "Klavye bu satırı düzenleyemiyor",
+  "Phone connected": "Telefon bağlandı"
 }

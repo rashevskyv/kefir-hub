@@ -357,6 +357,9 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
         ON_SCOPE_EXIT(m_previous_highlighted_file.pop_back());
         SetIndexFromLastFile(m_previous_highlighted_file.back());
     }
+    if (!is_walk_up) {
+        RememberDevicePath(m_fs_entry, m_path); // walking up (B to leave) keeps the folder last entered
+    }
 
     R_SUCCEED();
 }
@@ -567,6 +570,9 @@ void FsView::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     }
 
     m_path = new_path.empty() ? m_fs->Root() : new_path;
+    if (new_entry.type == FsType::Stdio && std::string_view{m_path} == std::string_view{new_entry.root}) {
+        m_path = LastDevicePath(new_entry); // a drive or a phone opens in the folder last used on it
+    }
     mutexUnlock(&m_metadata_io_mutex);
 
     if (HasFocus()) {

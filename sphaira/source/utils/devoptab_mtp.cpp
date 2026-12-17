@@ -99,12 +99,13 @@ Result OpenSessionOnInterface(const UsbHsInterface& iface) {
 
 } // namespace
 
-// Finds an MTP responder on the bus and opens a session on it. usb:hs filters
-// on the interface descriptor, so the still image / MTP triple is enough to
-// skip past adb, audio and every other interface a phone exposes -- talking
-// MTP to one of those used to leave the endpoints in a state that took the
-// system usb service down with it.
-Result ConnectLocked() {
+// Lists MTP responders nobody holds yet. usb:hs filters on the interface
+// descriptor, so the still image / MTP triple is enough to skip past adb,
+// audio and every other interface a phone exposes -- talking MTP to one of
+// those used to leave the endpoints in a state that took the system usb
+// service down with it. Android uses this triple for both "File transfer"
+// (MTP) and PTP (AOSP media/mtp/MtpDescriptors.cpp).
+static Result QueryMtpInterfaces(UsbHsInterface* out, size_t size, s32* total) {
     // usbHsInitialize refcounts, and nothing here ever calls usbHsExit -- the
     // service stays up for the life of the app and libusbhsfs holds it too --
     // so initialising once keeps the count from creeping up per reconnect.
@@ -121,7 +122,11 @@ Result ConnectLocked() {
     filter.bInterfaceClass = USB_CLASS_IMAGE;
     filter.bInterfaceSubClass = 0x01; // still image capture
     filter.bInterfaceProtocol = 0x01; // picture transfer protocol
+    return usbHsQueryAvailableInterfaces(&filter, out, size, total);
+}
 
+// Finds an MTP responder on the bus and opens a session on it.
+Result ConnectLocked() {
     UsbHsInterface interfaces[4]{};
     s32 total{};
 
@@ -133,7 +138,7 @@ Result ConnectLocked() {
         if (attempt) {
             svcSleepThread(100000000ULL);
         }
-        R_TRY(usbHsQueryAvailableInterfaces(&filter, interfaces, sizeof(interfaces), &total));
+        R_TRY(QueryMtpInterfaces(interfaces, sizeof(interfaces), &total));
     }
 
     if (total <= 0) {
@@ -217,6 +222,32 @@ bool IsSessionAliveLocked() {
 
     std::vector<u8> data;
     return R_SUCCEEDED(TransactData(OP_GET_STORAGE_IDS, {}, &data));
+}
+
+bool PollPhoneArrived() {
+    // ui thread only, so a plain static is enough.
+    static bool s_present{};
+
+    // a transfer holds the lock: the phone is there and already in use.
+    if (!mutexTryLock(&g_mutex)) {
+        return false;
+    }
+
+    // an open session acquired the interface, so usb:hs no longer lists it.
+    // ponytail: a phone pulled out while its session sits idle still counts
+    // as present until the next browser access closes the session, so that
+    // re-plug gets no popup; add a liveness probe here if users miss it.
+    bool present = g_session.connected;
+    if (!present) {
+        UsbHsInterface iface{};
+        s32 total{};
+        present = R_SUCCEEDED(QueryMtpInterfaces(&iface, sizeof(iface), &total)) && total > 0;
+    }
+    mutexUnlock(&g_mutex);
+
+    const bool arrived = present && !s_present;
+    s_present = present;
+    return arrived;
 }
 
 auto ScanAndMountMtpDevices() -> common::MountConfigs {

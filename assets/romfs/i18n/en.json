@@ -4792,5 +4792,6 @@
   "Previous match": "Previous match",
   "Find words in the lines of this file.": "Find words in the lines of this file.",
   "The keyboard can't edit this line": "The keyboard can't edit this line",
-  "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.": "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again."
+  "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.": "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.",
+  "Phone connected": "Phone connected"
 }

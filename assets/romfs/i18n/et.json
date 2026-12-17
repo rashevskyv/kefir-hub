@@ -4869,5 +4869,6 @@
   "Next match": "Järgmine vaste",
   "Previous match": "Eelmine vaste",
   "Find words in the lines of this file.": "Otsi sõnu selle faili ridadest.",
-  "The keyboard can't edit this line": "Klaviatuur ei saa seda rida muuta"
+  "The keyboard can't edit this line": "Klaviatuur ei saa seda rida muuta",
+  "Phone connected": "Telefon on ühendatud"
 }

@@ -90,6 +90,11 @@ private:
 // result means "no phone connected", not an error.
 auto ScanAndMountMtpDevices() -> common::MountConfigs;
 
+// True once per plug: an MTP responder (a phone in "File transfer" mode) is on
+// the bus now and was not on the previous call. Cheap: a usb:hs query, no MTP
+// traffic. Call from the ui thread only.
+bool PollPhoneArrived();
+
 // Closes the USB side of the session. Safe to call when nothing is connected.
 void CloseMtpSession();
 

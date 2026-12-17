@@ -34,6 +34,10 @@ auto UrlEncode(const std::string& value, bool keep_slash = false) -> std::string
 auto IsSameNetworkLocation(const FsEntry& lhs, const FsEntry& rhs) -> bool;
 void metadata_thread_func(void* user);
 auto HasExtraRootSources() -> bool;
+// USB drives and phones (FsType::Stdio): the folder last entered on this device, kept by its
+// name in config.ini. Last returns the root when nothing is saved or the folder is gone.
+void RememberDevicePath(const FsEntry& entry, const fs::FsPath& path);
+auto LastDevicePath(const FsEntry& entry) -> fs::FsPath;
 auto IdentifyPayload(fs::Fs* fs, const fs::FsPath& file_path) -> std::string;
 auto MakeLauncherLabel(const FileAssocEntry& assoc) -> std::string;
 // the emulators and players that can open a file of this extension in this folder, best first (the rom lists use them too)

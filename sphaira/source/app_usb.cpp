@@ -12,6 +12,7 @@
 #include "ui/first_start.hpp"
 #include "ui/option_box.hpp"
 #include "usb_install_probe.hpp"
+#include "utils/devoptab_mtp.hpp"
 #ifdef __SWITCH2__
 #include "gamecard_watch.hpp"
 #include "sw2_dump.hpp"
@@ -64,6 +65,34 @@ void DeletePcInstallMarker() {
     fs::FsPath marker;
     std::snprintf(marker, sizeof(marker), "/%s", App::PC_INSTALL_MARKER);
     fs::FsNativeSd{}.DeleteFile(marker);
+}
+
+// A phone in "File transfer" mode was plugged in: offer it at once, like a flash drive.
+// DBI users expect this; before, the phone showed only in the browser's source list.
+void OfferOpenPhone() {
+    const auto phones = location::GetMtpHostDevices(false);
+    if (phones.empty()) {
+        log_write("[USB] phone on the bus, but no storage could be opened\n");
+        return;
+    }
+
+    const auto phone = phones.front();
+    log_write("[USB] phone connected: %s via %s\n", phone.name.c_str(), phone.mount.c_str());
+    const std::string message = "Phone connected"_i18n + ":\n" + phone.name;
+
+    if (!g_app->m_widgets.empty() && g_app->m_widgets.back()->IsModal()) {
+        App::Notify(message);
+        return;
+    }
+
+    App::Push<ui::OptionBox>(message, "No"_i18n, "Open in file browser"_i18n, 1, [phone](auto op_index) {
+        if (!op_index || !*op_index) {
+            return;
+        }
+        const ui::menu::filebrowser::FsEntry entry{
+            phone.name, phone.mount, ui::menu::filebrowser::FsType::Stdio, phone.flags};
+        App::Push<ui::menu::filebrowser::Menu>(ui::menu::MenuFlag_None, entry, phone.mount);
+    });
 }
 } // namespace
 
@@ -222,6 +251,12 @@ void App::PollUsbStorage() {
     mounts.reserve(devices.size());
     for (const auto& d : devices) {
         mounts.push_back(d.mount);
+    }
+
+    // the port is in host mode only while Hub's own MTP server is off.
+    if (!haze::IsRunning() && devoptab::mtp::PollPhoneArrived()) {
+        m_usb_pending_mtp = false;
+        OfferOpenPhone();
     }
 
     if (!m_usb_poll_primed) {

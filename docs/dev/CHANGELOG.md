@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.689 — a phone plugged in pops up like a USB drive; drives and phones open in the last folder
+An Android phone in "File transfer" mode (MTP) plugged into the console shows "Phone connected: <storage>" with "Open in file browser", like a USB drive (DBI users looked for this; before, the phone showed only in the browser's source list). A USB drive or a phone opens in the folder last entered on it, kept in config.ini [device_paths] by the device name; walking up with B does not overwrite it; a folder that is gone opens the top folder. EN+UK docs drafts.
+host tests: quick pass (new test_device_last_path), i18n contract pass · nro: not built · switch: pending (plug a phone in File transfer mode → box → Open → install an NSP; unplug, plug again → box again; enter a folder, leave with B, plug again → same folder; same for a USB drive; phone with Hub MTP to a PC running → no box).
+
 ## v0.14.687 — Switch 2 cursor option and built-in Switch 2 Dark / Light themes (Fire 1.1.4)
 New option "Switch 2 cursor" (Settings → Appearance, off by default): the selection cursor becomes a turning four colour ring with a glow, using each card's own corner radius (card rounding is unchanged). Theme key `cursor_style = switch2` turns it on for a theme; the two new themes `switch2_dark_theme.ini` / `switch2_light_theme.ini` (from upstream) use it. Drawing is in the new `ui/nvg_cursor_s2.cpp`.
 host tests: pass (quick, i18n contract) · nro: not built · switch: pending (ring looks right on cards, tiles and sidebars, also on Switch 2; both themes in the list)

@@ -153,6 +153,20 @@ When you have more than the memory card, press **B** at the top folder of the ca
 The drive opens at once. If MTP is running, Kefir Hub stops it: both use the same USB port.
 A drive marked `[read-only]` is protected. Turn this off in [[Settings]] → [[Sources]] → [[USB storage read-only]].
 
+<!-- draft
+- New section "Install games from a phone" (like DBI): connect the phone to the console with a USB-C cable; on the phone pick USB mode "File transfer"
+- Kefir Hub shows [[Phone connected]] with the storage name; [[Open in file browser]] opens the phone's storage (read-only); pick the NSP/NSZ/XCI and install it as from the card
+- a USB drive or a phone opens in the folder last entered on it (kept by the device name); if that folder is gone, at the top folder
+- the phone does not appear while the console's own MTP to a PC is running (same USB port)
+-->
+<!-- shot: file-browser-phone-connected | "Phone connected" box after plugging in an Android phone -->
+
+### Install games from a phone
+1. Connect the phone to the console with a USB-C cable.
+2. On the phone, choose the USB mode **File transfer**.
+3. In the [[Phone connected]] box, choose [[Open in file browser]].
+4. Find the game file and install it.
+
 ### Add a network share
 1. Press **+** → [[Sources]] → [[Add network location]] (or [[Settings]] → [[Sources]] → [[+ Add network location]]).
 2. Choose the protocol. The source is created at once with the protocol as its name (such as `WebDAV`, `WebDAV (2)`) and its settings page opens: [[Name]], [[Protocol]], the address fields ([[Server URL]] for WebDAV/HTTP/NFS, [[Server IP / Hostname]] + [[Share Name]] for SMB, [[Server IP / Hostname]] + [[Port]] for FTP), [[Username]], [[Password]], [[Test Connection]]. Every field asks how to type: [[Manual (Keyboard)]] or [[From Phone / PC]]. [[Server URL]] starts empty and shows an example of the address for the protocol (WebDAV `[https://example.com/dav](https://example.com/dav)`, HTTP `[http://192.168.1.10:8080/](http://192.168.1.10:8080/)`, NFS `nfs://192.168.1.10/export`).
