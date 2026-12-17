@@ -609,12 +609,6 @@ public:
     // and there is no telling headroom from a cpu bound frame.
     double m_frame_wait_accum_ms{};
 
-    // deko3d: the frame is cleared to the theme's BACKGROUND colour when that is an opaque colour, and Draw()
-    // arms m_skip_base_bg for the first widget it draws, so its full screen BACKGROUND quad is not drawn again.
-    // always false on Switch 2 (GLES).
-    bool m_bg_cleared{};
-    bool m_skip_base_bg{};
-
 private: // from nanovg decko3d example by adubbz
     // triple buffered: with two, acquireImage blocks at the top of Draw() until
     // the display releases the other buffer, so the cpu can never run ahead and
@@ -640,10 +634,6 @@ private: // from nanovg decko3d example by adubbz
     std::optional<CMemPool> pool_code;
     std::optional<CMemPool> pool_data;
     dk::UniqueCmdBuf cmdbuf;
-    // the clear and state list of the frame: recorded again when the theme changes, so it has a buffer of its own
-    // (cmdbuf holds the framebuffer lists, which stay).
-    dk::UniqueCmdBuf render_cmdbuf;
-    CMemPool::Handle render_cmdmem;
     CMemPool::Handle depthBuffer_mem;
     CMemPool::Handle framebuffers_mem[NumFramebuffers];
     dk::Image depthBuffer;

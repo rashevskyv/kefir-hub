@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.681 — undo the clear to the theme background (part B of v0.14.680)
+It added two bools, a command buffer and a GPU wait on theme load to `App` to save one full screen quad a frame (AGENTS.md: no new App state). The nanovg patch of v0.14.680 stays.
+host tests: not run (revert) · nro: not built · switch: pending.
+
 ## v0.14.680 — nanovg deko3d: one uniform upload per frame, 8-byte uniform buffer bug, clear to the theme background (Fire 1.1.x)
 `patch_nanovg.cmake` step 2 (own marker, runs on trees that already have step 1): fragment uniforms go to the GPU once per frame, texture and blend state are bound only on change, the uniform buffer was `allocate(sizeof(FragmentUniformSize))` = 8 bytes. The frame clears to an opaque colour BACKGROUND and the first widget skips its full screen quad (`App::recordStaticCommands`, `DrawElement`); Switch 2 (GLES) is not touched. Checked: step 2 applies to the pristine pinned nanovg 845c9fc and to a step-1 tree, is idempotent, and gives the same file on both.
 host tests: pass (`--quick`; no host test for the cmake patch) · nro: not built · switch: pending (menus and all pages look the same, no garbage colours; change theme in Settings and see the background change at once; image wallpaper theme; Switch 2 build)
