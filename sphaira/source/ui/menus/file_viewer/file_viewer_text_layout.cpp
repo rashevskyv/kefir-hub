@@ -422,6 +422,7 @@ void Menu::PushUndo() {
         m_undo.erase(m_undo.begin());
     }
     m_redo.clear();
+    m_search_hit = -1; // the lines move: the match is looked for again
 }
 
 void Menu::Undo() {
@@ -491,6 +492,7 @@ void Menu::UpdateTextSubHeading() {
             heading += "  (" + "View"_i18n + ")";
         }
     }
+    heading += SearchHeading();
     if (m_text_dirty) {
         heading += "  *";
     }
@@ -524,10 +526,12 @@ void Menu::DrawText(NVGcontext* vg, Theme* theme) {
             Vec4 span = pos;
             span.h = static_cast<float>(sel_end - index) * m_text_list->GetMaxY() + pos.h;
             gfx::drawRectOutline(vg, theme, 4.f, span);
-        } else if (focused && m_editable && !has_sel) {
+        } else if ((focused && m_editable && !has_sel) || index == m_search_hit) {
             gfx::drawRectOutline(vg, theme, 4.f, pos);
         }
-
+        // a mixed file keeps the CR at the end of its lines; it is not drawn.
+        const std::string shown = m_mixed_breaks ? std::string{text_search::StripCr(m_lines[index])} : std::string{};
+        const std::string& line = m_mixed_breaks ? shown : m_lines[index];
         const s64 display_line_num = m_is_streamed ? (m_stream_start_line + index) : (index + 1);
         const float gutter_font_size = std::max(10.f, m_font_size - 2.f);
         if (m_mode != TextMode::Hex) {
@@ -542,18 +546,18 @@ void Menu::DrawText(NVGcontext* vg, Theme* theme) {
 
         if (focused && m_editable && !is_ini) {
             m_line_scroll.Draw(vg, true, text_x, pos.y + pos.h / 2.f, text_w, m_font_size,
-                NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, m_lines[index]);
+                NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, line);
         } else if (is_ini) {
             nvgSave(vg);
             nvgIntersectScissor(vg, text_x, pos.y, text_w, pos.h);
 
-            const auto info = text_helper::ParseIniLine(m_lines[index]);
+            const auto info = text_helper::ParseIniLine(line);
             if (info.type == text_helper::IniLineType::Comment) {
                 gfx::drawTextArgs(vg, text_x, pos.y + pos.h / 2.f, m_font_size,
-                    NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", m_lines[index].c_str());
+                    NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", line.c_str());
             } else if (info.type == text_helper::IniLineType::Section) {
                 gfx::drawTextArgs(vg, text_x, pos.y + pos.h / 2.f, m_font_size,
-                    NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_SELECTED), "%s", m_lines[index].c_str());
+                    NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_SELECTED), "%s", line.c_str());
             } else if (info.type == text_helper::IniLineType::KeyValue) {
                 const std::string key_str(info.key);
                 const std::string eq_str(info.eq);
@@ -577,16 +581,16 @@ void Menu::DrawText(NVGcontext* vg, Theme* theme) {
                     NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, "%s", val_str.c_str());
             } else {
                 gfx::drawTextArgs(vg, text_x, pos.y + pos.h / 2.f, m_font_size,
-                    NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, "%s", m_lines[index].c_str());
+                    NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, "%s", line.c_str());
             }
             nvgRestore(vg);
         } else if (m_mode == TextMode::Hex) {
-            DrawMonoText(vg, text_x, pos.y + pos.h / 2.f, m_font_size, colour, m_lines[index]);
+            DrawMonoText(vg, text_x, pos.y + pos.h / 2.f, m_font_size, colour, line);
         } else {
             nvgSave(vg);
             nvgIntersectScissor(vg, text_x, pos.y, text_w, pos.h);
             gfx::drawTextArgs(vg, text_x, pos.y + pos.h / 2.f, m_font_size,
-                NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, "%s", m_lines[index].c_str());
+                NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, "%s", line.c_str());
             nvgRestore(vg);
         }
     });

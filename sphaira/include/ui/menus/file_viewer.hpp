@@ -7,11 +7,16 @@
 #include "ui/list.hpp"
 #include "fs.hpp"
 #include "text_helper.hpp"
+#include "text_search.hpp"
 #include <functional>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace sphaira::ui {
+class Sidebar;
+}
 
 namespace sphaira::ui::menu::fileview {
 
@@ -54,6 +59,13 @@ private:
     void DeleteLine();
     void JoinLine();
     void GoToLine();
+    // search in the lines (not in a streamed file): Y asks for the words, X / the options go on to the next match.
+    void Search();
+    void FindMatch(bool forward);
+    void SetupSearchActions();
+    void AddSearchOptions(Sidebar* options);
+    auto CanSearch() const -> bool { return m_text_list && !m_is_streamed && m_mode != TextMode::Hex && !m_lines.empty(); }
+    auto SearchHeading() const -> std::string;
     void StartRangeSelection();
     void FinishRangeSelection();
     void CancelRangeSelection();
@@ -153,6 +165,13 @@ private:
     // whichever break the file already used, so saving does not rewrite every
     // line ending of a crlf file.
     std::string m_line_break{"\n"};
+    // a file with both kinds of break: every line keeps its own CR at its end (hidden when drawn),
+    // and the lines are joined with LF only, so a save writes each break as it was read.
+    bool m_mixed_breaks{};
+    std::string m_search{};
+    s64 m_search_hit{-1};   // line of the current match, -1 for none
+    s64 m_search_total{};   // lines that hold the words
+    s64 m_search_pos{};     // place of the current match among them
     s64 m_line_index{};
     bool m_editable{};
     bool m_text_dirty{};

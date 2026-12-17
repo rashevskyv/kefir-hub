@@ -932,7 +932,7 @@ Batch 1 — safe fixes (no owner decision):
       en.json "Create nested folder".
 - [x] FP5 Build checkpoint (`test-build`).
 - [x] FP6 Ownfoil queue: one key per file (d91289f4); WebDAV getlastmodified dates (ff880e14); lazy theme list (fb7050e1).
-- [ ] FP7 Text viewer: in-file search, mixed line breaks, extensions jsonc/diz/cht/pchtxt/ssa (1efe385d).
+- [x] FP7 Text viewer: in-file search, mixed line breaks, extensions jsonc/diz/cht/pchtxt/ssa (1efe385d).
 - [ ] FP8 nanovg: one uniform upload per frame + uniform size bug; clear to theme background (f75dd5a1 A, B).
 - [ ] FP9 Build checkpoint.
 Batch 2 — features (owner decisions 2026-12-17):
@@ -947,9 +947,16 @@ Batch 2 — features (owner decisions 2026-12-17):
 - [ ] FP17 hbl32 full: blob + 32-bit forwarders, launch over a game (R) and from the Hub icon programs, update offer,
       save forwarder as NSP, exefs32 cleanup, faster homebrew scan. Not on Switch 2 / Album. Build checkpoint.
 - [ ] FP18 Video plugin (Switch 1): our own build of the plugin tree (FFmpeg nvtegra, libass), loader, our player UI
-      (≤600-line files), resume position. Switch 2 keeps KaiPlayer. Plugin delivery: owner discusses separately.
+      (≤600-line files), resume position. Plugin delivery: owner discusses separately.
+      Switch 2 (owner, 2026-12-17): the same plugin core (demux, decode, libass subtitles, tracks, chapters, thumbnails)
+      linked statically into the NRO and called through the same `SphVideoPlugin` table (kaiHEN cannot load code);
+      CPU decode, frames drawn through nanovg/GLES. It replaces our video_menu.cpp; KaiPlayer stays for music only
+      if the plugin core cannot play a format it plays.
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
-- [ ] FP20 **[USER]** console checks for FP1–FP19.
+- [ ] FP21 From 1.0.9..1.1.2 (verify pass): Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
+      Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
+      Switch 2 CPU boost as a free-function module, only after a Switch 2 test (e7a95f6c; our app.hpp comment says the opposite).
+- [ ] FP20 **[USER]** console checks for FP1–FP21.
 
 ---
 

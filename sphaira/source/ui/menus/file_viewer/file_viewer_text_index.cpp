@@ -47,27 +47,6 @@ auto Menu::TryToggleLine(s64 index) -> bool {
     return true;
 }
 
-void Menu::EditLine() {
-    if (!m_editable) return;
-    if (m_line_index < 0 || m_line_index >= static_cast<s64>(m_lines.size())) {
-        return;
-    }
-    std::string out;
-    if (R_FAILED(swkbd::ShowText(out, "Edit line"_i18n.c_str(), m_lines[m_line_index].c_str(), 0, 1024))) {
-        return;
-    }
-
-    if (out == m_lines[m_line_index]) {
-        return;
-    }
-
-    PushUndo();
-    m_lines[m_line_index] = out;
-    ClearRangeSelection();
-    m_text_dirty = (BuildText() != m_saved_text);
-    UpdateTextSubHeading();
-}
-
 void Menu::InsertLine() {
     if (!m_editable) return;
     PushUndo();
@@ -96,21 +75,6 @@ void Menu::DeleteLine() {
         m_text_list->EnsureVisible(m_line_index, m_lines.size());
     }
     m_line_scroll.Reset();
-    m_text_dirty = (BuildText() != m_saved_text);
-    UpdateTextSubHeading();
-}
-
-void Menu::JoinLine() {
-    if (!m_editable) return;
-    if (m_line_index + 1 >= static_cast<s64>(m_lines.size())) {
-        App::Notify("No line below to join"_i18n);
-        return;
-    }
-
-    PushUndo();
-    m_lines[m_line_index] += m_lines[m_line_index + 1];
-    m_lines.erase(m_lines.begin() + m_line_index + 1);
-    ClearRangeSelection();
     m_text_dirty = (BuildText() != m_saved_text);
     UpdateTextSubHeading();
 }
@@ -442,7 +406,8 @@ void Menu::UncommentSelection() {
 }
 
 auto Menu::SaveText() -> bool {
-    if (!m_editable || m_is_streamed || !m_fs) {
+    // a file that failed to load is empty in memory: saving would write that over the real one.
+    if (!m_editable || m_is_streamed || !m_fs || m_load_failed) {
         return false;
     }
 
@@ -570,6 +535,8 @@ void Menu::DisplayTextOptions() {
             EditOnDevice();
         }, "Open this file in a browser. Save to Switch writes the file; Save and Close also ends the session."_i18n)->SetIcon(ActionIcon::Edit);
     }
+
+    AddSearchOptions(options.get());
 
     if (!m_editable) {
         return;

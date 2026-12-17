@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.679 — text viewer: search, mixed line breaks, 500-character keyboard guard, new extensions (Fire 1.1.x)
+Y searches the lines (X next, options hold previous), keeps each CR LF / LF break of a mixed file on save, refuses to edit a line the keyboard would cut (500), a failed load blocks save; `.jsonc .diz .cht .pchtxt .ssa` open as text. New `text_search.hpp` + `file_viewer_text_search.cpp`.
+host tests: pass (`--quick`, new `test_text_search`) · nro: not built · switch: pending (Y search and X next in a text file; edit a mixed CR LF/LF file and save; edit a 600-character line)
+
 ## v0.14.678 — Ownfoil queue one key per file, WebDAV file dates, lazy theme list (Fire 1.1.x)
 Ownfoil: a file that a waiting or running job has is not queued again ("base + update", then "update" installs the update once). WebDAV: PROPFIND reads `getlastmodified` into `st_mtime` (`webdav_path.hpp`, host test). Themes are scanned when a page first asks for them, not at start.
 host tests: pass (`--quick`) · nro: not built · switch: pending (queue base+update then update alone; WebDAV file dates in the browser; Settings > Theme list shows the current theme selected)

@@ -260,6 +260,14 @@ Text files up to 4 MB on writable storage can be edited. Bigger or read-only fil
 
 <!-- shot: file-browser-text-edit | Text editor in edit mode on an .ini file, one line highlighted, footer with Edit line, Toggle, Actions -->
 
+<!-- draft v0.14.679: search in a text file (not in a file over 4 MB, which opens read-only in pages): Y [[Search]] asks for the words
+on the keyboard (case does not matter for ASCII) and goes to the first line that holds them, framed; X [[Next match]]; the options (+) hold
+[[Search]], [[Next match]] and [[Previous match]], also while editing (Y and X are Toggle and Actions there); the sub heading shows the words and "3 / 12"
+(lines that hold them). Search wraps round the file. [[Not found]] when no line holds the words.
+A line over 500 characters is not edited on the keyboard (it would cut the end): [[The keyboard can't edit this line]]; use [[Edit on PC / phone]].
+A file with both CR LF and LF line breaks keeps each break as it was when saved (before, all became one kind).
+New text extensions: .jsonc, .diz, .cht, .pchtxt, .ssa. -->
+
 ## Open a file in another app
 Kefir Hub knows which installed apps can open which files: emulator cores, media players and others.
 

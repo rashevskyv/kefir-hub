@@ -111,13 +111,15 @@ void Menu::LoadTextFile() {
     m_editable = (m_mode == TextMode::Edit);
 
     std::string_view view{buf};
-    m_line_break = (view.find("\r\n") != std::string_view::npos) ? "\r\n" : "\n";
+    const auto breaks = text_search::DetectBreaks(view);
+    m_mixed_breaks = breaks == text_search::BreakStyle::Mixed;
+    m_line_break = breaks == text_search::BreakStyle::Crlf ? "\r\n" : "\n";
 
     size_t start = 0;
     while (start <= view.size()) {
         const auto end = view.find('\n', start);
         auto line = view.substr(start, end == std::string_view::npos ? std::string_view::npos : end - start);
-        if (line.ends_with('\r')) {
+        if (line.ends_with('\r') && !m_mixed_breaks) {
             line.remove_suffix(1);
         }
         m_lines.emplace_back(line);
@@ -176,6 +178,7 @@ void Menu::SetupViewActions() {
             DisplayTextOptions();
         }});
     }
+    SetupSearchActions();
 }
 
 void Menu::SetupEditActions() {

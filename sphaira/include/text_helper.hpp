@@ -69,7 +69,7 @@ inline auto IsTextFile(std::string_view path_or_name) -> bool {
         "vtt", "html", "htm", "css", "js", "mjs", "cjs", "ts", "jsx", "tsx", "lua", "py", "rb",
         "php", "sh", "bash", "zsh", "fish", "ps1", "bat", "cmd", "c", "h", "cc", "cpp", "cxx",
         "hpp", "hxx", "cs", "java", "kt", "kts", "rs", "go", "swift", "sql", "env",
-        "properties", "desktop", "service", "manifest"
+        "properties", "desktop", "service", "manifest", "jsonc", "diz", "cht", "pchtxt", "ssa"
     };
 
     for (const auto e : known_extensions) {
