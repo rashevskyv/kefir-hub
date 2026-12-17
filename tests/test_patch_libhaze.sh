@@ -23,6 +23,12 @@ if [ -n "$SRC_DIR" ]; then
     grep -q 'R_TRY(db.AddString(device_version));' "source/ptp_responder_ptp_operations.cpp"
     grep -q 'info.object_compressed_size == 0xFFFFFFFFU ? FsCreateOption_BigFile' "source/ptp_responder_ptp_operations.cpp"
     grep -q 'buf.resize(' "source/threaded_file_transfer.cpp"
+    grep -q 'AdvanceToNextBlock() {' "source/ptp_object_heap.cpp"
+    grep -q 'bool AdvanceToNextBlock();' "include/haze/ptp_object_heap.hpp"
+    if grep -q 'NumHeapBlocks' "source/ptp_object_heap.cpp" "include/haze/ptp_object_heap.hpp"; then exit 1; fi
+    grep -q 'void RenameChildren(' "include/haze/ptp_object_database.hpp"
+    grep -q 'm_object_database.RenameChildren(obj->GetName(), newobj->GetName());' "source/ptp_responder_mtp_operations.cpp"
+    grep -q 'm_object_database.UnregisterChildren(obj->GetName());' "source/ptp_responder_ptp_operations.cpp"
     awk '/buf\.resize\(.*bytes_read\)/{r=NR} /if \(!bytes_read\)/{b=NR} END{exit (r>0 && b>0 && r<b) ? 0 : 1}' "source/threaded_file_transfer.cpp"
 
     # Pass 2: Verify idempotency
@@ -30,6 +36,8 @@ if [ -n "$SRC_DIR" ]; then
     grep -q "ptp_responder_ptp_operations.cpp already patched" "$TMPDIR/out2.log"
     grep -q "ptp_responder_ptp_operations.cpp device_version already patched" "$TMPDIR/out2.log"
     grep -q "threaded_file_transfer.cpp EOF resize already patched" "$TMPDIR/out2.log"
+    grep -q "ptp_object_heap.cpp first block already patched" "$TMPDIR/out2.log"
+    grep -q "ptp_responder_mtp_operations.cpp rename children already patched" "$TMPDIR/out2.log"
 
     # Pass 3: Verify rejection of corrupted files
     cp "source/ptp_responder_ptp_operations.cpp" "$TMPDIR/ptp_ops.bak"

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.682 — libhaze: object heap grows on demand, folder rename keeps children (Fire 1.1.4)
+Patch steps 28 and 29 in `patch_libhaze_recover.cmake`: blocks of the MTP object heap are allocated as needed (the 2 fixed blocks closed the session at about 28 000 objects); a renamed folder renames its children with the same handles, a deleted folder unregisters them, a case-only rename no longer registers a freed object.
+host tests: pass (patch script on the patched libhaze copy, `tests/run.sh --quick`) · nro: not built · switch: pending (browse a large SD card over MTP; rename and delete a folder with files, case-only rename)
+
 ## v0.14.681 — undo the clear to the theme background (part B of v0.14.680)
 It added two bools, a command buffer and a GPU wait on theme load to `App` to save one full screen quad a frame (AGENTS.md: no new App state). The nanovg patch of v0.14.680 stays.
 host tests: not run (revert) · nro: not built · switch: pending.

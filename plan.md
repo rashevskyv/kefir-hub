@@ -936,7 +936,7 @@ Batch 1 — safe fixes (no owner decision):
 - [x] FP8 nanovg: one uniform upload per frame + uniform size bug; clear to theme background (f75dd5a1 A, B).
 - [ ] FP9 Build checkpoint.
 Batch 2 — features (owner decisions 2026-12-17):
-- [ ] FP10 libhaze: object heap grows on demand (~28 000 objects limit), folder rename fix — new `haze_patch_once` steps.
+- [x] FP10 libhaze: object heap grows on demand (~28 000 objects limit), folder rename fix — new `haze_patch_once` steps.
 - [ ] FP11 Idle 30 fps after 500 ms without input (always on); free-function module + host test (f75dd5a1 D).
 - [ ] FP12 Keep awake while a job runs: every long job (extract, install, copy, dump, download) holds an
       `App::SetAutoSleepDisabled` reference; menus let the console sleep. No menu option (owner).

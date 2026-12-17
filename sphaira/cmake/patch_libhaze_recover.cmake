@@ -270,3 +270,287 @@ haze_patch_once("source/ptp_responder_ptp_operations.cpp"
     "            R_TRY(Fs(obj).CreateFile(obj->GetName(), 0, 0));\n            WriteCallbackFile(CallbackType_CreateFile, obj->GetName());"
     "            /* sphaira: a file of 4 GiB or more needs BigFile on FAT32 (the size field reads 0xFFFFFFFF). */\n            R_TRY(Fs(obj).CreateFile(obj->GetName(), 0, info.object_compressed_size == 0xFFFFFFFFU ? FsCreateOption_BigFile : 0));\n            WriteCallbackFile(CallbackType_CreateFile, obj->GetName());"
     "ptp_responder_ptp_operations.cpp SendObjectInfo BigFile")
+
+# --- 28. object heap grows on demand (Fire 1.1.4, libhaze 967e8560) ---
+# Two fixed blocks ran out at about 28000 objects and closed the session on a large SD card.
+# The first block is allocated at start, a new one when the current block is full.
+haze_patch_once("include/haze/ptp_object_heap.hpp"
+    "sphaira: the heap grows block by block"
+    [==[            static constexpr size_t NumHeapBlocks = 2;
+        private:
+            void *m_heap_blocks[NumHeapBlocks];
+            void *m_next_address;
+            u32 m_heap_block_size;
+            u32 m_current_heap_block;
+        public:
+            constexpr explicit PtpObjectHeap() : m_heap_blocks(), m_next_address(), m_heap_block_size(), m_current_heap_block() { /* ... */ }
+
+            void Initialize();
+            void Finalize();
+        public:
+            constexpr size_t GetTotalSize() const {
+                return m_heap_block_size * NumHeapBlocks;
+            }
+
+            constexpr size_t GetUsedSize() const {
+                return (m_heap_block_size * m_current_heap_block) + this->GetNextAddress() - this->GetFirstAddress();
+            }
+        private:]==]
+    [==[            /* sphaira: the heap grows block by block (a block is allocated when the current one is full). */
+            static constexpr size_t MaxHeapBlocks = 64;
+        private:
+            void *m_heap_blocks[MaxHeapBlocks];
+            void *m_next_address;
+            u32 m_heap_block_size;
+            u32 m_current_heap_block;
+            u32 m_num_heap_blocks;
+            u32 m_max_heap_blocks;
+        public:
+            constexpr explicit PtpObjectHeap() : m_heap_blocks(), m_next_address(), m_heap_block_size(), m_current_heap_block(), m_num_heap_blocks(), m_max_heap_blocks() { /* ... */ }
+
+            void Initialize();
+            void Finalize();
+        private:]==]
+    "ptp_object_heap.hpp growing block list")
+
+haze_patch_once("include/haze/ptp_object_heap.hpp"
+    "            bool AdvanceToNextBlock();"
+    [==[            constexpr bool AdvanceToNextBlock() {
+                if (m_current_heap_block < NumHeapBlocks - 1) {
+                    m_next_address = m_heap_blocks[++m_current_heap_block];
+                    return true;
+                }
+
+                return false;
+            }]==]
+    "            bool AdvanceToNextBlock();"
+    "ptp_object_heap.hpp AdvanceToNextBlock declaration")
+
+haze_patch_once("include/haze/ptp_object_heap.hpp"
+    "            T *Allocate(size_t n) {\n                /* Check for overflow in alignment. */"
+    "            constexpr T *Allocate(size_t n) {"
+    "            T *Allocate(size_t n) {"
+    "ptp_object_heap.hpp Allocate is not constexpr")
+
+haze_patch_once("source/ptp_object_heap.cpp"
+    "sphaira: blocks are allocated as needed"
+    "        static constexpr u32 MaxHeapBlock = 20_MB;"
+    "        /* sphaira: blocks are allocated as needed, up to 64 MB in applet mode and 256 MB otherwise. */\n        static constexpr u32 HeapBlock = 4_MB;\n        static constexpr u32 AppletHeapBlock = 1_MB;\n        static constexpr u32 ApplicationMaxHeapBlocks = 64;\n        static constexpr u32 AppletMaxHeapBlocks = 64;"
+    "ptp_object_heap.cpp block sizes")
+
+haze_patch_once("source/ptp_object_heap.cpp"
+    "m_num_heap_blocks = 1;"
+    [==[        m_heap_block_size = mem_used / NumHeapBlocks;
+        HAZE_ASSERT(m_heap_block_size > 0);
+
+        /* Allocate the memory. */
+        m_heap_block_size = std::min(MaxHeapBlock, m_heap_block_size);
+        for (size_t i = 0; i < NumHeapBlocks; i++) {
+            m_heap_blocks[i] = std::malloc(m_heap_block_size);
+            HAZE_ASSERT(m_heap_blocks[i] != nullptr);
+        }]==]
+    [==[        m_heap_block_size = mem_used / 2;
+        HAZE_ASSERT(m_heap_block_size > 0);
+
+        /* Allocate the first block, the others follow when it is full. */
+        const auto applet_type = appletGetAppletType();
+        const bool is_application = applet_type == AppletType_Application || applet_type == AppletType_SystemApplication;
+        m_heap_block_size = std::min(is_application ? HeapBlock : AppletHeapBlock, m_heap_block_size);
+        m_max_heap_blocks = is_application ? ApplicationMaxHeapBlocks : AppletMaxHeapBlocks;
+        m_heap_blocks[0] = std::malloc(m_heap_block_size);
+        HAZE_ASSERT(m_heap_blocks[0] != nullptr);
+        m_num_heap_blocks = 1;
+        m_current_heap_block = 0;]==]
+    "ptp_object_heap.cpp first block")
+
+haze_patch_once("source/ptp_object_heap.cpp"
+    "bool PtpObjectHeap::AdvanceToNextBlock()"
+    "    void PtpObjectHeap::Finalize() {"
+    [==[    bool PtpObjectHeap::AdvanceToNextBlock() {
+        if (m_current_heap_block + 1 >= m_max_heap_blocks) {
+            return false;
+        }
+
+        void *block = std::malloc(m_heap_block_size);
+        if (block == nullptr) {
+            return false;
+        }
+
+        m_current_heap_block++;
+        m_heap_blocks[m_current_heap_block] = block;
+        m_num_heap_blocks = m_current_heap_block + 1;
+        m_next_address = block;
+        return true;
+    }
+
+    void PtpObjectHeap::Finalize() {]==]
+    "ptp_object_heap.cpp AdvanceToNextBlock")
+
+haze_patch_once("source/ptp_object_heap.cpp"
+    "i < m_num_heap_blocks"
+    [==[        for (size_t i = 0; i < NumHeapBlocks; i++) {
+            std::free(m_heap_blocks[i]);
+            m_heap_blocks[i] = nullptr;
+        }
+
+        m_next_address       = nullptr;
+        m_heap_block_size    = 0;
+        m_current_heap_block = 0;]==]
+    [==[        for (size_t i = 0; i < m_num_heap_blocks; i++) {
+            std::free(m_heap_blocks[i]);
+            m_heap_blocks[i] = nullptr;
+        }
+
+        m_next_address       = nullptr;
+        m_heap_block_size    = 0;
+        m_current_heap_block = 0;
+        m_num_heap_blocks    = 0;]==]
+    "ptp_object_heap.cpp Finalize")
+
+# --- 29. a renamed or deleted folder keeps its children in step (Fire 1.1.4, libhaze db18071c) ---
+# Children of a renamed folder kept the old path; they are renamed with the same handles, and
+# unregistered when the folder is deleted. A case-only rename registered a freed object again.
+haze_patch_once("include/haze/ptp_object_database.hpp"
+    "void RenameChildren("
+    "            Result CreateAndRegisterObjectId(const char *parent_name, const char *name, u32 parent_id, u32 storage_id, u32 *out_object_id);"
+    [==[            Result CreateAndRegisterObjectId(const char *parent_name, const char *name, u32 parent_id, u32 storage_id, u32 *out_object_id);
+
+            /* sphaira: renames the children of a renamed folder, keeping their IDs. */
+            void RenameChildren(const char *old_name, const char *new_name);
+
+            /* sphaira: unregisters the children of a deleted folder. */
+            void UnregisterChildren(const char *name);]==]
+    "ptp_object_database.hpp child functions")
+
+haze_patch_once("source/ptp_object_database.cpp"
+    "PtpObjectDatabase::RenameChildren"
+    "    PtpObject *PtpObjectDatabase::GetObjectById(u32 object_id) {"
+    [==[    void PtpObjectDatabase::RenameChildren(const char *old_name, const char *new_name) {
+        /* Children share the folder's prefix, so they are adjacent in the name tree. */
+        const size_t old_name_len = util::Strlen(old_name);
+        std::string prefix{old_name};
+        prefix += '/';
+
+        std::vector<PtpObject *> children;
+        for (auto it = m_name_tree.nfind_key(prefix.c_str()); it != m_name_tree.end(); ++it) {
+            if (strncasecmp(it->GetName(), prefix.c_str(), prefix.size())) {
+                break;
+            }
+            children.push_back(std::addressof(*it));
+        }
+
+        for (auto *child : children) {
+            const u32 object_id = child->GetObjectId();
+            this->UnregisterObject(child);
+
+            /* Out of memory: the host finds it again when listing the folder. */
+            PtpObject *renamed;
+            if (R_FAILED(this->CreateOrFindObject(new_name, child->GetName() + old_name_len + 1, child->GetParentId(), child->GetStorageId(), std::addressof(renamed)))) {
+                continue;
+            }
+            if (renamed->GetIsRegistered()) {
+                this->UnregisterObject(renamed);
+            }
+            this->RegisterObject(renamed, object_id);
+        }
+    }
+
+    void PtpObjectDatabase::UnregisterChildren(const char *name) {
+        std::string prefix{name};
+        prefix += '/';
+
+        std::vector<PtpObject *> children;
+        for (auto it = m_name_tree.nfind_key(prefix.c_str()); it != m_name_tree.end(); ++it) {
+            if (strncasecmp(it->GetName(), prefix.c_str(), prefix.size())) {
+                break;
+            }
+            children.push_back(std::addressof(*it));
+        }
+
+        for (auto *child : children) {
+            this->UnregisterObject(child);
+        }
+    }
+
+    PtpObject *PtpObjectDatabase::GetObjectById(u32 object_id) {]==]
+    "ptp_object_database.cpp child functions")
+
+haze_patch_once("source/ptp_object_database.cpp"
+    "#include <string>"
+    "#include <haze.hpp>\n"
+    "#include <haze.hpp>\n#include <string>\n#include <vector>\n#include <strings.h>\n"
+    "ptp_object_database.cpp includes")
+
+# the old object leaves the database first, so a case-only rename does not find it again
+haze_patch_once("source/ptp_responder_mtp_operations.cpp"
+    "auto restore_guard = SCOPE_GUARD"
+    "        /* Add a new object in the database with the new name. */\n        PtpObject *newobj;\n        {\n            /* Find the last path separator"
+    [==[        /* sphaira: unregister the old object first, so that a case-only rename does not find it. */
+        m_object_database.UnregisterObject(obj);
+        auto restore_guard = SCOPE_GUARD { m_object_database.RegisterObject(obj, object_id); };
+
+        /* Add a new object in the database with the new name. */
+        PtpObject *newobj;
+        {
+            /* Find the last path separator]==]
+    "ptp_responder_mtp_operations.cpp rename unregisters the old object")
+
+haze_patch_once("source/ptp_responder_mtp_operations.cpp"
+    "        FsDirEntryType entry_type;\n        {\n            /* Ensure we maintain a clean state on failure. */"
+    [==[        {
+            /* Ensure we maintain a clean state on failure. */
+            ON_RESULT_FAILURE {
+                if (!newobj->GetIsRegistered()) {
+                    /* Only delete if the object was not registered. */
+                    /* Otherwise, we would remove an object that still exists. */
+                    m_object_database.DeleteObject(newobj);
+                }
+            };
+
+            /* Get the old object type. */
+            FsDirEntryType entry_type;
+            R_TRY(Fs(obj).GetEntryType(obj->GetName(), std::addressof(entry_type)));]==]
+    [==[        FsDirEntryType entry_type;
+        {
+            /* Ensure we maintain a clean state on failure. */
+            ON_RESULT_FAILURE {
+                if (!newobj->GetIsRegistered()) {
+                    /* Only delete if the object was not registered. */
+                    /* Otherwise, we would remove an object that still exists. */
+                    m_object_database.DeleteObject(newobj);
+                }
+            };
+
+            /* Get the old object type. */
+            R_TRY(Fs(obj).GetEntryType(obj->GetName(), std::addressof(entry_type)));]==]
+    "ptp_responder_mtp_operations.cpp rename entry type scope")
+
+haze_patch_once("source/ptp_responder_mtp_operations.cpp"
+    "restore_guard.Cancel();"
+    [==[        /* Unregister and free the old object. */
+        m_object_database.DeleteObject(obj);
+
+        /* Register the new object. */
+        m_object_database.RegisterObject(newobj, object_id);]==]
+    [==[        restore_guard.Cancel();
+
+        /* sphaira: the children of a renamed folder follow it, keeping their handles. */
+        if (entry_type == FsDirEntryType_Dir) {
+            m_object_database.RenameChildren(obj->GetName(), newobj->GetName());
+        }
+
+        /* Free the old object (it is unregistered already). */
+        m_object_database.DeleteObject(obj);
+
+        /* Register the new object, replacing a stale one of that name. */
+        if (newobj->GetIsRegistered()) {
+            m_object_database.UnregisterObject(newobj);
+        }
+        m_object_database.RegisterObject(newobj, object_id);]==]
+    "ptp_responder_mtp_operations.cpp rename children")
+
+haze_patch_once("source/ptp_responder_ptp_operations.cpp"
+    "m_object_database.UnregisterChildren("
+    "        /* Remove the object from the database. */\n        m_object_database.DeleteObject(obj);"
+    "        /* sphaira: remove the object and its children from the database. */\n        if (entry_type == FsDirEntryType_Dir) {\n            m_object_database.UnregisterChildren(obj->GetName());\n        }\n        m_object_database.DeleteObject(obj);"
+    "ptp_responder_ptp_operations.cpp delete children")
