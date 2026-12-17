@@ -10,6 +10,7 @@
 #include "utils/ownfoil_installed.hpp"
 #include "utils/thread.hpp"
 
+#include <cctype>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -18,6 +19,14 @@
 #include <stop_token>
 
 namespace sphaira::ui::menu::ownfoil {
+
+// the install queue key of a title, so a catalog card can ask whether it waits or runs.
+inline auto QueueKey(std::string id) -> std::string {
+    for (auto& c : id) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return "app:" + id;
+}
 
 struct Menu final : grid::Menu {
     Menu(u32 flags);

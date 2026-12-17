@@ -1,4 +1,5 @@
 #include "ui/menus/ownfoil_internal.hpp"
+#include "ui/install_queue.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -11,13 +12,22 @@ std::atomic<u32> g_installs{};
 namespace {
 
 // tagged the way a game's page tags an installed add-on, in the card's top right corner.
-void DrawInstalledTag(NVGcontext* vg, Theme* theme, const Vec4& v) {
-    const auto tag = "Installed"_i18n;
+void DrawInstalledTag(NVGcontext* vg, Theme* theme, const Vec4& v, const std::string& tag = "Installed"_i18n) {
     nvgFontSize(vg, 14.f);
     const auto tag_w = nvgTextBounds(vg, 0, 0, tag.c_str(), nullptr, nullptr) + 16.f;
     const Vec4 t{v.x + v.w - tag_w - 8.f, v.y + 8.f, tag_w, 24.f};
     gfx::drawRect(vg, t, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), 5.f);
     gfx::drawTextArgs(vg, t.x + t.w / 2.f, t.y + t.h / 2.f, 14.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_BACKGROUND), "%s", tag.c_str());
+}
+
+// the card's tag: Installing / Waiting while its title is in the install queue, else Installed.
+void DrawCardTag(NVGcontext* vg, Theme* theme, const Vec4& v, const sphaira::ownfoil::api::ShopApp& app, bool installed) {
+    const auto state = InstallQueue::Get().GetPendingState(QueueKey(app.app_id));
+    if (state) {
+        DrawInstalledTag(vg, theme, v, *state == InstallQueue::State::Running ? "Installing"_i18n : "Waiting"_i18n);
+    } else if (installed) {
+        DrawInstalledTag(vg, theme, v);
+    }
 }
 
 } // namespace
@@ -401,17 +411,13 @@ void Menu::DrawHome(NVGcontext* vg, Theme* theme) {
             gfx::drawImage(vg, x + xoff, y, BANNER_W, BANNER_H, image ? image : App::GetDefaultImage(), 5.f);
             m_banner_name.Draw(vg, selected, x + xoff, y + BANNER_H + 20.f, w - 30.f - xoff, 18.f, NVG_ALIGN_LEFT, theme->GetColour(text_id), e.app.name.c_str());
             m_banner_publisher.Draw(vg, selected, x + xoff, y + BANNER_H + 55.f, w - 30.f - xoff, 18.f, NVG_ALIGN_LEFT, theme->GetColour(info_id), e.app.publisher.c_str());
-            if (e.installed) {
-                DrawInstalledTag(vg, theme, v);
-            }
+            DrawCardTag(vg, theme, v, e.app, e.installed);
             return;
         }
 
         const auto layout = view == ViewType_Detail ? grid::LayoutType_GridDetail : grid::LayoutType_Grid;
         DrawEntry(vg, theme, layout, v, selected, GetImage(e, false, budget), e.app.name.c_str(), e.app.publisher.c_str(), e.app.version.c_str());
-        if (e.installed) {
-            DrawInstalledTag(vg, theme, v);
-        }
+        DrawCardTag(vg, theme, v, e.app, e.installed);
     });
 }
 

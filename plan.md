@@ -953,7 +953,7 @@ Batch 2 — features (owner decisions 2026-12-17):
       Replaces video_menu.cpp; KaiPlayer stays for music only if the core cannot play a format it plays.
       Measure NRO size and applet free memory before/after (code is resident all the time).
 - [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
-- [ ] FP21 From 1.0.9..1.1.2 (verify pass): Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
+- [ ] FP21 From 1.0.9..1.1.2 (verify pass): [DONE v0.14.690] Ownfoil "Installing/Waiting" badge on catalog cards (6056a425, on top of FP6);
       Hungarian UI language via tools/i18n-translate (fdc723b4, upstream hu.json only as a seed);
       Switch 2 CPU boost as a free-function module, only after a Switch 2 test (e7a95f6c; our app.hpp comment says the opposite).
 - [ ] FP20 **[USER]** console checks for FP1–FP21.

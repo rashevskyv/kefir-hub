@@ -220,6 +220,16 @@ void TitleMenu::Install() {
         return;
     }
 
+    // the catalog cards of these titles show Installing / Waiting while the job is queued.
+    keys.emplace_back(QueueKey(m_page.dlc ? m_page.id : m_page.game_id));
+    if (!m_page.dlc) {
+        for (size_t i = 0; i < m_install_dlc.size() && i < m_title.dlc.size(); i++) {
+            if (m_install_dlc[i]) {
+                keys.emplace_back(QueueKey(m_title.dlc[i].app_id));
+            }
+        }
+    }
+
     App::PopToMenu();
     InstallQueue::Get().Add(GetName(), 0, [config = m_config, targets](ProgressBox* pbox) -> Result {
         for (const auto& target : targets) {

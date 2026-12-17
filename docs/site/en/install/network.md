@@ -181,6 +181,7 @@ To change or remove a saved server, highlight it, press **X** and select [[Edit 
 <!-- draft (v0.14.503)
 - catalog cards (every view and category) show the tag [[Installed]] when the console holds that base game or add-on; an update card has no tag
 - installing the same files again while they wait or install in the queue is refused with [[Already in the install queue]]
+- a card whose game or add-on is in the install queue shows the tag [[Installing]] while it installs and [[Waiting]] while it waits for its turn; the tag goes away when the job ends, then [[Installed]] shows if the console holds it
 -->
 
 ### Catalog options {#ownfoil-options}

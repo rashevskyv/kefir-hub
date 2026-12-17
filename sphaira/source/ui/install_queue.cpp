@@ -47,6 +47,20 @@ auto InstallQueue::IsPending(const std::string& key) const -> bool {
     });
 }
 
+auto InstallQueue::GetPendingState(const std::string& key) const -> std::optional<State> {
+    // a running job wins over a waiting one that lists the same key.
+    std::optional<State> found;
+    for (const auto& j : m_jobs) {
+        if ((j.state == State::Waiting || j.state == State::Running) && std::find(j.keys.begin(), j.keys.end(), key) != j.keys.end()) {
+            if (j.state == State::Running) {
+                return j.state;
+            }
+            found = j.state;
+        }
+    }
+    return found;
+}
+
 void InstallQueue::Start(Job& job) {
     job.state = State::Running;
     m_cancel_pending = false;

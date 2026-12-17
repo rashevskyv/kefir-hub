@@ -4,6 +4,7 @@
 
 #include <deque>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -39,6 +40,8 @@ public:
     void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {}, const std::vector<std::string>& keys = {});
     // true when a waiting or running job installs this key.
     auto IsPending(const std::string& key) const -> bool;
+    // Running or Waiting when a job installs this key, else nothing. catalog cards badge from it.
+    auto GetPendingState(const std::string& key) const -> std::optional<State>;
 
     // called once per frame by the app: starts the next waiting job when the transfer slot is free.
     void Update();
