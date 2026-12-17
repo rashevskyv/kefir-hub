@@ -329,6 +329,9 @@ Result Yati::RemoveInstalledNcas(const CnmtCollection& cnmt) {
     for (size_t i = 0; i < std::size(NCM_STORAGE_IDS); i++) {
         auto& cs = ncm_cs[i];
         auto& db = ncm_db[i];
+        if (!serviceIsActive(&cs.s) || !serviceIsActive(&db.s)) {
+            continue; // not available (no microSD): nothing installed there to remove.
+        }
 
         std::vector<NcmContentMetaKey> keys(1);
         R_TRY(ncmContentMetaDatabaseList(std::addressof(db), std::addressof(db_list_total), std::addressof(db_list_count), keys.data(), keys.size(), static_cast<NcmContentMetaType>(cnmt.key.type), app_id, id_min, id_max, NcmContentInstallType_Full));
@@ -426,10 +429,10 @@ Result Yati::RegisterNcasAndPushRecord(const CnmtCollection& cnmt, u32 latest_ve
     R_TRY(ns::PushApplicationRecord(std::addressof(ns_app), app_id, std::addressof(content_storage_record), 1));
     if (hosversionAtLeast(6,0,0)) {
         log_write("[yati] avm push launch version\n");
-        R_TRY(avmInitialize());
-        ON_SCOPE_EXIT(avmExit());
-
-        R_TRY(avmPushLaunchVersion(app_id, latest_version_num));
+        // the title is installed by now, with or without it: a failure here is not an install failure.
+        if (const auto rc = ns::PushLaunchVersion(app_id, latest_version_num); R_FAILED(rc)) {
+            log_write("[yati] failed to push the launch version: 0x%X\n", rc);
+        }
     }
     log_write("pushed\n");
 

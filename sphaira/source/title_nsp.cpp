@@ -41,8 +41,7 @@ auto ReadDisplayVersion(const ContentInfoEntry& info) -> std::string {
         return c.content_type == NcmContentType_Control;
     });
     if (it == info.content_infos.end()) {
-        log_write("[NSP] no control nca for %016lX
-", info.status.application_id);
+        log_write("[NSP] no control nca for %016lX\n", info.status.application_id);
         return {};
     }
 
@@ -58,8 +57,7 @@ auto ReadDisplayVersion(const ContentInfoEntry& info) -> std::string {
         rc = nca::ParseControl(path, program_id, display, sizeof(NacpStruct::display_version), nullptr, offsetof(NacpStruct, display_version));
     }
     if (R_FAILED(rc)) {
-        log_write("[NSP] display version of %016lX storage %u not readable: 0x%X
-", info.status.application_id, info.status.storageID, rc);
+        log_write("[NSP] display version of %016lX storage %u not readable: 0x%X\n", info.status.application_id, info.status.storageID, rc);
         return {};
     }
     return display;

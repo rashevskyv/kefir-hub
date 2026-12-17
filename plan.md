@@ -926,7 +926,7 @@ summary in the "Fire 1.1.4 port" artifact. Each step: grep that every upstream s
 Batch 1 — safe fixes (no owner decision):
 - [x] FP1 Forwarder romfs with 3+ files (9a554f29); meta NCA size (84f3197b) at all reader sites.
 - [x] FP2 Key generations 0x15–0x17 (ff53f91e); title language entry first (ada9b9d7); display version in NSP names (988efb79).
-- [ ] FP3 Install: NCZ zstd OOM result + applet hint (63266afe, ac8a6dfd); install not failed once installed (674b8ab2);
+- [x] FP3 Install: NCZ zstd OOM result + applet hint (63266afe, ac8a6dfd); install not failed once installed (674b8ab2);
       install to NAND without microSD (c08a581d); error hints for signatures/tickets/microSD (1fb42f9d), in `ShouldShowIssue`.
 - [ ] FP4 libhaze: BigFile on the SendObjectInfo path (ec909022) as one `haze_patch_once` step; SMB mount name buffer (65d49f6a);
       en.json "Create nested folder".

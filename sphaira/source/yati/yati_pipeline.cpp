@@ -293,7 +293,7 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
             log_write("YES IT FOUND NCZ\n");
             is_ncz = true;
             dctx = ZSTD_createDCtx();
-            R_UNLESS(dctx != nullptr, Result_YatiInvalidNczZstdError);
+            R_UNLESS(dctx != nullptr, Result_YatiNczZstdOutOfMemory);
             if (App::IsApplication()) {
                 ZSTD_DCtx_setParameter(dctx, ZSTD_d_windowLogMax, 30);
             }
@@ -450,7 +450,11 @@ Result Yati::decompressFuncInternal(ThreadData* t) {
                                     (unsigned long long)zfh.windowSize, hres, (size_t)mi.arena, (size_t)mi.fordblks, (int)!App::IsApplication());
                             }
                         }
-                        R_UNLESS(!ZSTD_isError(res), Result_YatiInvalidNczZstdError);
+                        if (ZSTD_isError(res)) {
+                            const auto err = ZSTD_getErrorCode(res);
+                            R_THROW(err == ZSTD_error_memory_allocation || err == ZSTD_error_frameParameter_windowTooLarge
+                                ? Result_YatiNczZstdOutOfMemory : Result_YatiInvalidNczZstdError);
+                        }
 
                         t->decompress_offset += output.pos;
                         inflate_offset += output.pos;

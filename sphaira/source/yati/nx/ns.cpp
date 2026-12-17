@@ -61,4 +61,23 @@ Result InvalidateApplicationControlCache(Service* srv, u64 tid) {
     return rc;
 }
 
+Result PushLaunchVersion(u64 id, u32 version) {
+    // avm can be out of sessions for a moment (sm 0x615): try again for half a second.
+    constexpr Result SM_OUT_OF_SESSIONS = MAKERESULT(21, 3);
+    Result rc{};
+    for (u32 i = 0; i < 10; i++) {
+        if (rc = avmInitialize(); rc != SM_OUT_OF_SESSIONS) {
+            break;
+        }
+        svcSleepThread(50'000'000);
+    }
+    if (R_FAILED(rc)) {
+        return rc;
+    }
+
+    rc = avmPushLaunchVersion(id, version);
+    avmExit();
+    return rc;
+}
+
 } // namespace sphaira::ns

@@ -4776,5 +4776,9 @@
   "Close this game first: the Hub is running inside it.": "Close this game first: the Hub is running inside it.",
   "The game must be installed and have no update. Delete the installed update first.": "The game must be installed and have no update. Delete the installed update first.",
   "Not installed games": "Not installed games",
-  "Stop installing the mod?": "Stop installing the mod?"
+  "Stop installing the mod?": "Stop installing the mod?",
+  "Not enough memory to decompress this NCZ. It may use a compression window that is too large.": "Not enough memory to decompress this NCZ. It may use a compression window that is too large.",
+  "The console refused this file: it is not signed by Nintendo, and the signature patches are missing. Update Kefir to restore them.": "The console refused this file: it is not signed by Nintendo, and the signature patches are missing. Update Kefir to restore them.",
+  "The console refused the ticket: the signature patches (ES) are missing. Update Kefir to restore them.": "The console refused the ticket: the signature patches (ES) are missing. Update Kefir to restore them.",
+  "The console can't use the microSD card for games right now. Restart the console, or set Install location to System memory.": "The console can't use the microSD card for games right now. Restart the console, or set Install location to System memory."
 }

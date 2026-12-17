@@ -40,6 +40,8 @@ enum FsError {
     FsError_UsableSpaceNotEnoughMmcUser = 0x4A02,
     FsError_UsableSpaceNotEnoughMmcSystem = 0x4C02,
     FsError_UsableSpaceNotEnoughSdCard = 0x4E02,
+    // the nca is not signed by Nintendo.
+    FsError_RomNcaHeaderSignature1VerificationFailed = 0x1FB402,
     FsError_NotImplemented = 0x177202,
     FsError_TooLongPath = 0x2EE602,
     FsError_InvalidCharacter = 0x2EE802,
@@ -57,6 +59,16 @@ enum UsbError {
     UsbError_UrbFailed = 0x828C,    // urb_status 0x4
     UsbError_UrbCancelled = 0x748C, // urb_status 0x5
     UsbError_UrbBadStatus = 0x108C, // any other urb_status
+};
+
+enum EsError {
+    // importing a ticket that is not signed by Nintendo, without patches for es.
+    EsError_TicketRejected = 0x291,
+};
+
+enum NcmError {
+    NcmError_SdCardContentStorageNotActive = 0x1FC05,
+    NcmError_SdCardContentMetaDatabaseNotActive = 0x21005,
 };
 
 enum class SphairaResult : Result {
@@ -292,6 +304,8 @@ enum class SphairaResult : Result {
     // usb export to pc (tools/usb_export.py).
     UsbBadPacketCrc,
     UsbRemoteError,
+    // zstd ran out of memory (or the frame window is too large) while decompressing an ncz.
+    YatiNczZstdOutOfMemory,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -448,6 +462,7 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(IconTooLarge),
     MAKE_SPHAIRA_RESULT_ENUM(UsbBadPacketCrc),
     MAKE_SPHAIRA_RESULT_ENUM(UsbRemoteError),
+    MAKE_SPHAIRA_RESULT_ENUM(YatiNczZstdOutOfMemory),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

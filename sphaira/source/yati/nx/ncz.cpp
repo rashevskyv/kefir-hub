@@ -4,6 +4,7 @@
 #include "log.hpp"
 
 #include <cstring>
+#include <zstd_errors.h>
 
 namespace sphaira::ncz {
 
@@ -89,7 +90,12 @@ Result NczBlockReader::Read(void *_buf, s64 off, s64 size, u64* bytes_read_out) 
                 const auto res = ZSTD_decompress(lru_data->data.data(), lru_data->data.size(), temp.data(), temp.size());
 
                 // the output should be exactly the size of the block.
-                R_UNLESS(!ZSTD_isError(res), Result_YatiInvalidNczZstdError);
+                if (ZSTD_isError(res)) {
+                    const auto err = ZSTD_getErrorCode(res);
+                    log_write("[NCZ] ZSTD_decompress() err: %u msg: %s\n", err, ZSTD_getErrorName(res));
+                    R_THROW(err == ZSTD_error_memory_allocation || err == ZSTD_error_frameParameter_windowTooLarge
+                        ? Result_YatiNczZstdOutOfMemory : Result_YatiInvalidNczZstdError);
+                }
                 R_UNLESS(res == decompressedBlockSize, 3);
             } else {
                 // saves a copy by swapping the vector.

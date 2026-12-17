@@ -5,6 +5,9 @@
 
 namespace sphaira::ns {
 
+// avmPushLaunchVersion with avm opened for the call; retries while avm has no free session.
+Result PushLaunchVersion(u64 id, u32 version);
+
 enum ApplicationRecordType {
     ApplicationRecordType_Running         = 0x0,
     ApplicationRecordType_Installed       = 0x3,

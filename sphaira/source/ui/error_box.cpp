@@ -162,6 +162,7 @@ auto GetCodeMessage(Result rc) -> const char* {
         case Result_YatiInvalidNczBlockTotal: return "SphairaError_YatiInvalidNczBlockTotal";
         case Result_YatiInvalidNczBlockSizeExponent: return "SphairaError_YatiInvalidNczBlockSizeExponent";
         case Result_YatiInvalidNczZstdError: return "SphairaError_YatiInvalidNczZstdError";
+        case Result_YatiNczZstdOutOfMemory: return "SphairaError_YatiNczZstdOutOfMemory";
         case Result_YatiTicketNotFound: return "SphairaError_YatiTicketNotFound";
         case Result_YatiInvalidTicketBadRightsId: return "SphairaError_YatiInvalidTicketBadRightsId";
         case Result_YatiCertNotFound: return "SphairaError_YatiCertNotFound";
@@ -261,6 +262,18 @@ auto GetErrorDescription(Result rc) -> std::string {
             return "Your keys are missing or outdated. Dump prod.keys again with the latest Lockpick_RCM."_i18n;
         case Result_YatiInvalidNczZstdError:
             return "Failed to decompress the NCZ. Try installing from the SD card or use the USB install script."_i18n;
+        case Result_YatiNczZstdOutOfMemory:
+            if (App::IsApplet()) {
+                return "Cannot install: Applet Mode has too little memory. Start any game while holding R and open Kefir Hub from there."_i18n;
+            }
+            return "Not enough memory to decompress this NCZ. It may use a compression window that is too large."_i18n;
+        case FsError_RomNcaHeaderSignature1VerificationFailed:
+            return "The console refused this file: it is not signed by Nintendo, and the signature patches are missing. Update Kefir to restore them."_i18n;
+        case EsError_TicketRejected:
+            return "The console refused the ticket: the signature patches (ES) are missing. Update Kefir to restore them."_i18n;
+        case NcmError_SdCardContentStorageNotActive:
+        case NcmError_SdCardContentMetaDatabaseNotActive:
+            return "The console can't use the microSD card for games right now. Restart the console, or set Install location to System memory."_i18n;
         case Result_GcEmptyGamecard:
             return "No game card was found. Make sure it is inserted correctly."_i18n;
         default:
@@ -316,6 +329,11 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_KeyMissingMasterKey:
         case Result_KeyFailedDecyptETicketDeviceKey:
         case Result_GcEmptyGamecard:
+        case Result_YatiNczZstdOutOfMemory:
+        case FsError_RomNcaHeaderSignature1VerificationFailed:
+        case EsError_TicketRejected:
+        case NcmError_SdCardContentStorageNotActive:
+        case NcmError_SdCardContentMetaDatabaseNotActive:
         case Result_ArchiveUnsupported:
         case Result_ArchiveDamaged:
         case Result_ArchiveSourceRead:

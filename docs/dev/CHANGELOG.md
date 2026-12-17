@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.675 — NCZ out-of-memory result, install not failed after the title is installed, install without microSD, error hints (Fire 1.1.x)
+NCZ zstd out of memory has its own result and hint, the Applet hint reuses the hold-R text (63266afe, ac8a6dfd). The launch version push retries and no longer fails an installed title (674b8ab2). Install to system memory works without a microSD (c08a581d). Error hints for refused signatures (0x1FB402), tickets (0x291) and microSD (0x1FC05, 0x21005), all hidden from the issue report (1fb42f9d). Also fixes two log lines of v0.14.674 that had a broken newline.
+host tests: pass (--quick) · nro: not built · switch: pending (install without microSD, Applet NCZ install, install with missing signature patches)
+
 ## v0.14.674 — key generations 21-23, title language entry first, display version by control content id (Fire 1.1.x)
 NCA key generations 0x15-0x17 get names (ff53f91e). The title name takes the system-language NACP entry first, then ns (ada9b9d7). The display version of an exported update is read by the control content id found for the entry, so updates only on the game card keep it in the NSP name (988efb79).
 host tests: pass (--quick) · nro: not built · switch: pending (zh-CN console game names; export of a game card update NSP name)

@@ -137,8 +137,16 @@ Result Yati::Setup(const ConfigOverride& override) {
     R_TRY(es::Initialize());
 
     for (size_t i = 0; i < std::size(NCM_STORAGE_IDS); i++) {
-        R_TRY(ncmOpenContentMetaDatabase(std::addressof(ncm_db[i]), NCM_STORAGE_IDS[i]));
-        R_TRY(ncmOpenContentStorage(std::addressof(ncm_cs[i]), NCM_STORAGE_IDS[i]));
+        // the other storage is only needed to find what is installed on it: no microSD must not block a
+        // system memory install (and the reverse).
+        auto rc = ncmOpenContentMetaDatabase(std::addressof(ncm_db[i]), NCM_STORAGE_IDS[i]);
+        if (R_SUCCEEDED(rc)) {
+            rc = ncmOpenContentStorage(std::addressof(ncm_cs[i]), NCM_STORAGE_IDS[i]);
+        }
+        if (R_FAILED(rc)) {
+            R_UNLESS(NCM_STORAGE_IDS[i] != storage_id, rc);
+            log_write("storage %u is not available: 0x%X\n", NCM_STORAGE_IDS[i], rc);
+        }
     }
 
     cs = ncm_cs[config.sd_card_install];
