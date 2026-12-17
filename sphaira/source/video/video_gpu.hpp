@@ -8,6 +8,8 @@
 
 #include "video_frame.hpp"
 
+#include <switch.h>
+
 #include <atomic>
 
 struct AVBufferPool;
@@ -18,6 +20,11 @@ struct AVStream;
 struct SwsContext;
 
 namespace sphaira::video {
+
+// the threads that FFmpeg starts while true get a larger stack and every core (video_threads.cpp).
+void SetFfmpegThreads(bool on);
+// the thread may run on every core that we have (homebrew threads stay on the core they started on).
+void UseAllCores(Handle thread);
 
 class GpuOut {
 public:

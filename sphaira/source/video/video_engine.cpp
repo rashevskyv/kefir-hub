@@ -179,6 +179,9 @@ void Engine::Start(const char* path, double start) {
     }
     const auto spawn = [this](int bit, Thread& thread, void(*fn)(void*)) {
         if (R_SUCCEEDED(threadCreate(&thread, fn, this, nullptr, STACK, 0x2C, -2))) {
+#ifndef __SWITCH2__
+            UseAllCores(thread.handle); // they would all stay on the core of the UI thread
+#endif
             if (R_SUCCEEDED(threadStart(&thread))) {
                 m_started |= bit;
             } else {

@@ -171,7 +171,10 @@ auto GpuOut::OpenDecoder(AVStream* stream, AVFormatContext* format) -> AVCodecCo
         codec->thread_count = 3;
     }
 
-    if (const auto rc = avcodec_open2(codec, decoder, nullptr); rc < 0) {
+    SetFfmpegThreads(true);
+    const auto rc = avcodec_open2(codec, decoder, nullptr);
+    SetFfmpegThreads(false);
+    if (rc < 0) {
         log_write("[video] cannot open the video decoder %s: %d\n", decoder->name, rc);
         avcodec_free_context(&codec);
         return nullptr;

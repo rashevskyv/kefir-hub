@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.707 — video player on Switch 1: FFmpeg threads on every core, Original size
+The threads that the CPU decoder starts (software H.264 10-bit, WMV, AV1 ...) got homebrew's small stack and stayed on the core of the UI thread; while a decoder opens they now get 256 KB and all our cores (`video_threads.cpp`, `--wrap=pthread_create`, other pthread users unchanged), and the demux/audio/video threads of the engine also use all cores. [[Original]] never draws larger than the screen (a 1080p picture is no longer cut down to 720p on Switch 1).
+host tests: quick green · nro: built (Switch 1) · switch: pending (a CPU-decoded file, e.g. WMV or 10-bit H.264, plays at full rate)
+
 ## v0.14.706 — video player on Switch 1: the GPU draws the picture
 Fire 1.1.4's deko3d renderer and its two shaders, in our engine: NV12/P010 pictures are imported from the decoder memory without a copy and drawn before the nanovg pass (BT.601/709/2020, PQ/HLG), so the OSD, lists and subtitles stay nanovg. No RGBA conversion on Switch 1. Touched: `App::GetDkTarget()` (one static accessor, no new state), `sphaira/cmake/patch_nanovg.cmake` step 3 (`DkRenderer::BindDescriptorSets`), the video menu draw; `App::Draw` and `Widget` are unchanged (the menu draws from its own Draw, which runs before the nanovg flush). NRO 25,872,889 bytes (was 11,975,529 before the player).
 host tests: not run (GPU code) · nro: built (Switch 1) · switch: pending (1080p H.264/HEVC smoothness, colours, OSD over the picture, L/R seek, applet launch from the Album)

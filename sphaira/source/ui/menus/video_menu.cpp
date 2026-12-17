@@ -486,7 +486,12 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     Vec4 rect{};
     if (has_image) {
         const auto fit = SCREEN_WIDTH / image_w, fit_h = SCREEN_HEIGHT / image_h;
-        const auto scale = m_picture == 0 ? std::min(fit, fit_h) : m_picture == 1 ? std::max(fit, fit_h) : 1.f;
+#ifdef __SWITCH2__
+        const auto original = 1.f;
+#else
+        const auto original = std::min({1.f, fit, fit_h}); // the picture is not cut down to 720p here: never larger than the screen
+#endif
+        const auto scale = m_picture == 0 ? std::min(fit, fit_h) : m_picture == 1 ? std::max(fit, fit_h) : original;
         const auto dw = image_w * scale, dh = image_h * scale;
         rect = {(SCREEN_WIDTH - dw) / 2, (SCREEN_HEIGHT - dh) / 2, dw, dh};
     }
