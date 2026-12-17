@@ -107,8 +107,7 @@ Result BuildNspEntryFromInfoEntries(const char* name, const fs::FsPath& path, st
             char nca_name[0x200];
             std::snprintf(nca_name, sizeof(nca_name), "%s%s", utils::hexIdToStr(e.content_id).str, e.content_type == NcmContentType_Meta ? ".cnmt.nca" : ".nca");
 
-            u64 size;
-            ncmContentInfoSizeToU64(std::addressof(e), std::addressof(size));
+            const auto size = ncm::GetContentSize(&GetNcmCs(info.status.storageID), e);
 
             out.collections.emplace_back(nca_name, offset, size);
             out.nca_storage.push_back({e.content_id, info.status.storageID});

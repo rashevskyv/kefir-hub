@@ -175,6 +175,17 @@ Result ListAllKeys(NcmContentMetaDatabase *db, std::vector<NcmContentMetaKey>& o
     R_SUCCEED();
 }
 
+auto GetContentSize(NcmContentStorage* cs, const NcmContentInfo& info) -> u64 {
+    s64 actual_size;
+    if (info.content_type == NcmContentType_Meta && R_SUCCEEDED(ncmContentStorageGetSizeFromContentId(cs, &actual_size, &info.content_id))) {
+        return actual_size;
+    }
+
+    u64 size;
+    ncmContentInfoSizeToU64(&info, &size);
+    return size;
+}
+
 Result DeleteKey(NcmContentStorage* cs, NcmContentMetaDatabase *db, const NcmContentMetaKey *key) {
     // get list of infos.
     std::vector<NcmContentInfo> infos;

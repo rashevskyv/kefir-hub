@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.673 — forwarder romfs with 3+ files, forwarder meta NCA size (Fire 1.1.x)
+Romfs files after the second are linked in order (9a554f29). The forwarder meta records the size of its NCA, and `ncm::GetContentSize` reads the real size from the storage at export, move, backup and the NCM filesystem (84f3197b).
+host tests: not run · nro: not built · switch: pending (export, move and backup of an old and a new forwarder)
+
 ## v0.14.672 â€” build fix
 `mod_store.cpp` called `delete_tree::Delete` without the new `failed` argument from v0.14.671.
 host tests: not run (no logic change) Â· nro: built (ReleaseWithInstall, as 0.14.671 + this fix) Â· switch: pending.

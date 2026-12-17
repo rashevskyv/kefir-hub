@@ -119,12 +119,10 @@ Result GetComponentContents(NcmContentMetaDatabase& db, const NsApplicationConte
 
 namespace {
 
-auto SumContentSize(const std::vector<NcmContentInfo>& infos) -> u64 {
+auto SumContentSize(NcmContentStorage* cs, const std::vector<NcmContentInfo>& infos) -> u64 {
     u64 total{};
     for (const auto& info : infos) {
-        u64 size{};
-        ncmContentInfoSizeToU64(std::addressof(info), std::addressof(size));
-        total += size;
+        total += ncm::GetContentSize(cs, info);
     }
     return total;
 }
@@ -253,8 +251,7 @@ Result MoveComponentImpl(const NsApplicationContentMetaStatus& status, NcmStorag
 
     for (size_t i = 0; i < infos.size(); i++) {
         const auto& info = infos[i];
-        u64 nca_size{};
-        ncmContentInfoSizeToU64(std::addressof(info), std::addressof(nca_size));
+        const auto nca_size = ncm::GetContentSize(std::addressof(src_cs), info);
         const auto file = file_label(info, i, nca_size);
 
         bool has{};
@@ -350,7 +347,7 @@ Result GetMovePlan(u64 app_id, NcmStorageId target_storage, MovePlan& out) {
             continue;
         }
 
-        const MoveEntry entry{status, SumContentSize(infos)};
+        const MoveEntry entry{status, SumContentSize(std::addressof(GetNcmCs(status.storageID)), infos)};
         if (status.storageID == NcmStorageId_SdCard) {
             out.sd_size += entry.size;
         } else if (status.storageID == NcmStorageId_BuiltInUser) {
@@ -651,7 +648,7 @@ Result MoveComponents(const std::vector<NsApplicationContentMetaStatus>& statuse
         NcmContentMetaKey key{};
         std::vector<NcmContentInfo> infos;
         R_TRY(GetComponentContents(GetNcmDb(status.storageID), status, key, infos));
-        total += SumContentSize(infos);
+        total += SumContentSize(std::addressof(GetNcmCs(status.storageID)), infos);
     }
 
     // same up-front space check as MoveApplication: a half-done move strands ncas.

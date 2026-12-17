@@ -45,10 +45,8 @@ auto NcaPath(const fs::FsPath& dir, const NcmContentId& id) -> fs::FsPath {
     return path;
 }
 
-auto NcaSize(const NcmContentInfo& info) -> u64 {
-    u64 size{};
-    ncmContentInfoSizeToU64(&info, &size);
-    return size;
+auto NcaSize(NcmContentStorage* cs, const NcmContentInfo& info) -> u64 {
+    return ncm::GetContentSize(cs, info);
 }
 
 Result WriteWhole(fs::FsNativeSd& fs, const fs::FsPath& path, const void* data, u64 size) {
@@ -115,7 +113,7 @@ Result BackupUpdate(const NsApplicationContentMetaStatus& status, ui::ProgressBo
 
     u64 total{};
     for (const auto& info : infos) {
-        total += NcaSize(info);
+        total += NcaSize(&session.cs, info);
     }
     s64 sd_free{};
     fs::GetStorageSpaces(nullptr, nullptr, &sd_free, nullptr);
@@ -131,7 +129,7 @@ Result BackupUpdate(const NsApplicationContentMetaStatus& status, ui::ProgressBo
 
     std::vector<u8> buf(CHUNK);
     for (const auto& info : infos) {
-        const auto size = NcaSize(info);
+        const auto size = NcaSize(&session.cs, info);
         const auto path = NcaPath(dir, info.content_id);
         R_TRY(fs.CreateFile(path, size, size > 0xFFFF0000ULL ? FsCreateOption_BigFile : 0));
         fs::File f;
@@ -199,7 +197,8 @@ Result RestoreUpdate(u64 app_id, u32 version, ui::ProgressBox* pbox) {
         R_TRY(fs.OpenFile(NcaPath(dir, info.content_id), FsOpenMode_Read, &f));
         s64 size{};
         R_TRY(f.GetSize(&size));
-        R_UNLESS(static_cast<u64>(size) == NcaSize(info), Result_GameEmptyMetaEntries);
+        // an old forwarder's meta can record a wrong size: the file is what was read from the storage.
+        R_UNLESS(info.content_type == NcmContentType_Meta || static_cast<u64>(size) == NcaSize(&session.cs, info), Result_GameEmptyMetaEntries);
         total += size;
     }
     s64 free_space{};
@@ -214,9 +213,11 @@ Result RestoreUpdate(u64 app_id, u32 version, ui::ProgressBox* pbox) {
         if (has) {
             continue;
         }
-        const auto size = NcaSize(info);
         fs::File f;
         R_TRY(fs.OpenFile(NcaPath(dir, info.content_id), FsOpenMode_Read, &f));
+        s64 file_size{};
+        R_TRY(f.GetSize(&file_size));
+        const auto size = static_cast<u64>(file_size);
 
         NcmPlaceHolderId placeholder{};
         R_TRY(ncmContentStorageGeneratePlaceHolderId(&session.cs, &placeholder));

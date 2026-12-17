@@ -71,8 +71,7 @@ Result FsNcm::BuildIndex(u64 application_id, u8 meta_type) {
             break;
         }
 
-        u64 size{};
-        ncmContentInfoSizeToU64(&info, &size);
+        const auto size = ncm::GetContentSize(&title::GetNcmCs(m_storage_id), info);
 
         char name[64];
         std::snprintf(name, sizeof(name), "%s%s", utils::hexIdToStr(info.content_id).str,

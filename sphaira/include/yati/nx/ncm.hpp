@@ -68,6 +68,10 @@ Result GetContentInfos(NcmContentMetaDatabase *db, const NcmContentMetaKey *key,
 // every meta key in the database, all types.
 Result ListAllKeys(NcmContentMetaDatabase *db, std::vector<NcmContentMetaKey>& out);
 
+// the size of the content, which info can have wrong for the meta: forwarders
+// installed before this fix have the size of the cnmt rather than of its nca.
+auto GetContentSize(NcmContentStorage* cs, const NcmContentInfo& info) -> u64;
+
 // removes key from ncm, including ncas and setting the db.
 Result DeleteKey(NcmContentStorage* cs, NcmContentMetaDatabase *db, const NcmContentMetaKey *key);
 
