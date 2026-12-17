@@ -6,11 +6,18 @@
 #include "fs.hpp"
 #include "video/video_engine.hpp"
 
+#include <memory>
+
+#ifndef __SWITCH2__
+namespace sphaira::video { struct Renderer; }
+#endif
+
 namespace sphaira::ui::menu::video {
 
 inline constexpr std::string_view EXTENSIONS[] = {"mp4", "mkv", "avi", "mov", "m4v", "webm", "ts", "m2ts", "mts", "mpg", "mpeg", "m2v", "vob", "flv", "wmv", "3gp", "ogv"};
 
-// full screen player: FFmpeg decodes on the CPU (video/video_engine.hpp), audout plays the sound.
+// full screen player (video/video_engine.hpp), audout plays the sound. Switch 2: FFmpeg decodes on the CPU and the
+// picture goes through nanovg. Switch 1: the hardware decodes where it can and the GPU draws the picture below nanovg.
 // The controls and the look follow KaiVideo (MIT, github.com/mizuiroame/kaivideo).
 struct Menu final : MenuBase {
     Menu(const fs::FsPath& path);
@@ -61,8 +68,12 @@ private:
     std::vector<double> m_chapter_times;
     bool m_chapters_loaded{};
 
+#ifdef __SWITCH2__
     int m_image{};
     int m_image_w{}, m_image_h{};
+#else
+    std::unique_ptr<sphaira::video::Renderer> m_renderer; // made at the first frame
+#endif
 };
 
 } // namespace sphaira::ui::menu::video

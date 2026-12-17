@@ -214,6 +214,25 @@ if(NOT hpp_src MATCHES "UpdateFragUniformBuffer")
     endif()
 endif()
 
+# ---- step 3: BindDescriptorSets (Fire 1.1.x nanovg-descriptors.patch) ----
+# The image and sampler descriptor sets are bound once, at start. The video player (Switch 1) binds its own
+# for its draw, and calls this afterwards so that the nanovg pass that follows finds its own again.
+if(NOT hpp_src MATCHES "BindDescriptorSets")
+    nanovg_replace(hpp_src
+        "            ~DkRenderer();
+"
+        "            ~DkRenderer();
+
+            /* They are only bound once, call this after something else used its own. */
+            void BindDescriptorSets(dk::CmdBuf cmd_buf) {
+                m_sampler_descriptor_set.bindForSamplers(cmd_buf);
+                m_image_descriptor_set.bindForImages(cmd_buf);
+            }
+")
+    set(nanovg_changed TRUE)
+    message(STATUS "[nanovg-patch] BindDescriptorSets")
+endif()
+
 if(nanovg_changed)
     file(WRITE "${hpp}" "${hpp_src}")
     file(WRITE "${cpp}" "${cpp_src}")

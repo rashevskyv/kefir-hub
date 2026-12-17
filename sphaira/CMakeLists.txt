@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.705)
+set(sphaira_VERSION 0.14.706)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -679,7 +679,12 @@ endif()
 target_sources(sphaira PRIVATE source/ui/menus/video_menu.cpp source/ui/menus/video_osd.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/video/video_resume.cpp source/video/video_engine_subs.cpp)
 if (NOT NINTENDO_SWITCH2)
     # Switch 1: nvtegra hardware decode and the pictures for the GPU (video_gpu.hpp).
-    target_sources(sphaira PRIVATE source/video/video_gpu.cpp)
+    target_sources(sphaira PRIVATE source/video/video_gpu.cpp source/video/video_renderer.cpp)
+    # the shaders of the picture: yuv to rgb on the GPU (video_renderer.cpp embeds the .dksh).
+    nx_add_shader_program(video_vsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/video_vsh.glsl vert)
+    nx_add_shader_program(video_fsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/video_fsh.glsl frag)
+    add_dependencies(sphaira video_vsh video_fsh)
+    target_compile_options(sphaira PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:--embed-dir=${CMAKE_CURRENT_BINARY_DIR}>)
     set_source_files_properties(source/video/video_gpu.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${DEVKITPRO}/portlibs/switch/include")
 endif()
 set(ffmpeg_dir ${DEVKITPRO}/portlibs/switch)

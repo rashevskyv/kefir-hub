@@ -149,6 +149,12 @@ auto App::GetVg() -> NVGcontext* {
     return g_app->vg;
 }
 
+#ifndef __SWITCH2__
+auto App::GetDkTarget() -> DkTarget {
+    return {g_app->device, g_app->queue, &*g_app->renderer};
+}
+#endif
+
 void DrawElement(float x, float y, float w, float h, ThemeEntryID id) {
     DrawElement({x, y, w, h}, id);
 }

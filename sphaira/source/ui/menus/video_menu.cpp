@@ -4,6 +4,9 @@
 #include "frame_pacing.hpp"
 #include "i18n.hpp"
 #include "video/video_resume_store.hpp"
+#ifndef __SWITCH2__
+#include "video/video_renderer.hpp"
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -59,9 +62,11 @@ Menu::~Menu() {
         SavePosition(false);
     }
     m_brightness.Restore();
+#ifdef __SWITCH2__
     if (m_image) {
         nvgDeleteImage(App::GetVg(), m_image);
     }
+#endif
     App::SetAutoSleepDisabled(false);
 }
 
@@ -441,10 +446,13 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     frame_pacing::MarkActive(); // video plays at its own rate: never below 60 fps
-    gfx::drawRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, nvgRGB(0, 0, 0));
-
+    float image_w{}, image_h{};
     sphaira::video::Frame frame;
-    if (m_engine.TakeFrame(frame) && frame.rgba.size() == static_cast<size_t>(frame.w) * frame.h * 4) {
+    const bool got = m_engine.TakeFrame(frame);
+
+#ifdef __SWITCH2__
+    gfx::drawRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, nvgRGB(0, 0, 0));
+    if (got && frame.rgba.size() == static_cast<size_t>(frame.w) * frame.h * 4) {
         if (!m_image || frame.w != m_image_w || frame.h != m_image_h) {
             if (m_image) {
                 nvgDeleteImage(vg, m_image);
@@ -456,13 +464,39 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             nvgUpdateImage(vg, m_image, frame.rgba.data());
         }
     }
-
-    if (m_image) {
-        const auto fit = SCREEN_WIDTH / static_cast<float>(m_image_w), fit_h = SCREEN_HEIGHT / static_cast<float>(m_image_h);
-        const auto scale = m_picture == 0 ? std::min(fit, fit_h) : m_picture == 1 ? std::max(fit, fit_h) : 1.f;
-        const auto dw = m_image_w * scale, dh = m_image_h * scale;
-        gfx::drawImage(vg, (SCREEN_WIDTH - dw) / 2, (SCREEN_HEIGHT - dh) / 2, dw, dh, m_image);
+    image_w = static_cast<float>(m_image_w);
+    image_h = static_cast<float>(m_image_h);
+    const bool has_image = m_image != 0;
+#else
+    // the picture is drawn by the GPU before the nanovg pass of this frame (it is submitted first), and clears the screen.
+    if (!m_renderer) {
+        m_renderer = std::make_unique<sphaira::video::Renderer>(App::GetDkTarget());
     }
+    if (got && frame.gpu) {
+        m_renderer->SetFrame(frame.gpu);
+    }
+    const bool has_image = m_renderer->HasFrame();
+    if (has_image) {
+        const auto size = m_renderer->GetSize();
+        image_w = size.x;
+        image_h = size.y;
+    }
+#endif
+
+    Vec4 rect{};
+    if (has_image) {
+        const auto fit = SCREEN_WIDTH / image_w, fit_h = SCREEN_HEIGHT / image_h;
+        const auto scale = m_picture == 0 ? std::min(fit, fit_h) : m_picture == 1 ? std::max(fit, fit_h) : 1.f;
+        const auto dw = image_w * scale, dh = image_h * scale;
+        rect = {(SCREEN_WIDTH - dw) / 2, (SCREEN_HEIGHT - dh) / 2, dw, dh};
+    }
+#ifdef __SWITCH2__
+    if (has_image) {
+        gfx::drawImage(vg, rect.x, rect.y, rect.w, rect.h, m_image);
+    }
+#else
+    m_renderer->Draw(rect);
+#endif
 
     if (const auto error = m_engine.Error(); !error.empty()) {
         gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, nvgRGB(255, 255, 255), "%s", "Cannot play this file"_i18n.c_str());

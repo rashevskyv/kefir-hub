@@ -64,6 +64,15 @@ public:
     static void ExitRestart();
     static auto IsExiting() -> bool;
     static auto GetVg() -> NVGcontext*;
+#ifndef __SWITCH2__
+    // the GPU objects of the video player (Switch 1): it draws the picture below the nanovg pass.
+    struct DkTarget {
+        dk::Device device;
+        dk::Queue queue;
+        nvg::DkRenderer* renderer;
+    };
+    static auto GetDkTarget() -> DkTarget;
+#endif
 
     static void Push(std::unique_ptr<ui::Widget>&&);
 
