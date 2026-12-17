@@ -930,7 +930,7 @@ Batch 1 — safe fixes (no owner decision):
       install to NAND without microSD (c08a581d); error hints for signatures/tickets/microSD (1fb42f9d), in `ShouldShowIssue`.
 - [x] FP4 libhaze: BigFile on the SendObjectInfo path (ec909022) as one `haze_patch_once` step; SMB mount name buffer (65d49f6a);
       en.json "Create nested folder".
-- [ ] FP5 Build checkpoint (`test-build`).
+- [x] FP5 Build checkpoint (`test-build`).
 - [ ] FP6 Ownfoil queue: one key per file (d91289f4); WebDAV getlastmodified dates (ff880e14); lazy theme list (fb7050e1).
 - [ ] FP7 Text viewer: in-file search, mixed line breaks, extensions jsonc/diz/cht/pchtxt/ssa (1efe385d).
 - [ ] FP8 nanovg: one uniform upload per frame + uniform size bug; clear to theme background (f75dd5a1 A, B).

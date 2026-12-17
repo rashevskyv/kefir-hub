@@ -2,21 +2,25 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
-## v0.14.676 — libhaze BigFile on SendObjectInfo, SMB mount name buffer, option label (Fire 1.1.x)
+## v0.14.677 â€” build checkpoint for the Fire 1.1.4 fixes (v0.14.673â€“676)
+`yati_pipeline.cpp` includes `zstd_errors.h` for the NCZ out-of-memory check. Code review of v0.14.673â€“676: no other change; the 673â€“676 entries were rewritten from cp1252 to UTF-8.
+host tests: pass (--quick, after 676) Â· nro: built (ReleaseWithInstall) Â· switch: pending (see 673â€“676).
+
+## v0.14.676 â€” libhaze BigFile on SendObjectInfo, SMB mount name buffer, option label (Fire 1.1.x)
 A new libhaze patch step creates a file as BigFile when the PTP size field reads 4 GiB or more (ec909022, step 27 at the end of the chain). The devoptab mount name buffer is FS_MAX_PATH (65d49f6a). The en.json value of 'Created nested folder' is now 'Create nested folder' (the key stays).
-host tests: pass (--quick, test_patch_libhaze) · nro: not built · switch: pending (5 GB file to FAT32 over MTP from a host that uses SendObjectInfo; long SMB share names)
+host tests: pass (--quick, test_patch_libhaze) Â· nro: not built Â· switch: pending (5 GB file to FAT32 over MTP from a host that uses SendObjectInfo; long SMB share names)
 
-## v0.14.675 — NCZ out-of-memory result, install not failed after the title is installed, install without microSD, error hints (Fire 1.1.x)
+## v0.14.675 â€” NCZ out-of-memory result, install not failed after the title is installed, install without microSD, error hints (Fire 1.1.x)
 NCZ zstd out of memory has its own result and hint, the Applet hint reuses the hold-R text (63266afe, ac8a6dfd). The launch version push retries and no longer fails an installed title (674b8ab2). Install to system memory works without a microSD (c08a581d). Error hints for refused signatures (0x1FB402), tickets (0x291) and microSD (0x1FC05, 0x21005), all hidden from the issue report (1fb42f9d). Also fixes two log lines of v0.14.674 that had a broken newline.
-host tests: pass (--quick) · nro: not built · switch: pending (install without microSD, Applet NCZ install, install with missing signature patches)
+host tests: pass (--quick) Â· nro: not built Â· switch: pending (install without microSD, Applet NCZ install, install with missing signature patches)
 
-## v0.14.674 — key generations 21-23, title language entry first, display version by control content id (Fire 1.1.x)
+## v0.14.674 â€” key generations 21-23, title language entry first, display version by control content id (Fire 1.1.x)
 NCA key generations 0x15-0x17 get names (ff53f91e). The title name takes the system-language NACP entry first, then ns (ada9b9d7). The display version of an exported update is read by the control content id found for the entry, so updates only on the game card keep it in the NSP name (988efb79).
-host tests: pass (--quick) · nro: not built · switch: pending (zh-CN console game names; export of a game card update NSP name)
+host tests: pass (--quick) Â· nro: not built Â· switch: pending (zh-CN console game names; export of a game card update NSP name)
 
-## v0.14.673 — forwarder romfs with 3+ files, forwarder meta NCA size (Fire 1.1.x)
+## v0.14.673 â€” forwarder romfs with 3+ files, forwarder meta NCA size (Fire 1.1.x)
 Romfs files after the second are linked in order (9a554f29). The forwarder meta records the size of its NCA, and `ncm::GetContentSize` reads the real size from the storage at export, move, backup and the NCM filesystem (84f3197b).
-host tests: not run · nro: not built · switch: pending (export, move and backup of an old and a new forwarder)
+host tests: not run Â· nro: not built Â· switch: pending (export, move and backup of an old and a new forwarder)
 
 ## v0.14.672 â€” build fix
 `mod_store.cpp` called `delete_tree::Delete` without the new `failed` argument from v0.14.671.

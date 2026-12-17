@@ -13,6 +13,7 @@
 #include <switch.h>
 #define ZSTD_STATIC_LINKING_ONLY // ZSTD_getFrameHeader: log the window an allocation failure asked for
 #include <zstd.h>
+#include <zstd_errors.h>
 #include <malloc.h>
 #include <algorithm>
 #include <bit>
