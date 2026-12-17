@@ -446,7 +446,7 @@ int MountCurlDevice::devoptab_diropen(void* fd, const char *path) {
                     entry.st.st_size = std::strtoll(data_str.substr(cl_start, cl_end - cl_start).c_str(), nullptr, 10);
                 }
             }
-
+            entry.st.st_mtime = static_cast<time_t>(webdav::LastModified(data_str, lc, pos, resp_end));
             std::string current_dir_url = full_url;
             if (current_dir_url.ends_with('/')) current_dir_url.pop_back();
             std::string item_url = build_url(entry.fullpathname, is_dir);

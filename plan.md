@@ -931,12 +931,25 @@ Batch 1 — safe fixes (no owner decision):
 - [x] FP4 libhaze: BigFile on the SendObjectInfo path (ec909022) as one `haze_patch_once` step; SMB mount name buffer (65d49f6a);
       en.json "Create nested folder".
 - [x] FP5 Build checkpoint (`test-build`).
-- [ ] FP6 Ownfoil queue: one key per file (d91289f4); WebDAV getlastmodified dates (ff880e14); lazy theme list (fb7050e1).
+- [x] FP6 Ownfoil queue: one key per file (d91289f4); WebDAV getlastmodified dates (ff880e14); lazy theme list (fb7050e1).
 - [ ] FP7 Text viewer: in-file search, mixed line breaks, extensions jsonc/diz/cht/pchtxt/ssa (1efe385d).
 - [ ] FP8 nanovg: one uniform upload per frame + uniform size bug; clear to theme background (f75dd5a1 A, B).
 - [ ] FP9 Build checkpoint.
-Batch 2 — features after owner answers: media player + plugin, media library (TMDb), hbl32 32-bit launch, collections,
-idle 30 fps, keep awake, i18n compression, appstore icon memory, SMB reconnect, Switch 2 cursor/themes.
+Batch 2 — features (owner decisions 2026-12-17):
+- [ ] FP10 libhaze: object heap grows on demand (~28 000 objects limit), folder rename fix — new `haze_patch_once` steps.
+- [ ] FP11 Idle 30 fps after 500 ms without input (always on); free-function module + host test (f75dd5a1 D).
+- [ ] FP12 Keep awake while a job runs: every long job (extract, install, copy, dump, download) holds an
+      `App::SetAutoSleepDisabled` reference; menus let the console sleep. No menu option (owner).
+- [ ] FP13 i18n zstd-compressed in romfs + build-time language index; start reads one language (15d53ead).
+- [ ] FP14 Switch 2 style cursor (option, off by default) + built-in Switch 2 Dark/Light themes (3ac3bb48, 795c157a).
+- [ ] FP15 Build checkpoint (Switch 1 + Switch 2).
+- [ ] FP16 Collections: our homebrew folders also hold installed games (title ids), covers kept.
+- [ ] FP17 hbl32 full: blob + 32-bit forwarders, launch over a game (R) and from the Hub icon programs, update offer,
+      save forwarder as NSP, exefs32 cleanup, faster homebrew scan. Not on Switch 2 / Album. Build checkpoint.
+- [ ] FP18 Video plugin (Switch 1): our own build of the plugin tree (FFmpeg nvtegra, libass), loader, our player UI
+      (≤600-line files), resume position. Switch 2 keeps KaiPlayer. Plugin delivery: owner discusses separately.
+- [ ] FP19 Media library with TMDb (our key baked into the NRO), SMB reconnect + read-ahead. Build checkpoint.
+- [ ] FP20 **[USER]** console checks for FP1–FP19.
 
 ---
 

@@ -16,24 +16,20 @@ auto InstallQueue::Get() -> InstallQueue& {
     return queue;
 }
 
-void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished, const std::string& key) {
+void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished, const std::vector<std::string>& keys) {
     if (m_shutdown) {
         return;
     }
 
-    if (!key.empty()) {
-        for (const auto& j : m_jobs) {
-            if (j.key == key && (j.state == State::Waiting || j.state == State::Running)) {
-                App::Notify(name + ": " + "Already in the install queue"_i18n);
-                return;
-            }
-        }
+    if (!keys.empty() && std::all_of(keys.begin(), keys.end(), [this](const auto& k) { return IsPending(k); })) {
+        App::Notify(name + ": " + "Already in the install queue"_i18n);
+        return;
     }
 
     const auto busy = IsBusy() || App::HasActiveTransfer();
     auto& job = m_jobs.emplace_back(Job{name, image, callback, finished});
     job.id = m_next_id++;
-    job.key = key;
+    job.keys = keys;
     log_write("[QUEUE] added %s (id %zu), busy: %u\n", name.c_str(), static_cast<size_t>(job.id), busy);
 
     if (busy) {
@@ -42,6 +38,13 @@ void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCall
     }
 
     Start(job);
+}
+
+auto InstallQueue::IsPending(const std::string& key) const -> bool {
+    return std::any_of(m_jobs.begin(), m_jobs.end(), [&key](const auto& j) {
+        return (j.state == State::Waiting || j.state == State::Running)
+            && std::find(j.keys.begin(), j.keys.end(), key) != j.keys.end();
+    });
 }
 
 void InstallQueue::Start(Job& job) {

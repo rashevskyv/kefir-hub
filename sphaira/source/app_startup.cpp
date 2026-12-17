@@ -671,8 +671,6 @@ App::App(const char* argv0) {
 
     mark("deko3d + fonts");
 
-    ScanThemeEntries();
-
     // try and load previous theme, default to previous version otherwise.
     fs::FsPath theme_path = m_theme_path.Get();
     ThemeMeta theme_meta;
@@ -686,14 +684,6 @@ App::App(const char* argv0) {
     }
     log_write("loading theme from: %s\n", theme_meta.ini_path.s);
     LoadTheme(theme_meta);
-
-    // find theme index using the path of the theme.ini
-    for (u64 i = 0; i < m_theme_meta_entries.size(); i++) {
-        if (m_theme.meta.ini_path == m_theme_meta_entries[i].ini_path) {
-            m_theme_index = i;
-            break;
-        }
-    }
 
     mark("theme");
 

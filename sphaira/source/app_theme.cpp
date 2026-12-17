@@ -156,15 +156,18 @@ void LoadThemeInternal(ThemeMeta meta, ThemeData& theme_data, int inherit_level 
 } // namespace
 
 auto App::GetThemeMetaList() -> std::span<ThemeMeta> {
+    g_app->ScanThemeEntries();
     return g_app->m_theme_meta_entries;
 }
 
 void App::SetTheme(s64 theme_index) {
+    g_app->ScanThemeEntries();
     g_app->LoadTheme(g_app->m_theme_meta_entries[theme_index]);
     g_app->m_theme_index = theme_index;
 }
 
 auto App::GetThemeIndex() -> s64 {
+    g_app->ScanThemeEntries();
     return g_app->m_theme_index;
 }
 
@@ -304,6 +307,12 @@ void App::ScanThemes(const std::string& path) {
 }
 
 void App::ScanThemeEntries() {
+    // the list is read when a page first asks for it, not at start. the romfs always holds themes,
+    // so an empty list means it was not scanned yet.
+    if (!m_theme_meta_entries.empty()) {
+        return;
+    }
+
     // load from romfs first
     if (R_SUCCEEDED(romfsInit())) {
         ScanThemes("romfs:/themes/");
@@ -312,6 +321,14 @@ void App::ScanThemeEntries() {
 
     // then load custom entries
     ScanThemes(paths::THEMES);
+
+    // find the index of the loaded theme by the path of its theme.ini
+    for (u64 i = 0; i < m_theme_meta_entries.size(); i++) {
+        if (m_theme.meta.ini_path == m_theme_meta_entries[i].ini_path) {
+            m_theme_index = i;
+            break;
+        }
+    }
 }
 
 void App::InitDefaultImage() {

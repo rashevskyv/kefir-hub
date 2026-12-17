@@ -203,10 +203,21 @@ void TitleMenu::Install() {
     }
 
     // the queue runs the install and reports it: it can outlive this page, so nothing here may be captured by it.
-    // the files' urls name the content and its version: the same set queued twice is refused.
-    std::string key{"ownfoil"};
-    for (const auto& target : targets) {
-        key += '\n' + target.download.url;
+    // a file's url names its content and version: one a waiting or running job has is not fetched again
+    // ("base + update", then "update" alone installs the update once).
+    std::vector<std::string> keys;
+    for (auto it = targets.begin(); it != targets.end();) {
+        if (InstallQueue::Get().IsPending(it->download.url)) {
+            it = targets.erase(it);
+        } else {
+            keys.emplace_back(it->download.url);
+            ++it;
+        }
+    }
+
+    if (targets.empty()) {
+        App::Notify(GetName() + ": " + "Already in the install queue"_i18n);
+        return;
     }
 
     App::PopToMenu();
@@ -226,7 +237,7 @@ void TitleMenu::Install() {
     }, []() {
         // even a failed install can have put some of it on the console, so the catalog asks it again either way.
         SignalInstalled();
-    }, key);
+    }, keys);
 }
 
 void TitleMenu::ShowAddons(const std::function<void()>& changed) {

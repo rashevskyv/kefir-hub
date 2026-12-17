@@ -5,6 +5,7 @@
 #include <deque>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace sphaira::ui {
 
@@ -26,15 +27,18 @@ public:
         State state{State::Waiting};
         Result rc{};
         u64 id{};
-        // what the job puts on the console; a second job with the same key is refused while one waits or runs.
-        std::string key{};
+        // what the job puts on the console, one key per file; a key that waits or runs is not queued again.
+        std::vector<std::string> keys{};
     };
 
     static auto Get() -> InstallQueue&;
 
     // queues a job, starting it right away when nothing runs.
-    // a non-empty `key` names what the job installs: the same key already waiting or running is not added twice.
-    void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {}, const std::string& key = {});
+    // `keys` name what the job installs, one per file: a job whose keys all wait or run already is refused.
+    // callers drop the files that IsPending() reports before they build the job, so a file is not fetched twice.
+    void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {}, const std::vector<std::string>& keys = {});
+    // true when a waiting or running job installs this key.
+    auto IsPending(const std::string& key) const -> bool;
 
     // called once per frame by the app: starts the next waiting job when the transfer slot is free.
     void Update();

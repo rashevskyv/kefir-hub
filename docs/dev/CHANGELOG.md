@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.678 — Ownfoil queue one key per file, WebDAV file dates, lazy theme list (Fire 1.1.x)
+Ownfoil: a file that a waiting or running job has is not queued again ("base + update", then "update" installs the update once). WebDAV: PROPFIND reads `getlastmodified` into `st_mtime` (`webdav_path.hpp`, host test). Themes are scanned when a page first asks for them, not at start.
+host tests: pass (`--quick`) · nro: not built · switch: pending (queue base+update then update alone; WebDAV file dates in the browser; Settings > Theme list shows the current theme selected)
+
 ## v0.14.677 — build checkpoint for the Fire 1.1.4 fixes (v0.14.673–676)
 `yati_pipeline.cpp` includes `zstd_errors.h` for the NCZ out-of-memory check. Code review of v0.14.673–676: no other change; the 673–676 entries were rewritten from cp1252 to UTF-8.
 host tests: pass (--quick, after 676) · nro: built (ReleaseWithInstall) · switch: pending (see 673–676).

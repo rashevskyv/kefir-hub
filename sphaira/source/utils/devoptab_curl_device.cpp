@@ -1,6 +1,7 @@
 #include "utils/devoptab_curl_device.hpp"
 #include "log.hpp"
 #include "defines.hpp"
+#include "webdav_path.hpp"
 #include <yyjson.h>
 #include <cstring>
 #include <cctype>
@@ -290,7 +291,7 @@ int MountCurlDevice::devoptab_lstat(const char *path, struct stat *st) {
     if ((config.url.starts_with("webdav://") || config.url.starts_with("webdavs://")) && m_sphaira_state != SphairaShareState::Detected) {
         curl_easy_reset(transfer_curl);
         curl_set_common_options(transfer_curl, url);
-        static const char body[] = "<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>";
+        static const char body[] = "<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getlastmodified/></d:prop></d:propfind>";
         curl_easy_setopt(transfer_curl, CURLOPT_CUSTOMREQUEST, "PROPFIND");
         curl_easy_setopt(transfer_curl, CURLOPT_POSTFIELDS, body);
         struct curl_slist* list = curl_slist_append(nullptr, "Depth: 0");
@@ -328,6 +329,8 @@ int MountCurlDevice::devoptab_lstat(const char *path, struct stat *st) {
                     st->st_size = std::strtoll(lc.c_str() + gt + 1, nullptr, 10);
                 }
             }
+            // the date parser ignores case, so the lowercase copy is enough.
+            st->st_mtime = static_cast<time_t>(webdav::LastModified(lc, lc, 0, lc.size()));
             return 0;
         }
         // any other answer: try HEAD below, as for plain http.
