@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.705 — video player on Switch 1: nvtegra hardware decode
+The video thread opens the NVTEGRA hardware decoder for h264, hevc, vp8, vp9, mpeg1/2/4, vc1 and wmv3 (as Fire does), and decodes every other codec (wmv1/2, msmpeg4, h263, flv, av1 ...) on the CPU with 3 threads. After 8 failed packets in a row, or a profile the hardware lacks, the file continues in software from the key frame before the current position. Software frames are converted by swscale to NV12/P010, not RGBA. In an applet (Album launch) the packet queues are 8 MB video / 4 MB audio and 3 pictures wait. The `[video]` log line says hw or sw. The picture is not drawn yet: the GPU draw follows in the next commit. The engine file video_engine.cpp lost its subtitle code to video_engine_subs.cpp.
+host tests: not run (decoder code) · nro: not built (this commit alone shows no picture on Switch 1) · switch: pending (hardware decode of an H.264 and an HEVC file; a WMV falls back to software)
+
 ## v0.14.704 — Kefir update puts TegraExplorer and Lockpick on the card first
 The Hub now carries Kefir's Lockpick_RCM.bin (the AUTORUN_TE build, 2.0.6) next to TegraExplorer. Before a Kefir update downloads anything, both go to /bootloader/payloads; a Lockpick that differs from ours is replaced. A failure is logged and does not stop the update.
 host tests: not run · nro: not built · switch: pending (update Kefir with an empty /bootloader/payloads, then with a stock Lockpick_RCM.bin there)

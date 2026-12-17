@@ -19,9 +19,11 @@ extern "C" {
 namespace sphaira::video {
 namespace {
 
+#ifdef __SWITCH2__
 // ponytail: 8 decoded frames of up to 3.6 MB; the queue of packets is the real buffer.
 constexpr size_t FRAME_QUEUE = 8;
 constexpr int MAX_W = 1280, MAX_H = 720;
+#endif
 
 void ApplyVolume(u8* pcm, size_t samples, int percent) {
     if (percent == 100) {
@@ -165,9 +167,15 @@ void Engine::VideoLoop() {
         return;
     }
 
+#ifdef __SWITCH2__
     SwsContext* sws{};
+    ON_SCOPE_EXIT(sws_freeContext(sws));
+#else
+    int bad_pictures{};    // Make() failed this many times in a row
+    bool wait_flush{};     // the decoder was changed: the packets up to the seek are not for it
+#endif
     auto frame = av_frame_alloc();
-    ON_SCOPE_EXIT(sws_freeContext(sws); av_frame_free(&frame));
+    ON_SCOPE_EXIT(av_frame_free(&frame));
     const auto tb = av_q2d(m_format->streams[m_video_index]->time_base);
     int serial{};
     int late_run{};
@@ -180,9 +188,17 @@ void Engine::VideoLoop() {
             const auto rc = avcodec_receive_frame(m_vcodec, frame);
             m_t_decode += armGetSystemTick() - t0;
             if (rc < 0) {
+#ifndef __SWITCH2__
+                if (rc != AVERROR(EAGAIN) && rc != AVERROR_EOF) {
+                    m_gpu.Failed();
+                }
+#endif
                 break;
             }
             ON_SCOPE_EXIT(av_frame_unref(frame));
+#ifndef __SWITCH2__
+            m_gpu.Worked();
+#endif
 
             const auto time = frame->best_effort_timestamp == AV_NOPTS_VALUE ? 0.0 : frame->best_effort_timestamp * tb - m_origin;
             if (time < m_skip_until) {
@@ -199,6 +215,35 @@ void Engine::VideoLoop() {
             }
             late_run = 0;
 
+#ifndef __SWITCH2__
+            // a software decoder that falls behind does less: no loop filter, then only the frames that others need.
+            if (!m_gpu.Hardware()) {
+                const auto lag = Clock() - time;
+                m_vcodec->skip_loop_filter = lag > 0.1 ? AVDISCARD_ALL : AVDISCARD_DEFAULT;
+                m_vcodec->skip_frame = lag > 0.4 ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;
+            }
+
+            t0 = armGetSystemTick();
+            Frame out{time, 0, 0, serial};
+            if (!m_gpu.Make(frame, m_format->streams[m_video_index], m_format, out.gpu)) {
+                log_write("[video] cannot show a picture of format %d\n", frame->format);
+                if (++bad_pictures >= 30) {
+                    Fail("unsupported picture format");
+                    return;
+                }
+                continue;
+            }
+            bad_pictures = 0;
+            // the size to show: the pixel shape, and the turn of a phone video.
+            out.w = std::max(2, static_cast<int>(out.gpu.width * out.gpu.pixel_aspect));
+            out.h = static_cast<int>(out.gpu.height);
+            if (out.gpu.rotation % 180) {
+                std::swap(out.w, out.h);
+            }
+            m_t_scale += armGetSystemTick() - t0;
+            m_shown++;
+            const auto limit = GpuOut::Limit(out.gpu, m_applet);
+#else
             const auto aspect = frame->sample_aspect_ratio.num > 0 ? av_q2d(frame->sample_aspect_ratio) : 1.0;
             const auto shown_w = frame->width * aspect;
             const auto fit = std::min({1.0, MAX_W / shown_w, MAX_H / static_cast<double>(frame->height)});
@@ -217,6 +262,8 @@ void Engine::VideoLoop() {
             sws_scale(sws, frame->data, frame->linesize, 0, frame->height, planes, strides);
             m_t_scale += armGetSystemTick() - t0;
             m_shown++;
+            const auto limit = FRAME_QUEUE;
+#endif
 
             // the menu takes frames when their time has come: wait for room.
             t0 = armGetSystemTick();
@@ -224,7 +271,7 @@ void Engine::VideoLoop() {
             while (!m_quit && serial == m_vq.serial) {
                 {
                     SCOPED_MUTEX(&m_mutex);
-                    if (m_frames.size() < FRAME_QUEUE) {
+                    if (m_frames.size() < limit) {
                         m_frames.push_back(std::move(out));
                         break;
                     }
@@ -233,6 +280,22 @@ void Engine::VideoLoop() {
             }
         }
     };
+
+#ifndef __SWITCH2__
+    // the hardware cannot go on: the same file in software, from the key frame before where it is now.
+    const auto fall_back = [&]{
+        log_write("[video] hardware decoding failed, software from %.1f s\n", Clock());
+        m_gpu.UseSoftware();
+        avcodec_free_context(&m_vcodec);
+        m_vcodec = m_gpu.OpenDecoder(m_format->streams[m_video_index], m_format);
+        if (!m_vcodec) {
+            Fail("no video this build can decode");
+            return;
+        }
+        wait_flush = true;
+        Seek(Clock(), true);
+    };
+#endif
 
     while (!m_quit && !m_failed) {
         const bool eof = m_demux_eof; // before the pop: eof then empty means nothing more comes
@@ -255,13 +318,28 @@ void Engine::VideoLoop() {
             drained = false;
             late_run = 0;
             m_video_done = false;
+#ifndef __SWITCH2__
+            wait_flush = false;
+        } else if (wait_flush) {
+            continue; // from before the seek that goes with the new decoder
+#endif
         }
         auto t0 = armGetSystemTick();
         const auto rc = avcodec_send_packet(m_vcodec, item.pkt);
         m_t_decode += armGetSystemTick() - t0;
+#ifndef __SWITCH2__
+        if (rc < 0 && rc != AVERROR(EAGAIN) && rc != AVERROR_EOF) {
+            m_gpu.Failed();
+        }
+#endif
         if (rc >= 0 || rc == AVERROR(EAGAIN)) {
             deliver();
         }
+#ifndef __SWITCH2__
+        if (m_gpu.WantsSoftware()) {
+            fall_back();
+        }
+#endif
     }
 }
 

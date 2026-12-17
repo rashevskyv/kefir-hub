@@ -3,11 +3,17 @@
 // The decoder of the video player (Switch 2, FFmpeg on the CPU). Three threads:
 //   demux  reads packets into two bounded queues (audio, video) and decodes text subtitles,
 //   audio  decodes, resamples and feeds audout; the sound is the master clock,
-//   video  decodes and converts to RGBA frames that the menu takes with TakeFrame().
+//   video  decodes and makes the pictures that the menu takes with TakeFrame():
+//          Switch 2: sws to RGBA on the CPU; Switch 1: nvtegra hardware decode when the codec has it,
+//          and NV12/P010 planes for the GPU (video_gpu.hpp), no RGBA.
 // A seek flushes the queues (their serial number changes) and every thread follows the serial.
 // Everything public is safe to call from the UI thread.
 
+#include "video_frame.hpp"
 #include "video_subs.hpp"
+#ifndef __SWITCH2__
+#include "video_gpu.hpp"
+#endif
 
 #include <switch.h>
 
@@ -39,7 +45,8 @@ struct Frame {
     double time{};
     int w{}, h{};
     int serial{};
-    std::vector<u8> rgba;
+    std::vector<u8> rgba; // Switch 2
+    GpuFrame gpu;         // Switch 1: w and h are the size to show, the planes are in gpu
 };
 
 // packets between the demux thread and one decoder, bounded by bytes and by seconds.
@@ -111,6 +118,11 @@ public:
     auto SubtitleText() -> std::string;
     bool Buffering();                    // the queues are dry and the file is not over
     bool Ended();                        // everything played
+#ifndef __SWITCH2__
+    bool Hardware() const { return m_gpu.Hardware(); } // the pictures come from the hardware decoder
+#else
+    bool Hardware() const { return false; }
+#endif
 
 private:
     static constexpr int EXTERNAL_BASE = 1000; // stream numbers of .srt files next to the video
@@ -143,6 +155,10 @@ private:
 
     AVFormatContext* m_format{};
     AVCodecContext* m_vcodec{};
+#ifndef __SWITCH2__
+    GpuOut m_gpu;                          // Switch 1 only
+#endif
+    bool m_applet{};                       // an applet has little memory: smaller queues
     AVIOContext* m_avio{};                 // network, USB: our own reader (read-ahead of 1 MB)
     void* m_io{};
     int m_video_index{-1};

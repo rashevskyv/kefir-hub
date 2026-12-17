@@ -170,6 +170,10 @@ Engine::~Engine() {
 
 void Engine::Start(const char* path, double start) {
     m_path = path;
+#ifndef __SWITCH2__
+    const auto applet_type = appletGetAppletType();
+    m_applet = applet_type != AppletType_Application && applet_type != AppletType_SystemApplication;
+#endif
     if (start > 0) {
         Seek(start);
     }
@@ -367,6 +371,12 @@ bool Engine::OpenFile() {
         m_aq.SetLimits(8u << 20, 20.0);
         m_vq.SetLimits(32u << 20, 20.0);
     }
+    // an applet (the Album) has far less memory than a game: 4 MB of sound, 8 MB of picture.
+    if (m_applet) {
+        const bool network = !m_path.empty() && m_path[0] != '/';
+        m_aq.SetLimits(4u << 20, network ? 20.0 : 10.0);
+        m_vq.SetLimits(8u << 20, network ? 20.0 : 6.0);
+    }
     if (avformat_open_input(&format, m_path.c_str(), nullptr, nullptr) < 0) {
         Fail("cannot open");
         return false;
@@ -379,6 +389,11 @@ bool Engine::OpenFile() {
 
     const AVCodec* codec{};
     m_video_index = av_find_best_stream(format, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
+#ifndef __SWITCH2__
+    if (m_video_index >= 0 && codec) {
+        m_vcodec = m_gpu.OpenDecoder(format->streams[m_video_index], format);
+    }
+#else
     if (m_video_index >= 0 && codec) {
         m_vcodec = avcodec_alloc_context3(codec);
         if (m_vcodec && avcodec_parameters_to_context(m_vcodec, format->streams[m_video_index]->codecpar) >= 0) {
@@ -391,6 +406,7 @@ bool Engine::OpenFile() {
             avcodec_free_context(&m_vcodec);
         }
     }
+#endif
     if (!m_vcodec) {
         Fail("no video this build can decode");
         return false;
@@ -440,82 +456,6 @@ bool Engine::OpenFile() {
     return true;
 }
 
-// movie.srt, movie.en.srt, ... next to the video.
-void Engine::LoadExternalSubs() {
-    const auto slash = m_path.find_last_of('/');
-    const auto dir = slash == std::string::npos ? std::string{"."} : m_path.substr(0, slash + 1);
-    const auto name = slash == std::string::npos ? m_path : m_path.substr(slash + 1);
-    const auto stem = name.substr(0, name.find_last_of('.'));
-    const auto handle = opendir(dir.c_str());
-    if (!handle) {
-        return;
-    }
-    int count = 0;
-    while (const auto entry = readdir(handle)) {
-        const std::string file = entry->d_name;
-        if (count >= 8 || file.size() < stem.size() + 4 || file.compare(0, stem.size(), stem) != 0) {
-            continue;
-        }
-        auto ext = file.substr(file.size() - 4);
-        for (auto& c : ext) {
-            c = std::tolower(static_cast<unsigned char>(c));
-        }
-        if (ext != ".srt") {
-            continue;
-        }
-        std::string data;
-        if (const auto f = std::fopen((dir + file).c_str(), "rb")) {
-            char buf[4096];
-            size_t got;
-            while (data.size() < (4u << 20) && (got = std::fread(buf, 1, sizeof(buf), f)) > 0) {
-                data.append(buf, got);
-            }
-            std::fclose(f);
-        }
-        auto cues = ParseSrt(data);
-        if (!cues.empty()) {
-            const int id = EXTERNAL_BASE + count++;
-            SCOPED_MUTEX(&m_mutex);
-            m_cues[id] = std::move(cues);
-            m_sub_tracks.push_back({id, file});
-        }
-    }
-    closedir(handle);
-}
-
-void Engine::HandleSubPacket(AVPacket* packet, int stream, double base) {
-    AVSubtitle sub{};
-    int got = 0;
-    const auto tb = av_q2d(m_format->streams[stream]->time_base);
-    if (avcodec_decode_subtitle2(m_sub_decoders[stream], &sub, &got, packet) < 0 || !got) {
-        return;
-    }
-    const auto start = base + sub.start_display_time / 1000.0;
-    double end = start + 4.0;
-    if (sub.end_display_time && sub.end_display_time != UINT32_MAX) {
-        end = base + sub.end_display_time / 1000.0;
-    } else if (packet->duration > 0) {
-        end = start + packet->duration * tb;
-    }
-    std::string text;
-    for (unsigned i = 0; i < sub.num_rects; i++) {
-        const auto r = sub.rects[i];
-        if (r->type == SUBTITLE_ASS && r->ass) {
-            text += AssEventText(r->ass) + "\n";
-        } else if (r->type == SUBTITLE_TEXT && r->text) {
-            text += StripMarkup(r->text) + "\n";
-        }
-    }
-    avsubtitle_free(&sub);
-    while (!text.empty() && text.back() == '\n') {
-        text.pop_back();
-    }
-    if (!text.empty() && end > start) {
-        SCOPED_MUTEX(&m_mutex);
-        InsertCue(m_cues[stream], {start, end, std::move(text)});
-    }
-}
-
 void Engine::DoSeek(double target) {
     // flags first: Ended() must not see the old end while the seek is on its way.
     m_demux_eof = false;
@@ -548,8 +488,8 @@ void Engine::LogSecond() {
     }
     m_log_tick = now;
     const auto ms = [](std::atomic<u64>& t) { return armTicksToNs(t.exchange(0)) / 1e6; };
-    log_write("[video] t=%.1f queue a %.1f s v %.1f s (%zu pkts), shown %d dropped %d late %d, ms/s read %.0f decode %.0f scale %.0f audio %.0f wait %.0f\n",
-        Clock(), m_aq.Seconds(), m_vq.Seconds(), m_vq.Size(), m_shown.exchange(0), m_dropped.exchange(0), m_late.exchange(0),
+    log_write("[video] t=%.1f %s queue a %.1f s v %.1f s (%zu pkts), shown %d dropped %d late %d, ms/s read %.0f decode %.0f scale %.0f audio %.0f wait %.0f\n",
+        Clock(), Hardware() ? "hw" : "sw", m_aq.Seconds(), m_vq.Seconds(), m_vq.Size(), m_shown.exchange(0), m_dropped.exchange(0), m_late.exchange(0),
         ms(m_t_read), ms(m_t_decode), ms(m_t_scale), ms(m_t_audio), ms(m_t_wait));
 }
 

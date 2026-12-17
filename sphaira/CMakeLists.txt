@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.704)
+set(sphaira_VERSION 0.14.705)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -676,10 +676,15 @@ if (NINTENDO_SWITCH2)
 endif()
 
 # the built-in video player, both consoles: devkitPro's switch-ffmpeg (built for Switch 1, the CPU code runs on Switch 2 too).
-target_sources(sphaira PRIVATE source/ui/menus/video_menu.cpp source/ui/menus/video_osd.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/video/video_resume.cpp)
+target_sources(sphaira PRIVATE source/ui/menus/video_menu.cpp source/ui/menus/video_osd.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/video/video_resume.cpp source/video/video_engine_subs.cpp)
+if (NOT NINTENDO_SWITCH2)
+    # Switch 1: nvtegra hardware decode and the pictures for the GPU (video_gpu.hpp).
+    target_sources(sphaira PRIVATE source/video/video_gpu.cpp)
+    set_source_files_properties(source/video/video_gpu.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${DEVKITPRO}/portlibs/switch/include")
+endif()
 set(ffmpeg_dir ${DEVKITPRO}/portlibs/switch)
 # after the Switch 2 headers: the Switch 1 portlibs have their own EGL and friends.
-set_source_files_properties(source/ui/menus/video_menu.cpp source/video/video_engine.cpp source/video/video_decode.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${ffmpeg_dir}/include")
+set_source_files_properties(source/ui/menus/video_menu.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_engine_subs.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${ffmpeg_dir}/include")
 set_source_files_properties(source/media_info.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${ffmpeg_dir}/include")
 target_link_libraries(sphaira PRIVATE
     ${ffmpeg_dir}/lib/libavformat.a ${ffmpeg_dir}/lib/libavcodec.a ${ffmpeg_dir}/lib/libswscale.a ${ffmpeg_dir}/lib/libswresample.a
