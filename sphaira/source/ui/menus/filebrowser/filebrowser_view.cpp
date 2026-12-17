@@ -16,8 +16,8 @@
 #include "ui/menus/appstore.hpp"
 #ifdef __SWITCH2__
 #include "ui/menus/music_menu.hpp"
-#include "ui/menus/video_menu.hpp"
 #endif
+#include "ui/menus/video_menu.hpp"
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/uninstaller_menu.hpp"
 #include "ui/menus/save_menu.hpp"
@@ -185,9 +185,9 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                         songs.emplace_back(GetNewPath(i));
                     }
                     App::Push<music::Menu>(std::move(songs), song);
+#endif
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network || m_fs_entry.type == FsType::Stdio) && path::IsAnyOfIC(entry.GetExtension(), video::EXTENSIONS)) {
                     App::Push<video::Menu>(GetNewPathCurrent());
-#endif
                 } else if ((IsSd() || m_fs_entry.type == FsType::Network) && path::IsAnyOfIC(entry.GetExtension(), ZIP_EXTENSIONS)) {
                     // browse inside the archive; if the zip is also a ROM (assoc
                     // match), offer both browsing and launching.

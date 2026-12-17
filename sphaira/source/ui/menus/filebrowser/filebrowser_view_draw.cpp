@@ -7,10 +7,8 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
-#ifdef __SWITCH2__
 #include "ui/menus/video_menu.hpp"
 #include "video/video_resume_store.hpp"
-#endif
 
 #include <cstring>
 #include <ctime>
@@ -255,7 +253,6 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
             m_scroll_name.Draw(vg, selected, name_x, y + (h / 2.f), name_w, 20, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(text_id), e.name);
         }
 
-#ifdef __SWITCH2__
         // a video that was started: a thin strip under the name shows how far it got (as KaiVideo's lists).
         // The store is read once and kept in memory, the lookup is a list search.
         if (e.IsFile() && path::IsAnyOfIC(e.GetExtension(), video::EXTENSIONS)) {
@@ -268,7 +265,6 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
                 }
             }
         }
-#endif
 
         // NOTE: make this native only if i disable dir scan from above.
         if (e.IsDir()) {

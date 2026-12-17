@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.703 — video player on Switch 1 (CPU decode, build wiring)
+The Switch 2 video player (FFmpeg, our engine, KaiVideo-style UI, resume position, progress strip in the file list) is now compiled for Switch 1 too and opens on A for every video file (SwitchWave and NXMP stay in the options). Still CPU decode and RGBA, so heavy files are slow; hardware decode and a GPU draw follow. NRO 11,975,529 -> 25,738,089 bytes (static FFmpeg).
+host tests: not run (build wiring only) · nro: built (Switch 1) · switch: pending (a 720p MP4 plays with sound)
+
 ## v0.14.702 — video player: L/R, the stick and a tap on the bar jump to the nearest key frame
 These jumps decoded every frame up to the exact second, which takes seconds on a 1080p H.264 file, so the picture froze and then leaped. Now they show the nearest key frame in the direction of the jump at once; the D-pad 5 s steps and chapters stay exact.
 host tests: not run (Switch 2 only code) · nro: built (Switch 2) · switch: pending (L/R on a 1080p MKV and on a WMV)
