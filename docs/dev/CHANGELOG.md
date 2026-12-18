@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.725 — the log shows what the USB-C port sees when a cable goes in (phone not found over MTP: diagnostics)
+Log only, no behaviour change. `[USB] port:` (app_usb.cpp `LogUsbPortChange`) prints on change: psm charger type, usb:ds state, MTP on/off, handheld, and the raw usb:pm answers (data role 1 host / 2 device; power role 1 sink / 2 source, charger type, mV, mA, PDO, RDO). `[USB] host bus:` (devoptab_mtp.cpp `LogBusChange`) lists every usb:hs interface as vid:pid class/sub/proto. First result on the console with an Android phone on a C-to-C cable: the console is the PD source and the USB host (5 V 0.5 A, RDO present), the host bus stays empty: the phone takes power but does not enumerate. usb:pm is not called on Switch 2. host tests: quick pass, nro: built, switch: verified (log lines read over FTP); the phone connection itself is still open.
+
 ## v0.14.724 — DBI page without internet says so and loads the language list when the network is back; the screensaver shows bytes of a download as sizes
 The DBI page showed only "Reset DBI config" when the list was never fetched: now a line explains it, and the page tries again every 5 s once the network is up. The screensaver line `150000000 / 456000000` is now `143 MiB / 435 MiB`. host tests: pass, nro: built, switch: pending.
 

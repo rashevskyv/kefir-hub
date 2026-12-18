@@ -67,6 +67,56 @@ void DeletePcInstallMarker() {
     fs::FsNativeSd{}.DeleteFile(marker);
 }
 
+// Plug-in diagnostics: one log line when the state of the port changes. usb:pm has no libnx
+// wrapper, so its answers are logged raw: data role (IPmService 3: 0 unknown, 1 DFP/host,
+// 2 UFP/device) and the power state (IPmService 1, an output buffer: role 0 unknown, 1 sink,
+// 2 source; charger 0 unknown, 1 PD, 2 Type-C 1.5 A, 3 Type-C 3.0 A, 4 DCP, 5 CDP, 6 SDP,
+// 7-9 Apple; then mV, mA, pdo, rdo). A cable that changes nothing here is not seen by the
+// console at all. Only role and charger are compared; voltage and current change all the time.
+void LogUsbPortChange(PsmChargerType charger, bool usbds_up, UsbState ds_state) {
+    struct PowerState { u32 role; u32 charger; u32 voltage; u32 current; u32 pdo; u32 rdo; };
+    struct Snapshot {
+        u32 charger, ds_state, data_role, power_role, power_charger;
+        Result pm_rc, role_rc, power_rc;
+        bool usbds_up, haze, handheld;
+        bool operator==(const Snapshot&) const = default;
+    };
+    static Snapshot s_last{.charger = ~0u};
+
+    Snapshot now{};
+    now.charger = charger;
+    now.usbds_up = usbds_up;
+    now.ds_state = usbds_up ? ds_state : 0;
+    now.haze = haze::IsRunning();
+    now.handheld = appletGetOperationMode() != AppletOperationMode_Console;
+
+    PowerState power{};
+#ifndef __SWITCH2__
+    // Switch 2: the service may not exist and smGetService would block the UI thread.
+    Service pm{};
+    now.pm_rc = smGetService(&pm, "usb:pm");
+    if (R_SUCCEEDED(now.pm_rc)) {
+        now.role_rc = serviceDispatchOut(&pm, 3, now.data_role);
+        now.power_rc = serviceDispatch(&pm, 1,
+            .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_Out },
+            .buffers = { { &power, sizeof(power) } },
+        );
+        now.power_role = power.role;
+        now.power_charger = power.charger;
+        serviceClose(&pm);
+    }
+#endif
+
+    if (now == s_last) {
+        return;
+    }
+    s_last = now;
+    log_write("[USB] port: charger %u, usb:ds %s state %u, mtp %d, handheld %d, usb:pm rc 0x%X, data role %u (rc 0x%X), power role %u type %u %u mV %u mA pdo 0x%08X rdo 0x%08X (rc 0x%X)\n",
+        now.charger, now.usbds_up ? "up" : "off", now.ds_state, now.haze ? 1 : 0, now.handheld ? 1 : 0,
+        now.pm_rc, now.data_role, now.role_rc, power.role, power.charger, power.voltage, power.current,
+        power.pdo, power.rdo, now.power_rc);
+}
+
 // A phone in "File transfer" mode was plugged in: offer it at once, like a flash drive.
 // DBI users expect this; before, the phone showed only in the browser's source list.
 void OfferOpenPhone() {
@@ -188,6 +238,7 @@ void App::PollUsbStorage() {
     UsbState usb_state{};
     const bool usbds_up = R_SUCCEEDED(usbDsGetState(&usb_state));
     const bool pc_enumerated = usbds_up && usb_state == UsbState_Configured;
+    LogUsbPortChange(charger, usbds_up, usb_state);
     if (pc_enumerated && haze::IsRecovering()) {
         haze::ClearRecovering();
         if (!haze::IsRecovering()) {
