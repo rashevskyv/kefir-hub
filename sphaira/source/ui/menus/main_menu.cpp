@@ -23,6 +23,7 @@
 #include "log.hpp"
 #include "openpak_apply.hpp"
 #include "download.hpp"
+#include "download_queue.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "net.hpp"
@@ -307,6 +308,11 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
                 });
             return;
         }
+    }
+
+    // a download the last session did not finish: go on, ask again next time, or delete it (once per start)
+    if (dlqueue::PromptAtStart()) {
+        return;
     }
 
     if (m_current_menu == m_centre_menu.get() && hint::TakeFirst(FirstRunHint::Main)) {

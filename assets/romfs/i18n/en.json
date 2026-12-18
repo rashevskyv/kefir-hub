@@ -4817,5 +4817,9 @@
   "Sort by date added: newest first": "Sort by date added: newest first",
   "Sort by date added: oldest first": "Sort by date added: oldest first",
   "Most downloaded first": "Most downloaded first",
+  "The download was not finished": "The download was not finished",
+  "Ask next time": "Ask next time",
+  "Continue the download": "Continue the download",
+  "Delete unfinished files": "Delete unfinished files",
   "The order now": "The order now"
 }

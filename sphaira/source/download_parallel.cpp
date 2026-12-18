@@ -1,7 +1,6 @@
 #include "download_parallel.hpp"
 #include "download_internal.hpp"
 #include "download_segments.hpp"
-#include "speed_test.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -38,7 +37,7 @@ struct Shared {
     std::atomic<s64> got{0};
     std::atomic<u64> throttled_at{0};
     std::atomic<u32> slow_restarts{0};
-    std::atomic<s64> slow_rate{128 * 1024}; // bytes a second under which a connection is opened again
+    std::atomic<s64> slow_rate{SlowRate(0)}; // bytes a second under which a connection is opened again; follows the run's own speed
     std::atomic<long> code{0};
     std::atomic_bool stop{false};
     std::atomic_bool failed{false};
@@ -117,6 +116,12 @@ auto XferCallback(void* user, curl_off_t, curl_off_t dlnow, curl_off_t, curl_off
         return 1;
     }
     const u64 now = armTicksToNs(armGetSystemTick());
+    // the window starts with the first byte (connect, TLS and the redirect are not "slow"), and again when the byte count restarts
+    if (dlnow <= 0 || dlnow < s.window_dl) {
+        s.window_at = now;
+        s.window_dl = dlnow;
+        return 0;
+    }
     if (now - s.window_at >= SLOW_WINDOW_NS) {
         if (s.restarts < SLOW_RESTARTS && (dlnow - s.window_dl) * 1'000'000'000ll / static_cast<curl_off_t>(now - s.window_at) < s.sh->slow_rate.load()) { // below its share of the link: another node may be faster
             s.slow = true;
@@ -344,19 +349,6 @@ auto Prepare(fs::FsNativeSd& fs, Shared& sh, const fs::FsPath& path, const fs::F
     return true;
 }
 
-// the speed of the whole link, measured once in 10 minutes with the Hub's speed test (4 s, a few MB); 0 when it could not be
-auto LinkSpeed() -> u64 {
-    static std::atomic<u64> speed{0};
-    static std::atomic<u64> at{0};
-    const u64 now = armTicksToNs(armGetSystemTick());
-    if (at.load() != 0 && now - at.load() < 600'000'000'000ull) {
-        return speed.load();
-    }
-    speed = speedtest::ProbeLink(5500, [] { return !g_running.load(); });
-    at = now ? now : 1;
-    return speed.load();
-}
-
 // one run of the workers over what is left of the file. `retry` says a new run is worth it (the network failed or stalled,
 // nothing is wrong with the file or the card); `finished` is how many segments are complete at the end.
 auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgress& on_progress, bool& retry, u32& finished) -> ParallelResult {
@@ -374,8 +366,6 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
     const fs::FsPath map_path{std::string{path.s} + ".map"};
     auto sh = std::make_unique<Shared>();
     sh->url = EncodeUrl(url);
-    sh->slow_rate = SlowRate(LinkSpeed(), CONNECTIONS);
-    log_write("[PARALLEL] a connection under %lld KiB/s is opened again\n", static_cast<long long>(sh->slow_rate.load() / 1024));
     sh->plan = Plan{static_cast<u64>(size)};
     if (!Prepare(fs, *sh, path, map_path)) {
         return {};
@@ -407,9 +397,21 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
     auto last_move = armGetSystemTick();
     auto last_note = last_move;
     s64 note_got = last_got;
+    auto last_rate = last_move;
+    s64 rate_got = last_got;
     while (sh->running.load() > 0) {
         svcSleepThread(100'000'000ull);
         const auto now = armGetSystemTick();
+        // the normal speed of a connection is what this run's connections reach on average; below half of it one is slow
+        if (const u64 span = armTicksToNs(now - last_rate); span >= SLOW_WINDOW_NS) {
+            const s64 got = sh->got.load();
+            if (const int live = sh->running.load(); live > 0) {
+                const auto each = static_cast<u64>(static_cast<double>(got - rate_got) / (static_cast<double>(span) / 1e9)) / static_cast<u64>(live);
+                sh->slow_rate = SlowRate(each);
+            }
+            last_rate = now;
+            rate_got = got;
+        }
         // every 30 s: how many workers live and how fast, so a slow run leaves its cause in the log
         if (const u64 span = armTicksToNs(now - last_note); span >= 30'000'000'000ull) {
             const s64 got = sh->got.load();

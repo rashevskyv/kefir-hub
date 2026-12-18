@@ -3,6 +3,7 @@
 #include "defines.hpp"
 #include "download.hpp"
 #include "download_parallel.hpp"
+#include "download_queue.hpp"
 #include "download_segments.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
@@ -122,6 +123,18 @@ auto Describe(const std::vector<Job>& jobs) -> std::string {
 }
 
 void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> on_done) {
+    // the list goes to the card first: if the console switches off in the middle, the next start offers to go on
+    // (only a list with a big file, the ones that can be long: a small BIOS download must not replace a list still waiting)
+    dlqueue::Queue queue{title, {}};
+    bool big = false;
+    for (const auto& j : jobs) {
+        queue.items.push_back({j.url, j.dest, j.hash, static_cast<int>(j.hash_type), j.size});
+        big = big || j.size >= segments::MIN_SIZE;
+    }
+    if (big) {
+        dlqueue::Save(queue);
+    }
+
     auto out = std::make_shared<Outcome>();
     App::Push<ui::ProgressBox>(0, title, "", [jobs = std::move(jobs), out](auto pbox) -> Result {
         fs::FsNativeSd fs;
@@ -139,10 +152,14 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
             done += jobs[i].size;
         }
         R_SUCCEED();
-    }, [out, title, on_done](Result rc) {
+    }, [out, title, on_done, big](Result rc) {
         log_write("[jobs] %s: %d downloaded, %d skipped, %d failed, rc 0x%X\n", title.c_str(),
             out->downloaded, out->skipped, out->failed, rc);
         ON_SCOPE_EXIT(if (on_done) on_done());
+        // the list stays for the next start when the Hub is closing or something failed; a finished list or a cancel by the user ends it
+        if (big && !App::IsExiting() && (rc == Result_TransferCancelled || (R_SUCCEEDED(rc) && !out->failed))) {
+            dlqueue::Clear();
+        }
         if (rc == Result_TransferCancelled) {
             return;
         }

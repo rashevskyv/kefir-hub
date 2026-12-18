@@ -19,10 +19,6 @@ inline std::string FormatRate(int64_t bytes, int64_t ms) {
     return buf;
 }
 
-// bytes a second of the whole link over HTTPS with 4 connections, measured for about `ms` (not counting the first
-// 1.5 s, which is the start); 0 when nothing arrived or `cancel` says stop. Used by the big downloads to judge a slow connection.
-uint64_t ProbeLink(int ms, bool (*cancel)());
-
 void Open(); // asks first, then runs the tests in a progress box
 
 } // namespace sphaira::speedtest

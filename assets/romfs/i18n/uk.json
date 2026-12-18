@@ -4817,5 +4817,9 @@
   "Sort by date added: newest first": "За датою додавання: спершу нові",
   "Sort by date added: oldest first": "За датою додавання: спершу старі",
   "Most downloaded first": "Спершу найпопулярніші",
+  "The download was not finished": "Завантаження не завершилось",
+  "Ask next time": "Спитати наступного разу",
+  "Continue the download": "Докачати",
+  "Delete unfinished files": "Видалити недокачані файли",
   "The order now": "Зараз такий порядок"
 }

@@ -476,6 +476,36 @@ static int vfs_fs_rename(const char* src, const char* dst) {
     endif()
 endif()
 
+# --- 6. src/ftpsrv.c : a command that closes the session ends the line loop ---
+# A command handler answers with send(); when that fails (the client left, or the console is out of socket buffers
+# while a big download runs) ftp_session_close() zeroes the whole session, cmd_buf_size included. The loop in
+# ftp_session_poll then does `cmd_buf_size -= line_len` on 0, the size wraps to 2^64-N, and the memcpy / the scan over
+# cmd_buf runs wild: a Data Abort in the FTP thread (seen on a console, v0.14.721, ftpsrv.c:1453).
+if(EXISTS "src/ftpsrv.c")
+    file(READ "src/ftpsrv.c" src)
+    if(src MATCHES "sphaira: session closed by its command")
+        message(STATUS "[ftpsrv-patch] ftpsrv.c closed-session guard already patched")
+    else()
+        set(cl_old
+"            ftp_session_progress_line(session, session->cmd_buf, line_len);
+")
+        set(cl_new
+"            ftp_session_progress_line(session, session->cmd_buf, line_len);
+            /* sphaira: session closed by its command (the struct is zeroed): nothing left to parse */
+            if (session->state == FTP_SESSION_STATE_NONE) {
+                return;
+            }
+")
+        string(FIND "${src}" "${cl_old}" cl_pos)
+        if(cl_pos EQUAL -1)
+            message(FATAL_ERROR "[ftpsrv-patch] failed to apply closed-session guard to ftpsrv.c")
+        endif()
+        string(REPLACE "${cl_old}" "${cl_new}" src "${src}")
+        file(WRITE "src/ftpsrv.c" "${src}")
+        message(STATUS "[ftpsrv-patch] applied closed-session guard")
+    endif()
+endif()
+
 # --- 5. src/ftpsrv.c : file times in UTC -----------------------------------
 # Switch file times are local wall-clock seconds; upstream prints them as if they
 # were UTC, so clients show them shifted by the zone offset (Windows Explorer reads
