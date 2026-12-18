@@ -76,6 +76,19 @@ Result OpenSessionOnInterface(const UsbHsInterface& iface) {
     g_session.packet_size = in_desc->wMaxPacketSize;
     log_write("[MTP_HOST] bulk in max packet: %u\n", g_session.packet_size);
 
+    // The console side of a re-opened endpoint starts at DATA0, but the phone
+    // keeps its data toggle until the bus re-enumerates. Symptom (v0.14.726):
+    // OpenSession got no answer for 5 s on every attempt after a Hub restart
+    // with the phone left plugged in. CLEAR_FEATURE(HALT) resets the phone's
+    // toggle to DATA0 (USB 2.0 9.4.5: the request sets the data toggle to DATA0
+    // also on an endpoint that is not halted; libusbhsfs sends the same request,
+    // but only after a failure).
+    for (auto* ep : {&g_session.ep_in, &g_session.ep_out}) {
+        if (const auto rc = ClearEndpointHaltLocked(ep); R_FAILED(rc)) {
+            log_write("[MTP_HOST] clearing ep 0x%02X at open failed: 0x%X\n", ep->desc.bEndpointAddress, rc);
+        }
+    }
+
     const u32 session_id[]{1};
     if (const auto rc = TransactNoData(OP_OPEN_SESSION, session_id); R_FAILED(rc)) {
         log_write("[MTP_HOST] OpenSession failed: 0x%X\n", rc);
