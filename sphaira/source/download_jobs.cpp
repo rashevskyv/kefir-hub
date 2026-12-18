@@ -55,9 +55,15 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
     const fs::FsPath part_map{job.dest + ".part.map"};
     fs.CreateDirectoryRecursivelyWithPath(dest);
     pbox->NewTransfer(BaseName(job.dest));
-    const curl::OnProgress on_progress{[pbox, done, total](s64 dltotal, s64 dlnow, s64, s64) {
+    const auto name = BaseName(job.dest);
+    const curl::OnProgress on_progress{[pbox, done, total, name, shown = s64{-1}](s64 dltotal, s64 dlnow, s64 connections, s64) mutable {
         if (pbox->ShouldExit()) {
             return false;
+        }
+        // a big file comes over several connections: the box says how many are alive, and the file is named with them
+        if (connections != shown) {
+            shown = connections;
+            pbox->SetTransfer(connections > 0 ? name + " · " + std::to_string(connections) + " " + "connections"_i18n : name);
         }
         pbox->UpdateTransfer(dlnow, dltotal);
         if (total) {

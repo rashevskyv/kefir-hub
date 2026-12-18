@@ -1,6 +1,7 @@
 #include "download_parallel.hpp"
 #include "download_internal.hpp"
 #include "download_segments.hpp"
+#include "net.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -415,9 +416,11 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
         // every 30 s: how many workers live and how fast, so a slow run leaves its cause in the log
         if (const u64 span = armTicksToNs(now - last_note); span >= 30'000'000'000ull) {
             const s64 got = sh->got.load();
-            log_write("[PARALLEL] %.2f MiB/s, %d workers alive of %d allowed, %d of %d segments, %u slow restarts\n",
+            const auto link = net::GetLinkStatus();
+            log_write("[PARALLEL] %.2f MiB/s, %d workers alive of %d allowed, %d of %d segments, %u slow restarts, %s signal %u of 3, slow limit %lld KiB/s\n",
                 static_cast<double>(got - note_got) / 1048576.0 / (static_cast<double>(span) / 1e9),
-                sh->running.load(), sh->allowed.load(), static_cast<int>(sh->finished.load()), static_cast<int>(sh->plan.Count()), sh->slow_restarts.load());
+                sh->running.load(), sh->allowed.load(), static_cast<int>(sh->finished.load()), static_cast<int>(sh->plan.Count()), sh->slow_restarts.load(),
+                link.type == NifmInternetConnectionType_WiFi ? "wifi" : "wired", link.strength, static_cast<long long>(sh->slow_rate.load() / 1024));
             last_note = now;
             note_got = got;
         }
@@ -428,7 +431,7 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
             log_write("[PARALLEL] no byte for %llu s: the run is stopped and starts again\n", static_cast<unsigned long long>(STALL_NS / 1'000'000'000ull));
             sh->stop = true;
         }
-        if (!sh->stop && (!g_running || (on_progress && !on_progress(size, sh->got.load(), 0, 0)))) {
+        if (!sh->stop && (!g_running || (on_progress && !on_progress(size, sh->got.load(), sh->running.load(), 0)))) { // 3rd value: connections alive, for the box
             cancelled = true;
             sh->stop = true;
         }

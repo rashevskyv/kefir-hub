@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.723 — the box of a big download names the connections alive; the 30 s log line adds the Wi-Fi signal and the slow limit
+The file name in the progress box is followed by "N connections". Log: `signal N of 3` (Wi-Fi strength from nifm) to tell a weak link from a slow server. host tests: pass, nro: built, switch: pending.
+
 ## v0.14.722 — an unfinished download goes on at the next start; the FTP server no longer crashes when a command closes its session
 A big-file download list is written to /config/kefir/pending_downloads.txt. After a switch-off or a crash the Hub asks at the start: Ask next time / Continue the download / Delete unfinished files (.part and .part.map of the files not in place). A finished list or a cancel by the user removes the file. Crash found in the console's report: ftpsrv `ftp_session_poll` zeroed the session when a reply failed to send, then did `cmd_buf_size -= line_len` on 0 (patch_ftpsrv.cmake step 6 returns instead). The Cloudflare probe of 0.14.721 is gone; the slow-connection limit is half of the run's own average (32..512 KiB/s), measured from the first byte. Opus reviewed the change. host tests: pass, nro: built, switch: pending.
 
