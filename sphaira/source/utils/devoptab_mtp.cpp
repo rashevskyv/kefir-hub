@@ -227,6 +227,12 @@ bool IsSessionAliveLocked() {
 // Plug-in diagnostics: every interface usb:hs lists, logged when the list changes. It tells
 // "nothing on the bus" (the console is not the USB host of this cable) from "a phone is there
 // but not in File transfer mode" (no 06/01/01 interface). Call after usb:hs is initialised.
+static HostBusState s_bus_state{}; // written by LogBusChange, read by GetHostBusState: ui thread only
+
+HostBusState GetHostBusState() {
+    return s_bus_state;
+}
+
 static void LogBusChange() {
     static std::string s_last{"?"};
     static UsbHsInterface ifaces[8];
@@ -241,9 +247,14 @@ static void LogBusChange() {
         std::snprintf(line, sizeof(line), " query failed 0x%X", rc);
         now = line;
     }
+    s_bus_state = {};
     for (s32 i = 0; i < total && i < static_cast<s32>(std::size(ifaces)); i++) {
         const auto& dev = ifaces[i].device_desc;
         const auto& inf = ifaces[i].inf.interface_desc;
+        s_bus_state.device = true;
+        if (inf.bInterfaceClass == USB_CLASS_IMAGE && inf.bInterfaceSubClass == 0x01 && inf.bInterfaceProtocol == 0x01) {
+            s_bus_state.mtp = true;
+        }
         std::snprintf(line, sizeof(line), " [%04x:%04x if%u %02x/%02x/%02x]", dev.idVendor, dev.idProduct,
             inf.bInterfaceNumber, inf.bInterfaceClass, inf.bInterfaceSubClass, inf.bInterfaceProtocol);
         now += line;
@@ -273,8 +284,10 @@ bool PollPhoneArrived() {
         UsbHsInterface iface{};
         s32 total{};
         present = R_SUCCEEDED(QueryMtpInterfaces(&iface, sizeof(iface), &total)) && total > 0;
-        LogBusChange();
     }
+    // also with an open session: usb:hs lists acquired interfaces too, and the host-bus
+    // state must not go stale after the phone is unplugged (it would block a later PC).
+    LogBusChange();
     mutexUnlock(&g_mutex);
 
     const bool arrived = present && !s_present;

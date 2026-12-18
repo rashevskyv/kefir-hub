@@ -95,6 +95,11 @@ auto ScanAndMountMtpDevices() -> common::MountConfigs;
 // traffic. Call from the ui thread only.
 bool PollPhoneArrived();
 
+// What the last PollPhoneArrived() saw on the console's own USB host bus: any device at all,
+// and an MTP responder (interface 06/01/01, a phone in "File transfer" mode). ui thread only.
+struct HostBusState { bool device; bool mtp; };
+HostBusState GetHostBusState();
+
 // Closes the USB side of the session. Safe to call when nothing is connected.
 void CloseMtpSession();
 

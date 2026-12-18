@@ -72,11 +72,11 @@ void DeletePcInstallMarker() {
 // 2 UFP/device) and the power state (IPmService 1, an output buffer: role 0 unknown, 1 sink,
 // 2 source; charger 0 unknown, 1 PD, 2 Type-C 1.5 A, 3 Type-C 3.0 A, 4 DCP, 5 CDP, 6 SDP,
 // 7-9 Apple; then mV, mA, pdo, rdo). A cable that changes nothing here is not seen by the
-// console at all. Only role and charger are compared; voltage and current change all the time.
+// console at all. Role, charger, PDO and RDO are compared; voltage and current are not, they may change all the time.
 void LogUsbPortChange(PsmChargerType charger, bool usbds_up, UsbState ds_state) {
     struct PowerState { u32 role; u32 charger; u32 voltage; u32 current; u32 pdo; u32 rdo; };
     struct Snapshot {
-        u32 charger, ds_state, data_role, power_role, power_charger;
+        u32 charger, ds_state, data_role, power_role, power_charger, power_pdo, power_rdo;
         Result pm_rc, role_rc, power_rc;
         bool usbds_up, haze, handheld;
         bool operator==(const Snapshot&) const = default;
@@ -103,6 +103,8 @@ void LogUsbPortChange(PsmChargerType charger, bool usbds_up, UsbState ds_state) 
         );
         now.power_role = power.role;
         now.power_charger = power.charger;
+        now.power_pdo = power.pdo;
+        now.power_rdo = power.rdo;
         serviceClose(&pm);
     }
 #endif
@@ -368,13 +370,24 @@ void App::PollUsbStorage() {
             m_usb_pending_mtp = false;
         } else if (m_usb_pending_mtp_ts.GetSeconds() >= 2) {
             m_usb_pending_mtp = false;
-            // ask for a USB install app first; MTP only when nobody answers
-            // (or in a build without network install, where Start() is a no-op).
-            if (App::GetUsbInstallOnConnect() && !g_pc_install_asked) {
-                usb_probe::Start();
-            }
-            if (usb_probe::GetState() == usb_probe::State::Idle) {
-                TryStartAutoMtp();
+            if (const auto bus = devoptab::mtp::GetHostBusState(); bus.device) {
+                // The console is the USB host of this cable (a phone that also gives power), so its
+                // own MTP server cannot work and no PC is there to probe. The check waits the same
+                // 2 s as the PC path: a phone has time to enumerate, and a flash drive behind a
+                // powered hub has time to mount (then the first branch ends the wait silently).
+                log_write("[USB] the power comes from a USB device on the console's host bus: not a PC, MTP server not started\n");
+                if (!bus.mtp) {
+                    App::Notify("A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification."_i18n);
+                }
+            } else {
+                // ask for a USB install app first; MTP only when nobody answers
+                // (or in a build without network install, where Start() is a no-op).
+                if (App::GetUsbInstallOnConnect() && !g_pc_install_asked) {
+                    usb_probe::Start();
+                }
+                if (usb_probe::GetState() == usb_probe::State::Idle) {
+                    TryStartAutoMtp();
+                }
             }
         }
     }
