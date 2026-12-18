@@ -323,6 +323,9 @@ auto ToolItems() -> std::vector<settings::SettingsItem> {
     };
     return items;
 }
+auto CaptionCount(const std::vector<settings::SettingsItem>& items) -> size_t {
+    return static_cast<size_t>(std::count_if(items.begin(), items.end(), [](const auto& i) { return i.kind == settings::SettingsItemKind::Header; }));
+}
 
 } // namespace
 
@@ -361,7 +364,9 @@ void SystemToolsMenu::BuildList(float width) {
     m_list = std::make_unique<List>(1, rows,
         Vec4{75.f, 132.f, width, row_h * static_cast<float>(rows) + 8.f}, Vec4{75.f, 132.f, width - 15.f, row_h});
     m_list->SetLayout(List::Layout::GRID);
-    m_list->SetPageJump(false);
+    // LEFT / RIGHT: caption to caption on a page with several (see Update), a page step on a plain list
+    // of rows like every other list does; a picture pane takes them for itself.
+    m_list->SetPageJump(!m_preview && CaptionCount(m_items) < 2);
 }
 
 void SystemToolsMenu::SetPreview(std::function<std::optional<PreviewInfo>(size_t row)> provider) {
@@ -461,10 +466,8 @@ void SystemToolsMenu::Update(Controller* controller, TouchInfo* touch) {
         m_preview->Update();
         UpdatePaneFocus(controller);
     }
-    // left/right jump to the first item of the previous / next caption, so
-    // three presses walk Diagnostics → Settings → Maintenance and back.
-    // A page with a picture pane uses RIGHT / LEFT for the pane instead.
-    if (controller && !m_preview && !m_items.empty() && (controller->GotDown(Button::RIGHT) || controller->GotDown(Button::LEFT))) {
+    // left/right jump to the first item of the previous / next caption (Diagnostics → Settings → Maintenance).
+    if (controller && !m_preview && CaptionCount(m_items) >= 2 && (controller->GotDown(Button::RIGHT) || controller->GotDown(Button::LEFT))) {
         const auto count = static_cast<s64>(m_items.size());
         const auto is_header = [this](s64 i) { return m_items[i].kind == settings::SettingsItemKind::Header; };
         // the caption this item belongs to.
