@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.715 — pipensx updates from github.com/i3sey; Get RetroArch / Tico card has its icon
+The Updater took pipensx from a GitLab group that stopped at 1.7.1, while the App Store catalog followed the official GitHub repo (1.8.1): one app, two "newest" versions. The Updater now reads github.com/i3sey/pipensx. The card that "Get RetroArch / Get Tico" opens waits for the list to load the icon (it did not: no icon on the card).
+host tests: pass (quick) | nro: built (Switch 1) | switch: pending (Updater → Apps: pipensx 1.8.1; Get RetroArch → card with icon)
+
 ## v0.14.714 — OpenPak patches v0.4.1
 Patch folders +0/-0, 86 files.
 host tests: pass (quick) | nro: built (Switch 1) | switch: pending (the d2r_trust patch file is renamed: 39 to 40 hex digits)

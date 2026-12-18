@@ -59,8 +59,8 @@ inline constexpr GithubApp GITHUB_APPS[] = {
     // the Kefir package puts these two on the card (Kefirosphere utilities/tools_config.json has the same repos and paths)
     {"NXThemesInstaller", "Installs HOME menu themes.", "Downloading NXThemesInstaller...", "exelix11/SwitchThemeInjector",
         "NXThemesInstaller.nro", "/switch/NxThemesInstaller/NXThemesInstaller.nro", "", false, false, false},
-    {"pipensx", "Game catalog and torrent downloader.", "Downloading pipensx...", "pipensx-group/pipensx",
-        "pipensx.nro", "/switch/pipensx/pipensx.nro", "", false, true, false},
+    {"pipensx", "Game catalog and torrent downloader.", "Downloading pipensx...", "i3sey/pipensx",
+        "pipensx.nro", "/switch/pipensx/pipensx.nro", "", false, false, false},
 };
 
 inline auto GithubDownloadUrl(const GithubApp& app) -> std::string {

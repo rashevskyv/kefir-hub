@@ -220,7 +220,8 @@ private:
 
     std::string m_search_term{};
     std::string m_pending_search{};
-    std::string m_open_card{}; // the app whose card opens when the search result is in
+    std::string m_open_card{}; // the app whose card opens when the search result is in and its icon is loaded
+    int m_open_wait{};         // frames spent waiting for that icon
     std::string m_author_term{};
     s64 m_entry_search_jump_back{};
     s64 m_entry_author_jump_back{};

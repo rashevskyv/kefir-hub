@@ -43,11 +43,12 @@ int main() {
     assert(GithubTempPath(*uaplay) == "/switch/UAPlay_new.nro");
     assert(GithubTempPath(*FindGithubApp("/switch/ModCD/ModCD.nro")) == "/switch/ModCD/ModCD_new.nro");
 
-    // apps the Kefir package installs: found by path, pipensx lives on GitLab
+    // apps the Kefir package installs: found by path. pipensx releases on github.com/i3sey (its GitLab group stopped at 1.7.1,
+    // while the App Store catalog followed GitHub: the two menus showed different "newest" versions)
     const auto* pipensx = FindGithubApp("/switch/pipensx/pipensx.nro");
-    assert(pipensx && pipensx->gitlab && !pipensx->in_menu);
-    assert(GithubReleaseApiUrl(*pipensx) == "https://gitlab.com/api/v4/projects/pipensx-group%2Fpipensx/releases?per_page=1");
-    assert(GithubDownloadUrl(*pipensx) == "https://gitlab.com/pipensx-group/pipensx/-/releases/permalink/latest/downloads/pipensx.nro");
+    assert(pipensx && !pipensx->gitlab && !pipensx->in_menu);
+    assert(GithubReleaseApiUrl(*pipensx) == "https://api.github.com/repos/i3sey/pipensx/releases/latest");
+    assert(GithubDownloadUrl(*pipensx) == "https://github.com/i3sey/pipensx/releases/latest/download/pipensx.nro");
     assert(SourceOf("/switch/NxThemesInstaller/NxThemesInstaller.nro", hub) == AppSource::Github);
     assert(ReleaseVersion("nxt-3.0.2") == "3.0.2");
 

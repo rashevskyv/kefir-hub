@@ -259,19 +259,26 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 
     // the entries are loaded and the search is applied: open the wanted card once (no match: just show the list)
     if (!m_open_card.empty() && !m_entries.empty() && m_pending_search.empty()) {
-        const auto term = std::exchange(m_open_card, {});
-        size_t pick = 0;
-        for (size_t i = 0; i < m_entries_current.size(); i++) {
-            const auto& e = m_entries[m_entries_current[i]];
-            if (!strcasecmp(e.title.c_str(), term.c_str()) || !strcasecmp(e.name.c_str(), term.c_str())) {
-                pick = i;
-                break;
+        if (m_entries_current.empty()) {
+            m_open_card.clear(); // nothing found: the empty list is shown
+        } else {
+            size_t pick = 0;
+            for (size_t i = 0; i < m_entries_current.size(); i++) {
+                const auto& e = m_entries[m_entries_current[i]];
+                if (!strcasecmp(e.title.c_str(), m_open_card.c_str()) || !strcasecmp(e.name.c_str(), m_open_card.c_str())) {
+                    pick = i;
+                    break;
+                }
             }
-        }
-        if (!m_entries_current.empty()) {
             SetIndex(pick);
-            App::Push<EntryMenu>(m_entries[m_entries_current[pick]], m_default_image, *this);
-            return;
+            // the icon is loaded by the list while it draws: wait for it (at most ~4 s), or the card has no icon
+            const auto& image = m_entries[m_entries_current[pick]].image;
+            const bool icon_ready = (image.state == ImageDownloadState::Done && image.image) || image.state == ImageDownloadState::Failed;
+            if (icon_ready || ++m_open_wait > 240) {
+                m_open_card.clear();
+                App::Push<EntryMenu>(m_entries[m_entries_current[pick]], m_default_image, *this);
+                return;
+            }
         }
     }
 
