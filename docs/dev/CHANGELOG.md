@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.712 — Get RetroArch opens its card; the Updater shows the newest catalog version
+Tools → Emulators → Get RetroArch / Get Tico opens the App Store on that app's card at once. When two catalogs list one app with different versions (Pipe NX 1.7.1 / 1.8.1), the Updater's Apps tab takes the newest, as the App Store does; before, the first catalog won and the update was missing.
+host tests: not run · nro: built (Switch 1) · switch: pending (Get RetroArch → card; Pipe NX in Updater → Apps shows 1.8.1)
+
 ## v0.14.711 — cancelling an app download no longer shows an error
 Pressing B while an app downloads (Software → NXLoad and the other GitHub apps) showed "Failed to run package action" with code 0x2DF9. The cancel now ends silently.
 host tests: not run · nro: not built · switch: pending (cancel a download of NXLoad: no error box)
@@ -1076,7 +1080,7 @@ host tests: not run | nro: built | switch: pending
 
 ## v0.14.445 — top bar: during an install the target drive alternates free / total and written / size
 The drive that receives the package shows "free / total" and the package's "written / size" (amber) in turn, sliding down and in from above every 2.5 s.
-host tests: not run | nro: building | switch: pending (check the slide on the console)
+host tests: not run | nro: built (Switch 1) | switch: pending (check the slide on the console)
 
 ## v0.14.444 — translations for the auto backup dialog and the component move
 5 new strings in all 24 languages (the contract test failed on them; the deploy was blocked).

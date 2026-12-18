@@ -18,6 +18,7 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "nro.hpp"
+#include "version_compare.hpp"
 
 #include <algorithm>
 #include <strings.h>
@@ -62,7 +63,12 @@ auto LoadStoreEntries([[maybe_unused]] const std::vector<NroEntry>& nros) -> std
         if (e.binary.empty() || e.binary == "none") {
             continue;
         }
-        out.try_emplace(Lower(e.binary), std::move(e)); // the first source wins, as in the App Store
+        // two sources can list the same app with different versions: the newest wins, so the Updater offers the update
+        // the App Store shows (the Store lists every source's entry and marks an Update for any newer one)
+        const auto [it, inserted] = out.try_emplace(Lower(e.binary), e);
+        if (!inserted && version::IsNewer(it->second.version, e.version)) {
+            it->second = std::move(e);
+        }
     }
     return out;
 }

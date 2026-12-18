@@ -20,10 +20,15 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <strings.h>
+#include <utility>
 #include <vector>
 
 namespace sphaira::ui::menu::appstore {
-Menu::Menu(u32 flags, std::string search_term) : grid::Menu{"AppStore"_i18n, flags}, m_pending_search{std::move(search_term)} {
+Menu::Menu(u32 flags, std::string search_term, bool open_card) : grid::Menu{"AppStore"_i18n, flags}, m_pending_search{std::move(search_term)} {
+    if (open_card) {
+        m_open_card = m_pending_search;
+    }
     fs::FsNativeSd fs;
     fs.CreateDirectoryRecursively("/switch/sphaira/cache/appstore/icons");
     fs.CreateDirectoryRecursively("/switch/sphaira/cache/appstore/banners");
@@ -251,6 +256,25 @@ void Menu::UpdateAllApps() {
 
 void Menu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
+
+    // the entries are loaded and the search is applied: open the wanted card once (no match: just show the list)
+    if (!m_open_card.empty() && !m_entries.empty() && m_pending_search.empty()) {
+        const auto term = std::exchange(m_open_card, {});
+        size_t pick = 0;
+        for (size_t i = 0; i < m_entries_current.size(); i++) {
+            const auto& e = m_entries[m_entries_current[i]];
+            if (!strcasecmp(e.title.c_str(), term.c_str()) || !strcasecmp(e.name.c_str(), term.c_str())) {
+                pick = i;
+                break;
+            }
+        }
+        if (!m_entries_current.empty()) {
+            SetIndex(pick);
+            App::Push<EntryMenu>(m_entries[m_entries_current[pick]], m_default_image, *this);
+            return;
+        }
+    }
+
     m_list->OnUpdate(controller, touch, m_index, m_entries_current.size(), [this](bool touch, auto i) {
         if (touch && m_index == i) {
             FireAction(Button::A);
