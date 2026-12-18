@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.716 — big downloads (ROM sets from archive.org) use 6 connections and go on after a stop; the progress box is readable
+A file of 32 MB or more with a known size is fetched in 4 MB segments over 6 HTTP Range connections (archive.org gives about 0.5-1 MB/s to one connection; on a PC link 8 connections gave 5.8 MB/s against 0.8 MB/s for one, with no 429 up to 24). A map file beside the `.part` lists the finished segments, so a cancel, an error or a power-off goes on where it stopped (the old code always started over). A server without ranges falls back to the plain download. The box shows "Done: 1.47 MB / 34.99 GB" instead of raw byte counts, and a long time-left line no longer overlaps it. The Hub asks for 6 bsd sessions (3 if refused).
+host tests: pass (quick, new test_download_segments) | nro: see below | switch: pending (speed of a ROM set download; stop in the middle and start again; `[PARALLEL]` lines in log.txt show connections, MB and MB/s)
+
 ## v0.14.715 — pipensx updates from github.com/i3sey; Get RetroArch / Tico card has its icon
 The Updater took pipensx from a GitLab group that stopped at 1.7.1, while the App Store catalog followed the official GitHub repo (1.8.1): one app, two "newest" versions. The Updater now reads github.com/i3sey/pipensx. The card that "Get RetroArch / Get Tico" opens waits for the list to load the icon (it did not: no icon on the card).
 host tests: pass (quick) | nro: built (Switch 1) | switch: pending (Updater → Apps: pipensx 1.8.1; Get RetroArch → card with icon)

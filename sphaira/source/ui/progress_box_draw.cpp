@@ -1,5 +1,6 @@
 #include "ui/progress_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/menus/grid_menu_base.hpp"
 #include "app.hpp"
 #include "frame_pacing.hpp"
 #include "defines.hpp"
@@ -373,6 +374,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     const s64 overall_done = std::clamp<s64>(m_overall_done.load(), 0, std::max<s64>(overall_total, 0));
     const bool overall_open = m_overall_open.load();
     const bool show_overall = overall_total > 0 && !show_graph;
+    float overall_text_w = 0.f; // the width of the "Done: ..." text under the pair of bars, 0 when there is none
     UpdateLayout(show_graph, show_overall);
 
     // a detached box sits over a live menu: a lighter dim there, the full one for a modal box.
@@ -416,8 +418,11 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         const auto fraction = static_cast<float>(overall_done) / static_cast<float>(overall_total);
         gfx::drawRect(vg, bar, theme->GetColour(ThemeEntryID_PROGRESSBAR_BACKGROUND), 5);
         gfx::drawRect(vg, bar.x, bar.y, bar.w * fraction, bar.h, theme->GetColour(ThemeEntryID_PROGRESSBAR), 5);
-        gfx::drawTextArgs(vg, bar.x, info_y, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO),
-            "%s %lld / %lld", "Done:"_i18n.c_str(), static_cast<long long>(overall_done), static_cast<long long>(overall_total));
+        // by size: "1.5 MB / 35 GB", not raw byte counts; by count: "3 / 40"
+        const auto amount = [in_bytes = m_overall_is_bytes.load()](s64 n) { return in_bytes ? ui::menu::grid::FormatBytes(static_cast<u64>(n)) : std::to_string(n); };
+        const auto done_text = "Done:"_i18n + " " + amount(overall_done) + " / " + amount(overall_total);
+        gfx::drawTextArgs(vg, bar.x, info_y, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", done_text.c_str());
+        overall_text_w = nvgTextBounds(vg, 0.f, 0.f, done_text.c_str(), nullptr, nullptr); // the text state is still this text's
         gfx::drawTextArgs(vg, bar.x + bar.w + 15.f, bar.y + bar.h / 2.f, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT),
             "%d%%", static_cast<int>(fraction * 100.f));
     } else if (overall_open && !show_graph) {
@@ -480,12 +485,12 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             } else {
                 std::snprintf(time_str, sizeof(time_str), "%zu seconds remaining"_i18n.c_str(), seconds);
             }
-
-            if (hide_speed) {
-                gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s", time_str);
-            } else {
-                gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s (%s)", time_str, speed_str);
+            std::string line = hide_speed ? std::string{time_str} : std::string{time_str} + " (" + speed_str + ")";
+            nvgFontSize(vg, 18.f); // "Done: ..." shares this row on the left: a line that does not fit next to it goes short ("1h 24m · 3.40 MiB/s")
+            if (overall_text_w > 0.f && overall_text_w + 24.f + nvgTextBounds(vg, 0.f, 0.f, line.c_str(), nullptr, nullptr) > prog_bar.w) {
+                line = ShortDuration(static_cast<double>(left_seconds)) + (hide_speed ? "" : std::string{" · "} + speed_str);
             }
+            gfx::drawTextArgs(vg, info_x, info_y, 18, info_align, theme->GetColour(ThemeEntryID_TEXT), "%s", line.c_str());
         }
     } else if (offset > 0) {
         // the total isn't known (a stream install: the transport tells us how

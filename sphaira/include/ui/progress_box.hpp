@@ -62,7 +62,8 @@ struct ProgressBox final : Widget, InstallProgress {
     auto SetShowGraph(bool show) -> ProgressBox&;
     // a second bar for a job over many items: `done` of `total` items, shown above the item's own bar.
     auto SetAltLine(const std::string& text) -> ProgressBox&;
-    void SetOverall(s64 done, s64 total) { m_overall_done = done; m_overall_total = total; }
+    // `bytes`: the two numbers are byte counts, shown as "1.5 MiB / 35.0 GiB" and not as a raw "1539835 / 37568966080"
+    void SetOverall(s64 done, s64 total, bool bytes = false) { m_overall_done = done; m_overall_total = total; m_overall_is_bytes = bytes; }
     // a job over files of unknown number and size (the PC pushing files over MTP): a line with the running count and the average
     // speed under the bar of the current file
     void SetOverallOpen(s64 files, s64 bytes) {
@@ -201,6 +202,7 @@ private:
     std::atomic<bool> m_show_graph{false};
     std::atomic<s64> m_overall_done{0};
     std::atomic<s64> m_overall_total{0};
+    std::atomic<bool> m_overall_is_bytes{false};
     std::atomic<bool> m_overall_open{false};
     std::atomic<u64> m_overall_start_tick{0};
     std::atomic<s64> m_overall_files{0};

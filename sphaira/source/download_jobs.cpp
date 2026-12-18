@@ -2,6 +2,8 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
+#include "download_parallel.hpp"
+#include "download_segments.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
@@ -49,32 +51,48 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
     }
 
     const fs::FsPath part{job.dest + ".part"};
+    const fs::FsPath part_map{job.dest + ".part.map"};
     fs.CreateDirectoryRecursivelyWithPath(dest);
-    fs.DeleteFile(part);
     pbox->NewTransfer(BaseName(job.dest));
-    const auto result = curl::Api().ToFile(
-        curl::Url{job.url},
-        curl::Path{part},
-        curl::OnProgress{[pbox, done, total](s64 dltotal, s64 dlnow, s64, s64) {
-            if (pbox->ShouldExit()) {
-                return false;
-            }
-            pbox->UpdateTransfer(dlnow, dltotal);
-            if (total) {
-                pbox->SetOverall(static_cast<s64>(done) + dlnow, static_cast<s64>(total));
-            }
-            return true;
-        }}
-    );
-    R_TRY(pbox->ShouldExitResult());
-    const auto got = FileSizeOnSd(fs, part);
-    if (!result.success || got < 0 || (job.size && got != static_cast<s64>(job.size))) {
-        log_write("[jobs] %s: http %ld, size %lld (want %llu)\n", job.dest.c_str(), result.code,
-            static_cast<long long>(got), static_cast<unsigned long long>(job.size));
+    const curl::OnProgress on_progress{[pbox, done, total](s64 dltotal, s64 dlnow, s64, s64) {
+        if (pbox->ShouldExit()) {
+            return false;
+        }
+        pbox->UpdateTransfer(dlnow, dltotal);
+        if (total) {
+            pbox->SetOverall(static_cast<s64>(done) + dlnow, static_cast<s64>(total), true);
+        }
+        return true;
+    }};
+
+    // a big file of a known size comes over several connections, and goes on where it stopped after a cancel or a failure
+    bool fetched = false;
+    if (job.size >= segments::MIN_SIZE && (job.url.rfind("http://", 0) == 0 || job.url.rfind("https://", 0) == 0)) {
+        const auto par = curl::ToFileParallel(job.url, part, static_cast<s64>(job.size), on_progress);
+        R_TRY(pbox->ShouldExitResult());
+        if (par.status == curl::ParallelStatus::Failed || par.status == curl::ParallelStatus::Cancelled) {
+            log_write("[jobs] %s: parallel download failed, http %ld; the part stays for a next try\n", job.dest.c_str(), par.code);
+            out.failed++;
+            out.last_error = BaseName(job.dest);
+            R_SUCCEED();
+        }
+        fetched = par.status == curl::ParallelStatus::Done;
+    }
+
+    if (!fetched) {
         fs.DeleteFile(part);
-        out.failed++;
-        out.last_error = BaseName(job.dest);
-        R_SUCCEED();
+        fs.DeleteFile(part_map);
+        const auto result = curl::Api().ToFile(curl::Url{job.url}, curl::Path{part}, curl::OnProgress{on_progress});
+        R_TRY(pbox->ShouldExitResult());
+        const auto got = FileSizeOnSd(fs, part);
+        if (!result.success || got < 0 || (job.size && got != static_cast<s64>(job.size))) {
+            log_write("[jobs] %s: http %ld, size %lld (want %llu)\n", job.dest.c_str(), result.code,
+                static_cast<long long>(got), static_cast<unsigned long long>(job.size));
+            fs.DeleteFile(part);
+            out.failed++;
+            out.last_error = BaseName(job.dest);
+            R_SUCCEED();
+        }
     }
 
     if (!job.hash.empty()) {
@@ -83,6 +101,7 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
         if (strncasecmp(hex.c_str(), job.hash.c_str(), job.hash.size()) != 0) {
             log_write("[jobs] %s: hash %s, want %s\n", job.dest.c_str(), hex.c_str(), job.hash.c_str());
             fs.DeleteFile(part);
+            fs.DeleteFile(part_map);
             out.failed++;
             out.last_error = BaseName(job.dest);
             R_SUCCEED();
@@ -91,6 +110,7 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
 
     fs.DeleteFile(dest);
     R_TRY(fs.RenameFile(part, dest));
+    fs.DeleteFile(part_map);
     out.downloaded++;
     R_SUCCEED();
 }
@@ -113,7 +133,7 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
             R_TRY(pbox->ShouldExitResult());
             pbox->SetTitle(std::to_string(i + 1) + " / " + std::to_string(jobs.size()));
             if (jobs.size() > 1) {
-                pbox->SetOverall(total ? static_cast<s64>(done) : static_cast<s64>(i), total ? static_cast<s64>(total) : static_cast<s64>(jobs.size()));
+                pbox->SetOverall(total ? static_cast<s64>(done) : static_cast<s64>(i), total ? static_cast<s64>(total) : static_cast<s64>(jobs.size()), total != 0);
             }
             R_TRY(Fetch(pbox, fs, jobs[i], *out, done, jobs.size() > 1 ? total : 0));
             done += jobs[i].size;

@@ -168,7 +168,11 @@ void userAppInit(void) {
     // the Switch 2 hbmenu holds the exit lock too (checked in its source), so it is back.
     if (R_FAILED(rc = appletLockExit()))
         diagAbortWithResult(rc);
-    if (R_FAILED(rc = socketInitialize(&socket_config)))
+    // the multi-connection download has 6 sockets waiting in poll() at once, each holding a bsd session while it waits:
+    // more sessions let them run side by side. A console that refuses that many gets the usual 3.
+    auto wide_socket_config = socket_config;
+    wide_socket_config.num_bsd_sessions = 6;
+    if (R_FAILED(rc = socketInitialize(&wide_socket_config)) && R_FAILED(rc = socketInitialize(&socket_config)))
         diagAbortWithResult(rc);
     if (R_FAILED(rc = plInitialize(PlServiceType_User)))
         diagAbortWithResult(rc);
