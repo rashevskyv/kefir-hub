@@ -125,16 +125,37 @@ inline constexpr int SEARCH_ROWS = 50;
 
 inline std::string SearchUrl(std::string_view query) {
     return "https://archive.org/advancedsearch.php?q=" + bios::EncodePath(query)
-        + "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=downloads&fl%5B%5D=item_size"
+        + "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=downloads&fl%5B%5D=item_size&fl%5B%5D=publicdate"
         + "&rows=" + std::to_string(SEARCH_ROWS) + "&sort%5B%5D=downloads+desc&output=json";
 }
+
+// the order of a file list; Listed is the order archive.org gives
+enum class SortMode { Listed, Name, Biggest, Smallest, Newest, Oldest };
 
 struct SearchHit {
     std::string identifier;
     std::string title;
     std::uint64_t downloads{};
     std::uint64_t size{};
+    std::string added; // "2020-01-02T03:04:05Z", sorts as text; empty when archive.org does not say
 };
+
+// the order of the search results; Listed is archive.org's own: most downloaded first
+inline void SortHits(std::vector<SearchHit>& hits, SortMode mode) {
+    const auto lower = [](std::string s) {
+        for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    };
+    const auto by = [&](auto less) { std::stable_sort(hits.begin(), hits.end(), less); };
+    switch (mode) {
+        case SortMode::Name: by([&](const SearchHit& a, const SearchHit& b) { return lower(a.title) < lower(b.title); }); break;
+        case SortMode::Biggest: by([](const SearchHit& a, const SearchHit& b) { return a.size > b.size; }); break;
+        case SortMode::Smallest: by([](const SearchHit& a, const SearchHit& b) { return a.size < b.size; }); break;
+        case SortMode::Newest: by([](const SearchHit& a, const SearchHit& b) { return a.added > b.added; }); break;
+        case SortMode::Oldest: by([](const SearchHit& a, const SearchHit& b) { return a.added < b.added; }); break;
+        case SortMode::Listed: break;
+    }
+}
 
 inline const char* ConsoleName(std::string_view folder) {
     const auto c = FindConsole(folder);
@@ -197,9 +218,6 @@ struct RemoteFile {
     std::uint64_t size{};
     std::uint64_t mtime{}; // when it was added to the item, seconds since 1970; 0 when archive.org does not say
 };
-
-// the order of a file list; Listed is the order archive.org gives
-enum class SortMode { Listed, Name, Biggest, Smallest, Newest, Oldest };
 
 template <typename T>
 inline void SortFiles(std::vector<T>& files, SortMode mode) {

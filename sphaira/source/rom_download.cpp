@@ -190,9 +190,9 @@ void AddKeepEntry(ui::Sidebar& options, const Collection& c, std::function<void(
 }
 
 // Options: the order of the list; the page is drawn again in the order chosen. `dated`: the files carry the day they were added
-void AddSortEntries(ui::Sidebar& options, SortMode now, bool dated, const std::function<void(SortMode)>& resort) {
+void AddSortEntries(ui::Sidebar& options, SortMode now, bool dated, const std::function<void(SortMode)>& resort, const std::string& listed = "Keep archive.org's order"_i18n) {
     const std::pair<SortMode, std::string> ways[] = {
-        {SortMode::Listed, "Keep archive.org's order"_i18n}, {SortMode::Name, "Sort by name"_i18n},
+        {SortMode::Listed, listed}, {SortMode::Name, "Sort by name"_i18n},
         {SortMode::Biggest, "Sort by size: biggest first"_i18n}, {SortMode::Smallest, "Sort by size: smallest first"_i18n},
         {SortMode::Newest, "Sort by date added: newest first"_i18n}, {SortMode::Oldest, "Sort by date added: oldest first"_i18n},
     };
@@ -447,13 +447,44 @@ auto FetchSearch(ui::ProgressBox* pbox, const std::string& query, std::vector<Se
         const auto id = yyjson_get_str(yyjson_obj_get(d, "identifier"));
         if (!id) continue;
         const auto title = yyjson_get_str(yyjson_obj_get(d, "title"));
-        out.push_back({id, title ? title : id, yyjson_get_uint(yyjson_obj_get(d, "downloads")), yyjson_get_uint(yyjson_obj_get(d, "item_size"))});
+        const auto added = yyjson_get_str(yyjson_obj_get(d, "publicdate"));
+        out.push_back({id, title ? title : id, yyjson_get_uint(yyjson_obj_get(d, "downloads")), yyjson_get_uint(yyjson_obj_get(d, "item_size")), added ? added : ""});
     }
     log_write("[roms] search \"%s\": %zu hits\n", query.c_str(), out.size());
     R_SUCCEED();
 }
 
-// the search results as a page; A on a row reads that item
+// the search results as a page in the order chosen; A on a row reads that item, Options sorts the page
+void ShowHits(const std::string& console, const std::string& title, std::shared_ptr<std::vector<SearchHit>> hits, std::function<void()> reopen, SortMode sort) {
+    auto sorted = *hits;
+    SortHits(sorted, sort);
+    std::vector<SettingsItem> rows;
+    rows.push_back(ui::menu::settings::MakeHeader(title + " \u2192 " + ROMS_ROOT + console + "/"));
+    if (sorted.empty()) {
+        SettingsItem row{"Nothing found"_i18n, ""};
+        row.disabled = true;
+        rows.push_back(std::move(row));
+    }
+    for (const auto& h : sorted) {
+        SettingsItem row{h.title, ui::menu::grid::FormatBytes(h.size) + " \u00b7 " + std::to_string(h.downloads) + " " + "downloads"_i18n + " \u00b7 " + h.identifier};
+        row.action = [console, id = h.identifier, reopen]() { ConfirmItem(console, id, reopen); };
+        rows.push_back(std::move(row));
+    }
+    auto self = std::make_shared<SystemToolsMenu*>(nullptr);
+    auto menu = std::make_unique<SystemToolsMenu>(title, std::move(rows));
+    *self = menu.get();
+    menu->SetOptions([console, title, hits, reopen, self, sort](const std::vector<size_t>&) {
+        auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
+        ON_SCOPE_EXIT(App::Push(std::move(options)));
+        AddSortEntries(*options, sort, true, [=](SortMode m) {
+            if (*self) (*self)->SetPop();
+            ShowHits(console, title, hits, reopen, m);
+        }, "Most downloaded first"_i18n);
+    });
+    App::Push(std::move(menu));
+}
+
+// the search for `words` (the popular items when empty), shown as a page
 void OpenSearch(const std::string& console, const std::string& words, std::function<void()> reopen) {
     auto hits = std::make_shared<std::vector<SearchHit>>();
     const auto query = SearchQuery(console, words);
@@ -464,19 +495,7 @@ void OpenSearch(const std::string& console, const std::string& words, std::funct
         if (rc == Result_TransferCancelled) return;
         App::PushErrorBox(rc, "Could not search archive.org"_i18n);
         if (R_FAILED(rc)) return;
-        std::vector<SettingsItem> rows;
-        rows.push_back(ui::menu::settings::MakeHeader(title + " → " + ROMS_ROOT + console + "/"));
-        if (hits->empty()) {
-            SettingsItem row{"Nothing found"_i18n, ""};
-            row.disabled = true;
-            rows.push_back(std::move(row));
-        }
-        for (const auto& h : *hits) {
-            SettingsItem row{h.title, ui::menu::grid::FormatBytes(h.size) + " · " + std::to_string(h.downloads) + " " + "downloads"_i18n + " · " + h.identifier};
-            row.action = [console, id = h.identifier, reopen]() { ConfirmItem(console, id, reopen); };
-            rows.push_back(std::move(row));
-        }
-        App::Push<SystemToolsMenu>(title, std::move(rows));
+        ShowHits(console, title, hits, reopen, SortMode::Listed);
     });
 }
 

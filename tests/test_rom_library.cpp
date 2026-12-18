@@ -63,7 +63,7 @@ int main() {
     }
     const auto url = SearchUrl(SearchQuery("gc", "mario"));
     assert(url.starts_with("https://archive.org/advancedsearch.php?q=mediatype%3Asoftware%20AND%20NOT%20access-restricted-item%3Atrue%20AND%20%28title%3A%28gamecube%29"));
-    assert(url.find("&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=downloads&fl%5B%5D=item_size&rows=50&sort%5B%5D=downloads+desc&output=json") != std::string::npos);
+    assert(url.find("&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=downloads&fl%5B%5D=item_size&fl%5B%5D=publicdate&rows=50&sort%5B%5D=downloads+desc&output=json") != std::string::npos);
 
     // whole-set archives: which ones are opened, and the page archive.org gives for them
     assert(IsArchiveName("Set.ZIP") && IsArchiveName("a.7z") && IsArchiveName("# - C.rar"));
@@ -151,6 +151,25 @@ int main() {
         assert(inside[0].name == "z.bin");
         SortFiles(inside, SortMode::Biggest);
         assert(inside[0].name == "y.bin");
+    }
+
+    {
+        std::vector<SearchHit> hits{{"a", "Zelda", 9, 300, "2020-01-01T00:00:00Z"}, {"b", "alpha", 5, 100, "2022-05-05T00:00:00Z"}, {"c", "Mario", 1, 200, ""}};
+        const auto ids = [](const std::vector<SearchHit>& v) { std::string s; for (const auto& h : v) s += h.identifier; return s; };
+        auto v = hits;
+        SortHits(v, SortMode::Listed);
+        assert(ids(v) == "abc");
+        SortHits(v, SortMode::Name);
+        assert(ids(v) == "bca");
+        v = hits;
+        SortHits(v, SortMode::Biggest);
+        assert(ids(v) == "acb");
+        v = hits;
+        SortHits(v, SortMode::Newest);
+        assert(ids(v) == "bac");
+        v = hits;
+        SortHits(v, SortMode::Oldest);
+        assert(ids(v) == "cab");
     }
 
     std::puts("test_rom_library: ok");
