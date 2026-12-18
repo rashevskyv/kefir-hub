@@ -4822,5 +4822,7 @@
   "Continue the download": "Докачати",
   "Delete unfinished files": "Видалити недокачані файли",
   "connections": "з'єднань",
+  "Loading the list of languages...": "Завантажую список мов...",
+  "No internet. The list of languages loads when the network is back.": "Немає інтернету. Список мов завантажиться, коли мережа повернеться.",
   "The order now": "Зараз такий порядок"
 }

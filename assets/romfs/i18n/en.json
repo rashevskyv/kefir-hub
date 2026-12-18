@@ -4822,5 +4822,7 @@
   "Continue the download": "Continue the download",
   "Delete unfinished files": "Delete unfinished files",
   "connections": "connections",
+  "Loading the list of languages...": "Loading the list of languages...",
+  "No internet. The list of languages loads when the network is back.": "No internet. The list of languages loads when the network is back.",
   "The order now": "The order now"
 }

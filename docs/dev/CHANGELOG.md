@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.724 — DBI page without internet says so and loads the language list when the network is back; the screensaver shows bytes of a download as sizes
+The DBI page showed only "Reset DBI config" when the list was never fetched: now a line explains it, and the page tries again every 5 s once the network is up. The screensaver line `150000000 / 456000000` is now `143 MiB / 435 MiB`. host tests: pass, nro: built, switch: pending.
+
 ## v0.14.723 — the box of a big download names the connections alive; the 30 s log line adds the Wi-Fi signal and the slow limit
 The file name in the progress box is followed by "N connections". Log: `signal N of 3` (Wi-Fi strength from nifm) to tell a weak link from a slow server. host tests: pass, nro: built, switch: pending.
 

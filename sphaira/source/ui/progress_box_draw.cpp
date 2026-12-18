@@ -312,9 +312,9 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             const s64 done = std::clamp<s64>(m_overall_done.load(), 0, overall_total);
             const double item = done < overall_total ? info.ratio : 0.0;
             info.ratio = std::clamp((static_cast<double>(done) + item) / static_cast<double>(overall_total), 0.0, 1.0);
-            char buf[64];
-            std::snprintf(buf, sizeof(buf), " %lld / %lld", static_cast<long long>(done), static_cast<long long>(overall_total));
-            info.status += buf;
+            // byte counts read as "1.5 GiB / 35 GiB", not as 150000000 / 456000000
+            const auto amount = [in_bytes = m_overall_is_bytes.load()](s64 n) { return in_bytes ? ui::menu::grid::FormatBytes(static_cast<u64>(n)) : std::to_string(n); };
+            info.status += " " + amount(done) + " / " + amount(overall_total);
         }
         info.speed_mib = average_speed / (1024.0 * 1024.0);
         // "Now" as on the plot: the last few samples.

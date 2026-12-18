@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "openpak_account.hpp"
 #include "ui/list.hpp"
 #include "ui/menus/menu_base.hpp"
@@ -163,11 +165,16 @@ private:
     void SetIndex(s64 index);
     void OnSelect();
     void Rebuild();
+    void FetchLanguages();
 
 private:
     std::vector<SettingsItem> m_items;
     s64 m_index{};
     std::unique_ptr<List> m_list;
+    std::atomic<bool> m_fetching{};
+    bool m_has_languages{};
+    bool m_last_online{};
+    u64 m_next_try{}; // system tick: the next fetch while the list is still empty
 };
 
 struct KefirSettingsMenu final : MenuBase {
