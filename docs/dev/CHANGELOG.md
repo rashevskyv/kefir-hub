@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.714 — OpenPak patches v0.4.1
+Patch folders +0/-0, 86 files.
+host tests: pass (quick) | nro: built (Switch 1) | switch: pending (the d2r_trust patch file is renamed: 39 to 40 hex digits)
+
 ## unreleased — openpak-sync workflow is on (daily 04:23 UTC)
 A new OpenPak Switch Patcher release now becomes a Kefir Hub release by itself. The first run finds v0.4.1 (pinned: v0.3.45). Strict checks of tools/openpak/sync.py still stop the run and warn.
 host tests: not run · nro: not built · switch: pending (the patches of v0.4.1 are not checked on a console)
