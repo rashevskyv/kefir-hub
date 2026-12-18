@@ -17,6 +17,13 @@ inline constexpr int CONNECTIONS = 6; // one per bsd session (main.cpp asks for 
 inline constexpr std::uint64_t SEGMENT_SIZE = 4ull << 20; // a stopped segment is fetched again from its last written byte
 inline constexpr std::uint64_t MIN_SIZE = 32ull << 20;    // smaller files are not worth the extra connections
 
+// bytes a second below which a connection is "slow" and is opened again: half of its fair share of the measured
+// link (link_bps / connections), kept between 32 KiB/s and 512 KiB/s; 128 KiB/s when the link could not be measured
+inline std::int64_t SlowRate(std::uint64_t link_bps, int connections) {
+    if (link_bps == 0 || connections <= 0) return 128 * 1024;
+    return std::clamp<std::int64_t>(static_cast<std::int64_t>(link_bps / static_cast<std::uint64_t>(connections) / 2), 32 * 1024, 512 * 1024);
+}
+
 struct Plan {
     std::uint64_t size{};
     std::uint64_t seg{SEGMENT_SIZE};

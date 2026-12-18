@@ -165,6 +165,61 @@ auto Measure(ui::ProgressBox* pbox, const Run& run) -> Line {
 
 } // namespace
 
+auto ProbeLink(int ms, bool (*cancel)()) -> uint64_t {
+    constexpr int CONNS = 4, WARMUP_MS = 1500;
+    const std::string url = std::string{"https://"} + PATH;
+    Counter counts[CONNS];
+    CURL* easy[CONNS];
+    auto multi = curl_multi_init();
+    for (int i = 0; i < CONNS; i++) {
+        easy[i] = curl_easy_init();
+        curl_easy_setopt(easy[i], CURLOPT_URL, url.c_str());
+        curl_easy_setopt(easy[i], CURLOPT_WRITEFUNCTION, OnWrite);
+        curl_easy_setopt(easy[i], CURLOPT_WRITEDATA, &counts[i]);
+        curl_easy_setopt(easy[i], CURLOPT_USERAGENT, APP_USER_AGENT);
+        curl_easy_setopt(easy[i], CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(easy[i], CURLOPT_SSL_VERIFYPEER, 0L);
+        curl_easy_setopt(easy[i], CURLOPT_SSL_VERIFYHOST, 0L);
+        curl_easy_setopt(easy[i], CURLOPT_CONNECTTIMEOUT, 5L);
+        curl_easy_setopt(easy[i], CURLOPT_FAILONERROR, 1L);
+        curl_easy_setopt(easy[i], CURLOPT_BUFFERSIZE, 1024L * 512L);
+        curl_multi_add_handle(multi, easy[i]);
+    }
+    const auto begin = Clock::now();
+    s64 at_warmup = -1;
+    Clock::time_point warm{};
+    int running = 0;
+    for (;;) {
+        curl_multi_perform(multi, &running);
+        curl_multi_poll(multi, nullptr, 0, 50, nullptr);
+        const auto now = Clock::now();
+        if (at_warmup < 0 && Ms(begin, now) >= WARMUP_MS) {
+            at_warmup = 0;
+            for (auto& c : counts) at_warmup += c.bytes;
+            warm = now;
+        }
+        if (running == 0 || Ms(begin, now) >= ms || (cancel && cancel())) {
+            break;
+        }
+    }
+    const auto end = Clock::now();
+    s64 total = 0;
+    for (auto& c : counts) {
+        total += c.bytes;
+        c.stop = true;
+    }
+    for (auto* e : easy) {
+        curl_multi_remove_handle(multi, e);
+        curl_easy_cleanup(e);
+    }
+    curl_multi_cleanup(multi);
+    if (cancel && cancel()) return 0;
+    const s64 span = at_warmup >= 0 ? Ms(warm, end) : 0;
+    const uint64_t bps = span > 0 ? static_cast<uint64_t>((total - at_warmup) * 1000 / span) : 0;
+    log_write("[SPEED] link probe: %.2f MiB/s over %lld ms\n", static_cast<double>(bps) / 1048576.0, static_cast<long long>(span));
+    return bps;
+}
+
 void Open() {
     App::Push<ui::OptionBox>(
         "Download from the internet for about 25 seconds to measure the real speed of your connection? A fast connection uses a few hundred MB of data."_i18n,

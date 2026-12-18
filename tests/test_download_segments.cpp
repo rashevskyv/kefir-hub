@@ -71,6 +71,12 @@ int main() {
         assert(m.valid && DoneBytes(m.done, p) == 0);
     }
 
+    // the slow limit follows the measured link: half of a connection's share, within 32..512 KiB/s
+    assert(SlowRate(0, 6) == 128 * 1024);              // not measured
+    assert(SlowRate(5ull << 20, 6) == (5 << 20) / 12); // 5 MiB/s link: ~437 KiB/s
+    assert(SlowRate(100ull << 10, 6) == 32 * 1024);    // a poor link never goes below the floor
+    assert(SlowRate(100ull << 20, 6) == 512 * 1024);   // a fast one stays at the ceiling
+
     std::cout << "download segments: ok\n";
     return 0;
 }

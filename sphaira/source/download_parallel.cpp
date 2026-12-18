@@ -1,6 +1,7 @@
 #include "download_parallel.hpp"
 #include "download_internal.hpp"
 #include "download_segments.hpp"
+#include "speed_test.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -18,6 +19,8 @@ constexpr int SEGMENT_ATTEMPTS = 6;
 constexpr u64 WORKER_STACK = 256 * 1024;
 constexpr u64 THROTTLE_COOLDOWN_NS = 5'000'000'000ull;
 constexpr u64 STALL_NS = 300'000'000'000ull; // no byte for 5 minutes: the run is dropped and started again
+constexpr u64 SLOW_WINDOW_NS = 10'000'000'000ull; // a connection is judged over this long ...
+constexpr int SLOW_RESTARTS = 3;                  // per segment; after that it just runs on
 constexpr int MAX_IDLE_ROUNDS = 3;           // runs in a row without a new finished segment, then the file is given up
 
 struct Shared {
@@ -34,6 +37,8 @@ struct Shared {
     std::atomic<int> running{0};
     std::atomic<s64> got{0};
     std::atomic<u64> throttled_at{0};
+    std::atomic<u32> slow_restarts{0};
+    std::atomic<s64> slow_rate{128 * 1024}; // bytes a second under which a connection is opened again
     std::atomic<long> code{0};
     std::atomic_bool stop{false};
     std::atomic_bool failed{false};
@@ -50,6 +55,10 @@ struct Segment {
     std::vector<u8> buf;
     bool checked{};
     long bad_status{};
+    u64 window_at{};        // start of the speed window, ns
+    curl_off_t window_dl{}; // bytes of this transfer at its start
+    bool slow{};            // the transfer was cut because it is slow
+    int restarts{};
 };
 
 auto Flush(Segment& s) -> bool {
@@ -102,8 +111,21 @@ auto WriteCallback(void* data, size_t size, size_t count, void* user) -> size_t 
     return len;
 }
 
-auto XferCallback(void* user, curl_off_t, curl_off_t, curl_off_t, curl_off_t) -> int {
-    return (!g_running || static_cast<Shared*>(user)->stop) ? 1 : 0;
+auto XferCallback(void* user, curl_off_t, curl_off_t dlnow, curl_off_t, curl_off_t) -> int {
+    auto& s = *static_cast<Segment*>(user);
+    if (!g_running || s.sh->stop) {
+        return 1;
+    }
+    const u64 now = armTicksToNs(armGetSystemTick());
+    if (now - s.window_at >= SLOW_WINDOW_NS) {
+        if (s.restarts < SLOW_RESTARTS && (dlnow - s.window_dl) * 1'000'000'000ll / static_cast<curl_off_t>(now - s.window_at) < s.sh->slow_rate.load()) { // below its share of the link: another node may be faster
+            s.slow = true;
+            return 1;
+        }
+        s.window_at = now;
+        s.window_dl = dlnow;
+    }
+    return 0;
 }
 
 // sleeps in short steps, so a cancel is not held up
@@ -157,6 +179,10 @@ auto FetchSegment(Shared& sh, CURL* curl, std::string& target, u32 i) -> bool {
         std::snprintf(range, sizeof(range), "%llu-%llu", static_cast<unsigned long long>(s.pos), static_cast<unsigned long long>(s.end - 1));
         s.checked = false;
         s.bad_status = 0;
+        s.slow = false;
+        s.window_at = armTicksToNs(armGetSystemTick());
+        s.window_dl = 0;
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &s);
         curl_easy_setopt(curl, CURLOPT_URL, target.c_str());
         curl_easy_setopt(curl, CURLOPT_RANGE, range);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
@@ -177,6 +203,15 @@ auto FetchSegment(Shared& sh, CURL* curl, std::string& target, u32 i) -> bool {
         target = sh.url;
         if (sh.stop || !g_running) {
             return false;
+        }
+        if (s.slow) { // not a failure: the same bytes are asked again, over a new connection and a new redirect
+            s.restarts++;
+            if (sh.slow_restarts++ < 10) {
+                log_write("[PARALLEL] segment %u is slow, opened again (%d of %d), at %llu of %llu\n", i, s.restarts, SLOW_RESTARTS,
+                    static_cast<unsigned long long>(s.pos), static_cast<unsigned long long>(s.end));
+            }
+            attempt--;
+            continue;
         }
         if (s.bad_status >= 200 && s.bad_status < 300) { // 200: Range is ignored
             sh.unsupported = true;
@@ -227,7 +262,6 @@ void WorkerMain(void* arg) {
         curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 30L);
         curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
         curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, XferCallback);
-        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &sh);
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
 
         while (!sh.stop && g_running && !sh.failed && !sh.unsupported && !sh.disk_error && w.index < sh.allowed) {
@@ -310,6 +344,19 @@ auto Prepare(fs::FsNativeSd& fs, Shared& sh, const fs::FsPath& path, const fs::F
     return true;
 }
 
+// the speed of the whole link, measured once in 10 minutes with the Hub's speed test (4 s, a few MB); 0 when it could not be
+auto LinkSpeed() -> u64 {
+    static std::atomic<u64> speed{0};
+    static std::atomic<u64> at{0};
+    const u64 now = armTicksToNs(armGetSystemTick());
+    if (at.load() != 0 && now - at.load() < 600'000'000'000ull) {
+        return speed.load();
+    }
+    speed = speedtest::ProbeLink(5500, [] { return !g_running.load(); });
+    at = now ? now : 1;
+    return speed.load();
+}
+
 // one run of the workers over what is left of the file. `retry` says a new run is worth it (the network failed or stalled,
 // nothing is wrong with the file or the card); `finished` is how many segments are complete at the end.
 auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgress& on_progress, bool& retry, u32& finished) -> ParallelResult {
@@ -327,6 +374,8 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
     const fs::FsPath map_path{std::string{path.s} + ".map"};
     auto sh = std::make_unique<Shared>();
     sh->url = EncodeUrl(url);
+    sh->slow_rate = SlowRate(LinkSpeed(), CONNECTIONS);
+    log_write("[PARALLEL] a connection under %lld KiB/s is opened again\n", static_cast<long long>(sh->slow_rate.load() / 1024));
     sh->plan = Plan{static_cast<u64>(size)};
     if (!Prepare(fs, *sh, path, map_path)) {
         return {};
@@ -364,9 +413,9 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
         // every 30 s: how many workers live and how fast, so a slow run leaves its cause in the log
         if (const u64 span = armTicksToNs(now - last_note); span >= 30'000'000'000ull) {
             const s64 got = sh->got.load();
-            log_write("[PARALLEL] %.2f MiB/s, %d workers alive of %d allowed, %d of %d segments\n",
+            log_write("[PARALLEL] %.2f MiB/s, %d workers alive of %d allowed, %d of %d segments, %u slow restarts\n",
                 static_cast<double>(got - note_got) / 1048576.0 / (static_cast<double>(span) / 1e9),
-                sh->running.load(), sh->allowed.load(), static_cast<int>(sh->finished.load()), static_cast<int>(sh->plan.Count()));
+                sh->running.load(), sh->allowed.load(), static_cast<int>(sh->finished.load()), static_cast<int>(sh->plan.Count()), sh->slow_restarts.load());
             last_note = now;
             note_got = got;
         }

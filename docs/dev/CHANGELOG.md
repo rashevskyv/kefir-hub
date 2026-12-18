@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.721 — a slow connection of a big download is opened again; "slow" follows the measured speed of the link
+Before a big download the Hub measures the link (speed test code, 4 s, once in 10 minutes). A connection under half of its share (link / 6, 32..512 KiB/s) for 10 s is cut and asked again from the last byte over a new connection and redirect (another archive.org node may be faster); at most 3 times per segment. The limit and the count are in the log. host tests: pass, nro: built, switch: pending.
+
 ## v0.14.720 — the search results ("Popular on archive.org") can be sorted: most downloaded, by name, by size, by date added
 Options of the results page; the search asks archive.org for the date of each item too. host tests: pass, nro: built, switch: pending.
 
