@@ -4905,5 +4905,21 @@
   "Audio delay": "Dybys kidirisi",
   "Subtitle delay": "Subtitrler kidirisi",
   "Buffering...": "Buferleu...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "USB qūrylğysy konsolğa quat beredi, biraq faildardy körsetpeidi. Eger ol telefon bolsa, onyñ USB habarlamasynda \"Faildardy audaru\" tañdañyz.",
+  "The download was not finished": "Jükteu aiaqtalmady",
+  "Ask next time": "Kelesi joly sūra",
+  "Continue the download": "Jükteudi jalğastyru",
+  "Delete unfinished files": "Aiaqtalmağan faildardy öşiru",
+  "connections": "qosylym",
+  "The order now": "Qazirgi ret",
+  "Keep archive.org's order": "archive.org retin saqtau",
+  "Most downloaded first": "Köp jüktelgender aldymen",
+  "Sort by name": "Atauy boiynşa sūryptau",
+  "Sort by size: biggest first": "Mölşer boiynşa sūryptau: ülkenderi aldymen",
+  "Sort by size: smallest first": "Mölşer boiynşa sūryptau: kişileri aldymen",
+  "Sort by date added: newest first": "Qosylğan kün boiynşa sūryptau: jañalary aldymen",
+  "Sort by date added: oldest first": "Qosylğan kün boiynşa sūryptau: eskileri aldymen",
+  "Loading the list of languages...": "Til tizimi jüktelude...",
+  "No internet. The list of languages loads when the network is back.": "İnternet joq. Jeli qaita paida bolğanda til tizimi jükteledi."
 }

@@ -4886,5 +4886,21 @@
   "Audio delay": "Heli viivitus",
   "Subtitle delay": "Subtiitrite viivitus",
   "Buffering...": "Puhverdamine...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "USB-seade toidab konsooli, kuid ei näita faile. Kui see on telefon, vali selle USB-teatises „Failiedastus“.",
+  "The download was not finished": "Allalaadimine jäi pooleli",
+  "Ask next time": "Küsi järgmisel korral",
+  "Continue the download": "Jätka allalaadimist",
+  "Delete unfinished files": "Kustuta pooleli failid",
+  "connections": "ühendust",
+  "The order now": "Praegune järjekord",
+  "Keep archive.org's order": "Säilita archive.org järjekord",
+  "Most downloaded first": "Enim allalaaditud eespool",
+  "Sort by name": "Sordi nime järgi",
+  "Sort by size: biggest first": "Sordi suuruse järgi: suurimad eespool",
+  "Sort by size: smallest first": "Sordi suuruse järgi: väikseimad eespool",
+  "Sort by date added: newest first": "Sordi lisamiskuupäeva järgi: uusimad eespool",
+  "Sort by date added: oldest first": "Sordi lisamiskuupäeva järgi: vanimad eespool",
+  "Loading the list of languages...": "Keelte loendi laadimine...",
+  "No internet. The list of languages loads when the network is back.": "Internetti pole. Keelte loend laaditakse, kui võrk on tagasi."
 }

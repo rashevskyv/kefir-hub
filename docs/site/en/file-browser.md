@@ -167,6 +167,14 @@ A drive marked `[read-only]` is protected. Turn this off in [[Settings]] → [[S
 3. In the [[Phone connected]] box, choose [[Open in file browser]].
 4. Find the game file and install it.
 
+<!-- draft
+- a phone on a USB-C to USB-C cable can give power to the console; before, the Hub took it for a PC and started its MTP server ("waiting for a PC"); now the Hub checks its own USB host bus and, when the device that gives power is on that bus, does not start the MTP server
+- if that device shows no files (a phone in "charge only" mode), about 2 seconds after the cable goes in the Hub shows the notification [[A USB device gives power to the console but shows no files. If it is a phone, choose "File transfer" in its USB notification.]]; the user chooses "File transfer" in the phone's USB notification, then the Hub shows [[Phone connected]]
+- a phone that stays plugged in is opened again after the Hub restarts (before, the cable had to be pulled out and plugged in again)
+- known limit, not fixed: with some phone/cable combinations the console gives power to the phone and the phone does not appear on the console's USB bus at all; then the Hub shows nothing and the phone shows no USB notification
+-->
+<!-- shot: file-browser-phone-no-files | notification "A USB device gives power to the console but shows no files..." after plugging in a phone in charge-only mode (console only: needs a real phone) -->
+
 ### Add a network share
 1. Press **+** → [[Sources]] → [[Add network location]] (or [[Settings]] → [[Sources]] → [[+ Add network location]]).
 2. Choose the protocol. The source is created at once with the protocol as its name (such as `WebDAV`, `WebDAV (2)`) and its settings page opens: [[Name]], [[Protocol]], the address fields ([[Server URL]] for WebDAV/HTTP/NFS, [[Server IP / Hostname]] + [[Share Name]] for SMB, [[Server IP / Hostname]] + [[Port]] for FTP), [[Username]], [[Password]], [[Test Connection]]. Every field asks how to type: [[Manual (Keyboard)]] or [[From Phone / PC]]. [[Server URL]] starts empty and shows an example of the address for the protocol (WebDAV `[https://example.com/dav](https://example.com/dav)`, HTTP `[http://192.168.1.10:8080/](http://192.168.1.10:8080/)`, NFS `nfs://192.168.1.10/export`).

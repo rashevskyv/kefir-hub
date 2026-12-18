@@ -4886,5 +4886,21 @@
   "Audio delay": "Jeda audio",
   "Subtitle delay": "Jeda subjudul",
   "Buffering...": "Buffering...",
-  "5 s": "5 dtk"
+  "5 s": "5 dtk",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "Perangkat USB memberi daya ke konsol tetapi tidak menampilkan file. Jika itu ponsel, pilih \"Transfer file\" di notifikasi USB-nya.",
+  "The download was not finished": "Unduhan belum selesai",
+  "Ask next time": "Tanya lagi nanti",
+  "Continue the download": "Lanjutkan unduhan",
+  "Delete unfinished files": "Hapus file yang belum selesai",
+  "connections": "koneksi",
+  "The order now": "Urutan saat ini",
+  "Keep archive.org's order": "Pertahankan urutan archive.org",
+  "Most downloaded first": "Paling banyak diunduh dulu",
+  "Sort by name": "Urutkan menurut nama",
+  "Sort by size: biggest first": "Urutkan menurut ukuran: terbesar dulu",
+  "Sort by size: smallest first": "Urutkan menurut ukuran: terkecil dulu",
+  "Sort by date added: newest first": "Urutkan menurut tanggal ditambahkan: terbaru dulu",
+  "Sort by date added: oldest first": "Urutkan menurut tanggal ditambahkan: terlama dulu",
+  "Loading the list of languages...": "Memuat daftar bahasa...",
+  "No internet. The list of languages loads when the network is back.": "Tidak ada internet. Daftar bahasa dimuat saat jaringan kembali."
 }

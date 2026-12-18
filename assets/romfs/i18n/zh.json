@@ -4943,5 +4943,21 @@
   "Audio delay": "音频延迟",
   "Subtitle delay": "字幕延迟",
   "Buffering...": "缓冲中...",
-  "5 s": "5秒"
+  "5 s": "5秒",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "USB设备正在给主机供电，但没有显示文件。如果是手机，请在其USB通知中选择“传输文件”。",
+  "The download was not finished": "下载尚未完成",
+  "Ask next time": "下次再问",
+  "Continue the download": "继续下载",
+  "Delete unfinished files": "删除未完成的文件",
+  "connections": "个连接",
+  "The order now": "当前顺序",
+  "Keep archive.org's order": "保持archive.org的顺序",
+  "Most downloaded first": "下载量最多优先",
+  "Sort by name": "按名称排序",
+  "Sort by size: biggest first": "按大小排序：从大到小",
+  "Sort by size: smallest first": "按大小排序：从小到大",
+  "Sort by date added: newest first": "按添加日期排序：最新优先",
+  "Sort by date added: oldest first": "按添加日期排序：最早优先",
+  "Loading the list of languages...": "正在加载语言列表...",
+  "No internet. The list of languages loads when the network is back.": "没有网络。网络恢复后将加载语言列表。"
 }

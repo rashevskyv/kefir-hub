@@ -488,6 +488,9 @@
                 "wait 2"
             ]
         },
+        "file-browser-phone-no-files": {
+            "user": true
+        },
         "console-transfer-ip-entry": {
             "user": true
         },

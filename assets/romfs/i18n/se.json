@@ -4891,5 +4891,21 @@
   "Audio delay": "Ljudfördröjning",
   "Subtitle delay": "Undertextfördröjning",
   "Buffering...": "Buffrar...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "En USB-enhet strömförsörjer konsolen men visar inga filer. Om det är en telefon, välj \"Filöverföring\" i dess USB-avisering.",
+  "The download was not finished": "Nedladdningen blev inte klar",
+  "Ask next time": "Fråga nästa gång",
+  "Continue the download": "Fortsätt nedladdningen",
+  "Delete unfinished files": "Radera ofullständiga filer",
+  "connections": "anslutningar",
+  "The order now": "Nuvarande ordning",
+  "Keep archive.org's order": "Behåll archive.orgs ordning",
+  "Most downloaded first": "Mest nedladdade först",
+  "Sort by name": "Sortera efter namn",
+  "Sort by size: biggest first": "Sortera efter storlek: största först",
+  "Sort by size: smallest first": "Sortera efter storlek: minsta först",
+  "Sort by date added: newest first": "Sortera efter tilläggsdatum: nyaste först",
+  "Sort by date added: oldest first": "Sortera efter tilläggsdatum: äldsta först",
+  "Loading the list of languages...": "Laddar språklistan...",
+  "No internet. The list of languages loads when the network is back.": "Inget internet. Språklistan laddas när nätverket är tillbaka."
 }

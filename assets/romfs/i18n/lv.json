@@ -4886,5 +4886,21 @@
   "Audio delay": "Audio aizture",
   "Subtitle delay": "Subtitru aizture",
   "Buffering...": "Buferizē...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "USB ierīce baro konsoli, bet nerāda failus. Ja tas ir tālrunis, tā USB paziņojumā izvēlieties „Failu pārsūtīšana“.",
+  "The download was not finished": "Lejupielāde nav pabeigta",
+  "Ask next time": "Pajautāt nākamreiz",
+  "Continue the download": "Turpināt lejupielādi",
+  "Delete unfinished files": "Dzēst nepabeigtos failus",
+  "connections": "savienojumi",
+  "The order now": "Pašreizējā secība",
+  "Keep archive.org's order": "Saglabāt archive.org secību",
+  "Most downloaded first": "Vispirms visvairāk lejupielādētie",
+  "Sort by name": "Kārtot pēc nosaukuma",
+  "Sort by size: biggest first": "Kārtot pēc izmēra: vispirms lielākie",
+  "Sort by size: smallest first": "Kārtot pēc izmēra: vispirms mazākie",
+  "Sort by date added: newest first": "Kārtot pēc pievienošanas datuma: vispirms jaunākie",
+  "Sort by date added: oldest first": "Kārtot pēc pievienošanas datuma: vispirms vecākie",
+  "Loading the list of languages...": "Ielādē valodu sarakstu...",
+  "No internet. The list of languages loads when the network is back.": "Nav interneta. Valodu saraksts tiks ielādēts, kad tīkls atjaunosies."
 }

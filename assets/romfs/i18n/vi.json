@@ -4891,5 +4891,21 @@
   "Audio delay": "Độ trễ âm thanh",
   "Subtitle delay": "Độ trễ phụ đề",
   "Buffering...": "Đang tải đệm...",
-  "5 s": "5 giây"
+  "5 s": "5 giây",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "Một thiết bị USB cấp điện cho máy chơi game nhưng không hiển thị tệp. Nếu là điện thoại, hãy chọn \"Truyền tệp\" trong thông báo USB của nó.",
+  "The download was not finished": "Lượt tải chưa hoàn tất",
+  "Ask next time": "Hỏi lần sau",
+  "Continue the download": "Tiếp tục tải",
+  "Delete unfinished files": "Xoá các tệp chưa hoàn tất",
+  "connections": "kết nối",
+  "The order now": "Thứ tự hiện tại",
+  "Keep archive.org's order": "Giữ thứ tự của archive.org",
+  "Most downloaded first": "Tải nhiều nhất trước",
+  "Sort by name": "Sắp xếp theo tên",
+  "Sort by size: biggest first": "Sắp xếp theo kích thước: lớn nhất trước",
+  "Sort by size: smallest first": "Sắp xếp theo kích thước: nhỏ nhất trước",
+  "Sort by date added: newest first": "Sắp xếp theo ngày thêm: mới nhất trước",
+  "Sort by date added: oldest first": "Sắp xếp theo ngày thêm: cũ nhất trước",
+  "Loading the list of languages...": "Đang tải danh sách ngôn ngữ...",
+  "No internet. The list of languages loads when the network is back.": "Không có internet. Danh sách ngôn ngữ sẽ tải khi có mạng lại."
 }

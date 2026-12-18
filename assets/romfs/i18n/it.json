@@ -4891,5 +4891,21 @@
   "Audio delay": "Ritardo audio",
   "Subtitle delay": "Ritardo sottotitoli",
   "Buffering...": "Buffering...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "Un dispositivo USB alimenta la console ma non mostra file. Se è un telefono, scegli \"Trasferimento file\" nella sua notifica USB.",
+  "The download was not finished": "Il download non è terminato",
+  "Ask next time": "Chiedi la prossima volta",
+  "Continue the download": "Continua il download",
+  "Delete unfinished files": "Elimina i file incompleti",
+  "connections": "connessioni",
+  "The order now": "Ordine attuale",
+  "Keep archive.org's order": "Mantieni l'ordine di archive.org",
+  "Most downloaded first": "Più scaricati prima",
+  "Sort by name": "Ordina per nome",
+  "Sort by size: biggest first": "Ordina per dimensione: prima i più grandi",
+  "Sort by size: smallest first": "Ordina per dimensione: prima i più piccoli",
+  "Sort by date added: newest first": "Ordina per data di aggiunta: prima i più recenti",
+  "Sort by date added: oldest first": "Ordina per data di aggiunta: prima i più vecchi",
+  "Loading the list of languages...": "Caricamento dell'elenco delle lingue...",
+  "No internet. The list of languages loads when the network is back.": "Nessuna connessione a internet. L'elenco delle lingue si carica al ritorno della rete."
 }

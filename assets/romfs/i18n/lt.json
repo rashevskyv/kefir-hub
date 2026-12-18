@@ -4886,5 +4886,21 @@
   "Audio delay": "Garso vėlinimas",
   "Subtitle delay": "Subtitrų vėlinimas",
   "Buffering...": "Kaupiama...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "USB įrenginys maitina konsolę, bet nerodo failų. Jei tai telefonas, jo USB pranešime pasirinkite „Failų perkėlimas“.",
+  "The download was not finished": "Atsisiuntimas nebaigtas",
+  "Ask next time": "Paklausti kitą kartą",
+  "Continue the download": "Tęsti atsisiuntimą",
+  "Delete unfinished files": "Ištrinti nebaigtus failus",
+  "connections": "ryšiai",
+  "The order now": "Dabartinė tvarka",
+  "Keep archive.org's order": "Palikti archive.org tvarką",
+  "Most downloaded first": "Pirmiausia dažniausiai atsisiųsti",
+  "Sort by name": "Rūšiuoti pagal pavadinimą",
+  "Sort by size: biggest first": "Rūšiuoti pagal dydį: didžiausi pirmiausia",
+  "Sort by size: smallest first": "Rūšiuoti pagal dydį: mažiausi pirmiausia",
+  "Sort by date added: newest first": "Rūšiuoti pagal pridėjimo datą: naujausi pirmiausia",
+  "Sort by date added: oldest first": "Rūšiuoti pagal pridėjimo datą: seniausi pirmiausia",
+  "Loading the list of languages...": "Įkeliamas kalbų sąrašas...",
+  "No internet. The list of languages loads when the network is back.": "Nėra interneto. Kalbų sąrašas bus įkeltas, kai tinklas grįš."
 }

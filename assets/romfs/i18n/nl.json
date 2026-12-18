@@ -4891,5 +4891,21 @@
   "Audio delay": "Audiovertraging",
   "Subtitle delay": "Ondertitelvertraging",
   "Buffering...": "Bufferen...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "Een USB-apparaat voedt de console maar toont geen bestanden. Is het een telefoon, kies dan \"Bestandsoverdracht\" in de USB-melding.",
+  "The download was not finished": "De download is niet voltooid",
+  "Ask next time": "Volgende keer vragen",
+  "Continue the download": "Download hervatten",
+  "Delete unfinished files": "Onvoltooide bestanden verwijderen",
+  "connections": "verbindingen",
+  "The order now": "Huidige volgorde",
+  "Keep archive.org's order": "Volgorde van archive.org behouden",
+  "Most downloaded first": "Meest gedownload eerst",
+  "Sort by name": "Sorteren op naam",
+  "Sort by size: biggest first": "Sorteren op grootte: grootste eerst",
+  "Sort by size: smallest first": "Sorteren op grootte: kleinste eerst",
+  "Sort by date added: newest first": "Sorteren op datum toegevoegd: nieuwste eerst",
+  "Sort by date added: oldest first": "Sorteren op datum toegevoegd: oudste eerst",
+  "Loading the list of languages...": "Lijst met talen laden...",
+  "No internet. The list of languages loads when the network is back.": "Geen internet. De lijst met talen wordt geladen zodra het netwerk terug is."
 }

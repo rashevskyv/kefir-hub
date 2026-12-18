@@ -4886,5 +4886,21 @@
   "Audio delay": "Затрымка гуку",
   "Subtitle delay": "Затрымка субцітраў",
   "Buffering...": "Буферызацыя...",
-  "5 s": "5 с"
+  "5 s": "5 с",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "USB-прылада сілкуе кансоль, але не паказвае файлы. Калі гэта тэлефон, абярыце «Перадача файлаў» у яго USB-апавяшчэнні.",
+  "The download was not finished": "Спампоўка не завершана",
+  "Ask next time": "Спытаць наступным разам",
+  "Continue the download": "Працягнуць спампоўку",
+  "Delete unfinished files": "Выдаліць незавершаныя файлы",
+  "connections": "злучэнняў",
+  "The order now": "Бягучы парадак",
+  "Keep archive.org's order": "Захаваць парадак archive.org",
+  "Most downloaded first": "Спачатку самыя спампоўваныя",
+  "Sort by name": "Сартаваць па назве",
+  "Sort by size: biggest first": "Сартаваць па памеры: спачатку найбольшыя",
+  "Sort by size: smallest first": "Сартаваць па памеры: спачатку найменшыя",
+  "Sort by date added: newest first": "Сартаваць па даце дадання: спачатку найноўшыя",
+  "Sort by date added: oldest first": "Сартаваць па даце дадання: спачатку найстарэйшыя",
+  "Loading the list of languages...": "Загрузка спісу моў...",
+  "No internet. The list of languages loads when the network is back.": "Няма інтэрнэту. Спіс моў загрузіцца, калі вернецца сетка."
 }

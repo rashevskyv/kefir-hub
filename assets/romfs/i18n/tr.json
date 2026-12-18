@@ -4886,5 +4886,21 @@
   "Audio delay": "Ses gecikmesi",
   "Subtitle delay": "Altyazı gecikmesi",
   "Buffering...": "Arabelleğe alınıyor...",
-  "5 s": "5 sn"
+  "5 s": "5 sn",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "Bir USB cihazı konsola güç veriyor ama dosya göstermiyor. Telefonsa USB bildiriminde \"Dosya aktarımı\" seçeneğini seçin.",
+  "The download was not finished": "İndirme tamamlanmadı",
+  "Ask next time": "Bir dahaki sefere sor",
+  "Continue the download": "İndirmeye devam et",
+  "Delete unfinished files": "Yarım kalan dosyaları sil",
+  "connections": "bağlantı",
+  "The order now": "Şu anki sıra",
+  "Keep archive.org's order": "archive.org sırasını koru",
+  "Most downloaded first": "Önce en çok indirilenler",
+  "Sort by name": "Ada göre sırala",
+  "Sort by size: biggest first": "Boyuta göre sırala: önce en büyükler",
+  "Sort by size: smallest first": "Boyuta göre sırala: önce en küçükler",
+  "Sort by date added: newest first": "Eklenme tarihine göre sırala: önce en yeniler",
+  "Sort by date added: oldest first": "Eklenme tarihine göre sırala: önce en eskiler",
+  "Loading the list of languages...": "Dil listesi yükleniyor...",
+  "No internet. The list of languages loads when the network is back.": "İnternet yok. Ağ geri gelince dil listesi yüklenir."
 }

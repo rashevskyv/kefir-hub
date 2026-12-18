@@ -170,6 +170,14 @@
 3. У вікні [[Phone connected]] виберіть [[Open in file browser]].
 4. Знайдіть файл гри і встановіть його.
 
+<!-- draft
+- a phone on a USB-C to USB-C cable can give power to the console; before, the Hub took it for a PC and started its MTP server ("waiting for a PC"); now the Hub checks its own USB host bus and, when the device that gives power is on that bus, does not start the MTP server
+- if that device shows no files (a phone in "charge only" mode), about 2 seconds after the cable goes in the Hub shows the notification [[A USB device gives power to the console but shows no files. If it is a phone, choose "File transfer" in its USB notification.]]; the user chooses "File transfer" in the phone's USB notification, then the Hub shows [[Phone connected]]
+- a phone that stays plugged in is opened again after the Hub restarts (before, the cable had to be pulled out and plugged in again)
+- known limit, not fixed: with some phone/cable combinations the console gives power to the phone and the phone does not appear on the console's USB bus at all; then the Hub shows nothing and the phone shows no USB notification
+-->
+<!-- shot: file-browser-phone-no-files | notification "A USB device gives power to the console but shows no files..." after plugging in a phone in charge-only mode (console only: needs a real phone) -->
+
 ### Додавання мережевої папки
 1. Натисніть **+**, виберіть [[Sources]], потім [[Add network location]] (або [[Settings]] → [[Sources]] → [[+ Add network location]]).
 2. Виберіть протокол.

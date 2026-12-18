@@ -4917,5 +4917,21 @@
   "Audio delay": "Atraso do áudio",
   "Subtitle delay": "Atraso da legenda",
   "Buffering...": "Carregando...",
-  "5 s": "5 s"
+  "5 s": "5 s",
+  "A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification.": "Um dispositivo USB alimenta o console mas não mostra arquivos. Se for um celular, escolha \"Transferência de arquivos\" na notificação USB.",
+  "The download was not finished": "O download não foi concluído",
+  "Ask next time": "Perguntar da próxima vez",
+  "Continue the download": "Continuar o download",
+  "Delete unfinished files": "Apagar arquivos incompletos",
+  "connections": "conexões",
+  "The order now": "Ordem atual",
+  "Keep archive.org's order": "Manter a ordem do archive.org",
+  "Most downloaded first": "Mais baixados primeiro",
+  "Sort by name": "Ordenar por nome",
+  "Sort by size: biggest first": "Ordenar por tamanho: maiores primeiro",
+  "Sort by size: smallest first": "Ordenar por tamanho: menores primeiro",
+  "Sort by date added: newest first": "Ordenar por data de adição: mais recentes primeiro",
+  "Sort by date added: oldest first": "Ordenar por data de adição: mais antigos primeiro",
+  "Loading the list of languages...": "Carregando a lista de idiomas...",
+  "No internet. The list of languages loads when the network is back.": "Sem internet. A lista de idiomas carrega quando a rede voltar."
 }
