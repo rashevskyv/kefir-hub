@@ -17,6 +17,8 @@ constexpr size_t CURL_BUFFER = 128 * 1024;
 constexpr int SEGMENT_ATTEMPTS = 6;
 constexpr u64 WORKER_STACK = 256 * 1024;
 constexpr u64 THROTTLE_COOLDOWN_NS = 5'000'000'000ull;
+constexpr u64 STALL_NS = 300'000'000'000ull; // no byte for 5 minutes: the run is dropped and started again
+constexpr int MAX_IDLE_ROUNDS = 3;           // runs in a row without a new finished segment, then the file is given up
 
 struct Shared {
     std::string url;
@@ -37,6 +39,7 @@ struct Shared {
     std::atomic_bool failed{false};
     std::atomic_bool disk_error{false};
     std::atomic_bool unsupported{false};
+    std::atomic_bool fatal{false}; // the server refuses the file (403, 404 ...): a new run would not help
 };
 
 struct Segment {
@@ -189,6 +192,7 @@ auto FetchSegment(Shared& sh, CURL* curl, std::string& target, u32 i) -> bool {
             Throttle(sh);
             Pause(sh, 2'000'000'000ull * attempt);
         } else if (http >= 400 && http < 500 && http != 408) { // gone, refused: trying again will not help
+            sh.fatal = true;
             break;
         } else {
             Pause(sh, 1'000'000'000ull * attempt);
@@ -306,9 +310,9 @@ auto Prepare(fs::FsNativeSd& fs, Shared& sh, const fs::FsPath& path, const fs::F
     return true;
 }
 
-} // namespace
-
-auto ToFileParallel(const std::string& url, const Path& path, s64 size, const OnProgress& on_progress) -> ParallelResult {
+// one run of the workers over what is left of the file. `retry` says a new run is worth it (the network failed or stalled,
+// nothing is wrong with the file or the card); `finished` is how many segments are complete at the end.
+auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgress& on_progress, bool& retry, u32& finished) -> ParallelResult {
     if (!g_running || size <= 0) {
         return {};
     }
@@ -350,8 +354,18 @@ auto ToFileParallel(const std::string& url, const Path& path, s64 size, const On
     log_write("[PARALLEL] %s: %d connections, %d segments to fetch\n", path.s, static_cast<int>(workers.size()), left);
 
     bool cancelled = false;
+    s64 last_got = sh->got.load();
+    auto last_move = armGetSystemTick();
     while (sh->running.load() > 0) {
         svcSleepThread(100'000'000ull);
+        const auto now = armGetSystemTick();
+        if (const auto got = sh->got.load(); got != last_got) {
+            last_got = got;
+            last_move = now;
+        } else if (!sh->stop && armTicksToNs(now - last_move) >= STALL_NS) {
+            log_write("[PARALLEL] no byte for %llu s: the run is stopped and starts again\n", static_cast<unsigned long long>(STALL_NS / 1'000'000'000ull));
+            sh->stop = true;
+        }
         if (!sh->stop && (!g_running || (on_progress && !on_progress(size, sh->got.load(), 0, 0)))) {
             cancelled = true;
             sh->stop = true;
@@ -377,10 +391,37 @@ auto ToFileParallel(const std::string& url, const Path& path, s64 size, const On
         fs.DeleteFile(path);
         fs.DeleteFile(map_path);
     }
+    finished = sh->finished.load();
+    retry = result.status == ParallelStatus::Failed && g_running && !sh->disk_error && !sh->fatal;
     const double secs = std::max(0.001, static_cast<double>(armTicksToNs(armGetSystemTick() - started)) / 1e9);
     log_write("[PARALLEL] %s: status %d, %u of %u segments, http %ld, %.1f MiB in %.0f s = %.2f MiB/s\n", path.s, static_cast<int>(result.status),
         sh->finished.load(), sh->plan.Count(), result.code, (sh->got.load() - resumed_bytes) / 1048576.0, secs, (sh->got.load() - resumed_bytes) / 1048576.0 / secs);
     return result;
+}
+
+} // namespace
+
+auto ToFileParallel(const std::string& url, const Path& path, s64 size, const OnProgress& on_progress) -> ParallelResult {
+    u32 before = 0;
+    int idle = 0; // runs in a row that finished no new segment
+    for (;;) {
+        bool retry = false;
+        u32 finished = 0;
+        const auto result = RunRound(url, path, size, on_progress, retry, finished);
+        idle = finished > before ? 0 : idle + 1;
+        before = finished;
+        if (!retry || idle >= MAX_IDLE_ROUNDS) {
+            return result;
+        }
+        // a run that failed or stalled starts again; the finished segments are on the card, so it goes on from them
+        log_write("[PARALLEL] %s: starts again after %u finished segments\n", path.s, finished);
+        for (int i = 0; i < 50; i++) { // 5 s, while a cancel is still heard
+            svcSleepThread(100'000'000ull);
+            if (!g_running || (on_progress && !on_progress(size, static_cast<s64>(std::min<u64>(static_cast<u64>(size), finished * SEGMENT_SIZE)), 0, 0))) {
+                return {ParallelStatus::Cancelled, result.code};
+            }
+        }
+    }
 }
 
 } // namespace sphaira::curl

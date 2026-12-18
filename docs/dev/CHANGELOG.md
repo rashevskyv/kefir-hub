@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.718 — a big download that stalls for 5 minutes, or whose network fails, starts again and goes on from the finished segments
+No byte for 5 minutes (or all connections failed) stops the run and starts a new one after 5 s; the map file keeps the finished 4 MB segments, so nothing is fetched twice. A file is given up after 3 runs in a row with no new segment, or at once on 403 / 404. Cancel is heard during the pause.
+host tests: pass (quick) | nro: built (Switch 1) | switch: pending (pull the Wi-Fi for 5+ minutes during a ROM download, then reconnect: `[PARALLEL] ... starts again` in log.txt)
+
 ## v0.14.717 — LEFT / RIGHT on a plain list page (archive.org results, ROM files) step by pages
 The tools-style page took LEFT / RIGHT for "next caption" even with one caption, so the cursor stayed put or jumped to the top. Caption jumps now only run on a page with two or more captions; a plain list pages like every other list.
 host tests: pass (quick) | nro: built (Switch 1) | switch: pending (Add a collection → Sony PlayStation 2 → Popular: LEFT / RIGHT move by a page)
