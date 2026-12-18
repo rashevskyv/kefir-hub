@@ -3,9 +3,9 @@
 name: openpak-sync
 
 on:
-  # Off until OpenPak is released and checked on a console (docs/dev/OPENPAK.md). Then uncomment.
-  # schedule:
-  #   - cron: "23 4 * * *" # once a day; GitHub may delay it
+  # On since 2026-12-18 (owner's decision).
+  schedule:
+    - cron: "23 4 * * *" # once a day; GitHub may delay it
   workflow_dispatch:
     inputs:
       force:

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — openpak-sync workflow is on (daily 04:23 UTC)
+A new OpenPak Switch Patcher release now becomes a Kefir Hub release by itself. The first run finds v0.4.1 (pinned: v0.3.45). Strict checks of tools/openpak/sync.py still stop the run and warn.
+host tests: not run · nro: not built · switch: pending (the patches of v0.4.1 are not checked on a console)
+
 ## v0.14.713 — fix the GitHub Actions build (std::aligned_alloc)
 The CI devkitPro image has no `std::aligned_alloc`: music_menu.cpp, video_audio.hpp and video_gpu.cpp failed to compile in run 50166112131. They use `memalign` now (it is in newlib, as in app_startup.cpp).
 host tests: not run · nro: built (Switch 1; CI not re-run) · switch: pending
