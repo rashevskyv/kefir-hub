@@ -19,6 +19,7 @@ extern "C" {
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <malloc.h>
 
 namespace sphaira::video {
 namespace {
@@ -49,7 +50,7 @@ auto AllocSurface(size_t size) -> AVBufferRef* {
     };
 
     auto surface = static_cast<AVBufferRef**>(av_mallocz(sizeof(AVBufferRef*)));
-    auto data = static_cast<uint8_t*>(std::aligned_alloc(0x1000, size));
+    auto data = static_cast<uint8_t*>(memalign(0x1000, size));
     if (surface && data) {
         std::memset(data, 0, size);
         *surface = av_buffer_create(data, size, free_memory, nullptr, 0);

@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <malloc.h> // memalign: the CI devkitPro image has no std::aligned_alloc
 
 namespace sphaira::video {
 
@@ -33,7 +34,7 @@ struct Audio {
 
     bool Open() {
         for (auto& p : data) {
-            if (!(p = std::aligned_alloc(0x1000, BUFFER_BYTES))) {
+            if (!(p = memalign(0x1000, BUFFER_BYTES))) {
                 return false;
             }
         }

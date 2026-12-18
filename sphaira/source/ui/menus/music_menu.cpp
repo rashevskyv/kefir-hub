@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <malloc.h>
 #include <utility>
 
 extern "C" {
@@ -103,7 +104,7 @@ void Menu::ThreadLoop() {
     void* data[BUFFERS]{};
     ON_SCOPE_EXIT(for (auto p : data) std::free(p));
     for (int i = 0; i < BUFFERS; i++) {
-        data[i] = std::aligned_alloc(0x1000, OUT_BYTES);
+        data[i] = memalign(0x1000, OUT_BYTES);
         if (!data[i]) {
             return;
         }

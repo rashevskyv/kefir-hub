@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.713 — fix the GitHub Actions build (std::aligned_alloc)
+The CI devkitPro image has no `std::aligned_alloc`: music_menu.cpp, video_audio.hpp and video_gpu.cpp failed to compile in run 50166112131. They use `memalign` now (it is in newlib, as in app_startup.cpp).
+host tests: not run · nro: built (Switch 1; CI not re-run) · switch: pending
+
 ## v0.14.712 — Get RetroArch opens its card; the Updater shows the newest catalog version
 Tools → Emulators → Get RetroArch / Get Tico opens the App Store on that app's card at once. When two catalogs list one app with different versions (Pipe NX 1.7.1 / 1.8.1), the Updater's Apps tab takes the newest, as the App Store does; before, the first catalog won and the update was missing.
 host tests: not run · nro: built (Switch 1) · switch: pending (Get RetroArch → card; Pipe NX in Updater → Apps shows 1.8.1)
