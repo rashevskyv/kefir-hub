@@ -356,9 +356,20 @@ auto RunRound(const std::string& url, const Path& path, s64 size, const OnProgre
     bool cancelled = false;
     s64 last_got = sh->got.load();
     auto last_move = armGetSystemTick();
+    auto last_note = last_move;
+    s64 note_got = last_got;
     while (sh->running.load() > 0) {
         svcSleepThread(100'000'000ull);
         const auto now = armGetSystemTick();
+        // every 30 s: how many workers live and how fast, so a slow run leaves its cause in the log
+        if (const u64 span = armTicksToNs(now - last_note); span >= 30'000'000'000ull) {
+            const s64 got = sh->got.load();
+            log_write("[PARALLEL] %.2f MiB/s, %d workers alive of %d allowed, %d of %d segments\n",
+                static_cast<double>(got - note_got) / 1048576.0 / (static_cast<double>(span) / 1e9),
+                sh->running.load(), sh->allowed.load(), static_cast<int>(sh->finished.load()), static_cast<int>(sh->plan.Count()));
+            last_note = now;
+            note_got = got;
+        }
         if (const auto got = sh->got.load(); got != last_got) {
             last_got = got;
             last_move = now;

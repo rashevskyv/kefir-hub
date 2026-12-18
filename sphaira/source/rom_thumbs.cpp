@@ -18,7 +18,7 @@ namespace {
 
 // the names of a system's folder on the server: from the card when kept there, else read from the server and kept
 auto LoadIndex(const std::string& folder, std::string_view kind, std::stop_token token) -> std::vector<std::string> {
-    const auto url = ThumbDirUrl(folder, kind);
+    const auto url = ThumbTreeUrl(folder, kind);
     if (url.empty()) return {};
 
     const fs::FsPath path{(paths::DATA_ROOT + "/cache/thumbs/index/" + folder + "-" + std::string{kind} + ".txt").c_str()};
@@ -30,7 +30,7 @@ auto LoadIndex(const std::string& folder, std::string_view kind, std::stop_token
             log_write("[roms] no picture list at %s (%ld)\n", url.c_str(), result.code);
             return {};
         }
-        const auto names = ParseThumbIndex({reinterpret_cast<const char*>(result.data.data()), result.data.size()});
+        const auto names = ParseThumbTree({reinterpret_cast<const char*>(result.data.data()), result.data.size()});
         for (const auto& n : names) {
             text.insert(text.end(), n.begin(), n.end());
             text.push_back('\n');
@@ -90,7 +90,7 @@ auto ResolveThumbUrl(const std::string& folder, const std::string& file, std::st
     for (const std::string_view kind : {"Named_Boxarts", "Named_Snaps"}) {
         if (token.stop_requested()) return {};
         if (const auto pick = PickThumb(LoadIndex(folder, kind, token), file); !pick.empty()) {
-            return ThumbDirUrl(folder, kind) + bios::EncodePath(pick + ".png");
+            return ThumbRawUrl(folder, kind, pick);
         }
     }
     return {};

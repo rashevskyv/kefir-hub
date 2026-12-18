@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.719 — collection lists can be sorted; PS2, PS1, PSP, GameCube, Wii, DS, 3DS, Dreamcast and Saturn games get cover art; big download logs its speed
+Options of a collection page: keep archive.org's order, by name, by size (both ways), by date added (both ways; archive.org gives the date of each file). The cover list now comes from the GitHub repository of the system (thumbnails.libretro.com no longer lists its folders) and the systems above got a cover repository. Game facts (year, publisher) exist only for systems with a libretro dat (PSP, DS, Dreamcast developer). Every 30 s a big download logs `[PARALLEL] MiB/s, workers alive`. host tests: pass, nro: not built, switch: pending.
+
 ## v0.14.718 — a big download that stalls for 5 minutes, or whose network fails, starts again and goes on from the finished segments
 No byte for 5 minutes (or all connections failed) stops the run and starts a new one after 5 s; the map file keeps the finished 4 MB segments, so nothing is fetched twice. A file is given up after 3 runs in a row with no new segment, or at once on 403 / 404. Cancel is heard during the pause.
 host tests: pass (quick) | nro: built (Switch 1) | switch: pending (pull the Wi-Fi for 5+ minutes during a ROM download, then reconnect: `[PARALLEL] ... starts again` in log.txt)

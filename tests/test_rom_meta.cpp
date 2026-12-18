@@ -67,7 +67,7 @@ int main() {
     assert(MetaDatUrl("snes", MetaYear) == "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/releaseyear/Nintendo%20-%20Super%20Nintendo%20Entertainment%20System.dat");
     assert(MetaDatUrl("master-system", MetaPlayers) == "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/maxusers/Sega%20-%20Master%20System%20-%20Mark%20III.dat");
     assert(MetaDatUrl("genesis", MetaGenre).find("/genre/Sega%20-%20Mega%20Drive%20-%20Genesis.dat") != std::string::npos);
-    assert(MetaDatUrl("psx", MetaYear).empty());
+    assert(MetaDatUrl("atari-2600", MetaYear).empty());
 
     // one dat: the header block (name, no comment) is skipped, quoted and unquoted values
     const auto years = ParseDat(YEAR, "releaseyear");

@@ -101,7 +101,13 @@ int main() {
     assert(ThumbName("Tom & Jerry: The \"Hunt\"?.gba") == "Tom _ Jerry_ The _Hunt__");
     assert(ThumbUrl("gba", "Advance Wars (USA).gba") == "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Snaps/Advance%20Wars%20%28USA%29.png"
         || ThumbUrl("gba", "Advance Wars (USA).gba").find("Named_Snaps/Advance%20Wars") != std::string::npos);
-    assert(ThumbUrl("psx", "a.bin").empty());
+    assert(ThumbUrl("atari-2600", "a.bin").empty());
+    assert(ThumbUrl("ps2", "God Hand (USA).iso").find("Sony_-_PlayStation_2/master/Named_Snaps/God%20Hand") != std::string::npos);
+    assert(ThumbRawUrl("ps2", "Named_Boxarts", "God Hand (USA)").find("Sony_-_PlayStation_2/master/Named_Boxarts/God%20Hand") != std::string::npos);
+    assert(ThumbTreeUrl("ps2", "Named_Boxarts") == "https://api.github.com/repos/libretro-thumbnails/Sony_-_PlayStation_2/git/trees/master:Named_Boxarts");
+    assert(ThumbTreeUrl("atari-2600", "Named_Boxarts").empty());
+    const auto tree = ParseThumbTree("{\"tree\":[{\"path\":\"Aladdin (USA).png\",\"mode\":\"100644\"},{\"path\":\"Say \\\"Hi\\\".png\"},{\"path\":\"readme.txt\"}]}");
+    assert(tree.size() == 2 && tree[0] == "Aladdin (USA)" && tree[1] == "Say \"Hi\"");
 
     // a loose name finds its picture
     const std::vector<std::string> names{"Aladdin (Europe)", "Aladdin (USA) (Beta)", "Aladdin (USA)", "Aladdin (Japan)", "Disney's Aladdin (USA)", "Aladdin II (USA)", "Contra III - The Alien Wars (USA)", "Super Mario World (USA)", "Super Mario World 2 - Yoshi's Island (USA)"};
@@ -115,9 +121,37 @@ int main() {
     assert(PickThumb(names, "Super Mario World (U) [!].smc") == "Super Mario World (USA)");
     assert(PickThumb(names, "Nothing Like It (U).smc").empty());
     assert(ThumbDirUrl("snes", "Named_Boxarts") == "https://thumbnails.libretro.com/Nintendo%20-%20Super%20Nintendo%20Entertainment%20System/Named_Boxarts/");
-    assert(ThumbDirUrl("psx", "Named_Boxarts").empty());
+    assert(ThumbDirUrl("atari-2600", "Named_Boxarts").empty());
     const auto parsed = ParseThumbIndex("<a href=\"?C=N;O=D\">Name</a><a href=\"/up/\">x</a><a href=\"Aladdin%20(USA).png\">a</a><a href=\"Tom%20_%20Jerry.png\">b</a>");
     assert(parsed.size() == 2 && parsed[0] == "Aladdin (USA)" && parsed[1] == "Tom _ Jerry");
+
+    // the sort modes of a file list: by name (case aside), by size, by the day it was added; equal keys keep archive.org's order
+    {
+        std::vector<RemoteFile> files{{"b.iso", "", 30, 200}, {"A.iso", "", 10, 300}, {"c.iso", "", 30, 100}, {"d.iso", "", 20, 0}};
+        const auto names_of = [](const std::vector<RemoteFile>& v) { std::string s; for (const auto& f : v) s += f.name + ","; return s; };
+        auto v = files;
+        SortFiles(v, SortMode::Listed);
+        assert(names_of(v) == "b.iso,A.iso,c.iso,d.iso,");
+        SortFiles(v, SortMode::Name);
+        assert(names_of(v) == "A.iso,b.iso,c.iso,d.iso,");
+        v = files;
+        SortFiles(v, SortMode::Biggest);
+        assert(names_of(v) == "b.iso,c.iso,d.iso,A.iso,");
+        v = files;
+        SortFiles(v, SortMode::Smallest);
+        assert(names_of(v) == "A.iso,d.iso,b.iso,c.iso,");
+        v = files;
+        SortFiles(v, SortMode::Newest);
+        assert(names_of(v) == "A.iso,b.iso,c.iso,d.iso,");
+        v = files;
+        SortFiles(v, SortMode::Oldest);
+        assert(names_of(v) == "d.iso,c.iso,b.iso,A.iso,");
+        std::vector<ArchiveEntry> inside{{"z.bin", "", 5}, {"y.bin", "", 9}};
+        SortFiles(inside, SortMode::Newest); // an entry has no date: the order stays
+        assert(inside[0].name == "z.bin");
+        SortFiles(inside, SortMode::Biggest);
+        assert(inside[0].name == "y.bin");
+    }
 
     std::puts("test_rom_library: ok");
     return 0;

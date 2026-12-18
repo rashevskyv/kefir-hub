@@ -6,6 +6,7 @@
 
 #include "bios_plan.hpp" // EncodePath
 #include <algorithm>
+#include <cctype>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -194,7 +195,39 @@ struct RemoteFile {
     std::string name; // may hold a folder inside the item
     std::string md5;
     std::uint64_t size{};
+    std::uint64_t mtime{}; // when it was added to the item, seconds since 1970; 0 when archive.org does not say
 };
+
+// the order of a file list; Listed is the order archive.org gives
+enum class SortMode { Listed, Name, Biggest, Smallest, Newest, Oldest };
+
+template <typename T>
+inline void SortFiles(std::vector<T>& files, SortMode mode) {
+    const auto lower = [](std::string s) {
+        for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    };
+    switch (mode) {
+        case SortMode::Name:
+            std::stable_sort(files.begin(), files.end(), [&](const T& a, const T& b) { return lower(a.name) < lower(b.name); });
+            break;
+        case SortMode::Biggest:
+            std::stable_sort(files.begin(), files.end(), [](const T& a, const T& b) { return a.size > b.size; });
+            break;
+        case SortMode::Smallest:
+            std::stable_sort(files.begin(), files.end(), [](const T& a, const T& b) { return a.size < b.size; });
+            break;
+        case SortMode::Newest:
+        case SortMode::Oldest:
+            if constexpr (requires(const T& t) { t.mtime; }) {
+                const bool newest = mode == SortMode::Newest;
+                std::stable_sort(files.begin(), files.end(), [newest](const T& a, const T& b) { return newest ? a.mtime > b.mtime : a.mtime < b.mtime; });
+            }
+            break;
+        case SortMode::Listed:
+            break;
+    }
+}
 
 // the files of an item worth offering: the uploader's own files, not archive.org's metadata or derivatives
 inline bool IsContent(std::string_view source, std::string_view format, std::uint64_t size) {
@@ -224,6 +257,9 @@ inline const char* ThumbRepo(std::string_view folder) {
         {"n64", "Nintendo_-_Nintendo_64"}, {"gb", "Nintendo_-_Game_Boy"}, {"gbc", "Nintendo_-_Game_Boy_Color"},
         {"gba", "Nintendo_-_Game_Boy_Advance"}, {"genesis", "Sega_-_Mega_Drive_-_Genesis"},
         {"master-system", "Sega_-_Master_System_-_Mark_III"}, {"game-gear", "Sega_-_Game_Gear"},
+        {"psx", "Sony_-_PlayStation"}, {"ps2", "Sony_-_PlayStation_2"}, {"psp", "Sony_-_PlayStation_Portable"},
+        {"gc", "Nintendo_-_GameCube"}, {"wii", "Nintendo_-_Wii"}, {"nds", "Nintendo_-_Nintendo_DS"}, {"3ds", "Nintendo_-_Nintendo_3DS"},
+        {"dc", "Sega_-_Dreamcast"}, {"saturn", "Sega_-_Saturn"},
     };
     for (const auto& r : REPOS) {
         if (r.folder == folder) return r.repo;
@@ -262,6 +298,36 @@ inline std::string ThumbDirUrl(std::string_view folder, std::string_view kind) {
     for (size_t at; (at = system.find("_-_")) != std::string::npos;) system.replace(at, 3, " - ");
     for (auto& c : system) if (c == '_') c = ' ';
     return "https://thumbnails.libretro.com/" + bios::EncodePath(system) + "/" + std::string{kind} + "/";
+}
+
+// thumbnails.libretro.com stopped listing its folders (every folder answers 404), so the names come from the GitHub
+// repository of the system and the pictures from its raw files. kind is "Named_Boxarts" or "Named_Snaps".
+inline std::string ThumbTreeUrl(std::string_view folder, std::string_view kind) {
+    const std::string_view repo = ThumbRepo(folder);
+    if (repo.empty()) return {};
+    return "https://api.github.com/repos/libretro-thumbnails/" + std::string{repo} + "/git/trees/master:" + std::string{kind};
+}
+
+inline std::string ThumbRawUrl(std::string_view folder, std::string_view kind, std::string_view name) {
+    const std::string_view repo = ThumbRepo(folder);
+    if (repo.empty()) return {};
+    return "https://raw.githubusercontent.com/libretro-thumbnails/" + std::string{repo} + "/master/" + std::string{kind} + "/" + bios::EncodePath(std::string{name} + ".png");
+}
+
+// the names (no ".png") of a GitHub tree reply: {"tree":[{"path":"Aladdin (USA).png", ...}, ...]}
+inline std::vector<std::string> ParseThumbTree(std::string_view json) {
+    std::vector<std::string> out;
+    constexpr std::string_view key = "\"path\":\"";
+    for (size_t at = json.find(key); at != std::string_view::npos; at = json.find(key, at)) {
+        at += key.size();
+        std::string name;
+        for (; at < json.size() && json[at] != '"'; at++) {
+            if (json[at] == '\\' && at + 1 < json.size()) at++; // \" and \\ are the only escapes of a file name here
+            name += json[at];
+        }
+        if (name.size() > 4 && name.compare(name.size() - 4, 4, ".png") == 0) out.push_back(name.substr(0, name.size() - 4));
+    }
+    return out;
 }
 
 inline std::string UrlDecode(std::string_view s) {

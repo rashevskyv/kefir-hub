@@ -88,10 +88,12 @@ auto FetchItem(ui::ProgressBox* pbox, const std::string& id, Item& out) -> Resul
         const auto md5 = yyjson_get_str(yyjson_obj_get(f, "md5"));
         const auto size_v = yyjson_obj_get(f, "size"); // a string in this api
         const u64 size = yyjson_is_str(size_v) ? std::strtoull(yyjson_get_str(size_v), nullptr, 10) : yyjson_get_uint(size_v);
+        const auto mtime_v = yyjson_obj_get(f, "mtime"); // seconds, a string in this api
+        const u64 mtime = yyjson_is_str(mtime_v) ? std::strtoull(yyjson_get_str(mtime_v), nullptr, 10) : yyjson_get_uint(mtime_v);
         if (!name || !IsContent(source ? source : "", format ? format : "", size) || IsTrue(yyjson_obj_get(f, "private"))) {
             continue;
         }
-        out.files.push_back({name, md5 ? md5 : "", size});
+        out.files.push_back({name, md5 ? md5 : "", size, mtime});
     }
     if (out.restricted) {
         out.files.clear();
@@ -187,21 +189,39 @@ void AddKeepEntry(ui::Sidebar& options, const Collection& c, std::function<void(
     }
 }
 
+// Options: the order of the list; the page is drawn again in the order chosen. `dated`: the files carry the day they were added
+void AddSortEntries(ui::Sidebar& options, SortMode now, bool dated, const std::function<void(SortMode)>& resort) {
+    const std::pair<SortMode, std::string> ways[] = {
+        {SortMode::Listed, "Keep archive.org's order"_i18n}, {SortMode::Name, "Sort by name"_i18n},
+        {SortMode::Biggest, "Sort by size: biggest first"_i18n}, {SortMode::Smallest, "Sort by size: smallest first"_i18n},
+        {SortMode::Newest, "Sort by date added: newest first"_i18n}, {SortMode::Oldest, "Sort by date added: oldest first"_i18n},
+    };
+    for (const auto& [mode, label] : ways) {
+        if (!dated && (mode == SortMode::Newest || mode == SortMode::Oldest)) continue;
+        options.Add<ui::SidebarEntryCallback>(label, [resort, mode]() { resort(mode); }, true, mode == now ? "The order now"_i18n : "")->SetIcon(ActionIcon::Sort);
+    }
+}
+
 // the files of the archive that match `words`: A downloads one, X/Y mark several, START downloads the marked ones or all
-void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr<const std::vector<ArchiveEntry>> all, const std::string& words, std::function<void()> reopen) {
+void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr<const std::vector<ArchiveEntry>> all, const std::string& words, std::function<void()> reopen, SortMode sort = SortMode::Listed) {
     std::vector<ArchiveEntry> hits;
     for (const auto& e : *all) {
         if (MatchesWords(e.name, words)) hits.push_back(e);
     }
+    SortFiles(hits, sort);
     const size_t shown = std::min(hits.size(), ARCHIVE_PAGE_ROWS);
     const size_t first = FirstFileRow(all->size(), words);
 
     auto self = std::make_shared<SystemToolsMenu*>(nullptr);
-    const std::function<void(std::string)> redraw = [self, c, archive, all, reopen](std::string w) {
+    const std::function<void(std::string)> redraw = [self, c, archive, all, reopen, sort](std::string w) {
         if (*self) (*self)->SetPop();
-        ShowArchive(c, archive, all, w, reopen);
+        ShowArchive(c, archive, all, w, reopen, sort);
     };
     const std::function<void()> refresh = [redraw, words]() { redraw(words); };
+    const std::function<void(SortMode)> resort = [self, c, archive, all, words, reopen](SortMode m) {
+        if (*self) (*self)->SetPop();
+        ShowArchive(c, archive, all, words, reopen, m);
+    };
 
     const std::string folder = std::string{ROMS_ROOT} + c.console + "/";
     std::vector<SettingsItem> rows;
@@ -233,7 +253,7 @@ void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
     menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    menu->SetOptions([c, archive, hits, shown, first, refresh, reopen](const std::vector<size_t>& marked) {
+    menu->SetOptions([c, archive, hits, shown, first, refresh, reopen, resort, sort](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         const auto picked_entries = MarkedHits(hits, shown, first, marked);
@@ -249,6 +269,7 @@ void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr
         const std::vector<jobs::Job> whole{{DownloadUrl(c.item, archive.name), DestPath(c.console, archive.name), "", hash::Type::Md5, archive.size}};
         options->Add<ui::SidebarEntryCallback>("Download the archive as one packed file"_i18n,
             [archive, whole, refresh]() { jobs::Run(archive.name, whole, refresh); }, true, archive.name + ", " + ui::menu::grid::FormatBytes(archive.size))->SetIcon(ActionIcon::Dump);
+        AddSortEntries(*options, sort, false, resort);
         AddKeepEntry(*options, c, reopen);
     });
     App::Push(std::move(menu));
@@ -294,13 +315,14 @@ void OpenArchive(const Collection& c, const RemoteFile& archive, std::function<v
 
 // the item's files that match `words` as a page: the first row filters by words, A downloads a file (a zip, 7z or rar set opens
 // instead: its games are picked inside), X/Y mark several, START downloads the marked ones or all
-void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const std::string& words, std::function<void()> reopen) {
+void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const std::string& words, std::function<void()> reopen, SortMode sort = SortMode::Listed) {
     std::vector<RemoteFile> hits;
     size_t archives = 0;
     for (const auto& f : item->files) {
         archives += IsArchiveName(f.name) ? 1 : 0;
         if (MatchesWords(f.name, words)) hits.push_back(f);
     }
+    SortFiles(hits, sort);
     // the item is one set and nothing more: its files open at once (B goes back past the item)
     if (item->files.size() == 1 && words.empty() && LookInside(item->files[0].name, item->files[0].size, archives)) {
         OpenArchive(c, item->files[0], reopen);
@@ -311,11 +333,15 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
 
     // after a download or a new filter the page is rebuilt, so "on the card" is current and no second read of the item is needed
     auto self = std::make_shared<SystemToolsMenu*>(nullptr);
-    const std::function<void(std::string)> redraw = [self, c, item, reopen](std::string w) {
+    const std::function<void(std::string)> redraw = [self, c, item, reopen, sort](std::string w) {
         if (*self) (*self)->SetPop();
-        ShowCollection(c, item, w, reopen);
+        ShowCollection(c, item, w, reopen, sort);
     };
     const std::function<void()> refresh = [redraw, words]() { redraw(words); };
+    const std::function<void(SortMode)> resort = [self, c, item, words, reopen](SortMode m) {
+        if (*self) (*self)->SetPop();
+        ShowCollection(c, item, words, reopen, m);
+    };
 
     const std::string folder = std::string{ROMS_ROOT} + c.console + "/";
     std::vector<SettingsItem> rows;
@@ -349,7 +375,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
     menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    menu->SetOptions([c, hits, shown, first, reopen, refresh](const std::vector<size_t>& marked) {
+    menu->SetOptions([c, hits, shown, first, reopen, refresh, resort, sort](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         const auto files = MarkedHits(hits, shown, first, marked);
@@ -361,6 +387,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
         const auto all = ToJobs(c, hits);
         options->Add<ui::SidebarEntryCallback>("Download all"_i18n,
             [c, all, refresh]() { jobs::Run(c.label, all, refresh); }, true, jobs::Describe(all))->SetIcon(ActionIcon::Dump);
+        AddSortEntries(*options, sort, true, resort);
         AddKeepEntry(*options, c, reopen);
     });
     App::Push(std::move(menu));
