@@ -4959,5 +4959,6 @@
   "Sort by date added: newest first": "按添加日期排序：最新优先",
   "Sort by date added: oldest first": "按添加日期排序：最早优先",
   "Loading the list of languages...": "正在加载语言列表...",
-  "No internet. The list of languages loads when the network is back.": "没有网络。网络恢复后将加载语言列表。"
+  "No internet. The list of languages loads when the network is back.": "没有网络。网络恢复后将加载语言列表。",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "主机正在给USB设备供电，但设备没有显示数据。如果是手机：请让主机进入睡眠模式再唤醒，期间不要拔掉数据线。"
 }

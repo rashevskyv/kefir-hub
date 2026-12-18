@@ -4908,5 +4908,6 @@
   "Sort by date added: newest first": "Ordenar por fecha de adición: más recientes primero",
   "Sort by date added: oldest first": "Ordenar por fecha de adición: más antiguos primero",
   "Loading the list of languages...": "Cargando la lista de idiomas...",
-  "No internet. The list of languages loads when the network is back.": "Sin internet. La lista de idiomas se carga cuando vuelva la red."
+  "No internet. The list of languages loads when the network is back.": "Sin internet. La lista de idiomas se carga cuando vuelva la red.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "La consola da corriente a un dispositivo USB y el dispositivo no muestra datos. Si es un teléfono: pon la consola en suspensión y despiértala, sin quitar el cable."
 }

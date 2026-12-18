@@ -4907,5 +4907,6 @@
   "Sort by date added: newest first": "追加日順に並べ替え：新しい順",
   "Sort by date added: oldest first": "追加日順に並べ替え：古い順",
   "Loading the list of languages...": "言語リストを読み込み中...",
-  "No internet. The list of languages loads when the network is back.": "インターネットに接続されていません。ネットワークが復旧すると言語リストを読み込みます。"
+  "No internet. The list of languages loads when the network is back.": "インターネットに接続されていません。ネットワークが復旧すると言語リストを読み込みます。",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "コンソールがUSBデバイスに給電していますが、デバイスはデータを表示しません。スマートフォンの場合は、ケーブルを挿したままコンソールをスリープにして復帰させてください。"
 }

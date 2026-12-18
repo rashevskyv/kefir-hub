@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Kārtot pēc pievienošanas datuma: vispirms jaunākie",
   "Sort by date added: oldest first": "Kārtot pēc pievienošanas datuma: vispirms vecākie",
   "Loading the list of languages...": "Ielādē valodu sarakstu...",
-  "No internet. The list of languages loads when the network is back.": "Nav interneta. Valodu saraksts tiks ielādēts, kad tīkls atjaunosies."
+  "No internet. The list of languages loads when the network is back.": "Nav interneta. Valodu saraksts tiks ielādēts, kad tīkls atjaunosies.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsole baro USB ierīci, bet ierīce nerāda datus. Ja tas ir tālrunis: pārslēdziet konsoli miega režīmā un pamodiniet to, neizraujot kabeli."
 }

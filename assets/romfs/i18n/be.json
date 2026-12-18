@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Сартаваць па даце дадання: спачатку найноўшыя",
   "Sort by date added: oldest first": "Сартаваць па даце дадання: спачатку найстарэйшыя",
   "Loading the list of languages...": "Загрузка спісу моў...",
-  "No internet. The list of languages loads when the network is back.": "Няма інтэрнэту. Спіс моў загрузіцца, калі вернецца сетка."
+  "No internet. The list of languages loads when the network is back.": "Няма інтэрнэту. Спіс моў загрузіцца, калі вернецца сетка.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Кансоль сілкуе USB-прыладу, а яна не паказвае даных. Калі гэта тэлефон: пераключыце кансоль у рэжым сну і абудзіце яе, не выцягваючы кабель."
 }

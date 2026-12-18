@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Urutkan menurut tanggal ditambahkan: terbaru dulu",
   "Sort by date added: oldest first": "Urutkan menurut tanggal ditambahkan: terlama dulu",
   "Loading the list of languages...": "Memuat daftar bahasa...",
-  "No internet. The list of languages loads when the network is back.": "Tidak ada internet. Daftar bahasa dimuat saat jaringan kembali."
+  "No internet. The list of languages loads when the network is back.": "Tidak ada internet. Daftar bahasa dimuat saat jaringan kembali.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol memberi daya ke perangkat USB, dan perangkat itu tidak menampilkan data. Jika itu ponsel: masukkan konsol ke mode tidur lalu bangunkan lagi, tanpa mencabut kabel."
 }

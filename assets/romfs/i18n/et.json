@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Sordi lisamiskuupäeva järgi: uusimad eespool",
   "Sort by date added: oldest first": "Sordi lisamiskuupäeva järgi: vanimad eespool",
   "Loading the list of languages...": "Keelte loendi laadimine...",
-  "No internet. The list of languages loads when the network is back.": "Internetti pole. Keelte loend laaditakse, kui võrk on tagasi."
+  "No internet. The list of languages loads when the network is back.": "Internetti pole. Keelte loend laaditakse, kui võrk on tagasi.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsool toidab USB-seadet ja seade ei näita andmeid. Kui see on telefon: pane konsool unerežiimi ja ärata see üles, jättes kaabli sisse."
 }

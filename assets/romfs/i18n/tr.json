@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Eklenme tarihine göre sırala: önce en yeniler",
   "Sort by date added: oldest first": "Eklenme tarihine göre sırala: önce en eskiler",
   "Loading the list of languages...": "Dil listesi yükleniyor...",
-  "No internet. The list of languages loads when the network is back.": "İnternet yok. Ağ geri gelince dil listesi yüklenir."
+  "No internet. The list of languages loads when the network is back.": "İnternet yok. Ağ geri gelince dil listesi yüklenir.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol bir USB cihazına güç veriyor ve cihaz veri göstermiyor. Telefonsa: kabloyu çıkarmadan konsolu uyku moduna alıp tekrar uyandırın."
 }

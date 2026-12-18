@@ -4907,5 +4907,6 @@
   "Sort by date added: newest first": "추가 날짜순으로 정렬: 최신순",
   "Sort by date added: oldest first": "추가 날짜순으로 정렬: 오래된 순",
   "Loading the list of languages...": "언어 목록 로딩 중...",
-  "No internet. The list of languages loads when the network is back.": "인터넷에 연결되어 있지 않습니다. 네트워크가 돌아오면 언어 목록을 불러옵니다."
+  "No internet. The list of languages loads when the network is back.": "인터넷에 연결되어 있지 않습니다. 네트워크가 돌아오면 언어 목록을 불러옵니다.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "콘솔이 USB 기기에 전원을 공급하지만 기기는 데이터를 표시하지 않습니다. 휴대전화라면 케이블을 꽂은 채로 콘솔을 절전 모드로 전환한 뒤 다시 깨우세요."
 }

@@ -4908,5 +4908,6 @@
   "Sort by date added: newest first": "Nach Hinzufügedatum sortieren: neueste zuerst",
   "Sort by date added: oldest first": "Nach Hinzufügedatum sortieren: älteste zuerst",
   "Loading the list of languages...": "Sprachliste wird geladen...",
-  "No internet. The list of languages loads when the network is back.": "Kein Internet. Die Sprachliste wird geladen, sobald das Netzwerk wieder da ist."
+  "No internet. The list of languages loads when the network is back.": "Kein Internet. Die Sprachliste wird geladen, sobald das Netzwerk wieder da ist.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Die Konsole versorgt ein USB-Gerät mit Strom, und das Gerät zeigt keine Daten. Bei einem Handy: Versetze die Konsole in den Ruhemodus und wecke sie wieder auf, ohne das Kabel abzuziehen."
 }

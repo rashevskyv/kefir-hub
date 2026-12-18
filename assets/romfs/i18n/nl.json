@@ -4907,5 +4907,6 @@
   "Sort by date added: newest first": "Sorteren op datum toegevoegd: nieuwste eerst",
   "Sort by date added: oldest first": "Sorteren op datum toegevoegd: oudste eerst",
   "Loading the list of languages...": "Lijst met talen laden...",
-  "No internet. The list of languages loads when the network is back.": "Geen internet. De lijst met talen wordt geladen zodra het netwerk terug is."
+  "No internet. The list of languages loads when the network is back.": "Geen internet. De lijst met talen wordt geladen zodra het netwerk terug is.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "De console geeft stroom aan een USB-apparaat en het apparaat toont geen gegevens. Is het een telefoon: zet de console in slaapstand en maak hem weer wakker, zonder de kabel los te trekken."
 }

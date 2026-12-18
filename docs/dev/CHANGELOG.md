@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.729 — a phone that takes power from an awake console and shows no data gets a message: sleep and wake the console with the cable in
+Measured on the console (Switch 1, OPPO-family phone, C-to-C cable): plugged into an awake console the console is the USB-PD source (usb:pm power role 2, pdo 0x22019032, rdo 0x1700C9F4) and the host bus stays empty, 4 plug-ins of 4; after a sleep of 6 s and a wake with the cable left in the phone is the source (power role 1, pdo 0x36019064) and is listed, 3 of 3. `LogUsbPortChange` now shows a message after about 5 s in the first state (once per plug-in). The cause on the phone side is not proven; no role swap is requested by the Hub. Not shown while the Hub's MTP server runs (the host-bus state is not refreshed then). The new string is translated in the 24 other languages; Opus reviewed code and strings (1 code defect and 2 string defects fixed). host tests: quick pass, nro: built, switch: pending.
+
 ## v0.14.728 — the 16 strings added since 0.14.711 are translated in all 24 other languages; docs drafts for a phone on USB
 The local translation proxy was off, so Sonnet translated the keys (download resume question, sort options, DBI language list, "connections", the USB charge-only message) and Opus checked them: 5 defects fixed (kk, ko, et, pl, be). `tests/test_i18n_deployment_contract.py` passes again (it failed since 0.14.716). Draft blocks on docs/site/en|uk/file-browser.md ("Install games from a phone") and the console-only shot `file-browser-phone-no-files`. The Switch2 preset compiles the 0.14.725–727 USB code. host tests: i18n contract pass, nro: built (Switch2 preset, before this commit), switch: no code change.
 

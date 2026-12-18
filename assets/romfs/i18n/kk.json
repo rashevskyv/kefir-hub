@@ -4921,5 +4921,6 @@
   "Sort by date added: newest first": "Qosylğan kün boiynşa sūryptau: jañalary aldymen",
   "Sort by date added: oldest first": "Qosylğan kün boiynşa sūryptau: eskileri aldymen",
   "Loading the list of languages...": "Til tizimi jüktelude...",
-  "No internet. The list of languages loads when the network is back.": "İnternet joq. Jeli qaita paida bolğanda til tizimi jükteledi."
+  "No internet. The list of languages loads when the network is back.": "İnternet joq. Jeli qaita paida bolğanda til tizimi jükteledi.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol USB qūrylğysyna quat beredi, biraq qūrylğy derekter körsetpeidi. Eger ol telefon bolsa: kabeldi suyrmai, konsoldy ūiqy rejimine qoiyp, qaita oyatyñyz."
 }

@@ -109,6 +109,23 @@ void LogUsbPortChange(PsmChargerType charger, bool usbds_up, UsbState ds_state) 
     }
 #endif
 
+    // Measured (v0.14.728): a phone plugged into an AWAKE console makes the console the PD source
+    // and the phone then shows no USB device (4 of 4 plug-ins). After sleep and wake with the cable
+    // in, the phone is the source and is listed (3 of 3). 5 polls is about 5 s: the partner had
+    // time to enumerate. UI thread only, so the statics are not atomic. Switch 2: power_role stays 0.
+    static u8 polls = 0;
+    static bool warned = false;
+    // While the Hub's MTP server runs, the port is in device mode and PollPhoneArrived() does not
+    // refresh the host-bus state: it is stale and the advice would be wrong.
+    if (!(now.power_role == 2 && now.power_rdo != 0 && !now.haze && !devoptab::mtp::GetHostBusState().device)) {
+        polls = 0;
+        warned = false;
+    } else if (!warned && ++polls >= 5) {
+        warned = true;
+        log_write("[USB] the console is the power source of a USB device that shows no data: message shown\n");
+        App::Notify("The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in."_i18n);
+    }
+
     if (now == s_last) {
         return;
     }

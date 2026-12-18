@@ -4907,5 +4907,6 @@
   "Sort by date added: newest first": "Sắp xếp theo ngày thêm: mới nhất trước",
   "Sort by date added: oldest first": "Sắp xếp theo ngày thêm: cũ nhất trước",
   "Loading the list of languages...": "Đang tải danh sách ngôn ngữ...",
-  "No internet. The list of languages loads when the network is back.": "Không có internet. Danh sách ngôn ngữ sẽ tải khi có mạng lại."
+  "No internet. The list of languages loads when the network is back.": "Không có internet. Danh sách ngôn ngữ sẽ tải khi có mạng lại.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Máy chơi game cấp điện cho thiết bị USB, và thiết bị không hiển thị dữ liệu. Nếu là điện thoại: hãy cho máy chơi game vào chế độ ngủ rồi đánh thức lại, không rút cáp."
 }

@@ -4907,5 +4907,6 @@
   "Sort by date added: newest first": "Sortera efter tilläggsdatum: nyaste först",
   "Sort by date added: oldest first": "Sortera efter tilläggsdatum: äldsta först",
   "Loading the list of languages...": "Laddar språklistan...",
-  "No internet. The list of languages loads when the network is back.": "Inget internet. Språklistan laddas när nätverket är tillbaka."
+  "No internet. The list of languages loads when the network is back.": "Inget internet. Språklistan laddas när nätverket är tillbaka.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsolen strömförsörjer en USB-enhet och enheten visar inga data. Om det är en telefon: försätt konsolen i viloläge och väck den, utan att dra ur kabeln."
 }

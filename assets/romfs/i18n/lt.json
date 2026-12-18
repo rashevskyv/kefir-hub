@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Rūšiuoti pagal pridėjimo datą: naujausi pirmiausia",
   "Sort by date added: oldest first": "Rūšiuoti pagal pridėjimo datą: seniausi pirmiausia",
   "Loading the list of languages...": "Įkeliamas kalbų sąrašas...",
-  "No internet. The list of languages loads when the network is back.": "Nėra interneto. Kalbų sąrašas bus įkeltas, kai tinklas grįš."
+  "No internet. The list of languages loads when the network is back.": "Nėra interneto. Kalbų sąrašas bus įkeltas, kai tinklas grįš.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsolė maitina USB įrenginį, o įrenginys nerodo duomenų. Jei tai telefonas: perjunkite konsolę į miego režimą ir pažadinkite ją, neištraukdami kabelio."
 }

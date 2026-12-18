@@ -174,7 +174,8 @@
 - a phone on a USB-C to USB-C cable can give power to the console; before, the Hub took it for a PC and started its MTP server ("waiting for a PC"); now the Hub checks its own USB host bus and, when the device that gives power is on that bus, does not start the MTP server
 - if that device shows no files (a phone in "charge only" mode), about 2 seconds after the cable goes in the Hub shows the notification [[A USB device gives power to the console but shows no files. If it is a phone, choose "File transfer" in its USB notification.]]; the user chooses "File transfer" in the phone's USB notification, then the Hub shows [[Phone connected]]
 - a phone that stays plugged in is opened again after the Hub restarts (before, the cable had to be pulled out and plugged in again)
-- known limit, not fixed: with some phone/cable combinations the console gives power to the phone and the phone does not appear on the console's USB bus at all; then the Hub shows nothing and the phone shows no USB notification
+- a phone plugged into a console that is awake: the console gives power to the phone, and the phone shows no data and no USB notification (measured: 4 plug-ins of 4); after about 5 seconds the Hub shows the notification [[The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.]]
+- what works (3 of 3): press the power button to put the console to sleep, wake it with the cable left in; or plug the cable into a sleeping console and wake it. Then the phone gives the power, shows its USB notification, and the Hub shows [[Phone connected]] once "File transfer" is chosen
 -->
 <!-- shot: file-browser-phone-no-files | notification "A USB device gives power to the console but shows no files..." after plugging in a phone in charge-only mode (console only: needs a real phone) -->
 

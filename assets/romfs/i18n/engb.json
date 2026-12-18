@@ -4902,5 +4902,6 @@
   "Sort by date added: newest first": "Sort by date added: newest first",
   "Sort by date added: oldest first": "Sort by date added: oldest first",
   "Loading the list of languages...": "Loading the list of languages...",
-  "No internet. The list of languages loads when the network is back.": "No internet. The list of languages loads when the network is back."
+  "No internet. The list of languages loads when the network is back.": "No internet. The list of languages loads when the network is back.",
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in."
 }
