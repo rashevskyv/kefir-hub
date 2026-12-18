@@ -246,7 +246,10 @@ HostBusState GetHostBusState() {
     return s_bus_state;
 }
 
-static void LogBusChange() {
+// Returns true when the list can be trusted: the query worked and the buffer was not full.
+// *vendor_on_bus is set when a device with idVendor == watch_vendor (non-zero) is listed.
+static bool LogBusChange(u16 watch_vendor, bool* vendor_on_bus) {
+    *vendor_on_bus = false;
     static std::string s_last{"?"};
     static UsbHsInterface ifaces[8];
 
@@ -256,15 +259,20 @@ static void LogBusChange() {
     std::string now;
     s32 total{};
     char line[64];
+    bool ok = true;
     if (const auto rc = usbHsQueryAllInterfaces(&filter, ifaces, sizeof(ifaces), &total); R_FAILED(rc)) {
         std::snprintf(line, sizeof(line), " query failed 0x%X", rc);
         now = line;
+        ok = false;
     }
     s_bus_state = {};
     for (s32 i = 0; i < total && i < static_cast<s32>(std::size(ifaces)); i++) {
         const auto& dev = ifaces[i].device_desc;
         const auto& inf = ifaces[i].inf.interface_desc;
         s_bus_state.device = true;
+        if (watch_vendor != 0 && dev.idVendor == watch_vendor) {
+            *vendor_on_bus = true;
+        }
         if (inf.bInterfaceClass == USB_CLASS_IMAGE && inf.bInterfaceSubClass == 0x01 && inf.bInterfaceProtocol == 0x01) {
             s_bus_state.mtp = true;
         }
@@ -277,6 +285,14 @@ static void LogBusChange() {
         log_write("[USB] host bus:%s\n", now.empty() ? " empty" : now.c_str());
         s_last = std::move(now);
     }
+    return ok && total < static_cast<s32>(std::size(ifaces));
+}
+
+static u8 s_no_mtp_polls{}; // ui thread only
+static bool s_stopped_sharing{}; // set by PollPhoneArrived, cleared by TakePhoneStoppedSharing: ui thread only
+
+bool TakePhoneStoppedSharing() {
+    return std::exchange(s_stopped_sharing, false);
 }
 
 bool PollPhoneArrived() {
@@ -289,9 +305,13 @@ bool PollPhoneArrived() {
     }
 
     // an open session acquired the interface, so usb:hs no longer lists it.
-    // ponytail: a phone pulled out while its session sits idle still counts
-    // as present until the next browser access closes the session, so that
-    // re-plug gets no popup; add a liveness probe here if users miss it.
+    // v0.14.729 log: with a session open the phone re-enumerated by itself (22d9:2765 MTP+ADB ->
+    // one empty poll -> 22d9:2769 ADB only) and the dead session stayed for 10 minutes. The bus
+    // list still shows an acquired interface. Rules: two polls without 06/01/01 and 3 s without
+    // traffic close the session (a one-poll blink that returns with MTP is left to the transport's
+    // own recovery, and so is a running transfer). The message is set only when a device of the
+    // session's vendor is still on the bus: a flash drive on a hub must not count, and a pulled
+    // cable gives no message.
     bool present = g_session.connected;
     if (!present) {
         UsbHsInterface iface{};
@@ -300,7 +320,20 @@ bool PollPhoneArrived() {
     }
     // also with an open session: usb:hs lists acquired interfaces too, and the host-bus
     // state must not go stale after the phone is unplugged (it would block a later PC).
-    LogBusChange();
+    const u16 vendor = g_session.connected ? g_session.iface.inf.device_desc.idVendor : 0;
+    bool vendor_on_bus{};
+    const bool bus_ok = LogBusChange(vendor, &vendor_on_bus);
+    if (bus_ok && g_session.connected && !s_bus_state.mtp) {
+        // two polls in a row, and no traffic for 3 s: a transfer in flight keeps its own recovery
+        if (++s_no_mtp_polls >= 2 && MsSince(g_session.last_ok_tick) >= 3000) {
+            CloseUsbLocked("the MTP interface left the bus");
+            present = false;
+            s_stopped_sharing = vendor_on_bus;
+            s_no_mtp_polls = 0;
+        }
+    } else if (bus_ok) {
+        s_no_mtp_polls = 0;
+    }
     mutexUnlock(&g_mutex);
 
     const bool arrived = present && !s_present;

@@ -100,6 +100,10 @@ bool PollPhoneArrived();
 struct HostBusState { bool device; bool mtp; };
 HostBusState GetHostBusState();
 
+// True once after PollPhoneArrived() closed an open session because the phone's MTP interface left
+// the bus while a USB device stayed on the cable (the phone locked or left "File transfer"). ui thread only.
+bool TakePhoneStoppedSharing();
+
 // Closes the USB side of the session. Safe to call when nothing is connected.
 void CloseMtpSession();
 

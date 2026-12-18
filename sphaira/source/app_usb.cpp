@@ -324,9 +324,14 @@ void App::PollUsbStorage() {
     }
 
     // the port is in host mode only while Hub's own MTP server is off.
-    if (!haze::IsRunning() && devoptab::mtp::PollPhoneArrived()) {
-        m_usb_pending_mtp = false;
-        OfferOpenPhone();
+    if (!haze::IsRunning()) {
+        if (devoptab::mtp::PollPhoneArrived()) {
+            m_usb_pending_mtp = false;
+            OfferOpenPhone();
+        } else if (devoptab::mtp::TakePhoneStoppedSharing()) {
+            log_write("[USB] the phone left File transfer mode with the cable in: message shown\n");
+            App::Notify("The phone no longer shows its files. Unlock the phone and choose \"File transfer\" in its USB notification."_i18n);
+        }
     }
 
     if (!m_usb_poll_primed) {
@@ -394,7 +399,7 @@ void App::PollUsbStorage() {
                 // powered hub has time to mount (then the first branch ends the wait silently).
                 log_write("[USB] the power comes from a USB device on the console's host bus: not a PC, MTP server not started\n");
                 if (!bus.mtp) {
-                    App::Notify("A USB device gives power to the console but shows no files. If it is a phone, choose \"File transfer\" in its USB notification."_i18n);
+                    App::Notify("A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose \"File transfer\" in its USB notification."_i18n);
                 }
             } else {
                 // ask for a USB install app first; MTP only when nobody answers
