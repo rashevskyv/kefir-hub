@@ -5,6 +5,7 @@
 // The Hub ships no item ids. No libnx here: tests/test_rom_library.cpp runs it on the host.
 
 #include "bios_plan.hpp" // EncodePath
+#include "rom_unpack.hpp"
 #include <algorithm>
 #include <cctype>
 #include <string>
@@ -263,7 +264,7 @@ inline std::string DownloadUrl(std::string_view item, std::string_view name) {
 inline std::string DestPath(std::string_view console, std::string_view name) {
     const auto slash = name.rfind('/');
     const auto base = slash == std::string_view::npos ? name : name.substr(slash + 1);
-    return std::string{ROMS_ROOT} + std::string{console} + "/" + std::string{base};
+    return RomsDir(console) + std::string{base}; // /tico/roms/<console>/ or /roms/<console>/, by the emulator chosen
 }
 
 // ---- a game's screenshot: github.com/libretro-thumbnails, one repository per system, named by the No-Intro name ----

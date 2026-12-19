@@ -80,7 +80,7 @@ auto BuildLines(const std::string& console, const std::string& file, std::uint64
             }
         }
     }
-    lines.push_back(std::string{ROMS_ROOT} + console + "/");
+    lines.push_back(RomsDir(console));
     return lines;
 }
 

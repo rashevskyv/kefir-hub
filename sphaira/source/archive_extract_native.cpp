@@ -190,9 +190,10 @@ Result NativeExtract::Lane::Create(const FileJob& job) {
         }
     }
 
-    // an empty file that grows as it is written, like every other extraction: no space is reserved up front.
+    // an empty file that grows as it is written, like every other extraction: no space is reserved up front
+    // (a file over 4 GiB is made in the big-file form).
     const auto create = [&] {
-        return Timed(m_create_ticks, [&] { return fsFsCreateFile(fs, job.path, 0, 0); });
+        return Timed(m_create_ticks, [&] { return fsFsCreateFile(fs, job.path, 0, CreateOption(job.size)); });
     };
     auto rc = create();
     if (rc == FsError_PathAlreadyExists) {

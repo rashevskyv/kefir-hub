@@ -164,10 +164,10 @@ Result Failure(struct archive* a, const Source& src, Result otherwise) {
     return src.native ? src.native->Fail(rc) : rc;
 }
 
-Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, const fs::FsPath& dest, const Source& src) {
+Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, const fs::FsPath& dest, const Source& src, s64 file_size) {
     R_TRY(fs->CreateDirectoryRecursivelyWithPath(dest));
     fs->DeleteFile(dest);
-    R_TRY(fs->CreateFile(dest));
+    R_TRY(fs->CreateFile(dest, 0, CreateOption(file_size)));
     fs::File out;
     R_TRY(fs->OpenFile(dest, FsOpenMode_Write | FsOpenMode_Append, &out));
 
@@ -331,7 +331,7 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
         }
         R_TRY(fs->CreateDirectoryRecursivelyWithPath(*dest));
         fs->DeleteFile(*dest);
-        R_TRY(fs->CreateFile(*dest));
+        R_TRY(fs->CreateFile(*dest, 0, CreateOption(static_cast<s64>(e.size))));
         R_TRY(fs->OpenFile(*dest, FsOpenMode_Write | FsOpenMode_Append, &out));
         off = 0;
         const auto rc = check(r.Read(write));
@@ -421,7 +421,7 @@ Result ReadArchive(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& arch
             const s64 size = archive_entry_size_is_set(entry) ? archive_entry_size(entry) : -1;
             R_TRY(QueueEntry(a, src, *dest, size));
         } else {
-            R_TRY(WriteEntry(pbox, a, fs, *dest, src));
+            R_TRY(WriteEntry(pbox, a, fs, *dest, src, archive_entry_size_is_set(entry) ? archive_entry_size(entry) : -1));
         }
     }
     if (native) {

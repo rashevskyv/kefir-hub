@@ -9,6 +9,12 @@
 
 namespace sphaira::archive {
 
+// A file over 4 GiB - 1 does not fit the FAT32 card as one file: it is made as a Horizon "big file"
+// (a folder of parts that the system and the homebrew see as one file).
+inline u32 CreateOption(s64 size) {
+    return size > 0xFFFFFFFFLL ? FsCreateOption_BigFile : 0;
+}
+
 class NativeExtract {
 public:
     NativeExtract(fs::FsNative& fs, ui::InstallProgress& progress)

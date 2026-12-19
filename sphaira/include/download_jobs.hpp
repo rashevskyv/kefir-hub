@@ -18,6 +18,7 @@ struct Job {
     std::string hash;  // hex, empty = no check
     hash::Type hash_type{hash::Type::Sha1};
     std::uint64_t size{};
+    bool unpack{}; // an archive (rar, 7z, tar...) the Hub unpacks once it is downloaded, while the next files come
 };
 
 inline std::uint64_t TotalSize(const std::vector<Job>& jobs) {

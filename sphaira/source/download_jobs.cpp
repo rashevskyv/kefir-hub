@@ -4,16 +4,19 @@
 #include "download.hpp"
 #include "download_parallel.hpp"
 #include "download_queue.hpp"
+#include "download_unpack.hpp"
 #include "download_segments.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "rom_unpack.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
 #include <cstring>
 #include <memory>
+#include <mutex>
 #include <strings.h>
 
 namespace sphaira::jobs {
@@ -24,6 +27,14 @@ struct Outcome {
     int skipped{};
     int failed{};
     std::string last_error;
+    UnpackStats unpacked;
+};
+
+// the list on the card, shared with the unpacking thread: an archive that is unpacked and deleted is no longer to fetch
+struct SavedQueue {
+    std::mutex mutex;
+    dlqueue::Queue queue;
+    bool saved{};
 };
 
 auto BaseName(const std::string& path) -> std::string {
@@ -49,6 +60,16 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
     if (job.size && FileSizeOnSd(fs, dest) == static_cast<s64>(job.size)) {
         out.skipped++;
         R_SUCCEED();
+    }
+    // an archive that was unpacked is gone, but its game is there: not downloaded again
+    if (job.unpack && rom::IsUnpackable(job.dest)) {
+        const auto stem = job.dest.substr(0, job.dest.rfind('/') + 1) + rom::ArchiveStem(job.dest);
+        for (const auto ext : rom::GAME_EXTENSIONS) {
+            if (fs.FileExists(fs::FsPath{stem + std::string{ext}})) {
+                out.skipped++;
+                R_SUCCEED();
+            }
+        }
     }
 
     const fs::FsPath part{job.dest + ".part"};
@@ -142,9 +163,18 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
     }
 
     auto out = std::make_shared<Outcome>();
-    App::Push<ui::ProgressBox>(0, title, "", [jobs = std::move(jobs), out](auto pbox) -> Result {
+    auto saved = std::make_shared<SavedQueue>();
+    saved->queue = queue;
+    saved->saved = big;
+    App::Push<ui::ProgressBox>(0, title, "", [jobs = std::move(jobs), out, saved](auto pbox) -> Result {
         fs::FsNativeSd fs;
         R_TRY(fs.GetFsOpenResult());
+        Unpacker unpacker{pbox, [saved](const std::string& path) {
+            std::lock_guard lock{saved->mutex};
+            std::erase_if(saved->queue.items, [&](const auto& item) { return item.dest == path; });
+            if (!saved->saved) return;
+            if (saved->queue.items.empty()) dlqueue::Clear(); else dlqueue::Save(saved->queue);
+        }};
         // the second bar is for a list of several files: by bytes when the sizes are known, else by the file count
         const auto total = TotalSize(jobs);
         std::uint64_t done = 0;
@@ -154,9 +184,16 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
             if (jobs.size() > 1) {
                 pbox->SetOverall(total ? static_cast<s64>(done) : static_cast<s64>(i), total ? static_cast<s64>(total) : static_cast<s64>(jobs.size()), total != 0);
             }
+            const int failed_before = out->failed;
             R_TRY(Fetch(pbox, fs, jobs[i], *out, done, jobs.size() > 1 ? total : 0));
             done += jobs[i].size;
+            if (jobs[i].unpack && out->failed == failed_before && rom::IsUnpackable(jobs[i].dest)) {
+                unpacker.Push(jobs[i].dest); // the thread takes it while the next file downloads
+            }
         }
+        pbox->SetTitle("Unpacking"_i18n);
+        out->unpacked = unpacker.Finish();
+        R_TRY(pbox->ShouldExitResult()); // a cancel during the last unpack ends the list as a cancel
         R_SUCCEED();
     }, [out, title, on_done, big](Result rc) {
         log_write("[jobs] %s: %d downloaded, %d skipped, %d failed, rc 0x%X\n", title.c_str(),
@@ -177,10 +214,18 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
         std::snprintf(buf, sizeof(buf), "%d %s, %d %s, %d %s",
             out->downloaded, "downloaded"_i18n.c_str(), out->skipped, "already there"_i18n.c_str(),
             out->failed, "failed"_i18n.c_str());
+        std::string text = buf;
+        if (out->unpacked.unpacked) {
+            text += ", " + std::to_string(out->unpacked.unpacked) + " " + "unpacked"_i18n;
+        }
         if (out->failed) {
-            App::Push<ui::OptionBox>(std::string{buf} + "\n" + "Last failed file: "_i18n + out->last_error, "OK"_i18n);
+            App::Push<ui::OptionBox>(text + "\n" + "Last failed file: "_i18n + out->last_error, "OK"_i18n);
+        } else if (out->unpacked.kept) {
+            // an archive that did not unpack stays on the card as it came: a set inside another archive, no room, an error
+            App::Push<ui::OptionBox>(text + "\n" + std::to_string(out->unpacked.kept) + " " + "archives stay packed (see the log). Unpack them on a computer or with the file manager."_i18n
+                + "\n" + out->unpacked.last_kept, "OK"_i18n);
         } else {
-            App::Notify(buf);
+            App::Notify(text);
         }
     });
 }

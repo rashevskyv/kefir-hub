@@ -50,7 +50,9 @@ auto Load() -> std::optional<Queue> {
 auto ToJobs(const Queue& q) -> std::vector<jobs::Job> {
     std::vector<jobs::Job> out;
     for (const auto& i : q.items) {
-        out.push_back({i.url, i.dest, i.hash, static_cast<hash::Type>(i.hash_type), i.size});
+        // a game archive of the ROM downloader goes on being unpacked after the restart
+        const bool roms = i.dest.rfind("/tico/roms/", 0) == 0 || i.dest.rfind("/roms/", 0) == 0;
+        out.push_back({i.url, i.dest, i.hash, static_cast<hash::Type>(i.hash_type), i.size, roms});
     }
     return out;
 }

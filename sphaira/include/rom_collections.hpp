@@ -40,11 +40,12 @@ inline std::string RootOf(std::string_view path) {
     return out;
 }
 
-// the console folder of a card folder that is exactly "/roms/<console>" (a trailing slash is allowed); "" for any other folder
+// the console folder of a card folder that is exactly "/roms/<console>" or "/tico/roms/<console>" (a trailing slash is allowed); "" for any other folder
 inline std::string RomConsoleOf(std::string_view dir) {
-    constexpr std::string_view prefix = "/roms/";
-    if (!dir.starts_with(prefix)) return {};
-    dir.remove_prefix(prefix.size());
+    constexpr std::string_view prefix = "/roms/", tico = "/tico/roms/";
+    if (dir.starts_with(tico)) dir.remove_prefix(tico.size());
+    else if (dir.starts_with(prefix)) dir.remove_prefix(prefix.size());
+    else return {};
     if (!dir.empty() && dir.back() == '/') dir.remove_suffix(1);
     if (dir.empty() || dir.find('/') != std::string_view::npos) return {};
     return std::string{dir};

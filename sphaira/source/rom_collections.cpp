@@ -33,12 +33,17 @@ auto FileName(const std::string& file) -> std::string {
 }
 
 // the first emulator of this frontend for the file whose program is on the card; nullopt when there is none
-auto FindCore(const std::vector<FileAssocEntry>& all, Frontend f, const std::string& console, const std::string& file) -> std::optional<FileAssocEntry> {
+// the folder the games lie in, without the slash at the end: the one the user opened, else the folder of the chosen emulator
+auto DirOf(const std::string& console, const std::string& dir) -> std::string {
+    return dir.empty() ? RomsFolder(console) : dir;
+}
+
+auto FindCore(const std::vector<FileAssocEntry>& all, Frontend f, const std::string& console, const std::string& file, const std::string& dir) -> std::optional<FileAssocEntry> {
     const auto name = FileName(file);
     const auto dot = name.rfind('.');
     const std::string ext = dot == std::string::npos ? "" : name.substr(dot + 1);
     fs::FsNativeSd sd;
-    for (const auto& assoc : ui::menu::filebrowser::FindAssocFor(all, std::string{ROMS_ROOT} + console, ext, ext)) {
+    for (const auto& assoc : ui::menu::filebrowser::FindAssocFor(all, DirOf(console, dir), ext, ext)) {
         if (coll::RootOf(assoc.path.s) == RootOfFrontend(f) && sd.FileExists(assoc.path)) {
             return assoc;
         }
@@ -109,7 +114,7 @@ void Finish(Frontend f, int added, int total, Result rc) {
 }
 
 // RetroArch: playlist per database; the cover goes to Named_Boxarts under the label
-auto RunRetroArch(ui::ProgressBox* pbox, const std::string& console, const std::vector<std::string>& files, int& added) -> Result {
+auto RunRetroArch(ui::ProgressBox* pbox, const std::string& console, const std::vector<std::string>& files, int& added, const std::string& dir) -> Result {
     const auto all = ui::menu::filebrowser::LoadAssocList();
     fs::FsNativeSd sd;
     std::string db;
@@ -126,7 +131,7 @@ auto RunRetroArch(ui::ProgressBox* pbox, const std::string& console, const std::
         pbox->SetTitle(name);
         pbox->UpdateTransfer(static_cast<s64>(i + 1), static_cast<s64>(files.size()));
 
-        const auto core = FindCore(all, Frontend::RetroArch, console, name);
+        const auto core = FindCore(all, Frontend::RetroArch, console, name, dir);
         if (!core) continue;
         if (!loaded) {
             db = DatabaseName(console, *core);
@@ -150,7 +155,7 @@ auto RunRetroArch(ui::ProgressBox* pbox, const std::string& console, const std::
         }
 
         coll::PlaylistGame game;
-        game.path = std::string{ROMS_ROOT} + console + "/" + name;
+        game.path = DirOf(console, dir) + "/" + name;
         game.label = coll::Stem(name);
         game.core_path = CorePathString(*core);
         game.core_name = CoreDisplayName(*core);
@@ -186,7 +191,7 @@ auto RunRetroArch(ui::ProgressBox* pbox, const std::string& console, const std::
 }
 
 // Tico: the cover only (JPG named like the ROM file without its extension)
-auto RunTico(ui::ProgressBox* pbox, const std::string& console, const std::vector<std::string>& files, int& added) -> Result {
+auto RunTico(ui::ProgressBox* pbox, const std::string& console, const std::vector<std::string>& files, int& added, const std::string& dir) -> Result {
     const auto all = ui::menu::filebrowser::LoadAssocList();
     fs::FsNativeSd sd;
     for (size_t i = 0; i < files.size(); i++) {
@@ -194,7 +199,7 @@ auto RunTico(ui::ProgressBox* pbox, const std::string& console, const std::vecto
         const auto name = FileName(files[i]);
         pbox->SetTitle(name);
         pbox->UpdateTransfer(static_cast<s64>(i + 1), static_cast<s64>(files.size()));
-        if (!FindCore(all, Frontend::Tico, console, name)) continue;
+        if (!FindCore(all, Frontend::Tico, console, name, dir)) continue;
 
         const fs::FsPath cover{(std::string{coll::TICO_COVERS} + console + "/" + coll::Stem(name) + ".jpg").c_str()};
         if (sd.FileExists(cover)) {
@@ -214,32 +219,32 @@ auto RunTico(ui::ProgressBox* pbox, const std::string& console, const std::vecto
     R_SUCCEED();
 }
 
-void Start(Frontend f, const std::string& console, const std::vector<std::string>& files) {
+void Start(Frontend f, const std::string& console, const std::vector<std::string>& files, const std::string& dir) {
     auto added = std::make_shared<int>(0);
     const int total = static_cast<int>(files.size());
     App::Push<ui::ProgressBox>(0, f == Frontend::RetroArch ? "Adding to RetroArch"_i18n : "Adding to Tico"_i18n, "",
-        [f, console, files, added](auto pbox) -> Result {
-            return f == Frontend::RetroArch ? RunRetroArch(pbox, console, files, *added) : RunTico(pbox, console, files, *added);
+        [f, console, files, added, dir](auto pbox) -> Result {
+            return f == Frontend::RetroArch ? RunRetroArch(pbox, console, files, *added, dir) : RunTico(pbox, console, files, *added, dir);
         },
         [f, added, total](Result rc) { Finish(f, *added, total, rc); });
 }
 
 } // namespace
 
-void AddFrontendOptions(ui::Sidebar* sidebar, const std::string& console, const std::vector<std::string>& files) {
+void AddFrontendOptions(ui::Sidebar* sidebar, const std::string& console, const std::vector<std::string>& files, const std::string& dir) {
     if (files.empty()) return;
     const auto all = ui::menu::filebrowser::LoadAssocList(); // once for both entries
-    if (FindCore(all, Frontend::RetroArch, console, files.front())) {
-        sidebar->Add<ui::SidebarEntryCallback>("Add to RetroArch"_i18n, [console, files]() {
-            AddToRetroArch(console, files);
+    if (FindCore(all, Frontend::RetroArch, console, files.front(), dir)) {
+        sidebar->Add<ui::SidebarEntryCallback>("Add to RetroArch"_i18n, [console, files, dir]() {
+            AddToRetroArch(console, files, dir);
         }, true, std::to_string(files.size()) + " " + "files"_i18n);
     }
-    if (FindCore(all, Frontend::Tico, console, files.front())) {
-        sidebar->Add<ui::SidebarEntryCallback>("Add to Tico"_i18n, [console, files]() {
-            AddToTico(console, files);
+    if (FindCore(all, Frontend::Tico, console, files.front(), dir)) {
+        sidebar->Add<ui::SidebarEntryCallback>("Add to Tico"_i18n, [console, files, dir]() {
+            AddToTico(console, files, dir);
         }, true, "Cover only: Tico reads the games from its game folders"_i18n);
     }
-    nso_ui::AddOptions(sidebar, std::string{ROMS_ROOT} + console, console, files);
+    nso_ui::AddOptions(sidebar, DirOf(console, dir), console, files);
 }
 
 void AddFrontendOptionsFor(ui::Sidebar* sidebar, const std::string& dir, const std::vector<ui::menu::filebrowser::FileEntry>& entries) {
@@ -252,19 +257,19 @@ void AddFrontendOptionsFor(ui::Sidebar* sidebar, const std::string& dir, const s
         nso_ui::AddOptions(sidebar, dir, "", files); // a ROM in any folder can go to Nintendo Switch Online
         return;
     }
-    AddFrontendOptions(sidebar, console, files);
+    AddFrontendOptions(sidebar, console, files, dir.size() > 1 && dir.back() == '/' ? dir.substr(0, dir.size() - 1) : dir);
 }
 
 auto FetchCover(ui::ProgressBox* pbox, const std::string& console, const std::string& file) -> std::vector<u8> {
     return GetCover(pbox, console, file);
 }
 
-void AddToRetroArch(const std::string& console, const std::vector<std::string>& files) {
-    Start(Frontend::RetroArch, console, files);
+void AddToRetroArch(const std::string& console, const std::vector<std::string>& files, const std::string& dir) {
+    Start(Frontend::RetroArch, console, files, dir);
 }
 
-void AddToTico(const std::string& console, const std::vector<std::string>& files) {
-    Start(Frontend::Tico, console, files);
+void AddToTico(const std::string& console, const std::vector<std::string>& files, const std::string& dir) {
+    Start(Frontend::Tico, console, files, dir);
 }
 
 } // namespace sphaira::rom

@@ -39,7 +39,7 @@ constexpr size_t PAGE_ROWS = 1000;
 constexpr size_t FIRST_ROW = 2;
 
 auto FolderPath(const std::string& folder) -> fs::FsPath {
-    return fs::FsPath{(std::string{ROMS_ROOT} + folder).c_str()};
+    return fs::FsPath{RomsFolder(folder).c_str()};
 }
 
 auto List(const std::string& folder) -> std::vector<Entry> {
@@ -108,12 +108,12 @@ void Launch(const std::string& folder, const Entry& e) {
     using namespace ui::menu::filebrowser;
     const auto dot = e.name.rfind('.');
     const std::string ext = dot == std::string::npos ? "" : e.name.substr(dot + 1);
-    const auto list = FindAssocFor(LoadAssocList(), std::string{ROMS_ROOT} + folder, ext, ext);
+    const auto list = FindAssocFor(LoadAssocList(), RomsFolder(folder), ext, ext);
     if (list.empty()) {
         App::Notify("No emulator found for this file"_i18n);
         return;
     }
-    const fs::FsPath rom{(std::string{ROMS_ROOT} + folder + "/" + e.name).c_str()};
+    const fs::FsPath rom{(RomsDir(folder) + e.name).c_str()};
     const auto run = [rom](const FileAssocEntry& assoc) { nro_launch(assoc.path, assoc.GetRomArgs(rom)); };
     if (list.size() == 1) {
         run(list.front());
@@ -147,7 +147,7 @@ void Show(const std::string& folder, std::function<void()> refreshed, const std:
     const auto* console = FindConsole(folder);
     const std::string title = console ? console->name : folder;
     std::vector<SettingsItem> rows;
-    rows.push_back(ui::menu::settings::MakeHeader(title + (words.empty() ? "" : " · " + words) + " → " + ROMS_ROOT + folder + "/ (" + Describe(hits) + ")"));
+    rows.push_back(ui::menu::settings::MakeHeader(title + (words.empty() ? "" : " · " + words) + " → " + RomsDir(folder) + " (" + Describe(hits) + ")"));
     SettingsItem filter{"Filter by words"_i18n, words.empty() ? "Type words from the name to narrow the list"_i18n : "[" + words + "]"};
     filter.action = [redraw]() {
         ui::remote_input::Options opts;

@@ -15,7 +15,8 @@ enum class Frontend { RetroArch, Tico };
 
 // Adds "Add to RetroArch" / "Add to Tico" to a sidebar for the files `files` (names inside /roms/<console>/).
 // An entry is added only when the first file has an emulator of that frontend that is on the card.
-void AddFrontendOptions(ui::Sidebar* sidebar, const std::string& console, const std::vector<std::string>& files);
+// `dir`: the folder the games lie in, without the slash at the end; empty = the folder of the chosen emulator
+void AddFrontendOptions(ui::Sidebar* sidebar, const std::string& console, const std::vector<std::string>& files, const std::string& dir = {});
 
 // The same for the file manager: `dir` is the current card folder, `names` the selected entries.
 // Does nothing unless `dir` is /roms/<known console> and at least one entry is a file.
@@ -28,7 +29,7 @@ void AddFrontendOptionsFor(ui::Sidebar* sidebar, const std::string& dir, const s
 // Runs in a ProgressBox thread.
 auto FetchCover(ui::ProgressBox* pbox, const std::string& console, const std::string& file) -> std::vector<u8>;
 
-void AddToRetroArch(const std::string& console, const std::vector<std::string>& files);
-void AddToTico(const std::string& console, const std::vector<std::string>& files);
+void AddToRetroArch(const std::string& console, const std::vector<std::string>& files, const std::string& dir = {});
+void AddToTico(const std::string& console, const std::vector<std::string>& files, const std::string& dir = {});
 
 } // namespace sphaira::rom

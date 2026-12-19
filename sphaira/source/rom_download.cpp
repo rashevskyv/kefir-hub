@@ -2,6 +2,7 @@
 #include "rom_library.hpp"
 #include "rom_thumbs.hpp"
 #include "rom_files.hpp"
+#include "rom_target.hpp"
 #include "download_jobs.hpp"
 #include "app.hpp"
 #include "defines.hpp"
@@ -105,13 +106,13 @@ auto FetchItem(ui::ProgressBox* pbox, const std::string& id, Item& out) -> Resul
 auto ToJobs(const Collection& c, const std::vector<RemoteFile>& files) -> std::vector<jobs::Job> {
     std::vector<jobs::Job> out;
     for (const auto& f : files) {
-        out.push_back({DownloadUrl(c.item, f.name), DestPath(c.console, f.name), f.md5, hash::Type::Md5, f.size});
+        out.push_back({DownloadUrl(c.item, f.name), DestPath(c.console, f.name), f.md5, hash::Type::Md5, f.size, IsUnpackable(f.name)});
     }
     return out;
 }
 
 void Remove(const Collection& c, std::function<void()> reopen) {
-    App::Push<ui::OptionBox>("Remove the collection "_i18n + c.label + "?\n" + "The downloaded files stay in "_i18n + ROMS_ROOT + c.console + "/",
+    App::Push<ui::OptionBox>("Remove the collection "_i18n + c.label + "?\n" + "The downloaded files stay in "_i18n + RomsDir(c.console),
         "Back"_i18n, "Remove"_i18n, 0, [c, reopen](auto op) {
             if (!op || *op != 1) return;
             auto list = Load();
@@ -223,7 +224,7 @@ void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr
         ShowArchive(c, archive, all, words, reopen, m);
     };
 
-    const std::string folder = std::string{ROMS_ROOT} + c.console + "/";
+    const std::string folder = RomsDir(c.console);
     std::vector<SettingsItem> rows;
     rows.push_back(ui::menu::settings::MakeHeader(archive.name + (words.empty() ? "" : " · " + words) + " → " + folder + " (" + jobs::Describe(InnerJobs(c, hits)) + ")"));
     if (first == 2) rows.push_back(SearchRow(words, redraw));
@@ -343,7 +344,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
         ShowCollection(c, item, words, reopen, m);
     };
 
-    const std::string folder = std::string{ROMS_ROOT} + c.console + "/";
+    const std::string folder = RomsDir(c.console);
     std::vector<SettingsItem> rows;
     rows.push_back(ui::menu::settings::MakeHeader(c.label + (words.empty() ? "" : " · " + words) + " → " + folder + " (" + jobs::Describe(ToJobs(c, hits)) + ")"));
     if (first == 2) rows.push_back(SearchRow(words, redraw));
@@ -393,7 +394,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
     App::Push(std::move(menu));
 }
 
-void OpenCollection(const Collection& c, std::function<void()> reopen) {
+void OpenCollectionNow(const Collection& c, std::function<void()> reopen) {
     auto item = std::make_shared<Item>();
     App::Push<ui::ProgressBox>(0, c.label, "", [item, c](auto pbox) -> Result {
         return FetchItem(pbox, c.item, *item);
@@ -407,7 +408,7 @@ void OpenCollection(const Collection& c, std::function<void()> reopen) {
 }
 
 // the item is read; its title, file count and size are shown; "Keep and open" saves it as a collection and opens its files
-void ConfirmItem(const std::string& console, const std::string& id, std::function<void()> reopen) {
+void ConfirmItemNow(const std::string& console, const std::string& id, std::function<void()> reopen) {
     auto item = std::make_shared<Item>();
     App::Push<ui::ProgressBox>(0, id, "", [item, id](auto pbox) -> Result {
         return FetchItem(pbox, id, *item);
@@ -426,6 +427,14 @@ void ConfirmItem(const std::string& console, const std::string& id, std::functio
         // the files open at once and nothing is saved: "Keep the collection" in the options does that
         ShowCollection(Collection{console, id, item->title.empty() ? id : item->title}, item, "", reopen);
     });
+}
+
+// the games go to the folder of an emulator: asked once, before the first collection opens
+void OpenCollection(const Collection& c, std::function<void()> reopen) {
+    EnsureTarget([c, reopen]() { OpenCollectionNow(c, reopen); });
+}
+void ConfirmItem(const std::string& console, const std::string& id, std::function<void()> reopen) {
+    EnsureTarget([console, id, reopen]() { ConfirmItemNow(console, id, reopen); });
 }
 
 // GET archive.org/advancedsearch.php: the items, most downloaded first
@@ -459,7 +468,7 @@ void ShowHits(const std::string& console, const std::string& title, std::shared_
     auto sorted = *hits;
     SortHits(sorted, sort);
     std::vector<SettingsItem> rows;
-    rows.push_back(ui::menu::settings::MakeHeader(title + " \u2192 " + ROMS_ROOT + console + "/"));
+    rows.push_back(ui::menu::settings::MakeHeader(title + " \u2192 " + RomsDir(console)));
     if (sorted.empty()) {
         SettingsItem row{"Nothing found"_i18n, ""};
         row.disabled = true;
@@ -503,13 +512,13 @@ void OpenSearch(const std::string& console, const std::string& words, std::funct
 void Add(std::function<void()> reopen) {
     ui::PopupList::Items names;
     for (const auto& c : Consoles()) {
-        names.push_back(std::string{c.name} + "  (/roms/" + c.folder + ")");
+        names.push_back(std::string{c.name} + "  (" + RomsDir(c.folder) + ")");
     }
     auto consoles = std::make_unique<ui::PopupList>("Which console is the collection for?"_i18n, names, [reopen](auto op) {
         if (!op || *op < 0 || static_cast<size_t>(*op) >= Consoles().size()) return;
         const std::string console = Consoles()[*op].folder;
         ui::PopupList::Items ways{"Popular on archive.org"_i18n, "Search archive.org"_i18n, "Enter an item id"_i18n};
-        auto menu = std::make_unique<ui::PopupList>(std::string{ConsoleName(console)} + " → " + ROMS_ROOT + console + "/", ways, [console, reopen](auto way) {
+        auto menu = std::make_unique<ui::PopupList>(std::string{ConsoleName(console)} + " → " + RomsDir(console), ways, [console, reopen](auto way) {
             if (!way) return;
             if (*way == 0) {
                 OpenSearch(console, "", reopen);
@@ -540,6 +549,10 @@ void Add(std::function<void()> reopen) {
 
 void AddRows(std::vector<SettingsItem>& rows, std::function<void()> reopen) {
     rows.push_back(ui::menu::settings::MakeHeader("ROMS"_i18n));
+    LoadTarget();
+    SettingsItem target{"Games go to"_i18n, CurrentTarget() == Target::Tico ? "Tico · /tico/roms/<console>/" : "RetroArch · /roms/<console>/"};
+    target.action = [reopen]() { ChooseTarget(reopen); };
+    rows.push_back(std::move(target));
 
     // by system, in the order of the console table: its collections, then what lies on the card
     const auto list = Load();
@@ -553,13 +566,13 @@ void AddRows(std::vector<SettingsItem>& rows, std::function<void()> reopen) {
 
         rows.push_back(ui::menu::settings::MakeHeader(title));
         for (const auto& c : mine) {
-            SettingsItem row{c.label, "archive.org/details/" + c.item + " → " + ROMS_ROOT + c.console + "/"};
+            SettingsItem row{c.label, "archive.org/details/" + c.item + " → " + RomsDir(c.console)};
             row.action = [c, reopen]() { OpenCollection(c, reopen); };
             rows.push_back(std::move(row));
         }
         if (stat.entries) {
             SettingsItem row{"On the card"_i18n, std::to_string(stat.entries) + " " + "files"_i18n + (stat.bytes ? ", " + ui::menu::grid::FormatBytes(stat.bytes) : std::string{})
-                + " · " + ROMS_ROOT + folder + "/ · " + "A or START: delete"_i18n};
+                + " · " + RomsDir(folder) + " · " + "A or START: delete"_i18n};
             row.action = [folder, reopen]() { OpenFiles(folder, reopen); };
             rows.push_back(std::move(row));
         }
@@ -570,11 +583,11 @@ void AddRows(std::vector<SettingsItem>& rows, std::function<void()> reopen) {
     // a collection of a system the table does not know
     for (const auto& c : list) {
         if (FindConsole(c.console)) continue;
-        SettingsItem row{c.label, c.console + " · archive.org/details/" + c.item + " → " + ROMS_ROOT + c.console + "/"};
+        SettingsItem row{c.label, c.console + " · archive.org/details/" + c.item + " → " + RomsDir(c.console)};
         row.action = [c, reopen]() { OpenCollection(c, reopen); };
         rows.push_back(std::move(row));
     }
-    SettingsItem add{"Add a collection"_i18n, "An archive.org item you choose; its files go to /roms/<console>/. The Hub lists no sources."_i18n};
+    SettingsItem add{"Add a collection"_i18n, "An archive.org item you choose; its games go to the folder of your emulator. The Hub lists no sources."_i18n};
     add.action = [reopen]() { Add(reopen); };
     rows.push_back(std::move(add));
 }
