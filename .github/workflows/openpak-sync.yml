@@ -73,8 +73,8 @@ jobs:
       - name: Build
         if: steps.sync.outputs.changed == '1'
         run: |
-          (dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-zstd switch-libarchive) || \
-          (dkp-pacman -Scc --noconfirm && dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-zstd switch-libarchive)
+          (dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive) || \
+          (dkp-pacman -Scc --noconfirm && dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive)
           cmake --preset ReleaseWithInstall
           cmake --build --preset ReleaseWithInstall --parallel 4
           cp build/ReleaseWithInstall/kefir-hub.nro kefir-hub.nro
