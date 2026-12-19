@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "경고: 로깅 활성화, 앱이 느려집니다!",
   "Are you sure you wish to cancel?": "정말 취소할까요?",
   "An error occurred": "오류가 발생했습니다!",
-  "If this message appears repeatedly, please open an issue.": "해당 메시지가 반복해서 나타나는 경우, 이슈를 등록하세요.",
   "Menu Options": "메뉴",
   "Menu": "메뉴",
   "Theme": "테마",
@@ -4909,5 +4908,17 @@
   "Sort by date added: oldest first": "추가 날짜순으로 정렬: 오래된 순",
   "Loading the list of languages...": "언어 목록 로딩 중...",
   "No internet. The list of languages loads when the network is back.": "인터넷에 연결되어 있지 않습니다. 네트워크가 돌아오면 언어 목록을 불러옵니다.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "콘솔이 USB 기기에 전원을 공급하지만 기기는 데이터를 표시하지 않습니다. 휴대전화라면 케이블을 꽂은 채로 콘솔을 절전 모드로 전환한 뒤 다시 깨우세요."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "콘솔이 USB 기기에 전원을 공급하지만 기기는 데이터를 표시하지 않습니다. 휴대전화라면 케이블을 꽂은 채로 콘솔을 절전 모드로 전환한 뒤 다시 깨우세요.",
+  "Send error reports": "오류 보고서 보내기",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "오류 창이 표시되면 오류, 버전, Kefir Hub 로그를 개발자에게 보냅니다. 비밀번호와 주소는 제거됩니다.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "오류 보고서를 개발자에게 보낼까요? 보고서에는 오류, 버전, Kefir Hub 로그가 포함됩니다. 비밀번호와 주소는 제거됩니다.",
+  "Always": "항상",
+  "Ask each time": "매번 묻기",
+  "Never": "안 함",
+  "Not asked yet": "아직 묻지 않음",
+  "Press X to send a report to the developer.": "X를 눌러 개발자에게 보고서를 보내세요.",
+  "Sending the report...": "보고서를 보내는 중...",
+  "Report sent. Code: %s": "보고서를 보냈습니다. 코드: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "이 오류는 %s에서 수정되었습니다. Kefir Hub를 업데이트하세요.",
+  "The report was not sent.": "보고서를 보내지 못했습니다."
 }

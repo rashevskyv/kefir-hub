@@ -1,5 +1,7 @@
 #pragma once
 
+#include <source_location>
+
 #include "ui/menus/game_menu.hpp"
 #include "ui/menus/game_list_info.hpp"
 #include "ui/menus/grid_menu_base.hpp"
@@ -32,7 +34,8 @@ private:
     bool m_is_file_based_emummc{};
 };
 
-Result Notify(Result rc, const std::string& error_message);
+// `loc` is the caller: the error report names it, not this wrapper.
+Result Notify(Result rc, const std::string& error_message, std::source_location loc = std::source_location::current());
 Result GetMetaEntries(const Entry& e, title::MetaEntries& out, u32 flags = title::ContentFlag_All);
 bool LoadControlImage(Entry& e, title::ThreadResultData* result);
 void LoadResultIntoEntry(Entry& e, title::ThreadResultData* result);

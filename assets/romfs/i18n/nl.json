@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Waarschuwing! Logs zijn ingeschakeld, Sphaira zal traag werken!",
   "Are you sure you wish to cancel?": "Weet u zeker dat u wilt annuleren?",
   "An error occurred": "Er is een fout opgetreden",
-  "If this message appears repeatedly, please open an issue.": "Als dit bericht herhaaldelijk verschijnt, open dan een issue.",
   "Menu Options": "Menu-opties",
   "Menu": "Menu",
   "Theme": "Thema",
@@ -4909,5 +4908,17 @@
   "Sort by date added: oldest first": "Sorteren op datum toegevoegd: oudste eerst",
   "Loading the list of languages...": "Lijst met talen laden...",
   "No internet. The list of languages loads when the network is back.": "Geen internet. De lijst met talen wordt geladen zodra het netwerk terug is.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "De console geeft stroom aan een USB-apparaat en het apparaat toont geen gegevens. Is het een telefoon: zet de console in slaapstand en maak hem weer wakker, zonder de kabel los te trekken."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "De console geeft stroom aan een USB-apparaat en het apparaat toont geen gegevens. Is het een telefoon: zet de console in slaapstand en maak hem weer wakker, zonder de kabel los te trekken.",
+  "Send error reports": "Foutrapporten verzenden",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Als er een foutvenster verschijnt, worden de fout, de versies en het logboek van Kefir Hub naar de ontwikkelaar gestuurd. Wachtwoorden en adressen worden verwijderd.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Foutrapporten naar de ontwikkelaar verzenden? Een rapport bevat de fout, de versies en het logboek van Kefir Hub. Wachtwoorden en adressen worden verwijderd.",
+  "Always": "Altijd",
+  "Ask each time": "Elke keer vragen",
+  "Never": "Nooit",
+  "Not asked yet": "Nog niet gevraagd",
+  "Press X to send a report to the developer.": "Druk op X om een rapport naar de ontwikkelaar te sturen.",
+  "Sending the report...": "Rapport verzenden...",
+  "Report sent. Code: %s": "Rapport verzonden. Code: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Deze fout is opgelost in %s. Werk Kefir Hub bij.",
+  "The report was not sent.": "Het rapport is niet verzonden."
 }

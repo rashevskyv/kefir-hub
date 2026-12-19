@@ -34,6 +34,14 @@ void SetCommonCurlOptions(CURL* curl, const Api& e) {
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_BUFFERSIZE, 1024*512);
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_UPLOAD_BUFFERSIZE, 1024*512);
 
+    // only a request that asks for it (curl::Timeout) has a time limit.
+    if (e.GetTimeout().m_connect > 0) {
+        CURL_EASY_SETOPT_LOG(curl, CURLOPT_CONNECTTIMEOUT, e.GetTimeout().m_connect);
+    }
+    if (e.GetTimeout().m_total > 0) {
+        CURL_EASY_SETOPT_LOG(curl, CURLOPT_TIMEOUT, e.GetTimeout().m_total);
+    }
+
     // enable all forms of compression supported by libcurl.
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_ACCEPT_ENCODING, "");
 

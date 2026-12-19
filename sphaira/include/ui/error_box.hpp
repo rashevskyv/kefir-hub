@@ -1,7 +1,9 @@
 #pragma once
 
 #include "ui/widget.hpp"
+#include "report/report.hpp"
 #include <optional>
+#include <source_location>
 
 namespace sphaira::ui {
 
@@ -16,7 +18,8 @@ auto ErrorBoxShown() -> bool;
 
 class ErrorBox final : public Widget {
 public:
-    ErrorBox(Result code, const std::string& message);
+    // `loc`: the call site, sent with an error report. An empty location sends the report without `site`.
+    ErrorBox(Result code, const std::string& message, std::source_location loc = {});
     ErrorBox(const std::string& message);
     ~ErrorBox() override;
 
@@ -29,6 +32,8 @@ private:
     std::string m_message{};
     std::string m_code_message{};
     std::string m_code_module{};
+    report::JobPtr m_report{}; // only for errors that offer a report
+    bool m_shown{};
 };
 
 } // namespace sphaira::ui

@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Varning! Loggar är aktiverade, Sphaira kommer att köras långsamt!",
   "Are you sure you wish to cancel?": "Är du säker på att du vill avbryta?",
   "An error occurred": "Ett fel uppstod",
-  "If this message appears repeatedly, please open an issue.": "Om detta meddelande visas upprepade gånger, vänligen öppna en felanmälan.",
   "Menu Options": "Menyalternativ",
   "Menu": "Meny",
   "Theme": "Tema",
@@ -4909,5 +4908,17 @@
   "Sort by date added: oldest first": "Sortera efter tilläggsdatum: äldsta först",
   "Loading the list of languages...": "Laddar språklistan...",
   "No internet. The list of languages loads when the network is back.": "Inget internet. Språklistan laddas när nätverket är tillbaka.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsolen strömförsörjer en USB-enhet och enheten visar inga data. Om det är en telefon: försätt konsolen i viloläge och väck den, utan att dra ur kabeln."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsolen strömförsörjer en USB-enhet och enheten visar inga data. Om det är en telefon: försätt konsolen i viloläge och väck den, utan att dra ur kabeln.",
+  "Send error reports": "Skicka felrapporter",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "När en felruta visas skickas felet, versionerna och loggen från Kefir Hub till utvecklaren. Lösenord och adresser tas bort.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Skicka felrapporter till utvecklaren? En rapport innehåller felet, versionerna och loggen från Kefir Hub. Lösenord och adresser tas bort.",
+  "Always": "Alltid",
+  "Ask each time": "Fråga varje gång",
+  "Never": "Aldrig",
+  "Not asked yet": "Inte tillfrågad än",
+  "Press X to send a report to the developer.": "Tryck på X för att skicka en rapport till utvecklaren.",
+  "Sending the report...": "Skickar rapporten...",
+  "Report sent. Code: %s": "Rapport skickad. Kod: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Det här felet är åtgärdat i %s. Uppdatera Kefir Hub.",
+  "The report was not sent.": "Rapporten skickades inte."
 }

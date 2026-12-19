@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Cảnh báo! Nhật ký đang bật, Sphaira sẽ chạy chậm!",
   "Are you sure you wish to cancel?": "Bạn có chắn muốn huỷ không?",
   "An error occurred": "Đã xảy ra lỗi",
-  "If this message appears repeatedly, please open an issue.": "Nếu thấy tin nhắn này, hãy báo lỗi.",
   "Menu Options": "Menu tuỳ chọn",
   "Menu": "Menu",
   "Theme": "chủ đề",
@@ -4909,5 +4908,17 @@
   "Sort by date added: oldest first": "Sắp xếp theo ngày thêm: cũ nhất trước",
   "Loading the list of languages...": "Đang tải danh sách ngôn ngữ...",
   "No internet. The list of languages loads when the network is back.": "Không có internet. Danh sách ngôn ngữ sẽ tải khi có mạng lại.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Máy chơi game cấp điện cho thiết bị USB, và thiết bị không hiển thị dữ liệu. Nếu là điện thoại: hãy cho máy chơi game vào chế độ ngủ rồi đánh thức lại, không rút cáp."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Máy chơi game cấp điện cho thiết bị USB, và thiết bị không hiển thị dữ liệu. Nếu là điện thoại: hãy cho máy chơi game vào chế độ ngủ rồi đánh thức lại, không rút cáp.",
+  "Send error reports": "Gửi báo cáo lỗi",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Khi hộp lỗi xuất hiện, gửi lỗi, các phiên bản và nhật ký Kefir Hub cho nhà phát triển. Mật khẩu và địa chỉ sẽ bị xóa.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Gửi báo cáo lỗi cho nhà phát triển? Báo cáo gồm lỗi, các phiên bản và nhật ký Kefir Hub. Mật khẩu và địa chỉ sẽ bị xóa.",
+  "Always": "Luôn",
+  "Ask each time": "Hỏi mỗi lần",
+  "Never": "Không bao giờ",
+  "Not asked yet": "Chưa hỏi",
+  "Press X to send a report to the developer.": "Nhấn X để gửi báo cáo cho nhà phát triển.",
+  "Sending the report...": "Đang gửi báo cáo...",
+  "Report sent. Code: %s": "Đã gửi báo cáo. Mã: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Lỗi này đã được sửa trong phiên bản %s. Hãy cập nhật Kefir Hub.",
+  "The report was not sent.": "Không gửi được báo cáo."
 }

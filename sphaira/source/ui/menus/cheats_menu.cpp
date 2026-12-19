@@ -166,7 +166,7 @@ void CheatsMenu::OnSelect() {
                             if (R_SUCCEEDED(rc)) {
                                 App::Notify("Deleted all cheat codes"_i18n);
                             } else {
-                                App::Push<ErrorBox>(rc, "Failed to delete cheats"_i18n);
+                                App::PushErrorBox(rc, "Failed to delete cheats"_i18n);
                             }
                         }
                     );
@@ -186,7 +186,7 @@ void CheatsMenu::OnSelect() {
                         std::snprintf(buf, sizeof(buf), "Deleted %d orphaned cheats"_i18n.c_str(), (int)rc);
                         App::Notify(buf);
                     } else {
-                        App::Push<ErrorBox>(rc, "Failed to delete orphaned cheats"_i18n);
+                        App::PushErrorBox(rc, "Failed to delete orphaned cheats"_i18n);
                     }
                 }
             );
@@ -207,7 +207,7 @@ void CheatsMenu::OnSelect() {
                             if (R_SUCCEEDED(rc)) {
                                 App::Notify("Cheats cache cleared successfully"_i18n);
                             } else {
-                                App::Push<ErrorBox>(rc, "Failed to clear cheats cache"_i18n);
+                                App::PushErrorBox(rc, "Failed to clear cheats cache"_i18n);
                             }
                         }
                     );

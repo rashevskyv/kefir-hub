@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "警告！日誌已啟用，將導致Sphaira執行緩慢！",
   "Are you sure you wish to cancel?": "您確定要取消嗎？",
   "An error occurred": "發生錯誤",
-  "If this message appears repeatedly, please open an issue.": "若此訊息反覆出現，請提交問題報告。",
   "Menu Options": "選單選項",
   "Menu": "選單",
   "Theme": "主題",
@@ -4961,5 +4960,17 @@
   "Sort by date added: oldest first": "依新增日期排序：最早優先",
   "Loading the list of languages...": "正在載入語言列表...",
   "No internet. The list of languages loads when the network is back.": "沒有網路。網路恢復後將載入語言列表。",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "主機正在為USB裝置供電，但裝置沒有顯示資料。若是手機：請讓主機進入睡眠模式再喚醒，期間不要拔掉傳輸線。"
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "主機正在為USB裝置供電，但裝置沒有顯示資料。若是手機：請讓主機進入睡眠模式再喚醒，期間不要拔掉傳輸線。",
+  "Send error reports": "傳送錯誤報告",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "出現錯誤提示框時，將錯誤、版本和Kefir Hub日誌傳送給開發者。密碼和位址會被移除。",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "是否將錯誤報告傳送給開發者？報告包含錯誤、版本和Kefir Hub日誌。密碼和位址會被移除。",
+  "Always": "一律傳送",
+  "Ask each time": "每次詢問",
+  "Never": "永不",
+  "Not asked yet": "尚未詢問",
+  "Press X to send a report to the developer.": "按X鍵向開發者傳送報告。",
+  "Sending the report...": "正在傳送報告...",
+  "Report sent. Code: %s": "報告已傳送。代碼：%s",
+  "This error is fixed in %s. Update Kefir Hub.": "此錯誤已在%s中修正。請更新Kefir Hub。",
+  "The report was not sent.": "報告未傳送。"
 }

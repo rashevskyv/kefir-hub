@@ -108,6 +108,14 @@ struct PreemptiveAuth {
     bool m_enable{};
 };
 
+// seconds, 0 = none. `total` limits the whole transfer, `connect` only the connection set-up.
+struct Timeout {
+    Timeout() = default;
+    Timeout(long connect, long total) : m_connect{connect}, m_total{total} {}
+    long m_connect{};
+    long m_total{};
+};
+
 struct UploadInfo {
     UploadInfo() = default;
     UploadInfo(const std::string& name) : m_name{name} {}
@@ -281,6 +289,7 @@ struct Api {
     auto& GetOnProgress() const { return m_on_progress; }
     auto& GetOnUploadSeek() const { return m_on_upload_seek; }
     auto& GetPriority() const { return m_prio; }
+    auto& GetTimeout() const { return m_timeout; }
     auto& GetToken() const { return m_stoken; }
 
     void SetOption(Url&& v) { m_url = v; }
@@ -300,6 +309,7 @@ struct Api {
     void SetOption(OnProgress&& v) { m_on_progress = v; }
     void SetOption(OnUploadSeek&& v) { m_on_upload_seek = v; }
     void SetOption(Priority&& v) { m_prio = v; }
+    void SetOption(Timeout&& v) { m_timeout = v; }
     void SetOption(StopToken&& v) { m_stoken = v; }
 
     template <typename T>
@@ -331,6 +341,7 @@ private:
     OnProgress m_on_progress{};
     OnUploadSeek m_on_upload_seek{};
     Priority m_prio{Priority::High};
+    Timeout m_timeout{};
     std::stop_source m_stop_source{};
     StopToken m_stoken{m_stop_source.get_token()};
     bool m_is_upload{};

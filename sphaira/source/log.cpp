@@ -26,6 +26,10 @@ int nxlink_socket = -1;
 bool g_file_open{}; // guarded by mutex
 bool g_prev_unclean{}; // guarded by mutex; the log before this session never reached "closing log"
 std::mutex mutex{};
+// Held from "take the buffer" to "write done" by every flusher, so batches reach the file in order and a
+// log_flush() sees the lines a flush thread has taken but not written yet. Order: g_io, then mutex.
+// log_write only takes `mutex`, so it never waits for an SD write (see the try_lock in log_write_arg_internal).
+std::mutex g_io{};
 
 // true when the log at `path` is from a session that never ended: it has content,
 // and its last 256 bytes lack the "closing log" line the normal exit writes.
@@ -49,7 +53,7 @@ bool log_is_unclean(const char* path) {
 constexpr size_t STATIC_LOG_CAPACITY = 64u * 1024u;
 char g_buffer_data[STATIC_LOG_CAPACITY];
 size_t g_buffer_len{}; // guarded by mutex
-char g_flush_batch[STATIC_LOG_CAPACITY];
+char g_flush_batch[STATIC_LOG_CAPACITY]; // guarded by g_io
 
 Thread g_flush_thread{};
 bool g_thread_running{}; // guarded by mutex
@@ -78,29 +82,37 @@ void do_flush(const char* data, size_t size, bool file_open, int sock) {
     }
 }
 
+// writes everything buffered now. Safe from any thread; waits for a write that is already running.
+void flush_pending() {
+    std::scoped_lock io{g_io};
+    size_t batch_len = 0;
+    bool file_open;
+    int sock;
+    {
+        std::scoped_lock lock{mutex};
+        if (g_buffer_len > 0) {
+            std::memcpy(g_flush_batch, g_buffer_data, g_buffer_len);
+            batch_len = g_buffer_len;
+            g_buffer_len = 0;
+        }
+        file_open = g_file_open;
+        sock = nxlink_socket;
+    }
+    do_flush(g_flush_batch, batch_len, file_open, sock);
+}
+
 void flush_thread_func(void*) {
     for (;;) {
         svcSleepThread(FLUSH_INTERVAL_NS);
 
-        size_t batch_len = 0;
+        // read before the flush: a stop requested now still gets one flush of everything written before it
         bool stop;
-        bool file_open;
-        int sock;
         {
             std::scoped_lock lock{mutex};
-            if (g_buffer_len > 0) {
-                std::memcpy(g_flush_batch, g_buffer_data, g_buffer_len);
-                batch_len = g_buffer_len;
-                g_buffer_len = 0;
-            }
             stop = g_thread_stop;
-            file_open = g_file_open;
-            sock = nxlink_socket;
         }
 
-        if (batch_len > 0) {
-            do_flush(g_flush_batch, batch_len, file_open, sock);
-        }
+        flush_pending();
 
         if (stop) {
             break;
@@ -164,11 +176,14 @@ void log_write_arg_internal(const char* s, std::va_list* v) {
         g_buffer_len += total_len;
     }
 
-    if (!g_thread_running && g_buffer_len > 0) {
+    // no flush thread: write here. try_lock, never lock: a flusher holds g_io and then waits for `mutex`,
+    // which this caller holds. If it is busy, the lines stay buffered for the next write or log_flush.
+    if (!g_thread_running && g_buffer_len > 0 && g_io.try_lock()) {
         std::memcpy(g_flush_batch, g_buffer_data, g_buffer_len);
         const size_t batch_len = g_buffer_len;
         g_buffer_len = 0;
         do_flush(g_flush_batch, batch_len, g_file_open, nxlink_socket);
+        g_io.unlock();
     }
 }
 
@@ -246,23 +261,13 @@ void log_file_exit() {
         // stop the thread first; its last iteration flushes the tail to the
         // file (still marked open), then we mark it closed.
         stop_thread();
+        flush_pending(); // a line that stayed buffered when no thread was running
         std::scoped_lock lock{mutex};
         g_file_open = false;
         return;
     }
 
-    size_t batch_len = 0;
-    {
-        std::scoped_lock lock{mutex};
-        if (g_buffer_len > 0) {
-            std::memcpy(g_flush_batch, g_buffer_data, g_buffer_len);
-            batch_len = g_buffer_len;
-            g_buffer_len = 0;
-        }
-    }
-    if (batch_len > 0) {
-        do_flush(g_flush_batch, batch_len, true, -1);
-    }
+    flush_pending();
     std::scoped_lock lock{mutex};
     g_file_open = false;
 }
@@ -296,6 +301,10 @@ bool log_is_init() {
 bool log_prev_unclean() {
     std::scoped_lock lock{mutex};
     return g_prev_unclean;
+}
+
+void log_flush() {
+    flush_pending();
 }
 
 void log_write(const char* s, ...) {

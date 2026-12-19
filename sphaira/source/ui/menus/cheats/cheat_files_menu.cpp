@@ -393,7 +393,7 @@ void CheatFilesMenu::OnFixBuildId() {
                 App::Notify("Cheat Build ID updated");
                 LoadCheatFiles();
             } else {
-                App::Push<ErrorBox>(rc, "Failed to update cheat Build ID");
+                App::PushErrorBox(rc, "Failed to update cheat Build ID");
             }
         }
     );

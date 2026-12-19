@@ -120,7 +120,7 @@ void ShowProdKeysMissingDialog() {
 
             const Result rc = utils::requestForcedReboot();
             if (R_FAILED(rc)) {
-                App::Push<ErrorBox>(rc, "Failed to reboot");
+                App::PushErrorBox(rc, "Failed to reboot");
             }
         }
     );

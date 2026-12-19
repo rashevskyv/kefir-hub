@@ -86,7 +86,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Nazar audaryñyz! Jurnalğa jazu qosylğan, Sphaira baiau jūmys isteidi!",
   "Are you sure you wish to cancel?": "Boldyrmauğa senimdisiz be?",
   "An error occurred": "Qate oryn aldy",
-  "If this message appears repeatedly, please open an issue.": "Eger būl habarlama qaitalana berse, mäsele (issue) aşyñyz.",
   "Menu Options": "Mäzir parametrleri",
   "Menu": "Mäzir",
   "Theme": "Taqyryp",
@@ -4923,5 +4922,17 @@
   "Sort by date added: oldest first": "Qosylğan kün boiynşa sūryptau: eskileri aldymen",
   "Loading the list of languages...": "Til tizimi jüktelude...",
   "No internet. The list of languages loads when the network is back.": "İnternet joq. Jeli qaita paida bolğanda til tizimi jükteledi.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol USB qūrylğysyna quat beredi, biraq qūrylğy derekter körsetpeidi. Eger ol telefon bolsa: kabeldi suyrmai, konsoldy ūiqy rejimine qoiyp, qaita oyatyñyz."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol USB qūrylğysyna quat beredi, biraq qūrylğy derekter körsetpeidi. Eger ol telefon bolsa: kabeldi suyrmai, konsoldy ūiqy rejimine qoiyp, qaita oyatyñyz.",
+  "Send error reports": "Qate esepterin jiberu",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Qate terezesi şyqqanda, qateni, nūsqalardy jäne Kefir Hub logyn äzirleuşige jiberedi. Paroldar men mekenjailar alynyp tastalady.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Qate esepterin äzirleuşige jiberesiz be? Esepte qate, nūsqalar jäne Kefir Hub logy bar. Paroldar men mekenjailar alynyp tastalady.",
+  "Always": "Ärdaiym",
+  "Ask each time": "Är joly sūrau",
+  "Never": "Eşqaşan",
+  "Not asked yet": "Äli sūralmady",
+  "Press X to send a report to the developer.": "Äzirleuşige esep jiberu üşin X basyñyz.",
+  "Sending the report...": "Esep jiberilude...",
+  "Report sent. Code: %s": "Esep jiberildi. Kod: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Bul qate %s nūsqasynda tüzetildi. Kefir Hub-ty jañartyñyz.",
+  "The report was not sent.": "Esep jiberilmedi."
 }

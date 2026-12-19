@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "ADVERTENCIA: ¡el registro de eventos está activado, Sphaira correrá más lento!",
   "Are you sure you wish to cancel?": "¿Realmente deseas cancelar?",
   "An error occurred": "Ha ocurrido un error",
-  "If this message appears repeatedly, please open an issue.": "Si este mensaje aparece repetidamente, por favor abra un 'issue'.",
   "Menu Options": "Opciones de menú",
   "Menu": "Menú",
   "Theme": "Tema",
@@ -4910,5 +4909,17 @@
   "Sort by date added: oldest first": "Ordenar por fecha de adición: más antiguos primero",
   "Loading the list of languages...": "Cargando la lista de idiomas...",
   "No internet. The list of languages loads when the network is back.": "Sin internet. La lista de idiomas se carga cuando vuelva la red.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "La consola da corriente a un dispositivo USB y el dispositivo no muestra datos. Si es un teléfono: pon la consola en suspensión y despiértala, sin quitar el cable."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "La consola da corriente a un dispositivo USB y el dispositivo no muestra datos. Si es un teléfono: pon la consola en suspensión y despiértala, sin quitar el cable.",
+  "Send error reports": "Enviar informes de errores",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Cuando aparece un cuadro de error, se envían el error, las versiones y el registro de Kefir Hub al desarrollador. Se eliminan contraseñas y direcciones.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "¿Enviar informes de errores al desarrollador? Un informe incluye el error, las versiones y el registro de Kefir Hub. Se eliminan contraseñas y direcciones.",
+  "Always": "Siempre",
+  "Ask each time": "Preguntar cada vez",
+  "Never": "Nunca",
+  "Not asked yet": "Aún sin preguntar",
+  "Press X to send a report to the developer.": "Presiona X para enviar un informe al desarrollador.",
+  "Sending the report...": "Enviando el informe...",
+  "Report sent. Code: %s": "Informe enviado. Código: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Este error está corregido en %s. Actualiza Kefir Hub.",
+  "The report was not sent.": "No se envió el informe."
 }

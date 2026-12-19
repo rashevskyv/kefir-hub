@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "AVISO: O registro de depuração está habilitado, o sphaira ficará lento!",
   "Are you sure you wish to cancel?": "Tem certeza de que quer cancelar?",
   "An error occurred": "Ocorreu um erro.",
-  "If this message appears repeatedly, please open an issue.": "Se esta mensagem aparecer repetidamente, abra um issue.",
   "Menu Options": "Menu",
   "Menu": "Menu",
   "Theme": "Tema",
@@ -4935,5 +4934,17 @@
   "Sort by date added: oldest first": "Ordenar por data de adição: mais antigos primeiro",
   "Loading the list of languages...": "Carregando a lista de idiomas...",
   "No internet. The list of languages loads when the network is back.": "Sem internet. A lista de idiomas carrega quando a rede voltar.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "O console alimenta um dispositivo USB e o dispositivo não mostra dados. Se for um celular: coloque o console em modo de repouso e reative-o, sem tirar o cabo."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "O console alimenta um dispositivo USB e o dispositivo não mostra dados. Se for um celular: coloque o console em modo de repouso e reative-o, sem tirar o cabo.",
+  "Send error reports": "Enviar relatórios de erros",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Quando uma caixa de erro aparece, envia o erro, as versões e o log do Kefir Hub ao desenvolvedor. Senhas e endereços são removidos.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Enviar relatórios de erros ao desenvolvedor? Um relatório contém o erro, as versões e o log do Kefir Hub. Senhas e endereços são removidos.",
+  "Always": "Sempre",
+  "Ask each time": "Perguntar a cada vez",
+  "Never": "Nunca",
+  "Not asked yet": "Ainda não perguntado",
+  "Press X to send a report to the developer.": "Pressione X para enviar um relatório ao desenvolvedor.",
+  "Sending the report...": "Enviando o relatório...",
+  "Report sent. Code: %s": "Relatório enviado. Código: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Este erro foi corrigido na versão %s. Atualize o Kefir Hub.",
+  "The report was not sent.": "O relatório não foi enviado."
 }

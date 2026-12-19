@@ -310,7 +310,7 @@ void TickFileActivityAwake() {
     }
 }
 
-Result App::PushErrorBox(Result rc, const std::string& message) {
+Result App::PushErrorBox(Result rc, const std::string& message, std::source_location loc) {
     if (R_FAILED(rc)) {
         // a result code tells the user nothing about a console with wi-fi
         // turned off. say what actually happened instead.
@@ -320,7 +320,7 @@ Result App::PushErrorBox(Result rc, const std::string& message) {
             return rc;
         }
 
-        App::Push<ui::ErrorBox>(rc, message);
+        App::Push<ui::ErrorBox>(rc, message, loc);
     }
     return rc;
 }

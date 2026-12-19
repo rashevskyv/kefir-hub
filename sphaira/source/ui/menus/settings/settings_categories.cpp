@@ -21,6 +21,7 @@
 #include "ui/screensaver.hpp"
 #include "ui/steamgriddb_icon.hpp"
 #include "app.hpp"
+#include "report/report.hpp"
 #include "web.hpp"
 #include "haze_helper.hpp"
 #include "auto_update.hpp"
@@ -377,6 +378,7 @@ void Menu::BuildCategories() {
                 MakeBoolItem("12 Hour Time"_i18n, "Use 12 hour clock format."_i18n, App::Get12HourTimeEnable, App::Set12HourTimeEnable),
                 MakeBoolItem("Clock sync"_i18n, "Correct the console clock from an internet time server in the background."_i18n, App::GetNtpEnable, App::SetNtpEnable),
                 MakeBoolItem("Logging"_i18n, "Write logs to /config/kefir/log.txt."_i18n, App::GetLogEnable, App::SetLogEnable),
+                { "Send error reports"_i18n, "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed."_i18n, report::ConsentLabel, report::OpenConsentPicker },
                 MakeBoolItem("Scripted input"_i18n, "Debug: press buttons from /config/kefir/demo/input.txt (one name per line: A, B, Up...; wait N; dump writes the open screens to state.txt)."_i18n, App::GetScriptInput, App::SetScriptInput),
                 { "Show first-run hints again"_i18n, "Show the one-time hints for the main screen, Tools and Kefir Settings again."_i18n, [](){ return std::string{}; }, [](){
                     hint::ResetAll();

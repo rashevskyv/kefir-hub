@@ -61,7 +61,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Hoiatus! Logid on lubatud, Sphaira töötab aeglaselt!",
   "Are you sure you wish to cancel?": "Kas olete kindel, et soovite tühistada?",
   "An error occurred": "Ilmnes viga",
-  "If this message appears repeatedly, please open an issue.": "Kui see teade ilmub korduvalt, palun looge teema (issue).",
   "Menu Options": "Menüüvalikud",
   "Menu": "Menüü",
   "Theme": "Teema",
@@ -4904,5 +4903,17 @@
   "Sort by date added: oldest first": "Sordi lisamiskuupäeva järgi: vanimad eespool",
   "Loading the list of languages...": "Keelte loendi laadimine...",
   "No internet. The list of languages loads when the network is back.": "Internetti pole. Keelte loend laaditakse, kui võrk on tagasi.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsool toidab USB-seadet ja seade ei näita andmeid. Kui see on telefon: pane konsool unerežiimi ja ärata see üles, jättes kaabli sisse."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsool toidab USB-seadet ja seade ei näita andmeid. Kui see on telefon: pane konsool unerežiimi ja ärata see üles, jättes kaabli sisse.",
+  "Send error reports": "Saada veaaruanded",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Kui ilmub veaaken, saadetakse viga, versioonid ja Kefir Hubi logi arendajale. Paroolid ja aadressid eemaldatakse.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Kas saata veaaruanded arendajale? Aruanne sisaldab viga, versioone ja Kefir Hubi logi. Paroolid ja aadressid eemaldatakse.",
+  "Always": "Alati",
+  "Ask each time": "Küsi iga kord",
+  "Never": "Mitte kunagi",
+  "Not asked yet": "Pole veel küsitud",
+  "Press X to send a report to the developer.": "Aruande arendajale saatmiseks vajuta X.",
+  "Sending the report...": "Aruannet saadetakse...",
+  "Report sent. Code: %s": "Aruanne saadetud. Kood: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "See viga on parandatud versioonis %s. Uuenda Kefir Hubi.",
+  "The report was not sent.": "Aruannet ei saadetud."
 }

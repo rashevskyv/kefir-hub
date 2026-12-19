@@ -18,6 +18,8 @@ bool log_is_init();
 bool log_prev_unclean();
 
 void log_nxlink_exit();
+// writes the buffered lines now (the flush thread does it every 100 ms). Not for hot paths.
+void log_flush();
 void log_write(const char* s, ...) __attribute__ ((format (printf, 1, 2)));
 void log_write_arg(const char* s, va_list* v);
 
@@ -38,6 +40,7 @@ inline bool log_prev_unclean() {
 }
 #define log_file_exit()
 #define log_nxlink_exit()
+#define log_flush()
 #define log_write(...)
 #define log_write_arg(...)
 #define log_write_error(...)

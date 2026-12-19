@@ -364,7 +364,7 @@ void CheatGameSelectMenu::OnSelect() {
             if (R_SUCCEEDED(rc)) {
                 App::Notify("Cheat file imported");
             } else {
-                App::Push<ErrorBox>(rc, "Failed to import cheat file");
+                App::PushErrorBox(rc, "Failed to import cheat file");
             }
         };
 

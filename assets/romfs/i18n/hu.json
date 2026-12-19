@@ -7,7 +7,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Figyelem! A naplózás be van kapcsolva, ezért a Sphaira lassan fog futni!",
   "Are you sure you wish to cancel?": "Biztosan meg szeretnéd szakítani?",
   "An error occurred": "Hiba történt",
-  "If this message appears repeatedly, please open an issue.": "Ha ez az üzenet ismételten megjelenik, jelentsd hibaként a projekt oldalán.",
   "Menu Options": "Menübeállítások",
   "Menu": "Menü",
   "Theme": "Téma",
@@ -613,5 +612,17 @@
   "Audio delay": "Hang késleltetése",
   "Subtitle delay": "Felirat késleltetése",
   "Buffering...": "Pufferelés...",
-  "5 s": "5 mp"
+  "5 s": "5 mp",
+  "Send error reports": "Hibajelentések küldése",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Hibaablak megjelenésekor elküldi a fejlesztőnek a hibát, a verziókat és a Kefir Hub naplóját. A jelszavak és a címek törlődnek.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Elküldöd a hibajelentéseket a fejlesztőnek? A jelentés tartalmazza a hibát, a verziókat és a Kefir Hub naplóját. A jelszavak és a címek törlődnek.",
+  "Always": "Mindig",
+  "Ask each time": "Rákérdezés minden alkalommal",
+  "Never": "Soha",
+  "Not asked yet": "Még nincs beállítva",
+  "Press X to send a report to the developer.": "Nyomd meg az X gombot, hogy elküldd a jelentést a fejlesztőnek.",
+  "Sending the report...": "Jelentés küldése...",
+  "Report sent. Code: %s": "Jelentés elküldve. Kód: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Ezt a hibát a(z) %s verzió javította. Frissítsd a Kefir Hubot.",
+  "The report was not sent.": "A jelentést nem sikerült elküldeni."
 }

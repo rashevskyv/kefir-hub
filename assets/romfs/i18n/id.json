@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Peringatan! Log diaktifkan, Sphaira akan berjalan lambat!",
   "Are you sure you wish to cancel?": "Apakah Anda yakin ingin membatalkan?",
   "An error occurred": "Terjadi kesalahan",
-  "If this message appears repeatedly, please open an issue.": "Jika pesan ini muncul terus-menerus, harap buka sebuah isu.",
   "Menu Options": "Opsi Menu",
   "Menu": "Menu",
   "Theme": "Tema",
@@ -4904,5 +4903,17 @@
   "Sort by date added: oldest first": "Urutkan menurut tanggal ditambahkan: terlama dulu",
   "Loading the list of languages...": "Memuat daftar bahasa...",
   "No internet. The list of languages loads when the network is back.": "Tidak ada internet. Daftar bahasa dimuat saat jaringan kembali.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol memberi daya ke perangkat USB, dan perangkat itu tidak menampilkan data. Jika itu ponsel: masukkan konsol ke mode tidur lalu bangunkan lagi, tanpa mencabut kabel."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol memberi daya ke perangkat USB, dan perangkat itu tidak menampilkan data. Jika itu ponsel: masukkan konsol ke mode tidur lalu bangunkan lagi, tanpa mencabut kabel.",
+  "Send error reports": "Kirim laporan kesalahan",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Saat kotak kesalahan muncul, kirim kesalahan, versi, dan log Kefir Hub ke pengembang. Kata sandi dan alamat dihapus.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Kirim laporan kesalahan ke pengembang? Laporan berisi kesalahan, versi, dan log Kefir Hub. Kata sandi dan alamat dihapus.",
+  "Always": "Selalu",
+  "Ask each time": "Tanya setiap kali",
+  "Never": "Tidak pernah",
+  "Not asked yet": "Belum ditanya",
+  "Press X to send a report to the developer.": "Tekan X untuk mengirim laporan ke pengembang.",
+  "Sending the report...": "Mengirim laporan...",
+  "Report sent. Code: %s": "Laporan terkirim. Kode: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Kesalahan ini sudah diperbaiki di versi %s. Perbarui Kefir Hub.",
+  "The report was not sent.": "Laporan tidak terkirim."
 }

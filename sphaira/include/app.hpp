@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nanovg.h"
+#include <source_location>
 #ifdef __SWITCH2__
 #include <EGL/egl.h>
 #else
@@ -134,7 +135,8 @@ public:
     static void NotifyFlashLed();
 
     // if R_FAILED(rc), pushes error box. returns rc passed in.
-    static Result PushErrorBox(Result rc, const std::string& message);
+    // `loc` is the call site: the box sends it with an error report.
+    static Result PushErrorBox(Result rc, const std::string& message, std::source_location loc = std::source_location::current());
 
     static auto GetThemeMetaList() -> std::span<ThemeMeta>;
     static void SetTheme(s64 theme_index);

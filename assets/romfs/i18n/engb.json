@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Warning! Logs are enabled, Sphaira will run slowly!",
   "Are you sure you wish to cancel?": "Are you sure you wish to cancel?",
   "An error occurred": "An error occurred",
-  "If this message appears repeatedly, please open an issue.": "If this message appears repeatedly, please open an issue.",
   "Menu Options": "Menu Options",
   "Menu": "Menu",
   "Theme": "Theme",
@@ -4904,5 +4903,17 @@
   "Sort by date added: oldest first": "Sort by date added: oldest first",
   "Loading the list of languages...": "Loading the list of languages...",
   "No internet. The list of languages loads when the network is back.": "No internet. The list of languages loads when the network is back.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.",
+  "Send error reports": "Send error reports",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.",
+  "Always": "Always",
+  "Ask each time": "Ask each time",
+  "Never": "Never",
+  "Not asked yet": "Not asked yet",
+  "Press X to send a report to the developer.": "Press X to send a report to the developer.",
+  "Sending the report...": "Sending the report...",
+  "Report sent. Code: %s": "Report sent. Code: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "This error is fixed in %s. Update Kefir Hub.",
+  "The report was not sent.": "The report was not sent."
 }

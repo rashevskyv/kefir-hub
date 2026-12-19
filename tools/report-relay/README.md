@@ -99,14 +99,16 @@ it shows a short line, never an error box.
 
 ### Redaction (Hub, before sending)
 
-Applied to the log part and to `message`/`note`:
-- URL user info: `scheme://user:pass@host` -> `scheme://***@host`
-- URL query string: `?...` -> `?***`
-- URL host that is not on the Hub's list of public hosts -> `***`
-- IPv4 address -> `***`
-- e-mail address -> `***`
+Applied to the log part and to `message`/`note`. The rules, as the Hub code applies them:
+- URL with a host that is not on the Hub's list of public hosts -> `scheme://***` (user info, host, port, path, query and fragment all go). The user info ends at the last `@` of the URL, so a password may contain `/`, `?` or `#`.
+- URL with a public host: user info -> `***@`, query -> `?***`, fragment -> `#***`. Host, port and path stay.
+- IPv4 address -> `***`. FTP passive address `(a,b,c,d,e,f)` -> `***`.
+- e-mail address, and `user@<IPv4>` -> `***`
 - console serial number -> `***`
-- the value after `password`, `pass`, `token`, `secret`, `key`, `authorization` (followed by `=` or `:`) -> `***`
+- the value after `password`, `passwd`, `pass`, `secret`, `authorization` (followed by `=` or `:`) -> `***` to the end of the line; after `token`, `apikey`, `key`, `serial` -> `***` to the next white space. A quoted value ends at its closing quote (`\"` stays inside) or at the end of the line. The word starts at a word boundary or after `_` or `-` (`master_key` is masked, `hotkey` is not).
+- everything after `device_id` on the same line, and after `[USER] created `, `[USER] deleted `, `last remaining profile ` -> `***`
+- account IDs: `0x` + 32 hex digits, the dashed form `8-4-4-4-12`, the token after `uid`, the hex number after `nas` -> `***`. A bare 32-hex value (rights ID, NCA ID, md5) stays.
+- in a file name that contains `.kefir-user` (a profile backup), the name before it -> `***`; folder and extension stay
 
 ## Deploy
 

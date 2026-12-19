@@ -10,7 +10,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Attention ! Les journaux sont activés, Sphaira fonctionnera lentement !",
   "Are you sure you wish to cancel?": "Souhaitez-vous vraiment annuler ?",
   "An error occurred": "Une erreur s'est produite",
-  "If this message appears repeatedly, please open an issue.": "Si ce message apparaît en boucle, veuillez ouvrir une issue sur :",
   "Menu Options": "Paramètres du menu",
   "Menu": "Paramètres",
   "Theme": "Thèmes",
@@ -4910,5 +4909,17 @@
   "Sort by date added: oldest first": "Trier par date d'ajout : les plus anciens d'abord",
   "Loading the list of languages...": "Chargement de la liste des langues...",
   "No internet. The list of languages loads when the network is back.": "Pas d'internet. La liste des langues se charge au retour du réseau.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "La console alimente un appareil USB, et l'appareil n'affiche aucune donnée. S'il s'agit d'un téléphone : mettez la console en veille et réveillez-la, sans débrancher le câble."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "La console alimente un appareil USB, et l'appareil n'affiche aucune donnée. S'il s'agit d'un téléphone : mettez la console en veille et réveillez-la, sans débrancher le câble.",
+  "Send error reports": "Envoyer les rapports d'erreur",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Quand une boîte d'erreur apparaît, envoyer l'erreur, les versions et le log de Kefir Hub au développeur. Les mots de passe et les adresses sont supprimés.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Envoyer les rapports d'erreur au développeur ? Un rapport contient l'erreur, les versions et le log de Kefir Hub. Les mots de passe et les adresses sont supprimés.",
+  "Always": "Toujours",
+  "Ask each time": "Demander à chaque fois",
+  "Never": "Jamais",
+  "Not asked yet": "Pas encore demandé",
+  "Press X to send a report to the developer.": "Appuyez sur X pour envoyer un rapport au développeur.",
+  "Sending the report...": "Envoi du rapport...",
+  "Report sent. Code: %s": "Rapport envoyé. Code : %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Cette erreur est corrigée dans la version %s. Mettez à jour Kefir Hub.",
+  "The report was not sent.": "Le rapport n'a pas été envoyé."
 }

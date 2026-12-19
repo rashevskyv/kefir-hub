@@ -35,7 +35,6 @@
   "Warning! Logs are enabled, Sphaira will run slowly!": "Увага! Лагі ўключаны, Sphaira будзе працаваць павольна!",
   "Are you sure you wish to cancel?": "Вы ўпэўненыя, што хочаце адмяніць?",
   "An error occurred": "Адбылася памылка",
-  "If this message appears repeatedly, please open an issue.": "Калі гэта паведамленне з'яўляецца зноў і зноў, калі ласка, стварыце issue.",
   "Menu Options": "Параметры меню",
   "Menu": "Меню",
   "Theme": "Тэма",
@@ -4904,5 +4903,17 @@
   "Sort by date added: oldest first": "Сартаваць па даце дадання: спачатку найстарэйшыя",
   "Loading the list of languages...": "Загрузка спісу моў...",
   "No internet. The list of languages loads when the network is back.": "Няма інтэрнэту. Спіс моў загрузіцца, калі вернецца сетка.",
-  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Кансоль сілкуе USB-прыладу, а яна не паказвае даных. Калі гэта тэлефон: пераключыце кансоль у рэжым сну і абудзіце яе, не выцягваючы кабель."
+  "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Кансоль сілкуе USB-прыладу, а яна не паказвае даных. Калі гэта тэлефон: пераключыце кансоль у рэжым сну і абудзіце яе, не выцягваючы кабель.",
+  "Send error reports": "Адпраўляць справаздачы пра памылкі",
+  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Калі ўзнікае акно памылкі, адпраўляць распрацоўшчыку памылку, версіі і лог Kefir Hub. Паролі і адрасы выдаляюцца.",
+  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Адпраўляць справаздачы пра памылкі распрацоўшчыку? Справаздача змяшчае памылку, версіі і лог Kefir Hub. Паролі і адрасы выдаляюцца.",
+  "Always": "Заўсёды",
+  "Ask each time": "Пытацца кожны раз",
+  "Never": "Ніколі",
+  "Not asked yet": "Яшчэ не пыталіся",
+  "Press X to send a report to the developer.": "Націсніце X, каб адправіць справаздачу распрацоўшчыку.",
+  "Sending the report...": "Адпраўка справаздачы...",
+  "Report sent. Code: %s": "Справаздача адпраўлена. Код: %s",
+  "This error is fixed in %s. Update Kefir Hub.": "Гэта памылка выпраўлена ў версіі %s. Абнавіце Kefir Hub.",
+  "The report was not sent.": "Справаздача не адпраўлена."
 }

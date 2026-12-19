@@ -3,6 +3,7 @@
 #include "app.hpp"
 #include "i18n.hpp"
 #include "hats_version.hpp"
+#include "report/report.hpp"
 #include "version_compare.hpp"
 #include <atomic>
 #include <cstdio>
@@ -409,7 +410,7 @@ ErrorBox::ErrorBox(const std::string& message) : m_message{message} {
     App::PlaySoundEffect(SoundEffect::SoundEffect_Error);
 }
 
-ErrorBox::ErrorBox(Result code, const std::string& message) : ErrorBox{message} {
+ErrorBox::ErrorBox(Result code, const std::string& message, std::source_location loc) : ErrorBox{message} {
     m_code = code;
     m_code_message = GetCodeMessage(code);
     m_code_module = std::to_string(R_MODULE(code));
@@ -424,10 +425,25 @@ ErrorBox::ErrorBox(Result code, const std::string& message) : ErrorBox{message} 
 
     // errors.txt survives restarts, so a user can send the error box text and code later
     log_write_error("%s | Code: 0x%X Module: %s Description: %u", m_message.c_str(), R_VALUE(code), m_code_module.c_str(), R_DESCRIPTION(code));
+
+    if (ShouldShowIssue(m_code)) {
+        m_report = report::MakeJob(code, m_code_message, m_code_module, m_message, loc);
+        SetAction(Button::X, Action{[this](){
+            report::OnPress(m_report);
+        }});
+    }
 }
 
 auto ErrorBox::Update(Controller* controller, TouchInfo* touch) -> void {
     Widget::Update(controller, touch);
+
+    // the box is on the stack now: the question about reports goes on top of it
+    if (!m_shown) {
+        m_shown = true;
+        if (m_report) {
+            report::OnShown(m_report);
+        }
+    }
 }
 
 auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
@@ -470,10 +486,11 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     }
 
     // Measure the help text height dynamically
-    const std::string help_text = "If this message appears repeatedly, please open an issue."_i18n;
+    // the state of the error report (offer, sending, sent, fixed, failed); empty when there is nothing to say
+    const std::string help_text = show_issue ? report::StatusLine(m_report) : std::string{};
     float help_bounds[4]{};
     float help_h = 0.f;
-    if (show_issue) {
+    if (!help_text.empty()) {
         nvgFontSize(vg, 18.f);
         nvgTextLineHeight(vg, 1.25f);
         nvgTextBoxBounds(vg, 0, 0, text_w, help_text.c_str(), nullptr, help_bounds);
@@ -488,7 +505,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         content_h += 20.f + code_h;
     }
     if (show_issue) {
-        content_h += 20.f + help_h + 15.f + 18.f;
+        content_h += 20.f + (help_text.empty() ? 0.f : help_h + 15.f) + 18.f;
     }
     content_h += 30.f + 65.f + 35.f;
     m_pos.h = std::max(400.f, content_h);
@@ -521,8 +538,10 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     // Draw Help/Issue details (wrapped to prevent overflow)
     if (show_issue) {
         next_y += 20.f;
-        gfx::drawTextBox(vg, text_x, next_y, 18.f, text_w, theme->GetColour(ThemeEntryID_TEXT_INFO), help_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP, nullptr, 1.25f);
-        next_y += help_h + 15.f;
+        if (!help_text.empty()) {
+            gfx::drawTextBox(vg, text_x, next_y, 18.f, text_w, theme->GetColour(ThemeEntryID_TEXT_INFO), help_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP, nullptr, 1.25f);
+            next_y += help_h + 15.f;
+        }
         gfx::drawText(vg, center_x, next_y, 18.f, theme->GetColour(ThemeEntryID_TEXT_INFO), "t.me/xhrxhrxhr", NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
     }
 

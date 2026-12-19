@@ -480,7 +480,7 @@ void Menu::InstallFirmware(const std::string& display_name, const fs::FsPath& pa
 void Menu::PromptKefirThenFirmware(const UpdaterEntry& firmware_entry) {
     UpdaterEntry kefir_entry;
     if (!FindKefirUpdate(kefir_entry)) {
-        App::Push<ErrorBox>(0x1, "Firmware"_i18n + " " + firmware_entry.name + ": " + "the current Kefir does not support it, and no Kefir update was found."_i18n);
+        App::Push<ErrorBox>("Firmware"_i18n + " " + firmware_entry.name + ": " + "the current Kefir does not support it, and no Kefir update was found."_i18n);
         return;
     }
 

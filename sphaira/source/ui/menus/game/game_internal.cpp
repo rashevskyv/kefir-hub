@@ -83,11 +83,9 @@ auto NspSource::GetIcon(const std::string& path) const -> int {
     return App::GetDefaultImage();
 }
 
-Result Notify(Result rc, const std::string& error_message) {
+Result Notify(Result rc, const std::string& error_message, std::source_location loc) {
     if (R_FAILED(rc)) {
-        App::Push<ui::ErrorBox>(rc,
-            i18n::get(error_message)
-        );
+        App::PushErrorBox(rc, i18n::get(error_message), loc);
     } else {
         App::Notify("Success"_i18n);
     }
