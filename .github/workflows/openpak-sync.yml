@@ -64,7 +64,11 @@ jobs:
 
       - name: Sync OpenPak
         id: sync
-        run: python3 tools/openpak/sync.py --bump ${{ inputs.force && '--force' || '' }} | tee -a "$GITHUB_OUTPUT"
+        run: |
+          # no pipe: with plain sh a crash of sync.py behind "| tee" would not fail the step
+          python3 tools/openpak/sync.py --bump ${{ inputs.force && '--force' || '' }} > sync.out
+          cat sync.out >> "$GITHUB_OUTPUT"
+          cat sync.out
 
       - name: Host tests
         if: steps.sync.outputs.changed == '1'
