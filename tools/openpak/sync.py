@@ -221,7 +221,13 @@ def main():
     ap.add_argument("--tag")
     ap.add_argument("--bump", action="store_true")
     ap.add_argument("--force", action="store_true", help="sync and release even when this tag is already in the Hub")
+    ap.add_argument("--check", action="store_true", help="only compare the pinned tag with the latest OpenPak; exit 3 when the Hub is behind")
     a = ap.parse_args()
+    if a.check:
+        tag = a.tag or json.loads(fetch("https://api.github.com/repos/%s/releases/latest" % REPO))["tag_name"]
+        have = read_header()["tag"]
+        print("OpenPak latest=%s hub=%s" % (tag, have))
+        sys.exit(0 if tag == have else 3)
     try:
         if a.src:
             result = sync(a.src, a.tag or "", a.bump)

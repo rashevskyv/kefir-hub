@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — deploy checks the OpenPak version
+`tools/openpak/sync.py --check` exits 3 when the Hub holds an older OpenPak than the latest; the deploy skill (step 1c) runs it so no release ships an old OpenPak. The openpak-sync robot installs `switch-libzstd` (the old package name `switch-zstd` stopped its build). Host tests: not run. Nro: not built. Switch: not needed.
+
 ## v0.14.737 â€” the 8 new strings of 0.14.735-736 are translated in all 24 other languages (the i18n parity check passes)
 host tests: parity pass | nro: built at release | switch: pending
 

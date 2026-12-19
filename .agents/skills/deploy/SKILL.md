@@ -24,6 +24,8 @@ Tag and title: `0.14.X` and `Kefir Hub 0.14.X`. Never `v0.14.X` — old 563–56
 1. Confirm `git rev-parse --show-toplevel` is `D:\git\dev\kefir-hub` and the branch is `dev`.
 1b. `python tools/dev/merge_master.py`: takes the robot's Prelude releases from `origin/master` (version line and
     CHANGELOG top are resolved by the script; any other conflict stops it, merge by hand).
+1c. `python tools/openpak/sync.py --check` must exit 0 (the Hub holds the newest OpenPak). Exit 3 = behind: run `python tools/openpak/sync.py`
+    (no `--bump`), then commit it with the version bump and CHANGELOG line per `AGENTS.md`, so every release carries the newest OpenPak.
 2. Working tree clean. If product work is unfinished, bump + docs + commit per `AGENTS.md` first.
 3. `kForceUpdateForTest` in `sphaira/source/ui/menus/main_menu.cpp` must be `false`. If it is `true`, set it false, bump, docs, commit — do not ship a test hook.
 4. Run `python3 tests/test_i18n_deployment_contract.py`; stop if any shipped language is missing or incomplete.
