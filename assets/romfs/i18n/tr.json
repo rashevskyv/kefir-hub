@@ -4904,16 +4904,8 @@
   "Loading the list of languages...": "Dil listesi yükleniyor...",
   "No internet. The list of languages loads when the network is back.": "İnternet yok. Ağ geri gelince dil listesi yüklenir.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol bir USB cihazına güç veriyor ve cihaz veri göstermiyor. Telefonsa: kabloyu çıkarmadan konsolu uyku moduna alıp tekrar uyandırın.",
-  "Send error reports": "Hata raporlarını gönder",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Bir hata kutusu göründüğünde hata, sürümler ve Kefir Hub günlüğü geliştiriciye gönderilir. Parolalar ve adresler kaldırılır.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Hata raporları geliştiriciye gönderilsin mi? Bir rapor hatayı, sürümleri ve Kefir Hub günlüğünü içerir. Parolalar ve adresler kaldırılır.",
-  "Always": "Her zaman",
-  "Ask each time": "Her seferinde sor",
-  "Never": "Asla",
-  "Not asked yet": "Henüz sorulmadı",
-  "Press X to send a report to the developer.": "Geliştiriciye rapor göndermek için X tuşuna basın.",
-  "Sending the report...": "Rapor gönderiliyor...",
-  "Report sent. Code: %s": "Rapor gönderildi. Kod: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Bu hata %s sürümünde düzeltildi. Kefir Hub'ı güncelleyin.",
-  "The report was not sent.": "Rapor gönderilmedi."
+  "Do not send error reports": "Hata raporlarını gönderme",
+  "Error report sent (%s). It will be fixed in the next update.": "Hata raporu gönderildi (%s). Bir sonraki güncellemede düzeltilecek.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub, beklenmeyen bir hata hakkında geliştiriciye bir rapor gönderir: hatayı, sürümleri ve günlüğün sonunu. Özel veriler önce kaldırılır. Hiçbir şey göndermemek için açın."
 }

@@ -4904,16 +4904,8 @@
   "Loading the list of languages...": "Ielādē valodu sarakstu...",
   "No internet. The list of languages loads when the network is back.": "Nav interneta. Valodu saraksts tiks ielādēts, kad tīkls atjaunosies.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsole baro USB ierīci, bet ierīce nerāda datus. Ja tas ir tālrunis: pārslēdziet konsoli miega režīmā un pamodiniet to, neizraujot kabeli.",
-  "Send error reports": "Sūtīt kļūdu ziņojumus",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Kad parādās kļūdas logs, kļūda, versijas un Kefir Hub žurnāls tiek nosūtīti izstrādātājam. Paroles un adreses tiek noņemtas.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Vai sūtīt kļūdu ziņojumus izstrādātājam? Ziņojumā ir kļūda, versijas un Kefir Hub žurnāls. Paroles un adreses tiek noņemtas.",
-  "Always": "Vienmēr",
-  "Ask each time": "Jautāt katru reizi",
-  "Never": "Nekad",
-  "Not asked yet": "Vēl nav jautāts",
-  "Press X to send a report to the developer.": "Nospiediet X, lai nosūtītu ziņojumu izstrādātājam.",
-  "Sending the report...": "Ziņojums tiek sūtīts...",
-  "Report sent. Code: %s": "Ziņojums nosūtīts. Kods: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Šī kļūda ir labota versijā %s. Atjauniniet Kefir Hub.",
-  "The report was not sent.": "Ziņojums netika nosūtīts."
+  "Do not send error reports": "Nesūtīt kļūdu ziņojumus",
+  "Error report sent (%s). It will be fixed in the next update.": "Kļūdas ziņojums nosūtīts (%s). Kļūda tiks labota nākamajā atjauninājumā.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub sūta izstrādātājam ziņojumu par neparedzētu kļūdu: kļūdu, versijas un žurnāla beigas. Privātie dati iepriekš tiek noņemti. Ieslēdziet, lai nesūtītu neko."
 }

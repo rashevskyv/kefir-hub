@@ -4909,16 +4909,8 @@
   "Loading the list of languages...": "Laddar språklistan...",
   "No internet. The list of languages loads when the network is back.": "Inget internet. Språklistan laddas när nätverket är tillbaka.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsolen strömförsörjer en USB-enhet och enheten visar inga data. Om det är en telefon: försätt konsolen i viloläge och väck den, utan att dra ur kabeln.",
-  "Send error reports": "Skicka felrapporter",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "När en felruta visas skickas felet, versionerna och loggen från Kefir Hub till utvecklaren. Lösenord och adresser tas bort.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Skicka felrapporter till utvecklaren? En rapport innehåller felet, versionerna och loggen från Kefir Hub. Lösenord och adresser tas bort.",
-  "Always": "Alltid",
-  "Ask each time": "Fråga varje gång",
-  "Never": "Aldrig",
-  "Not asked yet": "Inte tillfrågad än",
-  "Press X to send a report to the developer.": "Tryck på X för att skicka en rapport till utvecklaren.",
-  "Sending the report...": "Skickar rapporten...",
-  "Report sent. Code: %s": "Rapport skickad. Kod: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Det här felet är åtgärdat i %s. Uppdatera Kefir Hub.",
-  "The report was not sent.": "Rapporten skickades inte."
+  "Do not send error reports": "Skicka inte felrapporter",
+  "Error report sent (%s). It will be fixed in the next update.": "Felrapport skickad (%s). Felet åtgärdas i nästa uppdatering.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub skickar en rapport om ett oväntat fel till utvecklaren: felet, versionerna och slutet av loggen. Privata uppgifter tas bort först. Aktivera för att inte skicka något."
 }

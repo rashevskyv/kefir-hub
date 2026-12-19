@@ -428,16 +428,13 @@ ErrorBox::ErrorBox(Result code, const std::string& message, std::source_location
 
     if (ShouldShowIssue(m_code)) {
         m_report = report::MakeJob(code, m_code_message, m_code_module, m_message, loc);
-        SetAction(Button::X, Action{[this](){
-            report::OnPress(m_report);
-        }});
     }
 }
 
 auto ErrorBox::Update(Controller* controller, TouchInfo* touch) -> void {
     Widget::Update(controller, touch);
 
-    // the box is on the stack now: the question about reports goes on top of it
+    // the box is on the stack now: the report of this error is sent now
     if (!m_shown) {
         m_shown = true;
         if (m_report) {
@@ -486,7 +483,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     }
 
     // Measure the help text height dynamically
-    // the state of the error report (offer, sending, sent, fixed, failed); empty when there is nothing to say
+    // the state of the error report (sent or fixed); empty when there is nothing to say
     const std::string help_text = show_issue ? report::StatusLine(m_report) : std::string{};
     float help_bounds[4]{};
     float help_h = 0.f;
@@ -504,8 +501,8 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     if (!code_str.empty()) {
         content_h += 20.f + code_h;
     }
-    if (show_issue) {
-        content_h += 20.f + (help_text.empty() ? 0.f : help_h + 15.f) + 18.f;
+    if (!help_text.empty()) {
+        content_h += 20.f + help_h;
     }
     content_h += 30.f + 65.f + 35.f;
     m_pos.h = std::max(400.f, content_h);
@@ -535,14 +532,10 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         next_y += code_h;
     }
 
-    // Draw Help/Issue details (wrapped to prevent overflow)
-    if (show_issue) {
+    // Draw the state of the error report (wrapped to prevent overflow)
+    if (!help_text.empty()) {
         next_y += 20.f;
-        if (!help_text.empty()) {
-            gfx::drawTextBox(vg, text_x, next_y, 18.f, text_w, theme->GetColour(ThemeEntryID_TEXT_INFO), help_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP, nullptr, 1.25f);
-            next_y += help_h + 15.f;
-        }
-        gfx::drawText(vg, center_x, next_y, 18.f, theme->GetColour(ThemeEntryID_TEXT_INFO), "t.me/xhrxhrxhr", NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
+        gfx::drawTextBox(vg, text_x, next_y, 18.f, text_w, theme->GetColour(ThemeEntryID_TEXT_INFO), help_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP, nullptr, 1.25f);
     }
 
     // Draw OK button box relative to dynamically calculated height

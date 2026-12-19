@@ -32,7 +32,7 @@ private:
     std::string m_message{};
     std::string m_code_message{};
     std::string m_code_module{};
-    report::JobPtr m_report{}; // only for errors that offer a report
+    report::JobPtr m_report{}; // only for errors that send a report
     bool m_shown{};
 };
 

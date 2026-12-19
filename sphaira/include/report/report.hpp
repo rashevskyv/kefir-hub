@@ -10,26 +10,21 @@
 
 namespace sphaira::report {
 
-enum class Consent : int { Unasked = 0, Always = 1, Ask = 2, Never = 3 };
-
-auto GetConsent() -> Consent; // any thread
-void SetConsent(Consent mode);
+// Setting "Do not send error reports" (config.ini, [report] disabled; default off = reports are sent)
+auto IsDisabled() -> bool; // any thread
+void SetDisabled(bool disabled);
 
 // The report of one error box. The box and the request share it, so a box that closes while the
 // request is in flight is no problem: the answer lands in the shared object.
+// One send per error (fingerprint) per Hub session: a later box for the same error shares the first job.
 struct Job;
 using JobPtr = std::shared_ptr<Job>;
 
 auto MakeJob(Result rc, const std::string& code_name, const std::string& module, const std::string& message, const std::source_location& loc) -> JobPtr;
-// the box is on screen: asks for the consent once, or sends when the mode is Always
-void OnShown(const JobPtr& job);
-// X in the box: sends when the mode is Ask each time
-void OnPress(const JobPtr& job);
-// the help line of the box for the state of the report ("" when there is nothing to say)
+// the box is on screen: sends the report by itself unless disabled. When this error was already
+// sent in this session, `job` is replaced by the job of the first box (main thread).
+void OnShown(JobPtr& job);
+// the help line of the box: only the "sent" or "fixed in" notice, "" otherwise (sending, failed, disabled)
 auto StatusLine(const JobPtr& job) -> std::string;
-
-// Settings item "Send error reports"
-auto ConsentLabel() -> std::string;
-void OpenConsentPicker();
 
 } // namespace sphaira::report

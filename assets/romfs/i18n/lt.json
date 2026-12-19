@@ -4904,16 +4904,8 @@
   "Loading the list of languages...": "Įkeliamas kalbų sąrašas...",
   "No internet. The list of languages loads when the network is back.": "Nėra interneto. Kalbų sąrašas bus įkeltas, kai tinklas grįš.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsolė maitina USB įrenginį, o įrenginys nerodo duomenų. Jei tai telefonas: perjunkite konsolę į miego režimą ir pažadinkite ją, neištraukdami kabelio.",
-  "Send error reports": "Siųsti klaidų ataskaitas",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Kai pasirodo klaidos langas, klaida, versijos ir Kefir Hub žurnalas siunčiami kūrėjui. Slaptažodžiai ir adresai pašalinami.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Siųsti klaidų ataskaitas kūrėjui? Ataskaitoje yra klaida, versijos ir Kefir Hub žurnalas. Slaptažodžiai ir adresai pašalinami.",
-  "Always": "Visada",
-  "Ask each time": "Klausti kiekvieną kartą",
-  "Never": "Niekada",
-  "Not asked yet": "Dar neklausta",
-  "Press X to send a report to the developer.": "Paspauskite X, kad išsiųstumėte ataskaitą kūrėjui.",
-  "Sending the report...": "Siunčiama ataskaita...",
-  "Report sent. Code: %s": "Ataskaita išsiųsta. Kodas: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Ši klaida ištaisyta versijoje %s. Atnaujinkite Kefir Hub.",
-  "The report was not sent.": "Ataskaita neišsiųsta."
+  "Do not send error reports": "Nesiųsti klaidų ataskaitų",
+  "Error report sent (%s). It will be fixed in the next update.": "Klaidos ataskaita išsiųsta (%s). Ji bus ištaisyta kitame atnaujinime.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub siunčia kūrėjui ataskaitą apie netikėtą klaidą: klaidą, versijas ir žurnalo pabaigą. Privatūs duomenys pirmiausia pašalinami. Įjunkite, kad nieko nebūtų siunčiama."
 }

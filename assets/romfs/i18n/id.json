@@ -4904,16 +4904,8 @@
   "Loading the list of languages...": "Memuat daftar bahasa...",
   "No internet. The list of languages loads when the network is back.": "Tidak ada internet. Daftar bahasa dimuat saat jaringan kembali.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsol memberi daya ke perangkat USB, dan perangkat itu tidak menampilkan data. Jika itu ponsel: masukkan konsol ke mode tidur lalu bangunkan lagi, tanpa mencabut kabel.",
-  "Send error reports": "Kirim laporan kesalahan",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Saat kotak kesalahan muncul, kirim kesalahan, versi, dan log Kefir Hub ke pengembang. Kata sandi dan alamat dihapus.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Kirim laporan kesalahan ke pengembang? Laporan berisi kesalahan, versi, dan log Kefir Hub. Kata sandi dan alamat dihapus.",
-  "Always": "Selalu",
-  "Ask each time": "Tanya setiap kali",
-  "Never": "Tidak pernah",
-  "Not asked yet": "Belum ditanya",
-  "Press X to send a report to the developer.": "Tekan X untuk mengirim laporan ke pengembang.",
-  "Sending the report...": "Mengirim laporan...",
-  "Report sent. Code: %s": "Laporan terkirim. Kode: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Kesalahan ini sudah diperbaiki di versi %s. Perbarui Kefir Hub.",
-  "The report was not sent.": "Laporan tidak terkirim."
+  "Do not send error reports": "Jangan kirim laporan kesalahan",
+  "Error report sent (%s). It will be fixed in the next update.": "Laporan kesalahan terkirim (%s). Akan diperbaiki di pembaruan berikutnya.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub mengirim laporan ke pengembang tentang kesalahan tak terduga: kesalahan, versi, dan akhir log. Data pribadi dihapus lebih dulu. Aktifkan agar tidak mengirim apa pun."
 }

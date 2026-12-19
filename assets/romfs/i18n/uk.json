@@ -4827,16 +4827,8 @@
   "Loading the list of languages...": "Завантажую список мов...",
   "No internet. The list of languages loads when the network is back.": "Немає інтернету. Список мов завантажиться, коли мережа повернеться.",
   "The order now": "Зараз такий порядок",
-  "Send error reports": "Надсилати звіти про помилки",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Коли з'являється вікно помилки, надсилати розробнику помилку, версії та журнал Kefir Hub. Паролі й адреси вилучаються.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Надсилати звіти про помилки розробнику? Звіт містить помилку, версії та журнал Kefir Hub. Паролі й адреси вилучаються.",
-  "Always": "Завжди",
-  "Ask each time": "Питати щоразу",
-  "Never": "Ніколи",
-  "Not asked yet": "Ще не запитано",
-  "Press X to send a report to the developer.": "Натисніть X, щоб надіслати звіт розробнику.",
-  "Sending the report...": "Надсилаю звіт...",
-  "Report sent. Code: %s": "Звіт надіслано. Код: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Цю помилку виправлено у версії %s. Оновіть Kefir Hub.",
-  "The report was not sent.": "Звіт не надіслано."
+  "Do not send error reports": "Не надсилати звіти про помилки",
+  "Error report sent (%s). It will be fixed in the next update.": "Звіт про помилку надіслано (%s). Виправимо в наступному оновленні.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub надсилає розробнику звіт про неочікувану помилку: помилку, версії та кінець логу. Приватні дані перед цим видаляються. Увімкніть, щоб нічого не надсилати."
 }

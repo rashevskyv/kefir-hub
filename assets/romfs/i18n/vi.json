@@ -4909,16 +4909,8 @@
   "Loading the list of languages...": "Đang tải danh sách ngôn ngữ...",
   "No internet. The list of languages loads when the network is back.": "Không có internet. Danh sách ngôn ngữ sẽ tải khi có mạng lại.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Máy chơi game cấp điện cho thiết bị USB, và thiết bị không hiển thị dữ liệu. Nếu là điện thoại: hãy cho máy chơi game vào chế độ ngủ rồi đánh thức lại, không rút cáp.",
-  "Send error reports": "Gửi báo cáo lỗi",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Khi hộp lỗi xuất hiện, gửi lỗi, các phiên bản và nhật ký Kefir Hub cho nhà phát triển. Mật khẩu và địa chỉ sẽ bị xóa.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Gửi báo cáo lỗi cho nhà phát triển? Báo cáo gồm lỗi, các phiên bản và nhật ký Kefir Hub. Mật khẩu và địa chỉ sẽ bị xóa.",
-  "Always": "Luôn",
-  "Ask each time": "Hỏi mỗi lần",
-  "Never": "Không bao giờ",
-  "Not asked yet": "Chưa hỏi",
-  "Press X to send a report to the developer.": "Nhấn X để gửi báo cáo cho nhà phát triển.",
-  "Sending the report...": "Đang gửi báo cáo...",
-  "Report sent. Code: %s": "Đã gửi báo cáo. Mã: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Lỗi này đã được sửa trong phiên bản %s. Hãy cập nhật Kefir Hub.",
-  "The report was not sent.": "Không gửi được báo cáo."
+  "Do not send error reports": "Không gửi báo cáo lỗi",
+  "Error report sent (%s). It will be fixed in the next update.": "Đã gửi báo cáo lỗi (%s). Lỗi sẽ được sửa trong bản cập nhật tiếp theo.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub gửi cho nhà phát triển một báo cáo về lỗi bất ngờ: lỗi, các phiên bản và phần cuối của nhật ký. Dữ liệu riêng tư được xóa trước. Bật để không gửi gì cả."
 }

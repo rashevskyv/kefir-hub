@@ -104,33 +104,30 @@ USB-порт консолі, тому одночасно працює лише �
 ## Надіслати звіт про помилку {#send-an-error-report}
 
 <!-- draft
-- an error box for an unexpected error can send a report to the developer; boxes for explained errors (no internet, not enough space, a failed download and similar) do not offer it
+- for an unexpected error (an error box with a result code that is not an explained one such as no internet or no space) Kefir Hub sends a report to the developer by itself; there is nothing to press and **X** does nothing; the box shows no link and no question
+- boxes for explained errors (no internet, not enough space, a failed download and similar) send nothing
 - the old line "If this message appears repeatedly, please open an issue." is gone from the box
-- the first time such a box appears, Kefir Hub asks once: [[Ask each time]] (focused; **B** also picks it), [[Never]], [[Always]]; the answer is saved in [[Send error reports]]
-- [[Ask each time]]: the box shows [[Press X to send a report to the developer.]]; **X** sends the report
-- [[Always]]: Kefir Hub sends the report by itself when the box appears; the same error is sent at most once per session; no retry by itself
-- [[Never]]: the box offers nothing
-- while sending the box shows [[Sending the report...]]
-- after sending the box shows the report code, `KH-` and five characters (the line "Report sent. Code: KH-XXXXX"); give this code to the developer in the support chat (t.me/xhrxhrxhr, also printed in the box) instead of looking for log files
-- if the error is already fixed, the box says in which version and asks to update (the line "This error is fixed in <version>. Update Kefir Hub."); see "Update Kefir Hub" in settings.md
-- if sending fails, the box shows [[The report was not sent.]]; with [[Ask each time]] **X** sends again; with [[Always]] there is no second try by itself
+- while the report is being sent the box shows nothing about it
+- after success the box shows the line "Error report sent (<code>). It will be fixed in the next update." where <code> is the report code like `KH-7Q2M4` (`KH-` and five characters); the finisher must not wrap this line in `[[...]]`
+- if the error is already fixed in a newer version, the box names that version and asks to update Kefir Hub; see [Update Kefir Hub](settings.md#update-kefir-hub)
+- if sending fails (no network, server down) the box shows nothing about the report and nothing is retried
+- the same error is sent once per Kefir Hub session; a second box for it shows the same report code
+- the user can name the report code to the developer in the support chat (t.me/xhrxhrxhr); then no log files have to be found and sent by hand
 - sent: error code and text, the versions (Kefir Hub, system firmware, Atmosphère, Kefir), the mode (applet or app, emuMMC or sysMMC), the interface language, the end of `/config/kefir/errors.txt`; the end of `/config/kefir/log.txt` only while [[Logging]] is on
 - removed on the console before sending: addresses of private servers, logins and passwords, IP addresses, e-mail addresses, the console serial number and device ID, account IDs, profile nicknames in backup file names
-- change the choice later: [[Settings]] → [[General]] → [[Send error reports]]
-- STATE (v0.14.733): the receiving server is not switched on yet; until it is, every send ends with [[The report was not sent.]]
+- to stop sending: turn on [[Do not send error reports]] in [[Settings]] → [[General]] (default Off, so reports are sent); with it On nothing is sent and the box shows no status line
+- STATE (v0.14.734): the receiving server is not switched on yet; until it is, the box shows no status line
 -->
 
-<!-- TODO(verify): the owner confirms when the receiving server is switched on; until then do not publish this section as working -->
+<!-- TODO(verify): the owner confirms when the receiving server is switched on; until then the finisher must not present the report round trip (status line, report code) as working -->
 
-<!-- shot: troubleshooting-report-consent | The one-time question "Send error reports to the developer?" over an error box, three options Ask each time / Never / Always (console only: needs a real error) -->
-<!-- shot: troubleshooting-report-offer | Error box with the line "Press X to send a report to the developer." (console only) -->
-<!-- shot: troubleshooting-report-sent | Error box with the line "Report sent. Code: KH-XXXXX" (console only; needs the relay switched on) -->
+<!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 
 ## Як повідомити про помилку {#report-a-bug}
 
 <!-- draft
-- first choice: send the report from the error box (see [Send an error report](#send-an-error-report)) and tell the developer the report code
-- for a problem without an error box, or when the report was not sent: GitHub issues as before, with the files below
+- first choice: for an error box, Kefir Hub sends the report by itself (see [Send an error report](#send-an-error-report)); tell the developer the report code from the box
+- for a problem without an error box, or when the box shows no report code: GitHub issues as before, with the files below
 -->
 
 Повідомляйте про помилки на GitHub: <https://github.com/rashevskyv/kefir-hub/issues>

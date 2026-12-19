@@ -6,13 +6,11 @@
 #include "hats_version.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
-#include "ui/option_box.hpp"
-#include "ui/popup_list.hpp"
 #include <minIni.h>
 #include <atomic>
 #include <cstdio>
+#include <map>
 #include <mutex>
-#include <set>
 
 namespace sphaira::report {
 
@@ -20,6 +18,7 @@ enum class State { Idle, Sending, Sent, Fixed, Failed };
 
 struct Job {
     Meta meta; // the error fields; the version fields are added when the report is sent
+    std::string fingerprint;
     std::mutex mutex;
     State state{State::Idle}; // all below: guarded by mutex
     std::string id;
@@ -31,10 +30,12 @@ namespace {
 constexpr size_t ERRORS_TAIL = 16 * 1024;
 constexpr size_t LOG_TAIL = 64 * 1024;
 
-std::atomic<int> g_consent{-1}; // -1: not read from the config file yet
-std::atomic<bool> g_asking{false};
+std::atomic<int> g_disabled{-1}; // -1: not read from the config file yet
+
+// Errors sent in this Hub session: fingerprint -> the job of the first box. A later box shares that job,
+// so it shows the same line; if the first send failed, the shared job stays failed (no retry).
 std::mutex g_seen_mutex;
-std::set<std::string> g_seen; // fingerprints sent by themselves in this Hub session (Always)
+std::map<std::string, JobPtr> g_seen;
 
 auto ReadTail(const std::string& path, size_t max_bytes) -> std::string {
     std::string text;
@@ -61,24 +62,10 @@ void Finish(const JobPtr& job, State state, const Reply* reply) {
     }
 }
 
-void Start(const JobPtr& job, bool by_itself) {
-    if (!job) {
-        return;
-    }
-
+void Start(const JobPtr& job) {
     Meta meta;
     {
         std::scoped_lock lock{job->mutex};
-        // a failed send can be retried by hand (X); a send by itself never retries
-        if (job->state != State::Idle && !(job->state == State::Failed && !by_itself)) {
-            return;
-        }
-        if (by_itself) {
-            std::scoped_lock seen_lock{g_seen_mutex};
-            if (!g_seen.insert(Fingerprint(job->meta.code, job->meta.site)).second) {
-                return;
-            }
-        }
         job->state = State::Sending;
         meta = job->meta;
     }
@@ -128,21 +115,18 @@ void Start(const JobPtr& job, bool by_itself) {
 
 } // namespace
 
-auto GetConsent() -> Consent {
-    auto value = g_consent.load();
+auto IsDisabled() -> bool {
+    auto value = g_disabled.load();
     if (value < 0) {
-        value = static_cast<int>(ini_getl("report", "consent", 0, paths::CONFIG.c_str()));
-        if (value < 0 || value > static_cast<int>(Consent::Never)) {
-            value = 0;
-        }
-        g_consent.store(value);
+        value = ini_getbool("report", "disabled", 0, paths::CONFIG.c_str()) ? 1 : 0;
+        g_disabled.store(value);
     }
-    return static_cast<Consent>(value);
+    return value != 0;
 }
 
-void SetConsent(Consent mode) {
-    g_consent.store(static_cast<int>(mode));
-    ini_putl("report", "consent", static_cast<long>(mode), paths::CONFIG.c_str());
+void SetDisabled(bool disabled) {
+    g_disabled.store(disabled ? 1 : 0);
+    ini_putl("report", "disabled", disabled ? 1 : 0, paths::CONFIG.c_str());
 }
 
 auto MakeJob(Result rc, const std::string& code_name, const std::string& module, const std::string& message, const std::source_location& loc) -> JobPtr {
@@ -154,47 +138,24 @@ auto MakeJob(Result rc, const std::string& code_name, const std::string& module,
     job->meta.module = module;
     job->meta.site = SiteOf(loc);
     job->meta.message = message;
+    job->fingerprint = Fingerprint(job->meta.code, job->meta.site);
     return job;
 }
 
-void OnShown(const JobPtr& job) {
-    switch (GetConsent()) {
-        case Consent::Always:
-            Start(job, true);
-            break;
-        case Consent::Unasked:
-            if (!g_asking.exchange(true)) {
-                // Buttons of a 3-option box: A = the focused one, B = a (index 0), Minus = b, Plus = c.
-                // B must never send, so a = "Ask each time"; the focus starts there too, so a reflex A does not send.
-                // The guard clears g_asking when the box dies, with or without an answer.
-                struct Asking {
-                    ~Asking() { g_asking = false; }
-                };
-                const auto asking = std::make_shared<Asking>();
-                App::Push<ui::OptionBox>(
-                    "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed."_i18n,
-                    "Ask each time"_i18n, "Never"_i18n, "Always"_i18n, 0, [job, asking](std::optional<s64> index) {
-                        if (index == 2) {
-                            SetConsent(Consent::Always);
-                            Start(job, true);
-                        } else if (index == 1) {
-                            SetConsent(Consent::Never);
-                        } else {
-                            SetConsent(Consent::Ask);
-                        }
-                    }
-                );
-            }
-            break;
-        default:
-            break;
+void OnShown(JobPtr& job) {
+    if (!job || IsDisabled()) {
+        return;
     }
-}
-
-void OnPress(const JobPtr& job) {
-    if (GetConsent() == Consent::Ask) {
-        Start(job, false);
+    {
+        std::scoped_lock lock{g_seen_mutex};
+        const auto [it, inserted] = g_seen.try_emplace(job->fingerprint, job);
+        if (!inserted) {
+            // sent already in this session: this box shares the job of the first one
+            job = it->second;
+            return;
+        }
     }
+    Start(job);
 }
 
 auto StatusLine(const JobPtr& job) -> std::string {
@@ -204,39 +165,18 @@ auto StatusLine(const JobPtr& job) -> std::string {
     std::scoped_lock lock{job->mutex};
     char text[200]{};
     switch (job->state) {
-        case State::Idle:
-            return GetConsent() == Consent::Ask ? "Press X to send a report to the developer."_i18n : std::string{};
-        case State::Sending:
-            return "Sending the report..."_i18n;
         case State::Sent:
-            std::snprintf(text, sizeof(text), "Report sent. Code: %s"_i18n.c_str(), job->id.c_str());
+            std::snprintf(text, sizeof(text), "Error report sent (%s). It will be fixed in the next update."_i18n.c_str(), job->id.c_str());
             return text;
         case State::Fixed:
             std::snprintf(text, sizeof(text), "This error is fixed in %s. Update Kefir Hub."_i18n.c_str(), job->fixed_in.c_str());
             return text;
+        case State::Idle:
+        case State::Sending:
         case State::Failed:
-            return "The report was not sent."_i18n;
+            break; // nothing to say: no line while sending, none after a failed send
     }
     return {};
-}
-
-auto ConsentLabel() -> std::string {
-    switch (GetConsent()) {
-        case Consent::Always: return "Always"_i18n;
-        case Consent::Ask: return "Ask each time"_i18n;
-        case Consent::Never: return "Never"_i18n;
-        default: return "Not asked yet"_i18n;
-    }
-}
-
-void OpenConsentPicker() {
-    const auto mode = GetConsent();
-    App::Push<ui::PopupList>("Send error reports"_i18n, ui::PopupList::Items{"Always"_i18n, "Ask each time"_i18n, "Never"_i18n},
-        [](std::optional<s64> index) {
-            if (index) {
-                SetConsent(static_cast<Consent>(*index + 1));
-            }
-        }, static_cast<s64>(mode == Consent::Unasked ? 1 : static_cast<int>(mode) - 1));
 }
 
 } // namespace sphaira::report

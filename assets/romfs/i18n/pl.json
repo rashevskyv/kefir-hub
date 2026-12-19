@@ -4904,16 +4904,8 @@
   "Loading the list of languages...": "Ładowanie listy języków...",
   "No internet. The list of languages loads when the network is back.": "Brak internetu. Lista języków załaduje się po powrocie sieci.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Konsola zasila urządzenie USB, a urządzenie nie pokazuje danych. Jeśli to telefon: uśpij konsolę i wybudź ją, nie wyciągając kabla.",
-  "Send error reports": "Wysyłaj raporty o błędach",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Gdy pojawi się okno błędu, wysyłaj deweloperowi błąd, wersje i log Kefir Hub. Hasła i adresy są usuwane.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Wysyłać raporty o błędach deweloperowi? Raport zawiera błąd, wersje i log Kefir Hub. Hasła i adresy są usuwane.",
-  "Always": "Zawsze",
-  "Ask each time": "Pytaj za każdym razem",
-  "Never": "Nigdy",
-  "Not asked yet": "Jeszcze nie pytano",
-  "Press X to send a report to the developer.": "Naciśnij X, aby wysłać raport deweloperowi.",
-  "Sending the report...": "Wysyłanie raportu...",
-  "Report sent. Code: %s": "Raport wysłany. Kod: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Ten błąd naprawiono w wersji %s. Zaktualizuj Kefir Hub.",
-  "The report was not sent.": "Raport nie został wysłany."
+  "Do not send error reports": "Nie wysyłaj raportów o błędach",
+  "Error report sent (%s). It will be fixed in the next update.": "Raport o błędzie wysłany (%s). Zostanie naprawiony w następnej aktualizacji.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub wysyła deweloperowi raport o nieoczekiwanym błędzie: błąd, wersje i koniec logu. Dane prywatne są wcześniej usuwane. Włącz, aby nic nie wysyłać."
 }

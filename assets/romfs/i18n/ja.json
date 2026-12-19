@@ -4909,16 +4909,8 @@
   "Loading the list of languages...": "言語リストを読み込み中...",
   "No internet. The list of languages loads when the network is back.": "インターネットに接続されていません。ネットワークが復旧すると言語リストを読み込みます。",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "コンソールがUSBデバイスに給電していますが、デバイスはデータを表示しません。スマートフォンの場合は、ケーブルを挿したままコンソールをスリープにして復帰させてください。",
-  "Send error reports": "エラーレポートを送信",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "エラー画面が表示されたとき、エラー、バージョン、Kefir Hubのログを開発者に送信します。パスワードとアドレスは削除されます。",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "エラーレポートを開発者に送信しますか？レポートにはエラー、バージョン、Kefir Hubのログが含まれます。パスワードとアドレスは削除されます。",
-  "Always": "常に送信",
-  "Ask each time": "毎回確認",
-  "Never": "送信しない",
-  "Not asked yet": "未設定",
-  "Press X to send a report to the developer.": "Xボタンで開発者にレポートを送信します。",
-  "Sending the report...": "レポートを送信中...",
-  "Report sent. Code: %s": "レポートを送信しました。コード: %s",
   "This error is fixed in %s. Update Kefir Hub.": "このエラーは%sで修正されました。Kefir Hubをアップデートしてください。",
-  "The report was not sent.": "レポートは送信されませんでした。"
+  "Do not send error reports": "エラーレポートを送信しない",
+  "Error report sent (%s). It will be fixed in the next update.": "エラーレポートを送信しました（%s）。次のアップデートで修正されます。",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hubは、予期しないエラーについて、エラー、バージョン、ログの末尾を開発者に送信します。個人情報は事前に削除されます。何も送信しない場合はオンにしてください。"
 }

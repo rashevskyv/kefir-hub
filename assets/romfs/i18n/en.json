@@ -4827,16 +4827,8 @@
   "Loading the list of languages...": "Loading the list of languages...",
   "No internet. The list of languages loads when the network is back.": "No internet. The list of languages loads when the network is back.",
   "The order now": "The order now",
-  "Send error reports": "Send error reports",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.",
-  "Always": "Always",
-  "Ask each time": "Ask each time",
-  "Never": "Never",
-  "Not asked yet": "Not asked yet",
-  "Press X to send a report to the developer.": "Press X to send a report to the developer.",
-  "Sending the report...": "Sending the report...",
-  "Report sent. Code: %s": "Report sent. Code: %s",
   "This error is fixed in %s. Update Kefir Hub.": "This error is fixed in %s. Update Kefir Hub.",
-  "The report was not sent.": "The report was not sent."
+  "Do not send error reports": "Do not send error reports",
+  "Error report sent (%s). It will be fixed in the next update.": "Error report sent (%s). It will be fixed in the next update.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing."
 }

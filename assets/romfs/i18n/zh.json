@@ -4961,16 +4961,8 @@
   "Loading the list of languages...": "正在加载语言列表...",
   "No internet. The list of languages loads when the network is back.": "没有网络。网络恢复后将加载语言列表。",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "主机正在给USB设备供电，但设备没有显示数据。如果是手机：请让主机进入睡眠模式再唤醒，期间不要拔掉数据线。",
-  "Send error reports": "发送错误报告",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "出现错误提示框时，将错误、版本和Kefir Hub日志发送给开发者。密码和地址会被移除。",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "是否将错误报告发送给开发者？报告包含错误、版本和Kefir Hub日志。密码和地址会被移除。",
-  "Always": "始终",
-  "Ask each time": "每次询问",
-  "Never": "从不",
-  "Not asked yet": "尚未询问",
-  "Press X to send a report to the developer.": "按X键向开发者发送报告。",
-  "Sending the report...": "正在发送报告...",
-  "Report sent. Code: %s": "报告已发送。代码：%s",
   "This error is fixed in %s. Update Kefir Hub.": "此错误已在%s中修复。请更新Kefir Hub。",
-  "The report was not sent.": "报告未发送。"
+  "Do not send error reports": "不发送错误报告",
+  "Error report sent (%s). It will be fixed in the next update.": "错误报告已发送（%s）。将在下次更新中修复。",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub会向开发者发送有关意外错误的报告：错误、版本和日志末尾。私人数据会先被移除。开启后不发送任何内容。"
 }

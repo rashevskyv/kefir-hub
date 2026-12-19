@@ -4910,16 +4910,8 @@
   "Loading the list of languages...": "Sprachliste wird geladen...",
   "No internet. The list of languages loads when the network is back.": "Kein Internet. Die Sprachliste wird geladen, sobald das Netzwerk wieder da ist.",
   "The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.": "Die Konsole versorgt ein USB-Gerät mit Strom, und das Gerät zeigt keine Daten. Bei einem Handy: Versetze die Konsole in den Ruhemodus und wecke sie wieder auf, ohne das Kabel abzuziehen.",
-  "Send error reports": "Fehlerberichte senden",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Wenn ein Fehlerfenster erscheint, werden der Fehler, die Versionen und das Log von Kefir Hub an den Entwickler gesendet. Passwörter und Adressen werden entfernt.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Fehlerberichte an den Entwickler senden? Ein Bericht enthält den Fehler, die Versionen und das Log von Kefir Hub. Passwörter und Adressen werden entfernt.",
-  "Always": "Immer",
-  "Ask each time": "Jedes Mal fragen",
-  "Never": "Nie",
-  "Not asked yet": "Noch nicht gefragt",
-  "Press X to send a report to the developer.": "Drücke X, um einen Bericht an den Entwickler zu senden.",
-  "Sending the report...": "Bericht wird gesendet...",
-  "Report sent. Code: %s": "Bericht gesendet. Code: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Dieser Fehler ist in Version %s behoben. Aktualisiere Kefir Hub.",
-  "The report was not sent.": "Der Bericht wurde nicht gesendet."
+  "Do not send error reports": "Keine Fehlerberichte senden",
+  "Error report sent (%s). It will be fixed in the next update.": "Fehlerbericht gesendet (%s). Der Fehler wird im nächsten Update behoben.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub sendet dem Entwickler einen Bericht über einen unerwarteten Fehler: den Fehler, die Versionen und das Ende des Logs. Private Daten werden vorher entfernt. Aktiviere dies, um nichts zu senden."
 }

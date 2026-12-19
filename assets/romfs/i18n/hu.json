@@ -613,16 +613,8 @@
   "Subtitle delay": "Felirat késleltetése",
   "Buffering...": "Pufferelés...",
   "5 s": "5 mp",
-  "Send error reports": "Hibajelentések küldése",
-  "When an error box appears, send the error, the versions and the Kefir Hub log to the developer. Passwords and addresses are removed.": "Hibaablak megjelenésekor elküldi a fejlesztőnek a hibát, a verziókat és a Kefir Hub naplóját. A jelszavak és a címek törlődnek.",
-  "Send error reports to the developer? A report holds the error, the versions and the Kefir Hub log. Passwords and addresses are removed.": "Elküldöd a hibajelentéseket a fejlesztőnek? A jelentés tartalmazza a hibát, a verziókat és a Kefir Hub naplóját. A jelszavak és a címek törlődnek.",
-  "Always": "Mindig",
-  "Ask each time": "Rákérdezés minden alkalommal",
-  "Never": "Soha",
-  "Not asked yet": "Még nincs beállítva",
-  "Press X to send a report to the developer.": "Nyomd meg az X gombot, hogy elküldd a jelentést a fejlesztőnek.",
-  "Sending the report...": "Jelentés küldése...",
-  "Report sent. Code: %s": "Jelentés elküldve. Kód: %s",
   "This error is fixed in %s. Update Kefir Hub.": "Ezt a hibát a(z) %s verzió javította. Frissítsd a Kefir Hubot.",
-  "The report was not sent.": "A jelentést nem sikerült elküldeni."
+  "Do not send error reports": "Ne küldjön hibajelentéseket",
+  "Error report sent (%s). It will be fixed in the next update.": "A hibajelentés elküldve (%s). A következő frissítésben javítjuk.",
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "A Kefir Hub jelentést küld a fejlesztőnek egy váratlan hibáról: a hibáról, a verziókról és a napló végéről. A privát adatokat előbb eltávolítja. Kapcsold be, hogy semmi se kerüljön elküldésre."
 }

@@ -33,18 +33,19 @@
 | [[12 Hour Time]] | Показує годинник у 12-годинному форматі. | Вимк. |
 | [[Clock sync]] | У фоні звіряє годинник консолі з сервером точного часу в інтернеті. | Увімк. |
 | [[Logging]] | Записує журнал у `/config/kefir/log.txt`. Сповільнює Kefir Hub; вмикайте лише для звіту про проблему. Див. [Як отримати журнал](troubleshooting.md#get-the-log). | Вимк. |
-| [[Send error reports]] | Визначає, що вікно помилки робить зі звітом для розробника. Див. [Надіслати звіт про помилку](troubleshooting.md#send-an-error-report). | [[Not asked yet]] |
+| [[Do not send error reports]] | Забороняє Kefir Hub надсилати розробнику звіт, коли виникає неочікувана помилка. Див. [Надіслати звіт про помилку](troubleshooting.md#send-an-error-report). | Вимк. |
 | [[Scripted input]] | Для розробників: Kefir Hub натискає кнопки, перелічені у файлі `/config/kefir/demo/input.txt` на карті пам'яті (одна назва кнопки в рядку: A, B, X, Y, L, R, ZL, ZR, Plus, Minus, L3, R3, Up, Down, Left, Right; `wait N` робить паузу на N секунд; `dump` записує відкриті екрани в `state.txt` у тій самій теці; `shot` зберігає екран як `shot.jpg` у тій самій теці). Файл зчитується і видаляється за мить. У звичайній роботі тримайте вимкненим. | Вимк. |
 | [[About]] | Показує встановлену версію і примітки до найновішого випуску. | |
 | [[Restart Kefir Hub]] | Закриває і знову відкриває Kefir Hub. | |
 | [[Exit]] | Закриває Kefir Hub. | |
 
 <!-- draft
-- new option [[Send error reports]] after [[Logging]] in [[General]]: A opens a list with [[Always]], [[Ask each time]], [[Never]]; the value shows on the right, and [[Not asked yet]] until the first answer to the question in an error box
-- the log is part of a report only while [[Logging]] is on; STATE: the receiving server is not switched on yet (v0.14.733), reports end with "not sent" until it is
+- new toggle [[Do not send error reports]] after [[Logging]] in [[General]], default Off: by default an error box sends a report to the developer by itself; On = nothing is sent and the box shows no status line
+- the log is part of a report only while [[Logging]] is on
+- STATE (v0.14.734): the receiving server is not switched on yet; until it is, the box shows no status line
 -->
 
-<!-- shot: settings-send-error-reports | Settings, General category, the Send error reports option with its value -->
+<!-- shot: settings-do-not-send-error-reports | Settings, General category, the Do not send error reports toggle (no PNG needed) -->
 
 <!-- draft
 - new interface language Hungarian (Magyar) in the [[Language]] list; the translation is partial for now, so strings that are not translated yet show in English
