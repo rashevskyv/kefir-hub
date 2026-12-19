@@ -18,6 +18,12 @@ int main() {
     assert(!IsLaunchableBinary("/SaltySD/saltynx_core32.elf"));
     assert(!IsLaunchableBinary("none") && !IsLaunchableBinary("") && !IsLaunchableBinary(".nro"));
 
+    // filesize is in KiB: 300 MiB and up go to the SD card, smaller zips stay in memory
+    assert(!IsLargeAppstoreDownload(27848));            // a 27 MiB app
+    assert(!IsLargeAppstoreDownload(300 * 1024 - 1));
+    assert(IsLargeAppstoreDownload(300 * 1024));        // 300 MiB
+    assert(IsLargeAppstoreDownload(2 * 1024 * 1024));   // a 2 GiB app (was downloaded to memory and failed near 1 GiB)
+
     // Test Zip URL resolution
     const std::string base = "https://switch.cdn.fortheusers.org";
     assert(ResolveAppstoreZipUrl("RetroNX", "Retroarch", base) == RETROARCH_NIGHTLY_URL);

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.738 — OpenPak v0.5.0; App Store: big downloads go to the SD card
+- OpenPak patches updated v0.4.1 → v0.5.0 (tools/openpak/sync.py). The App Store 300 MiB limit compared Entry::filesize (KiB) as bytes, so every app was downloaded to memory and apps past ~1 GiB failed; the check is now `IsLargeAppstoreDownload` in appstore_util.hpp (fix from PR 2 by andrelsjunior).
+- host tests: pass (quick); nro: built (both); switch: pending.
+
 ## unreleased — deploy checks the OpenPak version
 `tools/openpak/sync.py --check` exits 3 when the Hub holds an older OpenPak than the latest; the deploy skill (step 1c) runs it so no release ships an old OpenPak. The openpak-sync robot installs `switch-libzstd` (the old package name `switch-zstd` stopped its build). Host tests: not run. Nro: not built. Switch: not needed.
 

@@ -152,7 +152,7 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
 
     // check if we can download the entire zip to mem for faster download / extract times.
     // current limit is 300MiB, or disabled for applet mode or 7z archives.
-    const auto file_download = is_retroarch || App::IsApplet() || entry.filesize >= 1024 * 1024 * 300;
+    const auto file_download = is_retroarch || App::IsApplet() || IsLargeAppstoreDownload(entry.filesize);
     curl::ApiResult api_result{};
 
     // 1. download the archive

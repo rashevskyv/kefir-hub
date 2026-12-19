@@ -31,6 +31,14 @@ constexpr const char* RETROARCH_NIGHTLY_URL ="https://buildbot.libretro.com/nigh
 // the Last-Modified of the nightly the Hub installed; the Updater compares it with the buildbot's
 constexpr const char* RETROARCH_NIGHTLY_RECORD = "/switch/sphaira/cache/retroarch_nightly.txt";
 
+// Entry::filesize is in KiB (the repo.json unit). From this size the zip is downloaded to the SD card:
+// the in-memory buffer grows 1 MiB at a time and runs out of heap near 1 GiB.
+constexpr unsigned long long APPSTORE_FILE_DOWNLOAD_KIB = 300ULL * 1024; // 300 MiB
+
+inline auto IsLargeAppstoreDownload(unsigned long long filesize_kib) -> bool {
+    return filesize_kib >= APPSTORE_FILE_DOWNLOAD_KIB;
+}
+
 // an entry may name its own zip (recompiles hosted on their own GitHub release).
 inline auto ResolveAppstoreZipUrl(std::string_view name, std::string_view title, std::string_view base_url, std::string_view direct_url = {}) -> std::string {
     if (!direct_url.empty()) {

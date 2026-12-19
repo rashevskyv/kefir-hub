@@ -56,7 +56,7 @@ jobs:
       - run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           apt-get update
-          apt-get install -y --no-install-recommends g++ zstd python3 curl
+          apt-get install -y --no-install-recommends g++ zstd python3 curl gh
 
       # master = released code only; unreleased work waits on dev and never ships by itself
       - uses: actions/checkout@v4
