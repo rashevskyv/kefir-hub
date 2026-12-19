@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.737 — the 8 new strings of 0.14.735-736 are translated in all 24 other languages (the i18n parity check passes)
+host tests: parity pass | nro: built at release | switch: pending
+
 ## v0.14.736 — the Hub always asks where the games go (Tico, RetroArch or an own folder) and unpacks split archives
 The question "Where should the games go?" is asked every time a collection opens: Tico and RetroArch (the ones on the card) and "Own folder..." (a folder picker; a subfolder per system); cancel stops. A split archive (Game.part1.rar, Game.rar + .r00, Game.7z.001) is unpacked as one set when its last part is downloaded, and all parts are deleted after the files are in place; a free-space check counts every part. Saved in /config/kefir/roms_target.txt (word, then the own folder).
 host tests: quick pass | nro: built | switch: pending (the question, the own folder, a split archive)
