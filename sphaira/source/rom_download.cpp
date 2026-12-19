@@ -550,7 +550,7 @@ void Add(std::function<void()> reopen) {
 void AddRows(std::vector<SettingsItem>& rows, std::function<void()> reopen) {
     rows.push_back(ui::menu::settings::MakeHeader("ROMS"_i18n));
     LoadTarget();
-    SettingsItem target{"Games go to"_i18n, CurrentTarget() == Target::Tico ? "Tico · /tico/roms/<console>/" : "RetroArch · /roms/<console>/"};
+    SettingsItem target{"Games go to"_i18n, CurrentTarget() == Target::Tico ? "Tico · /tico/roms/<console>/" : CurrentTarget() == Target::Custom ? CustomBase() + "/<console>/" : "RetroArch · /roms/<console>/"};
     target.action = [reopen]() { ChooseTarget(reopen); };
     rows.push_back(std::move(target));
 

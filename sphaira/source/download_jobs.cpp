@@ -4,6 +4,7 @@
 #include "download.hpp"
 #include "download_parallel.hpp"
 #include "download_queue.hpp"
+#include "archive_volumes.hpp"
 #include "download_unpack.hpp"
 #include "download_segments.hpp"
 #include "fs.hpp"
@@ -16,7 +17,9 @@
 
 #include <cstring>
 #include <memory>
+#include <algorithm>
 #include <mutex>
+#include <set>
 #include <strings.h>
 
 namespace sphaira::jobs {
@@ -178,6 +181,7 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
         // the second bar is for a list of several files: by bytes when the sizes are known, else by the file count
         const auto total = TotalSize(jobs);
         std::uint64_t done = 0;
+        std::set<std::string> fetched; // the files of this list that are on the card and may be unpacked
         for (size_t i = 0; i < jobs.size(); i++) {
             R_TRY(pbox->ShouldExitResult());
             pbox->SetTitle(std::to_string(i + 1) + " / " + std::to_string(jobs.size()));
@@ -187,8 +191,18 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
             const int failed_before = out->failed;
             R_TRY(Fetch(pbox, fs, jobs[i], *out, done, jobs.size() > 1 ? total : 0));
             done += jobs[i].size;
-            if (jobs[i].unpack && out->failed == failed_before && rom::IsUnpackable(jobs[i].dest)) {
-                unpacker.Push(jobs[i].dest); // the thread takes it while the next file downloads
+            if (!jobs[i].unpack || out->failed != failed_before) continue;
+            fetched.insert(jobs[i].dest);
+            // a split archive goes to the thread when its last part is here, as its first volume; one file at once
+            const auto dir = jobs[i].dest.substr(0, jobs[i].dest.rfind('/') + 1);
+            std::vector<std::string> names;
+            for (const auto& j : jobs) {
+                if (j.dest.rfind(dir, 0) == 0 && j.dest.find('/', dir.size()) == std::string::npos) names.push_back(j.dest.substr(dir.size()));
+            }
+            const auto volumes = archive::Volumes(jobs[i].dest.substr(dir.size()), names);
+            const bool whole = std::ranges::all_of(volumes, [&](const auto& v) { return fetched.contains(dir + v); });
+            if (whole && rom::IsUnpackable(dir + volumes.front())) {
+                unpacker.Push(dir + volumes.front()); // the thread takes it while the next file downloads
             }
         }
         pbox->SetTitle("Unpacking"_i18n);

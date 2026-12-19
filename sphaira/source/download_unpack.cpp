@@ -1,5 +1,6 @@
 #include "download_unpack.hpp"
 #include "archive_extract.hpp"
+#include "archive_volumes.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
@@ -120,6 +121,7 @@ void Unpacker::Process(const std::string& path) {
 
     const auto name = rom::BaseName(path);
     const auto dir = path.substr(0, path.rfind('/') + 1);
+    const auto volumes = archive::VolumePaths(path); // one file, or every part of a split archive (the first one is `path`)
     UnpackProgress progress{m_pbox, name};
     ON_SCOPE_EXIT(m_pbox->SetAltLine(""));
 
@@ -134,14 +136,17 @@ void Unpacker::Process(const std::string& path) {
 
     // the files are as big as the archive or bigger (an ISO packs 2-4 times): a card without that room keeps the archive
     s64 free{}, size{};
-    fs::File f;
-    if (R_SUCCEEDED(fs.OpenFile(fs::FsPath{path}, FsOpenMode_Read, &f))) {
-        f.GetSize(&size);
+    for (const auto& v : volumes) {
+        fs::File f;
+        s64 part{};
+        if (R_SUCCEEDED(fs.OpenFile(fs::FsPath{v}, FsOpenMode_Read, &f))) {
+            f.GetSize(&part);
+            size += part;
+        }
     }
     if (R_SUCCEEDED(fs.GetFreeSpace(fs::FsPath{"/"}, &free)) && free < size * 4) {
         return Keep(path, "not enough room on the card");
     }
-    f.Close();
 
     // the files are written under a temporary name and renamed when all are there: a failed or cancelled unpack
     // leaves no half game, and a game of the same name that was already there stays until the new one is whole
@@ -177,13 +182,15 @@ void Unpacker::Process(const std::string& path) {
         }
     }
 
-    fs.DeleteFile(fs::FsPath{path});
-    log_write("[unpack] %s -> %zu file(s) in %s, the archive is deleted\n", name.c_str(), outs.size(), dir.c_str());
+    for (const auto& v : volumes) fs.DeleteFile(fs::FsPath{v});
+    log_write("[unpack] %s -> %zu file(s) in %s, the archive (%zu file(s)) is deleted\n", name.c_str(), outs.size(), dir.c_str(), volumes.size());
     {
         std::lock_guard lock{m_mutex};
         m_stats.unpacked++;
     }
-    if (m_on_unpacked) m_on_unpacked(path);
+    if (m_on_unpacked) {
+        for (const auto& v : volumes) m_on_unpacked(v);
+    }
 }
 
 } // namespace sphaira::jobs

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.736 — the Hub always asks where the games go (Tico, RetroArch or an own folder) and unpacks split archives
+The question "Where should the games go?" is asked every time a collection opens: Tico and RetroArch (the ones on the card) and "Own folder..." (a folder picker; a subfolder per system); cancel stops. A split archive (Game.part1.rar, Game.rar + .r00, Game.7z.001) is unpacked as one set when its last part is downloaded, and all parts are deleted after the files are in place; a free-space check counts every part. Saved in /config/kefir/roms_target.txt (word, then the own folder).
+host tests: quick pass | nro: built | switch: pending (the question, the own folder, a split archive)
+
 ## v0.14.735 — ROM downloads ask which emulator (Tico /tico/roms/<system>/ or RetroArch /roms/<system>/) and unpack archives on a second thread
 The ROMS page has a row "Games go to"; the first collection asks "Which emulator are the games for?" once (kept in /config/kefir/roms_target.txt). A downloaded rar / 7z / tar is unpacked by one background thread while the next files download: only the game files are kept (.iso, .bin + .cue, .chd...), a single game file is named like the archive, the archive is deleted after the files are in place and kept on any problem (a set packed twice, no room, an error; the box says so). A file over 4 GiB is created as a Horizon big file in every extraction (`CreateOption` in archive_extract_native.hpp), so an ISO over 4 GiB fits the FAT32 card. A resumed list unpacks too. New: `rom_unpack.hpp` (pure rules, `tests/test_rom_unpack.cpp`), `download_unpack.cpp`, `rom_target.cpp`; `rom_download/rom_files/rom_collections/rom_thumbs` use `RomsDir(console)` instead of the fixed /roms/.
 host tests: quick pass | nro: built | switch: pending (a big ISO > 4 GiB written and read by NetherSX2 through the big-file form; unpack while downloading; the choice row)

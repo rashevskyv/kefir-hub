@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <mutex>
 #include <set>
 #include <string>
 #include <string_view>
@@ -14,7 +15,7 @@
 
 namespace sphaira::rom {
 
-enum class Target { RetroArch, Tico };
+enum class Target { RetroArch, Tico, Custom }; // Custom: one folder of the user, a subfolder per system
 
 // the folders /tico/roms/ has (Tico makes them for its own systems); another system goes to /roms/
 inline bool TicoHas(std::string_view console) {
@@ -32,8 +33,22 @@ inline std::atomic<int>& TargetValue() {
 inline Target CurrentTarget() { return static_cast<Target>(TargetValue().load()); }
 inline void SetCurrentTarget(Target t) { TargetValue() = static_cast<int>(t); }
 
-// "/tico/roms/ps2/" or "/roms/ps2/", with the slash at the end
+// the folder of the user for Target::Custom, without the slash at the end ("/games/roms")
+inline std::string& CustomBaseRef() { static std::string base; return base; }
+inline std::mutex& CustomBaseMutex() { static std::mutex m; return m; }
+inline std::string CustomBase() { std::lock_guard lock{CustomBaseMutex()}; return CustomBaseRef(); }
+inline void SetCustomBase(std::string base) {
+    while (base.size() > 1 && base.back() == '/') base.pop_back();
+    std::lock_guard lock{CustomBaseMutex()};
+    CustomBaseRef() = std::move(base);
+}
+
+// "/tico/roms/ps2/", "/roms/ps2/" or "<own folder>/ps2/", with the slash at the end
 inline std::string RomsDir(Target target, std::string_view console) {
+    if (target == Target::Custom) {
+        const auto base = CustomBase();
+        if (!base.empty()) return (base == "/" ? std::string{} : base) + "/" + std::string{console} + "/";
+    }
     return std::string{target == Target::Tico && TicoHas(console) ? "/tico/roms/" : "/roms/"} + std::string{console} + "/";
 }
 inline std::string RomsDir(std::string_view console) { return RomsDir(CurrentTarget(), console); }
@@ -51,9 +66,18 @@ inline bool ParseTarget(std::string_view text, Target& out) {
     text.remove_prefix(start);
     if (text.rfind("tico", 0) == 0) { out = Target::Tico; return true; }
     if (text.rfind("retroarch", 0) == 0) { out = Target::RetroArch; return true; }
+    if (text.rfind("custom", 0) == 0) { out = Target::Custom; return true; }
     return false;
 }
-inline const char* TargetWord(Target t) { return t == Target::Tico ? "tico" : "retroarch"; }
+// the second line of the file, the own folder ("" when there is none)
+inline std::string ParseCustomBase(std::string_view text) {
+    const auto nl = text.find('\n');
+    if (nl == std::string_view::npos) return {};
+    text.remove_prefix(nl + 1);
+    const auto end = text.find_first_of("\r\n");
+    return std::string{text.substr(0, end)};
+}
+inline const char* TargetWord(Target t) { return t == Target::Tico ? "tico" : t == Target::Custom ? "custom" : "retroarch"; }
 
 inline std::string AsLower(std::string_view s) {
     std::string out{s};
@@ -89,17 +113,21 @@ inline std::string ArchiveStem(std::string_view name) {
             return base.substr(0, base.size() - e.size());
         }
     }
-    return WithoutExtension(base);
+    auto stem = WithoutExtension(base);
+    if (AsLower(base).ends_with(".001") && AsLower(stem).ends_with(".7z")) return stem.substr(0, stem.size() - 3); // Game.7z.001
+    // Game.part1.rar / Game.part01.rar: "Game"
+    if (const auto lw = AsLower(stem); lw.rfind(".part") != std::string::npos) {
+        const auto d = lw.rfind(".part") + 5;
+        if (d < lw.size() && std::all_of(lw.begin() + d, lw.end(), [](unsigned char c) { return std::isdigit(c); })) return stem.substr(0, d - 5);
+    }
+    return stem;
 }
 
 // an archive the Hub unpacks after the download. A zip stays as it is: Tico reads zipped games itself.
 inline bool IsUnpackable(std::string_view name) {
     const auto lower = AsLower(name);
-    // one volume of a set ("Game.part2.rar"): the set is unpacked by the user, a lone volume cannot be
-    if (const auto part = lower.rfind(".part"); part != std::string::npos && lower.size() > 9 && lower.compare(lower.size() - 4, 4, ".rar") == 0) {
-        const auto digits = lower.substr(part + 5, lower.size() - 4 - (part + 5));
-        if (!digits.empty() && std::all_of(digits.begin(), digits.end(), [](unsigned char c) { return std::isdigit(c); })) return false;
-    }
+    // Game.7z.001: the first volume of a 7z set (the others are found by the volume helper)
+    if (lower.size() > 7 && lower.compare(lower.size() - 7, 7, ".7z.001") == 0) return true;
     for (const char* ext : {".rar", ".7z", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2"}) {
         const std::string_view e{ext};
         if (lower.size() > e.size() && lower.compare(lower.size() - e.size(), e.size(), e) == 0) return true;
