@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased
+tools/report-relay: a Cloudflare Worker that takes error reports from the Hub (protocol KHR1, tools/report-relay/README.md) and files them as issues in the private repository rashevskyv/kefir-hub-reports through a GitHub App: one issue per error (label `fp:<code + call-site file>`), a counter in the issue body, the log as a file, `fixed-in:<version>` answers older Hubs with "fixed". Written by Sonnet, reviewed by Opus (2 must-fix and 9 other findings fixed). `node --test`: 41 pass. Not deployed; never run against the real GitHub or Cloudflare.
+
 ## v0.14.732 — the app store offers "Launch" only for an .nro (SaltyNX showed it and failed with NroBadMagic)
 The SaltyNX package names /SaltySD/saltynx_core32.elf as its binary, so "Launch" tried to start an .elf as an NRO. `IsLaunchableBinary` (appstore_util.hpp) now gates the Launch option in the entry menu; the other 472 packages with a binary end in .nro (fortheusers; Emu Radar: 815 of 815; brewstore and Cheese set a binary for an .nro only). The other launch prompts (file browser, GitHub download, homebrew list) already take an .nro only. Test: tests/test_appstore_util.cpp.
 host tests: pass (quick) | nro: not built | switch: pending

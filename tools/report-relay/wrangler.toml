@@ -1,0 +1,21 @@
+name = "kefir-hub-report-relay"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[[routes]]
+pattern = "report.customfw.xyz"
+custom_domain = true
+
+[vars]
+GITHUB_REPO = "rashevskyv/kefir-hub-reports"
+
+# Per client IP, per Cloudflare location. Needs wrangler 4.36 or newer.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "7301"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Secrets (wrangler secret put): GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY
