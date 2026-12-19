@@ -33,10 +33,18 @@ Changes are saved to the microSD card as soon as you make them. There is no Save
 | [[12 Hour Time]] | Shows the clock in 12-hour format. | Off |
 | [[Clock sync]] | Corrects the console clock from an internet time server in the background. | On |
 | [[Logging]] | Writes a log to `/config/kefir/log.txt`. Slows Kefir Hub down; turn it on only to report a problem. See [Get the log](troubleshooting.md#get-the-log). | Off |
+| [[Send error reports]] | Decides what an error box does with a report for the developer. See [Send an error report](troubleshooting.md#send-an-error-report). | [[Not asked yet]] |
 | [[Scripted input]] | For developers: Kefir Hub presses the buttons listed in `/config/kefir/demo/input.txt` on the memory card (one button name per line: A, B, X, Y, L, R, ZL, ZR, Plus, Minus, L3, R3, Up, Down, Left, Right; `wait N` pauses N seconds; `dump` writes the open screens to `state.txt` in the same folder; `shot` saves the screen as `shot.jpg` in the same folder); the file is read and removed within a moment; leave it off in normal use. | Off |
 | [[About]] | Shows the installed version and the release notes of the latest version. | |
 | [[Restart Kefir Hub]] | Closes and reopens Kefir Hub. | |
 | [[Exit]] | Closes Kefir Hub. | |
+
+<!-- draft
+- new option [[Send error reports]] after [[Logging]] in [[General]]: A opens a list with [[Always]], [[Ask each time]], [[Never]]; the value shows on the right, and [[Not asked yet]] until the first answer to the question in an error box
+- the log is part of a report only while [[Logging]] is on; STATE: the receiving server is not switched on yet (v0.14.733), reports end with "not sent" until it is
+-->
+
+<!-- shot: settings-send-error-reports | Settings, General category, the Send error reports option with its value -->
 
 <!-- draft
 - new interface language Hungarian (Magyar) in the [[Language]] list; the translation is partial for now, so strings that are not translated yet show in English

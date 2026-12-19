@@ -101,7 +101,37 @@ USB-порт консолі, тому одночасно працює лише �
 - [Оновлення](updater.md#problems)
 - [Налаштування](settings.md#problems)
 
+## Надіслати звіт про помилку {#send-an-error-report}
+
+<!-- draft
+- an error box for an unexpected error can send a report to the developer; boxes for explained errors (no internet, not enough space, a failed download and similar) do not offer it
+- the old line "If this message appears repeatedly, please open an issue." is gone from the box
+- the first time such a box appears, Kefir Hub asks once: [[Ask each time]] (focused; **B** also picks it), [[Never]], [[Always]]; the answer is saved in [[Send error reports]]
+- [[Ask each time]]: the box shows [[Press X to send a report to the developer.]]; **X** sends the report
+- [[Always]]: Kefir Hub sends the report by itself when the box appears; the same error is sent at most once per session; no retry by itself
+- [[Never]]: the box offers nothing
+- while sending the box shows [[Sending the report...]]
+- after sending the box shows the report code, `KH-` and five characters (the line "Report sent. Code: KH-XXXXX"); give this code to the developer in the support chat (t.me/xhrxhrxhr, also printed in the box) instead of looking for log files
+- if the error is already fixed, the box says in which version and asks to update (the line "This error is fixed in <version>. Update Kefir Hub."); see "Update Kefir Hub" in settings.md
+- if sending fails, the box shows [[The report was not sent.]]; with [[Ask each time]] **X** sends again; with [[Always]] there is no second try by itself
+- sent: error code and text, the versions (Kefir Hub, system firmware, Atmosphère, Kefir), the mode (applet or app, emuMMC or sysMMC), the interface language, the end of `/config/kefir/errors.txt`; the end of `/config/kefir/log.txt` only while [[Logging]] is on
+- removed on the console before sending: addresses of private servers, logins and passwords, IP addresses, e-mail addresses, the console serial number and device ID, account IDs, profile nicknames in backup file names
+- change the choice later: [[Settings]] → [[General]] → [[Send error reports]]
+- STATE (v0.14.733): the receiving server is not switched on yet; until it is, every send ends with [[The report was not sent.]]
+-->
+
+<!-- TODO(verify): the owner confirms when the receiving server is switched on; until then do not publish this section as working -->
+
+<!-- shot: troubleshooting-report-consent | The one-time question "Send error reports to the developer?" over an error box, three options Ask each time / Never / Always (console only: needs a real error) -->
+<!-- shot: troubleshooting-report-offer | Error box with the line "Press X to send a report to the developer." (console only) -->
+<!-- shot: troubleshooting-report-sent | Error box with the line "Report sent. Code: KH-XXXXX" (console only; needs the relay switched on) -->
+
 ## Як повідомити про помилку {#report-a-bug}
+
+<!-- draft
+- first choice: send the report from the error box (see [Send an error report](#send-an-error-report)) and tell the developer the report code
+- for a problem without an error box, or when the report was not sent: GitHub issues as before, with the files below
+-->
 
 Повідомляйте про помилки на GitHub: <https://github.com/rashevskyv/kefir-hub/issues>
 

@@ -8,6 +8,7 @@ Written by Sonnet, reviewed twice by Opus (5 must-fix found and fixed: B chose "
 host tests: quick pass; the full run fails in 3 places that this change does not touch (8 doc labels missing in en.json, the archive.org http fixture, the libhaze clean-patch check in test_mtp_cancellation_contract.py) | nro: not built | switch: pending (the question, the status line, a real round trip)
 
 ## unreleased
+docs: draft blocks for the error report on docs/site/en|uk/troubleshooting.md ("Send an error report") and settings.md ("Send error reports"), 3 console-only shots in shots.json (no PNG yet), a row in DOCS-COVERAGE.md. The drafts say that the receiving server is not switched on yet.
 tools/report-relay: a Cloudflare Worker that takes error reports from the Hub (protocol KHR1, tools/report-relay/README.md) and files them as issues in the private repository rashevskyv/kefir-hub-reports through a GitHub App: one issue per error (label `fp:<code + call-site file>`), a counter in the issue body, the log as a file, `fixed-in:<version>` answers older Hubs with "fixed". Written by Sonnet, reviewed by Opus (2 must-fix and 9 other findings fixed). `node --test`: 41 pass. Not deployed; never run against the real GitHub or Cloudflare.
 
 ## v0.14.732 — the app store offers "Launch" only for an .nro (SaltyNX showed it and failed with NroBadMagic)

@@ -36,6 +36,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Frozen UI during transfer | — | progress_box.cpp:29 | troubleshooting | doc |
 | Common error strings | various | — | troubleshooting#common-problems | doc |
 | Bug reporting | header, About | menu_base_draw.cpp:439 | troubleshooting#report-a-bug | doc |
+| Error report from an error box | error box, Settings | report.cpp, error_box.cpp | troubleshooting#send-an-error-report, settings | draft (shots pending; relay not deployed) |
 
 ## Users, console transfer
 | Feature | UI | Code | Page | Status |

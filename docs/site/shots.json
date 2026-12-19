@@ -500,6 +500,15 @@
         "games-mods-merge-question": {
             "user": true
         },
+        "troubleshooting-report-consent": {
+            "user": true
+        },
+        "troubleshooting-report-offer": {
+            "user": true
+        },
+        "troubleshooting-report-sent": {
+            "user": true
+        },
         "games-mods-merged-row": {
             "user": true
         },
