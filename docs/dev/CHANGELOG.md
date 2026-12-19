@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.731 — LEFT / RIGHT turn the pages of a game list that has a cover pane (PS1, PSP, ...); R moves to the cover
+0.14.717 fixed it for lists without a pane only; since 0.14.719 more systems have covers, and RIGHT went to the pane. The pane now opens with R.
+Same rule for every vertical text list: LEFT / RIGHT turn pages (DBI, software, sources, themes, translate, Kefir settings, OpenPak, users, install share). Left out on purpose: two-pane pages, sliders, the Mods tab.
+host tests: pass (quick) | nro: built | switch: pending
+
 ## v0.14.730 — the Hub notices when a phone takes its files away with the cable in, closes the phone and says to unlock it
 Seen in the console log of 0.14.728: with a session open the phone re-enumerated by itself from 22d9:2765 (MTP + ADB) to 22d9:2769 (ADB only), one empty poll between; the Hub kept the dead session for 10 minutes and the next access failed with 0x25A8C. `PollPhoneArrived` now closes an idle session (3 s without traffic) after two polls with no MTP interface on the bus (the list from `usbHsQueryAllInterfaces` holds acquired interfaces too) and shows a message when a device of the same vendor is still on the cable. Opus review: 4 defects of the first version fixed (flash drive on a hub, transfer in flight, one-poll blink, stale watch). The message for a phone without MTP now also says to unlock the phone (that a locked phone drops MTP is my reading of the timing, not proven). host tests: quick pass, nro: not built, switch: pending.
 

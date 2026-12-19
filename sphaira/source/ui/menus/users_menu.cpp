@@ -121,7 +121,6 @@ void Menu::OnLayoutChange() {
     if (m_openpak) {
         m_list = std::make_unique<List>(1, 5, Vec4{75.f, 124.f, 1145.f, 428.f}, Vec4{75.f, 124.f, 1130.f, 80.f}, Vec2{0.f, 6.f});
         m_list->SetLayout(List::Layout::GRID);
-        m_list->SetPageJump(false);
     } else if (m_layout.Get() == LayoutType::LayoutType_Grid) {
         const Vec4 content_pos{40, 97, 1200, 539};
         const Vec2 pad{10, 40};

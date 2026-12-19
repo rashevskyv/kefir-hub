@@ -93,7 +93,6 @@ SoftwareMenu::SoftwareMenu() : MenuBase{"Software"_i18n, MenuFlag_None} {
 
     m_list = std::make_unique<List>(1, 7, Vec4{75.f, 132.f, 1145.f, 462.f}, Vec4{75.f, 132.f, 1130.f, 66.f});
     m_list->SetLayout(List::Layout::GRID);
-    m_list->SetPageJump(false);
     SetIndex(0);
 }
 

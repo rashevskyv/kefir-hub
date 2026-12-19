@@ -365,8 +365,8 @@ void SystemToolsMenu::BuildList(float width) {
         Vec4{75.f, 132.f, width, row_h * static_cast<float>(rows) + 8.f}, Vec4{75.f, 132.f, width - 15.f, row_h});
     m_list->SetLayout(List::Layout::GRID);
     // LEFT / RIGHT: caption to caption on a page with several (see Update), a page step on a plain list
-    // of rows like every other list does; a picture pane takes them for itself.
-    m_list->SetPageJump(!m_preview && CaptionCount(m_items) < 2);
+    // of rows like every other list does. A picture pane is reached with R, so it does not take them.
+    m_list->SetPageJump(CaptionCount(m_items) < 2);
 }
 
 void SystemToolsMenu::SetPreview(std::function<std::optional<PreviewInfo>(size_t row)> provider) {
@@ -458,6 +458,7 @@ void SystemToolsMenu::DrawRow(NVGcontext* vg, Theme* theme, const Vec4& v, const
 void SystemToolsMenu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
     if (m_preview) {
+        const bool had_focus = m_preview->Focused();
         if (m_index != m_preview_index) {
             m_preview_index = m_index;
             const auto info = m_preview_provider(static_cast<size_t>(m_index));
@@ -465,6 +466,10 @@ void SystemToolsMenu::Update(Controller* controller, TouchInfo* touch) {
         }
         m_preview->Update();
         UpdatePaneFocus(controller);
+        // the press that leaves the picture (LEFT, B) must not also step the list
+        if (had_focus || m_preview->Focused()) {
+            return;
+        }
     }
     // left/right jump to the first item of the previous / next caption (Diagnostics → Settings → Maintenance).
     if (controller && !m_preview && CaptionCount(m_items) >= 2 && (controller->GotDown(Button::RIGHT) || controller->GotDown(Button::LEFT))) {
@@ -483,10 +488,6 @@ void SystemToolsMenu::Update(Controller* controller, TouchInfo* touch) {
         }
         App::PlaySoundEffect(SoundEffect_Focus);
         SetIndex(target + 1); // first item under the caption (ResolveItemIndex skips captions anyway)
-    }
-    // while the picture has the focus, UP / DOWN must not move the cursor
-    if (m_preview && m_preview->Focused()) {
-        return;
     }
     m_list->OnUpdate(controller, touch, m_index, m_items.size(), [this](bool touch, auto i) {
         if (touch && i < static_cast<s64>(m_items.size()) && (m_items[i].kind == settings::SettingsItemKind::Header || m_items[i].disabled)) {
@@ -517,7 +518,7 @@ void SystemToolsMenu::UpdatePaneFocus(Controller* controller) {
     if (mode != m_pane_mode) {
         if (m_pane_mode == 0) {
             // the list's buttons are put away while the picture has the focus: X / Y / START act on rows
-            RemoveAction(Button::RIGHT);
+            RemoveAction(Button::R);
             m_right_hint = false;
             m_list_actions = GetActions();
             RemoveActions();
@@ -539,9 +540,9 @@ void SystemToolsMenu::UpdatePaneFocus(Controller* controller) {
     const bool want_right = mode == 0 && m_preview->HasPicture();
     if (want_right != m_right_hint) {
         if (want_right) {
-            SetAction(Button::RIGHT, Action{"View"_i18n, [this](){ m_pane_request = PaneRequest::Focus; }});
+            SetAction(Button::R, Action{"View"_i18n, [this](){ m_pane_request = PaneRequest::Focus; }});
         } else {
-            RemoveAction(Button::RIGHT);
+            RemoveAction(Button::R);
         }
         m_right_hint = want_right;
     }
