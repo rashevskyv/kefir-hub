@@ -3,7 +3,7 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## v0.14.732 — the app store offers "Launch" only for an .nro (SaltyNX showed it and failed with NroBadMagic)
-The SaltyNX package names /SaltySD/saltynx_core32.elf as its binary, so "Launch" tried to start an .elf as an NRO. `IsLaunchableBinary` (appstore_util.hpp) now gates the Launch option in the entry menu; the other 471 packages with a binary end in .nro. Test: tests/test_appstore_util.cpp.
+The SaltyNX package names /SaltySD/saltynx_core32.elf as its binary, so "Launch" tried to start an .elf as an NRO. `IsLaunchableBinary` (appstore_util.hpp) now gates the Launch option in the entry menu; the other 472 packages with a binary end in .nro (fortheusers; Emu Radar: 815 of 815; brewstore and Cheese set a binary for an .nro only). The other launch prompts (file browser, GitHub download, homebrew list) already take an .nro only. Test: tests/test_appstore_util.cpp.
 host tests: pass (quick) | nro: not built | switch: pending
 
 ## v0.14.731 — LEFT / RIGHT turn the pages of a game list that has a cover pane (PS1, PSP, ...); R moves to the cover
