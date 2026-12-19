@@ -13,6 +13,11 @@ int main() {
     assert(!IsRetroArchPackageName("ftpd", "FTP Server"));
     assert(!IsRetroArchPackageName("edizon", "EdiZon"));
 
+    // "Launch" is offered for an .nro only (SaltyNX's binary is an .elf: NroBadMagic on launch)
+    assert(IsLaunchableBinary("/switch/ftpd/ftpd.nro") && IsLaunchableBinary("/switch/A.NRO"));
+    assert(!IsLaunchableBinary("/SaltySD/saltynx_core32.elf"));
+    assert(!IsLaunchableBinary("none") && !IsLaunchableBinary("") && !IsLaunchableBinary(".nro"));
+
     // Test Zip URL resolution
     const std::string base = "https://switch.cdn.fortheusers.org";
     assert(ResolveAppstoreZipUrl("RetroNX", "Retroarch", base) == RETROARCH_NIGHTLY_URL);

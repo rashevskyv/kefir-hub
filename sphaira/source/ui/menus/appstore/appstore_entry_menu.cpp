@@ -339,7 +339,7 @@ void EntryMenu::UpdateOptions() {
             m_options.emplace_back(install_option);
             break;
         case EntryStatus::Installed:
-            if (!m_entry.binary.empty() && m_entry.binary != "none") {
+            if (IsLaunchableBinary(m_entry.binary)) {
                 if (!IsRetroArchPackage(m_entry) || m_entry.installed_version == "Nightly") {
                     m_options.emplace_back(launch_option);
                 } else {
@@ -349,7 +349,7 @@ void EntryMenu::UpdateOptions() {
             m_options.emplace_back(remove_option);
             break;
         case EntryStatus::Local:
-            if (!m_entry.binary.empty() && m_entry.binary != "none") {
+            if (IsLaunchableBinary(m_entry.binary)) {
                 if (!IsRetroArchPackage(m_entry)) {
                     m_options.emplace_back(launch_option);
                 }

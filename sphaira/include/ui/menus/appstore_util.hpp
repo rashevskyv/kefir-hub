@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <strings.h>
 #include <vector>
 
 namespace sphaira::ui::menu::appstore {
@@ -21,7 +22,12 @@ inline auto IsRetroArchPackageName(std::string_view name, std::string_view title
     return false;
 }
 
-constexpr const char* RETROARCH_NIGHTLY_URL = "https://buildbot.libretro.com/nightly/nintendo/switch/libnx/RetroArch.7z";
+// a package's "binary" is not always an app: SaltyNX names /SaltySD/saltynx_core32.elf, others "none".
+inline auto IsLaunchableBinary(std::string_view binary) -> bool {
+    return binary.size() > 4 && strncasecmp(binary.data() + binary.size() - 4, ".nro", 4) == 0;
+}
+
+constexpr const char* RETROARCH_NIGHTLY_URL ="https://buildbot.libretro.com/nightly/nintendo/switch/libnx/RetroArch.7z";
 // the Last-Modified of the nightly the Hub installed; the Updater compares it with the buildbot's
 constexpr const char* RETROARCH_NIGHTLY_RECORD = "/switch/sphaira/cache/retroarch_nightly.txt";
 
