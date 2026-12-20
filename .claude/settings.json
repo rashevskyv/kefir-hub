@@ -4,7 +4,8 @@
       {
         "matcher": "startup",
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/graphify-session.sh", "timeout": 600 }
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/graphify-session.sh", "timeout": 600 },
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/merge-master-session.sh", "timeout": 120 }
         ]
       }
     ]

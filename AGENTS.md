@@ -30,6 +30,8 @@ Reports to the user are in Ukrainian; code, commits and this file are in English
 1. `git log --oneline -5` and `git status --short`.
 2. `plan.md` — read the **current phase only**; it is the work queue.
 3. `head -20 docs/dev/CHANGELOG.md` — what shipped recently.
+3b. Robot releases: in Claude Code the SessionStart hook runs `tools/dev/merge_master.py` itself (clean tree on `dev` only).
+   Other agents run `python tools/dev/merge_master.py` before work.
 4. Graph: in Claude Code the SessionStart hook prints `Graphify: current|updated` — trust it. Other agents run
    `graphify update .` only if source is newer than `graphify-out/GRAPH_REPORT.md`.
 Do **not** read `README.md`, `docs/wiki/`, `docs/dev/AUDIT-*.md` or the whole `GRAPH_REPORT.md` unless the task needs them.
