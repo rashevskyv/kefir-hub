@@ -4915,5 +4915,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Гэта памылка выпраўлена ў версіі %s. Абнавіце Kefir Hub.",
   "Do not send error reports": "Не адпраўляць справаздачы пра памылкі",
   "Error report sent (%s). It will be fixed in the next update.": "Справаздачу пра памылку адпраўлена (%s). Выправім у наступным абнаўленні.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub адпраўляе распрацоўшчыку справаздачу пра нечаканую памылку: памылку, версіі і канец лога. Прыватныя даныя перад гэтым выдаляюцца. Уключыце, каб нічога не адпраўляць."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub адпраўляе распрацоўшчыку справаздачу пра нечаканую памылку: памылку, версіі і канец лога. Прыватныя даныя перад гэтым выдаляюцца. Уключыце, каб нічога не адпраўляць.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Профіль %s яшчэ прывязаны да ўліковага запісу Nintendo, таму яго пакуль нельга прывязаць да OpenPak. Kefir Hub адвяжа яго зараз і перазагрузіць кансоль. Пасля перазагрузкі ён прапануе прывязаць профіль да OpenPak.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "Профіль %s адвязаны. Прывязаць яго да OpenPak?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Профіль %s адвязаны. Прывязаць яго да вашага ўліковага запісу OpenPak %s?"
 }

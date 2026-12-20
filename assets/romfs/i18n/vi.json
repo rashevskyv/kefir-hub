@@ -4920,5 +4920,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Lỗi này đã được sửa trong phiên bản %s. Hãy cập nhật Kefir Hub.",
   "Do not send error reports": "Không gửi báo cáo lỗi",
   "Error report sent (%s). It will be fixed in the next update.": "Đã gửi báo cáo lỗi (%s). Lỗi sẽ được sửa trong bản cập nhật tiếp theo.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub gửi cho nhà phát triển một báo cáo về lỗi bất ngờ: lỗi, các phiên bản và phần cuối của nhật ký. Dữ liệu riêng tư được xóa trước. Bật để không gửi gì cả."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub gửi cho nhà phát triển một báo cáo về lỗi bất ngờ: lỗi, các phiên bản và phần cuối của nhật ký. Dữ liệu riêng tư được xóa trước. Bật để không gửi gì cả.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Hồ sơ %s vẫn đang liên kết với tài khoản Nintendo nên chưa thể liên kết với OpenPak. Kefir Hub sẽ hủy liên kết ngay bây giờ và khởi động lại máy. Sau khi khởi động lại, nó sẽ đề nghị liên kết hồ sơ với OpenPak.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "Hồ sơ %s đã được hủy liên kết. Liên kết với OpenPak?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Hồ sơ %s đã được hủy liên kết. Liên kết với tài khoản OpenPak %s của bạn?"
 }

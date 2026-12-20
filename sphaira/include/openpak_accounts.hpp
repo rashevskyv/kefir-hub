@@ -76,6 +76,34 @@ inline auto FormatRecord(const std::vector<std::string>& ids) -> std::string {
     return out;
 }
 
+// A link that waits for the restart: the Hub unlinked the Nintendo Account of a profile first, and offers the OpenPak link
+// after the restart. "uid|handle|name"; the name comes last, so it may hold anything.
+struct PendingLink {
+    std::string uid;
+    std::string handle;
+    std::string name;
+};
+
+inline auto FormatPending(std::string_view uid, std::string_view handle, std::string_view name) -> std::string {
+    const auto id = NormId(uid);
+    if (id.empty()) {
+        return {};
+    }
+    std::string h{handle};
+    std::replace(h.begin(), h.end(), '|', ' ');
+    return id + "|" + h + "|" + std::string{name};
+}
+
+inline auto ParsePending(std::string_view s) -> PendingLink {
+    const auto a = s.find('|');
+    const auto b = a == std::string_view::npos ? a : s.find('|', a + 1);
+    if (b == std::string_view::npos) {
+        return {};
+    }
+    PendingLink p{NormId(s.substr(0, a)), std::string{s.substr(a + 1, b - a - 1)}, std::string{s.substr(b + 1)}};
+    return p.uid.empty() ? PendingLink{} : p;
+}
+
 inline auto IsRecorded(const std::vector<std::string>& ids, std::string_view id) -> bool {
     return std::find(ids.begin(), ids.end(), NormId(id)) != ids.end();
 }

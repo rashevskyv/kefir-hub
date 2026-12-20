@@ -4946,5 +4946,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Este erro foi corrigido na versão %s. Atualize o Kefir Hub.",
   "Do not send error reports": "Não enviar relatórios de erros",
   "Error report sent (%s). It will be fixed in the next update.": "Relatório de erro enviado (%s). Será corrigido na próxima atualização.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "O Kefir Hub envia ao desenvolvedor um relatório sobre um erro inesperado: o erro, as versões e o fim do log. Os dados privados são removidos antes. Ative para não enviar nada."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "O Kefir Hub envia ao desenvolvedor um relatório sobre um erro inesperado: o erro, as versões e o fim do log. Os dados privados são removidos antes. Ative para não enviar nada.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "O perfil %s ainda está vinculado a uma conta Nintendo, por isso ainda não pode ser vinculado ao OpenPak. O Kefir Hub desvincula o perfil agora e reinicia o console. Depois da reinicialização, ele oferece vincular o perfil ao OpenPak.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "O perfil %s agora está desvinculado. Vincular ao OpenPak?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "O perfil %s agora está desvinculado. Vincular à sua conta OpenPak %s?"
 }

@@ -4934,5 +4934,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Bul qate %s nūsqasynda tüzetildi. Kefir Hub-ty jañartyñyz.",
   "Do not send error reports": "Qate esepterin jibermeu",
   "Error report sent (%s). It will be fixed in the next update.": "Qate esebi jiberildi (%s). Kelesi jañartuda tüzetiledi.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub äzirleuşige kütpegen qate turaly esep jiberedi: qate, nūsqalar jäne logtyñ soñy. Jeke derekter aldymen alynyp tastalady. Eşteñe jibermeu üşin qosyñyz."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub äzirleuşige kütpegen qate turaly esep jiberedi: qate, nūsqalar jäne logtyñ soñy. Jeke derekter aldymen alynyp tastalady. Eşteñe jibermeu üşin qosyñyz.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "%s profili áli Nintendo akkauntyna baılanysqan, sondyqtan ony áli OpenPak-qa baılanystyrýǵa bolmaıdy. Kefir Hub ony qazir ajyratyp, konsoldi qaıta qosady. Qaıta qosylǵannan keıin ol profildi OpenPak-qa baılanystyrýdy usynady.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "%s profili qazir ajyratyldy. Ony OpenPak-qa baılanystyramyz ba?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "%s profili qazir ajyratyldy. Ony OpenPak akkauntyńyzǵa %s baılanystyramyz ba?"
 }

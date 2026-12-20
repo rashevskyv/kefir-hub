@@ -4920,5 +4920,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "이 오류는 %s에서 수정되었습니다. Kefir Hub를 업데이트하세요.",
   "Do not send error reports": "오류 보고서를 보내지 않기",
   "Error report sent (%s). It will be fixed in the next update.": "오류 보고서를 보냈습니다(%s). 다음 업데이트에서 수정됩니다.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub는 예상치 못한 오류에 대한 보고서(오류, 버전, 로그의 끝부분)를 개발자에게 보냅니다. 개인 정보는 먼저 제거됩니다. 아무것도 보내지 않으려면 켜세요."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub는 예상치 못한 오류에 대한 보고서(오류, 버전, 로그의 끝부분)를 개발자에게 보냅니다. 개인 정보는 먼저 제거됩니다. 아무것도 보내지 않으려면 켜세요.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "프로필 %s은(는) 아직 Nintendo 계정에 연결되어 있어 OpenPak에 연결할 수 없습니다. Kefir Hub가 지금 연결을 해제하고 콘솔을 다시 시작합니다. 다시 시작한 뒤 프로필을 OpenPak에 연결할지 묻습니다.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "프로필 %s의 연결을 해제했습니다. OpenPak에 연결할까요?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "프로필 %s의 연결을 해제했습니다. OpenPak 계정 %s에 연결할까요?"
 }

@@ -3,6 +3,7 @@
 #include "ui/openpak_link_box.hpp"
 
 #include "ui/option_box.hpp"
+#include "ui/progress_box.hpp"
 
 #include "account/account_link.hpp"
 #include "app.hpp"
@@ -15,6 +16,7 @@
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/users_menu.hpp"
 #include "ui/menus/settings/settings_translations.hpp"
+#include "utils/utils.hpp"
 #include "web.hpp"
 
 #include <switch.h>
@@ -22,6 +24,7 @@
 #include <cstddef>
 #include <cstring>
 #include <initializer_list>
+#include <memory>
 #include <string>
 
 namespace sphaira::ui::openpak_link {
@@ -83,6 +86,21 @@ void SwitchOnFirst() {
 // Profiles the Hub signed in to OpenPak (the console does not say which service a link belongs to).
 option::OptionString g_signed_in{"openpak", "signed_in_uids", ""};
 option::OptionBool g_no_reminder{"openpak", "no_account_reminder", false};
+
+// The unlink and restart that comes before a link: the profile to link when the console is back.
+option::OptionString g_pending_link{"openpak", "pending_link", ""};
+
+constexpr Result kAlreadyLinked = MAKERESULT(124, 130); // 0x1047C
+
+// the console says plainly that the profile has no Nintendo link; then a failed link is another problem
+auto KnownUnlinked(const AccountUid& uid) -> bool {
+    for (const auto& u : account_link::ListUsers()) {
+        if (u.uid_hex == account_link::UidHex(uid)) {
+            return u.linked_known && !u.horizon_linked;
+        }
+    }
+    return false;
+}
 
 auto IsLinked(const AccountUid& uid) -> bool {
     for (const auto& u : account_link::ListUsers()) {
@@ -227,12 +245,52 @@ Result LinkExistingProfile(AccountUid uid) {
 }
 
 
+// The system link screen needs a profile without a Nintendo Account link. The Hub unlinks the profile,
+// restarts the console and offers the OpenPak link on the next start (RemindAccount).
+void OfferUnlink(const AccountUid& uid, const std::string& name, const std::string& handle) {
+    App::Push<OptionBox>(
+        Fill("The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak."_i18n, {name}),
+        "Cancel"_i18n, "Unlink and reboot"_i18n, 1,
+        [uid, name, handle](auto op) {
+            if (!op || *op != 1) {
+                return;
+            }
+            auto unlinked = std::make_shared<u32>(0);
+            App::Push<ProgressBox>(0, "Unlink Nintendo Account"_i18n, "Unlinking account..."_i18n,
+                [uid, unlinked](auto pbox) -> Result {
+                    pbox->NewTransfer("Removing Nintendo Account link"_i18n);
+                    R_TRY(account_link::UnlinkLinkedProfiles({uid}, *unlinked));
+                    R_SUCCEED();
+                },
+                [uid, name, handle, unlinked](Result rc) {
+                    // the unlink stops the account services first: without a restart the console is half working
+                    if (R_FAILED(rc) || *unlinked == 0) {
+                        if (R_FAILED(rc) && !account_link::ConsumeAccountDaemonsTerminated()) {
+                            App::Push<OptionBox>("Failed to unlink Nintendo Account."_i18n, "OK"_i18n);
+                        } else {
+                            App::Push<OptionBox>("Failed to unlink Nintendo Account."_i18n, "Restart"_i18n,
+                                [](auto) { utils::requestForcedReboot(); });
+                        }
+                        return;
+                    }
+                    g_pending_link.Set(op::FormatPending(account_link::UidHex(uid), handle, name));
+                    utils::requestForcedReboot();
+                }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
+        });
+}
+
 void ConsoleLink(const AccountUid& uid, const std::string& name, const std::string& handle) {
     const auto rc = LinkExistingProfile(uid);
     App::ResetTouchAfterApplet();
     log_write("[openpak] link screen: 0x%X, linked %d\n", rc, IsLinked(uid));
     if (R_FAILED(rc)) {
-        if (!IsCancel(rc)) {
+        if (IsCancel(rc)) {
+            return;
+        }
+        // 2124-0130: the profile still has a Nintendo Account link. Any other error is not solved by an unlink.
+        if (rc == kAlreadyLinked && !KnownUnlinked(uid)) {
+            OfferUnlink(uid, name, handle);
+        } else {
             PushManualSteps(rc);
         }
         return;
@@ -342,6 +400,33 @@ void LinkTo(const account_link::User& u, const std::string& handle, const std::f
 
 // Silent when a profile is already linked to OpenPak. Otherwise it names what is missing and does it from the box.
 auto RemindAccount() -> bool {
+    // After "unlink and restart": ask at once, also when the user once chose "Don't remind again"
+    const auto pend = op::ParsePending(g_pending_link.Get());
+    if (!pend.uid.empty() && op::Active() && op::RestartNeeded()) {
+        return true; // OpenPak starts after one more restart: no other offer (the donor link) for the profile just unlinked
+    }
+    if (!pend.uid.empty() && !op::Active()) {
+        g_pending_link.Set(""); // OpenPak is off on this boot: the offer is stale
+        return false;
+    }
+    if (!pend.uid.empty() && !op::RestartNeeded()) {
+        g_pending_link.Set("");
+        for (const auto& u : account_link::ListUsers()) {
+            if (op::NormId(u.uid_hex) != pend.uid) {
+                continue;
+            }
+            const auto text = pend.handle.empty()
+                ? Fill("The profile %s is unlinked now. Link it to OpenPak?"_i18n, {u.nickname})
+                : Fill("The profile %s is unlinked now. Link it to your OpenPak account %s?"_i18n, {u.nickname, pend.handle});
+            App::Push<OptionBox>(text, "Later"_i18n, "Link to OpenPak"_i18n, 1,
+                [u, handle = pend.handle](auto op) {
+                    if (op && *op == 1) {
+                        ConsoleLink(u.uid, u.nickname, handle);
+                    }
+                });
+            return true;
+        }
+    }
     if (!op::Active() || op::RestartNeeded() || g_no_reminder.Get()) {
         return false;
     }

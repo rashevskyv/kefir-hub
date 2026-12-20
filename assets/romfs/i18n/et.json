@@ -4915,5 +4915,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "See viga on parandatud versioonis %s. Uuenda Kefir Hubi.",
   "Do not send error reports": "Ära saada veaaruandeid",
   "Error report sent (%s). It will be fixed in the next update.": "Veaaruanne saadetud (%s). See parandatakse järgmises uuenduses.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub saadab arendajale aruande ootamatu vea kohta: vea, versioonid ja logi lõpu. Privaatsed andmed eemaldatakse enne. Lülita sisse, et mitte midagi saata."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub saadab arendajale aruande ootamatu vea kohta: vea, versioonid ja logi lõpu. Privaatsed andmed eemaldatakse enne. Lülita sisse, et mitte midagi saata.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Profiil %s on veel Nintendo kontoga seotud, seega ei saa seda veel OpenPakiga siduda. Kefir Hub eemaldab seose nüüd ja taaskäivitab konsooli. Pärast taaskäivitust pakub ta profiili OpenPakiga sidumist.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "Profiil %s on nüüd lahti seotud. Kas siduda see OpenPakiga?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Profiil %s on nüüd lahti seotud. Kas siduda see sinu OpenPaki kontoga %s?"
 }

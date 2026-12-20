@@ -4915,5 +4915,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Ši klaida ištaisyta versijoje %s. Atnaujinkite Kefir Hub.",
   "Do not send error reports": "Nesiųsti klaidų ataskaitų",
   "Error report sent (%s). It will be fixed in the next update.": "Klaidos ataskaita išsiųsta (%s). Ji bus ištaisyta kitame atnaujinime.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub siunčia kūrėjui ataskaitą apie netikėtą klaidą: klaidą, versijas ir žurnalo pabaigą. Privatūs duomenys pirmiausia pašalinami. Įjunkite, kad nieko nebūtų siunčiama."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub siunčia kūrėjui ataskaitą apie netikėtą klaidą: klaidą, versijas ir žurnalo pabaigą. Privatūs duomenys pirmiausia pašalinami. Įjunkite, kad nieko nebūtų siunčiama.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Profilis %s vis dar susietas su Nintendo paskyra, todėl jo dar negalima susieti su OpenPak. Kefir Hub dabar atsieja jį ir paleidžia konsolę iš naujo. Po paleidimo iš naujo pasiūlys susieti profilį su OpenPak.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "Profilis %s dabar atsietas. Susieti jį su OpenPak?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Profilis %s dabar atsietas. Susieti jį su jūsų OpenPak paskyra %s?"
 }

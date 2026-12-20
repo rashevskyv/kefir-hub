@@ -4920,5 +4920,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Deze fout is opgelost in %s. Werk Kefir Hub bij.",
   "Do not send error reports": "Geen foutrapporten verzenden",
   "Error report sent (%s). It will be fixed in the next update.": "Foutrapport verzonden (%s). De fout wordt in de volgende update opgelost.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub stuurt de ontwikkelaar een rapport over een onverwachte fout: de fout, de versies en het einde van het logboek. Privégegevens worden eerst verwijderd. Zet dit aan om niets te verzenden."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub stuurt de ontwikkelaar een rapport over een onverwachte fout: de fout, de versies en het einde van het logboek. Privégegevens worden eerst verwijderd. Zet dit aan om niets te verzenden.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Het profiel %s is nog gekoppeld aan een Nintendo-account en kan daarom nog niet aan OpenPak worden gekoppeld. Kefir Hub ontkoppelt het nu en start de console opnieuw. Na het opnieuw opstarten biedt het aan het profiel aan OpenPak te koppelen.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "Het profiel %s is nu ontkoppeld. Aan OpenPak koppelen?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Het profiel %s is nu ontkoppeld. Aan je OpenPak-account %s koppelen?"
 }

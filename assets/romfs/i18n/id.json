@@ -4915,5 +4915,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Kesalahan ini sudah diperbaiki di versi %s. Perbarui Kefir Hub.",
   "Do not send error reports": "Jangan kirim laporan kesalahan",
   "Error report sent (%s). It will be fixed in the next update.": "Laporan kesalahan terkirim (%s). Akan diperbaiki di pembaruan berikutnya.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub mengirim laporan ke pengembang tentang kesalahan tak terduga: kesalahan, versi, dan akhir log. Data pribadi dihapus lebih dulu. Aktifkan agar tidak mengirim apa pun."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub mengirim laporan ke pengembang tentang kesalahan tak terduga: kesalahan, versi, dan akhir log. Data pribadi dihapus lebih dulu. Aktifkan agar tidak mengirim apa pun.",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Profil %s masih tertaut ke akun Nintendo, jadi belum bisa ditautkan ke OpenPak. Kefir Hub melepas tautannya sekarang dan memulai ulang konsol. Setelah dimulai ulang, Kefir Hub menawarkan untuk menautkan profil ke OpenPak.",
+  "The profile %s is unlinked now. Link it to OpenPak?": "Profil %s sudah dilepas tautannya. Tautkan ke OpenPak?",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Profil %s sudah dilepas tautannya. Tautkan ke akun OpenPak Anda %s?"
 }

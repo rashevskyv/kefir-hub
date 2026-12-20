@@ -63,6 +63,11 @@ int main() {
     assert(MarkFor(true, true, IsRecorded(record, uid)) == AccountMark::OpenPak);
     assert(ParseRecord(FormatRecord(Remember({}, uid))) == record && Forget(record, uid).empty());
     assert(ParseRecord("junk,,123").empty() && NormId("zz").empty());
+    // the link that waits for the restart after the unlink
+    const auto pend = ParsePending(FormatPending(uid, "ab|cd", "Pro|file"));
+    assert(pend.uid == NormId(uid) && pend.handle == "ab cd" && pend.name == "Pro|file");
+    assert(ParsePending("").uid.empty() && ParsePending("junk|x|y").uid.empty() && ParsePending("nobars").uid.empty() && FormatPending("zz", "h", "n").empty());
+    assert(ParsePending(FormatPending(uid, "", "")).uid == NormId(uid) && ParsePending(FormatPending(uid, "", "")).handle.empty());
     assert(RowRank(AccountMark::OpenPak) < RowRank(AccountMark::NotLinked) && RowRank(AccountMark::NotLinked) < RowRank(AccountMark::OtherLink));
     return 0;
 }

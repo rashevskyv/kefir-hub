@@ -4972,5 +4972,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "此错误已在%s中修复。请更新Kefir Hub。",
   "Do not send error reports": "不发送错误报告",
   "Error report sent (%s). It will be fixed in the next update.": "错误报告已发送（%s）。将在下次更新中修复。",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub会向开发者发送有关意外错误的报告：错误、版本和日志末尾。私人数据会先被移除。开启后不发送任何内容。"
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub会向开发者发送有关意外错误的报告：错误、版本和日志末尾。私人数据会先被移除。开启后不发送任何内容。",
+  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "用户档案 %s 仍与任天堂账户关联，因此暂时无法关联到 OpenPak。Kefir Hub 现在会取消关联并重启主机。重启后，它会提示将该档案关联到 OpenPak。",
+  "The profile %s is unlinked now. Link it to OpenPak?": "用户档案 %s 已取消关联。要关联到 OpenPak 吗？",
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "用户档案 %s 已取消关联。要关联到您的 OpenPak 账户 %s 吗？"
 }
