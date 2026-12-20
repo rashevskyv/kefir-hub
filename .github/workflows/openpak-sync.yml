@@ -47,6 +47,9 @@ jobs:
     needs: check
     if: needs.check.outputs.new == '1'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash # the steps use "set -o pipefail"; the image sh (dash) does not know it
     container:
       image: devkitpro/devkita64:latest
       # the same devkitPro pacman cache as build.yml: the preset needs these portlibs
