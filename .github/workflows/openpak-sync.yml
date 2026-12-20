@@ -77,8 +77,16 @@ jobs:
       - name: Build
         if: steps.sync.outputs.changed == '1'
         run: |
-          (dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive) || \
-          (dkp-pacman -Scc --noconfirm && dkp-pacman -Sy && dkp-pacman -S --noconfirm switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive)
+          # pkg.devkitpro.org sometimes answers 403 to a runner: install without a database refresh first, then retry slowly
+          pkgs="switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive"
+          if ! dkp-pacman -S --noconfirm --needed $pkgs; then
+            ok=0
+            for i in 1 2 3 4; do
+              sleep 45
+              if dkp-pacman -Sy && dkp-pacman -S --noconfirm --needed $pkgs; then ok=1; break; fi
+            done
+            [ "$ok" = 1 ]
+          fi
           cmake --preset ReleaseWithInstall
           cmake --build --preset ReleaseWithInstall --parallel 4
           cp build/ReleaseWithInstall/kefir-hub.nro kefir-hub.nro

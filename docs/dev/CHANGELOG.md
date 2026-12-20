@@ -7,7 +7,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - host tests: pass (quick); nro: built (both); switch: pending.
 
 ## unreleased — deploy checks the OpenPak version
-`tools/openpak/sync.py --check` exits 3 when the Hub holds an older OpenPak than the latest; the deploy skill (step 1c) runs it so no release ships an old OpenPak. The openpak-sync robot installs `switch-libzstd` (the old package name `switch-zstd` stopped its build). Host tests: not run. Nro: not built. Switch: not needed.
+`tools/openpak/sync.py --check` exits 3 when the Hub holds an older OpenPak than the latest; the deploy skill (step 1c) runs it so no release ships an old OpenPak. The openpak-sync robot retries the pacman install (pkg.devkitpro.org answers 403 now and then), has `gh` in its container, and a crash of sync.py fails its step. It installs `switch-libzstd` (the old package name `switch-zstd` stopped its build). Host tests: not run. Nro: not built. Switch: not needed.
 
 ## v0.14.737 — the 8 new strings of 0.14.735-736 are translated in all 24 other languages (the i18n parity check passes)
 host tests: parity pass | nro: built at release | switch: pending
