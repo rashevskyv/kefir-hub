@@ -89,9 +89,12 @@ jobs:
       - name: Switch 2 toolchain
         if: steps.sync.outputs.changed == '1'
         run: |
-          printf '\n[ounce]\nSigLevel = Optional TrustAll\nServer = https://pkg.ouncebrew.org\n' >> /opt/devkitpro/pacman/etc/pacman.conf
+          # only the ounce database is fetched by hand: "pacman -Sy" would sync pkg.devkitpro.org too, which answers 403 now and then.
+          # No signature check for this repo: its key is not in the image keyring (packages come over HTTPS from pkg.ouncebrew.org).
+          printf '\n[ounce]\nSigLevel = Never\nServer = https://pkg.ouncebrew.org\n' >> /opt/devkitpro/pacman/etc/pacman.conf
           for i in 1 2 3 4; do
-            dkp-pacman -Sy && dkp-pacman -S --noconfirm --needed libounce ouncevk libkaihen && exit 0
+            curl -fsSL -o /opt/devkitpro/pacman/var/lib/pacman/sync/ounce.db https://pkg.ouncebrew.org/ounce.db \
+              && dkp-pacman -S --noconfirm --needed libounce ouncevk libkaihen && exit 0
             sleep 45
           done
           exit 1
