@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — openpak-sync checks every hour
+The workflow cron changed from daily 04:23 UTC to hourly (minute 23). The check step takes seconds. Takes effect once the file is on master.
+
 ## v0.14.740 — Updater Apps tab without internet says so and offers the Wi-Fi list
 The Apps tab no longer shows "Checking for updates..." with no network: it shows "No internet. Waiting for a connection..." and an "Internet settings" button (A or tap, opens the Wi-Fi menu); it checks by itself when the network is back. host tests: not run (UI only), nro: see build, switch: pending
 

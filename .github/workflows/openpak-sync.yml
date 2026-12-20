@@ -5,7 +5,7 @@ name: openpak-sync
 on:
   # On since 2026-12-18 (owner's decision).
   schedule:
-    - cron: "23 4 * * *" # once a day; GitHub may delay it
+    - cron: "23 * * * *" # once an hour; GitHub may delay it
   workflow_dispatch:
     inputs:
       force:
