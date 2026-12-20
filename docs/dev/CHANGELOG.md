@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.740.1 — OpenPak v0.5.2 (robot)
+Patch folders +1/-0, 88 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## unreleased — openpak-sync checks every hour
 The workflow cron changed from daily 04:23 UTC to hourly (minute 23). The check step takes seconds. Takes effect once the file is on master.
 
