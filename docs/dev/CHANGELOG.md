@@ -8,6 +8,10 @@ The workflow cron changed from daily 04:23 UTC to hourly (minute 23). The check 
 ## v0.14.740 — Updater Apps tab without internet says so and offers the Wi-Fi list
 The Apps tab no longer shows "Checking for updates..." with no network: it shows "No internet. Waiting for a connection..." and an "Internet settings" button (A or tap, opens the Wi-Fi menu); it checks by itself when the network is back. host tests: not run (UI only), nro: see build, switch: pending
 
+## v0.14.739.1 — OpenPak v0.5.1 (robot)
+Patch folders +1/-0, 87 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## v0.14.739 — a profile with a Nintendo link is unlinked first, then linked to OpenPak
 Link to OpenPak on a linked profile (error 0x1047C) now asks "unlink and reboot"; after the restart a box offers the OpenPak link at once, also after "Don't remind again". Only error 0x1047C (2124-0130) offers it; other errors keep the manual hint. Unlink code is the existing `UnlinkLinkedProfiles` (rollback copy in `/config/kefir/account_link_rollback/`; no profile-backup question, unlike Users → Unlink). A failed unlink with stopped account services offers Restart. host tests: pass (quick); nro: built (ReleaseWithInstall, incremental); switch: pending (needs a console with a linked profile).
 
