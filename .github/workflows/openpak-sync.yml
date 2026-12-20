@@ -74,6 +74,17 @@ jobs:
         if: steps.sync.outputs.changed == '1'
         run: tests/run.sh --quick
 
+      # sysmodule/source/main.c uses the omm service that the image libnx lacks; same pinned build as build_presets.yml
+      - name: Build libnx
+        if: steps.sync.outputs.changed == '1'
+        env:
+          LIBNX_SHA: feebd026ca0f5dcc2119f46ad8e0d16ad3dd4973
+        run: |
+          wget -qO- https://github.com/switchbrew/libnx/archive/$LIBNX_SHA.tar.gz | tar zxf - -C /tmp
+          cd /tmp/libnx-$LIBNX_SHA
+          make -j$(nproc)
+          make install
+
       - name: Build
         if: steps.sync.outputs.changed == '1'
         run: |
