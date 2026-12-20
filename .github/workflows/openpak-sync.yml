@@ -85,6 +85,17 @@ jobs:
           make -j$(nproc)
           make install
 
+      # the Switch2 preset needs libounce (libnx with Switch 2 support), ouncevk and libkaihen from the ounce repo
+      - name: Switch 2 toolchain
+        if: steps.sync.outputs.changed == '1'
+        run: |
+          printf '\n[ounce]\nSigLevel = Optional TrustAll\nServer = https://pkg.ouncebrew.org\n' >> /opt/devkitpro/pacman/etc/pacman.conf
+          for i in 1 2 3 4; do
+            dkp-pacman -Sy && dkp-pacman -S --noconfirm --needed libounce ouncevk libkaihen && exit 0
+            sleep 45
+          done
+          exit 1
+
       - name: Build
         if: steps.sync.outputs.changed == '1'
         run: |
