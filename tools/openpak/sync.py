@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -174,8 +175,11 @@ def bump(tag, summary_line):
 
 
 def fetch(url):
-    # no token: the repository is public
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "kefir-hub-sync"})
+    # the repository is public; a token (CI: GH_TOKEN) only lifts the anonymous API rate limit, and goes to api.github.com only
+    headers = {"Accept": "application/json", "User-Agent": "kefir-hub-sync"}
+    if os.environ.get("GH_TOKEN") and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
