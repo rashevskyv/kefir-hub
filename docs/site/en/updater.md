@@ -5,6 +5,11 @@ Update Kefir, install system firmware (update or downgrade), and keep Kefir Hub 
 **Where:** [[Tools]] → [[Updater]]
 
 <!-- draft
+- since v0.14.740, [[Apps]] tab without internet: it shows [[No internet. Waiting for a connection...]] and a button [[Internet settings]] (**A** or a tap) that opens the Wi-Fi list; no "Checking for updates" and no requests are sent
+- when the console gets a connection the button goes and the check starts by itself
+-->
+
+<!-- draft
 - since v0.14.545, Nintendo Switch 2 build: [[Tools]] screen has the [[Updater]] tile again; it has two tabs, kaiHEN and [[Apps]] (**L**/**R** switch); no Kefir and no firmware tabs
 - kaiHEN tab: a list of builds with a description each: ouncebrew/kaihen (official), SeanHeuc/kaihen (fixes for starting Switch 1 and Switch 2 Edition games with R, a log on the card), Ben216k/kaihen (mods for system programs, force quit with L+R+ZL+ZR+Plus, reload without restart); the one on the card shows [[On the card:]] and its version
 - **A** on a build: asks, downloads the newest release of that build, puts it on the card; restart the console after it; this is also how you switch between builds

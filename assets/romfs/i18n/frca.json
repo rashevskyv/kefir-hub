@@ -4924,5 +4924,10 @@
   "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "Kefir Hub envoie au développeur un rapport sur une erreur inattendue : l'erreur, les versions et la fin du log. Les données privées sont supprimées avant. Activez cette option pour ne rien envoyer.",
   "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Le profil %s est encore lié à un compte Nintendo, il ne peut donc pas encore être lié à OpenPak. Kefir Hub le délie maintenant et redémarre la console. Après le redémarrage, il propose de lier le profil à OpenPak.",
   "The profile %s is unlinked now. Link it to OpenPak?": "Le profil %s est maintenant délié. Le lier à OpenPak?",
-  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Le profil %s est maintenant délié. Le lier à votre compte OpenPak %s?"
+  "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Le profil %s est maintenant délié. Le lier à votre compte OpenPak %s?",
+  "No internet. Waiting for a connection...": "Pas d'internet. En attente d'une connexion...",
+  "Internet settings": "Paramètres Internet",
+  "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
+  "nx2-flow fork": "nx2-flow fork",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart."
 }

@@ -5,6 +5,8 @@
 #include "ui/menus/appstore/appstore_internal.hpp"
 #include "ui/menus/appstore_util.hpp"
 #include "ui/menus/homebrew.hpp"
+#include "ui/menus/wifi_menu.hpp"
+#include "net.hpp"
 #include "ui/menus/settings/settings_translations.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/nvg_util.hpp"
@@ -120,6 +122,11 @@ auto ReadTextFile(const char* path) -> std::string {
     return std::string(data.begin(), data.end());
 }
 
+// the "Internet settings" button of the offline message, under its centre
+auto OfflineButton(const Vec4& pos) -> Vec4 {
+    return {pos.x + pos.w / 2.f - 190.f, pos.y + pos.h / 2.f + 20.f, 380.f, 64.f};
+}
+
 } // namespace
 
 AppsTab::AppsTab(const Vec4& pos) {
@@ -134,6 +141,11 @@ AppsTab::AppsTab(const Vec4& pos) {
 
 void AppsTab::Refresh() {
     if (m_loading) {
+        return;
+    }
+    // no network: say so and wait, instead of "Checking" for requests that cannot go out (Update starts again when it is up)
+    m_offline = !net::IsConnectedCached();
+    if (m_offline) {
         return;
     }
     fs::FsNativeSd().CreateDirectoryRecursively(appstore::CACHE_PATH);
@@ -271,6 +283,10 @@ void AppsTab::Build() {
 }
 
 void AppsTab::Activate() {
+    if (m_offline) {
+        App::Push<wifi::Menu>(); // the Hub's own Wi-Fi list
+        return;
+    }
     if (m_loading || m_rows.empty()) {
         App::PlaySoundEffect(SoundEffect_Limit);
         return;
@@ -518,6 +534,14 @@ void AppsTab::Installed(Result rc, const std::string& name) {
 }
 
 void AppsTab::Update(Controller* controller, TouchInfo* touch) {
+    if (m_offline) {
+        if (net::IsConnectedCached()) {
+            Refresh(); // the network is back: the button goes, the check starts
+        } else if (touch && touch->is_clicked && touch->in_range(OfflineButton(m_pos))) {
+            Activate();
+        }
+        return;
+    }
     if (m_loading || m_rows.empty()) {
         return;
     }
@@ -556,6 +580,15 @@ auto AppsTab::StatusText(const AppRow& row) const -> std::string {
 }
 
 void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
+    if (m_offline) {
+        const auto b = OfflineButton(m_pos);
+        gfx::drawText(vg, m_pos.x + m_pos.w / 2.f, b.y - 40.f, 22.f, theme->GetColour(ThemeEntryID_TEXT_INFO),
+            "No internet. Waiting for a connection..."_i18n.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        gfx::drawRectOutline(vg, theme, 4.f, b);
+        gfx::drawText(vg, b.x + b.w / 2.f, b.y + b.h / 2.f, 22.f, theme->GetColour(ThemeEntryID_TEXT),
+            "Internet settings"_i18n.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        return;
+    }
     if (m_loading || m_rows.empty()) {
         const auto text = m_loading ? "Checking for updates..."_i18n : "No apps found."_i18n;
         gfx::drawText(vg, m_pos.x + m_pos.w / 2.f, m_pos.y + m_pos.h / 2.f, 22.f,

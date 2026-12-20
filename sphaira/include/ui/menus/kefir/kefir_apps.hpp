@@ -73,6 +73,7 @@ private:
     std::function<void()> m_on_checked;
     u32 m_pending{}; // answers still running (the callbacks run on the ui thread)
     bool m_loading{};
+    bool m_offline{}; // Refresh found no network: no request is sent; the tab waits and offers the Wi-Fi menu
 };
 
 } // namespace sphaira::ui::menu::kefir
