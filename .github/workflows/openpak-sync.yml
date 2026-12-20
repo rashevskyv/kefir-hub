@@ -165,8 +165,9 @@ jobs:
           [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || curl -sS -o /dev/null "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
             --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$(cat $body)"
           { echo "@${GITHUB_REPOSITORY_OWNER}"; echo; cat $body; } > issue.md
-          url=$(gh issue create -R "$GITHUB_REPOSITORY" --title "OpenPak: Kefir Hub $VERSION випущено" --body-file issue.md)
-          gh issue close "$url" -R "$GITHUB_REPOSITORY"
+          # issues are off in this repository: the issue is a bonus, never a failure
+          { url=$(gh issue create -R "$GITHUB_REPOSITORY" --title "OpenPak: Kefir Hub $VERSION випущено" --body-file issue.md) && gh issue close "$url" -R "$GITHUB_REPOSITORY"; } || true
+
 
       - name: Notify about a problem
         if: failure()
@@ -180,6 +181,6 @@ jobs:
           [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || curl -sS -o /dev/null "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
             --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$text"
           # one open issue for it: a second failure the next day adds nothing
-          if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'OpenPak sync in:title' -q '.[].number' --json number)" ]; then
+          (if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'OpenPak sync in:title' -q '.[].number' --json number)" ]; then
             gh issue create -R "$GITHUB_REPOSITORY" --title "OpenPak sync зупинився" --body "@${GITHUB_REPOSITORY_OWNER} $text"
-          fi
+          fi) || true
