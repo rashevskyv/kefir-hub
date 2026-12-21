@@ -1708,6 +1708,8 @@
   "Failed to load image": "Не вдалося завантажити зображення",
   "Validating": "Перевірка",
   "Updating Firmware": "Оновлення прошивки",
+  "Update firmware to": "Оновити прошивку до",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "Прошивку буде завантажено та встановлено, після чого консоль автоматично перезавантажиться. Не вимикайте консоль.",
   "Later": "Пізніше",
   "Skip this update": "Пропустити це оновлення",
   "Reboot": "Перезавантажити",

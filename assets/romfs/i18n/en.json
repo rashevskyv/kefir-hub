@@ -1596,6 +1596,8 @@
   "Failed to load image": "Failed to load image",
   "Validating": "Validating",
   "Updating Firmware": "Updating Firmware",
+  "Update firmware to": "Update firmware to",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.",
   "Later": "Later",
   "Skip this update": "Skip this update",
   "Reboot": "Reboot",

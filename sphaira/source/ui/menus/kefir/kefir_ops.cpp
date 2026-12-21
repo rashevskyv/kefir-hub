@@ -196,9 +196,9 @@ void Menu::DownloadFirmware(const UpdaterEntry& entry, bool skip_support_check) 
         return;
     }
 
-    const std::string message = "Download firmware"_i18n + " " + entry.name + "?\n\n" + "Only the files your console does not have yet are downloaded; the firmware is prepared in /firmware."_i18n;
+    const std::string message = "Update firmware to"_i18n + " " + entry.name + "?\n\n" + "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console."_i18n;
 
-    App::Push<OptionBox>(message, "Cancel"_i18n, "Download"_i18n, 1,
+    App::Push<OptionBox>(message, "Cancel"_i18n, "Update"_i18n, 1,
         [this, entry](auto op_index) {
             if (!op_index || *op_index != 1) {
                 return;
@@ -297,25 +297,9 @@ void Menu::PromptInstallFirmware(const std::string& display_name, const fs::FsPa
             }
 
             const auto version = detail::FormatFirmwareVersion(validation->info.version);
-            const bool use_exfat = validation->info.exfat_supported &&
-                                   R_SUCCEEDED(validation->validation.exfat_result);
-
-            auto prompt_install_confirm = [this, display_name, path, version, use_exfat, origin_zip, is_manual_folder](bool apply_fix) {
-                std::string message = "Install firmware"_i18n + " " + version + " → " + detail::GetFirmwareTargetName() + "?\n\n";
-                message += (use_exfat ? "FAT32 + exFAT support"_i18n : "FAT32 support only"_i18n) + "\n";
-                message += "Do not power off the console during installation."_i18n;
-
-                App::Push<OptionBox>(message, "Cancel"_i18n, "Install"_i18n, 1,
-                    [this, display_name, path, apply_fix, origin_zip, is_manual_folder](auto op_index) {
-                        if (!op_index || *op_index != 1) {
-                            if (origin_zip) {
-                                detail::CleanupManualFirmwareStaging();
-                            }
-                            return;
-                        }
-
-                        InstallFirmware(display_name, path, apply_fix, origin_zip, is_manual_folder);
-                    });
+            // the user already chose to update: no further question, install right away.
+            auto prompt_install_confirm = [this, display_name, path, origin_zip, is_manual_folder](bool apply_fix) {
+                InstallFirmware(display_name, path, apply_fix, origin_zip, is_manual_folder);
             };
 
             // the downgrade warning/fix is only relevant when installing a LOWER firmware.
@@ -366,49 +350,31 @@ void Menu::InstallFirmware(const std::string& display_name, const fs::FsPath& pa
                 return;
             }
 
-            auto prompt_reboot = [apply_downgrade_fix, fix]() {
+            // the firmware is installed: reboot without asking (there is no way back).
+            // Only a failed theme cleanup is shown first, because it needs manual action.
+            auto do_reboot = [apply_downgrade_fix, fix]() {
                 if (apply_downgrade_fix && fix->staged) {
-                    std::string message = "Firmware downgrade installed successfully."_i18n + "\n\n";
-                    if (fix->cleanup_failed) {
-                        message += "WARNING: Failed to remove custom themes and translations! Incompatible themes or translations can cause Atmosphere error 2162-0002 on reboot. Remove them manually before booting the new firmware."_i18n + "\n\n";
-                    } else {
-                        message += "System save 8000000000000073, custom themes, and interface translations will be removed as part of the downgrade process."_i18n + "\n\n";
+                    fs::FsPath te_bin;
+                    if (utils::findTegraExplorerPayload(te_bin) &&
+                        utils::rebootToPayload(static_cast<const char*>(te_bin))) {
+                        return;
                     }
-                    message += "Console will reboot to TegraExplorer to complete the downgrade fix."_i18n + "\n\n" + "Reboot now?"_i18n;
-                    App::Push<OptionBox>(
-                        message,
-                        "Later"_i18n, "Reboot"_i18n, 1,
-                        [](auto op_index) {
-                            if (op_index && *op_index == 1) {
-                                fs::FsPath te_bin;
-                                if (utils::findTegraExplorerPayload(te_bin)) {
-                                    utils::rebootToPayload(static_cast<const char*>(te_bin));
-                                } else {
-                                    utils::requestForcedReboot();
-                                }
-                            }
-                        });
+                }
+                if (const Result reboot_rc = utils::requestForcedReboot(); R_FAILED(reboot_rc)) {
+                    App::PushErrorBox(reboot_rc, "Failed to reboot"_i18n);
+                }
+            };
+            auto prompt_reboot = [fix, do_reboot]() {
+                if (!fix->cleanup_failed) {
+                    do_reboot();
                     return;
                 }
-
-                std::string message = "Firmware update applied successfully."_i18n + "\n\n";
-                if (fix->cleanup_failed) {
-                    message += "WARNING: Failed to remove custom themes and translations! Incompatible themes or translations can cause Atmosphere error 2162-0002 on reboot. Remove them manually before booting the new firmware."_i18n;
-                } else {
-                    message += "Custom themes and translations were removed to prevent errors on the new firmware version."_i18n;
-                }
-                const auto fix_note = detail::DescribeDowngradeFix(*fix);
-                if (!fix_note.empty()) {
-                    message += "\n\n" + fix_note;
-                }
-                message += "\n\n" + "Reboot now?"_i18n;
-
                 App::Push<OptionBox>(
-                    message,
+                    "WARNING: Failed to remove custom themes and translations! Incompatible themes or translations can cause Atmosphere error 2162-0002 on reboot. Remove them manually before booting the new firmware."_i18n,
                     "Later"_i18n, "Reboot"_i18n, 1,
-                    [](auto op_index) {
+                    [do_reboot](auto op_index) {
                         if (op_index && *op_index == 1) {
-                            utils::requestForcedReboot();
+                            do_reboot();
                         }
                     });
             };

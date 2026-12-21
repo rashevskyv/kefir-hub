@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.741 — firmware update without extra questions
+One question before the download ("download, install, reboot"). After it: install and reboot with no more prompts (only a failed theme cleanup is shown first). Manual installs skip the install confirmation too.
+host tests: pass (quick), nro: not built, switch: pending
+
 ## unreleased — openpak-sync checks every hour
 The workflow cron changed from daily 04:23 UTC to hourly (minute 23). The check step takes seconds. Takes effect once the file is on master.
 
