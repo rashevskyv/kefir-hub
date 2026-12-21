@@ -4923,12 +4923,15 @@
   "Internet settings": "Ustawienia internetu",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "kaiHEN od SeanHeuc z forkiem nx2-flow (także wersje przedpremierowe): płynne filmy, szybki start i duże gry z karty, dysku USB lub komputera. Wymaga ponownego uruchomienia konsoli.",
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "obecny Kefir jej nie obsługuje i nie znaleziono nowszego Kefira. Nie aktualizuj jeszcze firmware'u: konsola może się nie uruchomić.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir jest zaktualizowany. Otwórz Kefir Hub, aby zaktualizować firmware.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir jest zaktualizowany i teraz obsługuje ten firmware. Możesz go zaktualizować w zakładce Firmware.",
   "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "ten Kefir jeszcze jej nie obsługuje. Nie aktualizuj jeszcze firmware'u: konsola może się nie uruchomić.",
   "New official firmware": "Nowy oficjalny firmware",
   "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "ten Kefir jeszcze go nie obsługuje. Nie aktualizuj firmware'u systemu: konsola może się nie uruchomić.",
-  "a new Kefir supports it. Update Kefir first, then the firmware.": "nowy Kefir go obsługuje. Najpierw zaktualizuj Kefir, potem firmware."
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "nowy Kefir go obsługuje. Najpierw zaktualizuj Kefir, potem firmware.",
+  "Update firmware to": "Zaktualizuj oprogramowanie do",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "Oprogramowanie zostanie pobrane i zainstalowane, a konsola uruchomi się ponownie automatycznie. Nie wyłączaj konsoli.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Usunięcie tego pakietu pozostawiłoby konsolę bez menu HOME. Jeśli naprawdę chcesz, usuń go ręcznie."
 }

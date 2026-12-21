@@ -4928,12 +4928,15 @@
   "Internet settings": "Internetinstellingen",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "kaiHEN van SeanHeuc met de fork nx2-flow (ook pre-releases): vloeiende video’s, snel starten en grote games van de kaart, een USB-schijf of pc. De console moet opnieuw opstarten.",
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "de huidige Kefir ondersteunt deze niet en er is geen nieuwere Kefir gevonden. Update de firmware nog niet: de console start mogelijk niet op.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir is bijgewerkt. Open Kefir Hub om de firmware bij te werken.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir is bijgewerkt en ondersteunt deze firmware nu. Je kunt hem bijwerken op het tabblad Firmware.",
   "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "deze Kefir ondersteunt deze nog niet. Update de firmware nog niet: de console start mogelijk niet op.",
   "New official firmware": "Nieuwe officiële firmware",
   "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "deze Kefir ondersteunt hem nog niet. Update de systeemfirmware niet: de console start mogelijk niet op.",
-  "a new Kefir supports it. Update Kefir first, then the firmware.": "een nieuwe Kefir ondersteunt hem. Update eerst Kefir en daarna de firmware."
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "een nieuwe Kefir ondersteunt hem. Update eerst Kefir en daarna de firmware.",
+  "Update firmware to": "Firmware bijwerken naar",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "De firmware wordt gedownload en geïnstalleerd, waarna de console automatisch opnieuw opstart. Zet de console niet uit.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Zonder dit pakket heeft de console geen HOME-menu meer. Verwijder het handmatig als je dat echt wilt."
 }

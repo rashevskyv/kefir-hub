@@ -4928,12 +4928,15 @@
   "Internet settings": "인터넷 설정",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc의 kaiHEN과 nx2-flow 포크(사전 출시 빌드 포함): 부드러운 동영상, 빠른 시작, 카드·USB 드라이브·PC의 대용량 게임. 콘솔을 다시 시작해야 합니다.",
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "현재 Kefir는 이를 지원하지 않으며 더 새로운 Kefir도 찾지 못했습니다. 아직 펌웨어를 업데이트하지 마세요. 본체가 시작되지 않을 수 있습니다.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir가 업데이트되었습니다. Kefir Hub를 열어 펌웨어를 업데이트하세요.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir가 업데이트되어 이제 이 펌웨어를 지원합니다. 펌웨어 탭에서 업데이트할 수 있습니다.",
   "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "이 Kefir는 아직 이를 지원하지 않습니다. 아직 펌웨어를 업데이트하지 마세요. 본체가 시작되지 않을 수 있습니다.",
   "New official firmware": "새 공식 펌웨어",
   "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "현재 Kefir은 아직 지원하지 않습니다. 시스템 펌웨어를 업데이트하지 마세요. 콘솔이 켜지지 않을 수 있습니다.",
-  "a new Kefir supports it. Update Kefir first, then the firmware.": "새 Kefir이 지원합니다. 먼저 Kefir을 업데이트한 다음 펌웨어를 업데이트하세요."
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "새 Kefir이 지원합니다. 먼저 Kefir을 업데이트한 다음 펌웨어를 업데이트하세요.",
+  "Update firmware to": "펌웨어 업데이트:",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "펌웨어를 다운로드하여 설치한 후 콘솔이 자동으로 재부팅됩니다. 콘솔 전원을 끄지 마세요.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "이 패키지를 삭제하면 콘솔에 HOME 메뉴가 없어집니다. 정말 원하면 직접 삭제하세요."
 }

@@ -4928,12 +4928,15 @@
   "Internet settings": "Cài đặt internet",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "kaiHEN của SeanHeuc cùng bản fork nx2-flow (cả bản phát hành trước): video mượt, khởi động nhanh và game lớn từ thẻ, ổ USB hoặc máy tính. Cần khởi động lại máy.",
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "Kefir hiện tại không hỗ trợ và chưa tìm thấy Kefir mới hơn. Chưa nên cập nhật firmware: máy có thể không khởi động được.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir đã được cập nhật. Hãy mở Kefir Hub để cập nhật firmware.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir đã được cập nhật và nay hỗ trợ firmware này. Bạn có thể cập nhật trong tab Firmware.",
   "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "Kefir này vẫn chưa hỗ trợ. Chưa nên cập nhật firmware: máy có thể không khởi động được.",
   "New official firmware": "Firmware chính thức mới",
   "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "Kefir này chưa hỗ trợ. Đừng cập nhật firmware hệ thống: máy có thể không khởi động được.",
-  "a new Kefir supports it. Update Kefir first, then the firmware.": "bản Kefir mới đã hỗ trợ. Hãy cập nhật Kefir trước, rồi mới cập nhật firmware."
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "bản Kefir mới đã hỗ trợ. Hãy cập nhật Kefir trước, rồi mới cập nhật firmware.",
+  "Update firmware to": "Cập nhật firmware lên",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "Firmware sẽ được tải xuống, cài đặt và máy sẽ tự động khởi động lại. Đừng tắt máy.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Gỡ gói này sẽ khiến máy không còn menu HOME. Nếu thật sự muốn, hãy gỡ thủ công."
 }

@@ -4930,5 +4930,8 @@
   "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "this Kefir still does not support it. Do not update the firmware yet: the console may not start.",
   "New official firmware": "New official firmware",
   "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "this Kefir does not support it yet. Do not update the system firmware: the console may not start.",
-  "a new Kefir supports it. Update Kefir first, then the firmware.": "a new Kefir supports it. Update Kefir first, then the firmware."
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "a new Kefir supports it. Update Kefir first, then the firmware.",
+  "Update firmware to": "Update firmware to",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to."
 }

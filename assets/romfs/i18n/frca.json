@@ -4929,12 +4929,15 @@
   "Internet settings": "Paramètres Internet",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "kaiHEN de SeanHeuc avec le fork nx2-flow (préversions comprises) : vidéos fluides, démarrage rapide et gros jeux depuis la carte, une clé USB ou un PC. Un redémarrage de la console est nécessaire.",
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "le Kefir actuel ne la prend pas en charge et aucun Kefir plus récent n'a été trouvé. Ne mettez pas encore à jour le micrologiciel : la console pourrait ne pas démarrer.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir est à jour. Ouvrez Kefir Hub pour mettre à jour le micrologiciel.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir est à jour et prend maintenant en charge ce micrologiciel. Vous pouvez le mettre à jour dans l'onglet Micrologiciel.",
   "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "ce Kefir ne la prend pas encore en charge. Ne mettez pas encore à jour le micrologiciel : la console pourrait ne pas démarrer.",
   "New official firmware": "Nouveau micrologiciel officiel",
   "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "ce Kefir ne le prend pas encore en charge. Ne mettez pas à jour le micrologiciel du système : la console pourrait ne pas démarrer.",
-  "a new Kefir supports it. Update Kefir first, then the firmware.": "un nouveau Kefir le prend en charge. Mettez d'abord Kefir à jour, puis le micrologiciel."
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "un nouveau Kefir le prend en charge. Mettez d'abord Kefir à jour, puis le micrologiciel.",
+  "Update firmware to": "Mettre à jour le micrologiciel vers",
+  "The firmware will be downloaded, installed, and the console will reboot automatically. Do not power off the console.": "Le micrologiciel sera téléchargé et installé, puis la console redémarrera automatiquement. N’éteignez pas la console.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Sans ce paquet, la console n’aurait plus de menu HOME. Supprimez-le à la main si vous le voulez vraiment."
 }
