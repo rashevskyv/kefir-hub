@@ -4980,5 +4980,9 @@
   "Internet settings": "網際網路設定",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart."
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "目前的 Kefir 不支援它，也沒有找到更新的 Kefir。請暫時不要更新韌體：主機可能無法啟動。",
+  "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir 已更新。請開啟 Kefir Hub 更新韌體。",
+  "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir 已更新，現在支援此韌體。你可以在「韌體」分頁中更新。",
+  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "此 Kefir 仍不支援它。請暫時不要更新韌體：主機可能無法啟動。"
 }

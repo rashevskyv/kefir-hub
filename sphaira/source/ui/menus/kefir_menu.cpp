@@ -1,6 +1,7 @@
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/kefir/kefir_internal.hpp"
 #include "ui/menus/kefir/kefir_firmware.hpp"
+#include "ui/menus/kefir/kefir_fw_guard.hpp"
 #include "ui/menus/kefir/kefir_changelog.hpp"
 #include "ui/menus/kefir/kefir_apps.hpp"
 #include "ui/sidebar.hpp"
@@ -425,11 +426,8 @@ bool Menu::IsDowngrade(const std::string& target_version) const {
 }
 
 bool Menu::IsFirmwareSupported(const std::string& target_version) const {
-    if (!detail::IsKnownVersion(m_supported_firmware)) {
-        return true;
-    }
-
-    return !detail::IsVersionLower(m_supported_firmware, target_version);
+    // no line 2 in the version file = not Kefir: the Hub does not judge it (see kefir_fw_guard.hpp)
+    return fwguard::Check(m_supported_firmware, target_version) == fwguard::Verdict::Allow;
 }
 
 bool Menu::IsKefirUpdate(const UpdaterEntry& entry) const {

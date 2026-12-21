@@ -1,5 +1,7 @@
 #include "ui/menus/kefir/kefir_internal.hpp"
 #include "ui/menus/kefir/kefir_firmware.hpp"
+#include "ui/menus/kefir/kefir_fw_guard.hpp"
+#include "account/account_restore.hpp"
 #include "ui/menus/kefir/kefir_firmware_cleanup.hpp"
 #include "ui/menus/kefir/kefir_changelog.hpp"
 #include "ui/menus/ghdl.hpp"
@@ -28,6 +30,7 @@ namespace {
 // what a download needs on the microSD: the archive plus what it unpacks to, with a margin
 constexpr s64 KEFIR_NEED_MB = 700;    // user, 2026-10-16: Kefir needs 600-700 MB
 constexpr s64 FIRMWARE_NEED_MB = 1000; // a firmware zip is ~400 MB and unpacks to about the same
+constexpr const char* PENDING_FIRMWARE_PATH = "/config/kefir/pending_firmware.txt";
 
 // false = not enough: a box with the free and the needed space is shown. An unreadable free space lets it try.
 bool EnoughSdSpace(s64 need_mb) {
@@ -175,12 +178,13 @@ void Menu::StartKefirInstall(const UpdaterEntry& entry, std::function<void()> on
     });
 }
 
-void Menu::DownloadFirmware(const UpdaterEntry& entry, bool skip_support_check) {
+void Menu::DownloadFirmware(const UpdaterEntry& entry) {
     if (!EnoughSdSpace(FIRMWARE_NEED_MB)) {
         return;
     }
-    if (!skip_support_check && !IsFirmwareSupported(entry.name)) {
-        PromptKefirThenFirmware(entry);
+    // asked before the 400 MB download; the same check runs again on the validated package
+    if (!IsFirmwareSupported(entry.name)) {
+        PromptKefirThenFirmware(entry.name);
         return;
     }
 
@@ -297,6 +301,14 @@ void Menu::PromptInstallFirmware(const std::string& display_name, const fs::FsPa
             }
 
             const auto version = detail::FormatFirmwareVersion(validation->info.version);
+            // every install path (list, manual folder, manual zip, file browser) ends here: the one place that knows the real version
+            if (!IsFirmwareSupported(version)) {
+                if (origin_zip) {
+                    detail::CleanupManualFirmwareStaging();
+                }
+                PromptKefirThenFirmware(version);
+                return;
+            }
             // the user already chose to update: no further question, install right away.
             auto prompt_install_confirm = [this, display_name, path, origin_zip, is_manual_folder](bool apply_fix) {
                 InstallFirmware(display_name, path, apply_fix, origin_zip, is_manual_folder);
@@ -443,25 +455,61 @@ void Menu::InstallFirmware(const std::string& display_name, const fs::FsPath& pa
         }, false);
 }
 
-void Menu::PromptKefirThenFirmware(const UpdaterEntry& firmware_entry) {
+void Menu::PromptKefirThenFirmware(const std::string& target_version) {
     UpdaterEntry kefir_entry;
-    if (!FindKefirUpdate(kefir_entry)) {
-        App::Push<ErrorBox>("Firmware"_i18n + " " + firmware_entry.name + ": " + "the current Kefir does not support it, and no Kefir update was found."_i18n);
+    // only a NEWER Kefir can help: the installed one does not support the firmware
+    if (!FindKefirUpdate(kefir_entry) || !IsKefirUpdate(kefir_entry)) {
+        App::Push<ErrorBox>("Firmware"_i18n + " " + target_version + ": " + "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start."_i18n);
         return;
     }
 
     App::Push<OptionBox>(
-        detail::FirmwareUnsupportedReason(firmware_entry.name, m_supported_firmware),
-        "Cancel"_i18n, (detail::IsKnownVersion(m_current_kefir) ? "Update Kefir"_i18n : "Install"_i18n), 1,
-        [this, kefir_entry, firmware_entry](auto op_index) {
+        detail::FirmwareUnsupportedReason(target_version, m_supported_firmware),
+        "Cancel"_i18n, "Update Kefir"_i18n, 1,
+        [this, kefir_entry, target_version](auto op_index) {
             if (!op_index || *op_index != 1) {
                 return;
             }
 
-            InstallKefir(kefir_entry, [this, firmware_entry]() {
-                DownloadFirmware(firmware_entry, true);
+            // the wish is remembered only after Kefir is really on the card (not enough space, a failed
+            // download or Stop leave no file and no notice); then the console reboots and the Hub offers the firmware again
+            InstallKefir(kefir_entry, [target_version]() {
+                fs::FsNativeSd sd;
+                sd.CreateDirectoryRecursively("/config/kefir");
+                if (auto* f = std::fopen(PENDING_FIRMWARE_PATH, "w")) {
+                    const auto text = fwguard::FormatPending(target_version);
+                    std::fwrite(text.data(), 1, text.size(), f);
+                    std::fclose(f);
+                }
+                account_restore::ArmReopenHubHint("Kefir is updated. Open Kefir Hub to update the firmware."_i18n, false);
+                if (const Result reboot_rc = utils::requestForcedReboot(); R_FAILED(reboot_rc)) {
+                    App::PushErrorBox(reboot_rc, "Failed to reboot"_i18n);
+                }
             });
         });
+}
+
+void ResumeFirmwareAfterKefir() {
+    std::string text;
+    if (auto* f = std::fopen(PENDING_FIRMWARE_PATH, "r")) {
+        char buf[64]{};
+        std::fread(buf, 1, sizeof(buf) - 1, f);
+        std::fclose(f);
+        text = buf;
+    }
+    const auto pending = fwguard::ParsePending(text);
+    if (pending.empty()) {
+        return;
+    }
+    std::remove(PENDING_FIRMWARE_PATH);
+
+    if (fwguard::ResumeAfterKefirUpdate(pending, detail::ReadCurrentKefirSupportedFirmware()) == fwguard::Resume::Offer) {
+        App::Push<OptionBox>(
+            "Firmware"_i18n + " " + pending + ": " + "Kefir is updated and now supports this firmware. You can update it in the Firmware tab."_i18n,
+            "OK"_i18n);
+    } else {
+        App::Push<ErrorBox>("Firmware"_i18n + " " + pending + ": " + "this Kefir still does not support it. Do not update the firmware yet: the console may not start."_i18n);
+    }
 }
 
 } // namespace sphaira::ui::menu::kefir

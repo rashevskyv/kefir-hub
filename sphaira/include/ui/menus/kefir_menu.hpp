@@ -81,7 +81,7 @@ private:
     void SetTab(UpdaterTab tab);
     void SyncKefirPage(); // the Kefir tab shows the changelog of the Kefir entry the links offer
     void DrawKefirTab(NVGcontext* vg, Theme* theme);
-    void DownloadFirmware(const UpdaterEntry& entry, bool skip_support_check = false);
+    void DownloadFirmware(const UpdaterEntry& entry);
     void OpenManualFirmwarePicker();
     void StartManualZipFirmware(const fs::FsPath& zip_path);
     // acked_downgrade_fix carries a downgrade already acknowledged before the
@@ -98,7 +98,8 @@ private:
     bool IsFirmwareSupported(const std::string& target_version) const;
     bool IsKefirUpdate(const UpdaterEntry& entry) const;
     bool FindKefirUpdate(UpdaterEntry& out) const;
-    void PromptKefirThenFirmware(const UpdaterEntry& firmware_entry);
+    // the firmware is newer than this Kefir supports: update Kefir first (and come back after the reboot) or block
+    void PromptKefirThenFirmware(const std::string& target_version);
 
 private:
     std::vector<UpdaterEntry> m_entries; // the Firmware tab

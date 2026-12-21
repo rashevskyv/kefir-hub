@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.742 — a firmware newer than this Kefir supports is blocked, with a way back
+One check on the validated package (all install paths): the firmware must not be newer than line 2 of kefir-updater/version. Newer: update Kefir, reboot, and the Hub says the firmware can go on (pending file /config/kefir/pending_firmware.txt). No newer Kefir: blocked. Not Kefir (no line 2): not judged. Fixed: "update Kefir first" no longer reinstalls the same Kefir and then installs the firmware anyway.
+host tests: pass (test_kefir_fw_guard), nro: not built, switch: pending (the new-firmware and new-Kefir popups are the next step)
+
 ## v0.14.741 — firmware update without extra questions
 One question before the download ("download, install, reboot"). After it: install and reboot with no more prompts (only a failed theme cleanup is shown first). Manual installs skip the install confirmation too.
 host tests: pass (quick), nro: not built, switch: pending

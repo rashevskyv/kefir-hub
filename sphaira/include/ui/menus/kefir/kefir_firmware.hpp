@@ -85,5 +85,7 @@ auto TypeLabel(UpdaterEntryType type) -> const char*;
 
 } // namespace detail
 
+// At the Hub start: if the user wanted a firmware before a Kefir update, say whether it can go on now.
+void ResumeFirmwareAfterKefir();
 
 } // namespace sphaira::ui::menu::kefir

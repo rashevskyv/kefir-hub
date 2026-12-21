@@ -4,6 +4,7 @@
 #include "ui/menus/tools_menu.hpp"
 #include "ui/menus/l_button.hpp"
 #include "ui/menus/kefir_menu.hpp"
+#include "ui/menus/kefir/kefir_firmware.hpp"
 #include "ui/menus/kefir/kefir_apps_auto.hpp"
 #include "ui/first_run_hint.hpp"
 #include "ui/menus/users_menu.hpp"
@@ -467,6 +468,8 @@ void MainMenu::OnFocusGained() {
         if (!users::OfferPendingRestore() && !openpak_link::RemindAccount()) {
             CheckLaunchAccountLinkPrompt();
         }
+        // last = on top: the firmware the user wanted before a Kefir update (a box pushed in the constructor would sit under the menu)
+        kefir::ResumeFirmwareAfterKefir();
     }
 }
 

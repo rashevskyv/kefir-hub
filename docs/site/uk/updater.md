@@ -5,6 +5,13 @@
 **Де:** [[Tools]] → [[Updater]]
 
 <!-- draft
+- since v0.14.742, firmware newer than this Kefir supports (line 2 of the Kefir version file) cannot be installed from any path (list, manual folder, manual zip, file browser): the Hub checks the real version of the package, not its name
+- a newer Kefir exists: box with [[Update Kefir]]; Kefir installs, console reboots, the Ultrahand notice says to open Kefir Hub, and the Hub then says the firmware can be updated in the Firmware tab (or that this Kefir still does not support it)
+- no newer Kefir: error box, "do not update the firmware yet: the console may not start"
+- not Kefir (no version file): the Hub does not judge the firmware
+-->
+
+<!-- draft
 - since v0.14.740, [[Apps]] tab without internet: it shows [[No internet. Waiting for a connection...]] and a button [[Internet settings]] (**A** or a tap) that opens the Wi-Fi list; no "Checking for updates" and no requests are sent
 - when the console gets a connection the button goes and the check starts by itself
 -->

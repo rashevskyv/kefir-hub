@@ -4942,5 +4942,9 @@
   "Internet settings": "Internet baptauları",
   "Downloading the nx2-flow fork": "Downloading the nx2-flow fork",
   "nx2-flow fork": "nx2-flow fork",
-  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart."
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.",
+  "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "qazirgi Kefir оny qoldamaidy, jäne jaŋa Kefir tabylmady. Firmware-di äli jaŋartpaŋyz: konsol qosylmauy mümkin.",
+  "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir jaŋartyldy. Firmware-di jaŋartu üşin Kefir Hub-ty aşyŋyz.",
+  "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir jaŋartyldy jäne endi bul firmware-di qoldaidy. Onу Firmware qosymşasynda jaŋartuga boladı.",
+  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "bul Kefir оny äli qoldamaidy. Firmware-di äli jaŋartpaŋyz: konsol qosylmauy mümkin."
 }
