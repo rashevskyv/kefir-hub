@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.740.1 — OpenPak v0.5.2 (robot)
+Patch folders +1/-0, 88 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## v0.14.744 — which Kefir supports which firmware comes from nx-links.json
 - The guard and the watcher read "supported_firmware" from the server list (cached on the card); line 2 of the version file is the fallback. Covers Kefir releases with no line 2. Needs the nx-links push.
 - host tests: quick pass; nro: built (Switch 1), Switch 2 not built; switch: pending
