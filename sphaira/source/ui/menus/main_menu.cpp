@@ -5,6 +5,7 @@
 #include "ui/menus/l_button.hpp"
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/kefir/kefir_firmware.hpp"
+#include "ui/menus/kefir/kefir_fw_watch.hpp"
 #include "ui/menus/kefir/kefir_apps_auto.hpp"
 #include "ui/first_run_hint.hpp"
 #include "ui/menus/users_menu.hpp"
@@ -123,6 +124,7 @@ void MainMenu::CheckForUpdate() {
 #ifdef __SWITCH2__
     kaihen_update::Check();
 #endif
+    kefir::CheckFirmwareWatch(); // a new official firmware, or a Kefir that supports it: one box per firmware
     const auto update_mode = static_cast<auto_update::Mode>(App::GetAutoUpdateMode());
     if (update_mode != auto_update::Mode::Off) {
         auto_update::SetJobState(auto_update::JobState::Checking);
@@ -358,6 +360,9 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
     // offline at the start: the check failed. Look again when the network comes up (also after a later reconnect),
     // unless an update is already found, downloading or installed.
     const bool net_up = net::IsConnectedCached();
+    if (net_up && !m_net_up) {
+        kefir::CheckFirmwareWatch(); // a failed try is repeated only when the network returns, never every frame
+    }
     if (net_up && !m_net_up && static_cast<auto_update::Mode>(App::GetAutoUpdateMode()) != auto_update::Mode::Off) {
         const auto state = auto_update::GetJob().state;
         if (state == auto_update::JobState::Failed || state == auto_update::JobState::Idle) {

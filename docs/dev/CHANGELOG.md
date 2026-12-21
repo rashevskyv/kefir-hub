@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.743 — a box when a new official firmware is out, and when a Kefir supports it
+At the Hub start (and when the network returns) the Hub reads the firmware store index and the version file of the newest Kefir (raw.githubusercontent.com/rashevskyv/kefir/master/kefir/switch/kefir-updater/version). Newer firmware than the installed Kefir supports: "do not update yet"; a Kefir that supports it: "update Kefir" with an Updater button. Once per firmware (/config/kefir/fw_watch.txt). Not Kefir: nothing. Trust limit: the server file is master, not the release asset.
+host tests: pass (test_kefir_fw_guard), nro: not built, switch: pending
+
 ## v0.14.742 — a firmware newer than this Kefir supports is blocked, with a way back
 One check on the validated package (all install paths): the firmware must not be newer than line 2 of kefir-updater/version. Newer: update Kefir, reboot, and the Hub says the firmware can go on (pending file /config/kefir/pending_firmware.txt). No newer Kefir: blocked. Not Kefir (no line 2): not judged. Fixed: "update Kefir first" no longer reinstalls the same Kefir and then installs the firmware anyway.
 host tests: pass (test_kefir_fw_guard), nro: not built, switch: pending (the new-firmware and new-Kefir popups are the next step)

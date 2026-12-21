@@ -4932,5 +4932,8 @@
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "Kefir hiện tại không hỗ trợ và chưa tìm thấy Kefir mới hơn. Chưa nên cập nhật firmware: máy có thể không khởi động được.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir đã được cập nhật. Hãy mở Kefir Hub để cập nhật firmware.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir đã được cập nhật và nay hỗ trợ firmware này. Bạn có thể cập nhật trong tab Firmware.",
-  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "Kefir này vẫn chưa hỗ trợ. Chưa nên cập nhật firmware: máy có thể không khởi động được."
+  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "Kefir này vẫn chưa hỗ trợ. Chưa nên cập nhật firmware: máy có thể không khởi động được.",
+  "New official firmware": "Firmware chính thức mới",
+  "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "Kefir này chưa hỗ trợ. Đừng cập nhật firmware hệ thống: máy có thể không khởi động được.",
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "bản Kefir mới đã hỗ trợ. Hãy cập nhật Kefir trước, rồi mới cập nhật firmware."
 }

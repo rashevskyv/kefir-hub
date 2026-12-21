@@ -4933,5 +4933,8 @@
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "le Kefir actuel ne la prend pas en charge et aucun Kefir plus récent n'a été trouvé. Ne mettez pas encore à jour le firmware : la console risque de ne pas démarrer.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir est à jour. Ouvrez Kefir Hub pour mettre à jour le firmware.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir est à jour et prend maintenant en charge ce firmware. Vous pouvez le mettre à jour dans l'onglet Firmware.",
-  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "ce Kefir ne la prend pas encore en charge. Ne mettez pas encore à jour le firmware : la console risque de ne pas démarrer."
+  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "ce Kefir ne la prend pas encore en charge. Ne mettez pas encore à jour le firmware : la console risque de ne pas démarrer.",
+  "New official firmware": "Nouveau firmware officiel",
+  "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "ce Kefir ne le prend pas encore en charge. Ne mettez pas à jour le firmware du système : la console risque de ne plus démarrer.",
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "un nouveau Kefir le prend en charge. Mettez d'abord Kefir à jour, puis le firmware."
 }

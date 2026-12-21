@@ -4927,5 +4927,8 @@
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "dabartinis Kefir jos nepalaiko, o naujesnio Kefir nerasta. Kol kas neatnaujinkite programinės įrangos: konsolė gali nepasileisti.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir atnaujintas. Atidarykite Kefir Hub, kad atnaujintumėte programinę įrangą.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir atnaujintas ir dabar palaiko šią programinę įrangą. Ją galite atnaujinti skirtuke Programinė įranga.",
-  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "šis Kefir jos dar nepalaiko. Kol kas neatnaujinkite programinės įrangos: konsolė gali nepasileisti."
+  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "šis Kefir jos dar nepalaiko. Kol kas neatnaujinkite programinės įrangos: konsolė gali nepasileisti.",
+  "New official firmware": "Naujas oficialus programinis aparatinės įrangos kodas",
+  "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "šis Kefir jo dar nepalaiko. Neatnaujinkite sistemos programinės įrangos: konsolė gali nepasileisti.",
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "naujas Kefir jį palaiko. Pirmiausia atnaujinkite Kefir, tada programinę įrangą."
 }

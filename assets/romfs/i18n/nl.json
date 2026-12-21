@@ -4932,5 +4932,8 @@
   "the current Kefir does not support it, and no newer Kefir was found. Do not update the firmware yet: the console may not start.": "de huidige Kefir ondersteunt deze niet en er is geen nieuwere Kefir gevonden. Update de firmware nog niet: de console start mogelijk niet op.",
   "Kefir is updated. Open Kefir Hub to update the firmware.": "Kefir is bijgewerkt. Open Kefir Hub om de firmware bij te werken.",
   "Kefir is updated and now supports this firmware. You can update it in the Firmware tab.": "Kefir is bijgewerkt en ondersteunt deze firmware nu. Je kunt hem bijwerken op het tabblad Firmware.",
-  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "deze Kefir ondersteunt deze nog niet. Update de firmware nog niet: de console start mogelijk niet op."
+  "this Kefir still does not support it. Do not update the firmware yet: the console may not start.": "deze Kefir ondersteunt deze nog niet. Update de firmware nog niet: de console start mogelijk niet op.",
+  "New official firmware": "Nieuwe officiële firmware",
+  "this Kefir does not support it yet. Do not update the system firmware: the console may not start.": "deze Kefir ondersteunt hem nog niet. Update de systeemfirmware niet: de console start mogelijk niet op.",
+  "a new Kefir supports it. Update Kefir first, then the firmware.": "een nieuwe Kefir ondersteunt hem. Update eerst Kefir en daarna de firmware."
 }

@@ -39,6 +39,25 @@ int main() {
     CHECK(ResumeAfterKefirUpdate("23.5.0", "23.0.1") == Resume::StillBlocked);
     CHECK(ResumeAfterKefirUpdate("23.5.0", "Not Found") == Resume::StillBlocked);
 
+    // the watcher: installed Kefir supports up to 23.0.1, console runs 23.0.1
+    CHECK(Watch("23.0.1", "23.5.0", "23.0.1", "") == Notice::Hold);               // new firmware, no Kefir for it
+    CHECK(Watch("23.0.1", "23.5.0", "23.0.1", "23.0.1") == Notice::Hold);         // latest Kefir does not support it either
+    CHECK(Watch("23.0.1", "23.5.0", "23.0.1", "23.5.0") == Notice::UpdateKefir);  // a Kefir supports it
+    CHECK(Watch("23.0.1", "23.5.0", "23.0.1", "23.6.0") == Notice::UpdateKefir);
+    CHECK(Watch("23.0.1", "23.5.0", "23.5.0", "23.5.0") == Notice::None);         // installed Kefir supports it
+    CHECK(Watch("23.5.0", "23.5.0", "23.0.1", "") == Notice::None);               // console already runs it
+    CHECK(Watch("23.0.1", "23.5.0", "Not Found", "") == Notice::None);            // not Kefir
+    CHECK(Watch("23.0.1", "", "23.0.1", "") == Notice::None);                     // store unreadable
+    CHECK(SeenKey(Notice::Hold, "23.5.0") == "hold 23.5.0");
+    CHECK(SeenKey(Notice::UpdateKefir, "23.5.0") == "kefir 23.5.0");
+
+    // the newest Kefir's supported firmware from its server file
+    CHECK(LatestKefirSupported("945", "946\n23.6.0\n23.0.1\n") == "23.6.0");
+    CHECK(LatestKefirSupported("945", "945\r\n23.0.1\r\n") == "23.0.1");  // the same release
+    CHECK(LatestKefirSupported("946", "945\n23.0.1\n").empty());          // older than the installed one
+    CHECK(LatestKefirSupported("945", "946\n").empty());                  // no firmware line
+    CHECK(LatestKefirSupported("945", "").empty());
+
     std::printf("kefir_fw_guard: all checks passed\n");
     return 0;
 }
