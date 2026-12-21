@@ -21,6 +21,7 @@ namespace sphaira::ui::menu::kefir {
 namespace detail {
 
 constexpr const char* KEFIR_VERSION_PATH = "/switch/kefir-updater/version";
+constexpr const char* NXLINKS_CACHE = "/config/kefir-updater/nx-links.json";
 constexpr const char* FIRMWARE_DEST = "/firmware";
 constexpr const char* CACHE_DIR = "/config/kefir-updater";
 constexpr const char* FIRMWARE_ZIP = "/config/kefir-updater/firmware.zip";
@@ -77,12 +78,40 @@ auto UnsupportedFirmwareLabel(const std::string& supported) -> std::string {
     return "Unsupported";
 }
 
-auto ReadCurrentKefirSupportedFirmware() -> std::string {
-    const auto value = ReadSecondLine(KEFIR_VERSION_PATH);
-    if (!IsKnownVersion(value)) {
-        return "Not Found";
+auto ReadKefirSupportList(std::string* newest_release) -> fwguard::SupportList {
+    fwguard::SupportList list;
+    auto* doc = yyjson_read_file(NXLINKS_CACHE, YYJSON_READ_NOFLAG, nullptr, nullptr);
+    if (!doc) {
+        return list;
     }
-    return value;
+    ON_SCOPE_EXIT(yyjson_doc_free(doc));
+    auto* root = yyjson_doc_get_root(doc);
+    size_t i, max;
+    yyjson_val *key, *value;
+    yyjson_obj_foreach(yyjson_obj_get(root, "supported_firmware"), i, max, key, value) {
+        if (yyjson_is_str(value)) {
+            list.emplace_back(yyjson_get_str(key), yyjson_get_str(value));
+        }
+    }
+    if (newest_release) {
+        auto* packs = yyjson_obj_get(yyjson_obj_get(root, "cfws"), "Atmosphere");
+        yyjson_obj_foreach(packs, i, max, key, value) {
+            const auto release = ExtractKefirVersion(yyjson_get_str(key), yyjson_is_str(value) ? yyjson_get_str(value) : "");
+            if (fwguard::IsVersion(release) && (newest_release->empty() || version::IsLower(*newest_release, release))) {
+                *newest_release = release;
+            }
+        }
+    }
+    return list;
+}
+
+auto ReadCurrentKefirSupportedFirmware() -> std::string {
+    // the server list (cached on the card), then line 2 of the pack's own file
+    auto line2 = ReadSecondLine(KEFIR_VERSION_PATH);
+    if (!IsKnownVersion(line2)) {
+        line2 = "Not Found";
+    }
+    return fwguard::InstalledSupported(ReadKefirSupportList(), ReadFirstLine(KEFIR_VERSION_PATH), line2);
 }
 
 auto FindDigitsAfter(const std::string& value, std::string_view marker) -> std::string {

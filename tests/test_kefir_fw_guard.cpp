@@ -51,12 +51,21 @@ int main() {
     CHECK(SeenKey(Notice::Hold, "23.5.0") == "hold 23.5.0");
     CHECK(SeenKey(Notice::UpdateKefir, "23.5.0") == "kefir 23.5.0");
 
-    // the newest Kefir's supported firmware from its server file
-    CHECK(LatestKefirSupported("945", "946\n23.6.0\n23.0.1\n") == "23.6.0");
-    CHECK(LatestKefirSupported("945", "945\r\n23.0.1\r\n") == "23.0.1");  // the same release
-    CHECK(LatestKefirSupported("946", "945\n23.0.1\n").empty());          // older than the installed one
-    CHECK(LatestKefirSupported("945", "946\n").empty());                  // no firmware line
-    CHECK(LatestKefirSupported("945", "").empty());
+    // the server list: thresholds by Kefir release, in any order
+    const SupportList list{{"943", "23.6.0"}, {"921", "23.0.0"}, {"933", "23.5.0"}};
+    CHECK(SupportedByList(list, "945") == "23.6.0"); // not listed: inherits
+    CHECK(SupportedByList(list, "943") == "23.6.0");
+    CHECK(SupportedByList(list, "940") == "23.5.0");
+    CHECK(SupportedByList(list, "927") == "23.0.0"); // a Kefir with no line 2 is covered too
+    CHECK(SupportedByList(list, "920").empty());
+    CHECK(SupportedByList(list, "Not Found").empty());
+    CHECK(SupportedByList({}, "945").empty());
+
+    CHECK(InstalledSupported(list, "946", "24.0.0") == "24.0.0"); // stale list: the pack's line 2 is newer
+    CHECK(InstalledSupported(list, "943", "24.0.0") == "23.6.0"); // exact entry wins
+    CHECK(InstalledSupported(list, "946", "Not Found") == "23.6.0");
+    CHECK(InstalledSupported(list, "927", "") == "23.0.0");
+    CHECK(InstalledSupported({}, "945", "23.6.0") == "23.6.0");
 
     std::printf("kefir_fw_guard: all checks passed\n");
     return 0;

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.744 — which Kefir supports which firmware comes from nx-links.json
+- The guard and the watcher read "supported_firmware" from the server list (cached on the card); line 2 of the version file is the fallback. Covers Kefir releases with no line 2. Needs the nx-links push.
+- host tests: quick pass; nro: built (Switch 1), Switch 2 not built; switch: pending
+
 ## v0.14.743 — a box when a new official firmware is out, and when a Kefir supports it
 At the Hub start (and when the network returns) the Hub reads the firmware store index and the version file of the newest Kefir (raw.githubusercontent.com/rashevskyv/kefir/master/kefir/switch/kefir-updater/version). Newer firmware than the installed Kefir supports: "do not update yet"; a Kefir that supports it: "update Kefir" with an Updater button. Once per firmware (/config/kefir/fw_watch.txt). Not Kefir: nothing. Trust limit: the server file is master, not the release asset.
 host tests: pass (test_kefir_fw_guard), nro: not built, switch: pending

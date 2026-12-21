@@ -6,11 +6,11 @@ Update Kefir, install system firmware (update or downgrade), and keep Kefir Hub 
 
 <!-- draft
 - since v0.14.743, at the start (and when the network returns) the Hub looks for a new official firmware that the installed Kefir does not support: a box [[New official firmware]] says "do not update the system firmware yet"; when a newer Kefir supports it, the box says to update Kefir first and has an [[Updater]] button
-- shown once per firmware; no box on a console without Kefir (no firmware line in the version file)
+- shown once per firmware; no box on a console without Kefir (no Kefir version file)
 -->
 
 <!-- draft
-- since v0.14.742, firmware newer than this Kefir supports (line 2 of the Kefir version file) cannot be installed from any path (list, manual folder, manual zip, file browser): the Hub checks the real version of the package, not its name
+- since v0.14.742, firmware newer than this Kefir supports (since v0.14.744 the list of Kefir releases and their newest firmware comes from the server, nx-links.json; line 2 of the Kefir version file is the fallback) cannot be installed from any path (list, manual folder, manual zip, file browser): the Hub checks the real version of the package, not its name
 - a newer Kefir exists: box with [[Update Kefir]]; Kefir installs, console reboots, the Ultrahand notice says to open Kefir Hub, and the Hub then says the firmware can be updated in the Firmware tab (or that this Kefir still does not support it)
 - no newer Kefir: error box, "do not update the firmware yet: the console may not start"
 - not Kefir (no version file): the Hub does not judge the firmware

@@ -4,6 +4,7 @@
 #include "fs.hpp"
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/kefir/kefir_firmware_cleanup.hpp"
+#include "ui/menus/kefir/kefir_fw_guard.hpp"
 #include <string>
 #include <vector>
 #include <string_view>
@@ -39,6 +40,8 @@ auto ReadSecondLine(const char* path) -> std::string;
 auto IsKnownVersion(const std::string& version) -> bool;
 auto FirmwareUnsupportedReason(const std::string& target, const std::string& supported) -> std::string;
 auto UnsupportedFirmwareLabel(const std::string& supported) -> std::string;
+// "supported_firmware" of the cached nx-links.json; newest_release = the Kefir release it offers for download
+auto ReadKefirSupportList(std::string* newest_release = nullptr) -> fwguard::SupportList;
 auto ReadCurrentKefirSupportedFirmware() -> std::string;
 auto FindDigitsAfter(const std::string& value, std::string_view marker) -> std::string;
 auto ExtractKefirVersion(const std::string& name, const std::string& url) -> std::string;

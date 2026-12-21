@@ -8,6 +8,8 @@
 
 #include <cctype>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace sphaira::ui::menu::kefir::fwguard {
 
@@ -85,34 +87,41 @@ inline auto SeenKey(Notice notice, const std::string& newest_official) -> std::s
     return std::string{notice == Notice::UpdateKefir ? "kefir " : "hold "} + newest_official;
 }
 
-// the supported firmware of the NEWEST Kefir, from its version file on the server (line 1 = release, line 2 = firmware).
-// A server file older than the installed Kefir, or with no firmware line, says nothing.
-inline auto LatestKefirSupported(const std::string& installed_release, const std::string& remote_text) -> std::string {
-    const auto line = [&](size_t n) {
-        size_t pos = 0;
-        for (size_t i = 0; i < n; i++) {
-            pos = remote_text.find('\n', pos);
-            if (pos == std::string::npos) {
-                return std::string{};
-            }
-            pos++;
-        }
-        auto end = remote_text.find_first_of("\r\n", pos);
-        auto s = remote_text.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
-        while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) {
-            s.pop_back();
-        }
-        return s;
-    };
-    const auto release = line(0);
-    const auto supported = line(1);
-    if (!IsVersion(release) || !IsVersion(supported)) {
+// nx-links.json "supported_firmware": {"933": "23.5.0", "943": "23.6.0"} = from this Kefir release on, up to that
+// firmware. The owner edits it on the server, so it also covers Kefir releases with no line 2 in their version file.
+using SupportList = std::vector<std::pair<std::string, std::string>>;
+
+// the entry with the highest release that is not above `release`; "" when the list says nothing about it
+inline auto SupportedByList(const SupportList& list, const std::string& release) -> std::string {
+    if (!IsVersion(release)) {
         return {};
     }
-    if (version::IsLower(release, installed_release)) {
-        return {};
+    std::string from, supported;
+    for (const auto& [first, firmware] : list) {
+        if (!IsVersion(first) || !IsVersion(firmware) || version::IsLower(release, first)) {
+            continue;
+        }
+        if (from.empty() || version::IsLower(from, first)) {
+            from = first;
+            supported = firmware;
+        }
     }
     return supported;
+}
+
+// What the INSTALLED Kefir supports. An entry for exactly this release wins, so the owner can also lower a value.
+// An inherited entry never lowers line 2 of the pack's own file: a stale list must not block a newer Kefir.
+inline auto InstalledSupported(const SupportList& list, const std::string& release, const std::string& line2) -> std::string {
+    for (const auto& [first, firmware] : list) {
+        if (first == release && IsVersion(firmware)) {
+            return firmware;
+        }
+    }
+    const auto listed = SupportedByList(list, release);
+    if (listed.empty() || (IsVersion(line2) && version::IsLower(listed, line2))) {
+        return line2;
+    }
+    return listed;
 }
 
 } // namespace sphaira::ui::menu::kefir::fwguard

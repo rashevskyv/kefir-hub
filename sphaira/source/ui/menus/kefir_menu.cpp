@@ -334,6 +334,7 @@ void Menu::FetchLinks() {
             }
 
             m_retry_on_connect = false;
+            m_supported_firmware = detail::ReadCurrentKefirSupportedFirmware(); // the fresh list is on the card now
             BuildSectionedEntries(m_entries, entries);
             AppendEntriesOfType(m_kefir_entries, entries, UpdaterEntryType::Kefir);
             SyncKefirPage();
