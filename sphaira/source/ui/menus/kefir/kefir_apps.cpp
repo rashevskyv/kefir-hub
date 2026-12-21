@@ -450,6 +450,9 @@ auto AppsTab::UpdatableRows(bool honour_skips) const -> std::vector<AppRow> {
         if (row.state != AppState::Update || row.source == AppSource::Hub) {
             continue;
         }
+        if (row.store && appstore::IsProtectedPackage(*row.store)) {
+            continue; // Onyx Shell updates itself
+        }
         if (row.source == AppSource::Dbi && fs::FsNativeSd().FileExists("/switch/DBI/translation.bin") &&
             DbiLanguageAsset(ReadTextFile(std::string(DBI_LANGUAGE_RECORD).c_str())).empty()) {
             continue;

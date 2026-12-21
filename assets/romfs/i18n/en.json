@@ -2998,6 +2998,7 @@
   "USB 2.0 High Speed (480 Mbps)": "USB 2.0 High Speed (480 Mbps)",
   "USB 3.0 SuperSpeed (5 Gbps)": "USB 3.0 SuperSpeed (5 Gbps)",
   "Uncheck this backup.": "Uncheck this backup.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.",
   "Uninstall was cancelled.": "Uninstall was cancelled.",
   "Unsupported": "Unsupported",
   "Update Kefir and firmware packages.": "Update Kefir and firmware packages.",

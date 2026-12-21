@@ -117,6 +117,8 @@ void FindDirectBinary(Entry& e, std::span<const NroEntry> nros);
 #endif
 auto FindCaseInsensitive(std::string_view base, std::string_view term) -> bool;
 auto IsRetroArchPackage(const Entry& e) -> bool;
+// Onyx Shell replaces HOME (three exefs.nsp) and updates itself: Hub must not auto-update or remove it.
+inline auto IsProtectedPackage(const Entry& e) -> bool { return e.name == "onyxshell"; }
 
 // App operations
 auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, const fs::FsPath& dest_path) -> Result;

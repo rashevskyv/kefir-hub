@@ -307,6 +307,10 @@ void EntryMenu::UpdateOptions() {
     };
 
     const auto uninstall = [this](){
+        if (IsProtectedPackage(m_entry)) {
+            App::Push<OptionBox>("Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to."_i18n, "OK"_i18n);
+            return;
+        }
         App::Push<ProgressBox>(m_entry.image.image, "Uninstalling "_i18n, m_entry.title, [this](auto pbox){
             return UninstallApp(pbox, m_entry);
         }, [this](Result rc){

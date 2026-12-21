@@ -2950,6 +2950,7 @@
   "USB 2.0 High Speed (480 Mbps)": "USB 2.0 High Speed (480 Mbps)",
   "USB 3.0 SuperSpeed (5 Gbps)": "USB 3.0 SuperSpeed (5 Gbps)",
   "Uncheck this backup.": "Зняти прапорець із цієї резервної копії.",
+  "Removing this package would leave the console without a HOME menu. Remove it by hand if you really want to.": "Видалення цього пакета залишить консоль без меню HOME. Видаліть його вручну, якщо справді потрібно.",
   "Uninstall was cancelled.": "Видалення скасовано.",
   "Unsupported": "Не підтримується",
   "Update Kefir and firmware packages.": "Оновити пакет Kefir та прошивку.",
