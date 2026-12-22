@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.747)
+set(sphaira_VERSION 0.14.748)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -268,6 +268,7 @@ add_executable(sphaira
     source/ui/nvg_util.cpp
     source/ui/nvg_cursor_s2.cpp
     source/ui/nvg_onyx.cpp
+    source/ui/topo_background.cpp
     source/ui/image_viewport.cpp
     source/ui/action_icon.cpp
     source/ui/option_box.cpp
@@ -695,7 +696,11 @@ if (NOT NINTENDO_SWITCH2)
     # the shaders of the picture: yuv to rgb on the GPU (video_renderer.cpp embeds the .dksh).
     nx_add_shader_program(video_vsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/video_vsh.glsl vert)
     nx_add_shader_program(video_fsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/video_fsh.glsl frag)
-    add_dependencies(sphaira video_vsh video_fsh)
+    # the animated background of the Onyx theme (topo_background.cpp embeds the .dksh).
+    nx_add_shader_program(topo_vsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/topo_vsh.glsl vert)
+    nx_add_shader_program(topo_field_fsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/topo_field_fsh.glsl frag)
+    nx_add_shader_program(topo_lines_fsh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/topo_lines_fsh.glsl frag)
+    add_dependencies(sphaira video_vsh video_fsh topo_vsh topo_field_fsh topo_lines_fsh)
     target_compile_options(sphaira PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:--embed-dir=${CMAKE_CURRENT_BINARY_DIR}>)
     set_source_files_properties(source/video/video_gpu.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${DEVKITPRO}/portlibs/switch/include")
 endif()

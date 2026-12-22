@@ -314,7 +314,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
     const auto value_width = !value.empty() ? 224.f : ((item.tri || (item.lamp && !label_lamp)) ? 90.f : 0.f);
 
     if (selected) {
-        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
         gfx::drawRectOutline(vg, theme, 4.f, v);
     } else {
         gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));

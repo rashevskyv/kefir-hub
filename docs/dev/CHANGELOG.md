@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.748 — the animated background of Onyx Shell
+- With the Onyx theme slow topographic lines move behind the menus, from the first frame. Option "Animated background (Onyx)" in Appearance, on by default. Off screen (video, a running install, the screensaver) nothing is computed. Applet mode and Switch 2 get a simple version without textures of its own. The settings rows, the option hint and the corner badge of a job take the round corners of the theme.
+- host tests: pass except two checks that fail on dev too (an http fixture, 10 doc labels); nro: built (DocsDemo, ReleaseWithInstall, Switch 2); switch: pending
+
 ## v0.14.747 — the animations of Onyx Shell in every theme
 - The focus ring pops when the cursor lands, a pressed item dips, a list scrolls instead of jumping, pages rise, dialogs grow, panels slide in. All of it, the fling and the slide of the home screen included, now runs by time and not by frames. No animation on closing.
 - host tests: pass (new test_motion); nro: built at v0.14.748; switch: pending

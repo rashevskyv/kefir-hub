@@ -7,6 +7,8 @@
 #include "demo/demo_input.hpp"
 #include "joycon_mouse.hpp"
 #include "app_idle_saver.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "ui/topo_background.hpp"
 
 #include <switch.h>
 
@@ -278,6 +280,7 @@ void App::Update() {
 
 void App::Draw() {
     ui::motion::BeginFrame();
+    ui::topo::BeginFrame(m_theme.onyx && !idle_saver::OwnsScreen());
     const TimeStamp ts_wait;
     g_loop_stage = 6;
 #ifdef __SWITCH2__
@@ -286,12 +289,15 @@ void App::Draw() {
 #else
     const auto slot = this->queue.acquireImage(this->swapchain);
     m_frame_wait_accum_ms += (double)ts_wait.GetNs() / 1e+6;
+    ui::topo::DrawField(); // draws into its own textures, so before the frame is bound
     this->queue.submitCommands(this->framebuffer_cmdlists[slot]);
     this->queue.submitCommands(this->render_cmdlist);
+    ui::topo::DrawLines();
 #endif
     g_loop_stage = 3;
     nvgBeginFrame(this->vg, s_width, s_height, 1.f);
     nvgScale(vg, m_scale.x, m_scale.y);
+    ui::topo::DrawFallback(vg);
 
     // a blocking ProgressBox on the widget stack (NAND/SD move, install)
     // already dims the screen. redrawing the games grid behind it fights ncm

@@ -14,6 +14,7 @@
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/topo_background.hpp"
 #include "i18n.hpp"
 #include "utils/utils.hpp"
 #if DOCS_DEMO
@@ -216,9 +217,17 @@ auto Hit(const TouchInfo* touch, size_t count) -> s64 {
 
 void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
     // the content rises when a page opens, its background does not
-    DrawElement(0, -motion::PageOffset(), SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
+    const Vec4 screen{0.f, -motion::PageOffset(), SCREEN_WIDTH, SCREEN_HEIGHT};
+    const bool lines = topo::Request();
+    if (!lines) {
+        DrawElement(screen, ThemeEntryID_BACKGROUND);
+    } else if (!IsTab()) { // on the pages of the home screen the lines are bare, elsewhere text comes first
+        auto shade = theme->GetColour(ThemeEntryID_BACKGROUND);
+        shade.a = 0.72f;
+        gfx::drawRect(vg, screen, shade);
+    }
 
-    if (App::GetAnimatedWavesEnable()) {
+    if (!lines && App::GetAnimatedWavesEnable()) {
         // Draw animated waves at the bottom of the screen
         const float time = static_cast<float>(armTicksToNs(armGetSystemTick())) / 1'000'000'000.f;
 

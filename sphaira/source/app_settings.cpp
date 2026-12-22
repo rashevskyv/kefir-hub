@@ -259,6 +259,10 @@ auto App::GetAnimatedWavesEnable() -> bool {
     return g_app->m_animated_waves.Get();
 }
 
+auto App::GetAnimatedBackgroundEnable() -> bool {
+    return g_app->m_animated_background.Get();
+}
+
 auto App::GetWaveColorDark() -> std::string {
     return g_app->m_wave_color_dark.Get();
 }
@@ -527,6 +531,10 @@ void App::SetSwitch2Cursor(bool enable) {
 
 void App::SetAnimatedWavesEnable(bool enable) {
     g_app->m_animated_waves.Set(enable);
+}
+
+void App::SetAnimatedBackgroundEnable(bool enable) {
+    g_app->m_animated_background.Set(enable);
 }
 
 void App::Set12HourTimeEnable(bool enable) {

@@ -16,6 +16,7 @@
 #include "log.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/topo_background.hpp"
 #include "nacp_util.hpp"
 #include "net.hpp"
 #include "nro.hpp"
@@ -354,6 +355,7 @@ App::~App() {
         m_widgets.pop_back();
     }
     nvgDeleteImage(vg, m_default_image);
+    ui::topo::Exit();
 
     this->destroyFramebufferResources();
 

@@ -64,7 +64,7 @@ void DrawMiniBadge(NVGcontext* vg, Theme* theme, const std::string& title, s64 o
     const float x = SCREEN_WIDTH - w - 20.f;
     constexpr float y = 20.f;
 
-    gfx::drawRect(vg, x, y, w, h, theme->GetColour(ThemeEntryID_POPUP), 6);
+    gfx::drawRect(vg, x, y, w, h, theme->GetColour(ThemeEntryID_POPUP), gfx::cardRadius(theme, 6.f));
 
     const float bar_x = x + 15.f;
     const float bar_y = y + h - 18.f;
@@ -83,7 +83,7 @@ void DrawMiniBadge(NVGcontext* vg, Theme* theme, const std::string& title, s64 o
 void DrawMiniBadgeOverall(NVGcontext* vg, Theme* theme, const std::string& name, s64 offset, s64 size, s64 done, s64 total) {
     constexpr float w = 420.f, h = 84.f, y = 20.f;
     const float x = SCREEN_WIDTH - w - 20.f;
-    gfx::drawRect(vg, x, y, w, h, theme->GetColour(ThemeEntryID_POPUP), 6);
+    gfx::drawRect(vg, x, y, w, h, theme->GetColour(ThemeEntryID_POPUP), gfx::cardRadius(theme, 6.f));
 
     char count[48];
     std::snprintf(count, sizeof(count), "%lld / %lld", static_cast<long long>(std::min(done + 1, total)), static_cast<long long>(total));

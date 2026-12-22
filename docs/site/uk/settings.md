@@ -158,6 +158,7 @@ Kefir Hub перевіряє наявність нової версії один
 |---|---|---|
 | [[Theme]] | Вибір теми Kefir Hub зі встановлених. Див. [Теми](themes.md). | Default |
 | [[Animated waves]] | Анімовані хвилі в нижній панелі. | Увімк. |
+| [[Animated background (Onyx)]] | Рухомі топографічні лінії за меню. Лише з темою «Onyx». | Увімк. |
 | [[Kefir Hub theme options]] | Підсторінка з [[Select Theme]] і [[12 Hour Time]] — ті самі параметри, що [[Theme]] вище і в [[General]]. | |
 
 ## [[Network]] {#network}

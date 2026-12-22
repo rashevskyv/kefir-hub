@@ -1,6 +1,7 @@
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/settings/settings_internal.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include <algorithm>
 #include <string>
@@ -25,7 +26,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         const auto& label = folder_row ? m_folder_label : m_categories[category].label;
 
         if (selected) {
-            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
         }
         if (focused) {
             gfx::drawRectOutline(vg, theme, 4.f, v);
@@ -101,7 +102,7 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
         const auto label_id = selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
 
         if (selected) {
-            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
         } else {
             gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
         }
