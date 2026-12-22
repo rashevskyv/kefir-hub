@@ -1,5 +1,6 @@
 #include "ui/about_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/menus/kefir/kefir_changelog.hpp"
 #include "app.hpp"
 #include "auto_update.hpp"
@@ -312,7 +313,7 @@ void AboutBox::DrawChangelogText(NVGcontext* vg, Theme* theme) {
 
 void AboutBox::Draw(NVGcontext* vg, Theme* theme) {
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5.f);
+    gfx::drawDialog(vg, theme, m_pos);
 
     // Title
     const auto title = IsWhatsNew() ? "What's new"_i18n : "About Kefir Hub"_i18n;

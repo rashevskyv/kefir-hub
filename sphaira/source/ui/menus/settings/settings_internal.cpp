@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -33,7 +34,7 @@ auto SettingsValueColour(Theme* theme, const std::string& value, bool selected) 
         return nvgRGBA(78, 210, 112, 255);
     }
     if (value == "Off"_i18n) {
-        return nvgRGBA(135, 138, 148, 255);
+        return gfx::disabledColour(theme);
     }
     return theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT_INFO);
 }

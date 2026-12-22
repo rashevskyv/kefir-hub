@@ -1,5 +1,6 @@
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_cursor_s2.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "log.hpp"
 #include <cstddef>
 #include <cstdio>
@@ -77,7 +78,7 @@ void drawRectIntenal(NVGcontext* vg, const Vec4& v, const NVGpaint& p, float rou
 }
 
 void drawRectOutlineInternal(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float corner_radius = 4.0F) {
-    if (drawCursorSwitch2(vg, theme, size, v, corner_radius)) {
+    if (drawCursorSwitch2(vg, theme, size, v, corner_radius) || drawCursorOnyx(vg, theme, size, v, corner_radius)) {
         return;
     }
 
@@ -156,6 +157,7 @@ void drawRectOutlineInternal(NVGcontext* vg, const Theme* theme, float size, con
         return;
     }
 
+    corner_radius = cardRadius(theme, corner_radius);
     drawRectOutlineInternal(vg, theme, size, v, corner_radius);
     nvgBeginPath(vg);
     nvgRoundedRect(vg, v.x, v.y, v.w, v.h, corner_radius);
@@ -267,7 +269,9 @@ void dropShadow(NVGcontext* vg, const Vec4& v, float rounding) {
 }
 
 void dimBackground(NVGcontext* vg, u8 alpha) {
-    drawRectIntenal(vg, {0.f,0.f,SCREEN_WIDTH,SCREEN_HEIGHT}, nvgRGBA(0, 0, 0, alpha), false);
+    // larger than the screen: a dialog that is opening is drawn a little smaller, its shade must still reach the edges
+    constexpr float MARGIN = 100.f;
+    drawRectIntenal(vg, {-MARGIN, -MARGIN, SCREEN_WIDTH + MARGIN * 2.f, SCREEN_HEIGHT + MARGIN * 2.f}, nvgRGBA(0, 0, 0, alpha), 0.f);
 }
 
 void drawRect(NVGcontext* vg, float x, float y, float w, float h, const NVGcolor& c, float rounded) {
@@ -342,7 +346,7 @@ void drawRectOutline(NVGcontext* vg, const Theme* theme, float size, const Vec4&
 }
 
 void drawMarkedRow(NVGcontext* vg, const Theme* theme, const Vec4& row) {
-    drawRect(vg, row.x, row.y + 2.f, row.w, row.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+    drawRect(vg, row.x, row.y + 2.f, row.w, row.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), cardRadius(theme, 5.f));
     // ends at x+9: a row icon starts at x+13 or later, so the bar never touches it
     drawRect(vg, row.x + 2.5f, row.y + 8.f, 6.5f, row.h - 16.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED), 3.f);
 }
@@ -489,7 +493,7 @@ void drawAppLable(NVGcontext* vg, const Theme* theme, ScrollingText& st, float x
     const float text_y = y_offset + (box_h / 2.f);
 
     nvgBeginPath(vg);
-    nvgRoundedRect(vg, box_x, y_offset, box_w, box_h, 3.f);
+    nvgRoundedRect(vg, box_x, y_offset, box_w, box_h, cardRadius(theme, 3.f));
     nvgFillColor(vg, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND));
     nvgFill(vg);
 

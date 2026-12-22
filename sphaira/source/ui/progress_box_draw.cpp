@@ -1,5 +1,6 @@
 #include "ui/progress_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 #include "app.hpp"
 #include "frame_pacing.hpp"
@@ -380,7 +381,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     // a detached box sits over a live menu: a lighter dim there, the full one for a modal box.
     gfx::dimBackground(vg, m_detached ? 110 : 180);
     gfx::dropShadow(vg, m_pos, 5);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5);
+    gfx::drawDialog(vg, theme, m_pos);
 
     // The pop up shape.
     // const Vec4 box = { 255, 145, 770, 430 };

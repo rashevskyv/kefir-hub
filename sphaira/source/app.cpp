@@ -15,6 +15,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "nacp_util.hpp"
 #include "net.hpp"
 #include "nro.hpp"
@@ -176,7 +177,8 @@ void DrawElement(const Vec4& v, ThemeEntryID id) {
             ui::gfx::drawRect(g_app->vg, v, paint);
         } break;
         case ElementType::Colour: {
-            ui::gfx::drawRect(g_app->vg, v, e.colour);
+            const auto rounded = id == ThemeEntryID_GRID ? ui::gfx::cardRadius(&g_app->m_theme, 0.f) : 0.f;
+            ui::gfx::drawRect(g_app->vg, v, e.colour, rounded);
         } break;
     }
 }

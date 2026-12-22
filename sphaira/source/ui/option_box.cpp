@@ -1,5 +1,6 @@
 #include "ui/option_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 
 #include <algorithm>
@@ -80,7 +81,9 @@ OptionBoxEntry::OptionBoxEntry(const std::string& text, Vec4 pos)
 auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
     const auto colour = theme->GetColour(m_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
     if (m_selected) {
-        gfx::drawRectOutline(vg, theme, 4.f, m_pos);
+        // Onyx: the ring stands inside the dialog, clear of its round corners
+        const float inset = theme->onyx ? 10.f : 0.f;
+        gfx::drawRectOutline(vg, theme, 4.f, m_pos.x + inset, m_pos.y + inset, m_pos.w - inset * 2.f, m_pos.h - inset * 2.f);
     }
 
     constexpr float pad = 10.f;
@@ -259,7 +262,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     }
 
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5);
+    gfx::drawDialog(vg, theme, m_pos);
 
     nvgSave(vg);
     if (m_image) {

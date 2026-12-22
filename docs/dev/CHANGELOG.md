@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.746 — an Onyx theme: the look of Onyx Shell
+- New theme "Onyx": round cards, dialogs and panels, the shimmering focus ring, the accent colour from Onyx Shell's theme.ini. Shapes go through nvg_onyx.hpp, so every other theme draws as before. One tab bar instead of two copies; one colour for rows that cannot be used; "Author" and "Version" of the app card are translated.
+- host tests: pass; nro: built at v0.14.748; switch: pending
+
 ## v0.14.740.1 — OpenPak v0.5.2 (robot)
 Patch folders +1/-0, 88 files.
 host tests: pass (quick) | nro: built (CI) | switch: pending

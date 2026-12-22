@@ -1,5 +1,6 @@
 #include "ui/menus/kefir/kefir_internal.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "i18n.hpp"
 
 #include <algorithm>
@@ -80,7 +81,7 @@ auto DowngradeWarningBox::Update(Controller* controller, TouchInfo* touch) -> vo
 
 auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5.f);
+    gfx::drawDialog(vg, theme, m_pos);
 
     auto draw_box = [&](float x, float& cur_y, float size, float bound, const NVGcolor& colour, const char* str, float line_height = 1.25f, float margin_after = 0.f, bool bold = false) {
         nvgSave(vg);

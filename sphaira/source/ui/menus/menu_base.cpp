@@ -196,28 +196,11 @@ void MenuBase::SetTabBar(std::vector<std::string> names, s64 selected, std::func
 namespace tab_bar {
 
 void Draw(NVGcontext* vg, Theme* theme, std::span<const std::string> names, s64 selected) {
-    const float item_w = (W - GAP * (names.size() - 1)) / names.size();
-    const float body_top = BOTTOM;
-    const float radius = 8.f;
-
-    for (size_t i = 0; i < names.size(); i++) {
-        if (static_cast<s64>(i) == selected) {
-            continue;
-        }
-        const float x = X + i * (item_w + GAP);
-        const float y = TOP + 5.f;
-        gfx::drawRectVarying(vg, Vec4{x, y, item_w, body_top - y}, theme->GetColour(ThemeEntryID_GRID), radius, radius, 0.f, 0.f);
-        gfx::drawText(vg, x + item_w * 0.5f, (y + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), names[i].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+    std::vector<const char*> labels;
+    for (const auto& name : names) {
+        labels.push_back(name.c_str());
     }
-
-    gfx::drawRect(vg, X, body_top, W, 1.f, theme->GetColour(ThemeEntryID_LINE));
-
-    if (selected >= 0 && selected < static_cast<s64>(names.size())) {
-        const float x = X + selected * (item_w + GAP);
-        gfx::drawRectVarying(vg, Vec4{x, TOP, item_w, body_top - TOP + 1.f}, theme->GetColour(ThemeEntryID_POPUP), radius, radius, 0.f, 0.f);
-        gfx::drawRectVarying(vg, Vec4{x, TOP, item_w, 3.f}, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), radius, radius, 0.f, 0.f);
-        gfx::drawTextBold(vg, x + item_w * 0.5f, (TOP + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT), names[selected].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-    }
+    gfx::drawTabBar(vg, theme, Vec4{X, TOP, W, H}, labels.data(), labels.size(), selected);
 }
 
 auto Hit(const TouchInfo* touch, size_t count) -> s64 {

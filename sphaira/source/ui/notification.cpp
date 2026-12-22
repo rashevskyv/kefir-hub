@@ -1,5 +1,6 @@
 #include "ui/notification.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "defines.hpp"
 #include "app.hpp"
 #include "frame_pacing.hpp"
@@ -64,7 +65,11 @@ auto NotifEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
         }
     }
 
-    gfx::drawRectOutline(vg, theme, 4.f, m_pos);
+    if (theme->onyx) { // the ring means focus, a message has none
+        gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 0.f));
+    } else {
+        gfx::drawRectOutline(vg, theme, 4.f, m_pos);
+    }
     if (m_lines.size() > 1) {
         const float top = m_pos.y + (m_pos.h - static_cast<float>(m_lines.size()) * LINE_HEIGHT) / 2.f + LINE_HEIGHT / 2.f;
         for (std::size_t i = 0; i < m_lines.size(); i++) {

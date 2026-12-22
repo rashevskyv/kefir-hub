@@ -2,6 +2,7 @@
 #include "log.hpp"
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
@@ -268,6 +269,7 @@ void App::LoadTheme(const ThemeMeta& meta) {
     LoadThemeInternal(meta, theme_data);
     m_theme.meta = meta;
     m_theme.cursor_switch2 = !strcasecmp(theme_data.cursor_style.c_str(), "switch2");
+    m_theme.onyx = !strcasecmp(theme_data.cursor_style.c_str(), "onyx");
 
     if (R_SUCCEEDED(romfsInit())) {
         ON_SCOPE_EXIT(romfsExit());
@@ -276,6 +278,10 @@ void App::LoadTheme(const ThemeMeta& meta) {
         for (auto& e : THEME_ENTRIES) {
             m_theme.elements[e.id] = LoadElement(theme_data.elements[e.id], e.type);
         }
+    }
+
+    if (m_theme.onyx) {
+        ui::gfx::applyOnyxAccent(m_theme);
     }
 }
 
