@@ -13,6 +13,7 @@
 #include "ui/menus/menu_base.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "i18n.hpp"
 #include "utils/utils.hpp"
 #if DOCS_DEMO
@@ -214,7 +215,8 @@ auto Hit(const TouchInfo* touch, size_t count) -> s64 {
 } // namespace tab_bar
 
 void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
-    DrawElement(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
+    // the content rises when a page opens, its background does not
+    DrawElement(0, -motion::PageOffset(), SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
 
     if (App::GetAnimatedWavesEnable()) {
         // Draw animated waves at the bottom of the screen

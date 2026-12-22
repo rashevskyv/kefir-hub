@@ -16,6 +16,7 @@ public:
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;
     auto IsModal() const -> bool override { return true; }
+    auto GetOpenStyle() const -> OpenStyle override { return OpenStyle::Dialog; }
 
 private:
     static constexpr float FONT_SIZE = 19.f;

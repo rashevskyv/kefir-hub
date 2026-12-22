@@ -77,6 +77,8 @@ struct MenuBase : Widget {
         return true;
     }
 
+    auto GetOpenStyle() const -> OpenStyle override { return OpenStyle::Page; }
+
     auto IsMenu() const -> bool override {
         return true;
     }

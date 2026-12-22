@@ -277,6 +277,7 @@ void App::Update() {
 }
 
 void App::Draw() {
+    ui::motion::BeginFrame();
     const TimeStamp ts_wait;
     g_loop_stage = 6;
 #ifdef __SWITCH2__
@@ -339,6 +340,7 @@ void App::Draw() {
 
                 // draw all normal (non-modal) content/widgets on top of the menu first.
                 if (!p->IsHidden() && !p->IsModal()) {
+                    const ui::motion::OpenScope scope{vg, *p};
                     p->Draw(vg, &m_theme);
                 }
 
@@ -387,6 +389,7 @@ void App::Draw() {
             const auto& p = *it;
 
             if (!p->IsHidden() && p->IsModal()) {
+                const ui::motion::OpenScope scope{vg, *p};
                 p->Draw(vg, &m_theme);
             }
 

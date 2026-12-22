@@ -70,6 +70,7 @@ public:
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;
     auto IsModal() const -> bool override { return !m_page; }
+    auto GetOpenStyle() const -> OpenStyle override { return m_page ? OpenStyle::None : OpenStyle::Dialog; }
 
     void Activate(); // page mode: A installs at the end of the text, elsewhere it says to read to the end
     auto GetUrl() const -> const std::string& { return m_entry.url; }

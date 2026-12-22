@@ -159,7 +159,9 @@ OpenScope::OpenScope(NVGcontext* vg, Widget& widget) : m_vg{vg} {
         return;
     }
     frame_pacing::MarkActive();
-    widget.m_open = Approach(widget.m_open, 1.f, s_frame_dt, 20.f, 0.01f);
+    // the first frame shows the start: the time spent on building the widget is not a part of its animation.
+    // The first draw is often slow too (images, text layout), so a step is never longer than two frames.
+    widget.m_open = widget.m_open == 0.f ? 0.001f : Approach(widget.m_open, 1.f, std::min(s_frame_dt, 1.f / 30.f), 20.f, 0.01f);
     const float rest = 1.f - widget.m_open;
 
     switch (widget.GetOpenStyle()) {

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.747 — the animations of Onyx Shell in every theme
+- The focus ring pops when the cursor lands, a pressed item dips, a list scrolls instead of jumping, pages rise, dialogs grow, panels slide in. All of it, the fling and the slide of the home screen included, now runs by time and not by frames. No animation on closing.
+- host tests: pass (new test_motion); nro: built at v0.14.748; switch: pending
+
 ## v0.14.746 — an Onyx theme: the look of Onyx Shell
 - New theme "Onyx": round cards, dialogs and panels, the shimmering focus ring, the accent colour from Onyx Shell's theme.ini. Shapes go through nvg_onyx.hpp, so every other theme draws as before. One tab bar instead of two copies; one colour for rows that cannot be used; "Author" and "Version" of the app card are translated.
 - host tests: pass; nro: built at v0.14.748; switch: pending

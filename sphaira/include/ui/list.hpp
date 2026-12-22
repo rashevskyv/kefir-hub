@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/object.hpp"
+#include "ui/motion.hpp"
 
 namespace sphaira::ui {
 
@@ -53,6 +54,9 @@ struct List final : Object {
     }
 
     void SetYoff(float y = 0) {
+        if (y != m_yoff) {
+            m_shift = 0.f; // the owner put the list somewhere: no scrolling there
+        }
         m_yoff = y;
     }
 
@@ -135,11 +139,17 @@ private:
 
     Vec4 m_scrollbar{};
 
+    void StepAnimation() const;
+
     // current y offset.
     float m_yoff{};
+    // what is on screen minus m_yoff: a jump of the cursor scrolls there instead of flipping the rows. Drawing only,
+    // everything that reads the offset sees the place where the list comes to rest.
+    mutable float m_shift{};
+    mutable motion::Focus m_focus_anim{};
     // in progress y offset, used when scrolling.
     float m_y_prog{};
-    // m_y_prog on the previous frame, and the smoothed per-frame speed derived
+    // m_y_prog on the previous frame, and the smoothed speed (pixels per 1/60 s) derived
     // from it. The speed outlives the touch and decays, so a flick keeps
     // running after the finger is up.
     float m_y_prog_prev{};

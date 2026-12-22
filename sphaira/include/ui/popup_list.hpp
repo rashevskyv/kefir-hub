@@ -26,6 +26,7 @@ public:
     auto OnFocusGained() noexcept -> void override;
     auto OnFocusLost() noexcept -> void override;
     auto IsModal() const -> bool override { return true; }
+    auto GetOpenStyle() const -> OpenStyle override { return OpenStyle::Bottom; }
 
     // render as an action menu rather than a value chooser: no "current value"
     // tick on the starting row, a right chevron on every row hinting it opens a

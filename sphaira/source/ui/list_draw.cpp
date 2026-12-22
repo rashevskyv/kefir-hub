@@ -2,6 +2,8 @@
 #include "ui/list_draw_order.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "frame_pacing.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -23,7 +25,26 @@ void ScissorContent(NVGcontext* vg, const Vec4& pos) {
 
 } // namespace
 
-void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const {
+void List::StepAnimation() const {
+    motion::StepFocus(m_focus_anim);
+    if (m_shift != 0.f) {
+        frame_pacing::MarkActive();
+        m_shift = motion::Approach(m_shift, 0.f, motion::FrameDelta(), 12.f, 0.25f);
+    }
+}
+
+void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback _callback) const {
+    StepAnimation();
+
+    const Callback callback = [&](NVGcontext* vg, Theme* theme, const Vec4& v, s64 i) {
+        if (i != focus_index) {
+            _callback(vg, theme, v, i);
+            return;
+        }
+        const motion::FocusScope scope{vg, m_focus_anim, v};
+        _callback(vg, theme, v, i);
+    };
+
     switch (m_layout) {
         case Layout::HOME:
             DrawHome(vg, theme, count, focus_index, callback);
@@ -35,7 +56,7 @@ void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callba
 }
 
 void List::DrawHome(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const {
-    const auto yoff = ClampX(m_yoff + m_y_prog, count);
+    const auto yoff = ClampX(m_yoff + m_y_prog, count) + m_shift;
     auto v = m_v;
     v.x -= yoff;
 
@@ -62,8 +83,8 @@ void List::DrawHome(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Ca
 }
 
 void List::DrawGrid(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const {
-    const auto yoff = ClampY(m_yoff + m_y_prog, count);
-    s64 start = yoff / GetMaxY() * m_row;
+    const auto yoff = ClampY(m_yoff + m_y_prog, count) + m_shift;
+    s64 start = std::max(0.f, yoff) / GetMaxY() * m_row;
     if (m_gap_after >= 0 && count > m_gap_after + 1) {
         const float total_h = ((count + m_row - 1) / m_row) * GetMaxY() + m_gap_size;
         const float max_scroll = std::max(1.f, total_h - m_pos.h);
