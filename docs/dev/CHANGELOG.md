@@ -2,6 +2,8 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — README: OpenPak and Check OpenPak
+
 ## v0.14.746 — OpenPak: certificate store, full NAT rules, Check OpenPak
 - On Kefir 946+ (Kefirosphere core 0044 + 0045) the Hub makes `ssl_TrustedCerts.bdf` with the OpenPak CA from the console's own store (Splatoon 3, 2321-4992) and writes the rules of openpak.org unsplit. Older Kefir: as before. Semi-stock and the firmware update handle the file; a start that changed OpenPak files offers a restart.
 - Kefir Settings → OpenPak → Check OpenPak: repair, then certificate, names, UDP and NAT checks with hints, and a list of error codes. 946 is assumed: that Kefir must ship both patches.

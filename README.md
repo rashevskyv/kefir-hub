@@ -70,6 +70,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 - Restore for uninstalled games, Restore All, Game Tools save-slot manager, raw NAND save drives, WebDAV sync.
 - User profiles: creation, avatars, offline Nintendo Account linking from RomFS donors, Official vs Fake status.
 - Console Transfer: profiles, play hours and save packs over Wi-Fi, with automated TegraExplorer dump/restore.
+- OpenPak online play on the emuMMC ([guide](docs/site/en/kefir-settings.md#openpak)): one switch, account sign-in, and **Check OpenPak**, which repairs the files, tests the certificate, server addresses, UDP and NAT, and explains error codes. Splatoon 3, other new games and matches between players need Kefir 946 or newer (not verified on a console yet).
 
 **System** — [Firmware & Downgrades](docs/wiki/Firmware-and-Downgrades.md), [System Utilities](docs/wiki/System-and-Tools.md)
 - Firmware install from ZIP or folder, automated post-downgrade fix, theme and translation cleanup.
@@ -118,6 +119,7 @@ Kefir Hub is derived from Sphaira; upstream links and attribution are retained b
 - [GBATemp](https://gbatemp.net/threads/sphaira-hbmenu-replacement.664523/)
 - [hb-appstore](https://github.com/fortheusers/hb-appstore)
 - [haze](https://github.com/Atmosphere-NX/Atmosphere/tree/master/troposphere/haze)
+- [OpenPak Switch Patcher](https://github.com/openpak/switch-patcher)
 - [nxdumptool](https://github.com/DarkMatterCore/nxdumptool) (for gamecard bin dumping and rsa verify code)
 - [Liam0](https://github.com/ThatNerdyPikachu/switch-010editor-templates) (for ticket / cert structs)
 - [libusbhsfs](https://github.com/DarkMatterCore/libusbhsfs)
