@@ -122,6 +122,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Files several mods change: asked once after a change of the mods, then merged by itself (SARC archives, size tables) into `enabled_!merged`; row `Merged files of mods` switches it off and lists the files | Game Details → Mods | mod_merge*.hpp, mod_merge_store.cpp, game_details_mods.cpp | games#mods | draft (v0.14.589) |
 | Translate system interface | Kefir Settings | settings_translate*.cpp | kefir-settings#translate-the-system-interface | doc |
 | OpenPak (emuMMC, sysNAND option in Semi-stock) | Kefir Settings > OpenPak | settings_openpak.cpp, openpak_apply.cpp | kefir-settings#openpak | doc (shot kefir-settings-openpak [USER]) |
+| Check OpenPak (result list, error codes) | Kefir Settings > OpenPak > Check OpenPak | settings_openpak_check.cpp, openpak_check.cpp | kefir-settings#openpak | partial: draft text, no shot; [USER] console check |
 | Module Manager | Tools → Tools | uninstaller_menu.cpp | system-tools#module-manager | doc |
 | Fan curve | Tools → Tools | settings_fancurve*.cpp | system-tools#fan-curve | doc |
 | Wi-Fi manager | Tools → Tools | wifi_menu.cpp, wifi_manager.cpp | system-tools#wi-fi | doc |
