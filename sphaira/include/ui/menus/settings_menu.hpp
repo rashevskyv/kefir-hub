@@ -197,8 +197,11 @@ private:
 };
 
 
+// The OpenPak page, or another list of rows in the same look (`build` runs again when the page gets the focus).
 struct OpenPakMenu final : MenuBase {
+    using Builder = std::function<std::vector<SettingsItem>()>;
     OpenPakMenu();
+    OpenPakMenu(const std::string& title, Builder build);
     ~OpenPakMenu();
 
     auto GetShortTitle() const -> const char* override { return "OpenPak"; }
@@ -212,11 +215,15 @@ private:
     void MakeList();
 
 private:
+    const Builder m_build;
     std::vector<SettingsItem> m_items;
     s64 m_index{};
     std::unique_ptr<List> m_list;
     float m_row_h{66.f}; // grows so that the longest description fits its row
 };
+
+// Check OpenPak: repairs, checks, shows the result page.
+void RunOpenPakCheck();
 
 // The sign-in: e-mail and password from a phone / PC (one page) or the console keyboard. done: the account's handle.
 void OpenPakSignIn(std::function<void(const std::string& handle)> done);

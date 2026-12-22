@@ -5,12 +5,14 @@
 // libnx (openpak_apply.cpp) and openpak.org (openpak_refresh.cpp). The Hub does what OpenPak Switch Patcher does,
 // without its own Atmosphere package: docs/dev/OPENPAK.md.
 
+#include "openpak_check.hpp"
 #include "openpak_plan.hpp"
 #include "openpak_rules.hpp"
 
 #include <switch.h>
 
 #include <string>
+#include <vector>
 
 namespace sphaira::openpak {
 
@@ -44,6 +46,18 @@ auto SslBuildIdText() -> std::string;
 // OpenPak is in use on this boot: switched on for the current mode and the firmware is patched.
 auto Active() -> bool;
 
+// This Kefir carries the OpenPak patches of Atmosphere (kMinKefir in openpak_certs.hpp).
+auto KefirReady() -> bool;
+// The system certificate store with the OpenPak CA and the firmware it was made for (outside romfs/, so not a mod
+// file). Semi-stock moves exactly these two files: the folder also holds a file that ams_mitm keeps open.
+inline constexpr const char* kCertStoreFile = "/atmosphere/contents/0100000000000800/romfs/ssl_TrustedCerts.bdf";
+inline constexpr const char* kCertStampFile = "/atmosphere/contents/0100000000000800/kefir_openpak.txt";
+auto CertStoreState() -> CertState;
+// The OpenPak CA (DER) from the files of this Hub.
+auto OpenPakCa() -> std::vector<u8>;
+// Repairs the card, then checks the running system (openpak_check.cpp). Blocks for seconds: worker only.
+auto RunCheck() -> CheckReport;
+
 // Make the card match the settings (see MakePlan). `changed` is set when a file or key was really written:
 // the console must restart for dns_mitm and exosphere to read it. Cheap when nothing differs; no network.
 auto Reconcile(bool& changed) -> Result;
@@ -55,7 +69,8 @@ struct Network {
 };
 auto LoadNetwork() -> Network;
 // Asks openpak.org now and saves what checks out (blocks for a few seconds). False: nothing usable is saved.
-auto FetchNetwork() -> bool;
+// `online`: openpak.org answered this time.
+auto FetchNetwork(bool* online = nullptr) -> bool;
 // The same in the background, at most once a day and only while OpenPak is active; applies a change.
 void RefreshNetworkAsync();
 

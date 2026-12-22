@@ -59,6 +59,8 @@ constexpr const char* FIRMWARE_CLEANUP_PATHS[]{
     "/atmosphere/contents/0100000000001013",
     "/atmosphere/contents/0100000000001007",
     "/atmosphere/contents/00FF007468656D65",
+    // OpenPak certificate store: a copy of the store of the old firmware. The Hub writes a new one after the update.
+    "/atmosphere/contents/0100000000000800/romfs/ssl_TrustedCerts.bdf",
     // System Translations
     "/atmosphere/contents/0100000000000803",
     "/atmosphere/contents/010000000000080B",

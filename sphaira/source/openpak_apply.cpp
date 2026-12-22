@@ -4,7 +4,9 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
+#include "hats_version.hpp"
 #include "log.hpp"
+#include "openpak_certs.hpp"
 #include "openpak_patches.hpp"
 #include "option.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
@@ -91,11 +93,11 @@ auto StateOf(const char* path, const Network& net) -> FileState {
     if (!HasBlock(text)) {
         return FileState::Off;
     }
-    return !net.rules.empty() && Apply(text, net.rules, net.server) == text ? FileState::Current : FileState::Stale;
+    return !net.rules.empty() && Apply(text, net.rules, net.server, KefirReady()) == text ? FileState::Current : FileState::Stale;
 }
 
 auto WriteBlock(const char* path, const Network& net) -> Result {
-    const auto out = Apply(HostsBase(path), net.rules, net.server);
+    const auto out = Apply(HostsBase(path), net.rules, net.server, KefirReady());
     R_UNLESS(!out.empty(), MAKERESULT(Module_Libnx, LibnxError_BadInput)); // too big for Atmosphere
     return WriteText(path, out);
 }
@@ -225,6 +227,75 @@ auto InstallPatches() -> Result {
     R_SUCCEED();
 }
 
+auto ReadBytes(const std::string& path) -> Bytes {
+    const auto text = ReadTextFile(path);
+    return {text.begin(), text.end()};
+}
+
+// The OpenPak CA from the Hub's own copy of the browser bundle.
+auto ReadCa() -> Bytes {
+    const bool romfs = R_SUCCEEDED(romfsInit());
+    ON_SCOPE_EXIT(if (romfs) { romfsExit(); });
+    for (const auto& f : kPatchFiles) {
+        if (!IsInPatchRoot(f.path)) {
+            return PemToDer(ReadTextFile(ROMFS_SD + std::string{f.path})).value_or(Bytes{});
+        }
+    }
+    return {};
+}
+
+auto FirmwareStamp() -> std::string {
+    return std::to_string(hosversionGet());
+}
+
+auto ReadCertState() -> CertState {
+    if (!fs::FileExists(kCertStoreFile)) {
+        return CertState::Absent;
+    }
+    if (!StoreHasCa(ReadBytes(kCertStoreFile), ReadCa())) {
+        return CertState::Foreign;
+    }
+    return ReadTextFile(kCertStampFile) == FirmwareStamp() ? CertState::Current : CertState::Stale;
+}
+
+auto RemoveCertStore() -> Result {
+    R_TRY(DeletePath(kCertStoreFile));
+    DeletePath(kCertStampFile);
+    // ams_mitm keeps its romfs_metadata.bin open while the store is live: it may stay, the next build replaces it
+    DeletePath("/atmosphere/contents/0100000000000800/romfs_metadata.bin");
+    rmdir("/atmosphere/contents/0100000000000800/romfs");
+    rmdir("/atmosphere/contents/0100000000000800");
+    R_SUCCEED();
+}
+
+// False when nothing was written: the games that need the store do not connect yet, the rest works.
+auto WriteCertStore() -> bool {
+    // Atmosphere shows the card file here too, and one removed on this boot can no longer be read: then there is no
+    // original to start from, and the next start of the console brings it back.
+    if (const auto rc = romfsMountFromDataArchive(0x0100000000000800, NcmStorageId_BuiltInSystem, "certstore"); R_FAILED(rc)) {
+        log_write("[openpak] system certificate store not mounted: 0x%X\n", rc);
+        return false;
+    }
+    const auto source = ReadBytes("certstore:/ssl_TrustedCerts.bdf");
+    romfsUnmount("certstore");
+    const auto ca = ReadCa();
+    const auto store = BuildStore(source, ca);
+    if (store.empty()) {
+        log_write("[openpak] system certificate store not usable (%zu bytes); after a restart it is tried again\n", source.size());
+        return false;
+    }
+    // ssl reads this file at boot: a damaged one must never get the live name
+    const auto next = std::string{kCertStampFile} + ".new";
+    if (R_FAILED(WriteText(next.c_str(), {store.begin(), store.end()})) || ReadBytes(next) != store ||
+        R_FAILED(WriteText(kCertStampFile, FirmwareStamp())) || R_FAILED(MovePath(next, kCertStoreFile))) {
+        log_write("[openpak] certificate store not written\n");
+        DeletePath(next);
+        return false;
+    }
+    log_write("[openpak] certificate store written (%zu bytes)\n", store.size());
+    return true;
+}
+
 enum class SslState { Unknown, Patched, NotPatched };
 
 // Build IDs of the modules of the running ssl process (pm:dmnt + ldr:dmnt). Empty when either call fails.
@@ -271,6 +342,12 @@ auto SysEnabled() -> bool { return kEnabled && g_sys.Get(); }
 void SetSysEnabled(bool enabled) { g_sys.Set(enabled); }
 
 auto RestartNeeded() -> bool { return g_restart_needed.load(); }
+
+auto KefirReady() -> bool { return KefirReady(hats::getKefirVersion()); }
+
+auto OpenPakCa() -> std::vector<u8> { return ReadCa(); }
+
+auto CertStoreState() -> CertState { return ReadCertState(); }
 
 auto CurrentMode() -> Mode {
     if (App::IsEmummc()) {
@@ -329,6 +406,8 @@ auto Reconcile(bool& changed) -> Result {
     in.sys_file = StateOf(HOSTS_SYS, net);
     in.patches_present = PatchesPresent();
     in.patches_current = in.patches_present && PatchesCurrent();
+    in.kefir_ready = KefirReady();
+    in.certs = ReadCertState();
 
     for (const auto step : MakePlan(in)) {
         switch (step) {
@@ -342,6 +421,8 @@ auto Reconcile(bool& changed) -> Result {
             case Step::DnsMitmOn: R_TRY(EnsureIni(SETTINGS_INI, "atmosphere", "enable_dns_mitm", "u8!0x1", changed)); break;
             case Step::InstallPatches: R_TRY(InstallPatches()); changed = true; break;
             case Step::RemovePatches: R_TRY(RemovePatches()); changed = true; break;
+            case Step::WriteCertStore: changed |= WriteCertStore(); break;
+            case Step::RemoveCertStore: R_TRY(RemoveCertStore()); changed = true; break;
         }
     }
     if (changed) {

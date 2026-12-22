@@ -231,11 +231,14 @@ auto LoadNetwork() -> Network {
     return ReadProfile(ReadFile(kProfileFile), ceiling.families);
 }
 
-auto FetchNetwork() -> bool {
+auto FetchNetwork(bool* online) -> bool {
     // ponytail: two small blocking requests on the UI thread, only when the user switches OpenPak on
     const auto ceiling = curl::Api().ToMemory(curl::Url{kCeilingUrl});
     const auto profile = curl::Api().ToMemory(curl::Url{kProfileUrl});
     const bool ok = ceiling.success && profile.success && Accept(ceiling.data, profile.data);
+    if (online) {
+        *online = ok;
+    }
     return ok || !LoadNetwork().rules.empty();
 }
 

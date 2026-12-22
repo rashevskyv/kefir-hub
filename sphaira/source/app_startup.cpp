@@ -29,6 +29,8 @@
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/install_stream_menu_base.hpp"
 #include "ui/menus/sd_inbox.hpp"
+#include "ui/option_box.hpp"
+#include "utils/utils.hpp"
 #include "utils/devoptab_common.hpp"
 #include "utils/devoptab_curl_thread.hpp"
 #include "zero_fill.hpp"
@@ -735,6 +737,14 @@ App::App(const char* argv0) {
         sd_inbox::OfferAtStartup(); // first, so a box OfferDeleteHubNro opens is drawn over it
         ui::menu::homebrew::OfferDeleteHubNro();
 #ifndef __SWITCH2__
+        if (openpak::Active() && openpak::RestartNeeded()) { // e.g. the first start after a Kefir or firmware update
+            App::Push<ui::OptionBox>("Kefir Hub updated the OpenPak files. Restart the console to use them."_i18n,
+                "Later"_i18n, "Restart"_i18n, 1, [](auto op) {
+                    if (op && *op == 1) {
+                        utils::requestForcedReboot();
+                    }
+                });
+        }
         nextendo::OfferCleanup(); // last: it is drawn over the other offers
 #endif
     }

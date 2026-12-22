@@ -47,8 +47,8 @@ inline auto Glob(std::string_view pattern, std::string_view s) -> bool {
     return p == pattern.size();
 }
 
-// Pia asks for the NAT-check names with an unexpanded "%"; an answer from a hosts line breaks the check, so no line
-// may match them. That rules out "*.nintendo.net": the family is written as the services under it.
+// Pia asks for the NAT-check names with an unexpanded "%"; before Kefirosphere core 0045 an answer from a hosts line
+// breaks the check, so there no line may match them. That rules out "*.nintendo.net": the family is written as the services under it.
 inline auto CatchesNatCheck(std::string_view pattern) -> bool {
     for (const auto* name : {"nncs1-%.n.n.srv.nintendo.net", "nncs2-%.n.n.srv.nintendo.net",
                              "nncs1-lp1.n.n.srv.nintendo.net", "nncs2-lp1.n.n.srv.nintendo.net"}) {
@@ -67,15 +67,18 @@ inline constexpr const char* kNintendoNetSplit[] = {
 };
 
 // The lines as they are written. dns_mitm takes the last matching line, so names with their own address go after
-// the family wildcards.
-inline auto EffectiveRules(const Rules& rules) -> Rules {
+// the family wildcards. `nat_names`: this dns_mitm answers the NAT-check names correctly (Kefirosphere core 0045), so
+// the rules go in as openpak.org gave them.
+inline auto EffectiveRules(const Rules& rules, bool nat_names) -> Rules {
     Rules out;
     for (const bool overrides : {false, true}) {
         for (const auto& r : rules) {
             if (r.address.empty() == overrides) {
                 continue;
             }
-            if (r.host == "*.nintendo.net") {
+            if (nat_names) {
+                out.push_back(r);
+            } else if (r.host == "*.nintendo.net") {
                 for (const auto* s : kNintendoNetSplit) {
                     out.push_back({std::string{s} + ".nintendo.net", ""});
                 }
@@ -150,7 +153,7 @@ inline auto Revert(std::string_view text) -> std::string {
 }
 
 // The file with OpenPak. Empty when it would be too big for Atmosphere, or there is nothing to redirect.
-inline auto Apply(std::string_view current, const Rules& rules, const std::string& server) -> std::string {
+inline auto Apply(std::string_view current, const Rules& rules, const std::string& server, bool nat_names) -> std::string {
     if (rules.empty() || server.empty()) {
         return {};
     }
@@ -167,7 +170,7 @@ inline auto Apply(std::string_view current, const Rules& rules, const std::strin
     }
     out.append(kBegin);
     out += '\n';
-    for (const auto& r : EffectiveRules(rules)) {
+    for (const auto& r : EffectiveRules(rules, nat_names)) {
         out += (r.address.empty() ? server : r.address) + " " + r.host + "\n";
     }
     out.append(kEnd);

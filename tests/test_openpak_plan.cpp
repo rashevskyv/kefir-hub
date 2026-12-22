@@ -36,6 +36,24 @@ int main() {
         assert((MakePlan(in) == std::vector<Step>{Step::RemoveEmuHosts, Step::BlankProdinfoEmu1, Step::RemovePatches}));
     }
 
+    // the certificate store: only on a Kefir that reads it, a stale one only goes, another mod's file is never touched
+    in = {};
+    in.mode = Mode::EmuMMC;
+    in.firmware_ok = in.have_rules = in.emu_enabled = true;
+    assert(!Has(MakePlan(in), Step::WriteCertStore));
+    in.kefir_ready = true;
+    assert(MakePlan(in).back() == Step::WriteCertStore);
+    in.certs = CertState::Stale;
+    assert(Has(MakePlan(in), Step::RemoveCertStore) && !Has(MakePlan(in), Step::WriteCertStore));
+    for (const auto state : {CertState::Current, CertState::Foreign}) {
+        in.certs = state;
+        assert(!Has(MakePlan(in), Step::RemoveCertStore) && !Has(MakePlan(in), Step::WriteCertStore));
+    }
+    in.emu_enabled = false;
+    assert(MakePlan(in).empty()); // Foreign stays
+    in.certs = CertState::Current;
+    assert((MakePlan(in) == std::vector<Step>{Step::RemoveCertStore}));
+
     // Semi-stock has its own setting and file; the patches are never left live when it is off
     in = {};
     in.mode = Mode::SemiStock;

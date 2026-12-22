@@ -14,6 +14,7 @@
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "openpak_apply.hpp"
 #include "utils/utils.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
 
@@ -45,6 +46,7 @@ constexpr const char* LYT = "/atmosphere/contents/0100000000001000/romfs/lyt"; /
 constexpr const char* LYT_STASH = "/config/ultrahand/romfs/lyt";
 constexpr const char* STASH = "/config/semistock/nextendo"; // OpenPak patches change certificate checks: never live in the sysMMC (the folder name is the Semi-stock package's)
 constexpr const char* CERTS = "/atmosphere/contents/0100000000000803";
+constexpr const char* CERT_STORE[] = {openpak::kCertStoreFile, openpak::kCertStampFile}; // made for the emuMMC firmware
 constexpr const char* PATCH_DIRS[] = {"exefs_patches", "nro_patches"};
 
 auto MmcName(u32 mmc) -> std::string {
@@ -102,6 +104,9 @@ auto SemiStockOff(std::string& why) -> bool {
         back &= R_SUCCEEDED(MoveAll(stash + "/" + dir, std::string{"/atmosphere/"} + dir, ""));
     }
     back &= R_SUCCEEDED(MovePath(stash + "/contents/0100000000000803", CERTS));
+    for (const std::string file : CERT_STORE) {
+        back &= R_SUCCEEDED(MovePath(stash + file, file));
+    }
     if (back) { // a file that did not move stays in the stash; the Hub writes its own OpenPak patches anyway
         DeletePath(stash);
     }
@@ -137,6 +142,9 @@ auto SemiStockOn(std::string& why) -> bool {
             }
         }
         R_TRY(MovePath(CERTS, stash + "/contents/0100000000000803"));
+        for (const std::string file : CERT_STORE) {
+            R_TRY(MovePath(file, stash + file));
+        }
         R_TRY(SetIniValue(EXO_INI, "exosphere", "blank_prodinfo_sysmmc", "0"));
         R_TRY(SetIniValue(EMUMMC_INI, "emummc", "enabled", "0"));
         R_SUCCEED();

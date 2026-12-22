@@ -11,6 +11,8 @@
 //  - Other:     plain sysNAND without Semi-stock. Nothing is changed.
 // "Patches" = the openpak_* folders in exefs_patches and nro_patches and the browser CA bundles in
 // contents/0100000000000803. They change certificate checks, so they are live only while OpenPak is active.
+// "Cert store" = the system certificate store with the OpenPak CA (openpak_certs.hpp), made on the console from the
+// store of its own firmware. A stale one hides the real store until a restart, so it only goes; the next start writes.
 
 #include <vector>
 
@@ -24,6 +26,13 @@ enum class FileState {
     Stale,   // block present, but openpak.org has other rules now
 };
 
+enum class CertState {
+    Absent,
+    Current, // ours, for this firmware
+    Stale,   // ours, for another firmware or without our note of the firmware
+    Foreign, // the file of another mod: never touched
+};
+
 enum class Step {
     WriteEmuHosts,
     RemoveEmuHosts,
@@ -35,6 +44,8 @@ enum class Step {
     DnsMitmOn,         // system_settings.ini enable_dns_mitm=1
     InstallPatches,    // write the patch files from the Hub romfs; other openpak_* folders go
     RemovePatches,
+    WriteCertStore,
+    RemoveCertStore,
 };
 
 struct Inputs {
@@ -47,6 +58,8 @@ struct Inputs {
     FileState sys_file = FileState::Off;
     bool patches_present = false;
     bool patches_current = false; // exactly the files of this Hub
+    bool kefir_ready = false;     // this Kefir reads the cert store from the card
+    CertState certs = CertState::Absent;
 };
 
 inline auto MakePlan(const Inputs& in) -> std::vector<Step> {
@@ -70,6 +83,11 @@ inline auto MakePlan(const Inputs& in) -> std::vector<Step> {
         if (!in.patches_current) {
             out.push_back(Step::InstallPatches);
         }
+        if (in.certs == CertState::Stale) {
+            out.push_back(Step::RemoveCertStore);
+        } else if (in.certs == CertState::Absent && in.kefir_ready) {
+            out.push_back(Step::WriteCertStore);
+        }
     } else {
         if (file != FileState::Off) {
             out.push_back(emu ? Step::RemoveEmuHosts : Step::RemoveSysHosts);
@@ -79,6 +97,9 @@ inline auto MakePlan(const Inputs& in) -> std::vector<Step> {
         }
         if (in.patches_present) {
             out.push_back(Step::RemovePatches);
+        }
+        if (in.certs == CertState::Current || in.certs == CertState::Stale) {
+            out.push_back(Step::RemoveCertStore);
         }
     }
     if (emu && in.sys_file != FileState::Off) {

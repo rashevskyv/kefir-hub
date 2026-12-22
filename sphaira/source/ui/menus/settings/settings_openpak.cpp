@@ -10,6 +10,7 @@
 #include "i18n.hpp"
 #include "openpak_account.hpp"
 #include "openpak_apply.hpp"
+#include "openpak_certs.hpp"
 #include "ui/openpak_link_box.hpp"
 #include "ui/hold_confirm_box.hpp"
 #include "ui/option_box.hpp"
@@ -100,8 +101,11 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
     }
 
     // switching on is not enough: online play also needs an account, so the confirm box says where to make one
-    const auto account_note = "Online play also needs a free OpenPak account. After the restart, add an account here and link a profile to it:"_i18n +
+    auto account_note = "Online play also needs a free OpenPak account. After the restart, add an account here and link a profile to it:"_i18n +
         "\n" + "Kefir Settings"_i18n + " → OpenPak → " + "Accounts"_i18n;
+    if (!op::KefirReady()) {
+        account_note += "\n\n" + openpak_link::Fill("Splatoon 3, other new games and matches between players need Kefir %s or newer."_i18n, {std::to_string(op::kMinKefir)});
+    }
 
     KefirSetting emu{
         "OpenPak on emuMMC"_i18n,
@@ -127,6 +131,13 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
         sys.note_on = account_note;
         items.emplace_back(MakeKefirToggle(sys));
     }
+
+    items.emplace_back(SettingsItem{
+        "Check OpenPak"_i18n,
+        "Checks the files, the certificate and the connection, and repairs what it can."_i18n,
+        {},
+        [](){ RunOpenPakCheck(); },
+    });
 
     items.emplace_back(SettingsItem{
         "Accounts"_i18n,
@@ -196,9 +207,11 @@ auto BuildOpenPakItems() -> std::vector<SettingsItem> {
 
 } // namespace
 
-OpenPakMenu::OpenPakMenu() : MenuBase{"OpenPak", MenuFlag_None} {
+OpenPakMenu::OpenPakMenu() : OpenPakMenu{"OpenPak", BuildOpenPakItems} {}
+
+OpenPakMenu::OpenPakMenu(const std::string& title, Builder build) : MenuBase{title, MenuFlag_None}, m_build{std::move(build)} {
     op::RefreshVersionsAsync();
-    m_items = BuildOpenPakItems();
+    m_items = m_build();
     this->SetActions(
         std::make_pair(Button::A, Action{"Open"_i18n, [this](){
             OnSelect();
@@ -227,7 +240,7 @@ void OpenPakMenu::OnFocusGained() {
     if (!m_items.empty()) {
         item_label = m_items[m_index].label;
     }
-    m_items = BuildOpenPakItems();
+    m_items = m_build();
     auto it = std::find_if(m_items.cbegin(), m_items.cend(), [&](const auto& item) {
         return item.label == item_label;
     });
