@@ -41,6 +41,15 @@ int main() {
     assert(PressScale(0.94f, 174.f, 174.f) == 0.94f);
     assert(PressScale(0.94f, 1130.f, 70.f) > 0.98f);
 
+    // the wheel runs clockwise from the top left corner, without a jump on the way
+    assert(WheelPos(-1.f, -1.f) == 0.f && WheelPos(0.f, -1.f) == 0.125f && WheelPos(1.f, 0.f) == 0.375f);
+    assert(WheelPos(0.f, 1.f) == 0.625f && WheelPos(-1.f, 0.f) == 0.875f && WheelPos(0.f, 0.f) == 0.f);
+    for (int i = 0; i < 360; i++) {
+        const auto at = [](int deg) { return WheelPos(std::cos(deg * 0.0174532925f), std::sin(deg * 0.0174532925f)); };
+        const float step = at(i + 1) - at(i);
+        assert((step > 0.f && step < 0.01f) || step < -0.99f);
+    }
+
     assert(HueShift(0x6b9bff, 0.f) == 0x6b9bff);
     assert(HueShift(0xff0000, 120.f) == 0x00ff00);
     assert(HueShift(0xff0000, -120.f) == 0x0000ff);

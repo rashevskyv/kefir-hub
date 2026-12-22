@@ -127,7 +127,7 @@ See also [Settings](settings.md).
 - new option [[Switch 2 cursor]] in [[Settings]] → [[Appearance]], default off: it draws the selection cursor as a turning four colour ring with a soft glow, like on Switch 2; it follows the corner rounding of each card
 - built-in themes "Switch 2 Dark" and "Switch 2 Light" are added to the [[Theme]] list; they use the Switch 2 cursor and the Switch 2 system palette, no matter how [[Switch 2 cursor]] is set
 - a custom theme can ask for the same cursor with the line `cursor_style = switch2` in its `[theme]` section
-- since v0.14.746 there is a built-in theme "Onyx" in the [[Theme]] list: the look of the HOME menu replacement Onyx Shell (dark grey, round cards and dialogs, a shimmering focus ring); it takes the accent colour from `/config/onyxshell/theme.ini` when Onyx Shell is on the card; not the default theme
+- since v0.14.746 there is a built-in theme "Onyx" in the [[Theme]] list: the look of the HOME menu replacement Onyx Shell (dark grey, round cards and dialogs, a turning four colour focus ring as on Switch 2, since v0.14.749); it takes the accent colour from `/config/onyxshell/theme.ini` when Onyx Shell is on the card; not the default theme
 - [[Animated background (Onyx)]], default on, works only with that theme: slow topographic lines behind the menus instead of the waves; a simpler drawing of them in applet mode and on Switch 2
 - a custom theme gets the same shapes and lines with `cursor_style = onyx` in its `[theme]` section
 - since v0.14.747 all themes have animations: the ring pops when the cursor lands, a pressed item dips, lists scroll, pages, dialogs and side panels slide in

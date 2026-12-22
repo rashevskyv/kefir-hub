@@ -10,4 +10,8 @@ namespace sphaira::ui::gfx {
 // option nor the theme asks for it, so the caller draws the classic cursor.
 bool drawCursorSwitch2(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float radius);
 
+// The same wheel as a plain ring without a glow, for the Onyx theme: inner edge on v, size px wide.
+// Here the colours also change along the corners, so circles and pills look right.
+void drawWheelRing(NVGcontext* vg, float size, const Vec4& v, float radius);
+
 } // namespace sphaira::ui::gfx

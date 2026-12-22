@@ -20,7 +20,7 @@ void drawDialog(NVGcontext* vg, const Theme* theme, const Vec4& v, float fallbac
 // a panel at an edge of the screen: Onyx rounds the corners that look into the screen, other themes keep it square.
 void drawSheet(NVGcontext* vg, const Theme* theme, const Vec4& v, ThemeEntryID id);
 
-// the shimmering ring of Onyx Shell. false (nothing drawn) for the other themes.
+// the focus ring of Onyx Shell: the colour wheel of the Switch 2 cursor behind a dark gap, no glow. false (nothing drawn) for the other themes.
 bool drawCursorOnyx(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float radius);
 
 // sets the accent colours of the theme to the one picked in Onyx Shell (its theme.ini on the SD card)

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.749 — the Onyx theme uses the Switch 2 colour ring
+- The focus ring of the Onyx theme is the turning four colour wheel of the Switch 2 cursor, the same as in Onyx Shell and Ultrahand. It has no glow, keeps the dark gap and the pop, and no longer follows the accent colour. The corners go through the colours, so circles look right.
+- host tests: pass except the same two checks as in v0.14.748 and test_mtp_cancellation_contract (its list of libhaze files lacks ptp_object_heap.hpp since v0.14.682; it runs only next to a Release build); nro: built (DocsDemo, ReleaseWithInstall, Switch 2); switch: pending
+
 ## v0.14.748 — the animated background of Onyx Shell
 - With the Onyx theme slow topographic lines move behind the menus, from the first frame. Option "Animated background (Onyx)" in Appearance, on by default. Off screen (video, a running install, the screensaver) nothing is computed. Applet mode and Switch 2 get a simple version without textures of its own. The settings rows, the option hint and the corner badge of a job take the round corners of the theme.
 - host tests: pass except two checks that fail on dev too (an http fixture, 10 doc labels); nro: built (DocsDemo, ReleaseWithInstall, Switch 2); switch: pending

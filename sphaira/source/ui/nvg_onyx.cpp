@@ -2,6 +2,7 @@
 // Ported from Onyx Shell (GPLv3): https://github.com/dmhol/onyxshell by Uzu, fork https://github.com/rashevskyv/onyxshell.
 #include "ui/nvg_onyx.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_cursor_s2.hpp"
 #include "ui/widget.hpp"
 #include "frame_pacing.hpp"
 
@@ -23,11 +24,6 @@ u64 s_frame_ns{};
 float s_frame_dt{};
 float s_ring_scale{1.f};
 float s_page_offset{};
-
-auto ToHex(const NVGcolor& c) -> unsigned {
-    const auto q = [](float f) { return static_cast<unsigned>(std::clamp(f, 0.f, 1.f) * 255.f + 0.5f); };
-    return (q(c.r) << 16) | (q(c.g) << 8) | q(c.b);
-}
 
 auto FromHex(unsigned hex, float alpha = 1.f) -> NVGcolor {
     return nvgRGBAf(float((hex >> 16) & 255) / 255.f, float((hex >> 8) & 255) / 255.f, float(hex & 255) / 255.f, alpha);
@@ -71,28 +67,12 @@ bool drawCursorOnyx(NVGcontext* vg, const Theme* theme, float size, const Vec4& 
     // a thin outline (size 1-2) has no gap. Rows sit 2 px apart: a wide gap would cover the neighbours.
     const float gap = size < 3.f ? 0.f : side < 90.f ? 2.f : 4.f;
     const float pop = (side + 2.f * (gap + size)) * (s_ring_scale - 1.f) / 2.f;
-    const float out = gap + size / 2.f + pop;
-    const Vec4 r{v.x - out, v.y - out, v.w + out * 2.f, v.h + out * 2.f};
-    const float ring_radius = std::max(2.f, radius + out);
+    const float in = gap + pop, dark = in + size / 2.f;
+    const float ring_radius = std::max(2.f, radius + in);
 
-    // the dark gap between the item and the ring
-    drawRect(vg, r, nvgRGB(12, 12, 12), ring_radius);
-
-    const unsigned accent = ToHex(theme->GetColour(ThemeEntryID_HIGHLIGHT_1));
-    const float turn = std::fmod(static_cast<double>(armTicksToNs(armGetSystemTick())) / 1e9 * 0.9, 2.0 * M_PI);
-    const float dx = std::cos(turn) * r.w / 2.f;
-    const float dy = std::sin(turn) * r.h / 2.f;
-    const float cx = r.x + r.w / 2.f, cy = r.y + r.h / 2.f;
-
-    const auto stroke = [&](float ox, float oy, unsigned from, unsigned to, float alpha) {
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, r.x, r.y, r.w, r.h, ring_radius);
-        nvgStrokeWidth(vg, size);
-        nvgStrokePaint(vg, nvgLinearGradient(vg, cx - ox, cy - oy, cx + ox, cy + oy, FromHex(from, alpha), FromHex(to, alpha)));
-        nvgStroke(vg);
-    };
-    stroke(dx, dy, motion::HueShift(accent, 35.f), motion::HueShift(accent, -10.f), 1.f);
-    stroke(-dy * r.w / r.h, dx * r.h / r.w, motion::HueShift(accent, 85.f, 1.25f), motion::HueShift(accent, -40.f, 1.25f), 0.55f);
+    // the dark gap between the item and the ring, it ends under the middle of the ring
+    drawRect(vg, {v.x - dark, v.y - dark, v.w + dark * 2.f, v.h + dark * 2.f}, nvgRGB(12, 12, 12), ring_radius + size / 2.f);
+    drawWheelRing(vg, size, {v.x - in, v.y - in, v.w + in * 2.f, v.h + in * 2.f}, ring_radius);
     return true;
 }
 

@@ -72,6 +72,16 @@ inline auto PressScale(float press, float w, float h) -> float {
     return 1.f - (1.f - press) * std::min(1.f, FULL_SIZE / std::max({1.f, w, h}));
 }
 
+// where a point of the focus ring is on its colour wheel: 0 to 1, clockwise from the top left corner. u, v: the point
+// relative to the centre of the item, -1 to 1. The item counts as a square, each side is a quarter of the wheel.
+inline auto WheelPos(float u, float v) -> float {
+    const float au = std::fabs(u), av = std::fabs(v);
+    if (av >= au) {
+        return av < 1e-6f ? 0.f : v < 0.f ? (u / av + 1.f) / 8.f : 0.5f + (1.f - u / av) / 8.f;
+    }
+    return u > 0.f ? 0.25f + (v / au + 1.f) / 8.f : 0.75f + (1.f - v / au) / 8.f;
+}
+
 // turns the hue of 0xRRGGBB by deg and multiplies its brightness
 inline auto HueShift(unsigned hex, float deg, float val = 1.f) -> unsigned {
     const float r = float((hex >> 16) & 255) / 255.f, g = float((hex >> 8) & 255) / 255.f, b = float(hex & 255) / 255.f;
