@@ -4,7 +4,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.752 — the start-up check does not offer an nx2-flow fork older than the kaiHEN on the card
 With kaiHEN 20261219.1 on the card (a self-built fork, or SeanHeuc's own release) the Hub offered the fork for 20261208.1 as an update. Now a fork is offered only when it is made for the same kaiHEN or a newer one. Updater → kaiHEN → A still installs any build.
-host tests: pass (quick; new cases in test_kaihen_update) | nro: not built | switch: pending (Switch 2 with the nx2-flow build selected and kaiHEN 20261219.1: no offer at the Hub's start)
+host tests: pass (quick; new cases in test_kaihen_update) | nro: built (Switch 1 and Switch 2) | switch: pending (Switch 2 with the nx2-flow build selected and kaiHEN 20261219.1: no offer at the Hub's start)
 
 ## v0.14.751 — kaiHEN with the nx2-flow fork in the Switch 2 Updater
 Updater → kaiHEN has one more build, Olmectron/nx2-flow: the SeanHeuc release named by the asset `kaihen-nx2-fork-<V>.zip` (pre-releases too), then the fork's hen/main and ro/main over it. The version is kept in /config/kefir/kaihen_fork.txt; the start-up check offers a newer fork. Needs a console restart. The base zip has no SHA-256 to check.
