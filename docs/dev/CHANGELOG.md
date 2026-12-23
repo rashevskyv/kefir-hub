@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.756 — a restart that the system ignores no longer leaves the Hub on "Disabling"
+- Seen with 0.14.749 (title mode, 23.6.0): OpenPak off. The files were removed in 0.4 s, then the box stayed for 6 minutes: libnx never returns from `appletRequestToReboot()` once the system accepts it, and the system did nothing. Why it did nothing is not known.
+- `requestForcedReboot()` (every restart of the Hub) now has a watchdog thread: no restart in 3 s → `[reboot]` line in errors.txt, then `spsmShutdown` / `bpcRebootSystem`, which applet mode already used.
+host tests: pass (quick) | nro: not built (the file compiles for both consoles) | switch: pending (Hub in title mode: Kefir Settings → OpenPak → off, the console restarts in about 3 s; the same for on, for Kefir Settings → 40MB Memory, and once in applet mode; then look for `[reboot]` in /config/kefir/errors.txt)
+
 ## v0.14.755 — Switch 2 freeze hunt: errors.txt names the start-up step, the launched program and the exit mode
 - A freeze on the black screen of the second start left no line of that start. Now `[INIT] begin` is the first statement of the Hub, then one line before each service (sockets, pl, psm, nifm, account, set, hidsys, ncm) and before the graphics, then `[INIT] ready` (Switch 2 only). The last line is the step that did not return; no `[INIT] begin` after an exit = the Hub never started. The `process` value repeats when the loader starts the .nro in the old process.
 - `[START]` has the path of the running .nro, `[LAUNCH]` the .nro or the game that the Hub starts (no arguments), `end userAppExit` the exit mode. The path of errors.txt is a constant: these lines are written before the global constructors run.

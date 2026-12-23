@@ -1,4 +1,5 @@
 #include "utils/utils.hpp"
+#include "utils/thread.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #include "path_util.hpp"
@@ -110,16 +111,17 @@ bool revertPayloadSwap() {
     return true;
 }
 
-Result requestForcedReboot() {
-    Result rc = appletRequestToReboot();
-    if (R_SUCCEEDED(rc)) {
-        return rc;
-    }
+namespace {
 
+constexpr u64 SYSTEM_RESTART_WAIT_NS = 3'000'000'000;
+
+// The restart that does not need the HOME menu. Returns only when both services refused.
+Result RestartDirectly() {
+    fsdevCommitDevice("sdmc");
     // the two calls below do not return: close the log so the next start does not take this session for a freeze.
     log_file_exit();
 
-    rc = spsmInitialize();
+    Result rc = spsmInitialize();
     if (R_SUCCEEDED(rc)) {
         rc = spsmShutdown(true);
         spsmExit();
@@ -138,6 +140,32 @@ Result requestForcedReboot() {
     }
 
     return rc;
+}
+
+void RestartWatchdog(void* refused) {
+    if (R_FAILED(waitSingle(waiterForUEvent(static_cast<UEvent*>(refused)), SYSTEM_RESTART_WAIT_NS))) {
+        log_write_error("[reboot] the system did not act on the restart request: restarting directly");
+        RestartDirectly();
+    }
+}
+
+} // namespace
+
+Result requestForcedReboot() {
+    // libnx sleeps forever once the system accepts appletRequestToReboot(), and the system may still do nothing
+    // (2026-12-24, OpenPak switched off: "Disabling" stayed for 6 minutes). So another thread watches the request.
+    UEvent refused;
+    ueventCreate(&refused, false);
+    Thread watchdog;
+    if (R_SUCCEEDED(CreateThread(&watchdog, RestartWatchdog, &refused))) {
+        if (R_SUCCEEDED(threadStart(&watchdog))) {
+            appletRequestToReboot(); // returns only when the system refuses it, e.g. in applet mode
+            ueventSignal(&refused);
+            threadWaitForExit(&watchdog);
+        }
+        threadClose(&watchdog);
+    }
+    return RestartDirectly();
 }
 
 namespace {
