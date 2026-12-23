@@ -48,6 +48,7 @@ int main() {
     assert(RepoUrl(SOURCE_FORTHEUSERS) == std::string(SOURCE_FORTHEUSERS) + "/repo.json");
     assert(RepoUrl(SOURCE_BREWSTORE) == SOURCE_BREWSTORE);
     assert(RepoUrl(SOURCE_CHEESE) == SOURCE_CHEESE);
+    assert(RepoUrl(SOURCE_EMURADAR_SWITCH2) == SOURCE_EMURADAR_SWITCH2);
 
     assert(CatalogTarget("", "ftpd") == "/switch/ftpd");
     assert(CatalogTarget("sdmc:/switch/x/", "ftpd") == "/switch/x");

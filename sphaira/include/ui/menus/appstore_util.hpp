@@ -60,10 +60,12 @@ constexpr const char* SOURCE_EMURADAR_PORTS = "https://raw.githubusercontent.com
 // (an .nro or an archive) with its SHA-256. brewstore: {"packages":[...]} JSON. IZ2S Cheese: IZSTORE TSV.
 constexpr const char* SOURCE_BREWSTORE = "https://raw.githubusercontent.com/HerXayah/brewstore-repo/main/catalog.json";
 constexpr const char* SOURCE_CHEESE = "https://raw.githubusercontent.com/dadadush/switch2-homebrew-catalog/main/catalog/catalog-new.tsv";
+// Emu Radar Store, Switch 2 builds: brewstore format, each app is the .nro of the port's own GitHub release.
+constexpr const char* SOURCE_EMURADAR_SWITCH2 = "https://raw.githubusercontent.com/rashevskyv/emuradar-store/main/switch2.json";
 
 inline auto DefaultSources() -> std::vector<std::string> {
 #ifdef __SWITCH2__
-    return {SOURCE_BREWSTORE, SOURCE_CHEESE};
+    return {SOURCE_BREWSTORE, SOURCE_CHEESE, SOURCE_EMURADAR_SWITCH2};
 #else
     return {SOURCE_FORTHEUSERS, SOURCE_EMURADAR_PORTS};
 #endif

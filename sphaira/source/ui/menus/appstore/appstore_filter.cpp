@@ -96,7 +96,7 @@ void Menu::ScanHomebrew() {
     }
     AppendBuiltinApps(m_entries);
 #ifdef __SWITCH2__
-    // brewstore and Cheese list many of the same apps; show each once (brewstore, the first source, wins).
+    // the catalogs list many of the same apps; show each once (the first source wins: brewstore, Cheese, Emu Radar).
     DropDuplicateApps(m_entries);
     // Cheese ships its icons in one file next to its catalog
     std::vector<u8> art;

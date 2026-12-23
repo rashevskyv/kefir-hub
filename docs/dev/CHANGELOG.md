@@ -4,6 +4,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## unreleased — README: OpenPak and Check OpenPak
 
+## v0.14.747 — App Store on Switch 2 reads the Switch 2 builds of the Emu Radar Store
+Third default source: emuradar-store `switch2.json` (brewstore format). Apps that brewstore or Cheese already list are shown once, from them. The Switch 1 store no longer ships Switch 2 builds (Cemu, Dolphin, PPSSPP, SOTN, ReHoMM4): fixed in the store itself, no Hub update needed.
+host tests: quick pass | nro: not built | switch: pending (Switch 2: App Store lists and installs an Emu Radar app)
+
 ## v0.14.746 — OpenPak: certificate store, full NAT rules, Check OpenPak
 - On Kefir 946+ (Kefirosphere core 0044 + 0045) the Hub makes `ssl_TrustedCerts.bdf` with the OpenPak CA from the console's own store (Splatoon 3, 2321-4992) and writes the rules of openpak.org unsplit. Older Kefir: as before. Semi-stock and the firmware update handle the file; a start that changed OpenPak files offers a restart.
 - Kefir Settings → OpenPak → Check OpenPak: repair, then certificate, names, UDP and NAT checks with hints, and a list of error codes. 946 is assumed: that Kefir must ship both patches.
