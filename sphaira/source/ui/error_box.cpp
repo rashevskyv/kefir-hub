@@ -188,6 +188,16 @@ auto GetCodeMessage(Result rc) -> const char* {
         case Result_ArchiveSolidRar: return "SphairaError_ArchiveSolidRar";
         case Result_ArchivePassword: return "SphairaError_ArchivePassword";
         case Result_YatiHttpReadFailed: return "SphairaError_YatiHttpReadFailed";
+        case Result_UpdateNoNetwork: return "SphairaError_UpdateNoNetwork";
+        case Result_UpdatePeerLost: return "SphairaError_UpdatePeerLost";
+        case Result_UpdateBadOffer: return "SphairaError_UpdateBadOffer";
+        case Result_UpdateGameUnknown: return "SphairaError_UpdateGameUnknown";
+        case Result_UpdateGameRunning: return "SphairaError_UpdateGameRunning";
+        case Result_UpdateWrongConsole: return "SphairaError_UpdateWrongConsole";
+        case Result_UpdateFileUnsupported: return "SphairaError_UpdateFileUnsupported";
+        case Result_UpdateFileCompressed: return "SphairaError_UpdateFileCompressed";
+        case Result_UpdateFileNoIdentity: return "SphairaError_UpdateFileNoIdentity";
+        case Result_UpdateFileIncomplete: return "SphairaError_UpdateFileIncomplete";
     }
 
     return "";
@@ -287,6 +297,26 @@ auto GetErrorDescription(Result rc) -> std::string {
             return "The console can't use the microSD card for games right now. Restart the console, or set Install location to System memory."_i18n;
         case Result_GcEmptyGamecard:
             return "No game card was found. Make sure it is inserted correctly."_i18n;
+        case Result_UpdateNoNetwork:
+            return "The console is not connected to a network. Connect both consoles to the same Wi-Fi."_i18n;
+        case Result_UpdatePeerLost:
+            return "The connection to the other console was lost or refused. Check that both consoles are on the same Wi-Fi, keep the Hub open on both, and try again."_i18n;
+        case Result_UpdateBadOffer:
+            return "The other console offered something that is not a game update."_i18n;
+        case Result_UpdateGameUnknown:
+            return "This console does not have the game. Install the game first, then its update."_i18n;
+        case Result_UpdateGameRunning:
+            return "The Hub runs inside this game now. Close it, open the Hub from another game, and try again."_i18n;
+        case Result_UpdateWrongConsole:
+            return "This update is for Nintendo Switch 2 only."_i18n;
+        case Result_UpdateFileUnsupported:
+            return "This is not a single game update in an NSP file."_i18n;
+        case Result_UpdateFileCompressed:
+            return "The file is compressed (NSZ). Unpack it to NSP on a PC first."_i18n;
+        case Result_UpdateFileNoIdentity:
+            return "The Hub cannot tell which update this is. Put the title ID and the version in the file name: Game [0100000000000800][v65536].nsp"_i18n;
+        case Result_UpdateFileIncomplete:
+            return "The update file has no part that the console asked for. Copy or download the file again."_i18n;
         default:
             return "";
     }
@@ -354,6 +384,14 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_ArchiveNoMemory:
         case Result_ArchiveSolidRar:
         case Result_ArchivePassword:
+        case Result_UpdateNoNetwork:
+        case Result_UpdatePeerLost:
+        case Result_UpdateGameUnknown:
+        case Result_UpdateGameRunning:
+        case Result_UpdateWrongConsole:
+        case Result_UpdateFileUnsupported:
+        case Result_UpdateFileCompressed:
+        case Result_UpdateFileNoIdentity:
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:
         case UsbError_UrbBadStatus:

@@ -365,7 +365,7 @@ void Menu::ThreadFunction() {
                     } else {
                         install_rc = sd_bundle::IsBundleName(name)
                             ? sd_bundle::Receive(this, m_usb_source.get(), m_usb_source->GetFileSize(name))
-                            : yati::InstallFromCollections(this, m_usb_source.get(), analysis.collections, override);
+                            : InstallPackage(this, m_usb_source.get(), name, analysis, override);
                     }
                     if (sync_supported) {
                         m_usb_source->SetPostReadHook(nullptr);

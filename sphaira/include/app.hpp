@@ -196,7 +196,8 @@ public:
     static auto GetReplaceHbmenuEnable() -> bool;
     // installing on sysMMC can get the console banned: warn there before every install unless the user
     // chose "Don't show again". Runs `run` at once on emuMMC, after "Install" on sysMMC; "Back" cancels.
-    static void ConfirmInstall(std::function<void()> run);
+    // Switch 2: refused, except `update_files`, which the install queue gives to the system (update_share_net.hpp).
+    static void ConfirmInstall(std::function<void()> run, bool update_files = false);
     static auto GetInstallSdEnable() -> bool;
     static auto GetInstallLocation() -> long;
     static auto GetInstallReserveMb() -> long;

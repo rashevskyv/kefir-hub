@@ -132,7 +132,28 @@ void __libnx_initheap(void) {
     }
 }
 
+extern u32 __nx_applet_exit_mode;
+
+// Freeze hunt on Switch 2: the second start of the Hub can stop on a black screen before the "[START]" line.
+// Each line names the step that begins now, so the last line in errors.txt is the step that did not return.
+// This runs before the global constructors: only constants and C code are safe here.
+static void InitMark([[maybe_unused]] const char* step) {
+#ifdef __SWITCH2__
+    log_write_error("[INIT] %s", step);
+#endif
+}
+
 void userAppInit(void) {
+#ifdef __SWITCH2__
+    const sphaira::TimeStamp ts;
+    // A random value that the kernel gives each process: the same one as in the start before means that the loader
+    // started this .nro inside the old process. Not svcGetProcessId: a forbidden svc is a crash, and the runtime
+    // reads this value at each start anyway. "begin" also covers appletLockExit below.
+    u64 process = 0;
+    svcGetInfo(&process, InfoType_RandomEntropy, INVALID_HANDLE, 0);
+    log_write_error("[INIT] begin, process %08X, console up %llu s", (unsigned)process,
+        (unsigned long long)(armTicksToNs(armGetSystemTick()) / 1'000'000'000));
+#endif
     sphaira::App::SetBoostMode(true);
 
     // https://github.com/mtheall/ftpd/blob/e27898f0c3101522311f330e82a324861e0e3f7e/source/switch/init.c#L31
@@ -172,12 +193,16 @@ void userAppInit(void) {
     // more sessions let them run side by side. A console that refuses that many gets the usual 3.
     auto wide_socket_config = socket_config;
     wide_socket_config.num_bsd_sessions = 6;
+    InitMark("sockets");
     if (R_FAILED(rc = socketInitialize(&wide_socket_config)) && R_FAILED(rc = socketInitialize(&socket_config)))
         diagAbortWithResult(rc);
+    InitMark("pl");
     if (R_FAILED(rc = plInitialize(PlServiceType_User)))
         diagAbortWithResult(rc);
+    InitMark("psm");
     if (R_FAILED(rc = psmInitialize()))
         diagAbortWithResult(rc);
+    InitMark("nifm");
     // nifm:a is what lets sphaira clear airplane mode when something that needs
     // the network is started offline (see net::TryConnect). it is not granted
     // everywhere sphaira runs, so nifm:u stays the fallback -- every other nifm
@@ -191,19 +216,26 @@ void userAppInit(void) {
         if (R_FAILED(rc = nifmInitialize(NifmServiceType_User)))
             diagAbortWithResult(rc);
     }
+    InitMark("account");
     // acc:u0 needs a launch property, which an emulator does not give an .nro: fall back to acc:u1.
     if (R_FAILED(rc = accountInitialize(is_application ? AccountServiceType_Application : AccountServiceType_System)) &&
         R_FAILED(rc = accountInitialize(AccountServiceType_System)))
         diagAbortWithResult(rc);
+    InitMark("set");
     if (R_FAILED(rc = setInitialize()))
         diagAbortWithResult(rc);
+    InitMark("hidsys");
     if (R_FAILED(rc = hidsysInitialize()))
         diagAbortWithResult(rc);
+    InitMark("ncm");
     if (R_FAILED(rc = ncmInitialize()))
         diagAbortWithResult(rc);
 
     // it doesn't matter if this fails.
     appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
+#ifdef __SWITCH2__
+    log_write_error("[INIT] services ready (%zu ms)", ts.GetMs());
+#endif
 }
 
 // Linked with -Wl,--wrap=tmemClose (sphaira/CMakeLists.txt). libnx's tmemClose frees the backing
@@ -257,7 +289,11 @@ void userAppExit(void) {
     // (crash report 2026-10-17: Data Abort in poll() -> _socketGetFd while userAppExit ran). Safe to repeat.
     nxlinkExit();
 
-    nvExit();
+#ifndef __SWITCH2__
+    nvExit(); // closes a reference that something left open: libnx does not do that before the next .nro
+#endif
+    // Switch 2: not ours to close. When eglTerminate cannot retire the GPU, OunceVK needs its nv session
+    // for its own exit hook (__nx_gpu_exit), which runs after this function.
     socketExit();
     nifmExit();
     ncmExit();
@@ -278,7 +314,8 @@ void userAppExit(void) {
     appletSetAutoSleepDisabled(false);
     appletSetMediaPlaybackState(false);
 
-    log_write_error("[SHUTDOWN] end userAppExit (%zu ms)", ts.GetMs());
+    // mode 0: back to the loader, in the same process. Mode 1: the process ends (applet.c of the runtime).
+    log_write_error("[SHUTDOWN] end userAppExit (%zu ms), exit mode %u", ts.GetMs(), __nx_applet_exit_mode);
 
     // NOTE (DMC): prevents exfat / fat32 corruption on all SD cards.
     fsdevCommitDevice("sdmc");

@@ -1,0 +1,15 @@
+#pragma once
+
+#include "fs.hpp"
+
+namespace sphaira::ui::menu::updates_transfer {
+
+// Console Transfer → Send game update: pick an installed update, wait for the other console, hand it over.
+void Send();
+// the same with an update file (.nsp). `fs` must outlive the transfer.
+void SendFile(fs::Fs* fs, const fs::FsPath& path);
+
+// Console Transfer → Receive game update: ask for the sending console's address, show the update, install it.
+void Receive();
+
+} // namespace sphaira::ui::menu::updates_transfer

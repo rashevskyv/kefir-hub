@@ -178,6 +178,7 @@ void App::Loop() {
                     timeGetCurrentTime(TimeType_LocalSystemClock, &timestamp);
                     ini_putl(nro_path.c_str(), "timestamp", timestamp, App::PLAYLOG_PATH);
                     log_write("set launch with path: %s argv: %s\n", arg.path.c_str(), arg.argv.c_str());
+                    log_write_error("[LAUNCH] %s", arg.path.c_str()); // no argv: errors.txt goes into error reports
 
                     // force disable pop-back to main menu.
                     __nx_applet_exit_mode = 0;

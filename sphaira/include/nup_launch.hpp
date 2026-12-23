@@ -185,17 +185,50 @@ inline std::string NLauncherArgs(std::string_view nup, std::string_view menu) {
     return out;
 }
 
-// "games=/nx2-flow/games" from N Launcher's menu.cfg: its NUP folder, scanned too
-inline std::string NLauncherGamesFolder(std::string_view cfg) {
+// the value of a "key=value" line of a launcher's .cfg; `key` has the "=". Empty when it is not there.
+inline std::string CfgValue(std::string_view cfg, std::string_view key) {
     while (!cfg.empty()) {
         const auto end = cfg.find('\n');
         auto line = cfg.substr(0, end);
         while (line.ends_with('\r')) line.remove_suffix(1);
-        if (line.starts_with("games=") && line.size() > 6) return std::string{line.substr(6)};
+        if (line.starts_with(key) && line.size() > key.size()) return std::string{line.substr(key.size())};
         if (end == std::string_view::npos) break;
         cfg.remove_prefix(end + 1);
     }
     return {};
+}
+
+// "games=/nx2-flow/games" from N Launcher's menu.cfg: its NUP folder, scanned too
+inline std::string NLauncherGamesFolder(std::string_view cfg) {
+    return CfgValue(cfg, "games=");
+}
+
+// NX2 Flow (github.com/Olmectron/nx2-flow, docs/layout.md "Starting a game"): its menu hands a game to its
+// loader, and so does the Hub. The loader reads the game's options (language, mods) from /nx2-flow/<id>/game.cfg.
+inline constexpr const char* FLOW_MENU = "/switch/nx2-flow/nx2-flow.nro";
+inline constexpr const char* FLOW_LOADER = "/switch/nx2-flow/nx2-game.nro";
+// what the loader needs for a Switch 1 game: the console's keys, and the modules the NX2 Flow menu takes out once
+inline constexpr const char* FLOW_SWITCH1_FILES[]{
+    "/switch/prod.keys", "/nx2-flow/compat/compat0.nso.zst",
+    "/nx2-flow/compat/compat1.nso.zst", "/nx2-flow/compat/compat2.nso.zst",
+};
+
+// it reads .nup, .nsp and .xci, whole or in parts, but no .nsz
+inline bool FlowReads(std::string_view path) {
+    return FolderKey(path.substr(path.find_last_of('/') + 1)).find(".nsz") == std::string::npos;
+}
+
+// the loader's arguments after argv[0]: as N Launcher's, and room=<MB> when the game's game.cfg has it (the
+// loader needs it before it can read a file). A value outside NX2 Flow's own limits is left out, as its menu does.
+inline std::string FlowArgs(std::string_view game, std::string_view game_cfg) {
+    auto out = NLauncherArgs(game, FLOW_MENU);
+    const auto room = CfgValue(game_cfg, "room=");
+    if (!out.empty() && room.size() <= 4 && detail::AllDigits(room)) {
+        int mb = 0;
+        for (char c : room) mb = mb * 10 + (c - '0');
+        if (mb >= 128 && mb <= 2048) out += " \"room=" + std::to_string(mb) + "\"";
+    }
+    return out;
 }
 
 } // namespace sphaira::nup_launch

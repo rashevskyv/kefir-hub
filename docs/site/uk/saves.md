@@ -210,7 +210,7 @@ Kefir Hub бере:
 3. Підтвердіть кнопкою [[Delete]].
 
 <!-- draft
-- since 0.14.754 [[Delete Options]] opens with the users the list is set to (**+** → accounts), not always with [[All Accounts]]
+- since 0.14.758 [[Delete Options]] opens with the users the list is set to (**+** → accounts), not always with [[All Accounts]]
 - live saves and backups ticked together ([[All]] tab): [[Delete]] asks to select only one kind, as **A** already did; before, the live save of a game whose backup was ticked was deleted too
 -->
 

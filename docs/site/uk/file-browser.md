@@ -90,7 +90,7 @@
 - a folder on the memory card is deleted file by file: the box first counts the items ([[Scanning ]]), then the bar shows the share deleted and the time left
 - **B** stops a delete after the current file; files already deleted stay deleted
 - a big folder (tens of thousands of files, e.g. a game mod pack) takes minutes; the console stays usable meanwhile
-- since 0.14.754 **+** has no [[Delete]] while the cursor is on `..` and nothing is ticked: there is nothing to delete
+- since 0.14.758 **+** has no [[Delete]] while the cursor is on `..` and nothing is ticked: there is nothing to delete
 -->
 
 !!! warning

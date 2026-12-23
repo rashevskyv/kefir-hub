@@ -33,6 +33,10 @@ s64 PlanSize(const QueueEntry& entry);
 // a queue name's analysis. A microSD bundle from the PC (sd_bundle_rules.hpp) is no package: it
 // writes its own size to the microSD, which the PC marks as its target.
 Result AnalyzeQueueName(yati::source::Usb* source, const std::string& name, yati::InstallAnalysis& out);
+// yati's analysis; Switch 2: also refuses what is not a game update.
+Result AnalyzePackage(yati::source::Base* source, const fs::FsPath& path, const std::string& name, yati::InstallAnalysis& out);
+// installs an analysed package of the queue. Switch 2: only a game update, by the system itself.
+Result InstallPackage(ui::InstallProgress* progress, yati::source::Base* source, const std::string& name, const yati::InstallAnalysis& analysis, const yati::ConfigOverride& override);
 s64 QueuePackageSize(const QueueEntry& entry);
 bool IsEntryAlreadyInstalled(const QueueEntry& entry);
 bool IsBaseMissing(const QueueEntry& entry);

@@ -50,5 +50,5 @@
 
 ## Re-record
 
-- Scenes 8, 9, 14, 20, 28, 29, 30 (v0.14.756): the game details menu has Game actions, repack is in Tools, and layout, sort and play time are in View.
-- Scenes 13, 15, 21, 25 (v0.14.756): the same voiceover, but the list menu shows its entries in a new order.
+- Scenes 8, 9, 14, 20, 28, 29, 30 (v0.14.760): the game details menu has Game actions, repack is in Tools, and layout, sort and play time are in View.
+- Scenes 13, 15, 21, 25 (v0.14.760): the same voiceover, but the list menu shows its entries in a new order.

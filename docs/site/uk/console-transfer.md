@@ -13,6 +13,7 @@
 | Що | Консоль-відправник | Консоль-отримувач |
 |---|---|---|
 | Встановлені ігри (основна гра, оновлення, DLC) | [[Send installed games]] | [[Receive games]], див. [Перенести встановлені ігри](#move-installed-games) |
+| Оновлення гри, також зі Switch 1 на Switch 2 | [[Send game update]] | [[Receive game update]], див. [Надіслати оновлення гри](#send-a-game-update) |
 | Файли й папки | [[Files]] → **+** → [[Send to another console]] або [[Send a folder]] | [[Receive files]], див. [Перенести файли й папки](#move-files-and-folders) |
 | Усі профілі та їхні години | [[Share Profiles & Play Hours]] | [[Users]] → [[Restore from another console]] або [[Receive from another console]] |
 | Резервні копії збережень | [[Share Save Backups]] | Завантажте файли, потім відновіть їх у [[Saves]] |
@@ -47,6 +48,22 @@
 Сервер зупиняється сам, коли консоль втрачає мережу або змінюється її IP-адреса.
 
 <!-- shot: console-transfer-server-screen | Server screen titled Console Transfer: address, QR code, "Press B to Stop Server" -->
+
+## Надіслати оновлення гри {#send-a-game-update}
+<!-- draft (v0.14.754): оновлення ігор між консолями та з ПК на Switch 2
+- що це: системна передача «зрівняти версію з гравцями поруч», якою керує Hub. Консоль-отримувач сама завантажує, перевіряє і встановлює оновлення: без ключів і sigpatches; змінене або перепаковане оновлення вона відхилить
+- на консолі-отримувачі має бути гра; лише оновлення, без основної гри та DLC
+- відправник: [[Tools]] → [[Console Transfer]] → [[Send game update]], вибрати гру; екран показує IP-адресу й чекає; потім показує адресу іншої консолі. Після відмови вона чекає далі, **B** завершує
+- отримувач: [[Tools]] → [[Console Transfer]] → [[Receive game update]], ввести цю адресу; вікно показує гру, версію та встановлену версію; [[Install]]
+- файл оновлення: [[Files]], **+** на одному `.nsp` → [[Send update to another console]]. NSZ треба спершу розпакувати. Title ID і версію Hub бере з .cnmt.xml усередині або з назви файлу `Game [0100000000000800][v65536].nsp`
+- напрямки: Switch 1 → Switch 1, Switch 1 → Switch 2, Switch 2 → Switch 2; оновлення гри для Switch 2 іде лише на Switch 2
+- попередження у вікні, коли гра має окрему версію для Switch 2, а консолі різні: гра може не запуститися (2211-0520)
+- обидві консолі не сплять і в одній Wi-Fi; якщо помилка повторюється, перезапустіть обидві консолі (система має одне місце для передачі)
+- ПК → Switch 1 → Switch 2: встановіть оновлення на Switch 1 через MTP або DBI Backend, потім [[Send game update]]
+- ПК → Switch 2 напряму (експериментально): скопіюйте NSP оновлення через MTP на microSD, Hub спитає [[Install the game update copied over MTP?]]; або [[PC Install (USB)]] з DBI Backend; або **A** на `.nsp` у [[Files]]. Потрібна мережа, бо консоль бере файл зі своєї адреси; швидкість може бути низькою (деякі консолі обмежують її до 40 KiB/s), тоді йдіть через Switch 1
+- метод: ShareBridge, автор Cristonimus (MIT)
+- на консолях ще не перевірено
+-->
 
 ## Перенести профілі та години {#move-profiles-and-play-hours}
 Копіюються всі профілі консолі-відправника з тими самими ID користувачів і, за бажанням, наіграні години.

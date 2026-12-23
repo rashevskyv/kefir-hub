@@ -182,7 +182,7 @@ Kefir Hub перевіряє наявність нової версії один
 -->
 
 <!-- draft (v0.14.472): USB 3.0 на Switch 2
-- лише Switch 2: рядок [[USB 3.0]] у [[Settings]] → [[Network]], на місці [[PC Install on connect]] (на Switch 2 немає встановлення ігор); перемикач, типово = власне налаштування консолі (Увімк.)
+- лише Switch 2: рядок [[USB 3.0]] у [[Settings]] → [[Network]], поруч із [[PC Install on connect]] (з v0.14.754 є і на Switch 2, лише для оновлень ігор); перемикач, типово = власне налаштування консолі (Увімк.)
 - він змінює власний системний прапорець консолі для порту USB (не Atmosphère, якого на Switch 2 немає); Вимк. = порт підключається до ПК лише як USB 2.0, якщо MTP не працює з деякими кабелями чи портами
 - після зміни: [[USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?]] з [[Later]] або [[Reboot]]
 -->

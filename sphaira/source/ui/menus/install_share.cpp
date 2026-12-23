@@ -1,6 +1,7 @@
 #include "ui/menus/install_share.hpp"
 
 #include "ui/menus/console_games_transfer.hpp"
+#include "ui/menus/console_updates_transfer.hpp"
 #include "ui/menus/console_files_transfer.hpp"
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/dbi_menu.hpp"
@@ -179,6 +180,20 @@ void StartShareServerFromTools() {
     }, "Show the standard title-takeover instructions."_i18n);
 }
 
+#if ENABLE_NETWORK_INSTALL
+void OpenPcInstall() {
+    App::ConfirmInstall([](){ App::Push<ui::menu::dbi::Menu>(MenuFlag_None); }, true);
+}
+
+auto PcInstallInfo() -> std::string {
+#ifdef __SWITCH2__
+    return "Install game updates (NSP) from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy. The console must have the game and a network connection."_i18n;
+#else
+    return "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n;
+#endif
+}
+#endif
+
 } // namespace
 
 auto ConsoleTransferItems() -> std::vector<ConsoleTransferItem> {
@@ -195,6 +210,20 @@ auto ConsoleTransferItems() -> std::vector<ConsoleTransferItem> {
             "Install games offered by another console. Enter its address."_i18n,
             [](){
                 games_transfer::Receive();
+            }
+        },
+        {
+            "Send game update"_i18n,
+            "Give an installed game update to another console on the same network, also from a Switch 1 to a Switch 2. The other console must have the game."_i18n,
+            [](){
+                updates_transfer::Send();
+            }
+        },
+        {
+            "Receive game update"_i18n,
+            "Install a game update sent by another console. Enter its address."_i18n,
+            [](){
+                updates_transfer::Receive();
             }
         },
         {
@@ -283,12 +312,10 @@ auto InstallShareItems() -> std::vector<ConsoleTransferItem> {
             App::Notify(App::GetFtpEnable() ? "FTP started"_i18n : "FTP stopped"_i18n);
         }},
     };
-#ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
 #if ENABLE_NETWORK_INSTALL
-    items.push_back({"PC Install (USB)"_i18n, "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n, [](){
-        App::ConfirmInstall([](){ App::Push<ui::menu::dbi::Menu>(MenuFlag_None); });
-    }});
+    items.push_back({"PC Install (USB)"_i18n, PcInstallInfo(), OpenPcInstall});
 #endif
+#ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
     items.push_back({"Ownfoil"_i18n, "Browse and install titles from a self-hosted Ownfoil server."_i18n, [](){
         App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
     }});
@@ -395,10 +422,8 @@ void AddInstallShareOptions(Sidebar* options) {
     }, "Toggle the MTP responder to browse SD card files on PC."_i18n);
     mtp_state->entry->SetIcon(ActionIcon::Toggle);
 
-#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
-    options->Add<SidebarEntryCallback>("PC Install (USB)"_i18n, [](){
-        App::ConfirmInstall([](){ App::Push<ui::menu::dbi::Menu>(MenuFlag_None); });
-    }, "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n)->SetIcon(ActionIcon::Insert);
+#if ENABLE_NETWORK_INSTALL
+    options->Add<SidebarEntryCallback>("PC Install (USB)"_i18n, OpenPcInstall, PcInstallInfo())->SetIcon(ActionIcon::Insert);
 #endif
 
 #ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys

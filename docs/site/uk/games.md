@@ -55,12 +55,12 @@
 - рядок [[Saves]]: відкриває [[Save Actions]] — див. [Слоти збережень](#manage-save-slots).
 
 <!-- draft
-- since 0.14.756 **+** on every tab opens the menu of the row under the cursor (or of the ticked rows), the same menu as **A**; its last entry [[Game actions]] opens the menu of the whole game; with the cursor in the header (name, version, mods folder) **+** opens [[Game actions]] at once
+- since 0.14.760 **+** on every tab opens the menu of the row under the cursor (or of the ticked rows), the same menu as **A**; its last entry [[Game actions]] opens the menu of the whole game; with the cursor in the header (name, version, mods folder) **+** opens [[Game actions]] at once
 - order of [[Game actions]], the same as **+** on the Games list: [[Launch]], [[Dump]], [[Move to SD]] / [[Move to NAND]], [[Send to another console]] (Switch 1), edit name and icon, [[Create save]], [[Open mods folder]] or [[Create mods folder]], [[Tools]], [[Delete mods]] (only with mods), [[Archive]], [[Delete the whole game]] (on the list: [[Delete]])
 - [[Tools]] in it holds what is done once: [[Reset required version]], [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]], [[List meta records]]; on Switch 2 only [[Reset required version]], [[List meta records]] and [[Restore update]] (one entry for each saved update)
 - [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
 - [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
-- two separate entries: [[Delete selected components]] (N) in the menu of a [[Content]] row deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry of [[Game actions]], before 0.14.753 a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
+- two separate entries: [[Delete selected components]] (N) in the menu of a [[Content]] row deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry of [[Game actions]], before 0.14.757 a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
 -->
 
 ## Вибрати кілька ігор
@@ -162,6 +162,8 @@
 - (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor), then the view options
 - (v0.14.583) [[Sort]]: [[Alphabetical]], [[Size]], [[Enough memory]] (games that fit the donor's memory first), [[Switch 2 / Switch 1]] (NUP games first, then Switch 1 dumps)
 - (v0.14.584) every icon has a number in its corner: **2** = a Switch 2 game, **1** = a Switch 1 dump. A Switch 1 `.nsp` / `.nsz` / `.xci` shows its own icon; this needs `/switch/prod.keys` on the card. A split `.001` dump has no icon
+- (v0.14.753) the tab is now called [[Games from files]] (was "NUP games"), because it lists NUP, NSP, NSZ and XCI files; the empty tab says [[No games found.]] and [[Put .nup / .nsp / .nsz / .xci files (or all parts of a split one) in /Games on the card.]]
+- (v0.14.753) [[Start with]] has NX2 Flow when `/switch/nx2-flow/nx2-flow.nro` is on the card: [[NX2 Flow: start this game]] starts the file at once, with the options and mods set for the game in NX2 Flow, and closing the game goes back to NX2 Flow; [[Open NX2 Flow]] opens its menu. A Switch 1 `.nsp` / `.xci` starts at once only when `/switch/prod.keys` and NX2 Flow's Switch modules (`/nx2-flow/compat/`) are on the card; NX2 Flow takes the modules out itself the first time. `.nsz` is not offered: NX2 Flow does not read it. 32-bit Switch 1 games start only from the NX2 Flow menu
 -->
 
 З екрана подробиць: **+** → [[Game actions]] → [[Dump]], або на вкладці [[Content]] **A** → [[Dump]] для однієї частини.

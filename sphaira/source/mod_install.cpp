@@ -498,7 +498,7 @@ void PickLoaderGame(JobPtr job, const std::string& launcher) {
         R_SUCCEED();
     }, [job, games, launcher](Result) {
         if (games->empty()) {
-            App::Push<ui::OptionBox>("No NUP games found"_i18n, "OK"_i18n);
+            App::Push<ui::OptionBox>("No games found."_i18n, "OK"_i18n);
             return;
         }
         ui::PopupList::Items rows;

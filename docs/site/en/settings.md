@@ -174,7 +174,7 @@ Servers that let a PC reach the console. Details: [Share files with a PC](sharin
 -->
 
 <!-- draft (v0.14.472): Switch 2 USB 3.0
-- Switch 2 only: row [[USB 3.0]] in [[Settings]] → [[Network]], in place of [[PC Install on connect]] (no game install on Switch 2); a switch, default = the console's own setting (On)
+- Switch 2 only: row [[USB 3.0]] in [[Settings]] → [[Network]], next to [[PC Install on connect]] (since v0.14.754 also on Switch 2, for game updates only); a switch, default = the console's own setting (On)
 - it sets the console's own system flag for the USB port (not Atmosphère, which the Switch 2 does not have); Off = the port connects to a PC at USB 2.0 only, for MTP problems with some cables and ports
 - after the change: [[USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?]] with [[Later]] or [[Reboot]]
 -->

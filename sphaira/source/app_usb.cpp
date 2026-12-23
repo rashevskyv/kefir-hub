@@ -219,7 +219,7 @@ void App::PollUsbStorage() {
             std::unique_ptr<yati::source::Usb> source;
             std::vector<std::string> names;
             usb_probe::Finish(source, names);
-#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__) // Switch 2: no game install, the port goes to MTP
+#if ENABLE_NETWORK_INSTALL
             if (source) {
                 // the PC answered: ask before taking the screen. "No" frees the port and starts MTP.
                 log_write("[USB] install host answered; asking before PC Install (USB)\n");
@@ -231,7 +231,7 @@ void App::PollUsbStorage() {
                         if (op_index && *op_index) {
                             App::ConfirmInstall([found]() {
                                 App::Push<ui::menu::dbi::Menu>(ui::menu::MenuFlag_None, std::move(found->first), std::move(found->second));
-                            });
+                            }, true);
                             return;
                         }
                         found->first.reset();
@@ -441,10 +441,6 @@ void App::OfferOpenUsbDrive(std::string name, std::string mount, u32 flags) {
 }
 
 void App::OfferPcInstallSwitch() {
-#ifdef __SWITCH2__
-    DeletePcInstallMarker(); // no game install on Switch 2: do not offer PC Install
-    return;
-#endif
     log_write("[USB] PC install marker received\n");
     if (ui::FirstStartActive()) {
         log_write("[USB] PC install marker ignored: first start screen\n");
@@ -484,7 +480,7 @@ void App::OfferPcInstallSwitch() {
                 log_write("[USB] PC install marker: stopping MTP, opening PC Install (USB)\n");
                 haze::Exit();
                 App::Push<ui::menu::dbi::Menu>(ui::menu::MenuFlag_None);
-            });
+            }, true);
         });
 }
 

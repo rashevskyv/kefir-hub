@@ -14,7 +14,8 @@ inline const std::string MODULE_INDEX_DOWNLOAD = MODULE_INDEX + ".download";
 inline const std::string LOG = DATA_ROOT + "/log.txt";
 // failures are recorded here even when normal logging is switched off, so a
 // bad install session can always be looked at after the fact.
-inline const std::string ERROR_LOG = DATA_ROOT + "/errors.txt";
+// A constant, not a std::string: userAppInit logs before the global constructors run, userAppExit after the destructors.
+inline constexpr char ERROR_LOG[] = "/config/kefir/errors.txt";
 inline const std::string ASSOC = DATA_ROOT + "/assoc/";
 inline const std::string THEMES = DATA_ROOT + "/themes/";
 inline const std::string GITHUB = DATA_ROOT + "/github/";
