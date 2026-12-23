@@ -185,11 +185,11 @@ auto TileItems() -> std::vector<ToolItem> {
 #ifdef __SWITCH2__
         // Switch 2: Game Tools would hold only these two, so they are tiles of their own.
         { "Games"_i18n, "View, launch and manage installed games."_i18n, 0, [](){
-            // two tabs: installed games and NUP games. R (or a tap) opens the NUP tab on top of this one;
+            // two tabs: installed games and games from files. R (or a tap) opens the files tab on top of this one;
             // it replaces the list's R page jump here.
             auto games = std::make_unique<ui::menu::game::Menu>(MenuFlag_TabBar);
             auto* tab = games.get();
-            games->SetTabBar({"Installed Games"_i18n, "NUP games"_i18n}, 0, [tab](s64 i) {
+            games->SetTabBar({"Installed Games"_i18n, "Games from files"_i18n}, 0, [tab](s64 i) {
                 if (i == 1) {
                     ui::menu::nup_games::Open(tab);
                 }

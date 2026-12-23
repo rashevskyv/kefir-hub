@@ -145,7 +145,7 @@ struct Menu final : grid::Menu {
     auto IsMarkRow() -> bool override { return marks::Count(m_view.size(), Mark()) > 0; }
 
     Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, Donor info)
-    : grid::Menu{"NUP games"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor}, m_donor_info{std::move(info)} {
+    : grid::Menu{"Games from files"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor}, m_donor_info{std::move(info)} {
         for (auto& g : m_all) {
             g.fit = nup_preview::Fits(g.info.memory, m_donor);
         }
@@ -153,7 +153,7 @@ struct Menu final : grid::Menu {
             m_donor_info.memory = npdm::Describe(m_donor);
             m_donor_text = "Donor"_i18n + ": " + m_donor_info.name + " \xC2\xB7 " + m_donor_info.memory;
         }
-        SetTabBar({"Installed Games"_i18n, "NUP games"_i18n}, 1, [this](s64 tab) {
+        SetTabBar({"Installed Games"_i18n, "Games from files"_i18n}, 1, [this](s64 tab) {
             if (tab == 0) {
                 SetPop();
             }
@@ -223,8 +223,8 @@ struct Menu final : grid::Menu {
         }
         if (m_view.empty()) {
             const float cx = SCREEN_WIDTH / 2.f, cy = (tab_bar::BOTTOM + 646.f) / 2.f;
-            gfx::drawTextArgs(vg, cx, cy - 20.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%s", "No NUP games found"_i18n.c_str());
-            gfx::drawTextArgs(vg, cx, cy + 20.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Put .nup files (or all parts of a split one) in /Games on the card."_i18n.c_str());
+            gfx::drawTextArgs(vg, cx, cy - 20.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%s", "No games found."_i18n.c_str());
+            gfx::drawTextArgs(vg, cx, cy + 20.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Put .nup / .nsp / .nsz / .xci files (or all parts of a split one) in /Games on the card."_i18n.c_str());
             return;
         }
 
@@ -323,7 +323,7 @@ private:
     }
 
     void Options() {
-        auto options = std::make_unique<Sidebar>("NUP games"_i18n, Sidebar::Side::RIGHT);
+        auto options = std::make_unique<Sidebar>("Games from files"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         options->Add<SidebarEntryHeader>("VIEW"_i18n);
         const SidebarEntryArray::Items layouts{"List"_i18n, "Icon"_i18n, "Grid"_i18n, "HB Menu"_i18n};

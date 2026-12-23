@@ -24,7 +24,7 @@ struct Game {
     bool update_beside{};               // another NUP of the same game holds an update
     std::vector<sphaira::mods::LoaderMod> mods; // what every loader holds for the game
     u32 parts{1};                       // the file and the later parts of a split dump
-    bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info holds only the title id): only BreRun's library runs it (LayeredFS)
+    bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info holds only the title id): NX2 Flow or BreRun's library runs it
     bool selected{};                    // ticked in the list (X / Y)
 };
 

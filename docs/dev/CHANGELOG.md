@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - Switch 2 no longer calls `nvExit()` at exit: OunceVK owns that session and needs it in its exit hook when `eglTerminate` could not retire the GPU. Not proven to be the cause of the freeze. Switch 1 keeps the call.
 host tests: the full run fails only in the 3 known places of v0.14.746 | nro: not built (the 6 changed files compile for both consoles) | switch: pending (Switch 2: start the Hub, start an .nro, come back, start a game; read `[INIT]`, `[LAUNCH]` and `exit mode` in /config/kefir/errors.txt; Switch 1: start and exit)
 
+## v0.14.753 — Switch 2: the tab "NUP games" is now "Games from files"; NX2 Flow in Start with
+The tab lists NUP, NSP, NSZ and XCI files, so its name no longer says NUP; the hint of the empty tab names all four. "No NUP games found" is replaced by the existing "No games found." (also in Install as mod). All languages.
+A → Start with has NX2 Flow: "start this game" hands the file to its loader (`/switch/nx2-flow/nx2-game.nro`; game, menu= and room=, as its own menu does), "Open NX2 Flow" opens the menu. For a Switch 1 .nsp / .xci the direct start is shown once `/switch/prod.keys` and `/nx2-flow/compat/` are on the card; .nsz is not offered (NX2 Flow does not read it).
+host tests: pass (quick; new cases in test_nup_launch) | nro: built (Switch 2, from a clean copy) | switch: pending (Games → R: tab name, the empty tab; A on a .nup → NX2 Flow: start this game; the same on an .nsp)
+
 ## v0.14.752 — the start-up check does not offer an nx2-flow fork older than the kaiHEN on the card
 With kaiHEN 20261219.1 on the card (a self-built fork, or SeanHeuc's own release) the Hub offered the fork for 20261208.1 as an update. Now a fork is offered only when it is made for the same kaiHEN or a newer one. Updater → kaiHEN → A still installs any build.
 host tests: pass (quick; new cases in test_kaihen_update) | nro: built (Switch 1 and Switch 2) | switch: pending (Switch 2 with the nx2-flow build selected and kaiHEN 20261219.1: no offer at the Hub's start)

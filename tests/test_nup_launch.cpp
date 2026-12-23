@@ -73,6 +73,16 @@ int main() {
     CHECK(NLauncherGamesFolder("language=en\r\ngames=/nx2-flow/games\r\n") == "/nx2-flow/games");
     CHECK(NLauncherGamesFolder("games=\nlanguage=en").empty());
 
+    const std::string flow = "\"sdmc:/nx2-flow/games/A b.nup.001\" \"menu=sdmc:/switch/nx2-flow/nx2-flow.nro\"";
+    CHECK(FlowArgs("/nx2-flow/games/A b.nup.001", "") == flow);
+    CHECK(FlowArgs("/nx2-flow/games/A b.nup.001", "language=ru\r\nroom=768\r\n") == flow + " \"room=768\"");
+    for (const auto* bad : {"room=64", "room=4096", "room=12345678901", "room=7x", "bedroom=768", "room="}) {
+        CHECK(FlowArgs("/nx2-flow/games/A b.nup.001", bad) == flow);
+    }
+    CHECK(FlowArgs("/Games/a\"b.nup", "room=768").empty());
+    CHECK(FlowReads("/Games/Zelda.nup.001") && FlowReads("/Games/Zelda.NSP") && FlowReads("/Games/x.nsz/Zelda.xci"));
+    CHECK(!FlowReads("/Games/Zelda.NSZ") && !FlowReads("/Games/Zelda.nsz.001"));
+
     const auto homes = GameHomes("0400380020056ABC");
     CHECK(homes.size() == 8);
     CHECK(homes[0].dir == "/switch/nx2-brerun/nup-0400380020056ABC");

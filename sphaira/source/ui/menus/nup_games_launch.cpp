@@ -1,4 +1,4 @@
-// Switch 2 NUP tab: starting a game through a launcher (N Launcher, NX2 BreRun).
+// Switch 2 NUP tab: starting a game through a launcher (NX2 Flow, N Launcher, NX2 BreRun).
 
 #include "ui/menus/nup_games_internal.hpp"
 #include "ui/menus/ghdl_internal.hpp"
@@ -13,6 +13,8 @@
 #include "nro.hpp"
 #include "nup_launch.hpp"
 
+#include <algorithm>
+#include <cstdio>
 #include <span>
 
 namespace sphaira::ui::menu::nup_games {
@@ -78,6 +80,25 @@ void LaunchNLauncher(const std::string& nlauncher, const Game& game, bool direct
     }
 }
 
+// direct: NX2 Flow's loader runs the file and comes back to NX2 Flow; otherwise the NX2 Flow menu opens.
+void LaunchFlow(const Game& game, bool direct) {
+    std::string args;
+    if (direct) {
+        std::vector<u8> cfg;
+        char path[48];
+        std::snprintf(path, sizeof(path), "/nx2-flow/%016lx/game.cfg", game.info.title_id);
+        if (R_FAILED(fs::FsNativeSd{}.read_entire_file(fs::FsPath{path}, cfg))) {
+            cfg.clear(); // no options set yet
+        }
+        args = FlowArgs(game.path, {reinterpret_cast<const char*>(cfg.data()), cfg.size()});
+    }
+    const auto* nro = direct ? FLOW_LOADER : FLOW_MENU;
+    log_write("[NUP] %s via %s %s\n", game.path.c_str(), nro, args.c_str());
+    if ((direct && args.empty()) || R_FAILED(nro_launch(nro, args))) {
+        App::Push<OptionBox>("NX2 Flow could not start."_i18n, "OK"_i18n);
+    }
+}
+
 } // namespace
 
 // A: the launchers that can start the game, and its details
@@ -91,6 +112,13 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
         std::function<void()> run;
     };
     std::vector<Choice> choices;
+    const auto there = [](const char* p) { return fs::FsNativeSd{}.FileExists(fs::FsPath{p}); };
+    if (there(FLOW_MENU) && FlowReads(game.path)) {
+        if (there(FLOW_LOADER) && (!game.switch1 || std::ranges::all_of(FLOW_SWITCH1_FILES, there))) {
+            choices.push_back({"NX2 Flow: start this game"_i18n, [=] { LaunchFlow(game, true); }});
+        }
+        choices.push_back({"Open NX2 Flow"_i18n, [=] { LaunchFlow(game, false); }});
+    }
     if (loader && !game.switch1) {
         choices.push_back({"N Launcher: start this game"_i18n, [=] { LaunchNLauncher(nlauncher, game, true); }});
     }
