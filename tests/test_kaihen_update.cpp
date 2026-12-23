@@ -115,7 +115,11 @@ static int test_fork() {
 
     CHECK(ForkUpToDate("20261208.1", "20261208.1", "20261208.1"));
     CHECK(!ForkUpToDate("", "20261208.1", "20261208.1"));           // another build was put on the card since
-    CHECK(!ForkUpToDate("20261208.1", "20261219.1", "20261208.1")); // kaiHEN itself was replaced
+    CHECK(!ForkUpToDate("20261208.1", "20261201.1", "20261208.1")); // an older kaiHEN replaced it
+    CHECK(ForkUpToDate("20261208.1", "20261219.1", "20261208.1"));  // a newer kaiHEN is on the card: no downgrade
+    CHECK(ForkUpToDate("", "20261219.1", "20261208.1"));
+    CHECK(!ForkUpToDate("20261208.1", "20261219.1", "20261219.1")); // the fork for that kaiHEN is out
+    CHECK(!ForkUpToDate("20261208.1", "?", "20261208.1"));          // the card's version is not known
     CHECK(!ForkUpToDate("20261208.1", "20261208.1", "20261219.1")); // a newer fork
     CHECK(!ForkUpToDate("20261208.1", "20261208.1", ""));
     CHECK(ParseRepo(FORK_REPO) == FORK_REPO);

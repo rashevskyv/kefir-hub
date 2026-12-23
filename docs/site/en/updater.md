@@ -28,7 +28,7 @@ Update Kefir, install system firmware (update or downgrade), and keep Kefir Hub 
 - limit: this installs only kaiHEN with the fork, not the NX2 Flow launcher itself
 - **A** on a build: asks, downloads the newest release of that build, puts it on the card; restart the console after it; this is also how you switch between builds
 - **+** → [[Add fork link]] (a GitHub repository whose releases have a kaiHEN zip; its GitHub description is shown) and [[Remove fork link]]
-- at start the Hub offers a newer version of the build that is on the card
+- at start the Hub offers a newer version of the build that is on the card; (v0.14.752) for the nx2-flow build it does not offer a fork made for an older kaiHEN than the one on the card (**A** on the build still installs it)
 - [[Apps]] tab: the same as on Switch 1: A updates one, **Y** [[Update all]] updates all at once (not Kefir Hub itself: press A on it), top row [[Add folder sync]], **+** is the menu of the selected row
 - on Switch 2 the [[Apps]] tab takes updates only from the Switch 2 app catalogs: DBI, RetroArch and the Switch 1 GitHub apps are not updated from their Switch 1 releases
 -->

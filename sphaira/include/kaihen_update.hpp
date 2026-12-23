@@ -5,6 +5,8 @@
 // folder on the card. kaiHEN does not say how it was started, so the user decides: an exploit tool that copies
 // kaiHEN to the card by itself needs its own update instead.
 
+#include "version_compare.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <functional>
@@ -92,8 +94,10 @@ inline auto MapForkEntry(std::string_view entry) -> std::optional<std::string> {
 }
 
 // The fork on the card is the one to update when the Hub put it there and nothing replaced kaiHEN since.
+// A fork made for an older kaiHEN than the card's is never an update (the user's own build of the fork is newer).
 inline auto ForkUpToDate(std::string_view marker, std::string_view installed, std::string_view latest) -> bool {
-    return !latest.empty() && marker == latest && installed == latest;
+    return version::IsNewerRelease(std::string{latest}, std::string{installed}) ||
+        (!latest.empty() && marker == latest && installed == latest);
 }
 
 // A build the Hub can install: a GitHub repository whose releases have the official zip layout.
