@@ -613,6 +613,8 @@
   "Subtitle delay": "Felirat késleltetése",
   "Buffering...": "Pufferelés...",
   "5 s": "5 mp",
+  "There were errors during the session": "Hibák történtek a munkamenet során",
+  "Show errors": "Hibák megjelenítése",
   "This error is fixed in %s. Update Kefir Hub.": "Ezt a hibát a(z) %s verzió javította. Frissítsd a Kefir Hubot.",
   "Do not send error reports": "Ne küldjön hibajelentéseket",
   "Error report sent (%s). It will be fixed in the next update.": "A hibajelentés elküldve (%s). A következő frissítésben javítjuk.",

@@ -917,6 +917,8 @@
   "error(s) recorded": "Fehler aufgezeichnet",
   "Analysis": "Analyse",
   "USB connection lost; reconnecting...": "USB-Verbindung getrennt; erneutes Verbinden...",
+  "There were errors during the session": "Während der Sitzung gab es Fehler",
+  "Show errors": "Fehler anzeigen",
   "Errors": "Fehler",
   "USB connection restored; retrying: ": "USB-Verbindung wiederhergestellt; erneuter Versuch: ",
   "Session log": "Sitzungsprotokoll",

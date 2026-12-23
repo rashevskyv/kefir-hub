@@ -967,6 +967,8 @@
   "error(s) recorded": "reģistrēta(-s) kļūda(-s)",
   "press Y to review them, they are also saved to errors.txt": "nospied Y, lai tās apskatītu, tās ir saglabātas arī errors.txt",
   "No errors recorded.": "Nav reģistrētu kļūdu.",
+  "There were errors during the session": "Sesijas laikā radās kļūdas",
+  "Show errors": "Rādīt kļūdas",
   "Errors": "Kļūdas",
   "Session log": "Sesijas žurnāls",
   "Analysis": "Analīze",

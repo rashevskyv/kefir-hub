@@ -981,6 +981,8 @@
   "error(s) recorded": "已記錄錯誤",
   "Analysis": "分析",
   "USB connection lost; reconnecting...": "USB連線已斷開，正在重新連線...",
+  "There were errors during the session": "工作階段期間發生錯誤",
+  "Show errors": "顯示錯誤",
   "Errors": "錯誤",
   "USB connection restored; retrying: ": "USB連線已恢復；正在重試：",
   "Session log": "會話日誌",

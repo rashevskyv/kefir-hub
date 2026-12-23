@@ -1,7 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace sphaira::ui::menu::dbi {
 
@@ -59,6 +62,20 @@ bool AllQueueEntriesTerminal(const Entries& entries) {
         if (!entry.install_result.has_value()) return false;
     }
     return true;
+}
+
+// The last try of a file counts: once it is installed, its earlier failures are dropped, so the summary does not
+// report a game that is on the console. Matched by name: a retry from the web page is a new entry.
+// Returns how many packages stay failed.
+template <typename Entries, typename Errors>
+size_t SettleFailures(Entries& entries, Errors& errors, size_t index, bool failed) {
+    const std::string name = entries[index].file_name;
+    for (auto& entry : entries) {
+        if (entry.file_name == name) entry.failed = false;
+    }
+    entries[index].failed = failed;
+    if (!failed) std::erase_if(errors, [&name](const auto& error) { return error.name == name; });
+    return std::count_if(entries.begin(), entries.end(), [](const auto& entry) { return entry.failed; });
 }
 
 inline bool CanTransitionToSummary(TransportOrigin origin, bool all_terminal,

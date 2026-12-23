@@ -1119,6 +1119,8 @@
   "error(s) recorded": "error(s) recorded",
   "press Y to review them, they are also saved to errors.txt": "press Y to review them, they are also saved to errors.txt",
   "No errors recorded.": "No errors recorded.",
+  "There were errors during the session": "There were errors during the session",
+  "Show errors": "Show errors",
   "Errors": "Errors",
   "Session log": "Session log",
   "Analysis": "Analysis",

@@ -916,6 +916,8 @@
   "error(s) recorded": "記録されたエラー",
   "Analysis": "分析",
   "USB connection lost; reconnecting...": "USB接続が切断されました。再接続中...",
+  "There were errors during the session": "セッション中にエラーが発生しました",
+  "Show errors": "エラーを表示",
   "Errors": "エラー",
   "USB connection restored; retrying: ": "USB接続が復元されました。再試行中: ",
   "Session log": "セッションログ",

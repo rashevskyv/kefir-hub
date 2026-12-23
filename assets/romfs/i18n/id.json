@@ -1096,6 +1096,8 @@
   "error(s) recorded": "kesalahan tercatat",
   "press Y to review them, they are also saved to errors.txt": "tekan Y untuk meninjaunya, kesalahan juga disimpan ke errors.txt",
   "No errors recorded.": "Tidak ada kesalahan yang tercatat.",
+  "There were errors during the session": "Ada kesalahan selama sesi",
+  "Show errors": "Tampilkan kesalahan",
   "Errors": "Kesalahan",
   "Session log": "Log sesi",
   "Analysis": "Analisis",

@@ -11,6 +11,10 @@ struct Entry {
     std::string batch_id;
     std::string file_name;
     std::optional<unsigned> install_result;
+    bool failed{};
+};
+struct Error {
+    std::string name;
 };
 struct Pick {
     bool install_selected;
@@ -25,8 +29,8 @@ int main() {
     assert(!HasKnownBatchTotals(TransportOrigin::Ftp));
 
     std::vector<Entry> entries{
-        {"first", "same.nsp", std::nullopt},
-        {"second", "same.nsp", std::nullopt},
+        {"first", "same.nsp", std::nullopt, false},
+        {"second", "same.nsp", std::nullopt, false},
     };
 
     assert(FindQueueIndex(entries, "first", "same.nsp") == 0);
@@ -70,4 +74,21 @@ int main() {
     // nothing ticked: no counter
     std::vector<Pick> none(3, Pick{false});
     assert(SelectedQueuePosition(none, 0).number == 0 && SelectedQueuePosition(none, 0).count == 0);
+
+    // the copy of a game broke off, the second try installed it: nothing to report
+    std::vector<Entry> queue{{"", "zelda.nsp", {}, false}, {"", "mario.nsp", {}, false}};
+    std::vector<Error> errors;
+    assert(SettleFailures(queue, errors, 0, true) == 1);
+    errors.push_back({"zelda.nsp"});
+    assert(SettleFailures(queue, errors, 0, true) == 1); // failed twice is still one package
+    errors.push_back({"zelda.nsp"});
+    assert(SettleFailures(queue, errors, 0, false) == 0 && errors.empty());
+    // another game went in: the failed one stays in the list
+    assert(SettleFailures(queue, errors, 0, true) == 1);
+    errors.push_back({"zelda.nsp"});
+    assert(SettleFailures(queue, errors, 1, false) == 1 && errors.size() == 1);
+    // a web retry is a new entry with the same name
+    queue.push_back({"retry", "zelda.nsp", {}, false});
+    assert(SettleFailures(queue, errors, 2, true) == 1);
+    assert(SettleFailures(queue, errors, 2, false) == 0 && errors.empty());
 }

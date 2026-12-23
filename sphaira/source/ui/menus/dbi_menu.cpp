@@ -291,7 +291,7 @@ void InstallSession::UpdateActions() {
         if (error_count) {
             const auto label = m_show_errors
                 ? "Session log"_i18n
-                : "Errors"_i18n + " (" + std::to_string(error_count) + ")";
+                : "Show errors"_i18n + " (" + std::to_string(error_count) + ")";
             SetAction(Button::Y, Action{label, [this]() { ToggleErrorView(); }});
         }
     } else if (state == State::Failed) {
@@ -542,7 +542,7 @@ auto InstallSession::ComputeSaverInfo() -> SaverInfo {
             case State::Cancelled:      info.status = "Cancelled"_i18n; break;
             case State::Failed:         info.status = "Failed"_i18n; break;
             case State::Summary:
-                info.status = m_session_failed ? "Finished with errors"_i18n : "Finished"_i18n;
+                info.status = (m_session_failed || m_stats.failed) ? "Finished with errors"_i18n : "Finished"_i18n;
                 break;
         }
 

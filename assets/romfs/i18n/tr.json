@@ -1066,6 +1066,8 @@
   "error(s) recorded": "hata kaydedildi",
   "press Y to review them, they are also saved to errors.txt": "incelemek için Y tuşuna basın, ayrıca errors.txt dosyasına da kaydedilir",
   "No errors recorded.": "Hiç hata kaydedilmedi.",
+  "There were errors during the session": "Oturum sırasında hatalar oluştu",
+  "Show errors": "Hataları göster",
   "Errors": "Hatalar",
   "Session log": "Oturum günlüğü",
   "Analysis": "Analiz",

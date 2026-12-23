@@ -1096,6 +1096,8 @@
   "error(s) recorded": "qate(ler) tirkeldi",
   "press Y to review them, they are also saved to errors.txt": "olardy qarap şyğu üşin Y basyñyz, sondai-aq olar errors.txt failyna saqtalady",
   "No errors recorded.": "Qateler tirkelmedi.",
+  "There were errors during the session": "Seans kezinde qateler boldy",
+  "Show errors": "Qatelerdi körsetu",
   "Errors": "Qateler",
   "Session log": "Sessia jurnaly",
   "Analysis": "Taldau",

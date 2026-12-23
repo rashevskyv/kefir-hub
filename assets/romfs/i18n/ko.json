@@ -916,6 +916,8 @@
   "error(s) recorded": "기록된 오류",
   "Analysis": "분석",
   "USB connection lost; reconnecting...": "USB 연결이 끊어졌습니다. 다시 연결 중...",
+  "There were errors during the session": "세션 중 오류가 발생했습니다",
+  "Show errors": "오류 보기",
   "Errors": "오류",
   "USB connection restored; retrying: ": "USB 연결이 복구됨. 재시도 중: ",
   "Session log": "세션 로그",

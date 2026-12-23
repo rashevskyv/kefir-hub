@@ -128,7 +128,7 @@ These settings are in the queue's [[Options]] → [[Screen off (Minus)]] and in 
 
 The [[Session summary]] shows how many packages were [[Installed]], [[Skipped]] and [[Failed]], how long it took, the average and peak speed, and how much was written to the microSD card and to the system memory.
 
-- If something failed, press **Y** ([[Errors]]) to see the list. Press **Y** again for the [[Session log]]. The errors are also saved to `/config/kefir/errors.txt`.
+- If something failed, the summary says [[There were errors during the session]]. Press **Y** ([[Show errors]]) to see only the errors. Press **Y** again for the [[Session log]]. When you send the same file again and it installs, its error is removed from the summary. The errors are also saved to `/config/kefir/errors.txt`.
 - Press **B** ([[Back]]) to return to the queue. Press **B** ([[Cancel session]]) there to close it.
 
 <!-- shot: install-sd-card-summary | Session summary with 3 installed, 1 failed -->

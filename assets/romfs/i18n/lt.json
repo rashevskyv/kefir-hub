@@ -1067,6 +1067,8 @@
   "error(s) recorded": "užregistruota klaidų",
   "press Y to review them, they are also saved to errors.txt": "paspauskite Y, kad jas peržiūrėtumėte, jos taip pat išsaugotos faile errors.txt",
   "No errors recorded.": "Klaidų neužregistruota.",
+  "There were errors during the session": "Seanso metu buvo klaidų",
+  "Show errors": "Rodyti klaidas",
   "Errors": "Klaidos",
   "Session log": "Sesijos žurnalas",
   "Analysis": "Analizė",

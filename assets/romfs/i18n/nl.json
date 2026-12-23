@@ -916,6 +916,8 @@
   "error(s) recorded": "Fout(en) vastgelegd",
   "Analysis": "Analyse",
   "USB connection lost; reconnecting...": "USB-verbinding verbroken; opnieuw verbinden...",
+  "There were errors during the session": "Er waren fouten tijdens de sessie",
+  "Show errors": "Fouten tonen",
   "Errors": "Fouten",
   "USB connection restored; retrying: ": "USB-verbinding hersteld; opnieuw proberen: ",
   "Session log": "Sessielogboek",

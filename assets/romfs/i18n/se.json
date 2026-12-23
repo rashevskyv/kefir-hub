@@ -916,6 +916,8 @@
   "error(s) recorded": "Fel registrerade",
   "Analysis": "Analys",
   "USB connection lost; reconnecting...": "USB-anslutning bruten; ansluter igen...",
+  "There were errors during the session": "Det uppstod fel under sessionen",
+  "Show errors": "Visa fel",
   "Errors": "Fel",
   "USB connection restored; retrying: ": "USB-anslutning återställd; försöker igen: ",
   "Session log": "Sessionslogg",

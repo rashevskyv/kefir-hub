@@ -43,6 +43,7 @@ struct QueueEntry {
     std::optional<Result> install_result{};
     bool selected{true};
     bool installed{};
+    bool failed{}; // the last try failed (not cancelled, not skipped), see SettleFailures
     InstallTarget target{InstallTarget::Auto};
     bool install_selected{};
     bool analysis_deferred{};

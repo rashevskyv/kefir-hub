@@ -1089,6 +1089,8 @@
   "error(s) recorded": "salvestatud viga (-d)",
   "press Y to review them, they are also saved to errors.txt": "vajuta Y, et neid vaadata, need salvestatakse ka faili errors.txt",
   "No errors recorded.": "Vigu ei salvestatud.",
+  "There were errors during the session": "Seansi ajal esines vigu",
+  "Show errors": "Näita vigu",
   "Errors": "Vead",
   "Session log": "Seansi logi",
   "Analysis": "Analüüs",

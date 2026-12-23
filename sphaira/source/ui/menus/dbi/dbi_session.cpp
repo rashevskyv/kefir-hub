@@ -86,6 +86,11 @@ void InstallSession::SetMinimized(bool min) {
 }
 
 void InstallSession::SetState(State state) {
+    if (state == State::Installing) {
+        // a new file after the summary: back to the log, no button closes the error list now.
+        SCOPED_MUTEX(&m_mutex);
+        m_show_errors = false;
+    }
     m_state = state;
     m_actions_dirty = true;
 }
@@ -197,13 +202,18 @@ void InstallSession::RecordCurrentPackageResult(Result rc, bool cancelled, bool 
 }
 
 void InstallSession::MarkPackageComplete(size_t index, Result rc, bool user_skipped) {
-    SCOPED_MUTEX(&m_mutex);
-    if (index < m_queue.size()) {
+    const bool cancelled = m_cancel_requested;
+    std::string name;
+    {
+        SCOPED_MUTEX(&m_mutex);
+        if (index >= m_queue.size()) return;
+        name = m_queue[index].file_name;
         bool to_sd = m_queue[index].install_sd;
         s64 write_delta = m_total_write.load() - m_package_write_start;
         if (write_delta < 0) write_delta = 0;
-        RecordPackageResultLocked(index, rc, false, user_skipped, to_sd, write_delta, write_delta);
+        RecordPackageResultLocked(index, rc, cancelled, user_skipped, to_sd, write_delta, write_delta);
     }
+    if (R_FAILED(rc) && !cancelled && !user_skipped) AddError(name, "Install"_i18n, rc);
 }
 
 bool InstallSession::AllPackagesTerminal() const {
@@ -222,7 +232,8 @@ void InstallSession::TransitionToSummary(bool failed) {
         if (m_state == State::Failed && !failed) {
             return;
         }
-        m_session_failed = failed || (m_state == State::Failed) || (m_stats.failed > 0);
+        // a failed package does not make a failed session: the summary offers its error list.
+        m_session_failed = failed || (m_state == State::Failed);
         if (m_session_timestamp.GetNs() == 0) {
             m_session_timestamp.Update();
         }
@@ -261,6 +272,7 @@ void InstallSession::BeginSessionStats() {
     m_resolved.clear();
     SCOPED_MUTEX(&m_mutex);
     m_stats = {};
+    for (auto& entry : m_queue) entry.failed = false; // the queue stays for the next run, its failures do not
     m_errors.clear();
     m_error_index = 0;
     m_show_errors = false;
@@ -292,8 +304,10 @@ void InstallSession::RecordPackageResultLocked(size_t index, Result rc, bool can
         }
         // where the payload actually landed, for the summary breakdown.
         (to_sd ? m_stats.sd_bytes : m_stats.nand_bytes) += std::max<s64>(0, write_delta);
+        m_stats.failed = SettleFailures(m_queue, m_errors, index, false);
+        m_error_index = 0;
     } else if (!cancelled) {
-        m_stats.failed++;
+        m_stats.failed = SettleFailures(m_queue, m_errors, index, true);
     }
 }
 
@@ -320,6 +334,7 @@ void InstallSession::AddError(const std::string& name, const std::string& stage,
 
     SCOPED_MUTEX(&m_mutex);
     m_errors.emplace_back(std::move(error));
+    m_actions_dirty = true; // the summary may be up already: it needs its Y button
 }
 
 auto InstallSession::FormatDuration(u64 ns) -> std::string {

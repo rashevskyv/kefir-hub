@@ -916,6 +916,8 @@
   "error(s) recorded": "Errore/i registrato/i",
   "Analysis": "Analisi",
   "USB connection lost; reconnecting...": "Connessione USB persa; riconnessione in corso...",
+  "There were errors during the session": "Si sono verificati errori durante la sessione",
+  "Show errors": "Mostra errori",
   "Errors": "Errori",
   "USB connection restored; retrying: ": "Connessione USB ripristinata; riprovo: ",
   "Session log": "Registro sessione",

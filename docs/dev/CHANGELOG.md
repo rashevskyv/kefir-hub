@@ -4,6 +4,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## unreleased — README: OpenPak and Check OpenPak
 
+## v0.14.750 — the install summary forgets the error of a game that was installed on a later try
+- The last try of a file counts (matched by file name; MTP, FTP, web, USB and local queue): a success removes its earlier failure from "Failed" and from the error list. Failed packages of a stream are now in the error list and in errors.txt (before: "Failed: 1" next to "No errors recorded").
+- A failed package no longer gives "Session failed": the summary says "There were errors during the session" and Y "Show errors" lists only them. "Session failed" stays for a lost USB session. 0.14.748 and 0.14.749 are on the branch claude/onyx-look-c38a30.
+host tests: pass (new cases in test_transport_install_queue) except the 3 known places of v0.14.746 | nro: not built (changed files compile) | switch: pending (MTP: cancel a copy, send it again; then cancel one and do not repeat it) | docs: retake install-sd-card-summary
+
 ## v0.14.747 — App Store on Switch 2 reads the Switch 2 builds of the Emu Radar Store
 Third default source: emuradar-store `switch2.json` (brewstore format). Apps that brewstore or Cheese already list are shown once, from them. The Switch 1 store no longer ships Switch 2 builds (Cemu, Dolphin, PPSSPP, SOTN, ReHoMM4): fixed in the store itself, no Hub update needed.
 host tests: quick pass | nro: not built | switch: pending (Switch 2: App Store lists and installs an Emu Radar app)

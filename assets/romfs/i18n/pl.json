@@ -1017,6 +1017,8 @@
   "error(s) recorded": "zarejestrowano błąd/błędy",
   "press Y to review them, they are also saved to errors.txt": "naciśnij Y, aby je przejrzeć, zostały one również zapisane do errors.txt",
   "No errors recorded.": "Nie zarejestrowano błędów.",
+  "There were errors during the session": "Podczas sesji wystąpiły błędy",
+  "Show errors": "Pokaż błędy",
   "Errors": "Błędy",
   "Session log": "Dziennik sesji",
   "Analysis": "Analiza",

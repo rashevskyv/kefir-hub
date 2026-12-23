@@ -916,6 +916,8 @@
   "error(s) recorded": "Lỗi đã ghi nhận",
   "Analysis": "Phân tích",
   "USB connection lost; reconnecting...": "Mất kết nối USB; đang kết nối lại...",
+  "There were errors during the session": "Đã có lỗi trong phiên",
+  "Show errors": "Hiện lỗi",
   "Errors": "Lỗi",
   "USB connection restored; retrying: ": "Đã khôi phục kết nối USB; đang thử lại: ",
   "Session log": "Nhật ký phiên",

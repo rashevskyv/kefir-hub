@@ -355,9 +355,10 @@ void InstallSession::DrawSummaryPanel(NVGcontext* vg, Theme* theme, const Vec4& 
 
     // headline: what the run ended as.
     const auto outcome = m_state == State::Cancelled ? "Session cancelled"_i18n
-        : m_session_failed ? "Session failed"_i18n : "Queue finished"_i18n;
+        : m_session_failed ? "Session failed"_i18n
+        : !m_errors.empty() ? "There were errors during the session"_i18n : "Queue finished"_i18n;
     const auto outcome_col = m_state == State::Cancelled ? warn_col
-        : m_session_failed ? error_col : good_col;
+        : m_session_failed ? error_col : !m_errors.empty() ? warn_col : good_col;
     gfx::drawTextArgs(vg, x, y, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text_col, "%s", "Session summary"_i18n.c_str());
     gfx::drawTextArgs(vg, x + 0.7f, y, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text_col, "%s", "Session summary"_i18n.c_str());
     gfx::drawTextArgs(vg, area.x + area.w - 20.f, y, 20.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, outcome_col, "%s", outcome.c_str());

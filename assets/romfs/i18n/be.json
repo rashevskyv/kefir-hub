@@ -1164,6 +1164,8 @@
   "error(s) recorded": "зафіксавана памылка(-к)",
   "press Y to review them, they are also saved to errors.txt": "націсніце Y для прагляду, яны таксама захаваны ў errors.txt",
   "No errors recorded.": "Памылак не зафіксавана.",
+  "There were errors during the session": "Падчас сеансу былі памылкі",
+  "Show errors": "Паказаць памылкі",
   "Errors": "Памылкі",
   "Session log": "Журнал сесіі",
   "Analysis": "Аналіз",

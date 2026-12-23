@@ -1413,6 +1413,8 @@
   "error(s) recorded": "помилок записано",
   "press Y to review them, they are also saved to errors.txt": "натисніть Y, щоб переглянути; вони також збережені в errors.txt",
   "No errors recorded.": "Помилок не зафіксовано.",
+  "There were errors during the session": "Протягом сеансу були помилки",
+  "Show errors": "Показати помилки",
   "Errors": "Помилки",
   "Session log": "Журнал сеансу",
   "Analysis": "Аналіз",
