@@ -12,6 +12,7 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "nacp_util.hpp"
+#include "net.hpp"
 #include "image.hpp"
 #include "owo.hpp"
 #include "forwarder_auto_install.hpp"
@@ -102,9 +103,14 @@ auto App::GetReplaceHbmenuEnable() -> bool {
     return g_app->m_replace_hbmenu.Get();
 }
 
-void App::ConfirmInstall(std::function<void()> run) {
+void App::ConfirmInstall(std::function<void()> run, bool update_files) {
 #ifdef __SWITCH2__
-    // every game install path ends here: Switch 2 has no keys to install with.
+    // every game install path ends here: Switch 2 has no keys to install with. The system takes a
+    // genuine update without them, from the console's own network address.
+    if (update_files) {
+        net::RequireConnection(std::move(run));
+        return;
+    }
     App::Notify("Games cannot be installed on Switch 2."_i18n);
     return;
 #endif

@@ -34,6 +34,7 @@ inline auto IsArchive(std::string_view path) -> bool {
 struct Drops {
     std::vector<std::string> bundles;  // by name, like the inbox
     std::vector<std::string> archives; // in copy order, the first volume of a split archive only
+    std::vector<std::string> packages; // .nsp files, in copy order
 };
 
 // sorts the microSD paths the PC wrote; a path written twice counts once.
@@ -42,6 +43,12 @@ inline auto Split(const std::vector<std::string>& paths) -> Drops {
     Drops out;
     for (const auto& p : paths) {
         const auto name = std::string{path::ExtractBasename(p)};
+        if (path::EqualsIC(path::Extension(name), "nsp")) {
+            if (std::ranges::find(out.packages, p) == out.packages.end()) {
+                out.packages.push_back(p);
+            }
+            continue;
+        }
         const bool bundle = sd_bundle::IsBundleName(name) || sd_bundle::IsZipBundleName(name);
         if (!bundle && !IsArchive(name)) {
             continue; // name.r00 and name.7z.002 come with their name.rar / name.7z.001

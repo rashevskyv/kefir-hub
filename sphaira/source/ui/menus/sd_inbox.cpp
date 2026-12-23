@@ -2,6 +2,7 @@
 #include "ui/menus/filebrowser.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
+#include "ui/menus/dbi_menu.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/sidebar.hpp"
 #include "archive_extract.hpp"
@@ -202,6 +203,29 @@ void OfferArchives(std::vector<std::string> archives) {
     App::Push(std::move(sb));
 }
 
+#if defined(__SWITCH2__) && ENABLE_NETWORK_INSTALL
+// Switch 2 has no Install drive (no keys), so an update from the PC lands on the microSD.
+void OfferUpdates(const std::vector<std::string>& packages) {
+    std::string list;
+    for (const auto& p : packages) {
+        list += "\n" + Name(p);
+    }
+    App::Push<ui::OptionBox>("Install the game update copied over MTP?"_i18n + "\n" + list, "No"_i18n, "Install"_i18n, 1, [packages](auto op) {
+        if (!op || !*op) {
+            return;
+        }
+        App::ConfirmInstall([packages]() {
+            static fs::FsNativeSd sd; // the queue keeps the pointer
+            std::vector<fs::FsPath> paths;
+            for (const auto& p : packages) {
+                paths.emplace_back(p.c_str());
+            }
+            App::Push<ui::menu::dbi::Menu>(ui::menu::MenuFlag_None, &sd, std::move(paths));
+        }, true);
+    });
+}
+#endif
+
 } // namespace
 
 void NoteMtpWrite(const char* mtp_name) {
@@ -221,6 +245,11 @@ void OfferMtpDrops() {
     fs::FsNativeSd fs;
     std::erase_if(written, [&fs](const std::string& p) { return !fs.FileExists(fs::FsPath{p.c_str()}); });
     auto drops = Split(written);
+#if defined(__SWITCH2__) && ENABLE_NETWORK_INSTALL
+    if (!drops.packages.empty()) {
+        OfferUpdates(drops.packages);
+    }
+#endif
     if (!drops.archives.empty()) {
         OfferArchives(std::move(drops.archives));
     }

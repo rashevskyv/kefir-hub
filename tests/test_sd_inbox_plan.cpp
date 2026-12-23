@@ -23,6 +23,7 @@ int main() {
     });
     assert((d.bundles == std::vector<std::string>{"/_install/A.kefir-sd.zip", "/_install/b.kefir-sd.tar"}));
     assert((d.archives == std::vector<std::string>{"/roms/a.zip", "/m/x.part1.rar", "/m/y.rar", "/m/z.7z.001", "/n/p.part2.rar"}));
+    assert((d.packages == std::vector<std::string>{"/game.nsp"}));
 
     // any archive in the inbox is unpacked like a bundle, split ones by their first volume.
     const auto in = Split({"/_install/m.part2.rar", "/_install/m.part1.rar", "/_install/a.zip", "/_install/x.nsp"});

@@ -12,6 +12,7 @@
 #include "ui/error_box.hpp"
 #include "ui/menus/file_viewer.hpp"
 #include "ui/menus/console_files_transfer.hpp"
+#include "ui/menus/console_updates_transfer.hpp"
 #include "ui/menus/appstore.hpp"
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/save/save_paths.hpp"
@@ -226,7 +227,19 @@ void FsView::DisplayOptions() {
     }
 #endif
 
-#ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
+    if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile() && path::EqualsIC(GetEntry().GetExtension(), "nsp") && m_fs_entry.type != FsType::Network) {
+        options->Add<SidebarEntryCallback>("Send update to another console"_i18n, [this](){
+            updates_transfer::SendFile(m_fs.get(), GetNewPathCurrent());
+        }, true, "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game."_i18n);
+    }
+
+#ifdef __SWITCH2__ // installing games needs Switch 1 keys; the system takes an update without them
+    if (m_entries_current.size() && m_fs_entry.type != FsType::Network && check_all_ext(INSTALL_EXTENSIONS)) {
+        options->Add<SidebarEntryCallback>("Install"_i18n, [this](){
+            App::ConfirmInstall([this](){ InstallFiles(); }, true);
+        }, "Game updates only (NSP). The console installs them itself and must be connected to a network."_i18n);
+    }
+#else
     if (m_entries_current.size()) {
         if (check_all_ext(INSTALL_EXTENSIONS)) {
             options->Add<SidebarEntryCallback>("Install"_i18n, [this](){

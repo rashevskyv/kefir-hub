@@ -15,6 +15,7 @@ Before launching TegraExplorer, Kefir Hub compares the memory-card payload with 
 | What | Sending console | Receiving console |
 |---|---|---|
 | Installed games (base, updates, DLC) | [[Send installed games]] | [[Receive games]], see [Move installed games](#move-installed-games) |
+| A game update, also from a Switch 1 to a Switch 2 | [[Send game update]] | [[Receive game update]], see [Send a game update](#send-a-game-update) |
 | Files and folders | [[Files]] → **+** → [[Send to another console]], or [[Send a folder]] | [[Receive files]], see [Move files and folders](#move-files-and-folders) |
 | All profiles and their play hours | [[Share Profiles & Play Hours]] | [[Users]] → [[Restore from another console]] or [[Receive from another console]] |
 | Save backups | [[Share Save Backups]] | Download the files, then restore them in [[Saves]] |
@@ -50,6 +51,22 @@ shows a short notice with the address.
 The server stops by itself when the console loses its network or its IP address changes.
 
 <!-- shot: console-transfer-server-screen | Server screen titled Console Transfer: address, QR code, "Press B to Stop Server" -->
+
+## Send a game update {#send-a-game-update}
+<!-- draft (v0.14.754): game updates between consoles, and from a PC to a Switch 2
+- what it is: the console's own "match version with nearby users" transfer, driven by the Hub. The receiving console downloads, checks and installs the update itself: no keys and no sigpatches; a changed or repacked update is refused
+- the receiving console must have the game; only updates, no base game and no DLC
+- sending console: [[Tools]] → [[Console Transfer]] → [[Send game update]], pick the game; the screen shows the IP address and waits; it then shows the address of the other console. A refusal returns it to waiting, **B** ends it
+- receiving console: [[Tools]] → [[Console Transfer]] → [[Receive game update]], enter that address; a box shows the game, the version and the installed version; [[Install]]
+- an update file: [[Files]], **+** on one `.nsp` → [[Send update to another console]]. NSZ must be unpacked first. The title ID and the version come from the .cnmt.xml inside or from the file name `Game [0100000000000800][v65536].nsp`
+- directions: Switch 1 → Switch 1, Switch 1 → Switch 2, Switch 2 → Switch 2; a Switch 2 game's update goes only to a Switch 2
+- warning in the box when the game has a separate Switch 2 version and the consoles are of different kinds: the game may not start (2211-0520)
+- both consoles stay awake on the same Wi-Fi; after a failure that repeats, restart both consoles (the system has one transfer slot)
+- PC → Switch 1 → Switch 2: install the update on the Switch 1 over MTP or with DBI Backend, then [[Send game update]]
+- PC → Switch 2 directly (experimental): copy the update NSP over MTP to the microSD, the Hub asks [[Install the game update copied over MTP?]]; or [[PC Install (USB)]] with DBI Backend; or **A** on the `.nsp` in [[Files]]. The console needs a network connection, because it takes the file from its own address; the speed can be low (some consoles limit this to 40 KiB/s), then use the Switch 1 way
+- method: ShareBridge by Cristonimus (MIT)
+- not verified on consoles yet
+-->
 
 ## Move profiles and play hours
 This copies every profile on the sending console, with the same user IDs, and optionally its play hours.

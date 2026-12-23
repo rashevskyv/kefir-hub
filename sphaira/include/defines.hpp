@@ -308,6 +308,17 @@ enum class SphairaResult : Result {
     YatiNczZstdOutOfMemory,
     Nro32NeedsForwarder,
     Nro32OverrideExists,
+    // game updates between consoles (update_share_net.cpp).
+    UpdateNoNetwork,
+    UpdatePeerLost,
+    UpdateBadOffer,
+    UpdateGameUnknown,
+    UpdateGameRunning,
+    UpdateWrongConsole,
+    UpdateFileUnsupported,
+    UpdateFileCompressed,
+    UpdateFileNoIdentity,
+    UpdateFileIncomplete,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -467,6 +478,16 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(YatiNczZstdOutOfMemory),
     MAKE_SPHAIRA_RESULT_ENUM(Nro32NeedsForwarder),
     MAKE_SPHAIRA_RESULT_ENUM(Nro32OverrideExists),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateNoNetwork),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdatePeerLost),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateBadOffer),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateGameUnknown),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateGameRunning),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateWrongConsole),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateFileUnsupported),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateFileCompressed),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateFileNoIdentity),
+    MAKE_SPHAIRA_RESULT_ENUM(UpdateFileIncomplete),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

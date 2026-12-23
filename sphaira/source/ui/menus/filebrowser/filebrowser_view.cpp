@@ -165,7 +165,8 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                             }
                         });
                 } else if (path::IsAnyOfIC(entry.GetExtension(), INSTALL_EXTENSIONS)) {
-                    App::ConfirmInstall([this](){ InstallFiles(); });
+                    // a network share is read too slowly out of order for the system's own transfer (Switch 2)
+                    App::ConfirmInstall([this](){ InstallFiles(); }, m_fs_entry.type != FsType::Network);
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), IMAGE_EXTENSIONS)) {
                     OpenImageViewer();
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), music::EXTENSIONS)) {

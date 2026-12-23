@@ -81,6 +81,7 @@ add_executable(sphaira
     source/ui/menus/homebrew_delete.cpp
     source/ui/menus/install_share.cpp
     source/ui/menus/console_games_transfer.cpp
+    source/ui/menus/console_updates_transfer.cpp
     source/ui/menus/console_files_transfer.cpp
     source/ui/menus/ownfoil.cpp
     source/ui/menus/ownfoil_servers.cpp
@@ -388,6 +389,7 @@ add_executable(sphaira
     source/title_info.cpp
     source/title_move.cpp
     source/title_nacp.cpp
+    source/update_share_net.cpp
     source/title_nsp.cpp
     source/sw2_dump.cpp
     source/sw2_nup.cpp

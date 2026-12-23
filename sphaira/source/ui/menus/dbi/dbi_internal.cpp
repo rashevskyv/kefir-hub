@@ -13,6 +13,7 @@
 #include "orphan_content.hpp"
 #include "ui/menus/install_plan.hpp"
 #include "ui/menus/update_choice.hpp"
+#include "update_share_net.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -54,6 +55,25 @@ auto IsDbiSessionError(Result rc) -> bool {
     }
 }
 
+Result AnalyzePackage(yati::source::Base* source, const fs::FsPath& path, const std::string& name, yati::InstallAnalysis& out) {
+    R_TRY(yati::AnalyzeSource(source, path, out));
+#ifdef __SWITCH2__
+    // a game, DLC or NSZ gets its reason in the queue at once, not after the start.
+    R_UNLESS(!source->IsStream(), Result_UpdateFileUnsupported);
+    update_share::Package package;
+    R_TRY(update_share::OpenPackage(source, out.collections, name, package));
+#endif
+    R_SUCCEED();
+}
+
+Result InstallPackage(ui::InstallProgress* progress, yati::source::Base* source, const std::string& name, const yati::InstallAnalysis& analysis, const yati::ConfigOverride& override) {
+#ifdef __SWITCH2__
+    return update_share::InstallHere(progress, source, analysis.collections, name);
+#else
+    return yati::InstallFromCollections(progress, source, analysis.collections, override);
+#endif
+}
+
 void AddSizeSaturated(s64& total, s64 value) {
     total = value > INT64_MAX - total ? INT64_MAX : total + value;
 }
@@ -75,7 +95,7 @@ Result AnalyzeQueueName(yati::source::Usb* source, const std::string& name, yati
         R_SUCCEED();
     }
     source->SetFileNameForTranfser(name);
-    return yati::AnalyzeSource(source, fs::FsPath{name}, out);
+    return AnalyzePackage(source, fs::FsPath{name}, name, out);
 }
 
 s64 PlanSize(const QueueEntry& entry) {

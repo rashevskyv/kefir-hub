@@ -73,7 +73,7 @@ void Menu::LocalThreadFunction() {
             yati::source::File source{m_local_fs, path};
             entry.analysis_result = source.GetOpenResult();
             if (R_SUCCEEDED(entry.analysis_result)) {
-                entry.analysis_result = yati::AnalyzeSource(&source, path, entry.analysis);
+                entry.analysis_result = AnalyzePackage(&source, path, entry.file_name, entry.analysis);
             }
             s64 source_size{};
             if (R_SUCCEEDED(source.GetOpenResult()) && R_SUCCEEDED(source.GetSize(&source_size))) {
@@ -214,7 +214,7 @@ void Menu::LocalThreadFunction() {
                         SCOPED_MUTEX(&m_mutex);
                         m_skip_gate.Open(i);
                     }
-                    result = yati::InstallFromCollections(this, &source, analysis.collections, override);
+                    result = InstallPackage(this, &source, name, analysis, override);
                 } else {
                     result = open_rc;
                 }

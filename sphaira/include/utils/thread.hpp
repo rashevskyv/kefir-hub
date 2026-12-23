@@ -39,6 +39,11 @@ struct Async final {
         WaitForExit();
     }
 
+    // false when the thread could not be created.
+    bool Started() const {
+        return m_running;
+    }
+
     void WaitForExit() {
         if (m_running) {
             threadWaitForExit(&m_thread);
