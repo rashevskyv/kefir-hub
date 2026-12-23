@@ -24,6 +24,8 @@
 <!-- draft
 - since v0.14.545, Nintendo Switch 2 build: [[Tools]] screen has the [[Updater]] tile again; it has two tabs, kaiHEN and [[Apps]] (**L**/**R** switch); no Kefir and no firmware tabs
 - kaiHEN tab: a list of builds with a description each: ouncebrew/kaihen (official), SeanHeuc/kaihen (fixes for starting Switch 1 and Switch 2 Edition games with R, a log on the card), Ben216k/kaihen (mods for system programs, force quit with L+R+ZL+ZR+Plus, reload without restart); the one on the card shows [[On the card:]] and its version
+- (v0.14.751) one more build in that list: Olmectron/nx2-flow = SeanHeuc's kaiHEN with the two files of the nx2-flow fork over it (for games started with NX2 Flow: smooth videos, quick starts, large games from the card, a USB drive or a PC). The Hub downloads both: the SeanHeuc release the fork was made for, then the fork; pre-releases of nx2-flow count too. It can be an older kaiHEN than the newest one: the question shows both versions. Always needs a console restart, no reload. The card row shows the version + nx2
+- limit: this installs only kaiHEN with the fork, not the NX2 Flow launcher itself
 - **A** on a build: asks, downloads the newest release of that build, puts it on the card; restart the console after it; this is also how you switch between builds
 - **+** → [[Add fork link]] (a GitHub repository whose releases have a kaiHEN zip; its GitHub description is shown) and [[Remove fork link]]
 - at start the Hub offers a newer version of the build that is on the card

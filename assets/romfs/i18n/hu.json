@@ -618,5 +618,8 @@
   "This error is fixed in %s. Update Kefir Hub.": "Ezt a hibát a(z) %s verzió javította. Frissítsd a Kefir Hubot.",
   "Do not send error reports": "Ne küldjön hibajelentéseket",
   "Error report sent (%s). It will be fixed in the next update.": "A hibajelentés elküldve (%s). A következő frissítésben javítjuk.",
-  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "A Kefir Hub jelentést küld a fejlesztőnek egy váratlan hibáról: a hibáról, a verziókról és a napló végéről. A privát adatokat előbb eltávolítja. Kapcsold be, hogy semmi se kerüljön elküldésre."
+  "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing.": "A Kefir Hub jelentést küld a fejlesztőnek egy váratlan hibáról: a hibáról, a verziókról és a napló végéről. A privát adatokat előbb eltávolítja. Kapcsold be, hogy semmi se kerüljön elküldésre.",
+  "Downloading the nx2-flow fork": "Az nx2-flow fork letöltése",
+  "nx2-flow fork": "nx2-flow fork",
+  "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart.": "SeanHeuc kaiHEN-je az nx2-flow forkkal (előzetes kiadások is): folyamatos videók, gyors indítás és nagy játékok a kártyáról, USB-meghajtóról vagy PC-ről. A konzol újraindítása szükséges."
 }

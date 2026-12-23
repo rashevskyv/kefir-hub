@@ -142,7 +142,7 @@ void Sw2Menu::Draw(NVGcontext* vg, Theme* theme) {
         gfx::drawTextBox(vg, v.x + 20.f, v.y + 45.f, 16.f, v.w - 40.f,
             theme->GetColour(ThemeEntryID_TEXT_INFO), build.description.c_str());
         if (on_card) {
-            const auto status = "On the card:"_i18n + " " + m_version;
+            const auto status = "On the card:"_i18n + " " + m_version + (build.repo == kaihen_update::FORK_REPO ? " + nx2" : "");
             gfx::drawTextArgs(vg, v.x + v.w - 15.f, v.y + 24.f, 17.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,
                 theme->GetColour(ThemeEntryID_TEXT_SELECTED), "%s", status.c_str());
         }

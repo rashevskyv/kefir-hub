@@ -97,8 +97,33 @@ static int test_release_order() {
     return 0;
 }
 
+// the nx2-flow fork: its zip names the kaiHEN it is for; only its two files land; "up to date" needs the marker and the card to agree
+static int test_fork() {
+    using namespace kaihen_update;
+    CHECK(ForkVersion("kaihen-nx2-fork-20261208.1.zip") == "20261208.1");
+    CHECK(ForkVersion("kaihen-nx2-fork-.zip").empty());
+    CHECK(ForkVersion("kaihen-nx2-fork-1/../x.zip").empty());
+    CHECK(ForkVersion("nx2-flow-0.9.1.zip").empty());
+    CHECK(ForkVersion("kaihen-nx2-fork-20261208.1.nro").empty());
+    CHECK(ForkBaseUrl("20261208.1") == "https://github.com/SeanHeuc/kaihen/releases/download/20261208.1/kaiHEN-20261208.1.zip");
+
+    CHECK(MapForkEntry("sdcard/kaihen/bin/hen/main") == "/kaihen/bin/hen/main");
+    CHECK(MapForkEntry("sdcard/kaihen/bin/ro/main") == "/kaihen/bin/ro/main");
+    CHECK(!MapForkEntry("sdcard/kaihen/bin/game/main"));
+    CHECK(!MapForkEntry("sdcard/hbmenu.nro"));
+    CHECK(!MapForkEntry("README.txt"));
+
+    CHECK(ForkUpToDate("20261208.1", "20261208.1", "20261208.1"));
+    CHECK(!ForkUpToDate("", "20261208.1", "20261208.1"));           // another build was put on the card since
+    CHECK(!ForkUpToDate("20261208.1", "20261219.1", "20261208.1")); // kaiHEN itself was replaced
+    CHECK(!ForkUpToDate("20261208.1", "20261208.1", "20261219.1")); // a newer fork
+    CHECK(!ForkUpToDate("20261208.1", "20261208.1", ""));
+    CHECK(ParseRepo(FORK_REPO) == FORK_REPO);
+    return 0;
+}
+
 int main() {
-    if (test_map_entry() || test_sha256_from_body() || test_kaihen_notes() || test_release_order()) {
+    if (test_map_entry() || test_sha256_from_body() || test_kaihen_notes() || test_release_order() || test_fork()) {
         return 1;
     }
     std::printf("test_kaihen_update: %d checks passed\n", g_checks);

@@ -88,16 +88,38 @@ auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& s
     R_SUCCEED();
 }
 
+// The fork's own two files over the release they were made for; `url` is the fork zip, `version` the release.
+// ponytail: the base zip is not checked against a SHA-256 (the fork's release text names none for it)
+auto InstallFork(ui::ProgressBox* pbox, const std::string& version, const std::string& url) -> Result {
+    R_TRY(Install(pbox, ForkBaseUrl(version), {}));
+
+    fs::FsNativeSd fs;
+    ON_SCOPE_EXIT(fs.DeleteFile(ZIP_PATH));
+    R_TRY(ui::menu::settings::detail::DownloadFile(pbox, "Downloading the nx2-flow fork"_i18n, url, ZIP_PATH));
+    std::vector<std::string> names;
+    R_TRY(archive::List(pbox, &fs, ZIP_PATH, names));
+    const auto has = [&names](std::string_view want) { return std::ranges::find(names, want) != names.end(); };
+    R_UNLESS(has("sdcard/kaihen/bin/hen/main") && has("sdcard/kaihen/bin/ro/main"), Result_AppstoreFailedParseManifest);
+    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [](std::string_view entry) { return MapForkEntry(entry); }));
+    WriteText(FORK_MARKER_PATH, version);
+    R_SUCCEED();
+}
+
 void Run(const std::string& repo, const std::string& tag, const std::string& url, const std::string& sha256) {
-    App::Push<ui::ProgressBox>(0, "Updating"_i18n, "kaiHEN " + tag, [url, sha256](auto pbox) -> Result {
-        return Install(pbox, url, sha256);
-    }, [repo](Result rc) {
+    const bool fork = repo == FORK_REPO;
+    App::Push<ui::ProgressBox>(0, "Updating"_i18n, "kaiHEN " + tag, [fork, tag, url, sha256](auto pbox) -> Result {
+        return fork ? InstallFork(pbox, tag, url) : Install(pbox, url, sha256);
+    }, [repo, fork](Result rc) {
         if (R_FAILED(rc)) {
             App::PushErrorBox(rc, "kaiHEN update failed."_i18n);
             return;
         }
         WriteText(REPO_PATH, repo);
-        if (!CanReload()) {
+        if (!fork) {
+            fs::FsNativeSd().DeleteFile(FORK_MARKER_PATH);
+        }
+        // the fork's files need a restart: kaiHEN's reload does not take them over
+        if (fork || !CanReload()) {
             App::Push<ui::OptionBox>("kaiHEN is updated. Restart the console before you start it again."_i18n, "OK"_i18n);
             return;
         }
@@ -113,11 +135,13 @@ void Run(const std::string& repo, const std::string& tag, const std::string& url
 // manual: the user picked the build; otherwise the start-up offer with Later and Skip
 void Offer(bool manual, const std::string& repo, const std::string& tag, const std::string& url, const std::string& sha256) {
     const auto installed = InstalledVersion();
+    const bool fork = repo == FORK_REPO;
+    const auto shown = fork ? tag + " + " + "nx2-flow fork"_i18n : tag;
     const auto tail = "\n\n" + "If your exploit tool copies kaiHEN to the card by itself, update the tool instead."_i18n;
     std::unique_ptr<ui::OptionBox> box;
     if (manual) {
         box = std::make_unique<ui::OptionBox>(
-            "Put this kaiHEN build on the microSD card?"_i18n + "\n" + repo + "\n" + installed + " -> " + tag + tail,
+            "Put this kaiHEN build on the microSD card?"_i18n + "\n" + repo + "\n" + installed + " -> " + shown + tail,
             "Back"_i18n, "Install"_i18n, 1,
             [repo, tag, url, sha256](auto op) {
                 if (op && *op == 1) {
@@ -126,7 +150,7 @@ void Offer(bool manual, const std::string& repo, const std::string& tag, const s
             });
     } else {
         box = std::make_unique<ui::OptionBox>(
-            "A new kaiHEN is available. Put it on the microSD card?"_i18n + "\n" + installed + " -> " + tag + tail,
+            "A new kaiHEN is available. Put it on the microSD card?"_i18n + "\n" + installed + " -> " + shown + tail,
             "Later"_i18n, "Skip this update"_i18n, "Update"_i18n, 2,
             [repo, tag, url, sha256](auto op) {
                 if (op && *op == 1) {
@@ -136,10 +160,72 @@ void Offer(bool manual, const std::string& repo, const std::string& tag, const s
                 }
             });
     }
-    box->SetExtra("What's new"_i18n, [installed, tag, repo]() {
-        App::Push<ui::AboutBox>(installed, tag, repo, "kaiHEN");
-    });
+    if (!fork) { // the fork's release tags are nx2-flow's, not kaiHEN's: there is nothing to compare
+        box->SetExtra("What's new"_i18n, [installed, tag, repo]() {
+            App::Push<ui::AboutBox>(installed, tag, repo, "kaiHEN");
+        });
+    }
     App::Push(std::move(box));
+}
+
+// The newest nx2-flow release, a pre-release too, that carries a fork zip: its kaiHEN version and the zip's link.
+auto ReadForkRelease(const char* path, std::string& version, std::string& url) -> bool {
+    auto doc = yyjson_read_file(path, YYJSON_READ_NOFLAG, nullptr, nullptr);
+    if (!doc) {
+        return false;
+    }
+    ON_SCOPE_EXIT(yyjson_doc_free(doc));
+    size_t i, imax, j, jmax;
+    yyjson_val *release, *asset;
+    yyjson_arr_foreach(yyjson_doc_get_root(doc), i, imax, release) { // newest first
+        if (yyjson_get_bool(yyjson_obj_get(release, "draft"))) {
+            continue;
+        }
+        yyjson_arr_foreach(yyjson_obj_get(release, "assets"), j, jmax, asset) {
+            const char* name = yyjson_get_str(yyjson_obj_get(asset, "name"));
+            const char* link = yyjson_get_str(yyjson_obj_get(asset, "browser_download_url"));
+            if (name && link && !ForkVersion(name).empty()) {
+                version = ForkVersion(name);
+                url = link;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void FetchFork(bool manual) {
+    fs::FsNativeSd().CreateDirectoryRecursively("/switch/sphaira/cache");
+    curl::Api().ToFileAsync(
+        curl::Url{std::string{"https://api.github.com/repos/"} + FORK_REPO + "/releases?per_page=15"},
+        curl::Path{fs::FsPath{"/switch/sphaira/cache/kaihen_fork_releases.json"}},
+        curl::StopToken{},
+        curl::Flags{curl::Flag_Cache},
+        curl::Header{
+            { "Accept", "application/vnd.github+json" },
+        },
+        curl::OnComplete{[manual](auto& result) {
+            std::string version, url;
+            if (!result.success || (result.code != 200 && result.code != 304) || !ReadForkRelease(result.path, version, url)) {
+                log_write("[kaiHEN] fork: release check failed: code %ld\n", result.code);
+                if (manual) {
+                    App::Notify("No release found for this build."_i18n);
+                }
+                return false;
+            }
+            if (!manual) {
+                const auto installed = InstalledVersion();
+                if (g_offered || ForkUpToDate(ReadText(FORK_MARKER_PATH), installed, version) ||
+                    ReadText(SKIP_PATH) == SkipKey(FORK_REPO, version)) {
+                    log_write("[kaiHEN] card %s, fork %s: nothing to offer\n", installed.c_str(), version.c_str());
+                    return true;
+                }
+                g_offered = true;
+            }
+            Offer(manual, FORK_REPO, version, url, {});
+            return true;
+        }}
+    );
 }
 
 void Fetch(const std::string& repo, bool manual) {
@@ -231,6 +317,7 @@ auto Builds() -> std::vector<Build> {
     std::vector<Build> out{
         {REPO, "The official kaiHEN: the homebrew enabler and minimal custom firmware for Switch 2."_i18n},
         {"SeanHeuc/kaihen", "Official kaiHEN with fixes for starting Switch 1 and Switch 2 Edition games with R, and an optional log on the card."_i18n},
+        {FORK_REPO, "SeanHeuc's kaiHEN with the nx2-flow fork (pre-release builds too): smooth videos, quick starts and large games from the card, a USB drive or a PC. Needs a console restart."_i18n},
         {"Ben216k/kaihen", "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart."_i18n},
     };
     for (auto& f : ParseForks(ReadText(FORKS_PATH))) {
@@ -245,14 +332,15 @@ auto Builds() -> std::vector<Build> {
 }
 
 void InstallFrom(const std::string& repo) {
-    Fetch(repo, true);
+    repo == FORK_REPO ? FetchFork(true) : Fetch(repo, true);
 }
 
 void Check() {
     if (g_offered || !fs::FsNativeSd().FileExists(HEN_PATH)) {
         return;
     }
-    Fetch(SelectedRepo(), false);
+    const auto repo = SelectedRepo();
+    repo == FORK_REPO ? FetchFork(false) : Fetch(repo, false);
 }
 
 namespace {

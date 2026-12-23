@@ -5,6 +5,7 @@
 // folder on the card. kaiHEN does not say how it was started, so the user decides: an exploit tool that copies
 // kaiHEN to the card by itself needs its own update instead.
 
+#include <algorithm>
 #include <cctype>
 #include <functional>
 #include <optional>
@@ -54,6 +55,45 @@ inline auto Sha256FromBody(std::string_view body) -> std::string {
         out += static_cast<char>(std::tolower(static_cast<unsigned char>(body[p++])));
     }
     return out.size() == 64 ? out : std::string{};
+}
+
+// The nx2-flow fork of kaiHEN: not a repository of its own. Its two files (hen/main, ro/main) are an asset
+// "kaihen-nx2-fork-<V>.zip" of the nx2-flow releases (pre-releases too), made for SeanHeuc/kaihen <V> and
+// laid over that release, whole. So this build's id is the repository that carries the asset, and an
+// install is: SeanHeuc/kaihen <V>, then the two files. FORK_MARKER_PATH holds the <V> the Hub put on the card.
+inline constexpr const char* FORK_REPO = "Olmectron/nx2-flow";
+inline constexpr const char* FORK_BASE_REPO = "SeanHeuc/kaihen";
+inline constexpr const char* FORK_MARKER_PATH = "/config/kefir/kaihen_fork.txt";
+inline constexpr std::string_view FORK_ASSET_PREFIX = "kaihen-nx2-fork-";
+
+// "kaihen-nx2-fork-20261208.1.zip" -> "20261208.1"; empty for any other name
+inline auto ForkVersion(std::string_view asset) -> std::string {
+    constexpr std::string_view SUFFIX{".zip"};
+    if (!asset.starts_with(FORK_ASSET_PREFIX) || !asset.ends_with(SUFFIX)) {
+        return {};
+    }
+    const auto v = asset.substr(FORK_ASSET_PREFIX.size(), asset.size() - FORK_ASSET_PREFIX.size() - SUFFIX.size());
+    const bool ok = !v.empty() && std::ranges::all_of(v, [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '.'; });
+    return ok ? std::string{v} : std::string{};
+}
+
+// the release zip of the kaiHEN the fork was made for
+inline auto ForkBaseUrl(std::string_view version) -> std::string {
+    const std::string v{version};
+    return std::string{"https://github.com/"} + FORK_BASE_REPO + "/releases/download/" + v + "/kaiHEN-" + v + ".zip";
+}
+
+// only the fork's two files go on the card
+inline auto MapForkEntry(std::string_view entry) -> std::optional<std::string> {
+    if (entry == "sdcard/kaihen/bin/hen/main" || entry == "sdcard/kaihen/bin/ro/main") {
+        return "/" + std::string{entry.substr(7)};
+    }
+    return std::nullopt;
+}
+
+// The fork on the card is the one to update when the Hub put it there and nothing replaced kaiHEN since.
+inline auto ForkUpToDate(std::string_view marker, std::string_view installed, std::string_view latest) -> bool {
+    return !latest.empty() && marker == latest && installed == latest;
 }
 
 // A build the Hub can install: a GitHub repository whose releases have the official zip layout.
