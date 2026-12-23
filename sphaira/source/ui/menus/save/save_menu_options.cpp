@@ -113,6 +113,11 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
         }, seeds.front().image);
         return;
     }
+    // both kinds ticked: CollectActionEntries goes by game, so a ticked backup would take the live save of its game.
+    if (op == SaveOp::Delete && std::ranges::any_of(seeds, [](const auto& e){ return e.is_backup; })) {
+        App::Push<OptionBox>("Please select only live saves or only backups."_i18n, "OK"_i18n);
+        return;
+    }
 
     std::vector<s64> all_account_indexes;
     for (s64 i = 0; i < static_cast<s64>(m_accounts.size()); i++) {
@@ -154,6 +159,7 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
     };
 
     auto state = std::make_shared<ActionState>();
+    state->all_accounts = op != SaveOp::Delete || m_all_accounts; // delete only for the users the list is set to
     state->account_enabled = m_account_enabled;
     if (state->account_enabled.size() != m_accounts.size()) {
         state->account_enabled.assign(m_accounts.size(), false);

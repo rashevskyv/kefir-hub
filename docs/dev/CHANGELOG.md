@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.754 — Delete in the file browser and in Saves takes only the selection
+Files: with the cursor on ".." and nothing ticked, + → Delete deleted the files of an earlier Copy or Cut; the entry is not there now. Saves → All: with live saves and backups ticked together, + → Delete also took the live save of a game whose backup was ticked; it now asks for one kind, as A does. Delete Options starts with the users the list is set to, not with every user.
+host tests: not run | nro: not built | switch: pending (copy a file, go to "..", + has no Delete; Saves with one user chosen → Delete → only that user is ticked)
+
 ## v0.14.753 — Delete in game details deletes the row, not the whole game
 Game details → Content → + ended with a plain "Delete" that removed the base game, updates and DLC whatever the cursor was on. Now "Delete selected components (N)" is always there and takes the ticked rows, or the row under the cursor when none is ticked; A on a row follows the same rule (it ignored the ticks). The whole game is a separate last entry, "Delete the whole game", and its question lists the base game, the updates and the number of DLC. With the cursor in the header no row is taken.
 host tests: pass (quick; new case in test_marks) except test_nand_archive_contract (CRLF script in the worktree, not this change) | nro: not built | switch: pending (a game with an update: cursor on the Patch row → + → Delete selected components (1) → the base game stays; Delete the whole game → the question lists the parts)

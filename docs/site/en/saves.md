@@ -208,6 +208,11 @@ It shows up on the [[Backups]] tab as one more archive in the [[Kefir Hub]] grou
 2. In [[Delete Options]] pick the users and save types, then [[Delete Saves]].
 3. Confirm with [[Delete]].
 
+<!-- draft
+- since 0.14.754 [[Delete Options]] opens with the users the list is set to (**+** → accounts), not always with [[All Accounts]]
+- live saves and backups ticked together ([[All]] tab): [[Delete]] asks to select only one kind, as **A** already did; before, the live save of a game whose backup was ticked was deleted too
+-->
+
 A save whose data is gone can now be deleted. This happens when the user partition was formatted, for example when a compressed emuMMC was made: the record stays, but the data is not there. Before, deleting such a save failed with error 2002-1002.
 
 The first time the saves open after Kefir Hub starts, it looks for such saves. When it finds some, it says how many and why, and offers [[Keep]] or [[Remove]]. [[Remove]] deletes all of them at once ([[Removing saves without data]]) and shows how many were removed. These saves cannot be backed up or restored, because nothing is left to save.

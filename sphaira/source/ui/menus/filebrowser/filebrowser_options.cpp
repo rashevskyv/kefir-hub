@@ -349,7 +349,8 @@ void FsView::DisplayOptions() {
         copy_entry->SetIcon(ActionIcon::Copy);
     }
 
-    if (!is_root && m_entries_current.size()) {
+    // not on "..": nothing is selected there, and OnDeleteCallback would delete the files of an earlier Copy or Cut.
+    if (!is_root && m_entries_current.size() && !GetSelectedEntries().empty()) {
         auto delete_entry = options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
             m_menu->AddSelectedEntries(SelectedType::Delete);
 

@@ -209,6 +209,11 @@ Kefir Hub бере:
 2. У [[Delete Options]] виберіть користувачів і типи збережень, потім [[Delete Saves]].
 3. Підтвердіть кнопкою [[Delete]].
 
+<!-- draft
+- since 0.14.754 [[Delete Options]] opens with the users the list is set to (**+** → accounts), not always with [[All Accounts]]
+- live saves and backups ticked together ([[All]] tab): [[Delete]] asks to select only one kind, as **A** already did; before, the live save of a game whose backup was ticked was deleted too
+-->
+
 Збереження, дані якого зникли, тепер можна видалити. Так буває, коли розділ користувача відформатовано, наприклад під час створення стиснутого emuMMC: запис лишається, а даних немає. Раніше видалення такого збереження завершувалося помилкою 2002-1002.
 
 Коли збереження відкриваються вперше після запуску Kefir Hub, він шукає такі збереження. Якщо знаходить, повідомляє, скільки їх і чому, та пропонує [[Keep]] або [[Remove]]. [[Remove]] видаляє їх усі одразу ([[Removing saves without data]]) і показує, скільки видалено. Такі збереження не можна ні резервувати, ні відновлювати, бо зберігати нічого.
