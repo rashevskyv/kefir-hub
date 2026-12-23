@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.745.1 — OpenPak v0.6.0 (robot)
+Patch folders +0/-0, 89 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## unreleased — README: OpenPak and Check OpenPak
 
 ## v0.14.750 — the install summary forgets the error of a game that was installed on a later try
