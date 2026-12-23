@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.755 — Switch 2 freeze hunt: errors.txt names the start-up step, the launched program and the exit mode
+- A freeze on the black screen of the second start left no line of that start. Now `[INIT] begin` is the first statement of the Hub, then one line before each service (sockets, pl, psm, nifm, account, set, hidsys, ncm) and before the graphics, then `[INIT] ready` (Switch 2 only). The last line is the step that did not return; no `[INIT] begin` after an exit = the Hub never started. The `process` value repeats when the loader starts the .nro in the old process.
+- `[START]` has the path of the running .nro, `[LAUNCH]` the .nro or the game that the Hub starts (no arguments), `end userAppExit` the exit mode. The path of errors.txt is a constant: these lines are written before the global constructors run.
+- Switch 2 no longer calls `nvExit()` at exit: OunceVK owns that session and needs it in its exit hook when `eglTerminate` could not retire the GPU. Not proven to be the cause of the freeze. Switch 1 keeps the call.
+host tests: the full run fails only in the 3 known places of v0.14.746 | nro: not built (the 6 changed files compile for both consoles) | switch: pending (Switch 2: start the Hub, start an .nro, come back, start a game; read `[INIT]`, `[LAUNCH]` and `exit mode` in /config/kefir/errors.txt; Switch 1: start and exit)
+
 ## v0.14.752 — the start-up check does not offer an nx2-flow fork older than the kaiHEN on the card
 With kaiHEN 20261219.1 on the card (a self-built fork, or SeanHeuc's own release) the Hub offered the fork for 20261208.1 as an update. Now a fork is offered only when it is made for the same kaiHEN or a newer one. Updater → kaiHEN → A still installs any build.
 host tests: pass (quick; new cases in test_kaihen_update) | nro: built (Switch 1 and Switch 2) | switch: pending (Switch 2 with the nx2-flow build selected and kaiHEN 20261219.1: no offer at the Hub's start)

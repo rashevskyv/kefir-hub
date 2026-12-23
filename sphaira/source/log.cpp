@@ -15,7 +15,7 @@
 namespace {
 
 const auto& logpath = sphaira::paths::LOG;
-const auto& errorpath = sphaira::paths::ERROR_LOG;
+constexpr auto& errorpath = sphaira::paths::ERROR_LOG;
 
 // the error log is append-only across launches (unlike log.txt, which is
 // truncated on every start) so a failure can still be read after a reboot.
@@ -346,11 +346,11 @@ void log_write_error(const char* s, ...) {
 
     {
         std::scoped_lock lock{mutex};
-        int fd = open(errorpath.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+        int fd = open(errorpath, O_WRONLY | O_CREAT | O_APPEND, 0666);
         if (fd >= 0) {
             if (lseek(fd, 0, SEEK_END) > MAX_ERROR_LOG_BYTES) {
                 close(fd);
-                fd = open(errorpath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+                fd = open(errorpath, O_WRONLY | O_CREAT | O_TRUNC, 0666);
             }
         }
         if (fd >= 0) {

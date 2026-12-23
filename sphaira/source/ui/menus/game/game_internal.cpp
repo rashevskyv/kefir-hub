@@ -167,7 +167,11 @@ void LaunchEntry(const Entry& e) {
         return;
     }
 
+    log_write_error("[LAUNCH] game %016lX", e.app_id); // before the call: the system can close the Hub at once
     const auto rc = appletRequestLaunchApplication(e.app_id, nullptr);
+    if (R_FAILED(rc)) {
+        log_write_error("[LAUNCH] refused: 0x%X", rc);
+    }
     Notify(rc, "Failed to launch application");
 }
 

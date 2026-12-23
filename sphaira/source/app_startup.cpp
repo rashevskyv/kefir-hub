@@ -432,7 +432,7 @@ App::App(const char* argv0) {
     }
 
     // errors.txt survives every restart: a [START] without a later "[SHUTDOWN] end userAppExit" shows a session that froze or lost power.
-    log_write_error("[START] v%s%s", APP_VERSION_HASH, log_prev_unclean() ? " (the session before did not end: its log is log.unclean.txt)" : "");
+    log_write_error("[START] v%s %s%s", APP_VERSION_HASH, m_app_path.s, log_prev_unclean() ? " (the session before did not end: its log is log.unclean.txt)" : "");
 
     if (log_is_init()) {
         SetSysFirmwareVersion fw_version{};
@@ -588,6 +588,7 @@ App::App(const char* argv0) {
     m_scale = fb.scale;
 
 #ifdef __SWITCH2__
+    log_write_error("[INIT] graphics"); // the last line after a freeze names the step, as in userAppInit
     GlesInit();
 #else
     // Create the deko3d device
@@ -750,6 +751,9 @@ App::App(const char* argv0) {
     }
 #if DOCS_DEMO
     demo::StartScene();
+#endif
+#ifdef __SWITCH2__
+    log_write_error("[INIT] ready (%zu ms)", ts.GetMs());
 #endif
     log_write("\n\tfinished app constructor, time taken: %.2fs %zums\n\n", ts.GetSecondsD(), ts.GetMs());
 }
