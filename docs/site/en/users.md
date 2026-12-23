@@ -179,28 +179,28 @@ profiles and whether play hours are inside.
 
 - **A** opens the backup: the profiles in it with names and avatars. **A** there restores it.
 - **X** marks backups, **−** deletes the marked (or selected) backups after a confirmation.
-- **+** opens [[Options]]: [[Open]], [[Restore]], [[Receive from another console]], [[Rename]], [[Delete]],
-  [[Send to another console]], and selection commands.
+- **+** opens a menu with the name of the backup: [[Open]], [[Restore]], [[Rename]], [[Send to another console]],
+  [[Receive from another console]], [[Delete]], then [[Select All]] and [[Clear selection]].
 
 <!-- shot: users-nand-library | Manage Backups list with two .kefir-nand.zip packs, one marked -->
 
 ## Options
 | Option | What it does |
 |---|---|
-| [[Create user]] | Opens the console's user creator. Up to 8 profiles. |
 | [[Rename]] | Changes the profile name. |
 | [[Change avatar]] | Picks a new avatar; takes effect after a reboot. |
+| [[Create user]] | Opens the console's user creator. Up to 8 profiles. |
 | [[Delete user]] | Deletes the selected or marked profiles and their game saves. |
+| [[Link Nintendo Account]] | Links all unlinked profiles with built-in donors; reboots. |
+| [[Unlink Nintendo Account]] | Removes the link from marked profiles, or from the profile under the cursor; reboots. |
 | [[Backup profiles & play hours]] | Copies all profiles and play hours to the memory card. |
 | [[Restore profiles & play hours]] | Writes a backup to this console through TegraExplorer. |
 | [[Manage Backups]] | Lists, opens, renames, deletes and sends profile backups. |
 | [[Receive from another console]] | Downloads backups from another console, see [Console Transfer](console-transfer.md). |
 | [[Restore from another console]] | Downloads one backup from another console and restores it. |
-| [[Link Nintendo Account]] | Links all unlinked profiles with built-in donors; reboots. |
-| [[Unlink Nintendo Account]] | Removes the link from marked profiles, or from the profile under the cursor; reboots. |
 | [[Layout]] | [[List]], [[Icon]] or [[Grid]]. Default: [[Grid]]. |
 
-<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, CONSOLE MOVE, NINTENDO ACCOUNT, VIEW -->
+<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, NINTENDO ACCOUNT, CONSOLE MOVE, VIEW -->
 
 ## Problems
 **"Linking is unavailable in applet mode while a game is suspended".** Close the game, or start Kefir Hub as an

@@ -21,18 +21,15 @@ void ManageBackupsMenu::PromptAction() {
     }
 
     const auto& cur = m_entries[m_index].pack;
-    const bool is_cur_selected = m_entries[m_index].selected;
 
     enum ActionType {
         Action_Restore,
         Action_Duplicate,
         Action_Rename,
-        Action_Delete,
         Action_Send,
-        Action_ToggleSelect,
         Action_SelectAll,
         Action_ClearSelection,
-        Action_InvertSelection,
+        Action_Delete,
     };
 
     struct ActionItem {
@@ -45,14 +42,12 @@ void ManageBackupsMenu::PromptAction() {
     actions.push_back({Action_Restore, "Restore"_i18n, ActionIcon::Undo});
     actions.push_back({Action_Duplicate, "Duplicate"_i18n, ActionIcon::Copy});
     actions.push_back({Action_Rename, "Rename"_i18n, ActionIcon::Edit});
-    actions.push_back({Action_Delete, "Delete"_i18n, ActionIcon::Delete});
     actions.push_back({Action_Send, "Send to another console"_i18n, ActionIcon::Move});
-    actions.push_back({Action_ToggleSelect, is_cur_selected ? "Deselect"_i18n : "Select"_i18n, ActionIcon::Toggle});
     actions.push_back({Action_SelectAll, "Select All"_i18n, ActionIcon::Range});
     if (m_selected_count > 0) {
         actions.push_back({Action_ClearSelection, "Clear selection"_i18n, ActionIcon::Undo});
     }
-    actions.push_back({Action_InvertSelection, "Invert"_i18n, ActionIcon::Refresh});
+    actions.push_back({Action_Delete, "Delete"_i18n, ActionIcon::Delete});
 
     PopupList::Items items;
     std::vector<std::optional<ActionIcon>> icons;
@@ -83,17 +78,11 @@ void ManageBackupsMenu::PromptAction() {
             case Action_Send:
                 menu::StartConsoleTransferShareUserBackups();
                 break;
-            case Action_ToggleSelect:
-                ToggleCurrentSelection(false);
-                break;
             case Action_SelectAll:
                 SelectAll();
                 break;
             case Action_ClearSelection:
                 ClearSelection();
-                break;
-            case Action_InvertSelection:
-                InvertSelection();
                 break;
         }
     });

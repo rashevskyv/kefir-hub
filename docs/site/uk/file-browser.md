@@ -34,7 +34,7 @@
 Деякі папки мають опис поруч із назвою:
 
 - у `/atmosphere/contents/` кожна папка з ID тайтла показує назву гри або системного модуля;
-У `/atmosphere/contents/` виберіть теки ігор (або станьте на одній, або відкрийте її) і натисніть **+** → [[Pack into romfs.bin]]. Hub пакує теку `romfs` кожної гри в `romfs.bin`, по черзі. Діалог і перевірка вільного місця такі самі, як у розділі [Ігри](games.md#mods-folder).
+У `/atmosphere/contents/` виберіть папки ігор (або станьте на одній, або відкрийте її) і натисніть **+** → [[Pack into romfs.bin]]. Hub пакує папку `romfs` кожної гри в `romfs.bin`, по черзі. Діалог і перевірка вільного місця такі самі, як у розділі [Ігри](games.md#mods-folder).
 - файли й папки пакета Kefir (корінь карти, `atmosphere/`, `bootloader/`, `config/`, `switch/` та інші) показують,
   для чого вони. Повний список: [Що лежить на карті памʼяті](card-contents.md).
 
@@ -79,7 +79,7 @@
 
 Переміщення одного елемента в межах того самого сховища відбувається миттєво. Усе інше копіюється з вікном прогресу.
 
-<!-- shot: file-browser-options | File Options panel with Paste, Cut, Copy, Delete, Rename visible -->
+<!-- shot: file-browser-options | File Options panel, titled with the file name, with Paste, Cut, Copy, Rename visible -->
 
 ## Видалення файлів
 1. Виберіть елементи або наведіть курсор на один.
@@ -103,7 +103,7 @@
 
 ## Створення папки чи файлу
 1. Перейдіть до папки, де він має з'явитися.
-2. Натисніть **+**, виберіть [[Advanced]], потім [[Create Folder]] або [[Create File]].
+2. Натисніть **+** і виберіть [[Create Folder]]. Для файлу виберіть [[Advanced]], потім [[Create File]].
 3. Введіть назву й підтвердьте. Можна ввести шлях на кшталт `games/new`, щоб створити кілька вкладених папок одразу.
 
 [[Create File]] створює порожній файл.
@@ -194,9 +194,9 @@
 
 Існують певні обмеження: FTP [[Create File]] не створює файл (порожній файл неможливо завантажити; [[Create Folder]] працює); NFS доступне лише для читання; SMB підключається лише до порту 445 (поле порту відсутнє); архів на HTTP-сервері відкривається лише тоді, коли сервер підтримує диапазони байтів (nginx та Apache підтримують, швидкий `python -m http.server` — ні).
 
-У [[Settings]] → [[Sources]]: кнопка **+** ([[Options]]) → [[Enter/Connect]] відкриває Файловий браузер на цьому джерелі для кожного протоколу (SMB, NFS, WebDAV, FTP, HTTP); раніше повідомлялося, що перегляд не підтримується для FTP, HTTP та WebDAV.
+У [[Settings]] → [[Sources]]: кнопка **+** ([[Options]]) → [[Connect]] відкриває Файловий браузер на цьому джерелі для кожного протоколу (SMB, NFS, WebDAV, FTP, HTTP); раніше повідомлялося, що перегляд не підтримується для FTP, HTTP та WebDAV.
 
-Ті самі налаштування є в [[Settings]] → [[Sources]], див. [Налаштування](settings.md). У списку джерел **+** має також [[Rename Source]], [[Properties]] і [[Delete Source]] для джерела під курсором.
+Ті самі налаштування є в [[Settings]] → [[Sources]], див. [Налаштування](settings.md). У списку джерел **+** має [[Edit]], [[Rename]], [[Test Connection]], [[Properties]] і [[Delete]] для джерела під курсором.
 
 <!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Port, Username, Password, Test Connection -->
 <!-- shot: file-browser-remote-input | Wait screen for typing from a phone: QR code, the console IP address, "Press B to cancel" -->
@@ -248,7 +248,7 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 | **A** | [[Fit Image]]: скинути масштаб |
 | **ZR** | [[Full Screen]] |
 | **X** / **Y** | Вибрати зображення / інвертувати вибір |
-| **+** | [[Image Options]]: [[Delete]], [[Compress to zip]], [[Create Switch Theme]] |
+| **+** | [[Create Switch Theme]] (Switch 1), [[Compress to zip]], [[Delete]] |
 | **B** | Закрити переглядач |
 
 [[Create Switch Theme]] робить із зображення тему для HOME Menu, див. [Теми](themes.md).
@@ -367,7 +367,7 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 встановлене ядро не підтримує цей тип файлу.
 
 ## Інші дії
-Ці пункти з'являються в [[File Options]] (**+**) або [[Advanced Options]], коли пасують до елемента під курсором.
+Ці пункти з'являються в **+** або в **+** → [[Advanced]], коли пасують до елемента під курсором. Заголовок меню — назва цього елемента.
 
 | Дія | Що робить | Див. |
 |---|---|---|
@@ -412,7 +412,7 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 потім виконайте [[Test Connection]].
 
 **[[Failed to list network storage!]]** Сервер відповідає, але папку не вдається прочитати. Перевірте ім'я
-користувача, пароль і назву спільної папки в [[Edit Source]].
+користувача, пароль і назву спільної папки в **+** → [[Edit]].
 
 **Повідомлення, що USB-накопичувач не знайдено.** Перевірте, що накопичувач має живлення й відформатований у FAT32, exFAT або NTFS.
 Якщо повідомлення каже, що USB-накопичувачі вимкнено, увімкніть [[Settings]] → [[Sources]] → [[USB storage]].

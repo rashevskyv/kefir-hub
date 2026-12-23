@@ -263,13 +263,13 @@ void OpenBrowser() {
             : rows.size() == 1 ? favourites[rows[0] - FIRST_FAVOURITE_ROW].title
             : std::to_string(rows.size()) + " " + "selected"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
-        options->Add<SidebarEntryCallback>("Add to favourites"_i18n, [reopen]() { AddFavourite(reopen); }, true)->SetIcon(ActionIcon::Star);
-        if (rows.empty()) {
-            return;
-        }
         if (rows.size() == 1) {
             const auto url = favourites[rows[0] - FIRST_FAVOURITE_ROW].url;
             options->Add<SidebarEntryCallback>("Open"_i18n, [url]() { OpenUrl(url); }, true)->SetIcon(ActionIcon::Launch);
+        }
+        options->Add<SidebarEntryCallback>("Add to favourites"_i18n, [reopen]() { AddFavourite(reopen); }, true)->SetIcon(ActionIcon::Star);
+        if (rows.empty()) {
+            return;
         }
         options->Add<SidebarEntryCallback>("Remove"_i18n, [reopen, rows, favourites]() {
             const auto text = rows.size() == 1

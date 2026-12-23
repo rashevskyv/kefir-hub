@@ -150,7 +150,7 @@ Or add it by hand: press **+** ([[Options]]) and select [[Add server]]. Fill in 
 
 You need a name and at least one address. Kefir Hub tries the local address first, then the remote one.
 
-To change or remove a saved server, highlight it, press **X** and select [[Edit server]] or [[Delete server]].
+To change or remove a saved server, highlight it, press **+** and select [[Edit server]] or [[Delete server]].
 
 ### Install a game {#ownfoil-install}
 
@@ -186,15 +186,16 @@ To change or remove a saved server, highlight it, press **X** and select [[Edit 
 
 ### Catalog options {#ownfoil-options}
 
-Press **X** ([[Options]]) in the catalog.
+Press **+** ([[Options]]) in the catalog.
 
 | Option | What it does | Default |
 |---|---|---|
-| [[View]] | [[Icon]], [[Banner]] or [[Detail]]. **−** cycles them too. | [[Icon]] |
-| [[Per page]] | How many titles one page shows. | 24 |
+| [[Install queue]] | Shows the installs that run and wait. | |
+| [[Servers list]] | Back to the server list. | |
+| [[Layout]] | [[Icon]], [[Banner]] or [[Detail]]. **−** cycles them too. | [[Icon]] |
 | [[Sort]] | Name, date added or release date. | Name |
 | [[Order]] | [[Ascending]] or [[Descending]]. | [[Ascending]] |
-| [[Servers list]] | Back to the server list. | |
+| [[Per page]] | How many titles one page shows. | 24 |
 | [[Clear cache]] | Deletes the cached game artwork from the microSD card. | |
 
 ## Install from a network share {#network-share}

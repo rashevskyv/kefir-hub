@@ -95,7 +95,7 @@ Kefir Hub читає додаткові магазини з файлу `/config/
 https://example.org/switch-store
 ```
 
-Магазин — це тека на вебсервері з розкладкою Homebrew App Store: `repo.json`, `packages/<name>/icon.png` і
+Магазин — це папка на вебсервері з розкладкою Homebrew App Store: `repo.json`, `packages/<name>/icon.png` і
 `zips/<name>.zip`. Запис у `repo.json` може також мати власні `download` (пряме посилання на zip) та `icon`
 (пряме посилання на іконку). Інструмент `tools/recompile-store` у репозиторії Kefir Hub збирає такий магазин
 з релізів GitHub. Після зміни файлу перезапустіть Kefir Hub.

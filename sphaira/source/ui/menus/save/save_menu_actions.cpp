@@ -86,11 +86,11 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
     PopupList::Items items;
     items.emplace_back("Create backup"_i18n);
     items.emplace_back("Restore"_i18n);
-    items.emplace_back("Delete"_i18n);
     const std::string select_game_label = ((selected_apps.size() + selected_sys.size()) > 1)
         ? "Select all saves for selected games"_i18n
         : "Select all saves for this game"_i18n;
     items.emplace_back(select_game_label);
+    items.emplace_back("Delete"_i18n);
 
     auto popup = std::make_unique<PopupList>("Save Action"_i18n, items, [this, seeds, selected_apps, selected_sys](auto op_index) {
         if (!op_index) {
@@ -106,11 +106,7 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
                 PromptSaveTypeOptions(SaveOp::Restore);
                 break;
 
-            case 2:
-                PromptSaveTypeOptions(SaveOp::Delete);
-                break;
-
-            case 3: {
+            case 2: {
                 for (auto& e : m_entries) {
                     if (!e.is_backup) {
                         const bool match = IsSystemLikeSave(e.save_data_type)
@@ -125,12 +121,16 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
                 break;
             }
 
+            case 3:
+                PromptSaveTypeOptions(SaveOp::Delete);
+                break;
+
             default:
                 break;
         }
     });
     popup->SetMenuStyle(true);
-    popup->SetIcons({ActionIcon::Save, ActionIcon::Undo, ActionIcon::Delete, ActionIcon::Range});
+    popup->SetIcons({ActionIcon::Save, ActionIcon::Undo, ActionIcon::Range, ActionIcon::Delete});
     App::Push(std::move(popup));
 }
 
@@ -209,7 +209,6 @@ void Menu::PromptBackupGroupAction(const std::vector<Entry>& seeds) {
     }
 
     actions.push_back({ActionType::VerifyIntegrity, "Verify integrity"_i18n, ActionIcon::Search});
-    actions.push_back({ActionType::DeleteOlder, "Delete older backups"_i18n, ActionIcon::Delete});
     actions.push_back({ActionType::OpenFileBrowser, "Open in file browser"_i18n, ActionIcon::Folder});
 
     if (seeds.size() == 1 && seeds.front().is_game_parent && seeds.front().children.size() > 1) {
@@ -225,6 +224,7 @@ void Menu::PromptBackupGroupAction(const std::vector<Entry>& seeds) {
     }
 
     actions.push_back({ActionType::SelectGame, "Select all backups for this game"_i18n, ActionIcon::Range});
+    actions.push_back({ActionType::DeleteOlder, "Delete older backups"_i18n, ActionIcon::Delete});
     actions.push_back({ActionType::Delete, "Delete"_i18n, ActionIcon::Delete});
 
     PopupList::Items items;

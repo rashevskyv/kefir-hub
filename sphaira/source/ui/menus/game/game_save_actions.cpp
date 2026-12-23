@@ -46,7 +46,8 @@ void AddMissingUserRows(u64 app_id, std::vector<GameSaveRow>& rows) {
 }
 
 void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std::string& game_name,
-    const std::vector<GameSaveRow>& targets, const std::vector<GameSaveRow>& all, std::function<void()> on_refresh) {
+    const std::vector<GameSaveRow>& targets, const std::vector<GameSaveRow>& all, std::function<void()> on_refresh,
+    const std::function<void(Sidebar*)>& add_last) {
     if (targets.empty()) {
         return;
     }
@@ -78,7 +79,7 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     if (!live.empty()) {
-        options->Add<SidebarEntryCallback>(counted("Backup"_i18n, live.size()), [saves, live]() {
+        options->Add<SidebarEntryCallback>(counted("Create backup"_i18n, live.size()), [saves, live]() {
             save::OpenWhenAutoBackupEnds([saves, live]() { saves->BackupSaves(live); });
         }, true, "Backup selected saves."_i18n)->SetIcon(ActionIcon::Save);
     }
@@ -103,6 +104,9 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
             App::Push<OptionBox>(FormatSaveInfoMessage(row), "OK"_i18n);
         }, true, "Show the raw save data metadata."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
     }
+    options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id]() {
+        save::OpenWhenAutoBackupEnds([app_id]() { App::Push<save::Menu>(MenuFlag_None, app_id); });
+    }, true, "Open the saves menu showing only this game."_i18n)->SetIcon(ActionIcon::Folder);
     if (!live.empty()) {
         options->Add<SidebarEntryCallback>(counted("Delete"_i18n, live.size()), [saves, live, names, game_name]() {
             App::Push<OptionBox>("Delete these saves? A backup of each is made first."_i18n + "\n" + game_name + "\n" + names,
@@ -113,9 +117,9 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
                 });
         }, true, "Permanently delete save data for selected games."_i18n)->SetIcon(ActionIcon::Delete);
     }
-    options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id]() {
-        save::OpenWhenAutoBackupEnds([app_id]() { App::Push<save::Menu>(MenuFlag_None, app_id); });
-    }, true, "Open the saves menu showing only this game."_i18n)->SetIcon(ActionIcon::Folder);
+    if (add_last) {
+        add_last(options.get());
+    }
 }
 
 } // namespace sphaira::ui::menu::game

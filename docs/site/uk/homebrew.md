@@ -14,7 +14,7 @@
 Файли й папки, назва яких починається з крапки, пропускаються. Список оновлюється сам, коли ви додаєте чи
 видаляєте застосунок у [Файловому браузері](file-browser.md).
 
-- Підтека `/switch/` з кількома файлами `.nro` показує їх усі, навіть якщо один із них названо як тека. Раніше показувався лише `<тека>/<тека>.nro`, решта була прихована.
+- Підпапка `/switch/` з кількома файлами `.nro` показує їх усі, навіть якщо один із них названо як папка. Раніше показувався лише `<папка>/<папка>.nro`, решта була прихована.
 - Картка показує в другому рядку імʼя файлу застосунку (наприклад `vktest.nro`) замість автора. Так можна відрізнити збірки одного застосунку з однаковою назвою. Розкладка в стилі hbmenu і раніше показує імена файлів.
 
 ## Запуск застосунку
@@ -34,7 +34,7 @@
 1. Натисніть **+** ([[Options]]).
 2. Змініть [[Sort]], [[Order]], [[Layout]] або [[Show Hidden]]. Список оновиться одразу.
 
-<!-- shot: homebrew-options | Homebrew options panel: Sort, Order, Layout, Show Hidden, then THIS HOMEBREW section -->
+<!-- shot: homebrew-options | Homebrew options panel: THIS HOMEBREW section first, then FOLDERS, FORWARDER and VIEW -->
 
 | Опція | Що робить | Типово |
 |---|---|---|
@@ -57,11 +57,11 @@
 
 Щоб зняти вибір із застосунку, натисніть на ньому **X** ще раз. Натискання **B**, коли вибрано застосунки, знімає вибір з усіх них, а малюнки позначок зникають; водночас Kefir Hub залишається відкритим (на відміну від натискання **B** без вибраних застосунків, яке одразу закриває застосунок).
 
-Коли вибрано кілька застосунків, **+** відкриває параметри з [[SELECTED HOMEBREW]] угорі, над параметрами сортування й вигляду. Коли нічого не вибрано, параметри вигляду йдуть першими, а [[THIS HOMEBREW]] після них.
+**+** відкриває параметри, у яких дії із застосунком завжди перші: [[THIS HOMEBREW]] або, коли вибрано кілька застосунків, [[SELECTED HOMEBREW]]. Параметри сортування й вигляду йдуть після них.
 
 ## Видалення застосунку
 
-- [[Delete]] для одного застосунку дивиться й на його теку. Якщо застосунок лежить у `/switch/<тека>/` і більше `.nro` там немає, питання показує теку та її розмір з варіантами [[Only the app]] і [[App and folder]]. Тека запущеного Kefir Hub не пропонується ніколи.
+- [[Delete]] для одного застосунку дивиться й на його папку. Якщо застосунок лежить у `/switch/<папка>/` і більше `.nro` там немає, питання показує папку та її розмір з варіантами [[Only the app]] і [[App and folder]]. Папка запущеного Kefir Hub не пропонується ніколи.
 - Іконка HOME (форвардер), створена Kefir Hub для цього застосунку, видаляється разом із ним. Питання про це говорить: [[The HOME icon that starts it is deleted too.]]
 - Коли вибрано кілька застосунків, питання лишається старим: видаляються лише файли `.nro`.
 1. Виберіть застосунок або кілька.
@@ -92,7 +92,7 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 
 <!-- shot: homebrew-edit-name-icon | Edit name and icon screen with title field and icon preview -->
 
-## Теки
+## Папки
 <!-- draft
 - folders in Homebrew are virtual: they only group apps in this list; no file on the SD card moves (many apps look for their files at a fixed place under /switch)
 - folders show first on the top level, with the number of apps in them; there are no folders inside folders
@@ -102,17 +102,17 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 - the folder actions sit in their own [[FOLDERS]] section of the options, after the app actions and before FORWARDER; each has its own icon: a folder with two sheets for [[Copy to folder]], with an arrow for [[Move to folder]], with a minus for [[Remove from this folder]], with a plus for [[New folder]]; [[New folder]] is also under THIS FOLDER on a folder row
 - on an app (or the apps selected with **X**/**Y**), **+** gives [[Copy to folder]] (the app stays where it is and shows in the chosen folder too) and [[Move to folder]] (the app leaves the folder on screen); the list of folders also has [[Homebrew]] (the top level) and [[New folder]]
 - inside a folder, **+** on an app also gives [[Remove from this folder]]; an app that is left in no folder goes back to the top level
-- **+** on a folder row gives the THIS FOLDER section: [[Open]], [[Rename]], [[Edit name and icon]], [[Remove icon]] (only when the folder has an icon), [[Delete]]
+- **+** on a folder row gives the THIS FOLDER section: [[Open]], [[Edit name and icon]], [[Remove icon]] (only when the folder has an icon), [[New folder]], [[Delete]]
 - [[Edit name and icon]] opens the same editor as for an app, without the forwarder options; without a picture the row shows small icons of the apps in the folder: one app nearly fills the picture, 2 to 4 apps in 2x2, 5 or more in 3x3 (the first 9); an empty folder shows a folder shape
 - [[Delete]] on a folder asks first and removes only the folder: its apps stay in Homebrew
 - the folders are kept in /config/kefir/homebrew_folders.txt, folder pictures in /config/kefir/homebrew_folders/
 -->
 <!-- shot: homebrew-folders | Homebrew tab, top level: folder rows "Demo Tools" (icons of its two apps) and "Emulators" (its own icon) before the apps -->
-<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Rename, Edit name and icon, Remove icon, Delete -->
+<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Edit name and icon, Remove icon, New folder, Delete -->
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 ## Передати програму на іншу консоль
-Натисніть **+** і виберіть [[Send to another console]]. Hub запакує всю теку програми (наприклад, `/switch/<програма>`) в один `.zip` і запропонує її по Wi-Fi. `.nro`, що лежить просто в `/switch`, надсилається окремо. На іншій консолі відкрийте [[Console Transfer]] → [[Receive files]]. Див. [Перенести файли й папки](console-transfer.md#move-files-and-folders). Консоль-відправник показує смугу для кожного файлу під час передачі.
+Натисніть **+** і виберіть [[Send to another console]]. Hub запакує всю папку програми (наприклад, `/switch/<програма>`) в один `.zip` і запропонує її по Wi-Fi. `.nro`, що лежить просто в `/switch`, надсилається окремо. На іншій консолі відкрийте [[Console Transfer]] → [[Receive files]]. Див. [Перенести файли й папки](console-transfer.md#move-files-and-folders). Консоль-відправник показує смугу для кожного файлу під час передачі.
 
 ## Додати застосунок до HOME Menu (форвардер)
 Форвардер — це іконка в HOME Menu, яка запускає homebrew напряму, без Homebrew Menu.

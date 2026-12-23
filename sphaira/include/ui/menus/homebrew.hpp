@@ -115,7 +115,6 @@ private:
     // asks for a folder: the top level, every folder but `skip`, or a new one
     void PickFolder(const std::string& title, u32 skip, std::function<void(u32)> on_pick);
     void NewFolder(std::function<void(u32)> on_created = {});
-    void RenameFolder(u32 id);
     void EditFolder(u32 id);
     void DeleteFolder(u32 id);
     // copy: the apps stay where they are; move: they leave the folder on screen

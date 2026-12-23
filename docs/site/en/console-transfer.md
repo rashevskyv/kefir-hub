@@ -119,7 +119,7 @@ You can also send games over a USB-C to USB-C cable between the two consoles:
 3. The sending console acts as the USB host and sends the chosen games (one NSP per base game, update, and DLC) the way Dump → [[USB transfer (Switch 2 Switch)]] does, ignoring the [[USB transfer stream]] dump option.
 4. The receiving console opens its [[PC Install (USB)]] screen, the list arrives by itself, and you select the games in the queue and press **A** ([[Install selected]]).
 <!-- draft
-- new in v0.14.299: the same send starts from [[Games]]: select games, press **+**, [[Send to another console]] (or from one game's [[Game Actions]]); it asks [[USB cable]] or [[Wi-Fi (same network)]]
+- new in v0.14.299: the same send starts from [[Games]]: select games, press **+**, [[Send to another console]] (or from one game's [[Game actions]]); it asks [[USB cable]] or [[Wi-Fi (same network)]]
 - with [[USB cable]] the sending console waits for the cable; the receiving console opens [[Console Transfer]] → [[Receive games]] → [[USB cable]]
 -->
 

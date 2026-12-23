@@ -80,9 +80,9 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Games list, badges, launch, random | Game Tools → Games | game_menu.cpp | games#read-the-list, #launch-a-game | doc |
 | Nextendo Online badge (player count) | Game Tools → Games | game_internal.cpp, nextendo_refresh.cpp | — | removed in v0.14.574 |
 | Game details (Content/Tickets/Saves tabs, component actions) | A on game | game_details*.cpp | games#see-a-games-details | doc |
-| Move NAND↔SD | + / Game Actions | title_move.cpp, game_details_ops.cpp | games#move-a-game-between-nand-and-microsd | doc |
+| Move NAND↔SD | + / Details + → Game actions | title_move.cpp, game_details_ops.cpp | games#move-a-game-between-nand-and-microsd | doc |
 | Dump NSP, dump locations, dump options | + → Dump | game_ops.cpp, dumper.cpp | games#export-a-game-as-nsp-dump, #dump-options | doc |
-| Create repack | Details + | game_details_ops.cpp:190 | games#create-one-merged-nsp-repack | doc |
+| Create repack | Details + → Game actions → Tools | game_details_ops.cpp:190 | games#create-one-merged-nsp-repack | doc |
 | Delete game (keeps saves) | + → Delete | game_internal.cpp:458 | games#delete-a-game | doc |
 | Mods folder | details / + | game_details_ops.cpp:167 | games#mods-folder | doc |
 | Edit name, publisher, version, icon (+ restore) | Games + / details + / tap icon | game_edit.cpp, control_patch.cpp | games#edit-a-games-name-and-icon (draft, shot games-edit-name-icon) | draft (v0.14.424); switch pending |

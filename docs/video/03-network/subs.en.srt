@@ -312,7 +312,7 @@ No saves the server without a login and connects.
 
 79
 00:04:47,200 --> 00:04:51,200
-If the server is not found, press X and choose "Add server".
+If the server is not found, press + and choose "Add server".
 
 80
 00:04:51,200 --> 00:04:56,800

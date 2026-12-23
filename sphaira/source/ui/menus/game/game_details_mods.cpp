@@ -440,15 +440,17 @@ void DbiDetailsMenu::ShowModActions() {
         const auto count = " (" + std::to_string(targets.size()) + ")";
         options->Add<SidebarEntryCallback>("Enable"_i18n + count, [this, targets](){ SwitchMods(targets, true); }, true)->SetIcon(ActionIcon::Toggle);
         options->Add<SidebarEntryCallback>("Disable"_i18n + count, [this, targets](){ SwitchMods(targets, false); }, true)->SetIcon(ActionIcon::Toggle);
-        options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets](){ ConfirmDeleteModRows(targets); }, true)->SetIcon(ActionIcon::Delete);
         options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true)->SetIcon(ActionIcon::Folder);
+        options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets](){ ConfirmDeleteModRows(targets); }, true)->SetIcon(ActionIcon::Delete);
+        AddGameActions(options.get());
         return;
     }
 
     const auto row = targets.empty() ? static_cast<size_t>(m_row_index) : targets.front();
     if (row >= m_mods.size()) {
         if (!CHEAT_ROWS) {
-            return; // an empty list
+            ShowGameActions(); // an empty list
+            return;
         }
         const auto& entry = CurrentEntry();
         hats::GameCheatInfo game{};
@@ -494,16 +496,16 @@ void DbiDetailsMenu::ShowModActions() {
     } else {
         add_switch(mod.state == mods::State::On ? "Disable"_i18n : "Enable"_i18n, mod.state == mods::State::Off);
     }
-    if (mod.loose) {
-        return; // somebody else's folder: switched, never renamed or deleted
+    if (!mod.loose) { // somebody else's folder: switched, never renamed or deleted
+        if (mod.state != mods::State::Fix) {
+            options->Add<SidebarEntryCallback>("Rename"_i18n, [this, name = mod.name](){ RenameMod(name); }, true)->SetIcon(ActionIcon::Edit);
+        }
+        options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true)->SetIcon(ActionIcon::Folder);
+        options->Add<SidebarEntryCallback>("Delete"_i18n, [this, row](){
+            ConfirmDeleteModRows({row});
+        }, true)->SetIcon(ActionIcon::Delete);
     }
-    if (mod.state != mods::State::Fix) {
-        options->Add<SidebarEntryCallback>("Rename"_i18n, [this, name = mod.name](){ RenameMod(name); }, true)->SetIcon(ActionIcon::Edit);
-    }
-    options->Add<SidebarEntryCallback>("Delete"_i18n, [this, row](){
-        ConfirmDeleteModRows({row});
-    }, true)->SetIcon(ActionIcon::Delete);
-    options->Add<SidebarEntryCallback>("Open mods folder"_i18n, [this](){ OpenModsFolder(); }, true)->SetIcon(ActionIcon::Folder);
+    AddGameActions(options.get());
 }
 
 void DbiDetailsMenu::ShowTickets() {

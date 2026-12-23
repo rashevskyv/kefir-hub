@@ -26,8 +26,6 @@ auto ClearCheatsCache() -> Result;
 // database gets the cheats of the closest version, written under its own Build ID.
 auto CheatsMatchBuildIdExactly() -> bool;
 auto CheatsMatchBuildIdOption() -> option::OptionBool&;
-// START on the cheat screens: the options sidebar with "Match Build ID exactly".
-void ShowCheatsOptions();
 auto DeleteAllCheats() -> Result;
 auto DeleteOrphanedCheats() -> Result;
 

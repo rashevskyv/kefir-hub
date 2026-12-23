@@ -78,7 +78,7 @@ Actions in [[File Options]] apply to the selected items. With nothing selected, 
 
 Moving one item inside the same storage is instant. Everything else is copied with a progress window.
 
-<!-- shot: file-browser-options | File Options panel with Paste, Cut, Copy, Delete, Rename visible -->
+<!-- shot: file-browser-options | File Options panel, titled with the file name, with Paste, Cut, Copy, Rename visible -->
 
 ## Delete files
 1. Select the items, or put the cursor on one.
@@ -102,7 +102,7 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 
 ## Create a folder or file
 1. Go to the folder where you want it.
-2. Press **+**, choose [[Advanced]], then [[Create Folder]] or [[Create File]].
+2. Press **+** and choose [[Create Folder]]. For a file, choose [[Advanced]], then [[Create File]].
 3. Type the name and confirm. You can type a path such as `games/new` to create several folders at once.
 
 [[Create File]] makes an empty file.
@@ -187,8 +187,8 @@ Typing from a phone or PC gives three choices: [[Back]], [[Manual (Keyboard)]], 
 
 [[Test Connection]] reports why it failed: [[The server refused the login. Check the username and password.]] or [[Could not reach the server. Check the address and that the server is on.]]
 
-At the list of sources, **+** also has [[Rename Source]], [[Properties]] and [[Delete Source]] for the share under
-the cursor. In [[Settings]] → [[Sources]], press **+** ([[Options]]) → [[Enter/Connect]] to open the File Browser on that source for any protocol. The same settings are in [[Settings]] → [[Sources]], see [Settings](settings.md).
+At the list of sources, **+** has [[Edit]], [[Rename]], [[Test Connection]], [[Properties]] and [[Delete]] for the share under
+the cursor. In [[Settings]] → [[Sources]], press **+** ([[Options]]) → [[Connect]] to open the File Browser on that source for any protocol. The same settings are in [[Settings]] → [[Sources]], see [Settings](settings.md).
 
 Network sources in the File Browser show their name in the title (`FTP:/`), not the internal mount name, and keep the source name when walking up out of a folder. On FTP, files show their real size, [[Delete]], [[Rename]] and [[Create Folder]] work (removing a folder removes it with everything inside; [[Create File]] makes no file as an empty file cannot be uploaded), and a date is shown only when the server gives one. Cut and paste inside a share moves items, and pasting onto an existing name asks [[Replace]]. NFS is read-only. SMB connects to port 445 only (no port field). An archive on an HTTP server opens only when the server supports byte ranges (nginx and Apache do; a quick `python -m http.server` does not). A `.zip` opens as a folder on the memory card and on network shares (not on USB drives), and [[Restore save data]] is offered for a `.zip`. [[Extract selection]] in an archive is offered only when the `.zip` lives on the memory card; an archive on a network share can be browsed and its files viewed, but not extracted onto the card (copy the `.zip` to the card first).
 
@@ -243,7 +243,7 @@ Press **A** on an image. All images in the folder open in the viewer.
 | **A** | [[Fit Image]]: reset zoom |
 | **ZR** | [[Full Screen]] |
 | **X** / **Y** | Select the image / invert the selection |
-| **+** | [[Image Options]]: [[Delete]], [[Compress to zip]], [[Create Switch Theme]] |
+| **+** | [[Create Switch Theme]] (Switch 1), [[Compress to zip]], [[Delete]] |
 | **B** | Close the viewer |
 
 [[Create Switch Theme]] turns the image into a HOME Menu theme, see [Themes](themes.md).
@@ -361,7 +361,7 @@ If no emulator is offered, Kefir Hub explains why: the folder is not named after
 supports the file type.
 
 ## Other actions
-These appear in [[File Options]] (**+**) or [[Advanced Options]] when they fit the item under the cursor.
+These appear in **+** or **+** → [[Advanced]] when they fit the item under the cursor. The title of the menu is the name of that item.
 
 | Action | What it does | See |
 |---|---|---|
@@ -406,7 +406,7 @@ archives and protected USB drives cannot be changed. For files marked read-only 
 network, then run [[Test Connection]].
 
 **[[Failed to list network storage!]]** The server answers but the folder cannot be read. Check the username, the
-password and the share name in [[Edit Source]].
+password and the share name in **+** → [[Edit]].
 
 **"No USB drive found."** Check that the drive has power and is formatted as FAT32, exFAT or NTFS. If the message
 says USB storage is turned off, turn on [[Settings]] → [[Sources]] → [[USB storage]].

@@ -186,7 +186,7 @@ Network locations and USB drives you browse and install from. Details: [File bro
 | Option | What it does | Default |
 |---|---|---|
 | [[+ Add network location]] | Adds an SMB, NFS, WebDAV, FTP or HTTP location. For FTP, the [[Server IP / Hostname]] field accepts "host:port" (for example 192.168.1.5:2121): the digits after the colon become the port and are written to the [[Port]] row, with the notice [[Port taken from the address:]]. A bare IPv6 address, a port of 0 or above 65535 stay as typed. The [[Port]] row asks with the console's number pad only (1 to 5 digits). WebDAV and HTTP keep the port inside the URL. | |
-| *each saved location* | **A** opens it in the file browser (or its edit page if it is not set up yet). **+** ([[Options]]) offers [[Enter/Connect]], [[Edit]], [[Test Connection]], [[Rename]], [[Properties]], [[Delete]]. | |
+| *each saved location* | **A** opens it in the file browser (or its edit page if it is not set up yet). **+** ([[Options]]) offers [[Connect]], [[Edit]], [[Rename]], [[Test Connection]], [[Properties]], [[Delete]]. | |
 | [[USB storage]] | Mounts USB drives connected to the console next to the microSD card. Turning it on turns [[MTP]] off. | On |
 
 By default both [[MTP]] and [[USB storage]] are on: a computer on the cable gets MTP, a USB drive gets mounted.

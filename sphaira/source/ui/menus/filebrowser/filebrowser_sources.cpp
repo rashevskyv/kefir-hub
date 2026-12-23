@@ -334,6 +334,112 @@ void FsView::ShowSourcePicker() {
     }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n)->SetIcon(ActionIcon::Insert);
 }
 
+// The + menu at the root: sources can be managed in place, with the same options
+// as Settings -> Sources.
+void FsView::AddNetworkLocationOptions(Sidebar* options) {
+    if (m_entries_current.size() && GetEntry().virtual_target_entry.type == FsType::Network) {
+        const auto loc_name = GetEntry().GetName();
+        const auto find_location = [loc_name]() -> std::optional<location::Entry> {
+            const auto locations = location::Load();
+            const auto it = std::ranges::find_if(locations, [&](const auto& e){ return e.name == loc_name; });
+            if (it == locations.end()) {
+                return std::nullopt;
+            }
+            return *it;
+        };
+
+        options->Add<SidebarEntryCallback>("Edit"_i18n, [loc_name](){
+            App::Push<settings::SourceEditMenu>(loc_name);
+        }, true, "Configure connection settings."_i18n)->SetIcon(ActionIcon::Edit);
+
+        options->Add<SidebarEntryCallback>("Rename"_i18n, [this, find_location](){
+            const auto loc = find_location();
+            if (!loc) {
+                return;
+            }
+            std::string out;
+            if (R_SUCCEEDED(swkbd::ShowText(out, "Rename Network Location"_i18n.c_str(), loc->name.c_str())) && !out.empty() && out != loc->name) {
+                location::Remove(loc->name);
+                location::Entry new_loc = *loc;
+                new_loc.name = out;
+                location::Add(new_loc);
+                App::Notify("Location renamed successfully!"_i18n);
+                App::PopToMenu();
+                SortAndFindLastFile(true);
+            }
+        }, true, "Rename this network location."_i18n)->SetIcon(ActionIcon::Edit);
+
+        options->Add<SidebarEntryCallback>("Test Connection"_i18n, [find_location](){
+            const auto loc = find_location();
+            if (!loc) {
+                return;
+            }
+            App::Push<ProgressBox>(0, "Testing Connection..."_i18n, loc->name, [loc](auto pbox) -> Result {
+                return settings::TestLocationConnection(*loc);
+            }, [loc](Result rc) {
+                SetSourceConnectionStatus(loc->url, R_SUCCEEDED(rc));
+                if (R_SUCCEEDED(rc)) {
+                    App::Notify("Connection test successful!"_i18n);
+                } else {
+                    App::Push<OptionBox>("Connection test failed!"_i18n + "\n" + settings::ConnectionFailureText(rc), "OK"_i18n);
+                }
+            });
+        }, true, "Test connection with current settings."_i18n)->SetIcon(ActionIcon::Refresh);
+
+        options->Add<SidebarEntryCallback>("Properties"_i18n, [find_location](){
+            const auto loc = find_location();
+            if (!loc) {
+                return;
+            }
+            std::string props = "Name: "_i18n + loc->name + "\n";
+            std::string proto = loc->protocol;
+            if (proto.empty()) {
+                if (loc->IsSmb()) proto = "smb";
+                else if (loc->IsNfs()) proto = "nfs";
+                else if (loc->url.starts_with("ftp://")) proto = "ftp";
+                else if (loc->url.starts_with("http://") || loc->url.starts_with("https://")) proto = "webdav"; // fallback
+                else if (loc->url.starts_with("webdav://") || loc->url.starts_with("webdavs://")) proto = "webdav";
+            }
+            props += "Protocol: "_i18n + proto + "\n";
+            props += "URL: "_i18n + loc->url + "\n";
+            if (!loc->user.empty()) {
+                props += "Username: "_i18n + loc->user + "\n";
+            }
+            if (loc->port) {
+                props += "Port: "_i18n + std::to_string(loc->port) + "\n";
+            }
+            App::Push<OptionBox>(props, "OK"_i18n);
+        }, true, "View network location properties."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
+
+        options->Add<SidebarEntryCallback>("Delete"_i18n, [this, find_location, loc_name](){
+            App::Push<OptionBox>(
+                "Delete this network location?"_i18n + "\n" + loc_name,
+                "No"_i18n, "Yes"_i18n, 0, [this, find_location](auto op_delete_idx) {
+                    if (op_delete_idx && *op_delete_idx) {
+                        const auto loc = find_location();
+                        if (!loc) {
+                            return;
+                        }
+                        if (loc->name == App::GetWebdavUrlName()) {
+                            App::SetWebdavUrl("");
+                        }
+                        location::Remove(loc->name);
+                        App::Notify("Location deleted successfully!"_i18n);
+                        App::PopToMenu();
+                        SortAndFindLastFile(true);
+                    }
+                }
+            );
+        }, true, "Delete this network location."_i18n)->SetIcon(ActionIcon::Delete);
+    }
+
+    options->Add<SidebarEntryCallback>("Add network location"_i18n, [this](){
+        AddNetworkLocationInteractive([this](){
+            SortAndFindLastFile(true);
+        });
+    }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n)->SetIcon(ActionIcon::Insert);
+}
+
 void Menu::ConnectToLocation(const ::sphaira::location::Entry& e) {
     if (e.IsNfs() && !sphaira::nfs::ValidateUrl(e.url)) {
         log_write("[FILEBROWSER] ConnectToLocation rejected invalid NFS URL\n");

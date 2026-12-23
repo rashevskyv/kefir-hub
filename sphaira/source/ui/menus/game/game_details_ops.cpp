@@ -60,10 +60,6 @@ void DbiDetailsMenu::ActivateHeaderItem() {
     }
 
 
-void DbiDetailsMenu::ShowRestrictions() {
-    ShowGameRestrictions(CurrentEntry().app_id);
-}
-
 auto DbiDetailsMenu::ForcedLanguageText() const -> std::string {
     const auto idx = forced_language::IndexOf(m_forced_language);
     if (idx < 0) {
@@ -213,10 +209,6 @@ void DbiDetailsMenu::OpenModsFolder() {
     OpenGameModsFolder(CurrentEntry());
 }
 
-void DbiDetailsMenu::ShowCreateRepackSidebar() {
-    ShowRepackOptions(CurrentEntry(), m_repack_callback);
-}
-
 // moves only these components; each one is copied and registered on the target before its source is removed.
 void DbiDetailsMenu::MoveComponentRows(std::vector<GameComponentRow> rows, NcmStorageId target) {
     std::vector<NsApplicationContentMetaStatus> statuses;
@@ -237,31 +229,34 @@ void DbiDetailsMenu::MoveComponentRows(std::vector<GameComponentRow> rows, NcmSt
     }, 1, PRIO_PREEMPTIVE, 1024*128, false);
 }
 
-// Content tab: the ticked rows, or the row under the cursor. Other tabs: the whole game.
-void DbiDetailsMenu::AddDumpSelected(Sidebar* options) {
-    std::vector<u64> ids;
-    if (m_tab == Tab::Content && CurrentCount()) {
-        for (const auto& row : DeleteTargets()) {
-            ids.push_back(row.status.application_id);
-        }
-    }
-    const auto label = ids.empty() ? "Dump"_i18n : "Dump"_i18n + " (" + std::to_string(ids.size()) + ")";
-    options->Add<SidebarEntryCallback>(label, [this, ids](){
-        m_dump_callback(CurrentEntry(), ids);
-    }, true, "Dump the selected content: the ticked rows, or the whole game."_i18n)->SetIcon(ActionIcon::Dump);
-}
-
+// the whole game, in the order of the Games list menu (Menu::DisplayOptions).
+// Switch 2: no keys, ES or sigpatches, so sending and editing stay hidden there.
 void DbiDetailsMenu::ShowGameActions() {
-        auto options = std::make_unique<Sidebar>(CurrentEntry().GetName(), Sidebar::Side::RIGHT);
+        const auto& entry = CurrentEntry();
+        auto options = std::make_unique<Sidebar>(entry.GetName(), Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         options->Add<SidebarEntryCallback>("Launch"_i18n, [this](){ LaunchEntry(CurrentEntry()); }, "Launch this game."_i18n)->SetIcon(ActionIcon::Launch);
-        // Switch 2: no keys, ES, sigpatches or Atmosphere, so edit, send, repack, compress,
-        // language, restrictions and romfs.bin packing stay hidden there.
-#ifndef __SWITCH2__
-        AddEditGameEntries(options.get(), m_entries, CurrentEntry().app_id);
-#endif
 
-        const auto& entry = CurrentEntry();
+        u32 flags{};
+        for (const auto& row : m_components) {
+            flags |= ContentFlagFromMetaType(row.status.meta_type);
+        }
+        if (flags) {
+#ifdef __SWITCH2__
+            options->Add<SidebarEntryCallback>("Dump"_i18n, [this](){ m_dump_callback(CurrentEntry(), {}); },
+                true, "Dump the selected games: base, update and DLC."_i18n)->SetIcon(ActionIcon::Dump);
+#else
+            AddDumpEntries(options.get(), flags, [this](u32 wanted){
+                std::vector<u64> ids; // empty: everything
+                for (const auto& row : m_components) {
+                    if (wanted != title::ContentFlag_All && (ContentFlagFromMetaType(row.status.meta_type) & wanted)) {
+                        ids.push_back(row.status.application_id);
+                    }
+                }
+                m_dump_callback(CurrentEntry(), std::move(ids));
+            });
+#endif
+        }
 
         // only offer the direction that has something to move: a title entirely
         // on one storage has no "move here" to speak of, and one that is split
@@ -292,30 +287,6 @@ void DbiDetailsMenu::ShowGameActions() {
             }, true, hint)->SetIcon(ActionIcon::Move);
         };
 
-        AddDeleteSelected(options.get());
-
-        // Content tab: move only the ticked rows (or the row under the cursor), not the whole game.
-        if (m_tab == Tab::Content && CurrentCount()) {
-            const auto rows = DeleteTargets();
-            const auto add_move_rows = [this, &rows, &options](NcmStorageId target, const std::string& label){
-                std::vector<GameComponentRow> movable;
-                for (const auto& r : rows) {
-                    const auto src = r.status.storageID;
-                    if (src != target && (src == NcmStorageId_SdCard || src == NcmStorageId_BuiltInUser)) {
-                        movable.push_back(r);
-                    }
-                }
-                if (movable.empty()) {
-                    return;
-                }
-                options->Add<SidebarEntryCallback>(label + " (" + std::to_string(movable.size()) + ")", [this, movable, target](){
-                    MoveComponentRows(movable, target);
-                }, true, label + ".")->SetIcon(ActionIcon::Move);
-            };
-            add_move_rows(NcmStorageId_SdCard, "Move selected components to SD"_i18n);
-            add_move_rows(NcmStorageId_BuiltInUser, "Move selected components to NAND"_i18n);
-        }
-
         add_move(NcmStorageId_SdCard, "Move to SD"_i18n, "Move game components from NAND to SD card."_i18n);
         add_move(NcmStorageId_BuiltInUser, "Move to NAND"_i18n, "Move game components from SD card to NAND system memory."_i18n);
 
@@ -323,52 +294,16 @@ void DbiDetailsMenu::ShowGameActions() {
         options->Add<SidebarEntryCallback>("Send to another console"_i18n, [app_id = entry.app_id](){
             games_transfer::Send({app_id});
         }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
+        AddEditGameEntries(options.get(), m_entries, entry.app_id);
 #endif
 
-        AddDumpSelected(options.get());
-#ifndef __SWITCH2__
-        options->Add<SidebarEntryCallback>("Create repack"_i18n, [this](){
-            ShowCreateRepackSidebar();
-        }, true, "Export selected installed components as one merged NSP."_i18n)->SetIcon(ActionIcon::Compress);
-        options->Add<SidebarEntryCallback>("Compress game"_i18n, [this](){
-            ShowCompressGame(CurrentEntry().app_id, CurrentEntry().GetName(), [this](){ LoadGame(); });
-        }, true, "Estimate the saving, then store the game data LZ4-compressed. The game plays the same and takes less space."_i18n)->SetIcon(ActionIcon::Compress);
-#endif
-        options->Add<SidebarEntryCallback>(CurrentEntry().mods_folder ? "Open mods folder"_i18n : "Create mods folder"_i18n, [this](){
-            OpenModsFolder();
-        }, "LayeredFS uses this Atmosphere folder to replace game files with mods. Creating an empty folder does not install a mod."_i18n)->SetIcon(ActionIcon::Folder);
-#ifndef __SWITCH2__
-        if (!m_language_idx.empty()) {
-            options->Add<SidebarEntryCallback>("Force language"_i18n, [this](){
-                ShowForceLanguage();
-            }, "Start this game in the chosen language instead of the console language. Applies on the next launch."_i18n)->SetIcon(ActionIcon::Edit);
-        }
-        options->Add<SidebarEntryCallback>("Restrictions"_i18n, [this](){
-            ShowRestrictions();
-        }, "Linked Nintendo Account, screenshots and video capture. Changing them needs sigpatches."_i18n)->SetIcon(ActionIcon::Edit);
-        if (CurrentEntry().layeredfs && romfs_pack::CanPack(title::GetContentsPath(CurrentEntry().app_id))) {
-            options->Add<SidebarEntryCallback>("Pack into romfs.bin"_i18n, [this](){
-                romfs_pack::PackTitles({title::GetContentsPath(CurrentEntry().app_id)}, [this](){
-                    ProbeModsFolder(CurrentEntry());
-                    LoadGame();
-                });
-            }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n)->SetIcon(ActionIcon::Compress);
-        }
-#endif
-        if (CurrentEntry().layeredfs && !m_mods_locked) {
-            options->Add<SidebarEntryCallback>("Delete mods"_i18n, [this](){
-                ConfirmDeleteMods(CurrentEntry().app_id, CurrentEntry().GetName(), [this](){
-                    ProbeModsFolder(CurrentEntry());
-                    LoadGame();
-                });
-            }, true, "Remove this game's mods from the memory card. Cheats are kept."_i18n)->SetIcon(ActionIcon::Delete);
-        }
         options->Add<SidebarEntryCallback>("Create save"_i18n, [this](){
             ShowCreateSave(CurrentEntry().app_id, [this](){ LoadGame(); });
         }, "Create the save data of this game for a user."_i18n)->SetIcon(ActionIcon::Save);
-        options->Add<SidebarEntryCallback>("List meta records"_i18n, [this](){
-            ShowMetaRecords(CurrentEntry());
-        }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
+        AddGameToolEntries(options.get(), m_entries, entry.app_id, m_repack_callback, [this](){
+            ProbeModsFolder(CurrentEntry());
+            LoadGame();
+        });
         // after Archive or Delete the Games list rescans (its records changed), so this screen,
         // which points into the list, closes first.
         if (!CurrentEntry().IsArchived()) {
@@ -376,7 +311,7 @@ void DbiDetailsMenu::ShowGameActions() {
                 ConfirmArchiveGame(CurrentEntry(), [this](){ SetPop(); });
             }, true, "Frees up the space used by the game, its updates and DLC. The game stays in the list with its save data, reinstall it to play again."_i18n)->SetIcon(ActionIcon::Delete);
         }
-        // the rows are deleted by AddDeleteSelected above; a plain "Delete" here once took the whole game instead of a row.
+        // the rows are deleted in ShowComponentActions; a plain "Delete" here once took the whole game instead of a row.
         options->Add<SidebarEntryCallback>("Delete the whole game"_i18n, [this](){
             ConfirmDeleteGame(CurrentEntry(), [this](){ SetPop(); });
         }, true, "Delete the game, its updates and DLC. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);

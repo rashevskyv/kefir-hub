@@ -34,7 +34,7 @@ When you exit the app, the Homebrew Menu (`/hbmenu.nro`) opens again.
 1. Press **+** ([[Options]]).
 2. Change [[Sort]], [[Order]], [[Layout]] or [[Show Hidden]]. The list updates at once.
 
-<!-- shot: homebrew-options | Homebrew options panel: Sort, Order, Layout, Show Hidden, then THIS HOMEBREW section -->
+<!-- shot: homebrew-options | Homebrew options panel: THIS HOMEBREW section first, then FOLDERS, FORWARDER and VIEW -->
 
 | Option | What it does | Default |
 |---|---|---|
@@ -59,7 +59,7 @@ Press **X** again on an app to unselect it.
 
 Pressing **B** with apps selected clears the selection; the marks go and Kefir Hub stays open. Pressing **B** with nothing selected exits as before.
 
-- When some apps are selected, **+** opens the options with [[SELECTED HOMEBREW]] at the top, above the sort and view options; with nothing selected the view options stay first and [[THIS HOMEBREW]] comes after them.
+- **+** opens the options with the actions for the app first: [[THIS HOMEBREW]], or [[SELECTED HOMEBREW]] when some apps are selected. The sort and view options come after them.
 
 ## Delete an app
 
@@ -104,13 +104,13 @@ This rewrites the name and icon stored inside the `.nro` file, so every launcher
 - the folder actions sit in their own [[FOLDERS]] section of the options, after the app actions and before FORWARDER; each has its own icon: a folder with two sheets for [[Copy to folder]], with an arrow for [[Move to folder]], with a minus for [[Remove from this folder]], with a plus for [[New folder]]
 - on an app (or the apps selected with **X**/**Y**), **+** gives [[Copy to folder]] (the app stays where it is and shows in the chosen folder too) and [[Move to folder]] (the app leaves the folder on screen); the list of folders also has [[Homebrew]] (the top level) and [[New folder]]
 - inside a folder, **+** on an app also gives [[Remove from this folder]]; an app that is left in no folder goes back to the top level
-- **+** on a folder row gives the THIS FOLDER section: [[Open]], [[Rename]], [[Edit name and icon]], [[Remove icon]] (only when the folder has an icon), [[Delete]]
+- **+** on a folder row gives the THIS FOLDER section: [[Open]], [[Edit name and icon]], [[Remove icon]] (only when the folder has an icon), [[New folder]], [[Delete]]
 - [[Edit name and icon]] opens the same editor as for an app, without the forwarder options; without a picture the row shows small icons of the apps in the folder: one app nearly fills the picture, 2 to 4 apps in 2x2, 5 or more in 3x3 (the first 9); an empty folder shows a folder shape
 - [[Delete]] on a folder asks first and removes only the folder: its apps stay in Homebrew
 - the folders are kept in /config/kefir/homebrew_folders.txt, folder pictures in /config/kefir/homebrew_folders/
 -->
 <!-- shot: homebrew-folders | Homebrew tab, top level: folder rows "Demo Tools" (icons of its two apps) and "Emulators" (its own icon) before the apps -->
-<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Rename, Edit name and icon, Remove icon, Delete -->
+<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Edit name and icon, Remove icon, New folder, Delete -->
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 ## Send an app to another console

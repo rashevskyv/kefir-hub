@@ -49,7 +49,7 @@ Opened from a game's details ([[Backup and restore]], see [Games](games.md#manag
 
 ## Back up a save
 1. On [[Installed Games]] or [[Deleted Games]], focus the game (or select several with **X**).
-2. Press **A** and choose [[Create backup]]. (Or press **+** → [[Backup]].)
+2. Press **A** and choose [[Create backup]]. (Or press **+** → [[Create backup]].)
 3. [[Backup Options]] opens:
     - [[Location]] — where to write. `sd://dumps` is the default. [[Choose Folder...]] lets you pick another folder on the microSD card or on a USB drive; the last 5 picked folders are remembered.
     - [[Auto-sync after backup]] — also upload the new backup to WebDAV (see [Sync with WebDAV](#sync-backups-with-webdav)).
@@ -272,17 +272,17 @@ Only the backup library on the microSD card is synced: `/dumps` and `/switch/DBI
 **Use server backups when restoring:** turn on [[Include remote backups]] (in [[Restore Options]] or in settings). Before the backup list is shown, backups that exist only on the server are downloaded. This works when one save is selected on [[Installed Games]] or [[Deleted Games]].
 
 ## Options
-**+** → [[Save Options]]:
+Press **+**. The title of the menu is the name of the chosen game, or the number of chosen games:
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Backup]] / [[Restore]] / [[Delete]] | Same as **A** → [[Create backup]] / [[Restore]] / [[Delete]]. On [[Backups]] only [[Restore]] is shown. | — |
+| [[Create backup]] / [[Restore]] / [[Delete]] | Same as the entries of **A**. On [[Backups]], [[Backup actions]] opens the menu of **A** and [[Delete]] moves the chosen backups to the Trash. | — |
+| [[Sync with remote]] | Two-way WebDAV sync, see above. | — |
 | [[Layout]] | [[Grid]], [[HB Menu]] or [[List]]. | [[Grid]] |
 | [[Sort]] / [[Order]] | Sort by [[Updated]], [[Alphabetical]] or [[Size]] (all saves of the game together); [[Descending]] or [[Ascending]]. [[Descending]] means A to Z and biggest first. | [[Updated]], [[Descending]] |
 | [[Accounts]] | Users whose saves are listed. | Current user |
 | [[Data Types]] | Save types that are listed. | `Account` |
 | [[Show saves]] | Which groups are listed when the screen is opened from a game's details. | — |
-| [[Sync with remote]] | Two-way WebDAV sync, see above. | — |
 | [[Advanced]] → [[Compress backup]] | Compresses the files inside the backup ZIP. Off makes larger, faster backups. | On |
 | [[Advanced]] → [[Auto backup on restore]] | Has no effect: a safety copy is always made before a ZIP restore. | On |
 

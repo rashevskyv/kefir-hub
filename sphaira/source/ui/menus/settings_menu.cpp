@@ -227,7 +227,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                 location::Entry loc = *it;
                 auto options = std::make_unique<Sidebar>(loc.name, Sidebar::Side::RIGHT);
 
-                options->Add<SidebarEntryCallback>("Enter/Connect"_i18n, [this, loc](){
+                options->Add<SidebarEntryCallback>("Connect"_i18n, [this, loc](){
                     if (loc.IsConfigured()) {
                         App::Push<ui::menu::filebrowser::Menu>(MenuFlag_None, &loc);
                     } else {
@@ -238,19 +238,6 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                 options->Add<SidebarEntryCallback>("Edit"_i18n, [loc](){
                     App::Push<SourceEditMenu>(loc.name);
                 }, true, "Configure connection settings."_i18n)->SetIcon(ActionIcon::Edit);
-
-                options->Add<SidebarEntryCallback>("Test Connection"_i18n, [loc](){
-                    App::Push<ProgressBox>(0, "Testing Connection..."_i18n, loc.name, [loc](auto pbox) -> Result {
-                        return TestLocationConnection(loc);
-                    }, [loc](Result rc) {
-                        filebrowser::SetSourceConnectionStatus(loc.url, R_SUCCEEDED(rc));
-                        if (R_SUCCEEDED(rc)) {
-                            App::Notify("Connection test successful!"_i18n);
-                        } else {
-                            App::Push<OptionBox>("Connection test failed!"_i18n + "\n" + ConnectionFailureText(rc), "OK"_i18n);
-                        }
-                    });
-                }, true, "Test connection with current settings."_i18n)->SetIcon(ActionIcon::Refresh);
 
                 options->Add<SidebarEntryCallback>("Rename"_i18n, [this, loc](){
                     std::string out;
@@ -265,6 +252,19 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                         }
                     }
                 }, true, "Rename this network location."_i18n)->SetIcon(ActionIcon::Edit);
+
+                options->Add<SidebarEntryCallback>("Test Connection"_i18n, [loc](){
+                    App::Push<ProgressBox>(0, "Testing Connection..."_i18n, loc.name, [loc](auto pbox) -> Result {
+                        return TestLocationConnection(loc);
+                    }, [loc](Result rc) {
+                        filebrowser::SetSourceConnectionStatus(loc.url, R_SUCCEEDED(rc));
+                        if (R_SUCCEEDED(rc)) {
+                            App::Notify("Connection test successful!"_i18n);
+                        } else {
+                            App::Push<OptionBox>("Connection test failed!"_i18n + "\n" + ConnectionFailureText(rc), "OK"_i18n);
+                        }
+                    });
+                }, true, "Test connection with current settings."_i18n)->SetIcon(ActionIcon::Refresh);
 
                 options->Add<SidebarEntryCallback>("Properties"_i18n, [loc](){
                     std::string props = "Name: "_i18n + loc.name + "\n";

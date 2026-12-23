@@ -58,9 +58,6 @@ CheatsMenu::CheatsMenu() : MenuBase{"Cheats"_i18n, MenuFlag_None} {
         }}),
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){
             SetPop();
-        }}),
-        std::make_pair(Button::START, Action{"Options"_i18n, [](){
-            ShowCheatsOptions();
         }})
     );
 
@@ -231,7 +228,7 @@ CheatViewMenu::CheatViewMenu() : MenuBase{"Installed Cheats", MenuFlag_None} {
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){
             SetPop();
         }}),
-        std::make_pair(Button::Y, Action{"Delete"_i18n, [this](){
+        std::make_pair(Button::SELECT, Action{"Delete"_i18n, [this](){
             if (!m_games.empty()) {
                 OnDelete();
             }

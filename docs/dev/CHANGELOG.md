@@ -2,9 +2,14 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.756 — context menus: one order everywhere, no repeats
+26 menus: first what is done with the item or the selection (main action, change, send), Delete last among them, then the actions on the whole screen, then the view, then Advanced. Games: + in the list and "Game actions" in game details have the same order; rare tools are in Game actions → Tools (required version, repack, compress, language, restrictions, romfs.bin, meta records, restore update); + on a Content row opens the menu of that row, and Game actions is its last entry. Files: Create Folder, View Image and Upload are in the main menu, no second copy in Advanced. Homebrew: THIS HOMEBREW comes before the view options. Cheats: Delete is on − in both lists.
+Names: Backup → Create backup, Rename/Delete Source → Rename/Delete, Enter/Connect → Connect, Move component(s) to… → Move to…, View (Ownfoil) → Layout; Ukrainian "тека" → "папка". 23 unused texts removed. No function removed: only repeats of X, Y and of other entries.
+host tests: pass except the http fixture archive.org/…Best NES Games.zip and the 10 doc labels unknown since before v0.14.753 | nro: built (Switch 1 and Switch 2) | switch: pending (+ and A in Games, game details, Files, Saves, Homebrew, network sources, NAND backups) | docs: retake file-browser-options, homebrew-options, homebrew-folder-options, getting-started-sidebar, install-sd-card-browser-options, users-options; 13 recipes in shots.json follow the new order, read from the code and not run yet
+
 ## v0.14.755 — context menus: the title names the target, every row has an icon
 All + and A menus: the title is the item the actions work on ("Zelda", "photo.png", "3 selected") instead of "Options" / "File Options". Every action has an icon, and one action has the same icon everywhere (Restore = undo arrow, Clear search is no longer a trash can). Delete questions name the item or the number, and the cursor starts on Cancel in the cheat, profile backup and network location ones too. Files: with the cursor on ".." and nothing ticked there is no Cut, Copy, Compress or Send. Saves → A on a live save: "Open in file browser" is gone, it only ever showed "not supported".
-host tests: not run | nro: not built | switch: pending (+ in Files, Games, Homebrew, Saves, game details: the title and the icons)
+host tests: pass with the same two exceptions (run with v0.14.756) | nro: built with v0.14.756 | switch: pending (+ in Files, Games, Homebrew, Saves, game details: the title and the icons)
 
 ## v0.14.754 — Delete in the file browser and in Saves takes only the selection
 Files: with the cursor on ".." and nothing ticked, + → Delete deleted the files of an earlier Copy or Cut; the entry is not there now. Saves → All: with live saves and backups ticked together, + → Delete also took the live save of a game whose backup was ticked; it now asks for one kind, as A does. Delete Options starts with the users the list is set to, not with every user.

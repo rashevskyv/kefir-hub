@@ -32,7 +32,7 @@ Games with no installed content or unreadable data also appear, unless you turn 
 1. Focus the game.
 2. Press **L3** (press the left stick in).
 
-You can also launch from the details screen: press **L3**, or press **+** and choose [[Launch]].
+You can also launch from the details screen: press **L3**, or press **+** → [[Game actions]] → [[Launch]].
 
 To let the console pick for you, press **+** and choose [[Launch random game]], then [[Launch]] in the dialog.
 
@@ -49,17 +49,18 @@ To let the console pick for you, press **+** and choose [[Launch random game]], 
 
 What **A** does on a tab row:
 
-- [[Content]] row: opens [[Component Actions]] — [[Open in file browser]] (browse the component's files, read-only), [[Dump NSP]] (export only this component), [[Move component to SD]] or [[Move component to NAND]], [[Delete selected components]], [[Content information]].
-- [[Content]] tab, to delete one component: put the cursor on it and press **START** → [[Game actions]] → [[Delete selected components]]. To delete several at once: press **X** to tick the row, or **Y** to tick all rows (**Y** again clears them). Then choose the same entry. A question lists what will go. The save data stays.
+- [[Content]] row: opens [[Component Actions]] — [[Dump]] (export only this component), [[Move to SD]] or [[Move to NAND]], [[Open in file browser]] (browse the component's files, read-only), [[Content information]], [[Delete selected components]]. The last entry, [[Game actions]], has the actions for the whole game.
+- [[Content]] tab, to delete one component: put the cursor on it and press **+** → [[Delete selected components]]. To delete several at once: press **X** to tick the row, or **Y** to tick all rows (**Y** again clears them). Then press **+** and choose the same entry. A question lists what will go. The save data stays.
 - [[Mods]] row: opens [[Mod Actions]] — see [Mods](#mods).
 - [[Saves]] row: opens [[Save Actions]] — see [Manage save slots](#manage-save-slots).
 
 <!-- draft
-- on the details screen **+** (Game Actions) now also has [[Create save]], [[List meta records]], [[Archive]] and [[Delete the whole game]], the same as **+** on the Games list
+- since 0.14.756 **+** on every tab opens the menu of the row under the cursor (or of the ticked rows), the same menu as **A**; its last entry [[Game actions]] opens the menu of the whole game; with the cursor in the header (name, version, mods folder) **+** opens [[Game actions]] at once
+- order of [[Game actions]], the same as **+** on the Games list: [[Launch]], [[Dump]], [[Move to SD]] / [[Move to NAND]], [[Send to another console]] (Switch 1), edit name and icon, [[Create save]], [[Open mods folder]] or [[Create mods folder]], [[Tools]], [[Delete mods]] (only with mods), [[Archive]], [[Delete the whole game]] (on the list: [[Delete]])
+- [[Tools]] in it holds what is done once: [[Reset required version]], [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]], [[List meta records]]; on Switch 2 only [[Reset required version]], [[List meta records]] and [[Restore update]] (one entry for each saved update)
 - [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
 - [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
-- since 0.14.753 two separate entries of **+** ([[Game actions]]): [[Delete selected components]] (N) deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry, before it a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
-- **A** on a [[Content]] row has the same [[Delete selected components]] (N) with the same rule
+- two separate entries: [[Delete selected components]] (N) in the menu of a [[Content]] row deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry of [[Game actions]], before 0.14.753 a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
 -->
 
 ## Select several games
@@ -67,14 +68,14 @@ What **A** does on a tab row:
 - Press **Y** to invert the selection.
 - Press **B** to clear the selection (press **B** again to leave).
 
-The actions under [[SELECTED GAMES]] in the **+** menu apply to every selected game. With nothing selected they apply to the focused game.
+The actions at the top of the **+** menu apply to every selected game. With nothing selected they apply to the focused game. The title of the menu shows the name of the game or the number of selected games.
 
 ## Move a game between NAND and microSD
 Moving copies the content to the other storage, switches the game over to the new copy, and only then deletes the old copy.
 
 **One game, from the details screen:**
-1. Open the game with **A**, press **+**.
-2. In [[Game Actions]] choose [[Move to SD]] or [[Move to NAND]]. Only the direction that has something to move is shown.
+1. Open the game with **A**, press **+** and choose [[Game actions]].
+2. Choose [[Move to SD]] or [[Move to NAND]]. Only the direction that has something to move is shown.
 3. A summary lists each part that moves, each part that stays, the total size, and the free space on both storages before and after. Choose [[Move]].
 
 <!-- shot: games-move-summary | Move summary dialog: base game NAND > SD with size, free space before and after, Back / Move buttons -->
@@ -83,7 +84,7 @@ Moving copies the content to the other storage, switches the game over to the ne
 1. Select the games, press **+**.
 2. Choose [[Move to SD]] or [[Move to NAND]]. This starts at once, without a summary.
 
-**One part only (for example only the DLC):** on the [[Content]] tab press **A** on the part and choose [[Move component to SD]] or [[Move component to NAND]].
+**One part only (for example only the DLC):** on the [[Content]] tab press **A** on the part and choose [[Move to SD]] or [[Move to NAND]].
 <!-- draft
 - Several games, mixed storage: [[Move to NAND]] is shown when at least one selected game has a part on microSD; [[Move to SD]] when at least one has a part on NAND; both are shown for a mixed selection
 - each game moves only its parts that are on the other storage; parts already on the target stay where they are
@@ -92,7 +93,7 @@ Moving copies the content to the other storage, switches the game over to the ne
 
 ## Send a game to another console
 <!-- draft
-- new in v0.14.299: [[Send to another console]] in the list menu (select games, press **+**) and in [[Game Actions]] of one game (open with **A**, press **+**)
+- new in v0.14.299: [[Send to another console]] in the list menu (select games, press **+**) and in [[Game actions]] of one game (open with **A**, press **+** → [[Game actions]])
 - it asks [[How is the other console connected?]]: [[USB cable]] or [[Wi-Fi (same network)]]; the games skip the [[Choose games]] step
 - then the same flow as [[Console Transfer]] → [[Send installed games]]: see the console-transfer page, section Move installed games
 - base game, updates and DLC of each selected game are sent
@@ -123,7 +124,7 @@ Moving copies the content to the other storage, switches the game over to the ne
 - still hidden on Switch 2 (they need keys or sigpatches): edit game data, send to another console, create repack, compress, force language, restrictions, pack into romfs.bin, open the content in the file browser
 -->
 <!-- draft (v0.14.613): Switch 2 reset required version
-- Switch 2 now also has [[Reset required version]] in the game options (one, several or all selected games)
+- Switch 2 now also has [[Reset required version]] in the game options (one game: in [[Tools]]; several games: in the **+** menu itself)
 - it sets the version the console asks for at game start to zero, and lowers the game's newest-version entry to the installed update; use it after deleting an update to start the older version; an online check can bring the question back
 - it does not remove the update, does not back anything up, and does not change DLC (on Switch 2); a save made by a newer version may not load in an older one
 -->
@@ -158,19 +159,19 @@ Moving copies the content to the other storage, switches the game over to the ne
 - (v0.14.518) Switch 1 dumps are listed too: `.nsp`, `.nsz`, `.xci` and 7-Zip split `.001` (later parts and `*.update.nsp` are not separate rows; the size counts all parts) from the same folders as the NUPs; pill "Switch 1"; no RM/SR, fit, mods or [[Details]]
 - A on a Switch 1 dump offers only [[NX2 BreRun: Switch 1 games menu]]: BreRun starts with `--switch1-menu`, the game is picked in BreRun's own menu (BreRun takes no path of a Switch 1 game)
 - (v0.14.529) A on a Switch 1 dump offers [[NX2 BreRun: game library]]: BreRun opens its library, and A on the game's card there starts it through LayeredFS (with a donor; RomFS mod sets apply). The earlier `--switch1-menu` opened Compatibility mode, which does not start games
-- (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: view options, then [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor)
+- (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor), then the view options
 - (v0.14.583) [[Sort]]: [[Alphabetical]], [[Size]], [[Enough memory]] (games that fit the donor's memory first), [[Switch 2 / Switch 1]] (NUP games first, then Switch 1 dumps)
 - (v0.14.584) every icon has a number in its corner: **2** = a Switch 2 game, **1** = a Switch 1 dump. A Switch 1 `.nsp` / `.nsz` / `.xci` shows its own icon; this needs `/switch/prod.keys` on the card. A split `.001` dump has no icon
 -->
 
-From the details screen: press **+** → [[Dump all components]], or on the [[Content]] tab **A** → [[Dump NSP]] for a single part.
+From the details screen: press **+** → [[Game actions]] → [[Dump]], or on the [[Content]] tab **A** → [[Dump]] for a single part.
 
-Settings for dumps are in **+** → [[Advanced options]] → [[Dump options]] (see [Dump options](#dump-options)).
+Settings for dumps are in **+** → [[Advanced]] → [[Dump options]] (see [Dump options](#dump-options)).
 
 ## Create one merged NSP (repack)
 A repack puts the base game, its newest update and all DLC into one NSP file.
 
-1. Open the game with **A**, press **+**, choose [[Create repack]].
+1. Open the game with **A**, press **+** → [[Game actions]] → [[Tools]] → [[Create repack]].
 2. Tick what to include: [[Application/BASE]], [[Patch/Update]], [[AddOnContent/DLC]].
 3. Choose [[Create repack]] at the bottom.
 
@@ -185,7 +186,7 @@ This removes the installed base game, updates and DLC and drops the game from th
 ## Game restrictions
 Let a game start without a linked Nintendo Account, or allow screenshots and video capture where the game forbids them.
 
-1. Open the game's details screen, press **+** → [[Restrictions]].
+1. Open the game's details screen, press **+** → [[Game actions]] → [[Tools]] → [[Restrictions]].
 2. Switch [[Linked Nintendo Account required]], [[Screenshots allowed]] or [[Video capture allowed]]. Turning video on also allows screenshots.
 3. The change applies on the next launch.
 
@@ -196,7 +197,7 @@ Let a game start without a linked Nintendo Account, or allow screenshots and vid
 ## Force a game's language
 Start a game in another language than the console's, for example English for a translation that replaces the English text.
 
-1. Open the game's details screen, press **+** → [[Force language]].
+1. Open the game's details screen, press **+** → [[Game actions]] → [[Tools]] → [[Force language]].
 2. Pick a language (only the game's own languages are listed) or [[Off]].
 3. The next launch uses it. [[Languages]] on the details screen then shows "[[Forced: ]]…".
 
@@ -208,7 +209,7 @@ The setting is Atmosphère's `override_language` in `/atmosphere/contents/<Title
 <!-- shot: games-edit-name-icon | Edit name and icon screen of an installed game: Name, publisher, version, icon, Language and Restrictions rows -->
 
 <!-- draft
-- open: on the Games list press **+** → [[Edit name and icon]]; or on the details screen press **+** → [[Edit name and icon]]; or tap the game icon on the details screen
+- open: on the Games list press **+** → [[Edit name and icon]]; or on the details screen press **+** → [[Game actions]] → [[Edit name and icon]]; or tap the game icon on the details screen
 - one screen: [[Name]], publisher, version, icon, [[Language]] (only when the game lists its languages; opens the same list as [[Force language]]) and [[Restrictions]] (the same switches as Game restrictions)
 - icon: a picture from SteamGridDB or from the file browser; [[Current icon]] keeps the game's own icon
 - after the icon was changed once, the icon dialog ([[Choose Icon Source]]) has a third button, [[Default icon]]: it puts the game's own icon into the preview; [[Save]] writes it
@@ -225,10 +226,11 @@ The setting is Atmosphère's `override_language` in `/atmosphere/contents/<Title
 Atmosphère loads mods for a game from `/atmosphere/contents/<Title ID>/` on the microSD card (LayeredFS).
 
 - On the details screen, [[Mods folder]] shows [[Not found]], [[Empty]] or [[Found]] with the size of the mods.
-- Press **+** → [[Open mods folder]] to open it in the file browser. If it does not exist the entry is called [[Create mods folder]]; confirm with [[Create]].
+- On the Games list, focus the game and press **+** → [[Open mods folder]] to open it in the file browser. On the details screen the entry is in **+** → [[Game actions]]. If it does not exist the entry is called [[Create mods folder]]; confirm with [[Create]].
 - From the list, **+** → [[Create mods folders]] creates the folder for every selected game.
-- **+** → [[Delete mods]] removes everything in the folder except `cheats/`; cheats are managed in [Cheats](cheats.md).
-**+** → [[Pack into romfs.bin]] is shown when the game has a `romfs` folder in its mods folder. It packs `<Title ID>/romfs/` into one file, `<Title ID>/romfs.bin`, without compression. Atmosphère reads it the same way, but opens one file instead of thousands.
+- [[Delete mods]] in the same menu removes everything in the folder except `cheats/`; cheats are managed in [Cheats](cheats.md).
+
+[[Tools]] → [[Pack into romfs.bin]] in the same menu is shown when the game has a `romfs` folder in its mods folder. It packs `<Title ID>/romfs/` into one file, `<Title ID>/romfs.bin`, without compression. Atmosphère reads it the same way, but opens one file instead of thousands.
 
 1. A dialog asks what to do with the folders: [[Back]], [[Keep folders]] or [[Delete folders]]. Files left in `romfs/` take priority over `romfs.bin`, so keeping the folder gives no gain.
 2. The Hub checks the free space before it writes anything. With [[Delete folders]], only the largest `romfs.bin` must fit: titles are packed largest first, and each `romfs/` folder is deleted right after its file is written. With [[Keep folders]], all files together must fit. 64 MB always stay free. If the files do not fit, nothing is packed and the dialog shows the space needed and the space free.
@@ -244,7 +246,7 @@ An empty folder does nothing; copy the mod's files into it.
 <!-- draft
 - Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
 - **X** ticks a mod, **Y** inverts the ticks; **Right** = [[Enable]] and **Left** = [[Disable]] for the ticked mods, or for the focused mod when none is ticked
-- **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]; with several mods ticked: [[Enable]], [[Disable]], [[Delete]], [[Open mods folder]]
+- **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Open mods folder]], [[Delete]]; with several mods ticked: [[Enable]], [[Disable]], [[Open mods folder]], [[Delete]]; the last entry is [[Game actions]]
 - (v0.14.618) while mods are ticked, **A** ticks or unticks; [[Mod Actions]] opens with **+**
 - enabling several ticked mods of which only one can be on changes nothing and says [[Only one of these mods can be on at a time.]]
 - one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
@@ -301,11 +303,11 @@ On the details screen, [[Saves]] tab:
 - [[Backup and restore]]: opens [[Saves]] showing only this game.
 
 <!-- draft
-- replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; **+** opens [[Game actions]] only on the [[Content]] tab
+- replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; its last entry is [[Game actions]]
 - (v0.14.618) while rows are ticked, **A** ticks or unticks; [[Save Actions]] opens with **+**
 - a user without a save of the game has a grey row, [[No save yet. A restore creates it.]]; it can be ticked
-- [[Save Actions]]: [[Backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Delete]] (a backup is made first); [[Backup and restore]]
-- with one row only: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save
+- [[Save Actions]]: [[Create backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Backup and restore]]; [[Delete]] (a backup is made first)
+- with one row only, after [[Restore]]: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save
 - Switch 2, NUP game card, tab [[Saves]]: the same menu for the saves of the donor game; **+** on a launcher's save folder opens that folder in the file browser
 -->
 
@@ -316,9 +318,9 @@ When a game is under the cursor (or several are ticked), the storage row of the 
 ## Sort, search and filter
 Press **+**:
 
-- [[Layout]]: [[List]], [[Icon]], [[Grid]] or [[HB Menu]].
-- [[Sort By]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]]; [[Order]]: [[Descending]] or [[Ascending]].
-- [[Sort By]] → [[Update play time]]: reads the total play time of every game from the console's play log, then sorts by it. Run it before sorting by [[Play time]].
+- [[View]] → [[Layout]]: [[List]], [[Icon]], [[Grid]] or [[HB Menu]].
+- [[View]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]]; [[Order]]: [[Descending]] or [[Ascending]].
+- [[View]] → [[Update play time]]: reads the total play time of every game from the console's play log, then sorts by it. Run it before sorting by [[Play time]].
 
 The installed size of the game (base game, updates and DLC on the memory card, system memory and game card); [[Descending]] puts the biggest game first; the list may pause a moment while the sizes of all games are read (also for [[Storage]]).
 - [[Search]]: type part of a name to show only matching games. [[Clear search]] shows all games again.
@@ -326,7 +328,9 @@ The installed size of the game (base game, updates and DLC on the memory card, s
 ## Options
 
 <!-- draft
-- one game focused or selected: **+** on the Games list also has [[Create repack]], [[Compress game]], [[Open mods folder]] (or [[Create mods folder]]), [[Pack into romfs.bin]] and [[Delete mods]] when the game has mods, [[Force language]] and [[Restrictions]], the same as Game Actions on the details screen
+- one game focused or selected: **+** on the Games list has the same entries in the same order as [[Game actions]] on the details screen; [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]] and [[List meta records]] are in [[Tools]]
+- several games selected: [[Dump]], [[Move to SD]], [[Move to NAND]], [[Send to another console]], [[Create save]], [[Create mods folders]], [[Reset required version]], [[Archive]], [[Delete]]
+- after them the section [[LIBRARY]] for the list itself: [[Launch random game]], [[Search]], [[Clear search]], [[View]], [[Advanced]]
 -->
 
 <!-- draft
@@ -335,7 +339,7 @@ The installed size of the game (base game, updates and DLC on the memory card, s
 - an engine error about keys during the estimate or the compress also gives the dump offer; other errors show [[Compress failed!]] with the engine's words
 - engine hacBrewPackLZ 1.5.6
 -->
-In **+** (and **+** → [[Advanced options]]):
+In **+** → [[View]] and **+** → [[Advanced]]. [[List meta records]] is in **+** → [[Tools]].
 
 | Option | What it does | Default |
 |---|---|---|
@@ -349,7 +353,7 @@ In **+** (and **+** → [[Advanced options]]):
 | [[Delete title cache]] | Clears the cache; names and icons are read again. | — |
 
 ## Dump options
-**+** → [[Advanced options]] → [[Dump options]]. The XCI options apply to game card dumps (see [Game card](install/gamecard.md)).
+**+** → [[Advanced]] → [[Dump options]]. The XCI options apply to game card dumps (see [Game card](install/gamecard.md)).
 
 | Option | What it does | Default |
 |---|---|---|
@@ -362,7 +366,7 @@ In **+** (and **+** → [[Advanced options]]):
 ## Problems
 **[[Move]] or [[Move to SD]] is missing.** The game is already completely on that storage. Only directions with something to move are offered.
 
-**[[Move failed!]] right after starting.** Usually not enough free space on the target. Free space or move a smaller part with [[Move component to SD]] / [[Move component to NAND]].
+**[[Move failed!]] right after starting.** Usually not enough free space on the target. Free space or move one part only: on the [[Content]] tab press **A** on it and choose [[Move to SD]] or [[Move to NAND]].
 
 **[[Dump]] is not in the menu.** One of the selected games has no readable installed content. Select only installed games.
 

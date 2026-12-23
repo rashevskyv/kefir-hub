@@ -95,9 +95,11 @@ void ConfirmDeleteGame(Entry entry, std::function<void()> on_done);
 void AddDumpEntries(Sidebar* options, u32 flags, std::function<void(u32)> dump);
 // "the installed version is the newest" for every game given, with a progress box.
 void ResetRequiredVersions(std::vector<Entry> targets);
+void AddResetRequiredVersion(Sidebar* options, std::vector<Entry> targets);
 // puts back the game version one DLC asked for before the reset lowered it (the DLC's own menu).
 void RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id);
-// Game Options of one game: repack, compress, mods, language, restrictions, meta records.
+// one game: its mods folder, the "Tools" submenu (required version, repack, compress, language,
+// restrictions, meta records) and "Delete mods".
 void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_id,
     std::function<void(Entry, u32)> on_repack, std::function<void()> on_changed);
 

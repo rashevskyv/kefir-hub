@@ -5,6 +5,7 @@
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "forced_language.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "ui/sidebar.hpp"
@@ -43,8 +44,7 @@ DbiDetailsMenu::DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
             std::make_pair(Button::L2, Action{"Previous game"_i18n, [this](){ ChangeGame(-1); }}),
             std::make_pair(Button::R2, Action{"Next game"_i18n, [this](){ ChangeGame(1); }}),
             std::make_pair(Button::L3, Action{"Launch"_i18n, [this](){ LaunchEntry(CurrentEntry()); }}),
-            std::make_pair(Button::A, Action{"Actions"_i18n, [this](){ FireA(); }}),
-            std::make_pair(Button::START, Action{"Game actions"_i18n, [this](){ ShowGameActions(); }})
+            std::make_pair(Button::A, Action{"Actions"_i18n, [this](){ FireA(); }})
         );
 
         const Vec4 row{45, 382, 1190, 54};
@@ -61,6 +61,7 @@ void DbiDetailsMenu::OnFocusGained() {
         // menu pushed, so the folder state is re-read rather than cached.
         LoadMods(); // first: it removes merged files that no mod is left for
         ProbeModsFolder(CurrentEntry());
+        m_forced_language = forced_language::Get(CurrentEntry().app_id); // Tools > Force language
 #ifndef __SWITCH2__
         if (m_tab == Tab::Mods) {
             AfterModsChanged(); // a mod installed in that browser
@@ -419,85 +420,6 @@ void DbiDetailsMenu::LoadSaves(u64 app_id) {
         });
         if (m_tab == Tab::Saves && !same) {
             m_row_marks.clear();
-        }
-    }
-
-    // mount this component's NCA files as a read-only fs and open them in the
-    // real file browser, so they can be navigated (and later exposed over
-    // MTP/FTP) - rather than shown in a throwaway popup.
-void DbiDetailsMenu::ShowCurrentActions() {
-        if (!CurrentCount()) {
-            if (m_tab == Tab::Saves) {
-                auto options = std::make_unique<Sidebar>("Save Actions"_i18n, Sidebar::Side::RIGHT);
-                ON_SCOPE_EXIT(App::Push(std::move(options)));
-
-                options->Add<SidebarEntryCallback>("Create save slot"_i18n, [this](){
-                    PromptCreateSaveSlot(CurrentEntry().app_id, CurrentEntry().GetName(), m_saves, [this](){ LoadGame(); });
-                }, "Create a new save data slot for a local user."_i18n)->SetIcon(ActionIcon::Save);
-
-                options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id = CurrentEntry().app_id](){
-                    save::OpenWhenAutoBackupEnds([app_id](){ App::Push<save::Menu>(MenuFlag_None, app_id); });
-                }, "Open the saves menu showing only this game."_i18n)->SetIcon(ActionIcon::Folder);
-            }
-            return;
-        }
-        if (m_tab == Tab::Mods) {
-            ShowModActions();
-        } else if (m_tab == Tab::Content) {
-            const auto component = m_components[m_row_index];
-            auto options = std::make_unique<Sidebar>(std::string{ncm::GetMetaTypeStr(component.status.meta_type)} + " " + component.VersionText(), Sidebar::Side::RIGHT);
-            ON_SCOPE_EXIT(App::Push(std::move(options)));
-            AddDumpSelected(options.get());
-#ifndef __SWITCH2__ // mounting NCA files needs keys
-            options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
-                OpenComponentInBrowser(component);
-            }, "Mount this component's NCA files and browse them in the file browser."_i18n)->SetIcon(ActionIcon::Folder);
-#endif
-            if (component.status.storageID == NcmStorageId_BuiltInUser || component.status.storageID == NcmStorageId_SdCard) {
-                const auto target = component.status.storageID == NcmStorageId_BuiltInUser
-                    ? NcmStorageId_SdCard : NcmStorageId_BuiltInUser;
-                const auto label = (target == NcmStorageId_SdCard ? "Move component to SD"_i18n : "Move component to NAND"_i18n);
-
-                options->Add<SidebarEntryCallback>(label, [this, component, target](){
-                    MoveComponentRows({component}, target);
-                }, label + ".")->SetIcon(ActionIcon::Move);
-            }
-
-            AddDeleteSelected(options.get());
-
-#ifdef __SWITCH2__
-            if (component.status.meta_type == NcmContentMetaType_Patch &&
-                (component.status.storageID == NcmStorageId_BuiltInUser || component.status.storageID == NcmStorageId_SdCard)) {
-                options->Add<SidebarEntryCallback>("Back up and delete update"_i18n, [this, component](){
-                    ConfirmBackupAndDelete(component);
-                }, true, "Copies this update to /config/kefir/update_backup/ on the memory card, then deletes it. The game starts in its older version."_i18n)->SetIcon(ActionIcon::Delete);
-            }
-#endif
-
-            if (component.status.meta_type == NcmContentMetaType_AddOnContent) {
-                options->Add<SidebarEntryCallback>("Restore required version"_i18n, [this, component](){
-                    RestoreDlcRequiredVersion(CurrentEntry().app_id, component.status.application_id);
-                }, "Puts back the game version this DLC asked for before the Hub lowered it."_i18n)->SetIcon(ActionIcon::Undo);
-            }
-
-            options->Add<SidebarEntryCallback>("Content information"_i18n, [component](){
-                char message[512];
-                std::snprintf(message, sizeof(message),
-                    "Title ID: %016lX\nType: %s\nVersion: %u\nStorage: %s\nSize: %s\nContent files: %u\nRights IDs: %u",
-                    component.status.application_id, ncm::GetMetaTypeStr(component.status.meta_type), component.status.version,
-                    ncm::GetStorageIdStr(component.status.storageID), FormatBytes(component.size).c_str(),
-                    component.content_count, component.rights_count);
-                App::Push<OptionBox>(message, "OK"_i18n);
-            }, "Show installed content metadata."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
-        } else {
-            std::vector<GameSaveRow> targets;
-            for (const auto row : RowTargets()) {
-                targets.push_back(m_saves[row]);
-            }
-            ShowSaveActions(m_save_helper, CurrentEntry().app_id, CurrentEntry().GetName(), targets, m_saves, [this](){
-                m_row_marks.clear();
-                LoadGame();
-            });
         }
     }
 

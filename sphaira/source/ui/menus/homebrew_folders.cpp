@@ -209,10 +209,6 @@ void Menu::AddFolderOptions(Sidebar* options) {
         Enter(id);
     }, true, "Show the apps in this folder."_i18n)->SetIcon(ActionIcon::Folder);
 
-    options->Add<SidebarEntryCallback>("Rename"_i18n, [this, id](){
-        RenameFolder(id);
-    }, true, "Rename this folder. Files on the SD card do not change."_i18n)->SetIcon(ActionIcon::Edit);
-
     options->Add<SidebarEntryCallback>("Edit name and icon"_i18n, [this, id](){
         EditFolder(id);
     }, true, "Change the name and the picture of this folder."_i18n)->SetIcon(ActionIcon::Edit);
@@ -224,11 +220,11 @@ void Menu::AddFolderOptions(Sidebar* options) {
         }, true, "Show the standard folder picture again."_i18n)->SetIcon(ActionIcon::Undo);
     }
 
+    AddNewFolderOption(options);
+
     options->Add<SidebarEntryCallback>("Delete"_i18n, [this, id](){
         DeleteFolder(id);
     }, true, "Delete this folder. The apps in it stay in Homebrew."_i18n)->SetIcon(ActionIcon::Delete);
-
-    AddNewFolderOption(options);
 }
 
 void Menu::AddNewFolderOption(Sidebar* options) {
@@ -306,17 +302,6 @@ void Menu::NewFolder(std::function<void(u32)> on_created) {
     if (on_created) {
         on_created(id);
     } else {
-        Enter(m_folder);
-    }
-}
-
-void Menu::RenameFolder(u32 id) {
-    std::string name;
-    if (R_FAILED(swkbd::ShowText(name, "Set Folder Name"_i18n.c_str(), FolderName(m_store, id).c_str())) || name.empty()) {
-        return;
-    }
-    if (CheckName(m_store, name, id) && hb_folders::RenameFolder(m_store, id, name)) {
-        SaveFolders();
         Enter(m_folder);
     }
 }

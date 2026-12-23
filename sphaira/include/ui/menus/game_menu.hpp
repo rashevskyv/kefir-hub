@@ -144,6 +144,10 @@ private:
     void InvertSelection();
     void UpdateStorageHighlight();
     void CreateContentsFolders();
+    // the + menu and its two submenus (game_list_options.cpp).
+    void DisplayOptions();
+    void DisplayViewOptions();
+    void DisplayAdvancedOptions();
 
 private:
     static constexpr inline const char* INI_SECTION = "games";

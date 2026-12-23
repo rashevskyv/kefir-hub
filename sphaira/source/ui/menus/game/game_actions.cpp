@@ -404,52 +404,32 @@ void AddDumpEntries(Sidebar* options, u32 flags, std::function<void(u32)> dump) 
     dump_entry->SetHasSubmenu(true);
 }
 
-void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_id,
-    std::function<void(Entry, u32)> on_repack, std::function<void()> on_changed) {
-    Entry* const e = Find(entries, app_id);
+void AddResetRequiredVersion(Sidebar* options, std::vector<Entry> targets) {
+    options->Add<SidebarEntryCallback>("Reset required version"_i18n, [targets = std::move(targets)](){
+        ResetRequiredVersions(targets);
+    }, "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."_i18n)->SetIcon(ActionIcon::Undo);
+}
+
+// the "Tools" submenu of one game: what is done once, not every day.
+static void ShowGameTools(std::vector<Entry>* entries, u64 app_id,
+    const std::function<void(Entry, u32)>& on_repack, const std::function<void()>& on_changed) {
+    const Entry* const e = Find(entries, app_id);
     if (!e) {
         return;
     }
-#ifdef __SWITCH2__
-    // Switch 2: repack, compress, mods, language and restrictions need keys or Atmosphere.
-    options->Add<SidebarEntryCallback>("List meta records"_i18n, [entries, app_id](){
-        if (auto* e = Find(entries, app_id)) {
-            ShowMetaRecords(*e);
-        }
-    }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
-    for (const auto version : title::ListUpdateBackups(app_id)) {
-        options->Add<SidebarEntryCallback>("Restore update"_i18n + " v" + std::to_string(version), [app_id, version, on_changed](){
-            RestoreUpdateBackup(app_id, version, on_changed);
-        }, true, "Installs the update saved by \"Back up and delete update\". The backup stays on the card."_i18n)->SetIcon(ActionIcon::Undo);
-    }
-    return;
-#endif
-    ProbeModsFolder(*e);
-    const auto name = e->GetName();
+    auto options = std::make_unique<Sidebar>(e->GetName(), Sidebar::Side::RIGHT);
+    ON_SCOPE_EXIT(App::Push(std::move(options)));
 
+    AddResetRequiredVersion(options.get(), {*e});
+#ifndef __SWITCH2__ // Switch 2: repack, compress, language, restrictions and romfs.bin need keys or Atmosphere.
     options->Add<SidebarEntryCallback>("Create repack"_i18n, [entries, app_id, on_repack](){
         if (auto* e = Find(entries, app_id)) {
             ShowRepackOptions(*e, on_repack);
         }
     }, true, "Export selected installed components as one merged NSP."_i18n)->SetIcon(ActionIcon::Compress);
-    options->Add<SidebarEntryCallback>("Compress game"_i18n, [app_id, name, on_changed](){
+    options->Add<SidebarEntryCallback>("Compress game"_i18n, [app_id, name = std::string{e->GetName()}, on_changed](){
         ShowCompressGame(app_id, name, on_changed);
     }, true, "Estimate the saving, then store the game data LZ4-compressed. The game plays the same and takes less space."_i18n)->SetIcon(ActionIcon::Compress);
-    options->Add<SidebarEntryCallback>(e->mods_folder ? "Open mods folder"_i18n : "Create mods folder"_i18n, [entries, app_id](){
-        if (auto* e = Find(entries, app_id)) {
-            OpenGameModsFolder(*e);
-        }
-    }, "LayeredFS uses this Atmosphere folder to replace game files with mods. Creating an empty folder does not install a mod."_i18n)->SetIcon(ActionIcon::Folder);
-    if (e->layeredfs && romfs_pack::CanPack(title::GetContentsPath(app_id))) {
-        options->Add<SidebarEntryCallback>("Pack into romfs.bin"_i18n, [app_id, on_changed](){
-            romfs_pack::PackTitles({title::GetContentsPath(app_id)}, on_changed);
-        }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n)->SetIcon(ActionIcon::Compress);
-    }
-    if (e->layeredfs) {
-        options->Add<SidebarEntryCallback>("Delete mods"_i18n, [app_id, name, on_changed](){
-            ConfirmDeleteMods(app_id, name, on_changed);
-        }, true, "Remove this game's mods from the memory card. Cheats are kept."_i18n)->SetIcon(ActionIcon::Delete);
-    }
     if (auto langs = GameLanguages(app_id); !langs.empty()) {
         options->Add<SidebarEntryCallback>("Force language"_i18n, [app_id, langs](){
             ShowGameLanguage(app_id, langs);
@@ -458,11 +438,51 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
     options->Add<SidebarEntryCallback>("Restrictions"_i18n, [app_id](){
         ShowGameRestrictions(app_id);
     }, "Linked Nintendo Account, screenshots and video capture. Changing them needs sigpatches."_i18n)->SetIcon(ActionIcon::Edit);
+    if (e->layeredfs && romfs_pack::CanPack(title::GetContentsPath(app_id))) {
+        options->Add<SidebarEntryCallback>("Pack into romfs.bin"_i18n, [app_id, on_changed](){
+            romfs_pack::PackTitles({title::GetContentsPath(app_id)}, on_changed);
+        }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n)->SetIcon(ActionIcon::Compress);
+    }
+#endif
     options->Add<SidebarEntryCallback>("List meta records"_i18n, [entries, app_id](){
         if (auto* e = Find(entries, app_id)) {
             ShowMetaRecords(*e);
         }
     }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
+#ifdef __SWITCH2__
+    for (const auto version : title::ListUpdateBackups(app_id)) {
+        options->Add<SidebarEntryCallback>("Restore update"_i18n + " v" + std::to_string(version), [app_id, version, on_changed](){
+            RestoreUpdateBackup(app_id, version, on_changed);
+        }, true, "Installs the update saved by \"Back up and delete update\". The backup stays on the card."_i18n)->SetIcon(ActionIcon::Undo);
+    }
+#endif
+}
+
+void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_id,
+    std::function<void(Entry, u32)> on_repack, std::function<void()> on_changed) {
+    Entry* const e = Find(entries, app_id);
+    if (!e) {
+        return;
+    }
+    ProbeModsFolder(*e);
+
+    options->Add<SidebarEntryCallback>(e->mods_folder ? "Open mods folder"_i18n : "Create mods folder"_i18n, [entries, app_id](){
+        if (auto* e = Find(entries, app_id)) {
+            OpenGameModsFolder(*e);
+        }
+    }, "LayeredFS uses this Atmosphere folder to replace game files with mods. Creating an empty folder does not install a mod."_i18n)->SetIcon(ActionIcon::Folder);
+
+    auto tools = options->Add<SidebarEntryCallback>("Tools"_i18n, [entries, app_id, on_repack, on_changed](){
+        ShowGameTools(entries, app_id, on_repack, on_changed);
+    }, true, "Access developer and maintenance tools."_i18n);
+    tools->SetIcon(ActionIcon::Toggle);
+    tools->SetHasSubmenu(true);
+
+    if (e->layeredfs && !mods::IsLocked(app_id)) { // a loader's files stay
+        options->Add<SidebarEntryCallback>("Delete mods"_i18n, [app_id, name = std::string{e->GetName()}, on_changed](){
+            ConfirmDeleteMods(app_id, name, on_changed);
+        }, true, "Remove this game's mods from the memory card. Cheats are kept."_i18n)->SetIcon(ActionIcon::Delete);
+    }
 }
 
 } // namespace sphaira::ui::menu::game

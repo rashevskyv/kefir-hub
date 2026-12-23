@@ -32,7 +32,7 @@
 1. Наведіть на гру.
 2. Натисніть **L3** (натисніть лівий стік).
 
-Запустити можна й з екрана подробиць: натисніть **L3** або натисніть **+** і виберіть [[Launch]].
+Запустити можна й з екрана подробиць: натисніть **L3** або **+** → [[Game actions]] → [[Launch]].
 
 Щоб консоль вибрала гру за вас, натисніть **+**, виберіть [[Launch random game]], а потім [[Launch]] у вікні.
 
@@ -49,17 +49,18 @@
 
 Що робить **A** на рядку вкладки:
 
-- рядок [[Content]]: відкриває [[Component Actions]] — [[Open in file browser]] (перегляд файлів компонента, лише читання), [[Dump NSP]] (вивантажити тільки цей компонент), [[Move component to SD]] або [[Move component to NAND]], [[Delete selected components]], [[Content information]];
-- вкладка [[Content]], щоб видалити один компонент: наведіть на нього курсор і натисніть **START** → [[Game actions]] → [[Delete selected components]]. Щоб видалити кілька одразу: натисніть **X**, щоб позначити рядок, або **Y**, щоб позначити всі (ще раз **Y** знімає позначки). Потім виберіть той самий пункт. Запитання покаже, що буде видалено. Збереження залишаються;
+- рядок [[Content]]: відкриває [[Component Actions]] — [[Dump]] (вивантажити тільки цей компонент), [[Move to SD]] або [[Move to NAND]], [[Open in file browser]] (перегляд файлів компонента, лише читання), [[Content information]], [[Delete selected components]]. Останній пункт, [[Game actions]], містить дії для всієї гри;
+- вкладка [[Content]], щоб видалити один компонент: наведіть на нього курсор і натисніть **+** → [[Delete selected components]]. Щоб видалити кілька одразу: натисніть **X**, щоб позначити рядок, або **Y**, щоб позначити всі (ще раз **Y** знімає позначки). Потім натисніть **+** і виберіть той самий пункт. Запитання покаже, що буде видалено. Збереження залишаються;
 - рядок на вкладці [[Mods]]: відкриває [[Mod Actions]] — див. [Моди](#mods);
 - рядок [[Saves]]: відкриває [[Save Actions]] — див. [Слоти збережень](#manage-save-slots).
 
 <!-- draft
-- on the details screen **+** (Game Actions) now also has [[Create save]], [[List meta records]], [[Archive]] and [[Delete the whole game]], the same as **+** on the Games list
+- since 0.14.756 **+** on every tab opens the menu of the row under the cursor (or of the ticked rows), the same menu as **A**; its last entry [[Game actions]] opens the menu of the whole game; with the cursor in the header (name, version, mods folder) **+** opens [[Game actions]] at once
+- order of [[Game actions]], the same as **+** on the Games list: [[Launch]], [[Dump]], [[Move to SD]] / [[Move to NAND]], [[Send to another console]] (Switch 1), edit name and icon, [[Create save]], [[Open mods folder]] or [[Create mods folder]], [[Tools]], [[Delete mods]] (only with mods), [[Archive]], [[Delete the whole game]] (on the list: [[Delete]])
+- [[Tools]] in it holds what is done once: [[Reset required version]], [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]], [[List meta records]]; on Switch 2 only [[Reset required version]], [[List meta records]] and [[Restore update]] (one entry for each saved update)
 - [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
 - [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
-- since 0.14.753 two separate entries of **+** ([[Game actions]]): [[Delete selected components]] (N) deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry, before it a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
-- **A** on a [[Content]] row has the same [[Delete selected components]] (N) with the same rule
+- two separate entries: [[Delete selected components]] (N) in the menu of a [[Content]] row deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry of [[Game actions]], before 0.14.753 a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
 -->
 
 ## Вибрати кілька ігор
@@ -67,14 +68,14 @@
 - **Y** — інвертувати вибір.
 - **B** — зняти всі позначки (ще раз **B** — вийти).
 
-Дії в розділі [[SELECTED GAMES]] меню **+** застосовуються до всіх позначених ігор. Якщо нічого не позначено — до гри під курсором.
+Дії вгорі меню **+** застосовуються до всіх позначених ігор. Якщо нічого не позначено — до гри під курсором. Заголовок меню показує назву гри або кількість позначених ігор.
 
 ## Перенести гру між NAND і картою пам'яті
 Під час перенесення вміст копіюється в інше сховище, гра перемикається на нову копію, і лише після цього стара копія видаляється.
 
 **Одна гра, з екрана подробиць:**
-1. Відкрийте гру кнопкою **A** і натисніть **+**.
-2. У [[Game Actions]] виберіть [[Move to SD]] або [[Move to NAND]]. Показується лише той напрямок, у якому є що переносити.
+1. Відкрийте гру кнопкою **A**, натисніть **+** і виберіть [[Game actions]].
+2. Виберіть [[Move to SD]] або [[Move to NAND]]. Показується лише той напрямок, у якому є що переносити.
 3. У зведенні видно кожну частину, що переїде, кожну, що залишиться, загальний розмір і вільне місце в обох сховищах до й після. Виберіть [[Move]].
 
 <!-- shot: games-move-summary | Move summary dialog: base game NAND > SD with size, free space before and after, Back / Move buttons -->
@@ -83,7 +84,7 @@
 1. Позначте ігри й натисніть **+**.
 2. Виберіть [[Move to SD]] або [[Move to NAND]]. Перенесення почнеться одразу, без зведення.
 
-**Лише одна частина (наприклад, тільки DLC):** на вкладці [[Content]] натисніть **A** на потрібній частині й виберіть [[Move component to SD]] або [[Move component to NAND]].
+**Лише одна частина (наприклад, тільки DLC):** на вкладці [[Content]] натисніть **A** на потрібній частині й виберіть [[Move to SD]] або [[Move to NAND]].
 <!-- draft
 - Several games, mixed storage: [[Move to NAND]] is shown when at least one selected game has a part on microSD; [[Move to SD]] when at least one has a part on NAND; both are shown for a mixed selection
 - each game moves only its parts that are on the other storage; parts already on the target stay where they are
@@ -92,7 +93,7 @@
 
 ## Send a game to another console
 <!-- draft
-- new in v0.14.299: [[Send to another console]] in the list menu (select games, press **+**) and in [[Game Actions]] of one game (open with **A**, press **+**)
+- new in v0.14.299: [[Send to another console]] in the list menu (select games, press **+**) and in [[Game actions]] of one game (open with **A**, press **+** → [[Game actions]])
 - it asks [[How is the other console connected?]]: [[USB cable]] or [[Wi-Fi (same network)]]; the games skip the [[Choose games]] step
 - then the same flow as [[Console Transfer]] → [[Send installed games]]: see the console-transfer page, section Move installed games
 - base game, updates and DLC of each selected game are sent
@@ -123,7 +124,7 @@
 - still hidden on Switch 2 (they need keys or sigpatches): edit game data, send to another console, create repack, compress, force language, restrictions, pack into romfs.bin, open the content in the file browser
 -->
 <!-- draft (v0.14.613): Switch 2 reset required version
-- Switch 2 now also has [[Reset required version]] in the game options (one, several or all selected games)
+- Switch 2 now also has [[Reset required version]] in the game options (one game: in [[Tools]]; several games: in the **+** menu itself)
 - it sets the version the console asks for at game start to zero, and lowers the game's newest-version entry to the installed update; use it after deleting an update to start the older version; an online check can bring the question back
 - it does not remove the update, does not back anything up, and does not change DLC (on Switch 2); a save made by a newer version may not load in an older one
 -->
@@ -158,19 +159,19 @@
 - (v0.14.518) Switch 1 dumps are listed too: `.nsp`, `.nsz`, `.xci` and 7-Zip split `.001` (later parts and `*.update.nsp` are not separate rows; the size counts all parts) from the same folders as the NUPs; pill "Switch 1"; no RM/SR, fit, mods or [[Details]]
 - A on a Switch 1 dump offers only [[NX2 BreRun: Switch 1 games menu]]: BreRun starts with `--switch1-menu`, the game is picked in BreRun's own menu (BreRun takes no path of a Switch 1 game)
 - (v0.14.529) A on a Switch 1 dump offers [[NX2 BreRun: game library]]: BreRun opens its library, and A on the game's card there starts it through LayeredFS (with a donor; RomFS mod sets apply). The earlier `--switch1-menu` opened Compatibility mode, which does not start games
-- (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: view options, then [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor)
+- (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor), then the view options
 - (v0.14.583) [[Sort]]: [[Alphabetical]], [[Size]], [[Enough memory]] (games that fit the donor's memory first), [[Switch 2 / Switch 1]] (NUP games first, then Switch 1 dumps)
 - (v0.14.584) every icon has a number in its corner: **2** = a Switch 2 game, **1** = a Switch 1 dump. A Switch 1 `.nsp` / `.nsz` / `.xci` shows its own icon; this needs `/switch/prod.keys` on the card. A split `.001` dump has no icon
 -->
 
-З екрана подробиць: **+** → [[Dump all components]], або на вкладці [[Content]] **A** → [[Dump NSP]] для однієї частини.
+З екрана подробиць: **+** → [[Game actions]] → [[Dump]], або на вкладці [[Content]] **A** → [[Dump]] для однієї частини.
 
-Налаштування дампів — у **+** → [[Advanced options]] → [[Dump options]] (див. [Параметри дампу](#dump-options)).
+Налаштування дампів — у **+** → [[Advanced]] → [[Dump options]] (див. [Параметри дампу](#dump-options)).
 
 ## Зібрати один NSP (репак)
 Репак складає основну гру, її найновіше оновлення і всі DLC в один файл NSP.
 
-1. Відкрийте гру кнопкою **A**, натисніть **+**, виберіть [[Create repack]].
+1. Відкрийте гру кнопкою **A**, натисніть **+** → [[Game actions]] → [[Tools]] → [[Create repack]].
 2. Позначте, що включити: [[Application/BASE]], [[Patch/Update]], [[AddOnContent/DLC]].
 3. Виберіть [[Create repack]] унизу.
 
@@ -185,7 +186,7 @@
 ## Обмеження гри
 Дозвольте грі запускатися без прив'язаного акаунта Nintendo або дозвольте знімки екрана й запис відео там, де гра це забороняє.
 
-1. Відкрийте екран подробиць гри, натисніть **+** → [[Restrictions]].
+1. Відкрийте екран подробиць гри, натисніть **+** → [[Game actions]] → [[Tools]] → [[Restrictions]].
 2. Перемкніть [[Linked Nintendo Account required]], [[Screenshots allowed]] чи [[Video capture allowed]]. Увімкнений запис відео дозволяє й знімки екрана.
 3. Зміна діятиме з наступного запуску.
 
@@ -196,7 +197,7 @@
 ## Примусова мова гри
 Запускайте гру іншою мовою, ніж мова консолі, наприклад англійською для перекладу, що замінює англійський текст.
 
-1. Відкрийте екран подробиць гри, натисніть **+** → [[Force language]].
+1. Відкрийте екран подробиць гри, натисніть **+** → [[Game actions]] → [[Tools]] → [[Force language]].
 2. Виберіть мову (у списку лише мови самої гри) або [[Off]].
 3. Мова діятиме з наступного запуску. [[Languages]] на екрані подробиць покаже «[[Forced: ]]…».
 
@@ -208,7 +209,7 @@
 <!-- shot: games-edit-name-icon | Edit name and icon screen of an installed game: Name, publisher, version, icon, Language and Restrictions rows -->
 
 <!-- draft
-- open: on the Games list press **+** → [[Edit name and icon]]; or on the details screen press **+** → [[Edit name and icon]]; or tap the game icon on the details screen
+- open: on the Games list press **+** → [[Edit name and icon]]; or on the details screen press **+** → [[Game actions]] → [[Edit name and icon]]; or tap the game icon on the details screen
 - one screen: [[Name]], publisher, version, icon, [[Language]] (only when the game lists its languages; opens the same list as [[Force language]]) and [[Restrictions]] (the same switches as Game restrictions)
 - icon: a picture from SteamGridDB or from the file browser; [[Current icon]] keeps the game's own icon
 - after the icon was changed once, the icon dialog ([[Choose Icon Source]]) has a third button, [[Default icon]]: it puts the game's own icon into the preview; [[Save]] writes it
@@ -225,10 +226,10 @@
 Atmosphère завантажує моди гри з папки `/atmosphere/contents/<Title ID>/` на карті пам'яті (LayeredFS).
 
 - На екрані подробиць [[Mods folder]] показує [[Not found]], [[Empty]] або [[Found]] з розміром модів.
-- **+** → [[Open mods folder]] відкриває її у файловому менеджері. Якщо папки немає, пункт називається [[Create mods folder]]; підтвердіть кнопкою [[Create]].
+- У списку ігор наведіть на гру й натисніть **+** → [[Open mods folder]]: папка відкриється у файловому менеджері. На екрані подробиць цей пункт лежить у **+** → [[Game actions]]. Якщо папки немає, пункт називається [[Create mods folder]]; підтвердіть кнопкою [[Create]].
 - Зі списку **+** → [[Create mods folders]] створює папку для кожної позначеної гри.
-- **+** → [[Delete mods]] видаляє все в папці, крім `cheats/`; чіти керуються в розділі [Чіти](cheats.md).
-- **+** → [[Pack into romfs.bin]] з'являється, коли в папці модів гри є папка `romfs`. Ця функція запаковує `<Title ID>/romfs/` в один файл `<Title ID>/romfs.bin` без стиснення; Atmosphère читає його так само, але відкриває один файл замість тисяч.
+- [[Delete mods]] у тому ж меню видаляє все в папці, крім `cheats/`; чіти керуються в розділі [Чіти](cheats.md).
+- [[Tools]] → [[Pack into romfs.bin]] у тому ж меню з'являється, коли в папці модів гри є папка `romfs`. Ця функція запаковує `<Title ID>/romfs/` в один файл `<Title ID>/romfs.bin` без стиснення; Atmosphère читає його так само, але відкриває один файл замість тисяч.
 - Спочатку з'являється діалогове вікно: [[Back]], [[Keep folders]] або [[Delete folders]]. Файли, залишені в `romfs/`, мають пріоритет над `romfs.bin`, тому збереження папки не дає жодної вигоди.
 - Вільне місце перевіряється перед записом будь-яких даних. У разі вибору [[Delete folders]] має поміститися лише найбільший файл `romfs.bin`: ігри запаковуються від найбільшої до найменшої, і кожна папка `romfs/` видаляється одразу після запису її файлу. У разі вибору [[Keep folders]] усі файли мають поміститися разом. Завжди залишається вільними 64 МБ. Якщо місця недостатньо, нічого не запаковується, а в діалоговому вікні відображаються необхідний та вільний об'єм пам'яті.
 - Назва, яка вже має файл `romfs.bin`, пропускається (старий файл не перезаписується); файл у процесі запису отримує назву `romfs.bin.part` і видаляється у разі скасування чи помилки.
@@ -243,7 +244,7 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 <!-- draft
 - Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
 - **X** ticks a mod, **Y** inverts the ticks; **Right** = [[Enable]] and **Left** = [[Disable]] for the ticked mods, or for the focused mod when none is ticked
-- **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Delete]], [[Open mods folder]]; with several mods ticked: [[Enable]], [[Disable]], [[Delete]], [[Open mods folder]]
+- **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Open mods folder]], [[Delete]]; with several mods ticked: [[Enable]], [[Disable]], [[Open mods folder]], [[Delete]]; the last entry is [[Game actions]]
 - (v0.14.618) while mods are ticked, **A** ticks or unticks; [[Mod Actions]] opens with **+**
 - enabling several ticked mods of which only one can be on changes nothing and says [[Only one of these mods can be on at a time.]]
 - one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
@@ -300,11 +301,11 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - [[Backup and restore]] — відкриває [[Saves]] лише з цією грою.
 
 <!-- draft
-- replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; **+** opens [[Game actions]] only on the [[Content]] tab
+- replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; its last entry is [[Game actions]]
 - (v0.14.618) while rows are ticked, **A** ticks or unticks; [[Save Actions]] opens with **+**
 - a user without a save of the game has a grey row, [[No save yet. A restore creates it.]]; it can be ticked
-- [[Save Actions]]: [[Backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Delete]] (a backup is made first); [[Backup and restore]]
-- with one row only: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save
+- [[Save Actions]]: [[Create backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Backup and restore]]; [[Delete]] (a backup is made first)
+- with one row only, after [[Restore]]: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save
 - Switch 2, NUP game card, tab [[Saves]]: the same menu for the saves of the donor game; **+** on a launcher's save folder opens that folder in the file browser
 -->
 
@@ -315,9 +316,9 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 ## Сортування, пошук і фільтри
 Натисніть **+**:
 
-- [[Layout]]: [[List]], [[Icon]], [[Grid]] або [[HB Menu]].
-- [[Sort By]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]]; [[Order]]: [[Descending]] або [[Ascending]].
-- [[Sort By]] → [[Update play time]] — зчитує загальний час гри для кожної гри з журналу консолі й сортує за ним. Запустіть це перед сортуванням за [[Play time]].
+- [[View]] → [[Layout]]: [[List]], [[Icon]], [[Grid]] або [[HB Menu]].
+- [[View]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]]; [[Order]]: [[Descending]] або [[Ascending]].
+- [[View]] → [[Update play time]] — зчитує загальний час гри для кожної гри з журналу консолі й сортує за ним. Запустіть це перед сортуванням за [[Play time]].
 
 [[Size]] з'являється після [[Play time]] як новий варіант сортування: це встановлений розмір гри (основна гра, оновлення та DLC на карті пам'яті, системній пам'яті й картриджі). [[Descending]] ставитиме найбільшу гру першою. Список може на мить призупинитися, поки зчитуються розміри всіх ігор (це стосується і [[Storage]]).
 - [[Search]] — введіть частину назви, щоб лишилися тільки відповідні ігри. [[Clear search]] знову показує всі ігри.
@@ -325,7 +326,9 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 ## Параметри
 
 <!-- draft
-- one game focused or selected: **+** on the Games list also has [[Create repack]], [[Compress game]], [[Open mods folder]] (or [[Create mods folder]]), [[Pack into romfs.bin]] and [[Delete mods]] when the game has mods, [[Force language]] and [[Restrictions]], the same as Game Actions on the details screen
+- one game focused or selected: **+** on the Games list has the same entries in the same order as [[Game actions]] on the details screen; [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]] and [[List meta records]] are in [[Tools]]
+- several games selected: [[Dump]], [[Move to SD]], [[Move to NAND]], [[Send to another console]], [[Create save]], [[Create mods folders]], [[Reset required version]], [[Archive]], [[Delete]]
+- after them the section [[LIBRARY]] for the list itself: [[Launch random game]], [[Search]], [[Clear search]], [[View]], [[Advanced]]
 -->
 
 <!-- draft
@@ -334,7 +337,7 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 - an engine error about keys during the estimate or the compress also gives the dump offer; other errors show [[Compress failed!]] with the engine's words
 - engine hacBrewPackLZ 1.5.6
 -->
-У **+** (і в **+** → [[Advanced options]]):
+У **+** → [[View]] і **+** → [[Advanced]]. [[List meta records]] — у **+** → [[Tools]].
 
 | Параметр | Що робить | Типово |
 |---|---|---|
@@ -348,7 +351,7 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 | [[Delete title cache]] | Очищає кеш; назви й іконки прочитаються заново. | — |
 
 ## Параметри дампу
-**+** → [[Advanced options]] → [[Dump options]]. Параметри XCI стосуються дампів картриджів (див. [Картридж](install/gamecard.md)).
+**+** → [[Advanced]] → [[Dump options]]. Параметри XCI стосуються дампів картриджів (див. [Картридж](install/gamecard.md)).
 
 | Параметр | Що робить | Типово |
 |---|---|---|
@@ -361,7 +364,7 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 ## Проблеми
 **Немає [[Move]] чи [[Move to SD]].** Гра вже повністю в цьому сховищі. Пропонуються лише напрямки, у яких є що переносити.
 
-**[[Move failed!]] одразу після початку.** Найчастіше — бракує місця в цільовому сховищі. Звільніть місце або перенесіть меншу частину через [[Move component to SD]] / [[Move component to NAND]].
+**[[Move failed!]] одразу після початку.** Найчастіше — бракує місця в цільовому сховищі. Звільніть місце або перенесіть лише одну частину: на вкладці [[Content]] натисніть на ній **A** і виберіть [[Move to SD]] або [[Move to NAND]].
 
 **У меню немає [[Dump]].** В однієї з позначених ігор немає встановленого вмісту, який можна прочитати. Позначте лише встановлені ігри.
 

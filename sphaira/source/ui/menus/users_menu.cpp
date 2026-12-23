@@ -400,10 +400,6 @@ void Menu::ShowContextMenu() {
     }
 
     options->Add<SidebarEntryHeader>("PROFILE"_i18n);
-    options->Add<SidebarEntryCallback>("Create user"_i18n, [this](){
-        ConfirmCreate();
-    }, true, "Add a new local profile (up to 8)."_i18n)->SetIcon(ActionIcon::Insert);
-
     if (profile) {
         options->Add<SidebarEntryCallback>("Rename"_i18n, [this](){
             ConfirmRename();
@@ -411,9 +407,24 @@ void Menu::ShowContextMenu() {
         options->Add<SidebarEntryCallback>("Change avatar"_i18n, [this](){
             ConfirmChangeAvatar();
         }, true, "Pick an existing profile avatar, an SD image, or SteamGridDB."_i18n)->SetIcon(ActionIcon::Edit);
+    }
+    options->Add<SidebarEntryCallback>("Create user"_i18n, [this](){
+        ConfirmCreate();
+    }, true, "Add a new local profile (up to 8)."_i18n)->SetIcon(ActionIcon::Insert);
+    if (profile) {
         options->Add<SidebarEntryCallback>("Delete user"_i18n, [this](){
             ConfirmDelete();
         }, true, "Remove the profile after a hold confirm. You can back up first. Saves are deleted after."_i18n)->SetIcon(ActionIcon::Delete);
+    }
+
+    if (!m_items.empty() && (OnProfileRow() || m_selected_count)) {
+        options->Add<SidebarEntryHeader>("NINTENDO ACCOUNT"_i18n);
+        options->Add<SidebarEntryCallback>("Link Nintendo Account"_i18n, [this](){
+            ConfirmLinkNintendoAccount();
+        }, true, "Link all currently unlinked profiles using built-in Nintendo Account donors. Each unlinked profile receives a different donor. Already linked profiles will not be changed. Console will reboot."_i18n)->SetIcon(ActionIcon::Join);
+        options->Add<SidebarEntryCallback>("Unlink Nintendo Account"_i18n, [this](){
+            ConfirmUnlinkNintendoAccount();
+        }, true, "Remove Nintendo Account link data from the selected profiles, or from the current profile if none are selected. Console will reboot."_i18n)->SetIcon(ActionIcon::Cut);
     }
 
     options->Add<SidebarEntryHeader>("CONSOLE MOVE"_i18n);
@@ -432,16 +443,6 @@ void Menu::ShowContextMenu() {
     options->Add<SidebarEntryCallback>("Restore from another console"_i18n, [this](){
         RestoreNandFromAnotherConsole();
     }, true, "Download and restore a backup from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Move);
-
-    options->Add<SidebarEntryHeader>("NINTENDO ACCOUNT"_i18n);
-    if (!m_items.empty() && (OnProfileRow() || m_selected_count)) {
-        options->Add<SidebarEntryCallback>("Link Nintendo Account"_i18n, [this](){
-            ConfirmLinkNintendoAccount();
-        }, true, "Link all currently unlinked profiles using built-in Nintendo Account donors. Each unlinked profile receives a different donor. Already linked profiles will not be changed. Console will reboot."_i18n)->SetIcon(ActionIcon::Join);
-        options->Add<SidebarEntryCallback>("Unlink Nintendo Account"_i18n, [this](){
-            ConfirmUnlinkNintendoAccount();
-        }, true, "Remove Nintendo Account link data from the selected profiles, or from the current profile if none are selected. Console will reboot."_i18n)->SetIcon(ActionIcon::Cut);
-    }
 
     if (!m_openpak) { // the OpenPak view has one layout
         options->Add<SidebarEntryHeader>("VIEW"_i18n);

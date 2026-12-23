@@ -215,81 +215,85 @@ Pressing the left stick, L3, stars the pack: it then appears in the Themes menu.
 You can make your own theme from a picture.
 
 55
-00:03:10,867 --> 00:03:16,067
-Open File Browser, select an image, press Plus and choose Create Switch Theme.
+00:03:10,867 --> 00:03:16,267
+Open File Browser, select an image, press Plus and choose Advanced, Create Switch
 
 56
-00:03:16,067 --> 00:03:18,067
-Frame the picture.
+00:03:16,267 --> 00:03:18,267
+Theme.
 
 57
-00:03:18,067 --> 00:03:23,533
-The D-pad or a stick moves it, holding ZL with up and down zooms, and A resets the
+00:03:18,267 --> 00:03:20,267
+Frame the picture.
 
 58
-00:03:23,533 --> 00:03:25,533
-view.
+00:03:20,267 --> 00:03:25,733
+The D-pad or a stick moves it, holding ZL with up and down zooms, and A resets the
 
 59
-00:03:25,533 --> 00:03:30,067
-L picks which screen the theme is for; the default is the HOME Menu.
+00:03:25,733 --> 00:03:27,733
+view.
 
 60
-00:03:30,067 --> 00:03:32,067
-X sets the name, Y the author.
+00:03:27,733 --> 00:03:32,267
+L picks which screen the theme is for; the default is the HOME Menu.
 
 61
-00:03:32,067 --> 00:03:34,067
-Press Plus, Generate Theme.
+00:03:32,267 --> 00:03:34,267
+X sets the name, Y the author.
 
 62
-00:03:34,067 --> 00:03:36,733
-The theme is saved to the themes folder.
+00:03:34,267 --> 00:03:36,267
+Press Plus, Generate Theme.
 
 63
-00:03:36,733 --> 00:03:39,000
-On the Theme Created Successfully!
+00:03:36,267 --> 00:03:38,933
+The theme is saved to the themes folder.
 
 64
-00:03:39,000 --> 00:03:44,000
-screen, hold A for three seconds to install it, or Y to install and reboot.
+00:03:38,933 --> 00:03:41,200
+On the Theme Created Successfully!
 
 65
-00:03:44,000 --> 00:03:49,533
-Remove an installed theme in NXThemes Installer: in the left column open "Uninstall
+00:03:41,200 --> 00:03:46,200
+screen, hold A for three seconds to install it, or Y to install and reboot.
 
 66
-00:03:49,533 --> 00:03:51,533
-theme".
+00:03:46,200 --> 00:03:51,733
+Remove an installed theme in NXThemes Installer: in the left column open "Uninstall
 
 67
-00:03:51,533 --> 00:03:57,133
-"Remove the current theme" brings back the default theme, and "Uninstall everything"
+00:03:51,733 --> 00:03:53,733
+theme".
 
 68
-00:03:57,133 --> 00:03:59,133
-removes it all.
+00:03:53,733 --> 00:03:59,333
+"Remove the current theme" brings back the default theme, and "Uninstall everything"
 
 69
-00:03:59,133 --> 00:04:04,400
-And remember: every firmware install removes custom themes, because a theme for
+00:03:59,333 --> 00:04:01,333
+removes it all.
 
 70
-00:04:04,400 --> 00:04:07,800
-another firmware can stop the console from booting.
+00:04:01,333 --> 00:04:06,600
+And remember: every firmware install removes custom themes, because a theme for
 
 71
-00:04:07,800 --> 00:04:10,533
-Install the theme again after the update.
+00:04:06,600 --> 00:04:10,000
+another firmware can stop the console from booting.
 
 72
-00:04:10,533 --> 00:04:15,600
-The look of Kefir Hub itself is set separately: Settings, Appearance, Theme.
+00:04:10,000 --> 00:04:12,733
+Install the theme again after the update.
 
 73
-00:04:15,600 --> 00:04:18,600
-This does not change the console's HOME Menu.
+00:04:12,733 --> 00:04:17,800
+The look of Kefir Hub itself is set separately: Settings, Appearance, Theme.
 
 74
-00:04:18,600 --> 00:04:22,800
+00:04:17,800 --> 00:04:20,800
+This does not change the console's HOME Menu.
+
+75
+00:04:20,800 --> 00:04:25,000
 Read more on the Cheats and Themes pages of the Kefir Hub docs.

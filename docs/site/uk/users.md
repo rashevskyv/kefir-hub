@@ -182,28 +182,28 @@ Kefir Hub може створити таку прив'язку без інтер
 
 - **A** відкриває копію: профілі в ній з іменами та аватарами. **A** там відновлює її.
 - **X** позначає копії, **−** видаляє позначені (або вибрану) після підтвердження.
-- **+** відкриває [[Options]]: [[Open]], [[Restore]], [[Receive from another console]], [[Rename]], [[Delete]],
-  [[Send to another console]] і команди виділення.
+- **+** відкриває меню з назвою копії: [[Open]], [[Restore]], [[Rename]], [[Send to another console]],
+  [[Receive from another console]], [[Delete]], далі [[Select All]] і [[Clear selection]].
 
 <!-- shot: users-nand-library | Manage Backups list with two .kefir-nand.zip packs, one marked -->
 
 ## Параметри {#options}
 | Параметр | Що робить |
 |---|---|
-| [[Create user]] | Відкриває системне вікно створення користувача. До 8 профілів. |
 | [[Rename]] | Змінює ім'я профілю. |
 | [[Change avatar]] | Задає новий аватар; діє після перезавантаження. |
+| [[Create user]] | Відкриває системне вікно створення користувача. До 8 профілів. |
 | [[Delete user]] | Видаляє вибрані або позначені профілі та їхні ігрові збереження. |
+| [[Link Nintendo Account]] | Прив'язує всі неприв'язані профілі вбудованими донорами; перезавантажує консоль. |
+| [[Unlink Nintendo Account]] | Знімає прив'язку з позначених профілів або з профілю під курсором; перезавантажує консоль. |
 | [[Backup profiles & play hours]] | Копіює всі профілі та години на карту пам'яті. |
 | [[Restore profiles & play hours]] | Записує копію на цю консоль через TegraExplorer. |
 | [[Manage Backups]] | Показує, відкриває, перейменовує, видаляє й надсилає копії профілів. |
 | [[Receive from another console]] | Завантажує копії з іншої консолі, див. [Перенесення між консолями](console-transfer.md). |
 | [[Restore from another console]] | Завантажує одну копію з іншої консолі та відновлює її. |
-| [[Link Nintendo Account]] | Прив'язує всі неприв'язані профілі вбудованими донорами; перезавантажує консоль. |
-| [[Unlink Nintendo Account]] | Знімає прив'язку з позначених профілів або з профілю під курсором; перезавантажує консоль. |
 | [[Layout]] | [[List]], [[Icon]] або [[Grid]]. Типово: [[Grid]]. |
 
-<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, CONSOLE MOVE, NINTENDO ACCOUNT, VIEW -->
+<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, NINTENDO ACCOUNT, CONSOLE MOVE, VIEW -->
 
 ## Проблеми {#problems}
 **«Linking is unavailable in applet mode while a game is suspended».** Закрийте гру або запустіть Kefir Hub як

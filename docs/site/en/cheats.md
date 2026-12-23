@@ -71,7 +71,7 @@ If the game already has a cheat file for that Build ID, it is replaced.
 3. Press **A** on a file. The cheats in it are listed.
 4. Press **A** ([[View Code]]) to see a cheat's code.
 
-<!-- shot: cheats-files | Cheat files of one game: two files listed by Build ID, footer A View / X Delete / Y Fix BID -->
+<!-- shot: cheats-files | Cheat files of one game: two files listed by Build ID, footer A View / − Delete / Y Fix BID -->
 
 ## Fix cheats after a game update
 If a game was updated, its old cheat file has the old Build ID and is not loaded.
@@ -83,8 +83,8 @@ If a game was updated, its old cheat file has the old Build ID and is not loaded
 The file is renamed to the current Build ID. The codes inside are not changed: cheats made for an older version may not work, or may misbehave, after an update.
 
 ## Delete cheats
-- One file: [[View Cheats]] → the game → focus the file → **X** ([[Delete]]).
-- One game: [[View Cheats]] → focus the game → **Y** ([[Delete]]).
+- One file: [[View Cheats]] → the game → focus the file → **−** ([[Delete]]).
+- One game: [[View Cheats]] → focus the game → **−** ([[Delete]]).
 - All installed games: [[Delete All Cheats]]. Removes the cheat folders of every game installed on the console.
 - Games you no longer have: [[Delete Orphaned]]. Removes cheats of games that are not installed.
 
@@ -99,7 +99,7 @@ The file is renamed to the current Build ID. The codes inside are not changed: c
 | Pack download (temporary) | `/config/kefir-updater/cheats.zip` |
 
 ## Options
-On the [[Cheats]] screen and in the game list of [[Download Exact Cheats]] and [[Import From File]], press **+** for [[Cheats Options]]:
+In the game list of [[Download Exact Cheats]] and [[Import From File]], press **+** for [[Cheats Options]]:
 
 | Option | What it does | Default |
 |---|---|---|

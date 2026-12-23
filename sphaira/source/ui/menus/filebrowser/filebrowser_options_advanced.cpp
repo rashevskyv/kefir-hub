@@ -163,13 +163,10 @@ void FsView::AddTitleIdFolderOption(Sidebar* options) {
     entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
 }
 
-void FsView::DisplayPickerOptions() {
-    auto options = std::make_unique<Sidebar>("File Options"_i18n, Sidebar::Side::RIGHT);
-    ON_SCOPE_EXIT(App::Push(std::move(options)));
-
-    auto create_folder_entry = options->Add<SidebarEntryCallback>("Create Folder"_i18n, [this](){
+void FsView::AddCreateFolderOption(Sidebar* options, const std::string& initial) {
+    auto create_folder_entry = options->Add<SidebarEntryCallback>("Create Folder"_i18n, [this, initial](){
         std::string out;
-        if (R_SUCCEEDED(swkbd::ShowText(out, "Set Folder Name"_i18n.c_str(), m_menu->m_picker_create_name.c_str())) && !out.empty()) {
+        if (R_SUCCEEDED(swkbd::ShowText(out, "Set Folder Name"_i18n.c_str(), initial.c_str())) && !out.empty()) {
             App::PopToMenu();
 
             fs::FsPath full_path;
@@ -189,6 +186,13 @@ void FsView::DisplayPickerOptions() {
     });
     create_folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
     create_folder_entry->SetIcon(ActionIcon::FolderNew);
+}
+
+void FsView::DisplayPickerOptions() {
+    auto options = std::make_unique<Sidebar>("File Options"_i18n, Sidebar::Side::RIGHT);
+    ON_SCOPE_EXIT(App::Push(std::move(options)));
+
+    AddCreateFolderOption(options.get(), m_menu->m_picker_create_name);
     AddTitleIdFolderOption(options.get());
 
     options->Add<SidebarEntryCallback>("Close picker"_i18n, [this](){
@@ -264,55 +268,22 @@ void FsView::DisplayAdvancedOptions() {
     create_file_entry->SetIcon(ActionIcon::Insert);
     create_file_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
 
-    auto create_folder_entry = options->Add<SidebarEntryCallback>("Create Folder"_i18n, [this](){
-        std::string out;
-        if (R_SUCCEEDED(swkbd::ShowText(out, "Set Folder Name"_i18n.c_str(), fs::AppendPath(m_path, ""))) && !out.empty()) {
-            App::PopToMenu();
-
-            fs::FsPath full_path;
-            if (out.starts_with(m_fs_entry.root.s)) {
-                full_path = out;
-            } else {
-                full_path = fs::AppendPath(m_path, out);
-            }
-
-            if (R_SUCCEEDED(m_fs->CreateDirectoryRecursively(full_path))) {
-                log_write("created dir: %s\n", full_path.s);
-                Scan(m_path);
-            } else {
-                log_write("failed to create dir: %s\n", full_path.s);
-            }
-        }
-    });
-    create_folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
-    create_folder_entry->SetIcon(ActionIcon::FolderNew);
     AddTitleIdFolderOption(options.get());
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
         options->Add<SidebarEntryCallback>("View as hex"_i18n, [this](){
             App::Push<fileview::Menu>(m_fs.get(), GetNewPathCurrent(), fileview::TextMode::Hex);
         }, "Show the raw bytes of the selected file."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
-        if (IsSd() && path::IsAnyOfIC(GetEntry().GetExtension(), IMAGE_EXTENSIONS)) {
-            options->Add<SidebarEntryCallback>("View Image"_i18n, [this](){
-                OpenImageViewer();
-            }, "Open the selected image in the built-in viewer."_i18n)->SetIcon(ThemeEntryID_ICON_IMAGE);
 #ifndef __SWITCH2__ // home menu themes are not patched on Switch 2
+        if (IsSd() && path::IsAnyOfIC(GetEntry().GetExtension(), IMAGE_EXTENSIONS)) {
             auto theme_entry = options->Add<SidebarEntryCallback>("Create Switch Theme"_i18n, [this](){
                 App::Push<theme_creator::Menu>(GetNewPathCurrent());
             }, "Use the selected image to create a custom Switch theme."_i18n);
             theme_entry->SetIcon(ActionIcon::Layout);
             theme_entry->SetHasSubmenu(true);
-#endif
         }
-    }
+#endif
 
-    if (m_entries_current.size() && !GetSelectedEntries().empty()) {
-        options->Add<SidebarEntryCallback>("Upload to network location"_i18n, [this](){
-            UploadFiles();
-        }, "Upload the selected file(s) to a configured network storage."_i18n)->SetIcon(ActionIcon::Dump);
-    }
-
-    if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
         auto hash_entry = options->Add<SidebarEntryCallback>("Hash"_i18n, [this](){
             auto options = std::make_unique<Sidebar>("Hash Options"_i18n, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));

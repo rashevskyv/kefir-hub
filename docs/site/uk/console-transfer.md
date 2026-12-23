@@ -112,7 +112,7 @@
 
 Передача через кабель ігнорує опцію дампа [[USB transfer stream]], оскільки потоковий режим ніколи не використовується між двома консолями.
 <!-- draft
-- new in v0.14.299: the same send starts from [[Games]]: select games, press **+**, [[Send to another console]] (or from one game's [[Game Actions]]); it asks [[USB cable]] or [[Wi-Fi (same network)]]
+- new in v0.14.299: the same send starts from [[Games]]: select games, press **+**, [[Send to another console]] (or from one game's [[Game actions]]); it asks [[USB cable]] or [[Wi-Fi (same network)]]
 - with [[USB cable]] the sending console waits for the cable; the receiving console opens [[Console Transfer]] → [[Receive games]] → [[USB cable]]
 -->
 

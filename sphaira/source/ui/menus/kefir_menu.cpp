@@ -185,16 +185,6 @@ void Menu::DisplayOptions() {
     auto options = std::make_unique<Sidebar>("Updater Options"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    SidebarEntryArray::Items view_items{
-        "List"_i18n,
-        "Grid"_i18n,
-    };
-
-    options->Add<SidebarEntryArray>("Layout"_i18n, view_items, [this](s64& index_out) {
-        m_view_mode.Set(index_out);
-        OnLayoutChange();
-    }, m_view_mode.Get(), "Switch between list and grid view for the updater."_i18n)->SetIcon(ActionIcon::Layout);
-
     // the whole downgrade-fix surface is hidden while it has no working
     // implementation, so nothing in the ui promises something it cannot do.
     if (detail::IsDowngradeFixAvailable()) {
@@ -224,6 +214,16 @@ void Menu::DisplayOptions() {
                 });
         }, "Delete system save 8000000000000073 (via TegraExplorer)."_i18n)->SetIcon(ActionIcon::Delete);
     }
+
+    SidebarEntryArray::Items view_items{
+        "List"_i18n,
+        "Grid"_i18n,
+    };
+
+    options->Add<SidebarEntryArray>("Layout"_i18n, view_items, [this](s64& index_out) {
+        m_view_mode.Set(index_out);
+        OnLayoutChange();
+    }, m_view_mode.Get(), "Switch between list and grid view for the updater."_i18n)->SetIcon(ActionIcon::Layout);
 }
 
 void Menu::OnLayoutChange() {

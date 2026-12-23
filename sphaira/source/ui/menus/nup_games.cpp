@@ -325,7 +325,38 @@ private:
     void Options() {
         auto options = std::make_unique<Sidebar>("NUP games"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
+        if (!m_view.empty()) {
+            // what is done with the ticked games, or with the one under the cursor
+            std::vector<std::string> targets;
+            for (const auto i : marks::Targets(m_view.size(), m_index, Mark())) {
+                targets.push_back(m_all[m_view[i]].path);
+            }
+            options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
+            if (targets.size() == 1) {
+                const auto folder = targets.front().substr(0, targets.front().find_last_of('/'));
+                options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [folder]() {
+                    constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
+                    App::Push<filebrowser::Menu>(MenuFlag_None, sd, fs::FsPath{folder.empty() ? "/" : folder});
+                }, true)->SetIcon(ActionIcon::Folder);
+            }
+            const auto count = targets.size() > 1 ? " (" + std::to_string(targets.size()) + ")" : std::string{};
+            options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets]() { Delete(targets); }, true,
+                "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
+        }
         options->Add<SidebarEntryHeader>("VIEW"_i18n);
+        options->Add<SidebarEntryCallback>("Search"_i18n, [this]() {
+            std::string out;
+            if (R_SUCCEEDED(swkbd::ShowText(out, "Search games"_i18n.c_str(), m_query.c_str(), 0, 128))) {
+                m_query = out;
+                Refresh();
+            }
+        }, m_query.empty() ? "Show only games whose name contains what you type."_i18n : "Searching for: "_i18n + m_query)->SetIcon(ActionIcon::Search);
+        if (!m_query.empty()) {
+            options->Add<SidebarEntryCallback>("Clear search"_i18n, [this]() {
+                m_query.clear();
+                Refresh();
+            }, "Show every game again."_i18n)->SetIcon(ActionIcon::Undo);
+        }
         const SidebarEntryArray::Items layouts{"List"_i18n, "Icon"_i18n, "Grid"_i18n, "HB Menu"_i18n};
         options->Add<SidebarEntryArray>("Layout"_i18n, layouts, [this](s64& i) {
             m_layout.Set(i);
@@ -342,38 +373,6 @@ private:
             m_order.Set(i);
             Refresh();
         }, m_order.Get())->SetIcon(ActionIcon::Sort);
-        options->Add<SidebarEntryCallback>("Search"_i18n, [this]() {
-            std::string out;
-            if (R_SUCCEEDED(swkbd::ShowText(out, "Search games"_i18n.c_str(), m_query.c_str(), 0, 128))) {
-                m_query = out;
-                Refresh();
-            }
-        }, m_query.empty() ? "Show only games whose name contains what you type."_i18n : "Searching for: "_i18n + m_query)->SetIcon(ActionIcon::Search);
-        if (!m_query.empty()) {
-            options->Add<SidebarEntryCallback>("Clear search"_i18n, [this]() {
-                m_query.clear();
-                Refresh();
-            }, "Show every game again."_i18n)->SetIcon(ActionIcon::Undo);
-        }
-        if (m_view.empty()) {
-            return;
-        }
-        // what is done with the ticked games, or with the one under the cursor
-        std::vector<std::string> targets;
-        for (const auto i : marks::Targets(m_view.size(), m_index, Mark())) {
-            targets.push_back(m_all[m_view[i]].path);
-        }
-        options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
-        if (targets.size() == 1) {
-            const auto folder = targets.front().substr(0, targets.front().find_last_of('/'));
-            options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [folder]() {
-                constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
-                App::Push<filebrowser::Menu>(MenuFlag_None, sd, fs::FsPath{folder.empty() ? "/" : folder});
-            }, true)->SetIcon(ActionIcon::Folder);
-        }
-        const auto count = targets.size() > 1 ? " (" + std::to_string(targets.size()) + ")" : std::string{};
-        options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets]() { Delete(targets); }, true,
-            "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
     }
 
     void Details() {

@@ -20,6 +20,6 @@
 2. Виберіть [[Dump]] і що саме зберегти, наприклад [[Dump All]].
 3. Виберіть, куди зберегти файли.
 
-Збереження ігор у файли описано на сторінці [Ігри](../games.md). Налаштування — у [[Games]] → **+** → [[Advanced options]] → [[Dump options]].
+Збереження ігор у файли описано на сторінці [Ігри](../games.md). Налаштування — у [[Games]] → **+** → [[Advanced]] → [[Dump options]].
 
 <!-- TODO(verify): does Dump work for content that is only on the game card (not installed)? title_nsp.cpp handles GameCard storage, but this has not been checked on hardware. -->

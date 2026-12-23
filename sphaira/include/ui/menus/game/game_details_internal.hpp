@@ -49,9 +49,11 @@ struct DbiDetailsMenu final : MenuBase {
     void LoadGame();
     void LoadSaves(u64 app_id);
     void OpenComponentInBrowser(const GameComponentRow& component);
+    // the menus of the rows end with "Game actions": the menu of the whole game.
     void ShowCurrentActions();
+    void ShowComponentActions(const std::vector<GameComponentRow>& rows);
     void ShowGameActions();
-    void ShowCreateRepackSidebar();
+    void AddGameActions(Sidebar* options);
     // X / Y tick rows on every tab, + opens the tab's menu (game_details_delete.cpp).
     void SyncSelectActions();
     auto IsMarkRow() -> bool override {
@@ -66,8 +68,6 @@ struct DbiDetailsMenu final : MenuBase {
     // Content tab: the ticked components can be dumped, moved or deleted.
     auto MarkedCount() const -> size_t;
     auto DeleteTargets() const -> std::vector<GameComponentRow>;
-    void AddDumpSelected(Sidebar* options);
-    void AddDeleteSelected(Sidebar* options);
     void ConfirmDeleteComponents(std::vector<GameComponentRow> rows);
 #ifdef __SWITCH2__
     void ConfirmBackupAndDelete(GameComponentRow row);
@@ -148,8 +148,6 @@ struct DbiDetailsMenu final : MenuBase {
     // "Forced: English" when an override is set, else empty.
     auto ForcedLanguageText() const -> std::string;
     void ShowForceLanguage();
-    // linked account / screenshot / video switches, written into the installed control nca.
-    void ShowRestrictions();
 };
 
 } // namespace sphaira::ui::menu::game

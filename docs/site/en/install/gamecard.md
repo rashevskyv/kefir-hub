@@ -20,6 +20,6 @@ This version has no separate game card menu: you cannot install a game card's co
 2. Select [[Dump]] and choose what to dump, for example [[Dump All]].
 3. Choose where to save the files.
 
-The dump is described in [Games](../games.md). Dump settings are in [[Games]] → **+** → [[Advanced options]] → [[Dump options]].
+The dump is described in [Games](../games.md). Dump settings are in [[Games]] → **+** → [[Advanced]] → [[Dump options]].
 
 <!-- TODO(verify): does Dump work for content that is only on the game card (not installed)? title_nsp.cpp handles GameCard storage, but this has not been checked on hardware. -->

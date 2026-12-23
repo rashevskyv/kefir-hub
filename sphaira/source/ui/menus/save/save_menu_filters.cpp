@@ -292,31 +292,37 @@ void Menu::DisplaySaveOptions() {
 
     if (!m_entries.empty()) {
         options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
-        if (m_category != Category::Backups) {
-            options->Add<SidebarEntryCallback>("Backup"_i18n, [this](){
-                PromptSaveTypeOptions(SaveOp::Backup);
-            }, "Backup selected saves."_i18n)->SetIcon(ActionIcon::Save);
-        }
         if (m_category == Category::Backups) {
             // the same menu as A: Restore, Restore for a specific user, Verify integrity...
             options->Add<SidebarEntryCallback>("Backup actions"_i18n, [this](){
                 PromptSaveAction();
             }, "Restore, check or delete the selected backups."_i18n)->SetIcon(ActionIcon::Refresh);
+        } else {
+            options->Add<SidebarEntryCallback>("Create backup"_i18n, [this](){
+                PromptSaveTypeOptions(SaveOp::Backup);
+            }, "Backup selected saves."_i18n)->SetIcon(ActionIcon::Save);
+            options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
+                PromptSaveTypeOptions(SaveOp::Restore);
+            }, "Restore selected saves."_i18n)->SetIcon(ActionIcon::Undo);
+        }
+
+        options->Add<SidebarEntryCallback>("Sync with remote"_i18n, [this](){
+            SyncSavesRemote();
+        }, "Two-way sync of backup ZIPs for the currently selected saves with a WebDAV location. Only the backup library on the microSD card is synced: the standard /dumps folder and the DBI folder /switch/DBI/saves. Backups saved to other folders or storage devices are not covered. Every archive missing on the other side is copied: new local backups are uploaded to WebDAV, new remote backups are downloaded to the SD card. Files with the same name are never overwritten and are not compared by date or content. After downloading from remote, use Restore to apply a backup."_i18n)->SetIcon(ActionIcon::Refresh);
+
+        if (m_category == Category::Backups) {
             options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
                 const auto groups = ExpandGameGroups(GetSelectedEntries());
                 if (!groups.empty()) DeleteBackupGroups(groups);
             }, true, "Move the selected backups to the Trash."_i18n)->SetIcon(ActionIcon::Delete);
         } else {
-            options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
-                PromptSaveTypeOptions(SaveOp::Restore);
-            }, "Restore selected saves."_i18n)->SetIcon(ActionIcon::Undo);
-        }
-        if (m_category != Category::Backups) {
             options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
                 PromptSaveTypeOptions(SaveOp::Delete);
             }, true, "Permanently delete save data for selected games."_i18n)->SetIcon(ActionIcon::Delete);
         }
     }
+
+    options->Add<SidebarEntryHeader>("VIEW"_i18n);
 
     SidebarEntryArray::Items layout_items;
     layout_items.push_back("Grid"_i18n);
@@ -371,12 +377,6 @@ void Menu::DisplaySaveOptions() {
     add_panel("Show saves"_i18n, [this](){
         DisplayShowSavesOptions();
     }, "Choose which categories of saves are shown: installed games, deleted games and backups."_i18n);
-
-    options->Add<SidebarEntryHeader>("SYNC"_i18n);
-
-    options->Add<SidebarEntryCallback>("Sync with remote"_i18n, [this](){
-        SyncSavesRemote();
-    }, "Two-way sync of backup ZIPs for the currently selected saves with a WebDAV location. Only the backup library on the microSD card is synced: the standard /dumps folder and the DBI folder /switch/DBI/saves. Backups saved to other folders or storage devices are not covered. Every archive missing on the other side is copied: new local backups are uploaded to WebDAV, new remote backups are downloaded to the SD card. Files with the same name are never overwritten and are not compared by date or content. After downloading from remote, use Restore to apply a backup."_i18n)->SetIcon(ActionIcon::Refresh);
 
     add_panel("Advanced"_i18n, [this](){
         auto options = std::make_unique<Sidebar>("Advanced Options"_i18n, Sidebar::Side::RIGHT);

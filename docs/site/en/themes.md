@@ -56,12 +56,12 @@ Press **+** ([[Themezer Options]]).
 
 | Option | What it does |
 |---|---|
+| [[Search]] | Search by name or keyword. |
+| [[Page]] | Jump to a page number. |
+| [[Tags]] | Filter by tags, for example `anime, dark`. Separate tags with spaces or commas. |
+| [[Target]] | Show only themes for one screen: [[All]], [[Home Menu]], [[Lock Screen]], [[All Apps]], [[Settings]], [[Player Select]], [[User Page]], [[News]]. |
 | [[Sort]] | [[Rising]], [[Trending]], [[Created]], [[Updated]], [[Downloads]] or [[Saves]]. |
 | [[Order]] | [[Descending]] or [[Ascending]]. |
-| [[Target]] | Show only themes for one screen: [[All]], [[Home Menu]], [[Lock Screen]], [[All Apps]], [[Settings]], [[Player Select]], [[User Page]], [[News]]. |
-| [[Tags]] | Filter by tags, for example `anime, dark`. Separate tags with spaces or commas. |
-| [[Page]] | Jump to a page number. |
-| [[Search]] | Search by name or keyword. |
 | [[Launch NXthemes_Installer.nro]] | Open NXThemes Installer. Shown only when it is installed. |
 
 ### Favorites
@@ -74,7 +74,7 @@ To remove it, select it in the [[Themes]] menu and press **L3** ([[Unstar]]).
 Create a Home menu theme from any image on the memory card.
 
 1. Open the [File Browser](file-browser.md) and select an image.
-2. Press **+** and choose [[Create Switch Theme]]. (In the image viewer the same item is in the **+** menu.)
+2. Press **+** and choose [[Advanced]] → [[Create Switch Theme]]. (In the image viewer, [[Create Switch Theme]] is directly in the **+** menu.)
 3. Frame the picture. The theme image is 1280×720.
     - **D-pad** or a stick moves the image; hold **ZL** and press up/down to zoom.
     - **A** ([[Fit Image]]) resets the view.

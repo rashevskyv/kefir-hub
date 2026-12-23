@@ -277,56 +277,34 @@ private:
 
         options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
 
-        if (m_mode == NandLibraryMode::Restore) {
-            auto restore_entry = options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
-                ConfirmRestoreCurrent();
-            }, true, "Restore profiles & play hours to console."_i18n);
-            restore_entry->SetIcon(ActionIcon::Undo);
-            if (!has_entries) {
-                restore_entry->Depends([](){ return false; }, "No local backups to restore"_i18n);
-            } else if (m_selected_count > 1) {
-                restore_entry->Depends([this](){ return m_selected_count <= 1; }, "Cannot restore multiple backups simultaneously"_i18n);
-            }
-
-            auto restore_remote_entry = options->Add<SidebarEntryCallback>("Restore from another console"_i18n, [this](){
-                OpenRemoteNandTransfer(NandLibraryMode::Restore, m_on_restore, [this](){ Refresh(); });
-            }, true, "Download and restore a backup from another console over Console Transfer."_i18n);
-            restore_remote_entry->SetIcon(ActionIcon::Move);
-
+        const bool restoring = m_mode == NandLibraryMode::Restore;
+        const auto add_open = [&](){
             auto open_entry = options->Add<SidebarEntryCallback>("Open"_i18n, [this](){
                 OpenCurrent();
-            }, true, "Open pack details to inspect accounts."_i18n);
+            }, true, restoring ? "Open pack details to inspect accounts."_i18n : "Open pack details to inspect or restore accounts."_i18n);
             open_entry->SetIcon(ActionIcon::Folder);
             if (!has_entries) {
                 open_entry->Depends([](){ return false; }, "No local backups available"_i18n);
             } else if (m_selected_count > 1) {
                 open_entry->Depends([this](){ return m_selected_count <= 1; }, "Cannot open multiple backups"_i18n);
             }
-        } else {
-            auto open_entry = options->Add<SidebarEntryCallback>("Open"_i18n, [this](){
-                OpenCurrent();
-            }, true, "Open pack details to inspect or restore accounts."_i18n);
-            open_entry->SetIcon(ActionIcon::Folder);
-            if (!has_entries) {
-                open_entry->Depends([](){ return false; }, "No local backups available"_i18n);
-            } else if (m_selected_count > 1) {
-                open_entry->Depends([this](){ return m_selected_count <= 1; }, "Cannot open multiple backups"_i18n);
-            }
+        };
 
-            auto restore_entry = options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
-                ConfirmRestoreCurrent();
-            }, true, "Restore profiles & play hours to console."_i18n);
-            restore_entry->SetIcon(ActionIcon::Undo);
-            if (!has_entries) {
-                restore_entry->Depends([](){ return false; }, "No local backups to restore"_i18n);
-            } else if (m_selected_count > 1) {
-                restore_entry->Depends([this](){ return m_selected_count <= 1; }, "Cannot restore multiple backups simultaneously"_i18n);
-            }
-
-            auto receive_entry = options->Add<SidebarEntryCallback>("Receive from another console"_i18n, [this](){
-                OpenRemoteNandTransfer(NandLibraryMode::Manage, nullptr, [this](){ Refresh(); });
-            }, true, "Receive backup(s) from another console over Console Transfer."_i18n);
-            receive_entry->SetIcon(ActionIcon::Move);
+        // the action of A comes first
+        if (!restoring) {
+            add_open();
+        }
+        auto restore_entry = options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
+            ConfirmRestoreCurrent();
+        }, true, "Restore profiles & play hours to console."_i18n);
+        restore_entry->SetIcon(ActionIcon::Undo);
+        if (!has_entries) {
+            restore_entry->Depends([](){ return false; }, "No local backups to restore"_i18n);
+        } else if (m_selected_count > 1) {
+            restore_entry->Depends([this](){ return m_selected_count <= 1; }, "Cannot restore multiple backups simultaneously"_i18n);
+        }
+        if (restoring) {
+            add_open();
         }
 
         auto rename_entry = options->Add<SidebarEntryCallback>("Rename"_i18n, [this](){
@@ -339,14 +317,6 @@ private:
             rename_entry->Depends([this](){ return m_selected_count <= 1; }, "Cannot rename multiple backups"_i18n);
         }
 
-        auto delete_entry = options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
-            ConfirmDelete();
-        }, true, "Permanently delete the selected backup(s)."_i18n);
-        delete_entry->SetIcon(ActionIcon::Delete);
-        if (!has_entries) {
-            delete_entry->Depends([](){ return false; }, "No backup selected"_i18n);
-        }
-
         auto send_entry = options->Add<SidebarEntryCallback>("Send to another console"_i18n, [](){
             menu::StartConsoleTransferShareNandBackups();
         }, true, "Share backup(s) with another console over Console Transfer."_i18n);
@@ -355,14 +325,26 @@ private:
             send_entry->Depends([](){ return false; }, "No backups available to send"_i18n);
         }
 
+        if (restoring) {
+            options->Add<SidebarEntryCallback>("Restore from another console"_i18n, [this](){
+                OpenRemoteNandTransfer(NandLibraryMode::Restore, m_on_restore, [this](){ Refresh(); });
+            }, true, "Download and restore a backup from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Move);
+        } else {
+            options->Add<SidebarEntryCallback>("Receive from another console"_i18n, [this](){
+                OpenRemoteNandTransfer(NandLibraryMode::Manage, nullptr, [this](){ Refresh(); });
+            }, true, "Receive backup(s) from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Move);
+        }
+
+        auto delete_entry = options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
+            ConfirmDelete();
+        }, true, "Permanently delete the selected backup(s)."_i18n);
+        delete_entry->SetIcon(ActionIcon::Delete);
+        if (!has_entries) {
+            delete_entry->Depends([](){ return false; }, "No backup selected"_i18n);
+        }
+
         if (has_entries) {
             options->Add<SidebarEntryHeader>("SELECTION"_i18n);
-
-            const bool is_cur_selected = m_entries[m_index].selected;
-            auto toggle_entry = options->Add<SidebarEntryCallback>(is_cur_selected ? "Deselect"_i18n : "Select"_i18n, [this](){
-                ToggleCurrentSelection(false);
-            }, true, is_cur_selected ? "Uncheck this backup."_i18n : "Mark this backup for batch operations."_i18n);
-            toggle_entry->SetIcon(ActionIcon::Toggle);
 
             auto select_all_entry = options->Add<SidebarEntryCallback>("Select All"_i18n, [this](){
                 SelectAll();
@@ -375,11 +357,6 @@ private:
                 }, true, "Deselect all backups."_i18n);
                 clear_entry->SetIcon(ActionIcon::Undo);
             }
-
-            auto invert_entry = options->Add<SidebarEntryCallback>("Invert"_i18n, [this](){
-                InvertSelection();
-            }, true, "Invert current selection."_i18n);
-            invert_entry->SetIcon(ActionIcon::Refresh);
         }
     }
 

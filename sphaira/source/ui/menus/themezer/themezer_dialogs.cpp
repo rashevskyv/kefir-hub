@@ -148,34 +148,14 @@ void Menu::DisplayOptions() {
     target_items.push_back("User Page"_i18n);
     target_items.push_back("News"_i18n);
 
-    options->Add<SidebarEntryArray>("Sort"_i18n, sort_items, [this](s64& index_out){
-        if (m_sort.Get() != index_out) {
-            m_sort.Set(index_out);
-            InvalidateAllPages();
-        }
-    }, m_sort.Get(), "Select how themes are sorted in the list."_i18n)->SetIcon(ActionIcon::Sort);
-
-    options->Add<SidebarEntryArray>("Order"_i18n, order_items, [this](s64& index_out){
-        if (m_order.Get() != index_out) {
-            m_order.Set(index_out);
-            InvalidateAllPages();
-        }
-    }, m_order.Get(), "Sort themes in ascending or descending order."_i18n)->SetIcon(ActionIcon::Sort);
-
-    options->Add<SidebarEntryArray>("Target"_i18n, target_items, [this](s64& index_out){
-        if (m_target.Get() != index_out) {
-            m_target.Set(index_out);
-            InvalidateAllPages();
-        }
-    }, m_target.Get(), "Filter themes by target layout."_i18n)->SetIcon(ActionIcon::Toggle);
-
-    options->Add<SidebarEntryCallback>("Tags"_i18n, [this](){
+    options->Add<SidebarEntryCallback>("Search"_i18n, [this](){
         std::string out;
-        if (R_SUCCEEDED(swkbd::ShowText(out, "Enter tags (separated by spaces or commas)"_i18n.c_str(), m_tags.Get().c_str()))) {
-            m_tags.Set(out);
+        if (R_SUCCEEDED(swkbd::ShowText(out)) && !out.empty()) {
+            m_search = out;
+            // PackListDownload();
             InvalidateAllPages();
         }
-    }, "Filter themes by tags (e.g. anime, dark). Separate with spaces or commas."_i18n)->SetIcon(ActionIcon::Toggle);
+    }, "Search for themes by name or keyword."_i18n)->SetIcon(ActionIcon::Search);
 
     options->Add<SidebarEntryCallback>("Page"_i18n, [this](){
         s64 out;
@@ -190,14 +170,34 @@ void Menu::DisplayOptions() {
         }
     }, "Jump to a specific page number in the theme list."_i18n)->SetIcon(ActionIcon::GoTo);
 
-    options->Add<SidebarEntryCallback>("Search"_i18n, [this](){
+    options->Add<SidebarEntryCallback>("Tags"_i18n, [this](){
         std::string out;
-        if (R_SUCCEEDED(swkbd::ShowText(out)) && !out.empty()) {
-            m_search = out;
-            // PackListDownload();
+        if (R_SUCCEEDED(swkbd::ShowText(out, "Enter tags (separated by spaces or commas)"_i18n.c_str(), m_tags.Get().c_str()))) {
+            m_tags.Set(out);
             InvalidateAllPages();
         }
-    }, "Search for themes by name or keyword."_i18n)->SetIcon(ActionIcon::Search);
+    }, "Filter themes by tags (e.g. anime, dark). Separate with spaces or commas."_i18n)->SetIcon(ActionIcon::Toggle);
+
+    options->Add<SidebarEntryArray>("Target"_i18n, target_items, [this](s64& index_out){
+        if (m_target.Get() != index_out) {
+            m_target.Set(index_out);
+            InvalidateAllPages();
+        }
+    }, m_target.Get(), "Filter themes by target layout."_i18n)->SetIcon(ActionIcon::Toggle);
+
+    options->Add<SidebarEntryArray>("Sort"_i18n, sort_items, [this](s64& index_out){
+        if (m_sort.Get() != index_out) {
+            m_sort.Set(index_out);
+            InvalidateAllPages();
+        }
+    }, m_sort.Get(), "Select how themes are sorted in the list."_i18n)->SetIcon(ActionIcon::Sort);
+
+    options->Add<SidebarEntryArray>("Order"_i18n, order_items, [this](s64& index_out){
+        if (m_order.Get() != index_out) {
+            m_order.Set(index_out);
+            InvalidateAllPages();
+        }
+    }, m_order.Get(), "Sort themes in ascending or descending order."_i18n)->SetIcon(ActionIcon::Sort);
 
     if (HasNro()) {
         options->Add<SidebarEntryCallback>("Launch NXthemes_Installer.nro"_i18n, [](){

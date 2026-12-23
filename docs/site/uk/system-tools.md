@@ -250,11 +250,11 @@ Hub завантажує список останніх оновлень ігор
 [[Storage manager]] (Tools) показує кільце того, що заповнює карту microSD: [[Saves and album]], [[Atmosphère and Kefir]], [[Homebrew]], [[Dumps and backups]], [[Game files (NSP, XCI)]], [[Emulators and their games]], [[Other files]] і [[Free space]], з розміром і відсотком кожної частини. У центрі показано використане й загальне місце. Памʼять системи (використано / всього) записана під списком.
 
 - **Up** / **Down** вибирають частину, **A** відкриває її картку: що це, чи можна це видалити, де воно лежить і чому існує.
-- Теки підраховуються при відкритті сторінки (смуга прогресу показує крок). emuMMC на розділі лежить поза файловою системою карти і в кільці не показаний.
-- Карту показано цілою: рядок під списком читається «microSD: total = N in the file system + M outside it». emuMMC на розділі — частина поза файловою системою, тож жодна тека її не показує.
+- Папки підраховуються при відкритті сторінки (смуга прогресу показує крок). emuMMC на розділі лежить поза файловою системою карти і в кільці не показаний.
+- Карту показано цілою: рядок під списком читається «microSD: total = N in the file system + M outside it». emuMMC на розділі — частина поза файловою системою, тож жодна папка її не показує.
 - emuMMC — це один контейнер: у списку є рядок [[emuMMC]] із сумою, а під ним з відступом його частини: [[emuMMC partition]] або [[emuMMC files]] (сам emuMMC) і [[Games in the emuMMC]]. Вибір рядка підсвічує всі його частини в кільці. **A** на ньому пояснює, що таке emuMMC.
 - **Y** ([[What is an emuMMC?]]) відкриває пояснення про emuMMC з будь-якого місця сторінки.
-- [[Game files (NSP, XCI)]] рахує лише `/games`. [[Emulators and their games]] рахує емулятори (RetroArch, Tico) і теки з ROM: `/roms`, `/ROMs`, `/retroarch`, `/RetroArch`, `/tico`, `/Tico`.
+- [[Game files (NSP, XCI)]] рахує лише `/games`. [[Emulators and their games]] рахує емулятори (RetroArch, Tico) і папки з ROM: `/roms`, `/ROMs`, `/retroarch`, `/RetroArch`, `/tico`, `/Tico`.
 
 ### [[Web browser]] { #web-browser }
 

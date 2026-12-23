@@ -352,7 +352,7 @@ void Menu::DisplayOptions() {
     auto options = std::make_unique<Sidebar>(title, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    // the actions on the homebrew: first in the list when some are selected, else after the view options
+    // the actions on the homebrew come first, the view options after them
     const auto add_targets = [&]() {
         if (IsFolderFocused() && m_selected_count == 0) {
             AddFolderOptions(options.get());
@@ -404,6 +404,14 @@ void Menu::DisplayOptions() {
                 }, "Remove favorite mark."_i18n)->SetIcon(ActionIcon::Star);
             }
 
+            options->Add<SidebarEntryCallback>("Send to another console"_i18n, [this](){
+                std::vector<std::string> paths;
+                for (const auto& t : GetSelectedEntries()) {
+                    paths.push_back(files_transfer::HomebrewSendPath(t.path.toString()));
+                }
+                console_files::Send(std::move(paths));
+            }, true, "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed."_i18n)->SetIcon(ActionIcon::Move);
+
             options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
                 const auto targets = GetSelectedEntries();
                 if (targets.empty()) {
@@ -454,14 +462,6 @@ void Menu::DisplayOptions() {
                 }
             }, true, "Permanently delete all selected homebrew."_i18n)->SetIcon(ActionIcon::Delete);
 
-            options->Add<SidebarEntryCallback>("Send to another console"_i18n, [this](){
-                std::vector<std::string> paths;
-                for (const auto& t : GetSelectedEntries()) {
-                    paths.push_back(files_transfer::HomebrewSendPath(t.path.toString()));
-                }
-                console_files::Send(std::move(paths));
-            }, true, "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed."_i18n)->SetIcon(ActionIcon::Move);
-
             AddAppFolderOptions(options.get()); // its own section: the folders are tags, not part of the app
 
 #ifndef __SWITCH2__ // forwarders are installed titles: no install on Switch 2
@@ -483,11 +483,9 @@ void Menu::DisplayOptions() {
         }
     };
 
-    if (m_selected_count > 0) {
-        add_targets();
-    }
+    add_targets();
 
-    options->Add<SidebarEntryHeader>("SORT"_i18n);
+    options->Add<SidebarEntryHeader>("VIEW"_i18n);
 
     SidebarEntryArray::Items sort_items;
     sort_items.push_back("Updated"_i18n);
@@ -508,6 +506,11 @@ void Menu::DisplayOptions() {
     layout_items.push_back("Grid"_i18n);
     layout_items.push_back("HB Menu"_i18n);
 
+    options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
+        m_layout.Set(index_out);
+        OnLayoutChange();
+    }, m_layout.Get(), "Choose how apps are displayed on screen."_i18n)->SetIcon(ActionIcon::Layout);
+
     options->Add<SidebarEntryArray>("Sort"_i18n, sort_items, [this, sort_items](s64& index_out){
         m_sort.Set(index_out);
         SortAndFindLastFile();
@@ -518,19 +521,10 @@ void Menu::DisplayOptions() {
         SortAndFindLastFile();
     }, m_order.Get(), "Display entries in Ascending or Descending order."_i18n)->SetIcon(ActionIcon::Sort);
 
-    options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
-        m_layout.Set(index_out);
-        OnLayoutChange();
-    }, m_layout.Get(), "Choose how apps are displayed on screen."_i18n)->SetIcon(ActionIcon::Layout);
-
     options->Add<SidebarEntryBool>("Show Hidden"_i18n, m_show_hidden.Get(), [this](bool& enable){
         m_show_hidden.Set(enable);
         SortAndFindLastFile();
     }, "Shows all hidden homebrew."_i18n)->SetIcon(ActionIcon::Toggle);
-
-    if (m_selected_count == 0) {
-        add_targets();
-    }
 
     AddInstallShareOptions(options.get());
     AddSettingsOption(options.get());

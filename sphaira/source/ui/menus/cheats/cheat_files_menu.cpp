@@ -189,7 +189,7 @@ CheatFilesMenu::CheatFilesMenu(const GameCheatInfo& game)
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){
             SetPop();
         }}),
-        std::make_pair(Button::X, Action{"Delete"_i18n, [this](){
+        std::make_pair(Button::SELECT, Action{"Delete"_i18n, [this](){
             if (!m_cheats.empty()) {
                 OnDelete();
             }

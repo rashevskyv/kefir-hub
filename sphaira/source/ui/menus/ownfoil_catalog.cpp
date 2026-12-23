@@ -264,6 +264,27 @@ void Menu::ShowOptions() {
     auto options = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
+    if (m_mode == Mode::ServerList) {
+        // not on Y: MainMenu claims it for its menu picker while this is a tab.
+        if (!m_focus_discover && m_index < static_cast<s64>(m_candidates.size())) {
+            options->Add<SidebarEntryCallback>("Edit server"_i18n, [this](){
+                EditSelected();
+            }, true, "Change the selected server's name, addresses or login."_i18n)->SetIcon(ActionIcon::Edit);
+        }
+
+        options->Add<SidebarEntryCallback>("Add server"_i18n, [this](){
+            App::Push<sphaira::ownfoil::OwnfoilForm>(sphaira::ownfoil::Config{}, [this](const auto&){
+                ReloadSaved();
+            });
+        }, true, "Add a server."_i18n)->SetIcon(ActionIcon::Insert);
+
+        if (!m_focus_discover && m_index < static_cast<s64>(m_candidates.size()) && m_candidates[m_index].saved) {
+            options->Add<SidebarEntryCallback>("Delete server"_i18n, [this](){
+                DeleteSelected();
+            }, true, "Forget the selected server."_i18n)->SetIcon(ActionIcon::Delete);
+        }
+    }
+
     // the queue is reachable from either list, it outlives both.
     {
         const auto& queue = InstallQueue::Get();
@@ -276,54 +297,21 @@ void Menu::ShowOptions() {
         }, false, "Installs running in the background and waiting their turn."_i18n)->SetIcon(ActionIcon::GoTo);
     }
 
-    if (m_mode == Mode::ServerList) {
-        options->Add<SidebarEntryCallback>("Add server"_i18n, [this](){
-            App::Push<sphaira::ownfoil::OwnfoilForm>(sphaira::ownfoil::Config{}, [this](const auto&){
-                ReloadSaved();
-            });
-        }, true, "Add a server."_i18n)->SetIcon(ActionIcon::Insert);
+    if (m_mode != Mode::ServerList) {
+        options->Add<SidebarEntryCallback>("Servers list"_i18n, [this](){
+            RebuildCandidates();
+            SetMode(Mode::ServerList);
+        }, true, "Return to the server list."_i18n)->SetIcon(ActionIcon::Folder);
 
-        // not on Y: MainMenu claims it for its menu picker while this is a tab.
-        if (!m_focus_discover && m_index < static_cast<s64>(m_candidates.size())) {
-            options->Add<SidebarEntryCallback>("Edit server"_i18n, [this](){
-                EditSelected();
-            }, true, "Change the selected server's name, addresses or login."_i18n)->SetIcon(ActionIcon::Edit);
-        }
-
-        if (!m_focus_discover && m_index < static_cast<s64>(m_candidates.size()) && m_candidates[m_index].saved) {
-            options->Add<SidebarEntryCallback>("Delete server"_i18n, [this](){
-                DeleteSelected();
-            }, true, "Forget the selected server."_i18n)->SetIcon(ActionIcon::Delete);
-        }
-    } else {
         SidebarEntryArray::Items view_items;
         view_items.push_back("Icon"_i18n);
         view_items.push_back("Banner"_i18n);
         view_items.push_back("Detail"_i18n);
 
-        options->Add<SidebarEntryArray>("View"_i18n, view_items, [this](s64& index_out){
+        options->Add<SidebarEntryArray>("Layout"_i18n, view_items, [this](s64& index_out){
             m_view.Set(index_out);
             OnViewChange();
         }, m_view.Get(), "Change titles view. Also cycled with -."_i18n)->SetIcon(ActionIcon::Layout);
-
-        SidebarEntryArray::Items page_items;
-        s64 page_index{};
-        for (size_t i = 0; i < std::size(PAGE_SIZES); i++) {
-            page_items.emplace_back(std::to_string(PAGE_SIZES[i]));
-            if (PAGE_SIZES[i] == m_page_size.Get()) {
-                page_index = static_cast<s64>(i);
-            }
-        }
-
-        options->Add<SidebarEntryArray>("Per page"_i18n, page_items, [this](s64& index_out){
-            const auto size = PAGE_SIZES[index_out];
-            if (size == m_page_size.Get()) {
-                return;
-            }
-            m_page_size.Set(size);
-            // the page boundaries have moved, so there is no page to stay on.
-            LoadPage(0);
-        }, page_index, "How many titles displayed per page."_i18n)->SetIcon(ActionIcon::Range);
 
         SidebarEntryArray::Items sort_items;
         for (const auto& mode : SORT_MODES) {
@@ -348,11 +336,24 @@ void Menu::ShowOptions() {
             LoadPage(0);
         }, "", "Descending"_i18n, "Ascending"_i18n)->SetIcon(ActionIcon::Sort);
 
-        // last: it leaves the catalog, where everything above adjusts it.
-        options->Add<SidebarEntryCallback>("Servers list"_i18n, [this](){
-            RebuildCandidates();
-            SetMode(Mode::ServerList);
-        }, true, "Return to the server list."_i18n)->SetIcon(ActionIcon::Folder);
+        SidebarEntryArray::Items page_items;
+        s64 page_index{};
+        for (size_t i = 0; i < std::size(PAGE_SIZES); i++) {
+            page_items.emplace_back(std::to_string(PAGE_SIZES[i]));
+            if (PAGE_SIZES[i] == m_page_size.Get()) {
+                page_index = static_cast<s64>(i);
+            }
+        }
+
+        options->Add<SidebarEntryArray>("Per page"_i18n, page_items, [this](s64& index_out){
+            const auto size = PAGE_SIZES[index_out];
+            if (size == m_page_size.Get()) {
+                return;
+            }
+            m_page_size.Set(size);
+            // the page boundaries have moved, so there is no page to stay on.
+            LoadPage(0);
+        }, page_index, "How many titles displayed per page."_i18n)->SetIcon(ActionIcon::Range);
     }
 
     // on both lists: every shop's artwork shares the one cache.

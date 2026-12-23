@@ -255,7 +255,19 @@ private:
     void ShareCurrentOverFtp();
     void DisplayHash(hash::Type type);
 
+    // the + menu, and the groups of its entries in the order they are shown.
     void DisplayOptions();
+    void AddNetworkLocationOptions(Sidebar* options); // at the root (filebrowser_sources.cpp)
+    void AddOpenOptions(Sidebar* options);
+    void AddExtractOptions(Sidebar* options);
+    void AddClipboardOptions(Sidebar* options);
+    void AddRenameOption(Sidebar* options);
+    void AddCompressOption(Sidebar* options);
+    void AddDeleteOption(Sidebar* options);
+    void AddCreateFolderOption(Sidebar* options, const std::string& initial);
+    void DisplayViewOptions();
+    auto AllSelectedHaveExt(std::span<const std::string_view> exts) const -> bool;
+    auto HasTargets() const -> bool;
     void FreeThumbs();
     auto TryLoadThumb(u32 entry_index) -> bool;
     void DisplayPickerOptions();
