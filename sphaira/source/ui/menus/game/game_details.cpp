@@ -463,11 +463,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
                 }, label + ".");
             }
 
-            if (component.status.storageID == NcmStorageId_BuiltInUser || component.status.storageID == NcmStorageId_SdCard) {
-                options->Add<SidebarEntryCallback>("Delete"_i18n, [this, component](){
-                    ConfirmDeleteComponents({component});
-                }, true, "Delete this installed component. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
-            }
+            AddDeleteSelected(options.get());
 
 #ifdef __SWITCH2__
             if (component.status.meta_type == NcmContentMetaType_Patch &&

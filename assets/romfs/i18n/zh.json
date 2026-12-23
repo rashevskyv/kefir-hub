@@ -3951,6 +3951,7 @@
   "The save data stays.": "存档数据将保留。",
   "Delete these components?": "删除这些组件？",
   "Delete selected components": "删除所选组件",
+  "Delete the whole game": "删除整个游戏",
   "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed.": "将所选的 homebrew 发送到同一 Wi-Fi 上的另一台主机。其整个文件夹将被打包。",
   "Delete this installed component. The save data stays.": "删除此已安装的组件。存档数据将保留。",
   "Send the selected files and folders to another console on the same Wi-Fi. Folders are packed first.": "将选定的文件和文件夹发送到同一Wi-Fi上的另一台主机。文件夹会先打包。",

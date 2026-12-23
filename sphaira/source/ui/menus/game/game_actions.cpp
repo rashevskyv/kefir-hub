@@ -251,10 +251,31 @@ void ConfirmArchiveGame(const Entry& entry, std::function<void()> on_done) {
         }, entry.image);
 }
 
+// what deleting the game removes, a line each: the base game and its update with their versions, then the number of DLC.
+static auto InstalledParts(const Entry& entry) -> std::string {
+    title::MetaEntries metas;
+    GetMetaEntries(entry, metas); // empty for an archived game: the question then names the game only
+    std::string out;
+    size_t dlc{};
+    for (const auto& m : metas) {
+        if (m.storageID != NcmStorageId_SdCard && m.storageID != NcmStorageId_BuiltInUser) {
+            continue; // game card content stays
+        }
+        if (m.meta_type == NcmContentMetaType_AddOnContent) {
+            dlc++;
+        } else if (m.meta_type == NcmContentMetaType_Application || m.meta_type == NcmContentMetaType_Patch) {
+            const GameComponentRow row{.status = m, .display_version = title::ReadDisplayVersion(m)};
+            // not GetReadableMetaTypeStr: its "Update" is translated as the verb
+            out += (m.meta_type == NcmContentMetaType_Application ? "Application"_i18n : "Updates"_i18n) + ": " + row.VersionText() + "\n";
+        }
+    }
+    return dlc ? out + "DLC"_i18n + ": " + std::to_string(dlc) + "\n" : out;
+}
+
 void ConfirmDeleteGame(Entry entry, std::function<void()> on_done) {
     ProbeModsFolder(entry);
     const bool has_mods = entry.layeredfs && !mods::IsLocked(entry.app_id);
-    const auto buf = "Are you sure you want to delete "_i18n + entry.GetName() + "?";
+    const auto buf = "Are you sure you want to delete "_i18n + entry.GetName() + "?\n\n" + InstalledParts(entry) + "The save data stays."_i18n;
     const auto on_pick = [app_id = entry.app_id, with_mods_ok = has_mods, on_done](auto op_index){
         if (!op_index || !*op_index) {
             return;

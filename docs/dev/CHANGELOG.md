@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.753 — Delete in game details deletes the row, not the whole game
+Game details → Content → + ended with a plain "Delete" that removed the base game, updates and DLC whatever the cursor was on. Now "Delete selected components (N)" is always there and takes the ticked rows, or the row under the cursor when none is ticked; A on a row follows the same rule (it ignored the ticks). The whole game is a separate last entry, "Delete the whole game", and its question lists the base game, the updates and the number of DLC. With the cursor in the header no row is taken.
+host tests: pass (quick; new case in test_marks) except test_nand_archive_contract (CRLF script in the worktree, not this change) | nro: not built | switch: pending (a game with an update: cursor on the Patch row → + → Delete selected components (1) → the base game stays; Delete the whole game → the question lists the parts)
+
 ## v0.14.752 — the start-up check does not offer an nx2-flow fork older than the kaiHEN on the card
 With kaiHEN 20261219.1 on the card (a self-built fork, or SeanHeuc's own release) the Hub offered the fork for 20261208.1 as an update. Now a fork is offered only when it is made for the same kaiHEN or a newer one. Updater → kaiHEN → A still installs any build.
 host tests: pass (quick; new cases in test_kaihen_update) | nro: built (Switch 1 and Switch 2) | switch: pending (Switch 2 with the nx2-flow build selected and kaiHEN 20261219.1: no offer at the Hub's start)

@@ -49,15 +49,17 @@ To let the console pick for you, press **+** and choose [[Launch random game]], 
 
 What **A** does on a tab row:
 
-- [[Content]] row: opens [[Component Actions]] — [[Open in file browser]] (browse the component's files, read-only), [[Dump NSP]] (export only this component), [[Move component to SD]] or [[Move component to NAND]], [[Delete]], [[Content information]].
-- [[Content]] tab, to delete several components at once: press **X** to tick the row, or **Y** to tick all rows (**Y** again clears them). Then press **START** → [[Game actions]] → [[Delete selected components]]. A question lists what will go. The save data stays.
+- [[Content]] row: opens [[Component Actions]] — [[Open in file browser]] (browse the component's files, read-only), [[Dump NSP]] (export only this component), [[Move component to SD]] or [[Move component to NAND]], [[Delete selected components]], [[Content information]].
+- [[Content]] tab, to delete one component: put the cursor on it and press **START** → [[Game actions]] → [[Delete selected components]]. To delete several at once: press **X** to tick the row, or **Y** to tick all rows (**Y** again clears them). Then choose the same entry. A question lists what will go. The save data stays.
 - [[Mods]] row: opens [[Mod Actions]] — see [Mods](#mods).
 - [[Saves]] row: opens [[Save Actions]] — see [Manage save slots](#manage-save-slots).
 
 <!-- draft
-- on the details screen **+** (Game Actions) now also has [[Create save]], [[List meta records]], [[Archive]] and [[Delete]], the same as **+** on the Games list
-- [[Archive]] and [[Delete]] on the details screen close it after they finish; the Games list then reads the library again
-- [[Delete]] on the details screen keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
+- on the details screen **+** (Game Actions) now also has [[Create save]], [[List meta records]], [[Archive]] and [[Delete the whole game]], the same as **+** on the Games list
+- [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
+- [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
+- since 0.14.753 two separate entries of **+** ([[Game actions]]): [[Delete selected components]] (N) deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry, before it a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
+- **A** on a [[Content]] row has the same [[Delete selected components]] (N) with the same rule
 -->
 
 ## Select several games

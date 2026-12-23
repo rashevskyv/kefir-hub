@@ -292,12 +292,7 @@ void DbiDetailsMenu::ShowGameActions() {
             }, true, hint)->SetIcon(ActionIcon::Move);
         };
 
-        // ticked with X / Y on the Content tab.
-        if (m_tab == Tab::Content && MarkedCount()) {
-            options->Add<SidebarEntryCallback>("Delete selected components"_i18n + " (" + std::to_string(MarkedCount()) + ")", [this](){
-                ConfirmDeleteComponents(DeleteTargets());
-            }, true, "Delete the ticked components. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
-        }
+        AddDeleteSelected(options.get());
 
         // Content tab: move only the ticked rows (or the row under the cursor), not the whole game.
         if (m_tab == Tab::Content && CurrentCount()) {
@@ -381,7 +376,8 @@ void DbiDetailsMenu::ShowGameActions() {
                 ConfirmArchiveGame(CurrentEntry(), [this](){ SetPop(); });
             }, true, "Frees up the space used by the game, its updates and DLC. The game stays in the list with its save data, reinstall it to play again."_i18n)->SetIcon(ActionIcon::Delete);
         }
-        options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
+        // the rows are deleted by AddDeleteSelected above; a plain "Delete" here once took the whole game instead of a row.
+        options->Add<SidebarEntryCallback>("Delete the whole game"_i18n, [this](){
             ConfirmDeleteGame(CurrentEntry(), [this](){ SetPop(); });
         }, true, "Delete the game, its updates and DLC. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
     }

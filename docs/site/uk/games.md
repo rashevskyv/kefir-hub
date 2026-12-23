@@ -49,15 +49,17 @@
 
 Що робить **A** на рядку вкладки:
 
-- рядок [[Content]]: відкриває [[Component Actions]] — [[Open in file browser]] (перегляд файлів компонента, лише читання), [[Dump NSP]] (вивантажити тільки цей компонент), [[Move component to SD]] або [[Move component to NAND]], [[Delete]], [[Content information]];
-- вкладка [[Content]], щоб видалити кілька компонентів одразу: натисніть **X**, щоб позначити рядок, або **Y**, щоб позначити всі (ще раз **Y** знімає позначки). Потім натисніть **START** → [[Game actions]] → [[Delete selected components]]. Запитання покаже, що буде видалено. Збереження залишаються;
+- рядок [[Content]]: відкриває [[Component Actions]] — [[Open in file browser]] (перегляд файлів компонента, лише читання), [[Dump NSP]] (вивантажити тільки цей компонент), [[Move component to SD]] або [[Move component to NAND]], [[Delete selected components]], [[Content information]];
+- вкладка [[Content]], щоб видалити один компонент: наведіть на нього курсор і натисніть **START** → [[Game actions]] → [[Delete selected components]]. Щоб видалити кілька одразу: натисніть **X**, щоб позначити рядок, або **Y**, щоб позначити всі (ще раз **Y** знімає позначки). Потім виберіть той самий пункт. Запитання покаже, що буде видалено. Збереження залишаються;
 - рядок на вкладці [[Mods]]: відкриває [[Mod Actions]] — див. [Моди](#mods);
 - рядок [[Saves]]: відкриває [[Save Actions]] — див. [Слоти збережень](#manage-save-slots).
 
 <!-- draft
-- on the details screen **+** (Game Actions) now also has [[Create save]], [[List meta records]], [[Archive]] and [[Delete]], the same as **+** on the Games list
-- [[Archive]] and [[Delete]] on the details screen close it after they finish; the Games list then reads the library again
-- [[Delete]] on the details screen keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
+- on the details screen **+** (Game Actions) now also has [[Create save]], [[List meta records]], [[Archive]] and [[Delete the whole game]], the same as **+** on the Games list
+- [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
+- [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
+- since 0.14.753 two separate entries of **+** ([[Game actions]]): [[Delete selected components]] (N) deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry, before it a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
+- **A** on a [[Content]] row has the same [[Delete selected components]] (N) with the same rule
 -->
 
 ## Вибрати кілька ігор

@@ -3900,6 +3900,7 @@
   "The save data stays.": "Los datos de guardado se mantienen.",
   "Delete these components?": "¿Eliminar estos componentes?",
   "Delete selected components": "Eliminar componentes seleccionados",
+  "Delete the whole game": "Eliminar el juego completo",
   "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed.": "Enviar el homebrew seleccionado a otra consola en el mismo Wi-Fi. Se empaqueta toda su carpeta.",
   "Delete this installed component. The save data stays.": "Eliminar este componente instalado. Los datos de guardado se conservan.",
   "Send the selected files and folders to another console on the same Wi-Fi. Folders are packed first.": "Enviar los archivos y carpetas seleccionados a otra consola en la misma red Wi-Fi. Las carpetas se empaquetan primero.",

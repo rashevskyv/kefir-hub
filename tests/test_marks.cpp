@@ -55,6 +55,9 @@ int main() {
     // targets: the cursor row when nothing is marked; none on a row that takes no mark; else the marks
     assert((Targets(m.size(), 2, mark, can) == std::vector<std::size_t>{2}));
     assert(Targets(m.size(), 3, mark, can).empty());
+    // the cursor is not in the list (game details: it is in the header): nothing, never the whole list
+    assert(Targets(m.size(), -1, mark, can).empty());
+    assert(Targets(m.size(), 5, mark, can).empty());
     m[1] = m[4] = 1;
     assert((Targets(m.size(), 2, mark, can) == std::vector<std::size_t>{1, 4}));
 

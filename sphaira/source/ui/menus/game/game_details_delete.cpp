@@ -67,27 +67,35 @@ auto DbiDetailsMenu::RowTargets() const -> std::vector<size_t> {
     return out;
 }
 
-// the ticked rows, or just the one under the cursor when none is ticked.
+// the ticked rows, or just the one under the cursor when none is ticked. No row has the cursor while the header has it.
 auto DbiDetailsMenu::DeleteTargets() const -> std::vector<GameComponentRow> {
     std::vector<GameComponentRow> out;
     const auto rows = m_components.size();
     const auto mark = [this](size_t i) { return i < m_marked.size() && m_marked[i]; };
-    for (const auto i : marks::Targets(rows, m_row_index, mark)) {
+    for (const auto i : marks::Targets(rows, m_header_focus ? -1 : m_row_index, mark)) {
         out.push_back(m_components[i]);
     }
     return out;
 }
 
-void DbiDetailsMenu::ConfirmDeleteComponents(std::vector<GameComponentRow> rows) {
+// Content tab, + and A: deletes the ticked rows or the row under the cursor, never the whole game.
+void DbiDetailsMenu::AddDeleteSelected(Sidebar* options) {
+    auto rows = DeleteTargets();
     // game card content has no storage of ours to delete from.
     std::erase_if(rows, [](const GameComponentRow& r) {
         return r.status.storageID != NcmStorageId_SdCard && r.status.storageID != NcmStorageId_BuiltInUser;
     });
     if (rows.empty()) {
-        App::Notify("Nothing here can be deleted"_i18n);
         return;
     }
+    const auto label = "Delete selected components"_i18n + " (" + std::to_string(rows.size()) + ")";
+    options->Add<SidebarEntryCallback>(label, [this, rows](){
+        ConfirmDeleteComponents(rows);
+    }, true, MarkedCount() ? "Delete the ticked components. The save data stays."_i18n
+        : "Delete this installed component. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
+}
 
+void DbiDetailsMenu::ConfirmDeleteComponents(std::vector<GameComponentRow> rows) {
     std::string list;
     for (const auto& r : rows) {
         list += std::string{ncm::GetMetaTypeStr(r.status.meta_type)} + " " + r.VersionText() + "\n";

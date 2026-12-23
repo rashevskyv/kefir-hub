@@ -67,6 +67,7 @@ struct DbiDetailsMenu final : MenuBase {
     auto MarkedCount() const -> size_t;
     auto DeleteTargets() const -> std::vector<GameComponentRow>;
     void AddDumpSelected(Sidebar* options);
+    void AddDeleteSelected(Sidebar* options);
     void ConfirmDeleteComponents(std::vector<GameComponentRow> rows);
 #ifdef __SWITCH2__
     void ConfirmBackupAndDelete(GameComponentRow row);

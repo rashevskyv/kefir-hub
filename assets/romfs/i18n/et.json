@@ -3894,6 +3894,7 @@
   "The save data stays.": "Salvestusandmed säilivad.",
   "Delete these components?": "Kustutada need komponendid?",
   "Delete selected components": "Valitud komponendid kustutada",
+  "Delete the whole game": "Kustuta kogu mäng",
   "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed.": "Saada valitud homebrew teisele konsoolile samas Wi-Fi-s. Kogu selle kaust pakitakse.",
   "Delete this installed component. The save data stays.": "Kustuta see installitud komponent. Salvestusandmed säilivad.",
   "Send the selected files and folders to another console on the same Wi-Fi. Folders are packed first.": "Saada valitud failid ja kaustad samas Wi-Fi-võrgus olevale teisele konsoolile. Kaustad pakitakse enne.",

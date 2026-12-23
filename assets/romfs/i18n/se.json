@@ -3899,6 +3899,7 @@
   "The save data stays.": "Spara data finns kvar.",
   "Delete these components?": "Ta bort dessa komponenter?",
   "Delete selected components": "Radera valda komponenter",
+  "Delete the whole game": "Radera hela spelet",
   "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed.": "Skicka vald homebrew till en annan konsol på samma Wi-Fi. Hela mappen paketeras.",
   "Delete this installed component. The save data stays.": "Radera denna installerade komponent. Sparade data finns kvar.",
   "Send the selected files and folders to another console on the same Wi-Fi. Folders are packed first.": "Skicka markerade filer och mappar till en annan konsol på samma Wi-Fi. Mappar packas först.",
