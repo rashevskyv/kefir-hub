@@ -259,7 +259,9 @@ void OpenBrowser() {
     *self = menu.get();
     // START: the context menu. It works on the marked favourites (X, Y), or on the one under the cursor.
     menu->SetOptions([reopen, favourites](const std::vector<size_t>& rows) {
-        auto options = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
+        auto options = std::make_unique<Sidebar>(rows.empty() ? "Web browser"_i18n
+            : rows.size() == 1 ? favourites[rows[0] - FIRST_FAVOURITE_ROW].title
+            : std::to_string(rows.size()) + " " + "selected"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         options->Add<SidebarEntryCallback>("Add to favourites"_i18n, [reopen]() { AddFavourite(reopen); }, true)->SetIcon(ActionIcon::Star);
         if (rows.empty()) {

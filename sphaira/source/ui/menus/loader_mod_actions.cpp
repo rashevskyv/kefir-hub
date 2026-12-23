@@ -73,10 +73,11 @@ void ShowLoaderModActions(std::vector<mods::LoaderMod> targets, std::function<vo
     if (targets.empty()) {
         return;
     }
-    auto options = std::make_unique<Sidebar>("Mod Actions"_i18n, Sidebar::Side::RIGHT);
+    const bool one = targets.size() == 1;
+    auto options = std::make_unique<Sidebar>(one ? mods::LoaderModLabel(targets.front())
+        : std::to_string(targets.size()) + " " + "selected"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    const bool one = targets.size() == 1;
     const auto count = one ? std::string{} : " (" + std::to_string(targets.size()) + ")";
     const auto add_switch = [&](const std::string& label, bool enable) {
         options->Add<SidebarEntryCallback>(label + count, [targets, enable, done]() {

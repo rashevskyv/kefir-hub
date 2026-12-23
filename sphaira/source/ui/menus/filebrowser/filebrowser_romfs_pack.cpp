@@ -37,7 +37,7 @@ void FsView::AddRomfsPackOption(Sidebar* options) {
         romfs_pack::PackTitles(targets, [this](){
             m_menu->RefreshViews();
         });
-    }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n);
+    }, true, "Pack the mod's romfs folder into one romfs.bin file. Atmosphere then reads one file instead of thousands."_i18n)->SetIcon(ActionIcon::Compress);
 }
 
 } // namespace sphaira::ui::menu::filebrowser

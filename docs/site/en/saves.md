@@ -310,8 +310,6 @@ Only the backup library on the microSD card is synced: `/dumps` and `/switch/DBI
 
 **[[RAW container restore is unsupported.]]** The backup is a raw save image, not a ZIP or a folder. Kefir Hub cannot restore it.
 
-**[[Live save filesystem browsing is not currently supported.]]** [[Open in file browser]] works only for backups, not for saves on the console.
-
 **[[No WebDAV network location configured for sync. Add one in settings.]]** Add a WebDAV location, see [Sync backups with WebDAV](#sync-backups-with-webdav).
 
 **[[Auto-sync failed!]]** The backup was made, but the upload failed. Check the network and the WebDAV location, then run [[Sync with remote]].

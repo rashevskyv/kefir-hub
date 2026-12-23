@@ -311,8 +311,6 @@ Kefir Hub бере:
 
 **[[RAW container restore is unsupported.]]** Копія — це сирий образ збереження, а не ZIP чи папка. Kefir Hub його не відновить.
 
-**[[Live save filesystem browsing is not currently supported.]]** [[Open in file browser]] працює лише для резервних копій, а не для збережень на консолі.
-
 **[[No WebDAV network location configured for sync. Add one in settings.]]** Додайте розташування WebDAV, див. [Синхронізація з WebDAV](#sync-backups-with-webdav).
 
 **[[Auto-sync failed!]]** Копію створено, але вивантажити її не вдалося. Перевірте мережу й розташування WebDAV, потім запустіть [[Sync with remote]].

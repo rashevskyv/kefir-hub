@@ -153,7 +153,7 @@ void CheatsMenu::OnSelect() {
         case 5: // Delete All Cheats
             App::Push<OptionBox>(
                 "Delete all existing cheat codes?\nThis will remove ALL cheat files\nfor ALL installed games."_i18n,
-                "Cancel"_i18n, "Delete"_i18n, 1,
+                "Cancel"_i18n, "Delete"_i18n, 0,
                 [](auto op_index) {
                     if (!op_index || *op_index != 1) {
                         return;
@@ -352,7 +352,7 @@ void CheatViewMenu::OnDelete() {
     const auto& game = m_games[m_index];
     App::Push<OptionBox>(
         "Delete all cheats for "_i18n + game.name + "?",
-        "Cancel"_i18n, "Delete"_i18n, 1,
+        "Cancel"_i18n, "Delete"_i18n, 0,
         [this, game](auto op_index) {
             if (!op_index || *op_index != 1) {
                 return;

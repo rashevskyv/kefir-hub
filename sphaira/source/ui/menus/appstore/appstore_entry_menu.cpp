@@ -43,13 +43,13 @@ EntryMenu::EntryMenu(Entry& entry, const LazyImage& default_icon, Menu& menu)
             }
         }}),
         std::make_pair(Button::START, Action{"Options"_i18n, [this](){
-            auto options = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
+            auto options = std::make_unique<Sidebar>(m_entry.title, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
 
             options->Add<SidebarEntryCallback>("More by Author"_i18n, [this](){
                 m_menu.SetAuthor();
                 SetPop();
-            }, true, "Browse all apps published by this author."_i18n);
+            }, true, "Browse all apps published by this author."_i18n)->SetIcon(ActionIcon::Search);
 
             options->Add<SidebarEntryCallback>("Leave Feedback"_i18n, [this](){
                 std::string out;
@@ -71,12 +71,12 @@ EntryMenu::EntryMenu(Entry& entry, const LazyImage& default_icon, Menu& menu)
                         }
                     });
                 }
-            }, true, "Send feedback or a comment about this application."_i18n);
+            }, true, "Send feedback or a comment about this application."_i18n)->SetIcon(ActionIcon::Edit);
 
             if (App::IsApplication() && !m_entry.url.empty()) {
                 options->Add<SidebarEntryCallback>("Visit Website"_i18n, [this](){
                     WebShow(m_entry.url);
-                }, "Open the author's website for this application."_i18n);
+                }, "Open the author's website for this application."_i18n)->SetIcon(ActionIcon::GoTo);
             }
         }}),
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){

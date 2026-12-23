@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.755 — context menus: the title names the target, every row has an icon
+All + and A menus: the title is the item the actions work on ("Zelda", "photo.png", "3 selected") instead of "Options" / "File Options". Every action has an icon, and one action has the same icon everywhere (Restore = undo arrow, Clear search is no longer a trash can). Delete questions name the item or the number, and the cursor starts on Cancel in the cheat, profile backup and network location ones too. Files: with the cursor on ".." and nothing ticked there is no Cut, Copy, Compress or Send. Saves → A on a live save: "Open in file browser" is gone, it only ever showed "not supported".
+host tests: not run | nro: not built | switch: pending (+ in Files, Games, Homebrew, Saves, game details: the title and the icons)
+
 ## v0.14.754 — Delete in the file browser and in Saves takes only the selection
 Files: with the cursor on ".." and nothing ticked, + → Delete deleted the files of an earlier Copy or Cut; the entry is not there now. Saves → All: with live saves and backups ticked together, + → Delete also took the live save of a game whose backup was ticked; it now asks for one kind, as A does. Delete Options starts with the users the list is set to, not with every user.
 host tests: not run | nro: not built | switch: pending (copy a file, go to "..", + has no Delete; Saves with one user chosen → Delete → only that user is ticked)

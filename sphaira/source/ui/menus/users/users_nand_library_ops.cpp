@@ -201,7 +201,7 @@ private:
         auto restore_entry = options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
             ConfirmRestore();
         }, true, "Restore profiles & play hours from this pack to console."_i18n);
-        restore_entry->SetIcon(ActionIcon::Save);
+        restore_entry->SetIcon(ActionIcon::Undo);
 
         auto restore_remote_entry = options->Add<SidebarEntryCallback>("Restore from another console"_i18n, [this](){
             OpenRemoteNandTransfer(NandLibraryMode::Restore, [this](const std::string& dir, bool hours){

@@ -45,10 +45,20 @@ void FsView::DisplayOptions() {
         return;
     }
 
-    auto options = std::make_unique<Sidebar>("File Options"_i18n, Sidebar::Side::RIGHT);
-    ON_SCOPE_EXIT(App::Push(std::move(options)));
-
     const auto is_root = m_fs_entry.type == FsType::Root;
+
+    // the title names what the actions work on
+    auto title = "File Options"_i18n;
+    if (!m_entries_current.empty()) {
+        if (const auto targets = GetSelectedEntries(); targets.size() == 1) {
+            title = is_root ? i18n::get(targets.front().GetName()) : targets.front().GetName();
+        } else if (!targets.empty()) {
+            title = std::to_string(targets.size()) + " " + "selected"_i18n;
+        }
+    }
+
+    auto options = std::make_unique<Sidebar>(title, Sidebar::Side::RIGHT);
+    ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     // at the root, sources can be managed in place, with the same options
     // as Settings -> Sources.
@@ -66,7 +76,7 @@ void FsView::DisplayOptions() {
 
             options->Add<SidebarEntryCallback>("Edit Source"_i18n, [loc_name](){
                 App::Push<settings::SourceEditMenu>(loc_name);
-            }, true, "Configure connection settings."_i18n);
+            }, true, "Configure connection settings."_i18n)->SetIcon(ActionIcon::Edit);
 
             options->Add<SidebarEntryCallback>("Test Connection"_i18n, [find_location](){
                 const auto loc = find_location();
@@ -83,7 +93,7 @@ void FsView::DisplayOptions() {
                         App::Push<OptionBox>("Connection test failed!"_i18n + "\n" + settings::ConnectionFailureText(rc), "OK"_i18n);
                     }
                 });
-            }, true, "Test connection with current settings."_i18n);
+            }, true, "Test connection with current settings."_i18n)->SetIcon(ActionIcon::Refresh);
 
             options->Add<SidebarEntryCallback>("Rename Source"_i18n, [this, find_location](){
                 const auto loc = find_location();
@@ -100,7 +110,7 @@ void FsView::DisplayOptions() {
                     App::PopToMenu();
                     SortAndFindLastFile(true);
                 }
-            }, true, "Rename this network location."_i18n);
+            }, true, "Rename this network location."_i18n)->SetIcon(ActionIcon::Edit);
 
             options->Add<SidebarEntryCallback>("Properties"_i18n, [find_location](){
                 const auto loc = find_location();
@@ -125,11 +135,11 @@ void FsView::DisplayOptions() {
                     props += "Port: "_i18n + std::to_string(loc->port) + "\n";
                 }
                 App::Push<OptionBox>(props, "OK"_i18n);
-            }, true, "View network location properties."_i18n);
+            }, true, "View network location properties."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
 
-            options->Add<SidebarEntryCallback>("Delete Source"_i18n, [this, find_location](){
+            options->Add<SidebarEntryCallback>("Delete Source"_i18n, [this, find_location, loc_name](){
                 App::Push<OptionBox>(
-                    "Delete this network location?"_i18n,
+                    "Delete this network location?"_i18n + "\n" + loc_name,
                     "No"_i18n, "Yes"_i18n, 0, [this, find_location](auto op_delete_idx) {
                         if (op_delete_idx && *op_delete_idx) {
                             const auto loc = find_location();
@@ -146,14 +156,14 @@ void FsView::DisplayOptions() {
                         }
                     }
                 );
-            }, true, "Delete this network location."_i18n);
+            }, true, "Delete this network location."_i18n)->SetIcon(ActionIcon::Delete);
         }
 
         options->Add<SidebarEntryCallback>("Add network location"_i18n, [this](){
             AddNetworkLocationInteractive([this](){
                 SortAndFindLastFile(true);
             });
-        }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n);
+        }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n)->SetIcon(ActionIcon::Insert);
     }
 
     // returns true if all entries match the ext array.
@@ -221,7 +231,7 @@ void FsView::DisplayOptions() {
                         nro_launch(GetNxmpPath(), nro_add_arg_file(play_url));
                     }
                 }
-            }, "Play the selected media file using NXMP player."_i18n);
+            }, "Play the selected media file using NXMP player."_i18n)->SetIcon(ActionIcon::Launch);
         }
     }
 #endif
@@ -231,13 +241,13 @@ void FsView::DisplayOptions() {
         if (check_all_ext(INSTALL_EXTENSIONS)) {
             options->Add<SidebarEntryCallback>("Install"_i18n, [this](){
                 App::ConfirmInstall([this](){ InstallFiles(); });
-            }, "Install the selected NSP/XCI file(s) to the console."_i18n);
+            }, "Install the selected NSP/XCI file(s) to the console."_i18n)->SetIcon(ActionIcon::Insert);
         }
 #if ENABLE_NETWORK_INSTALL
         if (!GetRecursiveInstallTargets().empty()) {
             options->Add<SidebarEntryCallback>("Install all from folder"_i18n, [this](){
                 App::ConfirmInstall([this](){ InstallFolderRecursively(); });
-            }, "Scan the selected folder(s) and install what is there: games, updates, DLC, ports, mods, game data and saves."_i18n);
+            }, "Scan the selected folder(s) and install what is there: games, updates, DLC, ports, mods, game data and saves."_i18n)->SetIcon(ActionIcon::Insert);
         }
 #endif
     }
@@ -249,14 +259,14 @@ void FsView::DisplayOptions() {
         if (name.ends_with(".disa") || name.ends_with(".bin") || name.ends_with(".zip") || name.size() == 16 || save::IsDisaSaveFile(m_fs.get(), new_path)) {
             options->Add<SidebarEntryCallback>("Restore save data"_i18n, [this](){
                 RestoreSaveFile(GetEntry());
-            }, "Restore this save data file to the console."_i18n);
+            }, "Restore this save data file to the console."_i18n)->SetIcon(ActionIcon::Undo);
         }
     }
 
     if (IsSd() && m_entries_current.size() && !m_selected_count && !IsParentEntry(m_index) && GetEntry().IsDir()) {
         options->Add<SidebarEntryCallback>("Restore save data"_i18n, [this](){
             RestoreSaveFile(GetEntry());
-        }, "Restore this save backup directory to the console."_i18n);
+        }, "Restore this save backup directory to the console."_i18n)->SetIcon(ActionIcon::Undo);
     }
     AddRomfsPackOption(options.get());
     AddModInstallOption(options.get());
@@ -266,7 +276,7 @@ void FsView::DisplayOptions() {
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
         options->Add<SidebarEntryCallback>("View as text"_i18n, [this](){
             App::Push<fileview::Menu>(m_fs.get(), GetNewPathCurrent(), fileview::TextMode::View, !IsReadOnly(GetNewPathCurrent()));
-        }, "Open the selected file in read-only text view mode."_i18n);
+        }, "Open the selected file in read-only text view mode."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
 
         if (text_helper::IsTextFile(GetEntry().GetName())) {
             auto edit_entry = options->Add<SidebarEntryCallback>("Edit"_i18n, [this](){
@@ -277,6 +287,8 @@ void FsView::DisplayOptions() {
                 menu->QueueRemoteEdit();
                 App::Push(std::move(menu));
             }, "Open this file in a browser, edit it there, then Save to send it back."_i18n);
+            edit_entry->SetIcon(ActionIcon::Edit);
+            remote_entry->SetIcon(ActionIcon::Edit);
             const auto can_edit = [this](){
                 return !IsReadOnly(GetNewPathCurrent()) && GetEntry().file_size <= 4 * 1024 * 1024;
             };
@@ -291,7 +303,7 @@ void FsView::DisplayOptions() {
         if (GetEntry().IsFile() && (path::EqualsIC(GetEntry().GetExtension(), "nro") || !m_menu->FindFileAssocFor().empty())) {
             options->Add<SidebarEntryCallback>("Install Forwarder"_i18n, [this](){
                 App::ConfirmInstall([this](){ InstallForwarder(); });
-            }, "Install a forwarder shortcut for this file."_i18n);
+            }, "Install a forwarder shortcut for this file."_i18n)->SetIcon(ActionIcon::Insert);
         }
         if (GetEntry().IsFile() && path::EqualsIC(GetEntry().GetExtension(), "bin")) {
             auto launch_entry = options->Add<SidebarEntryCallback>("Launch payload"_i18n, [this](){
@@ -336,7 +348,9 @@ void FsView::DisplayOptions() {
         paste_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Destination folder is read-only"_i18n);
     }
 
-    if (!is_root && m_entries_current.size()) {
+    // with the cursor on ".." and no ticks there is nothing to cut, copy, delete or pack
+    const bool has_targets = !is_root && m_entries_current.size() && !GetSelectedEntries().empty();
+    if (has_targets) {
         auto cut_entry = options->Add<SidebarEntryCallback>("Cut"_i18n, [this](){
             m_menu->AddSelectedEntries(SelectedType::Cut);
         }, true, "Move the selected files to the clipboard."_i18n);
@@ -350,13 +364,17 @@ void FsView::DisplayOptions() {
     }
 
     // not on "..": nothing is selected there, and OnDeleteCallback would delete the files of an earlier Copy or Cut.
-    if (!is_root && m_entries_current.size() && !GetSelectedEntries().empty()) {
+    if (has_targets) {
         auto delete_entry = options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
+            const auto targets = GetSelectedEntries();
             m_menu->AddSelectedEntries(SelectedType::Delete);
 
             log_write("clicked on delete\n");
+            const auto question = targets.size() == 1
+                ? "Are you sure you want to delete "_i18n + targets[0].GetName() + "?"
+                : "Delete Selected files?"_i18n + " (" + std::to_string(targets.size()) + ")";
             App::Push<OptionBox>(
-                "Delete Selected files?"_i18n, "No"_i18n, "Yes"_i18n, 0, [this](auto op_index){
+                question, "No"_i18n, "Yes"_i18n, 0, [this](auto op_index){
                     if (op_index && *op_index) {
                         App::PopToMenu();
                         OnDeleteCallback();
@@ -544,7 +562,7 @@ void FsView::DisplayOptions() {
 
                 auto to_entry = options->Add<SidebarEntryCallback>("Extract to..."_i18n, [this](){
                     std::string out;
-                    if (R_SUCCEEDED(swkbd::ShowText(out, "Enter the path to the folder to extract into", fs::AppendPath(m_path, ""))) && !out.empty()) {
+                    if (R_SUCCEEDED(swkbd::ShowText(out, "Enter the path to the folder to extract into"_i18n.c_str(), fs::AppendPath(m_path, ""))) && !out.empty()) {
                         UnzipFiles(out);
                     }
                 }, "Extract the archive to a custom path you specify."_i18n);
@@ -554,7 +572,7 @@ void FsView::DisplayOptions() {
             extract_entry->SetIcon(ThemeEntryID_ICON_ZIP);
         }
 
-        if (!check_all_ext(ZIP_EXTENSIONS) || m_selected_count) {
+        if (has_targets && (!check_all_ext(ZIP_EXTENSIONS) || m_selected_count)) {
             auto compress_entry = options->Add<SidebarEntryCallback>("Compress to zip"_i18n, [this](){
                 auto options = std::make_unique<Sidebar>("Compress Options"_i18n, Sidebar::Side::RIGHT);
                 ON_SCOPE_EXIT(App::Push(std::move(options)));
@@ -566,7 +584,7 @@ void FsView::DisplayOptions() {
 
                 auto comp_to = options->Add<SidebarEntryCallback>("Compress to..."_i18n, [this](){
                     std::string out;
-                    if (R_SUCCEEDED(swkbd::ShowText(out, "Enter the path to the folder to extract into", m_path)) && !out.empty()) {
+                    if (R_SUCCEEDED(swkbd::ShowText(out, "Set File Name"_i18n.c_str(), fs::AppendPath(m_path, "Archive.zip"))) && !out.empty()) {
                         ZipFiles(out);
                     }
                 }, "Compress the selected file(s) to a custom output path."_i18n);
@@ -582,17 +600,17 @@ void FsView::DisplayOptions() {
     if (!is_root && (IsSd() || m_fs_entry.type == FsType::Content || m_fs_entry.type == FsType::Archive)) {
         options->Add<SidebarEntryCallback>("Mount"_i18n, [this](){
             ShareCurrentFolder();
-        }, "Expose the selected folder to a PC over MTP, FTP or HTTP."_i18n);
+        }, "Expose the selected folder to a PC over MTP, FTP or HTTP."_i18n)->SetIcon(ActionIcon::FolderMove);
     }
     // files and folders to another console over Wi-Fi: folders are packed first.
-    if (!is_root && IsSd()) {
+    if (!is_root && IsSd() && !GetSendTargets().empty()) {
         options->Add<SidebarEntryCallback>("Send to another console"_i18n, [this](){
             std::vector<std::string> targets;
             for (const auto& e : GetSendTargets()) {
                 targets.push_back(e.toString());
             }
             console_files::Send(std::move(targets));
-        }, "Send the selected files and folders to another console on the same Wi-Fi. Folders are packed first."_i18n);
+        }, "Send the selected files and folders to another console on the same Wi-Fi. Folders are packed first."_i18n)->SetIcon(ActionIcon::Move);
     }
     // one entry for the one mount: it is what FTP exposes as a root device, what
     // the web root page lists next to the card, and what MTP pinned. leaving
@@ -603,17 +621,19 @@ void FsView::DisplayOptions() {
             sphaira::haze::UnmountPinned();
             App::SetMountedFolders({});
             App::Notify("Unmounted"_i18n);
-        }, "Stop sharing the mounted folder over MTP, FTP and HTTP."_i18n);
+        }, "Stop sharing the mounted folder over MTP, FTP and HTTP."_i18n)->SetIcon(ActionIcon::FolderOut);
     }
 
     auto source_entry = options->Add<SidebarEntryCallback>("Sources"_i18n, [this](){
         ShowSourcePicker();
     }, "Quickly switch this pane's file source."_i18n);
+    source_entry->SetIcon(ActionIcon::Folder);
     source_entry->SetHasSubmenu(true);
 
     auto adv_entry = options->Add<SidebarEntryCallback>("Advanced"_i18n, [this](){
         DisplayAdvancedOptions();
     }, "Access file browser advanced tools."_i18n);
+    adv_entry->SetIcon(ActionIcon::Toggle);
     adv_entry->SetHasSubmenu(true);
 }
 

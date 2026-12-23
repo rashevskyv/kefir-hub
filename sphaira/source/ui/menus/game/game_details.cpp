@@ -437,7 +437,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
 
                 options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id = CurrentEntry().app_id](){
                     save::OpenWhenAutoBackupEnds([app_id](){ App::Push<save::Menu>(MenuFlag_None, app_id); });
-                }, "Open the saves menu showing only this game."_i18n);
+                }, "Open the saves menu showing only this game."_i18n)->SetIcon(ActionIcon::Folder);
             }
             return;
         }
@@ -445,13 +445,13 @@ void DbiDetailsMenu::ShowCurrentActions() {
             ShowModActions();
         } else if (m_tab == Tab::Content) {
             const auto component = m_components[m_row_index];
-            auto options = std::make_unique<Sidebar>("Component Actions"_i18n, Sidebar::Side::RIGHT);
+            auto options = std::make_unique<Sidebar>(std::string{ncm::GetMetaTypeStr(component.status.meta_type)} + " " + component.VersionText(), Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
             AddDumpSelected(options.get());
 #ifndef __SWITCH2__ // mounting NCA files needs keys
             options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
                 OpenComponentInBrowser(component);
-            }, "Mount this component's NCA files and browse them in the file browser."_i18n);
+            }, "Mount this component's NCA files and browse them in the file browser."_i18n)->SetIcon(ActionIcon::Folder);
 #endif
             if (component.status.storageID == NcmStorageId_BuiltInUser || component.status.storageID == NcmStorageId_SdCard) {
                 const auto target = component.status.storageID == NcmStorageId_BuiltInUser
@@ -460,7 +460,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
 
                 options->Add<SidebarEntryCallback>(label, [this, component, target](){
                     MoveComponentRows({component}, target);
-                }, label + ".");
+                }, label + ".")->SetIcon(ActionIcon::Move);
             }
 
             AddDeleteSelected(options.get());
@@ -477,7 +477,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
             if (component.status.meta_type == NcmContentMetaType_AddOnContent) {
                 options->Add<SidebarEntryCallback>("Restore required version"_i18n, [this, component](){
                     RestoreDlcRequiredVersion(CurrentEntry().app_id, component.status.application_id);
-                }, "Puts back the game version this DLC asked for before the Hub lowered it."_i18n);
+                }, "Puts back the game version this DLC asked for before the Hub lowered it."_i18n)->SetIcon(ActionIcon::Undo);
             }
 
             options->Add<SidebarEntryCallback>("Content information"_i18n, [component](){
@@ -488,7 +488,7 @@ void DbiDetailsMenu::ShowCurrentActions() {
                     ncm::GetStorageIdStr(component.status.storageID), FormatBytes(component.size).c_str(),
                     component.content_count, component.rights_count);
                 App::Push<OptionBox>(message, "OK"_i18n);
-            }, "Show installed content metadata."_i18n);
+            }, "Show installed content metadata."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
         } else {
             std::vector<GameSaveRow> targets;
             for (const auto row : RowTargets()) {

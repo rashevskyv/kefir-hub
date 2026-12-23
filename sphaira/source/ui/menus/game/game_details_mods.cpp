@@ -435,7 +435,7 @@ void DbiDetailsMenu::ConfirmDeleteModRows(const std::vector<size_t>& rows) {
 void DbiDetailsMenu::ShowModActions() {
     const auto targets = RowTargets();
     if (targets.size() > 1) {
-        auto options = std::make_unique<Sidebar>("Mod Actions"_i18n, Sidebar::Side::RIGHT);
+        auto options = std::make_unique<Sidebar>(std::to_string(targets.size()) + " " + "selected"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         const auto count = " (" + std::to_string(targets.size()) + ")";
         options->Add<SidebarEntryCallback>("Enable"_i18n + count, [this, targets](){ SwitchMods(targets, true); }, true)->SetIcon(ActionIcon::Toggle);
@@ -482,7 +482,7 @@ void DbiDetailsMenu::ShowModActions() {
         return;
     }
 
-    auto options = std::make_unique<Sidebar>("Mod Actions"_i18n, Sidebar::Side::RIGHT);
+    auto options = std::make_unique<Sidebar>(ModLabel(mod.name), Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     const auto add_switch = [&](const std::string& label, bool enable) {

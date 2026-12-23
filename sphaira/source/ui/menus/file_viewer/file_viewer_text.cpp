@@ -291,7 +291,7 @@ void Menu::ShowLineActions() {
         if (!m_adjusting_range) {
             actions.push_back({"Expand range"_i18n, ActionIcon::Range, [this](){ StartAdjustRange(); }});
         }
-        actions.push_back({"Clear selection"_i18n, ActionIcon::Delete, [this](){ ClearRangeSelection(); UpdateTextSubHeading(); }});
+        actions.push_back({"Clear selection"_i18n, ActionIcon::Undo, [this](){ ClearRangeSelection(); UpdateTextSubHeading(); }});
     } else {
         actions.push_back({"Select range"_i18n, ActionIcon::Range, [this](){ StartRangeSelection(); }});
     }

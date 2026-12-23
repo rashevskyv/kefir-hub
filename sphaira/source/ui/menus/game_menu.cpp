@@ -68,7 +68,11 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
             LaunchEntry(m_entries[m_index]);
         }}),
         std::make_pair(Button::START, Action{"Options"_i18n, [this](){
-            auto options = std::make_unique<Sidebar>("Game Options"_i18n, Sidebar::Side::RIGHT);
+            // the title names what the actions work on
+            const auto picked = GetSelectedEntries();
+            const auto heading = picked.empty() ? "Game Options"_i18n : picked.size() == 1 ? std::string{picked.front().GetName()}
+                : std::to_string(picked.size()) + " " + "selected"_i18n;
+            auto options = std::make_unique<Sidebar>(heading, Sidebar::Side::RIGHT);
             ON_SCOPE_EXIT(App::Push(std::move(options)));
 
             if (m_entries.size()) {
@@ -149,7 +153,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                     options->Add<SidebarEntryCallback>("Clear search"_i18n, [this](){
                         m_search_query.clear();
                         m_dirty = true;
-                    }, "Show every game again."_i18n)->SetIcon(ActionIcon::Delete);
+                    }, "Show every game again."_i18n)->SetIcon(ActionIcon::Undo);
                 }
 
                 options->Add<SidebarEntryHeader>("LIBRARY"_i18n);
@@ -184,7 +188,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
 
                 options->Add<SidebarEntryCallback>("Reset required version"_i18n, [targets](){
                     ResetRequiredVersions(targets);
-                }, "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."_i18n)->SetIcon(ActionIcon::Edit);
+                }, "Stops the 'A new update is available' question when the game starts. The installed update counts as the newest."_i18n)->SetIcon(ActionIcon::Undo);
 
                 if (targets.size() == 1) {
 #ifndef __SWITCH2__ // editing the control data needs sigpatches
@@ -307,7 +311,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                     } else {
                         App::Push<OptionBox>(buf, "Back"_i18n, "Delete"_i18n, 0, on_pick, targets.front().image);
                     }
-                }, true, "Permanently delete all selected games and their data."_i18n)->SetIcon(ActionIcon::Delete);
+                }, true, "Delete the game, its updates and DLC. The save data stays."_i18n)->SetIcon(ActionIcon::Delete);
             }
 
             auto advanced_entry = options->Add<SidebarEntryCallback>("Advanced options"_i18n, [this](){
@@ -342,7 +346,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                     );
                 }, "Clear cached game metadata to force a fresh reload."_i18n)->SetIcon(ActionIcon::Delete);
             }, "Access developer and maintenance tools."_i18n);
-            advanced_entry->SetIcon(ActionIcon::Edit);
+            advanced_entry->SetIcon(ActionIcon::Toggle);
             advanced_entry->SetHasSubmenu(true);
         }})
     );

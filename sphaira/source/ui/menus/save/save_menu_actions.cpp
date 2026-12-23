@@ -86,7 +86,6 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
     PopupList::Items items;
     items.emplace_back("Create backup"_i18n);
     items.emplace_back("Restore"_i18n);
-    items.emplace_back("Open in file browser"_i18n);
     items.emplace_back("Delete"_i18n);
     const std::string select_game_label = ((selected_apps.size() + selected_sys.size()) > 1)
         ? "Select all saves for selected games"_i18n
@@ -108,14 +107,10 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
                 break;
 
             case 2:
-                App::Push<OptionBox>("Live save filesystem browsing is not currently supported."_i18n, "OK"_i18n);
-                break;
-
-            case 3:
                 PromptSaveTypeOptions(SaveOp::Delete);
                 break;
 
-            case 4: {
+            case 3: {
                 for (auto& e : m_entries) {
                     if (!e.is_backup) {
                         const bool match = IsSystemLikeSave(e.save_data_type)
@@ -135,6 +130,7 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
         }
     });
     popup->SetMenuStyle(true);
+    popup->SetIcons({ActionIcon::Save, ActionIcon::Undo, ActionIcon::Delete, ActionIcon::Range});
     App::Push(std::move(popup));
 }
 
@@ -201,22 +197,23 @@ void Menu::PromptBackupGroupAction(const std::vector<Entry>& seeds) {
     struct ActionItem {
         ActionType type;
         std::string label;
+        ActionIcon icon;
     };
 
     std::vector<ActionItem> actions;
-    actions.push_back({ActionType::Restore, "Restore"_i18n});
+    actions.push_back({ActionType::Restore, "Restore"_i18n, ActionIcon::Undo});
     // Restore picks each backup's own user when it is clear; this one always asks.
     const auto expanded = ExpandGameGroups(seeds);
     if (std::any_of(expanded.begin(), expanded.end(), [](const Entry& e) { return e.save_data_type == FsSaveDataType_Account; })) {
-        actions.push_back({ActionType::RestoreForUser, "Restore for a specific user"_i18n});
+        actions.push_back({ActionType::RestoreForUser, "Restore for a specific user"_i18n, ActionIcon::Undo});
     }
 
-    actions.push_back({ActionType::VerifyIntegrity, "Verify integrity"_i18n});
-    actions.push_back({ActionType::DeleteOlder, "Delete older backups"_i18n});
-    actions.push_back({ActionType::OpenFileBrowser, "Open in file browser"_i18n});
+    actions.push_back({ActionType::VerifyIntegrity, "Verify integrity"_i18n, ActionIcon::Search});
+    actions.push_back({ActionType::DeleteOlder, "Delete older backups"_i18n, ActionIcon::Delete});
+    actions.push_back({ActionType::OpenFileBrowser, "Open in file browser"_i18n, ActionIcon::Folder});
 
     if (seeds.size() == 1 && seeds.front().is_game_parent && seeds.front().children.size() > 1) {
-        actions.push_back({ActionType::IndividualSaves, "Individual saves..."_i18n});
+        actions.push_back({ActionType::IndividualSaves, "Individual saves..."_i18n, ActionIcon::GoTo});
     }
 
     const bool has_user_select = (m_category != Category::Backups) &&
@@ -224,15 +221,17 @@ void Menu::PromptBackupGroupAction(const std::vector<Entry>& seeds) {
         focused.save_data_type == FsSaveDataType_Account &&
         (focused.uid.uid[0] != 0 || focused.uid.uid[1] != 0);
     if (has_user_select) {
-        actions.push_back({ActionType::SelectUser, "Select all backups for this user"_i18n});
+        actions.push_back({ActionType::SelectUser, "Select all backups for this user"_i18n, ActionIcon::Range});
     }
 
-    actions.push_back({ActionType::SelectGame, "Select all backups for this game"_i18n});
-    actions.push_back({ActionType::Delete, "Delete"_i18n});
+    actions.push_back({ActionType::SelectGame, "Select all backups for this game"_i18n, ActionIcon::Range});
+    actions.push_back({ActionType::Delete, "Delete"_i18n, ActionIcon::Delete});
 
     PopupList::Items items;
+    std::vector<std::optional<ActionIcon>> icons;
     for (const auto& a : actions) {
         items.emplace_back(a.label);
+        icons.emplace_back(a.icon);
     }
 
     auto popup = std::make_unique<PopupList>("Backup Action"_i18n, items, [this, seeds, focused, actions](auto op_index) {
@@ -340,6 +339,7 @@ void Menu::PromptBackupGroupAction(const std::vector<Entry>& seeds) {
     }
 
     popup->SetMenuStyle(true);
+    popup->SetIcons(std::move(icons));
     App::Push(std::move(popup));
 }
 

@@ -317,11 +317,11 @@ void FsView::ShowSourcePicker() {
         } else {
             SetFs(target_entry.root, target_entry);
         }
-    }, current_index, "Switch the file source to a different storage or mount point."_i18n);
+    }, current_index, "Switch the file source to a different storage or mount point."_i18n)->SetIcon(ActionIcon::Folder);
 
     options->Add<SidebarEntryCallback>("Mount USB drive"_i18n, [this](){
         MountUsbStorage();
-    }, "Bring up a connected USB drive and open it."_i18n);
+    }, "Bring up a connected USB drive and open it."_i18n)->SetIcon(ActionIcon::Folder);
 
     options->Add<SidebarEntryCallback>("Add network location"_i18n, [this](){
         // close the panels under the new source's form: B from the form lands in the file
@@ -331,7 +331,7 @@ void FsView::ShowSourcePicker() {
             App::PopToMenu();
             SortAndFindLastFile(true);
         });
-    }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n);
+    }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n)->SetIcon(ActionIcon::Insert);
 }
 
 void Menu::ConnectToLocation(const ::sphaira::location::Entry& e) {

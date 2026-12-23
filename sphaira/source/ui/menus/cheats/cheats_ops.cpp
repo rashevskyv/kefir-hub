@@ -402,7 +402,7 @@ void ShowCheatsOptions() {
 
     options->Add<SidebarEntryBool>("Match Build ID exactly"_i18n, g_match_build_id,
         "On: only cheats made for your game version are offered. Off: when none fit, the cheats of the closest game version are used."_i18n,
-        "On"_i18n, "Off"_i18n);
+        "On"_i18n, "Off"_i18n)->SetIcon(ActionIcon::Toggle);
 }
 
 } // namespace detail

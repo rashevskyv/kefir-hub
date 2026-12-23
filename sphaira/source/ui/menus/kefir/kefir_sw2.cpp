@@ -83,14 +83,14 @@ void Sw2Menu::DisplayOptions() {
     if (kaihen_update::CanReload()) {
         options->Add<SidebarEntryCallback>("Reload kaiHEN"_i18n, [](){
             kaihen_update::Reload();
-        }, true, "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that."_i18n);
+        }, true, "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that."_i18n)->SetIcon(ActionIcon::Refresh);
     }
     options->Add<SidebarEntryCallback>("Add fork link"_i18n, [this](){
         kaihen_update::AddFork(this->GetToken(), [this](){ Reload(); });
-    }, "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip."_i18n);
+    }, "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip."_i18n)->SetIcon(ActionIcon::Insert);
     options->Add<SidebarEntryCallback>("Remove fork link"_i18n, [this](){
         kaihen_update::RemoveFork([this](){ Reload(); });
-    }, "Remove a link you added. The files on the card stay."_i18n);
+    }, "Remove a link you added. The files on the card stay."_i18n)->SetIcon(ActionIcon::Delete);
 }
 
 void Sw2Menu::Update(Controller* controller, TouchInfo* touch) {

@@ -292,7 +292,7 @@ void Menu::AddOpenPakOptions(Sidebar& options) {
     const auto details = [&options](const std::string& handle) {
         options.Add<SidebarEntryCallback>("Account details"_i18n, [handle](){
             App::Push<menu::settings::OpenPakAccountMenu>(handle);
-        }, true);
+        }, true)->SetIcon(ThemeEntryID_ICON_FILE);
     };
     options.Add<SidebarEntryHeader>("OPENPAK");
 
@@ -307,7 +307,7 @@ void Menu::AddOpenPakOptions(Sidebar& options) {
                 openpak_link::LinkTo(user, handle, [this](){ Refresh(); });
             }, true, openpak_link::LinkNote(handle))->SetIcon(ActionIcon::Join);
         }
-        options.Add<SidebarEntryCallback>("Sign out"_i18n, [handle](){ ConfirmSignOut(handle); }, true);
+        options.Add<SidebarEntryCallback>("Sign out"_i18n, [handle](){ ConfirmSignOut(handle); }, true)->SetIcon(ActionIcon::Cut);
         return;
     }
 
@@ -331,7 +331,7 @@ void Menu::AddOpenPakOptions(Sidebar& options) {
             }, true, openpak_link::LinkNote(handle))->SetIcon(ActionIcon::Join);
         }
         if (m_accounts.empty()) {
-            options.Add<SidebarEntryCallback>("Sign in"_i18n, [](){ SignIn(); }, true);
+            options.Add<SidebarEntryCallback>("Sign in"_i18n, [](){ SignIn(); }, true)->SetIcon(ActionIcon::Join);
             options.Add<SidebarEntryCallback>("Create OpenPak account"_i18n, [](){
                 openpak_link::CreateAccount();
             }, true)->SetIcon(ActionIcon::Insert);

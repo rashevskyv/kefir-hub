@@ -353,7 +353,7 @@ private:
             options->Add<SidebarEntryCallback>("Clear search"_i18n, [this]() {
                 m_query.clear();
                 Refresh();
-            }, "Show every game again."_i18n)->SetIcon(ActionIcon::Delete);
+            }, "Show every game again."_i18n)->SetIcon(ActionIcon::Undo);
         }
         if (m_view.empty()) {
             return;

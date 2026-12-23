@@ -416,11 +416,11 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
         if (auto* e = Find(entries, app_id)) {
             ShowMetaRecords(*e);
         }
-    }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
+    }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
     for (const auto version : title::ListUpdateBackups(app_id)) {
         options->Add<SidebarEntryCallback>("Restore update"_i18n + " v" + std::to_string(version), [app_id, version, on_changed](){
             RestoreUpdateBackup(app_id, version, on_changed);
-        }, true, "Installs the update saved by \"Back up and delete update\". The backup stays on the card."_i18n);
+        }, true, "Installs the update saved by \"Back up and delete update\". The backup stays on the card."_i18n)->SetIcon(ActionIcon::Undo);
     }
     return;
 #endif
@@ -462,7 +462,7 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
         if (auto* e = Find(entries, app_id)) {
             ShowMetaRecords(*e);
         }
-    }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
+    }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
 }
 
 } // namespace sphaira::ui::menu::game

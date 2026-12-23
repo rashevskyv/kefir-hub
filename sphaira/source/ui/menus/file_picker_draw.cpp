@@ -176,11 +176,11 @@ void Menu::DisplayOptions() {
     if (IsImagePicker()) {
         options->Add<SidebarEntryCallback>("Preview"_i18n, [this](){
             OpenPreview();
-        }, true, "Open the image so you can see it. L/R flips through the folder."_i18n);
+        }, true, "Open the image so you can see it. L/R flips through the folder."_i18n)->SetIcon(ThemeEntryID_ICON_IMAGE);
         if (!m_pick_directory) {
             options->Add<SidebarEntryCallback>("Use this image"_i18n, [this](){
                 UseCurrentFile();
-            }, true, "Select the highlighted file."_i18n);
+            }, true, "Select the highlighted file."_i18n)->SetIcon(ActionIcon::Insert);
         }
     }
     SidebarEntryArray::Items layout_items;
@@ -189,7 +189,7 @@ void Menu::DisplayOptions() {
     options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
         m_image_layout.Set(index_out);
         ApplyLayout();
-    }, m_image_layout.Get(), "Icon shows file thumbnails and folder previews."_i18n);
+    }, m_image_layout.Get(), "Icon shows file thumbnails and folder previews."_i18n)->SetIcon(ActionIcon::Layout);
 
     SidebarEntryArray::Items mount_items;
     std::vector<FsEntry> fs_entries;
@@ -213,7 +213,7 @@ void Menu::DisplayOptions() {
     options->Add<SidebarEntryArray>("Mount"_i18n, mount_items, [this, fs_entries](s64& index_out){
         App::PopToMenu();
         SetFs(fs_entries[index_out].root, fs_entries[index_out]);
-    }, i18n::get(m_fs_entry.name), "Switch the file source to a different storage or mount point."_i18n);
+    }, i18n::get(m_fs_entry.name), "Switch the file source to a different storage or mount point."_i18n)->SetIcon(ActionIcon::Folder);
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {

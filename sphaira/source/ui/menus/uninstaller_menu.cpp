@@ -299,20 +299,20 @@ void UninstallerMenu::ShowContextMenu() {
     if (HasCurrent()) {
         options->Add<SidebarEntryCallback>(Current().running ? "Stop"_i18n : "Start"_i18n, [this](){
             ToggleSelectedModule();
-        }, true, "Start or stop this module now."_i18n);
+        }, true, "Start or stop this module now."_i18n)->SetIcon(ActionIcon::Launch);
         options->Add<SidebarEntryCallback>("Autostart"_i18n, [this](){
             ToggleSelectedAutostart();
-        }, true, "Launch this module when the console boots."_i18n);
+        }, true, "Launch this module when the console boots."_i18n)->SetIcon(ActionIcon::Toggle);
         options->Add<SidebarEntryCallback>("Info"_i18n, [this](){
             ShowInfo();
-        }, true, "Name, memory and GitHub description."_i18n);
+        }, true, "Name, memory and GitHub description."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
     }
     options->Add<SidebarEntryCallback>("Filter"_i18n, [this](){
         ShowFilterMenu();
-    }, "Show all, running, stopped, autostart or reboot-required modules."_i18n);
+    }, "Show all, running, stopped, autostart or reboot-required modules."_i18n)->SetIcon(ActionIcon::Toggle);
     options->Add<SidebarEntryCallback>("Sort"_i18n, [this](){
         ShowSortMenu();
-    }, "Order the list by name, status or autostart."_i18n);
+    }, "Order the list by name, status or autostart."_i18n)->SetIcon(ActionIcon::Sort);
 }
 
 void UninstallerMenu::ShowSortMenu() {

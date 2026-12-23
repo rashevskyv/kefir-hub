@@ -369,6 +369,7 @@ void AddInstallShareOptions(Sidebar* options) {
     auto web_entry = options->Add<SidebarEntryCallback>("Web Server"_i18n, [](){
         StartShareServerFromTools();
     }, "Start the web sharing server to transfer files via web browser."_i18n);
+    web_entry->SetIcon(ActionIcon::FolderMove);
 
     // drawn greyed out while the console is offline; pressing it then explains
     // that the internet is off (and offers to connect) instead of opening a
@@ -392,17 +393,18 @@ void AddInstallShareOptions(Sidebar* options) {
             mtp_state->entry->SetTitle(haze::IsRunning() ? "MTP: Active"_i18n : "Mount MTP"_i18n);
         }
     }, "Toggle the MTP responder to browse SD card files on PC."_i18n);
+    mtp_state->entry->SetIcon(ActionIcon::Toggle);
 
 #if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
     options->Add<SidebarEntryCallback>("PC Install (USB)"_i18n, [](){
         App::ConfirmInstall([](){ App::Push<ui::menu::dbi::Menu>(MenuFlag_None); });
-    }, "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n);
+    }, "Install games from a PC over USB: DBI Backend, ns-usbloader (Awoo/Tinfoil or GoldLeaf) and fluffy."_i18n)->SetIcon(ActionIcon::Insert);
 #endif
 
 #ifndef __SWITCH2__ // Switch 2: installing games needs Switch 1 keys
     options->Add<SidebarEntryCallback>("Ownfoil"_i18n, [](){
         App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
-    }, "Browse and install titles from a self-hosted Ownfoil server."_i18n);
+    }, "Browse and install titles from a self-hosted Ownfoil server."_i18n)->SetIcon(ActionIcon::Insert);
 #endif
 }
 
@@ -412,12 +414,12 @@ void AddSettingsOption(Sidebar* options) {
 #ifndef __SWITCH2__ // Switch 2: a forwarder is an installed NSP, which needs Switch 1 keys
     options->Add<SidebarEntryCallback>("Install Title Mode forwarder"_i18n, [](){
         InstallTitleModeForwarder();
-    }, "Install a HOME Menu icon for the current Kefir Hub NRO. Confirmation is required."_i18n);
+    }, "Install a HOME Menu icon for the current Kefir Hub NRO. Confirmation is required."_i18n)->SetIcon(ActionIcon::Insert);
 #endif
 
     options->Add<SidebarEntryCallback>("Settings"_i18n, [](){
         App::Push<ui::menu::settings::Menu>();
-    }, "Open Kefir Hub application settings."_i18n);
+    }, "Open Kefir Hub application settings."_i18n)->SetIcon(ActionIcon::Toggle);
 }
 
 void StartConsoleTransferShareUserBackups() {

@@ -207,7 +207,7 @@ void Menu::AddFolderOptions(Sidebar* options) {
 
     options->Add<SidebarEntryCallback>("Open"_i18n, [this, id](){
         Enter(id);
-    }, true, "Show the apps in this folder."_i18n);
+    }, true, "Show the apps in this folder."_i18n)->SetIcon(ActionIcon::Folder);
 
     options->Add<SidebarEntryCallback>("Rename"_i18n, [this, id](){
         RenameFolder(id);
@@ -221,7 +221,7 @@ void Menu::AddFolderOptions(Sidebar* options) {
         options->Add<SidebarEntryCallback>("Remove icon"_i18n, [this, id](){
             fs::FsNativeSd().DeleteFile(FolderIconPath(id));
             Enter(m_folder);
-        }, true, "Show the standard folder picture again."_i18n);
+        }, true, "Show the standard folder picture again."_i18n)->SetIcon(ActionIcon::Undo);
     }
 
     options->Add<SidebarEntryCallback>("Delete"_i18n, [this, id](){

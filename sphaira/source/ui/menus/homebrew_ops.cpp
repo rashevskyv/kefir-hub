@@ -346,7 +346,10 @@ void Menu::DeleteHomebrew(const DeletePlan& plan, bool with_folder) {
 
 
 void Menu::DisplayOptions() {
-    auto options = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
+    // the title names what the actions work on
+    const auto title = m_selected_count ? std::to_string(m_selected_count) + " " + "selected"_i18n
+        : m_entries_current.empty() ? "Homebrew"_i18n : std::string{GetEntry().GetName()};
+    auto options = std::make_unique<Sidebar>(title, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     // the actions on the homebrew: first in the list when some are selected, else after the view options
@@ -408,7 +411,7 @@ void Menu::DisplayOptions() {
                 }
                 const auto msg = targets.size() == 1
                     ? "Are you sure you want to delete "_i18n + targets.front().GetName() + "?"
-                    : "Are you sure you want to delete the selected homebrew?"_i18n;
+                    : "Are you sure you want to delete the selected homebrew?"_i18n + " (" + std::to_string(targets.size()) + ")";
                 if (targets.size() != 1) {
                     App::Push<OptionBox>(
                         msg,
@@ -457,7 +460,7 @@ void Menu::DisplayOptions() {
                     paths.push_back(files_transfer::HomebrewSendPath(t.path.toString()));
                 }
                 console_files::Send(std::move(paths));
-            }, true, "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed."_i18n);
+            }, true, "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed."_i18n)->SetIcon(ActionIcon::Move);
 
             AddAppFolderOptions(options.get()); // its own section: the folders are tags, not part of the app
 
@@ -467,14 +470,14 @@ void Menu::DisplayOptions() {
 
                 options->Add<SidebarEntryCallback>("Install Forwarder"_i18n, [this](){
                     App::ConfirmInstall([this](){ InstallHomebrew(); });
-                }, "Add this homebrew to the HOME menu as its own tile."_i18n);
+                }, "Add this homebrew to the HOME menu as its own tile."_i18n)->SetIcon(ActionIcon::Insert);
 
                 options->Add<SidebarEntryBool>("Ask every time"_i18n, App::GetApp()->m_forwarder_ask,
-                    "Open the forwarder editor when creating a forwarder instead of using the defaults from Settings."_i18n);
+                    "Open the forwarder editor when creating a forwarder instead of using the defaults from Settings."_i18n)->SetIcon(ActionIcon::Toggle);
 
                 options->Add<SidebarEntryCallback>("Forwarder options"_i18n, [](){
                     App::DisplayForwarderOptions(false);
-                }, "Defaults baked into forwarders you create."_i18n);
+                }, "Defaults baked into forwarders you create."_i18n)->SetIcon(ActionIcon::Edit);
             }
 #endif
         }

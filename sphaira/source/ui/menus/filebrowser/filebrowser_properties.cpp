@@ -54,7 +54,7 @@ void FsView::AddPropertiesOption(Sidebar* options) {
 #endif
 
         App::Push<OptionBox>(text, "OK"_i18n);
-    }, "Show the created, modified and last used time of the selected item."_i18n);
+    }, "Show the created, modified and last used time of the selected item."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
 }
 
 } // namespace sphaira::ui::menu::filebrowser

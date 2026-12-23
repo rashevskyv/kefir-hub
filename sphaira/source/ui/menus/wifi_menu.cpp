@@ -273,6 +273,23 @@ void Menu::DrawWifiIcon(NVGcontext* vg, Theme* theme, const Vec4& v, bool is_con
 }
 
 void Menu::ShowContextMenu() {
+    // the radio and the list as a whole: the same last section in all three menus below
+    const auto add_wireless = [this](Sidebar* options) {
+        options->Add<SidebarEntryHeader>("WIRELESS"_i18n);
+        const bool wifi_on = sphaira::wifi::IsWirelessEnabled();
+        options->Add<SidebarEntryCallback>(wifi_on ? "Turn Wi-Fi Off"_i18n : "Turn Wi-Fi On"_i18n, [this, wifi_on](){
+            const Result rc = sphaira::wifi::SetWirelessEnabled(!wifi_on);
+            if (R_FAILED(rc)) {
+                App::PushErrorBox(rc, wifi_on ? "Failed to disable Wi-Fi."_i18n : "Failed to enable Wi-Fi."_i18n);
+            } else {
+                Refresh();
+            }
+        }, true, "Toggle wireless communication."_i18n)->SetIcon(ActionIcon::Toggle);
+        options->Add<SidebarEntryCallback>("Refresh"_i18n, [this](){
+            Refresh();
+        }, true, "Reload saved Wi-Fi network profiles."_i18n)->SetIcon(ActionIcon::Refresh);
+    };
+
     if (m_selected_count > 1) {
         const std::string title = std::to_string(m_selected_count) + " " + "Selected"_i18n;
         auto options = std::make_unique<Sidebar>(title, Sidebar::Side::RIGHT);
@@ -286,25 +303,12 @@ void Menu::ShowContextMenu() {
         options->Add<SidebarEntryHeader>("SELECTION"_i18n);
         options->Add<SidebarEntryCallback>("Select all"_i18n, [this](){
             SelectAll();
-        }, true, "Select all saved Wi-Fi networks."_i18n);
+        }, true, "Select all saved Wi-Fi networks."_i18n)->SetIcon(ActionIcon::Range);
         options->Add<SidebarEntryCallback>("Clear selection"_i18n, [this](){
             ClearSelection();
-        }, true, "Deselect all networks."_i18n);
+        }, true, "Deselect all networks."_i18n)->SetIcon(ActionIcon::Undo);
 
-        options->Add<SidebarEntryHeader>("WIRELESS"_i18n);
-        const bool wifi_on = sphaira::wifi::IsWirelessEnabled();
-        options->Add<SidebarEntryCallback>(wifi_on ? "Turn Wi-Fi Off"_i18n : "Turn Wi-Fi On"_i18n, [this, wifi_on](){
-            const Result rc = sphaira::wifi::SetWirelessEnabled(!wifi_on);
-            if (R_FAILED(rc)) {
-                App::PushErrorBox(rc, wifi_on ? "Failed to disable Wi-Fi."_i18n : "Failed to enable Wi-Fi."_i18n);
-            } else {
-                Refresh();
-            }
-        }, true, "Toggle wireless communication."_i18n);
-
-        options->Add<SidebarEntryCallback>("Refresh"_i18n, [this](){
-            Refresh();
-        }, true, "Reload saved Wi-Fi network profiles."_i18n);
+        add_wireless(options.get());
         return;
     }
 
@@ -312,19 +316,7 @@ void Menu::ShowContextMenu() {
         auto options = std::make_unique<Sidebar>("Wi-Fi"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-        options->Add<SidebarEntryHeader>("WIRELESS"_i18n);
-        const bool wifi_on = sphaira::wifi::IsWirelessEnabled();
-        options->Add<SidebarEntryCallback>(wifi_on ? "Turn Wi-Fi Off"_i18n : "Turn Wi-Fi On"_i18n, [this, wifi_on](){
-            const Result rc = sphaira::wifi::SetWirelessEnabled(!wifi_on);
-            if (R_FAILED(rc)) {
-                App::PushErrorBox(rc, wifi_on ? "Failed to disable Wi-Fi."_i18n : "Failed to enable Wi-Fi."_i18n);
-            } else {
-                Refresh();
-            }
-        }, true, "Toggle wireless communication."_i18n);
-        options->Add<SidebarEntryCallback>("Refresh"_i18n, [this](){
-            Refresh();
-        }, true, "Reload saved Wi-Fi network profiles."_i18n);
+        add_wireless(options.get());
         return;
     }
 
@@ -346,43 +338,30 @@ void Menu::ShowContextMenu() {
     options->Add<SidebarEntryHeader>("CONNECTION"_i18n);
     options->Add<SidebarEntryCallback>("Connect"_i18n, [this, target](){
         ConfirmConnect(target);
-    }, true, "Connect to this Wi-Fi network."_i18n);
+    }, true, "Connect to this Wi-Fi network."_i18n)->SetIcon(ActionIcon::Launch);
 
     options->Add<SidebarEntryHeader>("SETTINGS"_i18n);
     options->Add<SidebarEntryCallback>("Rename"_i18n, [this, target](){
         ConfirmRename(target);
-    }, true, "Change this network's profile display name."_i18n);
+    }, true, "Change this network's profile display name."_i18n)->SetIcon(ActionIcon::Edit);
 
     options->Add<SidebarEntryCallback>("Change password"_i18n, [this, target](){
         ConfirmChangePassword(target);
-    }, true, "Update the Wi-Fi security password without using Horizon system settings."_i18n);
+    }, true, "Update the Wi-Fi security password without using Horizon system settings."_i18n)->SetIcon(ActionIcon::Edit);
 
     options->Add<SidebarEntryCallback>("Edit SSID"_i18n, [this, target](){
         ConfirmChangeSsid(target);
-    }, true, "Change the network SSID."_i18n);
+    }, true, "Change the network SSID."_i18n)->SetIcon(ActionIcon::Edit);
 
     options->Add<SidebarEntryCallback>("View password & details"_i18n, [this, target](){
         ShowDetails(target);
-    }, true, "View the saved password, security protocol, and details."_i18n);
+    }, true, "View the saved password, security protocol, and details."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
 
     options->Add<SidebarEntryCallback>("Delete network"_i18n, [this, target](){
         ConfirmDeleteSingle(target);
     }, true, "Remove this Wi-Fi network from saved profiles."_i18n)->SetIcon(ActionIcon::Delete);
 
-    options->Add<SidebarEntryHeader>("WIRELESS"_i18n);
-    const bool wifi_on = sphaira::wifi::IsWirelessEnabled();
-    options->Add<SidebarEntryCallback>(wifi_on ? "Turn Wi-Fi Off"_i18n : "Turn Wi-Fi On"_i18n, [this, wifi_on](){
-        const Result rc = sphaira::wifi::SetWirelessEnabled(!wifi_on);
-        if (R_FAILED(rc)) {
-            App::PushErrorBox(rc, wifi_on ? "Failed to disable Wi-Fi."_i18n : "Failed to enable Wi-Fi."_i18n);
-        } else {
-            Refresh();
-        }
-    }, true, "Toggle wireless communication."_i18n);
-
-    options->Add<SidebarEntryCallback>("Refresh"_i18n, [this](){
-        Refresh();
-    }, true, "Reload saved Wi-Fi network profiles."_i18n);
+    add_wireless(options.get());
 }
 
 void Menu::ConfirmConnect(const sphaira::wifi::WifiProfile& profile) {

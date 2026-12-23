@@ -527,7 +527,7 @@ void Menu::PromptTextExit() {
 }
 
 void Menu::DisplayTextOptions() {
-    auto options = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
+    auto options = std::make_unique<Sidebar>(PathFileName(m_path), Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     if (m_writable && !m_is_streamed && m_file_size <= EDIT_MAX_SIZE) {

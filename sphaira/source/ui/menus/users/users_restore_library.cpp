@@ -216,10 +216,11 @@ private:
         } else {
             idxs.push_back(m_index);
         }
+        const auto& first = m_entries[idxs.front()].pack;
         const auto msg = (idxs.size() > 1)
-            ? "Delete the selected backups from the SD card?"_i18n
-            : "Delete this backup from the SD card?"_i18n;
-        App::Push<OptionBox>(msg, "Cancel"_i18n, "Delete"_i18n, 1, [this, idxs](auto op) {
+            ? "Delete the selected backups from the SD card?"_i18n + " (" + std::to_string(idxs.size()) + ")"
+            : "Delete this backup from the SD card?"_i18n + "\n" + first.nickname + "\n" + (first.created_label.empty() ? first.folder_name : first.created_label);
+        App::Push<OptionBox>(msg, "Cancel"_i18n, "Delete"_i18n, 0, [this, idxs](auto op) {
             if (!op || *op != 1) {
                 return;
             }

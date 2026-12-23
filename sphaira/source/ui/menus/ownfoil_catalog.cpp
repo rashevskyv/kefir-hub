@@ -273,7 +273,7 @@ void Menu::ShowOptions() {
         }
         options->Add<SidebarEntryCallback>(title, [](){
             InstallQueue::Get().ShowMenu();
-        }, false, "Installs running in the background and waiting their turn."_i18n);
+        }, false, "Installs running in the background and waiting their turn."_i18n)->SetIcon(ActionIcon::GoTo);
     }
 
     if (m_mode == Mode::ServerList) {
@@ -281,19 +281,19 @@ void Menu::ShowOptions() {
             App::Push<sphaira::ownfoil::OwnfoilForm>(sphaira::ownfoil::Config{}, [this](const auto&){
                 ReloadSaved();
             });
-        }, true, "Add a server."_i18n);
+        }, true, "Add a server."_i18n)->SetIcon(ActionIcon::Insert);
 
         // not on Y: MainMenu claims it for its menu picker while this is a tab.
         if (!m_focus_discover && m_index < static_cast<s64>(m_candidates.size())) {
             options->Add<SidebarEntryCallback>("Edit server"_i18n, [this](){
                 EditSelected();
-            }, true, "Change the selected server's name, addresses or login."_i18n);
+            }, true, "Change the selected server's name, addresses or login."_i18n)->SetIcon(ActionIcon::Edit);
         }
 
         if (!m_focus_discover && m_index < static_cast<s64>(m_candidates.size()) && m_candidates[m_index].saved) {
             options->Add<SidebarEntryCallback>("Delete server"_i18n, [this](){
                 DeleteSelected();
-            }, true, "Forget the selected server."_i18n);
+            }, true, "Forget the selected server."_i18n)->SetIcon(ActionIcon::Delete);
         }
     } else {
         SidebarEntryArray::Items view_items;
@@ -304,7 +304,7 @@ void Menu::ShowOptions() {
         options->Add<SidebarEntryArray>("View"_i18n, view_items, [this](s64& index_out){
             m_view.Set(index_out);
             OnViewChange();
-        }, m_view.Get(), "Change titles view. Also cycled with -."_i18n);
+        }, m_view.Get(), "Change titles view. Also cycled with -."_i18n)->SetIcon(ActionIcon::Layout);
 
         SidebarEntryArray::Items page_items;
         s64 page_index{};
@@ -323,7 +323,7 @@ void Menu::ShowOptions() {
             m_page_size.Set(size);
             // the page boundaries have moved, so there is no page to stay on.
             LoadPage(0);
-        }, page_index, "How many titles displayed per page."_i18n);
+        }, page_index, "How many titles displayed per page."_i18n)->SetIcon(ActionIcon::Range);
 
         SidebarEntryArray::Items sort_items;
         for (const auto& mode : SORT_MODES) {
@@ -338,7 +338,7 @@ void Menu::ShowOptions() {
             }
             m_sort.Set(index_out);
             LoadPage(0);
-        }, m_sort.Get());
+        }, m_sort.Get())->SetIcon(ActionIcon::Sort);
 
         // two states, so A flips it in place rather than opening a picker. stored
         // here, not through the OptionBool overload, which runs its callback
@@ -346,13 +346,13 @@ void Menu::ShowOptions() {
         options->Add<SidebarEntryBool>("Order"_i18n, m_sort_desc.Get(), [this](bool& descending){
             m_sort_desc.Set(descending);
             LoadPage(0);
-        }, "", "Descending"_i18n, "Ascending"_i18n);
+        }, "", "Descending"_i18n, "Ascending"_i18n)->SetIcon(ActionIcon::Sort);
 
         // last: it leaves the catalog, where everything above adjusts it.
         options->Add<SidebarEntryCallback>("Servers list"_i18n, [this](){
             RebuildCandidates();
             SetMode(Mode::ServerList);
-        }, true, "Return to the server list."_i18n);
+        }, true, "Return to the server list."_i18n)->SetIcon(ActionIcon::Folder);
     }
 
     // on both lists: every shop's artwork shares the one cache.
@@ -378,7 +378,7 @@ void Menu::ShowOptions() {
                 });
             }
         );
-    }, true, "Remove all cached shop artwork from the SD card."_i18n);
+    }, true, "Remove all cached shop artwork from the SD card."_i18n)->SetIcon(ActionIcon::Delete);
 }
 
 void Menu::OpenSelected() {

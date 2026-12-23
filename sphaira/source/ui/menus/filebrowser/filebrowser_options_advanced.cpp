@@ -159,6 +159,7 @@ void FsView::AddTitleIdFolderOption(Sidebar* options) {
             App::Notify("Folder created: "_i18n + name);
         });
     }, "Make a folder named with the Title ID of a game, for mods and translations."_i18n);
+    entry->SetIcon(ActionIcon::FolderNew);
     entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
 }
 
@@ -187,12 +188,13 @@ void FsView::DisplayPickerOptions() {
         }
     });
     create_folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
+    create_folder_entry->SetIcon(ActionIcon::FolderNew);
     AddTitleIdFolderOption(options.get());
 
     options->Add<SidebarEntryCallback>("Close picker"_i18n, [this](){
         App::PopToMenu();
         m_menu->PromptIfShouldExit();
-    });
+    })->SetIcon(ActionIcon::Undo);
 }
 
 
@@ -203,7 +205,7 @@ void FsView::DisplayAdvancedOptions() {
     if (IsSd()) {
         options->Add<SidebarEntryCallback>("StartWebServer"_i18n, [this](){
             ShareFolder();
-        }, "Share the current folder via the built-in web server."_i18n);
+        }, "Share the current folder via the built-in web server."_i18n)->SetIcon(ActionIcon::FolderMove);
     }
 
     if (IsSd() && !m_selected_count && !m_entries_current.empty() && !IsParentEntry(m_index) && GetEntry().IsDir()) {
@@ -224,7 +226,7 @@ void FsView::DisplayAdvancedOptions() {
                             App::Notify("Failed to remove Homebrew search path"_i18n);
                         }
                     });
-                });
+                })->SetIcon(ActionIcon::FolderOut);
             } else {
                 options->Add<SidebarEntryCallback>("Add to Homebrew Search Paths"_i18n, [path](){
                     if (homebrew::AddSearchPath(path)) {
@@ -233,7 +235,7 @@ void FsView::DisplayAdvancedOptions() {
                     } else {
                         App::Notify("Failed to add Homebrew search path"_i18n);
                     }
-                });
+                })->SetIcon(ActionIcon::FolderNew);
             }
         }
     }
@@ -259,6 +261,7 @@ void FsView::DisplayAdvancedOptions() {
             }
         }
     });
+    create_file_entry->SetIcon(ActionIcon::Insert);
     create_file_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
 
     auto create_folder_entry = options->Add<SidebarEntryCallback>("Create Folder"_i18n, [this](){
@@ -282,29 +285,31 @@ void FsView::DisplayAdvancedOptions() {
         }
     });
     create_folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Folder is read-only"_i18n);
+    create_folder_entry->SetIcon(ActionIcon::FolderNew);
     AddTitleIdFolderOption(options.get());
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
         options->Add<SidebarEntryCallback>("View as hex"_i18n, [this](){
             App::Push<fileview::Menu>(m_fs.get(), GetNewPathCurrent(), fileview::TextMode::Hex);
-        }, "Show the raw bytes of the selected file."_i18n);
+        }, "Show the raw bytes of the selected file."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
         if (IsSd() && path::IsAnyOfIC(GetEntry().GetExtension(), IMAGE_EXTENSIONS)) {
             options->Add<SidebarEntryCallback>("View Image"_i18n, [this](){
                 OpenImageViewer();
-            }, "Open the selected image in the built-in viewer."_i18n);
+            }, "Open the selected image in the built-in viewer."_i18n)->SetIcon(ThemeEntryID_ICON_IMAGE);
 #ifndef __SWITCH2__ // home menu themes are not patched on Switch 2
             auto theme_entry = options->Add<SidebarEntryCallback>("Create Switch Theme"_i18n, [this](){
                 App::Push<theme_creator::Menu>(GetNewPathCurrent());
             }, "Use the selected image to create a custom Switch theme."_i18n);
+            theme_entry->SetIcon(ActionIcon::Layout);
             theme_entry->SetHasSubmenu(true);
 #endif
         }
     }
 
-    if (m_entries_current.size()) {
+    if (m_entries_current.size() && !GetSelectedEntries().empty()) {
         options->Add<SidebarEntryCallback>("Upload to network location"_i18n, [this](){
             UploadFiles();
-        }, "Upload the selected file(s) to a configured network storage."_i18n);
+        }, "Upload the selected file(s) to a configured network storage."_i18n)->SetIcon(ActionIcon::Dump);
     }
 
     if (m_entries_current.size() && !m_selected_count && GetEntry().IsFile()) {
@@ -325,13 +330,14 @@ void FsView::DisplayAdvancedOptions() {
                 DisplayHash(hash::Type::Sha256);
             }, "Calculate and display the SHA256 hash of the selected file."_i18n);
         }, "Calculate a checksum hash for the selected file."_i18n);
+        hash_entry->SetIcon(ActionIcon::Search);
         hash_entry->SetHasSubmenu(true);
     }
 
     options->Add<SidebarEntryBool>("Ignore read only"_i18n, m_menu->m_ignore_read_only.Get(), [this](bool& v_out){
         m_menu->m_ignore_read_only.Set(v_out);
         m_fs->SetIgnoreReadOnly(v_out);
-    }, "Allow modifying files and folders that are marked as read-only."_i18n);
+    }, "Allow modifying files and folders that are marked as read-only."_i18n)->SetIcon(ActionIcon::Toggle);
 }
 
 } // namespace sphaira::ui::menu::filebrowser

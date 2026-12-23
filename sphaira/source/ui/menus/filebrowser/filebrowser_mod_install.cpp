@@ -89,7 +89,7 @@ void FsView::AddModInstallOption(Sidebar* options) {
     const bool archive = in_archive || !entry.IsDir();
     options->Add<SidebarEntryCallback>("Install as mod"_i18n, [source, archive, inner](){
         mods::StartInstall(source, archive, inner);
-    }, true, "Add this archive or folder as a named mod of a game. You can turn the mod on and off in Games."_i18n);
+    }, true, "Add this archive or folder as a named mod of a game. You can turn the mod on and off in Games."_i18n)->SetIcon(ActionIcon::Insert);
 }
 
 } // namespace sphaira::ui::menu::filebrowser

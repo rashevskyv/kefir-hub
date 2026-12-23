@@ -428,10 +428,10 @@ void Menu::ShowContextMenu() {
     }, true, "Browse profiles & play hours packs under /config/kefir/nand_transfer."_i18n)->SetIcon(ActionIcon::Folder);
     options->Add<SidebarEntryCallback>("Receive from another console"_i18n, [this](){
         ReceiveNandFromAnotherConsole();
-    }, true, "Receive backup(s) from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Dump);
+    }, true, "Receive backup(s) from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Move);
     options->Add<SidebarEntryCallback>("Restore from another console"_i18n, [this](){
         RestoreNandFromAnotherConsole();
-    }, true, "Download and restore a backup from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Redo);
+    }, true, "Download and restore a backup from another console over Console Transfer."_i18n)->SetIcon(ActionIcon::Move);
 
     options->Add<SidebarEntryHeader>("NINTENDO ACCOUNT"_i18n);
     if (!m_items.empty() && (OnProfileRow() || m_selected_count)) {
@@ -456,7 +456,7 @@ void Menu::ShowContextMenu() {
         options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
             m_layout.Set(index_out);
             OnLayoutChange();
-        }, layout_index, "Choose how user profiles are displayed."_i18n);
+        }, layout_index, "Choose how user profiles are displayed."_i18n)->SetIcon(ActionIcon::Layout);
     }
 }
 

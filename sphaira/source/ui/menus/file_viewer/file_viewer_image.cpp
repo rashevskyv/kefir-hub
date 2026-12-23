@@ -192,7 +192,10 @@ void Menu::InvertSelection() {
 }
 
 void Menu::DisplayImageOptions() {
-    auto options = std::make_unique<Sidebar>("Image Options"_i18n, Sidebar::Side::RIGHT);
+    // the title names what the actions work on
+    const auto targets = GetTargetIndices();
+    auto options = std::make_unique<Sidebar>(targets.size() > 1 && !m_image_pick ? std::to_string(targets.size()) + " " + "selected"_i18n
+        : std::string{PathFileName(m_path)}, Sidebar::Side::RIGHT);
 
     if (m_image_pick) {
         options->Add<SidebarEntryCallback>("Use this image"_i18n, [this](){
@@ -200,11 +203,11 @@ void Menu::DisplayImageOptions() {
             if (m_image_pick && m_image_pick(m_path)) {
                 SetPop();
             }
-        }, "Use the image on screen as the selection."_i18n);
+        }, "Use the image on screen as the selection."_i18n)->SetIcon(ActionIcon::Insert);
         options->Add<SidebarEntryCallback>("Fit Image"_i18n, [this](){
             App::PopToMenu();
             ResetImageView();
-        }, "Reset zoom and pan."_i18n);
+        }, "Reset zoom and pan."_i18n)->SetIcon(ActionIcon::Range);
         App::Push(std::move(options));
         return;
     }
@@ -233,7 +236,8 @@ void Menu::DeleteImages() {
         return;
     }
 
-    const auto message = indices.size() == 1 ? "Delete selected image?"_i18n : "Delete selected images?"_i18n;
+    const auto message = indices.size() == 1 ? "Delete selected image?"_i18n + "\n" + PathFileName(m_image_paths[indices.front()])
+        : "Delete selected images?"_i18n + " (" + std::to_string(indices.size()) + ")";
     App::Push<OptionBox>(message, "No"_i18n, "Yes"_i18n, 0, [this, indices](auto op_index){
         if (!op_index || !*op_index) {
             return;

@@ -193,7 +193,7 @@ void Menu::DisplayOptions() {
     options->Add<SidebarEntryArray>("Layout"_i18n, view_items, [this](s64& index_out) {
         m_view_mode.Set(index_out);
         OnLayoutChange();
-    }, m_view_mode.Get(), "Switch between list and grid view for the updater."_i18n);
+    }, m_view_mode.Get(), "Switch between list and grid view for the updater."_i18n)->SetIcon(ActionIcon::Layout);
 
     // the whole downgrade-fix surface is hidden while it has no working
     // implementation, so nothing in the ui promises something it cannot do.
@@ -207,7 +207,7 @@ void Menu::DisplayOptions() {
         };
         options->Add<SidebarEntryArray>("Downgrade fix"_i18n, downgrade_items, [this](s64& index_out) {
             m_downgrade_fix_mode.Set(index_out);
-        }, m_downgrade_fix_mode.Get(), "When installing a lower firmware: Automatic deletes the system save 8000000000000073, Optional asks, Off never deletes it."_i18n);
+        }, m_downgrade_fix_mode.Get(), "When installing a lower firmware: Automatic deletes the system save 8000000000000073, Optional asks, Off never deletes it."_i18n)->SetIcon(ActionIcon::Toggle);
 
         // run the downgrade fix on its own so it can be tested in isolation.
         options->Add<SidebarEntryCallback>("Apply downgrade fix"_i18n, [](){
@@ -222,7 +222,7 @@ void Menu::DisplayOptions() {
                         App::Push<OptionBox>("Failed to stage or launch TegraExplorer downgrade fix."_i18n, "OK"_i18n);
                     }
                 });
-        }, "Delete system save 8000000000000073 (via TegraExplorer)."_i18n);
+        }, "Delete system save 8000000000000073 (via TegraExplorer)."_i18n)->SetIcon(ActionIcon::Delete);
     }
 }
 

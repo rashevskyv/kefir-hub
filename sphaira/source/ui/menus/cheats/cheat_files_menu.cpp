@@ -332,7 +332,7 @@ void CheatFilesMenu::OnDelete() {
     const auto& cheat = m_cheats[m_index];
     App::Push<OptionBox>(
         "Delete cheat file for Build ID " + cheat.build_id + "?",
-        "Cancel"_i18n, "Delete", 1,
+        "Cancel"_i18n, "Delete"_i18n, 0,
         [this, cheat](auto op_index) {
             if (!op_index || *op_index != 1) {
                 return;

@@ -283,7 +283,11 @@ void Menu::DisplayShowSavesOptions() {
 }
 
 void Menu::DisplaySaveOptions() {
-    auto options = std::make_unique<Sidebar>("Save Options"_i18n, Sidebar::Side::RIGHT);
+    // the title names what the actions work on
+    const auto picked = GetSelectedEntries();
+    const auto heading = picked.empty() ? "Save Options"_i18n : picked.size() == 1 ? std::string{picked.front().GetName()}
+        : std::to_string(picked.size()) + " " + "selected"_i18n;
+    auto options = std::make_unique<Sidebar>(heading, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     if (!m_entries.empty()) {
@@ -305,7 +309,7 @@ void Menu::DisplaySaveOptions() {
         } else {
             options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
                 PromptSaveTypeOptions(SaveOp::Restore);
-            }, "Restore selected saves."_i18n)->SetIcon(ActionIcon::Refresh);
+            }, "Restore selected saves."_i18n)->SetIcon(ActionIcon::Undo);
         }
         if (m_category != Category::Backups) {
             options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
@@ -349,15 +353,22 @@ void Menu::DisplaySaveOptions() {
         SortAndFindLastFile(false);
     }, m_order.Get(), "Sort saves from newest to oldest or oldest to newest."_i18n)->SetIcon(ActionIcon::Sort);
 
-    options->Add<SidebarEntryCallback>("Accounts"_i18n, [this](){
+    // these three and "Advanced" below open a panel of their own
+    const auto add_panel = [&options](const std::string& title, std::function<void()> open, const std::string& info) {
+        auto* entry = options->Add<SidebarEntryCallback>(title, std::move(open), info);
+        entry->SetIcon(ActionIcon::Toggle);
+        entry->SetHasSubmenu(true);
+    };
+
+    add_panel("Accounts"_i18n, [this](){
         DisplayAccountOptions();
     }, "Filter saves by user account."_i18n);
 
-    options->Add<SidebarEntryCallback>("Data Types"_i18n, [this](){
+    add_panel("Data Types"_i18n, [this](){
         DisplayDataTypeOptions();
     }, "Choose which save data types to display."_i18n);
 
-    options->Add<SidebarEntryCallback>("Show saves"_i18n, [this](){
+    add_panel("Show saves"_i18n, [this](){
         DisplayShowSavesOptions();
     }, "Choose which categories of saves are shown: installed games, deleted games and backups."_i18n);
 
@@ -365,9 +376,9 @@ void Menu::DisplaySaveOptions() {
 
     options->Add<SidebarEntryCallback>("Sync with remote"_i18n, [this](){
         SyncSavesRemote();
-    }, "Two-way sync of backup ZIPs for the currently selected saves with a WebDAV location. Only the backup library on the microSD card is synced: the standard /dumps folder and the DBI folder /switch/DBI/saves. Backups saved to other folders or storage devices are not covered. Every archive missing on the other side is copied: new local backups are uploaded to WebDAV, new remote backups are downloaded to the SD card. Files with the same name are never overwritten and are not compared by date or content. After downloading from remote, use Restore to apply a backup."_i18n);
+    }, "Two-way sync of backup ZIPs for the currently selected saves with a WebDAV location. Only the backup library on the microSD card is synced: the standard /dumps folder and the DBI folder /switch/DBI/saves. Backups saved to other folders or storage devices are not covered. Every archive missing on the other side is copied: new local backups are uploaded to WebDAV, new remote backups are downloaded to the SD card. Files with the same name are never overwritten and are not compared by date or content. After downloading from remote, use Restore to apply a backup."_i18n)->SetIcon(ActionIcon::Refresh);
 
-    options->Add<SidebarEntryCallback>("Advanced"_i18n, [this](){
+    add_panel("Advanced"_i18n, [this](){
         auto options = std::make_unique<Sidebar>("Advanced Options"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
 

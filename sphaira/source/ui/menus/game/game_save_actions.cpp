@@ -73,7 +73,8 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
         return n > 1 ? label + " (" + std::to_string(n) + ")" : label;
     };
 
-    auto options = std::make_unique<Sidebar>("Save Actions"_i18n, Sidebar::Side::RIGHT);
+    auto options = std::make_unique<Sidebar>(one ? targets.front().account
+        : std::to_string(targets.size()) + " " + "selected"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     if (!live.empty()) {
@@ -87,7 +88,7 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
         const auto dests = only_users ? users : std::vector<AccountUid>{};
         options->Add<SidebarEntryCallback>(counted("Restore"_i18n, targets.size()), [saves, app_id, type, dests]() {
             save::OpenWhenAutoBackupEnds([saves, app_id, type, dests]() { saves->RestorePickedBackup(app_id, type, dests); });
-        }, true, "Choose one backup of this game. It is restored to every selected user."_i18n)->SetIcon(ActionIcon::Refresh);
+        }, true, "Choose one backup of this game. It is restored to every selected user."_i18n)->SetIcon(ActionIcon::Undo);
     }
     if (one && targets.front().missing) {
         options->Add<SidebarEntryCallback>("Create save slot"_i18n, [app_id, game_name, all, on_refresh, uid = targets.front().info.uid]() {
@@ -97,10 +98,10 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
     if (one && !targets.front().missing) {
         options->Add<SidebarEntryCallback>("Increase save size"_i18n, [game_name, row = targets.front(), on_refresh]() {
             PromptIncreaseSaveSize(game_name, row, on_refresh);
-        }, true, "Increase the allocated data size for this save slot."_i18n)->SetIcon(ActionIcon::Move);
+        }, true, "Increase the allocated data size for this save slot."_i18n)->SetIcon(ActionIcon::Insert);
         options->Add<SidebarEntryCallback>("Save information"_i18n, [row = targets.front()]() {
             App::Push<OptionBox>(FormatSaveInfoMessage(row), "OK"_i18n);
-        }, true, "Show the raw save data metadata."_i18n);
+        }, true, "Show the raw save data metadata."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
     }
     if (!live.empty()) {
         options->Add<SidebarEntryCallback>(counted("Delete"_i18n, live.size()), [saves, live, names, game_name]() {
@@ -114,7 +115,7 @@ void ShowSaveActions(std::shared_ptr<save::Menu>& helper, u64 app_id, const std:
     }
     options->Add<SidebarEntryCallback>("Backup and restore"_i18n, [app_id]() {
         save::OpenWhenAutoBackupEnds([app_id]() { App::Push<save::Menu>(MenuFlag_None, app_id); });
-    }, true, "Open the saves menu showing only this game."_i18n);
+    }, true, "Open the saves menu showing only this game."_i18n)->SetIcon(ActionIcon::Folder);
 }
 
 } // namespace sphaira::ui::menu::game

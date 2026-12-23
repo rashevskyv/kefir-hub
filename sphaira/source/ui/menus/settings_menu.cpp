@@ -233,11 +233,11 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                     } else {
                         App::Push<SourceEditMenu>(loc.name);
                     }
-                }, true, "Connect to this network location."_i18n);
+                }, true, "Connect to this network location."_i18n)->SetIcon(ActionIcon::Launch);
 
                 options->Add<SidebarEntryCallback>("Edit"_i18n, [loc](){
                     App::Push<SourceEditMenu>(loc.name);
-                }, true, "Configure connection settings."_i18n);
+                }, true, "Configure connection settings."_i18n)->SetIcon(ActionIcon::Edit);
 
                 options->Add<SidebarEntryCallback>("Test Connection"_i18n, [loc](){
                     App::Push<ProgressBox>(0, "Testing Connection..."_i18n, loc.name, [loc](auto pbox) -> Result {
@@ -250,7 +250,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                             App::Push<OptionBox>("Connection test failed!"_i18n + "\n" + ConnectionFailureText(rc), "OK"_i18n);
                         }
                     });
-                }, true, "Test connection with current settings."_i18n);
+                }, true, "Test connection with current settings."_i18n)->SetIcon(ActionIcon::Refresh);
 
                 options->Add<SidebarEntryCallback>("Rename"_i18n, [this, loc](){
                     std::string out;
@@ -264,7 +264,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                             OnFocusGained();
                         }
                     }
-                }, true, "Rename this network location."_i18n);
+                }, true, "Rename this network location."_i18n)->SetIcon(ActionIcon::Edit);
 
                 options->Add<SidebarEntryCallback>("Properties"_i18n, [loc](){
                     std::string props = "Name: "_i18n + loc.name + "\n";
@@ -285,11 +285,11 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                         props += "Port: "_i18n + std::to_string(loc.port) + "\n";
                     }
                     App::Push<OptionBox>(props, "OK"_i18n);
-                }, true, "View network location properties."_i18n);
+                }, true, "View network location properties."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
 
                 options->Add<SidebarEntryCallback>("Delete"_i18n, [this, loc](){
                     App::Push<OptionBox>(
-                        "Delete this network location?"_i18n,
+                        "Delete this network location?"_i18n + "\n" + loc.name,
                         "No"_i18n, "Yes"_i18n, 0, [this, loc](auto op_delete_idx) {
                             if (op_delete_idx && *op_delete_idx) {
                                 if (loc.name == App::GetWebdavUrlName()) {
@@ -301,7 +301,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
                             }
                         }
                     );
-                }, true, "Delete this network location."_i18n);
+                }, true, "Delete this network location."_i18n)->SetIcon(ActionIcon::Delete);
 
                 App::Push(std::move(options));
             }

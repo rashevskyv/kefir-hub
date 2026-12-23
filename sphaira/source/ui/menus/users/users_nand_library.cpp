@@ -281,7 +281,7 @@ private:
             auto restore_entry = options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
                 ConfirmRestoreCurrent();
             }, true, "Restore profiles & play hours to console."_i18n);
-            restore_entry->SetIcon(ActionIcon::Save);
+            restore_entry->SetIcon(ActionIcon::Undo);
             if (!has_entries) {
                 restore_entry->Depends([](){ return false; }, "No local backups to restore"_i18n);
             } else if (m_selected_count > 1) {
@@ -316,7 +316,7 @@ private:
             auto restore_entry = options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
                 ConfirmRestoreCurrent();
             }, true, "Restore profiles & play hours to console."_i18n);
-            restore_entry->SetIcon(ActionIcon::Save);
+            restore_entry->SetIcon(ActionIcon::Undo);
             if (!has_entries) {
                 restore_entry->Depends([](){ return false; }, "No local backups to restore"_i18n);
             } else if (m_selected_count > 1) {
@@ -518,11 +518,11 @@ private:
             return;
         }
         const auto msg = (m_selected_count > 0)
-            ? "Delete the selected backups from the SD card?"_i18n
-            : "Delete this profiles & play hours pack from the SD card?"_i18n;
+            ? "Delete the selected backups from the SD card?"_i18n + " (" + progress_name + ")"
+            : "Delete this profiles & play hours pack from the SD card?"_i18n + "\n" + progress_name;
         App::Push<OptionBox>(
             msg,
-            "Cancel"_i18n, "Delete"_i18n, 1,
+            "Cancel"_i18n, "Delete"_i18n, 0,
             [this, dirs, progress_name](auto op) {
                 if (!op || *op != 1) {
                     return;

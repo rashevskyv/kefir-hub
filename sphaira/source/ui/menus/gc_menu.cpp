@@ -92,11 +92,11 @@ Menu::Menu(u32 flags) : MenuBase{"GameCard"_i18n, flags} {
 
             options->Add<SidebarEntryCallback>("Install options"_i18n, [this](){
                 App::DisplayInstallOptions(false);
-            }, "Configure installation settings such as skipping content types."_i18n);
+            }, "Configure installation settings such as skipping content types."_i18n)->SetIcon(ActionIcon::Insert);
 
             options->Add<SidebarEntryCallback>("Dump options"_i18n, [this](){
                 App::DisplayDumpOptions(false);
-            }, "Configure dump output settings and file format options."_i18n);
+            }, "Configure dump output settings and file format options."_i18n)->SetIcon(ActionIcon::Dump);
         }})
     );
 

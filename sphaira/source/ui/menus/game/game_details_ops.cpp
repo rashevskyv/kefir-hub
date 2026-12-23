@@ -252,7 +252,7 @@ void DbiDetailsMenu::AddDumpSelected(Sidebar* options) {
 }
 
 void DbiDetailsMenu::ShowGameActions() {
-        auto options = std::make_unique<Sidebar>("Game Actions"_i18n, Sidebar::Side::RIGHT);
+        auto options = std::make_unique<Sidebar>(CurrentEntry().GetName(), Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         options->Add<SidebarEntryCallback>("Launch"_i18n, [this](){ LaunchEntry(CurrentEntry()); }, "Launch this game."_i18n)->SetIcon(ActionIcon::Launch);
         // Switch 2: no keys, ES, sigpatches or Atmosphere, so edit, send, repack, compress,
@@ -368,7 +368,7 @@ void DbiDetailsMenu::ShowGameActions() {
         }, "Create the save data of this game for a user."_i18n)->SetIcon(ActionIcon::Save);
         options->Add<SidebarEntryCallback>("List meta records"_i18n, [this](){
             ShowMetaRecords(CurrentEntry());
-        }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ActionIcon::Edit);
+        }, "Show all installed content meta records for the selected game."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
         // after Archive or Delete the Games list rescans (its records changed), so this screen,
         // which points into the list, closes first.
         if (!CurrentEntry().IsArchived()) {

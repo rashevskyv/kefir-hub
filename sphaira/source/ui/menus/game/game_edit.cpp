@@ -179,7 +179,7 @@ void AddEditGameEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
     if (control_patch::HasOriginal(app_id)) {
         options->Add<SidebarEntryCallback>("Restore original name and icon"_i18n, [entries, app_id](){
             ShowRestoreOriginal(entries, app_id);
-        }, "Put back what the game came with. Restrictions stay as they are."_i18n)->SetIcon(ActionIcon::Refresh);
+        }, "Put back what the game came with. Restrictions stay as they are."_i18n)->SetIcon(ActionIcon::Undo);
     }
 }
 

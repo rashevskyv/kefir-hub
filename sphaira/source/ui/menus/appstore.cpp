@@ -114,17 +114,17 @@ Menu::Menu(u32 flags, std::string search_term, bool open_card) : grid::Menu{"App
             options->Add<SidebarEntryArray>("Filter"_i18n, filter_items, [this](s64& index_out){
                 m_filter.Set(index_out);
                 SetFilter();
-            }, m_filter.Get(), "Show only apps from a specific category."_i18n);
+            }, m_filter.Get(), "Show only apps from a specific category."_i18n)->SetIcon(ActionIcon::Toggle);
 
             options->Add<SidebarEntryArray>("Sort"_i18n, sort_items, [this](s64& index_out){
                 m_sort.Set(index_out);
                 SortAndFindLastFile();
-            }, m_sort.Get(), "Select which field to sort the app list by."_i18n);
+            }, m_sort.Get(), "Select which field to sort the app list by."_i18n)->SetIcon(ActionIcon::Sort);
 
             options->Add<SidebarEntryArray>("Order"_i18n, order_items, [this](s64& index_out){
                 m_order.Set(index_out);
                 SortAndFindLastFile();
-            }, m_order.Get(), "Sort apps from newest to oldest or A to Z."_i18n);
+            }, m_order.Get(), "Sort apps from newest to oldest or A to Z."_i18n)->SetIcon(ActionIcon::Sort);
 
             auto current_layout = m_layout.Get();
             if (current_layout == grid::LayoutType_List) {
@@ -134,13 +134,13 @@ Menu::Menu(u32 flags, std::string search_term, bool open_card) : grid::Menu{"App
             options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
                 m_layout.Set(index_out + 1);
                 OnLayoutChange();
-            }, current_layout - 1, "Choose how apps are displayed on screen."_i18n);
+            }, current_layout - 1, "Choose how apps are displayed on screen."_i18n)->SetIcon(ActionIcon::Layout);
 
-            options->Add<SidebarEntryCallback>("Search"_i18n, search, "Search for apps by name or keyword."_i18n);
+            options->Add<SidebarEntryCallback>("Search"_i18n, search, "Search for apps by name or keyword."_i18n)->SetIcon(ActionIcon::Search);
 
             options->Add<SidebarEntryCallback>("Update all apps"_i18n, [this](){
                 UpdateAllApps();
-            }, "Install every available update, from all sources."_i18n);
+            }, "Install every available update, from all sources."_i18n)->SetIcon(ActionIcon::Refresh);
         }})
     );
 
