@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.775 — Kefir Hub does not close when the graphics memory is full (Switch 1)
+- Switch 1 only (deko3d): nanovg gives an error when there is no graphics memory left, and Kefir Hub goes on. deko3d used to abort the app. A picture that does not fit is not drawn, and letters that did not reach the GPU are sent again with the next text.
+- `assets/patches/nanovg-oom.patch` holds the nanovg-oom and nanovg-texture-recovery changes of Fire 1.1.5 (both repositories). `patch_nanovg.cmake` applies it as step 4.
+- host tests: quick pass, Fire's nanovg out-of-memory test passes with the patch and fails without it (run by hand) | nro: built (Switch 1) | switch: pending (scroll long lists with covers: all text and pictures are there)
+
 ## v0.14.774 — a game shows its new name and icon after an update
 - After an install the game list reads the name and icon of the game again, past the title caches. An update used to keep the old ones. From Fire 1.1.5 (both repositories), own implementation.
 - An install no longer needs the eticket device key of the console: only a personalised ticket asks for it. Deleting a title whose content is already gone is no error.

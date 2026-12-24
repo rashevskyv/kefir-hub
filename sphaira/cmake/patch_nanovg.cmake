@@ -237,3 +237,18 @@ if(nanovg_changed)
     file(WRITE "${hpp}" "${hpp_src}")
     file(WRITE "${cpp}" "${cpp_src}")
 endif()
+
+# ---- step 4: out of memory is an error, not an abort (Fire 1.1.5 nanovg-oom + nanovg-texture-recovery) ----
+# deko3d aborts the app when it cannot allocate a memory block itself, so the pool gives it the storage. A picture
+# that does not fit gives image 0, and a font atlas that did not reach the GPU is sent again with the next text.
+file(READ "include/nanovg/framework/CMemPool.h" pool_src)
+if(NOT pool_src MATCHES "m_storage")
+    execute_process(
+        COMMAND patch -p1 --forward --batch --no-backup-if-mismatch -i "${CMAKE_CURRENT_LIST_DIR}/../../assets/patches/nanovg-oom.patch"
+        RESULT_VARIABLE nanovg_oom_result
+    )
+    if(NOT nanovg_oom_result EQUAL 0)
+        message(FATAL_ERROR "[nanovg-patch] nanovg-oom.patch does not apply: ${nanovg_oom_result}")
+    endif()
+    message(STATUS "[nanovg-patch] out of memory is an error, not an abort")
+endif()
