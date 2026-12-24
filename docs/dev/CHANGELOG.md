@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — a docs page for Nintendo Switch 2
+- docs: new page `switch-2` (EN and UK): what differs, what is not there, install, kaiHEN and apps, game updates, older versions, dumps, games from files, mods, saves, PC, problems. Facts are drafts; the prose comes at publish time. Three console shots are for the owner.
+- docs: drafts for shipped features that no page named (EN and UK): archive.org downloads that go on after a restart, sort options, split archives; restore the required version of a DLC; a mod with the same name; idle screensaver; stop the auto backup; boot quarantine in the Trash; one-question firmware update; error 0x24410; 32-bit homebrew; a phone that only gives power; base games first in the queue.
+- docs: the emulators page no longer shows draft notes as text (a draft inside a draft closed the comment too early).
+
 ## unreleased — the docs site builds again
 - docs: five labels per language that are not in `en.json` are corrected (a renamed dialog, a removed BreRun entry, a text with line breaks, the WEB badge, the B button).
 - tests: the demo fixture contract reads an archive.org archive list as HTML, the format `rom::ParseArchiveListing` reads; it expected JSON.

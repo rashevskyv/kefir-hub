@@ -234,6 +234,8 @@ Deleting backups removes the ZIP files from the microSD card, including DBI back
 - [[Delete forever]] and the last row [[Empty the Trash]] need a hold on **A**
 - files: `/config/kefir/trash/<date-time>/files/<original path>`; each delete and restore is written to `/config/kefir/actions.log` (date, what, name, where the copy is)
 - not covered: deletes in the file browser, over MTP, FTP or the web page, NAND backups, homebrew
+- [[Clean system junk]] also puts the mods of removed games here, as [[Mods of removed games]]
+- (v0.14.593) kind [[Boot quarantine]]: when the console did not finish starting two times in a row, Kefir moves third-party boot files (KIPs, patches, sysmodule flags) here, so that the console can start; the Hub says so once at its next start, with [[Keep]] and [[Open the Trash]]; [[Restore]] puts the files back; they stay 30 days
 -->
 
 <!-- draft
@@ -249,6 +251,7 @@ Deleting backups removes the ZIP files from the microSD card, including DBI back
 - the first start copies every save, later starts only the changed ones; it stops when less than 2 GB is free; a save that a suspended game holds is copied on a later start
 - an install over MTP or the network stops it after the save it copies now; the install then starts (the other saves are copied at the next Hub start)
 - (v0.14.397) while it runs, opening a saves list ([[Installed Games]], [[Deleted Games]], [[Backups]], [[Tools]] → [[Saves]], or [[Backup and restore]] of a game) shows a box [[Auto backup of changed saves]]: [[Auto backup of saves is running. Wait until it ends.]] The list opens by itself when the auto backup ends; **B** closes the box and the list does not open. Before, a backup or restore started then failed
+- (v0.14.441) that box has two buttons: [[Wait until it ends]] and [[Stop auto backup]]; it shows the real progress of the auto backup
 -->
 
 <!-- draft (v0.14.500): Switch 2

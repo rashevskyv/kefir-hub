@@ -148,6 +148,14 @@ The new Kefir is unpacked next to the old one first. The old `/kefir` is replace
 7. Wait. Do not power off the console.
 8. When it finishes, a message tells you that custom themes and translations were removed. Choose [[Reboot]].
 
+<!-- draft
+- (v0.14.741) replaces steps 4, 6 and 8: one question before the download, [[Cancel]] or [[Update]]; then the Hub downloads, checks and installs the firmware and restarts the console with no more questions
+- a message comes before the restart only when the Hub could not remove the custom themes and translations, because you must remove them by hand
+- an install from the memory card (folder or archive) has no install question after the check either
+- the warnings stay: a lower version still opens the downgrade warning, and an unsupported version still offers [[Update Kefir]] first
+- (v0.14.592) a Kefir update keeps your own `hekate_ipl.ini`: the Hub saves it to `/config/kefir/keep/` before the update, and the update puts it back
+-->
+
 <!-- shot: updater-firmware-confirm | Install firmware prompt with version, sysMMC/emuMMC target, FAT32 + exFAT line, Cancel / Install buttons -->
 
 The downloaded firmware files (`/firmware` and the archive) are deleted after a successful install.

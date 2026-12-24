@@ -128,6 +128,11 @@ Upon successfully registering all content records within a package on HOS 6.0.0 
 
 After an install from any source that leaves an update or DLC without its base game, Kefir Hub waits about five seconds after the last file and shows a box listing those titles as "Installed without the base game". Select [[Keep]] to leave them or [[Delete]] to remove them, noting that saves are kept. Keep them if the base game is on a game card or if you plan to install the base game afterwards. This box also appears for the DBI and PC queue.
 
+<!-- draft
+- (v0.14.561) replaces the last sentence above for the queue (files from a drive, PC Install, DBI Backend): the queue installs base games first; an update or DLC whose base game is not installed waits for the end of the queue, then one question lists them all: [[They do not work without the base game. Install them anyway?]]; after a yes the Hub does not ask later whether to delete them; MTP, FTP and the web page keep the check after the last file
+- (v0.14.572) a DLC made for a newer version of the game than the installed one is installed, but the Hub warns, with both version numbers, that it may not work until you install the game update
+-->
+
 **"The title was installed successfully, but cannot run on this console yet".** The game needs newer system firmware than the console has. Update the firmware and Kefir (see [Updater](../updater.md)). You do not need to install the game again.
 
 **A package is skipped with "already installed".** [[Skip if already installed]] is set to [[Skip]]. Set it to [[Reinstall]] or [[Prompt]].

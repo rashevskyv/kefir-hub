@@ -26,6 +26,10 @@
 <!-- draft
 - after the app exits with its own Exit, Kefir Hub opens again on the same folder and with the cursor on that app (only for apps started from this list)
 - some apps exit straight to the HOME Menu (DBI does this); HOME → Close on a running app also ends Kefir Hub; a game started from Kefir Hub replaces it
+- (v0.14.683) 32-бітні програми (у списку позначка [[32-bit]]) теж запускаються з Hub, на Switch 1: відкрийте Hub з іконки на HOME Menu або запустіть гру із затиснутою **R**; з Альбому Hub відмовляє і пояснює це
+- після 32-бітної програми, запущеної з іконки Hub на HOME Menu, знову відкривається Homebrew Menu; після запущеної поверх гри з **R** консоль повертається на HOME Menu
+- 32-бітна програма не запускається поверх гри, яка має мод ExeFS: [[This title has an ExeFS mod. Hold R while starting a different game, or open Kefir Hub from its HOME Menu icon.]]
+- на Switch 2: [[Switch 2 cannot run 32-bit homebrew.]]
 -->
 
 Якщо серед застосунків є другий файл Kefir Hub (коли Kefir Hub — ваше Homebrew Menu), **A** питає [[Keep]] / [[Launch]] / [[Delete]]. Типово вибрано [[Launch]], тож налагоджувальна копія все одно запускається.

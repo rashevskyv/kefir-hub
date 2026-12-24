@@ -61,6 +61,7 @@ What **A** does on a tab row:
 - [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
 - [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
 - two separate entries: [[Delete selected components]] (N) in the menu of a [[Content]] row deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry of [[Game actions]], before 0.14.757 a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
+- (v0.14.600) [[Content]] tab, menu of one DLC → [[Restore required version]]: puts back the game version that the DLC asked for before the Hub lowered it at install (the Hub keeps the old values in `/config/kefir/dlc_required.txt`); for a DLC that the Hub did not change it says [[The Hub did not lower this DLC. Nothing to restore.]]
 -->
 
 ## Select several games
@@ -285,6 +286,7 @@ An empty folder does nothing; copy the mod's files into it.
 - the merged copies are in the folder `enabled_!merged` in the game's mods folder; the mods themselves are never changed; an update of the game makes the Hub merge again; with fewer than two such mods on, the row and the merged files go away; mods changed from a PC (not in the Hub) are seen only when the Mods tab of the game is opened
 - needs `prod.keys`: the Hub reads the game's own files to see which mod changed what; from the Album only small archives (about 7 MB) are merged, start the Hub over a game (hold **R**) for big ones; [[Merge failed!]] = close the game and try again
 - a merge that was stopped (cancelled, failed, or the Hub closed in it) is not started again by itself: the row shows `[FIX]` until **A** → [[Enable]] or [[Disable]]
+- (v0.14.602) installing a mod whose name is already there asks what to do: [[Update: new files over the old ones, nothing is deleted]], [[Replace: delete the old mod, then install]], [[Rename: install under another name]] (offers the name with " 2" and asks again if that one exists too) or [[Back]]; on Switch 2, for a mod that goes to a loader, only the replace choice is offered
 -->
 
 <!-- shot: games-mods-merge-question | The question after two mods that change the same archive are switched on: Not now, Yes -->

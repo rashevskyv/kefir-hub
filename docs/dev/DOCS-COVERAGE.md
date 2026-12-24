@@ -138,6 +138,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Theme packs, favorites, Themezer, NXThemes Installer | Tools → Themes | settings_themes.cpp, themezer*.cpp | themes | doc |
 | Theme creator | File Browser → + → Create Switch Theme | theme_creator.cpp | themes#make-a-theme-from-a-picture | doc |
 | Remove system theme | Tools → Themes → Uninstall theme | settings_themes.cpp | themes#remove-a-theme | draft (v0.14.545); switch: pending |
+| Switch 2 build: what differs, install, game updates, dumps, games from files, mods | Switch 2: whole app | `__SWITCH2__` branches; tools_menu.cpp, sw2_dump.cpp, nup_launch.hpp, kaihen_update.cpp | switch-2 | draft; [USER] shots switch-2-tools, switch-2-updater, switch-2-games-from-files (Eden cannot run Switch 2); switch: pending |
 | Switch 2 Updater: kaiHEN builds and own links, Apps tab | Switch 2: Tools → Updater | kefir/kefir_sw2.cpp, kaihen_update.cpp | updater | draft (v0.14.545); [USER] no shots, Eden cannot run Switch 2; switch: pending |
 | Kefir Hub appearance | Settings → Appearance | app_theme.cpp | themes#change-the-look-of-kefir-hub | doc |
 | App Store | Tools → Software | appstore*.cpp | software#homebrew-app-store | doc |

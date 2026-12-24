@@ -235,6 +235,8 @@ Kefir Hub бере:
 - [[Delete forever]] and the last row [[Empty the Trash]] need a hold on **A**
 - files: `/config/kefir/trash/<date-time>/files/<original path>`; each delete and restore is written to `/config/kefir/actions.log` (date, what, name, where the copy is)
 - not covered: deletes in the file browser, over MTP, FTP or the web page, NAND backups, homebrew
+- [[Clean system junk]] також кладе сюди моди видалених ігор, вид [[Mods of removed games]]
+- (v0.14.593) вид [[Boot quarantine]]: якщо консоль двічі поспіль не змогла завершити запуск, Kefir переносить сюди сторонні файли завантаження (KIP, патчі, прапорці системних модулів), щоб консоль запустилася; під час наступного запуску Hub один раз про це каже, кнопки [[Keep]] і [[Open the Trash]]; [[Restore]] повертає файли на місце; вони лежать тут 30 днів
 -->
 
 <!-- draft
@@ -250,6 +252,7 @@ Kefir Hub бере:
 - the first start copies every save, later starts only the changed ones; it stops when less than 2 GB is free; a save that a suspended game holds is copied on a later start
 - an install over MTP or the network stops it after the save it copies now; the install then starts (the other saves are copied at the next Hub start)
 - (v0.14.397) while it runs, opening a saves list ([[Installed Games]], [[Deleted Games]], [[Backups]], [[Tools]] → [[Saves]], or [[Backup and restore]] of a game) shows a box [[Auto backup of changed saves]]: [[Auto backup of saves is running. Wait until it ends.]] The list opens by itself when the auto backup ends; **B** closes the box and the list does not open. Before, a backup or restore started then failed
+- (v0.14.441) у цьому вікні дві кнопки: [[Wait until it ends]] і [[Stop auto backup]]; вікно показує справжній прогрес автоматичного копіювання
 -->
 
 <!-- draft (v0.14.500): Switch 2

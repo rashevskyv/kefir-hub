@@ -260,6 +260,8 @@ While the install queue runs, press **−** to darken the screen. These options 
 - on an OLED the battery calibration's drain screensaver lights the whole screen near white in slowly moving tints, the readout dark on it (a lit OLED pixel draws power); on an LCD the screensaver stays black at 100 % brightness
 - during the drain the screensaver ignores [[Minus button]] and [[Brightness]]: it is the readout page at full brightness
 - new in v0.14.336: [[Inactivity timeout]] also starts the screen-off mode while the small transfer window is open (a copy over MTP to or from the PC, a queue install, an update download); any button brings the window back; a minimised window never starts it
+- (v0.14.536) new row [[Idle screensaver]]: when nothing runs in the Hub and you press nothing, it shows a drifting clock with the date and the battery; [[Off]], 30 s, 1, 2, 3, 5 or 10 min; default 3 min (since v0.14.537); any button wakes it; the console still goes to sleep by its own timer
+- (v0.14.537) [[Inactivity timeout]] has the step 3 min too
 -->
 
 ## [[Dump]] {#dump}

@@ -158,6 +158,8 @@ With a USB cable the console appears on the PC like a phone or camera. You copy 
 
 <!-- draft
 - since v0.14.545 the PC names a Switch 2 "Nintendo Switch 2" over MTP (a Switch 1 stays "Nintendo Switch")
+- (v0.14.726) a phone on a USB-C cable that only gives power is not taken for a PC: the Hub does not start MTP for it and says [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]
+- known problem: over a C-to-C cable the console sometimes does not see the phone at all; the cause is not known yet
 -->
 
 - **Handheld mode:** connect the console to the PC with a USB cable. After about two seconds MTP starts and the

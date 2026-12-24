@@ -26,6 +26,10 @@ When you exit the app, the Homebrew Menu (`/hbmenu.nro`) opens again.
 <!-- draft
 - after the app exits with its own Exit, Kefir Hub opens again on the same folder and with the cursor on that app (only for apps started from this list)
 - some apps exit straight to the HOME Menu (DBI does this); HOME → Close on a running app also ends Kefir Hub; a game started from Kefir Hub replaces it
+- (v0.14.683) 32-bit homebrew (the list marks it [[32-bit]]) starts from the Hub too, on Switch 1: open the Hub from its HOME Menu icon, or hold **R** while you start a game; from the Album the Hub refuses and tells you this
+- after a 32-bit app that you started from the Hub's HOME Menu icon, the Homebrew Menu opens again; after one that you started over a game with **R**, the console goes to the HOME Menu
+- a 32-bit app does not start over a title that has an ExeFS mod: [[This title has an ExeFS mod. Hold R while starting a different game, or open Kefir Hub from its HOME Menu icon.]]
+- on Switch 2: [[Switch 2 cannot run 32-bit homebrew.]]
 -->
 
 - A second Kefir Hub file among the apps (when Kefir Hub is your Homebrew Menu): A asks [[Keep]] / [[Launch]] / [[Delete]]; [[Launch]] is the default, so a debug copy still starts.

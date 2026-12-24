@@ -3,6 +3,8 @@
 Kefir Hub is the homebrew app that comes with Kefir. It launches your homebrew, installs games, manages saves,
 cheats, themes and user profiles, and updates Kefir and the firmware, all from one place on the console.
 
+On a Nintendo Switch 2, start with [Kefir Hub on Nintendo Switch 2](switch-2.md): games are not installed there, and the file to download is another one.
+
 <!-- shot: index-main-screen | Homebrew tab right after launch, header and footer visible -->
 
 ## Start Kefir Hub

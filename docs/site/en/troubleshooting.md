@@ -90,6 +90,10 @@ its HOME Menu icon, or get the log. See [Share files with a PC](sharing.md).
 **The console shows error 2162-0002 after a firmware update.** Custom themes and system translations made for the old
 firmware can cause it. The firmware update removes them; if it warned that it could not, remove them by hand. See [Updater](updater.md).
 
+<!-- draft
+- (v0.14.685) a firmware install stops with 0x24410 (2016-0290): [[An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.]] It comes when an earlier install failed or was stopped and the console was not restarted after that
+-->
+
 **Cheats: Kefir Hub says `prod.keys` was not found.** Dump the console keys with Lockpick_RCM. See [Cheats](cheats.md).
 
 ## Problems sections on other pages {#problems-sections-on-other-pages}

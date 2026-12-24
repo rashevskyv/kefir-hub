@@ -500,6 +500,15 @@
         "install-keys-dump": {
             "user": true
         },
+        "switch-2-tools": {
+            "user": true
+        },
+        "switch-2-updater": {
+            "user": true
+        },
+        "switch-2-games-from-files": {
+            "user": true
+        },
         "games-mods-merge-question": {
             "user": true
         },

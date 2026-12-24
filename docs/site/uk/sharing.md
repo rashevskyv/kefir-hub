@@ -161,6 +161,8 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 
 <!-- draft
 - since v0.14.545 the PC names a Switch 2 "Nintendo Switch 2" over MTP (a Switch 1 stays "Nintendo Switch")
+- (v0.14.726) телефон на кабелі USB-C, який лише дає живлення, Hub більше не вважає комп'ютером: MTP для нього не запускається, а Hub каже [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]
+- відома проблема: через кабель C-to-C консоль іноді зовсім не бачить телефон; причина поки невідома
 -->
 
 - **Портативний режим:** підключіть консоль до ПК USB-кабелем. Приблизно за дві секунди MTP запуститься, і консоль
