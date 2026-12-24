@@ -14,6 +14,9 @@ auto SecondsSinceInput() -> double;
 // at app exit: gives the screen back if the saver is active (brightness, auto-brightness, lbl).
 void Exit();
 
+// the saver covers the whole screen: nothing under it needs to move.
+auto OwnsScreen() -> bool;
+
 // last thing drawn before the notifications; paints nothing unless the saver owns the screen.
 void Draw(NVGcontext* vg, Theme* theme);
 

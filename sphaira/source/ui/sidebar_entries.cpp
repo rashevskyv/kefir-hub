@@ -3,16 +3,13 @@
 #include "app.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include <algorithm>
 
 namespace sphaira::ui {
 namespace {
-
-auto DisabledTextColour() -> NVGcolor {
-    return nvgRGBA(135, 138, 148, 255);
-}
 
 } // namespace
 
@@ -127,7 +124,7 @@ SidebarEntryCallback::SidebarEntryCallback(const std::string& title, Callback cb
 void SidebarEntryCallback::Draw(NVGcontext* vg, Theme* theme, const Vec4& root_pos, bool left) {
     SidebarEntryBase::Draw(vg, theme, root_pos, left);
 
-    const auto colour = IsEnabled() ? theme->GetColour(ThemeEntryID_TEXT) : DisabledTextColour();
+    const auto colour = IsEnabled() ? theme->GetColour(ThemeEntryID_TEXT) : gfx::disabledColour(theme);
     const float extra_right = m_has_submenu ? 20.f : 0.f;
     SidebarEntryBase::DrawEntry(vg, theme, m_title, "", false, extra_right);
 

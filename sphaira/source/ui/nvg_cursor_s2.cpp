@@ -1,4 +1,5 @@
 #include "ui/nvg_cursor_s2.hpp"
+#include "ui/motion.hpp"
 #include "app.hpp"
 #include <switch.h>
 #include <algorithm>
@@ -51,15 +52,15 @@ NVGcolor col(const Rgb& c, float alpha = 1.F) {
     return nvgRGBAf(c.r / 255.F, c.g / 255.F, c.b / 255.F, alpha);
 }
 
-// One straight side from s0 at (ax,ay) to s0+.25 at (bx,by); split where the wheel crosses an anchor.
-void drawSide(NVGcontext* vg, const Wheel& w, float s0, float ax, float ay, float bx, float by, bool horizontal, float band0, float band1) {
+// One straight side from s0 at (ax,ay) to s0+span at (bx,by); split where the wheel crosses an anchor.
+void drawSide(NVGcontext* vg, const Wheel& w, float s0, float ax, float ay, float bx, float by, bool horizontal, float band0, float band1, float span = 0.25F, float lap = 0.F) {
     float cut = 0.25F - std::fmod(s0 - w.rot + 4.F, 0.25F);
-    if (cut <= 0.0001F || cut >= 0.2499F) {
-        cut = 0.25F;
+    if (cut <= 0.0001F || cut >= span - 0.0001F) {
+        cut = span;
     }
-    const float stops[3] = {0.F, cut, 0.25F};
+    const float stops[3] = {0.F, cut, span};
     for (int k = 0; k < 2; k++) {
-        const float u0 = stops[k] / 0.25F, u1 = stops[k + 1] / 0.25F;
+        const float u0 = stops[k] / span, u1 = stops[k + 1] / span;
         if (u1 - u0 <= 0.F) {
             continue;
         }
@@ -70,9 +71,9 @@ void drawSide(NVGcontext* vg, const Wheel& w, float s0, float ax, float ay, floa
 
         nvgBeginPath(vg);
         if (horizontal) {
-            nvgRect(vg, std::min(px0, px1), band0, std::abs(px1 - px0), band1 - band0);
+            nvgRect(vg, std::min(px0, px1) - lap, band0, std::abs(px1 - px0) + lap * 2.F, band1 - band0);
         } else {
-            nvgRect(vg, band0, std::min(py0, py1), band1 - band0, std::abs(py1 - py0));
+            nvgRect(vg, band0, std::min(py0, py1) - lap, band1 - band0, std::abs(py1 - py0) + lap * 2.F);
         }
         nvgFillPaint(vg, paint);
         nvgFill(vg);
@@ -89,6 +90,48 @@ void drawCorner(NVGcontext* vg, float cx, float cy, float r_in, float r_out, flo
 }
 
 } // namespace
+
+void drawWheelRing(NVGcontext* vg, float size, const Vec4& v, float radius) {
+    const auto w = makeWheel();
+    const float hw = v.w * 0.5F, hh = v.h * 0.5F;
+    const float cx = v.x + hw, cy = v.y + hh;
+    const float R = std::min(radius, std::min(hw, hh));
+    const float x0 = v.x, y0 = v.y, x1 = v.x + v.w, y1 = v.y + v.h;
+    const float fx = 1.F - R / hw, fy = 1.F - R / hh; // where the straight sides end
+    constexpr float lap = 0.5F; // neighbouring pieces overlap by this, so no seam shows
+
+    if (fx > 0.F) {
+        const float s = motion::WheelPos(-fx, -1.F);
+        drawSide(vg, w, s,        x0 + R, y0, x1 - R, y0, true, y0 - size, y0, fx * 0.25F, lap);
+        drawSide(vg, w, s + 0.5F, x1 - R, y1, x0 + R, y1, true, y1, y1 + size, fx * 0.25F, lap);
+    }
+    if (fy > 0.F) {
+        const float s = motion::WheelPos(1.F, -fy);
+        drawSide(vg, w, s,        x1, y0 + R, x1, y1 - R, false, x1, x1 + size, fy * 0.25F, lap);
+        drawSide(vg, w, s + 0.5F, x0, y1 - R, x0, y0 + R, false, x0 - size, x0, fy * 0.25F, lap);
+    }
+
+    // the corners go through the colours in short wedges
+    const int wedges = std::clamp((int)std::ceil((R + size) / 5.F), 2, 8);
+    const float step = PI * 0.5F / wedges, o = lap / R, mid = R + size * 0.5F;
+    const float ccx[4]{x0 + R, x1 - R, x1 - R, x0 + R}, ccy[4]{y0 + R, y0 + R, y1 - R, y1 - R};
+    for (int c = 0; c < 4; c++) {
+        for (int k = 0; k < wedges; k++) {
+            const float a0 = PI + c * PI * 0.5F + k * step, a1 = a0 + step;
+            const float c0 = std::cos(a0), s0 = std::sin(a0), c1 = std::cos(a1), s1 = std::sin(a1);
+            const auto colour = [&](float cs, float sn) {
+                return col(at(w, motion::WheelPos((ccx[c] + R * cs - cx) / hw, (ccy[c] + R * sn - cy) / hh)));
+            };
+            nvgBeginPath(vg);
+            nvgArc(vg, ccx[c], ccy[c], R + size, a0 - o, a1 + o, NVG_CW);
+            nvgArc(vg, ccx[c], ccy[c], R, a1 + o, a0 - o, NVG_CCW);
+            nvgClosePath(vg);
+            nvgFillPaint(vg, nvgLinearGradient(vg, ccx[c] + mid * c0, ccy[c] + mid * s0,
+                ccx[c] + mid * c1, ccy[c] + mid * s1, colour(c0, s0), colour(c1, s1)));
+            nvgFill(vg);
+        }
+    }
+}
 
 bool drawCursorSwitch2(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float radius) {
     if (!theme->cursor_switch2 && !App::GetSwitch2Cursor()) {

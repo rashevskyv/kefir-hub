@@ -1,5 +1,6 @@
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
 #include "hats_version.hpp"
@@ -546,7 +547,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     m_pos.h = std::max(400.f, content_h);
     m_pos.y = (SCREEN_HEIGHT - m_pos.h) / 2.f;
 
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5.f);
+    gfx::drawDialog(vg, theme, m_pos);
 
     const auto center_x = m_pos.x + m_pos.w / 2.f;
     const float text_x = m_pos.x + padding;

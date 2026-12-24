@@ -2,6 +2,25 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.761 — the Onyx theme, merged into dev (branch claude/onyx-look-c38a30)
+The four entries below are the branch versions 0.14.746-749. Their numbers are not the 0.14.746-749 of dev.
+
+Branch v0.14.749: the Onyx theme uses the Switch 2 colour ring
+- The focus ring of the Onyx theme is the turning four colour wheel of the Switch 2 cursor, the same as in Onyx Shell and Ultrahand. It has no glow, keeps the dark gap and the pop, and no longer follows the accent colour. The corners go through the colours, so circles look right.
+- host tests: pass except the same two checks as in v0.14.748 and test_mtp_cancellation_contract (its list of libhaze files lacks ptp_object_heap.hpp since v0.14.682; it runs only next to a Release build); nro: built (DocsDemo, ReleaseWithInstall, Switch 2); switch: pending
+
+Branch v0.14.748: the animated background of Onyx Shell
+- With the Onyx theme slow topographic lines move behind the menus, from the first frame. Option "Animated background (Onyx)" in Appearance, on by default. Off screen (video, a running install, the screensaver) nothing is computed. Applet mode and Switch 2 get a simple version without textures of its own. The settings rows, the option hint and the corner badge of a job take the round corners of the theme.
+- host tests: pass except two checks that fail on dev too (an http fixture, 10 doc labels); nro: built (DocsDemo, ReleaseWithInstall, Switch 2); switch: pending
+
+Branch v0.14.747: the animations of Onyx Shell in every theme
+- The focus ring pops when the cursor lands, a pressed item dips, a list scrolls instead of jumping, pages rise, dialogs grow, panels slide in. All of it, the fling and the slide of the home screen included, now runs by time and not by frames. No animation on closing.
+- host tests: pass (new test_motion); nro: built at v0.14.748; switch: pending
+
+Branch v0.14.746: an Onyx theme: the look of Onyx Shell
+- New theme "Onyx": round cards, dialogs and panels, the shimmering focus ring, the accent colour from Onyx Shell's theme.ini. Shapes go through nvg_onyx.hpp, so every other theme draws as before. One tab bar instead of two copies; one colour for rows that cannot be used; "Author" and "Version" of the app card are translated.
+- host tests: pass; nro: built at v0.14.748; switch: pending
+
 ## v0.14.760 — context menus: one order everywhere, no repeats
 26 menus: first what is done with the item or the selection (main action, change, send), Delete last among them, then the actions on the whole screen, then the view, then Advanced. Games: + in the list and "Game actions" in game details have the same order; rare tools are in Game actions → Tools (required version, repack, compress, language, restrictions, romfs.bin, meta records, restore update); + on a Content row opens the menu of that row, and Game actions is its last entry. Files: Create Folder, View Image and Upload are in the main menu, no second copy in Advanced. Homebrew: THIS HOMEBREW comes before the view options. Cheats: Delete is on − in both lists.
 Names: Backup → Create backup, Rename/Delete Source → Rename/Delete, Enter/Connect → Connect, Move component(s) to… → Move to…, View (Ownfoil) → Layout; Ukrainian "тека" → "папка". 23 unused texts removed. No function removed: only repeats of X, Y and of other entries.

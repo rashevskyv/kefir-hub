@@ -66,6 +66,11 @@ struct Widget : public Object {
         return false;
     }
 
+    // how the widget comes on screen, see motion::OpenScope
+    enum class OpenStyle { None, Page, Dialog, Bottom, Side };
+    virtual auto GetOpenStyle() const -> OpenStyle { return OpenStyle::None; }
+    float m_open{}; // 0 = not drawn yet, 1 = fully open
+
     // a full-screen ProgressBox owns the GPU for the frame; menus under it
     // skip Draw so the dialog can still take B/Stop. no RTTI (Switch is -fno-rtti).
     virtual auto BlocksDrawUnder() const -> bool {

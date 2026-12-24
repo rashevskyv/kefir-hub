@@ -4,6 +4,7 @@
 
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/progress_box.hpp"
 #include "app.hpp"
 #include "auto_update.hpp"
@@ -436,7 +437,7 @@ void KefirChangelogBox::Draw(NVGcontext* vg, Theme* theme) {
     }
 
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5.f);
+    gfx::drawDialog(vg, theme, m_pos);
 
     gfx::drawText(vg, m_pos.x + m_pos.w / 2.f, m_pos.y + 28.f, 27.f,
         theme->GetColour(ThemeEntryID_TEXT_SELECTED), m_title.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP);

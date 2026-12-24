@@ -1,5 +1,6 @@
 #include "ui/hold_confirm_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
 #include <algorithm>
@@ -70,7 +71,7 @@ void HoldConfirmBox::Update(Controller* controller, TouchInfo* touch) {
 
 void HoldConfirmBox::Draw(NVGcontext* vg, Theme* theme) {
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5.f);
+    gfx::drawDialog(vg, theme, m_pos);
 
     const float padding = m_compact ? 34.f : 38.f;
     nvgSave(vg);

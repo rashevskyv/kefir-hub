@@ -1,5 +1,6 @@
 #include "ui/popup_list.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
 #include <algorithm>
@@ -168,7 +169,7 @@ auto PopupList::Update(Controller* controller, TouchInfo* touch) -> void {
 
 auto PopupList::Draw(NVGcontext* vg, Theme* theme) -> void {
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP));
+    gfx::drawSheet(vg, theme, m_pos, ThemeEntryID_POPUP);
     // a long title ("Restore for user (game · owner · date)") scrolls instead of running off the screen.
     m_scroll_title.Draw(vg, true, m_pos.x + m_title_pos.x, m_pos.y + m_title_pos.y,
         m_pos.w - m_title_pos.x * 2.f, 24.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP,

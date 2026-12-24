@@ -4,6 +4,7 @@
 #include "frame_pacing.hpp"
 #include "option.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/updater_guide_timeline.hpp"
 
 #include <algorithm>
@@ -209,7 +210,7 @@ void HintBox::Draw(NVGcontext* vg, Theme* theme) {
         }
     }
 
-    gfx::drawRect(vg, box, theme->GetColour(ThemeEntryID_POPUP), 5);
+    gfx::drawDialog(vg, theme, box);
     gfx::drawTextBox(
         vg, box.x + BOX_PAD, box.y + BOX_PAD, BOX_TEXT_SIZE, BOX_W - BOX_PAD * 2.f,
         theme->GetColour(ThemeEntryID_TEXT), m_text.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, BOX_LINE_HEIGHT

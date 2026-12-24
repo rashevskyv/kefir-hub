@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include <algorithm>
@@ -12,10 +13,6 @@ namespace sphaira::ui {
 namespace {
 
 constexpr float SIDEBAR_TOP_PAD = 10.f;
-
-auto DisabledTextColour() -> NVGcolor {
-    return nvgRGBA(135, 138, 148, 255);
-}
 
 } // namespace
 
@@ -63,7 +60,7 @@ void SidebarEntryBase::Draw(NVGcontext* vg, Theme* theme, const Vec4& root_pos, 
             nvgTextBoxBounds(vg, 0, 0, end_w, info.c_str(), nullptr, bounds);
             info_box.h = pad_after_title + info_pad * 2 + bounds[3] - bounds[1];
 
-            gfx::drawRect(vg, info_box, theme->GetColour(ThemeEntryID_SIDEBAR), 5);
+            gfx::drawRect(vg, info_box, theme->GetColour(ThemeEntryID_SIDEBAR), gfx::cardRadius(theme, 5.f));
 
             float y = info_box.y + info_pad;
             m_scolling_title.Draw(vg, true, x, y, end_w, title_font_size, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), m_title.c_str(), true);
@@ -93,8 +90,8 @@ void SidebarEntryBase::DrawLeadingIcon(NVGcontext* vg, Theme* theme, float x, fl
 }
 
 void SidebarEntryBase::DrawEntry(NVGcontext* vg, Theme* theme, const std::string& left, const std::string& right, bool use_selected, float extra_right) {
-    const auto colour = IsEnabled() ? theme->GetColour(ThemeEntryID_TEXT) : DisabledTextColour();
-    const auto value_colour = IsEnabled() ? theme->GetColour(use_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT) : DisabledTextColour();
+    const auto colour = IsEnabled() ? theme->GetColour(ThemeEntryID_TEXT) : gfx::disabledColour(theme);
+    const auto value_colour = IsEnabled() ? theme->GetColour(use_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT) : gfx::disabledColour(theme);
 
     const float icon_w = LeadingIconWidth();
     const float pad = 15.f;
@@ -257,7 +254,7 @@ auto Sidebar::Update(Controller* controller, TouchInfo* touch) -> void {
 }
 
 auto Sidebar::Draw(NVGcontext* vg, Theme* theme) -> void {
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_SIDEBAR));
+    gfx::drawSheet(vg, theme, m_pos, ThemeEntryID_SIDEBAR);
     // the title scrolls when it does not fit next to the sub heading
     float title_w = m_pos.w - 60.f;
     if (!m_sub.empty()) {

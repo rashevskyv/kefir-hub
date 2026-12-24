@@ -28,6 +28,7 @@ public:
 
     auto Update(Controller* controller, TouchInfo* touch) -> void override;
     auto Draw(NVGcontext* vg, Theme* theme) -> void override;
+    auto GetOpenStyle() const -> OpenStyle override { return OpenStyle::Bottom; }
     auto OnFocusGained() noexcept -> void override;
     auto OnFocusLost() noexcept -> void override;
 

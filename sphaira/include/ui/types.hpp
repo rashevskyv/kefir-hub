@@ -217,6 +217,7 @@ struct Theme {
     ElementEntry elements[ThemeEntryID_MAX];
     // theme key cursor_style = switch2 (Switch 2 Dark / Light themes)
     bool cursor_switch2{false};
+    bool onyx{false}; // the shapes and the focus ring of Onyx Shell (cursor_style = onyx), see nvg_onyx.hpp
 
     auto GetColour(ThemeEntryID id) const {
         return elements[id].colour;

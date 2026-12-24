@@ -2,6 +2,7 @@
 #include "ui/layout.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/option_box.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
@@ -271,7 +272,7 @@ auto ZipExtractBox::Update(Controller* controller, TouchInfo* touch) -> void {
 
 auto ZipExtractBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP));
+    gfx::drawSheet(vg, theme, m_pos, ThemeEntryID_POPUP);
     gfx::drawText(vg, TITLE_X, TITLE_Y, 24.f, theme->GetColour(ThemeEntryID_TEXT), m_title.c_str());
     gfx::drawRect(vg, 30.f, layout::HEADER_LINE_Y, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
     gfx::drawTextBox(vg, TITLE_X, HINT_Y, 18.f, LIST_W, theme->GetColour(ThemeEntryID_TEXT_INFO), m_hint.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, 1.3f);

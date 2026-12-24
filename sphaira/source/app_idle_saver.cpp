@@ -77,6 +77,10 @@ void Exit() {
     }
 }
 
+auto OwnsScreen() -> bool {
+    return g_saver.OwnsScreen();
+}
+
 void Draw(NVGcontext* vg, Theme* theme) {
     if (!g_saver.OwnsScreen()) {
         return;

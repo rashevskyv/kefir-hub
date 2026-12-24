@@ -27,6 +27,7 @@ public:
     auto OnFocusGained() noexcept -> void override;
     auto OnFocusLost() noexcept -> void override;
     auto IsModal() const -> bool override { return true; }
+    auto GetOpenStyle() const -> OpenStyle override { return OpenStyle::Bottom; }
     auto WantsChrome() const -> bool override { return false; }
 
 private:

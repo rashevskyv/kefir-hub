@@ -1,6 +1,8 @@
 #include "app.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "i18n.hpp"
 
 #include <string_view>
 #include <utility>
@@ -105,27 +107,32 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     }
 
     if (layout == LayoutType_HbMenu) {
-        // Draw card background (dark grey/black)
+        // the classic hbmenu card is black and white; Onyx has its own card colours
+        const float radius = gfx::cardRadius(theme, 5.f);
+        const auto card = theme->onyx ? theme->GetColour(ThemeEntryID_GRID) : nvgRGB(32, 32, 32);
+        const auto banner = theme->onyx ? theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND) : nvgRGB(255, 255, 255);
+        const auto title = theme->onyx ? theme->GetColour(ThemeEntryID_TEXT) : nvgRGB(32, 32, 32);
+
         nvgBeginPath(vg);
-        nvgRoundedRect(vg, x, y, w, h, 5.f);
-        nvgFillColor(vg, nvgRGB(32, 32, 32));
+        nvgRoundedRect(vg, x, y, w, h, radius);
+        nvgFillColor(vg, card);
         nvgFill(vg);
 
         // Draw image (overlapping slightly with top banner to hide its top rounded corners)
         if (draw_image) {
-            gfx::drawImage(vg, x, y + 23.f, w, h - 23.f, image ?: App::GetDefaultImage(), 5.f);
+            gfx::drawImage(vg, x, y + 23.f, w, h - 23.f, image ?: App::GetDefaultImage(), radius);
         }
 
-        // Draw top banner (white) on top of the image
+        // Draw top banner on top of the image
         nvgBeginPath(vg);
-        nvgRoundedRect(vg, x, y, w, 28.f, 5.f);
-        nvgFillColor(vg, nvgRGB(255, 255, 255));
+        nvgRoundedRect(vg, x, y, w, 28.f, radius);
+        nvgFillColor(vg, banner);
         nvgFill(vg);
         
         // Flatten the bottom of the top banner
         nvgBeginPath(vg);
-        nvgRect(vg, x, y + 5.f, w, 23.f);
-        nvgFillColor(vg, nvgRGB(255, 255, 255));
+        nvgRect(vg, x, y + radius, w, 28.f - radius);
+        nvgFillColor(vg, banner);
         nvgFill(vg);
 
         // Keep the title inside the banner. The focused card scrolls long names;
@@ -133,7 +140,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
         if (name && *name) {
             constexpr float title_pad = 6.f;
             m_scroll_name.Draw(vg, selected, x + title_pad, y + 14.f, w - title_pad * 2.f,
-                15.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, nvgRGB(32, 32, 32), name);
+                15.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, title, name);
         }
 
         return v;
@@ -141,12 +148,6 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
 
     // List layout: small icon + name/author on one row
     if (layout == LayoutType_List) {
-        if (!selected) {
-            DrawElement(v, ThemeEntryID_GRID);
-        } else {
-            gfx::drawRectOutline(vg, theme, 4.f, v, 5.f);
-        }
-
         if (marked) {
             gfx::drawMarkedRow(vg, theme, v);
         }
@@ -213,7 +214,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     }
 
     if (draw_image) {
-        gfx::drawImage(vg, image_v, image ?: App::GetDefaultImage(), 5);
+        gfx::drawImage(vg, image_v, image ?: App::GetDefaultImage(), gfx::cardRadius(theme, 5.f));
     }
 
     return image_v;
@@ -285,7 +286,8 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     
     const float author_y = 195.f + dy;
-    const char* author_prefix = "Author: ";
+    const std::string author_label = "Author"_i18n + ": ";
+    const char* author_prefix = author_label.c_str();
     nvgTextBounds(vg, text_x, author_y, author_prefix, nullptr, bounds);
     float author_val_x = bounds[2] + 10.f;
     
@@ -301,7 +303,8 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
     // Version
     if (version && strlen(version) > 0) {
         const float version_y = 225.f + dy;
-        const char* version_prefix = "Version: ";
+        const auto version_label = "Version: "_i18n;
+        const char* version_prefix = version_label.c_str();
         nvgTextBounds(vg, text_x, version_y, version_prefix, nullptr, bounds);
         float version_val_x = bounds[2] + 10.f;
         

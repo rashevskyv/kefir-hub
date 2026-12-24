@@ -38,6 +38,7 @@
 #include <cmath>
 #include <algorithm>
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #ifdef __SWITCH2__
 #include "sw2_dump.hpp"
 #include "kaihen_update.hpp"
@@ -382,12 +383,9 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
     if (!m_dragging) {
         const float rest = SlideRest();
         if (m_slide != rest) {
-            frame_pacing::MarkActive(); // the slide eases per frame
+            frame_pacing::MarkActive();
         }
-        m_slide += (rest - m_slide) * 0.25f;
-        if (std::abs(rest - m_slide) < 0.5f) {
-            m_slide = rest;
-        }
+        m_slide = motion::Approach(m_slide, rest, motion::FrameDelta(), 17.f, 0.5f); // a quarter of the way in 1/60 s
     }
     if (m_peek_frame >= 0) {
         frame_pacing::MarkActive(); // the Tools peek counts frames in Update

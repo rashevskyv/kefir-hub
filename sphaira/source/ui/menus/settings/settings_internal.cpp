@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -33,7 +34,7 @@ auto SettingsValueColour(Theme* theme, const std::string& value, bool selected) 
         return nvgRGBA(78, 210, 112, 255);
     }
     if (value == "Off"_i18n) {
-        return nvgRGBA(135, 138, 148, 255);
+        return gfx::disabledColour(theme);
     }
     return theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT_INFO);
 }
@@ -313,7 +314,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
     const auto value_width = !value.empty() ? 224.f : ((item.tri || (item.lamp && !label_lamp)) ? 90.f : 0.f);
 
     if (selected) {
-        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
         gfx::drawRectOutline(vg, theme, 4.f, v);
     } else {
         gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));

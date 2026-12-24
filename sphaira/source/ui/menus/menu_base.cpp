@@ -13,6 +13,8 @@
 #include "ui/menus/menu_base.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "ui/topo_background.hpp"
 #include "i18n.hpp"
 #include "utils/utils.hpp"
 #if DOCS_DEMO
@@ -196,28 +198,11 @@ void MenuBase::SetTabBar(std::vector<std::string> names, s64 selected, std::func
 namespace tab_bar {
 
 void Draw(NVGcontext* vg, Theme* theme, std::span<const std::string> names, s64 selected) {
-    const float item_w = (W - GAP * (names.size() - 1)) / names.size();
-    const float body_top = BOTTOM;
-    const float radius = 8.f;
-
-    for (size_t i = 0; i < names.size(); i++) {
-        if (static_cast<s64>(i) == selected) {
-            continue;
-        }
-        const float x = X + i * (item_w + GAP);
-        const float y = TOP + 5.f;
-        gfx::drawRectVarying(vg, Vec4{x, y, item_w, body_top - y}, theme->GetColour(ThemeEntryID_GRID), radius, radius, 0.f, 0.f);
-        gfx::drawText(vg, x + item_w * 0.5f, (y + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), names[i].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+    std::vector<const char*> labels;
+    for (const auto& name : names) {
+        labels.push_back(name.c_str());
     }
-
-    gfx::drawRect(vg, X, body_top, W, 1.f, theme->GetColour(ThemeEntryID_LINE));
-
-    if (selected >= 0 && selected < static_cast<s64>(names.size())) {
-        const float x = X + selected * (item_w + GAP);
-        gfx::drawRectVarying(vg, Vec4{x, TOP, item_w, body_top - TOP + 1.f}, theme->GetColour(ThemeEntryID_POPUP), radius, radius, 0.f, 0.f);
-        gfx::drawRectVarying(vg, Vec4{x, TOP, item_w, 3.f}, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), radius, radius, 0.f, 0.f);
-        gfx::drawTextBold(vg, x + item_w * 0.5f, (TOP + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT), names[selected].c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-    }
+    gfx::drawTabBar(vg, theme, Vec4{X, TOP, W, H}, labels.data(), labels.size(), selected);
 }
 
 auto Hit(const TouchInfo* touch, size_t count) -> s64 {
@@ -231,9 +216,18 @@ auto Hit(const TouchInfo* touch, size_t count) -> s64 {
 } // namespace tab_bar
 
 void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
-    DrawElement(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
+    // the content rises when a page opens, its background does not
+    const Vec4 screen{0.f, -motion::PageOffset(), SCREEN_WIDTH, SCREEN_HEIGHT};
+    const bool lines = topo::Request();
+    if (!lines) {
+        DrawElement(screen, ThemeEntryID_BACKGROUND);
+    } else if (!IsTab()) { // on the pages of the home screen the lines are bare, elsewhere text comes first
+        auto shade = theme->GetColour(ThemeEntryID_BACKGROUND);
+        shade.a = 0.72f;
+        gfx::drawRect(vg, screen, shade);
+    }
 
-    if (App::GetAnimatedWavesEnable()) {
+    if (!lines && App::GetAnimatedWavesEnable()) {
         // Draw animated waves at the bottom of the screen
         const float time = static_cast<float>(armTicksToNs(armGetSystemTick())) / 1'000'000'000.f;
 

@@ -32,6 +32,7 @@
 #include "ui/menus/grid_menu_base.hpp"
 
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include "app.hpp"
 #include "defines.hpp"
@@ -135,11 +136,12 @@ void DrawToolsGrid(NVGcontext* vg, Theme* theme, List& list, s64 selected, const
         }
 
         const Vec4 icon_box{v.x + 20.f, v.y + 20.f, 115.f, 115.f};
-        gfx::drawRect(vg, icon_box, nvgRGBA(52, 52, 52, 255), 5.f);
+        const float radius = gfx::cardRadius(theme, 5.f);
+        gfx::drawRect(vg, icon_box, nvgRGBA(52, 52, 52, 255), radius);
         if (item.icon_texture) {
-            gfx::drawImage(vg, icon_box, item.icon_texture, 5.f);
+            gfx::drawImage(vg, icon_box, item.icon_texture, radius);
         } else {
-            gfx::drawImage(vg, icon_box, App::GetDefaultImage(), 5.f);
+            gfx::drawImage(vg, icon_box, App::GetDefaultImage(), radius);
         }
 
         const auto title_colour = is_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;

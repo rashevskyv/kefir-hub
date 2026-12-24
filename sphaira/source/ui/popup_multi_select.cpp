@@ -1,6 +1,7 @@
 #include "ui/popup_multi_select.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
 #include <algorithm>
@@ -66,7 +67,7 @@ auto PopupMultiSelect::Update(Controller* controller, TouchInfo* touch) -> void 
 
 auto PopupMultiSelect::Draw(NVGcontext* vg, Theme* theme) -> void {
     gfx::dimBackground(vg);
-    gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP));
+    gfx::drawSheet(vg, theme, m_pos, ThemeEntryID_POPUP);
 
     // how many are ticked sits beside the title, since that is what the list is
     // for; the row counter below still says where in it the highlight is.

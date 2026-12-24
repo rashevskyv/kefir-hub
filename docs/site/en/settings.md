@@ -149,6 +149,7 @@ All of them are explained on the [Saves](saves.md) page.
 |---|---|---|
 | [[Theme]] | Picks the Kefir Hub theme from the installed ones. See [Themes](themes.md). | Default |
 | [[Animated waves]] | Animated waves in the bottom bar. | On |
+| [[Animated background (Onyx)]] | The moving topographic lines behind the menus. Only with the theme "Onyx". | On |
 | [[Kefir Hub theme options]] | Sub-page with [[Select Theme]] and [[12 Hour Time]] — the same settings as [[Theme]] above and in [[General]]. | |
 
 ## [[Network]] {#network}
