@@ -989,7 +989,7 @@ Skipped on purpose: Xenosphere XEN0/Low39 (needs its kernel), applet prompt for 
 (our callbacks block, they do not pause), Fire's media library / SteamGridDB / games mount details, FRCA/ES419/PTBR (we have them),
 save backup closes, swkbdClose, usb aligned deleter (ours are right already).
 Batch 1 — a failed copy must not look like a success (data loss):
-- [ ] FQ1 `fs::File::Close` returns the error; `CopyFile` and the unzip path return it. A transfer whose source ends early is an
+- [x] FQ1 [DONE v0.14.767] `fs::File::Close` returns the error; `CopyFile` and the unzip path return it. A transfer whose source ends early is an
       error, and its threads always wake up.
 - [ ] FQ2 Paste: same file / folder into itself is refused, rename errors are shown, Replace never deletes the only copy.
 - [ ] FQ3 Zip: free name instead of overwrite, zip64, close errors, a failed zip is deleted, the zip never holds itself.

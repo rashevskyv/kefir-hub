@@ -223,7 +223,9 @@ struct File {
     Result Write(s64 off, const void* buf, u64 write_size, u32 option);
     Result SetSize(s64 sz);
     Result GetSize(s64* out);
-    void Close();
+    // a file that was written is only saved when this succeeds: the last bytes (stdio)
+    // and the commit (native) happen here. Closing twice is fine.
+    Result Close();
 
     fs::Fs* m_fs{};
     FsFile m_native{};

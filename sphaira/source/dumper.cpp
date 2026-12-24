@@ -137,6 +137,8 @@ Result DumpToFile(ui::ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& root, Bas
                     return rc;
                 }
             ));
+            // the old dump is deleted next, so the new one must be on the disk now.
+            R_TRY(file.Close());
         }
 
         fs->DeleteFile(base_path);

@@ -98,8 +98,12 @@ struct ThreadData {
         return &m_uevent_progres;
     }
 
+    // the result is stored before the running flag drops: whoever sees the thread as finished
+    // must also see how it finished.
     void SetReadResult(Result result) {
         read_result = result;
+        read_running = false;
+        WakeAllThreads();
         if (R_FAILED(result)) {
             ueventSignal(GetDoneEvent());
         }
@@ -107,22 +111,36 @@ struct ThreadData {
 
     void SetWriteResult(Result result) {
         write_result = result;
+        write_running = false;
+        WakeAllThreads();
         ueventSignal(GetDoneEvent());
     }
 
     void SetPullResult(Result result) {
         pull_result = result;
+        pull_running = false;
+        WakeAllThreads();
         if (R_FAILED(result)) {
             ueventSignal(GetDoneEvent());
         }
     }
 
-    // a thread that never started will never clear its running flag; clear it here and
+    // a thread that never started will never clear its running flag.
+    void ClearNotStarted(bool read_started, bool write_started) {
+        if (!read_started) {
+            read_running = false;
+        }
+        if (!write_started) {
+            write_running = false;
+        }
+    }
+
     // fail the transfer so a thread that did start winds down.
     void SetStartFailed(Result result, bool read_started, bool write_started) {
-        read_running = read_started;
-        write_running = write_started;
-        SetWriteResult(result);
+        ClearNotStarted(read_started, write_started);
+        write_result = result;
+        WakeAllThreads();
+        ueventSignal(GetDoneEvent());
     }
 
     Result Pull(void* data, s64 size, u64* bytes_read);
@@ -172,7 +190,12 @@ private:
 
     std::atomic_bool read_running{true};
     std::atomic_bool write_running{true};
+    std::atomic_bool pull_running{true};
 };
+
+// a waiter looks at the results and the running flags again after this time, so a missed
+// wake-up or a cancel can delay a transfer but never hang it.
+constexpr u64 WAIT_TIMEOUT_NS = 100'000'000;
 
 ThreadData::ThreadData(ui::ProgressBox* _pbox, s64 size, ReadCallback _rfunc, WriteCallback _wfunc, u64 buffer_size)
 : pbox{_pbox}
@@ -205,39 +228,36 @@ void ThreadData::WakeAllThreads() {
     condvarWakeAll(std::addressof(can_write));
     condvarWakeAll(std::addressof(can_pull));
     condvarWakeAll(std::addressof(can_pull_write));
-
-    mutexUnlock(std::addressof(mutex));
-    mutexUnlock(std::addressof(pull_mutex));
 }
 
 Result ThreadData::SetWriteBuf(std::vector<u8>& buf, s64 size) {
     buf.resize(size);
 
-    mutexLock(std::addressof(mutex));
-    if (!write_buffers.ringbuf_free()) {
+    SCOPED_MUTEX(std::addressof(mutex));
+    while (!write_buffers.ringbuf_free()) {
+        R_TRY(GetResults());
         if (!write_running) {
             R_SUCCEED();
         }
-        R_TRY(condvarWait(std::addressof(can_read), std::addressof(mutex)));
+        condvarWaitTimeout(std::addressof(can_read), std::addressof(mutex), WAIT_TIMEOUT_NS);
     }
 
-    ON_SCOPE_EXIT(mutexUnlock(std::addressof(mutex)));
     R_TRY(GetResults());
     write_buffers.ringbuf_push(buf, 0);
     return condvarWakeOne(std::addressof(can_write));
 }
 
 Result ThreadData::GetWriteBuf(std::vector<u8>& buf_out, s64& off_out) {
-    mutexLock(std::addressof(mutex));
-    if (!write_buffers.ringbuf_size()) {
+    SCOPED_MUTEX(std::addressof(mutex));
+    while (!write_buffers.ringbuf_size()) {
+        R_TRY(GetResults());
         if (!read_running) {
             buf_out.resize(0);
             R_SUCCEED();
         }
-        R_TRY(condvarWait(std::addressof(can_write), std::addressof(mutex)));
+        condvarWaitTimeout(std::addressof(can_write), std::addressof(mutex), WAIT_TIMEOUT_NS);
     }
 
-    ON_SCOPE_EXIT(mutexUnlock(std::addressof(mutex)));
     R_TRY(GetResults());
     write_buffers.ringbuf_pop(buf_out, off_out);
     return condvarWakeOne(std::addressof(can_read));
@@ -246,12 +266,15 @@ Result ThreadData::GetWriteBuf(std::vector<u8>& buf_out, s64& off_out) {
 Result ThreadData::SetPullBuf(std::vector<u8>& buf, s64 size) {
     buf.resize(size);
 
-    mutexLock(std::addressof(pull_mutex));
-    if (!pull_buffer.empty()) {
-        R_TRY(condvarWait(std::addressof(can_pull_write), std::addressof(pull_mutex)));
+    SCOPED_MUTEX(std::addressof(pull_mutex));
+    while (!pull_buffer.empty()) {
+        R_TRY(GetResults());
+        if (!pull_running) {
+            R_SUCCEED();
+        }
+        condvarWaitTimeout(std::addressof(can_pull_write), std::addressof(pull_mutex), WAIT_TIMEOUT_NS);
     }
 
-    ON_SCOPE_EXIT(mutexUnlock(std::addressof(pull_mutex)));
     R_TRY(GetResults());
 
     pull_buffer.swap(buf);
@@ -259,12 +282,17 @@ Result ThreadData::SetPullBuf(std::vector<u8>& buf, s64 size) {
 }
 
 Result ThreadData::GetPullBuf(void* data, s64 size, u64* bytes_read) {
-    mutexLock(std::addressof(pull_mutex));
-    if (pull_buffer.empty()) {
-        R_TRY(condvarWait(std::addressof(can_pull), std::addressof(pull_mutex)));
+    SCOPED_MUTEX(std::addressof(pull_mutex));
+    while (pull_buffer.empty()) {
+        R_TRY(GetResults());
+        if (!write_running) {
+            // everything was pulled.
+            *bytes_read = 0;
+            R_SUCCEED();
+        }
+        condvarWaitTimeout(std::addressof(can_pull), std::addressof(pull_mutex), WAIT_TIMEOUT_NS);
     }
 
-    ON_SCOPE_EXIT(mutexUnlock(std::addressof(pull_mutex)));
     R_TRY(GetResults());
 
     *bytes_read = size = std::min<s64>(size, pull_buffer.size() - pull_buffer_offset);
@@ -293,8 +321,6 @@ Result ThreadData::Pull(void* data, s64 size, u64* bytes_read) {
 
 // read thread reads all data from the source
 Result ThreadData::readFuncInternal() {
-    ON_SCOPE_EXIT( read_running = false; );
-
     // the main buffer which data is read into.
     std::vector<u8> buf;
     buf.reserve(this->read_buffer_size);
@@ -306,9 +332,8 @@ Result ThreadData::readFuncInternal() {
         u64 bytes_read{};
         buf.resize(read_size);
         R_TRY(this->Read(buf.data(), read_size, std::addressof(bytes_read)));
-        if (!bytes_read) {
-            break;
-        }
+        // the source is shorter than its size said: a copy that is cut short is not a success.
+        R_UNLESS(bytes_read, Result_StreamUnexpectedEof);
 
         auto buf_size = bytes_read;
         R_TRY(this->SetWriteBuf(buf, buf_size));
@@ -320,8 +345,6 @@ Result ThreadData::readFuncInternal() {
 
 // write thread writes data to wfunc.
 Result ThreadData::writeFuncInternal() {
-    ON_SCOPE_EXIT( write_running = false; );
-
     std::vector<u8> buf;
     buf.reserve(this->read_buffer_size);
 
@@ -394,12 +417,10 @@ Result TransferInternal(ui::ProgressBox* pbox, s64 size, ReadCallback rfunc, Wri
         while (offset < size) {
             R_TRY(pbox->ShouldExitResult());
 
-            u64 bytes_read;
+            u64 bytes_read{};
             const auto rsize = std::min<s64>(buf.size(), size - offset);
             R_TRY(rfunc(buf.data(), offset, rsize, &bytes_read));
-            if (!bytes_read) {
-                break;
-            }
+            R_UNLESS(bytes_read, Result_StreamUnexpectedEof);
 
             R_TRY(wfunc(buf.data(), offset, bytes_read));
 
@@ -449,6 +470,8 @@ Result TransferInternal(ui::ProgressBox* pbox, s64 size, ReadCallback rfunc, Wri
                 R_TRY(t_data.GetResults());
                 return t_data.Pull(data, size, bytes_read);
             }));
+            // sfunc may fail before it starts the threads.
+            t_data.ClearNotStarted(read_started, write_started);
         } else {
             log_write("[THREAD] doing normal\n");
             // not R_TRY: a failed start is recorded in t_data and signals the done event,

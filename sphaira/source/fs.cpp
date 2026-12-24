@@ -78,7 +78,8 @@ bool is_read_only_file(std::string_view path) {
 
 bool is_read_only_root(std::string_view path) {
     for (auto p : READONLY_ROOT_FOLDERS) {
-        if (path.starts_with(p)) {
+        // the folder itself or something in it: "/backup" does not protect "/backups".
+        if (path.starts_with(p) && (path.size() == p.size() || path[p.size()] == '/')) {
             return true;
         }
     }
@@ -287,7 +288,7 @@ Result write_entire_file(FsFileSystem* _fs, const FsPath& path, const std::vecto
     R_TRY(f.SetSize(in.size()));
     R_TRY(f.Write(0, in.data(), in.size(), FsWriteOption_None));
 
-    R_SUCCEED();
+    return f.Close();
 }
 
 Result copy_entire_file(FsFileSystem* fs, const FsPath& dst, const FsPath& src, bool ignore_read_only) {
@@ -310,12 +311,11 @@ Result CreateFile(const FsPath& path, u64 size, u32 option, bool ignore_read_onl
         R_TRY(fsdevGetLastResult());
         return Result_FsUnknownStdioError;
     }
-    ON_SCOPE_EXIT(close(fd));
 
-    if (size) {
-        R_UNLESS(!ftruncate(fd, size), Result_FsUnknownStdioError);
-    }
-
+    const bool sized = !size || !ftruncate(fd, size);
+    // a network mount creates the file when it is closed.
+    const bool closed = !close(fd);
+    R_UNLESS(sized && closed, Result_FsUnknownStdioError);
     R_SUCCEED();
 }
 
@@ -369,21 +369,25 @@ Result DeleteDirectory(const FsPath& path, bool ignore_read_only) {
 Result DeleteDirectoryRecursively(const FsPath& path, bool ignore_read_only) {
     R_UNLESS(ignore_read_only || !is_read_only(path), Result_FsReadOnly);
 
-    #if 0
-    // const auto unlink_cb = [](const char *fpath, const struct stat *sb, int typeflag, struct FTW *ftwbuf) -> int {
-    const auto unlink_cb = [](const char *fpath, const struct stat *sb, int typeflag) -> int {
-        return remove(fpath);
-    };
-    // todo: check for reasonable max fd limit
-    // if (nftw(path, unlink_cb, 16, FTW_DEPTH)) {
-    if (ftw(path, unlink_cb, 16)) {
-        R_TRY(fsdevGetLastResult());
-        return Result_FsUnknownStdioError;
+    std::vector<FsDirectoryEntry> entries;
+    {
+        // closed before the recursion: one open handle at a time, whatever the depth.
+        FsStdio fs{ignore_read_only};
+        Dir dir;
+        R_TRY(fs.OpenDirectory(path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles | FsDirOpenMode_NoFileSize, &dir));
+        R_TRY(dir.ReadAll(entries));
     }
-    R_SUCCEED();
-    #else
-    R_THROW(0xFFFF);
-    #endif
+
+    for (const auto& e : entries) {
+        const auto child = AppendPath(path, e.name);
+        if (e.type == FsDirEntryType_Dir) {
+            R_TRY(DeleteDirectoryRecursively(child, ignore_read_only));
+        } else {
+            R_TRY(DeleteFile(child, ignore_read_only));
+        }
+    }
+
+    return DeleteDirectory(path, ignore_read_only);
 }
 
 Result RenameFile(const FsPath& src, const FsPath& dst, bool ignore_read_only) {

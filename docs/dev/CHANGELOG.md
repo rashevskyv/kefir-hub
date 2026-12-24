@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.767 — a copy that is cut short is an error, not a success
+- A copy, dump or extraction whose source ends before its size said is an error now ("The file or transfer ended early…"), not a success. Before, one thread mode ended it silently and the other waited for ever. The threads look at the state again every 100 ms, so a missed wake-up cannot hang them, and a thread's result is stored before it counts as finished.
+- `fs::File::Close` returns the error of the last write and of the commit. A copy, an extraction and a dump return it, so a move no longer deletes the source of a file that was not saved.
+- `/backups` is no longer read-only because of `/backup`; a folder on a USB drive or network place can be deleted over MTP (was 0xFFFF). From Fire 1.1.6 (39973eb5), own implementation.
+- host tests: quick pass | nro: not built | switch: pending (copy, move, dump, extract; pull the USB drive during a copy: an error, no hang)
+
 ## v0.14.766 — a game with two records of its update can be read and dumped again
 - An installer can leave the record of the old update next to the new one (Tears of the Kingdom, 1.4.3 and 1.5.0 from Tinfoil). The Hub wanted exactly one record: Details showed "Partial metadata read (0x59F9)", and the update was missing in Dump and in the MTP drive. Now the record of the version that ns has in use is taken (`ncm::FindKey`), in the dump, the content browser, the backup and the move between storages. The move used to take the first record, which could be the old one.
 - host tests: quick pass | nro: built (Switch 1) | switch: pending (Details → Content lists the update 1.5.0, MTP shows its [UPD] file)

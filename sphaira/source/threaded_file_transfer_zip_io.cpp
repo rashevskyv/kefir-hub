@@ -320,7 +320,8 @@ Result TransferUnzipInternal(
     R_TRY(transfer_rc);
     // validate crc32 (if set in the info).
     R_UNLESS(!crc32 || crc32 == crc32_out, 0x8);
-    R_SUCCEED();
+    // the last bytes and the commit are written here.
+    return f.Close();
 }
 
 Result TransferUnzip(ui::ProgressBox* pbox, void* zfile, fs::Fs* fs, const fs::FsPath& path, s64 size, u32 crc32, Mode mode, bool update_progress) {
