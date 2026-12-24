@@ -175,10 +175,11 @@
 - each row: name, "free / total" space and a bar of the used space; a network source shows its protocol until it is opened, then its space when the server tells it (SMB, NFS); a long name scrolls
 - the dot on a network source: green = connected, red = the last connection failed, grey = not tried yet
 - the open source is marked; **Left** goes to the list, **A** opens a source, **Right** goes back to the files, **B** closes the File Browser
+- the console album ([[Image System memory]], [[Image microSD card]]) is only in the list that you open with **L** in the split screen or with **+** → [[Sources]], not in the list that is always on the left
 - **+** on the list: [[Mount USB drive]], [[Add network location]]; on a network source also [[Edit]], [[Rename]], [[Test Connection]], [[Properties]], [[Delete]]
 - replaces "press **B** at the top folder to see all sources" and "pick one under [[Mount]]": **+** → [[Sources]] now moves the cursor to the list
 -->
-<!-- shot: file-browser-sources-panel | List of sources on the left (microSD card, USB drive with free / total space and a bar), files of the open source on the right -->
+<!-- shot: file-browser-sources | List of sources on the left (microSD card, USB drive, a network source) with the cursor on the USB drive, files of the memory card on the right -->
 <!-- shot: file-browser-split-sources | Split screen with the Sources list open over the active pane -->
 
 ### Відкриття USB-накопичувача
@@ -233,8 +234,6 @@
 <!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Port, Username, Password, Test Connection -->
 <!-- shot: file-browser-remote-input | Wait screen for typing from a phone: QR code, the console IP address, "Press B to cancel" -->
 <!-- shot: file-browser-network-list | File Browser on an FTP source: title FTP:/ and a list of folders and files with real sizes -->
-
-<!-- shot: file-browser-sources | Sources panel: Mount list with microSD card, a USB drive and an SMB share -->
 
 ## Перегляд ZIP-архіву
 1. Натисніть **A** на файлі `.zip`. Якщо його може відкрити й застосунок (наприклад, емулятор), виберіть [[Browse archive]].

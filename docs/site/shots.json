@@ -554,14 +554,11 @@
                 "R",
                 "wait 1",
                 "A",
-                "wait 2",
-                "Plus",
-                "wait 2",
-                "Up 2",
-                "A",
-                "wait 1.5",
-                "A",
-                "wait 2"
+                "wait 2.5",
+                "Left",
+                "wait 0.5",
+                "Down",
+                "wait 1.5"
             ]
         },
         "file-browser-split": {
@@ -572,17 +569,25 @@
                 "wait 2",
                 "L3",
                 "wait 1.5",
-                "Right",
-                "Plus",
-                "wait 2",
-                "Up 2",
-                "A",
-                "wait 1.5",
-                "A",
-                "wait 1.5",
-                "Up",
+                "L",
+                "wait 1",
+                "Down",
                 "A",
                 "wait 3"
+            ]
+        },
+        "file-browser-split-sources": {
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 2",
+                "L3",
+                "wait 1.5",
+                "L",
+                "wait 1",
+                "Down",
+                "wait 1.5"
             ]
         },
         "settings-sources": {
@@ -975,6 +980,8 @@
                 "Down",
                 "A",
                 "wait 5",
+                "R",
+                "wait 2",
                 "Up",
                 "A",
                 "wait 2"
@@ -1069,7 +1076,7 @@
                 "Up",
                 "A",
                 "wait 1.5",
-                "Down 3",
+                "Down 4",
                 "A",
                 "wait 2"
             ]
@@ -1083,7 +1090,7 @@
                 "wait 1",
                 "A",
                 "wait 2.5",
-                "Down 4",
+                "Down 6",
                 "Plus",
                 "wait 1.5",
                 "Up 7",

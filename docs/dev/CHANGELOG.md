@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — screenshots of the new file manager
+- docs: File Browser shots retaken in English and Ukrainian (sources on the left, split screen, Sources over a pane, list, options, folder picker, image viewer, text editor, theme creator, Mount over). Five old recipes in `docs/site/shots.json` led to other screens and are corrected. Coverage rows for v0.14.778 and v0.14.779.
+
 ## v0.14.781 — a game without readable code is not hashed again on every start (Switch 2)
 - Switch 2 only, follow-up of v0.14.780: when Kefir Hub runs inside a game whose code the system still refuses, the NUP collector keeps the older result. It read the whole game data again on each start.
 - docs draft: the system can refuse the license also for a dump; the sure way is to start Kefir Hub from that game
