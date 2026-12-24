@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <sys/stat.h>
+#include <atomic>
 
 namespace sphaira::devoptab::common {
 
@@ -56,6 +57,9 @@ struct CurlFileState {
     size_t size{};
     std::string url{};
     bool write_mode{};
+    bool append{};
+    bool make_empty{}; // no write before the close: the server gets an empty file
+    bool sized{};      // size is the final size of the upload (ftruncate)
 };
 
 struct dircache {
@@ -74,7 +78,8 @@ struct MountCurlDevice : MountDevice {
     virtual ~MountCurlDevice();
 
     PushThreadData* CreatePushData(CURL* curl, const std::string& url, size_t offset);
-    PullThreadData* CreatePullData(CURL* curl, const std::string& url, bool append = false);
+    // size: of the whole upload, -1 when it is not known.
+    PullThreadData* CreatePullData(CURL* curl, const std::string& url, bool append = false, s64 size = -1);
 
     virtual bool Mount();
     virtual void curl_set_common_options(CURL* curl,  const std::string& url);
@@ -97,6 +102,7 @@ struct MountCurlDevice : MountDevice {
     ssize_t devoptab_write(void *fd, const char *ptr, size_t len) override;
     ssize_t devoptab_seek(void *fd, off_t pos, int dir) override;
     int devoptab_fstat(void *fd, struct stat *st) override;
+    int devoptab_ftruncate(void *fd, off_t len) override;
     int devoptab_diropen(void* fd, const char *path) override;
     int devoptab_dirreset(void* fd) override;
     int devoptab_dirnext(void* fd, char *filename, struct stat *filestat) override;
@@ -127,6 +133,7 @@ private:
     CURLSH* m_curl_share{};
     RwLock m_rwlocks[CURL_LOCK_DATA_LAST]{};
     bool m_mounted{};
+    std::atomic<long> m_http_auth{(long)CURLAUTH_ANY}; // see curl_perform_cancellable()
 
     enum class SphairaShareState {
         Unknown,

@@ -9,7 +9,6 @@
 #include <vector>
 #include <string>
 #include <sys/stat.h>
-#include <sys/socket.h>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -27,10 +26,9 @@ PushThreadData* MountCurlDevice::CreatePushData(CURL* curl_handle, const std::st
     curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, (void *)data);
 
     if (offset > 0) {
-        char range[64];
-        std::snprintf(range, sizeof(range), "%zu-", offset);
-        log_write("[PUSH:PULL] Requesting range: %s\n", range);
-        curl_easy_setopt(curl_handle, CURLOPT_RANGE, range);
+        // not CURLOPT_RANGE: a server that ignores it sends the file from its start, without an error.
+        log_write("[PUSH:PULL] Requesting offset: %zu\n", offset);
+        curl_easy_setopt(curl_handle, CURLOPT_RESUME_FROM_LARGE, static_cast<curl_off_t>(offset));
     }
 
     if (R_FAILED(data->CreateAndStart())) {
@@ -42,17 +40,24 @@ PushThreadData* MountCurlDevice::CreatePushData(CURL* curl_handle, const std::st
     return data;
 }
 
-PullThreadData* MountCurlDevice::CreatePullData(CURL* curl_handle, const std::string& url, bool append) {
+PullThreadData* MountCurlDevice::CreatePullData(CURL* curl_handle, const std::string& url, bool append, s64 size) {
     auto data = new PullThreadData{curl_handle};
     if (!data) {
         log_write("[PUSH:PULL] Failed to allocate PullThreadData\n");
         return nullptr;
     }
+    data->upload = true;
 
     curl_set_common_options(curl_handle, url);
     curl_easy_setopt(curl_handle, CURLOPT_UPLOAD, 1L);
     curl_easy_setopt(curl_handle, CURLOPT_READFUNCTION, PullThreadData::pull_thread_callback);
     curl_easy_setopt(curl_handle, CURLOPT_READDATA, (void *)data);
+    // the answer of the server has no use here, curl would print it.
+    curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, +[](char*, size_t size, size_t nmemb, void*) -> size_t { return size * nmemb; });
+    if (size >= 0) {
+        // without it http sends chunks, which some servers refuse or store as an empty file.
+        curl_easy_setopt(curl_handle, CURLOPT_INFILESIZE_LARGE, static_cast<curl_off_t>(size));
+    }
 
     if (append) {
         log_write("[PUSH:PULL] Setting append mode for upload\n");
@@ -68,90 +73,26 @@ PullThreadData* MountCurlDevice::CreatePullData(CURL* curl_handle, const std::st
     return data;
 }
 
-namespace {
-
-// abortive close on every socket: without this, closing a connection whose
-// receive queue still holds a fast in-flight stream can block forever inside
-// the bsd sysmodule, freezing the thread in a way no callback can interrupt.
-int curl_sockopt_callback(void*, curl_socket_t fd, curlsocktype) {
-    struct linger sl{};
-    sl.l_onoff = 1;
-    sl.l_linger = 0;
-    setsockopt(fd, SOL_SOCKET, SO_LINGER, &sl, sizeof(sl));
-    return CURL_SOCKOPT_OK;
-}
-
-} // namespace
-
-void MountCurlDevice::curl_set_common_options(CURL* curl_handle, const std::string& url) {
-    // NOTE: port, user and pass are set in the curl_url.
-    curl_easy_reset(curl_handle);
-    curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, APP_USER_AGENT);
-    curl_easy_setopt(curl_handle, CURLOPT_SOCKOPTFUNCTION, curl_sockopt_callback);
-    curl_easy_setopt(curl_handle, CURLOPT_URL, url.c_str());
-    curl_easy_setopt(curl_handle, CURLOPT_AUTOREFERER, 1L);
-    curl_easy_setopt(curl_handle, CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(curl_handle, CURLOPT_MAXREDIRS, 15L);
-    // keep sending credentials when the server redirects, e.g. an
-    // http:// source that 301s to https://. Without this the redirected
-    // request is sent without auth and the server replies 401.
-    curl_easy_setopt(curl_handle, CURLOPT_UNRESTRICTED_AUTH, 1L);
-    curl_easy_setopt(curl_handle, CURLOPT_SSL_VERIFYPEER, 0L);
-    curl_easy_setopt(curl_handle, CURLOPT_SSL_VERIFYHOST, 0L);
-    curl_easy_setopt(curl_handle, CURLOPT_NOPROGRESS, 0L);
-    curl_easy_setopt(curl_handle, CURLOPT_XFERINFODATA, nullptr);
-    curl_easy_setopt(curl_handle, CURLOPT_XFERINFOFUNCTION, CurlShutdownProgressCallback);
-    // fail on http >= 400: otherwise a 404/500 error page is streamed back
-    // as if it were the file contents.
-    curl_easy_setopt(curl_handle, CURLOPT_FAILONERROR, 1L);
-    // negotiate the auth scheme with the server. Without this, curl only
-    // sends Basic, and servers requiring Digest reply 401 to every request
-    // (download.cpp does the same for probe/sync, which is why Test
-    // Connection passes while browsing fails).
-    curl_easy_setopt(curl_handle, CURLOPT_HTTPAUTH, (long)CURLAUTH_ANY);
-    // credentials as explicit options (not in the url): the device's curl only
-    // re-sends these across a redirect (eg http->https) when UNRESTRICTED_AUTH
-    // is set, whereas url-embedded creds are dropped, giving 401. See Mount().
-    if (!config.user.empty()) {
-        curl_easy_setopt(curl_handle, CURLOPT_USERNAME, config.user.c_str());
-    }
-    if (!config.pass.empty()) {
-        curl_easy_setopt(curl_handle, CURLOPT_PASSWORD, config.pass.c_str());
-    }
-    // bigger receive buffer: curl reads the socket in larger slices, which
-    // cuts write-callback round-trips and helps the streaming download keep up
-    // with the link instead of dribbling data in 64 KiB pieces.
-    curl_easy_setopt(curl_handle, CURLOPT_BUFFERSIZE, 1024L * 256L);
-    curl_easy_setopt(curl_handle, CURLOPT_UPLOAD_BUFFERSIZE, 1024L * 256L);
-    curl_easy_setopt(curl_handle, CURLOPT_ACCEPT_ENCODING, "");
-
-    if (config.timeout > 0) {
-        // cancel if speed is less than 1 bytes/sec for timeout seconds.
-        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
-        // todo: change config to accept seconds rather than ms.
-        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_TIME, config.timeout / 1000L);
-        curl_easy_setopt(curl_handle, CURLOPT_CONNECTTIMEOUT_MS, config.timeout);
-    } else {
-        // no timeout configured: still bound connection setup and stalled
-        // transfers, otherwise a dead host/server blocks the calling thread
-        // indefinitely with no way to cancel.
-        curl_easy_setopt(curl_handle, CURLOPT_CONNECTTIMEOUT_MS, 10000L);
-        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
-        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_TIME, 60L);
-    }
-
-    if (m_curl_share) {
-        curl_easy_setopt(curl_handle, CURLOPT_SHARE, m_curl_share);
-    }
-}
-
 CURLcode MountCurlDevice::curl_perform_cancellable(CURL* curl_handle) {
     // stack lifetime is fine: the callback only reads it during this perform,
     // and every caller re-sets XFERINFODATA before the next request.
     u64 generation = GetCurlCancelGeneration();
     curl_easy_setopt(curl_handle, CURLOPT_XFERINFODATA, &generation);
     curl_easy_setopt(curl_handle, CURLOPT_XFERINFOFUNCTION, CurlOpCancelProgressCallback);
-    return curl_easy_perform(curl_handle);
+    const auto res = curl_easy_perform(curl_handle);
+
+    // keep the login that the server took: with "any" each request is refused once first, and an
+    // upload cannot send its data a second time.
+    if (res == CURLE_OK && m_http_auth == (long)CURLAUTH_ANY) {
+        long offered{};
+        curl_easy_getinfo(curl_handle, CURLINFO_HTTPAUTH_AVAIL, &offered);
+        if (offered & CURLAUTH_DIGEST) {
+            m_http_auth = CURLAUTH_DIGEST;
+        } else if (offered == (long)CURLAUTH_BASIC) {
+            m_http_auth = CURLAUTH_BASIC;
+        }
+    }
+    return res;
 }
 
 size_t MountCurlDevice::write_memory_callback(char *ptr, size_t size, size_t nmemb, void *userdata) {
@@ -359,14 +300,19 @@ int MountCurlDevice::devoptab_open(void *fileStruct, const char *path, int flags
 
     state->write_mode = (flags & O_ACCMODE) != O_RDONLY;
 
+    const bool is_ftp = state->url.starts_with("ftp://") || state->url.starts_with("ftps://");
     if (state->write_mode) {
-        state->pull_data = CreatePullData(state->curl, state->url, (flags & O_APPEND) != 0);
-        if (!state->pull_data) {
+        // the upload starts with the first write, when ftruncate has given the size.
+        state->append = (flags & O_APPEND) != 0;
+        if (state->append && !is_ftp) {
+            // http has no append: the new part would replace the file.
             curl_easy_cleanup(state->curl);
             state->~CurlFileState();
-            return -EIO;
+            return -ENOTSUP;
         }
-    } else if (state->url.starts_with("ftp://") || state->url.starts_with("ftps://")) {
+        struct stat st{};
+        state->make_empty = (flags & O_TRUNC) || ((flags & O_CREAT) && devoptab_lstat(path, &st) == -ENOENT);
+    } else if (is_ftp) {
         // ftp answers a HEAD with no size: the listing of the folder has it.
         struct stat st{};
         if (devoptab_lstat(path, &st) == -ENOENT) {
@@ -420,7 +366,18 @@ int MountCurlDevice::devoptab_close(void *fd) {
         curl_leaked |= !DestroyTransfer(state->push_data);
         state->push_data = nullptr;
     }
+    bool failed{};
+    if (state->write_mode && !state->pull_data && state->make_empty) {
+        state->pull_data = CreatePullData(state->curl, state->url, false, 0);
+        failed = !state->pull_data;
+        state->size = 0;
+    }
     if (state->pull_data) {
+        // less data than announced: the writer stopped, so the upload must not end as a whole file.
+        failed = (state->sized && state->offset != state->size) || !state->pull_data->Finish();
+        if (failed) {
+            log_write("[CURL] upload failed: %zu of %zu bytes, code: %ld\n", state->offset, state->size, state->pull_data->code);
+        }
         curl_leaked |= !DestroyTransfer(state->pull_data);
         state->pull_data = nullptr;
     }
@@ -438,6 +395,27 @@ int MountCurlDevice::devoptab_close(void *fd) {
         m_ftp_listed.clear();
     }
     state->~CurlFileState();
+    return failed ? -EIO : 0;
+}
+
+int MountCurlDevice::devoptab_ftruncate(void *fd, off_t len) {
+    auto* state = static_cast<CurlFileState*>(fd);
+    if (!state->write_mode) {
+        return -EBADF;
+    }
+    if (len < 0 || state->append) {
+        return -EINVAL;
+    }
+    if (state->pull_data) {
+        // the size was sent with the start of the upload.
+        return (size_t)len == state->offset ? 0 : -EINVAL;
+    }
+
+    // CopyFile makes the file with its size, then opens it again for the data: only a file of
+    // zero bytes is made here.
+    state->make_empty = !len;
+    state->size = len;
+    state->sized = true;
     return 0;
 }
 
@@ -473,8 +451,17 @@ ssize_t MountCurlDevice::devoptab_read(void *fd, char *ptr, size_t len) {
 
 ssize_t MountCurlDevice::devoptab_write(void *fd, const char *ptr, size_t len) {
     auto* state = static_cast<CurlFileState*>(fd);
-    if (!state->pull_data) {
+    if (!state->write_mode) {
         return -EBADF;
+    }
+    if (!len) {
+        return 0;
+    }
+    if (!state->pull_data) {
+        state->pull_data = CreatePullData(state->curl, state->url, state->append, state->sized ? (s64)state->size : -1);
+        if (!state->pull_data) {
+            return -EIO;
+        }
     }
 
     size_t written = state->pull_data->PushData(ptr, len, false);
@@ -490,9 +477,6 @@ ssize_t MountCurlDevice::devoptab_write(void *fd, const char *ptr, size_t len) {
 
 ssize_t MountCurlDevice::devoptab_seek(void *fd, off_t pos, int dir) {
     auto* state = static_cast<CurlFileState*>(fd);
-    if (state->write_mode) {
-        return -ENOSYS;
-    }
 
     off_t target_offset = state->offset;
     if (dir == SEEK_SET) {
@@ -508,6 +492,10 @@ ssize_t MountCurlDevice::devoptab_seek(void *fd, off_t pos, int dir) {
     }
 
     if ((size_t)target_offset != state->offset) {
+        if (state->write_mode) {
+            return -ENOSYS;
+        }
+
         // only tear down here: the transfer at the new offset is created
         // lazily by the next read, so back-to-back seeks cost nothing.
         if (state->push_data) {

@@ -129,6 +129,15 @@ void PushPullThreadData::Cancel() {
     log_write("[PUSH:PULL] Cancel: flags set and waiters woken\n");
 }
 
+bool PushPullThreadData::Finish() {
+    finished = true;
+    condvarWakeOne(&can_pull);
+    // curl itself ends an upload that stands still (CURLOPT_LOW_SPEED_TIME).
+    while (!cancelled && !WaitForExitTimeout(WAIT_TIMEOUT_NS)) {
+    }
+    return !cancelled && !error;
+}
+
 bool PushPullThreadData::WaitForExitTimeout(u64 timeout_ns) {
     if (!started) {
         return true;
@@ -329,7 +338,7 @@ size_t PushPullThreadData::progress_callback(void *clientp, curl_off_t dltotal, 
     // the consumer is done with this download (seek or close): abort early
     // instead of streaming the rest of the file. Uploads keep running so
     // the read callback can flush the remaining buffered data.
-    if (data->finished && dlnow > 0) {
+    if (data->finished && !data->upload && dlnow > 0) {
         log_write("[PUSH:PULL] progress_callback: cancelling download, finished set\n");
         return 1;
     }

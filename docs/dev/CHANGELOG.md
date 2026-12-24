@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.770 — a network upload that failed is an error, not a success
+- An upload to WebDAV, FTP or HTTP that ends early, or that the server refuses, is an error now. The server gets the file size up front, and closing the file returns the server's answer. Append over HTTP reports "not supported" and no longer replaces the file. Empty files are created.
+- The next requests keep the login type that the server offered, the default port no longer replaces the port of the address, and a read can start past 2 GB. From Fire 1.1.5 (both repositories) and 1.1.6 (NaGaa95/sphaira), own implementation.
+- host tests: quick pass | nro: built (Switch 1 and 2) | switch: pending (copy a big and an empty file to WebDAV and FTP; stop the server in the middle: an error)
+
 ## v0.14.769 — a paste cannot delete its own source, and a zip that failed is an error
 - Paste has one entry with all its guards (`FsView::Paste`, new `filebrowser_ops_paste.cpp`). It refuses the source folder and a folder inside it: Replace used to delete the only copy there. Errors of renames and new folders are shown.
 - "Compress to zip" takes a free name, writes archives over 4 GB, leaves itself out, and deletes a zip that failed. Both panels are refreshed after an operation, and the list keeps its position. From Fire 1.1.6 (NaGaa95/sphaira), own implementation.

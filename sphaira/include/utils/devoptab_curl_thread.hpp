@@ -53,6 +53,9 @@ struct PushPullThreadData {
 
     Result CreateAndStart();
     void Cancel();
+    // the end of an upload: sends what is still in the buffer and waits for the answer of the
+    // server. False when the server does not have the whole file.
+    bool Finish();
     bool IsRunning();
     bool HasError();
 
@@ -70,6 +73,7 @@ private:
 
 public:
     CURL* const curl{};
+    bool upload{}; // set before the thread starts
     std::vector<char> buffer{};
     Mutex mutex{};
     CondVar can_push{};

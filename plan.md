@@ -995,7 +995,7 @@ Batch 1 — a failed copy must not look like a success (data loss):
 - [x] FQ3 [DONE v0.14.769] Zip: free name instead of overwrite, zip64, close errors, a failed zip is deleted, the zip never holds itself.
 - [x] FQ4 [DONE v0.14.769] List position after delete/rename/zip; the selection of the other panel is kept.
 Batch 2 — network:
-- [ ] FQ5 Upload to WebDAV/FTP/HTTP: the tail is sent, the size is known, errors reach the user; empty files; resume offset; url port.
+- [x] FQ5 [DONE v0.14.770] Upload to WebDAV/FTP/HTTP: the tail is sent, the size is known, errors reach the user; empty files; resume offset; url port.
 - [ ] FQ6 No login or api key in the log (one place: the log writer).
 Batch 3 — file manager:
 - [ ] FQ7 The source list is built in one function (no behaviour change).

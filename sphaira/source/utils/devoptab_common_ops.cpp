@@ -66,12 +66,18 @@ int devoptab_close(struct _reent *r, void *fd) {
     SCOPED_MUTEX(&device->mutex);
 
     log_write("[FILE] close\n");
+    int ret{};
     if (file->fd) {
-        device->mount_device->devoptab_close(file->fd);
+        ret = device->mount_device->devoptab_close(file->fd);
         free(file->fd);
     }
 
     std::memset(file, 0, sizeof(*file));
+    // an upload ends here, so this is where it fails.
+    if (ret) {
+        log_write("[FILE] close failed: %d\n", -ret);
+        return set_errno(r, -ret);
+    }
     return r->_errno = 0;
 }
 

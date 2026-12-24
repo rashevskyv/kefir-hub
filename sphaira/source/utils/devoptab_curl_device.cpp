@@ -6,12 +6,10 @@
 #include <cstring>
 #include <cctype>
 #include <algorithm>
-#include <sstream>
 #include <vector>
 #include <string>
 #include <sys/stat.h>
 #include <sys/socket.h>
-#include <fcntl.h>
 #include <unistd.h>
 
 namespace sphaira::devoptab::common {
@@ -67,16 +65,9 @@ bool MountCurlDevice::Mount() {
 
         auto url = config.url;
         if (url.starts_with("webdav://") || url.starts_with("webdavs://")) {
-            log_write("[CURL] updating host: %s\n", url.c_str());
             url.replace(0, std::strlen("webdav"), "http");
             log_write("[CURL] updated host: %s\n", url.c_str());
         }
-
-        // if (url.starts_with("sftp://")) {
-        //     log_write("[CURL] updating host: %s\n", url.c_str());
-        //     url.replace(0, std::strlen("sftp"), ""); // what should this be?
-        //     log_write("[CURL] updated host: %s\n", url.c_str());
-        // }
 
         const auto flags = CURLU_GUESS_SCHEME|CURLU_URLENCODE;
         CURLUcode rc = curl_url_set(curlu, CURLUPART_URL, url.c_str(), flags);
@@ -85,7 +76,12 @@ bool MountCurlDevice::Mount() {
             return false;
         }
 
-        if (config.port > 0) {
+        // the port field has the default of the source type: a port in the address (or https) wins over it.
+        char* url_port{};
+        const bool has_port = curl_url_get(curlu, CURLUPART_PORT, &url_port, 0) == CURLUE_OK;
+        curl_free(url_port);
+        const bool keep_port = (config.port == 80 || config.port == 21) && (has_port || url.starts_with("https://"));
+        if (config.port > 0 && !keep_port) {
             rc = curl_url_set(curlu, CURLUPART_PORT, std::to_string(config.port).c_str(), flags);
             if (rc != CURLUE_OK) {
                 log_write("[CURL] curl_url_set() port failed: %s\n", curl_url_strerror_wrap(rc));
@@ -522,6 +518,83 @@ int MountCurlDevice::ftp_quote(const std::vector<std::string>& commands) {
         return -EIO;
     }
     return 0;
+}
+
+namespace {
+
+// abortive close on every socket: without this, closing a connection whose
+// receive queue still holds a fast in-flight stream can block forever inside
+// the bsd sysmodule, freezing the thread in a way no callback can interrupt.
+int curl_sockopt_callback(void*, curl_socket_t fd, curlsocktype) {
+    struct linger sl{};
+    sl.l_onoff = 1;
+    sl.l_linger = 0;
+    setsockopt(fd, SOL_SOCKET, SO_LINGER, &sl, sizeof(sl));
+    return CURL_SOCKOPT_OK;
+}
+
+} // namespace
+
+void MountCurlDevice::curl_set_common_options(CURL* curl_handle, const std::string& url) {
+    // NOTE: port, user and pass are set in the curl_url.
+    curl_easy_reset(curl_handle);
+    curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, APP_USER_AGENT);
+    curl_easy_setopt(curl_handle, CURLOPT_SOCKOPTFUNCTION, curl_sockopt_callback);
+    curl_easy_setopt(curl_handle, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl_handle, CURLOPT_AUTOREFERER, 1L);
+    curl_easy_setopt(curl_handle, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(curl_handle, CURLOPT_MAXREDIRS, 15L);
+    // keep sending credentials when the server redirects, e.g. an
+    // http:// source that 301s to https://. Without this the redirected
+    // request is sent without auth and the server replies 401.
+    curl_easy_setopt(curl_handle, CURLOPT_UNRESTRICTED_AUTH, 1L);
+    curl_easy_setopt(curl_handle, CURLOPT_SSL_VERIFYPEER, 0L);
+    curl_easy_setopt(curl_handle, CURLOPT_SSL_VERIFYHOST, 0L);
+    curl_easy_setopt(curl_handle, CURLOPT_NOPROGRESS, 0L);
+    curl_easy_setopt(curl_handle, CURLOPT_XFERINFODATA, nullptr);
+    curl_easy_setopt(curl_handle, CURLOPT_XFERINFOFUNCTION, CurlShutdownProgressCallback);
+    // fail on http >= 400: otherwise a 404/500 error page is streamed back
+    // as if it were the file contents.
+    curl_easy_setopt(curl_handle, CURLOPT_FAILONERROR, 1L);
+    // negotiate the auth scheme with the server. Without this, curl only
+    // sends Basic, and servers requiring Digest reply 401 to every request
+    // (download.cpp does the same for probe/sync, which is why Test
+    // Connection passes while browsing fails).
+    curl_easy_setopt(curl_handle, CURLOPT_HTTPAUTH, m_http_auth.load());
+    // credentials as explicit options (not in the url): the device's curl only
+    // re-sends these across a redirect (eg http->https) when UNRESTRICTED_AUTH
+    // is set, whereas url-embedded creds are dropped, giving 401. See Mount().
+    if (!config.user.empty()) {
+        curl_easy_setopt(curl_handle, CURLOPT_USERNAME, config.user.c_str());
+    }
+    if (!config.pass.empty()) {
+        curl_easy_setopt(curl_handle, CURLOPT_PASSWORD, config.pass.c_str());
+    }
+    // bigger receive buffer: curl reads the socket in larger slices, which
+    // cuts write-callback round-trips and helps the streaming download keep up
+    // with the link instead of dribbling data in 64 KiB pieces.
+    curl_easy_setopt(curl_handle, CURLOPT_BUFFERSIZE, 1024L * 256L);
+    curl_easy_setopt(curl_handle, CURLOPT_UPLOAD_BUFFERSIZE, 1024L * 256L);
+    curl_easy_setopt(curl_handle, CURLOPT_ACCEPT_ENCODING, "");
+
+    if (config.timeout > 0) {
+        // cancel if speed is less than 1 bytes/sec for timeout seconds.
+        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
+        // todo: change config to accept seconds rather than ms.
+        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_TIME, config.timeout / 1000L);
+        curl_easy_setopt(curl_handle, CURLOPT_CONNECTTIMEOUT_MS, config.timeout);
+    } else {
+        // no timeout configured: still bound connection setup and stalled
+        // transfers, otherwise a dead host/server blocks the calling thread
+        // indefinitely with no way to cancel.
+        curl_easy_setopt(curl_handle, CURLOPT_CONNECTTIMEOUT_MS, 10000L);
+        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
+        curl_easy_setopt(curl_handle, CURLOPT_LOW_SPEED_TIME, 60L);
+    }
+
+    if (m_curl_share) {
+        curl_easy_setopt(curl_handle, CURLOPT_SHARE, m_curl_share);
+    }
 }
 
 } // namespace sphaira::devoptab::common
