@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — the docs site builds again
+- docs: five labels per language that are not in `en.json` are corrected (a renamed dialog, a removed BreRun entry, a text with line breaks, the WEB badge, the B button).
+- tests: the demo fixture contract reads an archive.org archive list as HTML, the format `rom::ParseArchiveListing` reads; it expected JSON.
+
 ## unreleased — screenshots of the new file manager
 - docs: File Browser shots retaken in English and Ukrainian (sources on the left, split screen, Sources over a pane, list, options, folder picker, image viewer, text editor, theme creator, Mount over). Five old recipes in `docs/site/shots.json` led to other screens and are corrected. Coverage rows for v0.14.778 and v0.14.779.
 

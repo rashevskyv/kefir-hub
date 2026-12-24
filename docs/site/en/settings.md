@@ -177,7 +177,7 @@ Servers that let a PC reach the console. Details: [Share files with a PC](sharin
 <!-- draft (v0.14.472): Switch 2 USB 3.0
 - Switch 2 only: row [[USB 3.0]] in [[Settings]] → [[Network]], next to [[PC Install on connect]] (since v0.14.754 also on Switch 2, for game updates only); a switch, default = the console's own setting (On)
 - it sets the console's own system flag for the USB port (not Atmosphère, which the Switch 2 does not have); Off = the port connects to a PC at USB 2.0 only, for MTP problems with some cables and ports
-- after the change: [[USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?]] with [[Later]] or [[Reboot]]
+- after the change a dialog says that the setting is saved and works only after a reboot, and asks to reboot now: [[Later]] or [[Reboot]]
 -->
 
 ## [[Sources]] {#sources}
@@ -319,7 +319,7 @@ Deleting the file from Kefir Hub's own file browser does not work reliably: Kefi
 
 <!-- draft
 - since 0.14.414: [[Settings]] → [[Network]] → [[Web server]] (off by default): the web server runs in the background like [[FTP]], without its window; it starts a few seconds after the console is online, survives sleep, and stops when the console's address changes (then starts again by itself)
-- a [[WEB]] badge in the top bar, next to [[MTP]] and [[FTP]], lights up while the server runs
+- a **WEB** badge in the top bar, next to [[MTP]] and [[FTP]], lights up while the server runs
 - open http://kefir.local (or the console's IP) in a browser; the window with the QR code is still there when started from Tools, but closing it (B) no longer stops the server while this option is on
 - not available in Applet Mode (the server stays tied to its window there)
 -->

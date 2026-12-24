@@ -394,5 +394,5 @@ The card gets real zeros (the file is not encrypted).
 - three runs of 20 s each, one after another: HTTP with 1 connection, HTTPS with 1 connection, HTTP with 4 connections; data is thrown away (nothing saved to the card)
 - result dialog, one line per run: average speed in MB/s and Mbit/s, [[peak]] (best one second), [[first byte]] time in ms; a failed run says [[no data]] and the curl error
 - how to read it: HTTP much faster than HTTPS = TLS costs CPU; 4 connections faster than 1 = the limit is per connection; the same = the whole Wi-Fi link is the limit
-- a fast connection uses a few hundred MB of data; [[B]] stops the test
+- a fast connection uses a few hundred MB of data; **B** stops the test
 -->
