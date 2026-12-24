@@ -4380,6 +4380,8 @@
   "Press A to restart": "Appuyez sur A pour redémarrer",
   "Failed, press A to try again": "Échec, appuyez sur A pour réessayer",
   "No source knows this app.": "Aucune source ne connaît cette application.",
+  "New version": "Nouvelle version",
+  "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Ce jeu est compilé sur un ordinateur à partir de votre propre copie du jeu. Kefir Hub ne peut pas le télécharger. Compilez la nouvelle version sur l'ordinateur et copiez-la sur la carte à la place de l'ancienne :",
   "Already the newest version.": "C'est déjà la dernière version.",
   "Choose the DBI language in Additional programs → DBI.": "Choisissez la langue de DBI dans Programmes supplémentaires → DBI.",
   "Which language does your DBI use?": "Quelle langue votre DBI utilise-t-il ?",

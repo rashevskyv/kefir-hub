@@ -4374,6 +4374,8 @@
   "Press A to restart": "Paspauskite A, kad paleistumėte iš naujo",
   "Failed, press A to try again": "Nepavyko, paspauskite A ir bandykite dar kartą",
   "No source knows this app.": "Joks šaltinis nepažįsta šios programos.",
+  "New version": "Nauja versija",
+  "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Šis žaidimas sukuriamas kompiuteryje iš jūsų pačių žaidimo kopijos. Kefir Hub negali jo atsisiųsti. Sukurkite naują versiją kompiuteryje ir nukopijuokite ją į kortelę vietoj senosios:",
   "Already the newest version.": "Jau naujausia versija.",
   "Choose the DBI language in Additional programs → DBI.": "Pasirinkite DBI kalbą skiltyje Programinė įranga → DBI.",
   "Which language does your DBI use?": "Kokią kalbą naudoja jūsų DBI?",

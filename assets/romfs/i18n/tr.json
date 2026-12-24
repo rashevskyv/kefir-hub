@@ -4374,6 +4374,8 @@
   "Press A to restart": "Yeniden başlatmak için A'ya basın",
   "Failed, press A to try again": "Başarısız, tekrar denemek için A'ya basın",
   "No source knows this app.": "Hiçbir kaynak bu uygulamayı tanımıyor.",
+  "New version": "Yeni sürüm",
+  "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Bu oyun, bilgisayarda kendi oyun kopyanızdan derlenir. Kefir Hub onu indiremez. Yeni sürümü bilgisayarda derleyin ve karttaki eskisinin üzerine kopyalayın:",
   "Already the newest version.": "Zaten en yeni sürüm.",
   "Choose the DBI language in Additional programs → DBI.": "DBI dilini Ek programlar → DBI içinden seçin.",
   "Which language does your DBI use?": "DBI'nız hangi dili kullanıyor?",

@@ -10,6 +10,7 @@
 #include "ui/menus/settings/settings_translations.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
 #include "auto_update.hpp"
@@ -419,6 +420,11 @@ void AppsTab::UpdateGithubApp(const AppRow& row) {
     if (!app) {
         return;
     }
+    if (app->built_on_pc) {
+        App::Push<OptionBox>("This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:"_i18n +
+            "\n\ngithub.com/" + std::string(app->repo) + "/releases", "OK"_i18n);
+        return;
+    }
     App::Push<ProgressBox>(0, "Updating"_i18n, row.name, [app](auto pbox) -> Result {
         return GithubJob(pbox, *app);
     }, [this, name = row.name](Result rc) {
@@ -452,6 +458,9 @@ auto AppsTab::UpdatableRows(bool honour_skips) const -> std::vector<AppRow> {
         }
         if (row.store && appstore::IsProtectedPackage(*row.store)) {
             continue; // Onyx Shell updates itself
+        }
+        if (IsBuiltOnPc(row.path)) {
+            continue; // nothing to download
         }
         if (row.source == AppSource::Dbi && fs::FsNativeSd().FileExists("/switch/DBI/translation.bin") &&
             DbiLanguageAsset(ReadTextFile(std::string(DBI_LANGUAGE_RECORD).c_str())).empty()) {
@@ -575,7 +584,7 @@ auto AppsTab::StatusText(const AppRow& row) const -> std::string {
         }
     }
     switch (row.state) {
-        case AppState::Update: return "UPDATE"_i18n;
+        case AppState::Update: return IsBuiltOnPc(row.path) ? "New version"_i18n : "UPDATE"_i18n;
         case AppState::Latest: return "Up to date"_i18n;
         case AppState::NoInfo: break;
     }

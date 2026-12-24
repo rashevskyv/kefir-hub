@@ -4431,6 +4431,8 @@
   "Press A to restart": "按 A 重启",
   "Failed, press A to try again": "失败，按 A 重试",
   "No source knows this app.": "没有来源认识此应用。",
+  "New version": "新版本",
+  "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "此游戏需在电脑上用您自己的游戏副本构建，Kefir Hub 无法下载。请在电脑上构建新版本，然后复制到存储卡并覆盖旧版本：",
   "Already the newest version.": "已是最新版本。",
   "Choose the DBI language in Additional programs → DBI.": "请在 附加程序 → DBI 中选择 DBI 语言。",
   "Which language does your DBI use?": "您的 DBI 使用哪种语言？",

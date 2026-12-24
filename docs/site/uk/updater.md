@@ -228,6 +228,7 @@
 - RetroArch: [[Installed:]] and [[Newest:]] are build dates (the nightly has no version number); a RetroArch installed before this version, or not by the Hub, shows [[UPDATE]] once
 - Kefir Hub: the row shows the download percent, then [[Press A to restart]]; on error [[Failed, press A to try again]]
 - DBI: if the DBI language is not known, the Hub asks [[Which language does your DBI use?]]; with no choice it says [[Choose the DBI language in Additional programs → DBI.]]
+- Wind Waker HD (SwitchWakerHD, `/switch/wwhd/wwhd.nro`): the tag is [[New version]], not [[UPDATE]]; each user builds the game on a computer from their own copy, so the Hub only compares the version with the GitHub release; **A** shows how to update and the address of the release; **Y** and the check at the start leave it out
 - **A** on an app without an update: [[Already the newest version.]] or [[No source knows this app.]]
 - **X** ([[Refresh]]) checks again
 - посилання (синхронізація папки, форк) спершу питають [[Manual (Keyboard)]] чи [[From Phone / PC]] (QR-код / вебсторінка); папка на картці — [[Browse]] (вибір папки, там є [[Create folder with Title ID]]) чи [[Type the path]]

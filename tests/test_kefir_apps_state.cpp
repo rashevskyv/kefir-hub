@@ -52,6 +52,15 @@ int main() {
     assert(SourceOf("/switch/NxThemesInstaller/NxThemesInstaller.nro", hub) == AppSource::Github);
     assert(ReleaseVersion("nxt-3.0.2") == "3.0.2");
 
+    // Wind Waker HD: its release has no nro, so the row tells about the new version and nothing downloads it
+    const auto* wwhd = FindGithubApp("/switch/wwhd/wwhd.nro");
+    assert(wwhd && !wwhd->in_menu && IsBuiltOnPc("/switch/WWHD/wwhd.nro"));
+    assert(!IsBuiltOnPc("/switch/pipensx/pipensx.nro") && !IsBuiltOnPc("/switch/ftpd/ftpd.nro"));
+    assert(SourceOf("/switch/wwhd/wwhd.nro", hub) == AppSource::Github);
+    assert(GithubReleaseApiUrl(*wwhd) == "https://api.github.com/repos/centollOS/SwitchWakerHD/releases/latest");
+    assert(AppStateOf("1.2.2", ReleaseVersion("v1.3.0")) == AppState::Update);
+    assert(AppStateOf("1.3.0", ReleaseVersion("v1.3.0")) == AppState::Latest);
+
     // release tags as versions: the tags of the four repos today
     assert(ReleaseVersion("UAPlay_0.5.1") == "0.5.1");
     assert(ReleaseVersion("v1.6.0") == "1.6.0");

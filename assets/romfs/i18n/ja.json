@@ -4379,6 +4379,8 @@
   "Press A to restart": "Aで再起動",
   "Failed, press A to try again": "失敗しました。Aで再試行",
   "No source knows this app.": "このアプリを知っているソースはありません。",
+  "New version": "新バージョン",
+  "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "このゲームは、自分で所有するゲームのコピーからパソコンでビルドします。Kefir Hubではダウンロードできません。パソコンで新しいバージョンをビルドし、カードの古いファイルに上書きコピーしてください:",
   "Already the newest version.": "すでに最新バージョンです。",
   "Choose the DBI language in Additional programs → DBI.": "DBIの言語は 追加プログラム → DBI で選びます。",
   "Which language does your DBI use?": "DBIの言語は何ですか？",

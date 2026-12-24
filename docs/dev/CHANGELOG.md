@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.763 — Updater → Apps knows new versions of Wind Waker HD
+- `/switch/wwhd/wwhd.nro` is compared with the newest release of centollOS/SwitchWakerHD (1.2.2 → 1.3.0). Its releases have no nro, because each user builds the game on a PC from their own dump. So the row says "New version", A shows how to update and the address, and "Update all" and the check at the start leave it out (`GithubApp::built_on_pc`).
+- host tests: pass except the three contract checks that fail on dev too (http fixture, 10 doc labels, test_mtp_cancellation_contract); nro: not built (kefir_apps.cpp passes a syntax check for Switch 1 and 2); switch: pending (the row of Wind Waker HD 1.2.2 says "New version", A opens the box, Y does not touch the game).
+
 ## v0.14.762 — Mods tab shows the version of a translation
 - Game Details → Mods reads `kefir_translation.json` from the mod's enabled_ / disabled_ folder and shows `translation.version` after the reader ("kaiHEN · v9"). The file is not a mod part. A missing or broken file changes nothing.
 - host tests: test_mod_plan pass; quick run: only test_nand_archive_contract fails (CRLF scripts in a worktree); nro: built on the v0.14.622 base (Switch 1 and 2), not released; switch: pending (Zelda OoT, "Українізація": version shown, disable and enable keep it).

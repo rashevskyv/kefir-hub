@@ -42,6 +42,7 @@ struct GithubApp {
     bool ukrainian_only;          // shown in the Software menu only with the Ukrainian Hub language
     bool gitlab = false;          // repo lives on gitlab.com, not github.com
     bool in_menu = true;          // false: only the Updater knows it (the Kefir package or another menu installs it)
+    bool built_on_pc = false;     // the release has no nro (each user builds it on a PC): only its version is checked
 };
 
 inline constexpr GithubApp GITHUB_APPS[] = {
@@ -61,6 +62,9 @@ inline constexpr GithubApp GITHUB_APPS[] = {
         "NXThemesInstaller.nro", "/switch/NxThemesInstaller/NXThemesInstaller.nro", "", false, false, false},
     {"pipensx", "Game catalog and torrent downloader.", "Downloading pipensx...", "i3sey/pipensx",
         "pipensx.nro", "/switch/pipensx/pipensx.nro", "", false, false, false},
+    // the nro holds the game's own code, so every user builds it from their dump: the asset is only the name of that file
+    {"Wind Waker HD", "", "", "centollOS/SwitchWakerHD",
+        "wwhd.nro", "/switch/wwhd/wwhd.nro", "", false, false, false, true},
 };
 
 inline auto GithubDownloadUrl(const GithubApp& app) -> std::string {
@@ -111,6 +115,12 @@ inline auto FindGithubApp(std::string_view nro_path) -> const GithubApp* {
         }
     }
     return nullptr;
+}
+
+// an update the Hub can only tell about: there is no nro to download
+inline auto IsBuiltOnPc(std::string_view nro_path) -> bool {
+    const auto* app = FindGithubApp(nro_path);
+    return app && app->built_on_pc;
 }
 
 // hub_path: the file the Hub's own update writes. The Hub and DBI never take a store entry,
