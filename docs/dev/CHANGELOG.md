@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.776 — the loader of 32-bit homebrew is hbl32 0.5.3 (Switch 1)
+- Switch 1 only: hbl32 0.5.3 from Fire 1.1.5 (both repositories). The loader of 32-bit homebrew has a corrected exception handler, starts when memory is short, and keeps an app inside the memory layout it was started with.
+- host tests: quick pass | nro: built (Switch 1) | switch: pending (start a 32-bit homebrew app)
+
 ## v0.14.775 — Kefir Hub does not close when the graphics memory is full (Switch 1)
 - Switch 1 only (deko3d): nanovg gives an error when there is no graphics memory left, and Kefir Hub goes on. deko3d used to abort the app. A picture that does not fit is not drawn, and letters that did not reach the GPU are sent again with the next text.
 - `assets/patches/nanovg-oom.patch` holds the nanovg-oom and nanovg-texture-recovery changes of Fire 1.1.5 (both repositories). `patch_nanovg.cmake` applies it as step 4.
