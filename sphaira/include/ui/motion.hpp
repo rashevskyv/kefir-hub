@@ -53,17 +53,47 @@ struct Spring {
 };
 
 // what the item under the cursor does: the ring pops when the cursor lands, the item dips when it is pressed.
+// lift: 0 to 1, how far the item rose over its shadow since the cursor landed.
 struct Focus {
     Spring ring{};
     Spring press{};
+    float lift{1.f};
 
-    void Moved() { ring = {1.07f, 0.f}; }
+    void Moved() { ring = {1.07f, 0.f}; lift = 0.f; }
     void Pressed() { press = {1.f, -3.6f}; }
-    auto Settled() const -> bool { return ring.Settled(1.f) && press.Settled(1.f); }
+    auto Settled() const -> bool { return ring.Settled(1.f) && press.Settled(1.f) && lift == 1.f; }
     void Step(float dt) {
         ring.Step(1.f, dt, 7.f, 0.42f);
         press.Step(1.f, dt, 6.f, 0.42f);
+        lift = Approach(lift, 1.f, dt, 12.f, 0.01f);
     }
+};
+
+// how visible an item is that leaves the view of its list at the top or at the bottom: 1 inside, 0 outside.
+inline auto EdgeFade(float top, float h, float view_top, float view_bottom) -> float {
+    if (h <= 0.f) {
+        return 1.f;
+    }
+    const float t = std::clamp((top + h - view_top) / h, 0.f, 1.f), b = std::clamp((view_bottom - top) / h, 0.f, 1.f);
+    return t * t * b * b;
+}
+
+// the scrollbar shows while the list moves and for a moment after it
+struct ScrollFade {
+    static constexpr float HOLD = 1.15f;
+    float alpha{};
+    float hold{HOLD};
+    float last{};
+
+    void Step(float offset, float dt) {
+        if (offset != last) {
+            last = offset;
+            hold = HOLD;
+        }
+        hold = std::max(0.f, hold - dt);
+        alpha = hold > 0.f ? Approach(alpha, 1.f, dt, 24.f, 0.01f) : Approach(alpha, 0.f, dt, 6.f, 0.01f);
+    }
+    auto Fading() const -> bool { return hold > 0.f ? alpha < 1.f : alpha > 0.f; }
 };
 
 // how much a pressed item of this size shrinks: a tile as in Onyx Shell, a full width row only by the same few pixels.

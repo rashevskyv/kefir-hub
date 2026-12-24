@@ -98,7 +98,9 @@ void DrawTypeIcon(NVGcontext* vg, const Vec4& dest, std::string_view ext) {
 }
 
 void DrawFileThumb(NVGcontext* vg, Theme* theme, const Vec4& dest, int image, std::string_view ext) {
-    gfx::drawRect(vg, dest, theme->GetColour(ThemeEntryID_BACKGROUND), 5.f);
+    if (!theme->onyx || image > 0) { // in Onyx a type icon stands on the card itself
+        gfx::drawRect(vg, dest, theme->GetColour(ThemeEntryID_BACKGROUND), 5.f);
+    }
     if (image > 0) {
         DrawContain(vg, dest, image, 4.f);
     } else {
@@ -106,101 +108,64 @@ void DrawFileThumb(NVGcontext* vg, Theme* theme, const Vec4& dest, int image, st
     }
 }
 
+auto TypeColour(const Theme* theme, ThemeEntryID id) -> NVGcolor {
+    if (theme->onyx && id == ThemeEntryID_ICON_FOLDER) {
+        return nvgLerpRGBA(theme->GetColour(ThemeEntryID_HIGHLIGHT_1), nvgRGB(255, 255, 255), 0.42f);
+    }
+    return theme->GetColour(theme->elements[ThemeEntryID_ICON_COLOUR].type == ElementType::Colour ? ThemeEntryID_ICON_COLOUR : ThemeEntryID_TEXT);
+}
+
+void DrawFolderShape(NVGcontext* vg, Theme* theme, const Vec4& dest) {
+    const float pad = std::min(dest.w, dest.h) * 0.08f;
+    DrawElementContain({dest.x + pad, dest.y + pad, dest.w - pad * 2.f, dest.h - pad * 2.f}, ThemeEntryID_ICON_FOLDER);
+}
+
 namespace {
 
-auto FolderStrokeColour(Theme* theme) -> NVGcolor {
-    if (theme->elements[ThemeEntryID_ICON_COLOUR].type == ElementType::Colour) {
-        return theme->GetColour(ThemeEntryID_ICON_COLOUR);
-    }
-    return theme->GetColour(ThemeEntryID_TEXT);
-}
+// the see-through folder behind the previews, returns the room for them.
+auto DrawFolderBack(NVGcontext* vg, const Theme* theme, const Vec4& dest) -> Vec4 {
+    const Vec4 b{dest.x + 3.f, dest.y + 3.f, dest.w - 6.f, dest.h - 6.f};
+    const float r = std::max(3.f, std::min(b.w, b.h) * 0.08f);
+    const float tab_h = b.h * 0.11f, tab_x = b.x + b.w * 0.36f, top = b.y + tab_h;
+    const float right = b.x + b.w, bottom = b.y + b.h;
+    auto colour = TypeColour(theme, ThemeEntryID_ICON_FOLDER);
+    colour.a *= 0.35f;
 
-struct FolderGeom {
-    Vec4 box;
-    Vec4 tab;
-    Vec4 body;
-    Vec4 pocket;
-    float radius{};
-    float stroke{};
-};
-
-auto MakeFolderGeom(const Vec4& dest) -> FolderGeom {
-    FolderGeom g;
-    const float inset = 3.f;
-    g.box = {dest.x + inset, dest.y + inset, dest.w - inset * 2.f, dest.h - inset * 2.f};
-    g.stroke = std::max(2.4f, std::min(g.box.w, g.box.h) * 0.036f);
-    g.radius = std::max(3.f, std::min(g.box.w, g.box.h) * 0.08f);
-    const float tab_h = g.box.h * 0.20f;
-    const float tab_w = g.box.w * 0.42f;
-    g.tab = {g.box.x, g.box.y, tab_w, tab_h};
-    const float body_y = g.box.y + tab_h * 0.55f;
-    g.body = {g.box.x, body_y, g.box.w, g.box.y + g.box.h - body_y};
-    const float pad = g.stroke * 2.2f;
-    g.pocket = {
-        g.body.x + pad,
-        g.body.y + g.stroke * 1.4f,
-        g.body.w - pad * 2.f,
-        g.body.h - pad - g.stroke * 1.2f
-    };
-    return g;
-}
-
-void StrokeFolder(NVGcontext* vg, Theme* theme, const FolderGeom& g) {
-    if (!vg) {
-        return;
-    }
-    const auto colour = FolderStrokeColour(theme);
-    nvgLineJoin(vg, NVG_ROUND);
-    nvgLineCap(vg, NVG_ROUND);
-
-    const float left = g.box.x;
-    const float top_tab = g.box.y;
-    const float top_body = g.body.y;
-    const float tab_right = g.box.x + g.tab.w;
-    const float r = g.radius;
-    const float r_tab = std::min(r, (top_body - top_tab) * 0.75f);
-
-    // 1. Tab arch above the folder body (open at bottom, resting cleanly on the body's top edge)
     nvgBeginPath(vg);
-    nvgMoveTo(vg, left, top_body);
-    nvgArcTo(vg, left, top_tab, tab_right, top_tab, r);
-    nvgArcTo(vg, tab_right, top_tab, tab_right, top_body, r_tab);
-    nvgLineTo(vg, tab_right, top_body);
-    nvgStrokeColor(vg, colour);
-    nvgStrokeWidth(vg, g.stroke);
-    nvgStroke(vg);
+    nvgMoveTo(vg, b.x, b.y + b.h / 2.f);
+    nvgArcTo(vg, b.x, b.y, tab_x, b.y, r);
+    nvgArcTo(vg, tab_x, b.y, tab_x + tab_h, top, r * 0.7f);
+    nvgArcTo(vg, tab_x + tab_h, top, right, top, r * 0.7f);
+    nvgArcTo(vg, right, top, right, bottom, r);
+    nvgArcTo(vg, right, bottom, b.x, bottom, r);
+    nvgArcTo(vg, b.x, bottom, b.x, b.y, r);
+    nvgClosePath(vg);
+    nvgFillColor(vg, colour);
+    nvgFill(vg);
 
-    // 2. Main folder body (clean rounded rectangle with continuous top edge at top_body)
-    nvgBeginPath(vg);
-    nvgRoundedRectVarying(vg, g.body.x, g.body.y, g.body.w, g.body.h, 0.f, g.radius, g.radius, g.radius);
-    nvgStrokeColor(vg, colour);
-    nvgStrokeWidth(vg, g.stroke);
-    nvgStroke(vg);
+    const float pad = std::max(4.f, r * 0.8f);
+    return {b.x + pad, top + pad, b.w - pad * 2.f, b.h - tab_h - pad * 2.f};
 }
 
 } // namespace
 
-void DrawFolderShape(NVGcontext* vg, Theme* theme, const Vec4& dest) {
-    StrokeFolder(vg, theme, MakeFolderGeom(dest));
-}
-
 void DrawMosaic(NVGcontext* vg, Theme* theme, const Vec4& dest, Mosaic& mosaic) {
-    const auto g = MakeFolderGeom(dest);
     const int n = static_cast<int>(mosaic.cells.size());
-    if (n > 0 && g.pocket.w > 1.f && g.pocket.h > 1.f) {
+    if (n > 0 && dest.w > 24.f && dest.h > 24.f) {
+        const auto pocket = DrawFolderBack(vg, theme, dest);
         const auto [cols, rows] = ChooseGrid(n);
         const float gap = 2.f;
-        const float cell_w = (g.pocket.w - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols);
-        const float cell_h = (g.pocket.h - gap * static_cast<float>(rows - 1)) / static_cast<float>(rows);
+        const float cell_w = (pocket.w - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols);
+        const float cell_h = (pocket.h - gap * static_cast<float>(rows - 1)) / static_cast<float>(rows);
 
         nvgSave(vg);
-        nvgIntersectScissor(vg, g.pocket.x, g.pocket.y, g.pocket.w, g.pocket.h);
+        nvgIntersectScissor(vg, pocket.x, pocket.y, pocket.w, pocket.h);
         for (int i = 0; i < n && i < cols * rows; i++) {
             const int c = i % cols;
             const int r = i / cols;
             const Vec4 cell{
-                g.pocket.x + static_cast<float>(c) * (cell_w + gap),
-                g.pocket.y + static_cast<float>(r) * (cell_h + gap),
+                pocket.x + static_cast<float>(c) * (cell_w + gap),
+                pocket.y + static_cast<float>(r) * (cell_h + gap),
                 cell_w, cell_h
             };
             auto& e = mosaic.cells[static_cast<size_t>(i)];
@@ -216,8 +181,9 @@ void DrawMosaic(NVGcontext* vg, Theme* theme, const Vec4& dest, Mosaic& mosaic) 
             }
         }
         nvgRestore(vg);
+    } else {
+        DrawFolderShape(vg, theme, dest);
     }
-    StrokeFolder(vg, theme, g);
 }
 
 void FreeMosaic(Mosaic& mosaic) {

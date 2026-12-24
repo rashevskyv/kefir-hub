@@ -508,7 +508,7 @@ void Menu::DrawText(NVGcontext* vg, Theme* theme) {
         ? std::to_string(m_stream_start_line + static_cast<s64>(m_lines.size()))
         : std::to_string(m_lines.size());
     float bounds[4];
-    nvgFontSize(vg, m_font_size);
+    gfx::fontSize(vg, m_font_size);
     gfx::textBounds(vg, 0, 0, bounds, gutter.c_str());
     const float gutter_w = m_mode == TextMode::Hex ? 0.f : bounds[2] - bounds[0] + 16.f;
     const bool is_ini = text_helper::IsIniFile(m_path);
@@ -563,7 +563,7 @@ void Menu::DrawText(NVGcontext* vg, Theme* theme) {
                 const std::string eq_str(info.eq);
                 const std::string val_str(info.val);
                 float key_bounds[4];
-                nvgFontSize(vg, m_font_size);
+                gfx::fontSize(vg, m_font_size);
                 gfx::textBounds(vg, text_x, pos.y + pos.h / 2.f, key_bounds, key_str.c_str());
                 const float key_w = key_bounds[2] - key_bounds[0];
 

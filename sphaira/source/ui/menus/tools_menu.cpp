@@ -40,90 +40,15 @@
 #include "log.hpp"
 #include "nro.hpp"
 #include "nacp_util.hpp"
-#include "stb_image.h"
 
 #include "web.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/popup_list.hpp"
 
 #include <algorithm>
-#include <cstddef>
 
 namespace sphaira::ui::menu::tools {
 namespace {
-
-constexpr const u8 ICON_UPDATER[]{
-    #embed <icons/updater.png>
-};
-
-constexpr const u8 ICON_KEFIR_SETTINGS[]{
-    #embed <icons/kefir-settings.png>
-};
-
-constexpr const u8 ICON_CHEATS[]{
-    #embed <icons/cheats.png>
-};
-
-constexpr const u8 ICON_EMULATORS[]{
-    #embed <icons/emulators.png>
-};
-
-constexpr const u8 ICON_SHOPS[]{
-    #embed <icons/shops.png>
-};
-
-constexpr const u8 ICON_FILE_BROWSER[]{
-    #embed <icons/file-browser.png>
-};
-
-constexpr const u8 ICON_SAVES[]{
-    #embed <icons/saves.png>
-};
-
-constexpr const u8 ICON_GAMES[]{
-    #embed <icons/game-hub.png>
-};
-
-constexpr const u8 ICON_SOFTWARE[]{
-    #embed <icons/software.png>
-};
-
-constexpr const u8 ICON_THEMES[]{
-    #embed <icons/themes.png>
-};
-
-constexpr const u8 ICON_SETTINGS[]{
-    #embed <icons/settings.png>
-};
-
-constexpr const u8 ICON_ADVANCED_OPTIONS[]{
-    #embed <icons/advanced-options.png>
-};
-
-constexpr const u8 ICON_NETWORK[]{
-    #embed <icons/network.png>
-};
-
-
-auto LoadIcon(NVGcontext* vg, const u8* data, std::size_t size) -> int {
-    int width{};
-    int height{};
-    int channels{};
-    auto* decoded = stbi_load_from_memory(data, size, &width, &height, &channels, 4);
-    if (!decoded) {
-        log_write("failed to decode tools icon\n");
-        return 0;
-    }
-
-    const auto texture = nvgCreateImageRGBA(vg, width, height, 0, decoded);
-    stbi_image_free(decoded);
-
-    if (!texture) {
-        log_write("failed to create tools icon texture\n");
-    }
-
-    return texture;
-}
 
 void DrawToolsGrid(NVGcontext* vg, Theme* theme, List& list, s64 selected, const std::vector<ToolItem>& items) {
     list.Draw(vg, theme, items.size(), selected, [vg, theme, selected, &items](auto*, auto*, Vec4 v, auto i) {
@@ -135,28 +60,31 @@ void DrawToolsGrid(NVGcontext* vg, Theme* theme, List& list, s64 selected, const
             gfx::drawRectOutline(vg, theme, 4.f, v);
         }
 
-        const Vec4 icon_box{v.x + 20.f, v.y + 20.f, 115.f, 115.f};
+        const Vec4 icon_box = gfx::cardPicture(theme, v);
         const float radius = gfx::cardRadius(theme, 5.f);
         gfx::drawRect(vg, icon_box, nvgRGBA(52, 52, 52, 255), radius);
-        if (item.icon_texture) {
-            gfx::drawImage(vg, icon_box, item.icon_texture, radius);
-        } else {
-            gfx::drawImage(vg, icon_box, App::GetDefaultImage(), radius);
-        }
+        gfx::drawToolIcon(vg, theme, icon_box, item.icon);
 
         const auto title_colour = is_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
+        if (theme->onyx) {
+            gfx::drawCardTexts(vg, v, {
+                {item.label, 20.f, theme->GetColour(title_colour)},
+                {item.description, 13.f, theme->GetColour(ThemeEntryID_TEXT_INFO)},
+            });
+            return;
+        }
         const float text_x = v.x + 148.f;
         const float text_w = v.w - 178.f;
         const float icon_top = icon_box.y;
         const float icon_h = icon_box.h;
 
-        nvgFontSize(vg, 20.f);
+        gfx::fontSize(vg, 20.f);
         nvgTextLineHeight(vg, 1.0f);
         float title_bounds[4];
         nvgTextBoxBounds(vg, text_x, 0, text_w, item.label.c_str(), nullptr, title_bounds);
         const float title_h = title_bounds[3] - title_bounds[1];
 
-        nvgFontSize(vg, 13.f);
+        gfx::fontSize(vg, 13.f);
         nvgTextLineHeight(vg, 1.0f);
         float desc_bounds[4];
         nvgTextBoxBounds(vg, text_x, 0, text_w, item.description.c_str(), nullptr, desc_bounds);
@@ -181,12 +109,12 @@ void DrawToolsGrid(NVGcontext* vg, Theme* theme, List& list, s64 selected, const
 
 auto TileItems() -> std::vector<ToolItem> {
     return {
-        { "File Browser"_i18n, "Browse and manage SD card files."_i18n, 0, [](){
+        { "File Browser"_i18n, "Browse and manage SD card files."_i18n, gfx::VectorIcon::FileBrowser, [](){
             App::Push<ui::menu::filebrowser::Menu>(MenuFlag_None);
         }},
 #ifdef __SWITCH2__
         // Switch 2: Game Tools would hold only these two, so they are tiles of their own.
-        { "Games"_i18n, "View, launch and manage installed games."_i18n, 0, [](){
+        { "Games"_i18n, "View, launch and manage installed games."_i18n, gfx::VectorIcon::Games, [](){
             // two tabs: installed games and games from files. R (or a tap) opens the files tab on top of this one;
             // it replaces the list's R page jump here.
             auto games = std::make_unique<ui::menu::game::Menu>(MenuFlag_TabBar);
@@ -198,47 +126,47 @@ auto TileItems() -> std::vector<ToolItem> {
             });
             App::Push(std::move(games));
         }},
-        { "Saves"_i18n, "Backup and restore save data."_i18n, 0, [](){
+        { "Saves"_i18n, "Backup and restore save data."_i18n, gfx::VectorIcon::Saves, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
         }},
 #else
-        { "Game Tools"_i18n, "Games, saves and cheats."_i18n, 0, [](){
+        { "Game Tools"_i18n, "Games, saves and cheats."_i18n, gfx::VectorIcon::Games, [](){
             App::Push<GameToolsMenu>();
         }},
-        { "Themes"_i18n, "Download and install theme packs."_i18n, 0, [](){
+        { "Themes"_i18n, "Download and install theme packs."_i18n, gfx::VectorIcon::Themes, [](){
             App::Push<ui::menu::settings::ThemesMenu>();
         }},
 #endif
 #ifdef __SWITCH2__
-        { "Updater"_i18n, "Update kaiHEN, apps and folders."_i18n, 0, [](){
+        { "Updater"_i18n, "Update kaiHEN, apps and folders."_i18n, gfx::VectorIcon::Updater, [](){
             App::Push<ui::menu::kefir::Sw2Menu>();
         }},
 #else
-        { "Updater"_i18n, "Update Kefir and firmware packages."_i18n, 0, [](){
+        { "Updater"_i18n, "Update Kefir and firmware packages."_i18n, gfx::VectorIcon::Updater, [](){
             App::Push<ui::menu::kefir::Menu>();
         }},
 #endif
 #ifdef __SWITCH2__
         // Switch 2: DBI and the mod tools do not run, so the tile opens the App Store (Switch 2 catalogs) itself.
-        { "App Store"_i18n, "Homebrew for Switch 2 from brewstore and IZ2S Cheese."_i18n, 0, [](){
+        { "App Store"_i18n, "Homebrew for Switch 2 from brewstore and IZ2S Cheese."_i18n, gfx::VectorIcon::Software, [](){
             App::Push<ui::menu::appstore::Menu>(MenuFlag_None);
         }},
 #else
-        { "Software"_i18n, "App Store, DBI and mod utilities."_i18n, 0, [](){
+        { "Software"_i18n, "App Store, DBI and mod utilities."_i18n, gfx::VectorIcon::Software, [](){
             App::Push<ui::menu::settings::SoftwareMenu>();
         }},
         // these work on Kefir/Atmosphère: not built for Switch 2 (nor the themes above)
-        { "Tools"_i18n, "System tools and sysmodule manager."_i18n, 0, [](){
+        { "Tools"_i18n, "System tools and sysmodule manager."_i18n, gfx::VectorIcon::Tools, [](){
             App::Push<SystemToolsMenu>();
         }},
-        { "Kefir Settings"_i18n, "Console-specific Kefir switches."_i18n, 0, [](){
+        { "Kefir Settings"_i18n, "Console-specific Kefir switches."_i18n, gfx::VectorIcon::KefirSettings, [](){
             App::Push<ui::menu::settings::KefirSettingsMenu>();
         }},
 #endif
-        { "Settings"_i18n, "Open Kefir Hub application settings."_i18n, 0, [](){
+        { "Settings"_i18n, "Open Kefir Hub application settings."_i18n, gfx::VectorIcon::Settings, [](){
             App::Push<ui::menu::settings::Menu>();
         }},
-        { "Console Transfer"_i18n, "Share files, backups and installed content with another device."_i18n, 0, [](){
+        { "Console Transfer"_i18n, "Share files, backups and installed content with another device."_i18n, gfx::VectorIcon::Transfer, [](){
             App::Push<ConsoleTransferMenu>();
         }},
     };
@@ -261,26 +189,13 @@ Menu::Menu() : MenuBase{"Tools"_i18n, MenuFlag_Tab} {
     m_list = std::make_unique<List>(3, 9, m_pos, v, pad);
     m_list->SetLayout(List::Layout::GRID);
 
-    LoadIcons();
-
-    // Kefir Settings only work on Kefir; icons are already attached to the items.
+    // Kefir Settings only work on Kefir.
     if (sphaira::hats::getKefirVersion().empty()) {
         std::erase_if(m_items, [](const auto& item) {
             return item.label == "Kefir Settings"_i18n;
         });
     }
     SetIndex(0);
-}
-
-Menu::~Menu() {
-    if (auto* vg = App::GetVg()) {
-        for (auto& item : m_items) {
-            if (item.icon_texture) {
-                nvgDeleteImage(vg, item.icon_texture);
-                item.icon_texture = 0;
-            }
-        }
-    }
 }
 
 void Menu::Update(Controller* controller, TouchInfo* touch) {
@@ -343,41 +258,6 @@ void Menu::OnFocusGained() {
     SetIndex(m_index);
 }
 
-void Menu::LoadIcons() {
-    auto* vg = App::GetVg();
-    if (!vg) {
-        return;
-    }
-
-    struct IconData {
-        const u8* data;
-        std::size_t size;
-    };
-
-    constexpr IconData icons[] = {
-        { ICON_FILE_BROWSER, sizeof(ICON_FILE_BROWSER) },
-        { ICON_GAMES, sizeof(ICON_GAMES) },
-#ifdef __SWITCH2__
-        { ICON_SAVES, sizeof(ICON_SAVES) }, // the Saves tile follows Games (TileItems)
-#else
-        { ICON_THEMES, sizeof(ICON_THEMES) },
-#endif
-        { ICON_UPDATER, sizeof(ICON_UPDATER) },
-        { ICON_SOFTWARE, sizeof(ICON_SOFTWARE) },
-#ifndef __SWITCH2__
-        { ICON_ADVANCED_OPTIONS, sizeof(ICON_ADVANCED_OPTIONS) },
-        { ICON_KEFIR_SETTINGS, sizeof(ICON_KEFIR_SETTINGS) },
-#endif
-        { ICON_SETTINGS, sizeof(ICON_SETTINGS) },
-        { ICON_NETWORK, sizeof(ICON_NETWORK) },
-    };
-
-    const auto count = std::min(m_items.size(), std::size(icons));
-    for (std::size_t i = 0; i < count; ++i) {
-        m_items[i].icon_texture = LoadIcon(vg, icons[i].data, icons[i].size);
-    }
-}
-
 void Menu::SetIndex(s64 index) {
     m_index = index;
     if (!m_index) {
@@ -410,20 +290,20 @@ void Menu::DisplayConnectionOptions() {
 
 auto GameToolItems() -> std::vector<ToolItem> {
     std::vector<ToolItem> items{
-        { "Games"_i18n, "View, launch and manage installed games."_i18n, 0, [](){
+        { "Games"_i18n, "View, launch and manage installed games."_i18n, gfx::VectorIcon::Games, [](){
             App::Push<ui::menu::game::Menu>(MenuFlag_None);
         }},
-        { "Saves"_i18n, "Backup and restore save data."_i18n, 0, [](){
+        { "Saves"_i18n, "Backup and restore save data."_i18n, gfx::VectorIcon::Saves, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
         }},
 #ifndef __SWITCH2__ // Switch 2: no dmnt cheats, Switch 1 emulators do not run, shops only install games
-        { "Cheats"_i18n, "Download and manage cheat databases."_i18n, 0, [](){
+        { "Cheats"_i18n, "Download and manage cheat databases."_i18n, gfx::VectorIcon::Cheats, [](){
             App::Push<ui::menu::hats::CheatsMenu>();
         }},
-        { "Emulators"_i18n, "BIOS and ROM files for the installed emulators."_i18n, 0, [](){
+        { "Emulators"_i18n, "BIOS and ROM files for the installed emulators."_i18n, gfx::VectorIcon::Emulators, [](){
             bios::OpenEmulatorsPage();
         }},
-        { "Shops"_i18n, "Browse and install titles from Ownfoil-compatible shop servers."_i18n, 0, [](){
+        { "Shops"_i18n, "Browse and install titles from Ownfoil-compatible shop servers."_i18n, gfx::VectorIcon::Shops, [](){
             App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
         }},
 #endif
@@ -443,19 +323,7 @@ GameToolsMenu::GameToolsMenu() : MenuBase{"Game Tools"_i18n, MenuFlag_None} {
     const Vec4 v{75.f, 110.f, 370.f, 155.f};
     m_list = std::make_unique<List>(3, 9, m_pos, v, pad);
     m_list->SetLayout(List::Layout::GRID);
-    LoadIcons();
     SetIndex(0);
-}
-
-GameToolsMenu::~GameToolsMenu() {
-    if (auto* vg = App::GetVg()) {
-        for (auto& item : m_items) {
-            if (item.icon_texture) {
-                nvgDeleteImage(vg, item.icon_texture);
-                item.icon_texture = 0;
-            }
-        }
-    }
 }
 
 void GameToolsMenu::Update(Controller* controller, TouchInfo* touch) {
@@ -478,25 +346,6 @@ void GameToolsMenu::Draw(NVGcontext* vg, Theme* theme) {
 void GameToolsMenu::OnFocusGained() {
     MenuBase::OnFocusGained();
     SetIndex(m_index);
-}
-
-void GameToolsMenu::LoadIcons() {
-    auto* vg = App::GetVg();
-    if (!vg) {
-        return;
-    }
-    struct IconData { const u8* data; std::size_t size; };
-    constexpr IconData icons[] = {
-        { ICON_GAMES, sizeof(ICON_GAMES) },
-        { ICON_SAVES, sizeof(ICON_SAVES) },
-        { ICON_CHEATS, sizeof(ICON_CHEATS) },
-        { ICON_EMULATORS, sizeof(ICON_EMULATORS) },
-        { ICON_SHOPS, sizeof(ICON_SHOPS) },
-    };
-    const auto count = std::min(m_items.size(), std::size(icons));
-    for (std::size_t i = 0; i < count; ++i) {
-        m_items[i].icon_texture = LoadIcon(vg, icons[i].data, icons[i].size);
-    }
 }
 
 void GameToolsMenu::SetIndex(s64 index) {

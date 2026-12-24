@@ -81,8 +81,8 @@ auto PopupMultiSelect::Draw(NVGcontext* vg, Theme* theme) -> void {
     gfx::drawTextArgs(vg, m_pos.w - m_title_pos.x, m_pos.y + m_title_pos.y + 4.f, 20.f,
         NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", count);
 
-    gfx::drawRect(vg, 30.f, m_line_top, m_line_width, 1.f, theme->GetColour(ThemeEntryID_LINE));
-    gfx::drawRect(vg, 30.f, m_line_bottom, m_line_width, 1.f, theme->GetColour(ThemeEntryID_LINE));
+    gfx::drawChromeLine(vg, theme, 30.f, m_line_top, m_line_width);
+    gfx::drawChromeLine(vg, theme, 30.f, m_line_bottom, m_line_width);
     gfx::drawTextArgs(vg, 80, 675, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "%ld / %zu", m_index + 1, m_items.size());
 
     m_list->Draw(vg, theme, m_items.size(), m_index, [this](auto* vg, auto* theme, Vec4 v, auto i) {
@@ -105,7 +105,7 @@ auto PopupMultiSelect::Draw(NVGcontext* vg, Theme* theme) -> void {
         const auto& item = m_items[i];
         if (!item.note.empty()) {
             constexpr float note_size = 18.f;
-            nvgFontSize(vg, note_size);
+            gfx::fontSize(vg, note_size);
             const auto note_w = nvgTextBounds(vg, 0, 0, item.note.c_str(), nullptr, nullptr);
             gfx::drawTextArgs(vg, right, mid, note_size, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", item.note.c_str());
             right -= note_w + 20.f;

@@ -127,6 +127,7 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 - Switch 2 has no question: it lists installed games.
 - Choose a game; the folder (16 hex digits) is created in the current folder.
 - List layout notes /kaihen, /kaihen/contents, /kaihen/layeredfs, and shows game names under Title ID folders in /kaihen/contents (as in /atmosphere/contents).
+- since v0.14.783 a Title ID folder with no known name shows only its Title ID, on one line; earlier the Title ID was there twice.
 -->
 
 ## Change how files are listed

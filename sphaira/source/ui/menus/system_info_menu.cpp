@@ -58,7 +58,7 @@ std::atomic<bool> g_rebuild_requested{false};
 void DrawValue(NVGcontext* vg, float x, float row_y, float row_h, float w, const NVGcolor& c, const std::string& text) {
     float b[4]{};
     nvgSave(vg);
-    nvgFontSize(vg, 18.f);
+    gfx::fontSize(vg, 18.f);
     nvgTextBounds(vg, 0.f, 0.f, text.c_str(), nullptr, b);
     nvgRestore(vg);
     if (b[2] - b[0] <= w) {
@@ -262,7 +262,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             gfx::drawText(vg, cx, y + 8.f, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), r.label.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
             float b[4]{};
             nvgSave(vg);
-            nvgFontSize(vg, 24.f);
+            gfx::fontSize(vg, 24.f);
             nvgTextBounds(vg, 0.f, 0.f, r.value.c_str(), nullptr, b);
             nvgRestore(vg);
             if (b[2] - b[0] <= cell - 36.f) {

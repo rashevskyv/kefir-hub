@@ -209,7 +209,7 @@ void Screensaver::DrawBrightnessNote(NVGcontext* vg) {
     }
     const auto note = "Brightness"_i18n + " " + std::to_string(static_cast<int>(std::round(m_current_brightness * 100.f))) + " %";
     float b[4]{};
-    nvgFontSize(vg, 28.f);
+    gfx::fontSize(vg, 28.f);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     nvgTextBounds(vg, 0, 0, note.c_str(), nullptr, b);
     const float w = (b[2] - b[0]) + 40.f;

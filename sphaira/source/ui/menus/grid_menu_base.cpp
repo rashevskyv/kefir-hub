@@ -25,6 +25,18 @@ auto SplitListInfo(std::string_view info) -> std::pair<std::string, std::string>
     return {{}, std::string{info}};
 }
 
+// an icon that has just been loaded comes in over the default one (Onyx theme, see gfx::imageFade)
+void DrawIcon(NVGcontext* vg, const Vec4& v, int image, float radius) {
+    const float fade = gfx::imageFade(image);
+    if (!image || fade < 1.f) {
+        gfx::drawImage(vg, v, App::GetDefaultImage(), radius);
+    }
+    if (image) {
+        const motion::Fade scope{vg, fade};
+        gfx::drawImage(vg, v, image, radius);
+    }
+}
+
 } // namespace
 
 auto FormatBytes(u64 bytes) -> std::string {
@@ -67,7 +79,7 @@ auto Menu::GetListTextClipWidth(NVGcontext* vg, const Vec4& v, float text_x, con
         const auto [label, value] = SplitListInfo(version);
         float bounds[4]{};
 
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         // the column is as wide as the widest size string, measured rather
         // than guessed so a theme with a wider font doesn't clip it.
         gfx::textBounds(vg, 0, 0, bounds, LIST_INFO_VALUE_SAMPLE);
@@ -101,6 +113,9 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     auto text_id = ThemeEntryID_TEXT;
     if (selected) {
         text_id = ThemeEntryID_TEXT_SELECTED;
+        if (theme->onyx && layout == LayoutType_Grid) {
+            gfx::drawTileShadow(vg, v);
+        }
         gfx::drawRectOutline(vg, theme, 4.f, v, 5.f);
     } else if (layout != LayoutType_HbMenu) {
         DrawElement(v, ThemeEntryID_GRID);
@@ -152,11 +167,11 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
             gfx::drawMarkedRow(vg, theme, v);
         }
 
-        const float icon_size = 46.f;
+        const float icon_size = theme->onyx ? h - 16.f : 46.f;
         const float icon_x = x + 13.f; // clear of the bar of a marked row
         const float icon_y = y + (h - icon_size) / 2.f;
         if (draw_image) {
-            gfx::drawImage(vg, Vec4{icon_x, icon_y, icon_size, icon_size}, image ?: App::GetDefaultImage(), 4);
+            DrawIcon(vg, Vec4{icon_x, icon_y, icon_size, icon_size}, image, theme->onyx ? 8.f : 4.f);
         }
         const float text_x = icon_x + icon_size + 14.f;
 
@@ -171,7 +186,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
             const float right = x + w - 15.f;
             float bounds[4]{};
 
-            nvgFontSize(vg, 18.f);
+            gfx::fontSize(vg, 18.f);
             // the column is as wide as the widest size string, measured rather
             // than guessed so a theme with a wider font doesn't clip it.
             gfx::textBounds(vg, 0, 0, bounds, LIST_INFO_VALUE_SAMPLE);
@@ -194,7 +209,18 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
 
     Vec4 image_v = v;
 
-    if (layout == LayoutType_GridDetail) {
+    if (layout == LayoutType_GridDetail && theme->onyx) {
+        // the detailed cards of the Onyx Shell library
+        image_v = {x + 12.f, y + 12.f, h - 24.f, h - 24.f};
+        const float text_x = image_v.x + image_v.w + 16.f;
+        const float text_clip_w = x + w - 16.f - text_x;
+        const auto info = theme->GetColour(ThemeEntryID_TEXT_INFO);
+        constexpr auto LEFT = NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE;
+        const float cy = y + h / 2.f;
+        m_scroll_name.Draw(vg, selected, text_x, cy - 26.f, text_clip_w, 18.f, LEFT, theme->GetColour(text_id), name, true);
+        m_scroll_author.Draw(vg, selected, text_x, cy + 2.f, text_clip_w, 14.f, LEFT, info, author);
+        m_scroll_version.Draw(vg, selected, text_x, cy + 28.f, text_clip_w, 15.f, LEFT, info, version);
+    } else if (layout == LayoutType_GridDetail) {
         image_v.x += 20;
         image_v.y += 20;
         image_v.w = 115;
@@ -207,14 +233,14 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
         m_scroll_name.Draw(vg, selected, text_x, y + 45, text_clip_w, font_size, NVG_ALIGN_LEFT, theme->GetColour(text_id), name);
         m_scroll_author.Draw(vg, selected, text_x, y + 80, text_clip_w, font_size, NVG_ALIGN_LEFT, theme->GetColour(text_id), author);
         m_scroll_version.Draw(vg, selected, text_x, y + 115, text_clip_w, font_size, NVG_ALIGN_LEFT, theme->GetColour(text_id), version);
-    } else {
-        if (selected && layout != LayoutType_HbMenu) {
-            gfx::drawAppLable(vg, theme, m_scroll_name, x, y, w, name);
-        }
+    } else if (theme->onyx) {
+        gfx::drawTileName(vg, theme, m_scroll_name, v, selected, name);
+    } else if (selected) {
+        gfx::drawAppLable(vg, theme, m_scroll_name, x, y, w, name);
     }
 
     if (draw_image) {
-        gfx::drawImage(vg, image_v, image ?: App::GetDefaultImage(), gfx::cardRadius(theme, 5.f));
+        DrawIcon(vg, image_v, image, gfx::cardRadius(theme, 5.f));
     }
 
     return image_v;
@@ -282,7 +308,7 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
     // Author
     float bounds[4]{};
     nvgSave(vg);
-    nvgFontSize(vg, 20.f);
+    gfx::fontSize(vg, 20.f);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     
     const float author_y = 195.f + dy;

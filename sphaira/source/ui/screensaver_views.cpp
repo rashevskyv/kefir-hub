@@ -247,7 +247,7 @@ void DrawFileName(NVGcontext* vg, const SaverInfo& info, float cx, float left, f
     nvgIntersectScissor(vg, left, y, BLOCK_W, FILE_H);
 
     float font_sz = 22.f;
-    nvgFontSize(vg, font_sz);
+    gfx::fontSize(vg, font_sz);
     float bounds[4]{};
     gfx::textBounds(vg, 0, 0, bounds, info.file.c_str());
     float text_w = bounds[2] - bounds[0];
@@ -255,7 +255,7 @@ void DrawFileName(NVGcontext* vg, const SaverInfo& info, float cx, float left, f
     // slightly too long for BLOCK_W: shrink the font down to 18 px to fit
     if (text_w > BLOCK_W && font_sz > 18.f) {
         font_sz = std::max(18.f, font_sz * (BLOCK_W / text_w));
-        nvgFontSize(vg, font_sz);
+        gfx::fontSize(vg, font_sz);
         gfx::textBounds(vg, 0, 0, bounds, info.file.c_str());
         text_w = bounds[2] - bounds[0];
     }

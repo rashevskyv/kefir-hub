@@ -49,11 +49,11 @@ void DrawMiniBadge(NVGcontext* vg, Theme* theme, const std::string& title, s64 o
     std::snprintf(expand_buf, sizeof(expand_buf), " %s", "Expand"_i18n.c_str());
 
     float bounds[4];
-    nvgFontSize(vg, 15.f);
+    gfx::fontSize(vg, 15.f);
     gfx::textBounds(vg, 0, 0, bounds, text_buf);
     float text_w = bounds[2] - bounds[0];
 
-    nvgFontSize(vg, 13.f);
+    gfx::fontSize(vg, 13.f);
     gfx::textBounds(vg, 0, 0, bounds, expand_buf);
     float expand_w = bounds[2] - bounds[0];
 
@@ -88,7 +88,7 @@ void DrawMiniBadgeOverall(NVGcontext* vg, Theme* theme, const std::string& name,
     char count[48];
     std::snprintf(count, sizeof(count), "%lld / %lld", static_cast<long long>(std::min(done + 1, total)), static_cast<long long>(total));
     float bounds[4];
-    nvgFontSize(vg, 15.f);
+    gfx::fontSize(vg, 15.f);
     gfx::textBounds(vg, 0, 0, bounds, count);
     const float count_w = bounds[2] - bounds[0];
 
@@ -135,7 +135,7 @@ void DrawSpeedPlot(NVGcontext* vg, Theme* theme, const Vec4& plot, const std::ar
     const float pad = 4.f;
     constexpr double MIB = 1024.0 * 1024.0;
 
-    gfx::drawRect(vg, plot, theme->GetColour(ThemeEntryID_PROGRESSBAR_BACKGROUND), 3.f);
+    gfx::drawRect(vg, plot, theme->GetColour(theme->onyx ? ThemeEntryID_GRID : ThemeEntryID_PROGRESSBAR_BACKGROUND), gfx::cardRadius(theme, 3.f));
 
     double now_mib = 0.0;
     if (count) {
@@ -148,8 +148,9 @@ void DrawSpeedPlot(NVGcontext* vg, Theme* theme, const Vec4& plot, const std::ar
     }
     const auto figure = [&](int row, const std::string& label, const std::string& value) {
         const float y = plot.y + row * plot.h / 4.f;
-        gfx::drawTextArgs(vg, plot.x + plot.w + 12.f, y, 12.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", label.c_str());
-        gfx::drawTextBold(vg, plot.x + plot.w + 12.f, y + 13.f, 15.f, blue, value.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+        // four pairs share the height of the plot: Onyx, which enlarges small texts, starts from smaller ones
+        gfx::drawTextArgs(vg, plot.x + plot.w + 12.f, y, theme->onyx ? 8.f : 12.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", label.c_str());
+        gfx::drawTextBold(vg, plot.x + plot.w + 12.f, y + 13.f, theme->onyx ? 10.f : 15.f, blue, value.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
     };
     const auto mib = [](double v) {
         char buf[32]{};
@@ -487,7 +488,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
                 std::snprintf(time_str, sizeof(time_str), "%zu seconds remaining"_i18n.c_str(), seconds);
             }
             std::string line = hide_speed ? std::string{time_str} : std::string{time_str} + " (" + speed_str + ")";
-            nvgFontSize(vg, 18.f); // "Done: ..." shares this row on the left: a line that does not fit next to it goes short ("1h 24m · 3.40 MiB/s")
+            gfx::fontSize(vg, 18.f); // "Done: ..." shares this row on the left: a line that does not fit next to it goes short ("1h 24m · 3.40 MiB/s")
             if (overall_text_w > 0.f && overall_text_w + 24.f + nvgTextBounds(vg, 0.f, 0.f, line.c_str(), nullptr, nullptr) > prog_bar.w) {
                 line = ShortDuration(static_cast<double>(left_seconds)) + (hide_speed ? "" : std::string{" · "} + speed_str);
             }
@@ -538,7 +539,7 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
 
     const auto draw_text = [&](ScrollingText& scroll, const std::string& txt, float y, float size, float pad, ThemeEntryID id){
         float bounds[4];
-        nvgFontSize(vg, size);
+        gfx::fontSize(vg, size);
         gfx::textBounds(vg, 0, 0, bounds, txt.c_str());
 
         const auto min_x = GetX() + pad;
@@ -574,9 +575,9 @@ auto ProgressBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         const float btn_x = center_x - btn_w / 2.f;
         const float btn_y = m_detached ? (m_pos.y + m_pos.h - 95.f) : (m_pos.y + m_pos.h - 65.f);
 
-        gfx::drawRect(vg, btn_x, btn_y, btn_w, btn_h, nvgRGBA(239, 68, 68, 255), 6.f);
+        gfx::drawRect(vg, btn_x, btn_y, btn_w, btn_h, nvgRGBA(239, 68, 68, 255), gfx::cardRadius(theme, 6.f));
 
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
         nvgFillColor(vg, nvgRGBA(255, 255, 255, 255));
         nvgText(vg, center_x, btn_y + 10.f, "Stop"_i18n.c_str(), nullptr);

@@ -30,6 +30,7 @@
 #include "ui/menus/install_stream_menu_base.hpp"
 #include "ui/menus/sd_inbox.hpp"
 #include "ui/option_box.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "utils/utils.hpp"
 #include "utils/devoptab_common.hpp"
 #include "utils/devoptab_curl_thread.hpp"
@@ -643,7 +644,11 @@ App::App(const char* argv0) {
     // romfs is mounted only around reads; fontstash copies the file into memory, so unmount right after.
     if (R_SUCCEEDED(romfsInit())) {
         const auto vi_font = nvgCreateFont(this->vg, "Vietnamese", "romfs:/fonts/vietnamese.ttf");
+        ui::gfx::loadOnyxFonts(this->vg);
         romfsExit();
+        // Onest has the letters of all European languages, the rest comes from the system fonts
+        ui::gfx::addOnyxFallback(this->vg, standard_font);
+        ui::gfx::addOnyxFallback(this->vg, extended_font);
         if (vi_font >= 0) {
             nvgAddFallbackFontId(this->vg, standard_font, vi_font);
         } else {
@@ -668,6 +673,7 @@ App::App(const char* argv0) {
             snprintf(name, sizeof(name), "Lang_%u", font_lang.type);
             auto lang_font = nvgCreateFontMem(this->vg, name, (unsigned char*)font_lang.address, font_lang.size, 0);
             nvgAddFallbackFontId(this->vg, standard_font, lang_font);
+            ui::gfx::addOnyxFallback(this->vg, lang_font);
         } else {
             log_write("failed plGetSharedFontByType(%d)\n", type);
         }

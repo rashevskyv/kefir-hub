@@ -3,6 +3,8 @@
 #include "ui/widget.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "ui/onyx_layout.hpp"
 #include "app.hpp"
 #include "log.hpp"
 #include <algorithm>
@@ -14,10 +16,33 @@ List::List(s64 row, s64 page, const Vec4& pos, const Vec4& v, const Vec2& pad)
 : m_row{row}
 , m_page{page}
 , m_v{v}
-, m_pad{pad} {
+, m_pad{pad}
+, m_base_pos{pos}
+, m_base_v{v}
+, m_base_pad{pad} {
     m_pos = pos;
+    Relayout();
     // SetScrollBarPos(SCREEN_WIDTH - 50, 100, SCREEN_HEIGHT-200);
     SetScrollBarPos(pos.x + pos.w, 100, SCREEN_HEIGHT-200);
+}
+
+void List::Relayout() {
+    const bool onyx = gfx::isOnyx() && m_layout == Layout::GRID;
+    if (m_onyx == onyx) {
+        return;
+    }
+    m_onyx = onyx;
+    const auto old_step = GetMaxY();
+    const auto &p = m_base_pos, &v = m_base_v;
+    onyx::ListGeometry g{{p.x, p.y, p.w, p.h}, {v.x, v.y, v.w, v.h}, m_base_pad.x, m_base_pad.y};
+    m_cards = m_onyx && onyx::IsCardRow(static_cast<int>(m_row), g.item);
+    if (m_onyx) {
+        g = onyx::Relayout(static_cast<int>(m_row), g);
+    }
+    m_pos = {g.view.x, g.view.y, g.view.w, g.view.h};
+    m_v = {g.item.x, g.item.y, g.item.w, g.item.h};
+    m_pad = {g.pad_x, g.pad_y};
+    m_yoff *= GetMaxY() / old_step; // the same row stays on top
 }
 
 auto List::ClampX(float x, s64 count) const -> float {
@@ -63,6 +88,7 @@ auto List::ClampY(float y, s64 count) const -> float {
 }
 
 void List::OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback _callback, const Widget* widget) {
+    Relayout();
     const auto old_yoff = m_yoff;
     // the callback may rebuild the menu and this list with it: everything of ours goes before it.
     const TouchCallback callback = [&](bool is_touch, s64 i) {
@@ -103,6 +129,7 @@ void List::OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 cou
 }
 
 void List::OnUpdateTouchOnly(TouchInfo* touch, s64 count) {
+    Relayout();
     const bool horizontal = m_layout == Layout::HOME;
     StepFling(touch, count, horizontal);
     OnTouchScroll(touch, count, horizontal);

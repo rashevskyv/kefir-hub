@@ -192,7 +192,7 @@ void HintBox::Draw(NVGcontext* vg, Theme* theme) {
 
     // measure the text, then place the box above the target or in the centre.
     nvgSave(vg);
-    nvgFontSize(vg, BOX_TEXT_SIZE);
+    gfx::fontSize(vg, BOX_TEXT_SIZE);
     nvgTextLineHeight(vg, BOX_LINE_HEIGHT);
     float bounds[4];
     nvgTextBoxBounds(vg, 0.f, 0.f, BOX_W - BOX_PAD * 2.f, m_text.c_str(), nullptr, bounds);

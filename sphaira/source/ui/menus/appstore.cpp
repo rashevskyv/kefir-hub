@@ -6,6 +6,7 @@
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/sidebar.hpp"
+#include "ui/vector_icon.hpp"
 #include "app.hpp"
 #include "download.hpp"
 #include "fs.hpp"
@@ -412,21 +413,14 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         // gfx::drawImage(vg, x + 20, y + 20, image_size, image_size_h, image.image ? image.image : m_default_image);
 
         // todo: fix position on non-grid layout.
-        float i_size = 22;
+        auto mark = gfx::VectorIcon::MarkGet;
         switch (e.status) {
-            case EntryStatus::Get:
-                gfx::drawImage(vg, x + w - 30.f, y + 110, i_size, i_size, m_get.image, 20);
-                break;
-            case EntryStatus::Installed:
-                gfx::drawImage(vg, x + w - 30.f, y + 110, i_size, i_size, m_installed.image, 20);
-                break;
-            case EntryStatus::Local:
-                gfx::drawImage(vg, x + w - 30.f, y + 110, i_size, i_size, m_local.image, 20);
-                break;
-            case EntryStatus::Update:
-                gfx::drawImage(vg, x + w - 30.f, y + 110, i_size, i_size, m_update.image, 20);
-                break;
+            case EntryStatus::Get: break;
+            case EntryStatus::Installed: mark = gfx::VectorIcon::MarkInstalled; break;
+            case EntryStatus::Local: mark = gfx::VectorIcon::MarkLocal; break;
+            case EntryStatus::Update: mark = gfx::VectorIcon::MarkUpdate; break;
         }
+        gfx::drawVectorIcon(vg, x + w - 30.f, y + 110.f, 22.f, mark, nvgRGB(255, 255, 255));
     });
 }
 
@@ -436,10 +430,6 @@ void Menu::OnFocusGained() {
 
     if (!m_default_image.image) {
         EntryLoadImageData(App::GetDefaultImageData(), m_default_image);
-        EntryLoadImageData(UPDATE_IMAGE_DATA, m_update);
-        EntryLoadImageData(GET_IMAGE_DATA, m_get);
-        EntryLoadImageData(LOCAL_IMAGE_DATA, m_local);
-        EntryLoadImageData(INSTALLED_IMAGE_DATA, m_installed);
     }
 
     if (m_entries.empty()) {

@@ -27,22 +27,6 @@ inline const std::string SOURCES_PATH = paths::DATA_ROOT + "/appstore_sources.tx
 inline constexpr auto URL_POST_FEEDBACK = "http://switchbru.com/appstore/feedback";
 inline constexpr auto URL_GET_FEEDACK = "http://switchbru.com/appstore/feedback";
 
-inline constexpr const u8 UPDATE_IMAGE_DATA[]{
-    #embed <icons/UPDATE.png>
-};
-
-inline constexpr const u8 GET_IMAGE_DATA[]{
-    #embed <icons/GET.png>
-};
-
-inline constexpr const u8 LOCAL_IMAGE_DATA[]{
-    #embed <icons/LOCAL.png>
-};
-
-inline constexpr const u8 INSTALLED_IMAGE_DATA[]{
-    #embed <icons/INSTALLED.png>
-};
-
 inline constexpr const char* FILTER_STR[] = {
     "All",
     "Games",

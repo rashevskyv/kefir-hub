@@ -76,7 +76,7 @@ void Check(NVGcontext* vg, float x, float y, const NVGcolor& c) {
 
 auto TextWidth(NVGcontext* vg, float size, const std::string& text) -> float {
     float bounds[4];
-    nvgFontSize(vg, size);
+    gfx::fontSize(vg, size);
     nvgTextBounds(vg, 0, 0, text.c_str(), nullptr, bounds);
     return bounds[2] - bounds[0];
 }

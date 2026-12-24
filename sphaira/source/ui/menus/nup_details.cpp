@@ -312,7 +312,7 @@ struct DetailsMenu final : MenuBase {
 
     // a bold label, then its value at one column; a value wider than the column scrolls
     void DrawStats(NVGcontext* vg, Theme* theme, float x, const std::vector<float>& ys, float w, const std::vector<Stat>& stats, size_t scroll) {
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         float label_w = 0;
         for (const auto& s : stats) {
             float b[4];
@@ -438,7 +438,7 @@ struct DetailsMenu final : MenuBase {
             const auto& r = Rows()[index];
             const auto tag = "[" + r.program + "]";
             float b[4]{};
-            nvgFontSize(vg, 18.f);
+            gfx::fontSize(vg, 18.f);
             gfx::textBounds(vg, 0, 0, b, tag.c_str());
             nvgSave(vg);
             nvgIntersectScissor(vg, v.x, v.y, v.w - 10.f, v.h);

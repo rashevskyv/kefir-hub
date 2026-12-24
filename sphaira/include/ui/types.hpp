@@ -107,6 +107,7 @@ enum class ElementType {
     None,
     Texture,
     Colour,
+    Vector, // an icon of Kefir Hub itself, see vector_icon.hpp
 };
 
 struct ElementEntry {

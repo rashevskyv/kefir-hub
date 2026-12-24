@@ -62,6 +62,11 @@ void drawTextArgs(NVGcontext*, float x, float y, float size, int align, const NV
 // than blurs the glyphs.
 void drawTextBold(NVGcontext*, float x, float y, float size, const NVGcolor& c, const char* str, int align = NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
+// every text goes through these two: the sizes of the menus are the ones of the other themes, Onyx draws small text larger.
+// textSize: how many px a text of this size gets, for the box around it.
+auto textSize(float size) -> float;
+void fontSize(NVGcontext*, float size);
+
 void drawTextBox(NVGcontext*, float x, float y, float size, float bound, const NVGcolor& c, const char* str, int align = NVG_ALIGN_LEFT | NVG_ALIGN_TOP, const char* end = nullptr, float line_height = 1.0f);
 
 void textBounds(NVGcontext*, float x, float y, float *bounds, const char* str);

@@ -5,6 +5,7 @@
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/preview_pane.hpp"
 #include "ui/scrolling_text.hpp"
+#include "ui/vector_icon.hpp"
 #include <functional>
 #include <memory>
 #include <optional>
@@ -16,7 +17,7 @@ namespace sphaira::ui::menu::tools {
 struct ToolItem {
     std::string label;
     std::string description;
-    int icon_texture{};
+    gfx::VectorIcon icon;
     std::function<void()> action;
 };
 
@@ -27,7 +28,6 @@ auto SystemToolItems() -> std::vector<settings::SettingsItem>;
 
 struct Menu final : MenuBase {
     Menu();
-    ~Menu();
 
     auto GetShortTitle() const -> const char* override { return "Tools"; }
     void Update(Controller* controller, TouchInfo* touch) override;
@@ -39,7 +39,6 @@ struct Menu final : MenuBase {
 
 private:
     auto TileFrame(const std::string& label) const -> Vec4; // w == 0: no such tile
-    void LoadIcons();
     void SetIndex(s64 index);
     void OnSelect();
     void DisplayConnectionOptions();
@@ -53,7 +52,6 @@ private:
 
 struct GameToolsMenu final : MenuBase {
     GameToolsMenu();
-    ~GameToolsMenu();
 
     auto GetShortTitle() const -> const char* override { return "Game Tools"; }
     void Update(Controller* controller, TouchInfo* touch) override;
@@ -61,7 +59,6 @@ struct GameToolsMenu final : MenuBase {
     void OnFocusGained() override;
 
 private:
-    void LoadIcons();
     void SetIndex(s64 index);
     void OnSelect();
 

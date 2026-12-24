@@ -10,7 +10,7 @@ void TitleMenu::Layout() {
         }
 
         nvgSave(vg);
-        nvgFontSize(vg, size);
+        gfx::fontSize(vg, size);
         nvgTextLineHeight(vg, line / size);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
         float bounds[4]{};
@@ -234,7 +234,7 @@ void TitleMenu::DrawPage(NVGcontext* vg, Theme* theme) {
         const auto heading = "Add-on content"_i18n;
         const auto heading_mid = top + m_rows_y + (HEADING_H - INTRO_GAP) / 2.f;
 
-        nvgFontSize(vg, HEADING_SIZE);
+        gfx::fontSize(vg, HEADING_SIZE);
         const auto heading_w = nvgTextBounds(vg, 0, 0, heading.c_str(), nullptr, nullptr);
         gfx::drawTextArgs(vg, PAGE_X, heading_mid, HEADING_SIZE, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%s", heading.c_str());
         gfx::drawTextArgs(vg, PAGE_X + heading_w + 12.f, heading_mid, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%ld", rows);
@@ -270,7 +270,7 @@ void TitleMenu::DrawPage(NVGcontext* vg, Theme* theme) {
             // tagged the way the server list tags a server nobody has saved yet.
             if (row.installed) {
                 const auto tag = "Installed"_i18n;
-                nvgFontSize(vg, 16.f);
+                gfx::fontSize(vg, 16.f);
                 const auto tag_w = nvgTextBounds(vg, 0, 0, tag.c_str(), nullptr, nullptr) + 20.f;
                 const Vec4 t{text_right - tag_w, mid - 14.f, tag_w, 28.f};
                 gfx::drawRect(vg, t, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), 5.f);
@@ -317,7 +317,7 @@ void TitleMenu::DrawColumn(NVGcontext* vg, Theme* theme) {
         const auto& name = GetName();
 
         nvgSave(vg);
-        nvgFontSize(vg, size);
+        gfx::fontSize(vg, size);
         nvgTextLineHeight(vg, line / size);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
@@ -354,7 +354,7 @@ void TitleMenu::DrawColumn(NVGcontext* vg, Theme* theme) {
         // line, and the row grows to hold it. past that it is cut.
         const auto value_x = COLUMN_X + LABEL_W;
         const auto value_w = COLUMN_W - LABEL_W;
-        nvgFontSize(vg, VALUE_SIZE);
+        gfx::fontSize(vg, VALUE_SIZE);
         const auto wraps = nvgTextBounds(vg, 0, 0, fact.value.c_str(), nullptr, nullptr) > value_w;
         const auto row_h = wraps ? ROW_H + VALUE_LINE : ROW_H;
 

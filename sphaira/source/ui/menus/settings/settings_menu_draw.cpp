@@ -11,7 +11,9 @@ namespace sphaira::ui::menu::settings {
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
-    gfx::drawRect(vg, 392.f, 118.f, 1.f, 504.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    if (!theme->onyx) {
+        gfx::drawRect(vg, 392.f, 118.f, 1.f, 504.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    }
 
     const s64 category_focus = m_focus_pane == FocusPane::Categories ? (m_folder_open ? m_category_index + 1 : m_category_index) : List::NO_FOCUS;
     m_category_list->Draw(vg, theme, CategoryRowCount(), category_focus, [this](auto* vg, auto* theme, Vec4 v, auto row) {
@@ -25,7 +27,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         const auto text_id = (selected || parent_row) ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
         const auto& label = folder_row ? m_folder_label : m_categories[category].label;
 
-        if (selected) {
+        // Onyx: the cursor has this background already, a second glass on it would be darker
+        if (selected && !(focused && theme->onyx)) {
             gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
         }
         if (focused) {
@@ -37,7 +40,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             const float text_x = v.x + 18.f + indent;
             const float text_w = v.w - 36.f - indent;
             const float font_size = folder_row ? 18.f : 20.f;
-            nvgFontSize(vg, font_size);
+            gfx::fontSize(vg, font_size);
             nvgTextLineHeight(vg, 1.0f);
             float label_bounds[4];
             nvgTextBoxBounds(vg, text_x, 0, text_w, label.c_str(), nullptr, label_bounds);
@@ -90,7 +93,7 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
                 const float text_y = v.y + v.h - 22.f;
                 gfx::drawTextArgs(vg, text_x, text_y, 15.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, colour, "%s", item.label.c_str());
                 float bounds[4];
-                nvgFontSize(vg, 15.f);
+                gfx::fontSize(vg, 15.f);
                 gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
                 const float rule_x = text_x + (bounds[2] - bounds[0]) + 12.f;
                 gfx::drawRect(vg, rule_x, text_y + 9.f, std::max(0.f, v.x + v.w - 20.f - rule_x), 1.f,
@@ -99,9 +102,11 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
             return;
         }
 
-        const auto label_id = selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
+        const auto label_id = selected && !theme->onyx ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
 
-        if (selected) {
+        if (theme->onyx) {
+            // each row is a card already, only the cursor marks one
+        } else if (selected) {
             gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
         } else {
             gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
@@ -117,6 +122,15 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
         // one line each, never wrapped: a wrapped label would land on top of
         // the description below it. Long text scrolls while the row is
         // selected and is clipped otherwise.
+        const float cy = v.y + v.h / 2.f;
+        if (theme->onyx) {
+            constexpr auto LEFT = NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE;
+            const bool two = !item.description.empty();
+            m_scroll_label.Draw(vg, selected, text_x, two ? cy - 11.f : cy, v.w - 242.f - text_offset, 20.f, LEFT, theme->GetColour(label_id), item.label);
+            if (two) {
+                m_scroll_description.Draw(vg, selected, text_x, cy + 12.f, v.w - 212.f - text_offset, 14.f, LEFT, theme->GetColour(ThemeEntryID_TEXT_INFO), item.description);
+            }
+        } else {
         m_scroll_label.Draw(
             vg, selected, text_x, v.y + 10.f, v.w - 242.f - text_offset, 20.f,
             NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(label_id), item.label
@@ -127,13 +141,14 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
                 NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), item.description
             );
         }
+        }
 
         const auto value = item.value ? item.value() : std::string{};
         if (!DrawSettingsIndicator(vg, theme, v, item, selected, value) && item.value) {
             gfx::drawText(
-                vg, v.x + v.w - 20.f, v.y + 21.f, 18.f,
-                SettingsValueColour(theme, value, selected),
-                value.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_TOP
+                vg, v.x + v.w - 20.f, theme->onyx ? cy : v.y + 21.f, 18.f,
+                SettingsValueColour(theme, value, selected && !theme->onyx),
+                value.c_str(), NVG_ALIGN_RIGHT | (theme->onyx ? NVG_ALIGN_MIDDLE : NVG_ALIGN_TOP)
             );
         }
 

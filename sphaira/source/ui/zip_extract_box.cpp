@@ -274,10 +274,10 @@ auto ZipExtractBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     gfx::dimBackground(vg);
     gfx::drawSheet(vg, theme, m_pos, ThemeEntryID_POPUP);
     gfx::drawText(vg, TITLE_X, TITLE_Y, 24.f, theme->GetColour(ThemeEntryID_TEXT), m_title.c_str());
-    gfx::drawRect(vg, 30.f, layout::HEADER_LINE_Y, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+    gfx::drawChromeLine(vg, theme, 30.f, layout::HEADER_LINE_Y, 1220.f);
     gfx::drawTextBox(vg, TITLE_X, HINT_Y, 18.f, LIST_W, theme->GetColour(ThemeEntryID_TEXT_INFO), m_hint.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, 1.3f);
-    gfx::drawRect(vg, 30.f, m_actions_top - BAND_PAD, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
-    gfx::drawRect(vg, 30.f, layout::FOOTER_LINE_Y, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+    gfx::drawChromeLine(vg, theme, 30.f, m_actions_top - BAND_PAD, 1220.f);
+    gfx::drawChromeLine(vg, theme, 30.f, layout::FOOTER_LINE_Y, 1220.f);
 
     if (m_tree_list && !m_nodes.empty()) {
         m_tree_list->Draw(vg, theme, m_nodes.size(), !m_focus_actions ? m_tree_index : List::NO_FOCUS, [this](auto* vg, auto* theme, auto v, auto i) {

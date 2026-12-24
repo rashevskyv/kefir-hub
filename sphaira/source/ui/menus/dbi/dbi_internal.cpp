@@ -152,7 +152,7 @@ std::optional<u32> ConsoleVersion(u64 id) {
 // bold font face is loaded) so the labels stand out from the numbers.
 void DrawStatRow(NVGcontext* vg, NVGcolor info_col, float x0, float y, float size, const std::vector<StatItem>& items) {
     float x = x0;
-    nvgFontSize(vg, size);
+    gfx::fontSize(vg, size);
     float space_w = nvgTextBounds(vg, 0.f, 0.f, " ", nullptr, nullptr);
     if (space_w < 1.0f) {
         space_w = std::round(size * 0.30f);

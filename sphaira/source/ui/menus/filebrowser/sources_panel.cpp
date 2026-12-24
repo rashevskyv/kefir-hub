@@ -11,6 +11,7 @@
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
 #include "ui/menus/settings_menu.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/sidebar.hpp"
@@ -198,9 +199,11 @@ void SourcesPanel::Update(Controller* controller, TouchInfo* touch) {
 void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
     const auto focus = m_menu->m_sources_focus;
     if (!m_menu->m_docked) { // over the files
-        gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), 5.f);
+        gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_POPUP), gfx::cardRadius(theme, 5.f));
     }
-    gfx::drawRect(vg, GetX() + GetW() - 1.f, GetY(), 1.f, GetH(), theme->GetColour(ThemeEntryID_LINE));
+    if (!theme->onyx) {
+        gfx::drawRect(vg, GetX() + GetW() - 1.f, GetY(), 1.f, GetH(), theme->GetColour(ThemeEntryID_LINE));
+    }
 
     const auto open = Find(OpenEntry());
     // a long name moves in the row under the cursor, or in the open source while the cursor is with the files.
@@ -240,14 +243,14 @@ void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
             info = utils::formatSizeStorage(space->second.free) + " / " + utils::formatSizeStorage(space->second.total);
         }
 
-        const auto text_x = x + 63.f;
-        const auto text_w = w - 63.f - 8.f;
+        const auto text_x = x + (theme->onyx ? 58.f : 63.f);
+        const auto text_w = x + w - (theme->onyx ? 2.f : 8.f) - text_x;
         const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
         const auto middle = y + h / 2.f;
         m_scroll_name.Draw(vg, moving == i, text_x, info.empty() ? middle : middle - 3.f, text_w, 20.f,
             NVG_ALIGN_LEFT | (info.empty() ? NVG_ALIGN_MIDDLE : NVG_ALIGN_BOTTOM), colour, name);
         if (!info.empty()) {
-            m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, 16.f,
+            m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, theme->onyx ? 14.f : 16.f,
                 NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), info);
         }
 

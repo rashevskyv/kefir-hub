@@ -3,6 +3,7 @@
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/onyx_layout.hpp"
 #include "frame_pacing.hpp"
 #include <algorithm>
 #include <cmath>
@@ -36,12 +37,18 @@ void List::StepAnimation() const {
 void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback _callback) const {
     StepAnimation();
 
+    const auto clip = layout::PaddedContentClipY(m_pos.y, m_pos.h, SELECTION_PAD);
+    const Vec4 view{m_pos.x, clip.y, m_pos.w, clip.h};
     const Callback callback = [&](NVGcontext* vg, Theme* theme, const Vec4& v, s64 i) {
+        const auto kind = m_row > 1 ? motion::ItemScope::Tile
+            : m_cards && !(m_caption && m_caption(i)) ? motion::ItemScope::Card : motion::ItemScope::Line;
         if (i != focus_index) {
+            const motion::ItemScope item{vg, theme, v, view, kind, false};
             _callback(vg, theme, v, i);
             return;
         }
         const motion::FocusScope scope{vg, m_focus_anim, v};
+        const motion::ItemScope item{vg, theme, v, view, kind, true};
         _callback(vg, theme, v, i);
     };
 
@@ -53,6 +60,27 @@ void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callba
             DrawGrid(vg, theme, count, focus_index, callback);
             break;
     }
+}
+
+// a thin bar at the edge of the screen that is there only while the list moves
+void List::DrawScrollbarOnyx(NVGcontext* vg, const Theme* theme, s64 count, float yoff) const {
+    if (count <= m_page) {
+        return;
+    }
+    m_bar_fade.Step(yoff, motion::FrameDelta());
+    if (m_bar_fade.Fading()) {
+        frame_pacing::MarkActive();
+    }
+
+    const float page = static_cast<float>(m_page / m_row) * GetMaxY();
+    const float total = std::max(page, GetItemY(count - 1) + GetMaxY());
+    // the edge of the screen for a page, the edge of the panel for a panel
+    const float x = m_scrollbar.x >= 1180.f && m_scrollbar.x < 1245.f ? onyx::SCROLLBAR_X : m_scrollbar.x;
+    const float bar_h = std::max(36.f, m_scrollbar.h * page / total);
+    const float at = total > page ? std::clamp(yoff / (total - page), 0.f, 1.f) : 0.f;
+
+    const motion::Fade fade{vg, 0.65f * m_bar_fade.alpha};
+    gfx::drawRect(vg, x, m_scrollbar.y + at * (m_scrollbar.h - bar_h), 5.f, bar_h, theme->GetColour(ThemeEntryID_TEXT), 2.5f);
 }
 
 void List::DrawHome(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const {
@@ -91,7 +119,11 @@ void List::DrawGrid(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Ca
         const float max_start = std::max<float>(0.f, static_cast<float>(count - m_page));
         start = static_cast<s64>(std::round((yoff / max_scroll) * max_start));
     }
-    gfx::drawScrollbar2(vg, theme, m_scrollbar.x, m_scrollbar.y, m_scrollbar.h, start, count, m_row, m_page);
+    if (theme->onyx) {
+        DrawScrollbarOnyx(vg, theme, count, yoff);
+    } else {
+        gfx::drawScrollbar2(vg, theme, m_scrollbar.x, m_scrollbar.y, m_scrollbar.h, start, count, m_row, m_page);
+    }
 
     auto v = m_v;
     v.y -= yoff;

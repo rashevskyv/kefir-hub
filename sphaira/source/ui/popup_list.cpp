@@ -174,8 +174,8 @@ auto PopupList::Draw(NVGcontext* vg, Theme* theme) -> void {
     m_scroll_title.Draw(vg, true, m_pos.x + m_title_pos.x, m_pos.y + m_title_pos.y,
         m_pos.w - m_title_pos.x * 2.f, 24.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP,
         theme->GetColour(ThemeEntryID_TEXT), m_title);
-    gfx::drawRect(vg, 30.f, m_line_top, m_line_width, 1.f, theme->GetColour(ThemeEntryID_LINE));
-    gfx::drawRect(vg, 30.f, m_line_bottom, m_line_width, 1.f, theme->GetColour(ThemeEntryID_LINE));
+    gfx::drawChromeLine(vg, theme, 30.f, m_line_top, m_line_width);
+    gfx::drawChromeLine(vg, theme, 30.f, m_line_bottom, m_line_width);
 
     const bool has_markers = m_markers.size() == m_items.size();
     const bool has_icons = m_icons.size() == m_items.size();

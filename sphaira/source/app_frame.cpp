@@ -260,6 +260,9 @@ void App::Update() {
 
         if (m_widgets.back()->ShouldPop()) {
             log_write("popping widget\n");
+            if (!popped_at_least1) {
+                ui::motion::Closed(*m_widgets.back());
+            }
             m_widgets.pop_back();
             popped_at_least1 = true;
         } else {
@@ -269,6 +272,7 @@ void App::Update() {
 
     if (!m_widgets.empty() && popped_at_least1) {
         m_widgets.back()->OnFocusGained();
+        ui::motion::Revealed(*m_widgets.back());
     }
 
     if (!App::GetProgressActive()) {
@@ -297,6 +301,7 @@ void App::Draw() {
     g_loop_stage = 3;
     nvgBeginFrame(this->vg, s_width, s_height, 1.f);
     nvgScale(vg, m_scale.x, m_scale.y);
+    ui::gfx::useThemeFont(vg, m_theme);
     ui::topo::DrawFallback(vg);
 
     // a blocking ProgressBox on the widget stack (NAND/SD move, install)
@@ -346,7 +351,7 @@ void App::Draw() {
 
                 // draw all normal (non-modal) content/widgets on top of the menu first.
                 if (!p->IsHidden() && !p->IsModal()) {
-                    const ui::motion::OpenScope scope{vg, *p};
+                    const ui::motion::OpenScope scope{vg, &m_theme, *p};
                     p->Draw(vg, &m_theme);
                 }
 
@@ -390,12 +395,14 @@ void App::Draw() {
             }
         }
 
+        ui::motion::DrawClosed(vg, &m_theme);
+
         // draw full-screen modal overlays on top.
         for (auto it = menu_it; ; it--) {
             const auto& p = *it;
 
             if (!p->IsHidden() && p->IsModal()) {
-                const ui::motion::OpenScope scope{vg, *p};
+                const ui::motion::OpenScope scope{vg, &m_theme, *p};
                 p->Draw(vg, &m_theme);
             }
 

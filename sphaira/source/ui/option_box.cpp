@@ -32,6 +32,9 @@ auto EstimateLineCount(const std::string& text, size_t chars_per_line) -> size_t
 }
 
 auto GetFontSize(const std::string& message, bool has_image) -> float {
+    if (gfx::isOnyx()) {
+        return message.length() < 60 ? 22.f : 20.f;
+    }
     if (has_image) {
         return 22.f;
     }
@@ -82,7 +85,7 @@ auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
     const auto colour = theme->GetColour(m_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
     if (m_selected) {
         // Onyx: the ring stands inside the dialog, clear of its round corners
-        const float inset = theme->onyx ? 10.f : 0.f;
+        const float inset = theme->onyx ? 16.f : 0.f;
         gfx::drawRectOutline(vg, theme, 4.f, m_pos.x + inset, m_pos.y + inset, m_pos.w - inset * 2.f, m_pos.h - inset * 2.f);
     }
 
@@ -92,7 +95,7 @@ auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
     float size = 26.f;
     bool fits = false;
     for (const float sz : sizes) {
-        nvgFontSize(vg, sz);
+        gfx::fontSize(vg, sz);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         float b[4]{};
         nvgTextBounds(vg, 0.f, 0.f, m_text.c_str(), nullptr, b);
@@ -104,12 +107,16 @@ auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
         size = sz;
     }
 
+    if (fits && theme->onyx) {
+        gfx::drawTextBold(vg, m_text_pos.x, m_text_pos.y, std::min(size, 22.f), colour, m_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        return;
+    }
     if (fits) {
         gfx::drawText(vg, m_text_pos, size, colour, m_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         return;
     }
 
-    nvgFontSize(vg, size);
+    gfx::fontSize(vg, size);
     nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
     nvgTextLineHeight(vg, 1.15f);
     float box_b[4]{};
@@ -229,7 +236,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             const float padding = 40.f;
             const float text_w = m_pos.w - 40.f - 150.f - padding - padding;
             nvgSave(vg);
-            nvgFontSize(vg, 22.f);
+            gfx::fontSize(vg, 22.f);
             nvgTextLineHeight(vg, 1.4f);
             float bounds[4];
             nvgTextBoxBounds(vg, 0.f, 0.f, text_w, m_message.c_str(), nullptr, bounds);
@@ -242,7 +249,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
             const float padding = 30.f;
             const float font_size = GetFontSize(m_message, false);
             nvgSave(vg);
-            nvgFontSize(vg, font_size);
+            gfx::fontSize(vg, font_size);
             nvgTextLineHeight(vg, 1.4f);
             float bounds[4];
             nvgTextBoxBounds(vg, 0.f, 0.f, m_pos.w - padding * 2.f, m_message.c_str(), nullptr, bounds);
@@ -277,7 +284,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
 
         // Measure text height to vertically center it next to the image
         float bounds[4];
-        nvgFontSize(vg, 22.f);
+        gfx::fontSize(vg, 22.f);
         nvgTextLineHeight(vg, 1.4f);
         nvgTextBoxBounds(vg, 0.f, 0.f, m_pos.w - (image.x - m_pos.x) - image.w - padding * 2, m_message.c_str(), nullptr, bounds);
         const float text_h = bounds[3] - bounds[1];
@@ -288,7 +295,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         const float padding = 30;
         const float font_size = GetFontSize(m_message, false);
 
-        nvgFontSize(vg, font_size);
+        gfx::fontSize(vg, font_size);
         nvgTextLineHeight(vg, 1.4f);
         float bounds[4];
         nvgTextBoxBounds(vg, m_pos.x + padding, 0.f, m_pos.w - padding * 2, m_message.c_str(), nullptr, bounds);
@@ -299,7 +306,9 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     }
     nvgRestore(vg);
 
-    gfx::drawRect(vg, m_spacer_line, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    if (!theme->onyx) {
+        gfx::drawRect(vg, m_spacer_line, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    }
 
     for (auto& p : m_entries) {
         p.Draw(vg, theme);

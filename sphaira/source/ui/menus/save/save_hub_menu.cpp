@@ -6,53 +6,19 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
-#include "stb_image.h"
 #include <algorithm>
+#include "ui/nvg_onyx.hpp"
 
 namespace sphaira::ui::menu::save {
-namespace {
-
-constexpr const u8 ICON_INSTALLED[]{
-    #embed <icons/game-hub.png>
-};
-
-constexpr const u8 ICON_DELETED[]{
-    #embed <icons/software.png>
-};
-
-constexpr const u8 ICON_BACKUPS[]{
-    #embed <icons/saves.png>
-};
-
-auto CreateTexture(NVGcontext* vg, const u8* data, std::size_t size) -> int {
-    if (!data || !size) {
-        return 0;
-    }
-
-    int width{};
-    int height{};
-    int channels{};
-    auto* decoded = stbi_load_from_memory(data, size, &width, &height, &channels, 4);
-    if (!decoded) {
-        return 0;
-    }
-
-    const auto texture = nvgCreateImageRGBA(vg, width, height, 0, decoded);
-    stbi_image_free(decoded);
-    return texture;
-}
-
-} // namespace
-
 SaveHubMenu::SaveHubMenu(u32 flags) : MenuBase{"Saves"_i18n, flags} {
     m_items = {
-        { "Installed Games"_i18n, "View and manage saves for currently installed games."_i18n, 0, [](){
+        { "Installed Games"_i18n, "View and manage saves for currently installed games."_i18n, gfx::VectorIcon::Games, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0, ui::menu::save::Category::Installed); });
         }},
-        { "Deleted Games"_i18n, "View and manage saves for uninstalled games."_i18n, 0, [](){
+        { "Deleted Games"_i18n, "View and manage saves for uninstalled games."_i18n, gfx::VectorIcon::Software, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0, ui::menu::save::Category::Deleted); });
         }},
-        { "Backups"_i18n, "Browse and restore save backups on SD and external storage."_i18n, 0, [](){
+        { "Backups"_i18n, "Browse and restore save backups on SD and external storage."_i18n, gfx::VectorIcon::Saves, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0, ui::menu::save::Category::Backups); });
         }},
     };
@@ -71,19 +37,7 @@ SaveHubMenu::SaveHubMenu(u32 flags) : MenuBase{"Saves"_i18n, flags} {
     m_list = std::make_unique<List>(3, 3, m_pos, v, pad);
     m_list->SetLayout(List::Layout::GRID);
 
-    LoadIcons();
     SetIndex(0);
-}
-
-SaveHubMenu::~SaveHubMenu() {
-    if (auto* vg = App::GetVg()) {
-        for (auto& item : m_items) {
-            if (item.icon_texture) {
-                nvgDeleteImage(vg, item.icon_texture);
-                item.icon_texture = 0;
-            }
-        }
-    }
 }
 
 void SaveHubMenu::Update(Controller* controller, TouchInfo* touch) {
@@ -111,27 +65,30 @@ void SaveHubMenu::Draw(NVGcontext* vg, Theme* theme) {
             gfx::drawRectOutline(vg, theme, 4.f, v);
         }
 
-        const Vec4 icon_box{v.x + 20.f, v.y + 20.f, 115.f, 115.f};
+        const Vec4 icon_box = gfx::cardPicture(theme, v);
         gfx::drawRect(vg, icon_box, nvgRGBA(52, 52, 52, 255), 5.f);
-        if (item.icon_texture) {
-            gfx::drawImage(vg, icon_box, item.icon_texture, 5.f);
-        } else {
-            gfx::drawImage(vg, icon_box, App::GetDefaultImage(), 5.f);
-        }
+        gfx::drawToolIcon(vg, theme, icon_box, item.icon);
 
         const auto title_colour = selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;
+        if (theme->onyx) {
+            gfx::drawCardTexts(vg, v, {
+                {item.label, 20.f, theme->GetColour(title_colour)},
+                {item.description, 13.f, theme->GetColour(ThemeEntryID_TEXT_INFO)},
+            });
+            return;
+        }
         const float text_x = v.x + 148.f;
         const float text_w = v.w - 178.f;
         const float icon_top = icon_box.y;
         const float icon_h = icon_box.h;
 
-        nvgFontSize(vg, 20.f);
+        gfx::fontSize(vg, 20.f);
         nvgTextLineHeight(vg, 1.0f);
         float title_bounds[4];
         nvgTextBoxBounds(vg, text_x, 0, text_w, item.label.c_str(), nullptr, title_bounds);
         const float title_h = title_bounds[3] - title_bounds[1];
 
-        nvgFontSize(vg, 13.f);
+        gfx::fontSize(vg, 13.f);
         nvgTextLineHeight(vg, 1.0f);
         float desc_bounds[4];
         nvgTextBoxBounds(vg, text_x, 0, text_w, item.description.c_str(), nullptr, desc_bounds);
@@ -155,29 +112,6 @@ void SaveHubMenu::Draw(NVGcontext* vg, Theme* theme) {
 void SaveHubMenu::OnFocusGained() {
     MenuBase::OnFocusGained();
     SetIndex(m_index);
-}
-
-void SaveHubMenu::LoadIcons() {
-    auto* vg = App::GetVg();
-    if (!vg) {
-        return;
-    }
-
-    struct IconData {
-        const u8* data;
-        std::size_t size;
-    };
-
-    constexpr IconData icons[] = {
-        { ICON_INSTALLED, sizeof(ICON_INSTALLED) },
-        { ICON_DELETED, sizeof(ICON_DELETED) },
-        { ICON_BACKUPS, sizeof(ICON_BACKUPS) },
-    };
-
-    const auto count = std::min(m_items.size(), std::size(icons));
-    for (std::size_t i = 0; i < count; i++) {
-        m_items[i].icon_texture = CreateTexture(vg, icons[i].data, icons[i].size);
-    }
 }
 
 void SaveHubMenu::SetIndex(s64 index) {

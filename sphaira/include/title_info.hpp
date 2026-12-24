@@ -1,6 +1,7 @@
 #pragma once
 
 #include "fs.hpp"
+#include "path_util.hpp"
 #include <optional>
 #include <span>
 #include <vector>
@@ -158,8 +159,9 @@ Result ResetRequiredVersion(u64 app_id, std::vector<LoweredDlc>* lowered = nullp
 // `restored` is that version, or empty when the Hub never lowered this DLC.
 Result RestoreDlcRequiredVersion(u64 app_id, u64 dlc_id, std::optional<u32>& restored);
 
+// no real name: the record could not be read, or the name is only the title id again.
 inline bool IsPlaceholderName(const char* name) {
-    return name && (__builtin_strcmp(name, "Corrupted") == 0);
+    return name && (__builtin_strcmp(name, "Corrupted") == 0 || path::ParseTitleIdName(name) != 0);
 }
 
 } // namespace sphaira::title

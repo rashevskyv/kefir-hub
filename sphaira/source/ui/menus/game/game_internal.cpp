@@ -1,4 +1,5 @@
 #include "ui/menus/game/game_internal.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include "app.hpp"
 #include "log.hpp"
@@ -367,13 +368,18 @@ void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
     }
 
     const bool compact = image.w < 80.f;
-    const float font = compact ? 8.f : (image.w < 130.f ? 11.f : 13.f);
-    const float height = font + (compact ? 5.f : 7.f);
+    float font = compact ? 8.f : (image.w < 130.f ? 11.f : 13.f);
     const float margin = compact ? 2.f : 5.f;
     const float gap = compact ? 1.f : 3.f;
+    const float padding = compact ? 5.f : 7.f;
+    // the larger text of Onyx: many badges still fit on the cover
+    while (gfx::isOnyx() && font > 5.f && (gfx::textSize(font) + padding + gap) * count > image.h - margin * 2.f) {
+        font -= 0.5f;
+    }
+    const float height = gfx::textSize(font) + padding;
     float bounds[4]{};
     float width = compact ? 20.f : 26.f;
-    nvgFontSize(vg, font);
+    gfx::fontSize(vg, font);
     gfx::textBounds(vg, 0, 0, bounds, "Base");
     width = std::max(width, bounds[2] - bounds[0] + (compact ? 6.f : 12.f));
     for (size_t i = 0; i < count; i++) {
@@ -395,13 +401,12 @@ void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
 
 constexpr float LIST_BADGE_FONT = 12.f;
 constexpr float LIST_BADGE_PAD_X = 7.f;
-constexpr float LIST_BADGE_H = 20.f;
 constexpr float LIST_BADGE_GAP = 4.f;
 
 auto MeasureListBadges(NVGcontext* vg, const Entry& e) -> float {
     std::array<const char*, kMaxGameBadges> labels{};
     const auto count = CollectEntryBadgeLabels(e, true, labels);
-    nvgFontSize(vg, LIST_BADGE_FONT);
+    gfx::fontSize(vg, LIST_BADGE_FONT);
     float bounds[4]{};
     float total = 0.f;
     for (size_t i = 0; i < count; i++) {
@@ -421,7 +426,7 @@ void DrawListBadges(NVGcontext* vg, const Vec4& row, const Entry& e, bool has_si
         return;
     }
 
-    nvgFontSize(vg, LIST_BADGE_FONT);
+    gfx::fontSize(vg, LIST_BADGE_FONT);
     float widths[kMaxGameBadges]{};
     float bounds[4]{};
     float total = 0.f;
@@ -436,18 +441,19 @@ void DrawListBadges(NVGcontext* vg, const Vec4& row, const Entry& e, bool has_si
 
     float x_right = row.x + row.w - 15.f;
     if (has_size) {
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         gfx::textBounds(vg, 0, 0, bounds, grid::LIST_INFO_VALUE_SAMPLE);
         x_right -= (bounds[2] - bounds[0]) + grid::LIST_INFO_COL_GAP;
-        nvgFontSize(vg, LIST_BADGE_FONT);
+        gfx::fontSize(vg, LIST_BADGE_FONT);
     }
 
-    const float y = row.y + (row.h - LIST_BADGE_H) / 2.f;
+    const float h = gfx::textSize(LIST_BADGE_FONT) + 8.f;
+    const float y = row.y + (row.h - h) / 2.f;
     float x = x_right - total;
     for (size_t i = 0; i < count; i++) {
-        gfx::drawRect(vg, x - 1.f, y - 1.f, widths[i] + 2.f, LIST_BADGE_H + 2.f, nvgRGBA(0, 0, 0, 255), 4.f);
-        gfx::drawRect(vg, x, y, widths[i], LIST_BADGE_H, GameBadgeColour(labels[i]), 3.f);
-        gfx::drawText(vg, x + widths[i] * 0.5f, y + LIST_BADGE_H * 0.5f, LIST_BADGE_FONT,
+        gfx::drawRect(vg, x - 1.f, y - 1.f, widths[i] + 2.f, h + 2.f, nvgRGBA(0, 0, 0, 255), 4.f);
+        gfx::drawRect(vg, x, y, widths[i], h, GameBadgeColour(labels[i]), 3.f);
+        gfx::drawText(vg, x + widths[i] * 0.5f, y + h * 0.5f, LIST_BADGE_FONT,
             nvgRGBA(255, 255, 255, 255), labels[i], NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         x += widths[i] + LIST_BADGE_GAP;
     }

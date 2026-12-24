@@ -322,7 +322,7 @@ void AboutBox::Draw(NVGcontext* vg, Theme* theme) {
 
     // Version and GitHub Subtitle (What's new: from which version to which)
     nvgSave(vg);
-    nvgFontSize(vg, 16.f);
+    gfx::fontSize(vg, 16.f);
     nvgFillColor(vg, theme->GetColour(ThemeEntryID_TEXT_INFO));
 
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
@@ -335,8 +335,8 @@ void AboutBox::Draw(NVGcontext* vg, Theme* theme) {
     nvgRestore(vg);
 
     // Dividers
-    gfx::drawRect(vg, m_pos.x, m_pos.y + 94.f, m_pos.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
-    gfx::drawRect(vg, m_pos.x, m_pos.y + m_pos.h - 68.f, m_pos.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    gfx::drawChromeLine(vg, theme, m_pos.x, m_pos.y + 94.f, m_pos.w, ThemeEntryID_LINE_SEPARATOR);
+    gfx::drawChromeLine(vg, theme, m_pos.x, m_pos.y + m_pos.h - 68.f, m_pos.w, ThemeEntryID_LINE_SEPARATOR);
 
     m_text_area = Vec4{m_pos.x + 42.f, m_pos.y + 108.f, m_pos.w - 96.f, m_pos.h - 188.f};
 

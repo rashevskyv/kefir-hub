@@ -3,6 +3,7 @@
 #include "ui/list.hpp"
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
+#include "ui/vector_icon.hpp"
 #include <functional>
 #include <memory>
 #include <string>
@@ -13,13 +14,12 @@ namespace sphaira::ui::menu::save {
 struct SaveHubItem {
     std::string label;
     std::string description;
-    int icon_texture{};
+    gfx::VectorIcon icon;
     std::function<void()> action;
 };
 
 struct SaveHubMenu final : MenuBase {
     SaveHubMenu(u32 flags = MenuFlag_None);
-    ~SaveHubMenu();
 
     auto GetShortTitle() const -> const char* override { return "Saves"; }
     void Update(Controller* controller, TouchInfo* touch) override;
@@ -27,7 +27,6 @@ struct SaveHubMenu final : MenuBase {
     void OnFocusGained() override;
 
 private:
-    void LoadIcons();
     void SetIndex(s64 index);
     void OnSelect();
 

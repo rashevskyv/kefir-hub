@@ -39,7 +39,7 @@ auto NotifEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
         m_pos.h = 60.f;
 
         float bounds[4];
-        nvgFontSize(vg, font_size);
+        gfx::fontSize(vg, font_size);
         nvgTextBounds(vg, 0, 0, this->m_text.c_str(), nullptr, bounds);
         // m_pos.w = std::max(bounds[2] - bounds[0] + 30.f, m_pos.w);
         m_pos.w = bounds[2] - bounds[0] + 30.f;
@@ -55,7 +55,11 @@ auto NotifEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
             }
         }
 
-        switch (m_side) {
+        if (theme->onyx) { // one pill in the middle, as low as in Onyx Shell
+            m_pos.w += 26.f;
+            m_pos.h = m_lines.size() > 1 ? m_pos.h : 44.f;
+            m_pos.x = (SCREEN_WIDTH - m_pos.w) / 2.f;
+        } else switch (m_side) {
             case Side::LEFT:
                 m_pos.x = 4.f;
                 break;
@@ -65,8 +69,14 @@ auto NotifEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
         }
     }
 
+    if (theme->onyx) {
+        m_pos.y -= m_pos.h - 44.f; // more lines grow upwards
+    }
+    // comes in and goes away in 12 frames
+    const float shown = std::min({1.f, static_cast<float>(LIFE - m_count + 1) / 12.f, static_cast<float>(m_count) / 12.f});
+    const motion::Fade fade{vg, theme->onyx ? shown : 1.f};
     if (theme->onyx) { // the ring means focus, a message has none
-        gfx::drawRect(vg, m_pos, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 0.f));
+        gfx::drawRect(vg, m_pos, nvgRGB(0x3d, 0x3d, 0x3d), 22.f);
     } else {
         gfx::drawRectOutline(vg, theme, 4.f, m_pos);
     }
@@ -90,7 +100,7 @@ auto NotifMananger::Draw(NVGcontext* vg, Theme* theme) -> void {
 
 auto NotifMananger::Draw(NVGcontext* vg, Theme* theme, Entries& entries) -> void {
     // auto y = 130.f;
-    auto y = 4.f;
+    auto y = theme->onyx ? 608.f : 4.f;
     std::optional<Entries::iterator> delete_pos{std::nullopt};
     if (!entries.empty()) {
         frame_pacing::MarkActive(); // a toast counts down per frame
@@ -101,7 +111,7 @@ auto NotifMananger::Draw(NVGcontext* vg, Theme* theme, Entries& entries) -> void
         if (itr->IsDone() && !delete_pos.has_value()) {
             delete_pos = itr;
         }
-        y += itr->GetH() + 15.f;
+        y += theme->onyx ? -(itr->GetH() + 10.f) : itr->GetH() + 15.f;
     }
 
     if (delete_pos.has_value()) {

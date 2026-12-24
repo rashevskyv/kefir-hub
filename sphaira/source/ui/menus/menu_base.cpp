@@ -209,8 +209,7 @@ auto Hit(const TouchInfo* touch, size_t count) -> s64 {
     if (!count || !touch->in_range(Vec4{X, TOP, W, H})) {
         return -1;
     }
-    const float item_w = (W - GAP * (count - 1)) / count;
-    return std::clamp<s64>((touch->cur.x - X) / (item_w + GAP), 0, count - 1);
+    return gfx::tabAt(Vec4{X, TOP, W, H}, count, touch->cur.x);
 }
 
 } // namespace tab_bar
@@ -221,10 +220,6 @@ void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
     const bool lines = topo::Request();
     if (!lines) {
         DrawElement(screen, ThemeEntryID_BACKGROUND);
-    } else if (!IsTab()) { // on the pages of the home screen the lines are bare, elsewhere text comes first
-        auto shade = theme->GetColour(ThemeEntryID_BACKGROUND);
-        shade.a = 0.72f;
-        gfx::drawRect(vg, screen, shade);
     }
 
     if (!lines && App::GetAnimatedWavesEnable()) {

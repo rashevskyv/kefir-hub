@@ -130,6 +130,17 @@ See also [Settings](settings.md).
 - since v0.14.746 there is a built-in theme "Onyx" in the [[Theme]] list: the look of the HOME menu replacement Onyx Shell (dark grey, round cards and dialogs, a turning four colour focus ring as on Switch 2, since v0.14.749); it takes the accent colour from `/config/onyxshell/theme.ini` when Onyx Shell is on the card; since v0.14.765 it is the default theme (a console that still had "Default" moves to it once)
 - [[Animated background (Onyx)]], default on, works only with that theme: slow topographic lines behind the menus instead of the waves; a simpler drawing of them in applet mode and on Switch 2
 - a custom theme gets the same shapes and lines with `cursor_style = onyx` in its `[theme]` section
+- since v0.14.783 the theme also has the font of Onyx Shell (Onest) and its distances from the screen edges and between the rows
+- small texts (descriptions, badges, the header) are larger than in the other themes, to read them on the small screen of a Switch Lite
+- rows and cards on a page are see-through: the moving lines show behind them; dialogs and side panels stay opaque
+- a setting that is on or off shows a switch instead of the words
+- animations: rows fade out at the edge of a list, the scroll bar shows only while the list moves, pictures fade in, the selected tile rises over a shadow, a closed dialog or panel fades out, a page comes in again when the one above it closes
+- the key hints at the bottom of the main screen and of Tools go away after 3.5 seconds without input; any button or a touch brings them back
+- messages are a round pill at the bottom of the screen
+- new icons for folders and files in the file lists, in every theme except "Black alt-icons-SP"; in Onyx a folder has a light tone of the accent colour
+- new icons on the tiles of Tools and Game Tools, in every theme; all these icons and the marks of the App Store are shapes, not pictures, so they stay sharp on a TV
+- a theme of your own can still name its pictures (`icon_folder = ...`); the names `romfs:/theme/icon_*.png` of the built-in themes give the new shapes
+- all other themes look as before in everything else
 - since v0.14.747 all themes have animations: the ring pops when the cursor lands, a pressed item dips, lists scroll, pages, dialogs and side panels slide in
 -->
 

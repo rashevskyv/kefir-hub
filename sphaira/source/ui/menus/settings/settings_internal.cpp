@@ -139,6 +139,9 @@ void DrawSettingsItemKindIcon(NVGcontext* vg, Theme* theme, const SettingsItem& 
     if (item.kind == SettingsItemKind::Normal || item.kind == SettingsItemKind::Header) {
         return;
     }
+    if (theme->onyx) {
+        v.y -= 4.f; // its rows are 8 px lower
+    }
 
     if (!item.icon.empty()) {
         // loaded once per path; romfs is mounted only around reads (nanovg copies the file)
@@ -169,14 +172,7 @@ void DrawSettingsItemKindIcon(NVGcontext* vg, Theme* theme, const SettingsItem& 
     nvgLineJoin(vg, NVG_ROUND);
 
     if (item.kind == SettingsItemKind::Folder) {
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, x, y + 8.f, 42.f, 28.f, 5.f);
-        nvgMoveTo(vg, x + 5.f, y + 9.f);
-        nvgLineTo(vg, x + 5.f, y + 4.f);
-        nvgLineTo(vg, x + 19.f, y + 4.f);
-        nvgLineTo(vg, x + 24.f, y + 9.f);
-        nvgLineTo(vg, x + 37.f, y + 9.f);
-        nvgStroke(vg);
+        DrawElement(x - 1.f, y - 2.f, 44.f, 44.f, ThemeEntryID_ICON_FOLDER);
     } else if (item.kind == SettingsItemKind::Download) {
         nvgBeginPath(vg);
         nvgMoveTo(vg, x + 21.f, y + 3.f);
@@ -236,6 +232,12 @@ auto KnobPos(const std::string& key, Tri state) -> float {
 auto DrawSettingsIndicator(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem& item, bool selected, const std::string& value_text) -> bool {
     const float right = v.x + v.w - 20.f;
     const float cy = v.y + v.h / 2.f;
+    if (theme->onyx && !item.tri && !item.lamp && !value_text.empty()) {
+        if (const bool on = value_text == "On"_i18n; on || value_text == "Off"_i18n) {
+            gfx::drawToggle(vg, theme, right, cy, on, selected);
+            return true;
+        }
+    }
     if (item.tri) {
         const auto state = static_cast<Tri>(item.tri());
         const float w = 56.f, h = 30.f, r = h / 2.f;
@@ -272,7 +274,7 @@ auto DrawSettingsIndicator(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsI
 auto ActionListRowHeight(NVGcontext* vg, const std::vector<SettingsItem>& items, float row_w) -> float {
     float h = 66.f;
     nvgSave(vg);
-    nvgFontSize(vg, 14.f);
+    gfx::fontSize(vg, 14.f);
     nvgTextLineHeight(vg, 1.f);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
     for (const auto& item : items) {
@@ -298,7 +300,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
             const float text_y = v.y + v.h - 22.f;
             gfx::drawTextArgs(vg, text_x, text_y, 15.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, colour, "%s", item.label.c_str());
             float bounds[4];
-            nvgFontSize(vg, 15.f);
+            gfx::fontSize(vg, 15.f);
             gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
             const float rule_x = text_x + (bounds[2] - bounds[0]) + 12.f;
             gfx::drawRect(vg, rule_x, text_y + 9.f, std::max(0.f, v.x + v.w - 20.f - rule_x), 1.f,
@@ -314,7 +316,9 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
     const auto value_width = !value.empty() ? 224.f : ((item.tri || (item.lamp && !label_lamp)) ? 90.f : 0.f);
 
     if (selected) {
-        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
+        if (!theme->onyx) { // there the cursor has this background already
+            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
+        }
         gfx::drawRectOutline(vg, theme, 4.f, v);
     } else {
         gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
@@ -329,7 +333,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
     if (!item.description.empty()) {
         float b[4]{};
         nvgSave(vg);
-        nvgFontSize(vg, 14.f);
+        gfx::fontSize(vg, 14.f);
         nvgTextLineHeight(vg, 1.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
         nvgTextBoxBounds(vg, 0.f, 0.f, v.w - 18.f - value_width - text_offset, item.description.c_str(), nullptr, b);
@@ -344,7 +348,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
     );
     if (label_lamp) {
         float bounds[4];
-        nvgFontSize(vg, 20.f);
+        gfx::fontSize(vg, 20.f);
         gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
         nvgBeginPath(vg);
         nvgCircle(vg, text_x + (bounds[2] - bounds[0]) + 16.f, top + 12.f, 7.f);

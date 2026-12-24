@@ -39,7 +39,7 @@ void DrainMenu::Chart(NVGcontext* vg, float x, float y, float w, float h, const 
         // a long name ("Відеопроцесор 100%") shrinks to its column instead of running over the card's edge
         const float col_w = (w - 32.f) / 2.f - 24.f;
         float b[4]{};
-        nvgFontSize(vg, 16.f);
+        ui::gfx::fontSize(vg, 16.f);
         nvgTextBounds(vg, 0, 0, legend[k].second.c_str(), nullptr, b);
         const float size = std::min(16.f, 16.f * col_w / std::max(1.f, b[2] - b[0]));
         ui::gfx::drawTextArgs(vg, lx + 18.f, ly, size, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, info, "%s", legend[k].second.c_str());
@@ -152,7 +152,7 @@ void DrainMenu::DrawCalib(NVGcontext* vg, Theme* theme) {
     {
         const auto wrapped = calib_ui::WrapText(vg, 18.f, 690.f, m_status);
         float tb[4]{};
-        nvgFontSize(vg, 18.f);
+        ui::gfx::fontSize(vg, 18.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
         nvgTextBoxBounds(vg, 0.f, 0.f, 730.f, wrapped.c_str(), nullptr, tb);
         below = std::clamp(204.f + (tb[3] - tb[1]) + 10.f - 282.f, 0.f, 24.f);
@@ -162,7 +162,7 @@ void DrainMenu::DrawCalib(NVGcontext* vg, Theme* theme) {
     const auto Chip = [&](float x, float y, const std::string& label, const std::string& value) {
         float b[4]{};
         const auto s = label + " " + value;
-        nvgFontSize(vg, 18.f);
+        ui::gfx::fontSize(vg, 18.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         nvgTextBounds(vg, 0, 0, s.c_str(), nullptr, b);
         const float w = (b[2] - b[0]) + 28.f;
@@ -171,7 +171,7 @@ void DrainMenu::DrawCalib(NVGcontext* vg, Theme* theme) {
         nvgFillColor(vg, nvgTransRGBAf(info, 0.14f));
         nvgFill(vg);
         ui::gfx::drawTextArgs(vg, x + 14.f, y + 18.f, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, info, "%s", label.c_str());
-        nvgFontSize(vg, 18.f);
+        ui::gfx::fontSize(vg, 18.f);
         float lb[4]{};
         nvgTextBounds(vg, 0, 0, (label + " ").c_str(), nullptr, lb);
         ui::gfx::drawTextArgs(vg, x + 14.f + (lb[2] - lb[0]) + 8.f, y + 18.f, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, text, "%s", value.c_str());

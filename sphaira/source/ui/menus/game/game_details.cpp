@@ -190,14 +190,14 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
 
         const auto draw_stat_block = [&](float x, const std::vector<float>& y_positions, float row_w, const std::vector<StatItem>& items) {
             float max_label_w = 0.f;
-            nvgFontSize(vg, kStatSize);
+            gfx::fontSize(vg, kStatSize);
             for (const auto& item : items) {
                 float b[4];
                 gfx::textBounds(vg, 0, 0, b, item.label.c_str());
                 max_label_w = std::max(max_label_w, b[2] - b[0]);
             }
 
-            const float max_allowed_label_w = row_w / 3.f;
+            const float max_allowed_label_w = row_w / (theme->onyx ? 2.4f : 3.f);
             const float label_col_w = std::min(max_label_w, max_allowed_label_w);
             const float val_x = x + label_col_w + 12.f;
             const float val_w = (x + row_w) - val_x;
@@ -207,7 +207,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
                 const float y = y_positions[i];
 
                 float b[4];
-                nvgFontSize(vg, kStatSize);
+                gfx::fontSize(vg, kStatSize);
                 gfx::textBounds(vg, 0, 0, b, item.label.c_str());
                 const float label_w = b[2] - b[0];
 
@@ -263,7 +263,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
 
         const auto hint = m_header_focus ? HeaderItemHint(m_header_index)
             : "Press Up on the first row to use the details above"_i18n;
-        gfx::drawText(vg, 265, 289, 14.f, info, hint.c_str());
+        gfx::drawText(vg, 265, theme->onyx ? 286.f : 289.f, 14.f, info, hint.c_str());
 
         const std::array<std::string, 3> tab_names{"Content"_i18n, "Saves"_i18n, "Mods"_i18n};
         const std::array<size_t, 3> tab_counts{m_components.size(), SaveCount(), m_mods.size() - std::ranges::count(m_mods, true, &mods::Mod::generated)};

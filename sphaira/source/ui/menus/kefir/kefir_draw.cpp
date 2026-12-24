@@ -4,6 +4,7 @@
 #include "ui/menus/kefir/kefir_apps.hpp"
 #include "ui/nvg_util.hpp"
 #include "i18n.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include <string_view>
 
@@ -29,7 +30,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     const auto tiles = static_cast<UpdaterViewMode>(m_view_mode.Get()) == UpdaterViewMode::Tiles;
     const auto info_y = GetY() + UPDATER_INFO_Y_OFFSET;
     nvgSave(vg);
-    nvgFontSize(vg, 17.f);
+    gfx::fontSize(vg, 17.f);
     nvgFillColor(vg, theme->GetColour(ThemeEntryID_TEXT_INFO));
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
@@ -193,12 +194,13 @@ void Menu::DrawTiles(NVGcontext* vg, Theme* theme) {
         }
 
         // Draw icon container frame (subtle background)
-        gfx::drawRect(vg, tile.x + 20.f, tile.y + 20.f, 115.f, 115.f, nvgRGBA(0, 0, 0, 25), 8.f);
+        const auto box = gfx::cardPicture(theme, tile);
+        gfx::drawRect(vg, box, nvgRGBA(0, 0, 0, 25), 8.f);
 
         // Center and scale the vector icon inside the 115x115 container
         // Original icon size: 28x23. With 2.5x scale: 70x57.5.
-        const float ix = tile.x + 20.f + (115.f - 70.f) / 2.f;
-        const float iy = tile.y + 20.f + (115.f - 57.5f) / 2.f;
+        const float ix = box.x + (box.w - 70.f) / 2.f;
+        const float iy = box.y + (box.h - 57.5f) / 2.f;
 
         nvgSave(vg);
         nvgTranslate(vg, ix, iy);
@@ -220,17 +222,29 @@ void Menu::DrawTiles(NVGcontext* vg, Theme* theme) {
         const float text_clip_w = tile.w - 20.f - 148.f;
 
         // 1. Title/Name
-        gfx::drawTextBox(vg, text_x, tile.y + 24.f, 18.f, text_clip_w, name_colour, name.c_str());
+        if (!theme->onyx) {
+            gfx::drawTextBox(vg, text_x, tile.y + 24.f, 18.f, text_clip_w, name_colour, name.c_str());
+        }
 
         // 2. Type/Status
         const auto type_label = installed ? std::string{"INSTALLED"_i18n} : kefir_update ? kefir_tag : (unsupported ? UnsupportedFirmwareLabel(m_supported_firmware) : (entry.type == UpdaterEntryType::Firmware && downgrade ? "DOWNGRADE"_i18n : std::string{TypeLabel(entry.type)}));
         const auto type_colour = installed ? INSTALLED_COLOUR : kefir_update ? theme->GetColour(ThemeEntryID_TEXT_SELECTED) : ((entry.type == UpdaterEntryType::Firmware && downgrade) ? theme->GetColour(ThemeEntryID_ERROR) : theme->GetColour(ThemeEntryID_TEXT_INFO));
-        gfx::drawTextBox(vg, text_x, tile.y + 68.f, 14.f, text_clip_w, type_colour, type_label.c_str());
+        if (!theme->onyx) {
+            gfx::drawTextBox(vg, text_x, tile.y + 68.f, 14.f, text_clip_w, type_colour, type_label.c_str());
+        }
 
         // 3. Description
         const char* description = EntryDescription(entry);
         if (entry.type == UpdaterEntryType::Kefir || entry.type == UpdaterEntryType::Firmware) {
             description = "";
+        }
+        if (theme->onyx) {
+            gfx::drawCardTexts(vg, tile, {
+                {name, 18.f, name_colour},
+                {type_label, 14.f, type_colour},
+                {description, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO)},
+            });
+            return;
         }
         gfx::drawTextBox(vg, text_x, tile.y + 92.f, 14.f, text_clip_w, theme->GetColour(ThemeEntryID_TEXT_INFO), description, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, 1.5f);
     });

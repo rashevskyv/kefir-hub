@@ -447,7 +447,7 @@ void KefirChangelogBox::Draw(NVGcontext* vg, Theme* theme) {
     const std::string target_lbl = "Target:"_i18n;
 
     nvgSave(vg);
-    nvgFontSize(vg, 17.f);
+    gfx::fontSize(vg, 17.f);
     nvgFillColor(vg, theme->GetColour(ThemeEntryID_TEXT_INFO));
 
     // Draw "Current:" bold, version normal
@@ -473,8 +473,8 @@ void KefirChangelogBox::Draw(NVGcontext* vg, Theme* theme) {
     nvgText(vg, m_pos.x + m_pos.w - 42.f - target_width - 7.f + 1.f, m_pos.y + 70.f, target_lbl.c_str(), nullptr);
     nvgRestore(vg);
 
-    gfx::drawRect(vg, m_pos.x, m_pos.y + 102.f, m_pos.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
-    gfx::drawRect(vg, m_pos.x, m_pos.y + m_pos.h - 82.f, m_pos.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    gfx::drawChromeLine(vg, theme, m_pos.x, m_pos.y + 102.f, m_pos.w, ThemeEntryID_LINE_SEPARATOR);
+    gfx::drawChromeLine(vg, theme, m_pos.x, m_pos.y + m_pos.h - 82.f, m_pos.w, ThemeEntryID_LINE_SEPARATOR);
 
     m_text_area = Vec4{m_pos.x + 48.f, m_pos.y + 122.f, m_pos.w - 118.f, m_pos.h - 232.f};
     if (m_loading) {
@@ -495,7 +495,7 @@ void KefirChangelogBox::Draw(NVGcontext* vg, Theme* theme) {
     const float hint_w = m_install_button_rect.x - hint_x - 16.f;
     float hint_bounds[4]{};
     nvgSave(vg);
-    nvgFontSize(vg, 17.f);
+    gfx::fontSize(vg, 17.f);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
     nvgTextBoxBounds(vg, hint_x, 0.f, hint_w, footer.c_str(), nullptr, hint_bounds);
     nvgRestore(vg);
@@ -507,7 +507,7 @@ void KefirChangelogBox::Draw(NVGcontext* vg, Theme* theme) {
     if (m_button_focused) {
         // Focused - Green
         const auto btn_color = nvgRGBA(46, 125, 50, 255);
-        gfx::drawRect(vg, m_install_button_rect, btn_color, 4.f);
+        gfx::drawRect(vg, m_install_button_rect, btn_color, gfx::cardRadius(theme, 4.f));
         gfx::drawRectOutline(vg, theme, 4.f, m_install_button_rect);
         gfx::drawText(vg, m_install_button_rect.x + m_install_button_rect.w / 2.f,
             m_install_button_rect.y + m_install_button_rect.h / 2.f, 18.f,
@@ -515,7 +515,7 @@ void KefirChangelogBox::Draw(NVGcontext* vg, Theme* theme) {
     } else {
         // Unfocused (always gray, whether unlocked or not)
         const auto btn_color = nvgRGBA(60, 60, 64, 255);
-        gfx::drawRect(vg, m_install_button_rect, btn_color, 4.f);
+        gfx::drawRect(vg, m_install_button_rect, btn_color, gfx::cardRadius(theme, 4.f));
         gfx::drawText(vg, m_install_button_rect.x + m_install_button_rect.w / 2.f,
             m_install_button_rect.y + m_install_button_rect.h / 2.f, 18.f,
             theme->GetColour(ThemeEntryID_TEXT_INFO), "Install"_i18n.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);

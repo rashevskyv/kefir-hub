@@ -45,6 +45,7 @@ Menu::Menu() : MenuBase{"Settings"_i18n, MenuFlag_None} {
 
     m_item_list = std::make_unique<List>(1, 7, Vec4{420.f, 132.f, 780.f, 462.f}, Vec4{420.f, 132.f, 780.f, 66.f});
     m_item_list->SetLayout(List::Layout::GRID);
+    m_item_list->SetCaption([this](s64 i){ return CurrentItems()[i].kind == SettingsItemKind::Header; });
     m_item_list->SetPageJump(false);
     m_item_list->SetFastScroll(false);
 

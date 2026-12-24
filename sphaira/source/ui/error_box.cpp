@@ -513,7 +513,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
 
     // Measure the error description text height dynamically
     float message_bounds[4]{};
-    nvgFontSize(vg, 22.f);
+    gfx::fontSize(vg, 22.f);
     nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
     nvgTextLineHeight(vg, 1.25f);
     nvgTextBoxBounds(vg, 0, 0, text_w, m_message.c_str(), nullptr, message_bounds);
@@ -523,7 +523,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     float code_bounds[4]{};
     float code_h = 0.f;
     if (!code_str.empty()) {
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         nvgTextBoxBounds(vg, 0, 0, text_w, code_str.c_str(), nullptr, code_bounds);
         code_h = code_bounds[3] - code_bounds[1];
     }
@@ -534,7 +534,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     float help_bounds[4]{};
     float help_h = 0.f;
     if (!help_text.empty()) {
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         nvgTextLineHeight(vg, 1.25f);
         nvgTextBoxBounds(vg, 0, 0, text_w, help_text.c_str(), nullptr, help_bounds);
         help_h = help_bounds[3] - help_bounds[1];

@@ -60,6 +60,12 @@ SidebarEntryBool::SidebarEntryBool(const std::string& title, option::OptionBool&
 
 void SidebarEntryBool::Draw(NVGcontext* vg, Theme* theme, const Vec4& root_pos, bool left) {
     SidebarEntryBase::Draw(vg, theme, root_pos, left);
+    if (theme->onyx && m_true_str == "On"_i18n && m_false_str == "Off"_i18n) {
+        SidebarEntryBase::DrawEntry(vg, theme, m_title, "", false, 56.f);
+        const motion::Fade fade{vg, IsEnabled() ? 1.f : 0.4f};
+        gfx::drawToggle(vg, theme, m_pos.x + m_pos.w - 15.f, m_pos.y + m_pos.h / 2.f, m_option, HasFocus());
+        return;
+    }
     SidebarEntryBase::DrawEntry(vg, theme, m_title, m_option ? m_true_str : m_false_str, m_option);
 }
 
@@ -93,8 +99,8 @@ void SidebarEntryHeader::Draw(NVGcontext* vg, Theme* theme, const Vec4& root_pos
     gfx::drawTextBold(
         vg,
         m_pos.x + 15.f, m_pos.y + (m_pos.h / 2.f) + 10.f,
-        24.f,
-        theme->GetColour(ThemeEntryID_TEXT_SELECTED),
+        theme->onyx ? 18.f : 24.f,
+        theme->GetColour(theme->onyx ? ThemeEntryID_TEXT_INFO : ThemeEntryID_TEXT_SELECTED),
         m_title.c_str(),
         NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE
     );

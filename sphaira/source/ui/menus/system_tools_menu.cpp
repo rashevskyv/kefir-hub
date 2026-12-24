@@ -51,6 +51,15 @@ auto Markable(const std::vector<settings::SettingsItem>& items) {
     return [&items](size_t i) { return items[i].selectable; };
 }
 
+void DrawCursor(NVGcontext* vg, Theme* theme, const Vec4& v) {
+    if (theme->onyx) {
+        gfx::drawRectOutline(vg, theme, 4.f, v);
+        return;
+    }
+    gfx::drawRect(vg, v.x, v.y + 2.f, v.w, v.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+    gfx::drawRectOutline(vg, theme, 4.f, v.x, v.y + 2.f, v.w, v.h - 4.f);
+}
+
 void OpenCleanup() {
     // a list from the bottom with a tick box per kind of junk, then one row that starts the cleanup.
     auto opts = std::make_shared<cleanup::Options>();
@@ -366,6 +375,7 @@ void SystemToolsMenu::BuildList(float width) {
     m_list = std::make_unique<List>(1, rows,
         Vec4{75.f, 132.f, width, row_h * static_cast<float>(rows) + 8.f}, Vec4{75.f, 132.f, width - 15.f, row_h});
     m_list->SetLayout(List::Layout::GRID);
+    m_list->SetCaption([this](s64 i){ return m_items[i].kind == settings::SettingsItemKind::Header; });
     // LEFT / RIGHT: caption to caption on a page with several (see Update), a page step on a plain list
     // of rows like every other list does. A picture pane is reached with R, so it does not take them.
     m_list->SetPageJump(CaptionCount(m_items) < 2);
@@ -386,7 +396,7 @@ void SystemToolsMenu::DrawRow(NVGcontext* vg, Theme* theme, const Vec4& v, const
         const auto colour = theme->GetColour(ThemeEntryID_TEXT_INFO);
         gfx::drawText(vg, v.x + 12.f, mid_y + 4.f, 15.f, colour, item.label.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         float bounds[4];
-        nvgFontSize(vg, 15.f);
+        gfx::fontSize(vg, 15.f);
         gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
         const float rule_x = v.x + 12.f + (bounds[2] - bounds[0]) + 12.f;
         gfx::drawRect(vg, rule_x, mid_y + 4.f, std::max(0.f, v.x + v.w - 12.f - rule_x), 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
@@ -397,10 +407,7 @@ void SystemToolsMenu::DrawRow(NVGcontext* vg, Theme* theme, const Vec4& v, const
         // a finished step: a green tick where the number was, the name in green, the detail dimmed
         const auto good = nvgRGB(0x4C, 0xAF, 0x50);
         const float split = v.x + v.w * m_name_share;
-        if (selected) {
-            gfx::drawRect(vg, v.x, v.y + 2.f, v.w, v.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
-            gfx::drawRectOutline(vg, theme, 4.f, v.x, v.y + 2.f, v.w, v.h - 4.f);
-        }
+        if (selected) DrawCursor(vg, theme, v);
         const float tx = v.x + 24.f, ty = mid_y - 10.f, ts = 20.f;
         nvgBeginPath(vg);
         nvgMoveTo(vg, tx + ts * 0.08f, ty + ts * 0.55f);
@@ -437,10 +444,7 @@ void SystemToolsMenu::DrawRow(NVGcontext* vg, Theme* theme, const Vec4& v, const
         return;
     }
 
-    if (selected) {
-        gfx::drawRect(vg, v.x, v.y + 2.f, v.w, v.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
-        gfx::drawRectOutline(vg, theme, 4.f, v.x, v.y + 2.f, v.w, v.h - 4.f);
-    }
+    if (selected) DrawCursor(vg, theme, v);
     // a marked row (X, Y): drawn after the cursor so its fill does not cover the bar
     if (item.marked) {
         gfx::drawMarkedRow(vg, theme, v);

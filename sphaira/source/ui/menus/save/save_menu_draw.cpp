@@ -248,7 +248,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
     BackupColumnLayout backup_cols{};
     if (m_layout.Get() == grid::LayoutType_List) {
-        nvgFontSize(vg, 15.f);
+        gfx::fontSize(vg, 15.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT);
         float bounds[4]{};
 
@@ -357,11 +357,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             const float avail_w = strip.w - 8.f;
             float font_size = 16.f;
             float bounds[4]{};
-            nvgFontSize(vg, font_size);
+            gfx::fontSize(vg, font_size);
             nvgTextBounds(vg, 0, 0, owner.c_str(), nullptr, bounds);
             if (const float w = bounds[2] - bounds[0]; w > avail_w) {
                 font_size = std::max(12.f, font_size * avail_w / w);
-                nvgFontSize(vg, font_size);
+                gfx::fontSize(vg, font_size);
                 nvgTextBounds(vg, 0, 0, owner.c_str(), nullptr, bounds);
             }
             const float text_w = bounds[2] - bounds[0];
@@ -458,7 +458,7 @@ void Menu::DrawHbMenuTitle(NVGcontext* vg, const Vec4& v, bool selected, const c
     const auto text_col = nvgRGB(32, 32, 32);
 
     float bounds[4]{};
-    nvgFontSize(vg, font_size);
+    gfx::fontSize(vg, font_size);
     nvgTextAlign(vg, NVG_ALIGN_LEFT);
     nvgTextBounds(vg, 0, 0, name, nullptr, bounds);
     const float text_w = bounds[2] - bounds[0];
@@ -497,7 +497,7 @@ void Menu::DrawSectionDivider(NVGcontext* vg, Theme* theme, const Vec4& first_v,
     constexpr float font = 22.f;
 
     float bounds[4];
-    nvgFontSize(vg, font);
+    gfx::fontSize(vg, font);
     gfx::textBounds(vg, 0, 0, bounds, label.c_str());
     const float half_w = (bounds[2] - bounds[0]) / 2.f;
     constexpr float gap = 16.f;

@@ -180,7 +180,7 @@ auto ChangelogSegmentColour(const ChangelogSegment& segment, Theme* theme) -> NV
 auto ChangelogSpaceWidth(NVGcontext* vg, float font_size) -> float {
     float ab[4]{};
     float a_b[4]{};
-    nvgFontSize(vg, font_size);
+    gfx::fontSize(vg, font_size);
     nvgTextBounds(vg, 0.f, 0.f, "ab", nullptr, ab);
     nvgTextBounds(vg, 0.f, 0.f, "a b", nullptr, a_b);
 
@@ -190,7 +190,7 @@ auto ChangelogSpaceWidth(NVGcontext* vg, float font_size) -> float {
 
 auto MeasureWord(NVGcontext* vg, const std::string& word, float font_size) -> float {
     float bounds[4]{};
-    nvgFontSize(vg, font_size);
+    gfx::fontSize(vg, font_size);
     nvgTextBounds(vg, 0.f, 0.f, word.c_str(), nullptr, bounds);
     return bounds[2] - bounds[0];
 }
@@ -231,7 +231,7 @@ auto RenderChangelogLine(NVGcontext* vg, Theme* theme, const std::string& line, 
         if (render) {
             const auto colour = ChangelogSegmentColour(word_segment, theme);
             nvgFillColor(vg, colour);
-            nvgFontSize(vg, font_size);
+            gfx::fontSize(vg, font_size);
             nvgText(vg, current_x, current_y, word.c_str(), nullptr);
             if (word_segment.bold) {
                 nvgText(vg, current_x + 1.f, current_y, word.c_str(), nullptr);

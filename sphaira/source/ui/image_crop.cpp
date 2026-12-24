@@ -3,6 +3,7 @@
 #include "app.hpp"
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/scrolling_text.hpp"
 #include "ui/widget.hpp"
 
@@ -78,13 +79,13 @@ public:
         nvgStrokeWidth(vg, 2.5f);
         nvgStroke(vg);
 
-        gfx::drawRect(vg, 30.f, 86.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
-        gfx::drawRect(vg, 30.f, 646.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+        gfx::drawChromeLine(vg, theme, 30.f, 86.f, 1220.f);
+        gfx::drawChromeLine(vg, theme, 30.f, 646.f, 1220.f);
         m_scroll_title.Draw(vg, true, 70.f, 55.f, 400.f, 26.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
             theme->GetColour(ThemeEntryID_TEXT), "Crop Icon"_i18n);
 
         float source_bounds[4]{};
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         nvgTextBounds(vg, 0.f, 0.f, m_source.c_str(), nullptr, source_bounds);
         const auto source_width = std::min(520.f, std::max(0.f, source_bounds[2] - source_bounds[0]));

@@ -209,10 +209,6 @@ private:
 
     s64 m_index{}; // where i am in the array
     LazyImage m_default_image{};
-    LazyImage m_update{};
-    LazyImage m_get{};
-    LazyImage m_local{};
-    LazyImage m_installed{};
     ImageDownloadState m_repo_download_state{ImageDownloadState::None};
     u32 m_repo_pending{}; // source downloads still running (callbacks run on the ui thread)
     bool m_repo_any_ok{};

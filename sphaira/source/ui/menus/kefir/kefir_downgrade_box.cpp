@@ -85,7 +85,7 @@ auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
 
     auto draw_box = [&](float x, float& cur_y, float size, float bound, const NVGcolor& colour, const char* str, float line_height = 1.25f, float margin_after = 0.f, bool bold = false) {
         nvgSave(vg);
-        nvgFontSize(vg, size);
+        gfx::fontSize(vg, size);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
         nvgTextLineHeight(vg, line_height);
         float b[4]{};
@@ -116,7 +116,7 @@ auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     const float y_ver = cur_y;
 
     nvgSave(vg);
-    nvgFontSize(vg, 17.f);
+    gfx::fontSize(vg, 17.f);
     float b1[4]{}, b2[4]{};
     nvgTextBounds(vg, 0.f, 0.f, current_label.c_str(), nullptr, b1);
     nvgTextBounds(vg, 0.f, 0.f, target_label.c_str(), nullptr, b2);
@@ -138,7 +138,7 @@ auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     const std::string fix_text = "System save 8000000000000073, custom themes, and interface translations will be removed as part of the downgrade process."_i18n;
 
     nvgSave(vg);
-    nvgFontSize(vg, 16.5f);
+    gfx::fontSize(vg, 16.5f);
     float fix_b[4]{};
     nvgTextBounds(vg, 0.f, 0.f, fix_label.c_str(), nullptr, fix_b);
     const float fix_lbl_w = fix_b[2] - fix_b[0];

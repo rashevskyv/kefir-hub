@@ -2,6 +2,7 @@
 #include "ui/menus/kefir/kefir_changelog.hpp"
 #include "ui/menus/kefir/kefir_firmware.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
 
@@ -52,6 +53,7 @@ void KefirChangelogBox::Activate() {
 }
 
 void KefirChangelogBox::DrawPage(NVGcontext* vg, Theme* theme) {
+    if (theme->onyx) { m_pos.x = 56.f; m_pos.w = 1168.f; } // its texts stand 8 px inside: on the 64 px margins
     const auto state = StateOf(m_current_version, m_target_version);
     const auto target = "Kefir " + (m_target_version.empty() ? std::string{"?"} : m_target_version);
     // the state on its own line; the available and the installed version below it, one per line, in one size
@@ -69,7 +71,7 @@ void KefirChangelogBox::DrawPage(NVGcontext* vg, Theme* theme) {
     gfx::drawText(vg, m_pos.x + 8.f, m_pos.y + 42.f, 18.f, info, available.c_str());
     gfx::drawText(vg, m_pos.x + 8.f, m_pos.y + 68.f, 18.f, info, installed.c_str());
     gfx::drawText(vg, m_pos.x + m_pos.w - 8.f, m_pos.y + 68.f, 18.f, info, hint.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
-    gfx::drawRect(vg, m_pos.x, m_pos.y + 98.f, m_pos.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    gfx::drawChromeLine(vg, theme, m_pos.x, m_pos.y + 98.f, m_pos.w, ThemeEntryID_LINE_SEPARATOR);
 
     m_text_area = Vec4{m_pos.x + 8.f, m_pos.y + 110.f, m_pos.w - 48.f, m_pos.h - 110.f};
     if (m_loading) {
@@ -98,11 +100,11 @@ void KefirChangelogBox::DrawPage(NVGcontext* vg, Theme* theme) {
     const auto label = ButtonLabel();
     if (AtEnd()) {
         gfx::drawRectOutline(vg, theme, 4.f, m_install_button_rect); // the outline first: it fills the rect
-        gfx::drawRect(vg, m_install_button_rect, nvgRGBA(46, 125, 50, 255), 4.f);
+        gfx::drawRect(vg, m_install_button_rect, nvgRGBA(46, 125, 50, 255), gfx::cardRadius(theme, 4.f));
         gfx::drawText(vg, m_install_button_rect.x + BUTTON_W / 2.f, m_install_button_rect.y + BUTTON_H / 2.f, BUTTON_FONT,
             nvgRGBA(255, 255, 255, 255), label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
     } else {
-        gfx::drawRect(vg, m_install_button_rect, nvgRGBA(60, 60, 64, 255), 4.f);
+        gfx::drawRect(vg, m_install_button_rect, nvgRGBA(60, 60, 64, 255), gfx::cardRadius(theme, 4.f));
         gfx::drawText(vg, m_install_button_rect.x + BUTTON_W / 2.f, m_install_button_rect.y + BUTTON_H / 2.f, BUTTON_FONT,
             theme->GetColour(ThemeEntryID_TEXT_INFO), label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
     }

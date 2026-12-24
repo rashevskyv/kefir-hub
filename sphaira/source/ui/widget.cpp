@@ -1,5 +1,7 @@
 #include "ui/widget.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "ui/onyx_layout.hpp"
 #include "ui/layout.hpp"
 #include "ui/footer_order.hpp"
 #include "app.hpp"
@@ -21,6 +23,10 @@ constexpr float UI_HINT_SIZE_2ROW = 17.f;
 constexpr float UI_GLYPH_SIZE_2ROW = 22.f;
 
 constexpr float MIN_UI_BUTTON_SCALE = 0.6f;
+
+// from a glyph to its text and to the next hint. Onyx: the distances of Onyx Shell.
+auto HintGap() -> float { return gfx::isOnyx() ? 10.f : 8.f; }
+auto HintSpacing() -> float { return gfx::isOnyx() ? 32.f : 16.f; }
 
 // Measures intrinsic unspaced content width of buttons in range [start_idx, end_idx)
 // and outputs individual hint and glyph lengths.
@@ -51,7 +57,7 @@ auto MeasureUiButtonsContent(NVGcontext* vg, const Widget::uiButtons& buttons, s
         const float glyph_len = bounds[2] - bounds[0];
         out_glyph_lens.push_back(glyph_len);
 
-        total_w += hint_len + 8.f * scale + glyph_len;
+        total_w += hint_len + HintGap() * scale + glyph_len;
     }
 
     return total_w;
@@ -79,14 +85,14 @@ auto LayoutUiButtonsRow(NVGcontext* vg, Widget::uiButtons& buttons, size_t start
         const float hint_pos_x = x;
         const float hint_pos_y = y;
 
-        x -= hint_len + 8.f * scale;
+        x -= hint_len + HintGap() * scale;
         nvgFontSize(vg, glyph_size);
         nvgTextBounds(vg, x, y - (is_two_rows ? 4.f : 7.f) * scale, e.m_button_str.c_str(), nullptr, bounds);
         const auto btn_len = bounds[2] - bounds[0];
 
         const float btn_pos_x = x;
-        const float btn_pos_y = y - (is_two_rows ? 4.f : 4.f) * scale;
-        x -= btn_len + 16.f * scale;
+        const float btn_pos_y = y - 4.f * scale;
+        x -= btn_len + HintSpacing() * scale;
 
         if (apply) {
             e.m_hint_pos = {hint_pos_x, hint_pos_y, hint_len, hint_size};
@@ -152,7 +158,7 @@ auto LayoutUiButtonsRowJustified(NVGcontext* vg, Widget::uiButtons& buttons, siz
         const float hint_pos_x = current_x;
         const float hint_pos_y = pos.y;
 
-        const float glyph_x = current_x - hint_len - 8.f * scale;
+        const float glyph_x = current_x - hint_len - HintGap() * scale;
         const float glyph_y = pos.y - 4.f * scale;
         const float btn_left_x = glyph_x - glyph_len;
 
@@ -353,22 +359,25 @@ auto Widget::Resolve(Button button, const Action& action) -> const Action& {
     return action;
 }
 
-void Widget::SetupUiButtons(uiButtons& buttons, const Vec2& button_pos) {
+void Widget::SetupUiButtons(uiButtons& buttons, const Vec2& pos) {
     if (buttons.empty()) {
         return;
     }
 
     auto vg = App::GetVg();
-    const float left_bound_x = layout::SIDE_X;
+    const bool onyx = gfx::isOnyx();
+    const Vec2 button_pos = onyx && pos.x == layout::BUTTON_POS.x ? Vec2{SCREEN_WIDTH - onyx::EDGE, pos.y + 5.f} : pos;
+    const float left_bound_x = onyx ? onyx::EDGE : layout::SIDE_X;
+    const float hint_size = onyx ? 18.f : UI_HINT_SIZE;
     const auto avail = button_pos.x - left_bound_x;
 
     // 1. Measure 1-row layout at full size first
-    const auto want_1row = LayoutUiButtonsRow(vg, buttons, 0, buttons.size(), button_pos, 1.f, UI_HINT_SIZE, UI_GLYPH_SIZE, false, 0, false);
+    const auto want_1row = LayoutUiButtonsRow(vg, buttons, 0, buttons.size(), button_pos, 1.f, hint_size, UI_GLYPH_SIZE, false, 0, false);
     const float scale_1row = (want_1row > 0.f && avail > 0.f) ? (avail / want_1row) : 1.f;
 
     // If it fits nicely on 1 row with scale >= 0.85 (or if there is only 1 button)
     if ((want_1row <= avail || scale_1row >= 0.85f || buttons.size() < 2) && avail > 0.f) {
-        LayoutUiButtonsRow(vg, buttons, 0, buttons.size(), button_pos, std::max(MIN_UI_BUTTON_SCALE, std::min(1.f, scale_1row)), UI_HINT_SIZE, UI_GLYPH_SIZE, false, 0, true);
+        LayoutUiButtonsRow(vg, buttons, 0, buttons.size(), button_pos, std::max(MIN_UI_BUTTON_SCALE, std::min(1.f, scale_1row)), hint_size, UI_GLYPH_SIZE, false, 0, true);
         return;
     }
 
@@ -454,7 +463,8 @@ auto Widget::GetUiButtons(const Actions& actions, const Vec2& button_pos) -> uiB
 
 auto Widget::GetUiButtons() -> uiButtons& {
     const auto mark_row = IsMarkRow();
-    if (m_ui_buttons_dirty || mark_row != m_mark_row) {
+    if (m_ui_buttons_dirty || mark_row != m_mark_row || m_ui_buttons_onyx != gfx::isOnyx()) {
+        m_ui_buttons_onyx = gfx::isOnyx();
         auto actions = m_actions;
         if (const auto x = actions.find(Button::X); mark_row && x != actions.end() && actions.contains(Button::A)) {
             actions.insert_or_assign(Button::A, x->second);

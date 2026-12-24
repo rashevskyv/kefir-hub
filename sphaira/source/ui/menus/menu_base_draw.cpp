@@ -9,6 +9,8 @@
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
+#include "ui/onyx_layout.hpp"
 #include "i18n.hpp"
 #include "utils/utils.hpp"
 
@@ -35,7 +37,12 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
     // the hint row is drawn by whoever owns the footer (see App::OwnsFooter),
     // so a covered menu draws nothing here.
-    Widget::Draw(vg, theme);
+    {
+        const auto& app = *App::GetApp();
+        const bool input = app.m_controller.m_kdown || app.m_controller.m_kheld || app.m_touch_info.is_touching;
+        const motion::Fade fade{vg, IsTab() ? motion::HintFade(input) : 1.f};
+        Widget::Draw(vg, theme);
+    }
 
     const auto pdata = GetPolledData();
 
@@ -45,22 +52,23 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     // Lines 2-3: NAND|EmuNAND / microSD bars
     // Line 4 (y=70 = start_y): Clock + Battery
 
-    const float start_y   = 70;
+    const float start_y   = theme->onyx ? 74.f : 70.f; // Onyx: larger texts, so the rows stand further apart
     const float font_size = 22;
     const float spacing   = 30;
-    const float bar_right = 1240.f;
-    const float bar_w     = 262.f;
-    const float bar_h     = 10.f;
+    const float bar_right = theme->onyx ? SCREEN_WIDTH - onyx::EDGE : 1240.f;
+    const float bar_w     = !theme->onyx ? 262.f : m_storage_projection ? 120.f : 200.f; // the texts beside it are larger there
+    const float bar_h     = theme->onyx ? 6.f : 10.f;
+    const float bar_round = theme->onyx ? 3.f : 0.f;
     const float small_font = 15.f;
     // storage rows font: reduced to 15.5px for crisp, overlap-free spacing from system/Kefir version header line
     const float storage_font = 15.5f;
-    const float y_ip      = 48.f;
+    const float y_ip      = theme->onyx ? 50.f : 48.f;
 
     // Align clock + battery at the rightmost position (bar_right = 1220)
     float start_x = bar_right;
     float bounds[4];
 
-    nvgFontSize(vg, font_size);
+    gfx::fontSize(vg, font_size);
 
     // the whole status block lives in the right half of the header band.
     const bool draw_status = !occluded(Vec4{SCREEN_WIDTH / 2.f, 0.f, SCREEN_WIDTH / 2.f, layout::HEADER_LINE_Y});
@@ -76,6 +84,15 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             start_x -= spacing + (bounds[2] - bounds[0]); \
         }
 
+    if (theme->onyx) {
+        const bool h12 = App::Get12HourTimeEnable();
+        char clock[16];
+        std::snprintf(clock, sizeof(clock), h12 ? "%02d:%02d %s" : "%02d:%02d",
+            h12 ? (pdata.tm.tm_hour + 11) % 12 + 1 : pdata.tm.tm_hour, pdata.tm.tm_min, pdata.tm.tm_hour < 12 ? "AM" : "PM");
+        const bool wifi = pdata.ip && pdata.type == NifmInternetConnectionType_WiFi;
+        start_x = gfx::drawStatusRow(vg, theme, bar_right, start_y - 11.f,
+            {clock, wifi ? static_cast<int>(pdata.strength) : -1, pdata.battery_percetange, pdata.charger_type != 0}) - 14.f;
+    } else {
     // ---- Row 4 (start_y=70): Clock + Battery ----
     // Battery: show battery percentage with a small percent symbol. While charging,
     // the percentage and symbol turn green; while discharging, they use the normal text color.
@@ -97,6 +114,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     } else {
         draw(ThemeEntryID_TEXT, 90, "%02u:%02u", pdata.tm.tm_hour, pdata.tm.tm_min);
     }
+    } // !onyx
 
     if (!App::IsApplication()) {
         draw(ThemeEntryID_ERROR, 0, "[A]");
@@ -115,7 +133,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     // unit letters, measured in the current font so it scales with language.
     // In projection mode ("+focus / total / free") reserve space for all three values.
     const float value_col_w = [&]{
-        nvgFontSize(vg, storage_font);
+        gfx::fontSize(vg, storage_font);
         const char* template_str = (m_storage_projection && m_storage_highlight_active)
             ? "+000000 WW / 000000 WW / 000000 WW"
             : "000000 WW / 000000 WW";
@@ -126,7 +144,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     const char* nand_bar_label = pdata.is_emummc ? "EmuNAND" : "NAND";
     const char* sd_bar_label = "microSD";
     const float label_col_w = [&]{
-        nvgFontSize(vg, storage_font);
+        gfx::fontSize(vg, storage_font);
         float out = 0.f;
         for (const auto* label : {nand_bar_label, sd_bar_label}) {
             gfx::textBounds(vg, 0, 0, bounds, label);
@@ -164,7 +182,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     if (m_show_storage) {
         m_status_left_x = label_x;
         const auto nand_val = storage_value_of(pdata.nand_free, pdata.nand_total, m_nand_highlight, m_nand_focus);
-        nvgFontSize(vg, storage_font);
+        gfx::fontSize(vg, storage_font);
         gfx::textBounds(vg, 0, 0, bounds, nand_val.c_str());
         const float nand_val_w = bounds[2] - bounds[0];
         const float nand_right = value_x + nand_val_w;
@@ -198,7 +216,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
         const float net_w = std::max(0.f, bar_right - net_left);
 
-        nvgFontSize(vg, small_font);
+        gfx::fontSize(vg, small_font);
         gfx::textBounds(vg, 0, 0, bounds, network_str.c_str());
         const float net_text_w = bounds[2] - bounds[0];
 
@@ -213,13 +231,13 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
         if (!pdata.sys_version.empty()) {
             constexpr float sys_font = 12.f;
-            nvgFontSize(vg, sys_font);
+            gfx::fontSize(vg, sys_font);
             gfx::textBounds(vg, 0, 0, bounds, pdata.sys_version.c_str());
             const float ver_w = bounds[2] - bounds[0];
             const float col_left = (net_w > 0.f && net_text_w > net_w) ? net_left : (bar_right - net_text_w);
             const float col_right = bar_right;
             const float col_w = std::max(0.f, col_right - col_left);
-            const float text_mid_y = 25.f;
+            const float text_mid_y = theme->onyx ? 18.f : 25.f;
             const auto ver_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
             if (ver_w <= col_w) {
                 gfx::drawTextArgs(vg, col_left + col_w * 0.5f, text_mid_y, sys_font,
@@ -241,18 +259,18 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             if (total_bytes <= 0) return;
             const float used_ratio = 1.f - static_cast<float>(free_bytes) / static_cast<float>(total_bytes);
             const float fill_w     = bar_w * used_ratio;
-            const float bar_y      = y - bar_h;
+            const float bar_y      = y - 5.f - bar_h * 0.5f;
 
             // Track (background)
             const NVGcolor track_col = nvgRGBA(80, 80, 80, 180);
-            gfx::drawRect(vg, bar_x, bar_y, bar_w, bar_h, track_col);
+            gfx::drawRect(vg, bar_x, bar_y, bar_w, bar_h, track_col, bar_round);
 
             // Fill
             NVGcolor fill_col;
             if (used_ratio > 0.9f)       fill_col = nvgRGBA(230, 60,  60,  255);
             else if (used_ratio > 0.75f) fill_col = nvgRGBA(230, 180, 60,  255);
             else                         fill_col = nvgRGBA(90,  200, 120, 255);
-            gfx::drawRect(vg, bar_x, bar_y, fill_w, bar_h, fill_col);
+            gfx::drawRect(vg, bar_x, bar_y, fill_w, bar_h, fill_col, bar_round);
 
             // Games may expose how much of the used region belongs to the current
             // title. Anchor the highlighted segment at the end of the used region
@@ -293,7 +311,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
                 const float highlight_w = std::max(2.f, bar_w * highlight_ratio);
                 const float highlight_x = bar_x + std::max(0.f, fill_w - highlight_w);
                 gfx::drawRect(vg, highlight_x, bar_y, std::min(highlight_w, fill_w), bar_h,
-                    theme->GetColour(ThemeEntryID_HIGHLIGHT_1));
+                    theme->GetColour(ThemeEntryID_HIGHLIGHT_1), bar_round);
             }
 
             // Normally show free / total. Games replace it with the exact size of the
@@ -304,7 +322,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             const auto text_col = (highlight_bytes && m_storage_install_progress) ? nvgRGBA(255, 200, 60, 255)
                 : theme->GetColour(m_storage_highlight_active && highlight_bytes ? ThemeEntryID_HIGHLIGHT_1 : ThemeEntryID_TEXT_INFO);
 
-            nvgFontSize(vg, storage_font);
+            gfx::fontSize(vg, storage_font);
             gfx::drawTextArgs(vg, label_x + label_col_w * 0.5f, y, storage_font,
                 NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM, text_col, "%s", label);
 
@@ -314,11 +332,11 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
         // ---- Storage indicators and bars ----
         const float storage_mid  = (y_ip + start_y) * 0.5f;
-        const float storage_gap  = 20.f;
+        const float storage_gap  = theme->onyx ? 22.f : 20.f;
 
         // ---- Service badges, centered over the NAND / microSD block ----
-        const float badge_y    = 17.f;
-        const float badge_h    = 16.f;
+        const float badge_y    = theme->onyx ? 8.f : 17.f;
+        const float badge_h    = theme->onyx ? 20.f : 16.f;
         const float badge_font = 12.f;
         const float badge_gap  = 6.f;
 
@@ -340,7 +358,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             badges.push_back({"LOG", true, true});
         }
 
-        nvgFontSize(vg, badge_font);
+        gfx::fontSize(vg, badge_font);
         float block1_w = 0.f;
         for (size_t i = 0; i < badges.size(); ++i) {
             gfx::textBounds(vg, 0, 0, bounds, badges[i].name);
@@ -356,7 +374,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
         float cur_badge_x = bar_x + margin_m;
         for (const auto& b : badges) {
-            nvgFontSize(vg, badge_font);
+            gfx::fontSize(vg, badge_font);
             gfx::textBounds(vg, 0, 0, bounds, b.name);
             const float text_w = bounds[2] - bounds[0];
             const float bw = text_w + 24.f;
@@ -375,7 +393,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
                 : theme->GetColour(ThemeEntryID_TEXT_INFO);
 
             // Container
-            gfx::drawRect(vg, cur_badge_x, badge_y, bw, badge_h, bg_col, 4.f);
+            gfx::drawRect(vg, cur_badge_x, badge_y, bw, badge_h, bg_col, theme->onyx ? badge_h / 2.f : 4.f);
 
             // Dot
             const float dot_x = cur_badge_x + 8.f;
@@ -402,13 +420,13 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
         if (show_update) {
             const float y_label = storage_mid - storage_gap * 0.5f;
             const float y_bar = storage_mid + storage_gap * 0.5f;
-            const float bar_y = y_bar - bar_h;
+            const float bar_y = y_bar - 5.f - bar_h * 0.5f;
             const float pct = std::clamp(update_job.progress, 0.f, 1.f);
             const NVGcolor track_col = nvgRGBA(80, 80, 80, 180);
             const NVGcolor fill_col = nvgRGBA(56, 189, 248, 255);
             const auto text_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
 
-            nvgFontSize(vg, storage_font);
+            gfx::fontSize(vg, storage_font);
             gfx::drawTextArgs(vg, label_x + label_col_w * 0.5f, y_label, storage_font,
                 NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM, text_col, "%s", "Updating"_i18n.c_str());
 
@@ -428,8 +446,8 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
     // the separators fence the content band off; a panel covering part of one
     // redraws its own at the same y, so the line still reads as continuous.
-    gfx::drawRect(vg, layout::SIDE_X, layout::HEADER_LINE_Y, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
-    gfx::drawRect(vg, layout::SIDE_X, layout::FOOTER_LINE_Y, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+    gfx::drawChromeLine(vg, theme, layout::SIDE_X, layout::HEADER_LINE_Y, 1220.f);
+    gfx::drawChromeLine(vg, theme, layout::SIDE_X, layout::FOOTER_LINE_Y, 1220.f);
 
     // title block: left half of the header band, covered by a left side panel.
     if (occluded(Vec4{0.f, 0.f, SCREEN_WIDTH / 2.f, layout::HEADER_LINE_Y})) {
@@ -439,14 +457,17 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     // the title block starts as far from the left edge as the status block ends from the right one.
     const float title_x = SCREEN_WIDTH - bar_right;
 
+    // the row above the title: the version, the path of the file browser
+    const float top_row_y = start_y - (theme->onyx ? 34.f : 28.f);
+
     // Measure version text for positioning on the top row
-    nvgFontSize(vg, 14.f);
+    gfx::fontSize(vg, 14.f);
     char ver_buf[64];
     std::snprintf(ver_buf, sizeof(ver_buf), "v%s", APP_VERSION);
     gfx::textBounds(vg, 0, 0, bounds, ver_buf);
     const float ver_w = bounds[2] - bounds[0];
 
-    gfx::drawTextArgs(vg, title_x, start_y - 28.f, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT_INFO), "v%s", APP_VERSION);
+    gfx::drawTextArgs(vg, title_x, top_row_y, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT_INFO), "v%s", APP_VERSION);
 
     constexpr float GAP_MARGIN = 30.f;
     constexpr float GAP_INNER = 20.f;
@@ -458,7 +479,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
         // Pin the right edge at gap_right. The slot is as wide as "N / N" for
         // this list so 1/13 vs 2/13 does not shift the counter (or start a
         // 1px scroll because measured width != drawn width).
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         gfx::textBounds(vg, 0, 0, bounds, m_sub_heading.c_str());
         float slot_w = bounds[2] - bounds[0];
         const auto slash = m_sub_heading.rfind(" / ");
@@ -485,7 +506,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     // Optional stat block right after the title: two small stacked lines
     float stat_w = 0.f;
     if (!m_title_stat_top.empty() || !m_title_stat_bottom.empty()) {
-        nvgFontSize(vg, 15.f);
+        gfx::fontSize(vg, 15.f);
         for (const auto* line : {&m_title_stat_top, &m_title_stat_bottom}) {
             if (line->empty()) continue;
             gfx::textBounds(vg, 0, 0, bounds, line->c_str());
@@ -497,9 +518,10 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
     // Dynamic title scaling: base 28px, reduce up to 40% (min 16.8px), then scroll
     constexpr float BASE_TITLE_FONT = 28.f;
-    constexpr float MIN_TITLE_FONT = BASE_TITLE_FONT * 0.60f;
+    const float min_scale = theme->onyx ? 0.79f : 0.60f; // below 22 px Onyx draws text larger, see gfx::textSize
+    const float MIN_TITLE_FONT = BASE_TITLE_FONT * min_scale;
 
-    nvgFontSize(vg, BASE_TITLE_FONT);
+    gfx::fontSize(vg, BASE_TITLE_FONT);
     gfx::textBounds(vg, 0, 0, bounds, m_title.c_str());
     const float title_unscaled_w = bounds[2] - bounds[0];
 
@@ -510,7 +532,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
         title_font_size = BASE_TITLE_FONT;
     } else {
         const float scale = avail_title_w / title_unscaled_w;
-        if (scale >= 0.60f) {
+        if (scale >= min_scale) {
             title_font_size = BASE_TITLE_FONT * scale;
         } else {
             title_font_size = MIN_TITLE_FONT;
@@ -521,20 +543,23 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     if (title_needs_scroll) {
         m_scroll_title.Draw(vg, true, title_x, start_y, avail_title_w, title_font_size,
             NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT), m_title);
+    } else if (theme->onyx) {
+        m_scroll_title.Reset(m_title);
+        gfx::drawTextBold(vg, title_x, start_y, title_font_size, theme->GetColour(ThemeEntryID_TEXT), m_title.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
     } else {
         m_scroll_title.Reset(m_title);
         gfx::drawTextArgs(vg, title_x, start_y, title_font_size,
             NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT), "%s", m_title.c_str());
     }
 
-    nvgFontSize(vg, title_font_size);
+    gfx::fontSize(vg, title_font_size);
     gfx::textBounds(vg, 0, 0, bounds, m_title.c_str());
     const float rendered_title_w = std::min(bounds[2] - bounds[0], avail_title_w);
     float title_sub_x = title_x + rendered_title_w + 10.f;
 
     if (!m_title_stat_top.empty() || !m_title_stat_bottom.empty()) {
         const auto stat_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
-        gfx::drawTextArgs(vg, title_sub_x, start_y - 16.f, 15.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, stat_col, "%s", m_title_stat_top.c_str());
+        gfx::drawTextArgs(vg, title_sub_x, start_y - (theme->onyx ? 19.f : 16.f), 15.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, stat_col, "%s", m_title_stat_top.c_str());
         gfx::drawTextArgs(vg, title_sub_x, start_y, 15.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, stat_col, "%s", m_title_stat_bottom.c_str());
         title_sub_x += stat_w + 14.f;
     }
@@ -547,7 +572,7 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             const float top_left = title_x + ver_w + 10.f;
             const float top_w = gap_right - top_left;
             if (top_w > 0) {
-                m_scroll_title_sub_heading.Draw(vg, true, top_left, start_y - 28.f, top_w, 16,
+                m_scroll_title_sub_heading.Draw(vg, true, top_left, top_row_y, top_w, 16,
                     NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT_INFO), m_title_sub_heading.c_str());
             }
         } else {

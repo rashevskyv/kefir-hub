@@ -101,12 +101,12 @@ void CheatsMenu::Draw(NVGcontext* vg, Theme* theme) {
             }
         }
 
-        gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f - 6.f, 20.f,
+        gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f - (theme->onyx ? 12.f : 6.f), 20.f,
             NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
             theme->GetColour(text_id),
             "%s", item.first.c_str());
 
-        gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f + 14.f, 14.f,
+        gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f + (theme->onyx ? 13.f : 14.f), 14.f,
             NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
             theme->GetColour(ThemeEntryID_TEXT_INFO),
             "%s", item.second.c_str());
@@ -303,13 +303,13 @@ void CheatViewMenu::Draw(NVGcontext* vg, Theme* theme) {
             }
 
             // Game name
-            gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f - 6.f, 20.f,
+            gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f - (theme->onyx ? 12.f : 6.f), 20.f,
                 NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
                 theme->GetColour(text_id),
                 "%s", game.name.c_str());
 
             // Title ID and cheat count
-            gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f + 14.f, 14.f,
+            gfx::drawTextArgs(vg, x + text_xoffset, y + h / 2.f + (theme->onyx ? 13.f : 14.f), 14.f,
                 NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
                 theme->GetColour(ThemeEntryID_TEXT_INFO),
                 "%016lX - %zu cheat(s)", game.title_id, game.cheat_count);

@@ -79,7 +79,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             const float badge_h = 36.f;
             const float badge_y = 180.f;
             const float badge_font = 16.f;
-            nvgFontSize(vg, badge_font);
+            gfx::fontSize(vg, badge_font);
             float b[4]{};
             gfx::textBounds(vg, 0, 0, b, usb_status_text.c_str());
             const float text_w = b[2] - b[0];
@@ -126,7 +126,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         const float main_text_x = (SCREEN_WIDTH - main_text_w) / 2.f;
 
         float text_bounds[4]{};
-        nvgFontSize(vg, 24.f);
+        gfx::fontSize(vg, 24.f);
         nvgTextBoxBounds(vg, main_text_x, main_text_y, main_text_w, text.c_str(), nullptr, text_bounds);
 
         gfx::drawTextBox(vg, main_text_x, main_text_y, 24.f, main_text_w,
@@ -140,7 +140,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             const float warn_pad_y = 12.f;
 
             float warn_bounds[4]{};
-            nvgFontSize(vg, 19.f);
+            gfx::fontSize(vg, 19.f);
             nvgTextBoxBounds(vg, warn_x + 20.f, warn_y + warn_pad_y, warn_w - 40.f, warning.c_str(), nullptr, warn_bounds);
             const float warn_h = (warn_bounds[3] - warn_bounds[1]) + warn_pad_y * 2.f;
 
@@ -199,12 +199,12 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         const auto reserve_nand = static_cast<s64>(global ? App::GetInstallReserveMb() : m_session_reserve_mb) * 1024 * 1024;
         const auto reserve_sd = static_cast<s64>(global ? App::GetInstallReserveSdMb() : m_session_reserve_sd_mb) * 1024 * 1024;
         const auto info_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
-        DrawStatRow(vg, info_col, 70.f, GetY() + 10.f, 17.f, {
+        DrawStatRow(vg, info_col, 70.f, GetY() + (theme->onyx ? 4.f : 10.f), 17.f, {
             {"Targets"_i18n, "Per package"_i18n},
             {"Selected"_i18n, std::to_string(selected_count) + " / " + std::to_string(m_queue.size())},
             {"Required"_i18n, utils::formatSizeStorage(selected_size)},
         });
-        DrawStatRow(vg, info_col, 70.f, GetY() + 36.f, 15.f, {
+        DrawStatRow(vg, info_col, 70.f, GetY() + (theme->onyx ? 30.f : 36.f), 15.f, {
             {"microSD free"_i18n, utils::formatSizeStorage(std::max<s64>(0, spaces.sd_free - reserve_sd))},
             {"NAND free"_i18n, utils::formatSizeStorage(std::max<s64>(0, spaces.nand_free - reserve_nand))},
             {"Reserve"_i18n, utils::formatSizeStorage(reserve_sd) + " / " + utils::formatSizeStorage(reserve_nand)},
@@ -237,7 +237,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                              "Target"_i18n + ": ";
                 }
                 gfx::drawText(vg, v.x + 18.f, v.y + 40.f, 14.f, info_col, prefix.c_str());
-                nvgFontSize(vg, 14.f);
+                gfx::fontSize(vg, 14.f);
                 nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
                 float x = v.x + 18.f + nvgTextBounds(vg, 0.f, 0.f, prefix.c_str(), nullptr, nullptr);
 
@@ -262,6 +262,7 @@ void InstallSession::DrawMiniBadge(NVGcontext* vg, Theme* theme) {
     const float bh = 40.f;
     const float bx = SCREEN_WIDTH - bw - 20.f;
     const float by = 12.f;
+    const float text_y = by + (theme->onyx ? 5.f : 10.f); // larger letters there
 
     gfx::drawRect(vg, bx, by, bw, bh, nvgRGBA(25, 25, 30, 230), 6.f);
     gfx::drawRectOutline(vg, theme, 1.f, bx, by, bw, bh, 6.f);
@@ -297,7 +298,7 @@ void InstallSession::DrawMiniBadge(NVGcontext* vg, Theme* theme) {
     } else {
         pkg_str = origin_str + " · " + std::to_string(std::min(m_current_package + 1, m_queue.size())) + "/" + std::to_string(m_queue.size());
     }
-    gfx::drawText(vg, bx + 10.f, by + 10.f, 13.f, text_col, pkg_str.c_str());
+    gfx::drawText(vg, bx + 10.f, text_y, 13.f, text_col, pkg_str.c_str());
 
     const auto overall = OverallRatio(); // the same number as the transfer page and the screensaver
     const bool has_known_overall = overall.has_value();
@@ -317,7 +318,7 @@ void InstallSession::DrawMiniBadge(NVGcontext* vg, Theme* theme) {
     } else {
         std::snprintf(right_buf, sizeof(right_buf), " %s", "Expand"_i18n.c_str());
     }
-    gfx::drawText(vg, bx + bw - 10.f, by + 10.f, 13.f, info_col, right_buf, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
+    gfx::drawText(vg, bx + bw - 10.f, text_y, 13.f, info_col, right_buf, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
 
     // Mini progress bar
     const Vec4 bar{bx + 10.f, by + 28.f, bw - 20.f, 4.f};

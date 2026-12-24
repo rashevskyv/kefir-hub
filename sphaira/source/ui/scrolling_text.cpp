@@ -1,5 +1,6 @@
 #include "ui/scrolling_text.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "frame_pacing.hpp"
 #include <cstdarg>
@@ -32,7 +33,15 @@ void ScrollingText::Draw(NVGcontext* vg, bool focus, float x, float y, float w, 
     const Vec4 clip{x, 0, w, SCREEN_HEIGHT};
 
     if (!focus) {
-        DrawClipped(vg, clip, x, y, size, align, colour, text_entry, bold);
+        if (!gfx::isOnyx()) {
+            DrawClipped(vg, clip, x, y, size, align, colour, text_entry, bold);
+            return;
+        }
+        gfx::fontSize(vg, size);
+        gfx::useBoldFont(vg, bold);
+        const auto text = gfx::fitText(vg, text_entry, w);
+        gfx::useBoldFont(vg, false);
+        DrawClipped(vg, clip, x, y, size, align, colour, text, bold);
         return;
     }
 
@@ -42,7 +51,8 @@ void ScrollingText::Draw(NVGcontext* vg, bool focus, float x, float y, float w, 
 
     float bounds[4];
     auto value_str = text_entry;
-    nvgFontSize(vg, size);
+    gfx::fontSize(vg, size);
+    gfx::useBoldFont(vg, bold);
     nvgTextAlign(vg, align);
     nvgTextBounds(vg, 0, 0, value_str.c_str(), nullptr, bounds);
 
@@ -69,6 +79,7 @@ void ScrollingText::Draw(NVGcontext* vg, bool focus, float x, float y, float w, 
         }
     }
 
+    gfx::useBoldFont(vg, false);
     x -= m_text_xoff;
     DrawClipped(vg, clip, x, y, size, align, colour, value_str, bold);
 }

@@ -9,6 +9,7 @@
 #include "ui/image_crop.hpp"
 #include "ui/list.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/widget.hpp"
 
@@ -112,8 +113,8 @@ public:
         gfx::drawText(vg, 70.f, 55.f, 28.f, theme->GetColour(ThemeEntryID_TEXT), "Choose an Icon"_i18n.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         const auto match_text = m_title == m_state->match_name ? m_state->match_name : m_title + "  -  " + m_state->match_name;
         gfx::drawText(vg, 1210.f, 55.f, 18.f, theme->GetColour(ThemeEntryID_TEXT_INFO), match_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
-        gfx::drawRect(vg, 30.f, 86.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
-        gfx::drawRect(vg, 30.f, 646.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+        gfx::drawChromeLine(vg, theme, 30.f, 86.f, 1220.f);
+        gfx::drawChromeLine(vg, theme, 30.f, 646.f, 1220.f);
 
         m_list->Draw(vg, theme, GetItemCount(), m_index, [this](auto* vg, auto* theme, const Vec4& pos, s64 index){
             if (m_index == index) {
@@ -500,8 +501,8 @@ public:
         DrawElement(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
         gfx::drawText(vg, 70.f, 55.f, 28.f, theme->GetColour(ThemeEntryID_TEXT), "Choose a Game"_i18n.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         gfx::drawText(vg, 1210.f, 55.f, 18.f, theme->GetColour(ThemeEntryID_TEXT_INFO), m_title.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
-        gfx::drawRect(vg, 30.f, 86.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
-        gfx::drawRect(vg, 30.f, 646.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+        gfx::drawChromeLine(vg, theme, 30.f, 86.f, 1220.f);
+        gfx::drawChromeLine(vg, theme, 30.f, 646.f, 1220.f);
 
         m_list->Draw(vg, theme, m_games.size(), m_index, [this](auto* vg, auto* theme, const Vec4& pos, s64 index){
             const auto selected = m_index == index;

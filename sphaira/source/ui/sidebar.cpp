@@ -54,7 +54,7 @@ void SidebarEntryBase::Draw(NVGcontext* vg, Theme* theme, const Vec4& root_pos, 
             const auto end_w = info_box.w - info_pad * 2;
 
             float bounds[4];
-            nvgFontSize(vg, info_font_size);
+            gfx::fontSize(vg, info_font_size);
             nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
             nvgTextLineHeight(vg, 1.7);
             nvgTextBoxBounds(vg, 0, 0, end_w, info.c_str(), nullptr, bounds);
@@ -102,10 +102,12 @@ void SidebarEntryBase::DrawEntry(NVGcontext* vg, Theme* theme, const std::string
     }
     const float usable_w = m_pos.w - pad * 2.f - icon_w - extra_right;
 
-    nvgFontSize(vg, 20);
+    gfx::fontSize(vg, 20);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     float label_bounds[4];
+    gfx::useBoldFont(vg, true);
     nvgTextBounds(vg, 0, 0, left.c_str(), nullptr, label_bounds);
+    gfx::useBoldFont(vg, false);
     const float label_w = label_bounds[2];
     float value_bounds[4];
     nvgTextBounds(vg, 0, 0, right.c_str(), nullptr, value_bounds);
@@ -193,6 +195,7 @@ Sidebar::Sidebar(const std::string& title, const std::string& sub, Side side, It
 
     m_list = std::make_unique<List>(1, 7, pos, m_base_pos);
     m_list->SetScrollBarPos(GetX() + GetW() - 20, pos.y, pos.h);
+    m_list->SetCaption([this](s64 i){ return !IsFocusable(i); });
 }
 
 Sidebar::Sidebar(const std::string& title, const std::string& sub, Side side)
@@ -259,7 +262,7 @@ auto Sidebar::Draw(NVGcontext* vg, Theme* theme) -> void {
     float title_w = m_pos.w - 60.f;
     if (!m_sub.empty()) {
         float sub_bounds[4];
-        nvgFontSize(vg, 16);
+        gfx::fontSize(vg, 16);
         nvgTextBounds(vg, 0, 0, m_sub.c_str(), nullptr, sub_bounds);
         title_w -= (sub_bounds[2] - sub_bounds[0]) + 16.f;
     }
@@ -267,8 +270,8 @@ auto Sidebar::Draw(NVGcontext* vg, Theme* theme) -> void {
     if (!m_sub.empty()) {
         gfx::drawTextArgs(vg, m_pos.x + m_pos.w - 30.f, m_title_pos.y + 10.f, 16, NVG_ALIGN_TOP | NVG_ALIGN_RIGHT, theme->GetColour(ThemeEntryID_TEXT_INFO), m_sub.c_str());
     }
-    gfx::drawRect(vg, m_top_bar, theme->GetColour(ThemeEntryID_LINE));
-    gfx::drawRect(vg, m_bottom_bar, theme->GetColour(ThemeEntryID_LINE));
+    gfx::drawChromeLine(vg, theme, m_top_bar.x, m_top_bar.y, m_top_bar.w);
+    gfx::drawChromeLine(vg, theme, m_bottom_bar.x, m_bottom_bar.y, m_bottom_bar.w);
 
     Widget::Draw(vg, theme);
 
@@ -280,6 +283,7 @@ auto Sidebar::Draw(NVGcontext* vg, Theme* theme) -> void {
         }
 
         m_items[i]->SetY(y);
+        m_items[i]->SetH(h); // Onyx: lower than the step of the list, there is a gap between the rows
         m_items[i]->Draw(vg, theme, m_pos, m_side == Side::LEFT);
     });
 }

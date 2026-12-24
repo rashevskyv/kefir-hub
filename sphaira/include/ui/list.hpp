@@ -74,6 +74,12 @@ struct List final : Object {
 
     void SetLayout(Layout layout) {
         m_layout = layout;
+        Relayout();
+    }
+
+    // rows that are a caption for the rows below them: Onyx draws no card behind them
+    void SetCaption(std::function<bool(s64)> is_caption) {
+        m_caption = std::move(is_caption);
     }
 
     auto GetRow() const {
@@ -139,7 +145,17 @@ private:
 
     Vec4 m_scrollbar{};
 
+    // where the owner put the list and where the theme has it, see onyx_layout.hpp
+    const Vec4 m_base_pos;
+    const Vec4 m_base_v;
+    const Vec2 m_base_pad;
+    bool m_onyx{};
+    bool m_cards{}; // each row is a card, see onyx::IsCardRow
+    std::function<bool(s64)> m_caption{};
+    void Relayout();
+
     void StepAnimation() const;
+    void DrawScrollbarOnyx(NVGcontext* vg, const Theme* theme, s64 count, float yoff) const;
 
     // current y offset.
     float m_yoff{};
@@ -147,6 +163,7 @@ private:
     // everything that reads the offset sees the place where the list comes to rest.
     mutable float m_shift{};
     mutable motion::Focus m_focus_anim{};
+    mutable motion::ScrollFade m_bar_fade{};
     // in progress y offset, used when scrolling.
     float m_y_prog{};
     // m_y_prog on the previous frame, and the smoothed speed (pixels per 1/60 s) derived

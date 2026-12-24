@@ -10,6 +10,7 @@
 #include "image.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/sidebar.hpp"
 
 #include <algorithm>
@@ -332,7 +333,13 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             nvgRestore(vg);
         } else if (layout == LayoutType::LayoutType_Grid) {
             const auto selected = m_index == i;
-            if (!selected) {
+            if (theme->onyx) {
+                if (selected) {
+                    gfx::drawTileShadow(vg, v);
+                    gfx::drawRectOutline(vg, theme, 4.f, v, 5.f);
+                }
+                gfx::drawTileName(vg, theme, m_name_scroll, v, selected, item.nickname.c_str());
+            } else if (!selected) {
                 DrawElement(v, ThemeEntryID_GRID);
                 nvgSave(vg);
                 nvgIntersectScissor(vg, v.x + 4.f, v.y - 28.f, v.w - 8.f, 26.f);
@@ -346,7 +353,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 gfx::drawAppLable(vg, theme, m_name_scroll, v.x, v.y, v.w, item.nickname.c_str());
             }
             image_v = v;
-            gfx::drawImage(vg, image_v, item.image ?: App::GetDefaultImage(), 5);
+            gfx::drawImage(vg, image_v, item.image ?: App::GetDefaultImage(), gfx::cardRadius(theme, 5.f));
             DrawLinkDot(vg, image_v, item);
         } else if (layout == LayoutType::LayoutType_GridDetail) {
             const auto selected = m_index == i;
@@ -358,11 +365,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 DrawElement(v, ThemeEntryID_GRID);
             }
 
-            image_v = v;
-            image_v.x += 20;
-            image_v.y += 20;
-            image_v.w = 115;
-            image_v.h = 115;
+            image_v = gfx::cardPicture(theme, v);
 
             const auto text_off = 148;
             const auto text_x = v.x + text_off;
@@ -372,7 +375,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             m_status_scroll.Draw(vg, selected, text_x, v.y + 80, text_clip_w, font_size, NVG_ALIGN_LEFT, StatusColour(theme, item), status.c_str());
             m_uid_scroll.Draw(vg, selected, text_x, v.y + 115, text_clip_w, font_size, NVG_ALIGN_LEFT, theme->GetColour(ThemeEntryID_TEXT_INFO), item.uid_hex.c_str());
 
-            gfx::drawImage(vg, image_v, item.image ?: App::GetDefaultImage(), 5);
+            gfx::drawImage(vg, image_v, item.image ?: App::GetDefaultImage(), gfx::cardRadius(theme, 5.f));
         } else {
             image_v = DrawEntry(vg, theme, layout, v, m_index == i, item.image,
                 item.nickname.c_str(), status.c_str(), item.uid_hex.c_str(), item.selected);

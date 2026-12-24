@@ -190,6 +190,12 @@ auto App::LoadElementImage(std::string_view value) -> ElementEntry {
     }
 
     ElementEntry entry{};
+    // the icons of Kefir Hub have no picture: these names stand for the shapes, a theme can name its own pictures
+    if (value.starts_with("romfs:/theme/icon_")) {
+        entry.type = ElementType::Vector;
+        return entry;
+    }
+
     const std::string path_str(value);
     entry.texture = nvgCreateImage(vg, path_str.c_str(), 0);
     if (entry.texture) {
@@ -283,6 +289,7 @@ void App::LoadTheme(const ThemeMeta& meta) {
     if (m_theme.onyx) {
         ui::gfx::applyOnyxAccent(m_theme);
     }
+    ui::gfx::useThemeFont(vg, m_theme); // menus measure their texts before the next frame
 }
 
 // todo: only use opendir on if romfs, otherwise use native fs

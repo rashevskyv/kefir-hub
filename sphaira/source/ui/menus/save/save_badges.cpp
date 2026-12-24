@@ -1,6 +1,7 @@
 #include "ui/menus/save/save_badges.hpp"
 #include "ui/menus/save_list_info.hpp"
 #include "ui/menus/grid_menu_base.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -43,11 +44,14 @@ void DrawSaveBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
     const float margin = compact ? 2.f : 5.f;
     const float gap = compact ? 1.f : 3.f;
     const float padding = compact ? 5.f : 7.f;
-    float font = std::min(compact ? 8.f : (image.w < 130.f ? 11.f : 13.f),
-        (image.h - margin * 2.f - gap * (count - 1)) / count - padding);
+    const float room = (image.h - margin * 2.f - gap * (count - 1)) / count - padding;
+    float font = std::min(compact ? 8.f : (image.w < 130.f ? 11.f : 13.f), room);
+    while (gfx::isOnyx() && font > 5.f && gfx::textSize(font) > room) {
+        font -= 0.5f;
+    }
     float bounds[4]{};
     float width = compact ? 20.f : 26.f;
-    nvgFontSize(vg, font);
+    gfx::fontSize(vg, font);
     gfx::textBounds(vg, 0, 0, bounds, "Acc");
     width = std::max(width, bounds[2] - bounds[0] + (compact ? 6.f : 12.f));
     for (size_t i = 0; i < count; i++) {
@@ -58,10 +62,10 @@ void DrawSaveBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
     if (width > max_width) {
         const float text_padding = compact ? 6.f : 12.f;
         font *= (max_width - text_padding) / (width - text_padding);
-        nvgFontSize(vg, font);
+        gfx::fontSize(vg, font);
         width = max_width;
     }
-    const float height = font + padding;
+    const float height = gfx::textSize(font) + padding;
 
     const float x = image.x + margin;
     float y = image.y + margin;
@@ -79,7 +83,6 @@ void DrawSaveBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
 
 constexpr float LIST_BADGE_FONT = 12.f;
 constexpr float LIST_BADGE_PAD_X = 7.f;
-constexpr float LIST_BADGE_H = 20.f;
 constexpr float LIST_BADGE_GAP = 4.f;
 
 auto MeasureSaveListBadges(NVGcontext* vg, const Entry& entry) -> float {
@@ -88,7 +91,7 @@ auto MeasureSaveListBadges(NVGcontext* vg, const Entry& entry) -> float {
     if (!count) {
         return 0.f;
     }
-    nvgFontSize(vg, LIST_BADGE_FONT);
+    gfx::fontSize(vg, LIST_BADGE_FONT);
     float bounds[4]{};
     float total = 0.f;
     for (size_t i = 0; i < count; i++) {
@@ -108,7 +111,7 @@ void DrawSaveListBadges(NVGcontext* vg, const Vec4& row, const Entry& entry, boo
         return;
     }
 
-    nvgFontSize(vg, LIST_BADGE_FONT);
+    gfx::fontSize(vg, LIST_BADGE_FONT);
     float widths[kMaxSaveBadges]{};
     float bounds[4]{};
     float total = 0.f;
@@ -123,18 +126,19 @@ void DrawSaveListBadges(NVGcontext* vg, const Vec4& row, const Entry& entry, boo
 
     float x_right = row.x + row.w - 15.f;
     if (has_size) {
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         gfx::textBounds(vg, 0, 0, bounds, grid::LIST_INFO_VALUE_SAMPLE);
         x_right -= (bounds[2] - bounds[0]) + grid::LIST_INFO_COL_GAP;
-        nvgFontSize(vg, LIST_BADGE_FONT);
+        gfx::fontSize(vg, LIST_BADGE_FONT);
     }
 
-    const float y = row.y + (row.h - LIST_BADGE_H) / 2.f;
+    const float h = gfx::textSize(LIST_BADGE_FONT) + 8.f;
+    const float y = row.y + (row.h - h) / 2.f;
     float x = x_right - total;
     for (size_t i = 0; i < count; i++) {
-        gfx::drawRect(vg, x - 1.f, y - 1.f, widths[i] + 2.f, LIST_BADGE_H + 2.f, nvgRGBA(0, 0, 0, 255), 4.f);
-        gfx::drawRect(vg, x, y, widths[i], LIST_BADGE_H, SaveBadgeColour(labels[i]), 3.f);
-        gfx::drawText(vg, x + widths[i] * 0.5f, y + LIST_BADGE_H * 0.5f, LIST_BADGE_FONT,
+        gfx::drawRect(vg, x - 1.f, y - 1.f, widths[i] + 2.f, h + 2.f, nvgRGBA(0, 0, 0, 255), 4.f);
+        gfx::drawRect(vg, x, y, widths[i], h, SaveBadgeColour(labels[i]), 3.f);
+        gfx::drawText(vg, x + widths[i] * 0.5f, y + h * 0.5f, LIST_BADGE_FONT,
             nvgRGBA(255, 255, 255, 255), labels[i], NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         x += widths[i] + LIST_BADGE_GAP;
     }

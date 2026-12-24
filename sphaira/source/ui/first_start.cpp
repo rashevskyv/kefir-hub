@@ -1,5 +1,6 @@
 #include "ui/first_start.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -78,7 +79,7 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
     gfx::drawText(vg, x, y, 44.f, theme->GetColour(ThemeEntryID_TEXT), "Kefir Hub");
     gfx::drawTextArgs(vg, x + w, y + 14.f, 20.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "v%s", APP_VERSION);
     y += 70.f;
-    gfx::drawRect(vg, x, y, w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    gfx::drawChromeLine(vg, theme, x, y, w, ThemeEntryID_LINE_SEPARATOR);
     y += 36.f;
 
     if (!m_page_shown) {
@@ -90,7 +91,7 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
 
     const auto para = [&](const std::string& text) {
         float bounds[4];
-        nvgFontSize(vg, 22.f);
+        gfx::fontSize(vg, 22.f);
         nvgTextLineHeight(vg, 1.35f);
         nvgTextBoxBounds(vg, x, y, w, text.c_str(), nullptr, bounds);
         gfx::drawTextBox(vg, x, y, 22.f, w, theme->GetColour(ThemeEntryID_TEXT), text.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, 1.35f);
@@ -106,7 +107,7 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
         gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, y + s + 12.f, 22.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "Kefir Hub");
     }
 
-    gfx::drawRect(vg, 0.f, SCREEN_HEIGHT - 70.f, SCREEN_WIDTH, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    gfx::drawChromeLine(vg, theme, 0.f, SCREEN_HEIGHT - 70.f, SCREEN_WIDTH, ThemeEntryID_LINE_SEPARATOR);
     gfx::drawTextArgs(vg, SCREEN_WIDTH - 60.f, SCREEN_HEIGHT - 35.f, 22.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,
         theme->GetColour(ThemeEntryID_TEXT), "  %s", "OK"_i18n.c_str());
     gfx::drawTextArgs(vg, 60.f, SCREEN_HEIGHT - 35.f, 22.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,

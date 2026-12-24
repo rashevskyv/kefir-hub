@@ -85,7 +85,9 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
     const bool icon_grid = m_menu->IsIconLayout();
 
     nvgSave(vg);
-    nvgScissor(vg, m_list_clip.x, m_list_clip.y, m_list_clip.w, m_list_clip.h);
+    // Onyx: the rows end at the margin of the screen, the focus ring stands outside of them
+    const float ring = theme->onyx && !m_menu->IsSplitScreen() ? 20.f : 0.f;
+    nvgScissor(vg, m_list_clip.x, m_list_clip.y, m_list_clip.w + ring, m_list_clip.h);
     m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, text_col, &got_dir_count, &loaded, icon_grid](auto* vg, auto* theme, auto v, auto i) {
         const auto& [x, y, w, h] = v;
         auto& e = GetEntry(i);
@@ -212,7 +214,7 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
         // that can't be written/deleted/renamed (archive contents, protected
         // system paths). Writable entries are left unmarked.
         if (IsReadOnly(GetNewPath(e))) {
-            const float bw = 26.f, bh = 16.f;
+            const float bw = theme->onyx ? 30.f : 26.f, bh = theme->onyx ? 20.f : 16.f;
             const float bx = x + x_offset + 50.f - bw;
             const float by = y + 5.f;
             gfx::drawRect(vg, bx - 1.f, by - 1.f, bw + 2.f, bh + 2.f, nvgRGBA(0, 0, 0, 255), 4.f);

@@ -13,7 +13,7 @@ namespace {
 
 // tagged the way a game's page tags an installed add-on, in the card's top right corner.
 void DrawInstalledTag(NVGcontext* vg, Theme* theme, const Vec4& v, const std::string& tag = "Installed"_i18n) {
-    nvgFontSize(vg, 14.f);
+    gfx::fontSize(vg, 14.f);
     const auto tag_w = nvgTextBounds(vg, 0, 0, tag.c_str(), nullptr, nullptr) + 16.f;
     const Vec4 t{v.x + v.w - tag_w - 8.f, v.y + 8.f, tag_w, 24.f};
     gfx::drawRect(vg, t, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), 5.f);

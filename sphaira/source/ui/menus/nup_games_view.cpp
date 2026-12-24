@@ -45,7 +45,7 @@ auto MemoryPills(const Game& g, bool unit) -> std::vector<Pill> {
 
 auto PillWidth(NVGcontext* vg, float font, const Pill& p) -> float {
     float b[4]{};
-    nvgFontSize(vg, font);
+    gfx::fontSize(vg, font);
     gfx::textBounds(vg, 0, 0, b, p.text.c_str());
     return b[2] - b[0] + font * 0.8f;
 }
@@ -86,7 +86,7 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
     const auto info_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
     float x = v.x + v.w - 15.f;
     float b[4]{};
-    nvgFontSize(vg, 18.f);
+    gfx::fontSize(vg, 18.f);
     gfx::textBounds(vg, 0, 0, b, grid::LIST_INFO_VALUE_SAMPLE);
     gfx::drawText(vg, x, v.y + v.h / 2.f, 18.f, info_col, grid::FormatBytes(g.size).c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
     x -= (b[2] - b[0]) + grid::LIST_INFO_COL_GAP + 6.f;

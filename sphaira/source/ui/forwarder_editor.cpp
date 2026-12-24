@@ -10,6 +10,7 @@
 #include "ui/list.hpp"
 #include "ui/menus/file_picker.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/option_box.hpp"
 #include "ui/scrolling_text.hpp"
 #include "ui/image_crop.hpp"
@@ -168,15 +169,15 @@ public:
             NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), m_screen_title);
 
         float app_title_bounds[4]{};
-        nvgFontSize(vg, 18.f);
+        gfx::fontSize(vg, 18.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         nvgTextBounds(vg, 0.f, 0.f, m_values.title.c_str(), nullptr, app_title_bounds);
         const auto app_title_width = std::min(520.f, std::max(0.f, app_title_bounds[2] - app_title_bounds[0]));
         const auto app_title_x = 1210.f - app_title_width;
         m_scroll_app_title.Draw(vg, true, app_title_x, 55.f, app_title_width, 18.f,
             NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), m_values.title);
-        gfx::drawRect(vg, 30.f, 86.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
-        gfx::drawRect(vg, 30.f, 646.f, 1220.f, 1.f, theme->GetColour(ThemeEntryID_LINE));
+        gfx::drawChromeLine(vg, theme, 30.f, 86.f, 1220.f);
+        gfx::drawChromeLine(vg, theme, 30.f, 646.f, 1220.f);
 
         const bool icon_error = m_submitted && m_values.icon.empty();
         const Vec4 icon_panel{55.f, 110.f, 350.f, 510.f};
@@ -206,7 +207,7 @@ public:
         gfx::drawText(vg, 230.f, 450.f, 22.f, theme->GetColour(icon_label_id), "App Icon"_i18n.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 
         float source_bounds[4]{};
-        nvgFontSize(vg, 17.f);
+        gfx::fontSize(vg, 17.f);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         nvgTextBounds(vg, 0.f, 0.f, m_icon_source.c_str(), nullptr, source_bounds);
         const auto source_width = std::max(0.f, source_bounds[2] - source_bounds[0]);
@@ -249,7 +250,7 @@ public:
             const auto content_width = std::max(0.f, pos.w - row_padding * 2.f);
 
             float value_bounds[4]{};
-            nvgFontSize(vg, 20.f);
+            gfx::fontSize(vg, 20.f);
             nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
             nvgTextBounds(vg, 0.f, 0.f, value.c_str(), nullptr, value_bounds);
             const auto measured_value_width = std::max(0.f, value_bounds[2] - value_bounds[0]);

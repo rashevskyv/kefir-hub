@@ -6,6 +6,8 @@
 #include "ui/install_queue.hpp"
 #include "ui/error_box.hpp"
 #include "ui/marks.hpp"
+#include "ui/file_icon.hpp"
+#include "ui/vector_icon.hpp"
 
 #include "ui/menus/main_menu.hpp"
 #include "ui/menus/filebrowser.hpp"
@@ -180,6 +182,11 @@ void DrawElement(const Vec4& v, ThemeEntryID id) {
         case ElementType::Colour: {
             const auto rounded = id == ThemeEntryID_GRID ? ui::gfx::cardRadius(&g_app->m_theme, 0.f) : 0.f;
             ui::gfx::drawRect(g_app->vg, v, e.colour, rounded);
+        } break;
+        case ElementType::Vector: {
+            const auto size = std::min(v.w, v.h);
+            const auto icon = static_cast<ui::gfx::VectorIcon>(id - ThemeEntryID_ICON_AUDIO);
+            ui::gfx::drawVectorIcon(g_app->vg, v.x + (v.w - size) / 2.f, v.y + (v.h - size) / 2.f, size, icon, ui::file_icon::TypeColour(&g_app->m_theme, id));
         } break;
     }
 }

@@ -33,7 +33,7 @@ inline void DrawTick(NVGcontext* vg, float x, float y, float size, NVGcolor colo
 // Line breaks for a text box: a word of one or two letters ("у", "в", "до") stays with the word after it, so no line ends
 // with a lone preposition. The result holds the breaks as '\n'; draw it with a box a little wider than `width`.
 inline auto WrapText(NVGcontext* vg, float size, float width, const std::string& text) -> std::string {
-    nvgFontSize(vg, size);
+    ui::gfx::fontSize(vg, size);
     const auto measure = [vg](const std::string& s) {
         float b[4]{};
         nvgTextBounds(vg, 0, 0, s.c_str(), nullptr, b);
@@ -249,7 +249,7 @@ struct Page final : ui::menu::MenuBase {
         const auto box_height = [&](const std::string& s, float size, float width) {
             float b[4]{};
             const auto wrapped = WrapText(vg, size, width, s);
-            nvgFontSize(vg, size);
+            ui::gfx::fontSize(vg, size);
             nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
             nvgTextBoxBounds(vg, 0, 0, width + 40.f, wrapped.c_str(), nullptr, b);
             return b[3] - b[1];

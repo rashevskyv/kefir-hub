@@ -27,6 +27,9 @@ auto IsImageExt(std::string_view ext) -> bool;
 auto TypeIcon(std::string_view ext) -> ThemeEntryID;
 auto ChooseGrid(int n) -> std::pair<int, int>;
 
+// the colour of an own icon of Kefir Hub: the icon colour of the theme; Onyx gives its folders a light tone of the accent.
+auto TypeColour(const Theme* theme, ThemeEntryID id) -> NVGcolor;
+
 void DrawContain(NVGcontext* vg, const Vec4& dest, int image, float rounded = 0.f);
 void DrawTypeIcon(NVGcontext* vg, const Vec4& dest, std::string_view ext);
 void DrawFileThumb(NVGcontext* vg, Theme* theme, const Vec4& dest, int image, std::string_view ext);

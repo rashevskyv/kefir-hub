@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.783 — the Onyx theme looks and moves like Onyx Shell
+- Onyx: the font (Onest), edges, row distances, corner radii and see-through cards of Onyx Shell; small texts are larger (Switch Lite); switches instead of on/off words; side menu and dialogs lie over the page without header and footer lines. Motion: rows fade at the list edge, the scroll bar shows only while the list moves, pictures fade in, the selected tile rises, closed dialogs and panels fade out, the hints on the main screen and Tools go away after 3.5 s. Other themes draw as before.
+- New icons for folders, files, the tiles of Tools and Game Tools and the App Store marks, in every theme (files: except "Black alt-icons-SP"). They are drawn as shapes (`ui/vector_icon`), so they are sharp in the dock; 24 PNG files are gone. Pictures named by a theme of the user still work. A title id folder without a known name shows its id once; the id came back as the "name" when the control data has no readable name.
+- host tests: quick pass | nro: built (DocsDemo, Switch 1), frames checked in Eden | switch: pending (frame rate with see-through cards, motion, text size on a Lite, the look on Switch 2)
+
 ## v0.14.782 — the Switch 2 build calls kaiHEN only, never Atmosphère
 - Switch 2 only, the owner's rule: Atmosphère calls stay in the Switch 1 build. Gone from the Switch 2 build: the Exosphère config items (`splGetConfig` 65000 and up), the Atmosphère service check that libusbhsfs did at every start, the `dmnt:cht` cheat service, the emuMMC, Kefir and OpenPak checks at start, and hekate autoboot. The build has no `splGetConfig` left.
 - paths: mods copied from a PC, mods of Nintendo Switch Online and mod archives go to `/kaihen/contents` (`/kaihen/exefs_patches` for archives), not `/atmosphere`. The FTP root no longer shows `atmosphere_contents`. The Switch 1 build did not change.

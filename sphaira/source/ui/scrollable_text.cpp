@@ -20,7 +20,7 @@ constexpr float LIST_INDENT = 32.0F; // per nesting level
 
 auto TextWidth(NVGcontext* vg, float size, std::string_view s) -> float {
     float bounds[4]{};
-    nvgFontSize(vg, size);
+    gfx::fontSize(vg, size);
     return nvgTextBounds(vg, 0, 0, s.data(), s.data() + s.size(), bounds);
 }
 
@@ -262,7 +262,7 @@ ScrollableText::ScrollableText(const std::string& text, float x, float y, float 
         return;
     }
 
-    nvgFontSize(App::GetVg(), m_font_size);
+    gfx::fontSize(App::GetVg(), m_font_size);
     nvgTextLineHeight(App::GetVg(), 1.7);
     nvgTextBoxBounds(App::GetVg(), 110.0F, m_y_off_base, m_end_w, m_text.c_str(), nullptr, m_bounds);
     // log_write("bounds x: %.2f y: %.2f w: %.2f h: %.2f\n", m_bounds[0], m_bounds[1], m_bounds[2], m_bounds[3]);
@@ -317,7 +317,7 @@ void ScrollableText::Draw(NVGcontext* vg, Theme* theme) {
             const auto c = theme->GetColour(r.style == MdStyle::Italic ? ThemeEntryID_TEXT_INFO
                 : (r.style == MdStyle::Code || r.style == MdStyle::Heading) ? ThemeEntryID_TEXT_SELECTED
                 : ThemeEntryID_TEXT);
-            nvgFontSize(vg, r.size);
+            gfx::fontSize(vg, r.size);
             nvgFillColor(vg, c);
             nvgText(vg, r.x, y, r.text.c_str(), nullptr);
             if (faux_bold) {

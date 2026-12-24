@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/nvg_util.hpp"
 #include "utils/utils.hpp"
 
@@ -12,6 +13,15 @@
 #include <vector>
 
 namespace sphaira::ui::menu::dbi {
+
+namespace {
+
+// under the graph and the summary: the glass card of the lists in the Onyx theme
+void DrawPanel(NVGcontext* vg, const Theme* theme, const Vec4& v) {
+    gfx::drawRect(vg, v, theme->GetColour(theme->onyx ? ThemeEntryID_GRID : ThemeEntryID_PROGRESSBAR_BACKGROUND), gfx::cardRadius(theme, 3.f));
+}
+
+} // namespace
 
 void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
     const auto state = m_state.load();
@@ -81,6 +91,10 @@ void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
     }
     // three rows: the queue as a whole; speed and time left; the current game with its own numbers.
     constexpr float ROW_FONT = 17.f;
+    // the Onyx texts are larger: the rows and the bars stand further apart, the graph is lower
+    const float row_y[]{theme->onyx ? 1.f : 4.f, 25.f, theme->onyx ? 49.f : 46.f};
+    const float bar_y[]{theme->onyx ? 74.f : 68.f, theme->onyx ? 92.f : 83.f};
+    const float plot_y = theme->onyx ? 110.f : 98.f;
     const auto info_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
     const auto selected_col = theme->GetColour(ThemeEntryID_TEXT_SELECTED);
     const auto failed_col = m_stats.failed ? std::optional{theme->GetColour(ThemeEntryID_ERROR)} : std::nullopt;
@@ -97,7 +111,7 @@ void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
     }
     row1.push_back({"Installed"_i18n, std::to_string(m_stats.installed)});
     row1.push_back({"Failed"_i18n, std::to_string(m_stats.failed), failed_col});
-    DrawStatRow(vg, info_col, 70.f, GetY() + 4.f, ROW_FONT, row1);
+    DrawStatRow(vg, info_col, 70.f, GetY() + row_y[0], ROW_FONT, row1);
 
     std::vector<StatItem> row2{{"Average speed"_i18n, avg_buf, selected_col}};
     if (!pkg_eta.empty() || !total_eta.empty()) {
@@ -108,7 +122,7 @@ void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
         }
         row2.push_back({"Remaining"_i18n, std::move(remaining)});
     }
-    DrawStatRow(vg, info_col, 70.f, GetY() + 25.f, ROW_FONT, row2);
+    DrawStatRow(vg, info_col, 70.f, GetY() + row_y[1], ROW_FONT, row2);
 
     const auto display_title = !m_current_title.empty()
         ? m_current_title
@@ -116,11 +130,11 @@ void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
     if (!display_title.empty()) {
         // the numbers sit in a fixed block at the right edge, each value in a fixed slot after its label,
         // so the labels never move while the values grow; the title takes what is left and scrolls when longer.
-        const float y = GetY() + 46.f;
+        const float y = GetY() + row_y[2];
         constexpr float RIGHT = 70.f + 1140.f;
         constexpr float LABEL_GAP = 6.f;
         constexpr float CELL_GAP = 24.f;
-        nvgFontSize(vg, ROW_FONT);
+        gfx::fontSize(vg, ROW_FONT);
         float b[4];
         const auto text_w = [&](const std::string& s) {
             gfx::textBounds(vg, 0, 0, b, s.c_str());
@@ -171,18 +185,18 @@ void InstallSession::DrawInstalling(NVGcontext* vg, Theme* theme) {
             ? std::clamp<double>((double)pkg_written / (double)pkg_size, 0.0, 1.0)
             : current_known ? std::clamp<double>((double)m_progress_offset / (double)m_progress_size, 0.0, 1.0) : 0.0;
         // the whole queue by bytes; a stream (MTP/FTP) does not say how many packages come, so its overall is unknown
-        draw_bar(GetY() + 68.f, current_ratio, current_known);
-        draw_bar(GetY() + 83.f, overall_ratio, overall.has_value());
+        draw_bar(GetY() + bar_y[0], current_ratio, current_known);
+        draw_bar(GetY() + bar_y[1], overall_ratio, overall.has_value());
     }
 
     // R/W speed graph: red = source read, blue = storage write.
     {
         const auto red = nvgRGBA(231, 76, 60, 255);
         const auto blue = nvgRGBA(52, 152, 219, 255);
-        const Vec4 plot{110.f, GetY() + 98.f, 930.f, 122.f};
+        const Vec4 plot{110.f, GetY() + plot_y, 930.f, 220.f - plot_y};
         const float pad = 4.f;
 
-        gfx::drawRect(vg, plot, theme->GetColour(ThemeEntryID_PROGRESSBAR_BACKGROUND), 3.f);
+        DrawPanel(vg, theme, plot);
 
         // labels to the left of the plot.
         gfx::drawTextArgs(vg, plot.x - 14.f, plot.y + plot.h * 0.30f, 20.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, red, "R");
@@ -342,7 +356,7 @@ void InstallSession::DrawBottomList(NVGcontext* vg, Theme* theme) {
 
 void InstallSession::DrawSummaryPanel(NVGcontext* vg, Theme* theme, const Vec4& area) {
     // caller holds m_mutex.
-    gfx::drawRect(vg, area, theme->GetColour(ThemeEntryID_PROGRESSBAR_BACKGROUND), 3.f);
+    DrawPanel(vg, theme, area);
 
     const auto info_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
     const auto text_col = theme->GetColour(ThemeEntryID_TEXT);

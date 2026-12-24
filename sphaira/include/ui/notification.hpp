@@ -26,7 +26,8 @@ private:
 private:
     std::string m_text{};
     std::vector<std::string> m_lines{}; // the text broken to fit MAX_WIDTH
-    std::size_t m_count{180}; // count down to zero
+    static constexpr std::size_t LIFE = 180;
+    std::size_t m_count{LIFE}; // count down to zero
     Side m_side{};
     bool m_bounds_measured{};
 };

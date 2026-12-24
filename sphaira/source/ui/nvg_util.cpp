@@ -1,6 +1,7 @@
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_cursor_s2.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/onyx_layout.hpp"
 #include "log.hpp"
 #include <cstddef>
 #include <cstdio>
@@ -171,7 +172,7 @@ void drawTextIntenal(NVGcontext* vg, const Vec2& v, float size, const char* str,
     }
 
     nvgBeginPath(vg);
-    nvgFontSize(vg, size);
+    fontSize(vg, size);
     nvgTextAlign(vg, align);
     nvgFillColor(vg, c);
     nvgText(vg, v.x, v.y, str, end);
@@ -197,6 +198,14 @@ void drawTriangleInternal(NVGcontext* vg, float aX, float aY, float bX, float bY
 
 } // namespace
 
+auto textSize(float size) -> float {
+    return isOnyx() ? onyx::TextSize(size) : size;
+}
+
+void fontSize(NVGcontext* vg, float size) {
+    nvgFontSize(vg, textSize(size));
+}
+
 const char* getButton(const Button want) {
     for (auto& [key, val] : buttons) {
         if (key == want) {
@@ -216,6 +225,11 @@ void drawTextArgs(NVGcontext* vg, float x, float y, float size, int align, const
 }
 
 void drawTextBold(NVGcontext* vg, float x, float y, float size, const NVGcolor& c, const char* str, int align) {
+    if (useBoldFont(vg, true)) {
+        drawTextIntenal(vg, {x, y}, size, str, nullptr, align, c);
+        useBoldFont(vg, false);
+        return;
+    }
     // ~0.6px over-draw reads as a heavier weight at the sizes used in menus.
     drawTextIntenal(vg, {x, y}, size, str, nullptr, align, c);
     drawTextIntenal(vg, {x + 0.6f, y}, size, str, nullptr, align, c);
@@ -236,7 +250,7 @@ void drawTextBox(NVGcontext* vg, float x, float y, float size, float bound, cons
     }
 
     nvgBeginPath(vg);
-    nvgFontSize(vg, size);
+    fontSize(vg, size);
     nvgTextAlign(vg, align);
     nvgFillColor(vg, c);
     nvgTextLineHeight(vg, line_height);
@@ -302,13 +316,16 @@ void drawRectVarying(NVGcontext* vg, const Vec4& v, const NVGcolor& c, float rTL
 }
 
 namespace {
-constexpr float TAB_GAP = 4.f;
 auto TabWidth(const Vec4& bar, s64 count) -> float {
     return (bar.w - TAB_GAP * float(count - 1)) / float(count);
 }
 } // namespace
 
 void drawTabBar(NVGcontext* vg, const Theme* theme, const Vec4& bar, const char* const* labels, s64 count, s64 selected) {
+    if (theme->onyx) {
+        drawTabCapsule(vg, theme, tabBody(bar, count), labels, count, selected);
+        return;
+    }
     const float w = TabWidth(bar, count);
     const float body_top = bar.y + bar.h;
     constexpr float radius = 8.f;
@@ -330,7 +347,8 @@ void drawTabBar(NVGcontext* vg, const Theme* theme, const Vec4& bar, const char*
     }
 }
 
-auto tabAt(const Vec4& bar, s64 count, float x) -> s64 {
+auto tabAt(const Vec4& full, s64 count, float x) -> s64 {
+    const auto bar = tabBody(full, count);
     if (count <= 0 || x < bar.x || x >= bar.x + bar.w) {
         return -1;
     }
@@ -466,7 +484,7 @@ void drawAppLable(NVGcontext* vg, const Theme* theme, ScrollingText& st, float x
     const float font_size = 22.f;
 
     nvgTextAlign(vg, NVG_ALIGN_LEFT);
-    nvgFontSize(vg, font_size);
+    fontSize(vg, font_size);
     float bounds[4]{};
     nvgTextBounds(vg, 0, 0, name, NULL, bounds);
 

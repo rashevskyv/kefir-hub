@@ -16,6 +16,20 @@ int main() {
     assert(a == 100.f);
     assert(Approach(5.f, 9.f, 0.f, 14.f) == 5.f);
 
+    // a list item is solid inside its view and gone outside of it
+    assert(EdgeFade(100.f, 60.f, 90.f, 600.f) == 1.f);
+    assert(EdgeFade(570.f, 60.f, 90.f, 600.f) == 0.25f);
+    assert(EdgeFade(20.f, 60.f, 90.f, 600.f) == 0.f && EdgeFade(700.f, 60.f, 90.f, 600.f) == 0.f);
+
+    // the scrollbar goes away when the list rests and comes back when it moves
+    ScrollFade bar;
+    for (int i = 0; i < 30; i++) bar.Step(0.f, 1.f / 60.f);
+    assert(bar.alpha == 1.f && !bar.Fading());
+    for (int i = 0; i < 180; i++) bar.Step(0.f, 1.f / 60.f);
+    assert(bar.alpha == 0.f && !bar.Fading());
+    bar.Step(72.f, 1.f / 60.f);
+    assert(bar.alpha > 0.f && bar.Fading());
+
     Focus focus;
     assert(focus.Settled());
     focus.Moved();

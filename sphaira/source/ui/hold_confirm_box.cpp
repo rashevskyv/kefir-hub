@@ -37,9 +37,14 @@ HoldConfirmBox::HoldConfirmBox(std::string message, float hold_seconds, Callback
     );
 }
 
+// Onyx: the button stands clear of the round corners of the dialog
+static auto ButtonLift() -> float {
+    return gfx::isOnyx() ? 14.f : 0.f;
+}
+
 auto HoldConfirmBox::GetButtonRect() const -> Vec4 {
     const float btn_h = m_compact ? 82.f : 86.f;
-    const Vec4 button{m_pos.x, m_pos.y + m_pos.h - btn_h, m_pos.w, btn_h};
+    const Vec4 button{m_pos.x, m_pos.y + m_pos.h - btn_h - ButtonLift(), m_pos.w, btn_h};
     return m_compact
         ? Vec4{button.x + 160.f, button.y + 10.f, button.w - 320.f, button.h - 20.f}
         : Vec4{button.x + 150.f, button.y + 10.f, button.w - 300.f, button.h - 20.f};
@@ -88,11 +93,11 @@ void HoldConfirmBox::Draw(NVGcontext* vg, Theme* theme) {
     nvgTextLineHeight(vg, line_height);
     
     float bounds[4]{};
-    nvgFontSize(vg, font_size);
+    gfx::fontSize(vg, font_size);
     nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
 
     // a long text makes the box taller (centred on the screen), up to the screen height
-    const float chrome_h = m_compact ? 82.f + 40.f : 86.f + 30.f + 30.f;
+    const float chrome_h = (m_compact ? 82.f + 40.f : 86.f + 30.f + 30.f) + ButtonLift();
     nvgTextBoxBounds(vg, 0.f, 0.f, m_pos.w - padding * 2.f, m_message.c_str(), nullptr, bounds);
     const float want_h = std::min(SCREEN_HEIGHT - 40.f, bounds[3] - bounds[1] + chrome_h);
     if (want_h > m_pos.h) {
@@ -100,14 +105,14 @@ void HoldConfirmBox::Draw(NVGcontext* vg, Theme* theme) {
         m_pos.y = (SCREEN_HEIGHT - m_pos.h) / 2.f;
     }
 
-    float text_area_h = m_compact ? (m_pos.h - 82.f) : (m_pos.h - 86.f - 30.f);
+    float text_area_h = (m_compact ? (m_pos.h - 82.f) : (m_pos.h - 86.f - 30.f)) - ButtonLift();
     float text_y_start = m_compact ? m_pos.y : (m_pos.y + 30.f);
 
     nvgTextBoxBounds(vg, m_pos.x + padding, text_y_start, m_pos.w - padding * 2.f, m_message.c_str(), nullptr, bounds);
     // only a text taller than the screen gets a smaller font
-    while (bounds[3] - bounds[1] > text_area_h && font_size > 15.f) {
+    while (bounds[3] - bounds[1] > text_area_h && font_size > (theme->onyx ? 10.f : 15.f)) {
         font_size -= 1.f;
-        nvgFontSize(vg, font_size);
+        gfx::fontSize(vg, font_size);
         nvgTextBoxBounds(vg, m_pos.x + padding, text_y_start, m_pos.w - padding * 2.f, m_message.c_str(), nullptr, bounds);
     }
     float text_h = bounds[3] - bounds[1];
@@ -120,8 +125,10 @@ void HoldConfirmBox::Draw(NVGcontext* vg, Theme* theme) {
     nvgRestore(vg);
 
     const float btn_h = m_compact ? 82.f : 86.f;
-    const Vec4 button{m_pos.x, m_pos.y + m_pos.h - btn_h, m_pos.w, btn_h};
-    gfx::drawRect(vg, button.x, button.y - 2.f, button.w, 2.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    const Vec4 button{m_pos.x, m_pos.y + m_pos.h - btn_h - ButtonLift(), m_pos.w, btn_h};
+    if (!theme->onyx) {
+        gfx::drawRect(vg, button.x, button.y - 2.f, button.w, 2.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    }
     
     const Vec4 button_box = GetButtonRect();
     gfx::drawRectOutline(vg, theme, 4.f, button_box);
