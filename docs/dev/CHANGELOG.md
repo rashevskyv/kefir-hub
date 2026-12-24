@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.781 — a game without readable code is not hashed again on every start (Switch 2)
+- Switch 2 only, follow-up of v0.14.780: when Kefir Hub runs inside a game whose code the system still refuses, the NUP collector keeps the older result. It read the whole game data again on each start.
+- docs draft: the system can refuse the license also for a dump; the sure way is to start Kefir Hub from that game
+- host tests: not run again (no host-tested code changed) | nro: the changed file compiles for Switch 2 | switch: pending (see v0.14.780)
+
 ## v0.14.780 — Kefir Hub asks for a game license only when you copy a game (Switch 2)
 - Switch 2 only: at start the NUP collector no longer asks the system (es) for game licenses, and no license stays open until Kefir Hub closes. A dump or an MTP copy asks once per part and gives the license back at the end. This is one of two suspects for "the next game freezes after Kefir Hub"; the freeze is not proven fixed.
 - A part the system refused is not tried again on every start (a game card and the game Kefir Hub runs inside are). A digital game appears on the MTP Games drive after one NUP dump, or when Kefir Hub was started from it.

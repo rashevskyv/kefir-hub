@@ -119,6 +119,10 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
     }
     std::vector<u8> buf(1 << 20);
     for (auto& p : parts) {
+        nup::Node old{"", true};
+        if (!p->has_exefs && p->kind != nup::Kind_Addon && LoadCache(p->status, old)) {
+            continue; // still no code: do not read gigabytes again on every start for the same result
+        }
         std::vector<Src> files;
         size_t exefs_count = 0;
         if (p->has_exefs) Walk(p->exefs_tree, p->Exefs(), "/", files);
