@@ -1,4 +1,5 @@
 #include "log.hpp"
+#include "log_redact.hpp"
 #include "app_paths.hpp"
 #include <cstdio>
 #include <cstdarg>
@@ -169,6 +170,7 @@ void log_write_arg_internal(const char* s, std::va_list* v) {
         std::vsnprintf(buf, sizeof(buf), s, *v);
     }
     buf[sizeof(buf) - 1] = '\0';
+    sphaira::RedactLogins(buf);
     const size_t total_len = std::strlen(buf);
 
     if (total_len > 0 && g_buffer_len + total_len <= STATIC_LOG_CAPACITY) {
@@ -334,6 +336,7 @@ void log_write_error(const char* s, ...) {
     va_start(v, s);
     std::vsnprintf(msg, sizeof(msg), s, v);
     va_end(v);
+    sphaira::RedactLogins(msg);
 
     // the error log carries the full date, not just the time: it survives
     // reboots, so "12:26:59" alone would be ambiguous.

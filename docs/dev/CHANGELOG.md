@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.771 — the log no longer holds logins
+- The log hides `user:password@` in every address and the value of `api_key=`, `apikey=`, `token=` and `password=`. The log writer does it (`log_redact.hpp`), so no caller can forget. From Fire 1.1.6 (NaGaa95/sphaira), own implementation.
+- host tests: quick pass (`test_log_redact`) | nro: built (Switch 1 and 2) | switch: pending (open a source with a password in its address, look at the log)
+
 ## v0.14.770 — a network upload that failed is an error, not a success
 - An upload to WebDAV, FTP or HTTP that ends early, or that the server refuses, is an error now. The server gets the file size up front, and closing the file returns the server's answer. Append over HTTP reports "not supported" and no longer replaces the file. Empty files are created.
 - The next requests keep the login type that the server offered, the default port no longer replaces the port of the address, and a read can start past 2 GB. From Fire 1.1.5 (both repositories) and 1.1.6 (NaGaa95/sphaira), own implementation.

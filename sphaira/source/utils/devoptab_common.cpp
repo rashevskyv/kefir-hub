@@ -185,7 +185,7 @@ void LoadConfigsFromIni(const fs::FsPath& path, MountConfigs& out_configs) {
         } else if (!std::strcmp(Key, "dump_hidden")) {
             e->back().dump_hidden = ini_parse_getbool(Value, e->back().dump_hidden);
         } else {
-            log_write("[DEVOPTAB] INI: extra key %s=%s\n", Key, Value);
+            log_write("[DEVOPTAB] INI: extra key %s\n", Key); // the value can be a login
             e->back().extra.emplace(Key, Value);
         }
 

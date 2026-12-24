@@ -996,7 +996,7 @@ Batch 1 — a failed copy must not look like a success (data loss):
 - [x] FQ4 [DONE v0.14.769] List position after delete/rename/zip; the selection of the other panel is kept.
 Batch 2 — network:
 - [x] FQ5 [DONE v0.14.770] Upload to WebDAV/FTP/HTTP: the tail is sent, the size is known, errors reach the user; empty files; resume offset; url port.
-- [ ] FQ6 No login or api key in the log (one place: the log writer).
+- [x] FQ6 [DONE v0.14.771] No login or api key in the log (one place: the log writer).
 Batch 3 — file manager:
 - [ ] FQ7 The source list is built in one function (no behaviour change).
 - [ ] FQ8 Sources panel, a quarter of the screen: name (scrolls), free/total. Only with a source besides the microSD card.
