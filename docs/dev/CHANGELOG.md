@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.768 — a translation archive keeps its auto-update registration
+- A plain archive (.zip, .7z, .rar, .tar) dropped into the install drive or `/_install/` may write into `/config/kefir/folder_sync.d/` too. Before, the Hub left that JSON out, so the translation was installed but never showed up in Updater → Apps. Other files of `/config/` are refused as before. Bundles from DBI Backend Qt were never limited here.
+- host tests: quick pass | nro: not built | switch: pending (copy the Tears of the Kingdom translation zip over MTP: the mod and its row in Updater → Apps are there)
+
 ## v0.14.767 — a copy that is cut short is an error, not a success
 - A copy, dump or extraction whose source ends before its size said is an error now ("The file or transfer ended early…"), not a success. Before, one thread mode ended it silently and the other waited for ever. The threads look at the state again every 100 ms, so a missed wake-up cannot hang them, and a thread's result is stored before it counts as finished.
 - `fs::File::Close` returns the error of the last write and of the commit. A copy, an extraction and a dump return it, so a move no longer deletes the source of a file that was not saved.

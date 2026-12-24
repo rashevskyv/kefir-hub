@@ -131,7 +131,8 @@ inline auto IsPlainWritable(std::string_view sd_path) -> bool {
     const auto under = [sd_path](std::string_view dir) {
         return sd_path.size() > dir.size() && sd_path[dir.size()] == '/' && path::EqualsIC(sd_path.substr(0, dir.size()), dir);
     };
-    return under("switch") || under("atmosphere/contents") || under("atmosphere/exefs_patches");
+    // folder_sync.d: a translation registers its own updates (Updater -> Apps).
+    return under("switch") || under("atmosphere/contents") || under("atmosphere/exefs_patches") || under("config/kefir/folder_sync.d");
 }
 
 // copy_files.txt of a Kefir package ("src|dst" lines): the files it may write. A list comes from an

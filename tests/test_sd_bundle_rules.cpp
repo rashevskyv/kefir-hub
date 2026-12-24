@@ -59,6 +59,9 @@ int main() {
     assert(!IsPlainWritable("atmosphere/contents"));          // the folder name alone is no file inside it
     assert(!IsPlainWritable("atmosphere/contents_x/a"));
     assert(!IsPlainWritable("switchx/a"));
+    assert(IsPlainWritable("config/kefir/folder_sync.d/totk-ua.json")); // auto-update of a translation
+    assert(!IsPlainWritable("config/kefir/config.ini"));
+    assert(!IsPlainWritable("config/kefir/folder_sync.d/../config.ini"));
     assert(!IsPlainWritable("config/sys-clk/config.ini"));
     assert(!IsPlainWritable("payload.bin"));
     assert(!IsPlainWritable("bootloader/hekate_ipl.ini"));
