@@ -25,15 +25,24 @@ auto MakeNetworkRoot(std::string_view url) -> std::string;
 // the path for the title: a network mount point (net_1a2b3c4d:/) is shown as the name of the source.
 auto DisplayPath(const FsEntry& entry, const std::string& path) -> std::string;
 
+// opens the file system of a source; null for an archive that cannot be read.
+auto OpenFs(const FsEntry& entry, bool ignore_read_only) -> std::unique_ptr<fs::Fs>;
+// the one SMB share stays open while anybody holds it, the last one closes it. null for any other
+// source. ui thread only.
+auto HoldSmbShare(const FsEntry& entry) -> std::shared_ptr<void>;
+
 #ifdef BUILD_SMB2
-extern int g_smb_ref_count; // main thread only (FsView::SetFs, ~FsView)
 void ParseSmbUrl(const std::string& url, std::string& server, std::string& share);
 auto UrlEncode(const std::string& value, bool keep_slash = false) -> std::string;
 #endif
 
 auto IsSameNetworkLocation(const FsEntry& lhs, const FsEntry& rhs) -> bool;
 void metadata_thread_func(void* user);
-auto HasExtraRootSources() -> bool;
+auto NetworkFsEntry(const location::Entry& e) -> FsEntry; // for a saved network source
+// everything there is to choose from. take_port: bring the USB host up for drives and phones, which
+// ends an MTP server without a PC; else list them only when it is up. images: the album storages too.
+// ui thread only.
+auto LoadSources(bool take_port, bool images) -> std::vector<FsEntry>;
 // the scanned folders, then the selected files and folders themselves.
 Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode = FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles);
 // USB drives and phones (FsType::Stdio): the folder last entered on this device, kept by its

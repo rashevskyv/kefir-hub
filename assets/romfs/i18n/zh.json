@@ -5035,5 +5035,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "更新文件中没有主机所需的部分。请重新复制或下载该文件。",
   "Send update to another console": "向另一台主机发送更新",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "用于更新文件（NSP）。另一台主机打开主机传输 → 接收游戏更新。它必须有该游戏。",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "仅限游戏更新（NSP）。主机自行安装，并且必须连接网络。"
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "仅限游戏更新（NSP）。主机自行安装，并且必须连接网络。",
+  "This is the source folder, or a folder inside it. Choose another folder.": "这是源文件夹，或其中的文件夹。请选择其他文件夹。",
+  "Copy to the other panel": "复制到另一面板",
+  "Copy the selected files into the folder that the other panel shows.": "将所选文件复制到另一面板显示的文件夹。",
+  "Move to the other panel": "移动到另一面板",
+  "Move the selected files into the folder that the other panel shows.": "将所选文件移动到另一面板显示的文件夹。",
+  "Same folder": "相同文件夹"
 }

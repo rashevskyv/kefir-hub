@@ -4978,5 +4978,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Atnaujinimo faile nėra dalies, kurios prašė konsolė. Nukopijuokite arba atsisiųskite failą iš naujo.",
   "Send update to another console": "Siųsti atnaujinimą kitai konsolei",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Atnaujinimo failui (NSP). Kita konsolė atidaro Konsolės perkėlimas → Gauti žaidimo atnaujinimą. Joje turi būti žaidimas.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Tik žaidimų atnaujinimai (NSP). Konsolė juos įdiegia pati ir turi būti prijungta prie tinklo."
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Tik žaidimų atnaujinimai (NSP). Konsolė juos įdiegia pati ir turi būti prijungta prie tinklo.",
+  "This is the source folder, or a folder inside it. Choose another folder.": "Tai šaltinio aplankas arba jame esantis aplankas. Pasirinkite kitą aplanką.",
+  "Copy to the other panel": "Kopijuoti į kitą skydelį",
+  "Copy the selected files into the folder that the other panel shows.": "Kopijuoti pasirinktus failus į aplanką, rodomą kitame skydelyje.",
+  "Move to the other panel": "Perkelti į kitą skydelį",
+  "Move the selected files into the folder that the other panel shows.": "Perkelti pasirinktus failus į aplanką, rodomą kitame skydelyje.",
+  "Same folder": "Tas pats aplankas"
 }

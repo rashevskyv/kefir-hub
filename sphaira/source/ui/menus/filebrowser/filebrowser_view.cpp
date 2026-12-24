@@ -144,15 +144,6 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
 
             const auto& entry = GetEntry();
 
-            if (m_fs_entry.type == FsType::Root) {
-                if (entry.virtual_target_entry.type == FsType::Network) {
-                    ConnectToLocation(entry.virtual_target_entry);
-                } else {
-                    SetFs(entry.virtual_target_entry.root, entry.virtual_target_entry);
-                }
-                return;
-            }
-
             if (entry.type == FsDirEntryType_Dir) {
                 Scan(GetNewPathCurrent());
             } else {
@@ -309,7 +300,6 @@ FsView::FsView(Menu* menu, ViewSide side) : FsView{menu, "", FS_ENTRY_DEFAULT, s
 
 }
 
-
 FsView::~FsView() {
     FreeThumbs();
     if (m_title_service) {
@@ -329,16 +319,6 @@ FsView::~FsView() {
     if (IsSd()) {
         ini_puts("paths", "last_path", m_path, App::CONFIG_PATH);
     }
-#ifdef BUILD_SMB2
-    if (m_fs_entry.type == FsType::Network) {
-        g_smb_ref_count--;
-        if (g_smb_ref_count <= 0 && g_smb2fs) {
-            delete g_smb2fs;
-            g_smb2fs = nullptr;
-            g_smb_ref_count = 0;
-        }
-    }
-#endif
 }
 
 void FsView::Update(Controller* controller, TouchInfo* touch) {
@@ -359,39 +339,18 @@ void FsView::Update(Controller* controller, TouchInfo* touch) {
 }
 
 
-
 void FsView::OnFocusGained() {
     Widget::OnFocusGained();
     if (m_entries.empty()) {
-        const auto rc = Scan(m_path.empty() ? m_fs->Root() : m_path);
-        if (R_FAILED(rc) && (m_fs_entry.type == FsType::Network || m_fs_entry.type == FsType::Stdio)) {
-            log_write("[FILEBROWSER] listing failed: 0x%X\n", rc);
-            if (m_fs_entry.type == FsType::Network) {
-                App::Push<OptionBox>("Failed to list network storage!"_i18n + "\n" +
-                    "The server is reachable but the listing failed. Check the credentials and the shared folder path."_i18n, "OK"_i18n);
-            } else {
-                // usb drive / mtp phone stopped answering. Without this the
-                // user is left staring at a fake "Empty..." listing.
-                App::PushErrorBox(rc, "Failed to list storage!"_i18n);
-            }
-            const FsEntry root_entry{
-                .name = "System Root",
-                .root = "root:/",
-                .type = FsType::Root
-            };
-            SetFs("root:/", root_entry);
+        if (m_path.empty()) {
+            m_path = m_fs->Root();
         }
-    } else if (m_fs_entry.type == FsType::Root) {
-        // sources may have changed while unfocused -- a network location added
-        // or removed, or a usb drive plugged in or pulled. Re-scan so the root
-        // reflects what is currently connected, not just re-sort the old list.
-        Scan(m_path.empty() ? m_fs->Root() : m_path);
+        ScanSource();
     } else if (m_metadata_paused) {
         m_metadata_paused = false;
         QueueRemoteMetadata();
     }
 }
-
 
 
 void FsView::SetIndex(s64 index) {
@@ -430,6 +389,14 @@ void FsView::SetIndex(s64 index) {
     }
 
     m_menu->UpdateSubheading();
+}
+
+auto FsView::AtEdge(bool right) const -> bool {
+    const auto columns = m_list->GetRow();
+    if (right) {
+        return m_index % columns == columns - 1 || m_index + 1 >= std::ssize(m_entries_current);
+    }
+    return m_index % columns == 0;
 }
 
 void FsView::ToggleSelection() {

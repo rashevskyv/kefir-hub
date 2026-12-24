@@ -4983,5 +4983,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "アップデートファイルに、本体が要求する部分がありません。ファイルをもう一度コピーまたはダウンロードしてください。",
   "Send update to another console": "別の本体へアップデートを送信",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "アップデートファイル（NSP）用。相手の本体は 本体転送 → ゲームアップデートを受信 を開きます。相手の本体にゲームが必要です。",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "ゲームアップデートのみ（NSP）。本体が自分でインストールし、ネットワークに接続されている必要があります。"
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "ゲームアップデートのみ（NSP）。本体が自分でインストールし、ネットワークに接続されている必要があります。",
+  "This is the source folder, or a folder inside it. Choose another folder.": "コピー元のフォルダー、またはその中のフォルダーです。別のフォルダーを選んでください。",
+  "Copy to the other panel": "もう一方のパネルにコピー",
+  "Copy the selected files into the folder that the other panel shows.": "選択したファイルを、もう一方のパネルに表示中のフォルダーにコピーします。",
+  "Move to the other panel": "もう一方のパネルに移動",
+  "Move the selected files into the folder that the other panel shows.": "選択したファイルを、もう一方のパネルに表示中のフォルダーに移動します。",
+  "Same folder": "同じフォルダー"
 }

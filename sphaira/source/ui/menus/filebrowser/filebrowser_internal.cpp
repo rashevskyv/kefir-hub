@@ -3,14 +3,18 @@
 #include "app.hpp"
 #include "device_last_path.hpp"
 #include "fs.hpp"
-#include "location.hpp"
+#include "fs_archive.hpp"
+#include "fs_ncm.hpp"
 #include "path_util.hpp"
+#include "utils/devoptab_smb2.hpp"
 
 #include <minIni.h>
 #include <sys/stat.h>
 #include <cstdio>
+#include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace sphaira::ui::menu::filebrowser {
@@ -46,11 +50,45 @@ std::string DisplayPath(const FsEntry& entry, const std::string& path) {
     return path;
 }
 
+auto OpenFs(const FsEntry& entry, bool ignore_read_only) -> std::unique_ptr<fs::Fs> {
+    switch (entry.type) {
+        case FsType::Sd:
+            return std::make_unique<fs::FsNativeSd>(ignore_read_only);
+        case FsType::ImageNand:
+            return std::make_unique<fs::FsNativeImage>(FsImageDirectoryId_Nand);
+        case FsType::ImageSd:
+            return std::make_unique<fs::FsNativeImage>(FsImageDirectoryId_Sd);
+        case FsType::Stdio:
+        case FsType::Network:
+            return std::make_unique<fs::FsStdio>(true, entry.root);
+        case FsType::Archive:
+            // root holds the absolute path of the archive to mount.
+            return fs::OpenArchiveFs(entry.root);
+        case FsType::Content:
+            return std::make_unique<fs::FsNcm>(entry.content_app_id, entry.content_meta_type, entry.content_storage_id);
+    }
+    std::unreachable();
+}
 
+auto HoldSmbShare([[maybe_unused]] const FsEntry& entry) -> std::shared_ptr<void> {
+#ifdef BUILD_SMB2
+    if (entry.type == FsType::Network && entry.root == "smb2:/") {
+        static std::weak_ptr<void> held;
+        auto share = held.lock();
+        if (!share) {
+            share = std::shared_ptr<void>{&held, [](void*) { // the address only says "held"
+                delete g_smb2fs;
+                g_smb2fs = nullptr;
+            }};
+            held = share;
+        }
+        return share;
+    }
+#endif
+    return {};
+}
 
 #ifdef BUILD_SMB2
-int g_smb_ref_count = 0; // main thread only (FsView::SetFs, ~FsView)
-
 void ParseSmbUrl(const std::string& url, std::string& server, std::string& share) {
     if (url.rfind("smb://", 0) != 0) return;
     size_t host_start = 6;
@@ -98,16 +136,6 @@ bool IsSameNetworkLocation(const FsEntry& lhs, const FsEntry& rhs) {
 
 void metadata_thread_func(void* user) {
     static_cast<FsView*>(user)->MetadataThreadFunction();
-}
-
-// is there anything in the root besides the microSD card? the root is a source
-// picker, and a picker with one entry is just a keypress in the way -- so with
-// nothing mounted the browser treats the card itself as the top level.
-bool HasExtraRootSources() {
-    return App::GetGodModeEnabled()
-        || !location::GetStdio(false).empty()
-        || !location::GetMtpHostDevices(false).empty()
-        || !location::Load().empty();
 }
 
 namespace {

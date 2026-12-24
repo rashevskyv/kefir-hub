@@ -98,7 +98,9 @@ void Menu::OnUsbMountRemoved(std::string_view mount) {
 
 Menu::Menu(u32 flags, const ::sphaira::location::Entry* launch_location) : MenuBase{"FileBrowser"_i18n, flags} {
     SetAction(Button::START, Action{"Options"_i18n, [this](){
-        if (App::GetApp()->m_controller.GotHeld(Button::R2) && !IsFolderPicker()) {
+        if (m_sources_focus) {
+            m_sources->DisplayOptions();
+        } else if (App::GetApp()->m_controller.GotHeld(Button::R2) && !IsFolderPicker()) {
             view->DisplayAdvancedOptions();
         } else {
             view->DisplayOptions();
@@ -113,6 +115,7 @@ Menu::Menu(u32 flags, const ::sphaira::location::Entry* launch_location) : MenuB
         SetAction(Button::SELECT, Action{"Back"_i18n, [this](){ PromptIfShouldExit(); }});
     }
 
+    m_sources = std::make_unique<SourcesPanel>(this);
     view_left = std::make_unique<FsView>(this, ViewSide::Left);
     view = view_left.get();
     ueventCreate(&g_change_uevent, true);
@@ -189,7 +192,7 @@ void Menu::ConfirmFolderPick(const fs::FsPath& folder) {
 }
 
 auto Menu::IsMarkRow() -> bool {
-    return !IsFolderPicker() && view->m_selected_count && !view->IsParentEntry(view->m_index);
+    return !IsFolderPicker() && !m_sources_focus && view->m_selected_count && !view->IsParentEntry(view->m_index);
 }
 
 void Menu::AddSelectedEntries(SelectedType type) {
@@ -198,18 +201,105 @@ void Menu::AddSelectedEntries(SelectedType type) {
         return;
     }
 
-    // an archive/content copy owns a fresh read-only fs so it survives the
-    // source view being navigated away / unmounted (e.g. leaving the mount to
-    // paste elsewhere).
-    std::shared_ptr<fs::Fs> owned_src_fs;
-    const auto& e = view->GetFsEntry();
-    if (e.type == FsType::Archive) {
-        owned_src_fs = fs::OpenArchiveFs(e.root);
-    } else if (e.type == FsType::Content) {
-        owned_src_fs = std::make_shared<fs::FsNcm>(e.content_app_id, e.content_meta_type, e.content_storage_id);
+    m_selected.Reset();
+    auto fs = OpenFs(view->GetFsEntry(), m_ignore_read_only.Get());
+    if (!fs) {
+        App::Notify("Failed to open archive!"_i18n);
+        return;
     }
 
-    m_selected.Add(view, type, entries, view->m_path, owned_src_fs);
+    m_selected.m_entry = view->GetFsEntry();
+    m_selected.m_source = view->GetSource();
+    m_selected.m_files = std::move(entries);
+    m_selected.m_path = view->m_path;
+    m_selected.m_type = type;
+    m_selected.m_share = HoldSmbShare(view->GetSource());
+    m_selected.m_fs = std::move(fs);
+}
+
+void Menu::FocusSources(bool focus, bool images) {
+    if (focus) {
+        m_sources->Load(true, images);
+        m_sources->SelectOpen();
+    }
+    m_sources_focus = focus;
+    m_sources_exit = false;
+}
+
+void Menu::LeaveSource() {
+    if (view->GetSource().type != FsType::Content) { // opened to look into that one thing
+        FocusSources(true);
+        if (m_sources->HasExtra()) {
+            m_sources_exit = true;
+            return;
+        }
+        FocusSources(false);
+    }
+    PromptIfShouldExit();
+}
+
+void Menu::BackFromSources() {
+    if (!IsTab() && (m_docked || m_sources_exit)) {
+        PromptIfShouldExit();
+    } else {
+        FocusSources(false);
+    }
+}
+
+void Menu::UpdateLayout() {
+    m_sources->Poll();
+    if (const auto docked = !m_split_screen && m_sources->HasExtra(); m_docked != docked) {
+        m_docked = docked;
+        view->SetSide(view->m_side);
+        view->SetIndex(view->m_index); // keeps the row on screen
+    }
+    m_sources->SetPlace(m_docked ? GetX() : view->GetX());
+}
+
+auto Menu::MoveFocus(Controller* controller, TouchInfo* touch) -> bool {
+    const auto touch_began = touch->is_touching && !m_touching;
+    m_touching = touch->is_touching;
+
+    if (m_sources_focus && !m_docked) {
+        // they lie over the files: a tap beside them closes them and does nothing else.
+        if (touch->is_clicked && touch->in_range(GetPos()) && !touch->in_range(m_sources->GetPos())) {
+            FocusSources(false);
+            return true;
+        }
+    } else if (touch_began) {
+        if (m_docked && touch->in_range(m_sources->GetPos())) {
+            if (!m_sources_focus) {
+                FocusSources(true);
+            }
+        } else {
+            for (auto* v : {view_left.get(), view_right.get()}) {
+                if (v && touch->in_range(v->GetPos())) {
+                    FocusSources(false);
+                    SetView(v);
+                }
+            }
+        }
+    }
+
+    const auto left = controller->GotDown(Button::LEFT);
+    const auto right = controller->GotDown(Button::RIGHT);
+    if (m_sources_focus) {
+        if (!right) {
+            return false;
+        }
+        FocusSources(false);
+    } else if (left && view->AtEdge(false) && m_docked) {
+        FocusSources(true);
+    } else if (left && view->AtEdge(false) && view == view_right.get()) {
+        SetView(view_left.get());
+    } else if (right && view->AtEdge(true) && view_right && view != view_right.get()) {
+        SetView(view_right.get());
+    } else {
+        // LEFT goes to the sources, so RIGHT alone does not turn the pages of the list: L and R do.
+        return right && m_docked && !IsIconLayout();
+    }
+    App::PlaySoundEffect(SoundEffect_Focus);
+    return true;
 }
 
 void Menu::Update(Controller* controller, TouchInfo* touch) {
@@ -218,6 +308,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
     }
 
     if (R_SUCCEEDED(waitSingle(waiterForUEvent(&g_change_uevent), 0))) {
+        m_sources->Load(m_sources_focus);
         if (IsSplitScreen()) {
             view_left->SortAndFindLastFile(true);
             view_right->SortAndFindLastFile(true);
@@ -226,26 +317,32 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
         }
     }
 
+    UpdateLayout();
+    const auto moved = MoveFocus(controller, touch);
+
     // workaround the buttons not being display properly.
-    // basically, inherit all actions from the view, draw them,
+    // basically, inherit all actions from the view (or the sources), draw them,
     // then restore state after.
     // ponytail: the restore erases them again, so the hint row is re-measured
     // twice a frame here while every other menu caches it. Hoist the inherit to
     // when the view's action set actually changes if it ever shows up in a
     // profile.
-    const auto view_actions = view->GetActions();
-    SetActions(view_actions);
-    ON_SCOPE_EXIT(RemoveActions(view_actions));
+    auto* const active = GetActive();
+    const auto actions = active->GetActions();
+    SetActions(actions);
+    ON_SCOPE_EXIT(RemoveActions(actions));
 
     MenuBase::Update(controller, touch);
-    view->Update(controller, touch);
+    if (!moved && active == GetActive()) { // else this press has done its work
+        active->Update(controller, touch);
+    }
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     // see Menu::Update().
-    const auto view_actions = view->GetActions();
-    SetActions(view_actions);
-    ON_SCOPE_EXIT(RemoveActions(view_actions));
+    const auto actions = GetActive()->GetActions();
+    SetActions(actions);
+    ON_SCOPE_EXIT(RemoveActions(actions));
 
     MenuBase::Draw(vg, theme);
 
@@ -263,10 +360,18 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     } else {
         view->Draw(vg, theme);
     }
+
+    if (m_sources_focus) { // like the other panel
+        gfx::drawRect(vg, view->GetPos(), theme->GetColour(ThemeEntryID_FOCUS), 5);
+    }
+    if (m_sources_focus || m_docked) {
+        m_sources->Draw(vg, theme);
+    }
 }
 
 void Menu::OnFocusGained() {
     MenuBase::OnFocusGained();
+    m_sources->Load(m_sources_focus); // a source may have been added, renamed or removed
 
     if (m_pending_launch_connect) {
         auto action = std::move(m_pending_launch_connect);
@@ -328,31 +433,35 @@ void Menu::UpdateSubheading() {
     this->SetSubHeading(std::move(text));
 }
 
+void Menu::SetView(FsView* new_view) {
+    if (view != new_view) {
+        view->OnFocusLost();
+        view = new_view;
+        view->OnFocusGained();
+        SetTitleSubHeading(DisplayPath(view->GetFsEntry(), view->m_path.toString()), true);
+        UpdateSubheading();
+    }
+}
+
 void Menu::SetSplitScreen(bool enable) {
     if (m_split_screen != enable) {
         m_split_screen = enable;
+        FocusSources(false);
 
         if (m_split_screen) {
-            const auto change_view = [this](FsView* new_view){
-                if (view != new_view) {
-                    view->OnFocusLost();
-                    view = new_view;
-                    view->OnFocusGained();
-                    SetTitleSubHeading(DisplayPath(view->GetFsEntry(), view->m_path.toString()), true);
-                    UpdateSubheading();
-                }
-            };
+            m_docked = false;
 
             // load second screen as a copy of the left side.
             view->SetSide(ViewSide::Left);
-            view_right = std::make_unique<FsView>(this, view->m_path, view->GetFsEntry(), ViewSide::Right);
-            change_view(view_right.get());
+            view_right = std::make_unique<FsView>(this, ViewSide::Right);
+            view_right->OpenSameAs(*view);
+            SetView(view_right.get());
 
-            SetAction(Button::LEFT, Action{[this, change_view](){
-                change_view(view_left.get());
+            SetAction(Button::L, Action{"Sources"_i18n, [this](){
+                FocusSources(!m_sources_focus, true);
             }});
-            SetAction(Button::RIGHT, Action{[this, change_view](){
-                change_view(view_right.get());
+            SetAction(Button::R, Action{"Same folder"_i18n, [this](){
+                OtherView(view)->OpenSameAs(*view);
             }});
         } else {
             if (view == view_right.get()) {
@@ -363,8 +472,8 @@ void Menu::SetSplitScreen(bool enable) {
             view = view_left.get();
             view->SetSide(ViewSide::Left);
 
-            RemoveAction(Button::LEFT);
-            RemoveAction(Button::RIGHT);
+            RemoveAction(Button::L);
+            RemoveAction(Button::R);
             ResetSelection();
         }
     }
@@ -372,6 +481,7 @@ void Menu::SetSplitScreen(bool enable) {
 
 void Menu::RefreshViews() {
     ResetSelection();
+    m_sources->MeasureSpace();
 
     if (IsSplitScreen()) {
         view_left->SortAndFindLastFile(true);
@@ -388,4 +498,5 @@ void Menu::PromptIfShouldExit() {
 
     SetPop();
 }
+
 } // namespace sphaira::ui::menu::filebrowser

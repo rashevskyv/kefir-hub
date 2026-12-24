@@ -4984,5 +4984,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Die Update-Datei enthält keinen Teil, den die Konsole angefordert hat. Kopieren oder laden Sie die Datei erneut herunter.",
   "Send update to another console": "Update an eine andere Konsole senden",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Für eine Update-Datei (NSP). Die andere Konsole öffnet Konsolenübertragung → Spiel-Update empfangen. Sie muss das Spiel haben.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Nur Spiel-Updates (NSP). Die Konsole installiert sie selbst und muss mit einem Netzwerk verbunden sein."
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Nur Spiel-Updates (NSP). Die Konsole installiert sie selbst und muss mit einem Netzwerk verbunden sein.",
+  "This is the source folder, or a folder inside it. Choose another folder.": "Das ist der Quellordner oder ein Ordner darin. Wähle einen anderen Ordner.",
+  "Copy to the other panel": "In das andere Fenster kopieren",
+  "Copy the selected files into the folder that the other panel shows.": "Kopiert die ausgewählten Dateien in den Ordner, den das andere Fenster zeigt.",
+  "Move to the other panel": "In das andere Fenster verschieben",
+  "Move the selected files into the folder that the other panel shows.": "Verschiebt die ausgewählten Dateien in den Ordner, den das andere Fenster zeigt.",
+  "Same folder": "Gleicher Ordner"
 }

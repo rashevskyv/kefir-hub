@@ -30,7 +30,6 @@ enum class FsType {
     ImageSd,
     Stdio,
     Network,
-    Root,
     // read-only mount of a .zip archive, entered from within another view.
     Archive,
     // read-only mount of one installed content component's NCA files.
@@ -75,7 +74,6 @@ struct FsEntry {
     fs::FsPath user{};
     fs::FsPath pass{};
     u16 port{};
-    ConnectionStatus status{ConnectionStatus::Unknown};
 
     // identity for FsType::Content (a mounted installed component).
     u64 content_app_id{};
@@ -118,8 +116,6 @@ struct FileEntry : FsDirectoryEntry {
     bool selected{}; // is this file selected?
     std::string title_label{}; // game/module name for a title id folder, if known
     u64 title_id{}; // non-zero while an async title name lookup is outstanding
-    ConnectionStatus connection_status{ConnectionStatus::Unknown};
-    FsEntry virtual_target_entry{};
 
     auto IsFile() const -> bool {
         return type == FsDirEntryType_File;

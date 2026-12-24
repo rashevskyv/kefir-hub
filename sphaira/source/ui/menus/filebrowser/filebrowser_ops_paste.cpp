@@ -39,10 +39,6 @@ void FsView::Paste() {
     }
 
     App::PopToMenu();
-    if (m_fs_entry.type == FsType::Root) {
-        App::Notify("Open a folder to paste into first."_i18n);
-        return;
-    }
     if (IsReadOnly(m_path)) {
         App::Notify("Destination folder is read-only"_i18n);
         return;
@@ -70,6 +66,11 @@ void FsView::Paste() {
             }
         }
     );
+}
+
+void FsView::SendToOtherPanel(SelectedType type) {
+    m_menu->AddSelectedEntries(type);
+    m_menu->OtherView(this)->Paste();
 }
 
 auto FsView::HasPasteConflicts() -> bool {

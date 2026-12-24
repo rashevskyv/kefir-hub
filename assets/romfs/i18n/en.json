@@ -1535,7 +1535,6 @@
   "View network location properties.": "View network location properties.",
   "Delete this network location.": "Delete this network location.",
   "Destination folder is read-only": "Destination folder is read-only",
-  "Open a folder to paste into first.": "Open a folder to paste into first.",
   "This is the source folder, or a folder inside it. Choose another folder.": "This is the source folder, or a folder inside it. Choose another folder.",
   "Cannot cut read-only files": "Cannot cut read-only files",
   "Cannot delete read-only files": "Cannot delete read-only files",
@@ -4903,5 +4902,10 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "The update file has no part that the console asked for. Copy or download the file again.",
   "Send update to another console": "Send update to another console",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Game updates only (NSP). The console installs them itself and must be connected to a network."
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Game updates only (NSP). The console installs them itself and must be connected to a network.",
+  "Copy the selected files into the folder that the other panel shows.": "Copy the selected files into the folder that the other panel shows.",
+  "Copy to the other panel": "Copy to the other panel",
+  "Move the selected files into the folder that the other panel shows.": "Move the selected files into the folder that the other panel shows.",
+  "Move to the other panel": "Move to the other panel",
+  "Same folder": "Same folder"
 }

@@ -5035,5 +5035,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "更新檔案中沒有主機所需的部分。請重新複製或下載該檔案。",
   "Send update to another console": "向另一台主機傳送更新",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "用於更新檔案（NSP）。另一台主機開啟主機轉移 → 接收遊戲更新。它必須有該遊戲。",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "僅限遊戲更新（NSP）。主機會自行安裝，且必須連接網路。"
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "僅限遊戲更新（NSP）。主機會自行安裝，且必須連接網路。",
+  "This is the source folder, or a folder inside it. Choose another folder.": "這是來源資料夾，或其中的資料夾。請選擇其他資料夾。",
+  "Copy to the other panel": "複製到另一個面板",
+  "Copy the selected files into the folder that the other panel shows.": "將所選檔案複製到另一個面板顯示的資料夾。",
+  "Move to the other panel": "移動到另一個面板",
+  "Move the selected files into the folder that the other panel shows.": "將所選檔案移動到另一個面板顯示的資料夾。",
+  "Same folder": "相同資料夾"
 }

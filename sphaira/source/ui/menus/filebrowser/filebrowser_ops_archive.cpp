@@ -75,10 +75,7 @@ void FsView::OnDeleteCallback() {
         auto failed = std::make_shared<fs::FsPath>();
         App::Push<ProgressBox>(0, "Deleting"_i18n, "", [this, failed](auto pbox) -> Result {
             auto& selected = m_menu->m_selected;
-            auto src_fs = selected.m_view->GetFs();
-            if (selected.m_view->IsSd()) {
-                src_fs->SetIgnoreReadOnly(m_menu->m_ignore_read_only.Get());
-            }
+            auto src_fs = m_fs.get(); // the files were chosen in this very view
 
             if (src_fs->IsNative()) {
                 s64 total{}, done{};

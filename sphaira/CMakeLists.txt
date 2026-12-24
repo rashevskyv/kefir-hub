@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.772)
+set(sphaira_VERSION 0.14.773)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -65,6 +65,7 @@ add_executable(sphaira
     source/ui/menus/filebrowser/filebrowser_share.cpp
     source/ui/menus/filebrowser/filebrowser_title_folder.cpp
     source/ui/menus/filebrowser/filebrowser_sources.cpp
+    source/ui/menus/filebrowser/sources_panel.cpp
     source/ui/menus/filebrowser/filebrowser_assoc.cpp
     source/ui/menus/filebrowser/filebrowser_forwarder.cpp
     source/ui/menus/filebrowser/filebrowser_ops.cpp

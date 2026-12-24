@@ -4983,5 +4983,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Tệp cập nhật không có phần mà máy yêu cầu. Hãy sao chép hoặc tải lại tệp.",
   "Send update to another console": "Gửi bản cập nhật cho máy khác",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Dành cho tệp cập nhật (NSP). Máy kia mở Chuyển dữ liệu máy → Nhận bản cập nhật trò chơi. Máy đó phải có trò chơi.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Chỉ bản cập nhật trò chơi (NSP). Máy tự cài đặt và phải kết nối mạng."
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Chỉ bản cập nhật trò chơi (NSP). Máy tự cài đặt và phải kết nối mạng.",
+  "This is the source folder, or a folder inside it. Choose another folder.": "Đây là thư mục nguồn hoặc thư mục nằm trong đó. Hãy chọn thư mục khác.",
+  "Copy to the other panel": "Sao chép sang bảng kia",
+  "Copy the selected files into the folder that the other panel shows.": "Sao chép các tệp đã chọn vào thư mục mà bảng kia đang hiển thị.",
+  "Move to the other panel": "Di chuyển sang bảng kia",
+  "Move the selected files into the folder that the other panel shows.": "Di chuyển các tệp đã chọn vào thư mục mà bảng kia đang hiển thị.",
+  "Same folder": "Cùng thư mục"
 }

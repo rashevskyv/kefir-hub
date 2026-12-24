@@ -139,7 +139,7 @@ auto FsView::GetTitleLabel(FileEntry& e) -> std::string {
 }
 
 void FsView::QueueRemoteMetadata() {
-    if (m_metadata_paused || m_fs->IsNative() || m_fs_entry.type == FsType::Root || !m_metadata_thread_created) {
+    if (m_metadata_paused || m_fs->IsNative() || !m_metadata_thread_created) {
         return;
     }
 

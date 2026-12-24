@@ -998,9 +998,9 @@ Batch 2 — network:
 - [x] FQ5 [DONE v0.14.770] Upload to WebDAV/FTP/HTTP: the tail is sent, the size is known, errors reach the user; empty files; resume offset; url port.
 - [x] FQ6 [DONE v0.14.771] No login or api key in the log (one place: the log writer).
 Batch 3 — file manager:
-- [ ] FQ7 The source list is built in one function (no behaviour change).
-- [ ] FQ8 Sources panel, a quarter of the screen: name (scrolls), free/total. Only with a source besides the microSD card.
-- [ ] FQ9 Two panels: copy/move goes straight to the other panel; the sources open on demand; a button gives both panels one address.
+- [x] FQ7 [DONE v0.14.773] The source list is built in one function (no behaviour change).
+- [x] FQ8 [DONE v0.14.773] Sources panel, a quarter of the screen: name (scrolls), free/total. Only with a source besides the microSD card.
+- [x] FQ9 [DONE v0.14.773] Two panels: copy/move goes straight to the other panel; the sources open on demand; a button gives both panels one address.
 Batch 4 — the rest:
 - [ ] FQ10 Title cache is refreshed after install and delete.
 - [ ] FQ11 Install works without the eticket device key; `ncm::DeleteKey` when the content is already gone.

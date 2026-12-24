@@ -38,6 +38,12 @@
 - файли й папки пакета Kefir (корінь карти, `atmosphere/`, `bootloader/`, `config/`, `switch/` та інші) показують,
   для чого вони. Повний список: [Що лежить на карті памʼяті](card-contents.md).
 
+<!-- draft
+- with more than the memory card, the list of [[Sources]] stands on the left: **Left** goes to it, **Right** goes back to the files; **L** and **R** turn the pages of the file list
+- in the split screen: **L** opens or closes [[Sources]] over the active pane, **R** ([[Same folder]]) opens in the other pane the source and folder of the active pane
+- at the top folder of any source, **B** moves the cursor to [[Sources]]; **B** in that list closes the File Browser. With only the memory card, **B** closes the File Browser at once, as before
+-->
+
 ## Відкриття файлу
 
 У режимі списку рядок `.nro` показує власну іконку застосунку, як і режим сітки. Файли без іконки мають стандартну.
@@ -80,6 +86,13 @@
 Переміщення одного елемента в межах того самого сховища відбувається миттєво. Усе інше копіюється з вікном прогресу.
 
 <!-- shot: file-browser-options | File Options panel, titled with the file name, with Paste, Cut, Copy, Rename visible -->
+
+<!-- draft
+- in the split screen [[File Options]] has [[Copy to the other panel]] and [[Move to the other panel]] in place of [[Copy]] and [[Cut]]: one press, the items go straight into the folder that the other pane shows, no [[Paste]] step
+- it takes the selected items, or the item under the cursor; an existing name asks [[Replace]] as before; [[Move to the other panel]] is grey for read-only files
+- [[Copy]], [[Cut]] and [[Paste]] stay as they are with one pane
+- a folder cannot be pasted into itself or into the folder it is already in: [[This is the source folder, or a folder inside it. Choose another folder.]]
+-->
 
 ## Видалення файлів
 1. Виберіть елементи або наведіть курсор на один.
@@ -137,6 +150,14 @@
 
 <!-- shot: file-browser-split | Split screen: microSD card on the left, USB drive on the right -->
 
+<!-- draft
+- step 1: the new pane opens the same source and the same folder as the first one, and gets the cursor
+- the list of [[Sources]] is hidden in the split screen; **L** opens it over the active pane, **A** opens the chosen source in that pane, **L** or **B** closes the list
+- step 3 changes: no "copy in one pane, paste in the other"; press **+** and choose [[Copy to the other panel]] or [[Move to the other panel]]
+- **R** ([[Same folder]]) sends the other pane to the source and folder of the active pane
+- a tap on a pane makes it active
+-->
+
 ## Перемикання джерел
 Файловий браузер може показувати:
 
@@ -148,6 +169,17 @@
 Якщо джерел більше, ніж сама карта пам'яті, натисніть **B** у кореневій папці карти, щоб побачити всі джерела,
 і натисніть **A** на потрібному. Або натисніть **+**, виберіть [[Sources]] і вкажіть джерело в пункті [[Mount]].
 Поточне джерело позначено позначкою вибору.
+
+<!-- draft
+- when there is more than the memory card (a USB drive, a phone, a network location), the File Browser shows [[Sources]] on the left, about a quarter of the screen; the right side shows the files of the open source. With only the memory card the screen is as before
+- each row: name, "free / total" space and a bar of the used space; a network source shows its protocol until it is opened, then its space when the server tells it (SMB, NFS); a long name scrolls
+- the dot on a network source: green = connected, red = the last connection failed, grey = not tried yet
+- the open source is marked; **Left** goes to the list, **A** opens a source, **Right** goes back to the files, **B** closes the File Browser
+- **+** on the list: [[Mount USB drive]], [[Add network location]]; on a network source also [[Edit]], [[Rename]], [[Test Connection]], [[Properties]], [[Delete]]
+- replaces "press **B** at the top folder to see all sources" and "pick one under [[Mount]]": **+** → [[Sources]] now moves the cursor to the list
+-->
+<!-- shot: file-browser-sources-panel | List of sources on the left (microSD card, USB drive with free / total space and a bar), files of the open source on the right -->
+<!-- shot: file-browser-split-sources | Split screen with the Sources list open over the active pane -->
 
 ### Відкриття USB-накопичувача
 1. Під'єднайте накопичувач.

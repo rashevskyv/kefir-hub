@@ -301,7 +301,7 @@ void ShowChoice(fs::Fs* fs, bool is_sd, bool network, const Folders& folders) {
 
 auto FsView::GetRecursiveInstallTargets() const -> std::vector<fs::FsPath> {
     std::vector<fs::FsPath> out;
-    if (m_fs_entry.type == FsType::Root || m_fs_entry.type == FsType::Archive) {
+    if (m_fs_entry.type == FsType::Archive) {
         return out;
     }
 

@@ -24,15 +24,15 @@ class Sidebar;
 }
 
 #include "ui/menus/filebrowser_entry.hpp"
+#include "ui/menus/filebrowser/sources_panel.hpp"
 
 namespace sphaira::ui::menu::filebrowser {
-
 
 void SignalChange();
 void AddNetworkLocationInteractive(std::function<void()> on_success = nullptr);
 
-// session-wide connection status per source url, shown as the badge on the
-// root view. Updated by connect attempts and Test Connection.
+// session-wide connection status per source url, shown as the badge in the
+// list of sources. Updated by connect attempts and Test Connection.
 void SetSourceConnectionStatus(const std::string& url, bool connected);
 auto GetSourceConnectionStatus(const std::string& url) -> ConnectionStatus;
 
@@ -40,6 +40,7 @@ struct Menu;
 
 struct FsView final : Widget {
     friend class Menu;
+    friend struct SourcesPanel;
 
     FsView(Menu* menu, ViewSide side);
     FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSide side);
@@ -48,6 +49,7 @@ struct FsView final : Widget {
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;
     void OnFocusGained() override;
+    void OpenSource(const FsEntry& entry); // chosen in the list of sources
     void ConnectToLocation(const FsEntry& target_entry);
     void MetadataThreadFunction();
     void PauseRemoteMetadata();
@@ -62,6 +64,11 @@ struct FsView final : Widget {
 
     auto& GetFsEntry() const {
         return m_fs_entry;
+    }
+
+    // where the files come from: for an opened archive, the source it lies on.
+    auto& GetSource() const {
+        return m_fs_entry.type == FsType::Archive ? m_archive_return_entry : m_fs_entry;
     }
 
     void SetSide(ViewSide side);
@@ -102,6 +109,12 @@ private:
     void InstallCurrentFolderAsMod();
 
     auto Scan(const fs::FsPath& new_path, bool is_walk_up = false) -> Result;
+    // Scan of a source just opened; when it cannot be listed: says why and goes back to the card.
+    void ScanSource();
+    // the folder that the other panel shows.
+    void OpenSameAs(const FsView& other);
+    // is the cursor in the first (last) column? LEFT (RIGHT) then goes to the list next to this one.
+    auto AtEdge(bool right) const -> bool;
 
     // /atmosphere/contents is one folder per title id, which says nothing about
     // what the mod or sysmodule inside belongs to. Names the rows that we can.
@@ -230,6 +243,8 @@ private:
 
     void OnDeleteCallback();
     void Paste();
+    // two panels: straight into the folder of the other one, no clipboard in between.
+    void SendToOtherPanel(SelectedType type);
     void OnPasteCallback(bool replace_existing = false);
     auto HasPasteConflicts() -> bool;
     auto CheckIfUpdateFolder() -> Result;
@@ -258,7 +273,6 @@ private:
 
     // the + menu, and the groups of its entries in the order they are shown.
     void DisplayOptions();
-    void AddNetworkLocationOptions(Sidebar* options); // at the root (filebrowser_sources.cpp)
     void AddOpenOptions(Sidebar* options);
     void AddExtractOptions(Sidebar* options);
     void AddClipboardOptions(Sidebar* options);
@@ -274,7 +288,6 @@ private:
     void DisplayPickerOptions();
     void AddTitleIdFolderOption(Sidebar* options);
     void DisplayAdvancedOptions();
-    void ShowSourcePicker();
     // brings up usb host storage on demand and opens the drive it finds.
     void MountUsbStorage();
     void QueueRemoteMetadata();
@@ -302,6 +315,7 @@ private:
     Menu* m_menu{};
     ViewSide m_side{};
 
+    std::shared_ptr<void> m_share{}; // HoldSmbShare(). before m_fs: the files close first
     std::unique_ptr<fs::Fs> m_fs{};
     FsEntry m_fs_entry{};
     fs::FsPath m_path{};
@@ -360,41 +374,12 @@ private:
 
 // contains all selected files for a command, such as copy, delete, cut etc.
 struct SelectedStash {
-    void Add(FsView* view, SelectedType type, const std::vector<FileEntry>& files, const fs::FsPath& path, std::shared_ptr<fs::Fs> owned_src_fs = nullptr) {
-        if (files.empty()) {
-            Reset();
-        } else {
-            m_view = view;
-            m_type = type;
-            m_files = files;
-            m_path = path;
-            m_owned_src_fs = std::move(owned_src_fs);
-        }
-    }
-
-    // the fs the copied files live on. an archive copy owns its own fs so it
-    // survives the source view being navigated away / unmounted; otherwise the
-    // source view's current fs is used.
     auto SrcFs() const -> fs::Fs* {
-        if (m_owned_src_fs) {
-            return m_owned_src_fs.get();
-        }
-        return m_view ? m_view->GetFs() : nullptr;
+        return m_fs.get();
     }
 
-    auto HasOwnedFs() const -> bool {
-        return m_owned_src_fs != nullptr;
-    }
-
-    auto SameFs(FsView* view) -> bool {
-        if (m_owned_src_fs) {
-            return false; // independent source fs (e.g. an archive) is never "same".
-        }
-        if (m_view && view->GetFsEntry().IsSame(m_view->GetFsEntry())) {
-            return true;
-        } else {
-            return false;
-        }
+    auto SameFs(const FsView* view) const -> bool {
+        return m_fs && m_entry.IsSame(view->GetFsEntry());
     }
 
     auto Type() const -> SelectedType {
@@ -406,23 +391,24 @@ struct SelectedStash {
     }
 
     void Reset() {
-        m_view = {};
-        m_type = {};
-        m_files = {};
-        m_path = {};
-        m_owned_src_fs.reset();
+        m_fs.reset(); // before the share it reads from
+        *this = {};
     }
 
 // private:
-    FsView* m_view{};
+    FsEntry m_entry{};
+    FsEntry m_source{}; // FsView::GetSource()
     std::vector<FileEntry> m_files{};
     fs::FsPath m_path{};
     SelectedType m_type{SelectedType::None};
-    std::shared_ptr<fs::Fs> m_owned_src_fs{};
+    std::shared_ptr<void> m_share{}; // HoldSmbShare()
+    // opened for these files alone, so the view may go to another source before the paste.
+    std::unique_ptr<fs::Fs> m_fs{};
 };
 
 struct Menu final : MenuBase {
     friend class FsView;
+    friend struct SourcesPanel;
 
     Menu(u32 flags, const ::sphaira::location::Entry* launch_location = nullptr);
     // launch the browser already mounted on a specific fs (e.g. a component's
@@ -472,6 +458,22 @@ private:
     }
 
     void SetSplitScreen(bool enable);
+    void SetView(FsView* new_view); // the other panel becomes the active one
+
+    auto OtherView(const FsView* v) const -> FsView* {
+        return v == view_left.get() ? view_right.get() : view_left.get();
+    }
+
+    void FocusSources(bool focus, bool images = false);
+    void LeaveSource(); // B at the top of a source
+    void BackFromSources();
+    void UpdateLayout();
+    // LEFT / RIGHT and a finger go from one list to the next. true: this frame is used up.
+    auto MoveFocus(Controller* controller, TouchInfo* touch) -> bool;
+
+    auto GetActive() const -> Widget* {
+        return m_sources_focus ? static_cast<Widget*>(m_sources.get()) : view;
+    }
 
     void RefreshViews();
     void ConnectToLocation(const ::sphaira::location::Entry& e);
@@ -491,6 +493,12 @@ private:
 
 private:
     static constexpr inline const char* INI_SECTION = "filebrowser";
+
+    std::unique_ptr<SourcesPanel> m_sources{};
+    bool m_sources_focus{}; // the buttons go to the sources, not to the files
+    bool m_sources_exit{};  // they were opened by B at the top of a source: one more B leaves
+    bool m_docked{};        // they have their own place on the left; else they open over the files
+    bool m_touching{};
 
     FsView* view{};
     std::unique_ptr<FsView> view_left{};

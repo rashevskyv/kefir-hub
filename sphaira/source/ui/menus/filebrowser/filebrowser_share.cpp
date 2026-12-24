@@ -276,13 +276,10 @@ void FsView::MountUsbStorage() {
 
     // open the drive straight away: mounting it was the point.
     const auto& e = devices.front();
-    FsEntry entry{};
-    std::snprintf(entry.name, sizeof(entry.name), "%s", e.name.c_str());
-    std::snprintf(entry.root, sizeof(entry.root), "%s", e.mount.c_str());
-    entry.type = FsType::Stdio;
-    entry.flags = e.flags;
+    const FsEntry entry{.name = e.name, .root = e.mount, .type = FsType::Stdio, .flags = e.flags};
 
     App::PopToMenu();
+    m_menu->FocusSources(false);
     App::Notify("Mounted"_i18n + ": " + e.name);
     SetFs(entry.root, entry);
 }

@@ -137,175 +137,35 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     m_entries_index_hidden.clear();
     m_entries_index_search.clear();
 
-    if (m_fs_entry.type == FsType::Root) {
-        // catches every other way into the root (startup, the sources picker):
-        // with only the card to pick from there is nothing to pick, so drop
-        // straight into it.
-        if (!HasExtraRootSources()) {
-            SetFs("/", FS_ENTRY_DEFAULT);
-            R_SUCCEED();
-        }
+    fs::Dir d;
+    R_TRY(m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d));
 
-        std::vector<FsDirectoryEntry> dir_entries;
+    std::vector<FsDirectoryEntry> dir_entries;
+    R_TRY(d.ReadAll(dir_entries));
 
-        FsDirectoryEntry sd{};
-        std::strcpy(sd.name, "microSD card"); // literal, bounded
-        sd.type = FsDirEntryType_Dir;
-        dir_entries.push_back(sd);
+    const auto count = dir_entries.size();
+    m_entries.reserve(count);
+    m_entries_index.reserve(count);
+    m_entries_index_hidden.reserve(count);
 
-        // connected usb mass storage sits directly under the sd card, so a
-        // plugged in drive turns up where the user is already looking rather
-        // than only in the sources sidebar. Empty when the hdd option is off.
-        const auto stdio_locations = location::GetStdio(false);
-        for (const auto& e : stdio_locations) {
-            FsDirectoryEntry hdd{};
-            std::snprintf(hdd.name, sizeof(hdd.name), "%s", e.name.c_str());
-            hdd.type = FsDirEntryType_Dir;
-            dir_entries.push_back(hdd);
-        }
-
-        const auto mtp_locations = location::GetMtpHostDevices(false);
-        for (const auto& e : mtp_locations) {
-            FsDirectoryEntry mtp_dev{};
-            std::snprintf(mtp_dev.name, sizeof(mtp_dev.name), "%s", e.name.c_str());
-            mtp_dev.type = FsDirEntryType_Dir;
-            dir_entries.push_back(mtp_dev);
-        }
-
-        const u32 phys_devices = usbHsFsGetPhysicalDeviceCount();
-        if (!mtp_locations.empty()) {
-            App::Notify("MTP Host: Connected " + std::to_string(mtp_locations.size()) + " storage(s)");
-        } else if (!stdio_locations.empty()) {
-            App::Notify("USB Host: Mounted " + std::to_string(stdio_locations.size()) + " drive(s)");
-        } else if (phys_devices > 0) {
-            App::Notify("USB Host: Device detected! (No FAT32/exFAT volume mounted)");
-        } else {
-            App::Notify("USB Host: No physical device detected on USB port");
-        }
-
-        if (App::GetGodModeEnabled()) {
-            FsDirectoryEntry nand{};
-            std::strcpy(nand.name, "Image System memory"); // literal, bounded
-            nand.type = FsDirEntryType_Dir;
-            dir_entries.push_back(nand);
-
-            FsDirectoryEntry sdimag{};
-            std::strcpy(sdimag.name, "Image microSD card"); // literal, bounded
-            sdimag.type = FsDirEntryType_Dir;
-            dir_entries.push_back(sdimag);
-        }
-
-        const auto network_locations = location::Load();
-        for (const auto& e : network_locations) {
-            if (e.IsNfs() && !sphaira::nfs::ValidateUrl(e.url)) {
-                continue;
-            }
-
-            FsDirectoryEntry net{};
-            std::snprintf(net.name, sizeof(net.name), "%s", e.name.c_str());
-            net.type = FsDirEntryType_Dir;
-            dir_entries.push_back(net);
-        }
-
-        const auto count = dir_entries.size();
-        m_entries.reserve(count);
-        m_entries_index.reserve(count);
-        m_entries_index_hidden.reserve(count);
-
-        u32 i = 0;
-        for (const auto& e : dir_entries) {
-            m_entries_index_hidden.emplace_back(i);
+    u32 i = 0;
+    for (const auto& e : dir_entries) {
+        m_entries_index_hidden.emplace_back(i);
+        if ('.' != e.name[0]) {
             m_entries_index.emplace_back(i);
-
-            FileEntry fe{};
-            std::snprintf(fe.name, sizeof(fe.name), "%s", e.name);
-            fe.type = e.type;
-
-            if (std::strcmp(e.name, "microSD card") == 0) {
-                fe.virtual_target_entry = FS_ENTRY_DEFAULT;
-            } else if (std::strcmp(e.name, "Image System memory") == 0) {
-                fe.virtual_target_entry.type = FsType::ImageNand;
-                std::strcpy(fe.virtual_target_entry.name, "Image System memory"); // literal, bounded
-                std::strcpy(fe.virtual_target_entry.root, "/"); // literal, bounded
-            } else if (std::strcmp(e.name, "Image microSD card") == 0) {
-                fe.virtual_target_entry.type = FsType::ImageSd;
-                std::strcpy(fe.virtual_target_entry.name, "Image microSD card"); // literal, bounded
-                std::strcpy(fe.virtual_target_entry.root, "/"); // literal, bounded
-            } else if (const auto hdd = std::ranges::find_if(stdio_locations,
-                [&e](const auto& loc) { return loc.name == e.name; }); hdd != stdio_locations.end()) {
-                fe.virtual_target_entry.type = FsType::Stdio;
-                std::snprintf(fe.virtual_target_entry.name, sizeof(fe.virtual_target_entry.name), "%s", hdd->name.c_str());
-                std::snprintf(fe.virtual_target_entry.root, sizeof(fe.virtual_target_entry.root), "%s", hdd->mount.c_str());
-                fe.virtual_target_entry.flags = hdd->flags;
-            } else if (const auto mtp = std::ranges::find_if(mtp_locations,
-                [&e](const auto& loc) { return loc.name == e.name; }); mtp != mtp_locations.end()) {
-                fe.virtual_target_entry.type = FsType::Stdio;
-                std::snprintf(fe.virtual_target_entry.name, sizeof(fe.virtual_target_entry.name), "%s", mtp->name.c_str());
-                std::snprintf(fe.virtual_target_entry.root, sizeof(fe.virtual_target_entry.root), "%s", mtp->mount.c_str());
-                fe.virtual_target_entry.flags = mtp->flags;
-            } else {
-                for (const auto& loc : network_locations) {
-                    if (loc.name == e.name) {
-                        const auto root_p = loc.IsSmb() ? std::string{"smb2:/"} : MakeNetworkRoot(loc.url);
-                        fe.virtual_target_entry.type = FsType::Network;
-                        std::strncpy(fe.virtual_target_entry.name, loc.name.c_str(), sizeof(fe.virtual_target_entry.name) - 1);
-                        fe.virtual_target_entry.name[sizeof(fe.virtual_target_entry.name) - 1] = '\0';
-                        std::strncpy(fe.virtual_target_entry.root, root_p.c_str(), sizeof(fe.virtual_target_entry.root) - 1);
-                        fe.virtual_target_entry.root[sizeof(fe.virtual_target_entry.root) - 1] = '\0';
-                        fe.virtual_target_entry.flags = loc.IsNfs() ? FsEntryFlag_ReadOnly : FsEntryFlag_None;
-                        std::strncpy(fe.virtual_target_entry.url, loc.url.c_str(), sizeof(fe.virtual_target_entry.url) - 1);
-                        fe.virtual_target_entry.url[sizeof(fe.virtual_target_entry.url) - 1] = '\0';
-                        std::strncpy(fe.virtual_target_entry.protocol, loc.protocol.c_str(), sizeof(fe.virtual_target_entry.protocol) - 1);
-                        fe.virtual_target_entry.protocol[sizeof(fe.virtual_target_entry.protocol) - 1] = '\0';
-                        std::strncpy(fe.virtual_target_entry.user, loc.user.c_str(), sizeof(fe.virtual_target_entry.user) - 1);
-                        fe.virtual_target_entry.user[sizeof(fe.virtual_target_entry.user) - 1] = '\0';
-                        std::strncpy(fe.virtual_target_entry.pass, loc.pass.c_str(), sizeof(fe.virtual_target_entry.pass) - 1);
-                        fe.virtual_target_entry.pass[sizeof(fe.virtual_target_entry.pass) - 1] = '\0';
-                        fe.virtual_target_entry.port = loc.port;
-
-                        // A registered/mounted devoptab does not prove that the
-                        // remote server is currently reachable. Show the result
-                        // of the last real probe this session, if any.
-                        fe.connection_status = GetSourceConnectionStatus(loc.url);
-                        break;
-                    }
-                }
-            }
-
-            m_entries.emplace_back(fe);
-            i++;
         }
-    } else {
-        fs::Dir d;
-        R_TRY(m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d));
 
-        std::vector<FsDirectoryEntry> dir_entries;
-        R_TRY(d.ReadAll(dir_entries));
+        FileEntry fe{};
+        std::snprintf(fe.name, sizeof(fe.name), "%s", e.name);
+        fe.type = e.type;
+        fe.file_size = e.file_size;
+        // a mount that opts out of stat never gets a second pass, so the
+        // listing itself is all the metadata there will ever be.
+        const auto no_stat = e.type == FsDirEntryType_Dir ? m_fs_entry.NoStatDir() : m_fs_entry.NoStatFile();
+        fe.metadata_loaded = m_fs->IsNative() || no_stat || e.file_size > 0;
 
-        const auto count = dir_entries.size();
-        m_entries.reserve(count);
-        m_entries_index.reserve(count);
-        m_entries_index_hidden.reserve(count);
-
-        u32 i = 0;
-        for (const auto& e : dir_entries) {
-            m_entries_index_hidden.emplace_back(i);
-            if ('.' != e.name[0]) {
-                m_entries_index.emplace_back(i);
-            }
-
-            FileEntry fe{};
-            std::snprintf(fe.name, sizeof(fe.name), "%s", e.name);
-            fe.type = e.type;
-            fe.file_size = e.file_size;
-            // a mount that opts out of stat never gets a second pass, so the
-            // listing itself is all the metadata there will ever be.
-            const auto no_stat = e.type == FsDirEntryType_Dir ? m_fs_entry.NoStatDir() : m_fs_entry.NoStatFile();
-            fe.metadata_loaded = m_fs->IsNative() || no_stat || e.file_size > 0;
-
-            m_entries.emplace_back(fe);
-            i++;
-        }
+        m_entries.emplace_back(fe);
+        i++;
     }
 
     // a ".." row, so "up" is something the user can see and point at rather
@@ -313,7 +173,7 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     // folder I am standing in" to Mount. not at the top of the filesystem,
     // where there is nothing above to go to.
     m_has_parent_entry = false;
-    if (!m_menu->IsFolderPicker() && m_fs_entry.type != FsType::Root && m_path != m_fs->Root()) {
+    if (!m_menu->IsFolderPicker() && m_path != m_fs->Root()) {
         FileEntry up{};
         std::strcpy(up.name, ".."); // literal, bounded
         up.type = FsDirEntryType_Dir;
@@ -366,12 +226,46 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     R_SUCCEED();
 }
 
+void FsView::ScanSource() {
+    const auto rc = Scan(m_path);
+    // a mounted network share or usb/mtp device can still fail to list
+    // (server rejected the request, phone dropped the link). Without this,
+    // the user is left staring at a green "Empty..." screen.
+    if (R_SUCCEEDED(rc) || (m_fs_entry.type != FsType::Network && m_fs_entry.type != FsType::Stdio)) {
+        return;
+    }
+
+    log_write("[FILEBROWSER] listing failed: 0x%X\n", rc);
+    if (m_fs_entry.type == FsType::Network) {
+        App::Push<OptionBox>("Failed to list network storage!"_i18n + "\n" +
+            "The server is reachable but the listing failed. Check the credentials and the shared folder path."_i18n, "OK"_i18n);
+    } else {
+        App::PushErrorBox(rc, "Failed to list storage!"_i18n);
+    }
+    SetFs("/", FS_ENTRY_DEFAULT);
+    if (m_menu->view == this && m_menu->m_docked) {
+        m_menu->FocusSources(true); // where another one can be chosen
+    }
+}
+
+void FsView::OpenSameAs(const FsView& other) {
+    m_archive_return_entry = other.m_archive_return_entry;
+    m_archive_return_path = other.m_archive_return_path;
+    SetFs(other.m_path, other.m_fs_entry); // does nothing when the source is the same one
+    if (m_fs_entry.IsSame(other.m_fs_entry)) { // else it could not be listed, and this is the card
+        if (m_entries.empty() || m_path != other.m_path) {
+            Scan(other.m_path);
+        }
+        m_previous_highlighted_file = other.m_previous_highlighted_file;
+    }
+}
+
 // one level up, from B or from the ".." row. leaving the top of a filesystem
-// unmounts an archive, drops to the source list when there is more than the
-// card to pick from, and otherwise closes the browser.
+// unmounts an archive, else goes to the sources when there is more than the
+// card to choose from, and otherwise closes the browser.
 void FsView::WalkUp() {
     std::string_view view{m_path};
-    if (m_fs_entry.type != FsType::Root && view != m_fs->Root()) {
+    if (view != m_fs->Root()) {
         const auto end = view.find_last_of('/');
         assert(end != view.npos);
 
@@ -383,15 +277,8 @@ void FsView::WalkUp() {
     } else if (m_fs_entry.type == FsType::Archive) {
         // at the archive root: unmount and return to the opening view.
         SetFs(m_archive_return_path, m_archive_return_entry);
-    } else if (m_fs_entry.type != FsType::Root && HasExtraRootSources()) {
-        FsEntry root_entry{
-            .name = "System Root",
-            .root = "root:/",
-            .type = FsType::Root
-        };
-        SetFs("root:/", root_entry);
-    } else if (!m_menu->IsTab()) {
-        m_menu->PromptIfShouldExit();
+    } else {
+        m_menu->LeaveSource();
     }
 }
 
@@ -507,19 +394,8 @@ void FsView::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
 
     mutexLock(&m_metadata_io_mutex);
 
-#ifdef BUILD_SMB2
-    if (m_fs_entry.type == FsType::Network) {
-        g_smb_ref_count--;
-        if (g_smb_ref_count <= 0 && g_smb2fs) {
-            delete g_smb2fs;
-            g_smb2fs = nullptr;
-            g_smb_ref_count = 0;
-        }
-    }
-    if (new_entry.type == FsType::Network) {
-        g_smb_ref_count++;
-    }
-#endif
+    // taken before the old one goes: another folder of the same share must not close it.
+    auto share = HoldSmbShare(new_entry.type == FsType::Archive ? m_archive_return_entry : new_entry);
 
     // m_fs.reset();
     m_path = new_path;
@@ -529,45 +405,14 @@ void FsView::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     m_entries_index_search.clear();
     m_entries_current = {};
     m_previous_highlighted_file.clear();
-    // keep a copy that owns its own source fs (an archive copy) so it can be
-    // pasted after leaving the archive; otherwise clear the pending selection.
-    // the selection of the other panel is still good.
-    if (m_menu->m_selected.m_view == this && !m_menu->m_selected.HasOwnedFs()) {
-        m_menu->m_selected.Reset();
-    }
     m_selected_count = 0;
     m_fs_entry = new_entry;
 
-    switch (new_entry.type) {
-         case FsType::Sd:
-            m_fs = std::make_unique<fs::FsNativeSd>(m_menu->m_ignore_read_only.Get());
-            break;
-        case FsType::ImageNand:
-            m_fs = std::make_unique<fs::FsNativeImage>(FsImageDirectoryId_Nand);
-            break;
-        case FsType::ImageSd:
-            m_fs = std::make_unique<fs::FsNativeImage>(FsImageDirectoryId_Sd);
-            break;
-        case FsType::Stdio:
-            m_fs = std::make_unique<fs::FsStdio>(true, new_entry.root);
-            break;
-        case FsType::Network:
-            m_fs = std::make_unique<fs::FsStdio>(true, new_entry.root);
-            break;
-        case FsType::Root:
-            m_fs = std::make_unique<fs::FsStdio>(true, "root:/");
-            break;
-        case FsType::Archive:
-            // new_entry.root holds the absolute path of the archive to mount.
-            m_fs = fs::OpenArchiveFs(new_entry.root);
-            if (!m_fs) {
-                m_fs = std::make_unique<fs::FsStdio>(true, "/");
-            }
-            break;
-        case FsType::Content:
-            m_fs = std::make_unique<fs::FsNcm>(new_entry.content_app_id, new_entry.content_meta_type, new_entry.content_storage_id);
-            break;
+    m_fs = OpenFs(new_entry, m_menu->m_ignore_read_only.Get());
+    if (!m_fs) { // the archive cannot be read
+        m_fs = std::make_unique<fs::FsStdio>(true, "/");
     }
+    m_share = std::move(share);
 
     m_path = new_path.empty() ? m_fs->Root() : new_path;
     if (new_entry.type == FsType::Stdio && std::string_view{m_path} == std::string_view{new_entry.root}) {
@@ -576,25 +421,8 @@ void FsView::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     mutexUnlock(&m_metadata_io_mutex);
 
     if (HasFocus()) {
-        const auto rc = Scan(m_path);
-        // a mounted network share or usb/mtp device can still fail to list
-        // (server rejected the request, phone dropped the link). Without this,
-        // the user is left staring at a green "Empty..." screen.
-        if (R_FAILED(rc) && (m_fs_entry.type == FsType::Network || m_fs_entry.type == FsType::Stdio)) {
-            log_write("[FILEBROWSER] listing failed: 0x%X\n", rc);
-            if (m_fs_entry.type == FsType::Network) {
-                App::Push<OptionBox>("Failed to list network storage!"_i18n + "\n" +
-                    "The server is reachable but the listing failed. Check the credentials and the shared folder path."_i18n, "OK"_i18n);
-            } else {
-                App::PushErrorBox(rc, "Failed to list storage!"_i18n);
-            }
-            const FsEntry root_entry{
-                .name = "System Root",
-                .root = "root:/",
-                .type = FsType::Root
-            };
-            SetFs("root:/", root_entry);
-        }
+        ScanSource();
     }
 }
+
 } // namespace sphaira::ui::menu::filebrowser

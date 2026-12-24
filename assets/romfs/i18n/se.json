@@ -4983,5 +4983,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Uppdateringsfilen saknar den del som konsolen begärde. Kopiera eller ladda ner filen igen.",
   "Send update to another console": "Skicka uppdatering till en annan konsol",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "För en uppdateringsfil (NSP). Den andra konsolen öppnar Konsolöverföring → Ta emot speluppdatering. Den måste ha spelet.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Endast speluppdateringar (NSP). Konsolen installerar dem själv och måste vara ansluten till ett nätverk."
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Endast speluppdateringar (NSP). Konsolen installerar dem själv och måste vara ansluten till ett nätverk.",
+  "This is the source folder, or a folder inside it. Choose another folder.": "Det här är källmappen eller en mapp i den. Välj en annan mapp.",
+  "Copy to the other panel": "Kopiera till den andra panelen",
+  "Copy the selected files into the folder that the other panel shows.": "Kopiera de valda filerna till mappen som den andra panelen visar.",
+  "Move to the other panel": "Flytta till den andra panelen",
+  "Move the selected files into the folder that the other panel shows.": "Flytta de valda filerna till mappen som den andra panelen visar.",
+  "Same folder": "Samma mapp"
 }

@@ -19,6 +19,7 @@
 #include "title_info.hpp"
 #include "utils/devoptab_smb2.hpp"
 #include "utils/devoptab_curl_device.hpp"
+#include "utils/devoptab_mtp.hpp"
 #include "utils/nfs_url.hpp"
 #include "utils/utils.hpp"
 #include "app_paths.hpp"
@@ -74,8 +75,7 @@
 namespace sphaira::ui::menu::filebrowser {
 using namespace detail;
 
-// the file browser entry for a saved network source.
-static FsEntry NetworkFsEntry(const location::Entry& e) {
+auto NetworkFsEntry(const location::Entry& e) -> FsEntry {
     return FsEntry{
         .name = e.name,
         .root = e.IsSmb() ? "smb2:/" : MakeNetworkRoot(e.url),
@@ -87,6 +87,36 @@ static FsEntry NetworkFsEntry(const location::Entry& e) {
         .pass = e.pass,
         .port = e.port
     };
+}
+
+auto LoadSources(bool take_port, bool images) -> std::vector<FsEntry> {
+    std::vector<FsEntry> out{FS_ENTRY_DEFAULT};
+    const auto add_devices = [&out](const location::StdioEntries& devices) {
+        for (const auto& e : devices) {
+            out.push_back(FsEntry{.name = e.name, .root = e.mount, .type = FsType::Stdio, .flags = e.flags});
+        }
+    };
+
+#if !DOCS_DEMO // the demo drive needs no port
+    if (take_port || (usbHsFsGetStatusChangeUserEvent() && !haze::IsRunning()))
+#endif
+    {
+        add_devices(location::GetStdio(false));
+        if (take_port || devoptab::mtp::GetHostBusState().mtp) {
+            add_devices(location::GetMtpHostDevices(false));
+        }
+    }
+
+    if (images) {
+        out.insert(out.end(), std::begin(FS_ENTRIES) + 1, std::end(FS_ENTRIES));
+    }
+
+    for (const auto& e : location::Load()) {
+        if (!e.IsNfs() || sphaira::nfs::ValidateUrl(e.url)) {
+            out.push_back(NetworkFsEntry(e));
+        }
+    }
+    return out;
 }
 
 // only touched from the main thread (ui callbacks).
@@ -210,234 +240,37 @@ void FsView::ConnectToLocation(const FsEntry& target_entry) {
     }, [this, target_entry](Result rc) {
         SetSourceConnectionStatus(target_entry.url.toString(), R_SUCCEEDED(rc));
 
-        // reflect the outcome on the root view badges, if we are still there.
-        if (m_fs_entry.type == FsType::Root) {
-            for (auto& e : m_entries) {
-                if (e.virtual_target_entry.type == FsType::Network && IsSameNetworkLocation(e.virtual_target_entry, target_entry)) {
-                    e.connection_status = R_FAILED(rc) ? ConnectionStatus::Failed : ConnectionStatus::Connected;
-                }
-            }
-        }
-
         if (R_FAILED(rc)) {
             App::Push<OptionBox>("Failed to connect to network storage!"_i18n + "\n" +
                 "Check that the server is powered on and reachable on your network."_i18n, "OK"_i18n);
         } else {
+            m_menu->m_sources->MeasureNetworkSpace(target_entry);
             SetFs(target_entry.root, target_entry);
         }
     });
 }
 
-void FsView::ShowSourcePicker() {
-    auto options = std::make_unique<Sidebar>("Sources"_i18n, Sidebar::Side::RIGHT);
-    ON_SCOPE_EXIT(App::Push(std::move(options)));
-
-    SidebarEntryArray::Items mount_items;
-    std::vector<FsEntry> fs_entries;
-
-    const auto stdio_locations = location::GetStdio(false);
-    for (const auto& e: stdio_locations) {
-        u32 flags{};
-        if (e.flags & FsEntryFlag_ReadOnly) {
-            flags |= FsEntryFlag_ReadOnly;
-        }
-
-        fs_entries.emplace_back(e.name, e.mount, FsType::Stdio, flags);
-        mount_items.push_back(e.name);
+void FsView::OpenSource(const FsEntry& entry) {
+    if (entry.type != FsType::Network) {
+        SetFs(entry.root, entry);
+        return;
     }
 
-    const auto mtp_locations = location::GetMtpHostDevices(false);
-    for (const auto& e: mtp_locations) {
-        fs_entries.emplace_back(e.name, e.mount, FsType::Stdio, e.flags);
-        mount_items.push_back(e.name);
-    }
-
-    for (const auto& e: FS_ENTRIES) {
-        fs_entries.emplace_back(e);
-        mount_items.push_back(i18n::get(e.name));
-    }
-
-    const auto network_locations = location::Load();
-    for (const auto& e: network_locations) {
-        if (e.IsNfs() && !sphaira::nfs::ValidateUrl(e.url)) {
-            continue;
-        }
-
-        fs_entries.emplace_back(NetworkFsEntry(e));
-
-        std::string proto = e.protocol;
-        if (proto.empty()) {
-            if (e.IsSmb()) proto = "smb";
-            else if (e.IsNfs()) proto = "nfs";
-            else if (e.url.starts_with("ftp://") || e.url.starts_with("ftps://")) proto = "ftp";
-            else if (e.url.starts_with("http://") || e.url.starts_with("https://")) proto = "http";
-            else proto = "webdav";
-        }
-        std::string proto_upper = proto;
-        std::transform(proto_upper.begin(), proto_upper.end(), proto_upper.begin(), ::toupper);
-
-        // "FTP (FTP)" said the same thing twice: the protocol only when the name does not already say it.
-        std::string name_upper = e.name;
-        std::transform(name_upper.begin(), name_upper.end(), name_upper.begin(), ::toupper);
-        mount_items.push_back(name_upper.starts_with(proto_upper) ? e.name : e.name + " (" + proto_upper + ")");
-    }
-
-    s64 current_index = 0;
-    for (size_t i = 0; i < fs_entries.size(); ++i) {
-        bool is_current = false;
-        if (m_fs_entry.type == fs_entries[i].type && m_fs_entry.root == fs_entries[i].root) {
-            if (m_fs_entry.type != FsType::Network || IsSameNetworkLocation(m_fs_entry, fs_entries[i])) {
-                is_current = true;
-            }
-        }
-        if (is_current) {
-            current_index = i;
-        }
-    }
-
-    options->Add<SidebarEntryArray>("Mount"_i18n, mount_items, [this, fs_entries](s64& index_out){
-        App::PopToMenu();
-        auto target_entry = fs_entries[index_out];
-        if (target_entry.type == FsType::Network) {
-            for (const auto& e : location::Load()) {
-                if (e.name == target_entry.name.toString()) {
-                    target_entry = NetworkFsEntry(e);
-                    break;
-                }
-            }
-            FsView* other_view = (this == m_menu->view_left.get()) ? m_menu->view_right.get() : m_menu->view_left.get();
-            if (other_view && other_view->m_fs_entry.type == FsType::Network && !IsSameNetworkLocation(other_view->m_fs_entry, target_entry)) {
-                other_view->SetFs("/", FS_ENTRY_DEFAULT);
-            }
-            if (m_fs_entry.type == FsType::Network && !IsSameNetworkLocation(m_fs_entry, target_entry)) {
-                SetFs("/", FS_ENTRY_DEFAULT);
-            }
-
-            ConnectToLocation(target_entry);
-        } else {
-            SetFs(target_entry.root, target_entry);
-        }
-    }, current_index, "Switch the file source to a different storage or mount point."_i18n)->SetIcon(ActionIcon::Folder);
-
-    options->Add<SidebarEntryCallback>("Mount USB drive"_i18n, [this](){
-        MountUsbStorage();
-    }, "Bring up a connected USB drive and open it."_i18n)->SetIcon(ActionIcon::Folder);
-
-    options->Add<SidebarEntryCallback>("Add network location"_i18n, [this](){
-        // close the panels under the new source's form: B from the form lands in the file
-        // browser, whose source list already has the new source (a re-pushed Sources panel
-        // was a second, stale copy on top of the first).
-        AddNetworkLocationInteractive([this](){
-            App::PopToMenu();
-            SortAndFindLastFile(true);
-        });
-    }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n)->SetIcon(ActionIcon::Insert);
-}
-
-// The + menu at the root: sources can be managed in place, with the same options
-// as Settings -> Sources.
-void FsView::AddNetworkLocationOptions(Sidebar* options) {
-    if (m_entries_current.size() && GetEntry().virtual_target_entry.type == FsType::Network) {
-        const auto loc_name = GetEntry().GetName();
-        const auto find_location = [loc_name]() -> std::optional<location::Entry> {
-            const auto locations = location::Load();
-            const auto it = std::ranges::find_if(locations, [&](const auto& e){ return e.name == loc_name; });
-            if (it == locations.end()) {
-                return std::nullopt;
-            }
-            return *it;
+    // there is one SMB connection: whoever is on another share lets go of it first.
+    if (entry.root == "smb2:/") {
+        const auto on_other_share = [&entry](const FsEntry& e) {
+            return e.type == FsType::Network && e.root == entry.root && !IsSameNetworkLocation(e, entry);
         };
-
-        options->Add<SidebarEntryCallback>("Edit"_i18n, [loc_name](){
-            App::Push<settings::SourceEditMenu>(loc_name);
-        }, true, "Configure connection settings."_i18n)->SetIcon(ActionIcon::Edit);
-
-        options->Add<SidebarEntryCallback>("Rename"_i18n, [this, find_location](){
-            const auto loc = find_location();
-            if (!loc) {
-                return;
+        if (on_other_share(m_menu->m_selected.m_source)) {
+            m_menu->ResetSelection();
+        }
+        for (auto* v : {m_menu->view_left.get(), m_menu->view_right.get()}) {
+            if (v && on_other_share(v->GetSource())) {
+                v->SetFs("/", FS_ENTRY_DEFAULT);
             }
-            std::string out;
-            if (R_SUCCEEDED(swkbd::ShowText(out, "Rename Network Location"_i18n.c_str(), loc->name.c_str())) && !out.empty() && out != loc->name) {
-                location::Remove(loc->name);
-                location::Entry new_loc = *loc;
-                new_loc.name = out;
-                location::Add(new_loc);
-                App::Notify("Location renamed successfully!"_i18n);
-                App::PopToMenu();
-                SortAndFindLastFile(true);
-            }
-        }, true, "Rename this network location."_i18n)->SetIcon(ActionIcon::Edit);
-
-        options->Add<SidebarEntryCallback>("Test Connection"_i18n, [find_location](){
-            const auto loc = find_location();
-            if (!loc) {
-                return;
-            }
-            App::Push<ProgressBox>(0, "Testing Connection..."_i18n, loc->name, [loc](auto pbox) -> Result {
-                return settings::TestLocationConnection(*loc);
-            }, [loc](Result rc) {
-                SetSourceConnectionStatus(loc->url, R_SUCCEEDED(rc));
-                if (R_SUCCEEDED(rc)) {
-                    App::Notify("Connection test successful!"_i18n);
-                } else {
-                    App::Push<OptionBox>("Connection test failed!"_i18n + "\n" + settings::ConnectionFailureText(rc), "OK"_i18n);
-                }
-            });
-        }, true, "Test connection with current settings."_i18n)->SetIcon(ActionIcon::Refresh);
-
-        options->Add<SidebarEntryCallback>("Properties"_i18n, [find_location](){
-            const auto loc = find_location();
-            if (!loc) {
-                return;
-            }
-            std::string props = "Name: "_i18n + loc->name + "\n";
-            std::string proto = loc->protocol;
-            if (proto.empty()) {
-                if (loc->IsSmb()) proto = "smb";
-                else if (loc->IsNfs()) proto = "nfs";
-                else if (loc->url.starts_with("ftp://")) proto = "ftp";
-                else if (loc->url.starts_with("http://") || loc->url.starts_with("https://")) proto = "webdav"; // fallback
-                else if (loc->url.starts_with("webdav://") || loc->url.starts_with("webdavs://")) proto = "webdav";
-            }
-            props += "Protocol: "_i18n + proto + "\n";
-            props += "URL: "_i18n + loc->url + "\n";
-            if (!loc->user.empty()) {
-                props += "Username: "_i18n + loc->user + "\n";
-            }
-            if (loc->port) {
-                props += "Port: "_i18n + std::to_string(loc->port) + "\n";
-            }
-            App::Push<OptionBox>(props, "OK"_i18n);
-        }, true, "View network location properties."_i18n)->SetIcon(ThemeEntryID_ICON_FILE);
-
-        options->Add<SidebarEntryCallback>("Delete"_i18n, [this, find_location, loc_name](){
-            App::Push<OptionBox>(
-                "Delete this network location?"_i18n + "\n" + loc_name,
-                "No"_i18n, "Yes"_i18n, 0, [this, find_location](auto op_delete_idx) {
-                    if (op_delete_idx && *op_delete_idx) {
-                        const auto loc = find_location();
-                        if (!loc) {
-                            return;
-                        }
-                        if (loc->name == App::GetWebdavUrlName()) {
-                            App::SetWebdavUrl("");
-                        }
-                        location::Remove(loc->name);
-                        App::Notify("Location deleted successfully!"_i18n);
-                        App::PopToMenu();
-                        SortAndFindLastFile(true);
-                    }
-                }
-            );
-        }, true, "Delete this network location."_i18n)->SetIcon(ActionIcon::Delete);
+        }
     }
-
-    options->Add<SidebarEntryCallback>("Add network location"_i18n, [this](){
-        AddNetworkLocationInteractive([this](){
-            SortAndFindLastFile(true);
-        });
-    }, "Configure a new network location (supported protocols: SMB, NFS, WebDAV, FTP, HTTP)."_i18n)->SetIcon(ActionIcon::Insert);
+    ConnectToLocation(entry);
 }
 
 void Menu::ConnectToLocation(const ::sphaira::location::Entry& e) {
@@ -448,24 +281,7 @@ void Menu::ConnectToLocation(const ::sphaira::location::Entry& e) {
         return;
     }
 
-    const auto root_p = e.IsSmb() ? std::string{"smb2:/"} : MakeNetworkRoot(e.url);
-    FsEntry target_entry{};
-    std::strncpy(target_entry.name, e.name.c_str(), sizeof(target_entry.name) - 1);
-    target_entry.name[sizeof(target_entry.name) - 1] = '\0';
-    std::strncpy(target_entry.root, root_p.c_str(), sizeof(target_entry.root) - 1);
-    target_entry.root[sizeof(target_entry.root) - 1] = '\0';
-    target_entry.type = FsType::Network;
-    target_entry.flags = e.IsNfs() ? FsEntryFlag_ReadOnly : FsEntryFlag_None;
-    std::strncpy(target_entry.url, e.url.c_str(), sizeof(target_entry.url) - 1);
-    target_entry.url[sizeof(target_entry.url) - 1] = '\0';
-    std::strncpy(target_entry.protocol, e.protocol.c_str(), sizeof(target_entry.protocol) - 1);
-    target_entry.protocol[sizeof(target_entry.protocol) - 1] = '\0';
-    std::strncpy(target_entry.user, e.user.c_str(), sizeof(target_entry.user) - 1);
-    target_entry.user[sizeof(target_entry.user) - 1] = '\0';
-    std::strncpy(target_entry.pass, e.pass.c_str(), sizeof(target_entry.pass) - 1);
-    target_entry.pass[sizeof(target_entry.pass) - 1] = '\0';
-    target_entry.port = e.port;
-    view->ConnectToLocation(target_entry);
+    view->OpenSource(NetworkFsEntry(e));
 }
 
 // Protocol first, then one form with every field (name, address, login, Test Connection): the old

@@ -4978,5 +4978,11 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "File pembaruan tidak memiliki bagian yang diminta konsol. Salin atau unduh ulang file.",
   "Send update to another console": "Kirim pembaruan ke konsol lain",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Untuk file pembaruan (NSP). Konsol lain membuka Transfer Konsol → Terima pembaruan game. Konsol itu harus memiliki game.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Hanya pembaruan game (NSP). Konsol memasangnya sendiri dan harus terhubung ke jaringan."
+  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Hanya pembaruan game (NSP). Konsol memasangnya sendiri dan harus terhubung ke jaringan.",
+  "This is the source folder, or a folder inside it. Choose another folder.": "Ini adalah folder sumber, atau folder di dalamnya. Pilih folder lain.",
+  "Copy to the other panel": "Salin ke panel lain",
+  "Copy the selected files into the folder that the other panel shows.": "Salin file yang dipilih ke folder yang ditampilkan panel lain.",
+  "Move to the other panel": "Pindahkan ke panel lain",
+  "Move the selected files into the folder that the other panel shows.": "Pindahkan file yang dipilih ke folder yang ditampilkan panel lain.",
+  "Same folder": "Folder yang sama"
 }

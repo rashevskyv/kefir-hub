@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.773 — the File Browser shows its sources on the left, and two panels copy straight across
+- With a source besides the microSD card (USB drive, phone, network, album storages in God Mode) the File Browser shows the list of sources on the left, about a quarter of the screen: name (a long one scrolls), free / total space, a bar of the used space, a connection dot for a network source. Left and Right, or a tap, go between the list and the files. With the card alone the screen is as before. The old "System Root" page and the Mount picker are gone.
+- Two panels: the list is hidden, L opens it over the active panel. "Copy to the other panel" and "Move to the other panel" take the place of Copy and Cut: one press, no Paste. R ("Same folder") opens the address of the active panel in the other one.
+- Copied files keep their own open file system, so the panel can go to another source before the paste. The one SMB share stays open while anybody uses it: opening an archive on it no longer closes it.
+- host tests: pass (`test_source_label`; the full run fails only in the http demo fixture and 10 old doc labels, as before) | nro: built (Switch 1 and 2) | switch: pending (USB drive + network source: the list, its sizes, copy and move between two panels, Same folder; an archive on SMB; the card alone)
+
 ## v0.14.772 — an install puts the Kefir Hub icon first on the HOME Menu again
 - Owner: the icon stayed at the end. The Hub called `nsTouchApplication` after an install: that only records a "touched" event, and only when the Hub was started from its icon. Now every pushed application record (install, forwarder, move, edited icon) is followed by a push of the Hub icon's own record (`ns::PushApplicationRecord`), from the Album too.
 - PC Install, the list of errors: the two lines of a row have the same space above and below (it was 6 and 11 px).

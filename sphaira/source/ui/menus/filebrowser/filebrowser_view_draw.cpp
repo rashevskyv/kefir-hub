@@ -182,26 +182,6 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
 
         if (e.IsDir()) {
             DrawElement(x + x_offset, y + 5, 50, 50, ThemeEntryID_ICON_FOLDER);
-            if (m_fs_entry.type == FsType::Root && e.virtual_target_entry.type == FsType::Network) {
-                float badge_x = x + x_offset + 42.f;
-                float badge_y = y + 5.f + 42.f;
-                float badge_r = 8.f;
-                nvgBeginPath(vg);
-                nvgCircle(vg, badge_x, badge_y, badge_r);
-                if (e.connection_status == ConnectionStatus::Connected) {
-                    nvgFillColor(vg, nvgRGBA(46, 204, 113, 255));
-                } else if (e.connection_status == ConnectionStatus::Failed) {
-                    nvgFillColor(vg, nvgRGBA(231, 76, 60, 255));
-                } else {
-                    nvgFillColor(vg, nvgRGBA(149, 165, 166, 255));
-                }
-                nvgFill(vg);
-                nvgBeginPath(vg);
-                nvgCircle(vg, badge_x, badge_y, badge_r);
-                nvgStrokeColor(vg, theme->GetColour(ThemeEntryID_BACKGROUND));
-                nvgStrokeWidth(vg, 1.5f);
-                nvgStroke(vg);
-            }
         } else {
             auto icon = ThemeEntryID_ICON_FILE;
             const auto ext = e.GetExtension();
@@ -282,10 +262,10 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
             }
             if (e.dir_count != -1) {
                 gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) + 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(text_id), "%zd dirs"_i18n.c_str(), e.dir_count);
-            } else if (m_fs_entry.type != FsType::Root && !m_fs->IsNative() && e.metadata_failed) {
+            } else if (!m_fs->IsNative() && e.metadata_failed) {
                 gfx::drawTextArgs(vg, x + w - text_xoffset, y + h / 2.f, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,
                     theme->GetColour(ThemeEntryID_TEXT_INFO), "-" );
-            } else if (m_fs_entry.type != FsType::Root && !m_fs->IsNative() && !e.metadata_loaded) {
+            } else if (!m_fs->IsNative() && !e.metadata_loaded) {
                 gfx::drawTextArgs(vg, x + w - text_xoffset, y + h / 2.f, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,
                     theme->GetColour(ThemeEntryID_TEXT_INFO), "..." );
             }
@@ -343,6 +323,13 @@ void FsView::SetSide(ViewSide side) {
         } else if (m_side == ViewSide::Right) {
             v.x = v.x / 2 + SCREEN_WIDTH / 2;
         }
+    } else if (m_menu->m_docked) {
+        // the sources are on the left, the right edge stays where it is.
+        const auto x = pos.x + SourcesPanel::WIDTH;
+        this->SetW(pos.x + pos.w - x);
+        this->SetX(x);
+        v.w -= x + 15.f - v.x;
+        v.x = x + 15.f;
     }
 
     if (m_menu->IsIconLayout()) {

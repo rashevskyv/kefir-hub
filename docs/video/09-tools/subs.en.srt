@@ -55,309 +55,317 @@ D-pad left and right switch between them.
 Each pane can show its own source, for example the card and a USB drive.
 
 15
-00:00:48,267 --> 00:00:52,800
-To delete: mark the files, press Plus, Delete, and confirm with Yes.
+00:00:48,267 --> 00:00:53,467
+Press Plus and choose Copy to the other panel: the file goes straight into the
 
 16
-00:00:52,800 --> 00:00:56,600
-Careful: there is no recycle bin, deleted files are gone.
+00:00:53,467 --> 00:00:55,467
+folder next to it.
 
 17
-00:00:56,600 --> 00:01:00,067
-A on a zip archive opens it like a read-only folder.
+00:00:55,467 --> 00:01:00,000
+To delete: mark the files, press Plus, Delete, and confirm with Yes.
 
 18
-00:01:00,067 --> 00:01:04,800
-To unpack the whole archive, press Plus, Extract zip, and Extract here.
+00:01:00,000 --> 00:01:03,800
+Careful: there is no recycle bin, deleted files are gone.
 
 19
-00:01:04,800 --> 00:01:06,800
-Text files can be edited.
+00:01:03,800 --> 00:01:07,267
+A on a zip archive opens it like a read-only folder.
 
 20
-00:01:06,800 --> 00:01:08,800
-Open the file and choose Edit.
+00:01:07,267 --> 00:01:12,000
+To unpack the whole archive, press Plus, Extract zip, and Extract here.
 
 21
-00:01:08,800 --> 00:01:14,133
-A changes a line with the keyboard, and Y on a line like enabled = true switches
+00:01:12,000 --> 00:01:14,000
+Text files can be edited.
 
 22
-00:01:14,133 --> 00:01:16,133
-true and false.
+00:01:14,000 --> 00:01:16,000
+Open the file and choose Edit.
 
 23
-00:01:16,133 --> 00:01:18,133
-Save with Plus, Save.
+00:01:16,000 --> 00:01:21,333
+A changes a line with the keyboard, and Y on a line like enabled = true switches
 
 24
-00:01:18,133 --> 00:01:20,133
-Now apps.
+00:01:21,333 --> 00:01:23,333
+true and false.
 
 25
-00:01:20,133 --> 00:01:22,600
-L takes you back to the Homebrew tab.
+00:01:23,333 --> 00:01:25,333
+Save with Plus, Save.
 
 26
-00:01:22,600 --> 00:01:25,267
-It lists every app in the switch folder.
+00:01:25,333 --> 00:01:27,333
+Now apps.
 
 27
-00:01:25,267 --> 00:01:27,267
-A launches the selected app.
+00:01:27,333 --> 00:01:29,800
+L takes you back to the Homebrew tab.
 
 28
-00:01:27,267 --> 00:01:31,933
-The left stick, L3, stars an app: it gets a star and stays at the top.
+00:01:29,800 --> 00:01:32,467
+It lists every app in the switch folder.
 
 29
-00:01:31,933 --> 00:01:35,067
-Plus opens the options: sort, order and layout.
+00:01:32,467 --> 00:01:34,467
+A launches the selected app.
 
 30
-00:01:35,067 --> 00:01:39,333
-Install Forwarder adds the app to the HOME Menu as its own icon.
+00:01:34,467 --> 00:01:39,133
+The left stick, L3, stars an app: it gets a star and stays at the top.
 
 31
-00:01:39,333 --> 00:01:44,933
-Careful: a forwarder is installed like a game, and installing unofficial content can
+00:01:39,133 --> 00:01:42,267
+Plus opens the options: sort, order and layout.
 
 32
-00:01:44,933 --> 00:01:47,800
-get the console banned when it goes online.
+00:01:42,267 --> 00:01:46,533
+Install Forwarder adds the app to the HOME Menu as its own icon.
 
 33
-00:01:47,800 --> 00:01:50,667
-New apps are easiest to get from the store.
+00:01:46,533 --> 00:01:52,133
+Careful: a forwarder is installed like a game, and installing unofficial content can
 
 34
-00:01:50,667 --> 00:01:54,400
-On the Tools tab open Software, then Homebrew App Store.
+00:01:52,133 --> 00:01:55,000
+get the console banned when it goes online.
 
 35
-00:01:54,400 --> 00:01:59,933
-The icon on a tile shows whether the app is installed and whether an update exists.
+00:01:55,000 --> 00:01:57,867
+New apps are easiest to get from the store.
 
 36
-00:01:59,933 --> 00:02:01,933
-Select an app and press A.
+00:01:57,867 --> 00:02:01,600
+On the Tools tab open Software, then Homebrew App Store.
 
 37
-00:02:01,933 --> 00:02:06,067
-On its page choose Install, or Update if a new version is out.
+00:02:01,600 --> 00:02:07,133
+The icon on a tile shows whether the app is installed and whether an update exists.
 
 38
-00:02:06,067 --> 00:02:10,800
-Remove deletes its files, and works even if the files are already gone.
+00:02:07,133 --> 00:02:09,133
+Select an app and press A.
 
 39
-00:02:10,800 --> 00:02:14,733
-Visit Website is hidden when Kefir Hub runs from the Album.
+00:02:09,133 --> 00:02:13,267
+On its page choose Install, or Update if a new version is out.
 
 40
-00:02:14,733 --> 00:02:19,067
-To find an app by name, press Plus in the list and choose Search.
+00:02:13,267 --> 00:02:18,000
+Remove deletes its files, and works even if the files are already gone.
 
 41
-00:02:19,067 --> 00:02:21,067
-Next, sysmodules.
+00:02:18,000 --> 00:02:21,933
+Visit Website is hidden when Kefir Hub runs from the Album.
 
 42
-00:02:21,067 --> 00:02:23,067
-Open Tools, Module Manager.
+00:02:21,933 --> 00:02:26,267
+To find an app by name, press Plus in the list and choose Search.
 
 43
-00:02:23,067 --> 00:02:27,200
-A green dot means the module runs now, grey means it does not.
+00:02:26,267 --> 00:02:28,267
+Next, sysmodules.
 
 44
-00:02:27,200 --> 00:02:30,800
-On the right you see whether it starts after a reboot.
+00:02:28,267 --> 00:02:30,267
+Open Tools, Module Manager.
 
 45
-00:02:30,800 --> 00:02:33,333
-A starts or stops the selected module.
+00:02:30,267 --> 00:02:34,400
+A green dot means the module runs now, grey means it does not.
 
 46
-00:02:33,333 --> 00:02:37,267
-Y turns autostart on or off; this applies on the next boot.
+00:02:34,400 --> 00:02:38,000
+On the right you see whether it starts after a reboot.
 
 47
-00:02:37,267 --> 00:02:42,400
-Careful: stopping a module the system or a game depends on can make it crash.
+00:02:38,000 --> 00:02:40,533
+A starts or stops the selected module.
 
 48
-00:02:42,400 --> 00:02:44,400
-Then reboot the console.
+00:02:40,533 --> 00:02:44,467
+Y turns autostart on or off; this applies on the next boot.
 
 49
-00:02:44,400 --> 00:02:47,733
-Fan curve sets the fan speed for each temperature.
+00:02:44,467 --> 00:02:49,600
+Careful: stopping a module the system or a game depends on can make it crash.
 
 50
-00:02:47,733 --> 00:02:52,067
-The first time, Kefir Hub offers to install the Kefir fan module.
+00:02:49,600 --> 00:02:51,600
+Then reboot the console.
 
 51
-00:02:52,067 --> 00:02:55,800
-Choose Install: the curve then applies without a reboot.
+00:02:51,600 --> 00:02:54,933
+Fan curve sets the fan speed for each temperature.
 
 52
-00:02:55,800 --> 00:02:59,333
-X switches between the handheld and the docked curve.
+00:02:54,933 --> 00:02:59,267
+The first time, Kefir Hub offers to install the Kefir fan module.
 
 53
-00:02:59,333 --> 00:03:04,467
-Select a point, press A, and change the temperature and speed with the D-pad.
+00:02:59,267 --> 00:03:03,000
+Choose Install: the curve then applies without a reboot.
 
 54
-00:03:04,467 --> 00:03:06,533
-Plus, Apply, saves both curves.
+00:03:03,000 --> 00:03:06,533
+X switches between the handheld and the docked curve.
 
 55
-00:03:06,533 --> 00:03:09,800
-ZL loads a preset, for example Quiet or Balanced.
+00:03:06,533 --> 00:03:11,667
+Select a point, press A, and change the temperature and speed with the D-pad.
 
 56
-00:03:09,800 --> 00:03:15,400
-Be careful with Fan off: the fan does not spin at any temperature, so watch the heat
+00:03:11,667 --> 00:03:13,733
+Plus, Apply, saves both curves.
 
 57
-00:03:15,400 --> 00:03:17,400
-while you play.
+00:03:13,733 --> 00:03:17,000
+ZL loads a preset, for example Quiet or Balanced.
 
 58
-00:03:17,400 --> 00:03:20,467
-Wi-Fi lists the networks saved on the console.
+00:03:17,000 --> 00:03:22,600
+Be careful with Fan off: the fan does not spin at any temperature, so watch the heat
 
 59
-00:03:20,467 --> 00:03:22,533
-A connects to the selected one.
+00:03:22,600 --> 00:03:24,600
+while you play.
 
 60
-00:03:22,533 --> 00:03:26,267
-New networks are added in the console's System Settings.
+00:03:24,600 --> 00:03:27,667
+Wi-Fi lists the networks saved on the console.
 
 61
-00:03:26,267 --> 00:03:31,467
-Plus on a network opens its actions: Change password, Delete network and more.
+00:03:27,667 --> 00:03:29,733
+A connects to the selected one.
 
 62
-00:03:31,467 --> 00:03:37,067
-View password & details shows the password in plain text, so do not open it in front
+00:03:29,733 --> 00:03:33,467
+New networks are added in the console's System Settings.
 
 63
-00:03:37,067 --> 00:03:39,067
-of others.
+00:03:33,467 --> 00:03:38,667
+Plus on a network opens its actions: Change password, Delete network and more.
 
 64
-00:03:39,067 --> 00:03:41,800
-Finally, Kefir Settings on the Tools tab.
+00:03:38,667 --> 00:03:44,267
+View password & details shows the password in plain text, so do not open it in front
 
 65
-00:03:41,800 --> 00:03:46,733
-These are switches for Kefir and Atmosphère that change files on the card.
+00:03:44,267 --> 00:03:46,267
+of others.
 
 66
-00:03:46,733 --> 00:03:50,133
-The value on the right always shows the real state.
+00:03:46,267 --> 00:03:49,000
+Finally, Kefir Settings on the Tools tab.
 
 67
-00:03:50,133 --> 00:03:52,467
-Out of the box every switch is Off.
+00:03:49,000 --> 00:03:53,933
+These are switches for Kefir and Atmosphère that change files on the card.
 
 68
-00:03:52,467 --> 00:03:57,600
-40MB Memory: newer Atmosphère versions leave less memory for applets, that is
+00:03:53,933 --> 00:03:57,333
+The value on the right always shows the real state.
 
 69
-00:03:57,600 --> 00:04:01,333
-homebrew started from the Album, and for LayeredFS mods.
+00:03:57,333 --> 00:03:59,667
+Out of the box every switch is Off.
 
 70
-00:04:01,333 --> 00:04:03,600
-This patch gives that memory back.
+00:03:59,667 --> 00:04:04,800
+40MB Memory: newer Atmosphère versions leave less memory for applets, that is
 
 71
-00:04:03,600 --> 00:04:08,600
-Some games do not work properly with it: if a game misbehaves, turn it off.
+00:04:04,800 --> 00:04:08,533
+homebrew started from the Album, and for LayeredFS mods.
 
 72
-00:04:08,600 --> 00:04:10,600
-Select a setting and press A.
+00:04:08,533 --> 00:04:10,800
+This patch gives that memory back.
 
 73
-00:04:10,600 --> 00:04:12,600
-The box explains what happens.
+00:04:10,800 --> 00:04:15,800
+Some games do not work properly with it: if a game misbehaves, turn it off.
 
 74
-00:04:12,600 --> 00:04:15,933
-To confirm, hold A until the bar fills; B cancels.
+00:04:15,800 --> 00:04:17,800
+Select a setting and press A.
 
 75
-00:04:15,933 --> 00:04:20,600
-Most settings reboot the console right away, while USB 3.0 asks first.
+00:04:17,800 --> 00:04:19,800
+The box explains what happens.
 
 76
-00:04:20,600 --> 00:04:26,000
-Careful: 8GB DRAM status is only for consoles with 8GB of RAM physically soldered
+00:04:19,800 --> 00:04:23,133
+To confirm, hold A until the bar fills; B cancels.
 
 77
-00:04:26,000 --> 00:04:28,000
-on.
+00:04:23,133 --> 00:04:27,800
+Most settings reboot the console right away, while USB 3.0 asks first.
 
 78
-00:04:28,000 --> 00:04:30,400
-A console without 8GB will not boot.
+00:04:27,800 --> 00:04:33,200
+Careful: 8GB DRAM status is only for consoles with 8GB of RAM physically soldered
 
 79
-00:04:30,400 --> 00:04:34,600
-To undo it, in hekate open Payloads, TegraExplorer, and run the
+00:04:33,200 --> 00:04:35,200
+on.
 
 80
-00:04:34,600 --> 00:04:36,600
-Remove_8GB-RAM_config script.
+00:04:35,200 --> 00:04:37,600
+A console without 8GB will not boot.
 
 81
-00:04:36,600 --> 00:04:41,867
-So the status reads On only on a real 8GB console: if it booted with it on, the
+00:04:37,600 --> 00:04:41,800
+To undo it, in hekate open Payloads, TegraExplorer, and run the
 
 82
-00:04:41,867 --> 00:04:43,867
-memory is there and works.
+00:04:41,800 --> 00:04:43,800
+Remove_8GB-RAM_config script.
 
 83
-00:04:43,867 --> 00:04:49,400
-Translate Interface replaces one of the console's system languages with a community
+00:04:43,800 --> 00:04:49,067
+So the status reads On only on a real 8GB console: if it booted with it on, the
 
 84
-00:04:49,400 --> 00:04:51,400
-translation.
+00:04:49,067 --> 00:04:51,067
+memory is there and works.
 
 85
-00:04:51,400 --> 00:04:56,067
-Choose Load translations and hold A to get the list for your firmware.
+00:04:51,067 --> 00:04:56,600
+Translate Interface replaces one of the console's system languages with a community
 
 86
-00:04:56,067 --> 00:05:00,267
-Select a translation and the language it replaces, then hold A.
+00:04:56,600 --> 00:04:58,600
+translation.
 
 87
-00:05:00,267 --> 00:05:05,867
-Kefir Hub switches its own language to the matching one by itself, if it has it, and
+00:04:58,600 --> 00:05:03,267
+Choose Load translations and hold A to get the list for your firmware.
 
 88
-00:05:05,867 --> 00:05:07,867
-the console reboots.
+00:05:03,267 --> 00:05:07,467
+Select a translation and the language it replaces, then hold A.
 
 89
-00:05:07,867 --> 00:05:13,133
-Every firmware install removes the translation, so install it again afterwards.
+00:05:07,467 --> 00:05:13,067
+Kefir Hub switches its own language to the matching one by itself, if it has it, and
 
 90
-00:05:13,133 --> 00:05:18,600
-Read more on the File Browser, Homebrew, Software, System tools and Kefir Settings
+00:05:13,067 --> 00:05:15,067
+the console reboots.
 
 91
-00:05:18,600 --> 00:05:20,600
+00:05:15,067 --> 00:05:20,333
+Every firmware install removes the translation, so install it again afterwards.
+
+92
+00:05:20,333 --> 00:05:25,800
+Read more on the File Browser, Homebrew, Software, System tools and Kefir Settings
+
+93
+00:05:25,800 --> 00:05:27,800
 pages of the Kefir Hub docs.

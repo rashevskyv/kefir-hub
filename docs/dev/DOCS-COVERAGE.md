@@ -157,6 +157,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Homebrew virtual folders: new, copy/move/remove app, rename, icon, delete (v0.14.230) | Homebrew tab | homebrew_folders.cpp, homebrew_vfolders.hpp | homebrew#folders | draft |
 | File Browser navigation, open by type, select, copy/move/delete/rename/create | File Browser | filebrowser/*.cpp | file-browser | doc |
 | View options, split screen, sources, USB, MTP host, network locations | File Browser | filebrowser_sources.cpp, settings_sources.cpp | file-browser#switch-sources, #add-a-network-share | doc |
+| List of sources on the left, copy/move to the other pane, Same folder (v0.14.773) | File Browser, L3 | filebrowser/sources_panel.cpp, filebrowser_ops_paste.cpp | file-browser#use-two-panes, #switch-sources | draft |
 | ZIP browse/extract/compress, image viewer, text editor | File Browser | fs_zip.cpp, file_viewer*.cpp | file-browser | doc |
 | Create folder with Title ID (installed / all games) | File Browser + > Advanced | filebrowser_title_folder.cpp | file-browser | draft |
 | File associations, forwarder for .nro/ROM, folder picker | File Browser | filebrowser_assoc.cpp, filebrowser_forwarder.cpp | file-browser#open-a-file-in-another-app, #make-a-forwarder | doc |

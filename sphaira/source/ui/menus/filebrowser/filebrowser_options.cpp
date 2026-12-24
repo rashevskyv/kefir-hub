@@ -209,11 +209,11 @@ void FsView::AddOpenOptions(Sidebar* options) {
 
 // with the cursor on ".." and no ticks there is nothing to cut, copy, delete or pack
 auto FsView::HasTargets() const -> bool {
-    return m_fs_entry.type != FsType::Root && !m_entries_current.empty() && !GetSelectedEntries().empty();
+    return !m_entries_current.empty() && !GetSelectedEntries().empty();
 }
 
 void FsView::AddClipboardOptions(Sidebar* options) {
-    if (m_fs_entry.type != FsType::Root && !m_menu->m_selected.Empty() && (m_menu->m_selected.Type() == SelectedType::Cut || m_menu->m_selected.Type() == SelectedType::Copy)) {
+    if (!m_menu->m_selected.Empty() && (m_menu->m_selected.Type() == SelectedType::Cut || m_menu->m_selected.Type() == SelectedType::Copy)) {
         auto paste_entry = options->Add<SidebarEntryCallback>("Paste"_i18n, [this](){
             Paste();
         }, "Paste the clipboard contents into the current folder."_i18n);
@@ -221,7 +221,18 @@ void FsView::AddClipboardOptions(Sidebar* options) {
         paste_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Destination folder is read-only"_i18n);
     }
 
-    if (HasTargets()) {
+    if (HasTargets() && m_menu->IsSplitScreen()) {
+        // the other panel is the place to put them: no clipboard in between.
+        options->Add<SidebarEntryCallback>("Copy to the other panel"_i18n, [this](){
+            SendToOtherPanel(SelectedType::Copy);
+        }, "Copy the selected files into the folder that the other panel shows."_i18n)->SetIcon(ActionIcon::FolderCopy);
+
+        auto move_entry = options->Add<SidebarEntryCallback>("Move to the other panel"_i18n, [this](){
+            SendToOtherPanel(SelectedType::Cut);
+        }, "Move the selected files into the folder that the other panel shows."_i18n);
+        move_entry->SetIcon(ActionIcon::FolderMove);
+        move_entry->Depends([this](){ return !AnySelectedReadOnly(); }, "Cannot cut read-only files"_i18n);
+    } else if (HasTargets()) {
         auto cut_entry = options->Add<SidebarEntryCallback>("Cut"_i18n, [this](){
             m_menu->AddSelectedEntries(SelectedType::Cut);
         }, true, "Move the selected files to the clipboard."_i18n);
@@ -262,7 +273,7 @@ void FsView::AddDeleteOption(Sidebar* options) {
 }
 
 void FsView::AddRenameOption(Sidebar* options) {
-    if (m_fs_entry.type != FsType::Root && m_entries_current.size() && !m_selected_count && !IsParentEntry(m_index)) {
+    if (m_entries_current.size() && !m_selected_count && !IsParentEntry(m_index)) {
         auto rename_entry = options->Add<SidebarEntryCallback>("Rename"_i18n, [this](){
             std::string out;
             const auto& entry = GetEntry();
@@ -405,7 +416,7 @@ void FsView::AddExtractOptions(Sidebar* options) {
         extract_sel->SetIcon(ThemeEntryID_ICON_ZIP);
     }
 
-    if (m_fs_entry.type != FsType::Root && m_fs_entry.type != FsType::Archive && m_entries_current.size()) {
+    if (m_fs_entry.type != FsType::Archive && m_entries_current.size()) {
         if (AllSelectedHaveExt(ZIP_EXTENSIONS) || AllSelectedHaveExt(archive::EXTENSIONS)) {
             auto extract_entry = options->Add<SidebarEntryCallback>("Extract"_i18n, [this](){
                 auto options = std::make_unique<Sidebar>("Extract Options"_i18n, Sidebar::Side::RIGHT);
@@ -482,13 +493,11 @@ void FsView::DisplayOptions() {
         return;
     }
 
-    const auto is_root = m_fs_entry.type == FsType::Root;
-
     // the title names what the actions work on
     auto title = "File Options"_i18n;
     if (!m_entries_current.empty()) {
         if (const auto targets = GetSelectedEntries(); targets.size() == 1) {
-            title = is_root ? i18n::get(targets.front().GetName()) : targets.front().GetName();
+            title = targets.front().GetName();
         } else if (!targets.empty()) {
             title = std::to_string(targets.size()) + " " + "selected"_i18n;
         }
@@ -497,9 +506,6 @@ void FsView::DisplayOptions() {
     auto options = std::make_unique<Sidebar>(title, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    if (is_root) {
-        AddNetworkLocationOptions(options.get());
-    }
     AddOpenOptions(options.get());
     AddClipboardOptions(options.get());
     AddRenameOption(options.get());
@@ -507,7 +513,7 @@ void FsView::DisplayOptions() {
     AddRomfsPackOption(options.get());
 
     // files and folders to another console over Wi-Fi: folders are packed first.
-    if (!is_root && IsSd() && !GetSendTargets().empty()) {
+    if (IsSd() && !GetSendTargets().empty()) {
         options->Add<SidebarEntryCallback>("Send to another console"_i18n, [this](){
             std::vector<std::string> targets;
             for (const auto& e : GetSendTargets()) {
@@ -528,18 +534,16 @@ void FsView::DisplayOptions() {
     }
     // expose the current folder or virtual mount (content / archive) to a PC
     // over MTP, FTP or HTTP (chosen from a popup).
-    if (!is_root && (IsSd() || m_fs_entry.type == FsType::Content || m_fs_entry.type == FsType::Archive)) {
+    if (IsSd() || m_fs_entry.type == FsType::Content || m_fs_entry.type == FsType::Archive) {
         options->Add<SidebarEntryCallback>("Mount"_i18n, [this](){
             ShareCurrentFolder();
         }, "Expose the selected folder to a PC over MTP, FTP or HTTP."_i18n)->SetIcon(ActionIcon::FolderMove);
     }
-    if (!is_root) {
-        AddPropertiesOption(options.get());
-        AddDeleteOption(options.get());
+    AddPropertiesOption(options.get());
+    AddDeleteOption(options.get());
 
-        options->Add<SidebarEntryHeader>("THIS FOLDER"_i18n);
-        AddCreateFolderOption(options.get(), fs::AppendPath(m_path, "").toString());
-    }
+    options->Add<SidebarEntryHeader>("THIS FOLDER"_i18n);
+    AddCreateFolderOption(options.get(), fs::AppendPath(m_path, "").toString());
 
     auto view_entry = options->Add<SidebarEntryCallback>("View"_i18n, [this](){
         DisplayViewOptions();
@@ -547,11 +551,9 @@ void FsView::DisplayOptions() {
     view_entry->SetIcon(ActionIcon::Layout);
     view_entry->SetHasSubmenu(true);
 
-    auto source_entry = options->Add<SidebarEntryCallback>("Sources"_i18n, [this](){
-        ShowSourcePicker();
-    }, "Quickly switch this pane's file source."_i18n);
-    source_entry->SetIcon(ActionIcon::Folder);
-    source_entry->SetHasSubmenu(true);
+    options->Add<SidebarEntryCallback>("Sources"_i18n, [this](){
+        m_menu->FocusSources(true, true);
+    }, true, "Quickly switch this pane's file source."_i18n)->SetIcon(ActionIcon::Folder);
 
     // one entry for the one mount: it is what FTP exposes as a root device, what
     // the web root page lists next to the card, and what MTP pinned. leaving
