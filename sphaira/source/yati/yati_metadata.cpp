@@ -439,6 +439,7 @@ Result Yati::RegisterNcasAndPushRecord(const CnmtCollection& cnmt, u32 latest_ve
     if (cnmt.key.type == NcmContentMetaType_Patch || cnmt.key.type == NcmContentMetaType_AddOnContent) {
         orphan_content::NoteInstalled(app_id);
     }
+    title::NoteInstalled(app_id); // the lists read its name and icon again
     if (pbox) {
         pbox->OnTitleInstalled(app_id);
     }

@@ -164,6 +164,9 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
 
     curl_easy_reset(curl);
     SetCommonCurlOptions(curl, e);
+    // a server that sends nothing for a minute is gone: an error, not an endless progress bar.
+    CURL_EASY_SETOPT_LOG(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
+    CURL_EASY_SETOPT_LOG(curl, CURLOPT_LOW_SPEED_TIME, 60L);
 
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_URL, encoded_url.c_str());
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_HEADERFUNCTION, download_header_callback);

@@ -142,7 +142,7 @@ Result Menu::GcMount() {
             }
         }});
         SetAction(Button::R2, Action{"Next"_i18n, [this](){
-            if (m_entry_index < m_entries.size()) {
+            if (m_entry_index + 1 < m_entries.size()) {
                 OnChangeIndex(m_entry_index + 1);
             }
         }});

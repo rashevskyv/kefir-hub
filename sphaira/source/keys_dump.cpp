@@ -154,9 +154,9 @@ KeysState CheckKeys() {
 
     keys::Keys k;
     const Result rc = keys::parse_keys(k, true);
-    const bool other_console = rc == Result_KeyFailedDecyptETicketDeviceKey;
-    if (R_FAILED(rc) && !other_console) {
-        log_write("[keys] check skipped: parse 0x%X\n", rc);
+    const bool other_console = k.eticket_rc == Result_KeyFailedDecyptETicketDeviceKey;
+    if (R_FAILED(rc) || (R_FAILED(k.eticket_rc) && !other_console)) {
+        log_write("[keys] check skipped: parse 0x%X eticket 0x%X\n", rc, k.eticket_rc);
         return KeysState::Unknown;
     }
 

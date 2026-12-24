@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.774 — a game shows its new name and icon after an update
+- After an install the game list reads the name and icon of the game again, past the title caches. An update used to keep the old ones. From Fire 1.1.5 (both repositories), own implementation.
+- An install no longer needs the eticket device key of the console: only a personalised ticket asks for it. Deleting a title whose content is already gone is no error.
+- Game card: "Next" stops at the last title. App Store: an app shows as installed only after its last file. nxlink: a search from the PC no longer blocks the server. A download from a server that sends nothing for 60 seconds is an error. From Fire 1.1.6 (NaGaa95/sphaira), own implementation.
+- host tests: quick pass | nro: built (Switch 1 and 2) | switch: pending (install an update with a new name or icon; install a game; "Next" on a game card)
+
 ## v0.14.773 — the File Browser shows its sources on the left, and two panels copy straight across
 - With a source besides the microSD card (USB drive, phone, network, album storages in God Mode) the File Browser shows the list of sources on the left, about a quarter of the screen: name (a long one scrolls), free / total space, a bar of the used space, a connection dot for a network source. Left and Right, or a tap, go between the list and the files. With the card alone the screen is as before. The old "System Root" page and the Mount picker are gone.
 - Two panels: the list is hidden, L opens it over the active panel. "Copy to the other panel" and "Move to the other panel" take the place of Copy and Cut: one press, no Paste. R ("Same folder") opens the address of the active panel in the other one.

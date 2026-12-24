@@ -114,14 +114,19 @@ Result parse_keys(Keys& out, bool read_from_file) {
 
     if (read_from_file) {
         // get eticket device key, needed for decrypting personalised tickets.
-        R_TRY(setcalInitialize());
-        ON_SCOPE_EXIT(setcalExit());
-        R_TRY(setcalGetEticketDeviceKey(std::addressof(out.eticket_device_key)));
+        out.eticket_rc = setcalInitialize();
+        if (R_SUCCEEDED(out.eticket_rc)) {
+            out.eticket_rc = setcalGetEticketDeviceKey(std::addressof(out.eticket_device_key));
+            setcalExit();
+        }
+        if (R_FAILED(out.eticket_rc)) {
+            log_write("[keys] no eticket device key: 0x%X\n", out.eticket_rc);
+        }
 
         // it doesn't matter if this fails, its just that title decryption will also fail.
         if (ini_browse(cb, std::addressof(out), "/switch/prod.keys")) {
             // decrypt eticket device key.
-            if (out.eticket_rsa_kek.IsValid()) {
+            if (R_SUCCEEDED(out.eticket_rc) && out.eticket_rsa_kek.IsValid()) {
                 auto rsa_key = (es::EticketRsaDeviceKey*)out.eticket_device_key.key;
 
                 Aes128CtrContext eticket_aes_ctx{};
@@ -134,7 +139,7 @@ Result parse_keys(Keys& out, bool read_from_file) {
                     if (public_exponent == 0) {
                         log_write("eticket device id is NULL\n");
                     }
-                    R_THROW(Result_KeyFailedDecyptETicketDeviceKey);
+                    out.eticket_rc = Result_KeyFailedDecyptETicketDeviceKey;
                 } else {
                     log_write("eticket match\n");
                 }

@@ -310,7 +310,6 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
         TimeStamp ts;
         #if 1
         pbox->NewTransfer("Extracting app metadata"_i18n);
-        R_TRY(unzip_to("info.json", BuildInfoCachePath(entry)));
         R_TRY(unzip_to("manifest.install", BuildManifestCachePath(entry)));
         #endif
 
@@ -360,6 +359,9 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
                 }
             }
         }
+
+        // the last step: with info.json on the card the store shows this version as installed.
+        R_TRY(unzip_to("info.json", BuildInfoCachePath(entry)));
     }
 
     log_write("finished install :)\n");

@@ -74,6 +74,11 @@ Thread g_thread{};
 u32 g_ref_count{}; // guarded by g_mutex (Init/Exit)
 std::unique_ptr<ThreadData> g_thread_data{};
 
+// games installed since their control data was read. Not in ThreadData: an install does not need it running.
+// ponytail: the list ends with the Hub, so a game that was updated and never looked at keeps its old cache entry.
+Mutex g_stale_mutex{};
+std::vector<u64> g_stale{};
+
 struct NcmEntry {
     const NcmStorageId storage_id;
     NcmContentStorage cs{};
@@ -208,6 +213,13 @@ void ThreadData::PushAsync(u64 id) {
     SCOPED_MUTEX(&m_mutex_id);
     SCOPED_MUTEX(&m_mutex_result);
 
+    {
+        SCOPED_MUTEX(&g_stale_mutex);
+        if (std::ranges::find(g_stale, id) != g_stale.end()) {
+            std::erase_if(m_result, [id](const auto& e){ return e->id == id; });
+        }
+    }
+
     const auto it_id = std::ranges::find(m_ids, id);
     const auto it_result = std::ranges::find_if(m_result, [id](auto& e){
         return id == e->id;
@@ -256,7 +268,13 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
         SCOPED_MUTEX(&m_mutex_result);
         fresh = std::erase(m_fresh, app_id) > 0;
     }
-    auto data = demo_title || fresh ? nullptr : nxtcGetApplicationMetadataEntryById(app_id);
+    // a new version may have a new name and icon: past the caches, straight from its Control NCA.
+    bool stale{};
+    {
+        SCOPED_MUTEX(&g_stale_mutex);
+        stale = std::erase(g_stale, app_id) > 0;
+    }
+    auto data = demo_title || fresh || stale ? nullptr : nxtcGetApplicationMetadataEntryById(app_id);
     // a NACP v2 entry cached raw (deflated bytes, "E" for Zelda BotW): load it again.
     if (data && IsRawNacpName(data->name)) {
         nxtcFreeApplicationMetadata(&data);
@@ -286,7 +304,7 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
         u64 actual_size{};
         auto control = std::make_unique<NsApplicationControlData>();
 
-        if (!fresh && hosversionBefore(20,0,0)) {
+        if (!fresh && !stale && hosversionBefore(20,0,0)) {
             TimeStamp ts;
             if (R_SUCCEEDED(nsGetApplicationControlData(NsApplicationControlSource_CacheOnly, app_id, control.get(), sizeof(NsApplicationControlData), &actual_size))) {
                 manual_load = false;
@@ -510,6 +528,13 @@ void Forget(u64 app_id, bool fresh) {
     SCOPED_MUTEX(&g_mutex);
     if (g_thread_data) {
         g_thread_data->Forget(app_id, fresh);
+    }
+}
+
+void NoteInstalled(u64 app_id) {
+    SCOPED_MUTEX(&g_stale_mutex);
+    if (std::ranges::find(g_stale, app_id) == g_stale.end()) {
+        g_stale.emplace_back(app_id);
     }
 }
 

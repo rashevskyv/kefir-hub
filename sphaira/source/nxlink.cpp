@@ -340,6 +340,10 @@ void loop(void* args) {
                 }
             }
 
+            if (!(pfds[0].revents & POLLIN)) {
+                continue; // only a search over UDP: accept() would block here until somebody connects
+            }
+
             socklen_t accept_len = sizeof(sa_remote);
             SocketWrapper connfd = accept(sock, (sockaddr*)&sa_remote, &accept_len);
             if (connfd < 0) {

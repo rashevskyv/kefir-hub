@@ -104,7 +104,8 @@ auto GetReadableStorageIdStr(u8 storage_id) -> const char* {
 auto GetAppId(u8 meta_type, u64 id) -> u64 {
     if (meta_type == NcmContentMetaType_Patch) {
         return id ^ 0x800;
-    } else if (meta_type == NcmContentMetaType_AddOnContent) {
+    } else if (meta_type == NcmContentMetaType_AddOnContent || meta_type == NcmContentMetaType_DataPatch) {
+        // a DLC update has the id of its DLC + 0x800 (0x59F9, Hollow Knight on v0.14.457)
         return (id ^ 0x1000) & ~0xFFF;
     } else {
         return id;
@@ -225,7 +226,7 @@ Result DeleteKey(NcmContentStorage* cs, NcmContentMetaDatabase *db, const NcmCon
 
     // delete ncas
     for (const auto& info : infos) {
-        R_TRY(ncmContentStorageDelete(cs, &info.content_id));
+        R_TRY(Delete(cs, &info.content_id)); // one that is already gone is not an error
     }
 
     // remove from ncm db.

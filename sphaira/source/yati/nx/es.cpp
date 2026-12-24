@@ -223,6 +223,7 @@ Result GetTitleKey(keys::KeyEntry& out, const TicketData& data, const keys::Keys
     } else if (data.title_key_type == es::TitleKeyType_Personalized) {
         auto rsa_key = (const es::EticketRsaDeviceKey*)keys.eticket_device_key.key;
         log_write("personalised ticket\n");
+        R_TRY(keys.eticket_rc);
         log_write("master_key_revision: %u\n", data.master_key_revision);
         log_write("license_type: %u\n", data.license_type);
         log_write("properties_bitfield: 0x%X\n", data.properties_bitfield);

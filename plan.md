@@ -1002,9 +1002,9 @@ Batch 3 — file manager:
 - [x] FQ8 [DONE v0.14.773] Sources panel, a quarter of the screen: name (scrolls), free/total. Only with a source besides the microSD card.
 - [x] FQ9 [DONE v0.14.773] Two panels: copy/move goes straight to the other panel; the sources open on demand; a button gives both panels one address.
 Batch 4 — the rest:
-- [ ] FQ10 Title cache is refreshed after install and delete.
-- [ ] FQ11 Install works without the eticket device key; `ncm::DeleteKey` when the content is already gone.
-- [ ] FQ12 Small: gamecard "Next" range, appstore `info.json` last, nxlink accept, low-speed timeout, recursive delete for stdio.
+- [x] FQ10 [DONE v0.14.774] Title cache is refreshed after install and delete.
+- [x] FQ11 [DONE v0.14.774] Install works without the eticket device key; `ncm::DeleteKey` when the content is already gone.
+- [x] FQ12 [DONE v0.14.774] Small: gamecard "Next" range, appstore `info.json` last, nxlink accept, low-speed timeout, recursive delete for stdio.
 - [x] FQ13 [DECIDED: no change] Switch 2: Fire never opens usb:hs under kaiHEN (the call "never returns and blocks later homebrew"). Here USB storage works on Switch 2 since v0.14.481, so it stays; a candidate for the Switch 2 freeze hunt.
 - [ ] FQ14 nanovg out-of-memory: no abort, failed uploads are retried. Own commit.
 - [ ] FQ15 hbl32 0.5.3 blob from Fire 1.1.5. Own commit.
