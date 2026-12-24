@@ -985,7 +985,7 @@ Batch 2 — features (owner decisions 2026-12-17):
 
 ## Phase FQ — port Fire 1.1.5–1.1.6 (NaGaa95/sphaira) and the two-pane file manager (owner, 2026-12-24)
 Function, not code. Budget: 4 batches, at most 5 commits each, one `test-build` for both consoles per batch.
-Skipped on purpose: Xenosphere XEN0/Low39 (needs its kernel), applet prompt for 32-bit homebrew (we have it), WebDAV pause fix
+Skipped on purpose: Xenosphere Low39 (Kefir's kernel patches give the low window only to Autorun's own program ID), applet prompt for 32-bit homebrew (we have it), WebDAV pause fix
 (our callbacks block, they do not pause), Fire's media library / SteamGridDB / games mount details, FRCA/ES419/PTBR (we have them),
 save backup closes, swkbdClose, usb aligned deleter (ours are right already).
 Batch 1 — a failed copy must not look like a success (data loss):
@@ -1005,10 +1005,12 @@ Batch 4 — the rest:
 - [ ] FQ10 Title cache is refreshed after install and delete.
 - [ ] FQ11 Install works without the eticket device key; `ncm::DeleteKey` when the content is already gone.
 - [ ] FQ12 Small: gamecard "Next" range, appstore `info.json` last, nxlink accept, low-speed timeout, recursive delete for stdio.
-- [ ] FQ13 Switch 2: usb:hs is never opened under kaiHEN (Fire: the call never returns and blocks later homebrew until a restart).
+- [x] FQ13 [DECIDED: no change] Switch 2: Fire never opens usb:hs under kaiHEN (the call "never returns and blocks later homebrew"). Here USB storage works on Switch 2 since v0.14.481, so it stays; a candidate for the Switch 2 freeze hunt.
 - [ ] FQ14 nanovg out-of-memory: no abort, failed uploads are retried. Own commit.
 - [ ] FQ15 hbl32 0.5.3 blob from Fire 1.1.5. Own commit.
-- [ ] FQ16 **[USER]** console checks for FQ1–FQ15.
+- [ ] FQ17 Xenosphere layouts for 32-bit homebrew (`vita32`, `ctr32`, `big32`): the NRO's "XEN0" record picks the NPDM name; Kefirosphere core 0029–0036 has the kernel side.
+- [ ] FQ18 The error box closes with B and by touch; a launch path or argument line longer than the loader's buffer is an error.
+- [ ] FQ16 **[USER]** console checks for FQ1–FQ15, FQ17, FQ18.
 
 ---
 
