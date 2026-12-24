@@ -106,6 +106,17 @@ int main() {
     CHECK(ParseDone("12 zz\n5\n\n").empty());
     CHECK(ParseDone("").empty());
 
+    // a refusal: nothing came out, or a base gave its data without its code. A base with code
+    // and no data is whole (its data is in the update).
+    const Node nothing{"", true};
+    Node code{"", true}, romfs_only{"", true};
+    code.children.push_back(root.children[0]);
+    romfs_only.children.push_back(root.children[1]);
+    CHECK(Refused(nothing, Kind_Base) && Refused(nothing, Kind_Update) && Refused(nothing, Kind_Addon));
+    CHECK(Refused(romfs_only, Kind_Base) && !Refused(romfs_only, Kind_Addon));
+    CHECK(!Refused(code, Kind_Base) && !Refused(code, Kind_Update) && Refused(code, Kind_Addon));
+    CHECK(!Refused(root, Kind_Base));
+
     std::printf("test_nup_cache: %d checks ok\n", g_checks);
     return 0;
 }

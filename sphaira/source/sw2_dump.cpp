@@ -21,7 +21,8 @@
 // ExeFS through fsp-ldr OpenCodeFileSystem (kaiHEN gives the Hub that session).
 // RomFS: OpenFileSystemWithId / WithPatch give InvalidArgument (2002-6001) on Switch 2, so the base
 // is the raw data storage of its Program NCA (fsp-srv 206) and a DLC the storage by data id, read
-// through their own RomFS tables. MissingExternalKey (2002-1004) gets an es license first.
+// through their own RomFS tables. MissingExternalKey (2002-1004) gets an es license first,
+// only for a copy the user asked for; the license is given back when the copy ends.
 // ponytail: no update RomFS (a patch needs its base merged by fs, which only the running game gets;
 // KaiDump has the same limit), no program index map (program 0 only), no DLC update. Each is logged.
 
@@ -115,6 +116,10 @@ Result RegUnregister(Service* s, u64 id) {
     return serviceDispatchIn(s, 2, id);
 }
 
+// runs open; on a MissingExternalKey asks es for the license (when the part may) and runs it again.
+template <typename F>
+Result OpenWithLicense(Part& p, const NcmContentInfo& info, u64 app_id, F open);
+
 // ExeFS: fsp-ldr opens the Program the registered location points at.
 // An update is registered there for the open and the old entry is put back after.
 Result OpenExefs(Part& p, const NsApplicationContentMetaStatus* base) {
@@ -163,7 +168,9 @@ Result OpenExefs(Part& p, const NsApplicationContentMetaStatus* base) {
 
     FsCodeInfo code_info{};
     const auto storage = static_cast<NcmStorageId>(base ? base->storageID : p.status.storageID);
-    const Result rc = fsldrOpenCodeFileSystem(&code_info, runtime_id, storage, "", attr, &p.exefs);
+    const Result rc = OpenWithLicense(p, info, app_id, [&]() {
+        return fsldrOpenCodeFileSystem(&code_info, runtime_id, storage, "", attr, &p.exefs);
+    });
     log_write("[sw2dump] exefs open 0x%X\n", rc);
     R_TRY(rc);
     p.has_exefs = true;
@@ -203,11 +210,11 @@ Result LicensePrepare(Service& es, const FsRightsId& rights, u32 generation) {
 }
 
 // es makes the content's title key known to fs, so the storage opens after a MissingExternalKey.
-// The contexts stay open: closing one drops the license again.
-Result PrepareLicense(const NsApplicationContentMetaStatus& st, const NcmContentInfo& info, u64 app_id) {
+// The context stays open as long as the part: closing it drops the license again.
+Result PrepareLicense(Part& p, const NcmContentInfo& info, u64 app_id) {
     static Mutex mutex{};
-    static std::vector<Service> contexts;
     SCOPED_MUTEX(&mutex);
+    const auto& st = p.status;
 
     NcmRightsId rights{};
     R_TRY(ncmContentStorageGetRightsIdFromContentId(&title::GetNcmCs(st.storageID), &rights, &info.content_id,
@@ -234,7 +241,7 @@ Result PrepareLicense(const NsApplicationContentMetaStatus& st, const NcmContent
         }
         log_write("[sw2dump] license %016lX context %016lX 0x%X\n", st.application_id, tid, rc);
         if (R_SUCCEEDED(rc)) {
-            contexts.push_back(ctx);
+            p.license = ctx;
             return rc;
         }
         serviceClose(&ctx);
@@ -243,14 +250,14 @@ Result PrepareLicense(const NsApplicationContentMetaStatus& st, const NcmContent
     return rc;
 }
 
-// opens the storage; on a MissingExternalKey prepares the license and opens it again.
 template <typename F>
-Result OpenWithLicense(const NsApplicationContentMetaStatus& st, const NcmContentInfo& info, u64 app_id, F open) {
+Result OpenWithLicense(Part& p, const NcmContentInfo& info, u64 app_id, F open) {
     Result rc = open();
-    if (MissingKey(rc)) {
-        const Result lrc = PrepareLicense(st, info, app_id);
+    if (MissingKey(rc) && p.ask_license) {
+        p.ask_license = false; // the ExeFS and the RomFS of a part have the same key: one question
+        const Result lrc = PrepareLicense(p, info, app_id);
         rc = open();
-        log_write("[sw2dump] %016lX after license 0x%X: open 0x%X\n", st.application_id, lrc, rc);
+        log_write("[sw2dump] %016lX after license 0x%X: open 0x%X\n", p.status.application_id, lrc, rc);
     }
     return rc;
 }
@@ -285,7 +292,7 @@ Result OpenRomfs(Part& p, u64 app_id) {
     char path[FS_MAX_PATH];
     R_TRY(ContentPath(p.status, info, path));
     const auto& st = p.status;
-    rc = OpenWithLicense(st, info, app_id, [&]() {
+    rc = OpenWithLicense(p, info, app_id, [&]() {
         return dlc ? fsOpenDataStorageByDataId(&p.rom.storage, st.application_id, static_cast<NcmStorageId>(st.storageID))
                    : title::OpenDataStorageByPath(&p.rom.storage, path, info.attr & 0x0F, FsType_Rom);
     });
@@ -492,7 +499,7 @@ void Walk(nup::Node& dir, Source src, const std::string& path, std::vector<Src>&
     }
 }
 
-Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector<std::unique_ptr<Part>>& parts, Progress& pr) {
+Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, bool license, std::vector<std::unique_ptr<Part>>& parts, Progress& pr) {
     title::MetaEntries metas;
     R_TRY(title::GetMetaEntries(app_id, metas, title::ContentFlag_All));
 
@@ -507,6 +514,7 @@ Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector
         }
         auto p = std::make_unique<Part>();
         p->status = m;
+        p->ask_license = license;
         switch (m.meta_type) {
             case NcmContentMetaType_Application: p->kind = nup::Kind_Base; p->folder = "base"; break;
             case NcmContentMetaType_Patch: p->kind = nup::Kind_Update; p->folder = "game"; break;
@@ -546,7 +554,7 @@ Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector
 Result DumpJob(const Job& job, Format format, ui::ProgressBox* pbox, u32& refused) {
     std::vector<std::unique_ptr<Part>> parts;
     Progress pr{pbox};
-    R_TRY(OpenParts(job.app_id, job.ids, true, parts, pr));
+    R_TRY(OpenParts(job.app_id, job.ids, true, true, parts, pr));
 
     std::vector<u8> buf(BufSize);
     const auto title = AsciiTitle(job.name, job.app_id);

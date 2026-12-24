@@ -3,8 +3,9 @@
 // NUP hash cache and the .nup the MTP Games drive serves from it.
 // A NUP keeps every file's SHA-256 in its table before the data, so a streamed .nup
 // needs all hashes first. The collector (a corner badge like the save auto backup)
-// reads each installed part once and stores its tree with the hashes; a NUP dump
-// stores the same as it goes. The collector runs only while the MTP Games drive is on.
+// reads each part the system opens without a license once and stores its tree with the
+// hashes; a NUP dump stores the same as it goes, and it does ask for the license.
+// The collector runs only while the MTP Games drive is on.
 
 #include "sw2_dump.hpp"
 #include "sw2_dump_internal.hpp"
@@ -49,15 +50,24 @@ bool HasRomfs(const nup::Node& root) {
     return std::ranges::any_of(root.children, [](const auto& c) { return c.name == "romfs"; });
 }
 
-// a base or DLC is done only with its RomFS: older builds cached the ExeFS alone, and a
-// part the license or the card blocked today is tried again on the next run.
-bool HasCache(const NsApplicationContentMetaStatus& st) {
-    if (st.meta_type == NcmContentMetaType_Patch) { // an update RomFS cannot be read (sw2_dump.cpp)
-        FsDirEntryType type;
-        return R_SUCCEEDED(fsFsGetEntryType(Sd(), CachePath(st).c_str(), &type));
+nup::Kind KindOf(u8 meta_type) {
+    return meta_type == NcmContentMetaType_Application ? nup::Kind_Base
+        : meta_type == NcmContentMetaType_Patch ? nup::Kind_Update : nup::Kind_Addon;
+}
+
+// the collector reads a part once; also a refusal is final, not tried again on every start.
+// Only a game card and the game the Hub runs inside open without a license from es: a refusal there
+// (the card was out, another game was running) is tried again.
+bool NeedsHash(const NsApplicationContentMetaStatus& st, u64 app_id) {
+    FsDirEntryType type;
+    if (R_FAILED(fsFsGetEntryType(Sd(), CachePath(st).c_str(), &type))) {
+        return true;
+    }
+    if (st.storageID != NcmStorageId_GameCard && !title::IsHostGame(app_id)) {
+        return false;
     }
     nup::Node root{"", true};
-    return LoadCache(st, root) && HasRomfs(root);
+    return !LoadCache(st, root) || nup::Refused(root, KindOf(st.meta_type));
 }
 
 // the packages of every NUP part of the game, from the cache only. False if any part has none yet.
@@ -73,16 +83,15 @@ bool LoadPackages(u64 app_id, std::vector<nup::Package>& pkgs, title::MetaEntrie
         if (!LoadCache(m, pkg.root)) {
             return false;
         }
-        if (m.meta_type == NcmContentMetaType_Application && !HasRomfs(pkg.root)) {
-            return false; // no game data: not offered as a dump
+        if (m.meta_type == NcmContentMetaType_Application && (!HasRomfs(pkg.root) || nup::Refused(pkg.root, nup::Kind_Base))) {
+            return false; // no game data or no code (older builds cached such a base): not offered as a dump
         }
         if (pkg.root.children.empty() || (m.meta_type == NcmContentMetaType_AddOnContent && !HasRomfs(pkg.root))) {
             continue;
         }
         pkg.title_id = m.application_id;
         pkg.version = m.version;
-        pkg.kind = m.meta_type == NcmContentMetaType_Application ? nup::Kind_Base
-            : m.meta_type == NcmContentMetaType_Patch ? nup::Kind_Update : nup::Kind_Addon;
+        pkg.kind = KindOf(m.meta_type);
         pkgs.emplace_back(std::move(pkg));
     }
     return !pkgs.empty();
@@ -94,7 +103,7 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
     R_TRY(title::GetMetaEntries(app_id, metas, title::ContentFlag_All));
     std::vector<u64> ids;
     for (const auto& m : metas) {
-        if (InNup(m.meta_type) && !HasCache(m)) {
+        if (InNup(m.meta_type) && NeedsHash(m, app_id)) {
             ids.push_back(m.application_id);
         }
     }
@@ -104,7 +113,7 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
 
     std::vector<std::unique_ptr<Part>> parts;
     Progress pr{pbox};
-    const Result open_rc = OpenParts(app_id, ids, true, parts, pr);
+    const Result open_rc = OpenParts(app_id, ids, true, false, parts, pr); // no license: the user did not ask for a copy
     if (R_FAILED(open_rc) && open_rc != FsError_NotImplemented) {
         return open_rc;
     }
@@ -155,10 +164,12 @@ Result HashGame(u64 app_id, ui::ProgressBox* pbox) {
         log_write("[nupcache] %016lX v%u: %zu files hashed, %zu from .part\n", p->status.application_id, p->status.version, files.size(), reused);
     }
     // a part with nothing readable gets an empty cache, so it is not tried again on every start.
+    // An older result stays as it is.
     for (const auto& m : metas) {
         const bool needed = std::ranges::find(ids, m.application_id) != ids.end();
         const bool done = std::ranges::any_of(parts, [&m](const auto& p) { return p->status.application_id == m.application_id; });
-        if (needed && !done && InNup(m.meta_type)) {
+        nup::Node old{"", true};
+        if (needed && !done && InNup(m.meta_type) && !LoadCache(m, old)) {
             SaveCache(m, nup::Node{"", true});
         }
     }
@@ -183,7 +194,7 @@ Result HashAll(ui::ProgressBox* pbox) {
             if (R_FAILED(title::GetMetaEntries(id, metas, title::ContentFlag_All))) {
                 continue;
             }
-            if (std::ranges::any_of(metas, [](const auto& m) { return InNup(m.meta_type) && !HasCache(m); })) {
+            if (std::ranges::any_of(metas, [id](const auto& m) { return InNup(m.meta_type) && NeedsHash(m, id); })) {
                 const auto data = title::Get(id);
                 games.emplace_back(id, data && data->status == title::NacpLoadStatus::Loaded ? std::string{data->lang.name} : std::string{});
             }
@@ -270,25 +281,34 @@ struct NupFile {
     nup::Layout layout;
     std::vector<u8> head; // header, TOC and the padding up to the data
     title::MetaEntries metas;
-    // opened on the first read of the data
+    // opened on the first read of the data, closed after the last byte: the game's license goes back then.
+    // ponytail: a copy the PC cancels keeps them until MTP stops, an idle timer if that matters
     bool opened{}, ldr{};
+    Result open_rc{}; // a failed open is final for this copy: each try asks for the license
     std::vector<std::unique_ptr<Part>> parts;
     std::vector<Src> data; // files with data, offset order
     std::vector<const nup::Node*> nodes; // the same, for nup::FindAt
     long cur{-1};
     FsFile file{};
 
-    ~NupFile() {
+    ~NupFile() { Close(); }
+
+    void Close() {
         if (cur >= 0) fsFileClose(&file);
+        cur = -1;
+        data.clear();
+        nodes.clear();
         parts.clear();
         if (ldr) fsldrExit();
+        opened = ldr = false;
     }
 
     Result Open() {
+        ON_SCOPE_EXIT(if (!opened) Close());
         R_TRY(fsldrInitialize());
         ldr = true;
         Progress pr{};
-        R_TRY(OpenParts(app_id, {}, false, parts, pr));
+        R_TRY(OpenParts(app_id, {}, false, true, parts, pr));
         std::vector<Src> all;
         for (auto& pkg : pkgs) {
             const auto it = std::ranges::find_if(parts, [&pkg](const auto& p) { return p->status.application_id == pkg.title_id; });
@@ -338,14 +358,17 @@ Result NupRead(NupFile& f, s64 off, void* buf, u64 size, u64* out_read) {
         R_SUCCEED();
     }
     if (static_cast<u64>(off) < f.head.size()) {
+        f.open_rc = 0; // a new copy
         const u64 n = std::min<u64>(end, f.head.size()) - off;
         std::memcpy(buf, f.head.data() + off, n);
         *out_read = n;
         R_SUCCEED();
     }
     if (!f.opened) {
-        R_TRY(f.Open());
+        R_TRY(f.open_rc);
+        R_TRY(f.open_rc = f.Open());
     }
+    ON_SCOPE_EXIT(if (off + *out_read == f.layout.file_size) f.Close());
     // the file at off, or the padding up to the next file. One source file stays open.
     const auto hit = nup::FindAt(f.nodes, off, f.layout.file_size);
     const u64 n = std::min<u64>(end - off, hit.len);

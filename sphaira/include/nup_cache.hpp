@@ -9,6 +9,7 @@
 
 #include "nup_layout.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string_view>
@@ -102,6 +103,13 @@ inline bool ParseTree(std::string_view text, Node& root) {
         stack.push_back(&parent.children.back());
     }
     return true;
+}
+
+// a cached part without its code (a DLC: without its data): the system had no title key for it then.
+// A base may be complete without data of its own: some games keep it all in the update.
+inline bool Refused(const Node& cache, Kind kind) {
+    const std::string_view want = kind == Kind_Addon ? "romfs" : "exefs";
+    return std::none_of(cache.children.begin(), cache.children.end(), [want](const Node& c) { return c.name == want; });
 }
 
 // progress of a part that is still being hashed ("<cache>.part"): one line per finished file,

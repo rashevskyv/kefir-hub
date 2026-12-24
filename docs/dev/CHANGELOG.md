@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.780 — Kefir Hub asks for a game license only when you copy a game (Switch 2)
+- Switch 2 only: at start the NUP collector no longer asks the system (es) for game licenses, and no license stays open until Kefir Hub closes. A dump or an MTP copy asks once per part and gives the license back at the end. This is one of two suspects for "the next game freezes after Kefir Hub"; the freeze is not proven fixed.
+- A part the system refused is not tried again on every start (a game card and the game Kefir Hub runs inside are). A digital game appears on the MTP Games drive after one NUP dump, or when Kefir Hub was started from it.
+- The license is asked before the ExeFS too: a dump of a digital game came out without its code. A game that an older version prepared without code is not on the drive until a new NUP dump.
+- host tests: quick pass; full run: 3 contract tests fail, all outside this change (libhaze cancel patch fixture, an archive.org fixture, 10 doc labels) | nro: both changed files compile for Switch 2 | switch: pending (log at start: no `license` lines; start a game after Kefir Hub; dump a digital game as NUP: it has `exefs`)
+
 ## v0.14.779 — the error box closes with B and by touch
 - The error box closes with B and with a tap on OK, not only with A. A launch path or argument line that is longer than the buffer of the loader is an error ("Failed to launch"); it was copied past the end of the buffer (NX-Link accepts any length). From Fire 1.1.6 (NaGaa95).
 - host tests: pass (known failure: the http fixture) | nro: built (Switch 1 and 2) | switch: pending (close an error box with B and by touch)

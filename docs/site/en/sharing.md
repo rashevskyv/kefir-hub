@@ -251,7 +251,9 @@ or delete them, like on the SD card drive. The NSP files next to it stay read-on
 - a game on the game card in the slot is listed like an installed game: Switch 1 in `Merged` and `Separate` (NSP), Switch 2 as `.nup`
 - a card put in or taken out while MTP runs: open or refresh the drive on the PC to see the change
 - Switch 2: the drive root has one `<game>.nup` per game (base, update and DLC) and the [[Mods]] folder; no `Separate`, no `Forwarders`, no [[Dump format]] option
-- Switch 2: a game appears when the corner badge [[Preparing games for MTP (NUP)]] has prepared it; a card put in while MTP runs is prepared then
+- Switch 2: a game appears when it is prepared. The corner badge [[Preparing games for MTP (NUP)]] prepares a game on a game card (also a card put in while MTP runs) and the game Kefir Hub was started from
+- Switch 2 (v0.14.780): the badge does not prepare another digital game: the system gives its files only with the game's license, and Kefir Hub asks for a license only when you copy a game. Dump that game once as [[NUP]] in [[Games]]; it is on the drive after that. After the game gets an update, dump it again
+- Switch 2 (v0.14.780): a game the system refused is not tried again on every start
 - (switch: pending)
 -->
 

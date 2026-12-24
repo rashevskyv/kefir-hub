@@ -36,6 +36,8 @@ struct Part {
     FsFileSystem exefs{}, romfs{};
     RomStorage rom{};
     bool has_exefs{}, has_romfs{}, rom_storage{};
+    bool ask_license{};           // es may be asked for the title key (once per part)
+    Service license{};            // the es context that holds the key: closed last, with the part
     nup::Node exefs_tree{"exefs", true}, romfs_tree{"romfs", true};
 
     Source Exefs() { return {&exefs}; }
@@ -44,6 +46,7 @@ struct Part {
     ~Part() {
         if (has_exefs) fsFsClose(&exefs);
         if (has_romfs) rom_storage ? fsStorageClose(&rom.storage) : fsFsClose(&romfs);
+        serviceClose(&license);
     }
 };
 
@@ -53,8 +56,9 @@ struct Progress {
 };
 
 // opens every installed component of the game (or only ids); scan fills the trees and pr.total.
+// license = ask es for a missing title key: only when the user copies the game, never on start.
 // Needs fsldrInitialize. A part with nothing readable is left out.
-Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, std::vector<std::unique_ptr<Part>>& parts, Progress& pr);
+Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, bool license, std::vector<std::unique_ptr<Part>>& parts, Progress& pr);
 
 // reads one file, hashes it into file.sha and, with out, writes it at out_off. pr.pbox may be null.
 Result CopyData(Source src, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr);
