@@ -165,6 +165,9 @@ void App::Loop() {
                             App::Push<ui::OptionBox>("Switch 2 cannot run 32-bit homebrew."_i18n, "OK"_i18n, [](auto){});
                             return;
 #endif
+                        } else if (arg.path.size() >= FS_MAX_PATH || arg.argv.size() >= 2048) {
+                            // hbl keeps both in fixed buffers of these sizes, and libnx copies with no check. nxlink sends any length.
+                            rc = Result_OwoBadArgs;
                         } else {
                             rc = envSetNextLoad(arg.path.c_str(), arg.argv.c_str());
                         }

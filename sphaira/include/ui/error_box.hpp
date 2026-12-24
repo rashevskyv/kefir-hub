@@ -34,6 +34,7 @@ private:
     std::string m_code_message{};
     std::string m_code_module{};
     report::JobPtr m_report{}; // only for errors that send a report
+    Vec4 m_ok_box{}; // set by Draw, the box height depends on the text
     bool m_shown{};
 };
 

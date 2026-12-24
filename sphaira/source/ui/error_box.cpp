@@ -445,6 +445,9 @@ ErrorBox::ErrorBox(const std::string& message) : m_message{message} {
     SetAction(Button::A, Action{[this](){
         SetPop();
     }});
+    SetAction(Button::B, Action{[this](){
+        SetPop();
+    }});
 
     App::PlaySoundEffect(SoundEffect::SoundEffect_Error);
 }
@@ -472,6 +475,10 @@ ErrorBox::ErrorBox(Result code, const std::string& message, std::source_location
 
 auto ErrorBox::Update(Controller* controller, TouchInfo* touch) -> void {
     Widget::Update(controller, touch);
+
+    if (touch->is_clicked && touch->in_range(m_ok_box)) {
+        SetPop();
+    }
 
     // the box is on the stack now: the report of this error is sent now
     if (!m_shown) {
@@ -578,7 +585,7 @@ auto ErrorBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     }
 
     // Draw OK button box relative to dynamically calculated height
-    const Vec4 box = {
+    const Vec4 box = m_ok_box = {
         m_pos.x + (m_pos.w - 365.f) / 2.f,
         m_pos.y + m_pos.h - 65.f - 35.f,
         365.f,

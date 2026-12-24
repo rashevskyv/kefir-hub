@@ -104,6 +104,7 @@ firmware can cause it. The firmware update removes them; if it warned that it co
 ## Send an error report {#send-an-error-report}
 
 <!-- draft
+- (v0.14.779) **B** or a tap on [[OK]] closes the error box too, not only **A**
 - for an unexpected error (an error box with a result code that is not an explained one such as no internet or no space) Kefir Hub sends a report to the developer by itself; there is nothing to press and **X** does nothing; the box shows no link and no question
 - boxes for explained errors (no internet, not enough space, a failed download and similar) send nothing
 - the old line "If this message appears repeatedly, please open an issue." is gone from the box
