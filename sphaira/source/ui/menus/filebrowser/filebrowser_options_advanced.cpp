@@ -155,7 +155,7 @@ void FsView::AddTitleIdFolderOption(Sidebar* options) {
                 App::PushErrorBox(rc, "Failed"_i18n);
                 return;
             }
-            Scan(m_path);
+            SortAndFindLastFile(true);
             App::Notify("Folder created: "_i18n + name);
         });
     }, "Make a folder named with the Title ID of a game, for mods and translations."_i18n);
@@ -176,11 +176,10 @@ void FsView::AddCreateFolderOption(Sidebar* options, const std::string& initial)
                 full_path = fs::AppendPath(m_path, out);
             }
 
-            if (R_SUCCEEDED(m_fs->CreateDirectoryRecursively(full_path))) {
-                log_write("created dir: %s\n", full_path.s);
-                Scan(m_path);
+            if (const auto rc = m_fs->CreateDirectoryRecursively(full_path); R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Failed"_i18n);
             } else {
-                log_write("failed to create dir: %s\n", full_path.s);
+                SortAndFindLastFile(true);
             }
         }
     });
@@ -257,11 +256,10 @@ void FsView::DisplayAdvancedOptions() {
             }
 
             m_fs->CreateDirectoryRecursivelyWithPath(full_path);
-            if (R_SUCCEEDED(m_fs->CreateFile(full_path, 0, 0))) {
-                log_write("created file: %s\n", full_path.s);
-                Scan(m_path);
+            if (const auto rc = m_fs->CreateFile(full_path, 0, 0); R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Failed"_i18n);
             } else {
-                log_write("failed to create file: %s\n", full_path.s);
+                SortAndFindLastFile(true);
             }
         }
     });

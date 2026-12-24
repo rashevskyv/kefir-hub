@@ -215,20 +215,7 @@ auto FsView::HasTargets() const -> bool {
 void FsView::AddClipboardOptions(Sidebar* options) {
     if (m_fs_entry.type != FsType::Root && !m_menu->m_selected.Empty() && (m_menu->m_selected.Type() == SelectedType::Cut || m_menu->m_selected.Type() == SelectedType::Copy)) {
         auto paste_entry = options->Add<SidebarEntryCallback>("Paste"_i18n, [this](){
-            if (HasPasteConflicts()) {
-                App::Push<OptionBox>(
-                    "One or more files already exist in the destination. Replace existing files?"_i18n,
-                    "Cancel"_i18n, "Replace"_i18n, 0, [this](auto replace_op){
-                        if (replace_op && *replace_op) {
-                            App::PopToMenu();
-                            OnPasteCallback(true);
-                        }
-                    }
-                );
-            } else {
-                App::PopToMenu();
-                OnPasteCallback(false);
-            }
+            Paste();
         }, "Paste the clipboard contents into the current folder."_i18n);
         paste_entry->SetIcon(ActionIcon::Paste);
         paste_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Destination folder is read-only"_i18n);
@@ -294,7 +281,7 @@ void FsView::AddRenameOption(Sidebar* options) {
                 }
 
                 if (R_SUCCEEDED(rc)) {
-                    Scan(m_path);
+                    SortAndFindLastFile(true);
                 } else {
                     const auto msg = std::string("Failed to rename file: ") + entry.name;
                     App::PushErrorBox(rc, msg);

@@ -34,6 +34,8 @@ auto UrlEncode(const std::string& value, bool keep_slash = false) -> std::string
 auto IsSameNetworkLocation(const FsEntry& lhs, const FsEntry& rhs) -> bool;
 void metadata_thread_func(void* user);
 auto HasExtraRootSources() -> bool;
+// the scanned folders, then the selected files and folders themselves.
+Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode = FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles);
 // USB drives and phones (FsType::Stdio): the folder last entered on this device, kept by its
 // name in config.ini. Last returns the root when nothing is saved or the folder is gone.
 void RememberDevicePath(const FsEntry& entry, const fs::FsPath& path);

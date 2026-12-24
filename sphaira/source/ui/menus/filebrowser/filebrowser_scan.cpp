@@ -109,7 +109,7 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     ON_SCOPE_EXIT(App::SetBoostMode(false));
 
     log_write("new scan path: %s\n", new_path.s);
-    if (!is_walk_up && !m_path.empty() && !m_entries_current.empty()) {
+    if (!is_walk_up && !m_path.empty() && !m_entries_current.empty() && std::string_view{m_path} != std::string_view{new_path}) { // not a rescan
         const LastFile f(GetEntry().name, m_index, m_list->GetYoff(), m_entries_current.size());
         m_previous_highlighted_file.emplace_back(f);
     }
@@ -127,7 +127,9 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
 #if DOCS_DEMO
     m_menu->SetTitleSubHeading(demo::DisplayPath(m_path.toString()), true);
 #else
-    m_menu->SetTitleSubHeading(DisplayPath(m_fs_entry, m_path.toString()), true);
+    if (m_menu->view == this) { // not the path of the other panel
+        m_menu->SetTitleSubHeading(DisplayPath(m_fs_entry, m_path.toString()), true);
+    }
 #endif
     m_selected_count = 0;
 
@@ -480,19 +482,16 @@ void FsView::SetIndexFromLastFile(const LastFile& last_file) {
             break;
         }
     }
+    // the entry is gone or has a new name: stay at its place in the list.
+    if (index < 0) {
+        index = std::min<s64>(last_file.index, std::ssize(m_entries_current) - 1);
+    }
     if (index >= 0) {
         if (index == last_file.index && m_entries_current.size() == last_file.entries_count) {
             m_list->SetYoff(last_file.offset);
-            log_write("index is the same as last time\n");
         } else {
-            // file position changed!
-            log_write("file position changed\n");
             // guesstimate where the position is
-            if (index >= 8) {
-                m_list->SetYoff(((index - 8) + 1) * m_list->GetMaxY());
-            } else {
-                m_list->SetYoff(0);
-            }
+            m_list->SetYoff(index >= 8 ? ((index - 8) + 1) * m_list->GetMaxY() : 0);
         }
         SetIndex(index);
     }
@@ -532,7 +531,8 @@ void FsView::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     m_previous_highlighted_file.clear();
     // keep a copy that owns its own source fs (an archive copy) so it can be
     // pasted after leaving the archive; otherwise clear the pending selection.
-    if (!m_menu->m_selected.HasOwnedFs()) {
+    // the selection of the other panel is still good.
+    if (m_menu->m_selected.m_view == this && !m_menu->m_selected.HasOwnedFs()) {
         m_menu->m_selected.Reset();
     }
     m_selected_count = 0;

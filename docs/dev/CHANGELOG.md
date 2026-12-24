@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.769 — a paste cannot delete its own source, and a zip that failed is an error
+- Paste has one entry with all its guards (`FsView::Paste`, new `filebrowser_ops_paste.cpp`). It refuses the source folder and a folder inside it: Replace used to delete the only copy there. Errors of renames and new folders are shown.
+- "Compress to zip" takes a free name, writes archives over 4 GB, leaves itself out, and deletes a zip that failed. Both panels are refreshed after an operation, and the list keeps its position. From Fire 1.1.6 (NaGaa95/sphaira), own implementation.
+- host tests: quick pass | nro: built (Switch 1 and 2) | switch: pending (paste into the same folder with Replace; zip a folder that holds the zip; zip to a full card)
+
 ## v0.14.768 — a translation archive keeps its auto-update registration
 - A plain archive (.zip, .7z, .rar, .tar) dropped into the install drive or `/_install/` may write into `/config/kefir/folder_sync.d/` too. Before, the Hub left that JSON out, so the translation was installed but never showed up in Updater → Apps. Other files of `/config/` are refused as before. Bundles from DBI Backend Qt were never limited here.
 - host tests: quick pass | nro: not built | switch: pending (copy the Tears of the Kingdom translation zip over MTP: the mod and its row in Updater → Apps are there)

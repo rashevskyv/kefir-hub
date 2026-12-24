@@ -2,6 +2,7 @@
 #include "path_util.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser_delete_tree.hpp"
+#include "ui/menus/filebrowser/filebrowser_internal.hpp"
 #include "download.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
@@ -35,8 +36,6 @@
 namespace sphaira::ui::menu::filebrowser {
 
 using namespace detail;
-
-static auto DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode = FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles) -> Result;
 
 void FsView::OnDeleteCallback() {
     bool use_progress_box{true};
@@ -134,211 +133,6 @@ void FsView::OnDeleteCallback() {
 
             m_menu->RefreshViews();
             log_write("did delete\n");
-        });
-    }
-}
-
-auto FsView::HasPasteConflicts() -> bool {
-    auto& selected = m_menu->m_selected;
-    if (selected.Empty()) {
-        return false;
-    }
-
-    auto src_fs = selected.SrcFs();
-    if (!src_fs || !m_fs) {
-        return false;
-    }
-
-    const auto is_same_fs = selected.SameFs(this);
-    const bool is_cut = (selected.m_type == SelectedType::Cut);
-
-    if (is_same_fs && is_cut) {
-        for (const auto& p : selected.m_files) {
-            const auto src_path = GetNewPath(selected.m_path, p.name);
-            const auto dst_path = GetNewPath(m_path, p.name);
-            if (src_path == dst_path) {
-                continue;
-            }
-            if (p.IsFile() && m_fs->FileExists(dst_path)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    for (const auto& p : selected.m_files) {
-        if (p.IsFile()) {
-            const auto dst_path = GetNewPath(m_path, p.name);
-            if (m_fs->FileExists(dst_path)) {
-                return true;
-            }
-        } else if (p.IsDir()) {
-            const auto full_path = GetNewPath(selected.m_path, p.name);
-            FsDirCollections collections;
-            if (R_SUCCEEDED(get_collections(src_fs, full_path, p.name, collections, false))) {
-                for (const auto& c : collections) {
-                    const auto base_dst_path = GetNewPath(m_path, c.parent_name);
-                    for (const auto& f : c.files) {
-                        const auto dst_path = GetNewPath(base_dst_path, f.name);
-                        if (m_fs->FileExists(dst_path)) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return false;
-}
-
-void FsView::OnPasteCallback(bool replace_existing) {
-    // check if we only have 1 file / folder and is cut (rename)
-    if (m_menu->m_selected.SameFs(this) && m_menu->m_selected.m_files.size() == 1 && m_menu->m_selected.m_type == SelectedType::Cut) {
-        const auto& entry = m_menu->m_selected.m_files[0];
-        const auto full_path = GetNewPath(m_menu->m_selected.m_path, entry.name);
-        const auto dst_path = GetNewPath(entry);
-
-        if (entry.IsDir()) {
-            m_fs->RenameDirectory(full_path, dst_path);
-        } else {
-            if (replace_existing && full_path != dst_path && m_fs->FileExists(dst_path)) {
-                m_fs->DeleteFile(dst_path);
-            }
-            m_fs->RenameFile(full_path, dst_path);
-        }
-
-        m_menu->RefreshViews();
-    } else {
-        App::Push<ProgressBox>(0, "Pasting"_i18n, "", [this, replace_existing](auto pbox) -> Result {
-            auto& selected = m_menu->m_selected;
-            auto src_fs = selected.SrcFs();
-            const auto is_same_fs = selected.SameFs(this);
-
-            if (selected.SameFs(this) && selected.m_type == SelectedType::Cut) {
-                for (const auto& p : selected.m_files) {
-                    pbox->Yield();
-                    R_TRY(pbox->ShouldExitResult());
-
-                    const auto src_path = GetNewPath(selected.m_path, p.name);
-                    const auto dst_path = GetNewPath(m_path, p.name);
-
-                    pbox->SetTitle(p.name);
-                    pbox->NewTransfer("Pasting "_i18n + src_path);
-
-                    if (p.IsDir()) {
-                        m_fs->RenameDirectory(src_path, dst_path);
-                    } else {
-                        if (replace_existing && src_path != dst_path && m_fs->FileExists(dst_path)) {
-                            R_TRY(m_fs->DeleteFile(dst_path));
-                        }
-                        m_fs->RenameFile(src_path, dst_path);
-                    }
-                }
-            } else {
-                FsDirCollections collections;
-
-                const auto on_paste_file = [&](auto& src_path, auto& dst_path) -> Result {
-                    if (selected.m_type == SelectedType::Cut) {
-                        // update timestamp if possible.
-                        if (!m_fs->IsNative()) {
-                            FsTimeStampRaw ts;
-                            if (R_SUCCEEDED(src_fs->GetFileTimeStampRaw(src_path, &ts))) {
-                                m_fs->SetTimestamp(dst_path, &ts);
-                            }
-                        }
-
-                        // delete src file. folders are removed after.
-                        R_TRY(src_fs->DeleteFile(src_path));
-                    }
-
-                    R_SUCCEED();
-                };
-
-                // build list of dirs / files
-                for (const auto&p : selected.m_files) {
-                    pbox->Yield();
-                    R_TRY(pbox->ShouldExitResult());
-
-                    const auto full_path = GetNewPath(selected.m_path, p.name);
-                    if (p.IsDir()) {
-                        pbox->NewTransfer("Scanning "_i18n + full_path);
-                        R_TRY(get_collections(src_fs, full_path, p.name, collections));
-                    }
-                }
-
-                for (const auto& p : selected.m_files) {
-                    pbox->Yield();
-                    R_TRY(pbox->ShouldExitResult());
-
-                    const auto src_path = GetNewPath(selected.m_path, p.name);
-                    const auto dst_path = GetNewPath(p);
-
-                    if (p.IsDir()) {
-                        pbox->SetTitle(p.name);
-                        pbox->NewTransfer("Creating "_i18n + dst_path);
-                        m_fs->CreateDirectory(dst_path);
-                    } else {
-                        pbox->SetTitle(p.name);
-                        pbox->NewTransfer("Copying "_i18n + src_path);
-                        if (replace_existing && m_fs->FileExists(dst_path)) {
-                            R_TRY(m_fs->DeleteFile(dst_path));
-                        }
-                        R_TRY(pbox->CopyFile(src_fs, m_fs.get(), src_path, dst_path, is_same_fs));
-                        R_TRY(on_paste_file(src_path, dst_path));
-                    }
-                }
-
-                // copy everything in collections
-                for (const auto& c : collections) {
-                    const auto base_dst_path = GetNewPath(m_path, c.parent_name);
-
-                    for (const auto& p : c.dirs) {
-                        pbox->Yield();
-                        R_TRY(pbox->ShouldExitResult());
-
-                        // const auto src_path = GetNewPath(c.path, p.name);
-                        const auto dst_path = GetNewPath(base_dst_path, p.name);
-
-                        pbox->SetTitle(p.name);
-                        pbox->NewTransfer("Creating "_i18n + dst_path);
-                        m_fs->CreateDirectory(dst_path);
-                    }
-
-                    for (const auto& p : c.files) {
-                        pbox->Yield();
-                        R_TRY(pbox->ShouldExitResult());
-
-                        const auto src_path = GetNewPath(c.path, p.name);
-                        const auto dst_path = GetNewPath(base_dst_path, p.name);
-
-                        pbox->SetTitle(p.name);
-                        pbox->NewTransfer("Copying "_i18n + src_path);
-                        if (replace_existing && m_fs->FileExists(dst_path)) {
-                            R_TRY(m_fs->DeleteFile(dst_path));
-                        }
-                        R_TRY(pbox->CopyFile(src_fs, m_fs.get(), src_path, dst_path, is_same_fs));
-                        R_TRY(on_paste_file(src_path, dst_path));
-                    }
-                }
-
-                // moving accross fs is not possible, thus files have to be copied.
-                // this leaves the files on the src_fs.
-                // the files are deleted one by one after a successfull copy (see above)
-                // however this leaves the folders.
-                // the folders cannot be deleted until the end as they have to be removed in
-                // reverse order so that the folder can be deleted (it must be empty).
-                if (selected.m_type == SelectedType::Cut) {
-                    R_TRY(DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections, FsDirOpenMode_ReadDirs));
-                }
-            }
-
-            R_SUCCEED();
-        }, [this](Result rc){
-            App::PushErrorBox(rc, "Failed to copy or move files"_i18n);
-
-            m_menu->RefreshViews();
-            log_write("did paste\n");
         });
     }
 }
@@ -548,7 +342,7 @@ Result FsView::DeleteAllCollections(ProgressBox* pbox, fs::Fs* fs, const FsDirCo
     R_SUCCEED();
 }
 
-static Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode) {
+Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode) {
     R_TRY(FsView::DeleteAllCollections(pbox, fs, collections, mode));
 
     for (const auto& p : selected.m_files) {

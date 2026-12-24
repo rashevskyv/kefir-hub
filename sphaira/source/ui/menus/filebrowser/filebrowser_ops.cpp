@@ -209,7 +209,7 @@ void FsView::DeletePaths(std::vector<fs::FsPath> paths) {
         if (rc != Result_TransferCancelled) {
             App::PushErrorBox(rc, failed->empty() ? "Delete failed!"_i18n : "Delete failed!"_i18n + "\n" + failed->toString());
         }
-        Scan(m_path);
+        SortAndFindLastFile(true);
     });
 }
 
@@ -217,36 +217,28 @@ void FsView::ZipFiles(fs::FsPath zip_out) {
     const auto targets = GetSelectedEntries();
 
     // set to current path.
-    if (zip_out.empty()) {
-        if (std::size(targets) == 1) {
-            const auto name = targets[0].name;
-            const auto ext = std::strrchr(targets[0].name, '.');
-            fs::FsPath file_path;
-            if (!ext) {
-                std::snprintf(file_path, sizeof(file_path), "%s.zip", name);
-            } else {
-                std::snprintf(file_path, sizeof(file_path), "%.*s.zip", (int)(ext - name), name);
+    std::string stem = zip_out.toString();
+    if (stem.empty()) {
+        std::string name = "Archive";
+        if (targets.size() == 1) {
+            name = targets[0].GetName();
+            if (const auto dot = name.find_last_of('.'); targets[0].IsFile() && dot != name.npos && dot) {
+                name.resize(dot);
             }
-            zip_out = fs::AppendPath(m_path, file_path);
-            log_write("zip out: %s name: %s file_path: %s\n", zip_out.s, name, file_path.s);
-        } else {
-            // loop until we find an unused file name.
-            for (u64 i = 0; ; i++) {
-                fs::FsPath file_path = "Archive.zip";
-                if (i) {
-                    std::snprintf(file_path, sizeof(file_path), "Archive (%zu).zip", i);
-                }
+        }
+        stem = fs::AppendPath(m_path, name).toString();
+    } else if (path::EndsWithIC(stem, ".zip")) {
+        stem.resize(stem.size() - 4);
+    }
 
-                zip_out = fs::AppendPath(m_path, file_path);
-                if (!m_fs->FileExists(zip_out)) {
-                    break;
-                }
-            }
-        }
-    } else {
-        if (!std::string_view(zip_out).ends_with(".zip")) {
-            zip_out += ".zip";
-        }
+    // an archive that is already there is never overwritten: the new one gets a number.
+    if (stem.size() + std::strlen(" (999).zip") >= sizeof(zip_out.s)) {
+        App::PushErrorBox(FsError_TooLongPath, "Compress failed!"_i18n);
+        return;
+    }
+    zip_out = stem + ".zip";
+    for (int i = 1; i < 1000 && m_fs->FileExists(zip_out); i++) {
+        zip_out = stem + " (" + std::to_string(i) + ").zip";
     }
 
     App::Push<ui::ProgressBox>(0, "Compressing "_i18n, "", [this, zip_out, targets](auto pbox) -> Result {
@@ -268,9 +260,13 @@ void FsView::ZipFiles(fs::FsPath zip_out) {
 
         auto zfile = zipOpen2_64(zip_out, APPEND_STATUS_CREATE, nullptr, &file_func);
         R_UNLESS(zfile, Result_ZipOpen2_64);
-        ON_SCOPE_EXIT(zipClose(zfile, "sphaira v" APP_VERSION_HASH));
 
-        const auto zip_add = [&](const fs::FsPath& file_path) -> Result {
+        const auto zip_add = [&](const fs::FsPath& file_path, s64 size) -> Result {
+            // the archive can be inside a folder that it packs.
+            if (path::EqualsIC(file_path.s, zip_out.s)) {
+                R_SUCCEED();
+            }
+
             // the file name needs to be relative to the current directory.
             const char* file_name_in_zip = file_path.s + std::strlen(m_path);
 
@@ -286,42 +282,64 @@ void FsView::ZipFiles(fs::FsPath zip_out) {
 
             pbox->NewTransfer(file_name_in_zip);
 
-            if (ZIP_OK != zipOpenNewFileInZip(zfile, file_name_in_zip, &zip_info, NULL, 0, NULL, 0, NULL, Z_DEFLATED, Z_DEFAULT_COMPRESSION)) {
+            // the listing of a mount does not always know the size.
+            if (size <= 0) {
+                fs::File f;
+                R_TRY(m_fs->OpenFile(file_path, FsOpenMode_Read, &f));
+                R_TRY(f.GetSize(&size));
+            }
+
+            // a file of 4 GB or more needs the zip64 fields.
+            if (ZIP_OK != zipOpenNewFileInZip64(zfile, file_name_in_zip, &zip_info, NULL, 0, NULL, 0, NULL, Z_DEFLATED, Z_DEFAULT_COMPRESSION, size >= UINT32_MAX)) {
                 log_write("failed to add zip for %s\n", file_path.s);
                 R_THROW(Result_ZipOpenNewFileInZip);
             }
-            ON_SCOPE_EXIT(zipCloseFileInZip(zfile));
 
-            return thread::TransferZip(pbox, zfile, m_fs.get(), file_path, nullptr, is_hdd_fs ? thread::Mode::SingleThreaded : thread::Mode::SingleThreadedIfSmaller);
+            const auto rc = thread::TransferZip(pbox, zfile, m_fs.get(), file_path, nullptr, is_hdd_fs ? thread::Mode::SingleThreaded : thread::Mode::SingleThreadedIfSmaller);
+            const auto close_rc = zipCloseFileInZip(zfile);
+            R_TRY(rc);
+            R_UNLESS(close_rc == ZIP_OK, Result_ZipWriteInFileInZip);
+            R_SUCCEED();
         };
 
-        for (auto& e : targets) {
-            pbox->SetTitle(e.GetName());
-            if (e.IsFile()) {
-                const auto file_path = GetNewPath(e);
-                R_TRY(zip_add(file_path));
-            } else {
-                FsDirCollections collections;
-                get_collections(GetNewPath(e), e.name, collections);
+        const auto zip_targets = [&]() -> Result {
+            for (auto& e : targets) {
+                pbox->SetTitle(e.GetName());
+                if (e.IsFile()) {
+                    R_TRY(zip_add(GetNewPath(e), e.file_size));
+                } else {
+                    FsDirCollections collections;
+                    R_TRY(get_collections(GetNewPath(e), e.name, collections));
 
-                for (const auto& collection : collections) {
-                    for (const auto& file : collection.files) {
-                        const auto file_path = fs::AppendPath(collection.path, file.name);
-                        R_TRY(zip_add(file_path));
+                    for (const auto& collection : collections) {
+                        for (const auto& file : collection.files) {
+                            R_TRY(zip_add(fs::AppendPath(collection.path, file.name), file.file_size));
+                        }
                     }
                 }
             }
-        }
+            R_SUCCEED();
+        };
 
-        R_SUCCEED();
+        // the list of the files is written by the close: without it the archive is broken.
+        auto rc = zip_targets();
+        if (ZIP_OK != zipClose(zfile, "sphaira v" APP_VERSION_HASH) && R_SUCCEEDED(rc)) {
+            rc = Result_ZipWriteInFileInZip;
+        }
+        if (R_FAILED(rc)) {
+            m_fs->DeleteFile(zip_out);
+        }
+        return rc;
     }, [this](Result rc){
-        App::PushErrorBox(rc, "Compress failed!"_i18n);
+        if (rc != Result_TransferCancelled) {
+            App::PushErrorBox(rc, "Compress failed!"_i18n);
+        }
 
         if (R_SUCCEEDED(rc)) {
             App::Notify("Compress success!"_i18n);
         }
 
-        Scan(m_path);
+        SortAndFindLastFile(true);
         log_write("did compress\n");
     });
 }

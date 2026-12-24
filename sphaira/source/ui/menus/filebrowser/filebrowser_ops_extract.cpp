@@ -178,7 +178,7 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
     }, [this, created](Result rc){
         if (rc == Result_TransferCancelled) {
             log_write("[extract] cancelled, %zu new top-level entries\n", created->size());
-            Scan(m_path);
+            SortAndFindLastFile(true);
             if (created->empty()) {
                 App::Notify("Extraction cancelled."_i18n);
                 return;
@@ -198,7 +198,7 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
             App::Notify("Extract success!"_i18n);
         }
 
-        Scan(m_path);
+        SortAndFindLastFile(true);
         log_write("did extract\n");
     }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }

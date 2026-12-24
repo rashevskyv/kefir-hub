@@ -991,9 +991,9 @@ save backup closes, swkbdClose, usb aligned deleter (ours are right already).
 Batch 1 — a failed copy must not look like a success (data loss):
 - [x] FQ1 [DONE v0.14.767] `fs::File::Close` returns the error; `CopyFile` and the unzip path return it. A transfer whose source ends early is an
       error, and its threads always wake up.
-- [ ] FQ2 Paste: same file / folder into itself is refused, rename errors are shown, Replace never deletes the only copy.
-- [ ] FQ3 Zip: free name instead of overwrite, zip64, close errors, a failed zip is deleted, the zip never holds itself.
-- [ ] FQ4 List position after delete/rename/zip; the selection of the other panel is kept; `/backups` is not read-only.
+- [x] FQ2 [DONE v0.14.769] Paste: same file / folder into itself is refused, rename errors are shown, Replace never deletes the only copy.
+- [x] FQ3 [DONE v0.14.769] Zip: free name instead of overwrite, zip64, close errors, a failed zip is deleted, the zip never holds itself.
+- [x] FQ4 [DONE v0.14.769] List position after delete/rename/zip; the selection of the other panel is kept.
 Batch 2 — network:
 - [ ] FQ5 Upload to WebDAV/FTP/HTTP: the tail is sent, the size is known, errors reach the user; empty files; resume offset; url port.
 - [ ] FQ6 No login or api key in the log (one place: the log writer).

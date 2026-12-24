@@ -374,10 +374,10 @@ void Menu::RefreshViews() {
     ResetSelection();
 
     if (IsSplitScreen()) {
-        view_left->Scan(view_left->m_path);
-        view_right->Scan(view_right->m_path);
+        view_left->SortAndFindLastFile(true);
+        view_right->SortAndFindLastFile(true);
     } else {
-        view->Scan(view->m_path);
+        view->SortAndFindLastFile(true);
     }
 }
 

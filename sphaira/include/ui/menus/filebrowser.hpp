@@ -229,6 +229,7 @@ private:
     void SetIndexFromLastFile(const LastFile& last_file);
 
     void OnDeleteCallback();
+    void Paste();
     void OnPasteCallback(bool replace_existing = false);
     auto HasPasteConflicts() -> bool;
     auto CheckIfUpdateFolder() -> Result;

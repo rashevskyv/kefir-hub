@@ -1535,6 +1535,8 @@
   "View network location properties.": "View network location properties.",
   "Delete this network location.": "Delete this network location.",
   "Destination folder is read-only": "Destination folder is read-only",
+  "Open a folder to paste into first.": "Open a folder to paste into first.",
+  "This is the source folder, or a folder inside it. Choose another folder.": "This is the source folder, or a folder inside it. Choose another folder.",
   "Cannot cut read-only files": "Cannot cut read-only files",
   "Cannot delete read-only files": "Cannot delete read-only files",
   "Cannot open multiple backups": "Cannot open multiple backups",
