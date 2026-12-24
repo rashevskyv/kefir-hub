@@ -305,7 +305,7 @@ void InstallSession::DrawBottomList(NVGcontext* vg, Theme* theme) {
             if (index == m_error_index) {
                 gfx::drawRectOutline(vg, theme, 2.f, v);
             }
-            gfx::drawTextArgs(vg, v.x + 10.f, v.y + 5.f, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, error_col,
+            gfx::drawTextArgs(vg, v.x + 10.f, v.y + 7.5f, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, error_col,
                 "%ld. %s — %s", index + 1, error.stage.c_str(), error.name.c_str());
 
             // second line: the raw code, its symbolic name, and the plain
@@ -317,7 +317,7 @@ void InstallSession::DrawBottomList(NVGcontext* vg, Theme* theme) {
             if (!error.detail.empty()) {
                 text += "  —  " + error.detail;
             }
-            gfx::drawTextArgs(vg, v.x + 26.f, v.y + 28.f, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info_col, "%s", text.c_str());
+            gfx::drawTextArgs(vg, v.x + 26.f, v.y + 30.5f, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info_col, "%s", text.c_str());
         });
         return;
     }

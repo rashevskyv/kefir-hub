@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.772 — an install puts the Kefir Hub icon first on the HOME Menu again
+- Owner: the icon stayed at the end. The Hub called `nsTouchApplication` after an install: that only records a "touched" event, and only when the Hub was started from its icon. Now every pushed application record (install, forwarder, move, edited icon) is followed by a push of the Hub icon's own record (`ns::PushApplicationRecord`), from the Album too.
+- PC Install, the list of errors: the two lines of a row have the same space above and below (it was 6 and 11 px).
+- host tests: quick pass | nro: built (Switch 1) | switch: pending (install anything, close the Hub: its icon is the first one)
+
 ## v0.14.771 — the log no longer holds logins
 - The log hides `user:password@` in every address and the value of `api_key=`, `apikey=`, `token=` and `password=`. The log writer does it (`log_redact.hpp`), so no caller can forget. From Fire 1.1.6 (NaGaa95/sphaira), own implementation.
 - host tests: quick pass (`test_log_redact`) | nro: built (Switch 1 and 2) | switch: pending (open a source with a password in its address, look at the log)

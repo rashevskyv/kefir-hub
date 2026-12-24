@@ -1,12 +1,11 @@
 #include "yati/nx/ns.hpp"
+#include "forwarder_auto_plan.hpp"
 #include "log.hpp"
 
 namespace sphaira::ns {
 namespace {
 
-} // namespace
-
-Result PushApplicationRecord(Service* srv, u64 tid, const ncm::ContentStorageRecord* records, u32 count) {
+Result PushInstalledRecord(Service* srv, u64 tid, const ncm::ContentStorageRecord* records, u32 count) {
     const struct {
         u8 last_modified_event;
         u8 padding[0x7];
@@ -16,6 +15,27 @@ Result PushApplicationRecord(Service* srv, u64 tid, const ncm::ContentStorageRec
     return serviceDispatchIn(srv, 16, in,
         .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
         .buffers = { { records, sizeof(*records) * count } });
+}
+
+// HOME puts the newest "installed" title first, so every push moves Kefir Hub's icon back. Its own record
+// is pushed again, unchanged, after it. nsTouchApplication is not enough: it only records a "touched" event.
+void KeepHubIconFirst(Service* srv) {
+    constexpr u64 hub = forwarder_auto::KEFIR_HUB_FORWARDER_TID;
+    ncm::ContentStorageRecord record{};
+    s32 count{};
+    if (R_SUCCEEDED(ListApplicationRecordContentMeta(srv, 0, hub, &record, 1, &count)) && count == 1) {
+        log_write("[NS] Kefir Hub HOME icon put first: 0x%X\n", PushInstalledRecord(srv, hub, &record, 1));
+    }
+}
+
+} // namespace
+
+Result PushApplicationRecord(Service* srv, u64 tid, const ncm::ContentStorageRecord* records, u32 count) {
+    const auto rc = PushInstalledRecord(srv, tid, records, count);
+    if (R_SUCCEEDED(rc) && tid != forwarder_auto::KEFIR_HUB_FORWARDER_TID) {
+        KeepHubIconFirst(srv);
+    }
+    return rc;
 }
 
 Result ListApplicationRecordContentMeta(Service* srv, u64 offset, u64 tid, ncm::ContentStorageRecord* out, u32 count, s32* out_count) {
