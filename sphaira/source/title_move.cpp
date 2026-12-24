@@ -101,18 +101,8 @@ Result ResetRequiredVersionSw2(u64 app_id, u32 installed) {
 // is made of.
 Result GetComponentContents(NcmContentMetaDatabase& db, const NsApplicationContentMetaStatus& status, NcmContentMetaKey& key, std::vector<NcmContentInfo>& infos) {
     const auto app_id = ncm::GetAppId(status.meta_type, status.application_id);
-    auto id_min = status.application_id;
-    auto id_max = status.application_id;
-    if (status.storageID == NcmStorageId_None || status.storageID == NcmStorageId_GameCard) {
-        id_min -= 1;
-        id_max += 1;
-    }
-
-    s32 meta_total{};
-    s32 meta_written{};
     key = {};
-    R_TRY(ncmContentMetaDatabaseList(std::addressof(db), std::addressof(meta_total), std::addressof(meta_written), std::addressof(key), 1, (NcmContentMetaType)status.meta_type, app_id, id_min, id_max, NcmContentInstallType_Full));
-    R_UNLESS(meta_written == 1, Result_GameEmptyMetaEntries);
+    R_TRY(ncm::FindKey(std::addressof(db), status.storageID, status.meta_type, app_id, status.application_id, std::addressof(status.version), key));
 
     return ncm::GetContentInfos(std::addressof(db), std::addressof(key), infos);
 }

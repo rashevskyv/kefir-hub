@@ -1,9 +1,14 @@
 #include "yati/nx/ncm.hpp"
 #include "defines.hpp"
+#include "log.hpp"
+#include "meta_key_pick.hpp"
+#include <algorithm>
+#include <iterator>
 #include <memory>
 #include <bit>
 #include <cstring>
 #include <cstdlib>
+#include <span>
 
 namespace sphaira::ncm {
 namespace {
@@ -158,6 +163,33 @@ Result GetContentInfos(NcmContentMetaDatabase *db, const NcmContentMetaKey *key,
     R_TRY(ncmContentMetaDatabaseListContentInfo(db, &entries_written, out.data(), out.size(), key, 0));
     out.resize(entries_written);
 
+    R_SUCCEED();
+}
+
+Result FindKey(NcmContentMetaDatabase *db, u8 storage_id, u8 meta_type, u64 app_id, u64 id, const u32* version, NcmContentMetaKey& out) {
+    auto id_min = id;
+    auto id_max = id;
+    // workaround N bug where they don't check the full range in the ID filter.
+    // https://github.com/Atmosphere-NX/Atmosphere/blob/1d3f3c6e56b994b544fc8cd330c400205d166159/libraries/libstratosphere/source/ncm/ncm_on_memory_content_meta_database_impl.cpp#L22
+    if (storage_id == NcmStorageId_None || storage_id == NcmStorageId_GameCard) {
+        id_min -= 1;
+        id_max += 1;
+    }
+
+    NcmContentMetaKey keys[16]{};
+    s32 total{}, written{};
+    R_TRY(ncmContentMetaDatabaseList(db, &total, &written, keys, std::size(keys), static_cast<NcmContentMetaType>(meta_type), app_id, id_min, id_max, NcmContentInstallType_Full));
+
+    const std::span<const NcmContentMetaKey> found{keys, static_cast<size_t>(std::max(written, 0))};
+    R_UNLESS(!found.empty(), Result_GameEmptyMetaEntries);
+    if (found.size() > 1) {
+        log_write("[NCM] %016lX has %d meta keys on storage %u\n", id, total, storage_id);
+    }
+
+    const auto newest = std::ranges::max(found, {}, &NcmContentMetaKey::version).version;
+    const auto* key = PickKey(found, version ? *version : newest);
+    R_UNLESS(key, Result_GameMultipleKeysFound);
+    out = *key;
     R_SUCCEED();
 }
 

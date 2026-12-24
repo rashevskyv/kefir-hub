@@ -51,17 +51,8 @@ Result FsNcm::BuildIndex(u64 application_id, u8 meta_type) {
     auto& db = title::GetNcmDb(m_storage_id);
     const auto app_id = ncm::GetAppId(meta_type, application_id);
 
-    auto id_min = application_id;
-    auto id_max = application_id;
-    if (m_storage_id == NcmStorageId_None || m_storage_id == NcmStorageId_GameCard) {
-        id_min -= 1;
-        id_max += 1;
-    }
-
-    s32 total{}, written{};
     NcmContentMetaKey key{};
-    R_TRY(ncmContentMetaDatabaseList(&db, &total, &written, &key, 1, (NcmContentMetaType)meta_type, app_id, id_min, id_max, NcmContentInstallType_Full));
-    R_UNLESS(total == 1 && written == 1, FsError_PathNotFound);
+    R_TRY(ncm::FindKey(&db, m_storage_id, meta_type, app_id, application_id, nullptr, key));
 
     for (s32 i = 0; ; i++) {
         s32 entries_written{};

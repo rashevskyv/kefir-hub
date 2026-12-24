@@ -65,6 +65,10 @@ Result GetContentInfos(NcmContentMetaDatabase *db, const NcmContentMetaKey *key,
 // same as above but accepts the ncm header rather than fetching it.
 Result GetContentInfos(NcmContentMetaDatabase *db, const NcmContentMetaKey *key, const NcmContentMetaHeader& header, std::vector<NcmContentInfo>& out);
 
+// the key of an installed title. A leftover key of an older version may sit next to it, so the
+// version decides; without one (nullptr) it is the newest key.
+Result FindKey(NcmContentMetaDatabase *db, u8 storage_id, u8 meta_type, u64 app_id, u64 id, const u32* version, NcmContentMetaKey& out);
+
 // every meta key in the database, all types.
 Result ListAllKeys(NcmContentMetaDatabase *db, std::vector<NcmContentMetaKey>& out);
 

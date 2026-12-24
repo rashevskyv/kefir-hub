@@ -209,22 +209,8 @@ Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentIn
         ? ((status.application_id & ~u64{0xFFF}) ^ 0x1000)
         : ncm::GetAppId(status.meta_type, status.application_id);
 
-    auto id_min = status.application_id;
-    auto id_max = status.application_id;
-    // workaround N bug where they don't check the full range in the ID filter.
-    // https://github.com/Atmosphere-NX/Atmosphere/blob/1d3f3c6e56b994b544fc8cd330c400205d166159/libraries/libstratosphere/source/ncm/ncm_on_memory_content_meta_database_impl.cpp#L22
-    if (status.storageID == NcmStorageId_None || status.storageID == NcmStorageId_GameCard) {
-        id_min -= 1;
-        id_max += 1;
-    }
-
-    s32 meta_total;
-    s32 meta_entries_written;
-    NcmContentMetaKey key;
-    R_TRY(ncmContentMetaDatabaseList(std::addressof(db), std::addressof(meta_total), std::addressof(meta_entries_written), std::addressof(key), 1, (NcmContentMetaType)status.meta_type, app_id, id_min, id_max, NcmContentInstallType_Full));
-    log_write("ncmContentMetaDatabaseList(): AppId: %016lX Id: %016lX total: %d written: %d storageID: %u key.id %016lX\n", app_id, status.application_id, meta_total, meta_entries_written, status.storageID, key.id);
-    R_UNLESS(meta_total == 1, Result_GameMultipleKeysFound);
-    R_UNLESS(meta_entries_written == 1, Result_GameMultipleKeysFound);
+    NcmContentMetaKey key{};
+    R_TRY(ncm::FindKey(std::addressof(db), status.storageID, status.meta_type, app_id, status.application_id, std::addressof(status.version), key));
 
     std::vector<NcmContentInfo> cnmt_infos;
     for (s32 i = 0; ; i++) {

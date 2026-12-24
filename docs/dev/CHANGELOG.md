@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.766 — a game with two records of its update can be read and dumped again
+- An installer can leave the record of the old update next to the new one (Tears of the Kingdom, 1.4.3 and 1.5.0 from Tinfoil). The Hub wanted exactly one record: Details showed "Partial metadata read (0x59F9)", and the update was missing in Dump and in the MTP drive. Now the record of the version that ns has in use is taken (`ncm::FindKey`), in the dump, the content browser, the backup and the move between storages. The move used to take the first record, which could be the old one.
+- host tests: quick pass | nro: pending | switch: pending (Details → Content lists the update 1.5.0, MTP shows its [UPD] file)
+
 ## v0.14.765 — Onyx is the default theme
 A new install starts with Onyx. A console that still has the old default ("Default", written to the config at every exit) moves to Onyx once; a theme picked later stays.
 host tests: pass (quick) | nro: built | switch: pending (first start shows Onyx; choose Default, restart: Default stays)
