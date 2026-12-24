@@ -12,6 +12,7 @@
 #include "yati/nx/keys.hpp"
 #include "yati/nx/crypto.hpp"
 #include "owo.hpp"
+#include "launch32_plan.hpp"
 
 namespace sphaira {
 
@@ -125,7 +126,7 @@ void build_romfs_into_file(const FileEntries& entries, BufHelper& buf);
 
 auto build_pfs0(const FileEntries& entries) -> std::vector<u8>;
 #ifndef __SWITCH2__
-auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch) -> Result;
+auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch, launch32::Layout layout) -> Result;
 #endif
 auto patch_npdm(std::vector<u8>& npdm, const NpdmPatch& patch) -> bool;
 void patch_nacp(NacpStruct& nacp, const NcapPatch& patch);

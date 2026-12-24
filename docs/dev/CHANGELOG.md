@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.778 — 3DS and PS Vita emulators get their memory layout (Switch 1)
+- A 32-bit app that asks for the memory layout of a Nintendo 3DS, a PS Vita or one big heap (a "XEN0" record in the NRO) gets it, from Kefir Hub and from a new forwarder. The kernel patches of Kefir (Xenosphere series, Kefirosphere core 0029-0036) pick the layout by the NPDM name, and the Hub always gave the plain one. 3DS and PS Vita emulators get 4 CPU cores by default. From Fire 1.1.5 (both repositories), own implementation; the 64-bit Low39 layout is left out, because these kernel patches do not have it.
+- host tests: pass (known failure: the http fixture) | nro: built (Switch 1 and 2) | switch: pending (start a 3DS or PS Vita emulator from the Hub and from a new forwarder; start a plain 32-bit app)
+
 ## v0.14.776 — the loader of 32-bit homebrew is hbl32 0.5.3 (Switch 1)
 - Switch 1 only: hbl32 0.5.3 from Fire 1.1.5 (both repositories). The loader of 32-bit homebrew has a corrected exception handler, starts when memory is short, and keeps an app inside the memory layout it was started with.
 - host tests: quick pass | nro: built (Switch 1) | switch: pending (start a 32-bit homebrew app)

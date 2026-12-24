@@ -15,6 +15,7 @@
 #include "ui/forwarder_editor.hpp"
 #include "nacp_util.hpp"
 #include "owo.hpp"
+#include "launch32.hpp"
 #include "forwarder_auto_install.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -101,6 +102,7 @@ Result Menu::InstallHomebrew(const fs::FsPath& path, const std::vector<u8>& icon
     editor.values.options = App::GetForwarderOptions();
 #ifndef __SWITCH2__
     R_TRY(nro_is_32bit(path, editor.is_32bit));
+    if (launch32::WantsFourCores(launch32::ReadLayout(path))) editor.values.options.core_mode = CpuCoreMode::Four;
 #endif
     editor.steam_query = editor.values.title;
     editor.show_author = true;

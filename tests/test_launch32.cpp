@@ -2,6 +2,8 @@
 
 #include <cassert>
 #include <cstdio>
+#include <initializer_list>
+#include <vector>
 
 using namespace sphaira::launch32;
 using namespace std::string_view_literals;
@@ -58,6 +60,25 @@ int main() {
     assert(MakeConfig(Source::Game, "sdmc:/test\nother", argv, limit).empty());
     assert(MakeConfig(Source::Game, path, "arg\rrestart", limit).empty());
     assert(MakeConfig(Source::Game, path, "arg\0restart"sv, limit).empty());
+
+    // MOD0 header, then the records of the NRO; the layout is the word after "XEN0".
+    const auto mod0 = [](std::initializer_list<std::string_view> records) {
+        std::vector<std::uint8_t> out(MOD0_HEADER_SIZE);
+        std::copy_n("MOD0", 4, out.begin());
+        for (auto r : records) out.insert(out.end(), r.begin(), r.end());
+        return out;
+    };
+    constexpr auto lny = "LNY2\1\0\0\0\0\0\0\0"sv, other = "ABCD\0\0\0\0\0\0\0\0"sv;
+    assert(ParseLayout(mod0({"XEN0\1\0\0\0\0\0\0\0"sv})) == Layout::Vita32);
+    assert(ParseLayout(mod0({lny, "XEN0\2\0\0\0\0\0\0\0"sv})) == Layout::Ctr32);
+    assert(ParseLayout(mod0({lny, "OUN0\1\0\0\0\0\0\0\0"sv, "XEN0\3\0\0\0\0\0\0\0"sv})) == Layout::Big32);
+    assert(ParseLayout(mod0({"XEN0\4\0\0\0\0\0\0\0"sv})) == Layout::None); // the 64-bit layout of Fire
+    assert(ParseLayout(mod0({other, "XEN0\1\0\0\0\0\0\0\0"sv})) == Layout::None);
+    assert(ParseLayout(mod0({"XEN0\1\0"sv})) == Layout::None);
+    assert(ParseLayout(mod0({})) == Layout::None);
+    assert(ParseLayout({}) == Layout::None);
+    assert(ParseLayout(std::vector<std::uint8_t>(200, 0)) == Layout::None);
+    for (auto layout : LAYOUTS) assert(std::string_view{NpdmName(layout)}.size() < 0x10);
 #endif
     std::puts("launch32: pass");
 }

@@ -1,6 +1,7 @@
 // creates and installs nca's on the fly
 // based on hacbrewpack (romfs creation) and yati (installation)
 #include <switch.h>
+#include <cstdio>
 #include <cstring>
 #include <vector>
 #include <memory>
@@ -17,7 +18,7 @@
 
 #include "owo_internal.hpp"
 #ifndef __SWITCH2__
-#include "launch32_plan.hpp"
+#include "launch32.hpp"
 #include "nro.hpp"
 #endif
 #include "defines.hpp"
@@ -42,7 +43,7 @@ constexpr const u8 HBL_NPDM_DATA[]{
 } // namespace
 
 #ifndef __SWITCH2__
-auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch) -> Result {
+auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch, launch32::Layout layout) -> Result {
     static constexpr u8 main_data[]{
         #embed <hbl32/main>
     };
@@ -52,8 +53,9 @@ auto build_hbl32_exefs(FileEntries& entries, NpdmPatch patch) -> Result {
     add_file_entry(entries, "main", main_data);
     add_file_entry(entries, "main.npdm", npdm_data);
     std::memset(patch.title_name, 0, sizeof(patch.title_name));
-    std::memcpy(patch.title_name, "hbl32", sizeof("hbl32"));
-    if (patch.address_space != ForwarderAddressSpace::Bit32NoAlias) {
+    std::snprintf(patch.title_name, sizeof(patch.title_name), "%s", launch32::NpdmName(layout));
+    // a layout needs the alias region.
+    if (patch.address_space != ForwarderAddressSpace::Bit32NoAlias || layout != launch32::Layout::None) {
         patch.address_space = ForwarderAddressSpace::Bit32;
     }
     R_UNLESS(patch_npdm(entries[1].data, patch), Result_OwoBadArgs);
@@ -130,7 +132,11 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         if (arm32) {
             R_UNLESS(path.size() < FS_MAX_PATH && config.args.size() < 2048, Result_OwoBadArgs);
             next_path = path;
-            R_TRY(build_hbl32_exefs(exefs, patch));
+            const auto layout = launch32::ReadLayout(nro_normalise_path(std::string{path}));
+            if (!config.options && launch32::WantsFourCores(layout)) {
+                patch.core_mode = CpuCoreMode::Four;
+            }
+            R_TRY(build_hbl32_exefs(exefs, patch, layout));
         } else
 #endif
         {

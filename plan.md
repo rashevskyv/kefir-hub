@@ -1008,7 +1008,7 @@ Batch 4 — the rest:
 - [x] FQ13 [DECIDED: no change] Switch 2: Fire never opens usb:hs under kaiHEN (the call "never returns and blocks later homebrew"). Here USB storage works on Switch 2 since v0.14.481, so it stays; a candidate for the Switch 2 freeze hunt.
 - [x] FQ14 [DONE v0.14.775] nanovg out-of-memory: no abort, failed uploads are retried. Own commit.
 - [x] FQ15 [DONE v0.14.776] hbl32 0.5.3 blob from Fire 1.1.5. Own commit.
-- [ ] FQ17 Xenosphere layouts for 32-bit homebrew (`vita32`, `ctr32`, `big32`): the NRO's "XEN0" record picks the NPDM name; Kefirosphere core 0029–0036 has the kernel side.
+- [x] FQ17 [DONE v0.14.778] Xenosphere layouts for 32-bit homebrew (`vita32`, `ctr32`, `big32`): the NRO's "XEN0" record picks the NPDM name; Kefirosphere core 0029–0036 has the kernel side.
 - [ ] FQ18 The error box closes with B and by touch; a launch path or argument line longer than the loader's buffer is an error.
 - [ ] FQ16 **[USER]** console checks for FQ1–FQ15, FQ17, FQ18.
 

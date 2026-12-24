@@ -5,6 +5,7 @@
 #include "log.hpp"
 #include "nro.hpp"
 #include "owo.hpp"
+#include "launch32.hpp"
 #include "i18n.hpp"
 #include "ui/forwarder_editor.hpp"
 #include <cstdio>
@@ -34,6 +35,7 @@ void ShowRomForwarderEditor(const FileAssocEntry& assoc, const RomDatabaseIndexs
     editor.values.options = App::GetForwarderOptions();
 #ifndef __SWITCH2__
     editor.is_32bit = nro.is_32bit;
+    if (launch32::WantsFourCores(launch32::ReadLayout(nro.path))) editor.values.options.core_mode = CpuCoreMode::Four;
 #endif
     // search steamgriddb for the rom, not for "core | rom".
     editor.steam_query = file_name;

@@ -5,8 +5,10 @@
 #include "defines.hpp"
 #include "fs.hpp"
 #include "log.hpp"
+#include "nro.hpp"
 #include "owo_internal.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <strings.h>
@@ -46,11 +48,12 @@ bool ReturnsToHub() {
     return !strcasecmp(std::string{path}.c_str(), App::GetExePath().s);
 }
 
-auto BuildOverride(u64 id, std::vector<u8>& out) -> Result {
+auto BuildOverride(u64 id, Layout layout, std::vector<u8>& out) -> Result {
     FileEntries entries;
     NpdmPatch patch{};
     patch.tid = id;
-    R_TRY(build_hbl32_exefs(entries, patch));
+    if (WantsFourCores(layout)) patch.core_mode = CpuCoreMode::Four;
+    R_TRY(build_hbl32_exefs(entries, patch, layout));
     out = build_pfs0(entries);
     R_SUCCEED();
 }
@@ -142,7 +145,31 @@ auto ReadBounded(fs::FsNativeSd& sd, const fs::FsPath& path, size_t limit, std::
     R_SUCCEED();
 }
 
+// The NRO of an interrupted start may be gone, and its layout with it: compare with the override of each layout.
+bool IsOurs(fs::FsNativeSd& sd, u64 id, const fs::FsPath& path, auto&& same) {
+    return std::ranges::any_of(LAYOUTS, [&](Layout layout) {
+        std::vector<u8> expected, buf;
+        return R_SUCCEEDED(BuildOverride(id, layout, expected)) &&
+            R_SUCCEEDED(ReadBounded(sd, path, expected.size(), buf)) && same(buf, expected);
+    });
+}
+
 } // namespace
+
+auto ReadLayout(const fs::FsPath& path) -> Layout {
+    fs::FsNativeSd sd;
+    fs::File file;
+    struct { NroStart start; NroHeader header; } nro{};
+    u8 mod0[MOD0_HEADER_SIZE + MOD0_RECORDS * MOD0_RECORD_SIZE]{};
+    u64 read{};
+    if (R_FAILED(sd.OpenFile(path, FsOpenMode_Read, &file)) ||
+        R_FAILED(file.Read(0, &nro, sizeof(nro), FsReadOption_None, &read)) || read != sizeof(nro) ||
+        nro.header.magic != NROHEADER_MAGIC || !IsArm32(nro.start.unused) ||
+        R_FAILED(file.Read(nro.start.mod_offset, mod0, sizeof(mod0), FsReadOption_None, &read))) {
+        return Layout::None;
+    }
+    return ParseLayout({mod0, static_cast<size_t>(read)});
+}
 
 auto Prepare(const std::string& path, const std::string& argv) -> Result {
     u64 id{};
@@ -151,12 +178,13 @@ auto Prepare(const std::string& path, const std::string& argv) -> Result {
     R_UNLESS(src == Source::Game || (src == Source::Hub && ReturnsToHub()), Result_Nro32NeedsForwarder);
     const auto cfg = MakeConfig(src, path, argv, FS_MAX_PATH);
     R_UNLESS(!cfg.empty(), Result_OwoBadArgs);
+    const auto layout = ReadLayout(nro_normalise_path(path));
     std::vector<u8> nsp;
-    R_TRY(BuildOverride(id, nsp));
+    R_TRY(BuildOverride(id, layout, nsp));
     fs::FsNativeSd sd;
     R_TRY(Publish(sd, Paths{id}, nsp, cfg));
     pending_id = id;
-    log_write("[hbl32] prepared one start over %016lx\n", id);
+    log_write("[hbl32] prepared one start over %016lx as %s\n", id, NpdmName(layout));
     R_SUCCEED();
 }
 
@@ -180,19 +208,15 @@ void Cleanup() {
         if (type != FsDirEntryType_File) return;
         if (R_FAILED(cfg_rc) && cfg_rc != FsError_PathNotFound) return;
         const bool partial_cfg = R_SUCCEEDED(cfg_rc) && buf.back() == 0;
-        std::vector<u8> staged;
-        if (R_FAILED(BuildOverride(id, staged))) return;
-        if (R_FAILED(ReadBounded(sd, paths.tmp, staged.size(), buf)) || !IsStagedCopy(buf, staged)) return;
+        if (!IsOurs(sd, id, paths.tmp, [](const auto& a, const auto& b) { return IsStagedCopy(a, b); })) return;
         Discard(sd, paths, valid_cfg || partial_cfg);
         return;
     }
     if (!valid_cfg) return;
 
     // A mod might have replaced our override since the interrupted launch.
-    std::vector<u8> expected;
-    if (R_FAILED(BuildOverride(id, expected))) return;
-    const auto rc = ReadBounded(sd, paths.exefs, expected.size(), buf);
-    if (rc == FsError_PathNotFound || (R_SUCCEEDED(rc) && buf == expected)) {
+    if (sd.GetEntryType(paths.exefs, &type) == FsError_PathNotFound ||
+        IsOurs(sd, id, paths.exefs, [](const auto& a, const auto& b) { return a == b; })) {
         log_write("[hbl32] removing interrupted launch over %016lx\n", id);
         Unpublish(sd, paths);
     }
