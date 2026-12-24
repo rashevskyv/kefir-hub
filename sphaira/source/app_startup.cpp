@@ -445,6 +445,7 @@ App::App(const char* argv0) {
         log_write("[version] display_version: %s\n", fw_version.display_version);
         log_write("[version] display_title: %s\n", fw_version.display_title);
 
+#ifndef __SWITCH2__ // Switch 2: no exosphère behind spl
         splInitialize();
         ON_SCOPE_EXIT(splExit());
 
@@ -459,18 +460,19 @@ App::App(const char* argv0) {
 
         splGetConfig((SplConfigItem)65010, &out);
         log_write("[ams] usb 3.0 enabled: %lu\n", out);
+#endif
     }
 
+#ifndef __SWITCH2__ // Switch 2: no Kefir package, no emuMMC, no battery calibration, no boot notice
     // FunControl is gone from Kefir: remove it from a console that still has it
     RemoveFunControl();
-#ifndef __SWITCH2__ // Switch 2: no emuMMC
     // an emuMMC without the file_based marker is missing from hekate's list: add the missing marker (file_based or raw_based)
     RepairEmummcMarkers();
-#endif
     // a battery drain that ended without restoring the screen (crash, switch-off) leaves the brightness changed
     battery::RestoreDrainBrightness();
     // the boot notice "open Kefir Hub" stays until it is tapped: the Hub is open now, so it goes
     account_restore::DismissShownReopenHint();
+#endif
 
 #ifndef __SWITCH2__ // Switch 2: no exosphère secure monitor, no emuMMC
     // get emummc config.
@@ -505,8 +507,6 @@ App::App(const char* argv0) {
         log_write("[emummc] file based path: %s\n", m_emummc_paths.file_based_path);
         log_write("[emummc] nintendo path: %s\n", m_emummc_paths.nintendo);
     }
-#else
-    m_is_emummc = false;
 #endif
 
 #ifndef __SWITCH2__ // Switch 2: OpenPak edits Atmosphère hosts and PRODINFO

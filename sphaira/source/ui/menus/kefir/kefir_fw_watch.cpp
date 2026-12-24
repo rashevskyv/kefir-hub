@@ -84,6 +84,9 @@ void Show(fwguard::Notice notice, const std::string& newest) {
 } // namespace
 
 void CheckFirmwareWatch() {
+#ifdef __SWITCH2__
+    return; // no Kefir on Switch 2
+#endif
     if (g_done || g_running.exchange(true)) {
         return;
     }

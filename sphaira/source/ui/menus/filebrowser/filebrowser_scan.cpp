@@ -205,8 +205,10 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     Sort();
     LoadTitleLabels();
 
+#ifndef __SWITCH2__ // the firmware installer is Atmosphère's (ams:su)
     // quick check to see if this is an update folder (never in picker mode).
     m_is_update_folder = !m_menu->IsFolderPicker() && R_SUCCEEDED(CheckIfUpdateFolder());
+#endif
 
     // start on the first real row, not on ".." -- landing on "go back up" every
     // time you open a folder makes A into a no-op you have to steer around.

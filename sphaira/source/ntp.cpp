@@ -452,6 +452,9 @@ void ThreadFunc(void*) {
 } // namespace
 
 void SyncHekateClock(u64 utc) {
+#ifdef __SWITCH2__
+    return; // no hekate on Switch 2: never read the clock chip past the system
+#endif
     using namespace hekate_clock;
     if (!fs::DirExists("/bootloader")) {
         return; // no hekate on this card

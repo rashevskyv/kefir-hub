@@ -42,6 +42,7 @@
 #ifdef __SWITCH2__
 #include "sw2_dump.hpp"
 #include "kaihen_update.hpp"
+#include "ui/menus/kefir/kefir_sw2.hpp"
 #endif
 
 namespace sphaira::ui::menu::main {
@@ -51,7 +52,7 @@ constexpr const char* GITHUB_URL{"https://api.github.com/repos/rashevskyv/kefir-
 constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/sphaira_latest.json"};
 constexpr long HTTP_NOT_FOUND{404};
 
-
+#ifndef __SWITCH2__ // Switch 2: the profile page of the system links an account
 void StartLaunchAccountLink() {
     App::Push<ProgressBox>(0, "Link Nintendo Account"_i18n, "Linking account..."_i18n,
         [](auto pbox) -> Result {
@@ -117,6 +118,7 @@ void CheckLaunchAccountLinkPrompt() {
         App::Push<OptionBox>(message, "Later"_i18n, "Link and reboot"_i18n, 1, on_choice);
     }
 }
+#endif
 
 } // namespace
 
@@ -283,6 +285,7 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
         m_peek_frame = -1;
     }
 
+#ifndef __SWITCH2__ // Switch 2: no exosphère, no Kefir safe mode
     // Kefir's Safe Mode (hekate `safemode=1` → exosphere ConfigItem 65014): mods, modules, theme and translation are
     // off. Usually it is the way out of a Kefir that no longer boots after a firmware update, so say what to do now.
     if (!m_safe_mode_checked) {
@@ -313,6 +316,7 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
             return;
         }
     }
+#endif
 
     // a download the last session did not finish: go on, ask again next time, or delete it (once per start)
     if (dlqueue::PromptAtStart()) {
@@ -438,7 +442,11 @@ void MainMenu::StartUpdaterGuide() {
         },
         [this]() {
             static_cast<homebrew::Menu&>(*m_centre_menu).HideUpdaterStub();
+#ifdef __SWITCH2__
+            App::Push<menu::kefir::Sw2Menu>();
+#else
             App::Push<menu::kefir::Menu>();
+#endif
         });
 }
 
@@ -466,13 +474,14 @@ void MainMenu::OnFocusGained() {
         game::ResetRequiredVersionsAfterFirmwareUpdate();
 #ifdef __SWITCH2__
         sw2dump::StartNupHasher();
-#endif
+#else
         // with OpenPak on, its own reminder comes first: a donor link would make the profile unusable for it
         if (!users::OfferPendingRestore() && !openpak_link::RemindAccount()) {
             CheckLaunchAccountLinkPrompt();
         }
         // last = on top: the firmware the user wanted before a Kefir update (a box pushed in the constructor would sit under the menu)
         kefir::ResumeFirmwareAfterKefir();
+#endif
     }
 }
 

@@ -173,11 +173,13 @@ void Menu::UpdateActions() {
         if (e.is_dir) {
             Enter(e.folder_id);
         } else if (IsKefirUpdaterEntry(e)) {
+#ifndef __SWITCH2__ // the tile is not there (homebrew_scan.cpp)
             if (on_open_updater) {
                 on_open_updater();
             } else {
                 App::Push<menu::kefir::Menu>();
             }
+#endif
         } else if (OfferDeleteHubCopy(e)) {
             // asked instead of starting a second Kefir Hub
         } else {

@@ -120,6 +120,8 @@ What Kefir Hub does on a Switch 2, what is different from a Switch 1, and what i
 - the tab also lists mods of the loaders (NX2 Flow, N Launcher, BreRun); the right column says who reads the mod. NX2 Flow and N Launcher use one mod set at a time: turning one on turns the others off
 - [[Install as mod]] on a mod package or folder: when a loader is on the card the Hub asks [[Where to install the mod?]]: [[kaiHEN: installed game]] or a loader. A loader gets only the RomFS files
 - cheats and patches in a package are skipped
+- mods copied from a PC into the Mods folder of a game (MTP, Games drive) go to `/kaihen/contents/<Title ID>`
+- a mod archive sent to the console may only write into `/switch`, `/kaihen/contents` and `/kaihen/exefs_patches`. A Switch 1 archive with `atmosphere/...` inside is not written, and the Hub says how many files it left out
 - [[A game loader is using this game's mods folder. Open the loader so it puts the files back.]]: the loader has put another game's files there; the Hub changes nothing in that folder until the loader takes them back
 -->
 

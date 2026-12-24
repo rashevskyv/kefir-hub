@@ -78,9 +78,11 @@ void App::DisplayInstallOptions(bool left_side) {
         "Free space to keep on the microSD card when planning installs (MB)."_i18n,
         App::GetInstallReserveSdMb, App::SetInstallReserveSdMb);
 
+#ifndef __SWITCH2__ // forwarders are installed titles: no install on Switch 2
     options->Add<ui::SidebarEntryCallback>("Forwarder options"_i18n, [left_side](){
         App::DisplayForwarderOptions(left_side);
     }, "Defaults baked into forwarders you create."_i18n);
+#endif
 
     options->Add<ui::SidebarEntryBool>("Allow downgrade"_i18n, App::GetApp()->m_allow_downgrade,
         "Allows for installing title updates that are lower than the currently installed update."_i18n);

@@ -506,6 +506,27 @@ if(EXISTS "src/ftpsrv.c")
     endif()
 endif()
 
+# --- 7. src/platform/nx/vfs_nx.c : no Atmosphère folder on Switch 2 --------
+if(EXISTS "${vfs_c}")
+    file(READ "${vfs_c}" impl)
+    if(NOT impl MATCHES "sphaira: no Atmosphere folder on Switch 2")
+        set(ac_old
+"            if (!fsdev_wrapMountDevice(\"atmosphere_contents\", \"/atmosphere/contents\", *sdmc, false)) {
+                vfs_nx_add_device(\"atmosphere_contents\", VFS_TYPE_FS);
+            }
+")
+        string(REPLACE "${ac_old}"
+"#ifndef __SWITCH2__ /* sphaira: no Atmosphere folder on Switch 2 */
+${ac_old}#endif
+" impl "${impl}")
+        if(NOT impl MATCHES "sphaira: no Atmosphere folder on Switch 2")
+            message(FATAL_ERROR "[ftpsrv-patch] failed to apply the Switch 2 folder patch to vfs_nx.c")
+        endif()
+        file(WRITE "${vfs_c}" "${impl}")
+        message(STATUS "[ftpsrv-patch] applied vfs_nx.c Switch 2 folder patch")
+    endif()
+endif()
+
 # --- 5. src/ftpsrv.c : file times in UTC -----------------------------------
 # Switch file times are local wall-clock seconds; upstream prints them as if they
 # were UTC, so clients show them shifted by the zone offset (Windows Explorer reads

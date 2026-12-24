@@ -52,6 +52,14 @@ void DeleteArchive(fs::FsNativeSd& fs, const std::string& path) {
 
 } // namespace
 
+auto RefusedText() -> std::string {
+#ifdef __SWITCH2__
+    return "Files not installed (only switch/, kaihen/contents and kaihen/exefs_patches are allowed):"_i18n;
+#else
+    return "Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):"_i18n;
+#endif
+}
+
 // after the install: delete the bundles, or keep them and remember them (KEPT_FILE) so the
 // next start does not install them again. B keeps. When `refused` files were not written (a mod
 // archive may only write into a few folders), the choice starts on Keep: the archive is the only copy.
@@ -61,7 +69,7 @@ void AskDelete(std::vector<std::string> paths, u32 refused) {
         list += "\n" + Name(p);
     }
     if (refused) {
-        list += "\n\n" + "Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):"_i18n + " " + std::to_string(refused);
+        list += "\n\n" + RefusedText() + " " + std::to_string(refused);
     }
     App::Push<ui::OptionBox>("Delete the installed file?"_i18n + list, "Keep"_i18n, "Delete"_i18n, refused ? 0 : 1, [paths](auto op) {
         fs::FsNativeSd fs;

@@ -374,7 +374,7 @@ auto SslBuildIdText() -> std::string {
 }
 
 auto Active() -> bool {
-    if (!FirmwareOk()) {
+    if (!kEnabled || !FirmwareOk()) {
         return false;
     }
     switch (CurrentMode()) {

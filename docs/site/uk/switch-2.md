@@ -120,6 +120,8 @@
 - вкладка показує також моди завантажувачів (NX2 Flow, N Launcher, BreRun); у правій колонці написано, хто читає мод. NX2 Flow і N Launcher беруть один набір модів за раз: увімкнення одного вимикає інші
 - [[Install as mod]] на пакеті або папці мода: якщо на карті є завантажувач, Hub питає [[Where to install the mod?]]: [[kaiHEN: installed game]] або завантажувач. Завантажувач отримує лише файли RomFS
 - чити й патчі з пакета пропускаються
+- моди, скопійовані з ПК у папку модів гри (MTP, диск Games), потрапляють у `/kaihen/contents/<Title ID>`
+- архів мода, надісланий на консоль, може писати лише в `/switch`, `/kaihen/contents` і `/kaihen/exefs_patches`. Архів для Switch 1 з `atmosphere/...` усередині не записується, а Hub каже, скільки файлів пропущено
 - [[A game loader is using this game's mods folder. Open the loader so it puts the files back.]]: завантажувач поклав туди файли іншої гри; Hub нічого не змінює в цій папці, доки завантажувач їх не забере
 -->
 

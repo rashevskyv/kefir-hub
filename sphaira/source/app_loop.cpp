@@ -238,11 +238,13 @@ void App::Loop() {
 
         this->Poll();
         orphan_content::Poll();
+#ifndef __SWITCH2__ // Switch 2: no payload to dump the keys, no battery calibration
         keys_dump::Poll();
         battery::PollInterruptedDrain();
         battery::PollHop();
         battery::PollCalibration();
         battery::PollCal0Pending();
+#endif
         auto_update::Poll();
         g_loop_stage = 2;
         this->Update();

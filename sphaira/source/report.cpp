@@ -6,6 +6,9 @@
 #include "hats_version.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#ifdef __SWITCH2__
+#include "kaihen_update.hpp"
+#endif
 #include <minIni.h>
 #include <atomic>
 #include <cstdio>
@@ -73,7 +76,11 @@ void Start(const JobPtr& job) {
     meta.hub = APP_VERSION;
     meta.hub_hash = APP_VERSION_HASH;
     meta.fw = hats::getSystemFirmware();
+#ifdef __SWITCH2__
+    meta.ams = "kaiHEN " + kaihen_update::InstalledVersion(); // the custom firmware of this console
+#else
     meta.ams = hats::getAtmosphereVersion();
+#endif
     meta.kefir = hats::getKefirVersion();
     meta.mode = App::IsApplet() ? "applet" : "app";
     meta.emummc = App::IsEmummc() ? "1" : "0";

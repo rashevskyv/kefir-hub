@@ -133,7 +133,11 @@ void Menu::DisplayOptions() {
         } else {
             options->Add<SidebarEntryCallback>("Create mods folders"_i18n, [this](){
                 CreateContentsFolders();
+#ifdef __SWITCH2__
+            }, "Create kaiHEN LayeredFS folders for all selected games."_i18n)->SetIcon(ActionIcon::Folder);
+#else
             }, "Create Atmosphere LayeredFS folders for all selected games."_i18n)->SetIcon(ActionIcon::Folder);
+#endif
             AddResetRequiredVersion(options.get(), targets);
         }
 

@@ -353,12 +353,20 @@ public:
     static auto IsOledModel() -> bool;
     static auto GetScreenType() -> long;
     static void SetScreenType(long type);
+#ifdef __SWITCH2__ // no emuMMC on Switch 2: constants, so the code behind these questions is not built in
+    static constexpr auto IsEmummc() -> bool { return false; }
+    static constexpr auto HasEmummc() -> bool { return false; }
+    static constexpr auto IsParitionBaseEmummc() -> bool { return false; }
+    static constexpr auto IsFileBaseEmummc() -> bool { return false; }
+    static auto GetEmummcNintendoPath() -> std::string { return {}; }
+#else
     static auto IsEmummc() -> bool;
     static auto HasEmummc() -> bool;
     static auto IsParitionBaseEmummc() -> bool;
     static auto IsFileBaseEmummc() -> bool;
     // absolute sd path of the nand folder of the booted emummc, empty if not emummc.
     static auto GetEmummcNintendoPath() -> std::string;
+#endif
 
     static void SetAutoSleepDisabled(bool enable) {
         static Mutex mutex{};

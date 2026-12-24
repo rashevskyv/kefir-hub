@@ -132,7 +132,12 @@ inline auto IsPlainWritable(std::string_view sd_path) -> bool {
         return sd_path.size() > dir.size() && sd_path[dir.size()] == '/' && path::EqualsIC(sd_path.substr(0, dir.size()), dir);
     };
     // folder_sync.d: a translation registers its own updates (Updater -> Apps).
-    return under("switch") || under("atmosphere/contents") || under("atmosphere/exefs_patches") || under("config/kefir/folder_sync.d");
+#ifdef __SWITCH2__
+    const bool mod = under("kaihen/contents") || under("kaihen/exefs_patches");
+#else
+    const bool mod = under("atmosphere/contents") || under("atmosphere/exefs_patches");
+#endif
+    return mod || under("switch") || under("config/kefir/folder_sync.d");
 }
 
 // copy_files.txt of a Kefir package ("src|dst" lines): the files it may write. A list comes from an

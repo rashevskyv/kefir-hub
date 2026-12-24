@@ -623,7 +623,7 @@ auto App::IsOledModel() -> bool {
     }
 
     s_is_oled = 0;
-#ifdef __SWITCH__
+#if defined(__SWITCH__) && !defined(__SWITCH2__) // Switch 2 has one screen, an LCD
     if (R_SUCCEEDED(splInitialize())) {
         u64 hardware_type = 0;
         if (R_SUCCEEDED(splGetConfig(SplConfigItem_HardwareType, &hardware_type))) {
@@ -638,6 +638,7 @@ auto App::IsOledModel() -> bool {
     return s_is_oled == 1;
 }
 
+#ifndef __SWITCH2__ // Switch 2: constants in app.hpp
 auto App::IsEmummc() -> bool {
     return g_app ? g_app->m_is_emummc : false;
 }
@@ -716,6 +717,7 @@ auto App::GetEmummcNintendoPath() -> std::string {
 
     return path;
 }
+#endif
 
 void App::Exit() {
     g_app->m_quit = true;

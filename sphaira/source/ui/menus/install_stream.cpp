@@ -231,7 +231,7 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
         // a bundle refuses other things (Nintendo, emuMMC, bootloader): this text is for plain archives
         if (refused && policy == sd_bundle::Policy::Plain) {
             evman::push(evman::FunctionalEventData{[refused]() {
-                App::Notify("Files not installed (only switch/, atmosphere/contents and atmosphere/exefs_patches are allowed):"_i18n + " " + std::to_string(refused));
+                App::Notify(sd_inbox::RefusedText() + " " + std::to_string(refused));
             }}, false);
         }
         return rc;

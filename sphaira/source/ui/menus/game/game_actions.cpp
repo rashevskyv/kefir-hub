@@ -470,7 +470,11 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
         if (auto* e = Find(entries, app_id)) {
             OpenGameModsFolder(*e);
         }
+#ifdef __SWITCH2__
+    }, "LayeredFS uses this kaiHEN folder to replace game files with mods. Creating an empty folder does not install a mod."_i18n)->SetIcon(ActionIcon::Folder);
+#else
     }, "LayeredFS uses this Atmosphere folder to replace game files with mods. Creating an empty folder does not install a mod."_i18n)->SetIcon(ActionIcon::Folder);
+#endif
 
     auto tools = options->Add<SidebarEntryCallback>("Tools"_i18n, [entries, app_id, on_repack, on_changed](){
         ShowGameTools(entries, app_id, on_repack, on_changed);

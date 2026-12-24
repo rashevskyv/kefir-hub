@@ -126,8 +126,9 @@ std::optional<u8> FirmwareKeyGeneration() {
 }
 
 KeysState CheckKeys() {
-#if DOCS_DEMO
+#if DOCS_DEMO || defined(__SWITCH2__)
     // Eden screenshots: the fixture microSD has no keys, and a start-up box would break every recipe.
+    // Switch 2: no exosphère to ask and no payload to dump the keys with.
     return KeysState::Unknown;
 #endif
     // no Atmosphere = no autokeys dump: say nothing.
@@ -248,6 +249,9 @@ void ShowStartupNotice() {
 } // namespace
 
 void CheckAtStartup() {
+#ifdef __SWITCH2__ // no payload dumps the keys there: nothing to check, nothing to offer
+    return;
+#endif
     const auto state = CheckKeys();
     g_keys_bad = IsBad(state);
 
@@ -277,6 +281,9 @@ void NoteKeysResult(std::uint32_t rc) {
 }
 
 void Poll() {
+#ifdef __SWITCH2__
+    return;
+#endif
     if (g_startup != StartupNotice::None) {
         if (!Busy()) {
             ShowStartupNotice();

@@ -41,10 +41,12 @@ auto Rows(std::string_view group) -> std::vector<Row> {
         add(tools::TileItems());
     } else if (group == "game") {
         add(tools::GameToolItems());
+#ifndef __SWITCH2__ // Switch 2 has neither menu: their rows work on Kefir/Atmosphère
     } else if (group == "software") {
         add(settings::BuildSoftwareItems());
     } else if (group == "system") {
         add(tools::SystemToolItems());
+#endif
     } else if (group == "transfer") {
         add(ConsoleTransferItems());
     } else if (group == "share") {

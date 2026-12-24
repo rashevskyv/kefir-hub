@@ -17,7 +17,11 @@ namespace sphaira::ui { struct ProgressBox; }
 namespace sphaira::mods {
 
 // exefs_patches/<title id> <mod name>/ holds the IPS files of a mod.
+#ifdef __SWITCH2__
+inline constexpr const char* PATCHES_ROOT = "/kaihen/exefs_patches"; // the loaders own it: Kefir Hub writes nothing there
+#else
 inline constexpr const char* PATCHES_ROOT = "/atmosphere/exefs_patches";
+#endif
 auto PatchFolderPath(u64 app_id, std::string_view name) -> fs::FsPath;
 
 // Switch 2: a game loader's files are in this title folder (mod_staged.hpp). Nothing in it

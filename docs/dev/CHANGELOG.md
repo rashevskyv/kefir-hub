@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.782 — the Switch 2 build calls kaiHEN only, never Atmosphère
+- Switch 2 only, the owner's rule: Atmosphère calls stay in the Switch 1 build. Gone from the Switch 2 build: the Exosphère config items (`splGetConfig` 65000 and up), the Atmosphère service check that libusbhsfs did at every start, the `dmnt:cht` cheat service, the emuMMC, Kefir and OpenPak checks at start, and hekate autoboot. The build has no `splGetConfig` left.
+- paths: mods copied from a PC, mods of Nintendo Switch Online and mod archives go to `/kaihen/contents` (`/kaihen/exefs_patches` for archives), not `/atmosphere`. The FTP root no longer shows `atmosphere_contents`. The Switch 1 build did not change.
+- this follows the rule; it is not yet proven that it ends the freeze of the next game after Kefir Hub.
+- host tests: pass | nro: built for Switch 2, the changed files compile for Switch 1 | switch: pending: start the Hub, close it, start another game, several times; copy a mod over MTP and check that the game loads it
+
 ## unreleased — a docs page for Nintendo Switch 2
 - docs: new page `switch-2` (EN and UK): what differs, what is not there, install, kaiHEN and apps, game updates, older versions, dumps, games from files, mods, saves, PC, problems. Facts are drafts; the prose comes at publish time. Three console shots are for the owner.
 - docs: drafts for shipped features that no page named (EN and UK): archive.org downloads that go on after a restart, sort options, split archives; restore the required version of a DLC; a mod with the same name; idle screensaver; stop the auto backup; boot quarantine in the Trash; one-question firmware update; error 0x24410; 32-bit homebrew; a phone that only gives power; base games first in the queue.

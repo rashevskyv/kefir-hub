@@ -205,10 +205,10 @@ auto TileItems() -> std::vector<ToolItem> {
         { "Game Tools"_i18n, "Games, saves and cheats."_i18n, 0, [](){
             App::Push<GameToolsMenu>();
         }},
-#endif
         { "Themes"_i18n, "Download and install theme packs."_i18n, 0, [](){
             App::Push<ui::menu::settings::ThemesMenu>();
         }},
+#endif
 #ifdef __SWITCH2__
         { "Updater"_i18n, "Update kaiHEN, apps and folders."_i18n, 0, [](){
             App::Push<ui::menu::kefir::Sw2Menu>();
@@ -227,13 +227,14 @@ auto TileItems() -> std::vector<ToolItem> {
         { "Software"_i18n, "App Store, DBI and mod utilities."_i18n, 0, [](){
             App::Push<ui::menu::settings::SoftwareMenu>();
         }},
-#endif
+        // these work on Kefir/Atmosphère: not built for Switch 2 (nor the themes above)
         { "Tools"_i18n, "System tools and sysmodule manager."_i18n, 0, [](){
             App::Push<SystemToolsMenu>();
         }},
         { "Kefir Settings"_i18n, "Console-specific Kefir switches."_i18n, 0, [](){
             App::Push<ui::menu::settings::KefirSettingsMenu>();
         }},
+#endif
         { "Settings"_i18n, "Open Kefir Hub application settings."_i18n, 0, [](){
             App::Push<ui::menu::settings::Menu>();
         }},
@@ -268,13 +269,6 @@ Menu::Menu() : MenuBase{"Tools"_i18n, MenuFlag_Tab} {
             return item.label == "Kefir Settings"_i18n;
         });
     }
-#ifdef __SWITCH2__
-    // Switch 2 (kaiHEN): no Kefir/Atmosphère, no HOS themes, Switch 1 homebrew and sysmodules do not run.
-    std::erase_if(m_items, [](const auto& item) {
-        return item.label == "Themes"_i18n ||
-               item.label == "Tools"_i18n || item.label == "Kefir Settings"_i18n;
-    });
-#endif
     SetIndex(0);
 }
 
@@ -365,12 +359,15 @@ void Menu::LoadIcons() {
         { ICON_GAMES, sizeof(ICON_GAMES) },
 #ifdef __SWITCH2__
         { ICON_SAVES, sizeof(ICON_SAVES) }, // the Saves tile follows Games (TileItems)
-#endif
+#else
         { ICON_THEMES, sizeof(ICON_THEMES) },
+#endif
         { ICON_UPDATER, sizeof(ICON_UPDATER) },
         { ICON_SOFTWARE, sizeof(ICON_SOFTWARE) },
+#ifndef __SWITCH2__
         { ICON_ADVANCED_OPTIONS, sizeof(ICON_ADVANCED_OPTIONS) },
         { ICON_KEFIR_SETTINGS, sizeof(ICON_KEFIR_SETTINGS) },
+#endif
         { ICON_SETTINGS, sizeof(ICON_SETTINGS) },
         { ICON_NETWORK, sizeof(ICON_NETWORK) },
     };
@@ -419,6 +416,7 @@ auto GameToolItems() -> std::vector<ToolItem> {
         { "Saves"_i18n, "Backup and restore save data."_i18n, 0, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
         }},
+#ifndef __SWITCH2__ // Switch 2: no dmnt cheats, Switch 1 emulators do not run, shops only install games
         { "Cheats"_i18n, "Download and manage cheat databases."_i18n, 0, [](){
             App::Push<ui::menu::hats::CheatsMenu>();
         }},
@@ -428,13 +426,8 @@ auto GameToolItems() -> std::vector<ToolItem> {
         { "Shops"_i18n, "Browse and install titles from Ownfoil-compatible shop servers."_i18n, 0, [](){
             App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);
         }},
-    };
-#ifdef __SWITCH2__
-    // Switch 2: no dmnt cheats, Switch 1 emulators do not run, shops only install games.
-    std::erase_if(items, [](const auto& item) {
-        return item.label == "Cheats"_i18n || item.label == "Emulators"_i18n || item.label == "Shops"_i18n;
-    });
 #endif
+    };
     return items;
 }
 

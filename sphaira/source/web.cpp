@@ -377,6 +377,7 @@ auto CreateQrImage(const std::string& url) -> int {
     return nvgCreateImageRGBA(App::GetVg(), image_size, image_size, 0, rgba.data());
 }
 
+#ifndef __SWITCH2__
 namespace {
 
 // What dns_mitm does with Nintendo names on this boot (Kefir patch 0010): on the emuMMC, or with a Nextendo hosts
@@ -405,6 +406,7 @@ void LogDnsState() {
 }
 
 } // namespace
+#endif
 
 auto WebShow(const std::string& url) -> Result {
     // the browser needs the full memory: in Applet Mode it hangs instead of opening
@@ -412,7 +414,9 @@ auto WebShow(const std::string& url) -> Result {
         App::ShowTitleModeHelp("Web browser"_i18n);
         R_THROW(MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer));
     }
+#ifndef __SWITCH2__ // kaiHEN has no dns_mitm
     LogDnsState();
+#endif
 
     WebCommonConfig config{};
     WebCommonReply reply{};

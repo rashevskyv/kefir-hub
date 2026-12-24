@@ -87,6 +87,9 @@ auto patch_npdm(std::vector<u8>& npdm, const NpdmPatch& patch) -> bool {
             return patch.svc_debug_mode == ForwarderSvcDebugMode::Enabled;
         }
 
+#ifdef __SWITCH2__ // no exosphère to ask
+        return false;
+#endif
         u64 ver{};
         splInitialize();
         ON_SCOPE_EXIT(splExit());

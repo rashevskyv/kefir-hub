@@ -355,8 +355,14 @@ struct Drop {
     std::string sd_path{};
 };
 
-// "/atmosphere/contents/" + 16 hex digits: a game's mods folder itself, not a file in it.
-inline constexpr size_t CONTENTS_TID_PATH_LEN = 37;
+// a game's mods folder itself, not a file in it (title::GetContentsPath gives the same path).
+#ifdef __SWITCH2__
+inline constexpr const char* CONTENTS_TID_FORMAT = "/kaihen/contents/%016llx";
+inline constexpr size_t CONTENTS_TID_PATH_LEN = 33; // "/kaihen/contents/" + 16 hex digits
+#else
+inline constexpr const char* CONTENTS_TID_FORMAT = "/atmosphere/contents/%016llX";
+inline constexpr size_t CONTENTS_TID_PATH_LEN = 37; // "/atmosphere/contents/" + 16 hex digits
+#endif
 
 // a path in a game's mods folder as the Games drive lays it out: ".../<Mods>/<name [TID]>/<rest>"
 // (Merged) or ".../<name [TID]>/<Mods>/<rest>" (Separate). <Mods> is "Mods" or the locale's name.
@@ -383,7 +389,7 @@ inline auto ModsDropSdPath(std::string_view path, std::string_view mods_name) ->
             continue;
         }
         char base[48];
-        std::snprintf(base, sizeof(base), "/atmosphere/contents/%016llX", static_cast<unsigned long long>(*tid));
+        std::snprintf(base, sizeof(base), CONTENTS_TID_FORMAT, static_cast<unsigned long long>(*tid));
         std::string out = base;
         for (size_t r = rest; r < segments.size(); ++r) {
             out += '/';

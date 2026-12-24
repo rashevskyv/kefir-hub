@@ -22,6 +22,10 @@ std::string getSystemFirmware() {
     return "Unknown";
 }
 
+#ifdef __SWITCH2__ // kaiHEN: no exosphère to ask, no Kefir package on the card
+std::string getAtmosphereVersion() { return "Unknown"; }
+std::string getKefirVersion() { return ""; }
+#else
 std::string getAtmosphereVersion() {
     u64 version;
     std::string res = "Unknown";
@@ -69,6 +73,7 @@ std::string getKefirVersion() {
 
     return "";
 }
+#endif
 
 std::string getSystemVersionString() {
     std::string fw = getSystemFirmware();

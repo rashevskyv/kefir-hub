@@ -17,6 +17,31 @@ if(NOT EXISTS "${scsi_c}")
     return()
 endif()
 
+# Switch 2 has no Atmosphère: do not read the Exosphère version (spl item 65000) and do not send
+# sm the Atmosphère command 65100 ("has service"). No fsp-usb and no SX OS there, so the answer is no.
+set(utils_c "source/usbhsfs_utils.c")
+file(READ "${utils_c}" utils)
+if(NOT utils MATCHES "sphaira: no Atmosphere calls on Switch 2")
+    set(utils_old
+"    bool ret = false;
+
+    SCOPED_LOCK(&g_atmosphereVersionMutex)")
+    set(utils_new
+"#ifdef __SWITCH2__
+    return false; /* sphaira: no Atmosphere calls on Switch 2 */
+#endif
+
+    bool ret = false;
+
+    SCOPED_LOCK(&g_atmosphereVersionMutex)")
+    string(REPLACE "${utils_old}" "${utils_new}" utils "${utils}")
+    if(NOT utils MATCHES "sphaira: no Atmosphere calls on Switch 2")
+        message(FATAL_ERROR "[libusbhsfs-patch] failed to apply the Switch 2 patch to usbhsfs_utils.c")
+    endif()
+    file(WRITE "${utils_c}" "${utils}")
+    message(STATUS "[libusbhsfs-patch] applied the Switch 2 patch (no Atmosphere calls)")
+endif()
+
 file(READ "${scsi_c}" src)
 if(src MATCHES "sphaira: 36-byte standard INQUIRY")
     message(STATUS "[libusbhsfs-patch] usbhsfs_scsi.c already patched")

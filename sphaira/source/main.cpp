@@ -300,11 +300,13 @@ void userAppExit(void) {
     hidsysExit();
     setExit();
     accountExit();
+#ifndef __SWITCH2__ // Switch 2: the Hub never touches the charger (bq24193 over i2c)
     sphaira::battery::charge::RestoreIfLeftOff(); // charging must never stay off after the Hub
     if (sphaira::battery::charge::HizActive()) {
         sphaira::battery::charge::HizRelease();
     }
     sphaira::battery::charge::StopWatchdog();
+#endif
     psmExit();
     plExit();
 

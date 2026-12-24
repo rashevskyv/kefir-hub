@@ -63,7 +63,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         UsbDeviceSpeed speed{(UsbDeviceSpeed)UsbDeviceSpeed_None};
         usbDsGetSpeed(&speed);
 
+#ifdef __SWITCH2__ // no Atmosphère setting: the speed of the link says it
+        const bool is_usb3_forced = false;
+#else
         const bool is_usb3_forced = !settings::detail::IniValueEquals("/atmosphere/config/system_settings.ini", "usb", "usb30_force_enabled", "u8!0x0");
+#endif
         const bool is_super_speed = (speed == UsbDeviceSpeed_Super);
         const bool is_usb3 = is_usb3_forced || is_super_speed;
 

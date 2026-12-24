@@ -301,9 +301,10 @@ auto MovePath(const std::string& src, const std::string& dst) -> Result {
 void SweepInterruptedFiles() {
     const auto discard = [](const std::string& p) { DeletePath(p); };
     std::size_t n = safe_swap::Sweep("/", 0, discard);
-    n += safe_swap::Sweep("/bootloader", 3, discard);
     n += safe_swap::Sweep("/switch", 2, discard);
     n += safe_swap::Sweep("/config", 3, discard);
+#ifndef __SWITCH2__ // Switch 2: no hekate, no Atmosphère, no Kefir package
+    n += safe_swap::Sweep("/bootloader", 3, discard);
     n += safe_swap::Sweep("/atmosphere/config", 1, discard); // system_settings.ini, written by WriteLines
 
     // the Kefir update unpacks to /kefir.new and swaps; a cut leaves the folder and the zip behind
@@ -313,6 +314,7 @@ void SweepInterruptedFiles() {
             n++;
         }
     }
+#endif
     if (n) {
         log_write("[SWEEP] cleaned %zu leftovers of an interrupted write\n", n);
     }

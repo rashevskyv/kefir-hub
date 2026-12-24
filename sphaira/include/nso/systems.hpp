@@ -42,7 +42,12 @@ inline std::string TidHex(u64 t) {
     return o;
 }
 // "/atmosphere/contents/<base tid>/romfs" (no trailing slash). Paths of the files below are relative to it.
-inline std::string OverlayRomfs(System s) { return "/atmosphere/contents/" + TidHex(Info(s).base_tid) + "/romfs"; }
+#ifdef __SWITCH2__
+inline constexpr const char* OVERLAY_ROOT = "/kaihen/contents/";
+#else
+inline constexpr const char* OVERLAY_ROOT = "/atmosphere/contents/";
+#endif
+inline std::string OverlayRomfs(System s) { return OVERLAY_ROOT + TidHex(Info(s).base_tid) + "/romfs"; }
 inline std::string DbRelPath() { return "titles/lclassics.titlesdb"; }
 inline std::string MarkerRelPath() { return "titles/.kefir_added"; }
 

@@ -11,6 +11,9 @@ namespace sphaira::ui::menu::filebrowser {
 // the selected title folders, else the highlighted one, else the title folder being viewed
 // (a highlighted "romfs" folder stands for the title folder it is in).
 void FsView::AddRomfsPackOption(Sidebar* options) {
+#ifdef __SWITCH2__ // offered only in Atmosphère's folder
+    return;
+#endif
     if (!IsSd() || !m_path.toString().starts_with("/atmosphere/contents")) {
         return;
     }

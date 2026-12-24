@@ -508,6 +508,9 @@ Result Delete(u64 app_id, const std::string& name, ui::ProgressBox* pbox) {
 }
 
 Result DeletePatchFolders(u64 app_id) {
+#ifdef __SWITCH2__ // no mod of Kefir Hub has a patch folder on kaiHEN
+    R_SUCCEED();
+#endif
     fs::FsNativeSd fs;
     for (const auto& e : List(fs, PATCHES_ROOT)) {
         if (e.type == FsDirEntryType_Dir && !PatchModName(app_id, e.name).empty()) {

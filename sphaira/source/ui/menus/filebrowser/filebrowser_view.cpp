@@ -132,6 +132,7 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                 return;
             }
 
+#ifndef __SWITCH2__
             if (!m_menu->IsFolderPicker() && IsSd() && m_is_update_folder) {
                 App::Push<OptionBox>("Install firmware from this folder?"_i18n + "\n\n" + m_path.s, "No"_i18n, "Yes"_i18n, 1, [this](auto op_index){
                     if (op_index && *op_index) {
@@ -141,6 +142,7 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                 });
                 return;
             }
+#endif
 
             const auto& entry = GetEntry();
 
