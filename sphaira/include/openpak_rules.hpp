@@ -23,8 +23,9 @@ inline constexpr std::uint8_t kCeilingKey[32] = {
     0x0f, 0xd2, 0xa2, 0x66, 0x08, 0x68, 0xe5, 0x3d, 0x20, 0xfc, 0x81, 0x1e, 0x3f, 0x15, 0x71, 0x0c,
     0xb1, 0xad, 0x15, 0x7b, 0xa7, 0xda, 0x80, 0x19, 0xf7, 0xa5, 0x9e, 0x8a, 0xd6, 0x04, 0xd8, 0x7c};
 
-// The oldest system firmware OpenPak Switch Patcher accepts (MAKEHOSVERSION layout). The ssl patches go further
-// back, but the OpenPak server does not answer the older sign-in: linking ends in 2124-4798.
+// The oldest system firmware for OpenPak (MAKEHOSVERSION layout). The ssl patches go further back, but the OpenPak
+// server does not answer the older sign-in: linking ends in 2124-4798. The patcher itself needs 23.0.0 since v0.6.0,
+// for the sake of its own boot package, which the Hub does not use.
 inline constexpr std::uint32_t kMinFirmware = (22u << 16) | (5u << 8);
 inline constexpr std::string_view kMinFirmwareText = "22.5.0";
 

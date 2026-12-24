@@ -116,7 +116,8 @@ auto ReadProfile(const std::string& text, const std::vector<std::string>& famili
     }
     const Doc doc{text.data(), text.size()};
     auto* root = doc.root();
-    if (yyjson_get_sint(yyjson_obj_get(root, "version")) != 1 || Str(root, "platform") != "switch") {
+    // "version" is not checked: the server counts it up at every content change, it is no format number
+    if (Str(root, "platform") != "switch") {
         return out;
     }
     const auto server = Str(yyjson_obj_get(root, "server"), "address");

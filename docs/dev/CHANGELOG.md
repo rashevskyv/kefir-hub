@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.764 — OpenPak: the rules of the server are accepted again
+- The Hub took `version` of openpak.org's network profile for a format number and accepted only 1. It is a counter of content changes: it became 2 on 2026-12-23, so OpenPak could not be switched on for the first time, and consoles that had it kept their old rules. The check is gone; the signature of the families, the server address and the filter by family stay.
+- OpenPak Switch Patcher v0.6.0 is still the newest and its patch files are in since v0.14.745.1. The rest of v0.6.0 (setup wizard, HOME icons, client certificate) needs its own Atmosphere package. It dropped firmware 22.5.0; the Hub keeps it, the patches for it are still in the release.
+- host tests: quick pass, OpenPak sync contract pass, the parser run on the live answers of openpak.org (before: rejected, now: 121 rules); nro: not built; switch: pending (emuMMC without `/config/kefir/openpak`: OpenPak switches on; no "[openpak] profile rejected" in the log).
+
 ## v0.14.763 — Updater → Apps knows new versions of Wind Waker HD
 - `/switch/wwhd/wwhd.nro` is compared with the newest release of centollOS/SwitchWakerHD (1.2.2 → 1.3.0). Its releases have no nro, because each user builds the game on a PC from their own dump. So the row says "New version", A shows how to update and the address, and "Update all" and the check at the start leave it out (`GithubApp::built_on_pc`).
 - host tests: pass except the three contract checks that fail on dev too (http fixture, 10 doc labels, test_mtp_cancellation_contract); nro: not built (kefir_apps.cpp passes a syntax check for Switch 1 and 2); switch: pending (the row of Wind Waker HD 1.2.2 says "New version", A opens the box, Y does not touch the game).

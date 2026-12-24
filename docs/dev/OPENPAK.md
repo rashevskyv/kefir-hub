@@ -40,12 +40,18 @@ ssl service, resolves three names and probes UDP 10025/10125 on both servers of 
 `[openpak] check:` holds every result.
 
 ## Minimum firmware
-22.5.0 (`kMinFirmware`, the oldest one OpenPak Switch Patcher accepts). The ssl patches also match older firmware, but
-the server serves only the newer sign-in API (`/v8` dauth, `/v5` aauth): linking on 18.x ended in 2124-4798.
+22.5.0 (`kMinFirmware`). The ssl patches also match older firmware, but the server serves only the newer sign-in API
+(`/v8` dauth, `/v5` aauth): linking on 18.x ended in 2124-4798. OpenPak Switch Patcher needs 23.0.0 since v0.6.0: its
+own Atmosphere package no longer targets 22.5.0. The release still carries the 22.5.0 patches, so the Hub keeps it.
+
+## Network profile
+`version` in `/profile` is a counter of content changes that starts again at 1 when their server restarts
+(openpak/website `internal/netprofile/netprofile.go`), not a format number. The Hub does not look at it. Up to
+v0.14.763 it accepted only 1 and refused every profile from the first change on; the patcher v0.6.0 still does.
 
 ## Release watcher
-`.github/workflows/openpak-sync.yml` runs `sync.py`, host tests and a build, then releases. Its `schedule` is
-commented out: it runs from `master`, so switch it on only after OpenPak is released and checked on a console.
+`.github/workflows/openpak-sync.yml` runs `sync.py`, host tests and a build, then releases. Its `schedule` is on since
+2026-12-18 and runs from `master`. It sees new patcher releases only, not changes of the server.
 `sync.py` stops (exit 2) when the CA, the license or the ceiling key changes, or a file lies outside the patch folders.
 
 ## Not ported
