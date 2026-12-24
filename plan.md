@@ -983,6 +983,33 @@ Batch 2 — features (owner decisions 2026-12-17):
       Switch 2 CPU boost as a free-function module, only after a Switch 2 test (e7a95f6c; our app.hpp comment says the opposite).
 - [ ] FP20 **[USER]** console checks for FP1–FP21.
 
+## Phase FQ — port Fire 1.1.5–1.1.6 (NaGaa95/sphaira) and the two-pane file manager (owner, 2026-12-24)
+Function, not code. Budget: 4 batches, at most 5 commits each, one `test-build` for both consoles per batch.
+Skipped on purpose: Xenosphere XEN0/Low39 (needs its kernel), applet prompt for 32-bit homebrew (we have it), WebDAV pause fix
+(our callbacks block, they do not pause), Fire's media library / SteamGridDB / games mount details, FRCA/ES419/PTBR (we have them),
+save backup closes, swkbdClose, usb aligned deleter (ours are right already).
+Batch 1 — a failed copy must not look like a success (data loss):
+- [ ] FQ1 `fs::File::Close` returns the error; `CopyFile` and the unzip path return it. A transfer whose source ends early is an
+      error, and its threads always wake up.
+- [ ] FQ2 Paste: same file / folder into itself is refused, rename errors are shown, Replace never deletes the only copy.
+- [ ] FQ3 Zip: free name instead of overwrite, zip64, close errors, a failed zip is deleted, the zip never holds itself.
+- [ ] FQ4 List position after delete/rename/zip; the selection of the other panel is kept; `/backups` is not read-only.
+Batch 2 — network:
+- [ ] FQ5 Upload to WebDAV/FTP/HTTP: the tail is sent, the size is known, errors reach the user; empty files; resume offset; url port.
+- [ ] FQ6 No login or api key in the log (one place: the log writer).
+Batch 3 — file manager:
+- [ ] FQ7 The source list is built in one function (no behaviour change).
+- [ ] FQ8 Sources panel, a quarter of the screen: name (scrolls), free/total. Only with a source besides the microSD card.
+- [ ] FQ9 Two panels: copy/move goes straight to the other panel; the sources open on demand; a button gives both panels one address.
+Batch 4 — the rest:
+- [ ] FQ10 Title cache is refreshed after install and delete.
+- [ ] FQ11 Install works without the eticket device key; `ncm::DeleteKey` when the content is already gone.
+- [ ] FQ12 Small: gamecard "Next" range, appstore `info.json` last, nxlink accept, low-speed timeout, recursive delete for stdio.
+- [ ] FQ13 Switch 2: usb:hs is never opened under kaiHEN (Fire: the call never returns and blocks later homebrew until a restart).
+- [ ] FQ14 nanovg out-of-memory: no abort, failed uploads are retried. Own commit.
+- [ ] FQ15 hbl32 0.5.3 blob from Fire 1.1.5. Own commit.
+- [ ] FQ16 **[USER]** console checks for FQ1–FQ15.
+
 ---
 
 ## Not to do (from audit)
