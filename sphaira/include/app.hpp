@@ -439,7 +439,7 @@ public:
     static inline const auto CONFIG_PATH = paths::CONFIG.c_str();
     static inline const auto PLAYLOG_PATH = paths::PLAYLOG.c_str();
     static constexpr inline auto INI_SECTION = "config";
-    static constexpr inline auto DEFAULT_THEME_PATH = "romfs:/themes/default_theme.ini";
+    static constexpr inline auto DEFAULT_THEME_PATH = "romfs:/themes/onyx_theme.ini";
 
     fs::FsPath m_app_path;
     u64 m_start_timestamp{};
@@ -533,6 +533,8 @@ public:
     option::OptionBool m_account_link_prompt_skip{INI_SECTION, "account_link_prompt_skip", false};
     option::OptionBool m_replace_hbmenu{INI_SECTION, "replace_hbmenu", false};
     option::OptionString m_theme_path{INI_SECTION, "theme", DEFAULT_THEME_PATH};
+    // false until the old default theme, which every exit wrote to the config, was moved to the new one
+    option::OptionBool m_onyx_default_done{INI_SECTION, "onyx_default_done", false};
     option::OptionBool m_animated_waves{INI_SECTION, "animated_waves", true};
     option::OptionBool m_animated_background{INI_SECTION, "animated_background", true};
     option::OptionBool m_switch2_cursor{INI_SECTION, "switch2_cursor", false};

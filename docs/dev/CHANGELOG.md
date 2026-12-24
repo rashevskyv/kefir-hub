@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.765 — Onyx is the default theme
+A new install starts with Onyx. A console that still has the old default ("Default", written to the config at every exit) moves to Onyx once; a theme picked later stays.
+host tests: pass (quick) | nro: built | switch: pending (first start shows Onyx; choose Default, restart: Default stays)
+
 ## v0.14.764 — OpenPak: the rules of the server are accepted again
 - The Hub took `version` of openpak.org's network profile for a format number and accepted only 1. It is a counter of content changes: it became 2 on 2026-12-23, so OpenPak could not be switched on for the first time, and consoles that had it kept their old rules. The check is gone; the signature of the families, the server address and the filter by family stay.
 - OpenPak Switch Patcher v0.6.0 is still the newest and its patch files are in since v0.14.745.1. The rest of v0.6.0 (setup wizard, HOME icons, client certificate) needs its own Atmosphere package. It dropped firmware 22.5.0; the Hub keeps it, the patches for it are still in the release.

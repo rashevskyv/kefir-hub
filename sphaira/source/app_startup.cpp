@@ -677,6 +677,12 @@ App::App(const char* argv0) {
 
     // try and load previous theme, default to previous version otherwise.
     fs::FsPath theme_path = m_theme_path.Get();
+    if (!m_onyx_default_done.Get()) {
+        if (theme_path == "romfs:/themes/default_theme.ini") {
+            theme_path = DEFAULT_THEME_PATH;
+        }
+        m_onyx_default_done.Set(true);
+    }
     ThemeMeta theme_meta;
     if (R_SUCCEEDED(romfsInit())) {
         ON_SCOPE_EXIT(romfsExit());
