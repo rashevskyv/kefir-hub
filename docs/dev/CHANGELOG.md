@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.789 — Switch 2: the Hub never opens the USB host service
+- Switch 2 only. The next game hung the whole console after the Hub closed. Test copies on the console (2026-12-25): the menu plus one call, opening `usb:hs`, hung at once; everything but this call was clean 2 times. The open fails there, and the Hub tried again every second to look for a phone. Fire keeps `usb:hs` off there for the same result ("every later program then hangs until a reboot").
+- The open is stopped at the linker (`--wrap=usbHsInitialize`, `main.cpp`), so the phone search, libusbhsfs and the USB cable transfer cannot reach the service. USB drives and phones on a cable are therefore not available on Switch 2; no saved log shows one that worked. The MTP server uses `usb:ds` and stays.
+- host tests: quick pass; nro: Switch 2 built (the real `usbHsInitialize` is not in the ELF), Switch 1 not built (all changes are under `NINTENDO_SWITCH2` / `__SWITCH2__`); switch: test copy clean 2 times; pending: this version (open, close, start a game, 3 times).
+
 ## v0.14.788 — Latin names on the SD card
 - The console refuses, loses or hides a file or folder whose name has other than ASCII letters (0x202 for `enabled_Українізація`). Every path to the SD card now gets Latin letters: `Українізація` → `Ukrainizatsiia` (official table), `Pokémon` → `Pokemon`, `日` → `u65e5` (`sd_name.hpp`). A name that is already on the card stays as it is.
 - The change is at the linker (`--wrap` of the `fsFs*` calls, `sd_name.cpp`), so copy, unzip, downloads, MTP, FTP and the web page all get it. It follows every open SD card file system, because the FTP server opens its own.

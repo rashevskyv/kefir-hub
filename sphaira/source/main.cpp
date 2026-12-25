@@ -278,6 +278,15 @@ Result __wrap_tmemClose(TransferMemory* t) {
     return rc;
 }
 
+#ifdef __SWITCH2__
+// Linked with -Wl,--wrap=usbHsInitialize (sphaira/CMakeLists.txt): the Hub never opens usb:hs on Switch 2.
+// The open fails there (every log has a closed session, 0xE401: no USB drive, no phone), and after a try
+// the next game hangs the whole console: a test build with the menu and this call alone did it (2026-12-25).
+Result __wrap_usbHsInitialize(void) {
+    return MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
+}
+#endif
+
 void userAppExit(void) {
     log_write_error("[SHUTDOWN] begin userAppExit");
     sphaira::TimeStamp ts;

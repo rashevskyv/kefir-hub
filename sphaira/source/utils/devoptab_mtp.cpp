@@ -296,6 +296,10 @@ bool TakePhoneStoppedSharing() {
 }
 
 bool PollPhoneArrived() {
+#ifdef __SWITCH2__
+    return false; // usb:hs stays closed there (main.cpp, __wrap_usbHsInitialize)
+#endif
+
     // ui thread only, so a plain static is enough.
     static bool s_present{};
 
