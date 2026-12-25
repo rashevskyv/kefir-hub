@@ -16,14 +16,9 @@ Get homebrew apps: the Homebrew App Store, DBI builds, mod downloaders and direc
 | [[SimpleModDownloader]] | Downloads the SimpleModDownloader app (game mods from GameBanana). |
 | [[Custom Link]] | Download a `.zip` or `.nro` from any direct link. |
 
-<!-- draft
-- the screen title is [[Software]] in the interface language
-- [[UAModDownloader]] and [[UAPlay]] show only when the Kefir Hub language is Ukrainian
-- [[UAPlay]] downloads UAPlay.nro (Ukrainian films and series: UAkino, UAFlix, UASerials) from github.com/Small182/UAPlay-nx to /switch/UAPlay.nro; its optional NSP forwarder needs exactly that path
-- [[UAModDownloader]], [[UAPlay]], [[ModCD]] and [[SimpleModDownloader]] show the app's own icon at the left instead of the arrow
-- an installed [[UAModDownloader]], [[UAPlay]], [[ModCD]] or [[SimpleModDownloader]] also updates from [[Updater]] → [[Apps]] (from the same GitHub release)
-- Ownfoil is no longer in this menu (it stays in [Install over the network](install/network.md))
--->
+The screen title is [[Software]] in the interface language. [[UAModDownloader]] and [[UAPlay]] appear only when the Kefir Hub language is Ukrainian. [[UAPlay]] downloads `UAPlay.nro` (Ukrainian films and series: UAkino, UAFlix, UASerials) from `[github.com/Small182/UAPlay-nx](https://github.com/Small182/UAPlay-nx)` to `/switch/UAPlay.nro`; its optional NSP forwarder requires that exact path.
+
+[[UAModDownloader]], [[UAPlay]], [[ModCD]] and [[SimpleModDownloader]] display the app's own icon on the left instead of the arrow. Once installed, [[UAModDownloader]], [[UAPlay]], [[ModCD]] or [[SimpleModDownloader]] also updates from [[Updater]] → [[Apps]] from the same GitHub release. For Ownfoil, see [Install over the network](install/network.md).
 
 All items need an internet connection.
 
@@ -31,13 +26,7 @@ All items need an internet connection.
 
 The app list comes from two sources: the Homebrew App Store (fortheusers.org) and the Kefir store with recompiled
 PC ports for Switch (category [[Recompiles]]). Both lists are shown together. An app from one source that is offline
-stays visible from the last downloaded list.
-
-<!-- draft
-- On Switch 1 the list also has Tinfoil (category [[Tools]]), which no source lists: it is added by Kefir Hub itself
-- [[Install]] downloads the Tinfoil 20.0 Self Installer from the official site tinfoil.io and unpacks it to the memory card (/switch/tinfoil/)
-- run it once from the homebrew menu: it installs Tinfoil to the HOME menu
--->
+stays visible from the last downloaded list. On Switch 1, Kefir Hub also adds Tinfoil (category [[Tools]]) to the list on its own, even though no source lists it. Selecting [[Install]] downloads the Tinfoil 20.0 Self Installer from tinfoil.io and unpacks it to `/switch/tinfoil/` on the memory card. Run it once from the homebrew menu to install Tinfoil to the HOME menu.
 
 **Where:** [[Tools]] → [[Software]] → [[Homebrew App Store]]
 
@@ -112,10 +101,7 @@ DBI is a separate installer app. This menu only downloads DBI and its files; ins
 | [[Reset DBI config]] | Replaces your DBI config (`/switch/DBI/dbi.config`) with the default Kefir config. Hold **A** to confirm. |
 | *a translation* | Downloads DBI with that fan translation to `/switch/DBI/`. |
 
-<!-- draft v0.14.512
-- The list of translations loads by itself each time the DBI page opens. A changed list replaces the old one; with no network the saved list stays.
-- No "Download/Update DBI translations list" item any more. No "Russian latest DBI" item any more.
--->
+The translation list loads automatically when [[DBI]] opens. A changed list replaces the saved one; without network access, the saved list stays.
 
 !!! warning
     Every translation replaces `/switch/DBI/DBI.nro`. [[Reset DBI config]] overwrites your DBI settings.

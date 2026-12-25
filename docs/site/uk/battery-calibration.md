@@ -5,7 +5,7 @@
 
 Калібрування батареї знаходить справжню межу розряду батареї й ставить нуль датчика заряду. Майстер уже є в Kefir Hub: див. [Системні інструменти](system-tools.md#battery-calibration). Нижче — інтерактивний гід-симулятор, а не справжня консоль. Він ще показує давніший порядок кроків, тож там, де вони відрізняються, дійте за екранами на консолі.
 
-**Де:** [[Tools]] → [[Maintenance]] → [[Battery calibration]]
+**Де:** [[Tools]] → [[Tools]] → [[Battery calibration]]
 
 <iframe src="../battery-wizard/index.html?lang=uk&v=26" title="Екрани калібрування батареї" width="100%" height="860" style="border:0;max-width:100%"></iframe>
 
@@ -17,39 +17,67 @@
 
 ## Пройти калібрування
 
-<!-- draft
-- the order since 0.14.233: [[1. Reset the gauge]] → [[2. Cycle 1: drain, the zero, charge]] → [[3. Cycle 2: drain, charge]] → [[4. Report]] → [[5. Transfer to the other systems]]; a road map of the five steps at the foot of every page; a finished step is green with a tick and the cursor steps over it
-- open [[Tools]] → [[Maintenance]] → [[Battery calibration]], read the two intro pages, press **A** on [[Start calibration]]: the Hub backs the gauge up first (the toast names the file under /config/kefir/battery/)
-- step 1, [[Reset the gauge]]: at once, at any charge level, no charging first; a backup, then the factory battery model; what the gauge learned before is dropped
-- step 2, cycle 1: take the charger out, press **A** on [[Start the drain]]; full load and full brightness (the charger can stay in: the Hub cuts its input) down to a real 10 % of the cell (judged by its voltage, not by the gauge), below it the load and the brightness go down step by step: about 30 % at a real 1 %, off at the cut-off ([[The battery is nearly empty: the load and the brightness go down with the charge, so the console drains slowly to a real empty.]]); a restart by hand at a charged battery is no cut-off, the drain goes on at the full load; the screen saver after 3 minutes or on Minus (right stick: brightness, left stick: moves the numbers); HOS puts the console to sleep at about 3.2 V, whatever the gauge shows: wake it with the power button, the drain goes on ([[The console slept: the drain goes on slowly]]); with the charger in the console charges in that sleep, so wake it soon or the drain starts over; the real switch-off comes at about 3.1 V
-- the zero: plug the charger in, switch the console on (it may need a few minutes on the charger first), open Kefir Hub; the Hub takes the last voltage before the gap in the drain log and writes it into the gauge as the zero by itself ([[The console switched off at]] X V, [[Written into the gauge: this voltage is now 0 %.]]); then the charge page opens: wait for 100 %, the cycle counts by itself from the log
-- since 0.14.314: the zero is a cut-off from 2.80 to 3.40 V (with the load off below 3.5 V the console runs down to about 3.0 V); a cut-off the Hub cannot use ([[The zero was not written. A backup was saved first.]] or no last voltage in the log) ends with [[OK starts the drain again.]]: OK starts the drain at once, the next switch-off gives the zero; the page [[Empty battery is now 0 %]] goes on to the charge by itself after 10 s ([[Go on]] counts down), a button press keeps it waiting for A
-- since 0.14.315: the Ultrahand notice at boot that asks to open Kefir Hub goes away by itself once the Hub is open (needs the Ultrahand of Kefir)
-- since 0.14.319: a sleep in which the console charged (the charger input came back) is not a cut-off: no zero is written, [[The console charged in the sleep: the drain starts over]], and the drain goes on from the new voltage; the zero writes the counters at 1 % only while the cell is still empty (at most 3.70 V), a charged cell keeps its own %
-- since 0.14.320: a sleep is never a cut-off, charged or not ([[The console slept: the drain goes on slowly]]); the zero is the last drain voltage before the console really switched off, found at the next Hub start; the full battery at the end of a charge writes nothing in either cycle (the reset already set the factory capacity, the chip learns its own), the Hub only notes the capacity for the report
-- since 0.14.327: the current on the drain and charge pages (and the saver) is labelled by its direction, [[Into the battery]] or [[From the battery]], the value without a sign; it is the cell's own current (the console's supply from the charger is not in it)
-- since 0.14.332: the reset gives the chip its own charge counter as the start of the capacity learning (as HOS does); before, a per cent value went there and the chip learned a capacity far from the real one (8069 mAh on a 4667 mAh battery, 2026-11-09). A calibration started on an older Hub is wrong: start it again from the reset. The [[Load:]] chip shows [[Maximum]], a per cent, or [[Off]]; a console that charged in a sleep gets the full load back
-- since 0.14.333: [[Restore from the last backup]] also restarts the chip's capacity learning from the restored capacity (as HOS does); before, the chip could go back to the capacity it had learned before the restore at its next rest
-- since 0.14.334: the zero comes only from a switch-off: the console must have started again after the last drain line. A drain page left at a low battery (the Hub closed, or the console put in the dock) is not a cut-off; in the dock the Hub says [[The console has not switched off by itself in this drain, so there is no empty voltage yet. The zero is set only from a real switch-off.]] [[Take the console out of the dock, or take the charger out.]] and OK starts the drain again. A charge the charger ended while the console shows less than 100 % does not end the cycle: the page waits and says [[the charger ended the charge, but the gauge shows less than 100 %: it has not taken the battery for full yet. Keep the charger in: the Hub waits and writes what the gauge does to its log.]] (before, the cycle ended with "This cycle was not counted: its capacity was not measured. The log says why.")
-- since 0.14.335: the charger can stay in for most of the drain, but not to its end: at about 3.2 V the console goes to sleep by itself (the screen goes dark), and with the charger in it charges in that sleep and the drain starts over. Near empty the page says [[Take the charger out now: at about 3.2 V the console goes to sleep, and with the charger in it charges there instead of switching off.]]; on battery it says [[If the screen goes dark at about 3.2 V, the console sleeps: press POWER once and the drain goes on.]] After such a sleep the page keeps a line: [[The console went to sleep at]] X V. [[A low battery does that: it is not a switch-off, so the zero was not set.]] and either [[It charged in the sleep, so the drain starts over.]] or [[The drain goes on until the console switches off by itself.]], with [[Take the charger out: with it in, the console charges in every such sleep and never switches off.]] while the charger is in
-- since 0.14.338: a cycle whose charge ended but whose drain has no switch-off in the Hub's record is not counted: a dialog says [[This cycle is not counted yet. The battery is full, but the Hub has no record that the console switched off at the end of this drain.]] [[A cycle counts only from a switch-off to a full charge, so the drain must run again.]] with [[Back]] and [[Drain again]] (before: a toast "This cycle was not counted: its capacity was not measured. The log says why.", removed). A long calibration no longer loses a cycle when its record file passes 4 MB
-- since 0.14.346: the charge page explains a percentage that is well over the one at the switch-off (1 % then, 19 % a minute after the power-on): [[The percentage is right. Since the switch-off the battery already took about]] N [[mAh from the charger]] (P %). [[The console charges while the Hub does not run. That is expected and does not harm the calibration.]] The line shows when 3 % or more came in. The drain page holds the console awake past the low-battery sleep at about 3.2 V (verified on the console), so the charger can stay in to the switch-off; this replaces the advice of 0.14.335 to take the charger out near empty
-- since 0.14.348: a calibration page with more text than fits scrolls (d-pad or a stick; a scroll bar at the right shows it), so the report no longer runs over the road map and the buttons. The report's switch-off list holds only the switch-offs of this calibration (before: also those of older runs, counted as cycle 1)
-- since 0.14.349: on a Kefir card the Hub cannot restart into the sysMMC by itself (hekate's only sysMMC entry is the stock one, where Kefir Hub does not run). A on the transfer page then says [[hekate has no entry that starts Atmosphere in the sysMMC: the stock entry does not load Kefir Hub.]] [[Start the other system yourself and open Kefir Hub there: the calibration moves by itself. For the sysMMC, turn Semi-stock on with the Semi-Stock Status package.]] (before: [[This hekate cannot start a payload for one boot.]])
-- since 0.14.350: A on the transfer page works on a Kefir card. For the sysMMC the Hub turns Semi-stock on by itself (the same steps as the Semi-Stock Status package), restarts, matches when Kefir Hub is opened there, and on [[Restart]] turns Semi-stock off and restarts into the emuMMC. The confirm box says [[Kefir Hub turns Semi-stock on for this and turns it off on the way back.]] The box in the sysMMC says [[Kefir Hub turns Semi-stock off. If you stay here, Semi-stock stays on until you turn it off with the Semi-Stock Status package.]] If a file cannot be moved or written: [[A file on the microSD could not be moved or written. Semi-stock was not turned on, and everything was put back.]] The old box ([[hekate has no entry that starts Atmosphere in the sysMMC: the stock entry does not load Kefir Hub.]]) shows only on a card without /config/semistock/restore.te.
-- since 0.14.351: for the sysMMC the boot notice says [[Battery calibration: hold R and open the Album. Keep R held until Kefir Hub starts. It finishes the match by itself.]] and the confirm box adds [[In the sysMMC, hold R and open the Album. Keep R held until Kefir Hub starts.]] (the sysMMC has no Kefir Hub icon on the HOME Menu). For the emuMMC the notice is [[Battery calibration: open Kefir Hub to finish the match. No icon? Hold R, open the Album, keep R held until Kefir Hub starts.]] A failed match ([[The match failed:]]) also offers [[Restart into]] the first system.
-- step 3, cycle 2: the same drain and charge, no zero
-- step 4, [[Calibration report]]: the zero, the learned capacity against design, the verdict; since 0.14.310 also [[The checks]]: [[Charge counted from the switch-off to full]] (the gauge's charge counter from cycle 2's switch-off to the full battery) against the learned capacity (within 7 %, less the % the gauge showed at the switch-off: the number is the battery's; else [[The gauge did not learn right: start the calibration over.]]), and [[The gauge at cycle 2's switch-off]] (3 % or less: [[About 0 %: the zero is right.]]); both passed and a low capacity: the battery is really worn, not a calibration to run again; the calibration goes to the other systems unless the gauge's value is above the factory one, its two capacities differ by 20 % or a check failed (a worn battery measured right goes too)
-- step 5, [[Transfer to the other systems]]: the calibration is noted in a ledger on the microSD; the other system (sysMMC, another emuMMC) takes it at its own next start of Kefir Hub and shows a message
-- the progress is kept on the microSD: the Hub can be closed and the console used between the steps; come back through [[Tools]] → [[Maintenance]] → [[Battery calibration]]
-- the console switches off and on many times during a drain: this is normal and needed; keep switching it on until it does not start at all
-- after the cut-off: plug the charger in at once and do not leave the empty console without it for long; it may not start for about 20 minutes on the charger, this is normal and no sign of a fault; the Hub does not need the console switched on in time
-- the charge that came in while the console slept or was off counts: the Hub notes the gauge's charge counter on every drain tick (and every 30 s in the marker) and counts what came in from the last note; a battery that is full when the Hub looks (4.15 V or more and a charging current of 600 mA or less) is written as 100 %, so the console and the Hub show 100 % at once, not a value counted from the start of the Hub
-- the page header says [[Battery charge]] while the charge runs and [[Battery drain]] while the drain runs
--->
+Відкрийте [[Tools]] → [[Tools]] → [[Battery calibration]], прочитайте дві вступні сторінки та натисніть **A** на [[Start calibration]]. Kefir Hub спочатку зберігає резервну копію контролера живлення та показує назву файлу у `/config/kefir/battery/`.
+
+Майстер складається з п'яти кроків. Маршрут у нижній частині кожної сторінки показує ваше поточне місцеперебування. Завершений крок має зелений колір і галочку. Прогрес зберігається на карті пам'яті, тому ви можете закрити Kefir Hub, покористуватися консоллю та повернутися пізніше.
+
+Якщо на сторінці більше тексту, ніж вміщується на екрані, прокрутіть його за допомогою **D-pad** або стіка.
+
+### Крок 1: скинути контролер
+
+Відкрийте [[1. Reset the gauge]]. Це можна зробити за будь-якого рівня заряду. Kefir Hub зберігає резервну копію та записує заводську модель батареї. Контролер забуває те, що вивчив раніше.
+
+### Крок 2: розрядити батарею, встановити нуль, зарядити
+
+1. Відкрийте [[2. Cycle 1: drain, the zero, charge]] та натисніть **A** на [[Start the drain]]. Зарядний пристрій може залишатися підключеним, оскільки Kefir Hub відсікає його вхід. Якщо Kefir Hub просить вийняти його, вийміть. Вийміть консоль із док-станції: у док-станції розряд зупиняється.
+2. Залиште консоль у спокої. Вона розряджається на максимальному навантаженні та максимальній яскравості. Починаючи з реальних 10 % (виміряних за напругою, а не за контролером), навантаження та яскравість знижуються крок за кроком, тому остання частина відбувається повільно. Поле [[Load:]] показує [[Maximum]], відсоток або [[Off]].
+3. Через 3 хвилини без активності вмикається заставка. Натисніть **−**, щоб увімкнути її одразу. На екрані OLED вона майже біла, оскільки увімкнені пікселі споживають енергію. На екрані LCD вона чорна з підсвічуванням на 100 %.
+4. Зачекайте, поки консоль вимкнеться самостійно, приблизно при 3,1 В. Не вимикайте її вручну: лише справжнє вимикання дає нуль.
+5. Одразу підключіть зарядний пристрій і натисніть **POWER**. Повністю розряджена консоль може не вмикатися 10–20 хвилин. Це нормально.
+6. Відкрийте Kefir Hub. Він бере останню напругу перед вимиканням і записує її в контролер як 0 %. На сторінці відображаються [[The console switched off at]] із зазначенням напруги та [[Written into the gauge: this voltage is now 0 %.]].
+7. Сторінка заряду відкривається через 10 секунд. Залиште зарядний пристрій підключеним, доки на сторінці не з'явиться 100 %. Після цього цикл підраховується автоматично.
+
+Консоль може заряджатися, поки Kefir Hub закрито. Це не шкодить калібруванню.
+
+**Якщо щось іде не так:**
+
+- **Консоль перейшла в режим сну.** Сон не є вимиканням. Натисніть **POWER** один раз, і розряд продовжиться.
+- **Kefir Hub просить вийняти зарядний пристрій.** Це трапляється лише біля нуля або після сну, під час якого консоль заряджалася. Вийміть його та підключіть знову після вимикання.
+- **Нуль не було записано.** Напруга вимикання має бути в межах від 2,80 В до 3,40 В. Натисніть **A**, щоб розпочати розряд знову.
+- **Заряд завершився нижче 100 %.** Залиште зарядний пристрій підключеним. Kefir Hub чекає, доки контролер покаже 100 %.
+- **"[[This cycle is not counted yet. The battery is full, but the Hub has no record that the console switched off at the end of this drain.]]"** Виберіть [[Drain again]].
+
+### Крок 3: другий цикл
+
+Відкрийте [[3. Cycle 2: drain, charge]]. Розрядіть і зарядіть батарею таким самим способом. Цього разу Kefir Hub не встановлює новий нуль.
+
+### Крок 4: прочитати звіт
+
+[[4. Report]] показує нуль, вивчену ємність порівняно з номінальною та [[Verdict]]. Подивіться на [[The checks]]:
+
+- [[Charge counted from the switch-off to full]]: підрахований заряд має збігатися з вивченою ємністю в межах 7 %. Якщо ні, ви побачите [[The gauge did not learn right: start the calibration over.]]
+- [[The gauge at cycle 2's switch-off]]: 3 % або менше означає, що нуль правильний.
+
+Якщо обидві перевірки пройдено, а ємність низька, батарея зношена. Калібрування не може її відремонтувати.
+
+### Крок 5: перенесення
+
+[[5. Transfer to the other systems]] записує калібрування на іншу систему на цій консолі. У наступному розділі показано, як саме.
 
 ## Перенести калібрування в іншу систему
-Після звіту калібрування зберігається з маркером (номер і час). Кожна інша система бере його при першому старті: з'являється тост і рядок в історії батареї. Можливі невдачі: запис не вдався (повідомлення про помилку, маркер лишається), є новіше калібрування (не перезаписується) або інша модель батареї (не застосовується).
+
+sysMMC та emuMMC зберігають власні копії значень батареї. Після звіту Kefir Hub записує калібрування на карту microSD, щоб його могла взяти інша система.
+
+Якщо Kefir є на карті:
+
+1. На сторінці [[5. Transfer to the other systems]] натисніть **A** і виберіть [[Restart]]. [[Later]] залишає все без змін.
+2. Kefir Hub сам вмикає Semi-stock, і консоль перезапускається в sysMMC.
+3. У sysMMC утримуйте **R** та відкрийте Альбом. Тримайте **R**, доки не запуститься Kefir Hub. Він сам завершує перенесення.
+4. Виберіть [[Restart]], щоб повернутися в emuMMC. Kefir Hub вимикає Semi-stock. Якщо вибрати [[Stay here]], Semi-stock лишається увімкненим, доки ви не вимкнете його пакетом Semi-Stock Status.
+
+Для автоматичного перезапуску потрібен файл `/config/semistock/restore.te`, який є в складі Kefir. Без нього запустіть іншу систему самостійно та відкрийте там Kefir Hub. Калібрування переноситься самостійно, і Kefir Hub показує повідомлення. Інша emuMMC бере його так само.
+
+Калібрування, яке не пройшло перевірку у звіті, не переноситься.
 
 ## Проблеми
 **Консоль не вмикається після відсіку.** Це означає, що крок завершено. Зарядіть консоль, а потім одразу відкрийте Kefir Hub.

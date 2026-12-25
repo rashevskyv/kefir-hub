@@ -150,7 +150,7 @@ Ownfoil — це сервер бібліотеки ігор, який ви за�
 
 Потрібні назва й хоча б одна адреса. Kefir Hub спершу пробує локальну адресу, потім віддалену.
 
-Щоб змінити чи видалити збережений сервер, виділіть його, натисніть **X** і виберіть [[Edit server]] або
+Щоб змінити чи видалити збережений сервер, виділіть його, натисніть **+** і виберіть [[Edit server]] або
 [[Delete server]].
 
 ### Встановити гру {#ownfoil-install}
@@ -179,23 +179,20 @@ Ownfoil — це сервер бібліотеки ігор, який ви за�
 <!-- shot: network-ownfoil-catalog | Ownfoil catalog in Icon view, New games selected, page counter visible -->
 <!-- shot: network-ownfoil-install-panel | Install panel of a game: Install options, Version, Add-on content, Install -->
 
-<!-- draft (v0.14.503)
-- catalog cards (every view and category) show the tag [[Installed]] when the console holds that base game or add-on; an update card has no tag
-- installing the same files again while they wait or install in the queue is refused with [[Already in the install queue]]
-- a card whose game or add-on is in the install queue shows the tag [[Installing]] while it installs and [[Waiting]] while it waits for its turn; the tag goes away when the job ends, then [[Installed]] shows if the console holds it
--->
+Картки в каталозі (у кожному вигляді й розділі) позначаються тегом [[Installed]], якщо на консолі вже є ця базова гра або доповнення. Картка оновлення тегу не має. Якщо гра або доповнення є в черзі встановлення, картка показує [[Installing]] під час встановлення та [[Waiting]] під час очікування своєї черги. Коли завдання завершується, тег зникає, а якщо консоль має гру чи доповнення, з'являється [[Installed]]. Повторне встановлення тих самих файлів, поки вони чекають або встановлюються в черзі, відхиляється з повідомленням [[Already in the install queue]].
 
 ### Параметри каталогу {#ownfoil-options}
 
-Натисніть **X** ([[Options]]) у каталозі.
+Натисніть **+** ([[Options]]) у каталозі.
 
 | Параметр | Що робить | Типово |
 |---|---|---|
-| [[View]] | [[Icon]], [[Banner]] або [[Detail]]. **−** теж перемикає їх. | [[Icon]] |
-| [[Per page]] | Скільки ігор на одній сторінці. | 24 |
+| [[Install queue]] | Показує встановлення, які виконуються або чекають. | |
+| [[Servers list]] | Повернутися до списку серверів. | |
+| [[Layout]] | [[Icon]], [[Banner]] або [[Detail]]. **−** теж перемикає їх. | [[Icon]] |
 | [[Sort]] | За назвою, датою додавання або датою виходу. | За назвою |
 | [[Order]] | [[Ascending]] або [[Descending]]. | [[Ascending]] |
-| [[Servers list]] | Повернутися до списку серверів. | |
+| [[Per page]] | Скільки ігор на одній сторінці. | 24 |
 | [[Clear cache]] | Видаляє збережені обкладинки ігор з карти пам'яті. | |
 
 ## Встановлення з мережевої папки {#network-share}

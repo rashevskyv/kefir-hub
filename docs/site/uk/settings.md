@@ -24,85 +24,57 @@
 
 ## [[General]] {#general}
 
-| Параметр | Що робить | Типово |
+| Опція | Що робить | За замовчуванням |
 |---|---|---|
 | [[Auto-update]] | Підсторінка: як встановлюються нові версії Kefir Hub. Див. [Оновлення Kefir Hub](#update-kefir-hub). | |
-| [[Language]] | Мова інтерфейсу. Після зміни Kefir Hub питає [[Restart Kefir Hub?]]; виберіть [[Restart]], щоб мова змінилася всюди. | Питає під час першого запуску |
+| [[Language]] | Мова інтерфейсу. Після зміни Kefir Hub запитує [[Restart Kefir Hub?]]; виберіть [[Restart]], щоб застосувати це всюди. | Запитується під час першого запуску |
 | [[Text scroll speed]] | Як швидко прокручуються довгі написи: [[Slow]], [[Normal]], [[Fast]]. | [[Normal]] |
-| [[L button on the main screen]] | Що **L** відкриває або запускає на вкладці [[Homebrew]]. Див. [Кнопка L на головному екрані](#l-button). | [[Off]] |
+| [[L button on the main screen]] | Що відкриває або запускає **L** на вкладці [[Homebrew]]. Див. [Кнопка L на головному екрані](#l-button). | [[Off]] |
 | [[12 Hour Time]] | Показує годинник у 12-годинному форматі. | Вимк. |
-| [[Clock sync]] | У фоні звіряє годинник консолі з сервером точного часу в інтернеті. | Увімк. |
-| [[Logging]] | Записує журнал у `/config/kefir/log.txt`. Сповільнює Kefir Hub; вмикайте лише для звіту про проблему. Див. [Як отримати журнал](troubleshooting.md#get-the-log). | Вимк. |
-| [[Do not send error reports]] | Забороняє Kefir Hub надсилати розробнику звіт, коли виникає неочікувана помилка. Див. [Надіслати звіт про помилку](troubleshooting.md#send-an-error-report). | Вимк. |
-| [[Scripted input]] | Для розробників: Kefir Hub натискає кнопки, перелічені у файлі `/config/kefir/demo/input.txt` на карті пам'яті (одна назва кнопки в рядку: A, B, X, Y, L, R, ZL, ZR, Plus, Minus, L3, R3, Up, Down, Left, Right; `wait N` робить паузу на N секунд; `dump` записує відкриті екрани в `state.txt` у тій самій теці; `shot` зберігає екран як `shot.jpg` у тій самій теці). Файл зчитується і видаляється за мить. У звичайній роботі тримайте вимкненим. | Вимк. |
-| [[About]] | Показує встановлену версію і примітки до найновішого випуску. | |
-| [[Restart Kefir Hub]] | Закриває і знову відкриває Kefir Hub. | |
+| [[Clock sync]] | У фоновому режимі коригує годинник консолі за сервером часу в інтернеті. | Увімк. |
+| [[Logging]] | Записує журнал у `/config/kefir/log.txt`. Сповільнює роботу Kefir Hub; вмикайте лише для звіту про проблему. Див. [Отримати журнал](troubleshooting.md#get-the-log). | Вимк. |
+| [[Do not send error reports]] | Зупиняє надсилання звітів розробнику від Kefir Hub у разі виникнення неочікуваної помилки. Див. [Надіслати звіт про помилку](troubleshooting.md#send-an-error-report). | Вимк. |
+| [[Scripted input]] | Для розробників: Kefir Hub натискає кнопки, перелічені у `/config/kefir/demo/input.txt`. За звичайного використання залишайте вимкненим. | Вимк. |
+| [[About]] | Показує встановлену версію та примітки до випуску найновішої версії. | |
+| [[Restart Kefir Hub]] | Закриває та знову відкриває Kefir Hub. | |
 | [[Exit]] | Закриває Kefir Hub. | |
-
-<!-- draft
-- new toggle [[Do not send error reports]] after [[Logging]] in [[General]], default Off: by default an error box sends a report to the developer by itself; On = nothing is sent and the box shows no status line
-- the log is part of a report only while [[Logging]] is on
-- STATE (v0.14.734): the receiving server is not switched on yet; until it is, the box shows no status line
--->
 
 <!-- shot: settings-do-not-send-error-reports | Settings, General category, the Do not send error reports toggle (no PNG needed) -->
 
-<!-- draft
-- new interface language Hungarian (Magyar) in the [[Language]] list; the translation is partial for now, so strings that are not translated yet show in English
--->
+Список [[Language]] містить угорську (Magyar). Цей переклад не завершено, тому деякі тексти відображаються англійською.
 
 ### Кнопка L на головному екрані {#l-button}
 
 **Де:** [[Settings]] → [[General]] → [[L button on the main screen]]
 
-<!-- draft
-- the row shows the current choice, or [[Off]]; **A** opens a page with the choices
-- [[Off]] (default): **L** on the [[Homebrew]] tab turns the page in the list, as before
-- under [[Tools]]: every tile of the [[Tools]] tab; [[Game Tools]], [[Software]], [[Tools]] and [[Console Transfer]] open a page of their rows, with [[The whole menu]] first
-- under [[Install & Share]]: [[Install & Share]] (the panel), [[Web Server]], [[MTP]], [[FTP]], [[PC Install (USB)]], [[Ownfoil]]
-- the current choice has a green tick; a menu row has the tick when the choice is the menu or one of its rows
-- **A** on a row picks it and closes the page (and the menu page above it); **B** goes back without a change
-- on the [[Homebrew]] tab the footer shows **L** with the name of the choice; **R** still opens [[Tools]]; on the [[Tools]] tab **L** still goes back
-- [[MTP]] and [[FTP]]: **L** turns the server on when it is off and off when it is on, with a notification ([[MTP started]], [[MTP stopped]], [[FTP started]], [[FTP stopped]])
-- [[Web Server]] needs the internet: offline, **L** first tries to connect, and says so with a retry when it cannot
-- [[Remove parental controls]] is not in the list: it acts at once, without a question
-- [[Kefir Settings]] is in the list only on Kefir; a choice that is not on the console works as [[Off]]
--->
+Цей параметр визначає, що робить **L** на вкладці [[Homebrew]]. Якщо вибрано [[Off]], **L** повертає список на одну сторінку назад.
+
+Натисніть **A**, щоб відкрити сторінку вибору, а потім натисніть **A** на рядку, щоб вибрати його. Зелена галочка позначає поточний вибір. **B** повертає назад без змін.
+
+- [[Tools]]: будь-яка плитка вкладки [[Tools]]. [[Game Tools]], [[Software]], [[Tools]] і [[Console Transfer]] відкривають сторінку своїх рядків, причому першим іде [[The whole menu]].
+- [[Install & Share]]: сама панель, [[Web Server]], [[MTP]], [[FTP]], [[PC Install (USB)]] або [[Ownfoil]].
+
+Для [[MTP]] та [[FTP]] кнопка **L** вмикає або вимикає сервер і показує повідомлення. Для [[Web Server]] Kefir Hub спочатку підключається до мережі, якщо консоль офлайн.
+
+Пункт [[Remove parental controls]] відсутній у списку, оскільки він діє одразу без запитань. Пункт [[Kefir Settings]] є в списку лише на консолі з установленим Kefir. Вибір, якого немає на вашій консолі, працює як [[Off]].
+
+Нижня частина вкладки [[Homebrew]] показує **L** разом із назвою вашого вибору. **R** і далі відкриває [[Tools]], а на вкладці [[Tools]] кнопка **L** і далі повертає назад.
 
 <!-- shot: settings-l-button | the L button page: Off ticked, the Tools tiles, Install & Share -->
 
 ### Оновлення Kefir Hub {#update-kefir-hub}
 
-Kefir Hub перевіряє наявність нової версії під час запуску і знову щоразу, коли мережа зʼявляється після того, як консоль була офлайн. Перевірка не виконується, поки оновлення знайдено, завантажується або встановлюється.
-
-- Заголовок вікна [[Updating]] показує стару й нову версії («0.14.160 -> 0.14.161»). Рядки під ним кажуть лише [[Downloading]] і [[Installing]].
-- Оновлення, яке ви прийняли на екрані ([[Ask]] → [[Update]] або [[Update Kefir Hub]] в [[About]]), після встановлення саме перезапускає Kefir Hub.
-- Тихе оновлення ([[Silent]]) питає, коли воно готове: [[Kefir Hub was updated to]] <версія>, [[The new version runs after a restart. Restart now?]] з варіантами [[Later]] / [[Restart Kefir Hub]].
-
-<!-- draft (v0.14.395): What's new in the restart prompt
-- The [[Silent]] restart prompt has a third button on the upper row: [[What's new]] (**Y**). Lower row: [[Later]] | [[Restart Kefir Hub]].
-- [[What's new]] shows the release notes from the running version up to the one just installed (English). **B** returns to the restart prompt.
-- The [[Ask]] prompt has the same button; see Updater → Kefir Hub update.
--->
-
 **Де:** [[Settings]] → [[General]] → [[Auto-update]]
 
-| Параметр | Що робить | Типово |
+| Опція | Що робить | За замовчуванням |
 |---|---|---|
-| [[When to install]] | [[Off]]: не перевіряти. [[Silent]]: завантажити у фоні, наступний запуск відкриє нову версію. [[Ask]]: коли знайдено нову версію, показати вікно з кнопками [[Later]], [[Skip this update]] і [[Update]]. | [[Silent]] |
-| [[Update now]] | Значення показує стан: [[Up to date]], [[Checking...]], номер версії, якщо вона чекає, [[Updating]], [[Failed]] або [[Ready — restart]]. Натисніть **A**, щоб завантажити версію, що чекає, повторити невдале завантаження або перезапуститися в уже завантажену. | |
-| [[Skipped version]] | З'являється лише після пропуску версії. Натисніть **A**, щоб Kefir Hub знову про неї запитав. | |
+| [[When to install]] | [[Off]]: ніколи не перевіряти. [[Silent]]: завантажити у фоновому режимі, а потім запропонувати перезапуск. [[Ask]]: показувати вікно з варіантами [[Later]], [[Skip this update]] та [[Update]] у разі виявлення нової версії. | [[Silent]] |
+| [[Apps and folders]] | Той самий вибір для інших ваших додатків і синхронізованих папок. | [[Off]] |
+| [[Skipped version]] | З'являється лише після того, як ви пропустили версію. Натисніть **A**, щоб отримати запит щодо неї знову. | |
 
-<!-- draft
-- [[Update now]] is no longer in [[Settings]] → [[General]] → [[Auto-update]]: update Kefir Hub by hand in [[Updater]] → [[Apps]] → Kefir Hub (**A**, the row shows the percent, then [[Press A to restart]]); see "Update apps"
--->
+Kefir Hub перевіряє наявність нової версії під час запуску. Якщо консоль була офлайн, перевірка повторюється, коли з'являється мережа. Інформацію про запити та оновлення вручну див. у розділі [Оновлювач](updater.md).
 
-Kefir Hub перевіряє наявність нової версії один раз за запуск, на старті. Якщо мережа з'явиться пізніше, повторної
-перевірки не буде. У режимі [[Silent]] нова версія, знайдена на старті (за наявності інтернету), одразу
-завантажується у фоні. У заголовку з'являється смуга [[Updating]], вікна не відкриваються. Нова версія запуститься
-наступного разу, а [[Update now]] тоді показуватиме [[Ready — restart]].
-
-Вікно [[About]] показує версію, примітки до випуску і кнопку [[Update Kefir Hub]] або [[Restart Kefir Hub]], коли є новіша версія або її вже завантажено. Якщо примітки не завантажилися, натисніть **X** ([[Refresh notes]]).
+Вікно [[About]] показує версію та примітки до випуску. Якщо є новіша версія, у ньому відображається кнопка [[Update Kefir Hub]] або [[Restart Kefir Hub]]. Натисніть **X** ([[Refresh notes]]), якщо примітки не завантажилися.
 
 <!-- shot: settings-about | About Kefir Hub window with version and release notes -->
 
@@ -118,11 +90,8 @@ Kefir Hub перевіряє наявність нової версії один
 
 **Де:** [[Settings]] → [[Homebrew]] → [[Forwarders]]
 
-<!-- draft
-- [[Address space]] / [[Address Space]] has a new value [[42-bit]] (the widest; DBI calls it "42 Bit"); it needs firmware 23.0.0 or newer: on an older firmware a 42-bit forwarder does not start
-- [[Automatic]] means 39-bit (0.14.241; in 0.14.232-240 it was 42-bit on firmware 23.0.0+, and such a HOME tile did not start on 23.0.1 / Atmosphère 1.12.1); the default stays [[Automatic]]; a tile made with 42-bit that does not open: delete it and make it again
-- in the forwarder editor the value cycles 42-bit → 39-bit → 36-bit → 32-bit → 32-bit (no alias) → back to 42-bit; 42-bit is a choice on purpose, the hint says it may not start
--->
+У [[Address space]] або [[Address Space]] з'явилося значення [[42-bit]] — найширше; у DBI воно називається «42 Bit». Воно вимагає прошивку 23.0.0 або новішу; на старішій прошивці 42-бітний форвардер не запускається. [[Automatic]] — типове значення, воно означає 39 біт. Типове значення залишається [[Automatic]]. Якщо ярлик, створений з [[42-bit]], не відкривається, видаліть його та створіть знову. У редакторі форвардера значення перемикаються по колу: 42-bit → 39-bit → 36-bit → 32-bit → 32-bit (no alias) → і знову до 42-bit. Значення [[42-bit]] обирається навмисно, і підказка вказує, що воно може не запуститися.
+
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[Ask every time]] | Відкриває редактор форвардера щоразу, замість типових параметрів нижче. | Вимк. |
@@ -158,34 +127,24 @@ Kefir Hub перевіряє наявність нової версії один
 |---|---|---|
 | [[Theme]] | Вибір теми Kefir Hub зі встановлених. Див. [Теми](themes.md). | Default |
 | [[Animated waves]] | Анімовані хвилі в нижній панелі. | Увімк. |
+| [[Animated background (Onyx)]] | Рухомі топографічні лінії за меню. Лише з темою «Onyx». | Увімк. |
 | [[Kefir Hub theme options]] | Підсторінка з [[Select Theme]] і [[12 Hour Time]] — ті самі параметри, що [[Theme]] вище і в [[General]]. | |
 
 ## [[Network]] {#network}
 
 Сервери, через які комп'ютер бачить консоль. Докладно: [Обмін файлами з ПК](sharing.md).
 
-<!-- draft (v0.14.485): [[Network]] has a new option [[Saves in web server]] (default Off, Switch 1); [[FTP settings]] has a new option [[Show Saves]] (default Off, Switch 1). Details: sharing.md#ftp-settings and sharing.md#web-page -->
-
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[FTP]] | Запускає FTP-сервер у фоні. | Вимк. |
-| [[FTP settings]] | Підсторінка: [[Anonymous (no login)]] (типово увімк.), [[Username]], [[Password]], [[Port]] (типово 5000). Див. [Обмін файлами](sharing.md). | |
+| [[FTP settings]] | Підсторінка: [[Anonymous (no login)]] (типово увімк.), [[Username]], [[Password]], [[Port]] (типово 5000), а також параметр [[Show Saves]] (типово вимк., лише для Switch 1). Див. [Обмін файлами](sharing.md#ftp-settings). | |
 | [[MTP]] | Запускає MTP-сервер (USB-кабель до ПК) у фоні. Вмикання MTP вимикає [[USB storage]], бо обом потрібен USB-порт. | Увімк. |
 | [[MTP storages]] | Підсторінка: які диски бачить ПК через MTP, їхні назви, формат дампу ігор і додаткові папки. Див. [Обмін файлами](sharing.md). | |
 | [[PC Install on connect]] | Коли під'єднано комп'ютер, Kefir Hub кілька секунд шукає програму USB-встановлення (DBI Backend, ns-usbloader, Goldleaf) і відкриває [[PC Install (USB)]], якщо вона відповідає. Інакше, як і раніше, запускається MTP. Див. [Встановлення з ПК через USB](install/usb.md#auto-open). | Увімк. |
 | [[Nxlink]] | Дозволяє надсилати файли `.nro` з ПК програмою nxlink (для розробників homebrew). | Увімк. |
-
-<!-- draft (v0.14.409): З’єднання для завантаження
-- новий рядок [[Upload connections]] у [[Settings]] → [[Network]], після [[Nxlink]]: [[Off]] (типово), 2, 3, 4, 6, [[Auto]]; **A** відкриває список
-- [[Auto]]: сторінка сама підбирає кількість з’єднань (від 1 до 6), вимірюючи швидкість завантаження
-- лише веб-сервер: браузер надсилає один файл частинами по 1 МБ через кілька з’єднань одразу (по Wi-Fi може бути швидше); [[Off]] = одне з’єднання, як раніше; діє з наступного завантаження; гра, що встановлюється прямо з браузера, йде тими самими з’єднаннями: частини читаються по порядку, поки приходять
--->
-
-<!-- draft (v0.14.472): USB 3.0 на Switch 2
-- лише Switch 2: рядок [[USB 3.0]] у [[Settings]] → [[Network]], на місці [[PC Install on connect]] (на Switch 2 немає встановлення ігор); перемикач, типово = власне налаштування консолі (Увімк.)
-- він змінює власний системний прапорець консолі для порту USB (не Atmosphère, якого на Switch 2 немає); Вимк. = порт підключається до ПК лише як USB 2.0, якщо MTP не працює з деякими кабелями чи портами
-- після зміни: [[USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?]] з [[Later]] або [[Reboot]]
--->
+| [[Upload connections]] | Кількість паралельних з'єднань для завантаження файлів через веб-сервер (браузер надсилає один файл частинами по 1 МБ по кількох з'єднаннях одразу, що по Wi-Fi може прискорити передачу; гра, що встановлюється прямо з браузера, також використовує ці з'єднання і читає частини по порядку в міру надходження). Натисніть **A**, щоб відкрити список: [[Off]], 2, 3, 4, 6 або [[Auto]] (сторінка сама підбирає від 1 до 6 з'єднань, вимірюючи швидкість завантаження). [[Off]] залишає одне з'єднання. Зміна діє з наступного завантаження. | [[Off]] |
+| [[USB 3.0]] | Лише для Switch 2. Змінює власний системний прапорець консолі для USB-порту (не Atmosphère, якого на Switch 2 немає; [[PC Install on connect]] з v0.14.754 доступний і на Switch 2 лише для оновлень ігор). Якщо вимкнути, порт підключатиметься до ПК лише як USB 2.0 — це допомагає, якщо MTP не працює з деякими кабелями чи портами. Після зміни з'являється діалог про збереження налаштування, дію лише після перезавантаження та запит, чи перезавантажити зараз: [[Later]] або [[Reboot]]. | Типове налаштування консолі (увімк.) |
+| [[Saves in web server]] | Додає розділ збережень до веб-сервера. Працює лише на Switch 1. Докладно: [Обмін файлами з ПК](sharing.md#web-page). | Вимк. |
 
 ## [[Sources]] {#sources}
 
@@ -194,7 +153,7 @@ Kefir Hub перевіряє наявність нової версії один
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[+ Add network location]] | Додає розташування SMB, NFS, WebDAV, FTP або HTTP. Для FTP поле [[Server IP / Hostname]] приймає «хост:порт» (наприклад 192.168.1.5:2121): цифри після двокрапки стають портом і записуються в рядок [[Port]] з повідомленням [[Port taken from the address:]]. Голу адресу IPv6, порт 0 або понад 65535 лишає як введено. Рядок [[Port]] питає лише цифровою панеллю консолі (1–5 цифр). WebDAV і HTTP тримають порт усередині URL. | |
-| *кожне збережене розташування* | **A** відкриває його у файловому менеджері (або сторінку редагування, якщо його ще не налаштовано). **+** ([[Options]]) пропонує [[Enter/Connect]], [[Edit]], [[Test Connection]], [[Rename]], [[Properties]], [[Delete]]. | |
+| *кожне збережене розташування* | **A** відкриває його у файловому менеджері (або сторінку редагування, якщо його ще не налаштовано). **+** ([[Options]]) пропонує [[Connect]], [[Edit]], [[Rename]], [[Test Connection]], [[Properties]], [[Delete]]. | |
 | [[USB storage]] | Підключає USB-диски, вставлені в консоль, поруч із картою пам'яті. Вмикання вимикає [[MTP]]. | Увімк. |
 
 За замовчуванням увімкнені і [[MTP]], і [[USB storage]]: комп'ютер на кабелі отримує MTP, а USB-диск монтується.
@@ -254,20 +213,15 @@ Kefir Hub перевіряє наявність нової версії один
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[Minus button]] | [[Lower brightness]], [[Turn off backlight]] або [[Screensaver]] (чорний екран з невеликим рухомим табло). | [[Screensaver]] |
-| [[Inactivity timeout]] | Сам вмикає режим вимкненого екрана, якщо під час встановлення ви нічого не натискали: [[Off]], 30 с, 1, 2, 5 або 10 хвилин. Після завершення черги екран завжди вимикається через 60 с без натискань. | [[Off]] |
+| [[Inactivity timeout]] | Сам вмикає режим вимкненого екрана, якщо під час встановлення ви нічого не натискали: [[Off]], 30 с, 1, 2, 3, 5 або 10 хвилин. Також вмикається, коли відкрите мале вікно передавання (копіювання через MTP на ПК чи з ПК, встановлення з черги, завантаження оновлення); будь-яка кнопка повертає вікно, а згорнуте вікно цей режим не вмикає. Після завершення черги екран завжди вимикається через 60 с без натискань. | [[Off]] |
 | [[Brightness]] | Яскравість панелі в пригашеному режимі: 1–50 %. Не діє, коли підсвітку вимкнено. | 10 % |
 | [[OLED mode]] | Порожня частина смуги прогресу лишається чорною, світяться лише корисні пікселі. | Увімк. |
+| [[Screen type]] | Визначає тип панелі: [[Auto]], OLED або LCD. [[Auto]] розпізнає лише модель Switch OLED за типом апаратури й показує «[[Auto]] (OLED)» або «[[Auto]] (LCD)». OLED обирають для неоригінальної OLED-панелі (Retro Remake SUPER7 OLED, SUPER5 OLED на Lite), оскільки Hub не може прочитати панель. | [[Auto]] |
+| [[Idle screensaver]] | Коли в Hub нічого не виконується і ви нічого не натискаєте, показує рухомий годинник із датою та зарядом батареї: [[Off]], 30 с, 1, 2, 3, 5 або 10 хв. Будь-яка кнопка повертає екран; консоль засинає за власним таймером. | 3 хв |
 | [[Preview]] | Показує заставку з реальною яскравістю. Будь-яка кнопка закриває. | |
 | [[Show on screensaver]] | Окремий перемикач для кожного пункту: [[Clock]], [[Status]], [[Package counter]], [[Current file]], [[Progress bar]], [[Average speed]], [[Time remaining]], [[Elapsed time]], [[Battery]], [[Errors]], [[Speed graph]]. | усі увімк. |
 
-<!-- draft
-- новий пункт [[Screen type]] у цій таблиці, після [[OLED mode]]: [[Auto]], OLED, LCD; типово [[Auto]]
-- [[Auto]] розпізнає лише модель Switch OLED (за типом апаратури); рядок показує «[[Auto]] (OLED)» або «[[Auto]] (LCD)»
-- OLED обирають для неоригінальної OLED-панелі (Retro Remake SUPER7 OLED, SUPER5 OLED на Lite): Hub не може прочитати панель
-- на OLED заставка розряду в калібруванні батареї світить увесь екран майже білим, відтінки повільно змінюються, цифри темні (світлий піксель OLED споживає енергію); на LCD заставка лишається чорною з яскравістю 100 %
-- під час розряду заставка не зважає на [[Minus button]] і [[Brightness]]: це сторінка з цифрами на повній яскравості
-- нове у v0.14.336: [[Inactivity timeout]] вмикає режим вимкнення екрана і тоді, коли відкрите мале вікно передавання (копіювання через MTP на ПК чи з ПК, встановлення з черги, завантаження оновлення); будь-яка кнопка повертає вікно; згорнуте вікно режим не вмикає
--->
+Під час розряду в калібруванні батареї заставка не зважає на [[Minus button]] і [[Brightness]], бо це сторінка з цифрами на повній яскравості. На OLED вона світить увесь екран майже білим, відтінки повільно змінюються, а цифри темні, оскільки світлий піксель OLED споживає енергію; на LCD заставка лишається чорною з яскравістю 100 %.
 
 ## [[Dump]] {#dump}
 
@@ -316,7 +270,7 @@ Kefir Hub перевіряє наявність нової версії один
 
 ## Проблеми {#problems}
 
-**Параметр не діє після зміни.** [[Language]] потребує перезапуску; коли Kefir Hub запитає, виберіть [[Restart]].
+**Параметр не діє після зміни.** [[Language]] потребує перезапуску; коли запитають, виберіть [[Restart]].
 [[MTP]] і [[USB storage]] вимикають одне одного: Kefir Hub показує [[MTP turned off to free the USB port]] або
 [[USB storage turned off to free the USB port]]. Виберіть те, що вам потрібно.
 
@@ -324,9 +278,4 @@ Kefir Hub перевіряє наявність нової версії один
 
 *Під час кожного запуску Kefir Hub показує [[Warning! Logs are enabled, Kefir Hub will run slowly!]]* Вимкніть [[Logging]].
 
-<!-- draft
-- з 0.14.414: [[Settings]] → [[Network]] → [[Web server]] (типово вимкнено): веб-сервер працює у фоні, як [[FTP]], без свого вікна; стартує за кілька секунд після появи мережі, переживає сон і зупиняється, коли змінюється адреса консолі (потім запускається сам)
-- плашка [[WEB]] угорі, поруч із [[MTP]] і [[FTP]], горить, поки сервер працює
-- відкрийте http://kefir.local (або IP консолі) у браузері; вікно з QR-кодом при запуску з Tools лишається, але закриття (B) не зупиняє сервер, поки опція ввімкнена
-- у режимі Applet недоступно (там сервер прив'язаний до свого вікна)
--->
+**Веб-сервер не запускається сам.** [[Settings]] → [[Network]] → [[Web server]] запускає його у фоні, але не в Applet Mode. Запустіть Kefir Hub з його значка в меню HOME. Сервер запускається за кілька секунд після появи мережі, а вгорі з'являється значок **WEB**. Відкрийте у браузері `http://kefir.local` або IP-адресу консолі.

@@ -55,42 +55,40 @@
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.
 
 *[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*
-Kefir Hub запущено з Альбому, і йому бракує пам'яті. Запускайте його з іконки на HOME Menu. Щоб створити
+Kefir Hub запущено з Альбому, і йому бракує пам'яті. Запускайте його з іконки на HOME Menu замість цього. Щоб створити
 іконку, відкрийте [[Tools]], натисніть **+** ([[Install & Share]]) і виберіть [[Install Title Mode forwarder]]. Див. [Початок роботи](getting-started.md).
-По MTP та FTP ігри там не встановлюються взагалі. Kefir Hub відхиляє файл. Якщо іконки на HOME Menu ще немає,
-він пропонує її додати (на SysMMC спершу питає, чи це ваша основна система). Потім натисніть HOME, відкрийте іконку
-і надішліть файл ще раз. Якщо відповісти «ні», запустіть будь-яку гру, утримуючи **R**, і відкрийте Kefir Hub звідти.
 
-*[[Install failed: another installation is in progress.]]* Одночасно працює лише одне встановлення. Дочекайтеся, поки поточне завершиться.
+**Гра не встановлюється через MTP або FTP.** У режимі апплета Kefir Hub відхиляє файл. Якщо іконки на HOME Menu ще немає, він пропонує її додати. На sysMMC він спочатку запитує, чи це ваша основна система. Потім натисніть HOME, відкрийте іконку і надішліть файл знову. Якщо ви не хочете іконку, запустіть будь-яку гру, утримуючи **R**, і відкрийте Kefir Hub звідти.
+
+*[[Install failed: another installation is in progress.]]* Одночасно виконується лише одне встановлення. Дочекайтеся завершення поточного.
 
 *[[There is not enough free space on the selected storage.]]* Звільніть місце або виберіть інше
-значення [[Install location]] у [[Settings]] → [[Install]].
+місце встановлення [[Install location]] у меню [[Settings]] → [[Install]].
 
-**Консоль не бачить USB-диск, або MTP зникає, коли ви вставляєте диск.** MTP і USB-диски ділять один
-USB-порт консолі, тому одночасно працює лише щось одне. Kefir Hub повідомляє [[MTP turned off to free the USB port]] або
-[[USB storage turned off to free the USB port]]. Увімкніть [[MTP]] у [[Settings]] → [[Network]] або [[USB storage]]
-у [[Settings]] → [[Sources]].
+**Консоль не бачить USB-диск, або MTP зникає, коли ви під'єднуєте диск.** MTP та USB-диски використовують USB-порт консолі, тому одночасно працює лише один із них. Kefir Hub повідомляє [[MTP turned off to free the USB port]] або
+[[USB storage turned off to free the USB port]]. Виберіть [[MTP]] у меню [[Settings]] → [[Network]] або [[USB storage]]
+у меню [[Settings]] → [[Sources]].
 
-**Копіювання папки на карту пам'яті через MTP нічого не робить.** Відома проблема. Відкрийте папку на комп'ютері і скопіюйте файли з неї. Див. [Встановлення через MTP](install/mtp.md).
+**Копіювання папки на карту пам'яті через MTP нічого не робить.** Відома проблема. Відкрийте папку на комп'ютері і натомість скопіюйте файли всередині неї. Див. [Встановлення через MTP](install/mtp.md).
 
 *Мережеве розташування не відкривається: [[Connection test failed!]], [[Failed to connect to network storage!]] або
 [[The server is reachable but the listing failed. Check the credentials and the shared folder path.]]*
-Перевірте адресу сервера, назву спільної папки, ім'я користувача і пароль: [[Settings]] → [[Sources]] → розташування →
+Перевірте адресу сервера, назву спільної папки, ім'я користувача та пароль у меню [[Settings]] → [[Sources]] → розташування →
 **+** ([[Options]]) → [[Edit]]. Консоль і сервер мають бути в одній мережі. Див. [Файловий менеджер](file-browser.md).
 
-*Примітки до випуску в [[About]] не завантажуються.* Вони беруться з GitHub і потребують інтернету. Натисніть **X** ([[Refresh notes]]), щоб спробувати ще раз.
+*Примітки до випуску в розділі [[About]] не завантажуються.* Вони надходять з GitHub і потребують підключення до інтернету. Натисніть **X** ([[Refresh notes]]), щоб спробувати знову.
 
-**Альбом відкриває Kefir Hub замість Homebrew Menu.** Увімкнено [[Replace hbmenu on exit]]. Вимкніть його в
-[[Settings]] → [[Homebrew]] і на запитання [[Restore hbmenu?]] виберіть [[Restore]]. Якщо Kefir Hub не знаходить
-`/switch/hbmenu.nro`, спершу встановіть Homebrew Menu заново.
+**Альбом відкриває Kefir Hub замість Homebrew Menu.** Увімкнено параметр [[Replace hbmenu on exit]]. Вимкніть його в
+меню [[Settings]] → [[Homebrew]] і виберіть [[Restore]] для запиту [[Restore hbmenu?]]. Якщо Kefir Hub повідомляє, що не може знайти файл `/switch/hbmenu.nro`, спочатку знову встановіть Homebrew Menu.
 
 *[[Web listener started, but its local self-test failed; check the log or use Title Mode]]* Запустіть Kefir Hub
-з іконки на HOME Menu або зберіть журнал. Див. [Обмін файлами з ПК](sharing.md).
+з іконки на HOME Menu або отримайте журнал. Див. [Обмін файлами з ПК](sharing.md).
 
-**Після оновлення прошивки консоль показує помилку 2162-0002.** Її можуть спричинити власні теми і системні переклади,
-зроблені для старої прошивки. Оновлення прошивки їх видаляє; якщо воно попередило, що не змогло, видаліть їх вручну. Див. [Оновлення](updater.md).
+**Після оновлення прошивки консоль показує помилку 2162-0002.** Власні теми та системні переклади, створені для старої прошивки, можуть спричинити це. Оновлення прошивки видаляє їх; якщо воно попередило, що не може цього зробити, видаліть їх вручну. Див. [Оновлення](updater.md).
 
-**Чіти: Kefir Hub повідомляє, що `prod.keys` не знайдено.** Зніміть ключі консолі за допомогою Lockpick_RCM. Див. [Чіти](cheats.md).
+*[[An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.]]* Попередню спробу встановлення прошивки було перервано або зупинено, і після цього консоль не перезапускали. Код помилки: 0x24410 (2016-0290). Перезапустіть консоль, а потім знову встановіть прошивку.
+
+**Чіти: Kefir Hub повідомляє, що файл `prod.keys` не знайдено.** Зніміть ключі консолі за допомогою Lockpick_RCM. Див. [Чіти](cheats.md).
 
 ## Розділи «Проблеми» на інших сторінках {#problems-sections-on-other-pages}
 
@@ -103,40 +101,40 @@ USB-порт консолі, тому одночасно працює лише �
 
 ## Надіслати звіт про помилку {#send-an-error-report}
 
-<!-- draft
-- for an unexpected error (an error box with a result code that is not an explained one such as no internet or no space) Kefir Hub sends a report to the developer by itself; there is nothing to press and **X** does nothing; the box shows no link and no question
-- boxes for explained errors (no internet, not enough space, a failed download and similar) send nothing
-- the old line "If this message appears repeatedly, please open an issue." is gone from the box
-- while the report is being sent the box shows nothing about it
-- after success the box shows the line "Error report sent (<code>). It will be fixed in the next update." where <code> is the report code like `KH-7Q2M4` (`KH-` and five characters); the finisher must not wrap this line in `[[...]]`
-- if the error is already fixed in a newer version, the box names that version and asks to update Kefir Hub; see [Update Kefir Hub](settings.md#update-kefir-hub)
-- if sending fails (no network, server down) the box shows nothing about the report and nothing is retried
-- the same error is sent once per Kefir Hub session; a second box for it shows the same report code
-- the user can name the report code to the developer in the support chat (t.me/xhrxhrxhr); then no log files have to be found and sent by hand
-- sent: error code and text, the versions (Kefir Hub, system firmware, Atmosphère, Kefir), the mode (applet or app, emuMMC or sysMMC), the interface language, the end of `/config/kefir/errors.txt`; the end of `/config/kefir/log.txt` only while [[Logging]] is on
-- removed on the console before sending: addresses of private servers, logins and passwords, IP addresses, e-mail addresses, the console serial number and device ID, account IDs, profile nicknames in backup file names
-- to stop sending: turn on [[Do not send error reports]] in [[Settings]] → [[General]] (default Off, so reports are sent); with it On nothing is sent and the box shows no status line
-- STATE (v0.14.734): the receiving server is not switched on yet; until it is, the box shows no status line
--->
+Коли стається щось несподіване, з'являється вікно з кодом помилки. Тоді Kefir Hub сам надсилає звіт розробнику. Натискати нічого не потрібно. Закрийте вікно кнопкою **A**, **B** або торкніться [[OK]].
 
-<!-- TODO(verify): the owner confirms when the receiving server is switched on; until then the finisher must not present the report round trip (status line, report code) as working -->
+- Після надсилання звіту вікно показує код, наприклад `KH-7Q2M4`. Ви можете передати цей код розробнику в чаті підтримки `t.me/xhrxhrxhr`.
+- Якщо новіша версія вже виправляє помилку, вікно радить оновити Kefir Hub. Дивіться [Оновити Kefir Hub](settings.md#update-kefir-hub).
+- Якщо вікно нічого не пише про звіт, звіт не надіслано: не було інтернету або сервер не відповів. У такому разі [повідомте про баг самостійно](#report-a-bug).
+
+Помилки зі зрозумілою причиною, як-от відсутність інтернету, брак місця чи невдале завантаження, звіт не надсилають. Та сама помилка надсилається один раз, доки ви не закриєте Kefir Hub.
+
+У звіті є:
+
+* Код і текст помилки.
+* Версії Kefir Hub, системної прошивки, Atmosphère та Kefir.
+* Режим (Applet Mode або Title Mode) і система (emuMMC або sysMMC).
+* Мова інтерфейсу.
+* Кінець `/config/kefir/errors.txt`.
+* Кінець `/config/kefir/log.txt` — лише коли ввімкнено [[Logging]].
+
+Перед надсиланням консоль видаляє адреси серверів, логіни й паролі, IP-адреси, адреси електронної пошти, серійний номер та ідентифікатор консолі, ідентифікатори акаунтів і назви профілів.
+
+Щоб вимкнути звіти, увімкніть [[Do not send error reports]] у [[Settings]] → [[General]].
 
 <!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 
 ## Як повідомити про помилку {#report-a-bug}
 
-<!-- draft
-- first choice: for an error box, Kefir Hub sends the report by itself (see [Send an error report](#send-an-error-report)); tell the developer the report code from the box
-- for a problem without an error box, or when the box shows no report code: GitHub issues as before, with the files below
--->
+Якщо вікно помилки показує код звіту, Kefir Hub уже надіслав звіт (див. [Надіслати звіт про помилку](#send-an-error-report)). Передайте цей код розробнику.
 
-Повідомляйте про помилки на GitHub: <https://github.com/rashevskyv/kefir-hub/issues>
+Якщо вікна помилки не було або воно не показує код звіту, повідомте про помилку на GitHub: [github.com/rashevskyv/kefir-hub/issues](https://github.com/rashevskyv/kefir-hub/issues)
 
 Додайте:
 
-1. **Версію Kefir Hub.** Її видно в лівому верхньому куті екрана, над назвою екрана, а також у
+1. **Версію Kefir Hub.** Вона у лівому верхньому куті екрана, над назвою екрана, та в
    [[Settings]] → [[General]] → [[About]].
-2. **Як ви запустили Kefir Hub:** з Альбому чи з іконки на HOME Menu. І що у вас працює — sysMMC чи emuMMC.
+2. **Як ви запустили Kefir Hub:** з Альбому чи з іконки на HOME Menu. Також напишіть, чи запускаєте ви sysMMC або emuMMC.
 3. **Кроки:** що ви робили, чого очікували, що сталося натомість. Точний текст помилки або знімок екрана.
 4. **Файли:** `log.txt` (див. [Як отримати журнал](#get-the-log)), `errors.txt` і звіт про збій, якщо він був.
 

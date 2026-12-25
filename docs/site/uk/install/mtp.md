@@ -1,23 +1,25 @@
 # Встановлення через MTP
 
-Під'єднайте консоль до ПК USB-кабелем, і вона з'явиться у файловому менеджері ПК, як телефон. Скопіюйте файл гри на диск для встановлення, і консоль встановить його просто під час копіювання. Сам файл на консолі не зберігається.
+Під'єднайте консоль до ПК USB-кабелем, і вона з'явиться у файловому менеджері ПК, як телефон. Скопіюйте файл гри на диск для встановлення, і консоль встановить його під час копіювання. Сам файл на консолі не зберігається.
 
-**Де:** на ПК — диск `Install (NSP, XCI, NSZ, XCZ)`; з увімкненим [[Install folders in Games]] — диск `Games` → [[Install to SD]] або [[Install to NAND]]
+**Де:** на ПК — диск `Install (NSP, XCI, NSZ, XCZ)`
 
-<!-- draft (v0.14.345, uk)
-- (v0.14.378) The drive `Install (NSP, XCI, NSZ, XCZ)` is back and is the default: copy a game file into it, [[Install location]] decides where it goes. Its options [[Show Install folder]] and [[Install folder name]] are back.
-- [[Install folders in Games]] (off by default) moves the install folders into the `Games` drive: the `Install` drive is then hidden and the points below apply. The change restarts MTP.
-- With [[Install folders in Games]] on, the `Games` drive has two folders at its root, in every [[Dump format]]: [[Install to SD]] and [[Install to NAND]]. With it off, they are not there and Readme.txt does not name them.
-- Copy an NSP, NSZ, XCI or XCZ file into [[Install to SD]]: it installs to the microSD card. Into [[Install to NAND]]: to the system memory. The folder decides, [[Install location]] is not used.
-- The file is not stored: the folder stays empty after the copy. Other file types are refused.
-- (v0.14.556) A microSD bundle `<game> - <option>.kefir-sd.tar` (or `.kefir-sd.zip`) copied into an install folder is unpacked while it arrives: its files go to the microSD card. The Hub never writes `Nintendo/`, `emuMMC/` or `bootloader/`, and saves already on the console stay. A zip is first copied to `/_install/`, then unpacked.
-- (v0.14.557) Any `.zip`, `.7z`, `.rar` or `.tar(.gz/.xz/.bz2)` is accepted the same way: with a `.kefir/` manifest by its rules, else to the root of the card. A tar unpacks while it arrives; the others are copied to `/_install/`, unpacked, then the Hub asks [[Delete the installed file?]]. Archives found in `/_install/` (after an MTP copy or at start) unpack without a question. Switch 2 has no `Install` drive: copy to `/_install/` on the card drive.
-- The `Games` drive must be on ([[Show Games]], on by default).
-- A game file copied to the root of the `microSD card` drive is still installed, and there [[Install location]] decides.
-- Readme.txt on the `Games` drive names both folders: [[Copy an NSP, NSZ, XCI or XCZ file here to install it to the microSD card.]], [[Copy an NSP, NSZ, XCI or XCZ file here to install it to the system memory.]], [[Delete a game here to remove it from the console. Its saves stay.]]
--->
+Скопіювати гру можна в одне з цих місць:
 
-Встановлення через MTP не показує попередження про бан, також на sysMMC. Див. [Попередження про бан на sysMMC](index.md#ban-warning).
+| Місце на ПК | Куди встановлюється гра |
+|---|---|
+| Диск `Install (NSP, XCI, NSZ, XCZ)` | Визначає [[Install location]] у налаштуваннях |
+| Корінь диска `microSD card` | Визначає [[Install location]] у налаштуваннях |
+| Диск `Games` → [[Install to SD]] | Карта пам'яті |
+| Диск `Games` → [[Install to NAND]] | Пам'ять консолі |
+
+Обидві папки на диску `Games` з'являються лише тоді, коли [[Install folders in Games]] увімкнено. Типово воно вимкнене. Коли ви вмикаєте його, диск `Install` зникає, а MTP перезапускається. Диску `Games` також потрібне налаштування [[Show Games]], яке типово увімкнено.
+
+Папка встановлення після копіювання завжди порожня. Тип файлу, який Kefir Hub не може встановити, відхиляється.
+
+На Nintendo Switch 2 диска `Install` немає. Копіюйте файли в папку `/_install/` на диску карти пам'яті.
+
+**Архіви.** Ви також можете скопіювати на диск для встановлення архів `.zip`, `.7z`, `.rar` або `.tar`. Kefir Hub розпакує його на карту пам'яті. Задля безпеки він пише лише в `switch/`, `atmosphere/contents`, `atmosphere/exefs_patches` і `config/kefir/folder_sync.d`. Пакунок, створений для Kefir Hub (`.kefir-sd.tar`, `.kefir-sd.zip` або архів із папкою `.kefir/`), має власні правила. Жоден архів не може писати в `Nintendo/`, `emuMMC/` або `bootloader/`.
 
 ## Запустіть MTP {#start}
 
@@ -37,24 +39,17 @@ MTP і USB-накопичувачі використовують той сами
 ## Встановіть гру {#install}
 
 1. На ПК відкрийте консоль у файловому менеджері.
-2. Відкрийте диск `Install (NSP, XCI, NSZ, XCZ)`. З увімкненим [[Install folders in Games]] відкрийте диск `Games`, а в ньому теку [[Install to SD]] або [[Install to NAND]].
-3. Скопіюйте в неї один або кілька файлів NSP, NSZ, XCI чи XCZ.
+2. Відкрийте диск `Install (NSP, XCI, NSZ, XCZ)`. З увімкненим [[Install folders in Games]] відкрийте диск `Games`, а в ньому папку [[Install to SD]] або [[Install to NAND]].
+3. Скопіюйте в неї один або кілька файлів NSP, NSZ, XCI чи XCZ або цілу папку. Якщо скопіювати папку на диск `Install (NSP, XCI, NSZ, XCZ)`, встановлюються один за одним усі файли NSP, NSZ, XCI та XCZ у ній і в її підпапках. Інші файли всередині папки, наприклад `Readme.txt`, пропускаються без помилки, тоді як окремий файл не гри в корені диска все одно відхиляється.
 4. Консоль відкриє екран [[MTP Install]] і встановлюватиме файл у міру надходження.
 5. Кілька файлів встановлюються один за одним в одному сеансі.
 6. Коли файл готовий, з'являється [[MTP install success!]]. Приблизно за три секунди після останнього файлу, коли більше нічого не надходить, відкривається [[Session summary]]. Натисніть **B** ([[Back]]), щоб закрити його.
 
 Якщо скопіювати файл гри на диск карти пам'яті, він просто збережеться на карті. Встановити його можна пізніше з файлового менеджера (див. [Встановлення з карти пам'яті](sd-card.md)).
 
-<!-- shot: install-mtp-progress | MTP Install screen during a copy: Mode MTP, Written, Average speed, log -->
+Папка `Mods` або [[Mods]] із папками ігор виду `<name> [Title ID]` усередині, як це утворюється за шляхом `Games` → `Merged` → [[Mods]], записує свої файли у `/atmosphere/contents/<Title ID>/` на карті пам'яті (моди та чити) і замінює файл, якщо він там уже є. Встановлювати гру заздалегідь не обов'язково. Так само працює папка гри з `Separate` разом із її папкою [[Mods]]. Через це папка `Merged`, скопійована з диска `Games` на ПК і назад на диск встановлення, встановлює ігри та повертає їхні моди й чити. Папка гри в [[Mods]] без `[Title ID]` у назві пропускається. Це саме працює в папках [[Install to SD]] та [[Install to NAND]] диска `Games` за увімкненого [[Install folders in Games]]; у такому разі ці папки визначають, куди встановлюються ігри.
 
-<!-- draft (v0.14.401): install a whole folder, uk
-- Copy a whole folder into the drive `Install (NSP, XCI, NSZ, XCZ)`: every NSP, NSZ, XCI and XCZ file in it and in its subfolders is installed, one after another.
-- Other files in the folder (for example Readme.txt) are skipped without an error. A single non-game file at the drive root is still refused.
-- A folder `Mods` (or [[Mods]]) with game folders named `<name> [Title ID]` inside it, as `Games` → `Merged` → [[Mods]] gives it: its files are written to `/atmosphere/contents/<Title ID>/` on the microSD card (mods and cheats); a file that is already there is replaced. The game does not need to be installed yet. The same works for a `Separate` game folder with its [[Mods]] folder.
-- So a `Merged` folder copied from the `Games` drive to the PC and back into the install drive installs the games and puts their mods and cheats back.
-- A game folder in [[Mods]] without `[Title ID]` in its name is skipped.
-- (v0.14.402) The same works in the [[Install to SD]] / [[Install to NAND]] folders of the `Games` drive ([[Install folders in Games]] on); there the folder decides where the games install.
--->
+<!-- shot: install-mtp-progress | MTP Install screen during a copy: Mode MTP, Written, Average speed, log -->
 
 ## Що показує хід встановлення {#progress}
 
@@ -78,7 +73,7 @@ MTP і USB-накопичувачі використовують той сами
 
 - [[Skip if already installed]] не використовується: уже встановлена гра встановлюється знову.
 - [[Convert to standard crypto]] і [[Re-encrypt to master key 0]] не застосовуються.
-- Куди встановити гру, вирішує [[Install location]] (див. [Куди встановлюються ігри](index.md#location)). У теках [[Install to SD]] і [[Install to NAND]] диска `Games` натомість вирішує тека.
+- Куди встановити гру, вирішує [[Install location]] (див. [Куди встановлюються ігри](index.md#location)). У папках [[Install to SD]] і [[Install to NAND]] диска `Games` натомість вирішує папка.
 - Файл домашньої програми `.nro`, скопійований на диск для встановлення, не встановлюється як гра. Він зберігається у `/switch/<назва>/<назва>.nro` і з'являється на вкладці домашніх програм.
 
 ## Сховища MTP {#storages}
@@ -95,9 +90,7 @@ MTP і USB-накопичувачі використовують той сами
 
 Інші диски з цієї сторінки (збереження, ігри) описано в розділі [Спільний доступ](../sharing.md). Якщо вимкнути всі диски, MTP не запуститься, і з'явиться [[No MTP storages enabled]].
 
-<!-- draft (v0.14.504)
-- a file that fails during an MTP, FTP or browser install no longer opens an error box that waits for **A**: a notification shows [[Install failed!]] and the file name, the error code goes to the install log, and the next file continues
--->
+Якщо під час встановлення через MTP, FTP або браузер один файл завершується помилкою, вікно помилки не відкривається. З'являється сповіщення з [[Install failed!]] та назвою файлу, код помилки записується до журналу встановлення, а встановлення наступного файлу триває далі.
 
 ## Проблеми {#problems}
 

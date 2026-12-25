@@ -1,89 +1,43 @@
 # [[Updater]]
 
-Оновлення Kefir, встановлення системної прошивки (оновлення або даунгрейд) і оновлення самого Kefir Hub.
+Оновлюйте Kefir, встановлюйте системну прошивку (оновлення або даунгрейд) і підтримуйте актуальність Kefir Hub та програм.
 
 **Де:** [[Tools]] → [[Updater]]
 
-<!-- draft
-- since v0.14.743, at the start (and when the network returns) the Hub looks for a new official firmware that the installed Kefir does not support: a box [[New official firmware]] says "do not update the system firmware yet"; when a newer Kefir supports it, the box says to update Kefir first and has an [[Updater]] button
-- shown once per firmware; no box on a console without Kefir (no Kefir version file)
--->
-
-<!-- draft
-- since v0.14.742, firmware newer than this Kefir supports (since v0.14.744 the list of Kefir releases and their newest firmware comes from the server, nx-links.json; line 2 of the Kefir version file is the fallback) cannot be installed from any path (list, manual folder, manual zip, file browser): the Hub checks the real version of the package, not its name
-- a newer Kefir exists: box with [[Update Kefir]]; Kefir installs, console reboots, the Ultrahand notice says to open Kefir Hub, and the Hub then says the firmware can be updated in the Firmware tab (or that this Kefir still does not support it)
-- no newer Kefir: error box, "do not update the firmware yet: the console may not start"
-- not Kefir (no version file): the Hub does not judge the firmware
--->
-
-<!-- draft
-- since v0.14.740, [[Apps]] tab without internet: it shows [[No internet. Waiting for a connection...]] and a button [[Internet settings]] (**A** or a tap) that opens the Wi-Fi list; no "Checking for updates" and no requests are sent
-- when the console gets a connection the button goes and the check starts by itself
--->
-
-<!-- draft
-- since v0.14.545, Nintendo Switch 2 build: [[Tools]] screen has the [[Updater]] tile again; it has two tabs, kaiHEN and [[Apps]] (**L**/**R** switch); no Kefir and no firmware tabs
-- kaiHEN tab: a list of builds with a description each: ouncebrew/kaihen (official), SeanHeuc/kaihen (fixes for starting Switch 1 and Switch 2 Edition games with R, a log on the card), Ben216k/kaihen (mods for system programs, force quit with L+R+ZL+ZR+Plus, reload without restart); the one on the card shows [[On the card:]] and its version
-- (v0.14.751) one more build in that list: Olmectron/nx2-flow = SeanHeuc's kaiHEN with the two files of the nx2-flow fork over it (for games started with NX2 Flow: smooth videos, quick starts, large games from the card, a USB drive or a PC). The Hub downloads both: the SeanHeuc release the fork was made for, then the fork; pre-releases of nx2-flow count too. It can be an older kaiHEN than the newest one: the question shows both versions. Always needs a console restart, no reload. The card row shows the version + nx2
-- limit: this installs only kaiHEN with the fork, not the NX2 Flow launcher itself
-- **A** on a build: asks, downloads the newest release of that build, puts it on the card; restart the console after it; this is also how you switch between builds
-- **+** → [[Add fork link]] (a GitHub repository whose releases have a kaiHEN zip; its GitHub description is shown) and [[Remove fork link]]
-- at start the Hub offers a newer version of the build that is on the card
-- [[Apps]] tab: the same as on Switch 1: A updates one, **Y** [[Update all]] updates all at once (not Kefir Hub itself: press A on it), top row [[Add folder sync]], **+** is the menu of the selected row
-- on Switch 2 the [[Apps]] tab takes updates only from the Switch 2 app catalogs: DBI, RetroArch and the Switch 1 GitHub apps are not updated from their Switch 1 releases
--->
-
-<!-- draft
-- since v0.14.579, Switch 2: kaiHEN can be reloaded without a console restart. It needs a kaiHEN release with hot reload both running and on the card (merged into kaiHEN on 2026-12-07, after release 20261201.1); the first installation of such a release still needs one console restart
-- after an update the Hub asks to reload now: [[Reload]] or [[Later]]; with an older kaiHEN it asks for a console restart, as before
-- kaiHEN tab: **+** → [[Reload kaiHEN]] (only shown when it can work), for example after you copied kaiHEN to the card from a PC; plugins restart too
-- after the reload the Hub closes to the HOME Menu; open it again as usual
--->
-
-<!-- draft
-- the [[Homebrew]] tab has a Kefir Updater tile with its own icon and the line [[Run to update Kefir]], for users of the old Kefir Updater
-- **A** on that tile shows the way here: the **R** button in the footer is framed and pressed, the page slides to [[Tools]], the [[Updater]] tile pulses, then this Updater opens; **A** or **B** skips the animation
-- after that the Kefir Updater tile is gone from the list for good; [[Options]] (**+**) on the tile → [[Remove]] removes it without the animation
--->
+На Nintendo Switch 2 Updater має інші вкладки: kaiHEN та [[Apps]]. Дивіться [Оновлення kaiHEN та програм](switch-2.md#update-kaihen). Решта сторінки стосується Switch 1.
 
 <!-- shot: updater-main | Updater opened on the Kefir tab: tabs Kefir / Firmware / Apps, the state line, Available and Installed lines, the changelog -->
 
-<!-- draft
-- the Updater has three tabs at the top: [[Kefir]], [[Firmware]] and [[Apps]]; **L** ([[Previous tab]]) and **R** ([[Next tab]]) switch them, a tap on a tab opens it
-- [[Kefir]] tab: one line with the state ([[A Kefir update is available]], [[Kefir is not installed]] or [[You have the latest Kefir installed]]), then [[Available:]] with the Kefir version on offer and [[Installed:]] with the installed version, each on its own line; at the right: [[Scroll the changelog down to install.]]
-- below them the Kefir changelog fills the page; the button at the end of the text is [[Install]] (Kefir not installed), [[Update]] (newer Kefir on offer) or [[Reinstall]] (same version)
-- [[Firmware]] tab: the header lines [[Current Firmware:]] and [[Console:]], and the FIRMWARE list as before, with [[Install manually]]
-- [[Apps]] tab: see "Update apps" below
-- without internet the Kefir tab shows [[No internet connection. The list loads when the console connects.]] and loads by itself once the console connects
-- the old KEFIR list section is gone; the header above the tabs shows only [[Current Firmware:]] and [[Console:]]; [[Current Kefir:]] and [[Latest Kefir:]] are no longer shown (fix the "four lines" list and the KEFIR section text below)
--->
-
+Якщо ви користувалися старою програмою Kefir Updater, ви побачите її плитку на вкладці [[Homebrew]] із рядком [[Run to update Kefir]]. Натисніть **A** на ній один раз: Kefir Hub показує шлях до цього засобу оновлення, відкриває його і видаляє стару плитку.
 
 ## Що показує екран
 
-Угорі екрана — чотири рядки:
+У Updater є три вкладки. Натисніть **L** і **R** або торкніться вкладки, щоб перемкнутися.
 
-- [[Current Kefir:]] — версія Kefir, встановлена на карті пам'яті.
-- [[Latest Kefir:]] — найновіша версія Kefir у списку завантажень.
-- [[Current Firmware:]] — прошивка, на якій зараз працює консоль.
-- [[Console:]] — Erista (v1) або Mariko (v2).
+- [[Kefir]]: стан Kefir ([[A Kefir update is available]], [[You have the latest Kefir installed]] або [[Kefir is not installed]]), рядки [[Available:]] і [[Installed:]] та список змін. Кнопка встановлення міститься в кінці списку змін.
+- [[Firmware]]: прошивка, на якій зараз працює консоль ([[Current Firmware:]]), ревізія консолі ([[Console:]], Erista — це v1, а Mariko — v2) і список версій прошивки. Версія, нижча за вашу, має позначку **DOWNGRADE**. Версія, яку встановлений Kefir не може запустити, має позначку **Unsupported**. Пункт [[Install manually]] встановлює прошивку, яка вже є на карті пам'яті.
+- [[Apps]]: Kefir Hub, DBI та інші ваші програми. Дивіться [Оновіть програми](#update-apps).
 
-Нижче два розділи:
-
-- **KEFIR** — версії Kefir, які можна завантажити. Версія, новіша за вашу, позначена **UPDATE**.
-- **FIRMWARE** — версії прошивки для завантаження, а також пункт [[Install manually]] для прошивки, яка вже є на карті пам'яті.
-  Версія, нижча за вашу, позначена **DOWNGRADE**. Версія, яку встановлений Kefir не підтримує, позначена
-  **Unsupported** (з найвищою підтримуваною версією, якщо вона відома).
-
-Список завантажується щоразу, коли ви відкриваєте [[Updater]], тож консоль має бути під'єднана до інтернету.
-Якщо з'єднання ще немає, список завантажиться сам, щойно консоль під'єднається. Щоб завантажити його знову, натисніть **X** ([[Refresh]]).
+Списки завантажуються з інтернету. Якщо з'єднання немає, вкладка повідомляє про це і завантажує дані сама, коли консоль під'єднається до інтернету. На вкладці [[Apps]] натисніть **A** на пункті [[Internet settings]], щоб відкрити список мереж Wi-Fi.
 
 | Кнопка | Дія |
 |---|---|
-| **A** | [[Open]] — відкрити вибраний пункт |
-| **X** | [[Refresh]] — оновити список і відомості про версії |
+| **A** | [[Open]] вибраний запис |
+| **L** / **R** | [[Previous tab]] / [[Next tab]] |
+| **X** | [[Refresh]] список |
+| **Y** | [[Update all]] (лише на вкладці [[Apps]]) |
 | **+** | [[Options]] |
 | **B** | [[Back]] |
+
+### Захист від надто нової прошивки
+
+Після оновлення прошивки, яку Kefir ще не підтримує, консоль може не запуститися. Kefir Hub захищає вас від цього:
+
+- Він не встановлює таку прошивку з жодного місця: зі списку, папки, архіву чи файлового браузера. Він перевіряє справжню версію файлів, а не їхню назву.
+- Якщо новіший Kefir підтримує цю прошивку, Kefir Hub спершу пропонує [[Update Kefir]].
+- Коли Nintendo випускає прошивку, яку ваш Kefir не підтримує, вікно [[New official firmware]] попереджає на початку не оновлюватися ще. Воно з'являється один раз для кожної версії прошивки.
+
+На консолі без Kefir програма Kefir Hub таких перевірок не робить.
 
 ## Перш ніж почати
 
@@ -101,76 +55,60 @@
 
 ## Оновіть Kefir
 
-<!-- draft
-- replaces steps 1-4: open the [[Kefir]] tab (it opens first); the changelog is the page itself
-- scroll with **D-pad**, the sticks, **L**/**R** page keys, or drag the text with a finger
-- the button ([[Install]] / [[Update]] / [[Reinstall]]) sits at the very end of the text and turns green when you reach it; press **A** or tap it
-- **A** before the end shows: [[Read the changelog to the end, then press]] «button» [[at the very bottom.]]
-- steps 5-6 (warning, download, unpack, automatic reboot) stay the same
-- before the download a message with one button appears: [[After Kefir is downloaded and unpacked, the console reboots automatically.]] [[Continue]] starts it, **B** cancels
-- there is no reboot question at the end any more: the console reboots by itself right after unpacking
--->
+1. Відкрийте вкладку [[Kefir]]. Вона відкривається першою і показує список змін.
+2. Прокрутіть текст до кінця за допомогою **D-pad**, стіків, **L** і **R** або пальцем. Кнопка внизу стає зеленою. Якщо ви натиснете **A** раніше, Kefir Hub попросить дочитати список змін до кінця.
+3. Натисніть **A** або торкніться кнопки: [[Install]], [[Update]] або [[Reinstall]].
+4. Kefir Hub попереджає, що після завантаження консоль перезавантажиться сама. Виберіть [[Continue]], щоб почати, або натисніть **B**, щоб скасувати.
+5. Kefir Hub завантажує пакет, розпаковує його в `/kefir` на карті пам'яті та оновлює `payload.bin` і файли завантажувача. Потім консоль перезавантажується.
 
-<!-- draft
-- when a firmware needs a newer Kefir first ([[Update Kefir]] in the firmware prompt), Kefir installs without the warning and without a reboot; the reboot comes after the firmware
--->
+Після перезавантаження оновлення завершується саме. Вам не потрібно нічого робити.
 
-1. У розділі **KEFIR** виберіть потрібну версію й натисніть **A**.
-2. Відкриється вікно зі списком змін між вашою та вибраною версією (українською, якщо мова інтерфейсу — українська).
-3. Прокрутіть до кінця кнопкою **D-pad** донизу (**L** / **R** гортають сторінками). Кнопка [[Install]] стає доступною, лише коли ви дійдете до кінця.
-4. Натисніть **D-pad** донизу ще раз, щоб вибрати [[Install]], і натисніть **A**.
-5. З'явиться повідомлення «[[After Kefir is downloaded and unpacked, the console reboots automatically.]]». Натисніть [[Continue]], щоб почати, або **B**, щоб скасувати.
-6. Kefir Hub завантажить пакет і розпакує його в `/kefir` на карті пам'яті. Також він оновить `payload.bin` і файли завантажувача. Потім консоль перезавантажиться сама.
+Якщо для оновлення прошивки спершу потрібен новіший Kefir, виберіть [[Update Kefir]] у її запиті. Kefir встановлюється і консоль перезавантажується. Потім знову відкрийте Kefir Hub: він запропонує оновлення прошивки.
 
-Після перезавантаження оновлення завершується саме. Нічого робити не потрібно.
-
-У вікні списку змін:
+Як прокручувати список змін:
 
 - **Up** і **Down** прокручують на один рядок. Утримуйте кнопку, щоб повторювати.
-- **Left**, **Right**, **L** і **R** прокручують на сторінку, не частіше ніж близько чотирьох разів на секунду. Один рядок старої сторінки лишається в полі зору.
-- Стіки прокручують плавно: чим сильніше натискаєте, тим швидше рухається текст. Легкий дотик повільний, повне відхилення дає не більше ніж близько 20 рядків на секунду. Тож примітки не можна проскочити за мить.
-- [[Install]] вибирається кнопкою **Down** унизу.
+- **Left**, **Right**, **L** і **R** прокручують на одну сторінку.
+- Стіки прокручують плавно: що сильніше ви відхиляєте стік, то швидше рухається текст.
 
 <!-- shot: updater-changelog | Kefir tab scrolled to the end of the changelog, the green Install / Update / Reinstall button -->
 
-Щоб скасувати, натисніть **B** у вікні змін. Нічого не завантажується, доки ви не натиснете [[Install]].
-
-Новий Kefir спершу розпаковується поруч зі старим. Старий `/kefir` замінюється, лише коли архів розпаковано повністю. Пошкоджене завантаження або **B** під час розпаковування лишає попередній Kefir, який встановиться при наступному перезавантаженні.
+Новий Kefir розпаковується поруч зі старим. Старий `/kefir` замінюється лише тоді, коли архів розпаковано повністю. Після пошкодженого завантаження або якщо ви натиснете **B** під час розпакування, залишається попередній Kefir.
 
 ## Оновіть прошивку
 
-1. У розділі **FIRMWARE** виберіть версію й натисніть **A**.
-2. Якщо встановлений Kefir не підтримує цю прошивку, Kefir Hub спершу запропонує [[Update Kefir]]. Погодьтеся, щоб установити Kefir; після цього завантаження прошивки продовжиться.
-3. Якщо версія нижча за вашу, спершу відкриється попередження про даунгрейд. Див. [Даунгрейд прошивки](#downgrade-the-firmware).
-4. Підтвердьте [[Download]]. Архів зберігається в `/config/kefir-updater/firmware.zip` і розпаковується в `/firmware`.
-5. Kefir Hub перевіряє файли прошивки («Validating»). Якщо перевірка не пройшла, нічого не встановлюється.
-6. Запит на встановлення показує версію, ціль (sysMMC або emuMMC) і те, чи підтримується exFAT. Виберіть [[Install]].
-7. Зачекайте. Не вимикайте консоль.
-8. Наприкінці з'явиться повідомлення, що власні теми й переклади видалено. Виберіть [[Reboot]].
+1. На вкладці [[Firmware]] виберіть версію та натисніть **A**.
+2. Якщо встановлений Kefir не підтримує цю прошивку, Kefir Hub пропонує [[Update Kefir]]. Виберіть цей пункт. Kefir установиться, і консоль перезавантажиться. Потім знову відкрийте Kefir Hub і продовжуйте оновлення прошивки.
+3. Якщо версія нижча за вашу, відкриється попередження про даунгрейд. Див. [Даунгрейд прошивки](#downgrade-the-firmware).
+4. Kefir Hub ставить одне запитання. Перевірте версію та виберіть [[Update]].
+5. Зачекайте. Kefir Hub завантажує прошивку, перевіряє файли й установлює їх. Не вимикайте консоль.
+6. Консоль перезавантажиться сама.
 
-<!-- shot: updater-firmware-confirm | Install firmware prompt with version, sysMMC/emuMMC target, FAT32 + exFAT line, Cancel / Install buttons -->
+<!-- shot: updater-firmware-confirm | The question before a firmware update: the new version, Cancel / Update buttons -->
 
-Після успішного встановлення завантажені файли прошивки (`/firmware` і архів) видаляються.
+Якщо перевірка файлів не пройшла, нічого не встановлюється.
 
-**B** (Stop) працює, поки оновлення готується («Preparing system update...»). Консоль тоді не змінюється. Коли починається «Applying system update...», Stop чекає завершення, бо прошивка, обірвана посередині, не завантажиться.
+Під час встановлення Kefir Hub видаляє власні теми та системні переклади. Якщо видалити їх не вдалося, перед перезапуском з'являється повідомлення. Тоді видаліть їх вручну, див. [Проблеми](#problems).
+
+Завантажені файли (`/firmware` та `/config/kefir-updater/firmware.zip`) видаляються після успішного встановлення.
+
+Ви можете зупинити процес кнопкою **B**, поки на екрані показано "Preparing system update...". На консолі тоді нічого не змінюється. Коли починається "Applying system update...", Kefir Hub завершує встановлення, бо консоль із половиною прошивки не запускається.
 
 ## Установіть прошивку з карти пам'яті
 
-Цей спосіб — для прошивки, яку ви вже скопіювали на карту пам'яті: папку або архів `.zip`.
+Використовуйте цей спосіб, коли ви вже скопіювали прошивку на карту пам'яті як папку або архів `.zip`.
 
-1. У розділі **FIRMWARE** виберіть [[Install manually]] і натисніть **A**.
+1. На вкладці [[Firmware]] виберіть [[Install manually]] і натисніть **A**.
 2. Відкриється файловий менеджер із заголовком [[Select firmware folder]].
 3. Виберіть прошивку:
-    - **Папка:** відкрийте папку з файлами прошивки й виберіть верхній рядок — [[Select current folder]]. Якщо відкрити будь-який файл у папці, теж буде вибрано цю папку.
+    - **Папка:** відкрийте папку з файлами прошивки та виберіть верхній рядок [[Select current folder]]. Якщо відкрити будь-який файл у папці, ця папка теж вибереться.
     - **Архів `.zip`:** виберіть архів і натисніть **A**.
 4. Підтвердьте кнопкою [[Select]] («[[Install firmware from this folder?]]» або «[[Install firmware from this archive?]]»).
-5. Архів спершу розпаковується в `/config/kefir-updater/firmware_manual`.
-6. Далі — та сама перевірка, запит і встановлення, що й у розділі [Оновіть прошивку](#update-the-firmware).
-7. Після завершення встановлення:
-    - Якщо ви встановлювали з папки, Kefir Hub запитає, чи видалити папку з прошивкою («[[Delete firmware folder?]]»): [[Keep]] або [[Delete]]. За замовчуванням вибрано [[Keep]]; якщо вибрати [[Keep]] або натиснути **B**, папка залишається незайманою.
-    - Якщо ви встановлювали з архіву, Kefir Hub запитає, чи видалити оригінальний архів: [[Keep]] або [[Delete]].
+5. Kefir Hub розпаковує архів у `/config/kefir-updater/firmware_manual`, перевіряє файли та встановлює їх. Програма запитує ще раз лише у разі пониження версії: [[Continue]] або [[Cancel]].
+6. Після встановлення Kefir Hub запитує, чи видалити вашу папку з прошивкою або архів: [[Keep]] або [[Delete]]. Вибрано [[Keep]].
+7. Консоль перезавантажиться.
 
-Видаляється лише вибрана папка. Батьківські папки та сусідні файли залишаються на карті пам’яті. Після помилки або скасування встановлення папка зберігається. Якщо видалення не вдалося, з’явиться помилка. Встановлення прошивки залишається успішним. Закрийте помилку, щоб повернутися до запиту перезавантаження.
+Видаляється лише вибрана папка. Батьківські папки та сусідні файли залишаються на карті пам'яті. Якщо встановлення не вдалося або ви скасували його, папка залишається.
 
 <!-- shot: updater-firmware-folder-delete | Successful manual folder install: Keep selected, Delete available; USER console capture -->
 
@@ -178,107 +116,86 @@
 
 ## Даунгрейд прошивки
 
-Перш ніж щось завантажувати чи встановлювати під час даунгрейду (встановлення прошивки, нижчої за поточну), відкривається вікно [[Firmware downgrade warning]].
+Даунгрейд встановлює прошивку, нижчу за поточну. Перед завантаженням або встановленням Kefir Hub показує [[Firmware downgrade warning]].
 
 <!-- shot: updater-downgrade-warning | Firmware downgrade warning box: Current/Target versions, downgrade fix note, Maintenance Mode steps, QR code, Cancel / confirm buttons -->
 
-У ньому видно поточну й цільову версії та що робити, якщо консоль потім не завантажиться.
+Вікно показує поточну й цільову версії та пояснює, що робити, якщо консоль після цього не запуститься. QR-код відкриває інструкцію для ручного даунгрейду.
 
 !!! warning
-    Коли вікно попередження відкривається, вибрана кнопка підтвердження. Якщо одразу натиснути **A**,
-    даунгрейд продовжиться. Щоб скасувати, натисніть **B**.
+    Кнопка підтвердження вже вибрана, коли відкривається попередження. Якщо натиснути **A** одразу, даунгрейд продовжиться. Натисніть **B**, щоб скасувати.
 
-Що буде далі, залежить від параметра [[Downgrade fix]] (натисніть **+** в [[Updater]]):
+Що відбувається далі, залежить від параметра [[Downgrade fix]] (натисніть **+** у програмі оновлення):
 
 | Значення | Що робить |
 |---|---|
 | [[Automatic]] | Готує виправлення даунгрейду без запитань. |
-| [[Optional (ask)]] | Щоразу питає «Apply downgrade fix?». |
+| [[Optional (ask)]] | Щоразу запитує «Apply downgrade fix?». |
 | [[Off]] | Ніколи не застосовує виправлення. |
 
-Виправлення даунгрейду видаляє системне збереження `8000000000000073` після встановлення. Воно виконується в TegraExplorer:
-після даунгрейду з виправленням запит на перезавантаження запускає TegraExplorer замість звичайного перезавантаження.
-Після перезавантаження з'явиться екран TegraExplorer: він сам виконає роботу й повернеться в прошивку.
-Що виправлення спрацює, не гарантовано.
+Виправлення даунгрейду видаляє системне збереження `8000000000000073`. Після встановлення консоль перезавантажується в TegraExplorer. TegraExplorer виконує роботу сам і запускає консоль. Виправлення допомагає не в кожному випадку.
 
-Виправлення можна запустити й окремо: **+** → [[Apply downgrade fix]] → [[Apply]]. Консоль перезавантажиться в TegraExplorer.
+Виправлення можна запустити й окремо: **+** → [[Apply downgrade fix]] → [[Apply]]. Консоль перезавантажується в TegraExplorer.
 
 ### Якщо консоль не завантажується після даунгрейду
 
-Якщо прошивка однаково не завантажується, єдиний вихід — Maintenance Mode:
+Якщо прошивка все одно не запускається, єдиний спосіб — Maintenance Mode:
 
-1. Увімкніть консоль. Після логотипа Kefir з'явиться тризуб.
-2. Щойно з'явиться тризуб, натисніть обидві кнопки гучності (**+** і **−**) і не відпускайте. З'явиться логотип
+1. Увімкніть консоль. Після логотипа Kefir з'являється тризуб.
+2. Від тризуба натисніть і утримуйте обидві кнопки гучності (**+** і **−**) та не відпускайте їх. З'являється логотип
    Atmosphère (синьо-жовтий), потім логотип із лінивцем, а тоді Maintenance Mode.
-3. Виберіть «Скинути консоль без видалення збережень» (так пункт називається, коли мова системи українська;
-   англійською — «Initialize Console Without Deleting Save Data»).
+3. Виберіть «Initialize Console Without Deleting Save Data». Формулювання залежить від мови системи консолі.
 
-Усі ігри буде видалено, їх доведеться встановити знову. Профілі, більшість налаштувань і всі збереження
-залишаться. Потім консоль повідомить, що папка `Nintendo` на карті пам'яті недійсна, і запропонує її видалити.
-Погодьтеся — на збереження це не вплине.
+Усі ігри видаляються, і їх потрібно встановити знову. Профілі, більшість налаштувань і всі збереження залишаються. Потім консоль
+повідомляє, що папка `Nintendo` на карті пам'яті недійсна, і пропонує її видалити. Погодьтеся; це не
+впливає на ваші збереження.
 
-У вікні попередження є також QR-код з посиланням на інструкцію з ручного даунгрейду.
+## Оновіть програми
 
-## Update apps
-
-<!-- draft
-- the [[Apps]] tab lists Kefir Hub, DBI and every app from the [[Homebrew]] tab, with [[Installed:]] and [[Newest:]] versions; while it loads: [[Checking for updates...]]; empty: [[No apps found.]]
-- the tag per app: [[UPDATE]], [[Up to date]] or [[No update info]]
-- **A** on an app with [[UPDATE]] downloads the new version: Kefir Hub from its GitHub release, DBI from DBIPatcher, UAModDownloader, UAPlay, ModCD and SimpleModDownloader (the apps of [Software](software.md)) from their own GitHub release, RetroArch from the libretro buildbot nightly, other apps from the [[Homebrew App Store]] sources; then "<app>: [[updated]]"
-- RetroArch: [[Installed:]] and [[Newest:]] are build dates (the nightly has no version number); a RetroArch installed before this version, or not by the Hub, shows [[UPDATE]] once
-- Kefir Hub: the row shows the download percent, then [[Press A to restart]]; on error [[Failed, press A to try again]]
-- DBI: if the DBI language is not known, the Hub asks [[Which language does your DBI use?]]; with no choice it says [[Choose the DBI language in Additional programs → DBI.]]
-- **A** on an app without an update: [[Already the newest version.]] or [[No source knows this app.]]
-- **X** ([[Refresh]]) checks again
-- посилання (синхронізація папки, форк) спершу питають [[Manual (Keyboard)]] чи [[From Phone / PC]] (QR-код / вебсторінка); папка на картці — [[Browse]] (вибір папки, там є [[Create folder with Title ID]]) чи [[Type the path]]
-- останнє питання синхронізації — [[Name shown in the Updater]] (пропонується назва репозиторію)
-- вкладка [[Apps]]: верхній рядок [[Add folder sync]] додає папку (A). **+** — меню лише вибраного рядка: [[Update]]; у синхронізації папки також [[Rename]], [[Edit]] (посилання GitHub або папка на картці; нова папка отримує всі файли, старі лишаються) і [[Delete]] (питає; файли лишаються на картці)
-- folder sync: the Hub asks [[GitHub folder link]] (for example https://github.com/user/repo/tree/main/folder, the repo alone also works) and then [[Folder on the card]] (default /switch/<folder name>)
-- the folder is a row of the tab: [[Installed:]] and [[Newest:]] are the short ids of its last commit, [[UPDATE]] when the folder changed; **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay
-- the list is /config/kefir/folder_sync.json, a JSON array of name, repo, branch, remote_dir, local_dir; it can be edited on a PC
-- мод може додати себе сам: файл .json у /config/kefir/folder_sync.d/ (один запис або масив) переноситься у список, коли завантажується вкладка [[Apps]]; наявні записи лишаються, видалений не повертається
--->
-
-<!-- draft
-- [[Apps]] tab: each app row has the icon of the app (from its .nro on the card); a folder sync row has a folder icon
--->
+Вкладка [[Apps]] показує Kefir Hub, DBI та кожну програму з вкладки [[Homebrew]] разом із версіями [[Installed:]] і [[Newest:]]. Під час завантаження відображається [[Checking for updates...]], а за порожнього списку — [[No apps found.]]. Кожен рядок програми має її іконку з `.nro` на карті, а рядок синхронізації папки має іконку папки. Біля кожної програми стоїть мітка [[UPDATE]], [[Up to date]] або [[No update info]].
 
 <!-- shot: updater-apps | Updater Apps tab: Kefir Hub, DBI and homebrew apps with Installed/Newest versions and UPDATE tags -->
 
+Натисніть **A** на програмі з міткою [[UPDATE]], щоб завантажити нову версію: Kefir Hub завантажується з релізу на GitHub, DBI — з DBIPatcher, UAModDownloader, UAPlay, ModCD та SimpleModDownloader (програми зі сторінки [Software](software.md)) — зі своїх релізів на GitHub, RetroArch — з нічної збірки libretro buildbot, а інші програми — з джерел [[Homebrew App Store]]. Після завершення з'являється повідомлення з назвою програми та [[updated]]. Для RetroArch як [[Installed:]] і [[Newest:]] вказуються дати збірок, оскільки нічна збірка не має номера версії; якщо RetroArch установлено до цієї версії або не через Hub, один раз показується [[UPDATE]]. Для Kefir Hub у рядку відображається відсоток завантаження, потім [[Press A to restart]], а у разі помилки — [[Failed, press A to try again]]. Для DBI, якщо мова DBI невідома, Hub запитує [[Which language does your DBI use?]], а якщо вибору немає — повідомляє [[Choose the DBI language in Additional programs → DBI.]]. Для Wind Waker HD (SwitchWakerHD, `/switch/wwhd/wwhd.nro`) мітка має вигляд [[New version]] замість [[UPDATE]], оскільки кожен користувач збирає гру на комп'ютері зі своєї копії, тому Hub лише порівнює версію з релізом на GitHub; натискання **A** показує інструкцію з оновлення та адресу релізу, а **Y** і перевірка під час запуску її пропускають.
+
+Натискання **A** на програмі без оновлення виводить [[Already the newest version.]] або [[No source knows this app.]]. Натисніть **X** ([[Refresh]]), щоб перевірити ще раз.
+
+На вкладці [[Apps]] верхній рядок [[Add folder sync]] додає папку натисканням **A**. Під час запиту посилання (синхронізація папки, форк) спочатку з'являється вибір між [[Manual (Keyboard)]] і [[From Phone / PC]] (QR-код або вебсторінка). Для синхронізації папки Hub запитує [[GitHub folder link]] (наприклад [https://github.com/user/repo/tree/main/folder](https://github.com/user/repo/tree/main/folder), підійде і сам репозиторій), а потім — [[Folder on the card]] (типово `/switch/<folder name>`). Вибір папки на карті відбувається через [[Browse]] (вибір папки, де є [[Create folder with Title ID]]) або [[Type the path]]. Останнє запитання синхронізації — [[Name shown in the Updater]] (пропонується назва репозиторію).
+
+Синхронізована папка відображається як рядок вкладки: [[Installed:]] і [[Newest:]] — це короткі ідентифікатори її останнього коміту, а мітка [[UPDATE]] з'являється, коли папка змінилася. Натискання **A** (або **Y**) копіює лише нові та змінені файли й видаляє ті, що прибрали з папки і які записала попередня синхронізація; інші файли в папці на карті залишаються. Натисніть **+**, щоб відкрити меню лише для вибраного рядка: там є [[Update]], а для синхронізації папки також [[Rename]], [[Edit]] (посилання GitHub або папка на карті; нова папка отримує всі файли, старі лишаються) і [[Delete]] (запитує підтвердження; файли лишаються на карті).
+
+Список зберігається у файлі `/config/kefir/folder_sync.json` у вигляді масиву JSON з полями `name`, `repo`, `branch`, `remote_dir`, `local_dir`; його можна редагувати на комп'ютері. Мод може додати себе сам: файл `.json` у `/config/kefir/folder_sync.d/` (один запис або масив) переноситься у список, коли завантажується вкладка [[Apps]]; наявні записи лишаються, а видалений не повертається.
+
 ## Оновіть Kefir Hub
 
-Kefir Hub перевіряє наявність власної нової версії під час запуску. Поведінку задає пункт
-[[Settings]] → [[General]] → [[Auto-update]] (див. [Налаштування](settings.md)).
+Kefir Hub шукає власну нову версію під час запуску. Якщо консоль не мала мережі, він шукає знову, коли мережа з'являється. Задайте поведінку в [[Settings]] → [[General]] → [[Auto-update]] (див. [Налаштування](settings.md)).
 
 | Параметр | Що робить | За замовчуванням |
 |---|---|---|
-| [[When to install]] | [[Off]]: не перевіряти. [[Silent]]: завантажувати у фоні; наступний запуск відкриє нову версію. [[Ask]]: показувати запит, коли знайдено нову версію. | [[Silent]] |
-| [[Update now]] | Завантажує реліз, що очікує, або повторює невдале завантаження. Коли нова версія готова, виберіть цей пункт, щоб перезапустити Kefir Hub. | — |
-| [[Skipped version]] | З'являється, лише якщо ви пропустили версію. Виберіть його, щоб Kefir Hub знову питав про цю версію. | — |
+| [[When to install]] | [[Off]]: ніколи не перевіряти. [[Silent]]: завантажувати у фоні, а потім питати про перезапуск. [[Ask]]: показувати вікно, коли знайдено нову версію. | [[Silent]] |
+| [[Apps and folders]] | Такий самий вибір для інших ваших програм і синхронізованих папок, див. нижче. | [[Off]] |
+| [[Skipped version]] | З'являється лише після того, як ви пропустили версію. Натисніть **A**, щоб Kefir Hub знову питав про неї. | — |
 
-<!-- draft
-- [[Apps and folders]] in [[Settings]] → [[General]] → [[Auto-update]] (separate from [[When to install]], which is only for Kefir Hub): [[Off]] (default), [[Silent]] (at the start, after the console is online, every app and folder with an update is updated without a question), [[Ask]] (a box [[Updates are available:]] lists them: [[Later]] asks again at the next start, [[Skip this update]] hides that version until a newer one, [[Update]]); Kefir Hub and a DBI without a chosen language are never part of it
-- [[Update now]] is no longer in [[Settings]] → [[General]] → [[Auto-update]]: update Kefir Hub by hand in [[Updater]] → [[Apps]] → Kefir Hub (**A**, the row shows the percent, then [[Press A to restart]]); see "Update apps"
--->
+Щоб оновити Kefir Hub вручну, відкрийте [[Updater]] → [[Apps]], натисніть **A** на Kefir Hub і зачекайте. Потім знову натисніть **A** на [[Press A to restart]].
 
-У режимі [[Ask]] за кожного запуску, коли є нова версія, з'являється запит
-«[[A new version is available. Update now?]]»
+**За вибору [[Silent]]** Kefir Hub питає, коли оновлення готове: [[The new version runs after a restart. Restart now?]] Виберіть [[Restart Kefir Hub]] або [[Later]]. Після [[Later]] наступний запуск використовує нову версію.
 
-- [[Later]] — спитати знову під час наступного запуску.
-- [[Skip this update]] — більше не питати про цю версію.
-- [[Update]] — завантажити й установити зараз. Після завершення перезапустіть Kefir Hub.
+**За вибору [[Ask]]** вікно [[A new version is available. Update now?]] показує встановлену й нову версію:
 
-<!-- draft (v0.14.395): What's new in the update prompt
-- The prompt shows "<installed> -> <new>" under the question. Upper row: [[Skip this update]] | [[What's new]]; lower row: [[Later]] | [[Update]].
-- **Y** (or [[What's new]] + **A**) opens the [[What's new]] screen: the release notes of every version after the installed one up to the new one, newest first. Subtitle: [[Installed: ]] <version> and [[Update]]: <version>. **X** reloads the notes.
-- **B** on that screen returns to the same prompt. The notes are in English (GitHub release notes).
--->
+- [[Update]]: завантажити, установити й перезапустити.
+- [[Later]]: спитати знову під час наступного запуску.
+- [[Skip this update]]: більше не питати про цю версію.
+- [[What's new]] (**Y**): показати нотатки до випуску всіх версій після вашої, від новіших до старіших. Нотатки подано англійською мовою. Натисніть **B**, щоб повернутися до запитання.
 
-<!-- shot: updater-hub-update-prompt | "A new version is available. Update now?" prompt with Skip this update / What's new on the upper row and Later / Update on the lower row (retake) -->
+<!-- shot: updater-hub-update-prompt | "A new version is available. Update now?" prompt with Skip this update / What's new on the upper row and Later / Update on the lower row -->
 
-Оновлення замінює той файл Kefir Hub, з якого ви його запустили. Якщо ввімкнено [[Replace hbmenu on exit]], замінюється також `/hbmenu.nro`.
+**[[Apps and folders]]** не включає Kefir Hub або DBI, для якого ще не вибрано мову:
 
-Завантажений файл Kefir Hub перевіряється, перш ніж замінить запущений: це має бути повний NRO. Перерване завантаження або повна карта памʼяті лишають поточний Kefir Hub робочим.
+- [[Off]]: без перевірки під час запуску.
+- [[Silent]]: оновлювати кожну програму й папку під час запуску без запитання.
+- [[Ask]]: вікно [[Updates are available:]] перелічує їх. [[Later]] питає знову під час наступного запуску, [[Skip this update]] ховає ці версії, [[Update]] установлює їх.
+
+Оновлення замінює файл Kefir Hub, який ви запустили. Якщо ввімкнено [[Replace hbmenu on exit]], замінюється також `/hbmenu.nro`. Kefir Hub спочатку перевіряє завантажений файл. Перерване завантаження або повна карта пам'яті залишають поточну версію на місці.
 
 ## Параметри
 

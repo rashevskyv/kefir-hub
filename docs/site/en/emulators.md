@@ -8,57 +8,98 @@ BIOS files for the emulators on your microSD card: Kefir Hub finds the installed
 
 ## Download BIOS
 <!-- shot: emulators-ask-retroarch | The question for RetroArch: only for the installed cores, or all, each with the file count and size -->
-<!-- draft
-- the page shows one row [[Download BIOS for ]]<emulator> per emulator found on the card; the row's description is the number of files, their size and the folder the files go to
-- emulators and their folders: RetroArch `/retroarch/cores/system/`; Tico `/tico/system/<system>/`; Flycast `/flycast/data/`; melonDS `/switch/melonds/`; DraStic `/switch/drastic/system/` (DS files renamed to `nds_bios_arm7.bin`, `nds_bios_arm9.bin`, `nds_firmware.bin`); NetherSX2 `/switch/nethersx2/bios/`; DuckStation `/switch/duckstation/bios/`
-- an emulator counts as installed when its folder exists (RetroArch: `/retroarch/cores`; Tico: `/tico`); with none of them the page shows [[No emulator found on the SD card]] and the list of known emulators
-- press **A** on a row: for RetroArch the question offers [[Only for the installed cores]] (the systems the cores in `/retroarch/cores` emulate) or [[All]] (every system of the list); for Tico [[Only for the systems it has]] (the folders under `/tico/system` and `/tico/roms`) or [[All]]; the other emulators ask once with [[Download]]; each choice shows the file count and size; [[Back]] cancels
-- the files are downloaded one by one; the progress window shows the file number and name, the bar of the current file and a second bar for the whole list (by bytes); a file that is already in place with the right size is skipped; each downloaded file is checked by its sha1 and only then moved into the folder
-- at the end a message gives the counts: downloaded, [[already there]], [[failed]]; with a failure it also names the last file that failed, and a second run downloads only what is missing
-- RetroArch needs its cores in `/retroarch/cores`; the arcade BIOS zips (`neogeo.zip`, `naomi.zip`, `awbios.zip`) stay zipped
-- Tico folder names other than `psx` follow the HaulNX table and were not checked on a console yet
-- the list is the libretro System.dat set as retrobios ships it: 63 systems, 510 files, about 650 MB in all; the biggest single system is PlayStation 2 (about 310 MB), which only [[All]] downloads
-- source: github.com/Abdess/retrobios; the Hub ships no BIOS file and downloads only on your request; the files are console firmware owned by their makers (retrobios NOTICE: personal backup and interoperability)
-- the list is built into the Hub and updates with a Hub release
--->
+The page has one row for each emulator on the card, with the number of files, the size and the folder. If there is no emulator, you see [[No emulator found on the SD card]] and a list of the emulators that Kefir Hub knows.
+
+1. Highlight an emulator and press **A**.
+2. Choose what to download. Each answer shows the number of files and the size.
+    * RetroArch: [[Only for the installed cores]] or [[All]].
+    * Tico: [[Only for the systems it has]] or [[All]].
+    * Other emulators: [[Download]].
+3. Wait. The window shows the current file and the whole list. Files that are already there are skipped. Kefir Hub checks each file before it puts it into the folder.
+4. Read the result: how many files were downloaded, [[already there]] and [[failed]]. If a file failed, run the download again. It gets only the missing files.
+
+| Emulator | It is found by | The BIOS files go to |
+|---|---|---|
+| RetroArch | `/retroarch/cores` | `/retroarch/cores/system/` |
+| Tico | `/tico` | `/tico/system/<system>/` |
+| Flycast | its folder | `/flycast/data/` |
+| melonDS | its folder | `/switch/melonds/` |
+| DraStic | its folder | `/switch/drastic/system/` |
+| NetherSX2 | its folder | `/switch/nethersx2/bios/` |
+| DuckStation | its folder | `/switch/duckstation/bios/` |
+
+The full set for RetroArch is about 650 MB. The files for PlayStation 2 are about 310 MB of it, and you get them only with [[All]].
+
+Kefir Hub contains no BIOS files. It downloads them from [github.com/Abdess/retrobios](https://github.com/Abdess/retrobios) only when you ask for it. BIOS files belong to the makers of the consoles. Use only files that you have the right to use.
 
 ## ROMs from archive.org
 <!-- shot: emulators-rom-item | A collection's file list: names, sizes, "on the card" on a downloaded one -->
-<!-- draft
-- below BIOS the page has the section [[ROMS]]: one row per collection you added (its title, the console, the archive.org item, the folder) and [[Add a collection]]
-- a collection is an archive.org item you choose yourself; the Hub lists no sources; the files land in `/roms/<console>/`, the folder names Tico, HaulNX and RetroArch's scanner share (for example `/roms/snes`, `/roms/psx`)
-- [[Add a collection]]: pick the console from the list (name and folder), then one of three ways: [[Popular on archive.org]] (the sets of that system, most downloaded first, 50 rows: the title names the system and calls it a set, a collection or a pack; items that need an archive.org login, emulators, BIOS packs and sets of other systems are left out), [[Search archive.org]] (the same list narrowed by the words you type, on the console or sent from a phone or a computer), or [[Enter an item id]] (the id or the `archive.org/details/...` address); a result row shows the title, the size, the number of downloads and the id; **A** on it reads the item and opens its files at once, without saving anything (a set opens into its games); [[Keep the collection]] in the options saves it; the lists show no ticks, and [[Back]] in the way list returns to the console list
-- the catalogue is archive.org's own search: the Hub ships no list of items and no sources of its own
-- an item whose files are all archive.org metadata (no content) is refused with [[The item has no files to download]]
-- press **A** on a collection: the list of its files with sizes; the first row [[Filter by words]] asks for words from a name and shows only the files that hold all of them (any case; empty shows all; at most 1000 rows are drawn, the rest is reached by filtering), so one game is found among thousands; a file already in the folder is marked [[on the card]]; **A** on a file downloads it; **X** marks a file and moves the cursor to the next row, **Y** inverts the marks; **A** on a file while files are marked marks or unmarks it (like **X**); **START**: [[Download the marked files]], [[Download all]], [[Remove the collection]] (the downloaded files stay); the [[Filter by words]] row is shown only when the list has more than one file
-- every download goes through the same window as BIOS: file number and name, a second bar for the whole list (by bytes), md5 check, a file already there with the right size is skipped, the counts at the end
-- a downloaded archive is not extracted: RetroArch and Tico read zips; to avoid extracting, open a big set and take single files (below)
-- the collections are kept in `/config/kefir/roms.txt`, one a line: console, item id, title, separated by tabs
-- restricted items: archive.org lets only signed-in users download some items (a "login required" item, its metadata says `access-restricted-item`); the Hub cannot sign in; such an item is not offered: [[Add a collection]] shows [[This item is restricted: archive.org lets only signed-in users download it, and the Hub cannot sign in. Its files are not offered.]] with the item id and does not keep it; a collection added before it became restricted shows the same message and an empty file list; single files that archive.org marks private are left out of the list
--->
+
+Below BIOS, the page has the [[ROMS]] section. It shows one row per added collection (with its title, console, archive.org item, and folder) and [[Add a collection]].
+
+A collection is an archive.org item that you choose yourself. The Hub ships no list of items or sources of its own; results come from archive.org's own search. Downloaded files go to `/roms/<console>/` (for example, `/roms/snes` or `/roms/psx`), using the folder names shared by Tico, HaulNX, and RetroArch's scanner. Added collections are stored in `/config/kefir/roms.txt`, one per line, with the console, item id, and title separated by tabs.
+
+Select [[Add a collection]] to pick a console from the list (showing name and folder), then choose one of three methods:
+
+1. [[Popular on archive.org]] lists up to 50 sets for that system, ordered from most downloaded first. Titles name the system and call it a set, collection, or pack. Items requiring an archive.org login, emulators, BIOS packs, and sets for other systems are left out.
+2. [[Search archive.org]] narrows that list by words you type on the console or send from a phone or computer.
+3. [[Enter an item id]] takes an item id or an `archive.org/details/...` address.
+
+Result rows show the title, size, download count, and id. In the method list, press [[Back]] to return to the console list; the lists show no checkmarks. Pressing **A** on a result reads the item and opens its files right away without saving the collection (a set opens into its games). Choosing [[Keep the collection]] in the options saves it.
+
+If an item has only archive.org metadata and no content files, the Hub refuses it with [[The item has no files to download]]. If archive.org marks an item as restricted (requiring a signed-in user, with metadata `access-restricted-item`), [[Add a collection]] does not offer it, does not keep it, and shows [[This item is restricted: archive.org lets only signed-in users download it, and the Hub cannot sign in. Its files are not offered.]] along with the item id. A collection that becomes restricted after you add it shows the same message and an empty file list. Individual files marked private by archive.org are left out of the file list.
+
+Press **A** on a collection to view its files and their sizes. When the list has more than one file, the first row is [[Filter by words]]. Enter words from a name to show only files containing all of them (case-insensitive; leaving it empty shows all files). Up to 1000 rows are drawn; use filtering to reach the rest. Files already in the folder are marked [[on the card]].
+
+* Press **A** on a file to download it. When files are already marked, pressing **A** marks or unmarks the file like **X** instead.
+* Press **X** to mark a file and move the cursor to the next row.
+* Press **Y** to invert the marks.
+* Press **+** (START) to open options for [[Download the marked files]], [[Download all]], and [[Remove the collection]] (removing a collection keeps already downloaded files).
+
+Downloads use the same window as BIOS, showing the file number and name, a second progress bar for the whole list by bytes, an MD5 check, skipping files already present with the matching size, and final counts. Downloaded archives are not extracted because RetroArch and Tico read zip files directly; to avoid extracting large archives, open a set and download individual files.
 
 ## One ROM out of a whole set
 <!-- shot: emulators-rom-set | Inside a big zip set: the files of the archive with sizes, without downloading the set -->
-<!-- draft
-- many items are one big archive of a whole set (a zip, 7z or rar of hundreds of ROMs); archive.org lists the files inside such an archive and serves each of them on its own, so a single ROM is downloaded without the rest of the set
-- in a collection's file list a zip, 7z or rar of 32 MB or more (or of 1 MB or more in an item of 20 archives or fewer) is marked [[a set: A picks files inside]]; **A** on it reads the list of its files from archive.org (a progress window, the list is a page of some 100 KB to 1 MB) and opens it as a page; an item that is only one such set opens straight into its files (**B** goes back past the item); a smaller archive is one game and is downloaded as it is
-- inside: the row is the file name (the folder inside the archive is left out of the row; the filter still matches the whole path), with the size; [[on the card]] marks a file already in `/roms/<console>/`; **A** downloads that one file into `/roms/<console>/` (the folder inside the archive is dropped, so `Best NES Games/Contra (USA).nes` becomes `/roms/nes/Contra (USA).nes`); **X** marks a file, **Y** inverts the marks
-- the first row [[Filter by words]] (the words must all be in the path, any case; empty shows every file; the page shows the first 1000 matches, then a row with "shown" and a hint to filter); **START**: [[Download the marked files]], [[Download the listed files one by one]] (every file of the current list as its own file, ready to run), [[Download the archive as one packed file]] (the zip, 7z or rar itself, as it lies on archive.org, not extracted), [[Keep the collection]] or [[Remove the collection]]
-- the files are not unpacked on the console: archive.org serves each file as it is, so CD games with a cue and bin are two files you mark both; archive.org gives no checksum for a file inside an archive, so only the size is checked; two files of one set with the same name in different folders: only the first one is taken
-- zip, 7z and rar work the same; a restricted item shows the restricted message before it opens; if archive.org answers 401 or 403 for the list the same message is shown, any other failure is [[Could not read the archive on archive.org]]
--->
+Many items on archive.org are one big archive with hundreds of ROMs. You can download a single ROM without the rest of the set.
 
-<!-- draft
-- the ROMS section is grouped by system, in the order of the console table: a header with the system name (for example "Nintendo - NES"), its collections, then a row [[On the card]] with the number of files and their size in `/roms/<console>/`; a system with neither is not shown
-- [[On the card]] opens the files the Hub downloaded: a filter row, the files with their sizes; **A** on a game opens the list of emulators that run it (one emulator starts at once; none: [[No emulator found for this file]]), on a folder it asks to delete it; the right pane shows the cover (box art, else the screenshot) found by the loose file name: "Aladdin (U).smc" finds "Aladdin (USA)" on thumbnails.libretro.com, the list of names is read once per system and kept in `/config/kefir/cache/thumbs/index/`; **X** marks a file, **Y** inverts the marks, **START** opens [[Delete the marked files]] (the marks, or the file under the cursor when none is marked) and [[Delete all shown]]; a question with [[Delete]] always comes first and says it cannot be undone
-- a folder in `/roms/<console>/` is listed with a slash and is deleted with everything in it
-<!-- draft v0.14.735: ROMS page row [[Games go to]] (Tico: /tico/roms/<system>/, RetroArch: /roms/<system>/), asked once by [[Which emulator are the games for?]] before the first collection opens, kept in /config/kefir/roms_target.txt; systems Tico has no folder for go to /roms/<system>/. After a download the Hub unpacks rar, 7z, tar (not zip: Tico reads it) on a second thread while the next files come, keeps only the game files (.iso, .bin+.cue, .chd...; nfo, pictures dropped), names a single game file like the archive, deletes the archive after the files are in place; a file over 4 GiB is written as a Horizon big file on FAT32; a set packed twice (rar of rar parts), no room or an error keep the archive and the Hub says so (the log has the reason) -->
-- the game list has a pane with the cover and facts (size, system, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]] from the libretro database; no description, no free source); the facts appear after the first picture of a system is fetched; **R** moves to the cover (left / right turn the list by pages), **A** opens it full screen, **B** closes; the cover cache is capped at 1 GB (oldest removed first)
-- the Emulators page has [[Get RetroArch]] and [[Get Tico]] rows when that emulator is not on the card; **A** opens the Homebrew App Store, **B** returns to the Emulators page; the game facts appear in the pane by themselves when they have been downloaded
-- the file manager (SD, folder `/roms/<console>`) offers [[Add to RetroArch]] and [[Add to Tico]] in the START options for the marked files
-- (v0.14.618) ROM lists and [[On the card]]: while files are marked, **A** marks or unmarks (it no longer downloads or starts, and no longer asks "all marked or only this file"); download marked files with **+** → [[Download the marked files]]
-- **START** on files: [[Add to RetroArch]] (writes the game into the RetroArch playlist of its system with the downloaded cover, no duplicates), [[Add to Tico]] (copies only the cover for Tico; Tico must have `/roms` as a game folder); shown only when the frontend is on the card
--->
+In the file list of a collection, a big zip, 7z or rar has the mark [[a set: A picks files inside]]. Press **A** on it to see the files inside. An item with only one such set opens straight into its files. A small archive is one game and downloads as it is.
+
+- **A** downloads the file under the cursor.
+- **X** marks a file, **Y** inverts the marks. While files are marked, **A** also marks and unmarks. For a CD game mark both the `.cue` and the `.bin` file.
+- [[Filter by words]], the first row, finds files by words from their path. The page shows the first 1000 matches.
+- **+** has [[Download the marked files]], [[Download the listed files one by one]], [[Download the archive as one packed file]], [[Keep the collection]] and [[Remove the collection]].
+- [[on the card]] marks a file that you already have.
+
+### Where the games go
+
+When you open a collection, Kefir Hub asks [[Where should the games go?]]: Tico (`/tico/roms/<system>/`), RetroArch (`/roms/<system>/`) or your own folder. The row [[Games go to]] on the ROMS page shows the current choice.
+
+After the download Kefir Hub unpacks rar, 7z and tar archives, also archives in several parts. It keeps all files except text files, pictures and other extras. Then it deletes the archive. A zip stays packed, because the emulators can read it. If there is not enough space or the archive is damaged, the archive stays and Kefir Hub tells you.
+
+If the console switches off during a download, Kefir Hub shows [[The download was not finished]] at the next start. Choose [[Continue the download]], [[Delete unfinished files]] or [[Ask next time]].
+
+### The games on the card
+
+The ROMS section has a group for each system. The row [[On the card]] in a group shows the games that you have.
+
+- **A** on a game starts it, or asks which emulator to use. **A** on a folder asks to delete it.
+- **X** marks a game, **Y** inverts the marks. While games are marked, **A** marks and unmarks.
+- **+** has [[Delete the marked files]], [[Delete all shown]], [[Add to RetroArch]] and [[Add to Tico]].
+
+[[Add to RetroArch]] puts the game into the RetroArch playlist of its system, with the cover. [[Add to Tico]] copies only the cover: add `/roms` as a game folder in Tico first. The file browser has both options too, in the folder `/roms/<console>`.
+
+### Covers and facts
+
+The right side shows the cover of the game under the cursor and its size, [[Year]], [[Publisher]], [[Developer]], [[Players]] and [[Genre]]. Kefir Hub downloads the covers and the facts by itself when the console is online. Press **R** to go to the cover and **A** to open it full screen. The covers take up to 1 GB on the card; the oldest are removed first.
+
+### Sort the lists
+
+**+** in a collection sorts the files: [[Keep archive.org's order]], [[Sort by name]], [[Sort by size: biggest first]], [[Sort by size: smallest first]], [[Sort by date added: newest first]] or [[Sort by date added: oldest first]]. The list [[Popular on archive.org]] also has [[Most downloaded first]].
+
+### If something goes wrong
+
+- **[[No emulator found for this file]]**: install an emulator for this system. [[Get RetroArch]] and [[Get Tico]] on the Emulators page open the Homebrew App Store.
+- **[[Could not read the archive on archive.org]]**: try again later. Some items are restricted, and archive.org does not give them without an account.
 
 ## See also
 - [Games](games.md)

@@ -51,29 +51,29 @@ A name holds up to 31 Latin characters or up to 15 Cyrillic letters. A longer na
 <!-- shot: users-avatar-picker | Choose an avatar screen: profile avatars, From SD tile and SteamGridDB tile -->
 
 ## Delete a profile
-1. Select the profile (or mark several with **X**), press **A**, choose [[Delete user]].
-2. Kefir Hub offers to back up all profiles on the console (name, avatar, Nintendo Account link) first.
-   Choose [[Backup all accounts]] or [[Skip]]. The backup goes to `/config/kefir/account_backups/`.
-3. If the profiles have game saves, Kefir Hub offers to back them up. Choose [[Choose saves]], mark games with
-   **X** and press **A** to back up the marked saves, or choose [[Skip]].
-   The saves go to your save backup folder, see [Saves](saves.md).
-4. Hold **A** to confirm. If you skipped a backup, the box warns that the profile and its saves cannot be restored.
+1. Select the profile (or mark several with **X**), press **A** and choose [[Delete user]].
+2. Kefir Hub offers to back up all profiles on the console first (name, avatar, Nintendo Account link). Choose [[Back up all profiles]] or [[Without backup]]. The backup goes to `/config/kefir/account_backups/`.
+3. If the profiles have game saves, Kefir Hub offers to back them up too. Choose [[Choose saves]], mark the games with **X** and press **A**. Or choose [[Skip]]. The saves go to your save backup folder, see [Saves](saves.md).
+4. Hold **A** to confirm.
 5. The profiles and their saves are deleted.
-
-<!-- draft
-- (v0.14.380) [[Delete user]]: the backup questions come first, the hold confirm last. Order: [[Backup all accounts]] or [[Skip]], then [[Choose saves]] or [[Skip]], then hold **A**.
-- when a backup was skipped (profiles or saves), the hold box starts with [[Warning: there is no backup. A profile deleted without a backup and its saves cannot be restored.]]
-- (v0.14.381) before [[Delete user]] deletes them, the profile backup and a copy of every save of the user go to the [[Trash]] (kind [[User profile and its saves]]), so the delete can be undone for 30 days; the [[Warning: there is no backup. A profile deleted without a backup and its saves cannot be restored.]] text and the warning below are no longer fully true
-- [[Unlink Nintendo Account]] first offers [[Backup all accounts]] or [[Skip]]: the profile pack keeps the Nintendo Account link, so an unlink can be undone by a restore.
-- (v0.14.389) a profile with [[Link status unavailable]] is now unlinked too by [[Unlink Nintendo Account]] (marked or all; the unlink keeps a rollback copy in `/config/kefir/account_link_rollback/`). Before, such a profile showed [[Link status unavailable]], [[Link Nintendo Account]] said [[All user profiles are already linked.]] and unlink said [[No linked profiles to unlink.]]. Now [[Link Nintendo Account]] says [[The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.]]
-- (v0.14.739) linking a profile to OpenPak ([[Link to OpenPak]]) on a profile that still has a Nintendo Account link: instead of an error, a box says the Hub unlinks the profile first and restarts the console ([[Unlink and reboot]]). After the restart a box offers at once to link the profile to the OpenPak account ([[Later]] / [[Link to OpenPak]]), also when [[Don't remind again]] was chosen before. When the console says the profile has no link, the old hint stays (System Settings → Users → the profile → Link Nintendo Account).
--->
 
 You cannot delete every profile: at least one must stay.
 
-!!! warning
-    Deleting a profile cannot be undone. Restoring the profile backup made in step 3 is not available yet.
-    Back up the game saves you want to keep.
+**Undo.** Before it deletes a profile, Kefir Hub always puts a copy of the profile and of its saves in the [[Trash]]. If the copy fails, nothing is deleted. The copy stays there for 30 days, or until the memory card is low on space. To get the profile back:
+
+1. Open [[Tools]] → [[Tools]] → [[Trash]], press **A** on the row [[User profile and its saves]] and choose [[Restore]].
+2. Restore the profile in [[Users]] → [[Manage Backups]].
+3. Restore the saves in [[Saves]].
+
+If you skipped a backup, the confirmation box still warns that the profile cannot be restored. The copy in the [[Trash]] is made in this case too.
+
+### Unlink a Nintendo Account
+
+[[Unlink Nintendo Account]] first offers [[Back up all profiles]] or [[Without backup]]. The backup keeps the Nintendo Account link, so a restore undoes the unlink. Kefir Hub also keeps a copy in `/config/kefir/account_link_rollback/`.
+
+If a profile shows [[Link status unavailable]], Kefir Hub cannot read its link and does not link it again. Unlink this profile first, then link it.
+
+If you choose [[Link to OpenPak]] on a profile that still has a Nintendo Account link, Kefir Hub offers [[Unlink and reboot]]. After the restart it asks at once: [[Link to OpenPak]] or [[Later]].
 
 <!-- shot: users-delete-hold | Hold-to-confirm dialog for deleting one user -->
 
@@ -115,23 +115,17 @@ If you unlinked a real Nintendo Account on emuMMC, link the profile again throug
 Kefir Hub, not through System Settings.
 
 ## The link reminder at startup
-When Kefir Hub starts and at least one profile is [[Not linked]], it offers to link them:
+When Kefir Hub starts on the emuMMC and at least one profile is [[Not linked]], it offers to link them:
 
-- [[Link and reboot]] links all unlinked profiles, as described above.
-- [[Later]] closes the reminder. It comes back the next time Kefir Hub starts.
-- [[Don't remind again]] turns the reminder off. You can still link from [[Users]].
+- [[Link and reboot]] links all unlinked profiles, as described above, and restarts the console.
+- [[Link through OpenPak]] does not link the profiles by itself. It opens [[Users]] with the list of console profiles and OpenPak accounts. There you create an account or sign in, and link each profile. See [Kefir settings](kefir-settings.md#openpak).
+- [[Later]] opens a window with two buttons. [[Close]] closes the reminder until the next start of Kefir Hub. [[Don't remind again]] turns it off. You can still link profiles in [[Users]].
 
 The reminder is not shown when Kefir Hub runs over a suspended game in applet mode, or when an unfinished profile
 restore is waiting (Kefir Hub shows the restore message instead).
 
 There is no menu switch to turn the reminder back on. To do it, open `/config/kefir/config.ini` and set
 `account_link_prompt_skip=0` in the `[config]` section.
-
-<!-- draft
-- the reminder buttons are [[Later]], [[Link through OpenPak]] and [[Link and reboot]]
-- [[Link through OpenPak]] links nothing by itself; it shows the [[OpenPak account]] box: a QR code to https://openpak.org/register, [[Later]] and [[Sign in]] (see Kefir Settings → OpenPak); a profile with a donor link cannot sign in, unlink it first
-- [[Don't remind again]] moved: [[Later]] now opens a box with [[Close]] and [[Don't remind again]]
--->
 
 <!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link through OpenPak, Link and reboot -->
 
@@ -179,28 +173,28 @@ profiles and whether play hours are inside.
 
 - **A** opens the backup: the profiles in it with names and avatars. **A** there restores it.
 - **X** marks backups, **−** deletes the marked (or selected) backups after a confirmation.
-- **+** opens [[Options]]: [[Open]], [[Restore]], [[Receive from another console]], [[Rename]], [[Delete]],
-  [[Send to another console]], and selection commands.
+- **+** opens a menu with the name of the backup: [[Open]], [[Restore]], [[Rename]], [[Send to another console]],
+  [[Receive from another console]], [[Delete]], then [[Select All]] and [[Clear selection]].
 
 <!-- shot: users-nand-library | Manage Backups list with two .kefir-nand.zip packs, one marked -->
 
 ## Options
 | Option | What it does |
 |---|---|
-| [[Create user]] | Opens the console's user creator. Up to 8 profiles. |
 | [[Rename]] | Changes the profile name. |
 | [[Change avatar]] | Picks a new avatar; takes effect after a reboot. |
+| [[Create user]] | Opens the console's user creator. Up to 8 profiles. |
 | [[Delete user]] | Deletes the selected or marked profiles and their game saves. |
+| [[Link Nintendo Account]] | Links all unlinked profiles with built-in donors; reboots. |
+| [[Unlink Nintendo Account]] | Removes the link from marked profiles, or from the profile under the cursor; reboots. |
 | [[Backup profiles & play hours]] | Copies all profiles and play hours to the memory card. |
 | [[Restore profiles & play hours]] | Writes a backup to this console through TegraExplorer. |
 | [[Manage Backups]] | Lists, opens, renames, deletes and sends profile backups. |
 | [[Receive from another console]] | Downloads backups from another console, see [Console Transfer](console-transfer.md). |
 | [[Restore from another console]] | Downloads one backup from another console and restores it. |
-| [[Link Nintendo Account]] | Links all unlinked profiles with built-in donors; reboots. |
-| [[Unlink Nintendo Account]] | Removes the link from marked profiles, or from the profile under the cursor; reboots. |
 | [[Layout]] | [[List]], [[Icon]] or [[Grid]]. Default: [[Grid]]. |
 
-<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, CONSOLE MOVE, NINTENDO ACCOUNT, VIEW -->
+<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, NINTENDO ACCOUNT, CONSOLE MOVE, VIEW -->
 
 ## Problems
 **"Linking is unavailable in applet mode while a game is suspended".** Close the game, or start Kefir Hub as an

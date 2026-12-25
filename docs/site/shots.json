@@ -1,7 +1,6 @@
 {
     "startup": [
-        "A",
-        "A"
+        "wait 5"
     ],
     "shots": {
         "index-tools-tab": {
@@ -49,7 +48,10 @@
                 "wait 3",
                 "Plus",
                 "wait 1",
-                "Down",
+                "Up",
+                "A",
+                "wait 1",
+                "Down 2",
                 "A",
                 "wait 1.5"
             ]
@@ -114,16 +116,11 @@
                 "wait 2.5",
                 "Down",
                 "wait 0.7",
-                "Down",
-                "wait 0.7",
                 "A",
                 "wait 2.5",
                 "A",
-                "wait 2.5",
-                "A",
-                "wait 2"
-            ],
-            "fresh": true
+                "wait 3"
+            ]
         },
         "saves-restore-confirm": {
             "steps": [
@@ -139,19 +136,13 @@
                 "wait 2.5",
                 "Down",
                 "wait 0.7",
-                "Down",
-                "wait 0.7",
                 "A",
                 "wait 2.5",
                 "A",
-                "wait 2.5",
-                "A",
-                "wait 2",
-                "wait 1",
+                "wait 3",
                 "A",
                 "wait 2.5"
-            ],
-            "fresh": true
+            ]
         },
         "saves-backup-group": {
             "steps": [
@@ -175,7 +166,7 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2"
             ]
@@ -188,7 +179,7 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "Right 2",
@@ -196,7 +187,11 @@
                 "wait 1.5",
                 "Down 3",
                 "A",
-                "wait 1"
+                "wait 1.5",
+                "B",
+                "wait 1.5",
+                "B",
+                "wait 1.5"
             ]
         },
         "software-appstore-grid": {
@@ -221,6 +216,7 @@
                 "wait 1.5",
                 "A",
                 "wait 5",
+                "Right",
                 "A",
                 "wait 4"
             ]
@@ -279,6 +275,8 @@
                 "Down",
                 "A",
                 "wait 5",
+                "R",
+                "wait 2",
                 "Down 2",
                 "A",
                 "wait 2"
@@ -297,16 +295,16 @@
             "steps": [
                 "R",
                 "wait 1",
-                "Down",
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 2",
+                "Down",
+                "Right",
                 "A",
                 "wait 4",
-                "X",
+                "Plus",
                 "wait 1.5",
-                "Down 4",
+                "Down",
                 "A",
                 "wait 2",
                 "Down",
@@ -318,11 +316,11 @@
             "steps": [
                 "R",
                 "wait 1",
-                "Down",
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 2",
+                "Down",
+                "Right",
                 "A",
                 "wait 4"
             ]
@@ -331,11 +329,11 @@
             "steps": [
                 "R",
                 "wait 1",
-                "Down",
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 2",
+                "Down",
+                "Right",
                 "A",
                 "wait 4",
                 "A",
@@ -352,7 +350,7 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 3",
+                "Down 5",
                 "A",
                 "wait 2"
             ]
@@ -366,7 +364,7 @@
                 "A",
                 "wait 1.5",
                 "Right",
-                "Down 6",
+                "Down 10",
                 "A",
                 "wait 3"
             ]
@@ -378,7 +376,7 @@
                 "Down 2",
                 "A",
                 "wait 2",
-                "Down 4",
+                "Down 5",
                 "A",
                 "wait 2"
             ]
@@ -395,15 +393,18 @@
                 "wait 2",
                 "Down 2",
                 "A",
-                "wait 3",
-                "Right 2",
+                "wait 10",
+                "Right",
+                "wait 1",
+                "Right",
+                "wait 1",
                 "A",
                 "wait 4",
-                "A",
-                "Down",
-                "A",
-                "Down",
-                "A",
+                "X",
+                "wait 0.5",
+                "X",
+                "wait 0.5",
+                "X",
                 "wait 1"
             ]
         },
@@ -483,8 +484,15 @@
             "user": true
         },
         "updater-firmware-confirm": {
-            "scene": "firmware-confirm",
             "steps": [
+                "R",
+                "wait 1",
+                "Down",
+                "A",
+                "wait 5",
+                "R",
+                "wait 2",
+                "A",
                 "wait 2"
             ]
         },
@@ -497,6 +505,15 @@
         "install-keys-dump": {
             "user": true
         },
+        "switch-2-tools": {
+            "user": true
+        },
+        "switch-2-updater": {
+            "user": true
+        },
+        "switch-2-games-from-files": {
+            "user": true
+        },
         "games-mods-merge-question": {
             "user": true
         },
@@ -507,6 +524,10 @@
             "user": true
         },
         "install-usb-waiting": {
+            "ini": {
+                "config.install_sysmmc": "1",
+                "config.install_ban_warning": "0"
+            },
             "steps": [
                 "R",
                 "wait 1",
@@ -525,12 +546,12 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
                 "wait 1.5",
-                "Up 5",
+                "Up 3",
                 "A",
                 "wait 3"
             ]
@@ -551,14 +572,11 @@
                 "R",
                 "wait 1",
                 "A",
-                "wait 2",
-                "Plus",
-                "wait 2",
-                "Up 2",
-                "A",
-                "wait 1.5",
-                "A",
-                "wait 2"
+                "wait 2.5",
+                "Left",
+                "wait 0.5",
+                "Down",
+                "wait 1.5"
             ]
         },
         "file-browser-split": {
@@ -569,17 +587,25 @@
                 "wait 2",
                 "L3",
                 "wait 1.5",
-                "Right",
-                "Plus",
-                "wait 2",
-                "Up 2",
-                "A",
-                "wait 1.5",
-                "A",
-                "wait 1.5",
-                "Up",
+                "L",
+                "wait 1",
+                "Down",
                 "A",
                 "wait 3"
+            ]
+        },
+        "file-browser-split-sources": {
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 2",
+                "L3",
+                "wait 1.5",
+                "L",
+                "wait 1",
+                "Down",
+                "wait 1.5"
             ]
         },
         "settings-sources": {
@@ -634,12 +660,16 @@
         },
         "homebrew-options": {
             "steps": [
+                "Right 2",
+                "wait 0.5",
                 "Plus",
                 "wait 1.5"
             ]
         },
         "getting-started-sidebar": {
             "steps": [
+                "Right 2",
+                "wait 0.5",
                 "Plus",
                 "wait 1.5",
                 "Down",
@@ -720,9 +750,11 @@
                 "Down",
                 "A",
                 "wait 2",
-                "Down 2",
+                "Down 3",
                 "A",
-                "wait 3"
+                "wait 1.5",
+                "A",
+                "wait 4"
             ]
         },
         "emulators-rom-set": {
@@ -735,9 +767,11 @@
                 "Down",
                 "A",
                 "wait 2",
-                "Down 3",
+                "Down 4",
                 "A",
-                "wait 3",
+                "wait 1.5",
+                "A",
+                "wait 4",
                 "Down",
                 "A",
                 "wait 3"
@@ -788,13 +822,20 @@
             ]
         },
         "troubleshooting-logging": {
+            "ini": {
+                "config.log_enabled": "1"
+            },
             "steps": [
                 "R",
                 "wait 1",
                 "Down 2",
                 "Right",
                 "A",
-                "wait 2"
+                "wait 2",
+                "A",
+                "wait 0.5",
+                "Down 6",
+                "wait 1.5"
             ]
         },
         "sharing-ftp-settings": {
@@ -839,7 +880,7 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 6",
+                "Up",
                 "A",
                 "wait 1.5"
             ]
@@ -862,7 +903,7 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down",
+                "Down 3",
                 "A",
                 "wait 3"
             ]
@@ -875,12 +916,11 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 2",
+                "Down 4",
                 "A",
-                "wait 2",
-                "B",
                 "wait 3"
-            ]
+            ],
+            "user": true
         },
         "themes-list": {
             "steps": [
@@ -899,7 +939,7 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
@@ -914,12 +954,12 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
                 "wait 1.5",
-                "Down 2",
+                "Down",
                 "A",
                 "wait 2"
             ]
@@ -932,13 +972,15 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
                 "wait 1.5",
-                "Up 3",
+                "Down 4",
                 "A",
+                "wait 1.5",
+                "Plus",
                 "wait 1.5"
             ]
         },
@@ -946,9 +988,13 @@
             "startup": [],
             "steps": [
                 "wait 2"
-            ]
+            ],
+            "user": true
         },
         "updater-manual-picker": {
+            "ini": {
+                "filepicker.last_path": "/"
+            },
             "steps": [
                 "R",
                 "wait 1",
@@ -960,18 +1006,24 @@
                 "Up",
                 "A",
                 "wait 2",
-                "Down 6",
+                "Down 5",
                 "A",
                 "wait 2"
-            ]
+            ],
+            "fresh": true
         },
         "file-browser-picker": {
+            "ini": {
+                "filepicker.last_path": "/"
+            },
             "steps": [
                 "R",
                 "wait 1",
                 "Down",
                 "A",
                 "wait 5",
+                "R",
+                "wait 2",
                 "Up",
                 "A",
                 "wait 2"
@@ -1011,7 +1063,7 @@
                 "Down",
                 "Plus",
                 "wait 1.5",
-                "Down 2",
+                "Up 12",
                 "A",
                 "wait 1.5",
                 "Plus",
@@ -1066,7 +1118,7 @@
                 "Up",
                 "A",
                 "wait 1.5",
-                "Down 5",
+                "Down 4",
                 "A",
                 "wait 2"
             ]
@@ -1080,10 +1132,10 @@
                 "wait 1",
                 "A",
                 "wait 2.5",
-                "Down 4",
+                "Down 5",
                 "Plus",
                 "wait 1.5",
-                "Up 3",
+                "Up 7",
                 "A",
                 "wait 2"
             ]
@@ -1115,12 +1167,12 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
                 "wait 1.5",
-                "Down 6",
+                "Down 8",
                 "A",
                 "wait 2",
                 "X",
@@ -1135,12 +1187,12 @@
                 "Right 2",
                 "A",
                 "wait 1.5",
-                "Down 4",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
                 "wait 1.5",
-                "Down 5",
+                "Down 7",
                 "A",
                 "wait 2",
                 "A",
@@ -1149,9 +1201,10 @@
         },
         "homebrew-edit-name-icon": {
             "steps": [
+                "Right 2",
+                "wait 0.5",
                 "Plus",
                 "wait 1.5",
-                "Down 4",
                 "A",
                 "wait 2"
             ]
@@ -1186,7 +1239,7 @@
                 "Right 2",
                 "A",
                 "wait 2",
-                "Down 2",
+                "Down 5",
                 "A",
                 "wait 3"
             ],
@@ -1202,7 +1255,7 @@
                 "wait 1.5",
                 "Down 4",
                 "Right",
-                "Down 3",
+                "Down 5",
                 "A",
                 "wait 2"
             ]
@@ -1253,12 +1306,65 @@
             "user": true
         },
         "file-browser-add-source": {
-            "user": true
+            "steps": [
+                "R",
+                "wait 1",
+                "Down 2",
+                "Right",
+                "A",
+                "wait 1.5",
+                "Down 5",
+                "Right",
+                "wait 0.5",
+                "Down",
+                "wait 0.5",
+                "Plus",
+                "wait 1.5",
+                "Down",
+                "A",
+                "wait 2"
+            ]
         },
         "file-browser-remote-input": {
-            "user": true
+            "steps": [
+                "R",
+                "wait 1",
+                "Down 2",
+                "Right",
+                "A",
+                "wait 1.5",
+                "Down 5",
+                "Right",
+                "wait 0.5",
+                "Down",
+                "wait 0.5",
+                "Plus",
+                "wait 1.5",
+                "Down",
+                "A",
+                "wait 2",
+                "Down 2",
+                "A",
+                "wait 2",
+                "A",
+                "wait 3"
+            ]
         },
         "file-browser-network-list": {
+            "ini": {
+                "paths.last_path": "/"
+            },
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 2.5",
+                "Left",
+                "wait 0.5",
+                "Down 3",
+                "A",
+                "wait 5"
+            ],
             "user": true
         },
         "homebrew-folders": {
@@ -1272,7 +1378,6 @@
                 "wait 0.5",
                 "Plus",
                 "wait 1.5",
-                "Down 6",
                 "wait 1"
             ]
         },
@@ -1284,10 +1389,49 @@
                 "wait 1.5",
                 "Plus",
                 "wait 1.5",
-                "Down 8",
+                "Down 4",
                 "wait 0.5",
                 "A",
                 "wait 1.5"
+            ]
+        },
+        "settings-l-button": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Down 2",
+                "Right",
+                "A",
+                "wait 2",
+                "A",
+                "wait 1",
+                "Down 3",
+                "A",
+                "wait 2"
+            ]
+        },
+        "kefir-settings-openpak": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Down 2",
+                "A",
+                "wait 2",
+                "Up 2",
+                "wait 1",
+                "A",
+                "wait 3"
+            ]
+        },
+        "install-index-ban-warning": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Plus",
+                "wait 1.5",
+                "Down 2",
+                "A",
+                "wait 3"
             ]
         }
     }

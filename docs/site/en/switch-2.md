@@ -1,0 +1,198 @@
+# Kefir Hub on Nintendo Switch 2
+
+What Kefir Hub does on a Switch 2, what is different from a Switch 1, and what is not there.
+
+<!-- shot: switch-2-tools | Switch 2, Tools tab: File Browser, Games, Saves, Updater, App Store, Settings, Console Transfer -->
+
+## What is different
+
+This applies to a Switch 2 running kaiHEN, the custom firmware for Switch 2. It uses no Atmosphère, no hekate, no payloads, and no emuMMC.
+
+The main difference is that games cannot be installed from any source (no NSP, NSZ, XCI, or XCZ installation). You can still install game updates (see "Install a game update") and use three other ways to play and keep games:
+
+* Start games from files using a game loader.
+* Dump installed games.
+* Install game updates.
+
+On the [[Tools]] tab, Kefir Hub shows these tiles: [[File Browser]], [[Games]], [[Saves]], [[Updater]], [[App Store]], [[Settings]], and [[Console Transfer]]. In the header, it shows kaiHEN and its build date instead of the Atmosphère version (AMS).
+
+| Purpose | Folder on Switch 2 (kaiHEN) | Switch 1 note |
+|---|---|---|
+| Mods | `/kaihen/contents/<Title ID>` | Switch 1 uses `/atmosphere/contents/<Title ID>` |
+| Games from files | `/Games` | — |
+| Dumps | `/dumps` | — |
+| Saved updates | `/config/kefir/update_backup` | — |
+| Kefir Hub settings and log | `/config/kefir` | Same as on Switch 1 |
+
+Most other pages in these docs are written for Switch 1. File management, saves, Kefir Hub themes under [[Settings]] → [[Appearance]] → [[Theme]], the video and music player, and MTP, FTP, and the web server for files work the same way.
+
+## What is not there
+
+Game installation covers the microSD card, a USB drive, a PC, the network, the web page, FTP, a shop, and a game card, so the category [[Install]] in [[Settings]] is not there.
+
+Network shop (Ownfoil), DBI menu and [[Software]] menu, [[Cheats]], [[Emulators]], home menu themes (Themezer), system tools with the [[Users]] menu in them, and [[Kefir Settings]].
+
+The Kefir and firmware tabs of the [[Updater]] apply to Switch 1 only.
+
+[[Install Forwarder]] is not there because a forwarder is an installed title.
+
+Payload launch, TegraExplorer, NXMP, and OpenPak.
+
+Game actions that need Switch 1 keys include edit game data, [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]], and sending a game to another console.
+
+The [[Game Details]] screen shows the memory sizes of the game in place of tickets.
+
+Cheats and patches of a mod package are skipped; mods work.
+
+32-bit homebrew does not start: [[Switch 2 cannot run 32-bit homebrew.]]
+
+## Install Kefir Hub {#install-kefir-hub}
+
+You need a Switch 2 that already runs kaiHEN. Kefir Hub does not hack the console and does not start kaiHEN for the first time.
+
+1. Open [the latest release](https://github.com/rashevskyv/kefir-hub/releases/latest).
+2. Download `hub-switch2.nro`. Do not download `kefir-hub.nro`, which is for Switch 1.
+3. Copy the file to the microSD card as `/switch/kefir-hub/kefir-hub.nro`.
+4. Open Kefir Hub from the Homebrew Menu.
+
+After setup, Kefir Hub updates itself in the background, as on Switch 1 ([[Settings]] → [[General]] → [[Auto-update]]). It uses only `hub-switch2.nro`, so a release without that file is not offered on Switch 2.
+
+## Update kaiHEN and apps {#update-kaihen}
+**Where:** [[Tools]] → [[Updater]]
+
+<!-- shot: switch-2-updater | Switch 2 Updater, kaiHEN tab with the four builds, one marked On the card -->
+
+The updater has two tabs: kaiHEN and [[Apps]]. Press **L** or **R**, or tap a tab, to switch between them.
+
+### kaiHEN
+
+The kaiHEN tab has four builds:
+
+- **ouncebrew/kaihen**: the official build.
+- **SeanHeuc/kaihen**: fixes for starting Switch 1 and Switch 2 Edition games with **R**, and an optional log on the card.
+- **Olmectron/nx2-flow**: SeanHeuc's kaiHEN with changes for NX2 Flow: smooth videos, quick starts and large games. It installs only kaiHEN; the NX2 Flow app itself is separate.
+- **Ben216k/kaihen**: mods for system programs and applets, force quit with **L** + **R** + **ZL** + **ZR** + **+**, reload without a restart.
+
+The build on the card shows [[On the card:]] and its version.
+
+To install or change a build:
+
+1. Move the cursor to the build and press **A**.
+2. Choose [[Install]]. The Hub downloads the newest release of that build and puts it on the microSD card.
+3. Start the new kaiHEN. What you do depends on the build:
+    - If the Hub asks whether to reload kaiHEN now, choose [[Reload]]. The Hub closes to the HOME Menu. Open it again.
+    - If the Hub tells you to restart the console, restart it. The Olmectron/nx2-flow build always needs a restart.
+
+Press **+** to open the options:
+
+- [[Reload kaiHEN]]: starts the kaiHEN that is on the card, for example after you copied it from a PC. The option is there only when kaiHEN can reload.
+- [[Add fork link]]: adds a GitHub repository whose releases have a kaiHEN zip.
+- [[Remove fork link]]: removes such a repository.
+
+At start, the Hub offers a new version of the build that is on the card. Select [[Skip this update]] to skip that version.
+
+!!! warning
+    Some exploit tools copy their own kaiHEN to the card. In this case update the tool, not kaiHEN in the Hub. If you do not, the tool puts its older kaiHEN back.
+
+### Apps
+
+The [[Apps]] tab updates apps from the Switch 2 catalogs only. Press **A** to update one app, press **Y** for [[Update all]], or press **X** for [[Refresh]]. Use [[Add folder sync]] to keep a GitHub folder on the card in step. See [Updater](updater.md) for details.
+
+To get new apps, open [[Tools]] → [[App Store]]. It lists Switch 2 homebrew from brewstore, IZ2S Cheese and Emu Radar Store.
+
+## Install a game update {#install-a-game-update}
+Install a game update (a Patch) from an `.nsp` file on a game already on the console. Base games and DLC are not supported; other packages show [[Games cannot be installed on Switch 2.]].
+
+The console checks and installs the update itself, so no keys are needed. A changed or repacked update is rejected. Unpack an `.nsz` file before installing.
+
+You need the base game on the console and a network connection, because the console pulls the file from its own network address. This feature is experimental, and speed can be low, with some consoles limited to 40 KiB/s. If installing from a PC is slow or fails, install the update on a Switch 1 and send it to this console.
+
+1. **From the microSD card:** Open [[File Browser]], move the cursor to the `.nsp` file, and press **A** → [[Install]]. Do not install from a network folder; copy the file to the microSD card first.
+2. **From a PC over MTP:** Copy the `.nsp` file to the microSD drive. The Hub asks [[Install the game update copied over MTP?]].
+3. **From a PC over USB:** Use [[PC Install (USB)]] with DBI Backend. See [PC Install (USB)](install/usb.md).
+4. **From another console (including a Switch 1):** Open [[Tools]] → [[Console Transfer]] → [[Receive game update]] on this console and [[Send game update]] on the other console. See [Send game update](console-transfer.md#send-a-game-update).
+
+A game with a separate Switch 2 version may fail to start if it uses an update from the other kind of console, resulting in error 2211-0520.
+
+## Go back to an older version of a game {#remove-a-game-update}
+1. Open [[Tools]] → [[Games]], select the game, and press **A**.
+2. Open the [[Content]] tab and move the cursor to the update.
+3. Press **A** and choose [[Back up and delete update]]. Kefir Hub copies the update to `/config/kefir/update_backup/` on the microSD card, deletes the installed update, and resets the required version so the game can start in its older version.
+
+!!! warning
+    A save created on a newer game version may not load in an older version. Back up the save first.
+
+Kefir Hub refuses this action for the game that Kefir Hub runs inside.
+
+To put the update back later, open the game options, select [[Tools]] → [[Restore update]], and choose the saved version (each saved version appears as its own line). The game must be installed and must not already have an update. The backup stays on the microSD card.
+
+If the game asks for an update that is not installed, open the game options and select [[Tools]] → [[Reset required version]]. This option does not remove an update.
+
+## Dump a game {#dump-a-game}
+
+1. Go to [[Tools]] → [[Games]], place the cursor on the game, press **+**, and select [[Dump]].
+2. Choose the format when the Hub asks for [[Dump format]]:
+    - [[Extracted]] saves ExeFS and RomFS files in folders under `/dumps/<game>/<part>/exefs` and `/romfs` for making mods. The Hub skips files with names the microSD card does not accept and reports that they were skipped.
+    - [[NUP]] saves the whole game (base, update, and DLC) as a single `/dumps/<game>.nup` file that a game loader can start (see "Start games from files").
+
+Dumps are written only to the microSD card, so check free space before you start. Dumping requires kaiHEN; without it, the Hub shows [[Dump needs kaiHEN (fsp-ldr is not available).]].
+
+For a digital game, the system provides the files only when the game's license is active. If it refuses, launch Kefir Hub from that game by holding **R** while starting the game, then dump it again.
+
+Over MTP, the Games drive on the PC lists one `.nup` file for each prepared game: a game card, the game Kefir Hub was launched from, or a game already dumped as [[NUP]]. The badge [[Preparing games for MTP (NUP)]] indicates this work in progress. See [sharing.md](sharing.md) for details.
+
+## Start games from files {#games-from-files}
+**Where:** [[Tools]] → [[Games]] → **R** ([[Games from files]])
+
+<!-- shot: switch-2-games-from-files | Switch 2, Games from files: list with NUP games and a Switch 1 dump, memory pills Fits and Too big -->
+
+Kefir Hub lists game files from the microSD card and starts them through a game loader. The loader runs the game; Kefir Hub does not install anything.
+
+Supported files are `.nup` (a Switch 2 game, whole or split) and `.nsp`, `.nsz` and `.xci` (a Switch 1 game, whole or split as `.001`). Put game files in `/Games`. Kefir Hub also checks `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` and `/iz2s/modules/nx2-brerun`.
+
+The game from which you started Kefir Hub is the donor: the game from the file uses the memory of the donor. [[Fits]] means that the memory is enough. [[Too big]] means that it is not: start Kefir Hub from a larger installed game.
+
+1. Highlight a game and press **A**.
+2. Choose a loader. The list has the loaders that are on the microSD card.
+
+| Loader | File on the card | What you choose | Which games |
+|---|---|---|---|
+| NX2 Flow | `/switch/nx2-flow/nx2-flow.nro` | [[NX2 Flow: start this game]] or [[Open NX2 Flow]] | `.nup`, `.nsp`, `.xci`. Not `.nsz`. |
+| N Launcher | `/switch/n-launcher.nro` or `/switch/n-launcher/n-launcher.nro` | [[N Launcher: start this game]] or [[Open N Launcher]] | `.nup` |
+| NX2 BreRun | `/switch/nx2-brerun/nx2-brerun.nro` | [[NX2 BreRun]] for a `.nup` file. For a Switch 1 file choose [[NX2 BreRun: game library]] and pick the game inside BreRun. | `.nup` and Switch 1 files |
+
+If NX2 BreRun is not on the card, the list has [[NX2 BreRun (download)]] instead.
+
+For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the folder `/nx2-flow/compat/`. NX2 Flow makes this folder when you open it for the first time.
+
+[[Details]] in the same menu opens the card of the game with its content, mods and saves. Press **+** to sort the list, change the layout, open the folder of the file, or select [[Delete]]. [[Delete]] removes the file and all parts of a split file. For more about the list, see [Games](games.md#games-from-files).
+
+## Mods {#mods}
+kaiHEN reads an installed game's mods from `/kaihen/contents/<Title ID>`, with `romfs` and `exefs` inside the Title ID folder.
+
+Manage mods in the game card on the [[Mods]] tab using the same buttons as on Switch 1; see [Games](games.md). The [[Mods]] tab also lists mods for the loaders NX2 Flow, N Launcher, and BreRun, and the right column shows which loader reads each mod. NX2 Flow and N Launcher use one mod set at a time: enabling one disables the others.
+
+Select [[Install as mod]] on a mod package or folder to install it. If a loader is on the card, the Hub prompts [[Where to install the mod?]] to choose [[kaiHEN: installed game]] or a loader; a loader receives only RomFS files. Cheats and patches in a package are skipped.
+
+Mods copied from a PC into a game's Mods folder over MTP or the Games drive are placed in `/kaihen/contents/<Title ID>`. A mod archive sent to the console may write only to `/switch`, `/kaihen/contents`, and `/kaihen/exefs_patches`. Any files in a Switch 1 archive under `atmosphere/...` are not written, and the Hub reports how many files were skipped.
+
+If the Hub shows [[A game loader is using this game's mods folder. Open the loader so it puts the files back.]], the loader has placed another game's files in that folder. The Hub makes no changes in that folder until you open the loader and let it restore its files.
+
+## Saves
+Backup and restore work as on Switch 1, see [Saves](saves.md). You can also create a save and use a larger save size. On Switch 2, [[Auto backup of changed saves]] is off by default. For a game started from a file, its loader keeps its saves in its own folder, and you can find them in the game card under the [[Saves]] tab.
+
+## Connect to a PC {#connect-to-a-pc}
+MTP, FTP and the web server transfer files; see [Sharing](sharing.md). The PC shows the console as "Nintendo Switch 2".
+
+Games copied over MTP, FTP or the web page are not installed. Only a game update `.nsp` copied over MTP is offered for installation.
+
+MTP does not work with some cables or ports. Open `[[Settings]] → [[Network]] → [[USB 3.0]]` and turn it off, then restart the console. The port then works as USB 2.0. This is the console's own setting and is on by default.
+
+## Problems {#problems}
+**[[Games cannot be installed on Switch 2.]]** This is a base game or DLC. Use "Start games from files", or buy the game.
+**A game update is not installed.** Check that the game is on the console, the console has a network connection, the file is a clean `.nsp`; restart the console and try again.
+**Kefir Hub is not updated, or the wrong file was copied.** The Switch 2 file is `hub-switch2.nro`.
+**A mod does not work.** Check the folder `/kaihen/contents/<Title ID>` (not `/atmosphere/contents`) and that kaiHEN is running.
+**kaiHEN returns to an older version after each start.** The exploit tool copies its own kaiHEN to the card; update the tool.
+**[[kaiHEN did not reload. Restart the console to use the new version.]]** Restart the console and start kaiHEN again.
+**Send a report.** See troubleshooting.md and check `/config/kefir/log.txt` and `/config/kefir/errors.txt`.

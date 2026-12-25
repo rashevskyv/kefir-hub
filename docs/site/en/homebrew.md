@@ -21,20 +21,28 @@ an app in the [File Browser](file-browser.md).
 1. Select the app. The header shows its path and its position in the list.
 2. Press **A** ([[Launch]]). Kefir Hub closes and the app starts.
 
-When you exit the app, the Homebrew Menu (`/hbmenu.nro`) opens again.
+What opens when the app exits depends on how you started Kefir Hub:
 
-<!-- draft
-- after the app exits with its own Exit, Kefir Hub opens again on the same folder and with the cursor on that app (only for apps started from this list)
-- some apps exit straight to the HOME Menu (DBI does this); HOME → Close on a running app also ends Kefir Hub; a game started from Kefir Hub replaces it
--->
+- **From its HOME Menu icon,** or when Kefir Hub is your Homebrew Menu (`/hbmenu.nro`): Kefir Hub opens again in the same folder, with the cursor on that app.
+- **In any other case:** the Homebrew Menu opens.
 
-- A second Kefir Hub file among the apps (when Kefir Hub is your Homebrew Menu): A asks [[Keep]] / [[Launch]] / [[Delete]]; [[Launch]] is the default, so a debug copy still starts.
+Some apps, such as DBI, exit straight to the HOME Menu. If you close a running app from the HOME Menu, Kefir Hub closes too. If you start a game from Kefir Hub, the game replaces it.
+
+If there is a second copy of Kefir Hub among the apps while Kefir Hub is your Homebrew Menu, **A** on it asks [[Keep]], [[Launch]] or [[Delete]].
+
+**32-bit apps.** On Switch 1, Kefir Hub can start 32-bit homebrew. The list marks it `[[32-bit]]`. Open Kefir Hub from its HOME Menu icon, or hold **R** while you start a game. From the Album, Kefir Hub refuses to start a 32-bit app and says why.
+
+- After a 32-bit app that you started from the HOME Menu icon of Kefir Hub, the Homebrew Menu opens.
+- After a 32-bit app that you started over a game with **R**, the console goes to the HOME Menu.
+- A 32-bit app does not start over a game that has an ExeFS mod. Kefir Hub shows [[This title has an ExeFS mod. Hold R while starting a different game, or open Kefir Hub from its HOME Menu icon.]]
+
+On Switch 2, Kefir Hub shows [[Switch 2 cannot run 32-bit homebrew.]]
 
 ## Sort and change the layout
 1. Press **+** ([[Options]]).
 2. Change [[Sort]], [[Order]], [[Layout]] or [[Show Hidden]]. The list updates at once.
 
-<!-- shot: homebrew-options | Homebrew options panel: Sort, Order, Layout, Show Hidden, then THIS HOMEBREW section -->
+<!-- shot: homebrew-options | Homebrew options panel: THIS HOMEBREW section first, then FOLDERS, FORWARDER and VIEW -->
 
 | Option | What it does | Default |
 |---|---|---|
@@ -59,7 +67,7 @@ Press **X** again on an app to unselect it.
 
 Pressing **B** with apps selected clears the selection; the marks go and Kefir Hub stays open. Pressing **B** with nothing selected exits as before.
 
-- When some apps are selected, **+** opens the options with [[SELECTED HOMEBREW]] at the top, above the sort and view options; with nothing selected the view options stay first and [[THIS HOMEBREW]] comes after them.
+- **+** opens the options with the actions for the app first: [[THIS HOMEBREW]], or [[SELECTED HOMEBREW]] when some apps are selected. The sort and view options come after them.
 
 ## Delete an app
 
@@ -95,22 +103,28 @@ This rewrites the name and icon stored inside the `.nro` file, so every launcher
 <!-- shot: homebrew-edit-name-icon | Edit name and icon screen with title field and icon preview -->
 
 ## Folders
-<!-- draft
-- folders in Homebrew are virtual: they only group apps in this list; no file on the SD card moves (many apps look for their files at a fixed place under /switch)
-- folders show first on the top level, with the number of apps in them; there are no folders inside folders
-- one app can be in several folders; the top level ([[Homebrew]]) counts as a folder too, so an app can stay on the top level and be in a folder at the same time
-- **A** ([[Open]]) goes into a folder; **B** goes back to the top level
-- make a folder: **+** on the top level → [[New folder]] (in the [[FOLDERS]] section, or under THIS FOLDER on a folder row), type the name
-- the folder actions sit in their own [[FOLDERS]] section of the options, after the app actions and before FORWARDER; each has its own icon: a folder with two sheets for [[Copy to folder]], with an arrow for [[Move to folder]], with a minus for [[Remove from this folder]], with a plus for [[New folder]]
-- on an app (or the apps selected with **X**/**Y**), **+** gives [[Copy to folder]] (the app stays where it is and shows in the chosen folder too) and [[Move to folder]] (the app leaves the folder on screen); the list of folders also has [[Homebrew]] (the top level) and [[New folder]]
-- inside a folder, **+** on an app also gives [[Remove from this folder]]; an app that is left in no folder goes back to the top level
-- **+** on a folder row gives the THIS FOLDER section: [[Open]], [[Rename]], [[Edit name and icon]], [[Remove icon]] (only when the folder has an icon), [[Delete]]
-- [[Edit name and icon]] opens the same editor as for an app, without the forwarder options; without a picture the row shows small icons of the apps in the folder: one app nearly fills the picture, 2 to 4 apps in 2x2, 5 or more in 3x3 (the first 9); an empty folder shows a folder shape
-- [[Delete]] on a folder asks first and removes only the folder: its apps stay in Homebrew
-- the folders are kept in /config/kefir/homebrew_folders.txt, folder pictures in /config/kefir/homebrew_folders/
--->
+
+Folders in Homebrew are virtual. They group apps in this list only. No file on the SD card moves, because many apps look for their files at a fixed place under `/switch`.
+
+Folders show first on the top level with the number of apps in them. There are no folders inside folders. One app can be in several folders. The top level ([[Homebrew]]) counts as a folder too, so an app can stay on the top level and be in a folder at the same time.
+
+Press **A** ([[Open]]) to enter a folder. Press **B** to go back to the top level.
+
+Folder actions sit in their own [[FOLDERS]] section of the options, after the app actions and before FORWARDER. Each action has its own icon: a folder with two sheets for [[Copy to folder]], a folder with an arrow for [[Move to folder]], a folder with a minus for [[Remove from this folder]], and a folder with a plus for [[New folder]].
+
+1. To make a folder on the top level, press **+** and select [[New folder]] in the [[FOLDERS]] section (or under THIS FOLDER on a folder row), then type the name.
+2. On an app, or on apps selected with **X** and **Y**, press **+** to open the options:
+    * Select [[Copy to folder]] so the app stays where it is and shows in the chosen folder too.
+    * Select [[Move to folder]] so the app leaves the folder on screen.
+    * The folder list also includes [[Homebrew]] (the top level) and [[New folder]].
+3. Inside a folder, pressing **+** on an app also gives [[Remove from this folder]]. If an app is left in no folder, it goes back to the top level.
+4. Pressing **+** on a folder row gives the THIS FOLDER section with [[Open]], [[Edit name and icon]], [[Remove icon]] (shown only when the folder has an icon), [[New folder]], and [[Delete]].
+5. Select [[Edit name and icon]] to open the same editor used for an app, without the forwarder options. Without a custom picture, the row shows small icons of the apps in the folder: one app nearly fills the picture, 2 to 4 apps appear in a 2x2 grid, and 5 or more apps appear in a 3x3 grid using the first 9 apps. An empty folder shows a folder shape.
+6. Select [[Delete]] on a folder to delete it after confirmation. This removes only the folder; its apps stay in [[Homebrew]].
+
+Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures are stored in `/config/kefir/homebrew_folders/`.
 <!-- shot: homebrew-folders | Homebrew tab, top level: folder rows "Demo Tools" (icons of its two apps) and "Emulators" (its own icon) before the apps -->
-<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Rename, Edit name and icon, Remove icon, Delete -->
+<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Edit name and icon, Remove icon, New folder, Delete -->
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 ## Send an app to another console
@@ -118,7 +132,7 @@ Press **+** and choose [[Send to another console]]. The Hub packs the app's whol
 
 ## Add an app to the HOME Menu (forwarder)
 A forwarder is a HOME Menu icon that starts the homebrew directly, without the Homebrew Menu.
-It starts the app in title mode, with full memory.
+It starts the app in title mode, with full memory. Forwarders work on Switch 1 only.
 
 !!! warning
     A forwarder is installed like a game. Installing anything other than official content can get the console
@@ -131,22 +145,27 @@ It starts the app in title mode, with full memory.
    If it is on, the forwarder editor opens: change the title, author, version or icon, then choose [[Create Forwarder]].
 5. Go back to the HOME Menu. The new icon is there.
 
-<!-- draft
-- [[Address space]] / [[Address Space]] has a new value [[42-bit]] (the widest; DBI calls it "42 Bit"); it needs firmware 23.0.0 or newer: on an older firmware a 42-bit forwarder does not start
-- [[Automatic]] means 39-bit (0.14.241; in 0.14.232-240 it was 42-bit on firmware 23.0.0+, and such a HOME tile did not start on 23.0.1 / Atmosphère 1.12.1); the default stays [[Automatic]]; a tile made with 42-bit that does not open: delete it and make it again
-- in the forwarder editor the value cycles 42-bit → 39-bit → 36-bit → 32-bit → 32-bit (no alias) → back to 42-bit; 42-bit is a choice on purpose, the hint says it may not start
-- 0.14.432: the forwarder icon is stored at most 32 KB (a bigger one is saved again at a lower JPEG quality; a 111 KB icon gave a grey HOME tile that never loads and error 2137-7403 on start); after install Kefir Hub reads the new icon back from the system and shows an error with a code if it cannot
--->
 | Option | What it does | Default |
 |---|---|---|
 | [[Ask every time]] | Open the forwarder editor for each forwarder instead of using the defaults | Off |
 | [[Forwarder options]] | The defaults for new forwarders. Also in [[Settings]] → [[Homebrew]] → [[Forwarders]] | see below |
 | [[Profile Selection]] | Ask which user profile to use when the forwarder starts | Off |
-| [[Address Space]] | Memory layout given to the app: 39-bit, 36-bit, 32-bit or 32-bit (no alias). Change it only if the app needs it: 36-bit for some old apps, the 32-bit spaces for apps like Wine-NX or Box64 that need a fixed low image base | 39-bit |
+| [[Address Space]] | Memory layout given to the app, see below | [[Automatic]], which means 39-bit |
 | [[CPU Cores]] | 3 or 4 CPU cores for the app. The fourth core is shared with the system and can cause lag | 3 cores |
 | [[Screenshots]] | Allow screenshots while the app runs | On |
 | [[Video Capture]] | Allow video capture while the app runs. Needs [[Screenshots]] | On |
 | [[svcDebug]] | Debug permission for the app | [[Automatic]] |
+
+**Address space.** Change it only if the app needs it:
+
+- 39-bit is right for almost every app.
+- 36-bit is for some old apps.
+- 32-bit and 32-bit (no alias) are for apps that need a fixed low address, such as Wine-NX or Box64. A 32-bit app offers only these two.
+- [[42-bit]] is the widest one. It needs firmware 23.0.0 or newer. If the HOME Menu icon does not open, delete it and make it again with 39-bit.
+
+**3DS and PS Vita emulators.** Since v0.14.778, a 32-bit app that asks for the memory layout of a Nintendo 3DS, a PS Vita or one big heap gets it by itself. A new forwarder for such an emulator has [[CPU Cores]] set to 4. This works with the Atmosphère from Kefir; another Atmosphère ignores the request. If you made the forwarder with an older Kefir Hub, make it again.
+
+After the install, Kefir Hub reads the new icon back from the system. If it cannot, it shows an error with a code.
 
 You can also make a forwarder for any `.nro` or for a game ROM from the [File Browser](file-browser.md#make-a-forwarder).
 
@@ -173,11 +192,7 @@ Deeper folders need a [search folder](#add-a-search-folder). A name that starts 
 
 **An app has no icon.** Kefir Hub shows only icons of 256 × 256 pixels. Other sizes show the default picture.
 
-**"Kefir Updater" is in the list.** Kefir Updater was replaced by the [[Updater]] in [[Tools]].
-<!-- draft
-- the Kefir Updater tile (line [[Run to update Kefir]]) is there for users of the old Kefir Updater; **A** on it shows the way to [[Tools]] → [[Updater]] and opens it, then the tile leaves the list for good
-- [[Options]] (**+**) on the tile → [[Remove]] removes it at once; it does not come back
--->
+**"Kefir Updater" is in the list.** Kefir Updater was replaced by the [[Updater]] in [[Tools]]. The tile with [[Run to update Kefir]] stays for users of the old Kefir Updater. Press **A** on it to see the path to [[Tools]] → [[Updater]] and open it; the tile then leaves the list permanently. Open [[Options]] (**+**) on the tile and select [[Remove]] to remove it immediately; it does not come back.
 
 **An app is hidden and I cannot unhide it.** Turn on [[Show Hidden]]. Kefir Hub has no command to hide or unhide an
 app. Apps are marked hidden in `/config/kefir/playlog.ini`: a `hidden` line under the app's path.

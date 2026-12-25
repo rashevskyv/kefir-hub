@@ -52,6 +52,7 @@ extra:
 nav:
   - index.md
   - getting-started.md
+  - switch-2.md
   - homebrew.md
   - file-browser.md
   - "[[Install]]":

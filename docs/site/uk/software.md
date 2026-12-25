@@ -16,14 +16,7 @@
 | [[SimpleModDownloader]] | Завантажує застосунок SimpleModDownloader (моди для ігор із GameBanana). |
 | [[Custom Link]] | Завантажити `.zip` або `.nro` за будь-яким прямим посиланням. |
 
-<!-- draft
-- the screen title is [[Software]] in the interface language
-- [[UAModDownloader]] and [[UAPlay]] show only when the Kefir Hub language is Ukrainian
-- [[UAPlay]] downloads UAPlay.nro (Ukrainian films and series: UAkino, UAFlix, UASerials) from github.com/Small182/UAPlay-nx to /switch/UAPlay.nro; its optional NSP forwarder needs exactly that path
-- [[UAModDownloader]], [[UAPlay]], [[ModCD]] and [[SimpleModDownloader]] show the app's own icon at the left instead of the arrow
-- an installed [[UAModDownloader]], [[UAPlay]], [[ModCD]] or [[SimpleModDownloader]] also updates from [[Updater]] → [[Apps]] (from the same GitHub release)
-- Ownfoil is no longer in this menu (it stays in [Install over the network](install/network.md))
--->
+Назва екрана — [[Software]] мовою інтерфейсу. Пункти [[UAModDownloader]] та [[UAPlay]] з'являються лише тоді, коли в Kefir Hub вибрано українську мову. Пункт [[UAPlay]] завантажує файл `UAPlay.nro` (українські фільми та серіали: UAkino, UAFlix, UASerials) з `[github.com/Small182/UAPlay-nx](https://github.com/Small182/UAPlay-nx)` у `/switch/UAPlay.nro`; необов'язковому NSP-форвардеру потрібен саме цей шлях. Біля пунктів [[UAModDownloader]], [[UAPlay]], [[ModCD]] і [[SimpleModDownloader]] зліва відображається іконка самого застосунку замість стрілки. Встановлені [[UAModDownloader]], [[UAPlay]], [[ModCD]] або [[SimpleModDownloader]] також оновлюються через [[Updater]] → [[Apps]] з того самого релізу на GitHub. Пункту Ownfoil у цьому меню більше немає — він залишається на сторінці [Install over the network](install/network.md).
 
 Для всіх пунктів потрібне з'єднання з інтернетом.
 
@@ -33,11 +26,7 @@
 ПК-ігор для Switch (категорія [[Recompiles]]). Обидва списки показуються разом. Якщо одне джерело недоступне,
 його застосунки лишаються з останнього завантаженого списку.
 
-<!-- draft
-- On Switch 1 the list also has Tinfoil (category [[Tools]]), which no source lists: it is added by Kefir Hub itself
-- [[Install]] downloads the Tinfoil 20.0 Self Installer from the official site tinfoil.io and unpacks it to the memory card (/switch/tinfoil/)
-- run it once from the homebrew menu: it installs Tinfoil to the HOME menu
--->
+На Switch 1 у списку також є Tinfoil у категорії [[Tools]]. Жодне джерело його не вказує — цей пункт додає сам Kefir Hub. Пункт [[Install]] завантажує Tinfoil 20.0 Self Installer з офіційного сайту tinfoil.io та розпаковує його на карту пам'яті в `/switch/tinfoil/`. Запустіть його один раз із меню хоумбрю, щоб встановити Tinfoil у меню HOME.
 
 **Де:** [[Tools]] → [[Software]] → [[Homebrew App Store]]
 
@@ -87,7 +76,7 @@
 
 ### Додати свій магазин
 
-Kefir Hub читає додаткові магазини з файлу `/config/kefir/appstore_sources.txt` на картці памʼяті. Пишіть одну
+Kefir Hub читає додаткові магазини з файлу `/config/kefir/appstore_sources.txt` на карті памʼяті. Пишіть одну
 адресу магазину в рядку. Рядок, що починається з `#`, є коментарем.
 
 ```
@@ -95,7 +84,7 @@ Kefir Hub читає додаткові магазини з файлу `/config/
 https://example.org/switch-store
 ```
 
-Магазин — це тека на вебсервері з розкладкою Homebrew App Store: `repo.json`, `packages/<name>/icon.png` і
+Магазин — це папка на вебсервері з розкладкою Homebrew App Store: `repo.json`, `packages/<name>/icon.png` і
 `zips/<name>.zip`. Запис у `repo.json` може також мати власні `download` (пряме посилання на zip) та `icon`
 (пряме посилання на іконку). Інструмент `tools/recompile-store` у репозиторії Kefir Hub збирає такий магазин
 з релізів GitHub. Після зміни файлу перезапустіть Kefir Hub.
@@ -112,10 +101,7 @@ DBI — окремий застосунок-інсталятор. Це меню 
 | [[Reset DBI config]] | Замінює ваш конфіг DBI (`/switch/DBI/dbi.config`) стандартним конфігом Kefir. Утримуйте **A**, щоб підтвердити. |
 | *переклад* | Завантажує DBI з цим фанатським перекладом у `/switch/DBI/`. |
 
-<!-- draft v0.14.512
-- Список перекладів завантажується сам щоразу, коли відкривається сторінка DBI. Змінений список замінює старий; без мережі лишається збережений.
-- Пунктів «Download/Update DBI translations list» і «Russian latest DBI» більше немає.
--->
+Список перекладів оновлюється автоматично під час кожного відкриття сторінки DBI. Оновлений список замінює старий, а без доступу до мережі залишається збережений список. Окремі пункти для завантаження списку перекладів і останніх російських збірок DBI прибрано.
 
 !!! warning
     Кожен переклад замінює `/switch/DBI/DBI.nro`. [[Reset DBI config]] перезаписує ваші налаштування DBI.

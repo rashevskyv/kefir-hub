@@ -16,25 +16,18 @@ A cheat file only works for the exact game version it was made for. After a game
 Kefir Hub installs, shows and deletes cheat files. It does not turn single cheats on or off: do that in the game with the EdiZon overlay in the Tesla menu. Kefir opens the Tesla menu with **L** + **R3** + **D-pad** down.
 
 ## Install a complete cheat pack
-1. Choose [[Download Kefir Cheats]] (cheats for many games) or [[Download 60FPS/GFX Cheats]] (frame rate, resolution and graphics cheats).
-2. Confirm with [[Download]].
-3. Wait for [[Cheats pack installed]].
+1. Choose [[Download Kefir Cheats]] (cheats for many games) or [[Download 60FPS/GFX Cheats]] (frame rate, resolution and graphics cheats). You need an internet connection.
+2. Wait for the download to finish, then select the games you want from the list of installed games that have cheats in the pack.
+3. Choose [[Install for ticked games]] to add the cheats to the ticked games only, then wait for [[Cheats pack installed]].
 
-The pack comes from the switch-cheats-db project and is unpacked into `/atmosphere`. Existing cheat files with the same name are overwritten. You need an internet connection.
+The pack comes from the switch-cheats-db project, and neither option unpacks the whole pack into `/atmosphere`. No folders are created for games that are not installed on the console, and other games are not touched.
 
-When you use [[Download 60FPS/GFX Cheats]], it does not install the whole pack directly. After the download, a list from the bottom shows only the installed games that have cheats in it, with a tick box each. Choose [[Install for ticked games]] to add the cheats to the ticked games only. Under each game, the list shows one of the following notes:
+After the download, a list from the bottom shows only the installed games that have cheats in the pack, each with a tick box. In the [[Download Kefir Cheats]] list, games marked [[For the installed version.]] start ticked. In the [[Download 60FPS/GFX Cheats]] list, nothing starts ticked. Under each game, the list shows one of the following notes:
 - [[For the installed version.]]
 - [[Only for other versions of the game; may not work.]]
 - [[The installed version could not be checked.]]
 
-The pack's cheats are added to the game's cheat file by name: cheats you already have (same name) stay as they are, and other games are not touched. The file still goes through the same limits. If nothing installed has cheats in the pack, the screen shows [[No installed game has cheats in this pack]]. Choosing [[Download Kefir Cheats]] still unpacks the whole pack and overwrites files with the same name.
-
-<!-- draft
-- [[Download Kefir Cheats]] now works like [[Download 60FPS/GFX Cheats]]: no [[Download]] confirmation; after the download the same list of installed games with cheats in the pack opens; [[Install for ticked games]] adds cheats to the ticked games only
-- in the [[Download Kefir Cheats]] list, games marked [[For the installed version.]] start ticked; in the [[Download 60FPS/GFX Cheats]] list nothing starts ticked (as before)
-- neither item unpacks the whole pack into `/atmosphere` any more: no folders are made for games that are not on the console, and existing cheats with the same name are kept, not overwritten
-- remove from this section: step 2 "Confirm with [[Download]]", "is unpacked into `/atmosphere`", "Existing cheat files with the same name are overwritten", and the last sentence about [[Download Kefir Cheats]] unpacking the whole pack
--->
+The pack's cheats are added to each ticked game's cheat file by name: cheats you already have with the same name are kept, not overwritten. The file still goes through the same limits. If no installed game has cheats in the pack, the screen shows [[No installed game has cheats in this pack]].
 
 <!-- shot: cheats-gfx-picker | 60FPS/GFX Cheats list with one installed game and the install row -->
 
@@ -48,7 +41,7 @@ The pack's cheats are added to the game's cheat file by name: cheats you already
     - **R** — [[Preview]] the cheat code.
 5. Press **A** ([[Download]]) and confirm. With no marks, A downloads the cheat under the cursor.
 
-<!-- shot: cheats-select | Cheat list for one game: game name and Build ID at the top, three cheats ticked [X] -->
+<!-- shot: cheats-select | Cheat list for one game: game name and Build ID at the top, three cheats marked -->
 
 New cheats are added to the game's existing cheat file; cheats with the same name are skipped. One file holds at most 127 cheats plus one master code; Atmosphère reads none of the file when one rule is broken, so Kefir Hub now writes only what it accepts: a second master code, a cheat longer than 256 code words and cheats past 127 are skipped, and a message says how many ("Atmosphere limits: skipped N cheat(s)"). The whole file is checked again each time cheats are added, also the cheats that were in it before; manual import uses the same check. When the game was running or no prod.keys were found, Kefir Hub read the Build ID with its bytes reversed, so the file got a wrong name and Atmosphere did not load it; files made that way can be renamed with Y (Fix BID) in the game's cheat file list.
 
@@ -71,7 +64,7 @@ If the game already has a cheat file for that Build ID, it is replaced.
 3. Press **A** on a file. The cheats in it are listed.
 4. Press **A** ([[View Code]]) to see a cheat's code.
 
-<!-- shot: cheats-files | Cheat files of one game: two files listed by Build ID, footer A View / X Delete / Y Fix BID -->
+<!-- shot: cheats-files | Cheat files of one game: two files listed by Build ID, footer A View / − Delete / Y Fix BID -->
 
 ## Fix cheats after a game update
 If a game was updated, its old cheat file has the old Build ID and is not loaded.
@@ -83,8 +76,8 @@ If a game was updated, its old cheat file has the old Build ID and is not loaded
 The file is renamed to the current Build ID. The codes inside are not changed: cheats made for an older version may not work, or may misbehave, after an update.
 
 ## Delete cheats
-- One file: [[View Cheats]] → the game → focus the file → **X** ([[Delete]]).
-- One game: [[View Cheats]] → focus the game → **Y** ([[Delete]]).
+- One file: [[View Cheats]] → the game → focus the file → **−** ([[Delete]]).
+- One game: [[View Cheats]] → focus the game → **−** ([[Delete]]).
 - All installed games: [[Delete All Cheats]]. Removes the cheat folders of every game installed on the console.
 - Games you no longer have: [[Delete Orphaned]]. Removes cheats of games that are not installed.
 
@@ -99,7 +92,7 @@ The file is renamed to the current Build ID. The codes inside are not changed: c
 | Pack download (temporary) | `/config/kefir-updater/cheats.zip` |
 
 ## Options
-On the [[Cheats]] screen and in the game list of [[Download Exact Cheats]] and [[Import From File]], press **+** for [[Cheats Options]]:
+In the game list of [[Download Exact Cheats]] and [[Import From File]], press **+** for [[Cheats Options]]:
 
 | Option | What it does | Default |
 |---|---|---|

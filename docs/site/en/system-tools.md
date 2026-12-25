@@ -115,23 +115,13 @@ The curve is written to Atmosphère's `system_settings.ini`.
 <!-- shot: system-tools-fan-curve | Fan curve screen: graph with points, live temperature, points list, Handheld curve label -->
 
 While this screen is open, Kefir Hub controls the fan itself. The fan follows the curve on the screen,
-so you hear each change at once. When you leave the screen, the console controls the fan again.
+so you hear each change at once. If you leave the screen without [[Apply]], the console controls the fan again.
 
-[[Apply]] saves both curves. When you leave the screen, Kefir Hub starts its fan module with the new curve.
-The module runs until the next reboot. After a reboot the console applies the saved curve itself, and the module does not run.
-The module leaves no files on the microSD card.
+[[Apply]] saves both curves. When you then leave the screen, a small module of Kefir Hub runs the fan with the new curve until the next reboot. It leaves no files on the microSD card. After a reboot the console follows the saved curve itself.
 
-<!-- draft (v0.14.585): fan module
-- the fan module reads the same temperature as the console does: the skin temperature (tskin). Before, it read the processor (SoC), so the fan was louder than the curve until a reboot
-- a processor at 80 °C or more still gives full speed
-- if the sensors give nothing (just after a wake), the fan keeps its speed for 10 seconds, then runs at full speed
--->
+The curve uses the skin temperature of the console, the same as the console itself. For safety the fan goes to full speed when the processor reaches 80 °C, whatever the curve says.
 
-<!-- draft (v0.14.628): the console follows the curve exactly
-- before: after a reboot the console also sped the fan up when it got warm fast (20 % and more on a cold console after sleep or while a game loads)
-- now [[Apply]] also writes `rate_select = str!table` to `[tc]` in `system_settings.ini`: after a reboot the fan depends only on the temperature and the curve
-- a curve saved before this version: open [[Fan curve]], press [[Apply]] once and reboot
--->
+If the fan still speeds up by itself after a reboot, for example when a game loads, your curve was saved by an old version. Open [[Fan curve]], press [[Apply]] once and reboot.
 
 ### Edit the curve
 
@@ -206,109 +196,94 @@ Create, rename, back up and link console user profiles. See [Users](users.md).
 
 **Where:** [[Tools]] → [[Tools]] → [[Battery]]
 
-Read only: nothing is written to the fuel gauge chip or to the system settings in this version.
+The page shows whether the fuel gauge of the battery is right. The page itself changes nothing in the console; it only writes backups to the microSD card.
 
-[[Verdict]]: [[No sign of desync on this MMC]], or the signs found: [[Restore flag (MiscCFG bit 15)]] (the chip lost power; HOS writes this MMC's saved copy at the next start), [[Restart flag (Status POR)]], [[Chip vs this MMC's copy]] with the parameters that differ; also [[Battery version]] (CAL0 and set:cal disagree), [[Cycle count]] (Lite: not trusted, charge limit 4.192 V), [[Learned capacity]] below 70 % of design.
-
-Model: chip / sysMMC|emuMMC: the nine learned parameters (RCOMP0, TempCo, FullCap, FullCapNom, IAvgEmpty, QRTable00..30) as chip / saved copy, hex, capacities also in mAh; a row that differs is marked ≠.
-
-[[Fuel gauge (chip)]]: charge, remaining, full and design capacity, cell and open-circuit voltage, cycles register, MiscCFG / Status.
-
-[[Saved by the system]]: charge cycles and cycle count reliability of the MMC you are in; sysMMC and emuMMC each keep their own copy, so open the page in both.
-
-**X** ([[Back up]]): `/config/kefir/battery/<date>-<sysmmc|emummc>.cal` (24 bytes, the `batt.cal` format of Battery Desync Fix; copy it to `/switch/batt.cal` to use it there) and a `.txt` beside it with all 256 chip registers, the saved copy, battery versions and lot.
-
-Every open saves this MMC's copy (`/config/kefir/battery/<mmc>-copy.cal`); opened once in the other MMC, the page also shows [[Chip vs other MMC's copy]]; until then [[Other MMC]]: [[Not checked: boot it and open this page once]].
-
-[[Charge: shown / by voltage]]: the % the console shows and the % from the cell voltage; 10+ points apart on battery (the console in normal use is fine) = the % is wrong; while charging only a hint; [[Charge on the console screen]] is the % HOS shows.
-
-[[No sign of desync found]] only when the other MMC was checked and the % was read on battery.
-
-First row of [[Verdict]]: [[Full capacity / design]] in mAh and %; more than 10 % under design is drawn orange and counts as desync (" — desync, the saved copy too").
-
-<!-- draft
-- since 0.14.310: a section [[Before the calibration]] (date) / [[now]], right after [[Verdict]], once a calibration was started on this console
-- the values come from /config/kefir/battery/calib-before.cal, saved when [[Start calibration]] backs the chip up (before the reset)
-- rows: [[Full capacity / design]] then and now (mAh and %), [[Charge cycles]] then and now, the nine model parameters (RCOMP0 … QRTable30) as then / now in hex, FullCap and FullCapNom also in mAh; ≠ marks a changed value
-- a new calibration replaces the "before" values
--->
-
-[[Charge cycles: this / other MMC]] in orange when the two MMCs count a cycle or more apart (Lite: the charge voltage limit follows the count).
-
-**A** on a row shows what it means; **A** on a section caption opens or closes it.
-
-**+** ([[Calibrate]]) opens the same wizard as [[Tools]] → [[Tools]] → [[Battery calibration]] (see that section): the reset to the factory model is its first step; [[Actions]] on its steps page opens [[Back up the chip's values]], [[Align the charge to the voltage]], [[Restore from the last backup]], [[Match the other MMC]] (no chip write: this MMC's copy takes the chip's model and the larger cycle count of the two MMCs) and [[Battery type (PRODINFO)]].
-
-After a reset: do not let the battery run flat in the other MMC before the two cycles are done; open the page there once and choose [[Match the other MMC]].
-
-Why: HOS writes its saved copy into the chip only after the chip lost power, and each MMC has its own copy, so switching MMCs can leave the chip and the copy apart (wrong %, sudden shutdowns); the calibration wizard and the reset come in later versions.
-
-The drain page starts the screensaver after the idle time set for the install screen (two minutes when that is off), to keep the panel from burning in: a black page with a drifting readout: the cycle, the battery bar and percent, power (W, mA) and temperature, the energy (Wh), the time on battery and the time to switch-off (on the charger: the charge %).
-
-Any button or a touch wakes it (that press does nothing else); the load and the measuring go on behind it; the stick moves the readout and sets its brightness and drift speed as on the install screen.
-
-The hekate hop to the other MMC (0.14.163) is no longer a step of the wizard: [[5. Transfer to the other systems]] writes the calibration there by itself at the next start of the Hub in that system (see [[Battery calibration]]).
-
-[[Battery size]]: when the learned capacity is more than 130 % of the design capacity the Verdict says a larger battery is built in ([[of the design capacity: a larger battery is built in]]); with the battery type LiPo it adds [[The battery type is LiPo (4.2 V): set it to LiHV (4.32 V) to use the whole battery]]; this is not a desync sign.
-
-On the drain page, after the battery ran down: [[Keep the screen on while it charges. After a red battery, leave it on the charger for about 3 minutes before you switch it on.]].
-
-Advice from the community guide: a full cycle once a month keeps the capacity; a drop of about 300 mAh in use comes back with a normal discharge-charge cycle.
-
-**X** ([[Actions]]) → [[Battery type (PRODINFO)]]: sets the battery version byte of PRODINFO: [[LiHV (4.32 V): for a larger battery]] (version 2) or [[Back to the original]]; a backup of PRODINFO (`/config/kefir/battery/prodinfo-<time>.bin`) is read back and compared before anything is written; only the battery block and the body hash change; the result is checked and the old values are put back when the check fails; PRODINFO that fails its own hashes or CRC is never touched.
-
-Atmosphère blocks writing PRODINFO: when it is off, Kefir Hub turns on `allow_writing_to_cal_sysmmc=1` (exosphere.ini) and `enable_hbl_bis_write` (system_settings.ini), restarts the console, finishes the change by itself at the next start and turns both off again; in emuMMC the write may be refused (then restart into sysMMC); the change applies to the PRODINFO of the system it ran in.
-
-After the change: run the calibration wizard (reset, two full cycles); the Battery page then shows the type [[Type]] LiHV (4.32 V) and the full capacity of a larger battery.
+The system keeps a copy of the gauge values, and it writes that copy to the chip only after the chip lost power. sysMMC and emuMMC have separate copies. When you switch between them, the chip and the copy can differ. The console then shows a wrong percentage or switches off early.
 
 <!-- shot: system-tools-battery | Battery page with the verdict and the model rows -->
 
+| Section | What it shows |
+|---|---|
+| [[Verdict]] | The result: [[No sign of desync on this MMC]], or the signs that were found. The first row is [[Full capacity / design]]; it is orange when the capacity is more than 10 % below the design. |
+| [[Before the calibration]] | Only after you started a calibration: the values before it and now. A changed value has the mark ≠. |
+| [[Fuel gauge (chip)]] | Charge, remaining, full and design capacity, and voltages from the chip. |
+| [[Saved by the system]] | The copy of the system you are in: charge cycles and whether the count can be trusted. |
+
+[[Charge: shown / by voltage]] compares the percentage on the screen with the percentage that the voltage gives. A difference of 10 points or more on battery power means that the shown percentage is wrong. While the console charges, this is only a hint.
+
+To compare both systems, open this page once in sysMMC and once in emuMMC. Until then, the row [[Other MMC]] shows [[Not checked: boot it and open this page once]].
+
+- **A** on a row explains it. **A** on a section caption opens or closes the section.
+- **X** ([[Back up]]) saves the gauge values to `/config/kefir/battery/` as a `.cal` file and a readable `.txt` file. The `.cal` file has the format of the Battery Desync Fix app: copy it to `/switch/batt.cal` to use it there.
+- **+** ([[Calibrate]]) opens the wizard. See [Battery calibration](#battery-calibration).
+
+After a reset of the gauge, do not let the battery run empty in the other system before both cycles are done.
+
+### Battery type (PRODINFO)
+
+This setting is only for a console with a larger LiHV battery built in. When the learned capacity is more than 130 % of the design capacity, the [[Verdict]] says that a larger battery is built in.
+
+1. Open [[Battery calibration]] and choose [[Actions]] → [[Battery type (PRODINFO)]].
+2. Choose [[LiHV (4.32 V): for a larger battery]]. [[Back to the original]] undoes the change.
+3. Atmosphère blocks writing to PRODINFO. Kefir Hub turns the needed settings on, restarts the console, finishes the change at the next start and turns the settings off again.
+4. Run the calibration wizard from the first step.
+
+Kefir Hub saves a backup of PRODINFO to `/config/kefir/battery/` before it writes. It checks the result and puts the old values back if the check fails. If emuMMC refuses the change, do it in sysMMC.
+
+!!! warning
+    PRODINFO holds data that is unique to your console. Do not set LiHV for the original battery: it would be charged with a voltage that is too high.
+
 ### [[Storage manager]] { #storage-manager }
 
-[[Storage manager]] (Tools): a ring of what fills the microSD card: [[Saves and album]], [[Atmosphère and Kefir]], [[Homebrew]], [[Dumps and backups]], [[Game files (NSP, XCI)]], [[Emulators and their games]], [[Other files]] and [[Free space]], with the size and the percent of each; the centre shows the used and the total space; the system memory (used / total) is written under the list.
+**Where:** [[Tools]] → [[Tools]] → [[Storage manager]]
 
-**Up** / **Down** pick a slice; **A** opens its card: what it is, whether it can be deleted, where it is, why it is there.
+The page shows a ring of what fills the microSD card: [[Saves and album]], [[Atmosphère and Kefir]], [[Homebrew]], [[Dumps and backups]], [[Game files (NSP, XCI)]], [[Emulators and their games]], [[Other files]] and [[Free space]]. Each part has its size and percentage. Kefir Hub counts the folders when the page opens.
 
-The folders are counted when the page opens (a progress bar shows the step); a partition emuMMC is outside the card's file system and is not in the ring.
+- **Up** and **Down** choose a part.
+- **A** opens a card about it: what it is, where it is, why it is there and whether you can delete it.
+- **Y** ([[What is an emuMMC?]]) explains the emuMMC.
 
-The card is shown whole: the line under the list reads "microSD: total = N in the file system + M outside it"; a partition emuMMC is the part outside the file system, so no folder shows it.
+The row [[emuMMC]] is the sum of its parts: [[emuMMC partition]] or [[emuMMC files]], and [[Games in the emuMMC]]. A partition emuMMC is outside the file system of the card, so no folder shows it. The line under the list names both parts of the card and the used space of the console memory.
 
-The emuMMC is one container: the list has a line [[emuMMC]] with the sum, and its parts indented under it: [[emuMMC partition]] or [[emuMMC files]] (the emuMMC itself) and [[Games in the emuMMC]]; choosing the line lights all its parts in the ring; **A** on it explains what an emuMMC is.
-
-**Y** ([[What is an emuMMC?]]) opens the explanation of an emuMMC from anywhere on the page.
-
-[[Game files (NSP, XCI)]] counts /games only; [[Emulators and their games]] counts the emulators (RetroArch, Tico) and the ROM folders: /roms, /ROMs, /retroarch, /RetroArch, /tico, /Tico.
+[[Game files (NSP, XCI)]] counts only `/games`. [[Emulators and their games]] counts RetroArch, Tico and the folder `/roms`.
 
 ### [[Web browser]] { #web-browser }
 
-<!-- draft (v0.14.588): Nextendo cleanup and the browser
-- Nextendo has shut down. At every start the Hub looks for what it left on the card: its hosts file or lines, its patch folders, its browser certificates
-- found: a box asks [[Nextendo has shut down, but it is still on your microSD card. It keeps certificate checks off and can stop the web browser. Remove it now?]] with [[No]] and [[Remove]]; after [[No]] it comes back at the next start; there is no "do not ask again"
-- [[Remove]] deletes all of it, brings the user's own hosts file back, switches the default DNS blocks and the blank PRODINFO of the emuMMC back on, then offers [[Restart]]
-- the web browser (v0.14.610): Kefir's own nim patch (firmware 17.0.0 to 23.6.0) answers the system's version check, so the browser opens with no hosts line; the Hub removes the old bvc-hac-lp1.cdn.nintendo.net line (dead Nextendo server or GitHub) from the hosts files at the start, with no question
-- linked Nextendo accounts on user profiles are not touched: unlink them in Users
--->
+**Where:** [[Tools]] → [[Tools]] → [[Web browser]]
 
-[[Web browser]] (Tools, Settings group): a page with [[Enter an address]] and the [[Favourites]]; the address comes from the console keyboard or is sent from a phone or a computer (the QR page, as in other text fields; "https://" is added when missing); [[Add to favourites]] sits above the list; on a favourite **A** opens it in the console's own browser (the same applet BrowseNX starts), **X** [[Select]]s it and **Y** [[Invert]]s the marks, as in the File Browser; **START** ([[Options]]) offers [[Open]], [[Add to favourites]] and [[Remove]] for the marked favourites, or for the one under the cursor when none is marked; the favourites are kept in `/config/kefir/web_favorites.txt`; it needs the full memory, so start Kefir Hub from a game (hold **R** while launching it); on firmware 20.0.0 to 22.5.0 the system browser asks for a system update and opens no page, so the row only says that firmware 23.0.1 or newer is needed ([[The browser needs firmware 23.0.1 or newer. Update the firmware in the Updater first.]]).
+This opens a web page in the console's own browser. The browser needs the full memory: start Kefir Hub from its HOME Menu icon, or from a game with **R** held.
+
+- [[Enter an address]]: type the address on the console, or send it from a phone or a PC. Kefir Hub adds `https://` when it is missing.
+- [[Add to favourites]] keeps an address in the list.
+- **A** on a favourite opens it. **X** marks it, **Y** inverts the marks. **+** offers [[Open]], [[Add to favourites]] and [[Remove]].
+
+The favourites are in `/config/kefir/web_favorites.txt`.
+
+On firmware 20.0.0 to 22.5.0 the console's browser asks for a system update and opens no page. Update the firmware to 23.0.1 or newer in the [Updater](updater.md).
+
+**Leftovers of Nextendo.** The Nextendo service has shut down. If its files are still on the card, Kefir Hub asks at the start to remove them, because they turn certificate checks off and can stop the browser. [[Remove]] deletes them, puts your own hosts file back and offers [[Restart]]. After [[No]] the question comes back at the next start. Linked Nextendo accounts stay; unlink them in [Users](users.md).
 
 ## Battery calibration {#battery-calibration}
 
-<!-- draft
-- five steps: [[1. Reset the gauge]], [[2. Cycle 1: drain, the zero, charge]], [[3. Cycle 2: drain, charge]], [[4. Report]], [[5. Transfer to the other systems]]; only the next step is active ([[Active]], [[Locked]], [[Done]]); a finished step is drawn in green with a tick in place of its number, and the cursor steps over it (the report and the transfer stay open once done); a road map at the foot of every page of the wizard shows the five steps, the ones done filled, the current one ringed
-- [[Start calibration]] first makes a backup of the gauge (the toast says the file name under /config/kefir/battery/), then opens the steps
-- step 1, [[Reset the gauge]]: done at once, at any charge level, no charging first (the row says [[next: backup, then the factory model; no charging needed]]); the Hub makes a backup and writes the factory battery model; what the gauge learned before is dropped; then cycle 1 begins with the drain
-- step 2, cycle 1: take the charger out, [[Start the drain]]; the Hub drains at full load until the console switches itself off; the drain log (`/config/kefir/battery/calib-log.csv`, a line a second) keeps the voltage; after a switch-off, switch the console on again: without the charger the drain goes on in the tail mode (minimum load and brightness) until it does not start at all; when a low battery only puts the console to sleep (the lock screen) and you wake it, the Hub counts that as the cut-off too: a flag line `S` goes into the log, the toast says [[The console slept: the drain goes on slowly]], and the run goes to the tail mode at once, so the last percent comes out at rest and the cut-off voltage is honest
-- the zero: when the console was switched on again (with or without the charger) and the Hub opened, the Hub takes the last voltage before the gap in the log and writes it into the gauge as the zero, by itself, no question (a backup first): the chip's empty-voltage threshold, and the charge counters set to what came in since the switch-on, so the shown percent is 0 % or near it; the page says [[The console switched off at]] X V, [[This is the empty battery.]], [[Written into the gauge: this voltage is now 0 %.]]; a cut-off outside 2.80 - 3.40 V is refused ([[The cut-off voltage is outside 2.80 - 3.40 V: not a zero.]]) and the drain is run again
-- then the charge: the Hub opens the charge page (not the list of steps) and says which cycle it is and what to do: plug the charger in, wait for 100 %; the cycle counts by itself from the log (the console cut off, then the charge saw 100 %), even if the Hub is opened later with the charger already out
-- step 3, cycle 2: the same drain and charge, no zero
-- the cycle rows say where the cycle is: [[next: start the drain (the charger can stay in)]], [[the drain is going on]], [[the drain is done. Plug the charger in and wait for 100 %: the cycle then counts by itself]]; cycle 1 shows [[the zero]] with its voltage once it is written
-- step 4, [[Calibration report]]: [[The zero (empty battery)]], [[Learned capacity]] against design, the [[Verdict]], the gauge before each cut-off (per cycle, from the log)
-- step 5, [[Transfer to the other systems]]: the calibration is noted in a ledger on the SD (`/config/kefir/battery/ledger.txt`: where it was made, a number, the battery model); at the next start of the Hub in another system (sysMMC, another emuMMC; a file-based one is told by its folder, a partition one by its start sector) that has an older number and the same battery model, the Hub writes it there by itself and shows [[Battery calibration was transferred from]] ... [[to]] ...
-- the state is kept on the SD card (`/config/kefir/battery/calib.txt`: the step, the zero, the drain in progress; `calibration.txt`: the reset), so the Hub can be closed and the console used between the steps
-- [[Actions]] opens the backup, [[Align the charge to the voltage]] (a manual action now), the restore, the match and the battery type
--->
-
 **Where:** [[Tools]] → [[Tools]] → [[Battery calibration]]
+
+The wizard finds the real empty point of the battery and teaches the fuel gauge its real capacity. Use it when the console switches off at a high percentage, or shows 0–1 % for a long time.
+
+It has five steps: [[1. Reset the gauge]], [[2. Cycle 1: drain, the zero, charge]], [[3. Cycle 2: drain, charge]], [[4. Report]] and [[5. Transfer to the other systems]]. Only the next step is active. You can close Kefir Hub between the steps.
+
+For the full guide, see [Battery calibration](battery-calibration.md).
+
+The row [[Actions]] on the page with the steps opens single tools. They write to the fuel gauge or to the saved copy, so use them only when you know what you need:
+
+| Action | What it does |
+|---|---|
+| [[Back up the chip's values]] | Saves the values of the fuel gauge to `/config/kefir/battery/`. |
+| [[Align the charge to the voltage]] | Sets the charge in the gauge to what the voltage says. For a console that switched off at a high percentage. |
+| [[Restore from the last backup]] | Writes the values of the last backup back into the gauge. |
+| [[Match the other MMC]] | Copies the calibration to the other system (emuMMC or sysMMC). |
+| [[Battery type (PRODINFO)]] | Shows and changes the battery type in the console's calibration data. See [Battery](#battery). |
+
+The wizard keeps its files in `/config/kefir/battery/`: `calib.txt` (the current step), `calib-log.csv` (the log of the drain) and `ledger.txt` (the record for the transfer).
 
 ## Clean system junk
 
@@ -326,12 +301,8 @@ The list opens from the bottom. Press A on a row to tick or untick it, then choo
 | [[Unused tickets]] | Tickets of games that are no longer installed. |
 | [[Error reports]] | Crash reports in `/atmosphere/erpt_reports`. |
 | [[Folders of removed games]] | Folders in `/atmosphere/contents` of games that are no longer on the console. Sysmodules are kept. |
-| [[Saves of removed users]] | Saves of users that were deleted from the console. Off by default: these cannot be restored. |
-
-<!-- draft
-- (v0.14.381) [[Saves of removed users]]: [[Saves of users that are no longer on the console. A copy of each goes to the Trash first.]] The copies are in [[Trash]] as [[Saves of removed users]]; the "cannot be restored" in the table is no longer true
-- new row in [[Tools]] → [[Tools]], before [[Clean system junk]]: [[Trash]], see [Saves](saves.md#trash)
--->
+| [[Saves of removed users]] | Saves of users that are no longer on the console. A copy of each goes to the [[Trash]] first. The copies are in [[Trash]] as [[Saves of removed users]]. Off by default. |
+| [[Trash]] | See [Saves](saves.md#trash). |
 
 ## Fill free SD space with zeros
 
@@ -366,18 +337,26 @@ The card gets real zeros (the file is not encrypted).
 
 **Where:** [[Tools]] → [[Tools]] → [[Remove parental controls]], [[Manage parental controls]]
 
-<!-- draft
-- [[Remove parental controls]] runs at once, with no question: it deletes the console's own parental-control settings (PIN, restrictions, play timer) and the link to the Nintendo Switch Parental Controls phone app
-- if NS Parental Control is installed and on, [[Remove parental controls]] also stops it: the module stops at once and its `flags/boot2.flag` is deleted, so it does not start with the console; its files and its limits stay; the message adds [[NS Parental Control is stopped and does not start with the console. Manage parental controls turns it on again.]]
-- the result is one message: [[Parental controls are removed: no PIN, no restrictions and no link to the phone app.]]; if the console still reports restrictions: [[The console still has parental controls. Restart the console and try again.]]
-- [[Manage parental controls]] uses NS Parental Control (github.com/TristanIsrael/NSParentalControl, GPL-3.0): a sysmodule plus an Ultrahand overlay; play-time limits, bed time, earliest play time and blocked games for each user
-- when it is not installed, a message explains it; **Download** gets the newest release from GitHub (about 1 MB) and installs `/atmosphere/contents/4200000000003103` (with `flags/boot2.flag`) and `/switch/.overlays/parental_control.ovl`; **Back** does nothing
-- after the install: [[NS Parental Control is installed. Restart the console to start it.]]
-- the limits are set in the overlay: open the Ultrahand overlay menu, pick Parental Control; its own administrator PIN is A A A A until it is changed; it does not use the console's own PIN
-- when it is installed, [[Manage parental controls]] shows only how to open it (when it is on)
-- when it is installed but stopped: [[NS Parental Control is off. Turn it on? It then also starts with the console.]] **Turn on** creates `flags/boot2.flag` and starts the module; if it cannot start now: [[NS Parental Control is on. Restart the console to start it.]]
-- the stop protects nothing on purpose: a CFW console can stop or delete any module (Module Manager, safe mode, a PC)
--->
+### Remove the parental controls
+
+[[Remove parental controls]] deletes the console's own parental controls at once, without a question: the PIN, the restrictions, the play timer and the link to the phone app of Nintendo. At the end you see [[Parental controls are removed: no PIN, no restrictions and no link to the phone app.]]
+
+If you see [[The console still has parental controls. Restart the console and try again.]], do that.
+
+If the NS Parental Control module runs on the console, it stops too, and does not start with the console. Its files and limits stay.
+
+### Set your own limits
+
+[[Manage parental controls]] works with NS Parental Control ([github.com/TristanIsrael/NSParentalControl](https://github.com/TristanIsrael/NSParentalControl)). This free module sets, for each user, the play time, the bed time, the earliest time to play and the blocked games.
+
+1. Select [[Manage parental controls]].
+2. If the module is not installed, choose [[Download]] (about 1 MB). Then restart the console.
+3. If the module is off, choose [[Turn on]]. It also starts with the console from then on.
+4. Open the Ultrahand overlay menu and select Parental Control. Set the limits there.
+
+The PIN of the module is **A** **A** **A** **A** until you change it. It is not the PIN of the console.
+
+The module is not a strong protection: on a console with custom firmware, anybody can stop or delete a module.
 
 ## Problems
 
@@ -389,10 +368,14 @@ The card gets real zeros (the file is not encrypted).
 
 ## [[Internet speed test]]
 
-<!-- draft
-- since 0.14.411: [[Tools]] → [[Tools]] → [[Internet speed test]]; a question first ([[Start]] / [[Back]]), then a progress box [[Internet speed test]] ("Cloudflare")
-- three runs of 20 s each, one after another: HTTP with 1 connection, HTTPS with 1 connection, HTTP with 4 connections; data is thrown away (nothing saved to the card)
-- result dialog, one line per run: average speed in MB/s and Mbit/s, [[peak]] (best one second), [[first byte]] time in ms; a failed run says [[no data]] and the curl error
-- how to read it: HTTP much faster than HTTPS = TLS costs CPU; 4 connections faster than 1 = the limit is per connection; the same = the whole Wi-Fi link is the limit
-- a fast connection uses a few hundred MB of data; [[B]] stops the test
--->
+This tests the speed of your internet connection against Cloudflare. Open [[Tools]] → [[Tools]] → [[Internet speed test]].
+
+1. Choose `[[Start]]` on the initial prompt, or choose `[[Back]]` to exit.
+2. Watch the `[[Internet speed test]]` progress box as it runs three 20 s tests one after another: HTTP with 1 connection, HTTPS with 1 connection, and HTTP with 4 connections. Press **B** to stop the test.
+3. Check the result dialog, which lists one line per run: average speed in MB/s and Mbit/s, `[[peak]]` (best one second), and `[[first byte]]` time in ms. A failed run shows `[[no data]]` and the curl error.
+
+Data is thrown away, with nothing saved to the card. A fast connection uses a few hundred MB of data.
+
+* **HTTP much faster than HTTPS:** TLS costs CPU.
+* **4 connections faster than 1:** The limit is per connection.
+* **The same:** The whole Wi-Fi link is the limit.

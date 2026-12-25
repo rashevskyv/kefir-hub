@@ -24,31 +24,33 @@
 
 ## Встановіть цілу папку {#folder}
 
-Kefir Hub може знайти пакети в папці та всіх її підпапках.
+Kefir Hub може шукати в папці та всіх її підпапках ігри, а також порти, моди, дані ігор і збереження.
 
-1. У файловому менеджері виділіть папку. Щоб узяти кілька папок, позначте їх кнопкою **X**.
+1. У файловому менеджері виділіть папку. Щоб вибрати кілька папок, позначте їх кнопкою **X**.
 2. Натисніть **+** і виберіть [[Install all from folder]].
-3. Поки триває пошук, видно [[Scanning...]]. Щоб зупинити, натисніть **B**.
-4. Відкриється [[Install queue]] з усіма знайденими пакетами.
-
-Якщо пакетів у папках немає, з'явиться [[No packages found.]]. У списку дисків і всередині архіву пункту [[Install all from folder]] немає.
-
-<!-- draft
-- the item "Install recursively" is renamed [[Install all from folder]]; the same item now also installs what is in the folder besides packages
-- a folder with only packages (NSP, NSZ, XCI, XCZ) works as before: the [[Install queue]] opens with every package
-- a folder that also holds a port, a mod, game data or a save is read like a release in DBI Backend Qt: a side panel opens with one tick per option, grouped by game; the usual options are ticked already
-- option kinds in the panel: [[Port]] (an NRO with its files, goes to /switch/<name>/), [[Game data]], [[Mod]] (LayeredFS files, go to /atmosphere/contents/<title ID>/), [[Game cache]] and [[Save data]] (written into the game's cache or the user's save)
-- a mod that comes with its own game update: that update is queued, not the newest one in the folder (a newer update breaks the mod)
-- language packs: the one in the Hub language is ticked, else English
-- archives (7z, zip, rar) in the folder are opened to see what they hold; they are extracted straight to the right place; on a network location archives are not opened
-- [[Install]] in the panel opens the [[Install queue]]: packages first, then each ticked option as its own row
-- a save that is already on the console is kept (ports and user saves); a file already in its place on the microSD is left as it is
-- two ticked mods that need different updates: a message asks to change the choice
-- nothing ticked and no packages: [[Nothing to install.]]
-- on a network location a data archive of a port is not installed (archives are not opened there): copy the folder to the microSD first
--->
+3. Під час пошуку Kefir Hub відображає [[Scanning...]]. Щоб зупинити, натисніть **B**.
+4. Якщо папка містить лише пакети (NSP, NSZ, XCI, XCZ), відкриється [[Install queue]] з усіма ними.
+5. Якщо в папці є щось інше, відкриється бічна панель. Позначте потрібне галочками та виберіть [[Install]]. [[Install queue]] відкриється спочатку з пакетами, а потім з кожним позначеним пунктом.
 
 <!-- shot: install-sd-card-folder-choice | Install all from folder side panel: a game header, ticked Port and Mod options, Install at the top -->
+
+Панель містить групу для кожної гри. Звичні параметри вже позначено:
+
+| Параметр | Що це таке | Куди воно потрапляє |
+|---|---|---|
+| [[Port]] | Homebrew-гра (NRO) та її файли | `/switch/<name>/` |
+| [[Mod]] | Файли LayeredFS | `/atmosphere/contents/<title ID>/` |
+| [[Game data]] | Файли, потрібні для гри чи порту | Папка гри або порту |
+| [[Game cache]], [[Save data]] | Дані для кешу гри або збереження користувача | Пам'ять консолі |
+
+- Серед кількох мовних пакетів Kefir Hub вибирає пакет вашою мовою або англійською.
+- Якщо мод постачається із власним оновленням гри, Kefir Hub встановлює саме це оновлення, а не новіше, оскільки новіше оновлення ламає мод. Якщо два позначені моди потребують різних оновлень, змініть свій вибір.
+- Kefir Hub самостійно відкриває архіви `7z`, `zip` і `rar` у папці, але не на мережевому ресурсі. Спершу скопіюйте папку на карту пам'яті.
+- Збереження на консолі та файли, які вже є на карті, не змінюються.
+
+[[No packages found.]] означає, що Kefir Hub не знайшов у папці нічого для встановлення. [[Nothing to install.]] означає, що ви нічого не позначили на панелі.
+
+[[Install all from folder]] недоступний у списку дисків або всередині архіву.
 
 ## Перегляньте чергу {#queue}
 

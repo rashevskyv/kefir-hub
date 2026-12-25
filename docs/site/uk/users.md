@@ -51,29 +51,29 @@
 <!-- shot: users-avatar-picker | Choose an avatar screen: profile avatars, From SD tile and SteamGridDB tile -->
 
 ## Видалити профіль {#delete-a-profile}
-1. Виберіть профіль (або позначте кілька кнопкою **X**), натисніть **A**, виберіть [[Delete user]].
-2. Kefir Hub спершу запропонує зробити резервну копію всіх профілів консолі (ім'я, аватар, прив'язка Nintendo Account).
-   Виберіть [[Backup all accounts]] або [[Skip]]. Копія зберігається в `/config/kefir/account_backups/`.
-3. Якщо в профілів є ігрові збереження, Kefir Hub запропонує їх зберегти. Виберіть [[Choose saves]], позначте ігри
-   кнопкою **X** і натисніть **A**, щоб зберегти позначені, або виберіть [[Skip]].
-   Збереження потрапляють у вашу папку резервних копій, див. [Збереження](saves.md).
-4. Утримуйте **A** для підтвердження. Якщо ви пропустили бекап, вікно попередить, що профіль і його збереження відновити неможливо.
+1. Виберіть профіль (або позначте кілька кнопкою **X**), натисніть **A** і виберіть [[Delete user]].
+2. Kefir Hub спершу пропонує зробити резервну копію всіх профілів на консолі (ім'я, аватар, прив'язка Nintendo Account). Виберіть [[Back up all profiles]] або [[Without backup]]. Резервна копія зберігається в `/config/kefir/account_backups/`.
+3. Якщо профілі мають ігрові збереження, Kefir Hub також пропонує зробити їх резервну копію. Виберіть [[Choose saves]], позначте ігри кнопкою **X** і натисніть **A**. Або виберіть [[Skip]]. Збереження потрапляють у вашу папку резервних копій, див. [Збереження](saves.md).
+4. Утримуйте **A** для підтвердження.
 5. Профілі та їхні збереження видаляються.
 
-<!-- draft
-- (v0.14.380) [[Delete user]]: the backup questions come first, the hold confirm last. Order: [[Backup all accounts]] or [[Skip]], then [[Choose saves]] or [[Skip]], then hold **A**.
-- when a backup was skipped (profiles or saves), the hold box starts with [[Warning: there is no backup. A profile deleted without a backup and its saves cannot be restored.]]
-- (v0.14.381) before [[Delete user]] deletes them, the profile backup and a copy of every save of the user go to the [[Trash]] (kind [[User profile and its saves]]), so the delete can be undone for 30 days; the [[Warning: there is no backup. A profile deleted without a backup and its saves cannot be restored.]] text and the warning below are no longer fully true
-- [[Unlink Nintendo Account]] first offers [[Backup all accounts]] or [[Skip]]: the profile pack keeps the Nintendo Account link, so an unlink can be undone by a restore.
-- (v0.14.389) a profile with [[Link status unavailable]] is now unlinked too by [[Unlink Nintendo Account]] (marked or all; the unlink keeps a rollback copy in `/config/kefir/account_link_rollback/`). Before, such a profile showed [[Link status unavailable]], [[Link Nintendo Account]] said [[All user profiles are already linked.]] and unlink said [[No linked profiles to unlink.]]. Now [[Link Nintendo Account]] says [[The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.]]
-- (v0.14.739) linking a profile to OpenPak ([[Link to OpenPak]]) on a profile that still has a Nintendo Account link: instead of an error, a box says the Hub unlinks the profile first and restarts the console ([[Unlink and reboot]]). After the restart a box offers at once to link the profile to the OpenPak account ([[Later]] / [[Link to OpenPak]]), also when [[Don't remind again]] was chosen before. When the console says the profile has no link, the old hint stays (System Settings → Users → the profile → Link Nintendo Account).
--->
+Видалити всі профілі не можна: принаймні один має залишитися.
 
-Видалити всі профілі не можна: хоча б один має лишитися.
+**Скасування.** Перед видаленням профілю Kefir Hub завжди кладе копію профілю та його збережень у [[Trash]]. Якщо копіювання не вдалося, нічого не видаляється. Копія зберігається там 30 днів або доки на карті пам'яті не забракне місця. Щоб повернути профіль:
 
-!!! warning
-    Видалення профілю не можна скасувати. Відновлення резервної копії профілю з кроку 3 поки що недоступне.
-    Збережіть ігрові збереження, які хочете залишити.
+1. Відкрийте [[Tools]] → [[Tools]] → [[Trash]], натисніть **A** на рядку [[User profile and its saves]] і виберіть [[Restore]].
+2. Відновіть профіль у [[Users]] → [[Manage Backups]].
+3. Відновіть збереження у [[Saves]].
+
+Якщо ви пропустили резервну копію, вікно підтвердження все одно попереджає, що профіль неможливо відновити. Копія в [[Trash]] створюється і в цьому разі.
+
+### Відв'язати Nintendo Account
+
+[[Unlink Nintendo Account]] спершу пропонує [[Back up all profiles]] або [[Without backup]]. Резервна копія зберігає прив'язку Nintendo Account, тож відновлення скасовує відв'язку. Kefir Hub також зберігає копію в `/config/kefir/account_link_rollback/`.
+
+Якщо профіль показує [[Link status unavailable]], Kefir Hub не може прочитати його прив'язку і не прив'язує його знову. Спочатку відв'яжіть цей профіль, а потім прив'яжіть його.
+
+Якщо ви виберете [[Link to OpenPak]] для профілю, який усе ще має прив'язку Nintendo Account, Kefir Hub пропонує [[Unlink and reboot]]. Після перезапуску він одразу запитує: [[Link to OpenPak]] або [[Later]].
 
 <!-- shot: users-delete-hold | Hold-to-confirm dialog for deleting one user -->
 
@@ -118,23 +118,16 @@ Kefir Hub може створити таку прив'язку без інтер
 [[Link Nintendo Account]] у Kefir Hub, а не через системні налаштування.
 
 ## Нагадування про прив'язку під час запуску {#the-link-reminder-at-startup}
-Коли Kefir Hub запускається і хоча б один профіль має стан [[Not linked]], програма пропонує їх прив'язати:
+Коли Kefir Hub запускається на emuMMC і хоча б один профіль має статус [[Not linked]], програма пропонує їх прив'язати:
 
-- [[Link and reboot]] прив'язує всі неприв'язані профілі, як описано вище.
-- [[Later]] закриває нагадування. Воно з'явиться під час наступного запуску Kefir Hub.
-- [[Don't remind again]] вимикає нагадування. Прив'язати можна й далі через [[Users]].
+- [[Link and reboot]] прив'язує всі неприв'язані профілі, як описано вище, і перезапускає консоль.
+- [[Link through OpenPak]] сам по собі профілі не прив'язує. Він відкриває [[Users]] зі списком профілів консолі та облікових записів OpenPak. Там ви створюєте обліковий запис або входите в нього та прив'язуєте кожен профіль. Дивіться [Налаштування Kefir](kefir-settings.md#openpak).
+- [[Later]] відкриває вікно з двома кнопками. [[Close]] закриває нагадування до наступного запуску Kefir Hub. [[Don't remind again]] вимикає його. Ви й далі можете прив'язувати профілі в [[Users]].
 
-Нагадування не показується, якщо Kefir Hub запущено в режимі аплета поверх згорнутої гри, або якщо чекає
-незавершене відновлення профілів (тоді Kefir Hub показує повідомлення про відновлення).
+Нагадування не показується, коли Kefir Hub запускається поверх згорнутої гри в режимі аплета або коли чекає незавершене відновлення профілю (натомість Kefir Hub показує повідомлення про відновлення).
 
-Окремого перемикача, щоб знову ввімкнути нагадування, немає. Для цього відкрийте `/config/kefir/config.ini` і в
-розділі `[config]` задайте `account_link_prompt_skip=0`.
-
-<!-- draft
-- the reminder buttons are [[Later]], [[Link through OpenPak]] and [[Link and reboot]]
-- [[Link through OpenPak]] links nothing by itself; it shows the [[OpenPak account]] box: a QR code to https://openpak.org/register, [[Later]] and [[Sign in]] (see Kefir Settings → OpenPak); a profile with a donor link cannot sign in, unlink it first
-- [[Don't remind again]] moved: [[Later]] now opens a box with [[Close]] and [[Don't remind again]]
--->
+Окремого перемикача в меню, щоб знову ввімкнути нагадування, немає. Для цього відкрийте `/config/kefir/config.ini` і задайте
+`account_link_prompt_skip=0` у розділі `[config]`.
 
 <!-- shot: users-launch-reminder | Startup dialog "Some user profiles are not linked" with Later, Link through OpenPak, Link and reboot -->
 
@@ -182,28 +175,28 @@ Kefir Hub може створити таку прив'язку без інтер
 
 - **A** відкриває копію: профілі в ній з іменами та аватарами. **A** там відновлює її.
 - **X** позначає копії, **−** видаляє позначені (або вибрану) після підтвердження.
-- **+** відкриває [[Options]]: [[Open]], [[Restore]], [[Receive from another console]], [[Rename]], [[Delete]],
-  [[Send to another console]] і команди виділення.
+- **+** відкриває меню з назвою копії: [[Open]], [[Restore]], [[Rename]], [[Send to another console]],
+  [[Receive from another console]], [[Delete]], далі [[Select All]] і [[Clear selection]].
 
 <!-- shot: users-nand-library | Manage Backups list with two .kefir-nand.zip packs, one marked -->
 
 ## Параметри {#options}
 | Параметр | Що робить |
 |---|---|
-| [[Create user]] | Відкриває системне вікно створення користувача. До 8 профілів. |
 | [[Rename]] | Змінює ім'я профілю. |
 | [[Change avatar]] | Задає новий аватар; діє після перезавантаження. |
+| [[Create user]] | Відкриває системне вікно створення користувача. До 8 профілів. |
 | [[Delete user]] | Видаляє вибрані або позначені профілі та їхні ігрові збереження. |
+| [[Link Nintendo Account]] | Прив'язує всі неприв'язані профілі вбудованими донорами; перезавантажує консоль. |
+| [[Unlink Nintendo Account]] | Знімає прив'язку з позначених профілів або з профілю під курсором; перезавантажує консоль. |
 | [[Backup profiles & play hours]] | Копіює всі профілі та години на карту пам'яті. |
 | [[Restore profiles & play hours]] | Записує копію на цю консоль через TegraExplorer. |
 | [[Manage Backups]] | Показує, відкриває, перейменовує, видаляє й надсилає копії профілів. |
 | [[Receive from another console]] | Завантажує копії з іншої консолі, див. [Перенесення між консолями](console-transfer.md). |
 | [[Restore from another console]] | Завантажує одну копію з іншої консолі та відновлює її. |
-| [[Link Nintendo Account]] | Прив'язує всі неприв'язані профілі вбудованими донорами; перезавантажує консоль. |
-| [[Unlink Nintendo Account]] | Знімає прив'язку з позначених профілів або з профілю під курсором; перезавантажує консоль. |
 | [[Layout]] | [[List]], [[Icon]] або [[Grid]]. Типово: [[Grid]]. |
 
-<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, CONSOLE MOVE, NINTENDO ACCOUNT, VIEW -->
+<!-- shot: users-options | Options sidebar of the Users screen: PROFILE, NINTENDO ACCOUNT, CONSOLE MOVE, VIEW -->
 
 ## Проблеми {#problems}
 **«Linking is unavailable in applet mode while a game is suspended».** Закрийте гру або запустіть Kefir Hub як

@@ -24,18 +24,20 @@ To move data to a second console, see [Console Transfer](console-transfer.md).
 1. Connect the console to Wi-Fi or LAN.
 2. Open [[Tools]], press **+** and select [[Web Server]]. In Applet Mode, choose [[Start anyway]] in the panel that
    opens first (see [Install from a browser](install/network.md#browser)).
-3. The [[Web Sharing Server]] window shows a QR code and the console's IP address, for example `http://192.168.50.69` (with a port when 80 is taken, for example `http://192.168.50.69:8080`), the address the QR code opens.
+3. The [[Web Sharing Server]] window shows a QR code and the address of the console, for example `http://192.168.50.69`. If port 80 is taken, the address also has a port, for example `http://192.168.50.69:8080`.
 4. Scan the QR code with a phone, or type the address into a browser on a PC on the same network.
 
 <!-- shot: sharing-web-server | Web Sharing Server window: QR code, the console IP address, "Press B to Stop Server" -->
 
-If the address does not open, use the address shown in the window.
-
 ### What the page can do {#web-page}
 
-The page **Kefir Hub Files** opens on the microSD card. If one folder is mounted (see [Share one folder](#mount)),
-it opens on that folder. If USB drives are connected or several folders are mounted, it first lists these sources
-and **sd** (the microSD card) to choose from.
+What the page **Kefir Hub Files** shows first depends on what you share:
+
+- Only the microSD card: the page opens on the card.
+- One mounted folder (see [Share one folder](#mount)): the page opens on that folder.
+- Several sources: the page lists them, and you choose one. The sources are the mounted folders, USB drives, a phone, the saves (see below) and **sd**, the microSD card.
+
+Network locations are not shown on the page.
 
 <!-- shot: sharing-web-files | Browser: Kefir Hub Files page in list view, folder crumbs, toolbar with Add to Upload, Select All, Download Selected, Delete Selected, Queue -->
 
@@ -58,14 +60,13 @@ and **sd** (the microSD card) to choose from.
 
 The page is in English only.
 
-<!-- draft (v0.14.485): Saves section on the web page (Switch 1)
-- new option [[Saves in web server]] in [[Settings]] → [[Network]], default Off
-- On: the start page lists a source `Saves` (Game saves) next to `sd`; inside it game → save type → files, as on the MTP `Saves` drive
-- inside a save: download, upload, replace and delete files and folders; each change is saved on the console at once; the game and save-type folders cannot be changed
-- the option takes effect on the next page load, no restart
-- with the option on (and no shared folder), the page opens on the source list instead of the microSD card
-- back up the save first (see [Saves](saves.md))
--->
+### Game saves on the page
+
+Turn on [[Saves in web server]] in [[Settings]] → [[Network]]. It is off by default and is there only on Switch 1. You do not need to restart the server: reload the page.
+
+The list of sources then has `Saves`. Inside it is a folder for each game, then a folder for each type of save, then the files. You can download, upload, replace and delete files inside a save. Each change is saved on the console at once. You cannot change the folders of the games and of the types.
+
+Back up the save first (see [Saves](saves.md)).
 
 ### Screenshots and videos {#album}
 
@@ -103,13 +104,10 @@ The FTP server runs in the background while Kefir Hub is open.
 
 The top level of the server shows:
 
-- the microSD card;
+- `sdmc`: the microSD card;
 - `install`: game files copied here are installed (see [Install over FTP](install/network.md#ftp));
-- the mounted folder, if you mounted one (see [Share one folder](#mount)).
-
-<!-- TODO(verify): exact names the FTP program shows at the top level (sdmc / sdmc: / install). -->
-
-System storage (NAND) is not shown over FTP.
+- the mounted folder, if you mounted one (see [Share one folder](#mount));
+- the system storage and the saves, only if you turn them on in the settings below.
 
 !!! warning
     A game file (`.nsp`, `.nsz`, `.xci`, `.xcz`) or `.nro` copied to the top level of the server is installed, not
@@ -125,30 +123,17 @@ System storage (NAND) is not shown over FTP.
 | [[Username]] | User name the FTP program must use when [[Anonymous (no login)]] is off. | Not set |
 | [[Password]] | Password for that user name. | Not set |
 | [[Port]] | Port the server listens on, 1–65535. | `5000` |
+| [[Show NAND and contents]] | Adds the system storage: `bis_user`, `bis_system`, `content_user`, `content_system` and `content_sdcard`. | Off |
+| [[Show Saves]] | Adds the folder `saves` with the game saves. Switch 1 only. | Off |
 
 To require a login, set [[Username]] and [[Password]], then turn [[Anonymous (no login)]] off. If both are empty,
 the server still lets anyone in, so you cannot lock yourself out. Each change restarts a running server; connect the
 FTP program again.
 
-<!-- draft (Fire 1.1.2 port): NAND and contents over FTP (Switch 1 and Switch 2)
-- new option [[Show NAND and contents]] on the [[FTP settings]] page, default Off
-- On: the FTP root also lists `bis_user` and `bis_system` (the NAND partitions USER and SYSTEM) and `content_user`, `content_system`, `content_sdcard` (the installed contents folders)
-- read and write; changing files there can break the console
-- changing the option restarts a running FTP server; connect the FTP program again
-- the other NAND partitions (calibration, safe mode) are not shown
--->
+!!! warning
+    You can write to the folders of [[Show NAND and contents]]. A wrong change there can break the console. Turn this option on only when you know what you do.
 
-<!-- draft (v0.14.485): saves folder over FTP (Switch 1)
-- new option [[Show Saves]] on the [[FTP settings]] page, default Off
-- On: the FTP root lists a folder `saves` next to `sdmc`; inside it one folder per game, then one folder per save type (same names as the MTP `Saves` drive), then the save files
-- inside a save: read, upload, replace, rename and delete files and folders; each change is saved on the console at once; the game and save-type folders cannot be changed
-- a rename or move works only inside one save
-- changing the option restarts a running FTP server; connect the FTP program again
-- the game list is read again each time the `saves` folder itself is opened
-- a save file larger than the save's journal fails while it is written (same limit as MTP)
-- when a save file cannot be written, the console shows [[A save file was not written]]
-- back up the save first (see [Saves](saves.md))
--->
+The folder `saves` has a folder for each game, then a folder for each type of save, then the files. You can read, upload, replace, rename and delete files inside a save, and each change is saved at once. You cannot change the folders of the games and of the types. A file that is too large for the save is not written, and the console shows [[A save file was not written]]. Back up the save first (see [Saves](saves.md)).
 
 ## Connect over MTP {#mtp}
 
@@ -156,16 +141,14 @@ With a USB cable the console appears on the PC like a phone or camera. You copy 
 
 ### Start MTP {#mtp-start}
 
-<!-- draft
-- since v0.14.545 the PC names a Switch 2 "Nintendo Switch 2" over MTP (a Switch 1 stays "Nintendo Switch")
--->
-
 - **Handheld mode:** connect the console to the PC with a USB cable. After about two seconds MTP starts and the
-  console shows [[Computer connected — MTP started]]. Unplug the cable to stop it.
+  console shows [[Computer connected — MTP started]]. Unplug the cable to stop it. On a Switch 2, the PC names the console "Nintendo Switch 2" over MTP, while a Switch 1 stays "Nintendo Switch".
 - **By hand:** open [[Tools]], press **+** and select [[Mount MTP]]. You see [[MTP started]] and the entry changes
   to [[MTP: Active]]. Select it again to stop ([[MTP stopped]]). Connect the cable first; without it you see
   [[Failed to start MTP]].
 - **Always on:** turn on [[Tools]] → [[Settings]] → [[Network]] → [[MTP]].
+
+A phone on a USB-C cable that only gives power is not taken for a PC. The console does not start MTP for it and shows [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]. Over a C-to-C cable, the console sometimes does not see the phone at all; the cause is not known yet.
 
 MTP and [[USB storage]] (USB drives connected to the console) use the same USB port. Turning MTP on turns USB storage
 off, and the console shows [[USB storage turned off to free the USB port]].
@@ -178,26 +161,26 @@ off, and the console shows [[USB storage turned off to free the USB port]].
 |---|---|---|
 | `microSD card` | The whole microSD card, read and write. | Yes |
 | `Install (NSP, XCI, NSZ, XCZ)` | Game files copied here are installed. See [Install over MTP](install/mtp.md). Hidden when [[Install folders in Games]] is on. | Yes |
-| `Saves` | Game saves, unpacked, read and write. | No |
+| `Saves` | Game saves, unpacked, read and write. | Yes |
 | `NAND Saves (USER:/save)` | The raw save files of games in system memory, read and write. | No |
 | `NAND System Saves (SYSTEM:/save)` | The raw save files of the system, read and write. | No |
-| `Games` | Installed games, updates and DLC as NSP files. Copying one to the PC makes a dump of it. Deleting a game removes it from the console. With [[Install folders in Games]] on, a game file copied into [[Install to SD]] or [[Install to NAND]] is installed there, see [Install over MTP](install/mtp.md). | Yes |
+| `Games` | Installed games, updates and DLC as NSP files (or `.nup` on Switch 2). Copying one to the PC makes a dump of it. Deleting a game removes it from the console. With [[Install folders in Games]] on, a game file copied into [[Install to SD]] or [[Install to NAND]] is installed there, see [Install over MTP](install/mtp.md). | Yes |
+| `Contents (microSD card)` | Raw `.nca` folders of installed content on the microSD card, read and write. Hidden unless [[Show contents folders]] is on. | No |
+| `Contents (NAND user)` | Raw `.nca` folders of installed content in user NAND, read and write. Hidden unless [[Show contents folders]] is on. | No |
+| `Contents (NAND system)` | Raw `.nca` folders of installed content in system NAND, read and write. Hidden unless [[Show contents folders]] is on. | No |
 | A folder you added | That folder of the microSD card as its own drive. | — |
 | A mounted folder | The folder you mounted from the File Browser (see [Share one folder](#mount)). | — |
 
-<!-- draft (v0.14.393): Saves drive is writable
-- Drive `Saves` (was read-only); toggle [[Show saves]] (was "Show Saves (read-only)").
-- Inside a save folder (game → user or Device/BCAT/Cache → files) the PC can copy files in, overwrite, rename, delete and make folders. Each change is saved on the console at once.
-- The game and save-type folders cannot be changed. A file cannot be moved to another save.
-- A save the Hub cannot open for writing (likely: a game that is running) opens read-only, and changes to it fail on the PC. Close the game first. (switch: pending)
-- If saving a copied file on the console fails, the PC still shows the copy as done; the console shows [[MTP: a save file was not written]].
-- Back up the save first (see Saves).
--->
+Inside the `Saves` drive, a game folder holds folders for each user or for `Device`, `BCAT`, or `Cache`, which contain the save files. On the PC you can copy files into a save folder, overwrite, rename, delete and create folders, and each change is saved on the console at once. You cannot change the game or save-type folders, and you cannot move a file to another save. If the console cannot open a save for writing—such as when a game is running—it opens read-only and changes fail on the PC; close the game first. If saving a copied file on the console fails, the PC still shows the copy as finished, and the console shows [[MTP: a save file was not written]]. Back up saves first (see [Saves](saves.md)).
+
+When a copy to the `microSD card` drive ends and the [[Copying via MTP]] dialog closes, the console checks the files that arrived (other drives such as `Install`, `Saves` and `Games` are not checked):
+
+- **One archive (`zip`, `rar`, `7z`, `tar`, `gz`, `xz`, `bz2`):** the console asks [[Extract the archive copied over MTP?]]. Press **A** on [[Extract]] to open the file browser choices: [[Show contents]] (lists files in the archive), [[Replace existing files]] (when off, existing files are kept), [[Extract here]] (extracts into the archive's folder), extracting to a folder named after the archive, [[Extract to root]], and [[Extract to...]] (opens the file browser; pick a folder and confirm [[Extract to this folder?]]).
+- **Multiple archives:** the console shows [[Archives copied over MTP]]. Press **A** on an archive to open the same choices. A split archive (such as `name.part1.rar` or `name.7z.001`) counts as one entry.
+- **microSD bundles (`*.kefir-sd.tar` or `*.kefir-sd.zip`, optionally with `.kefir/rules`):** installed at once with a progress dialog using the same rules as the DBI USB path. `Nintendo`, `emuMMC` and the bootloader are never written, and existing save data is kept. After installation, the console asks [[Delete the installed file?]] with [[Keep]] and [[Delete]] (pressing **B** keeps the file). A kept bundle is recorded with its name and size in `/config/kefir/inbox_kept.txt` and is not installed again at startup unless a new file with the same name has a different size. If a bundle fails to install, it stays and the error is shown. At startup, if `/_install/` contains bundles, the console asks [[Install the microSD bundles from /_install/?]] and installs them in name order.
 
 !!! warning
-    The two NAND drives give direct write access to save data in system memory. A wrong file copied there can break
-    a game's saves or the system. Back up saves first (see [Saves](saves.md)) and leave these drives off unless you
-    know you need them.
+    The two NAND drives give direct write access to save data in system memory, and the contents drives give direct write access to raw `.nca` folders. A wrong file copied there can break a game's saves, the system or the console. Back up saves first (see [Saves](saves.md)) and leave these drives off unless you know you need them.
 
 ### MTP storages {#mtp-storages}
 
@@ -208,9 +191,10 @@ off, and the console shows [[USB storage turned off to free the USB port]].
 | [[Show microSD card]] | Shows the microSD card drive. | On |
 | [[Show Install folder]] | Shows the install drive. | On |
 | [[Install folders in Games]] | Puts [[Install to SD]] and [[Install to NAND]] into the `Games` drive and hides the install drive. | Off |
-| [[Show saves]] | Shows the unpacked saves drive. | On |
-| [[Show NAND Saves (USER:/save)]] | Shows the raw game saves drive. | Off |
-| [[Show NAND System Saves (SYSTEM:/save)]] | Shows the raw system saves drive. | Off |
+| [[Show Saves]] | Shows the unpacked saves drive. | On |
+| [[Show NAND Saves (USER:/save)]] | Shows the raw game saves drive (available on Switch 2 as well). | Off |
+| [[Show NAND System Saves (SYSTEM:/save)]] | Shows the raw system saves drive (available on Switch 2 as well). | Off |
+| [[Show contents folders]] | Shows `Contents (microSD card)`, `Contents (NAND user)` and `Contents (NAND system)`. | Off |
 | [[Show Games]] | Shows the installed games drive. | On |
 | [[Dump format]] | How the games drive lists games, see below. | [[Both]] |
 | [[microSD card name]] | Your own name for the microSD card drive. | `microSD card` |
@@ -218,16 +202,7 @@ off, and the console shows [[USB storage turned off to free the USB port]].
 | [[Add folder]] | Pick a folder on the microSD card; it becomes its own drive. | |
 | *each added folder* | Select it and choose [[Remove]] at [[Remove this folder from MTP?]] to remove it. | |
 
-<!-- draft (Fire 1.1.2 port): contents drives over MTP; NAND saves drives on Switch 2
-- new option [[Show contents folders]] on the MTP storages page, default Off
-- On: three more drives: `Contents (microSD card)`, `Contents (NAND user)`, `Contents (NAND system)`, with the raw .nca folders of installed content
-- read and write; changing files there can break the console
-- [[Show NAND Saves (USER:/save)]] and [[Show NAND System Saves (SYSTEM:/save)]] are now on Switch 2 too
-- changing an option restarts MTP; the PC sees the drives again
--->
-
-A change restarts a running MTP connection. If every drive is off, MTP does not start and you see
-[[No MTP storages enabled]].
+Changing an option restarts a running MTP connection so the PC sees the updated drives again. If every drive is off, MTP does not start and you see [[No MTP storages enabled]].
 
 [[Dump format]] values:
 
@@ -241,33 +216,11 @@ With [[Separate files]] or [[Both]], each game folder also has a `Mods` folder. 
 `/atmosphere/contents/<Title ID>/` folder on the microSD card (mods and cheats): copy mods into it or out of it, rename
 or delete them, like on the SD card drive. The NSP files next to it stay read-only.
 
-<!-- draft (v0.14.401): mods folder in Merged
-- With [[Compatible dump]] or [[Both]], `Merged` (with [[Compatible dump]]: the drive root) also has a folder [[Mods]].
-- It has one folder per installed game that has a `/atmosphere/contents/<Title ID>/` folder on the microSD card, named like the game: `<name> [Title ID]`. Inside are that folder's files: `romfs`, `exefs`, `cheats` and so on. Copy, rename or delete them like in the `Mods` folder of a `Separate` game.
-- Copy the whole `Merged` folder to the PC: you get the merged dumps and their mods. Copy it back into the drive `Install (NSP, XCI, NSZ, XCZ)`: the games install and the mods and cheats go back to `/atmosphere/contents/<Title ID>/`. See [Install over MTP](install/mtp.md#install).
--->
+With [[Compatible dump]] or [[Both]], `Merged` (or the drive root when [[Compatible dump]] is selected) also contains a [[Mods]] folder. Inside it is one folder per installed game that has a `/atmosphere/contents/<Title ID>/` folder on the microSD card, named `<name> [Title ID]`, containing files such as `romfs`, `exefs` and `cheats`. You can copy, rename or delete these files just as in a `Separate` game's `Mods` folder. Copying the whole `Merged` folder to the PC gives you the merged dumps and their mods; copying it back into `Install (NSP, XCI, NSZ, XCZ)` installs the games and restores the mods and cheats to `/atmosphere/contents/<Title ID>/` (see [Install over MTP](install/mtp.md#install)).
 
-<!-- draft (v0.14.493): game cards and Switch 2 on the Games drive
-- a game on the game card in the slot is listed like an installed game: Switch 1 in `Merged` and `Separate` (NSP), Switch 2 as `.nup`
-- a card put in or taken out while MTP runs: open or refresh the drive on the PC to see the change
-- Switch 2: the drive root has one `<game>.nup` per game (base, update and DLC) and the [[Mods]] folder; no `Separate`, no `Forwarders`, no [[Dump format]] option
-- Switch 2: a game appears when the corner badge [[Preparing games for MTP (NUP)]] has prepared it; a card put in while MTP runs is prepared then
-- (switch: pending)
--->
+Deleting a game's NSP in the drive root or `Merged`, a forwarder in `Forwarders`, or a game folder in `Separate` removes the game from the console just like deleting it in the Games menu, while keeping saves. Deleting a single NSP inside a `Separate` game folder removes only that component (base game, update or DLC) and keeps the rest of the game and its saves.
 
-<!-- draft (v0.14.344): delete a game over MTP
-- Drive `Games` (was `Games (read-only)`); toggle [[Show Games]] (was "Show Games (read-only)").
-- Delete a game's NSP in the drive root or `Merged`, or a forwarder in `Forwarders`, or a game folder in `Separate`: the Hub removes the game from the console, like Delete in the Games menu. Saves stay.
-- Delete a single NSP inside a `Separate` game folder: the Hub removes only that component (base, update or DLC) and keeps the rest of the game. Saves stay.
--->
-
-<!-- draft (v0.14.534): archives and microSD bundles copied over MTP
-- When a copy to the `microSD card` drive ends (the [[Copying via MTP]] box closes), the Hub looks at what arrived. Other drives (Install, Saves, Games) are not checked.
-- One archive (zip, rar, 7z, tar, gz, xz, bz2): the Hub asks [[Extract the archive copied over MTP?]]. **A** on [[Extract]] opens the choices of the file browser: [[Show contents]] (lists the files in the archive), [[Replace existing files]] (off: files that are already there are kept), [[Extract here]] (the folder of the archive), Extract to a folder named after the archive, [[Extract to root]] and [[Extract to...]] (the file browser opens; pick the folder and confirm [[Extract to this folder?]]).
-- Several archives: the list [[Archives copied over MTP]]; **A** on an archive opens the same choices for it. A split archive (name.part1.rar, name.7z.001) is one entry.
-- A microSD bundle (a file `*.kefir-sd.tar` or `*.kefir-sd.zip`, optionally with `.kefir/rules`) is installed at once, with a progress box and the same rules as the DBI USB path; Nintendo, emuMMC and bootloader are never written, existing save data is kept. After the install the Hub asks [[Delete the installed file?]] ([[Keep]] / [[Delete]], B keeps). A kept bundle is listed in `/config/kefir/inbox_kept.txt` (name and size) and is not installed again at start; a new file with the same name and another size is. One that fails stays and the error is shown.
-- At start the Hub asks [[Install the microSD bundles from /_install/?]] when that folder holds bundles (name order).
--->
+A game on a game card in the slot appears on the `Games` drive like an installed game: on Switch 1 as NSP files in `Merged` and `Separate`, and on Switch 2 as `.nup`. If you insert or remove a game card while MTP is running, open or refresh the drive on the PC to see the change. On Switch 2, the drive root has one `<game>.nup` per game (combining base game, update and DLC) and the [[Mods]] folder, with no `Separate` folder, no `Forwarders` folder and no [[Dump format]] setting. On Switch 2, a game appears once prepared: the [[Preparing games for MTP (NUP)]] corner badge prepares games on a game card (including one inserted while MTP runs) and the game from which Kefir Hub was launched. It does not prepare other digital games on Switch 2 because the system provides their files only with the game's license, and Kefir Hub requests a license only when you copy a game. Dump such a game once as [[NUP]] in [[Games]] so it appears afterward, and dump it again after an update. If the system also refuses the license for a dump, launch Kefir Hub from that game so the badge prepares it; a game the system refused is not retried automatically on every launch.
 
 <!-- shot: sharing-mtp-storages | Settings, MTP storages page with the Show toggles, Dump format = Both, names and Add folder -->
 
@@ -335,10 +288,9 @@ address. Start [[Web Server]] again and use the new address.
 **The FTP program cannot connect.** Check that [[FTP]] is on, that you use the console's current IP address and the
 port from [[FTP settings]] (`5000` by default), and that both devices are on the same network.
 
-<!-- draft
-- If an earlier homebrew app leaves the console's socket buffers in use, the FTP port stays closed while the Hub retries. The network log records the first failure in each outage.
-- If the web server is reachable by IP but kefir.local is missing, use the IP shown by the Hub. The name can recover when socket buffers become available.
--->
+**The FTP port stays closed.** An earlier homebrew app left the console's socket buffers in use, so the port stays closed while the Hub retries. The network log records the first failure in each outage.
+
+**kefir.local is missing.** If the web server is reachable by IP but kefir.local is missing, use the IP shown by the Hub. The name can recover when socket buffers become available.
 
 **The FTP login is refused.** [[Anonymous (no login)]] is off. Use the [[Username]] and [[Password]] from
 [[FTP settings]], or turn [[Anonymous (no login)]] on.

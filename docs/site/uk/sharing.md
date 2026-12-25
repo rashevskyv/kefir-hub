@@ -24,60 +24,60 @@
 **Де:** [[Tools]] → **+** → [[Install & Share]] → [[Web Server]]
 
 1. Підключіть консоль до Wi-Fi або LAN.
-2. Відкрийте [[Tools]], натисніть **+** і виберіть [[Web Server]]. У режимі Applet Mode в панелі, що відкриється
-   спершу, виберіть [[Start anyway]] (див. [Встановлення з браузера](install/network.md#browser)).
-3. Вікно [[Web Sharing Server]] покаже IP-адресу консолі (наприклад `http://192.168.50.69`, а також порт, якщо 80 зайнятий) та адресу, яку відкриває QR-код.
+2. Відкрийте [[Tools]], натисніть **+** і виберіть [[Web Server]]. В Applet Mode виберіть [[Start anyway]] у панелі, що
+   відкриється першою (див. [Встановлення з браузера](install/network.md#browser)).
+3. Вікно [[Web Sharing Server]] показує QR-код і адресу консолі, наприклад `http://192.168.50.69`. Якщо порт 80 зайнятий, адреса також містить порт, наприклад `http://192.168.50.69:8080`.
 4. Відскануйте QR-код телефоном або введіть адресу в браузері на ПК у тій самій мережі.
 
 <!-- shot: sharing-web-server | Web Sharing Server window: QR code, the console IP address, "Press B to Stop Server" -->
 
-Якщо адреса не відкривається, використайте IP-адресу, яку видно вгорі екрана консолі, наприклад
-`http://192.168.1.5` (додайте `:8080` або той порт, що був в адресі).
-
 ### Що вміє сторінка {#web-page}
 
-Сторінка **Kefir Hub Files** відкривається на карті пам'яті. Якщо змонтовано одну папку (див.
-[Поділитися однією папкою](#mount)), вона відкривається на цій папці. Якщо підключено USB-накопичувачі або
-змонтовано кілька папок, сторінка спершу показує список цих джерел і **sd** (карту пам'яті).
+Те, що сторінка **Kefir Hub Files** показує спочатку, залежить від того, чим ви ділитеся:
+
+- Лише карта пам'яті microSD: сторінка відкривається на карті.
+- Одна змонтована папка (див. [Поділитися однією папкою](#mount)): сторінка відкривається на цій папці.
+- Кілька джерел: сторінка подає їх списком, і ви вибираєте одне. Джерела — це змонтовані папки, USB-накопичувачі, телефон, збереження (див. нижче) та **sd**, карта пам'яті microSD.
+
+Мережеві розташування на сторінці не показані.
 
 <!-- shot: sharing-web-files | Browser: Kefir Hub Files page in list view, folder crumbs, toolbar with Add to Upload, Select All, Download Selected, Delete Selected, Queue -->
 
 - Клацніть папку, щоб відкрити її. Шлях угорі веде назад.
 - Клацніть файл, щоб завантажити його. Зображення відкриваються в браузері.
 - Позначте файли й папки або натисніть **Select All**. Потім:
-    - **Download Selected** додає їх у чергу й завантажує по одному. Папка завантажується файл за файлом;
-      браузер може спитати, чи дозволити кілька завантажень.
+    - **Download Selected** додає їх у чергу й завантажує по одному. Папка завантажується файл за
+      файлом; браузер може спитати, чи дозволити кілька завантажень.
     - **Delete Selected** видаляє їх після підтвердження.
 - **×** біля елемента видаляє його після підтвердження.
 - **Grid View** / **List View** перемикає вигляд.
-- **Add to Upload** вибирає файли на ПК; **Queue** → **Start transfers** завантажує їх у відкриту папку.
+- **Add to Upload** вибирає файли з ПК; **Queue** → **Start transfers** завантажує їх у відкриту папку.
   Файли ігор натомість встановлюються, якщо не зняти позначку **Install directly** (див.
   [Встановлення з браузера](install/network.md#browser)).
 - **Screenshots** відкриває сторінку альбому.
 
 !!! tip
-    Дуже великий файл завантажуйте, клацнувши його назву, а не через **Download Selected**. **Download Selected**
-    тримає весь файл у пам'яті браузера, доки він не завантажиться повністю.
+    Для дуже великого файлу клацніть його назву замість **Download Selected**. **Download Selected** тримає
+    весь файл у пам'яті браузера, доки він не завантажиться повністю.
 
 Сторінка лише англійською.
 
-<!-- draft (v0.14.485): Saves section on the web page (Switch 1)
-- new option [[Saves in web server]] in [[Settings]] → [[Network]], default Off
-- On: the start page lists a source `Saves` (Game saves) next to `sd`; inside it game → save type → files, as on the MTP `Saves` drive
-- inside a save: download, upload, replace and delete files and folders; each change is saved on the console at once; the game and save-type folders cannot be changed
-- the option takes effect on the next page load, no restart
-- with the option on (and no shared folder), the page opens on the source list instead of the microSD card
-- back up the save first (see [Saves](saves.md))
--->
+### Збереження ігор на сторінці
+
+Увімкніть [[Saves in web server]] у [[Settings]] → [[Network]]. Типово це вимкнено й доступно лише на Switch 1. Перезапускати сервер не потрібно: оновіть сторінку.
+
+Тоді у списку джерел є `Saves`. Усередині нього папка для кожної гри, потім папка для кожного типу збереження, потім файли. Ви можете завантажувати, вивантажувати, замінювати та видаляти файли всередині збереження. Кожна зміна одразу зберігається на консолі. Ви не можете змінювати папки ігор і типів.
+
+Спочатку зробіть резервну копію збереження (див. [Збереження](saves.md)).
 
 ### Знімки екрана й відео {#album}
 
 Натисніть **Screenshots** на сторінці. Сторінка **Kefir Hub Album** показує альбом консолі: `/Nintendo/Album` на
-карті пам'яті або альбом emuMMC, з якого ви завантажилися.
+карті пам'яті microSD або альбом emuMMC, з якого ви завантажилися.
 
-- **All Screenshots** показує всі знімки й відео з назвою гри, ID гри, датою й розміром.
+- **All Screenshots** подає кожне зображення й відео з назвою гри, ID гри, датою та розміром.
 - **Browse by Date** показує папки альбому за роком, місяцем і днем.
-- Клацніть знімок, щоб відкрити його в повному розмірі й зберегти з браузера. Відео відтворюються на сторінці.
+- Клацніть зображення, щоб відкрити його в повному розмірі та зберегти з браузера. Відео відтворюються на сторінці.
 - **Delete** під елементом або **Select All** і **Delete Selected** видаляють їх із консолі.
 - **File Browser** повертає до сторінки файлів.
 
@@ -85,8 +85,8 @@
 
 ### Зупинити вебсервер {#web-stop}
 
-Натисніть **B** у вікні [[Web Sharing Server]]. **R3** згортає вікно до значка, і ви можете далі користуватися
-Kefir Hub, поки сервер працює; ще раз **R3** повертає вікно.
+Натисніть **B** у вікні [[Web Sharing Server]]. Натисніть **R3**, щоб згорнути вікно до значка й далі користуватися
+Kefir Hub, поки сервер працює; натисніть **R3** ще раз, щоб повернути його.
 
 Сервер також зупиняється сам, коли консоль втрачає мережу або отримує нову IP-адресу
 ([[Web server stopped: the console went offline]], [[Web server stopped: the console's IP address changed]]).
@@ -100,23 +100,20 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 1. Увімкніть [[FTP]]. Він лишається ввімкненим і запускається разом із Kefir Hub, доки ви його не вимкнете.
 2. Запам'ятайте IP-адресу консолі вгорі екрана.
 3. У FTP-програмі підключіться до цієї адреси на порт `5000`. З типовими налаштуваннями підходить будь-яке ім'я
-   користувача й пароль, навіть порожні.
+   користувача і пароль, навіть порожні.
 
 <!-- shot: sharing-ftp-settings | Settings, Network: FTP on, FTP settings, MTP, MTP storages, Nxlink -->
 
 На верхньому рівні сервера видно:
 
-- карту пам'яті;
+- `sdmc`: карта пам'яті;
 - `install`: файли ігор, скопійовані сюди, встановлюються (див. [Встановлення через FTP](install/network.md#ftp));
-- змонтовану папку, якщо ви її змонтували (див. [Поділитися однією папкою](#mount)).
-
-<!-- TODO(verify): exact names the FTP program shows at the top level (sdmc / sdmc: / install). -->
-
-Системна пам'ять (NAND) через FTP не видна.
+- змонтовану папку, якщо ви її змонтували (див. [Поділитися однією папкою](#mount));
+- системне сховище та збереження, лише якщо ви ввімкнете їх у налаштуваннях нижче.
 
 !!! warning
-    Файл гри (`.nsp`, `.nsz`, `.xci`, `.xcz`) або `.nro`, скопійований на верхній рівень сервера, встановлюється, а
-    не зберігається. Щоб зберегти такий файл на карті пам'яті, скопіюйте його в папку.
+    Файл гри (`.nsp`, `.nsz`, `.xci`, `.xcz`) або `.nro`, скопійований на верхній рівень сервера, встановлюється, а не
+    зберігається. Щоб зберігати такий файл на карті пам'яті, скопіюйте його в папку.
 
 ### Налаштування FTP {#ftp-settings}
 
@@ -124,34 +121,21 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 
 | Параметр | Що робить | Типово |
 |---|---|---|
-| [[Anonymous (no login)]] | Пускає будь-кого з будь-яким іменем і паролем. | Увімкнено |
-| [[Username]] | Ім'я користувача для FTP-програми, коли [[Anonymous (no login)]] вимкнено. | Не задано |
-| [[Password]] | Пароль до цього імені. | Не задано |
-| [[Port]] | Порт сервера, 1–65535. | `5000` |
+| [[Anonymous (no login)]] | Дозволяє будь-кому підключатися з будь-яким іменем користувача та паролем. | Увімкнено |
+| [[Username]] | Ім'я користувача, яке має використати FTP-програма, коли [[Anonymous (no login)]] вимкнено. | Не задано |
+| [[Password]] | Пароль для цього імені користувача. | Не задано |
+| [[Port]] | Порт, який прослуховує сервер, 1–65535. | `5000` |
+| [[Show NAND and contents]] | Додає системне сховище: `bis_user`, `bis_system`, `content_user`, `content_system` і `content_sdcard`. | Вимкнено |
+| [[Show Saves]] | Додає папку `saves` зі збереженнями ігор. Лише для Switch 1. | Вимкнено |
 
-Щоб вимагати вхід, задайте [[Username]] і [[Password]], а потім вимкніть [[Anonymous (no login)]]. Якщо обидва поля
-порожні, сервер усе одно пускає будь-кого, тож ви не заблокуєте собі доступ. Кожна зміна перезапускає сервер, що
-працює; підключіть FTP-програму знову.
+Щоб вимагати вхід, задайте [[Username]] і [[Password]], а потім вимкніть [[Anonymous (no login)]]. Якщо обидва поля порожні,
+сервер усе одно пускає будь-кого, тож ви не заблокуєте собі доступ. Кожна зміна перезапускає сервер, що працює; підключіть
+FTP-програму знову.
 
-<!-- draft (Fire 1.1.2 port): NAND and contents over FTP (Switch 1 and Switch 2)
-- new option [[Show NAND and contents]] on the [[FTP settings]] page, default Off
-- On: the FTP root also lists `bis_user` and `bis_system` (the NAND partitions USER and SYSTEM) and `content_user`, `content_system`, `content_sdcard` (the installed contents folders)
-- read and write; changing files there can break the console
-- changing the option restarts a running FTP server; connect the FTP program again
-- the other NAND partitions (calibration, safe mode) are not shown
--->
+!!! warning
+    Ви можете записувати дані в папки параметра [[Show NAND and contents]]. Помилкова зміна там може пошкодити консоль. Вмикайте цей параметр лише тоді, коли розумієте, що робите.
 
-<!-- draft (v0.14.485): saves folder over FTP (Switch 1)
-- new option [[Show Saves]] on the [[FTP settings]] page, default Off
-- On: the FTP root lists a folder `saves` next to `sdmc`; inside it one folder per game, then one folder per save type (same names as the MTP `Saves` drive), then the save files
-- inside a save: read, upload, replace, rename and delete files and folders; each change is saved on the console at once; the game and save-type folders cannot be changed
-- a rename or move works only inside one save
-- changing the option restarts a running FTP server; connect the FTP program again
-- the game list is read again each time the `saves` folder itself is opened
-- a save file larger than the save's journal fails while it is written (same limit as MTP)
-- when a save file cannot be written, the console shows [[A save file was not written]]
-- back up the save first (see [Saves](saves.md))
--->
+У папці `saves` є папка для кожної гри, далі папка для кожного типу збереження, а тоді файли. Ви можете читати, завантажувати, замінювати, перейменовувати та видаляти файли всередині збереження, і кожна зміна зберігається одразу. Ви не можете змінювати папки ігор і типів. Файл, який завеликий для збереження, не записується, і консоль показує [[A save file was not written]]. Спочатку зробіть резервну копію збереження (див. [Збереження](saves.md)).
 
 ## Підключення через MTP {#mtp}
 
@@ -159,9 +143,7 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 
 ### Запустити MTP {#mtp-start}
 
-<!-- draft
-- since v0.14.545 the PC names a Switch 2 "Nintendo Switch 2" over MTP (a Switch 1 stays "Nintendo Switch")
--->
+На Nintendo Switch 2 ПК називає консоль по MTP «Nintendo Switch 2» (на Nintendo Switch залишається «Nintendo Switch»). Телефон на кабелі USB-C, який лише дає живлення, Hub не вважає комп'ютером: MTP для нього не запускається, і консоль показує [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]. Відома проблема: через кабель C-to-C консоль іноді зовсім не бачить телефон; причина поки невідома.
 
 - **Портативний режим:** підключіть консоль до ПК USB-кабелем. Приблизно за дві секунди MTP запуститься, і консоль
   покаже [[Computer connected — MTP started]]. Від'єднайте кабель, щоб зупинити його.
@@ -181,25 +163,21 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 |---|---|---|
 | `microSD card` | Уся карта пам'яті, читання й запис. | Так |
 | `Install (NSP, XCI, NSZ, XCZ)` | Скопійовані сюди файли ігор встановлюються. Див. [Встановлення через MTP](install/mtp.md). Прихований, коли [[Install folders in Games]] увімкнено. | Так |
-| `Saves` | Збереження ігор у розпакованому вигляді, читання й запис. | Ні |
+| `Saves` | Збереження ігор у розпакованому вигляді, читання й запис. | Так |
 | `NAND Saves (USER:/save)` | Сирі файли збережень ігор у системній пам'яті, читання й запис. | Ні |
 | `NAND System Saves (SYSTEM:/save)` | Сирі файли збережень системи, читання й запис. | Ні |
-| `Games` | Встановлені ігри, оновлення й DLC як файли NSP. Копіювання на ПК створює дамп. Видалення гри прибирає її з консолі. З увімкненим [[Install folders in Games]] файл гри, скопійований у [[Install to SD]] чи [[Install to NAND]], встановлюється туди, див. [Встановлення через MTP](install/mtp.md). | Так |
+| `Games` | Встановлені ігри, оновлення й DLC як файли NSP (на Switch 2 — `.nup`). Копіювання на ПК створює дамп. Видалення гри прибирає її з консолі. З увімкненим [[Install folders in Games]] файл гри, скопійований у [[Install to SD]] чи [[Install to NAND]], встановлюється туди, див. [Встановлення через MTP](install/mtp.md). | Так |
+| `Contents (microSD card)` | Сирі папки `.nca` встановленого вмісту на карті пам'яті, читання й запис. Видно, коли [[Show contents folders]] увімкнено. | Ні |
+| `Contents (NAND user)` | Сирі папки `.nca` встановленого вмісту в NAND користувача, читання й запис. Видно, коли [[Show contents folders]] увімкнено. | Ні |
+| `Contents (NAND system)` | Сирі папки `.nca` встановленого вмісту в системній NAND, читання й запис. Видно, коли [[Show contents folders]] увімкнено. | Ні |
 | Додана вами папка | Ця папка карти пам'яті як окремий диск. | — |
 | Змонтована папка | Папка, змонтована з Файлового менеджера (див. [Поділитися однією папкою](#mount)). | — |
 
-<!-- draft (v0.14.393): диск Saves доступний для запису
-- Диск `Saves` (був лише для читання); перемикач [[Show saves]] (був "Show Saves (read-only)").
-- Усередині папки сейву (гра → користувач чи Device/BCAT/Cache → файли) ПК може копіювати файли, перезаписувати, перейменовувати, видаляти й створювати папки. Кожна зміна одразу зберігається на консолі.
-- Папки гри й типу сейву змінити не можна. Файл не можна перенести в інший сейв.
-- Сейв, який Hub не може відкрити для запису (імовірно: гра працює), відкривається лише для читання, і зміни в ньому на ПК не вдаються. Спершу закрийте гру. (switch: pending)
-- Якщо зберегти скопійований файл на консолі не вдалося, ПК однаково покаже копіювання завершеним; консоль покаже [[MTP: a save file was not written]].
-- Спершу зробіть бекап сейву (див. Збереження).
--->
+Диск `Saves` доступний для запису. Усередині папки збереження (гра → користувач чи Device/BCAT/Cache → файли) ПК може копіювати файли, перезаписувати, перейменовувати, видаляти й створювати папки; кожна зміна одразу зберігається на консолі. Папки гри й типу збереження змінити не можна, а файл не можна перенести в інше збереження. Збереження, яке Hub не може відкрити для запису (імовірно: гра працює), відкривається лише для читання, і зміни в ньому на ПК не вдаються; спершу закрийте гру. Якщо зберегти скопійований файл на консолі не вдалося, ПК однаково покаже копіювання завершеним, а консоль покаже [[MTP: a save file was not written]]. Спершу зробіть резервну копію збереження (див. [Збереження](saves.md)).
 
 !!! warning
-    Два диски NAND дають прямий запис у збереження в системній пам'яті. Неправильний файл, скопійований туди, може
-    зіпсувати збереження гри або систему. Спершу зробіть резервну копію збережень (див. [Збереження](saves.md)) і не
+    Два диски NAND дають прямий запис у збереження в системній пам'яті, а диски `Contents` — у сирі папки `.nca`. Неправильний файл, скопійований туди, може
+    зіпсувати збереження гри, систему або консоль. Спершу зробіть резервну копію збережень (див. [Збереження](saves.md)) і не
     вмикайте ці диски без потреби.
 
 ### Сховища MTP {#mtp-storages}
@@ -211,23 +189,16 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 | [[Show microSD card]] | Показує диск карти пам'яті. | Увімкнено |
 | [[Show Install folder]] | Показує диск для встановлення. | Увімкнено |
 | [[Install folders in Games]] | Переносить [[Install to SD]] і [[Install to NAND]] на диск `Games` і ховає диск для встановлення. | Вимкнено |
-| [[Show saves]] | Показує диск із розпакованими збереженнями. | Увімкнено |
-| [[Show NAND Saves (USER:/save)]] | Показує диск із сирими збереженнями ігор. | Вимкнено |
-| [[Show NAND System Saves (SYSTEM:/save)]] | Показує диск із сирими збереженнями системи. | Вимкнено |
+| [[Show Saves]] | Показує диск із розпакованими збереженнями. | Увімкнено |
+| [[Show NAND Saves (USER:/save)]] | Показує диск із сирими збереженнями ігор. Є й на Switch 2. | Вимкнено |
+| [[Show NAND System Saves (SYSTEM:/save)]] | Показує диск із сирими збереженнями системи. Є й на Switch 2. | Вимкнено |
+| [[Show contents folders]] | Показує диски `Contents (microSD card)`, `Contents (NAND user)` і `Contents (NAND system)`. | Вимкнено |
 | [[Show Games]] | Показує диск зі встановленими іграми. | Увімкнено |
 | [[Dump format]] | Як диск ігор показує ігри, див. нижче. | [[Both]] |
 | [[microSD card name]] | Ваша назва для диска карти пам'яті. | `microSD card` |
 | [[Install folder name]] | Ваша назва для диска для встановлення. | `Install (NSP, XCI, NSZ, XCZ)` |
 | [[Add folder]] | Виберіть папку на карті пам'яті; вона стане окремим диском. | |
 | *кожна додана папка* | Виберіть її й натисніть [[Remove]] у діалозі [[Remove this folder from MTP?]], щоб прибрати. | |
-
-<!-- draft (Fire 1.1.2 port): contents drives over MTP; NAND saves drives on Switch 2
-- new option [[Show contents folders]] on the MTP storages page, default Off
-- On: three more drives: `Contents (microSD card)`, `Contents (NAND user)`, `Contents (NAND system)`, with the raw .nca folders of installed content
-- read and write; changing files there can break the console
-- [[Show NAND Saves (USER:/save)]] and [[Show NAND System Saves (SYSTEM:/save)]] are now on Switch 2 too
-- changing an option restarts MTP; the PC sees the drives again
--->
 
 Зміна перезапускає MTP-з'єднання, що працює. Якщо всі диски вимкнено, MTP не запускається, і ви бачите
 [[No MTP storages enabled]].
@@ -244,33 +215,13 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 Це папка гри `/atmosphere/contents/<Title ID>/` на карті пам'яті (моди й чіти): копіюйте в неї моди й з неї, перейменовуйте
 чи видаляйте, як на диску карти пам'яті. Файли NSP поруч лишаються лише для читання.
 
-<!-- draft (v0.14.401): mods folder in Merged, uk
-- With [[Compatible dump]] or [[Both]], `Merged` (with [[Compatible dump]]: the drive root) also has a folder [[Mods]].
-- It has one folder per installed game that has a `/atmosphere/contents/<Title ID>/` folder on the microSD card, named like the game: `<name> [Title ID]`. Inside are that folder's files: `romfs`, `exefs`, `cheats` and so on. Copy, rename or delete them like in the `Mods` folder of a `Separate` game.
-- Copy the whole `Merged` folder to the PC: you get the merged dumps and their mods. Copy it back into the drive `Install (NSP, XCI, NSZ, XCZ)`: the games install and the mods and cheats go back to `/atmosphere/contents/<Title ID>/`. See [Install over MTP](install/mtp.md#install).
--->
+За вибору [[Compatible dump]] або [[Both]] папка `Merged` (а за [[Compatible dump]] — корінь диска) також містить папку [[Mods]]. У ній є по одній папці для кожної встановленої гри, яка має папку `/atmosphere/contents/<Title ID>/` на карті пам'яті, з назвою `<name> [Title ID]`. Усередині лежать файли цієї папки: `romfs`, `exefs`, `cheats` тощо. Копіюйте, перейменовуйте або видаляйте їх так само, як у папці `Mods` гри в режимі `Separate`. Скопіюйте всю папку `Merged` на ПК, щоб отримати об'єднані дампи та їхні моди. Скопіюйте її назад на диск `Install (NSP, XCI, NSZ, XCZ)`: ігри встановляться, а моди й чіти повернуться до `/atmosphere/contents/<Title ID>/`. Див. [Встановлення через MTP](install/mtp.md#install).
 
-<!-- draft (v0.14.493): game cards and Switch 2 on the Games drive
-- a game on the game card in the slot is listed like an installed game: Switch 1 in `Merged` and `Separate` (NSP), Switch 2 as `.nup`
-- a card put in or taken out while MTP runs: open or refresh the drive on the PC to see the change
-- Switch 2: the drive root has one `<game>.nup` per game (base, update and DLC) and the [[Mods]] folder; no `Separate`, no `Forwarders`, no [[Dump format]] option
-- Switch 2: a game appears when the corner badge [[Preparing games for MTP (NUP)]] has prepared it; a card put in while MTP runs is prepared then
-- (switch: pending)
--->
+Гра на ігровій картці в слоті відображається на диску ігор так само, як установлена гра: на Nintendo Switch — у `Merged` і `Separate` (NSP), а на Nintendo Switch 2 — як `.nup`. Якщо картку вставити або вийняти під час роботи MTP, відкрийте або оновіть диск на ПК, щоб побачити зміну. На Nintendo Switch 2 у корені диска міститься по одному файлу `<game>.nup` на гру (базова гра, оновлення та DLC) і папка [[Mods]]; папок `Separate` і `Forwarders` та параметра [[Dump format]] немає. На Nintendo Switch 2 гра з'являється після підготовки. Індикатор у кутку [[Preparing games for MTP (NUP)]] готує гру на ігровій картці (зокрема картку, вставлену під час роботи MTP) і гру, з якої запущено Kefir Hub. Починаючи з v0.14.780, цей індикатор не готує інші цифрові ігри: система надає їхні файли лише з ліцензією гри, і Kefir Hub запитує ліцензію лише під час копіювання гри. Зробіть дамп такої гри один раз як [[NUP]] у [[Games]]; після цього вона буде на диску. Після оновлення гри зробіть дамп знову. Система може відмовити в ліцензії й для дампа; тоді запустіть Kefir Hub із цієї гри, і індикатор підготує її. Починаючи з v0.14.780, гра, у якій система відмовила, не перевіряється повторно під час кожного запуску.
 
-<!-- draft (v0.14.344): видалення гри по MTP
-- Диск `Games` (був `Games (read-only)`); перемикач [[Show Games]] (був "Show Games (read-only)").
-- Видаліть NSP гри в корені диска чи в `Merged`, форвардер у `Forwarders` або папку гри в `Separate`: Hub видаляє гру з консолі, як «Видалити» в меню «Ігри». Збереження лишаються.
-- Видаліть окремий NSP у папці гри в `Separate`: Hub видаляє лише цей компонент (базу, оновлення чи DLC), решта гри лишається. Збереження лишаються.
--->
+Диск `Games` доступний для запису. Видаліть NSP гри в корені диска чи в `Merged`, форвардер у `Forwarders` або папку гри в `Separate`: Hub видаляє гру з консолі, як «Видалити» в меню «Ігри», а збереження залишаються. Видаліть окремий NSP у папці гри в `Separate`: Hub видаляє лише цей компонент (базу, оновлення чи DLC), решта гри та збереження залишаються.
 
-<!-- draft (v0.14.534): archives and microSD bundles copied over MTP
-- When a copy to the `microSD card` drive ends (the [[Copying via MTP]] box closes), the Hub looks at what arrived. Other drives (Install, Saves, Games) are not checked.
-- One archive (zip, rar, 7z, tar, gz, xz, bz2): the Hub asks [[Extract the archive copied over MTP?]]. **A** on [[Extract]] opens the choices of the file browser: [[Show contents]] (lists the files in the archive), [[Replace existing files]] (off: files that are already there are kept), [[Extract here]] (the folder of the archive), Extract to a folder named after the archive, [[Extract to root]] and [[Extract to...]] (the file browser opens; pick the folder and confirm [[Extract to this folder?]]).
-- Several archives: the list [[Archives copied over MTP]]; **A** on an archive opens the same choices for it. A split archive (name.part1.rar, name.7z.001) is one entry.
-- A microSD bundle (a file `*.kefir-sd.tar` or `*.kefir-sd.zip`, optionally with `.kefir/rules`) is installed at once, with a progress box and the same rules as the DBI USB path; Nintendo, emuMMC and bootloader are never written, existing save data is kept. After the install the Hub asks [[Delete the installed file?]] ([[Keep]] / [[Delete]], B keeps). A kept bundle is listed in `/config/kefir/inbox_kept.txt` (name and size) and is not installed again at start; a new file with the same name and another size is. One that fails stays and the error is shown.
-- At start the Hub asks [[Install the microSD bundles from /_install/?]] when that folder holds bundles (name order).
--->
+Коли завершується копіювання на диск `microSD card` (вікно [[Copying via MTP]] закривається), Hub перевіряє те, що надійшло; інші диски (`Install`, `Saves`, `Games`) не перевіряються. Якщо скопійовано один архів (zip, rar, 7z, tar, gz, xz, bz2), Hub запитує [[Extract the archive copied over MTP?]]. Натискання **A** на [[Extract]] відкриває варіанти файлового браузера: [[Show contents]] (перелічує файли в архіві), [[Replace existing files]] (вимкнено: наявні файли зберігаються), [[Extract here]] (у папку архіву), витягнення в папку з назвою архіву, [[Extract to root]] і [[Extract to...]] (відкривається файловий браузер; виберіть папку й підтвердьте [[Extract to this folder?]]). Якщо скопійовано кілька архівів, відкривається список [[Archives copied over MTP]], де натискання **A** на архіві відкриває ті самі варіанти для нього; багатотомний архів (`name.part1.rar`, `name.7z.001`) вважається одним елементом. Пакунок microSD (файл `*.kefir-sd.tar` або `*.kefir-sd.zip`, за бажанням із `.kefir/rules`) встановлюється одразу з вікном прогресу та за тими самими правилами, що й шлях DBI USB: `Nintendo`, `emuMMC` і завантажувач ніколи не перезаписуються, а наявні збереження зберігаються. Після встановлення Hub запитує [[Delete the installed file?]] ([[Keep]] / [[Delete]], **B** залишає файл). Збережений пакунок записується у `/config/kefir/inbox_kept.txt` (ім'я та розмір) і повторно під час запуску не встановлюється, тоді як новий файл із тим самим іменем та іншим розміром встановлюється. Пакунок, під час встановлення якого сталася помилка, залишається на місці й показується помилка. Під час запуску Hub запитує [[Install the microSD bundles from /_install/?]], якщо в цій папці є пакунки (у порядку назв).
 
 <!-- shot: sharing-mtp-storages | Settings, MTP storages page with the Show toggles, Dump format = Both, names and Add folder -->
 
@@ -336,12 +287,7 @@ IP-адресу з верхньої частини екрана консолі, 
 Запустіть [[Web Server]] знову й використайте нову адресу.
 
 **FTP-програма не підключається.** Перевірте, що [[FTP]] увімкнено, ви використовуєте поточну IP-адресу консолі й
-порт із [[FTP settings]] (типово `5000`), а обидва пристрої в одній мережі.
-
-<!-- draft
-- If an earlier homebrew app leaves the console's socket buffers in use, the FTP port stays closed while the Hub retries. The network log records the first failure in each outage.
-- If the web server is reachable by IP but kefir.local is missing, use the IP shown by the Hub. The name can recover when socket buffers become available.
--->
+порт із [[FTP settings]] (типово `5000`), а обидва пристрої в одній мережі. Якщо попередня homebrew-програма залишила буфери сокетів консолі зайнятими, порт FTP залишається закритим, поки Hub повторює спроби. Журнал мережі записує перший збій у кожному перериванні.
 
 **FTP відхиляє вхід.** [[Anonymous (no login)]] вимкнено. Використайте [[Username]] і [[Password]] з
 [[FTP settings]] або увімкніть [[Anonymous (no login)]].
@@ -357,4 +303,4 @@ IP-адресу з верхньої частини екрана консолі, 
 **FTP-програму від'єднало.** Зміна [[FTP settings]] або монтування папки через FTP перезапускає сервер. Підключіться
 знову.
 
-Кожне веб-вікно Hub (Web Sharing Server, Console Transfer, введення з телефона чи ПК, ключ API SteamGridDB) показує IP-адресу, яку відкриває QR-код. Під нею малий рядок [[Or open:]] показує імʼя `kefir.local`, наприклад `kefir.local/input`. IP-адреса працює завжди. Імʼя працює на ПК або iPhone, а на багатьох телефонах Android не розпізнається.
+Кожне веб-вікно Hub (Web Sharing Server, Console Transfer, введення з телефона чи ПК, ключ API SteamGridDB) показує IP-адресу, яку відкриває QR-код. Під нею малий рядок [[Or open:]] показує імʼя `kefir.local`, наприклад `kefir.local/input`. IP-адреса працює завжди. Якщо веб-сервер доступний за IP-адресою, але `kefir.local` відсутній, використайте IP-адресу, яку показує Hub; імʼя може відновитися, коли буфери сокетів стануть доступними. Імʼя працює на ПК або iPhone, а на багатьох телефонах Android не розпізнається.

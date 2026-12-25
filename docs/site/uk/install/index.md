@@ -21,7 +21,7 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 <!-- shot: install-index-ban-warning | Ban warning dialog on sysMMC with Back, Install and Don't show again buttons -->
 
-Після встановлення гри Kefir Hub лишає власну іконку HOME Menu першою, якщо його запущено з цієї іконки. Раніше кожне встановлення переносило її в кінець списку.
+Після встановлення гри Kefir Hub лишає власну іконку HOME Menu першою, якщо його запущено з цієї іконки.
 
 ## Виберіть спосіб {#methods}
 
@@ -70,24 +70,16 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 |---|---|---|
 | [[Ban warning on sysMMC]] | Попереджає перед кожним встановленням, коли консоль працює на sysMMC, див. [Попередження про бан на sysMMC](#ban-warning). | Увімк. |
 | [[Install location]] | Куди йдуть пакети, див. [Куди встановлюються ігри](#location). | [[Automatic]] |
-| [[Allow downgrade]] | Дозволяє встановити оновлення, старіше за встановлене. Коли вимкнено, старіше оновлення пропускається. | Вимк. |
+| [[Allow downgrade]] | Встановлює оновлення гри, старіше за наявне на консолі, без запитання. Коли вимкнено, Kefir Hub запитує. | Вимк. |
+| [[Several updates of one game]] | Обробляє кілька оновлень однієї гри в черзі: [[Newest]] або [[Ask]]. | [[Newest]] |
 | [[Skip if already installed]] | Що робити з уже встановленим вмістом: [[Reinstall]], [[Skip]] або [[Prompt]] (щоразу питати [[Already installed. Reinstall?]]). | [[Skip]] |
 | [[Save options globally]] | Увімкнено: зміни в [[Options]] черги зберігаються в налаштуваннях. Вимкнено: діють лише для поточної черги. | Увімк. |
-| [[Boost CPU during transfer]] | Під час передавання процесор працює швидше. | Вимк. |
+| [[Boost CPU during transfer]] | Під час передавання процесор працює швидше. | Увімк. |
 | [[Screen off (Minus)]] | Що робить **−**, поки працює черга, див. [Вимкніть екран](sd-card.md#screen-off). | — |
 
-<!-- draft
-- new option [[Several updates of one game]] in this table, after [[Allow downgrade]]: values [[Newest]] and [[Ask]], default [[Newest]]
-- [[Newest]]: when the queue holds two or more updates of one game (version from the file name, e.g. [v196608]), only the highest one installs; the others are skipped with "a newer update is in the queue"
-- [[Ask]]: each of those updates asks "The queue has N updates for this game. Install vX?"; the first **Yes** picks that update, the other updates of the game are skipped
-- an update older than the one on the console, and the only update of that game in the queue, is always asked about (a translation or mod may need it), in both modes; with several updates and [[Newest]] the console's newer update stays
-- the queue does not wait for any answer: a file with a question ([[Ask]] with several updates, an update older than the console, "Already installed. Reinstall?") goes to the end of the queue at once, no box, and the next file starts; the log says [[Asked after the queue: ]]
-- after the queue the page [[Skipped during the queue]] opens: one row per game (a Reinstall row per file), with [[On the console: ]] and [[In the queue: ]] versions; A = [[Change]] (choices [[Keep ]]vN / [[Skip]], [[Install ]]vN, [[Reinstall]]), X = [[Resolve]] installs the choices, B = [[Skip all]]; default of every row: keep the console as it is
-- shot: the Resolve page with two games (an older update and two updates in the queue)
-- MTP, FTP and the web upload send each file once, so they cannot defer: the question box waits 10 seconds, then the file is skipped and the console keeps what it has (also for "Reinstall?")
-- [[Allow downgrade]] on still installs an older update without a question
-- the Install recursively order no longer decides which update stays (before: the last file in alphabetical order won)
--->
+Коли в черзі є два або більше оновлень однієї гри (версія береться з назви файлу, наприклад `[v196608]`), вирішує [[Several updates of one game]], а не порядок файлів. За [[Newest]] встановлюється лише найвище оновлення; решта пропускаються з приміткою «a newer update is in the queue». За [[Ask]] кожне з таких оновлень запитує «The queue has N updates for this game. Install vX?»; перше **Yes** обирає це оновлення, а інші оновлення цієї гри пропускаються. Коли в черзі одне оновлення гри і воно старіше за наявне на консолі, Kefir Hub запитує: старіше оновлення може бути потрібне для перекладу або мода. Коли в черзі кілька оновлень і вибрано [[Newest]], на консолі залишається новіше оновлення. Коли [[Allow downgrade]] увімкнено, старіше оновлення встановлюється без запитання.
+
+Черга не чекає на відповідь: файл із запитанням ([[Ask]] з кількома оновленнями, оновлення, старіше за консоль, або «Already installed. Reinstall?») одразу переходить у кінець черги без вікна, і починається наступний файл; у журналі з'являється [[Asked after the queue: ]]. Після черги відкривається сторінка [[Skipped during the queue]]: по одному рядку на гру (окремий рядок [[Reinstall]] на файл) із версіями [[On the console: ]] та [[In the queue: ]]; **A** — [[Change]] (варіанти [[Keep ]]vN / [[Skip]], [[Install ]]vN, [[Reinstall]]), **X** — [[Resolve]] встановлює вибране, **B** — [[Skip all]]; типово для кожного рядка консоль залишається без змін. Під час передавання через MTP, FTP та вебзавантаження кожен файл надсилається один раз, тому відкласти його неможливо: вікно запитання чекає 10 секунд, після чого файл пропускається, а вміст консолі не змінюється.
 
 [[What to install]]
 
@@ -108,10 +100,10 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 | [[Skip RSA header verify]] | Пропускає перевірку підпису Nintendo на заголовках даних. Потрібно для конвертованих NSP/XCI. | Увімк. |
 | [[Skip RSA NPDM verify]] | Не реалізовано, ні на що не впливає. | Увімк. |
 | [[Ignore origin flag]] | Ігнорує позначку, звідки вміст: з картриджа чи з eShop. Встановлений вміст із позначкою картриджа зазвичай не запускається. | Вимк. |
-| [[Convert ticket on install]] | Перетворює персональні тікети на загальні. Потрібні ключі консолі. | Вимк. |
+| [[Convert ticket on install]] | Перетворює персональні тікети на загальні. Потрібні ключі консолі. | Увімк. |
 | [[Convert to standard crypto]] | Встановлює гру так, щоб їй не був потрібен тікет. Потрібні ключі консолі. | Вимк. |
 | [[Re-encrypt to master key 0]] | Перешифровує ключі гри, щоб їх могла прочитати будь-яка прошивка. Гра все одно може не працювати; краще оновити прошивку. Потрібні ключі консолі. | Вимк. |
-| [[Lower required firmware]] | Знижує версію прошивки, яку вимагає гра. Не допоможе, якщо грі потрібні ключі, яких ваша прошивка не має. | Вимк. |
+| [[Lower required firmware]] | Знижує версію прошивки, яку вимагає гра. Не допоможе, якщо грі потрібні ключі, яких ваша прошивка не має. | Увімк. |
 
 У меню [[Options]] черги (натисніть **+** у черзі) є [[Skip if already installed]], [[Install location]] і налаштування резерву, тож їх можна змінити для одного сеансу. Див. [Параметри черги](sd-card.md#queue-options).
 
@@ -130,41 +122,26 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 ## Проблеми {#problems}
 
-Коли всі записи вмісту пакета успішно зареєстровано, Kefir Hub на HOS 6.0.0 і новіших сам скидає в нуль локальну потрібну версію запуску базової гри для кожного встановленого оновлення. Параметр чи ручні дії не потрібні.
+**«Your keys are missing or outdated».** Файл `/switch/prod.keys` відсутній, неправильний або старіший, ніж потрібно для гри. Нічого не встановлюється. Kefir Hub запитує «Dump the keys now?». Виберіть [[Yes, dump the keys]]: консоль перезавантажується, зберігає нові ключі й запускається знову. Нічого не натискайте. Потім установіть гру ще раз. Kefir Hub ставить це саме запитання під час запуску, коли виявляє, що ключі не працюють.
 
-- Це працює для звичайних і потокових встановлень. Пропущені оновлення в чергу не потрапляють. Якщо пізніший запис вмісту завершився помилкою або його скасовано, уже зареєстровані оновлення отримують скидання за можливості, а початкова помилка встановлення лишається видимою.
-- Версії пакетів не змінюються. Це не блокує пізніші онлайн-перевірки версії Nintendo і не знімає вимог від DLC, збережень чи прошивки.
-- Збій скидання показується як помилка встановлення. Уже зареєстрований вміст лишається встановленим. Прочитані значення й помилки читання записуються в журнал для перевірки на консолі.
+- Якщо Kefir Hub повідомляє, що не може зняти ключі, файл `/bootloader/payloads/Lockpick_RCM.bin` відсутній або на карті є `/config/autokeys.disable`. Оновіть Kefir.
+- Якщо помилка лишається після свіжого зняття ключів, грі потрібна новіша системна прошивка. Див. [Оновлення](../updater.md).
 
-Після встановлення будь-яким способом (через файловий менеджер, ПК, MTP, FTP або браузер), якщо залишається оновлення або DLC без основної гри, Kefir Hub приблизно через п'ять секунд після останнього файлу показує одне вікно зі списком таких назв із написом «Installed without the base game». Параметр [[Keep]] (типово) залишає їх, а [[Delete]] видаляє їх (збереження залишаються). Залишайте їх, якщо основна гра на картриджі, або встановіть основну гру згодом. Це вікно також з'являється для черги DBI/PC.
-
-**Гру встановлено, але консоль каже, що запустити її поки не можна.** Грі потрібна новіша системна прошивка, ніж на консолі. Оновіть прошивку й Kefir (див. [Оновлення](../updater.md)). Перевстановлювати гру не потрібно.
-
-**Пакет пропущено, бо його вже встановлено.** [[Skip if already installed]] має значення [[Skip]]. Виберіть [[Reinstall]] або [[Prompt]].
-
-**Оновлення пропущено.** Воно старіше за встановлене. Увімкніть [[Allow downgrade]], якщо хочете повернутися до нього.
-<!-- draft
-- with [[Several updates of one game]] = [[Newest]] an older update is also skipped when the queue has a newer update of that game ("a newer update is in the queue") or when the console has a newer one and the queue had several updates
-- the only update of a game that is older than the console's is asked about instead of skipped
--->
-
-**Файли NSZ не встановлюються в режимі аплету.** Запустіть Kefir Hub у режимі тайтлу.
-
-<!-- draft
-- an install fails with the error "Your keys are missing or outdated" when the console keys in /switch/prod.keys are missing, wrong or older than the game needs; nothing is installed
-- at every start Kefir Hub checks /switch/prod.keys: the file exists, it has the keys the installed firmware needs (the key generation of its SystemVersion title), the eTicket key fits this console, and the console's own key engine confirms the key area key; no Atmosphère (emulator) or a service error = no check, no message
-- keys missing, outdated or wrong: at start Kefir Hub shows what does not work without them (game dumps, the MTP Games folder, installs of some games) and asks "Dump the keys now?"; buttons [[Not now]] and [[Yes, dump the keys]]
-- the same question comes after the error box of a failed install closes and the transfer has stopped (MTP and FTP: about five seconds after the last file); the Hub asks once per start
-- [[Not now]]: nothing else happens; the MTP Games readme then starts with a note that games may be missing because of the keys
-- [[Yes, dump the keys]]: the console restarts; Kefir's hekate starts Lockpick_RCM before the boot logo, Lockpick saves new /switch/prod.keys, and the console starts as usual; nothing to press; Kefir Hub does not open by itself
-- next start of Kefir Hub after the dump: keys fine = "The keys are dumped. Game dumps and installs work now."; still bad = a message to update Kefir or Lockpick_RCM, and no second question in that start (no reboot loop); the Hub knows a dump was asked by /config/kefir/keys_dump_requested
-- how: Kefir Hub deletes /config/autokeys.bin (hekate's record of the last key dump); hekate then dumps the keys on the next autoboot
-- /bootloader/payloads/Lockpick_RCM.bin missing: Kefir Hub says so and does not restart
-- /config/autokeys.disable on the microSD: automatic key dump is off; Kefir Hub says so and does not restart
-- the dump runs only when hekate autoboots (Kefir default); a hekate without Kefir's patches restarts without a dump
-- a game that needs newer system firmware than the console has gives the same error after a fresh dump: update the firmware (see [Updater](../updater.md))
--->
 <!-- TODO(verify): which result code a too-new game gives on old firmware (MasterKey missing vs. the other key codes) -->
 <!-- shot: install-keys-dump | the start-up question "Dump the keys now?" with Not now / Yes, dump the keys -->
 
-**Потрібні подробиці помилок.** Помилки встановлення записуються в `/config/kefir/errors.txt` на карті пам'яті, навіть коли журнал вимкнено.
+**«The title was installed successfully, but cannot run on this console yet».** Грі потрібна новіша системна прошивка, ніж є на консолі. Оновіть прошивку й Kefir (див. [Оновлення](../updater.md)). Перевстановлювати гру не потрібно.
+
+**Пакет пропущено, бо його вже встановлено.** Параметр [[Skip if already installed]] має значення [[Skip]]. Задайте [[Reinstall]] або [[Prompt]].
+
+**Оновлення пропущено.** На консолі вже є новіше або в черзі є кілька оновлень і параметр [[Several updates of one game]] має значення [[Newest]]. Щоб повернутися до старішого оновлення, увімкніть [[Allow downgrade]]. Якщо старіше оновлення єдине в черзі, Kefir Hub запитає вас про це.
+
+**«Installed without the base game».** Ви встановили оновлення або DLC, але на консолі немає базової гри. Виберіть [[Keep]], якщо базова гра на картриджі або ви встановите її далі. Виберіть [[Delete]], щоб видалити оновлення чи DLC; збереження лишаються. У розділі [[Install queue]] Kefir Hub спершу встановлює базові ігри й запитує про такі файли в кінці.
+
+**DLC може не працювати.** DLC створене для новішої версії гри. Установіть також оновлення гри.
+
+**Гра просить оновлення після встановлення.** Після встановлення Kefir Hub прибирає цю вимогу сам. Якщо запитання повертається після онлайн-перевірки, скористайтеся розділом [Скидання потрібної версії](../games.md#reset-the-required-version).
+
+**Файли NSZ не встановлюються в Applet Mode.** Запустіть Kefir Hub у Title Mode.
+
+**Потрібні подробиці помилок.** Помилки встановлення записуються у `/config/kefir/errors.txt` на карті пам'яті microSD, навіть коли ведення журналу вимкнено.

@@ -18,24 +18,33 @@ The File Browser opens in the last folder you used on the memory card.
 | hold **ZR** + **B** | Close the File Browser from any folder |
 | **X** | Select the item and move to the next one |
 | **Y** | Invert the selection |
-| hold **R2** + **Y** | Select every item in the folder, or clear the selection when all are selected |
+| hold **ZR** + **Y** | Select every item in the folder, or clear the selection when all are selected |
+| **L** / **R** | Turn the pages of the list. In the split screen they do something else, see below |
 | **+** | [[File Options]] |
 | hold **ZR** + **+** | [[Advanced Options]] |
 | **L3** | Split the screen into two panes |
 
 The first row of every folder is `..`. Press **A** on it to go up, like **B**.
-At the top folder of the memory card, **B** opens the [list of sources](#switch-sources), or closes the
-File Browser when the card is the only source.
+
+**B** at the top folder of a source does this:
+
+- When only the memory card is available, it closes the File Browser.
+- When there are more sources, it moves the cursor to the [[Sources]] list. Press **B** there to close the File Browser.
 
 The header shows the current path and the position in the list. When items are selected, it also shows
 [[Selected]] with the count and their total size. Folders show how many files and folders they contain.
 
+When more than the memory card is available, the [[Sources]] list stands on the left. Press **Left** to go to it, and press **Right** to go back to the files.
+
+In the split screen, **L** opens or closes [[Sources]] over the active pane. **R** ([[Same folder]]) opens the folder of the active pane in the other pane.
+
 Some folders get a description next to their name:
 
 - in `/atmosphere/contents/`, each title ID folder shows the game or system module name;
-In `/atmosphere/contents/`, select title folders (or stand on one, or open one) and press **+** → [[Pack into romfs.bin]]. The Hub packs the `romfs` folder of each title into `romfs.bin`, one after another. The dialog and the free-space check are the same as in [Games](games.md#mods-folder).
 - files and folders of the Kefir package (card root, `atmosphere/`, `bootloader/`, `config/`, `switch/` and others)
   show what they are for. The full list is on [What is on the microSD card](card-contents.md).
+
+In `/atmosphere/contents/`, you can pack mods. Select title folders (or stand on one, or open one) and press **+** → [[Pack into romfs.bin]]. Kefir Hub packs the `romfs` folder of each title into `romfs.bin`, one after another. The dialog and the free-space check are the same as in [Games](games.md#mods-folder).
 
 ## Open a file
 
@@ -61,11 +70,7 @@ A folder with a firmware update (150 to 300 `.nca` files) asks [[Install firmwar
 2. Press **Y** to invert the selection.
 3. Hold **ZR** and press **X** to select every item in the folder. Do it again to clear the selection.
 
-<!-- draft
-- a selected row is filled and has a bright bar at its left edge; there is no checkbox any more
-- the same look in every list with X/Y select: games, homebrew, saves, users and their backups, Wi-Fi, the DBI install queue, game components, System Tools lists, ROM file lists
-- icon grids keep the checkbox in the tile corner; the archive extract tree keeps its checkboxes
--->
+A selected row is filled and has a bright bar at its left edge, with no checkbox. Every list with **X**/**Y** selection uses this look: games, homebrew, saves, users and their backups, Wi-Fi, the DBI install queue, game components, System Tools lists, and ROM file lists. Icon grids keep the checkbox in the tile corner, and the archive extract tree keeps its checkboxes.
 
 Actions in [[File Options]] apply to the selected items. With nothing selected, they apply to the item under the cursor.
 
@@ -78,18 +83,18 @@ Actions in [[File Options]] apply to the selected items. With nothing selected, 
 
 Moving one item inside the same storage is instant. Everything else is copied with a progress window.
 
-<!-- shot: file-browser-options | File Options panel with Paste, Cut, Copy, Delete, Rename visible -->
+<!-- shot: file-browser-options | File Options panel, titled with the file name, with Paste, Cut, Copy, Rename visible -->
+
+In a single-pane view, [[Copy]], [[Cut]], and [[Paste]] stay as they are. You cannot paste a folder into itself or into the folder it is already in; Kefir Hub shows [[This is the source folder, or a folder inside it. Choose another folder.]].
+
+In the split screen, [[File Options]] has [[Copy to the other panel]] and [[Move to the other panel]] in place of [[Copy]] and [[Cut]]. Choose one of them to send the selected items, or the item under the cursor, straight into the folder shown in the other pane without a [[Paste]] step. If a name already exists there, Kefir Hub asks to [[Replace]] it as before. [[Move to the other panel]] is grey for read-only files.
 
 ## Delete files
 1. Select the items, or put the cursor on one.
 2. Press **+** and choose [[Delete]].
 3. Kefir Hub asks [[Delete Selected files?]] Choose [[Yes]].
 
-<!-- draft
-- a folder on the memory card is deleted file by file: the box first counts the items ([[Scanning ]]), then the bar shows the share deleted and the time left
-- **B** stops a delete after the current file; files already deleted stay deleted
-- a big folder (tens of thousands of files, e.g. a game mod pack) takes minutes; the console stays usable meanwhile
--->
+A folder on the memory card is deleted file by file. The box first counts the items with [[Scanning ]], then the bar shows the share deleted and the time left. **B** stops a delete after the current file. Files already deleted stay deleted. A big folder with tens of thousands of files, such as a game mod pack, takes minutes. The console stays usable meanwhile.
 
 !!! warning
     Deleted files do not go to a recycle bin. They are gone.
@@ -101,19 +106,19 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 
 ## Create a folder or file
 1. Go to the folder where you want it.
-2. Press **+**, choose [[Advanced]], then [[Create Folder]] or [[Create File]].
+2. Press **+** and choose [[Create Folder]]. For a file, choose [[Advanced]], then [[Create File]].
 3. Type the name and confirm. You can type a path such as `games/new` to create several folders at once.
 
 [[Create File]] makes an empty file.
 
-<!-- draft
-- New section "Create a folder named with a Title ID" (for mods and translations, e.g. under /atmosphere/contents or /kaihen/contents).
-- Go to the parent folder, + > [[Advanced]] > [[Create folder with Title ID]] (also in picker mode).
-- Switch 1 asks [[Installed Games]] or [[All games]]. All games adds games that have a ticket but are not installed; installed ones come first, the others are marked [[not installed]] and may show only the Title ID.
-- Switch 2 has no question: it lists installed games.
-- Choose a game; the folder (16 hex digits) is created in the current folder.
-- List layout notes /kaihen, /kaihen/contents, /kaihen/layeredfs, and shows game names under Title ID folders in /kaihen/contents (as in /atmosphere/contents).
--->
+Create a folder named with a Title ID for mods and translations, such as under `/atmosphere/contents` or `/kaihen/contents`.
+
+1. Go to the parent folder.
+2. Press **+**, choose [[Advanced]], then choose [[Create folder with Title ID]]. This also works in picker mode.
+3. On Switch 1, choose [[Installed Games]] or [[All games]]. [[All games]] adds games that have a ticket but are not installed; installed games come first, and uninstalled ones are marked [[not installed]] and may show only the Title ID. Switch 2 does not ask this question and lists installed games.
+4. Choose a game. The app creates the folder (16 hex digits) in the current folder.
+
+The list layout covers `/kaihen`, `/kaihen/contents`, and `/kaihen/layeredfs`, and shows game names under Title ID folders in `/kaihen/contents` as it does in `/atmosphere/contents`.
 
 ## Change how files are listed
 Press **+** and choose [[View]].
@@ -128,10 +133,12 @@ Press **+** and choose [[View]].
 | [[Hidden Last]] | Put hidden items at the end of the list | Off |
 
 ## Use two panes
-1. Press **L3**. The screen splits; the new pane shows the same folder.
-2. Press **Left** or **Right** on the **D-pad** to switch between the panes.
-3. Each pane can show its own source. Copy in one pane, then paste in the other.
-4. Press **L3** again to go back to one pane.
+1. Press **L3**. The screen splits; the new pane opens the same source and the same folder as the first pane and gets the cursor.
+2. Press **Left** or **Right** on the **D-pad**, or tap a pane, to switch between the panes.
+3. The list of [[Sources]] is hidden in the split screen. Press **L** to open it over the active pane, press **A** to open the chosen source in that pane, and press **L** or **B** to close the list.
+4. Press **R** ([[Same folder]]) to send the other pane to the source and folder of the active pane.
+5. To transfer items, press **+** and choose [[Copy to the other panel]] or [[Move to the other panel]].
+6. Press **L3** again to go back to one pane.
 
 <!-- shot: file-browser-split | Split screen: microSD card on the left, USB drive on the right -->
 
@@ -140,26 +147,32 @@ The File Browser can show:
 
 - the [[microSD card]];
 - USB drives (FAT32, exFAT or NTFS) connected to the console;
-- storage of a phone or camera connected over USB (shown as `MTP: <name>`);
+- storage of a phone or camera connected over USB (shown as `MTP: <name>`), read-only;
 - network shares you add: SMB, NFS (read-only), WebDAV, FTP or HTTP.
 
-When you have more than the memory card, press **B** at the top folder of the card to see all sources, then press
-**A** on one. Or press **+**, choose [[Sources]] and pick one under [[Mount]]. The current source is marked with a check mark.
+When there is more than the memory card, the list [[Sources]] is on the left, and the files of the open source are on the right. With only the memory card there is no list.
+
+Each row shows the name, the free and the total space. A network source shows its protocol until you open it. The dot on a network source shows the connection: green is connected, red means that the last connection failed, grey means that it was not tried yet.
+
+| Button | Action |
+|---|---|
+| **Left** | Go to the list of sources |
+| **A** | Open the source under the cursor |
+| **Right** | Go back to the files |
+| **+** in the list | [[Mount USB drive]], [[Add network location]]. On a network source also [[Edit]], [[Rename]], [[Test Connection]], [[Properties]] and [[Delete]] |
+| **B** | Close the File Browser |
+
+You can also press **+** → [[Sources]]. In the split screen, **L** opens the list. Only this list has the album of the console: [[Image System memory]] and [[Image microSD card]].
+
+<!-- shot: file-browser-sources | List of sources on the left (microSD card, USB drive, a network source) with the cursor on the USB drive, files of the memory card on the right -->
+<!-- shot: file-browser-split-sources | Split screen with the Sources list open over the active pane -->
 
 ### Open a USB drive
 1. Connect the drive.
 2. Press **+**, choose [[Sources]], then [[Mount USB drive]].
 
-The drive opens at once. If MTP is running, Kefir Hub stops it: both use the same USB port.
+The drive opens at once, in the folder where you were last time. If MTP is running, Kefir Hub stops it: both use the same USB port.
 A drive marked `[read-only]` is protected. Turn this off in [[Settings]] → [[Sources]] → [[USB storage read-only]].
-
-<!-- draft
-- New section "Install games from a phone" (like DBI): connect the phone to the console with a USB-C cable; on the phone pick USB mode "File transfer"
-- Kefir Hub shows [[Phone connected]] with the storage name; [[Open in file browser]] opens the phone's storage (read-only); pick the NSP/NSZ/XCI and install it as from the card
-- a USB drive or a phone opens in the folder last entered on it (kept by the device name); if that folder is gone, at the top folder
-- the phone does not appear while the console's own MTP to a PC is running (same USB port)
--->
-<!-- shot: file-browser-phone-connected | "Phone connected" box after plugging in an Android phone -->
 
 ### Install games from a phone
 1. Connect the phone to the console with a USB-C cable.
@@ -167,37 +180,44 @@ A drive marked `[read-only]` is protected. Turn this off in [[Settings]] → [[S
 3. In the [[Phone connected]] box, choose [[Open in file browser]].
 4. Find the game file and install it.
 
-<!-- draft
-- a phone on a USB-C to USB-C cable can give power to the console; before, the Hub took it for a PC and started its MTP server ("waiting for a PC"); now the Hub checks its own USB host bus and, when the device that gives power is on that bus, does not start the MTP server
-- if that device shows no files (a phone in "charge only" mode), about 2 seconds after the cable goes in the Hub shows the notification [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]; the user chooses "File transfer" in the phone's USB notification, then the Hub shows [[Phone connected]]
-- a phone that stays plugged in is opened again after the Hub restarts (before, the cable had to be pulled out and plugged in again)
-- a phone plugged into a console that is awake: the console gives power to the phone, and the phone shows no data and no USB notification (measured: 4 plug-ins of 4); after about 5 seconds the Hub shows the notification [[The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.]]
-- what works (3 of 3): press the power button to put the console to sleep, wake it with the cable left in; or plug the cable into a sleeping console and wake it. Then the phone gives the power, shows its USB notification, and the Hub shows [[Phone connected]] once "File transfer" is chosen
-- a phone that locks, or leaves "File transfer" mode, takes its files away with the cable in (measured: about 2.5 minutes after the last touch); after about 2 seconds, when no transfer runs, the Hub closes the phone and shows the notification [[The phone no longer shows its files. Unlock the phone and choose "File transfer" in its USB notification.]]; when the phone shows files again the Hub shows [[Phone connected]] again
--->
+<!-- shot: file-browser-phone-connected | "Phone connected" box after plugging in an Android phone -->
+
+If the phone does not appear:
+
+- **Kefir Hub says that the device shows no files.** Unlock the phone. Open its USB notification and choose **File transfer**.
+- **Kefir Hub says that the console gives power to the device.** Leave the cable in. Press the power button to put the console to sleep, then wake it. The phone then shows its USB notification: choose **File transfer**.
+- **The phone was there and disappeared.** A locked phone hides its files after a few minutes. Unlock it and choose **File transfer** again.
+- **MTP to a PC is running.** Turn it off: it uses the same USB port.
+
 <!-- shot: file-browser-phone-no-files | notification "A USB device gives power to the console but shows no files..." after plugging in a phone in charge-only mode (console only: needs a real phone) -->
 
 ### Add a network share
 1. Press **+** → [[Sources]] → [[Add network location]] (or [[Settings]] → [[Sources]] → [[+ Add network location]]).
-2. Choose the protocol. The source is created at once with the protocol as its name (such as `WebDAV`, `WebDAV (2)`) and its settings page opens: [[Name]], [[Protocol]], the address fields ([[Server URL]] for WebDAV/HTTP/NFS, [[Server IP / Hostname]] + [[Share Name]] for SMB, [[Server IP / Hostname]] + [[Port]] for FTP), [[Username]], [[Password]], [[Test Connection]]. Every field asks how to type: [[Manual (Keyboard)]] or [[From Phone / PC]]. [[Server URL]] starts empty and shows an example of the address for the protocol (WebDAV `[https://example.com/dav](https://example.com/dav)`, HTTP `[http://192.168.1.10:8080/](http://192.168.1.10:8080/)`, NFS `nfs://192.168.1.10/export`).
-3. Press **B** to return to the File Browser. The new source is in the list of sources and in [[Mount]].
+2. Choose the protocol. The new source is named after it, for example `WebDAV`, and its settings open.
+3. Fill in the address:
+    - WebDAV, HTTP and NFS: [[Server URL]], for example `https://example.com/dav`, `http://192.168.1.10:8080/` or `nfs://192.168.1.10/export`.
+    - SMB: [[Server IP / Hostname]] and [[Share Name]].
+    - FTP: [[Server IP / Hostname]] and [[Port]].
+4. Fill in [[Username]] and [[Password]] if the server needs them.
+5. Select [[Test Connection]]. If it fails, the message says whether the server refused the login or did not answer.
+6. Press **B** to return. The new source is in the list of sources and in [[Mount]].
 
-Typing from a phone or PC gives three choices: [[Back]], [[Manual (Keyboard)]], [[From Phone / PC]] (press **B** for Back). The wait screen shows the console IP address (for example `192.168.50.69/input`) and a QR code opening that address. Pressing **B** on the wait screen closes it at once. The browser page is in the Hub language, hides a password while you type it, and says when the text arrived.
+For each field you can choose [[Manual (Keyboard)]] or [[From Phone / PC]]. With [[From Phone / PC]] the console shows a QR code and an address, for example `192.168.50.69/input`. Open it on the phone or the PC and type the text there. This is easier for long addresses and passwords.
 
-[[Test Connection]] reports why it failed: [[The server refused the login. Check the username and password.]] or [[Could not reach the server. Check the address and that the server is on.]]
-
-At the list of sources, **+** also has [[Rename Source]], [[Properties]] and [[Delete Source]] for the share under
-the cursor. In [[Settings]] → [[Sources]], press **+** ([[Options]]) → [[Enter/Connect]] to open the File Browser on that source for any protocol. The same settings are in [[Settings]] → [[Sources]], see [Settings](settings.md).
-
-Network sources in the File Browser show their name in the title (`FTP:/`), not the internal mount name, and keep the source name when walking up out of a folder. On FTP, files show their real size, [[Delete]], [[Rename]] and [[Create Folder]] work (removing a folder removes it with everything inside; [[Create File]] makes no file as an empty file cannot be uploaded), and a date is shown only when the server gives one. Cut and paste inside a share moves items, and pasting onto an existing name asks [[Replace]]. NFS is read-only. SMB connects to port 445 only (no port field). An archive on an HTTP server opens only when the server supports byte ranges (nginx and Apache do; a quick `python -m http.server` does not). A `.zip` opens as a folder on the memory card and on network shares (not on USB drives), and [[Restore save data]] is offered for a `.zip`. [[Extract selection]] in an archive is offered only when the `.zip` lives on the memory card; an archive on a network share can be browsed and its files viewed, but not extracted onto the card (copy the `.zip` to the card first).
-
-Windows with a QR code (typing from a phone or PC, Web Sharing Server, Console Transfer, SteamGridDB API key) show the console's IP address (for example `192.168.50.69/input`), the same address the QR code opens.
-
-<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Port, Username, Password, Test Connection -->
+<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Share Name, Username, Password, Test Connection -->
 <!-- shot: file-browser-remote-input | Wait screen for typing from a phone: QR code, the console IP address, "Press B to cancel" -->
-<!-- shot: file-browser-network-list | File Browser on an FTP source: title FTP:/ and a list of folders and files with real sizes -->
 
-<!-- shot: file-browser-sources | Sources panel: Mount list with microSD card, a USB drive and an SMB share -->
+What works on a network source:
+
+- You can copy, move, rename and delete files. NFS is read-only.
+- On FTP you can create a folder, but not an empty file.
+- SMB uses port 445 only.
+- A `.zip` opens as a folder. On an HTTP server this needs byte ranges: nginx and Apache have them, `python -m http.server` does not.
+- To unpack an archive from a network source, copy it to the memory card first.
+
+The same settings are in [[Settings]] → [[Sources]], see [Settings](settings.md).
+
+<!-- shot: file-browser-network-list | File Browser on an FTP source: a list of folders and files with real sizes -->
 
 ## Browse a ZIP archive
 1. Press **A** on a `.zip` file. If an app can also open it (for example an emulator), choose [[Browse archive]].
@@ -214,17 +234,17 @@ ZIP, RAR, 7z, TAR and compressed `.tar.gz`/`.tar.xz`/`.tar.bz2` archives unpack 
 2. Press **+** and choose [[Extract]].
 3. Choose where:
     - [[Extract here]]: into the current folder;
+    - [[Extract to ]]<archive name>/ (one archive selected) or [[Extract to folders named after the archives]] (several): each archive goes into a new folder with its name, in the current folder;
     - [[Extract to root]]: into the top folder of this storage. Kefir Hub asks to confirm;
     - [[Extract to...]]: type the folder path.
 
-<!-- draft
-- the box shows the name of each file as it is written; the bar moves by the part of the archive read
-- **B**, then [[Yes]] to [[Are you sure you wish to cancel?]]: the box shows [[Cancellation requested.]] and closes when the current file is done; then [[Extraction cancelled. Delete the files already extracted?]]: [[Delete]] removes what this archive added (new files and folders in the destination; files added inside a folder that was already there stay), [[Keep]] leaves them
-- a big ZIP (several GB, tens of thousands of files, e.g. a game mod pack) unpacks fine; copy the one .zip to the card (MTP or FTP) and unpack it here: much faster than copying the unpacked files
-- new choice in step 3, second in the list: [[Extract to ]]<archive name>/ (one archive selected) or [[Extract to folders named after the archives]] (several): each archive goes into a new folder with its name, in the current folder
-- files that are already in the destination: at the first one a list opens, [[Some files are already there]] with [[Replace all]], [[Replace older files only]] (only when the file on the card is older than the one in the archive) and [[Keep the files that are there]]; **B** = keep. The unpack does not stop: new files go on being written while the list is open, the files that are there wait. After the answer they are written as chosen (a second, shorter pass over the archive). When the archive is done before the answer, the box shows [[Waiting for your answer]]
-- a microSD bundle (`.kefir-sd.tar`, from DBI Backend Qt) unpacked here keeps its install rules: nothing goes into `Nintendo/`, `emuMMC/` or `bootloader/`, and a game save that is already on the card is never replaced
--->
+The progress box shows the name of each file as it is written. The progress bar moves according to the portion of the archive that has been read. A large ZIP (several gigabytes and tens of thousands of files, such as a game mod pack) unpacks successfully; copy the single `.zip` file to the card using MTP or FTP and unpack it directly on the device, which is much faster than copying thousands of unpacked files individually.
+
+If you press **B**, then choose [[Yes]] to [[Are you sure you wish to cancel?]], the box displays [[Cancellation requested.]] and closes once the current file finishes writing. It then asks: [[Extraction cancelled. Delete the files already extracted?]]. Choosing [[Delete]] removes everything added by this archive, including any new files and folders created in the destination (though any files added inside a folder that already existed beforehand remain). Choosing [[Keep]] leaves the extracted files in place.
+
+When files already exist in the destination folder, the first collision triggers a list titled [[Some files are already there]] with three options: [[Replace all]], [[Replace older files only]] (available only when the file on the card is older than the one in the archive), and [[Keep the files that are there]]. Pressing **B** defaults to keeping the existing files. The unpacking process does not pause: new files continue to be written while the list is open, while conflicting files wait for your decision. Once you answer, the waiting files are written according to your choice during a second, shorter pass over the archive. If the archive finishes processing before you provide an answer, the box displays [[Waiting for your answer]].
+
+Unpacking a microSD bundle (`.kefir-sd.tar`, obtained from DBI Backend Qt) preserves its installation rules: nothing is written into `Nintendo/`, `emuMMC/` or `bootloader/`, and any game save already present on the card is never replaced.
 
 ## Pack files into a ZIP archive
 1. Select the files and folders.
@@ -242,7 +262,7 @@ Press **A** on an image. All images in the folder open in the viewer.
 | **A** | [[Fit Image]]: reset zoom |
 | **ZR** | [[Full Screen]] |
 | **X** / **Y** | Select the image / invert the selection |
-| **+** | [[Image Options]]: [[Delete]], [[Compress to zip]], [[Create Switch Theme]] |
+| **+** | [[Create Switch Theme]] (Switch 1), [[Compress to zip]], [[Delete]] |
 | **B** | Close the viewer |
 
 [[Create Switch Theme]] turns the image into a HOME Menu theme, see [Themes](themes.md).
@@ -250,7 +270,7 @@ Press **A** on an image. All images in the folder open in the viewer.
 <!-- shot: file-browser-image-viewer | Image viewer showing a screenshot, footer with Fit Image, Rotate, Prev / Next Image -->
 
 ## Edit a text file
-Text files up to 4 MB on writable storage can be edited. Bigger or read-only files open for viewing only.
+Text files up to 4 MB on writable storage can be edited. Bigger or read-only files open for viewing only. New text extensions: `.jsonc`, `.diz`, `.cht`, `.pchtxt`, `.ssa`. Files with both CR LF and LF line breaks keep each break as it was when saved. A line over 500 characters opens [[The keyboard can't edit this line]] instead of the keyboard; use [[Edit on PC / phone]].
 
 **Viewing:**
 
@@ -260,6 +280,8 @@ Text files up to 4 MB on writable storage can be edited. Bigger or read-only fil
 | **ZL** / **ZR** | Ten pages up / down |
 | left / right stick | Scroll |
 | hold **L** + right stick | Zoom |
+| **Y** | [[Search]] (not in a file over 4 MB) |
+| **X** | [[Next match]] |
 | **A** | [[Edit]] |
 | **B** | Close |
 
@@ -277,20 +299,18 @@ Text files up to 4 MB on writable storage can be edited. Bigger or read-only fil
 
 **+** while editing also has [[Undo]], [[Redo]] (up to 32 steps) and [[Go to line]].
 
+**Searching:**
+
+1. Press **Y** ([[Search]]) or choose [[Search]] from **+** (not in a file over 4 MB). Enter the words on the keyboard. Case does not matter for ASCII.
+2. The view goes to the first line that holds the words, framed. The sub heading shows the words and the line count, such as `3 / 12`. Search wraps round the file.
+3. Press **X** ([[Next match]]) while viewing, or choose [[Next match]] or [[Previous match]] from **+** (also while editing). If no line holds the words, Kefir Hub shows [[Not found]].
+
 ### Edit on a PC or phone
 1. Choose [[Edit on PC / phone]] when you open the file, or from **+** while editing.
 2. Scan the QR code with a phone, or open the address on a PC on the same Wi-Fi.
 3. Edit the text in the browser and save it there. It is written to the file on the console.
 
 <!-- shot: file-browser-text-edit | Text editor in edit mode on an .ini file, one line highlighted, footer with Edit line, Toggle, Actions -->
-
-<!-- draft v0.14.679: search in a text file (not in a file over 4 MB, which opens read-only in pages): Y [[Search]] asks for the words
-on the keyboard (case does not matter for ASCII) and goes to the first line that holds them, framed; X [[Next match]]; the options (+) hold
-[[Search]], [[Next match]] and [[Previous match]], also while editing (Y and X are Toggle and Actions there); the sub heading shows the words and "3 / 12"
-(lines that hold them). Search wraps round the file. [[Not found]] when no line holds the words.
-A line over 500 characters is not edited on the keyboard (it would cut the end): [[The keyboard can't edit this line]]; use [[Edit on PC / phone]].
-A file with both CR LF and LF line breaks keeps each break as it was when saved (before, all became one kind).
-New text extensions: .jsonc, .diz, .cht, .pchtxt, .ssa. -->
 
 ## Open a file in another app
 Kefir Hub knows which installed apps can open which files: emulator cores, media players and others.
@@ -301,42 +321,48 @@ Kefir Hub knows which installed apps can open which files: emulator cores, media
 
 Press **A** on the file and choose the app in the list. The app starts with that file.
 
-<!-- draft v0.14.641: a video or audio file with no player installed on Switch 1: Kefir Hub asks to open the App Store
-and searches it for SwitchWave. Switch 2: no other app is needed. A on a file on the microSD card plays it in Kefir Hub.
-Music (MP3, FLAC, WAV, OGG, OGA, DSF, DFF, M4A, M4B, AAC, ALAC, Opus): A pause, left/right jump 10 s, L/R previous/next
-song of the folder, B back. Video (MP4, MKV, AVI, MOV, M4V, WEBM, TS, MPG, VOB, FLV, WMV): full screen, A pause,
-left/right jump 10 s, B back. Video is decoded on the CPU; no subtitles, sound track choice, library or playlists. -->
+Video and music need no other app. Kefir Hub plays them itself, on Switch 1 and on Switch 2:
 
-<!-- draft v0.14.698: Switch 2 video player, the look and the controls of KaiVideo (MIT).
-Supported files: MP4, MKV, AVI, MOV, M4V, WEBM, TS, M2TS, MPG, VOB, FLV, WMV, 3GP, OGV.
-Bottom bar (any button, or a tap on the picture; hides after 4 s, always shown while paused; [[Hide]] hides it): pause/play
-icon, file name, buttons [[Playback]] / [[Audio]] / [[CC]], time "position / length", progress bar with chapter ticks,
-a row of button hints. Round x at the top left (or B) goes back; B first closes an open list. Tap the bar to jump.
-Lists (panel over the picture): [[Audio]] = sound tracks (X); [[CC]] = subtitle tracks and [[Off]] (Y); text subtitles
-only (SubRip, ASS, mov_text, WebVTT) and an .srt with the file name next to the video; no picture subtitles (PGS, DVD).
-[[Playback]] (+) = chapters, [[Speed]] 0.5-2.0x (the pitch moves with it), [[Volume]] 0-200 %, [[Picture]]
-([[Fit]] / [[Fill]] / [[Original]]), [[Audio delay]], [[Subtitle delay]]. In a list: up/down choose, left/right change, A picks, B closes.
-Controls: A pause/play; D-pad left/right jump 5 s, repeating while held; left stick X: smooth scrub (faster with more tilt,
-the target time shows on the bar, the jump happens on release); L/R minus/plus 1 minute; ZL back to the start;
-D-pad up/down volume (a slider shows); right stick up/down screen brightness (a slider shows; the player gives the
-setting back when it closes; if the console does not take it, the screen is darkened with a black layer); X audio list,
-Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when the data runs dry.
-v0.14.699: the player remembers the place of each video (/config/kefir/video_resume.txt, the last 500, keyed by the full path with its mount) and continues 3 s before it; a video watched to more than 95 % starts from the beginning. Switch 2: in the file list a thin progress strip under the name of a video that was started.
-v0.14.700: A on a video in a network folder (SMB, WebDAV, FTP, NFS) or on a USB drive also plays it; the player reads ahead up to 20 s and shows [[Buffering...]] when the link is too slow. -->
+- **Video:** press **A** on a video file on the memory card, in a network folder, on a USB drive or on a phone.
+- **Music:** press **A** on a music file on the memory card.
 
-<!-- draft v0.14.703-707: the video player is also on Switch 1 (same look and controls as on Switch 2, resume position, progress strip in the file list).
-A on a video file on the microSD card, a network folder or a USB drive opens it in Kefir Hub; [[Play with NXMP]] stays in the + list (shown only when NXMP is installed).
-Switch 1 decodes with the hardware (H.264, H.265, VP8, VP9, MPEG-1/2/4, VC-1, WMV3), the GPU draws the picture; every other codec (older WMV, MS-MPEG4, H.263, FLV, AV1) is decoded on the CPU, and a file that the hardware cannot play (a profile it lacks, repeated errors) continues in software from the same place. Music files (MP3, FLAC, ...) play in Kefir Hub on Switch 1 as well.
-Launched from the Album (applet mode) the player keeps smaller buffers because an applet has little memory: a very large file may stutter there; start Kefir Hub from a game or the HOME icon for those. -->
+For a media file that Kefir Hub cannot play, Switch 1 offers to open the App Store and install SwitchWave when no player is installed. Switch 2 says that it cannot play the file.
 
-For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
-App Store.
+In the **+** menu, the play entry for video and music files is first. On Switch 1, [[Play with NXMP]] is there too when NXMP is on the memory card.
 
-<!-- draft
-- [[Play with NXMP]] is hidden on Switch 2, and on Switch 1 when NXMP is not on the card (no App Store offer any more)
-- in the **+** list the play entry for video and audio files is now the first one, before install, edit and file operations
-- Switch 2 only: [[Properties]] of a video or audio file on the SD card also shows [[Container]], [[Duration]], [[Bitrate]], one [[Video]] line per video stream (codec and profile, size, frame rate), one [[Audio]] line per audio stream (codec, sample rate, channels, language) and the number of [[Subtitles]] streams; only the first 5 MB of the file are read
--->
+**Music player.** It plays MP3, FLAC, WAV, OGG, OGA, DSF, DFF, M4A, M4B, AAC, ALAC and Opus.
+
+| Button | What it does |
+|---|---|
+| **A** | Pause or play |
+| **D-pad** left / right | Jump 10 seconds back or forward |
+| **L** / **R** | Previous or next song in the folder |
+| **B** | Go back |
+
+**Video player.** It plays MP4, MKV, AVI, MOV, M4V, WEBM, TS, M2TS, MPG, VOB, FLV, WMV, 3GP and OGV. The look and the controls come from KaiVideo (MIT).
+
+| Button | What it does |
+|---|---|
+| **A** | Pause or play |
+| **D-pad** left / right | Jump 5 seconds. Hold to repeat |
+| **L** / **R** | Jump 1 minute back or forward |
+| Left stick left / right | Move smoothly through the video. The bar shows the target time; the jump happens when you release the stick |
+| **ZL** | Go back to the start |
+| **D-pad** up / down | Volume |
+| Right stick up / down | Screen brightness. The console gets its own brightness back when the player closes |
+| **X** | [[Audio]]: choose the sound track |
+| **Y** | [[CC]]: choose the subtitles, or [[Off]] |
+| **+** | [[Playback]]: chapters, [[Speed]], [[Volume]], [[Picture]], [[Audio delay]], [[Subtitle delay]] |
+| **−** | Hide the bar |
+| **B** | Close an open list, then go back |
+
+- The bottom bar opens when you press a button or tap the picture. It hides after 4 seconds, but stays while the video is paused. Tap the progress bar to jump.
+- Subtitles work as text: tracks inside the video (SubRip, ASS, mov_text, WebVTT) and an `.srt` file with the same name next to the video. Picture subtitles (PGS, DVD) do not work.
+- The player remembers where you stopped in the last 500 videos and starts 3 seconds earlier. A video watched past 95 % starts from the beginning. In the file list, a thin strip under the name shows how much you watched.
+- From a network folder or a USB drive, the player reads up to 20 seconds ahead. It shows [[Buffering...]] when the link is too slow.
+- On Switch 1, a file that the video hardware cannot play continues on the processor from the same place. When you start Kefir Hub from the Album, it has little memory, so a very large file can stutter. For large files, start Kefir Hub from a game or from its HOME Menu icon.
+
+On Switch 2, [[Properties]] of a video or music file on the memory card also shows [[Container]], [[Duration]], [[Bitrate]], and one line for each [[Video]] and [[Audio]] stream, with the number of [[Subtitles]].
 
 !!! tip
     You can add your own rules. Put an `.ini` file in `/config/kefir/assoc/`, named after the app's `.nro`
@@ -360,7 +386,7 @@ If no emulator is offered, Kefir Hub explains why: the folder is not named after
 supports the file type.
 
 ## Other actions
-These appear in [[File Options]] (**+**) or [[Advanced Options]] when they fit the item under the cursor.
+These appear in **+** or **+** → [[Advanced]] when they fit the item under the cursor. The title of the menu is the name of that item.
 
 | Action | What it does | See |
 |---|---|---|
@@ -405,7 +431,7 @@ archives and protected USB drives cannot be changed. For files marked read-only 
 network, then run [[Test Connection]].
 
 **[[Failed to list network storage!]]** The server answers but the folder cannot be read. Check the username, the
-password and the share name in [[Edit Source]].
+password and the share name in **+** → [[Edit]].
 
 **"No USB drive found."** Check that the drive has power and is formatted as FAT32, exFAT or NTFS. If the message
 says USB storage is turned off, turn on [[Settings]] → [[Sources]] → [[USB storage]].

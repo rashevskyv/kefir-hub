@@ -56,12 +56,12 @@ Kefir Hub завантажує файли тем (`.nxtheme`). Застосов�
 
 | Параметр | Що робить |
 |---|---|
+| [[Search]] | Пошук за назвою чи ключовим словом. |
+| [[Page]] | Перейти до сторінки за номером. |
+| [[Tags]] | Фільтр за тегами, наприклад `anime, dark`. Розділяйте теги пробілами або комами. |
+| [[Target]] | Показувати теми лише для одного екрана: [[All]], [[Home Menu]], [[Lock Screen]], [[All Apps]], [[Settings]], [[Player Select]], [[User Page]], [[News]]. |
 | [[Sort]] | [[Rising]], [[Trending]], [[Created]], [[Updated]], [[Downloads]] або [[Saves]]. |
 | [[Order]] | [[Descending]] або [[Ascending]]. |
-| [[Target]] | Показувати теми лише для одного екрана: [[All]], [[Home Menu]], [[Lock Screen]], [[All Apps]], [[Settings]], [[Player Select]], [[User Page]], [[News]]. |
-| [[Tags]] | Фільтр за тегами, наприклад `anime, dark`. Розділяйте теги пробілами або комами. |
-| [[Page]] | Перейти до сторінки за номером. |
-| [[Search]] | Пошук за назвою чи ключовим словом. |
 | [[Launch NXthemes_Installer.nro]] | Відкрити NXThemes Installer. Видно, лише коли його встановлено. |
 
 ### Улюблені
@@ -74,7 +74,7 @@ Kefir Hub завантажує файли тем (`.nxtheme`). Застосов�
 Створіть тему головного меню з будь-якого зображення на карті пам'яті.
 
 1. Відкрийте [Файловий менеджер](file-browser.md) і виберіть зображення.
-2. Натисніть **+** і виберіть [[Create Switch Theme]]. (У переглядачі зображень цей пункт теж є в меню **+**.)
+2. Натисніть **+** і виберіть [[Advanced]] → [[Create Switch Theme]]. (У переглядачі зображень [[Create Switch Theme]] є прямо в меню **+**.)
 3. Скадруйте картинку. Зображення теми має розмір 1280×720.
     - **D-pad** або стік пересуває зображення; утримуйте **ZL** і натискайте вгору/вниз, щоб змінити масштаб.
     - **A** ([[Fit Image]]) повертає початковий вигляд.
@@ -91,18 +91,7 @@ Kefir Hub завантажує файли тем (`.nxtheme`). Застосов�
 
 ## Видаліть тему
 
-<!-- draft
-- since v0.14.545 the [[Themes]] page has its own row [[Uninstall theme]]: A asks [[Remove the installed theme?]] ([[Back]] / [[Uninstall]]), then [[The theme is removed. Restart the console to apply it.]] ([[Later]] / [[Restart]]); NXThemes Installer is no longer needed for this
-- it removes the theme layouts of the HOME menu, the user page and the player select; a system interface translation stays
-- with no theme installed it only says [[No theme is installed.]]
-- the first sentence of this section ("Kefir Hub has no button to remove...") is out of date: rewrite the section
--->
-
-У Kefir Hub немає кнопки для видалення встановленої системної теми. Скористайтеся для цього NXThemes Installer.
-У NXThemes Installer відкрийте в лівій колонці «Uninstall theme»:
-
-- «Remove the current theme» повертає стандартну тему;
-- «Uninstall everything» видаляє все встановлене.
+На сторінці [[Themes]] є рядок [[Uninstall theme]]. Натискання **A** на [[Uninstall theme]] відкриває запит [[Remove the installed theme?]] з варіантами [[Back]] та [[Uninstall]], після чого з'являється повідомлення [[The theme is removed. Restart the console to apply it.]] з варіантами [[Later]] та [[Restart]]. Ця дія видаляє макети теми для меню HOME, сторінки користувача та вибору гравця, а переклад системного інтерфейсу залишається. Якщо тема не встановлена, відображається лише [[No theme is installed.]].
 
 Будь-яке встановлення прошивки через [Оновлення](updater.md) автоматично видаляє власні теми, бо теми для
 іншої прошивки можуть завадити консолі завантажитися (помилка Atmosphère 2162-0002). Після оновлення встановіть тему знову.
@@ -115,18 +104,24 @@ Kefir Hub завантажує файли тем (`.nxtheme`). Застосов�
 
 | Параметр | Що робить | За замовчуванням |
 |---|---|---|
-| [[Theme]] | Колірна тема Kefir Hub. Вбудовані: Abyss, Black, Black alt-icons-SP, Default, OLED Black, White. | Default |
-| [[Animated waves]] | Анімовані хвилі в нижній панелі. | Увімкнено |
+| [[Theme]] | Колірна тема Kefir Hub. Вбудовані: Onyx, Abyss, Black, Black alt-icons-SP, Default, OLED Black, White, Switch 2 Dark і Switch 2 Light. | Onyx |
+| [[Animated waves]] | Анімовані хвилі в нижній панелі. Onyx не малює їх, поки увімкнено [[Animated background (Onyx)]]. | Увімкнено |
+| [[Animated background (Onyx)]] | Повільні рухомі лінії карти за меню. Працює лише з темою Onyx. Аплет-режим і Switch 2 малюють простішу версію. | Увімкнено |
+| [[Switch 2 cursor]] | Малює курсор вибору як чотирикольорове кільце, що обертається, з м'яким сяйвом, як на Switch 2. Теми Switch 2 Dark і Switch 2 Light використовують його завжди. | Вимкнено |
 | [[Kefir Hub theme options]] | [[Select Theme]] (той самий список, що й [[Theme]]) і [[12 Hour Time]] для годинника (за замовчуванням [[Off]]). | — |
 
-Власні теми Kefir Hub (файли `.ini`) у папці `/config/kefir/themes/` з'являються в тому самому списку.
-Див. також [Налаштування](settings.md).
+Onyx є стандартною темою з v0.14.765. Якщо ваш Kefir Hub усе ще використовував Default, він зміниться на Onyx один раз; далі ви можете вибрати іншу тему.
 
-<!-- draft
-- нова опція [[Switch 2 cursor]] у [[Settings]] → [[Appearance]], за замовчуванням вимкнена: малює курсор вибору як чотирикольорове кільце, що обертається, з м'яким сяйвом, як на Switch 2; кут кільця збігається із заокругленням кожної картки
-- у список [[Theme]] додано вбудовані теми "Switch 2 Dark" і "Switch 2 Light"; вони завжди використовують курсор Switch 2 і палітру системи Switch 2, незалежно від [[Switch 2 cursor]]
-- власна тема може вмикати той самий курсор рядком `cursor_style = switch2` у розділі `[theme]`
--->
+**Onyx** виглядає й рухається як Onyx Shell: темно-сірий колір, круглі картки й діалоги та чотирикольорове кільце, що обертається, навколо вибраного елемента. Рядки й картки напівпрозорі, тому рухомі лінії видно за ними. Коли Onyx Shell є на карті пам'яті, колір акценту береться з його файлу `/config/onyxshell/theme.ini`.
+
+Дві речі працюють однаково в кожній темі:
+
+- Повідомлення з'являються як округла плашка внизу екрана.
+- Підказки кнопок унизу головного екрана й [[Tools]] ховаються через 3,5 секунди. Натисніть будь-яку кнопку або торкніться екрана, щоб показати їх знову.
+
+**Власні теми.** Покладіть файли тем `.ini` у `/config/kefir/themes/`; вони з'являться в тому самому списку. Тема може вказувати власні картинки (наприклад `icon_folder = ...`). Щоб отримати кільцевий курсор у своїй темі, напишіть `cursor_style = switch2` або `cursor_style = onyx` у її розділі `[theme]`.
+
+Див. також [Налаштування](settings.md).
 
 ## Проблеми
 

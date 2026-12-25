@@ -14,27 +14,35 @@
 Файли й папки, назва яких починається з крапки, пропускаються. Список оновлюється сам, коли ви додаєте чи
 видаляєте застосунок у [Файловому браузері](file-browser.md).
 
-- Підтека `/switch/` з кількома файлами `.nro` показує їх усі, навіть якщо один із них названо як тека. Раніше показувався лише `<тека>/<тека>.nro`, решта була прихована.
-- Картка показує в другому рядку імʼя файлу застосунку (наприклад `vktest.nro`) замість автора. Так можна відрізнити збірки одного застосунку з однаковою назвою. Розкладка в стилі hbmenu і раніше показує імена файлів.
+- Підпапка `/switch/` з кількома файлами `.nro` показує їх усі, навіть якщо один із них названо як папка.
+- Картка показує в другому рядку імʼя файлу застосунку (наприклад `vktest.nro`) замість автора. Так можна відрізнити збірки одного застосунку з однаковою назвою. Розкладка в стилі hbmenu теж показує імена файлів.
 
 ## Запуск застосунку
 1. Виберіть застосунок. У заголовку видно його шлях і позицію в списку.
 2. Натисніть **A** ([[Launch]]). Kefir Hub закриється, і застосунок запуститься.
 
-Коли ви вийдете із застосунку, знову відкриється Homebrew Menu (`/hbmenu.nro`).
+Те, що відкривається після виходу із застосунку, залежить від того, як ви запустили Kefir Hub:
 
-<!-- draft
-- after the app exits with its own Exit, Kefir Hub opens again on the same folder and with the cursor on that app (only for apps started from this list)
-- some apps exit straight to the HOME Menu (DBI does this); HOME → Close on a running app also ends Kefir Hub; a game started from Kefir Hub replaces it
--->
+- **З його іконки в HOME Menu** або коли Kefir Hub є вашим Homebrew Menu (`/hbmenu.nro`): Kefir Hub відкривається знову в тій самій папці, а курсор залишається на цьому застосунку.
+- **Будь-якого іншого разу:** відкривається Homebrew Menu.
 
-Якщо серед застосунків є другий файл Kefir Hub (коли Kefir Hub — ваше Homebrew Menu), **A** питає [[Keep]] / [[Launch]] / [[Delete]]. Типово вибрано [[Launch]], тож налагоджувальна копія все одно запускається.
+Деякі застосунки, як-от DBI, виходять одразу в HOME Menu. Якщо ви закриєте запущені програми з HOME Menu, Kefir Hub також закриється. Якщо ви запустите гру з Kefir Hub, гра замінить його.
+
+Якщо серед застосунків є друга копія Kefir Hub, поки Kefir Hub є вашим Homebrew Menu, натискання **A** на ній запитує [[Keep]], [[Launch]] або [[Delete]].
+
+**32-бітні застосунки.** На Switch 1 Kefir Hub може запускати 32-бітний homebrew. У списку є позначка `[[32-bit]]`. Відкрийте Kefir Hub з його іконки в HOME Menu або утримуйте **R** під час запуску гри. З Альбому Kefir Hub відмовляється запускати 32-бітний застосунок і пояснює чому.
+
+- Після 32-бітного застосунку, який ви запустили з іконки Kefir Hub у HOME Menu, відкривається Homebrew Menu.
+- Після 32-бітного застосунку, який ви запустили поверх гри за допомогою **R**, консоль переходить у HOME Menu.
+- 32-бітний застосунок не запускається поверх гри, яка має мод ExeFS. Kefir Hub показує [[This title has an ExeFS mod. Hold R while starting a different game, or open Kefir Hub from its HOME Menu icon.]].
+
+На Switch 2 Kefir Hub показує [[Switch 2 cannot run 32-bit homebrew.]].
 
 ## Сортування й вигляд
 1. Натисніть **+** ([[Options]]).
 2. Змініть [[Sort]], [[Order]], [[Layout]] або [[Show Hidden]]. Список оновиться одразу.
 
-<!-- shot: homebrew-options | Homebrew options panel: Sort, Order, Layout, Show Hidden, then THIS HOMEBREW section -->
+<!-- shot: homebrew-options | Homebrew options panel: THIS HOMEBREW section first, then FOLDERS, FORWARDER and VIEW -->
 
 | Опція | Що робить | Типово |
 |---|---|---|
@@ -57,11 +65,11 @@
 
 Щоб зняти вибір із застосунку, натисніть на ньому **X** ще раз. Натискання **B**, коли вибрано застосунки, знімає вибір з усіх них, а малюнки позначок зникають; водночас Kefir Hub залишається відкритим (на відміну від натискання **B** без вибраних застосунків, яке одразу закриває застосунок).
 
-Коли вибрано кілька застосунків, **+** відкриває параметри з [[SELECTED HOMEBREW]] угорі, над параметрами сортування й вигляду. Коли нічого не вибрано, параметри вигляду йдуть першими, а [[THIS HOMEBREW]] після них.
+**+** відкриває параметри, у яких дії із застосунком завжди перші: [[THIS HOMEBREW]] або, коли вибрано кілька застосунків, [[SELECTED HOMEBREW]]. Параметри сортування й вигляду йдуть після них.
 
 ## Видалення застосунку
 
-- [[Delete]] для одного застосунку дивиться й на його теку. Якщо застосунок лежить у `/switch/<тека>/` і більше `.nro` там немає, питання показує теку та її розмір з варіантами [[Only the app]] і [[App and folder]]. Тека запущеного Kefir Hub не пропонується ніколи.
+- [[Delete]] для одного застосунку дивиться й на його папку. Якщо застосунок лежить у `/switch/<папка>/` і більше `.nro` там немає, питання показує папку та її розмір з варіантами [[Only the app]] і [[App and folder]]. Папка запущеного Kefir Hub не пропонується ніколи.
 - Іконка HOME (форвардер), створена Kefir Hub для цього застосунку, видаляється разом із ним. Питання про це говорить: [[The HOME icon that starts it is deleted too.]]
 - Коли вибрано кілька застосунків, питання лишається старим: видаляються лише файли `.nro`.
 1. Виберіть застосунок або кілька.
@@ -92,31 +100,38 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 
 <!-- shot: homebrew-edit-name-icon | Edit name and icon screen with title field and icon preview -->
 
-## Теки
-<!-- draft
-- folders in Homebrew are virtual: they only group apps in this list; no file on the SD card moves (many apps look for their files at a fixed place under /switch)
-- folders show first on the top level, with the number of apps in them; there are no folders inside folders
-- one app can be in several folders; the top level ([[Homebrew]]) counts as a folder too, so an app can stay on the top level and be in a folder at the same time
-- **A** ([[Open]]) goes into a folder; **B** goes back to the top level
-- make a folder: **+** on the top level → [[New folder]], type the name
-- the folder actions sit in their own [[FOLDERS]] section of the options, after the app actions and before FORWARDER; each has its own icon: a folder with two sheets for [[Copy to folder]], with an arrow for [[Move to folder]], with a minus for [[Remove from this folder]], with a plus for [[New folder]]; [[New folder]] is also under THIS FOLDER on a folder row
-- on an app (or the apps selected with **X**/**Y**), **+** gives [[Copy to folder]] (the app stays where it is and shows in the chosen folder too) and [[Move to folder]] (the app leaves the folder on screen); the list of folders also has [[Homebrew]] (the top level) and [[New folder]]
-- inside a folder, **+** on an app also gives [[Remove from this folder]]; an app that is left in no folder goes back to the top level
-- **+** on a folder row gives the THIS FOLDER section: [[Open]], [[Rename]], [[Edit name and icon]], [[Remove icon]] (only when the folder has an icon), [[Delete]]
-- [[Edit name and icon]] opens the same editor as for an app, without the forwarder options; without a picture the row shows small icons of the apps in the folder: one app nearly fills the picture, 2 to 4 apps in 2x2, 5 or more in 3x3 (the first 9); an empty folder shows a folder shape
-- [[Delete]] on a folder asks first and removes only the folder: its apps stay in Homebrew
-- the folders are kept in /config/kefir/homebrew_folders.txt, folder pictures in /config/kefir/homebrew_folders/
--->
+## Папки
+
+Папки у розділі [[Homebrew]] віртуальні: вони лише групують програми в цьому списку й не переміщують жодних файлів на карті пам'яті, оскільки багато програм шукають свої файли за фіксованим шляхом у `/switch`. На верхньому рівні папки показуються першими разом із кількістю програм у кожній; вкладених папок усередині папок немає. Одна програма може належати кільком папкам одночасно, а верхній рівень `[[Homebrew]]` теж вважається папкою, тому програма може залишатися на верхньому рівні й водночас бути в папці.
+
 <!-- shot: homebrew-folders | Homebrew tab, top level: folder rows "Demo Tools" (icons of its two apps) and "Emulators" (its own icon) before the apps -->
-<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Rename, Edit name and icon, Remove icon, Delete -->
+
+Натисніть **A** для пункту [[Open]], щоб увійти в папку, або **B**, щоб повернутися на верхній рівень. Щоб створити папку на верхньому рівні, натисніть **+** і виберіть [[New folder]], а потім введіть назву.
+
+Дії з папками розміщені в окремому розділі [[FOLDERS]] меню параметрів — після дій із програмами та перед розділом `FORWARDER`. Кожна дія має власну іконку: папка з двома аркушами для [[Copy to folder]], зі стрілкою для [[Move to folder]], з мінусом для [[Remove from this folder]] та з плюсом для [[New folder]]. Пункт [[New folder]] також доступний у розділі `THIS FOLDER` на рядку папки.
+
+На програмі або на кількох програмах, вибраних кнопками **X** чи **Y**, натисніть **+**:
+
+* [[Copy to folder]] — програма залишається на своєму місці й додатково з'являється у вибраній папці.
+* [[Move to folder]] — програма переміщується до вибраної папки та зникає з поточного списку на екрані.
+
+У списку папок також є верхній рівень [[Homebrew]] і пункт [[New folder]]. Усередині папки натискання **+** на програмі додатково відкриває [[Remove from this folder]]; якщо програма залишається без жодної папки, вона повертається на верхній рівень.
+
+Натисніть **+** на рядку папки, щоб відкрити розділ `THIS FOLDER` із пунктами [[Open]], [[Edit name and icon]], [[Remove icon]] (з'являється лише тоді, коли папка має власну іконку), [[New folder]] та [[Delete]].
+
+<!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Edit name and icon, Remove icon, New folder, Delete -->
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
+Пункт [[Edit name and icon]] відкриває той самий редактор, що й для програми, але без параметрів `FORWARDER`. Якщо папка не має власної іконки, її рядок показує зменшені іконки програм у папці: одна програма майже заповнює область іконки, від 2 до 4 програм виводяться сіткою 2x2, а від 5 програм — сіткою 3x3 (перші 9 програм). Порожня папка показує силует папки.
+
+Пункт [[Delete]] на папці спочатку запитує підтвердження й видаляє лише саму папку — її програми залишаються в [[Homebrew]]. Список папок зберігається у файлі `/config/kefir/homebrew_folders.txt`, а іконки папок — у каталозі `/config/kefir/homebrew_folders/`.
+
 ## Передати програму на іншу консоль
-Натисніть **+** і виберіть [[Send to another console]]. Hub запакує всю теку програми (наприклад, `/switch/<програма>`) в один `.zip` і запропонує її по Wi-Fi. `.nro`, що лежить просто в `/switch`, надсилається окремо. На іншій консолі відкрийте [[Console Transfer]] → [[Receive files]]. Див. [Перенести файли й папки](console-transfer.md#move-files-and-folders). Консоль-відправник показує смугу для кожного файлу під час передачі.
+Натисніть **+** і виберіть [[Send to another console]]. Hub запакує всю папку програми (наприклад, `/switch/<програма>`) в один `.zip` і запропонує її по Wi-Fi. `.nro`, що лежить просто в `/switch`, надсилається окремо. На іншій консолі відкрийте [[Console Transfer]] → [[Receive files]]. Див. [Перенести файли й папки](console-transfer.md#move-files-and-folders). Консоль-відправник показує смугу для кожного файлу під час передачі.
 
 ## Додати застосунок до HOME Menu (форвардер)
 Форвардер — це іконка в HOME Menu, яка запускає homebrew напряму, без Homebrew Menu.
-Застосунок стартує в режимі тайтла, з усією пам'яттю.
+Він запускає застосунок у режимі тайтла, з усією пам'яттю. Форвардери працюють лише на Switch 1.
 
 !!! warning
     Форвардер встановлюється як гра. Встановлення будь-чого, крім офіційного контенту, може призвести до бану
@@ -125,27 +140,33 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 1. Виберіть один застосунок (інші не мають бути вибрані).
 2. Натисніть **+** і виберіть [[Install Forwarder]] у розділі [[FORWARDER]].
 3. На sysMMC Kefir Hub спершу показує попередження про бан. Виберіть [[Install]], щоб продовжити. Див. [Попередження про бан на sysMMC](install/index.md#ban-warning).
-4. Якщо ввімкнено [[Ask every time]], відкриється редактор форвардера: змініть назву, автора, версію чи іконку й виберіть [[Create Forwarder]]. Якщо вимкнено, форвардер створиться одразу з типовими опціями.
-5. Поверніться в HOME Menu. Там з'явиться нова іконка.
+4. Якщо [[Ask every time]] вимкнено, форвардер створюється одразу з типовими опціями.
+   Якщо ввімкнено, відкривається редактор форвардера: змініть назву, автора, версію чи іконку й виберіть [[Create Forwarder]].
+5. Поверніться в HOME Menu. Нова іконка вже там.
 
-<!-- draft
-- [[Address space]] / [[Address Space]] has a new value [[42-bit]] (the widest; DBI calls it "42 Bit"); it needs firmware 23.0.0 or newer: on an older firmware a 42-bit forwarder does not start
-- [[Automatic]] means 39-bit (0.14.241; in 0.14.232-240 it was 42-bit on firmware 23.0.0+, and such a HOME tile did not start on 23.0.1 / Atmosphère 1.12.1); the default stays [[Automatic]]; a tile made with 42-bit that does not open: delete it and make it again
-- in the forwarder editor the value cycles 42-bit → 39-bit → 36-bit → 32-bit → 32-bit (no alias) → back to 42-bit; 42-bit is a choice on purpose, the hint says it may not start
-- 0.14.432: the forwarder icon is stored at most 32 KB (a bigger one is saved again at a lower JPEG quality; a 111 KB icon gave a grey HOME tile that never loads and error 2137-7403 on start); after install Kefir Hub reads the new icon back from the system and shows an error with a code if it cannot
--->
 | Опція | Що робить | Типово |
 |---|---|---|
-| [[Ask every time]] | Відкривати редактор для кожного форвардера замість типових значень | Вимкнено |
+| [[Ask every time]] | Відкривати редактор форвардера для кожного форвардера замість використання типових значень | Вимкнено |
 | [[Forwarder options]] | Типові значення для нових форвардерів. Також у [[Settings]] → [[Homebrew]] → [[Forwarders]] | див. нижче |
-| [[Profile Selection]] | Питати, який профіль користувача взяти під час запуску форвардера | Вимкнено |
-| [[Address Space]] | Розкладка пам'яті для застосунку: 39-bit, 36-bit, 32-bit або 32-bit (no alias). Міняйте лише за потреби застосунку: 36-bit для деяких старих застосунків, 32-бітні варіанти для застосунків на кшталт Wine-NX чи Box64, яким потрібна фіксована низька база образу | 39-bit |
+| [[Profile Selection]] | Питати, який профіль користувача використати під час запуску форвардера | Вимкнено |
+| [[Address Space]] | Розкладка пам'яті, яку отримує застосунок, див. нижче | [[Automatic]], що означає 39-bit |
 | [[CPU Cores]] | 3 або 4 ядра процесора для застосунку. Четверте ядро спільне із системою і може спричиняти підгальмовування | 3 ядра |
-| [[Screenshots]] | Дозволити знімки екрана, поки працює застосунок | Увімкнено |
-| [[Video Capture]] | Дозволити запис відео, поки працює застосунок. Потребує [[Screenshots]] | Увімкнено |
+| [[Screenshots]] | Дозволяти знімки екрана, поки працює застосунок | Увімкнено |
+| [[Video Capture]] | Дозволяти запис відео, поки працює застосунок. Потребує [[Screenshots]] | Увімкнено |
 | [[svcDebug]] | Дозвіл налагодження для застосунку | [[Automatic]] |
 
-Форвардер для будь-якого `.nro` або ROM гри можна зробити й у [Файловому браузері](file-browser.md#make-a-forwarder).
+**Розкладка пам'яті.** Змінюйте її лише тоді, коли цього потребує застосунок:
+
+- 39-bit підходить майже для кожного застосунку.
+- 36-bit — для деяких старих застосунків.
+- 32-bit і 32-bit (no alias) — для застосунків, яким потрібна фіксована низька адреса, наприклад Wine-NX або Box64. 32-бітний застосунок пропонує лише ці два варіанти.
+- [[42-bit]] — найширший варіант. Він потребує прошивки 23.0.0 або новішої. Якщо іконка в HOME Menu не відкривається, видаліть її та створіть знову з 39-bit.
+
+**Емулятори 3DS і PS Vita.** Починаючи з v0.14.778, 32-бітний застосунок, який запитує розкладку пам'яті Nintendo 3DS, PS Vita або одну велику купу, отримує її сам. Новий форвардер для такого емулятора має [[CPU Cores]] у значенні 4. Це працює з Atmosphère від Kefir; інша Atmosphère ігнорує цей запит. Якщо ви створили форвардер у старішому Kefir Hub, створіть його знову.
+
+Після встановлення Kefir Hub зчитує нову іконку назад із системи. Якщо не може цього зробити, показує помилку з кодом.
+
+Також можна створити форвардер для будь-якого `.nro` або для ROM гри у [Файловому браузері](file-browser.md#make-a-forwarder).
 
 ## Додати папку пошуку
 Kefir Hub може показувати застосунки з інших папок, крім `/switch/`.
@@ -171,11 +192,7 @@ Kefir Hub може показувати застосунки з інших па�
 **У застосунку немає іконки.** Kefir Hub показує лише іконки розміром 256 × 256 пікселів. Замість інших видно
 типове зображення.
 
-**У списку є «Kefir Updater».** Kefir Updater замінено на [[Updater]] у [[Tools]].
-<!-- draft
-- the Kefir Updater tile (line [[Run to update Kefir]]) is there for users of the old Kefir Updater; **A** on it shows the way to [[Tools]] → [[Updater]] and opens it, then the tile leaves the list for good
-- [[Options]] (**+**) on the tile → [[Remove]] removes it at once; it does not come back
--->
+**У списку є «Kefir Updater».** Kefir Updater замінено на [[Updater]] у [[Tools]]. Плитка з рядком [[Run to update Kefir]] залишається для користувачів старого Kefir Updater. Натисніть **A** на ній, щоб побачити шлях до [[Tools]] → [[Updater]] та відкрити його — після цього плитка назавжди зникне зі списку. Або відкрийте [[Options]] (натисніть **+**) на плитці та виберіть [[Remove]], щоб прибрати її одразу; назад вона не повернеться.
 
 **Застосунок прихований, і я не можу його показати.** Увімкніть [[Show Hidden]]. У Kefir Hub немає команди, щоб
 приховати чи показати застосунок. Приховані застосунки позначено у `/config/kefir/playlog.ini`: рядок `hidden`

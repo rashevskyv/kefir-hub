@@ -2,22 +2,24 @@
 
 Connect the console to a PC with a USB cable and it shows up in the PC's file manager like a phone. Copy a game file into the install drive and the console installs it while the file is being copied. The file itself is not stored on the console.
 
-**Where:** on the PC, the drive `Install (NSP, XCI, NSZ, XCZ)`; with [[Install folders in Games]] on, the drive `Games` → [[Install to SD]] or [[Install to NAND]]
+**Where:** on the PC, the drive `Install (NSP, XCI, NSZ, XCZ)`
 
-<!-- draft (v0.14.345)
-- (v0.14.378) The drive `Install (NSP, XCI, NSZ, XCZ)` is back and is the default: copy a game file into it, [[Install location]] decides where it goes. Its options [[Show Install folder]] and [[Install folder name]] are back.
-- [[Install folders in Games]] (off by default) moves the install folders into the `Games` drive: the `Install` drive is then hidden and the points below apply. The change restarts MTP.
-- With [[Install folders in Games]] on, the `Games` drive has two folders at its root, in every [[Dump format]]: [[Install to SD]] and [[Install to NAND]]. With it off, they are not there and Readme.txt does not name them.
-- Copy an NSP, NSZ, XCI or XCZ file into [[Install to SD]]: it installs to the microSD card. Into [[Install to NAND]]: to the system memory. The folder decides, [[Install location]] is not used.
-- The file is not stored: the folder stays empty after the copy. Other file types are refused.
-- (v0.14.556) A microSD bundle `<game> - <option>.kefir-sd.tar` (or `.kefir-sd.zip`) copied into an install folder is unpacked while it arrives: its files go to the microSD card. The Hub never writes `Nintendo/`, `emuMMC/` or `bootloader/`, and saves already on the console stay. A zip is first copied to `/_install/`, then unpacked.
-- (v0.14.557) Any `.zip`, `.7z`, `.rar` or `.tar(.gz/.xz/.bz2)` is accepted the same way: with a `.kefir/` manifest by its rules, else to the root of the card. A tar unpacks while it arrives; the others are copied to `/_install/`, unpacked, then the Hub asks [[Delete the installed file?]]. Archives found in `/_install/` (after an MTP copy or at start) unpack without a question. Switch 2 has no `Install` drive: copy to `/_install/` on the card drive.
-- The `Games` drive must be on ([[Show Games]], on by default).
-- A game file copied to the root of the `microSD card` drive is still installed, and there [[Install location]] decides.
-- Readme.txt on the `Games` drive names both folders: [[Copy an NSP, NSZ, XCI or XCZ file here to install it to the microSD card.]], [[Copy an NSP, NSZ, XCI or XCZ file here to install it to the system memory.]], [[Delete a game here to remove it from the console. Its saves stay.]]
--->
+You can copy a game to one of these places:
 
+| Place on the PC | Where the game is installed |
+|---|---|
+| The drive `Install (NSP, XCI, NSZ, XCZ)` | [[Install location]] in the settings decides |
+| The root of the drive `microSD card` | [[Install location]] in the settings decides |
+| The drive `Games` → [[Install to SD]] | The microSD card |
+| The drive `Games` → [[Install to NAND]] | The console memory |
 
+The two folders in the drive `Games` appear only when [[Install folders in Games]] is on. It is off by default. When you turn it on, the drive `Install` disappears and MTP restarts. The drive `Games` also needs [[Show Games]], which is on by default.
+
+The install folder is always empty after the copy. A file type that Kefir Hub cannot install is refused.
+
+On Nintendo Switch 2 there is no drive `Install`. Copy the files to the folder `/_install/` on the drive of the microSD card.
+
+**Archives.** You can also copy a `.zip`, `.7z`, `.rar` or `.tar` archive into the install drive. Kefir Hub unpacks it to the microSD card. For safety it writes only into `switch/`, `atmosphere/contents`, `atmosphere/exefs_patches` and `config/kefir/folder_sync.d`. A bundle made for Kefir Hub (`.kefir-sd.tar`, `.kefir-sd.zip`, or an archive with a folder `.kefir/`) has its own rules. No archive can write to `Nintendo/`, `emuMMC/` or `bootloader/`.
 
 ## Start MTP {#start}
 
@@ -38,23 +40,17 @@ When the PC opens the connection you see [[MTP connected]].
 
 1. On the PC, open the console in the file manager.
 2. Open the drive `Install (NSP, XCI, NSZ, XCZ)`. With [[Install folders in Games]] on, open the drive `Games`, then the folder [[Install to SD]] or [[Install to NAND]].
-3. Copy one or more NSP, NSZ, XCI or XCZ files into it.
+3. Copy one or more NSP, NSZ, XCI or XCZ files into it, or copy a whole folder into `Install (NSP, XCI, NSZ, XCZ)` (or into [[Install to SD]] or [[Install to NAND]] inside `Games` when [[Install folders in Games]] is on).
 4. The console opens the [[MTP Install]] screen and installs the file as it arrives.
-5. Several files are installed one after another in the same session.
-6. When a file is done you see [[MTP install success!]]. About three seconds after the last file, when nothing more is coming, the [[Session summary]] opens. Press **B** ([[Back]]) to close it.
+5. Several files are installed one after another in the same session. When you copy a folder, every NSP, NSZ, XCI and XCZ file in it and in its subfolders is installed one after another, and other files in the folder (for example Readme.txt) are skipped without an error. A single non-game file at the drive root is still refused.
+6. If the copied folder has a `Mods` (or [[Mods]]) folder containing game folders named `<name> [Title ID]` (as `Games` → `Merged` → [[Mods]] gives it, or a `Separate` game folder with its [[Mods]] folder), its files are written to `/atmosphere/contents/<Title ID>/` on the microSD card for mods and cheats, replacing any existing file there. The game does not need to be installed yet. A game folder in [[Mods]] without `[Title ID]` in its name is skipped.
+7. When a file is done you see [[MTP install success!]]. About three seconds after the last file, when nothing more is coming, the [[Session summary]] opens. Press **B** ([[Back]]) to close it.
+
+Copying a `Merged` folder from the `Games` drive to the PC and back into the install drive installs the games and restores their mods and cheats. When you copy into [[Install to SD]] or [[Install to NAND]] inside `Games` (with [[Install folders in Games]] on), that folder chooses where the games install.
 
 If you copy a game file to the microSD card drive instead, it is only stored on the card. You can install it later from the File Browser (see [Install from the microSD card](sd-card.md)).
 
 <!-- shot: install-mtp-progress | MTP Install screen during a copy: Mode MTP, Written, Average speed, log -->
-
-<!-- draft (v0.14.401): install a whole folder
-- Copy a whole folder into the drive `Install (NSP, XCI, NSZ, XCZ)`: every NSP, NSZ, XCI and XCZ file in it and in its subfolders is installed, one after another.
-- Other files in the folder (for example Readme.txt) are skipped without an error. A single non-game file at the drive root is still refused.
-- A folder `Mods` (or [[Mods]]) with game folders named `<name> [Title ID]` inside it, as `Games` → `Merged` → [[Mods]] gives it: its files are written to `/atmosphere/contents/<Title ID>/` on the microSD card (mods and cheats); a file that is already there is replaced. The game does not need to be installed yet. The same works for a `Separate` game folder with its [[Mods]] folder.
-- So a `Merged` folder copied from the `Games` drive to the PC and back into the install drive installs the games and puts their mods and cheats back.
-- A game folder in [[Mods]] without `[Title ID]` in its name is skipped.
-- (v0.14.402) The same works in the [[Install to SD]] / [[Install to NAND]] folders of the `Games` drive ([[Install folders in Games]] on); there the folder decides where the games install.
--->
 
 ## What the progress shows {#progress}
 
@@ -97,9 +93,7 @@ When you cancel on the console, Windows shows no error: the copy window closes.
 
 The other drives on this page (saves, games) are described in [Sharing](../sharing.md). If every drive is turned off, MTP does not start and you see [[No MTP storages enabled]].
 
-<!-- draft (v0.14.504)
-- a file that fails during an MTP, FTP or browser install no longer opens an error box that waits for **A**: a notification shows [[Install failed!]] and the file name, the error code goes to the install log, and the next file continues
--->
+When a file fails during an MTP, FTP, or browser install, no error box opens to wait for **A**. Instead, a notification shows [[Install failed!]] and the file name, the error code is written to the install log, and the remaining files continue installing.
 
 ## Problems {#problems}
 

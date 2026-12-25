@@ -9,7 +9,7 @@
 <!-- shot: file-browser-list | File Browser in List layout inside /switch, header shows the path and 2 / 15 -->
 
 ## Навігація
-Файловий браузер відкривається в останній папці, з якою ви працювали на карті пам'яті.
+Файловий браузер відкривається в останній папці, яку ви використовували на карті пам'яті.
 
 | Кнопка | Що робить |
 |---|---|
@@ -19,24 +19,33 @@
 | утримувати **ZR** + **B** | Закрити Файловий браузер з будь-якої папки |
 | **X** | Вибрати елемент і перейти до наступного |
 | **Y** | Інвертувати вибір |
-| утримувати **R2** + **Y** | Вибрати всі елементи папки або зняти вибір, якщо вибрано всі |
+| утримувати **ZR** + **Y** | Вибрати кожен елемент у папці або скасувати вибір, коли вибрано всі |
+| **L** / **R** | Гортати сторінки списку. На розділеному екрані вони роблять щось інше, див. нижче |
 | **+** | [[File Options]] |
 | утримувати **ZR** + **+** | [[Advanced Options]] |
 | **L3** | Розділити екран на дві панелі |
 
-Перший рядок кожної папки — `..`. Натисніть на ньому **A**, щоб піднятися вгору, як і кнопкою **B**.
-У кореневій папці карти пам'яті **B** відкриває [список джерел](#switch-sources) або закриває Файловий браузер,
-якщо карта — єдине джерело.
+Перший рядок кожної папки — `..`. Натисніть **A** на ньому, щоб піднятися вгору, як і **B**.
 
-Заголовок показує поточний шлях і позицію в списку. Коли є вибрані елементи, там також видно [[Selected]]
-з кількістю та їхнім загальним розміром. Біля папок указано, скільки в них файлів і папок (у форматі «Файлів: N» / «Папок: N»).
+**B** у верхній папці джерела робить таке:
 
-Деякі папки мають опис поруч із назвою:
+- Якщо доступна лише карта пам'яті, це закриває Файловий браузер.
+- Якщо є більше джерел, це переміщує курсор до списку [[Sources]]. Натисніть там **B**, щоб закрити Файловий браузер.
+
+Заголовок показує поточний шлях і позицію в списку. Коли вибрано елементи, він також показує
+[[Selected]] з кількістю та їхнім загальним розміром. Папки показують, скільки файлів і папок вони містять.
+
+Коли доступно більше, ніж карта пам'яті, список [[Sources]] розташований зліва. Натисніть **Left**, щоб перейти до нього, і натисніть **Right**, щоб повернутися до файлів.
+
+На розділеному екрані **L** відкриває або закриває [[Sources]] поверх активної панелі. **R** ([[Same folder]]) відкриває папку активної панелі в іншій панелі.
+
+Деякі папки отримують опис поруч із назвою:
 
 - у `/atmosphere/contents/` кожна папка з ID тайтла показує назву гри або системного модуля;
-У `/atmosphere/contents/` виберіть теки ігор (або станьте на одній, або відкрийте її) і натисніть **+** → [[Pack into romfs.bin]]. Hub пакує теку `romfs` кожної гри в `romfs.bin`, по черзі. Діалог і перевірка вільного місця такі самі, як у розділі [Ігри](games.md#mods-folder).
-- файли й папки пакета Kefir (корінь карти, `atmosphere/`, `bootloader/`, `config/`, `switch/` та інші) показують,
-  для чого вони. Повний список: [Що лежить на карті памʼяті](card-contents.md).
+- файли й папки пакета Kefir (корінь карти, `atmosphere/`, `bootloader/`, `config/`, `switch/` та інші)
+  показують, для чого вони. Повний список міститься в розділі [Що лежить на карті памʼяті](card-contents.md).
+
+У `/atmosphere/contents/` ви можете пакувати моди. Виберіть папки тайтлів (або станьте на одну, або відкрийте її) та натисніть **+** → [[Pack into romfs.bin]]. Kefir Hub пакує папку `romfs` кожного тайтла в `romfs.bin`, один за одним. Діалог і перевірка вільного місця такі самі, як у розділі [Ігри](games.md#mods-folder).
 
 ## Відкриття файлу
 
@@ -62,11 +71,7 @@
 2. Натисніть **Y**, щоб інвертувати вибір.
 3. Утримуйте **ZR** і натисніть **X**, щоб вибрати всі елементи в папці. Повторіть, щоб зняти вибір.
 
-<!-- draft
-- a selected row is filled and has a bright bar at its left edge; there is no checkbox any more
-- the same look in every list with X/Y select: games, homebrew, saves, users and their backups, Wi-Fi, the DBI install queue, game components, System Tools lists, ROM file lists
-- icon grids keep the checkbox in the tile corner; the archive extract tree keeps its checkboxes
--->
+Вибраний рядок заповнений і має яскраву смугу біля лівого краю; прапорця більше немає. Такий самий вигляд у кожному списку з вибором через **X** і **Y**: ігри, хоумбрю, збереження, користувачі та їхні резервні копії, Wi-Fi, черга встановлення DBI, компоненти ігор, списки System Tools і списки файлів ROM. Сітки зі значками зберігають прапорець у кутку плитки; дерево розпакування архіву зберігає свої прапорці.
 
 Дії в [[File Options]] застосовуються до вибраних елементів. Якщо нічого не вибрано — до елемента під курсором.
 
@@ -79,18 +84,18 @@
 
 Переміщення одного елемента в межах того самого сховища відбувається миттєво. Усе інше копіюється з вікном прогресу.
 
-<!-- shot: file-browser-options | File Options panel with Paste, Cut, Copy, Delete, Rename visible -->
+У режимі розділеного екрана у [[File Options]] замість [[Copy]] і [[Cut]] є [[Copy to the other panel]] та [[Move to the other panel]]. Одне натискання переносить вибрані елементи або елемент під курсором одразу в папку, відкриту в іншій панелі, без кроку [[Paste]]. Якщо там уже є така назва, Kefir Hub запитує [[Replace]], як і раніше. Пункт [[Move to the other panel]] сірий для файлів лише для читання.
+
+З однією панеллю [[Copy]], [[Cut]] і [[Paste]] працюють так само. Теку не можна вставити саму в себе або в папку, у якій вона вже лежить: з'являється [[This is the source folder, or a folder inside it. Choose another folder.]].
+
+<!-- shot: file-browser-options | File Options panel, titled with the file name, with Paste, Cut, Copy, Rename visible -->
 
 ## Видалення файлів
-1. Виберіть елементи або наведіть курсор на один.
+1. Виберіть елементи або наведіть курсор на один. Якщо курсор стоїть на `..` і нічого не позначено, у меню за **+** пункту [[Delete]] немає — видаляти нічого.
 2. Натисніть **+** і виберіть [[Delete]].
 3. Kefir Hub спитає [[Delete Selected files?]] Виберіть [[Yes]].
 
-<!-- draft
-- a folder on the memory card is deleted file by file: the box first counts the items ([[Scanning ]]), then the bar shows the share deleted and the time left
-- **B** stops a delete after the current file; files already deleted stay deleted
-- a big folder (tens of thousands of files, e.g. a game mod pack) takes minutes; the console stays usable meanwhile
--->
+Папка на карті пам'яті видаляється файл за файлом: вікно спочатку підраховує елементи ([[Scanning ]]), а потім смуга показує видалену частку та час до завершення. Велика папка з десятками тисяч файлів, наприклад набір модів для гри, видаляється кілька хвилин; консоль водночас залишається придатною до роботи. Натискання **B** зупиняє видалення після поточного файлу, а вже видалені файли залишаються видаленими.
 
 !!! warning
     Видалені файли не потрапляють до кошика. Їх не повернути.
@@ -102,19 +107,12 @@
 
 ## Створення папки чи файлу
 1. Перейдіть до папки, де він має з'явитися.
-2. Натисніть **+**, виберіть [[Advanced]], потім [[Create Folder]] або [[Create File]].
+2. Натисніть **+** і виберіть [[Create Folder]]. Для файлу виберіть [[Advanced]], потім [[Create File]].
 3. Введіть назву й підтвердьте. Можна ввести шлях на кшталт `games/new`, щоб створити кілька вкладених папок одразу.
 
 [[Create File]] створює порожній файл.
 
-<!-- draft
-- Новий розділ «Створення папки з Title ID» (для модів і перекладів, наприклад у /atmosphere/contents чи /kaihen/contents).
-- Перейти до батьківської папки, + > [[Advanced]] > [[Create folder with Title ID]] (є і в режимі вибору).
-- Switch 1 питає [[Installed Games]] чи [[All games]]. «Усі ігри» додають ігри, для яких є тікет, але які не встановлені; спочатку встановлені, інші позначені [[not installed]] і можуть мати лише Title ID замість назви.
-- Switch 2 не питає: показує встановлені ігри.
-- Вибрати гру; папка (16 hex-цифр) з'являється в поточній папці.
-- У вигляді списку підписані /kaihen, /kaihen/contents, /kaihen/layeredfs; під папками Title ID у /kaihen/contents є назви ігор (як в /atmosphere/contents).
--->
+Створення папки з Title ID допомагає готувати папки для модів і перекладів, наприклад у `/atmosphere/contents` чи `/kaihen/contents`. Перейдіть до батьківської папки, натисніть **+** і виберіть [[Advanced]], а потім [[Create folder with Title ID]]. Ця дія доступна і в режимі вибору. На Switch 1 консоль запитує [[Installed Games]] або [[All games]]. Пункт [[All games]] додає ігри, які не встановлені, але мають тікет: спочатку йдуть встановлені ігри, а решта мають позначку [[not installed]] і замість назви можуть показувати лише Title ID. На Switch 2 консоль не запитує і одразу показує встановлені ігри. Виберіть гру, після чого в поточній папці з'явиться папка із 16 шістнадцяткових цифр. У вигляді списку підписані `/kaihen`, `/kaihen/contents` та `/kaihen/layeredfs`. Під папками Title ID у `/kaihen/contents` відображаються назви ігор, як у `/atmosphere/contents`.
 
 ## Вигляд списку
 Натисніть **+** і виберіть [[View]].
@@ -129,10 +127,11 @@
 | [[Hidden Last]] | Ставити приховані елементи в кінець списку | Вимкнено |
 
 ## Дві панелі
-1. Натисніть **L3**. Екран розділиться; нова панель покаже ту саму папку.
-2. Натискайте **Ліворуч** чи **Праворуч** на **D-pad**, щоб перемикатися між панелями.
-3. Кожна панель може показувати своє джерело. Скопіюйте в одній панелі, а вставте в іншій.
-4. Натисніть **L3** ще раз, щоб повернутися до однієї панелі.
+1. Натисніть **L3**. Екран розділиться; нова панель відкриє те саме джерело й ту саму папку, що й перша, та отримає курсор.
+2. Перемикатися між панелями можна натисканням **Ліворуч** чи **Праворуч** на **D-pad** або дотиком до потрібної панелі.
+3. Кожна панель може показувати своє джерело. У розділеному екрані список [[Sources]] прихований: натисніть **L**, щоб відкрити його над активною панеллю, натисніть **A**, щоб відкрити вибране джерело в цій панелі, або натисніть **L** чи **B**, щоб закрити список. Натисніть **R** ([[Same folder]]), щоб спрямувати іншу панель до джерела й папки активної панелі.
+4. Замість копіювання в одній панелі й вставки в іншій натисніть **+** та виберіть [[Copy to the other panel]] або [[Move to the other panel]].
+5. Натисніть **L3** ще раз, щоб повернутися до однієї панелі.
 
 <!-- shot: file-browser-split | Split screen: microSD card on the left, USB drive on the right -->
 
@@ -141,67 +140,77 @@
 
 - [[microSD card]];
 - USB-накопичувачі (FAT32, exFAT або NTFS), під'єднані до консолі;
-- пам'ять телефона чи фотоапарата, під'єднаного через USB (показується як `MTP: <назва>`);
+- пам'ять телефона чи фотоапарата, під'єднаного через USB (показується як `MTP: <name>`), лише для читання;
 - мережеві папки, які ви додали: SMB, NFS (лише читання), WebDAV, FTP або HTTP.
 
-Якщо джерел більше, ніж сама карта пам'яті, натисніть **B** у кореневій папці карти, щоб побачити всі джерела,
-і натисніть **A** на потрібному. Або натисніть **+**, виберіть [[Sources]] і вкажіть джерело в пункті [[Mount]].
-Поточне джерело позначено позначкою вибору.
+Якщо джерел більше, ніж сама карта пам'яті, список [[Sources]] розташований ліворуч, а файли відкритого джерела — праворуч. Якщо є лише карта пам'яті, списку немає.
+
+Кожен рядок показує назву, вільний і загальний простір. Мережеве джерело показує свій протокол, доки ви його не відкриєте. Крапка на мережевому джерелі показує з'єднання: зелена означає, що з'єднання встановлено, червона — що останнє підключення не вдалося, сіра — що його ще не пробували.
+
+| Кнопка | Дія |
+|---|---|
+| **Left** | Перейти до списку джерел |
+| **A** | Відкрити джерело під курсором |
+| **Right** | Повернутися до файлів |
+| **+** у списку | [[Mount USB drive]], [[Add network location]]. На мережевому джерелі також [[Edit]], [[Rename]], [[Test Connection]], [[Properties]] і [[Delete]] |
+| **B** | Закрити Файловий браузер |
+
+Ви також можете натиснути **+** → [[Sources]]. На розділеному екрані **L** відкриває список. Лише цей список містить альбом консолі: [[Image System memory]] і [[Image microSD card]].
+
+<!-- shot: file-browser-sources | List of sources on the left (microSD card, USB drive, a network source) with the cursor on the USB drive, files of the memory card on the right -->
+<!-- shot: file-browser-split-sources | Split screen with the Sources list open over the active pane -->
 
 ### Відкриття USB-накопичувача
 1. Під'єднайте накопичувач.
 2. Натисніть **+**, виберіть [[Sources]], потім [[Mount USB drive]].
 
-Накопичувач відкриється одразу. Якщо працює MTP, Kefir Hub його зупинить: обидва використовують той самий USB-порт.
-Накопичувач з позначкою `[read-only]` захищений від змін. Зняти захист можна в [[Settings]] → [[Sources]] →
-[[USB storage read-only]].
-
-<!-- draft
-- Новий розділ «Встановлення ігор з телефона» (як у DBI): під'єднайте телефон до консолі кабелем USB-C; на телефоні виберіть режим USB «Передача файлів»
-- Kefir Hub показує [[Phone connected]] з назвою сховища; [[Open in file browser]] відкриває пам'ять телефона (лише читання); виберіть NSP/NSZ/XCI і встановіть, як з карти
-- флешка чи телефон відкривається в папці, куди ви заходили на ньому востаннє (запам'ятовується за назвою пристрою); якщо такої папки вже немає — у корені
-- телефон не з'являється, поки працює MTP консолі для ПК (той самий USB-порт)
--->
-<!-- shot: file-browser-phone-connected | "Phone connected" box after plugging in an Android phone -->
+Накопичувач відкривається одразу в папці, де ви були востаннє. Якщо працює MTP, Kefir Hub зупиняє його: обидва використовують той самий USB-порт.
+Накопичувач з позначкою `[read-only]` захищений. Вимкніть це в [[Settings]] → [[Sources]] → [[USB storage read-only]].
 
 ### Встановлення ігор з телефона
 1. Під'єднайте телефон до консолі кабелем USB-C.
-2. На телефоні виберіть режим USB **Передача файлів**.
+2. На телефоні виберіть режим USB **File transfer**.
 3. У вікні [[Phone connected]] виберіть [[Open in file browser]].
 4. Знайдіть файл гри і встановіть його.
 
-<!-- draft
-- a phone on a USB-C to USB-C cable can give power to the console; before, the Hub took it for a PC and started its MTP server ("waiting for a PC"); now the Hub checks its own USB host bus and, when the device that gives power is on that bus, does not start the MTP server
-- if that device shows no files (a phone in "charge only" mode), about 2 seconds after the cable goes in the Hub shows the notification [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]; the user chooses "File transfer" in the phone's USB notification, then the Hub shows [[Phone connected]]
-- a phone that stays plugged in is opened again after the Hub restarts (before, the cable had to be pulled out and plugged in again)
-- a phone plugged into a console that is awake: the console gives power to the phone, and the phone shows no data and no USB notification (measured: 4 plug-ins of 4); after about 5 seconds the Hub shows the notification [[The console gives power to a USB device, and the device shows no data. If it is a phone: put the console to sleep and wake it, with the cable left in.]]
-- what works (3 of 3): press the power button to put the console to sleep, wake it with the cable left in; or plug the cable into a sleeping console and wake it. Then the phone gives the power, shows its USB notification, and the Hub shows [[Phone connected]] once "File transfer" is chosen
-- a phone that locks, or leaves "File transfer" mode, takes its files away with the cable in (measured: about 2.5 minutes after the last touch); after about 2 seconds, when no transfer runs, the Hub closes the phone and shows the notification [[The phone no longer shows its files. Unlock the phone and choose "File transfer" in its USB notification.]]; when the phone shows files again the Hub shows [[Phone connected]] again
--->
+<!-- shot: file-browser-phone-connected | "Phone connected" box after plugging in an Android phone -->
+
+Якщо телефон не з'являється:
+
+- **Kefir Hub повідомляє, що пристрій не показує файлів.** Розблокуйте телефон. Відкрийте його сповіщення USB і виберіть **File transfer**.
+- **Kefir Hub повідомляє, що консоль подає живлення на пристрій.** Залиште кабель під'єднаним. Натисніть кнопку живлення, щоб перевести консоль у сплячий режим, а потім розбудіть її. Після цього телефон покаже сповіщення USB: виберіть **File transfer**.
+- **Телефон був там і зник.** Заблокований телефон приховує свої файли за кілька хвилин. Розблокуйте його і знову виберіть **File transfer**.
+- **Працює MTP до ПК.** Вимкніть його: він використовує той самий USB-порт.
+
 <!-- shot: file-browser-phone-no-files | notification "A USB device gives power to the console but shows no files..." after plugging in a phone in charge-only mode (console only: needs a real phone) -->
 
 ### Додавання мережевої папки
-1. Натисніть **+**, виберіть [[Sources]], потім [[Add network location]] (або [[Settings]] → [[Sources]] → [[+ Add network location]]).
-2. Виберіть протокол.
-3. Джерело створюється одразу з назвою протоколу як його ім'ям (наприклад, «WebDAV», «WebDAV (2)») і відкривається сторінка його налаштувань: [[Name]], [[Protocol]], поля адреси ([[Server URL]] для WebDAV/HTTP/NFS, [[Server IP / Hostname]] + [[Share Name]] для SMB, [[Server IP / Hostname]] + [[Port]] для FTP), [[Username]], [[Password]], [[Test Connection]].
-4. Для кожного поля вводу Kefir Hub запитує спосіб введення: [[Manual (Keyboard)]] або [[From Phone / PC]] (QR-код та адреса для введення у браузері на тій самій мережі Wi-Fi, що зручно для довгих адрес і паролів). У вікні очікування показується IP-адреса консолі (наприклад, `192.168.50.69/input`) та QR-код, який відкриває цю адресу; `kefir.local` більше не використовується, оскільки багато телефонів не можуть знайти імена `.local`. Вибір способу введення тепер має три кнопки: [[Back]], [[Manual (Keyboard)]], [[From Phone / PC]] (кнопка **B** означає назад); вікно очікування можна закрити в будь-який момент кнопкою **B**, а сторінка у браузері працює мовою Hub, приховує пароль під час введення та повідомляє, коли текст надійшов.
-5. [[Server URL]] за замовчуванням порожнє і показує приклад адреси для протоколу (WebDAV `[https://example.com/dav](https://example.com/dav)`, HTTP `[http://192.168.1.10:8080/](http://192.168.1.10:8080/)`, NFS `nfs://192.168.1.10/export`).
-6. [[Test Connection]] повідомляє причину невдачі: [[The server refused the login. Check the username and password.]] або [[Could not reach the server. Check the address and that the server is on.]].
-7. Натисніть **B**, щоб повернутися до списку джерел, де з'явиться нове джерело (після налаштування воно також одразу доступне в [[Mount]] та у Файловому браузері).
+1. Натисніть **+** → [[Sources]] → [[Add network location]] (або [[Settings]] → [[Sources]] → [[+ Add network location]]).
+2. Виберіть протокол. Нове джерело отримує назву протоколу, наприклад `WebDAV`, і відкриваються його налаштування.
+3. Введіть адресу:
+    - WebDAV, HTTP і NFS: [[Server URL]], наприклад `https://example.com/dav`, `http://192.168.1.10:8080/` або `nfs://192.168.1.10/export`.
+    - SMB: [[Server IP / Hostname]] і [[Share Name]].
+    - FTP: [[Server IP / Hostname]] і [[Port]].
+4. Введіть [[Username]] і [[Password]], якщо сервер їх потребує.
+5. Виберіть [[Test Connection]]. Якщо перевірка не вдається, повідомлення вказує, чи сервер відхилив вхід, чи не відповів.
+6. Натисніть **B**, щоб повернутися. Нове джерело є у списку джерел і в [[Mount]].
 
-Мережеві джерела у Файловому браузері показують своє назву в заголовку (наприклад, `FTP:/`), а не внутрішню назву монтування. На FTP файли показують свій реальний розмір, працюють [[Delete]], [[Rename]] та [[Create Folder]]; дата показується лише тоді, коли сервер її надає. На FTP папка видаляється разом із усім вмістом, копіювання/вставлення всередині спільної папки переміщує елементи, а вставлення поверх наявної назви запитує [[Replace]]. `.zip` відкривається як папка на будь-якому джерелі, включно з мережевими папками (натиснувши **A** на файлі), і для нього пропонується [[Restore save data]]. [[Extract selection]] в архіві пропонується лише тоді, коли `.zip` лежить на карті пам'яті; архів на мережевій папці можна переглядати та переглядати його файли, але не можна розпаковувати на карту (попередньо скопіюйте `.zip` на карту). ZIP-архів відкривається як папка на карті пам'яті та на мережевих папках (але не на USB-накопичувачах). Коли ви підіймаєтеся вище з папки, заголовок зберігає назву джерела (`FTP:/`, `WebDAV:/photos`).
+Для кожного поля ви можете вибрати [[Manual (Keyboard)]] або [[From Phone / PC]]. З [[From Phone / PC]] консоль показує QR-код і адресу, наприклад `192.168.50.69/input`. Відкрийте її на телефоні чи ПК і введіть текст там. Це зручніше для довгих адрес і паролів.
 
-Існують певні обмеження: FTP [[Create File]] не створює файл (порожній файл неможливо завантажити; [[Create Folder]] працює); NFS доступне лише для читання; SMB підключається лише до порту 445 (поле порту відсутнє); архів на HTTP-сервері відкривається лише тоді, коли сервер підтримує диапазони байтів (nginx та Apache підтримують, швидкий `python -m http.server` — ні).
-
-У [[Settings]] → [[Sources]]: кнопка **+** ([[Options]]) → [[Enter/Connect]] відкриває Файловий браузер на цьому джерелі для кожного протоколу (SMB, NFS, WebDAV, FTP, HTTP); раніше повідомлялося, що перегляд не підтримується для FTP, HTTP та WebDAV.
-
-Ті самі налаштування є в [[Settings]] → [[Sources]], див. [Налаштування](settings.md). У списку джерел **+** має також [[Rename Source]], [[Properties]] і [[Delete Source]] для джерела під курсором.
-
-<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Port, Username, Password, Test Connection -->
+<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Share Name, Username, Password, Test Connection -->
 <!-- shot: file-browser-remote-input | Wait screen for typing from a phone: QR code, the console IP address, "Press B to cancel" -->
-<!-- shot: file-browser-network-list | File Browser on an FTP source: title FTP:/ and a list of folders and files with real sizes -->
 
-<!-- shot: file-browser-sources | Sources panel: Mount list with microSD card, a USB drive and an SMB share -->
+Що працює на мережевому джерелі:
+
+- Ви можете копіювати, переміщувати, перейменовувати та видаляти файли. NFS працює лише для читання.
+- На FTP ви можете створити папку, але не порожній файл.
+- SMB використовує лише порт 445.
+- `.zip` відкривається як папка. На HTTP-сервері для цього потрібні діапазони байтів: nginx і Apache їх підтримують, а `python -m http.server` — ні.
+- Щоб розпакувати архів з мережевого джерела, спочатку скопіюйте його на карту пам'яті.
+
+Ті самі налаштування є в [[Settings]] → [[Sources]], див. [Налаштування](settings.md).
+
+<!-- shot: file-browser-network-list | File Browser on an FTP source: a list of folders and files with real sizes -->
 
 ## Перегляд ZIP-архіву
 1. Натисніть **A** на файлі `.zip`. Якщо його може відкрити й застосунок (наприклад, емулятор), виберіть [[Browse archive]].
@@ -215,21 +224,20 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 `.bz2` розпаковується в один файл з тією самою назвою без розширення.
 
 1. Виберіть один чи кілька архівів або наведіть курсор на один.
-2. Натисніть **+** і виберіть [[Extract]].
+2. Натисніть **+** і виберіть [[Extract]] (в українському перекладі це «Розпакувати» замість «Витягти»).
 3. Виберіть, куди:
     - [[Extract here]]: у поточну папку;
+    - другий пункт у списку: [[Extract to ]] і назва архіву з `/` (якщо вибрано один архів) або [[Extract to folders named after the archives]] (якщо кілька) — кожен архів іде в нову папку зі своєю назвою у поточній папці;
     - [[Extract to root]]: у кореневу папку цього сховища. Kefir Hub попросить підтвердження;
     - [[Extract to...]]: введіть шлях до папки.
 
-<!-- draft
-- the box shows the name of each file as it is written; the bar moves by the part of the archive read
-- **B**, then [[Yes]] to [[Are you sure you wish to cancel?]]: the box shows [[Cancellation requested.]] and closes when the current file is done; then [[Extraction cancelled. Delete the files already extracted?]]: [[Delete]] removes what this archive added (new files and folders in the destination; files added inside a folder that was already there stay), [[Keep]] leaves them
-- a big ZIP (several GB, tens of thousands of files, e.g. a game mod pack) unpacks fine; copy the one .zip to the card (MTP or FTP) and unpack it here: much faster than copying the unpacked files
-- new choice in step 3, second in the list: [[Extract to ]]<archive name>/ (one archive selected) or [[Extract to folders named after the archives]] (several): each archive goes into a new folder with its name, in the current folder
-- the menu entry is [[Extract]]; in Ukrainian it now reads "Розпакувати" (was "Витягти")
-- files that are already in the destination: at the first one a list opens, [[Some files are already there]] with [[Replace all]], [[Replace older files only]] (only when the file on the card is older than the one in the archive) and [[Keep the files that are there]]; **B** = keep. The unpack does not stop: new files go on being written while the list is open, the files that are there wait. After the answer they are written as chosen (a second, shorter pass over the archive). When the archive is done before the answer, the box shows [[Waiting for your answer]]
-- a microSD bundle (`.kefir-sd.tar`, from DBI Backend Qt) unpacked here keeps its install rules: nothing goes into `Nintendo/`, `emuMMC/` or `bootloader/`, and a game save that is already on the card is never replaced
--->
+Під час розпакування вікно показує назву кожного файлу, який записується, а індикатор рухається відповідно до прочитаної частини архіву. Великий ZIP на кілька гігабайтів і десятки тисяч файлів, наприклад пакунок модів для гри, розпаковується нормально: скопіюйте один `.zip` на карту пам'яті через MTP або FTP і розпакуйте тут — це значно швидше, ніж копіювати вже розпаковані файли.
+
+Якщо файл уже є в папці призначення, на першому такому файлі відкривається список [[Some files are already there]] з варіантами [[Replace all]], [[Replace older files only]] (лише коли файл на карті пам'яті старіший за файл в архіві) і [[Keep the files that are there]]; натискання **B** зберігає наявні файли. Розпакування не зупиняється: нові файли продовжують записуватися, поки список відкритий, а наявні чекають. Після вибору вони записуються згідно з рішенням під час другого, коротшого проходу по архіву. Якщо архів прочитано повністю до появи відповіді, вікно показує [[Waiting for your answer]].
+
+Щоб скасувати процес, натисніть **B**, а потім виберіть [[Yes]] у запиті [[Are you sure you wish to cancel?]]. Вікно покаже [[Cancellation requested.]] і закриється після завершення поточного файлу. Далі з'явиться запит [[Extraction cancelled. Delete the files already extracted?]]: [[Delete]] видаляє те, що додав цей архів (нові файли та папки в місці призначення; файли, додані всередині папки, яка вже існувала, залишаються), а [[Keep]] залишає їх.
+
+Пакунок для карти пам'яті (`.kefir-sd.tar` з DBI Backend Qt), розпакований тут, зберігає правила встановлення: нічого не записується в `Nintendo/`, `emuMMC/` чи `bootloader/`, а збереження гри, яке вже є на карті пам'яті, ніколи не замінюється.
 
 ## Пакування файлів у ZIP-архів
 1. Виберіть файли й папки.
@@ -247,7 +255,7 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 | **A** | [[Fit Image]]: скинути масштаб |
 | **ZR** | [[Full Screen]] |
 | **X** / **Y** | Вибрати зображення / інвертувати вибір |
-| **+** | [[Image Options]]: [[Delete]], [[Compress to zip]], [[Create Switch Theme]] |
+| **+** | [[Create Switch Theme]] (Switch 1), [[Compress to zip]], [[Delete]] |
 | **B** | Закрити переглядач |
 
 [[Create Switch Theme]] робить із зображення тему для HOME Menu, див. [Теми](themes.md).
@@ -255,10 +263,9 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 <!-- shot: file-browser-image-viewer | Image viewer showing a screenshot, footer with Fit Image, Rotate, Prev / Next Image -->
 
 ## Редагування текстового файлу
-Редагувати можна текстові файли до 4 МБ на сховищі, доступному для запису. Більші файли чи файли лише для
-читання відкриваються тільки для перегляду.
+Редагувати можна текстові файли до 4 МБ на сховищі, доступному для запису, зокрема з розширеннями `.jsonc`, `.diz`, `.cht`, `.pchtxt` та `.ssa`. Більші файли чи файли лише для читання відкриваються тільки для перегляду. Якщо файл містить одночасно переноси рядків CR LF і LF, під час збереження кожен перенос залишається таким, яким був спочатку.
 
-**Перегляд:**
+**Перегляд і пошук:**
 
 | Кнопка | Що робить |
 |---|---|
@@ -268,11 +275,15 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 | утримувати **L** + правий стік | Масштаб |
 | **A** | [[Edit]] |
 | **B** | Закрити |
+| **Y** | [[Search]] |
+| **X** | [[Next match]] |
+
+Під час перегляду (крім файлів понад 4 МБ, які відкриваються лише для читання) натисніть **Y** ([[Search]]) і введіть слова на клавіатурі (регістр не має значення для ASCII). Редактор перейде до першого рядка з цими словами та розташує його в кадрі. У підзаголовку показуються шукані слова та позиція збігу у форматі `"3 / 12"` (за рядками, що містять збіг). Натисніть **X** ([[Next match]]), щоб перейти до наступного збігу. Пошук іде по колу файлу. Якщо жоден рядок не містить шуканих слів, з'являється [[Not found]]. Пункти [[Search]], [[Next match]] і [[Previous match]] також доступні в меню **+**.
 
 **Редагування:**
 
 1. Натисніть **A**, щоб почати редагування. Перейдіть до потрібного рядка.
-2. Натисніть **A** ([[Edit line]]), щоб змінити рядок на клавіатурі.
+2. Натисніть **A** ([[Edit line]]), щоб змінити рядок на клавіатурі. Рядки довші за 500 символів на клавіатурі не редагуються, щоб не обрізати кінець: у цьому разі з'являється [[The keyboard can't edit this line]], і потрібно скористатися [[Edit on PC / phone]].
 3. Натисніть **Y** ([[Toggle]]) на рядку на кшталт `enabled = true`, щоб перемкнути значення між true і false.
 4. Натисніть **X** ([[Actions]]) для дій із рядками: [[Select range]], [[Copy]], [[Cut]], [[Paste below]],
    [[Paste from PC / phone]], [[Delete]], [[Insert line below]], [[Join with next line]], [[Undo]], [[Redo]].
@@ -281,7 +292,7 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 6. Натисніть **B**, щоб завершити редагування. Якщо є незбережені зміни, Kefir Hub покаже [[Unsaved changes]]:
    [[Save]], [[Discard]] або [[Cancel]].
 
-**+** під час редагування має також [[Undo]], [[Redo]] (до 32 кроків) і [[Go to line]].
+**+** під час редагування має також [[Undo]], [[Redo]] (до 32 кроків), [[Go to line]], [[Search]], [[Next match]] і [[Previous match]] (під час редагування **Y** і **X** залишаються для [[Toggle]] та [[Actions]]).
 
 ### Редагування на ПК чи телефоні
 1. Виберіть [[Edit on PC / phone]], коли відкриваєте файл, або в меню **+** під час редагування.
@@ -290,64 +301,62 @@ ZIP, RAR, 7z, TAR і стиснені `.tar.gz`/`.tar.xz`/`.tar.bz2` розпа�
 
 <!-- shot: file-browser-text-edit | Text editor in edit mode on an .ini file, one line highlighted, footer with Edit line, Toggle, Actions -->
 
-<!-- draft v0.14.679: search in a text file (not in a file over 4 MB, which opens read-only in pages): Y [[Search]] asks for the words
-on the keyboard (case does not matter for ASCII) and goes to the first line that holds them, framed; X [[Next match]]; the options (+) hold
-[[Search]], [[Next match]] and [[Previous match]], also while editing (Y and X are Toggle and Actions there); the sub heading shows the words and "3 / 12"
-(lines that hold them). Search wraps round the file. [[Not found]] when no line holds the words.
-A line over 500 characters is not edited on the keyboard (it would cut the end): [[The keyboard can't edit this line]]; use [[Edit on PC / phone]].
-A file with both CR LF and LF line breaks keeps each break as it was when saved (before, all became one kind).
-New text extensions: .jsonc, .diz, .cht, .pchtxt, .ssa. -->
-
 ## Відкриття файлу в іншому застосунку
-Kefir Hub знає, які встановлені застосунки можуть відкривати які файли: ядра емуляторів, медіаплеєри тощо.
+Kefir Hub знає, які встановлені застосунки можуть відкривати які файли: ядра емуляторів, медіаплеєри та інші.
 
 - **ROM ігор:** зберігайте їх у папці з назвою системи, наприклад `/roms/snes/` або `/roms/segacd/`.
-  Kefir Hub пропонує лише ядра, що підтримують цю систему й тип файлу.
-- **Інші файли:** застосунки, які відкривають тип файлу будь-де (наприклад, медіаплеєри), пропонуються в кожній папці.
+  Kefir Hub пропонує лише ядра, що підтримують цю систему і тип файлу.
+- **Інші файли:** застосунки, які відкривають тип файлу будь-де, наприклад медіаплеєри, пропонуються в кожній папці.
 
-Натисніть **A** на файлі й виберіть застосунок у списку. Застосунок запуститься з цим файлом.
+Натисніть **A** на файлі та виберіть застосунок у списку. Застосунок запускається з цим файлом.
 
-<!-- draft v0.14.641: a video or audio file with no player installed on Switch 1: Kefir Hub asks to open the App Store
-and searches it for SwitchWave. Switch 2: no other app is needed. A on a file on the microSD card plays it in Kefir Hub.
-Music (MP3, FLAC, WAV, OGG, OGA, DSF, DFF, M4A, M4B, AAC, ALAC, Opus): A pause, left/right jump 10 s, L/R previous/next
-song of the folder, B back. Video (MP4, MKV, AVI, MOV, M4V, WEBM, TS, MPG, VOB, FLV, WMV): full screen, A pause,
-left/right jump 10 s, B back. Video is decoded on the CPU; no subtitles, sound track choice, library or playlists. -->
+Відео й музика не потребують іншого застосунку. Kefir Hub відтворює їх сам на Switch 1 і на Switch 2:
 
-<!-- draft v0.14.698: Switch 2 video player, the look and the controls of KaiVideo (MIT).
-Supported files: MP4, MKV, AVI, MOV, M4V, WEBM, TS, M2TS, MPG, VOB, FLV, WMV, 3GP, OGV.
-Bottom bar (any button, or a tap on the picture; hides after 4 s, always shown while paused; [[Hide]] hides it): pause/play
-icon, file name, buttons [[Playback]] / [[Audio]] / [[CC]], time "position / length", progress bar with chapter ticks,
-a row of button hints. Round x at the top left (or B) goes back; B first closes an open list. Tap the bar to jump.
-Lists (panel over the picture): [[Audio]] = sound tracks (X); [[CC]] = subtitle tracks and [[Off]] (Y); text subtitles
-only (SubRip, ASS, mov_text, WebVTT) and an .srt with the file name next to the video; no picture subtitles (PGS, DVD).
-[[Playback]] (+) = chapters, [[Speed]] 0.5-2.0x (the pitch moves with it), [[Volume]] 0-200 %, [[Picture]]
-([[Fit]] / [[Fill]] / [[Original]]), [[Audio delay]], [[Subtitle delay]]. In a list: up/down choose, left/right change, A picks, B closes.
-Controls: A pause/play; D-pad left/right jump 5 s, repeating while held; left stick X: smooth scrub (faster with more tilt,
-the target time shows on the bar, the jump happens on release); L/R minus/plus 1 minute; ZL back to the start;
-D-pad up/down volume (a slider shows); right stick up/down screen brightness (a slider shows; the player gives the
-setting back when it closes; if the console does not take it, the screen is darkened with a black layer); X audio list,
-Y [[CC]] list, + [[Playback]] list, - hide the bar. [[Buffering...]] shows when the data runs dry.
-v0.14.699: the player remembers the place of each video (/config/kefir/video_resume.txt, the last 500, keyed by the full path with its mount) and continues 3 s before it; a video watched to more than 95 % starts from the beginning. Switch 2: in the file list a thin progress strip under the name of a video that was started.
-v0.14.700: A on a video in a network folder (SMB, WebDAV, FTP, NFS) or on a USB drive also plays it; the player reads ahead up to 20 s and shows [[Buffering...]] when the link is too slow. -->
+- **Відео:** натисніть **A** на відеофайлі на карті пам'яті, у мережевій папці, на накопичувачі USB або на телефоні.
+- **Музика:** натисніть **A** на музичному файлі на карті пам'яті.
 
-<!-- draft v0.14.703-707: the video player is also on Switch 1 (same look and controls as on Switch 2, resume position, progress strip in the file list).
-A on a video file on the microSD card, a network folder or a USB drive opens it in Kefir Hub; [[Play with NXMP]] stays in the + list (shown only when NXMP is installed).
-Switch 1 decodes with the hardware (H.264, H.265, VP8, VP9, MPEG-1/2/4, VC-1, WMV3), the GPU draws the picture; every other codec (older WMV, MS-MPEG4, H.263, FLV, AV1) is decoded on the CPU, and a file that the hardware cannot play (a profile it lacks, repeated errors) continues in software from the same place. Music files (MP3, FLAC, ...) play in Kefir Hub on Switch 1 as well.
-Launched from the Album (applet mode) the player keeps smaller buffers because an applet has little memory: a very large file may stutter there; start Kefir Hub from a game or the HOME icon for those. -->
+Якщо Kefir Hub не може відтворити медіафайл, Switch 1 пропонує відкрити App Store і встановити SwitchWave, коли плеєр не встановлено. Switch 2 повідомляє, що не може відтворити файл.
 
-Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
-відкрити App Store.
+У меню **+** пункт відтворення для відео- та музичних файлів стоїть першим. На Switch 1 там також є [[Play with NXMP]], коли NXMP лежить на карті пам'яті.
 
-<!-- draft
-- [[Play with NXMP]] прихований на Switch 2, а на Switch 1 — коли NXMP немає на картці (пропозиції App Store більше немає)
-- у списку **+** пункт відтворення для відео й аудіо тепер перший, перед встановленням, редагуванням і файловими діями
-- лише Switch 2: [[Properties]] відео- чи аудіофайлу на SD-картці показує ще [[Container]], [[Duration]], [[Bitrate]], по рядку [[Video]] на кожну відеодоріжку (кодек і профіль, розмір, частота кадрів), по рядку [[Audio]] на кожну аудіодоріжку (кодек, частота дискретизації, канали, мова) і кількість доріжок [[Subtitles]]; читаються лише перші 5 МБ файлу
--->
+**Музичний плеєр.** Він відтворює MP3, FLAC, WAV, OGG, OGA, DSF, DFF, M4A, M4B, AAC, ALAC і Opus.
+
+| Кнопка | Що робить |
+|---|---|
+| **A** | Пауза або відтворення |
+| **D-pad** вліво / вправо | Перехід на 10 секунд назад або вперед |
+| **L** / **R** | Попередня або наступна пісня в папці |
+| **B** | Повернення назад |
+
+**Відеоплеєр.** Він відтворює MP4, MKV, AVI, MOV, M4V, WEBM, TS, M2TS, MPG, VOB, FLV, WMV, 3GP і OGV. Вигляд і керування походять з KaiVideo (MIT).
+
+| Кнопка | Що робить |
+|---|---|
+| **A** | Пауза або відтворення |
+| **D-pad** вліво / вправо | Перехід на 5 секунд. Утримуйте для повтору |
+| **L** / **R** | Перехід на 1 хвилину назад або вперед |
+| Лівий стік вліво / вправо | Плавний рух по відео. Шкала показує цільовий час; перехід відбувається, коли ви відпускаєте стік |
+| **ZL** | Повернення на початок |
+| **D-pad** вгору / вниз | Гучність |
+| Правий стік вгору / вниз | Яскравість екрана. Консоль повертає власну яскравість, коли плеєр закривається |
+| **X** | [[Audio]]: вибір звукової доріжки |
+| **Y** | [[CC]]: вибір субтитрів або [[Off]] |
+| **+** | [[Playback]]: розділи, [[Speed]], [[Volume]], [[Picture]], [[Audio delay]], [[Subtitle delay]] |
+| **−** | Приховування панелі |
+| **B** | Закриття відкритого списку, потім повернення назад |
+
+- Нижня панель відкривається, коли ви натискаєте кнопку або торкаєтеся зображення. Вона ховається через 4 секунди, але залишається, доки відео стоїть на паузі. Торкніться шкали прогресу, щоб перейти.
+- Субтитри працюють як текст: доріжки всередині відео (SubRip, ASS, mov_text, WebVTT) і файл `.srt` з такою самою назвою поруч із відео. Графічні субтитри (PGS, DVD) не працюють.
+- Плеєр запам'ятовує місце зупинки в останніх 500 відео та запускає на 3 секунди раніше. Відео, переглянуте понад 95 %, запускається спочатку. У списку файлів тонка смужка під назвою показує, скільки ви переглянули.
+- З мережевої папки або накопичувача USB плеєр зчитує дані наперед до 20 секунд. Він показує [[Buffering...]], коли з'єднання занадто повільне.
+- На Switch 1 файл, який не може відтворити апаратне забезпечення відео, продовжує грати на процесорі з того самого місця. Коли ви запускаєте Kefir Hub з Альбому, пам'яті мало, тому дуже великий файл може пригальмовувати. Для великих файлів запускайте Kefir Hub з гри або зі значка меню HOME.
+
+На Switch 2 [[Properties]] відео- або музичного файлу на карті пам'яті також показує [[Container]], [[Duration]], [[Bitrate]] і по одному рядку для кожного потоку [[Video]] та [[Audio]], разом із кількістю [[Subtitles]].
 
 !!! tip
-    Можна додати власні правила. Покладіть файл `.ini` у `/config/kefir/assoc/` з назвою `.nro` застосунку
-    (наприклад, `mgba.ini` для `mgba.nro`) і рядками `supported_extensions=` (наприклад, `smc|sfc`) та, для емуляторів,
-    `database=` (назва системи). `path=` потрібен, лише якщо `.nro` має іншу назву чи лежить деінде. Застосунок має бути
+    Ви можете додати власні правила. Покладіть файл `.ini` у `/config/kefir/assoc/` з назвою `.nro` застосунку
+    (наприклад `mgba.ini` для `mgba.nro`), з `supported_extensions=` (наприклад `smc|sfc`) та, для емуляторів,
+    `database=` (назва системи). `path=` потрібен лише тоді, коли `.nro` має іншу назву або місце. Застосунок має бути
     на карті пам'яті.
 
 ## Створення форвардера
@@ -366,7 +375,7 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 встановлене ядро не підтримує цей тип файлу.
 
 ## Інші дії
-Ці пункти з'являються в [[File Options]] (**+**) або [[Advanced Options]], коли пасують до елемента під курсором.
+Ці пункти з'являються в **+** або в **+** → [[Advanced]], коли пасують до елемента під курсором. Заголовок меню — назва цього елемента.
 
 | Дія | Що робить | Див. |
 |---|---|---|
@@ -411,7 +420,7 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 потім виконайте [[Test Connection]].
 
 **[[Failed to list network storage!]]** Сервер відповідає, але папку не вдається прочитати. Перевірте ім'я
-користувача, пароль і назву спільної папки в [[Edit Source]].
+користувача, пароль і назву спільної папки в **+** → [[Edit]].
 
 **Повідомлення, що USB-накопичувач не знайдено.** Перевірте, що накопичувач має живлення й відформатований у FAT32, exFAT або NTFS.
 Якщо повідомлення каже, що USB-накопичувачі вимкнено, увімкніть [[Settings]] → [[Sources]] → [[USB storage]].

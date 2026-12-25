@@ -56,12 +56,12 @@ Press **+** ([[Themezer Options]]).
 
 | Option | What it does |
 |---|---|
+| [[Search]] | Search by name or keyword. |
+| [[Page]] | Jump to a page number. |
+| [[Tags]] | Filter by tags, for example `anime, dark`. Separate tags with spaces or commas. |
+| [[Target]] | Show only themes for one screen: [[All]], [[Home Menu]], [[Lock Screen]], [[All Apps]], [[Settings]], [[Player Select]], [[User Page]], [[News]]. |
 | [[Sort]] | [[Rising]], [[Trending]], [[Created]], [[Updated]], [[Downloads]] or [[Saves]]. |
 | [[Order]] | [[Descending]] or [[Ascending]]. |
-| [[Target]] | Show only themes for one screen: [[All]], [[Home Menu]], [[Lock Screen]], [[All Apps]], [[Settings]], [[Player Select]], [[User Page]], [[News]]. |
-| [[Tags]] | Filter by tags, for example `anime, dark`. Separate tags with spaces or commas. |
-| [[Page]] | Jump to a page number. |
-| [[Search]] | Search by name or keyword. |
 | [[Launch NXthemes_Installer.nro]] | Open NXThemes Installer. Shown only when it is installed. |
 
 ### Favorites
@@ -74,7 +74,7 @@ To remove it, select it in the [[Themes]] menu and press **L3** ([[Unstar]]).
 Create a Home menu theme from any image on the memory card.
 
 1. Open the [File Browser](file-browser.md) and select an image.
-2. Press **+** and choose [[Create Switch Theme]]. (In the image viewer the same item is in the **+** menu.)
+2. Press **+** and choose [[Advanced]] → [[Create Switch Theme]]. (In the image viewer, [[Create Switch Theme]] is directly in the **+** menu.)
 3. Frame the picture. The theme image is 1280×720.
     - **D-pad** or a stick moves the image; hold **ZL** and press up/down to zoom.
     - **A** ([[Fit Image]]) resets the view.
@@ -91,18 +91,9 @@ Create a Home menu theme from any image on the memory card.
 
 ## Remove a theme
 
-<!-- draft
-- since v0.14.545 the [[Themes]] page has its own row [[Uninstall theme]]: A asks [[Remove the installed theme?]] ([[Back]] / [[Uninstall]]), then [[The theme is removed. Restart the console to apply it.]] ([[Later]] / [[Restart]]); NXThemes Installer is no longer needed for this
-- it removes the theme layouts of the HOME menu, the user page and the player select; a system interface translation stays
-- with no theme installed it only says [[No theme is installed.]]
-- the first sentence of this section ("Kefir Hub has no button to remove...") is out of date: rewrite the section
--->
+The [[Themes]] page has the row [[Uninstall theme]]. Pressing **A** on [[Uninstall theme]] opens a confirmation prompt asking [[Remove the installed theme?]] with [[Back]] and [[Uninstall]]. Selecting [[Uninstall]] shows [[The theme is removed. Restart the console to apply it.]] with [[Later]] and [[Restart]]. If no theme is installed, it shows only [[No theme is installed.]].
 
-Kefir Hub has no button to remove an installed system theme. Use NXThemes Installer for that.
-In NXThemes Installer open "Uninstall theme" in the left column:
-
-- "Remove the current theme" brings back the default theme;
-- "Uninstall everything" removes all installed theme parts.
+Removing a theme removes the theme layouts of the HOME menu, the user page, and the player select, while keeping a system interface translation.
 
 Installing any firmware from the [Updater](updater.md) removes custom themes automatically, because themes made
 for another firmware can stop the console from booting (Atmosphère error 2162-0002). Install the theme again after the update.
@@ -115,18 +106,24 @@ This changes Kefir Hub only, not the console's Home menu.
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Theme]] | Kefir Hub's colour theme. Built in: Abyss, Black, Black alt-icons-SP, Default, OLED Black, White. | Default |
-| [[Animated waves]] | Animated waves in the bottom bar. | On |
+| [[Theme]] | Kefir Hub's colour theme. Built in: Onyx, Abyss, Black, Black alt-icons-SP, Default, OLED Black, White, Switch 2 Dark and Switch 2 Light. | Onyx |
+| [[Animated waves]] | Animated waves in the bottom bar. Onyx does not draw them while [[Animated background (Onyx)]] is on. | On |
+| [[Animated background (Onyx)]] | Slow moving map lines behind the menus. Works only with the Onyx theme. Applet mode and Switch 2 draw a simpler version. | On |
+| [[Switch 2 cursor]] | Draws the selection cursor as a turning four-colour ring with a soft glow, like on Switch 2. The Switch 2 Dark and Switch 2 Light themes always use it. | Off |
 | [[Kefir Hub theme options]] | [[Select Theme]] (the same list as [[Theme]]) and [[12 Hour Time]] for the clock (default: [[Off]]). | — |
 
-Custom Kefir Hub themes (`.ini` files) placed in `/config/kefir/themes/` appear in the same list.
-See also [Settings](settings.md).
+Onyx is the default theme since v0.14.765. If your Kefir Hub still used Default, it changes to Onyx once; you can choose another theme afterwards.
 
-<!-- draft
-- new option [[Switch 2 cursor]] in [[Settings]] → [[Appearance]], default off: it draws the selection cursor as a turning four colour ring with a soft glow, like on Switch 2; it follows the corner rounding of each card
-- built-in themes "Switch 2 Dark" and "Switch 2 Light" are added to the [[Theme]] list; they use the Switch 2 cursor and the Switch 2 system palette, no matter how [[Switch 2 cursor]] is set
-- a custom theme can ask for the same cursor with the line `cursor_style = switch2` in its `[theme]` section
--->
+**Onyx** looks and moves like Onyx Shell: dark grey, round cards and dialogs, and a turning four-colour ring around the selected item. Rows and cards are see-through, so the moving lines show behind them. When Onyx Shell is on the memory card, the accent colour comes from its file `/config/onyxshell/theme.ini`.
+
+Two things work the same in every theme:
+
+- Messages appear as a round pill at the bottom of the screen.
+- Button hints at the bottom of the main screen and of [[Tools]] hide after 3.5 seconds. Press any button or touch the screen to show them again.
+
+**Your own themes.** Put `.ini` theme files in `/config/kefir/themes/`; they appear in the same list. A theme can name its own pictures (such as `icon_folder = ...`). To get the ring cursor in your theme, write `cursor_style = switch2` or `cursor_style = onyx` in its `[theme]` section.
+
+See also [Settings](settings.md).
 
 ## Problems
 

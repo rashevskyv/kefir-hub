@@ -17,23 +17,12 @@ Kefir Hub встановлює, показує й видаляє файли чі
 
 ## Встановити повний набір чітів
 1. Виберіть [[Download Kefir Cheats]] (чіти для багатьох ігор) або [[Download 60FPS/GFX Cheats]] (чіти на частоту кадрів, роздільність і графіку).
-2. Підтвердіть кнопкою [[Download]].
+2. Після завантаження відкриється список лише встановлених ігор, для яких у наборі є чіти, з позначкою біля кожної. У списку для [[Download Kefir Cheats]] позначки одразу стоять на іграх зі статусом [[For the installed version.]], а у списку для [[Download 60FPS/GFX Cheats]] нічого не позначено. Виберіть [[Install for ticked games]], щоб додати чіти лише позначеним іграм.
 3. Дочекайтеся повідомлення [[Cheats pack installed]].
 
-Набір береться з проєкту switch-cheats-db і розпаковується в `/atmosphere`. Наявні файли чітів з такими самими назвами перезаписуються. Потрібне з'єднання з інтернетом.
+Набір береться з проєкту switch-cheats-db. Потрібне з'єднання з інтернетом. Жоден з пунктів більше не розпаковує весь набір у `/atmosphere`: папки для ігор, яких немає на консолі, не створюються, а наявні чіти з такою самою назвою зберігаються, а не перезаписуються.
 
-Для пункту [[Download 60FPS/GFX Cheats]] є особливість: він більше не встановлює весь набір одразу. Після завантаження знизу відкривається список лише встановлених ігор, для яких у наборі є чіти, з позначкою біля кожної. Натискання пункту [[Install for ticked games]] додає чіти лише позначеним іграм. Під кожною грою вказується статус: [[For the installed version.]], [[Only for other versions of the game; may not work.]] або [[The installed version could not be checked.]]. Нові чіти з набору додаються до файлу чітів гри за назвою: наявні чіти з такою самою назвою лишаються як є, інші ігри не змінюються, а файл і далі проходить ліміти dmnt. Якщо для жодної встановленої гри немає чітів у наборі, з'являється повідомлення [[No installed game has cheats in this pack]]. 
-
-Пункт [[Download Kefir Cheats]] працює як і раніше: розпаковує весь набір і перезаписує файли з такими самими назвами.
-
-<!-- draft
-- [[Download Kefir Cheats]] now works like [[Download 60FPS/GFX Cheats]]: no [[Download]] confirmation; after the download the same list of installed games with cheats in the pack opens; [[Install for ticked games]] adds cheats to the ticked games only
-- in the [[Download Kefir Cheats]] list, games marked [[For the installed version.]] start ticked; in the [[Download 60FPS/GFX Cheats]] list nothing starts ticked (as before)
-- neither item unpacks the whole pack into `/atmosphere` any more: no folders are made for games that are not on the console, and existing cheats with the same name are kept, not overwritten
-- remove from this section: step 2 "Підтвердіть кнопкою [[Download]]", "розпаковується в `/atmosphere`", "Наявні файли чітів з такими самими назвами перезаписуються", and the paragraph saying [[Download Kefir Cheats]] works as before
--->
-
-
+Під кожною грою у списку вказується статус: [[For the installed version.]], [[Only for other versions of the game; may not work.]] або [[The installed version could not be checked.]]. Нові чіти з набору додаються до файлу чітів гри за назвою: наявні чіти з такою самою назвою лишаються як є, інші ігри не змінюються, а файл і далі проходить ліміти dmnt. Якщо для жодної встановленої гри немає чітів у наборі, з'являється повідомлення [[No installed game has cheats in this pack]].
 
 <!-- shot: cheats-gfx-picker | 60FPS/GFX Cheats list with one installed game and the install row -->
 
@@ -47,7 +36,7 @@ Kefir Hub встановлює, показує й видаляє файли чі
     - **R** — [[Preview]] (переглянути код).
 5. Натисніть **A** ([[Download]]) і підтвердьте. Без позначок A завантажує чіт під курсором.
 
-<!-- shot: cheats-select | Cheat list for one game: game name and Build ID at the top, three cheats ticked [X] -->
+<!-- shot: cheats-select | Cheat list for one game: game name and Build ID at the top, three cheats marked -->
 
 Нові чіти додаються до наявного файлу чітів гри; чіти з такою самою назвою пропускаються. Один файл може містити щонайбільше 127 чітів та один майстер-код; якщо порушено хоча б одне правило, Atmosphère не читає весь файл, тому Kefir Hub записує лише те, що приймає: другий майстер-код, чіти довші за 256 кодових слів і чіти після 127-го пропускаються, а повідомлення вказує їхню кількість («Atmosphere limits: skipped N cheat(s)»). Весь файл перевіряється заново щоразу, коли додаються чіти, а також ті чіти, що вже були в ньому; ручний імпорт використовує ту саму перевірку. Коли гра була запущена або не знайдено prod.keys, Kefir Hub зчитував Build ID із перевернутими байтами, через що файл отримував неправильну назву й Atmosphère його не завантажувала; файли, створені таким чином, можна перейменувати за допомогою **Y** ([[Fix BID]]) у списку файлів чітів гри.
 
@@ -72,7 +61,7 @@ Kefir вивантажує ключі консолі (prod.keys) під час �
 3. Натисніть **A** на файлі. З'являться чіти з нього.
 4. Натисніть **A** ([[View Code]]), щоб побачити код чита.
 
-<!-- shot: cheats-files | Cheat files of one game: two files listed by Build ID, footer A View / X Delete / Y Fix BID -->
+<!-- shot: cheats-files | Cheat files of one game: two files listed by Build ID, footer A View / − Delete / Y Fix BID -->
 
 ## Виправити чіти після оновлення гри
 Після оновлення гри старий файл чітів має старий Build ID і не завантажується.
@@ -84,8 +73,8 @@ Kefir вивантажує ключі консолі (prod.keys) під час �
 Файл перейменовується на поточний Build ID. Коди всередині не змінюються: чіти для старішої версії після оновлення можуть не працювати або працювати неправильно.
 
 ## Видалити чіти
-- Один файл: [[View Cheats]] → гра → наведіть на файл → **X** ([[Delete]]).
-- Одна гра: [[View Cheats]] → наведіть на гру → **Y** ([[Delete]]).
+- Один файл: [[View Cheats]] → гра → наведіть на файл → **−** ([[Delete]]).
+- Одна гра: [[View Cheats]] → наведіть на гру → **−** ([[Delete]]).
 - Усі встановлені ігри: [[Delete All Cheats]]. Видаляє папки чітів кожної гри, встановленої на консолі.
 - Ігри, яких більше немає: [[Delete Orphaned]]. Видаляє чіти невстановлених ігор.
 

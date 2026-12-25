@@ -34,40 +34,31 @@ Changes are saved to the microSD card as soon as you make them. There is no Save
 | [[Clock sync]] | Corrects the console clock from an internet time server in the background. | On |
 | [[Logging]] | Writes a log to `/config/kefir/log.txt`. Slows Kefir Hub down; turn it on only to report a problem. See [Get the log](troubleshooting.md#get-the-log). | Off |
 | [[Do not send error reports]] | Stops Kefir Hub from sending a report to the developer when an unexpected error appears. See [Send an error report](troubleshooting.md#send-an-error-report). | Off |
-| [[Scripted input]] | For developers: Kefir Hub presses the buttons listed in `/config/kefir/demo/input.txt` on the memory card (one button name per line: A, B, X, Y, L, R, ZL, ZR, Plus, Minus, L3, R3, Up, Down, Left, Right; `wait N` pauses N seconds; `dump` writes the open screens to `state.txt` in the same folder; `shot` saves the screen as `shot.jpg` in the same folder); the file is read and removed within a moment; leave it off in normal use. | Off |
+| [[Scripted input]] | For developers: Kefir Hub presses the buttons listed in `/config/kefir/demo/input.txt`. Leave it off in normal use. | Off |
 | [[About]] | Shows the installed version and the release notes of the latest version. | |
 | [[Restart Kefir Hub]] | Closes and reopens Kefir Hub. | |
 | [[Exit]] | Closes Kefir Hub. | |
 
-<!-- draft
-- new toggle [[Do not send error reports]] after [[Logging]] in [[General]], default Off: by default an error box sends a report to the developer by itself; On = nothing is sent and the box shows no status line
-- the log is part of a report only while [[Logging]] is on
-- STATE (v0.14.734): the receiving server is not switched on yet; until it is, the box shows no status line
--->
-
 <!-- shot: settings-do-not-send-error-reports | Settings, General category, the Do not send error reports toggle (no PNG needed) -->
 
-<!-- draft
-- new interface language Hungarian (Magyar) in the [[Language]] list; the translation is partial for now, so strings that are not translated yet show in English
--->
+The [[Language]] list includes Hungarian (Magyar). That translation is not complete, so some texts appear in English.
 
 ### L button on the main screen {#l-button}
 
 **Where:** [[Settings]] → [[General]] → [[L button on the main screen]]
 
-<!-- draft
-- the row shows the current choice, or [[Off]]; **A** opens a page with the choices
-- [[Off]] (default): **L** on the [[Homebrew]] tab turns the page in the list, as before
-- under [[Tools]]: every tile of the [[Tools]] tab; [[Game Tools]], [[Software]], [[Tools]] and [[Console Transfer]] open a page of their rows, with [[The whole menu]] first
-- under [[Install & Share]]: [[Install & Share]] (the panel), [[Web Server]], [[MTP]], [[FTP]], [[PC Install (USB)]], [[Ownfoil]]
-- the current choice has a green tick; a menu row has the tick when the choice is the menu or one of its rows
-- **A** on a row picks it and closes the page (and the menu page above it); **B** goes back without a change
-- on the [[Homebrew]] tab the footer shows **L** with the name of the choice; **R** still opens [[Tools]]; on the [[Tools]] tab **L** still goes back
-- [[MTP]] and [[FTP]]: **L** turns the server on when it is off and off when it is on, with a notification ([[MTP started]], [[MTP stopped]], [[FTP started]], [[FTP stopped]])
-- [[Web Server]] needs the internet: offline, **L** first tries to connect, and says so with a retry when it cannot
-- [[Remove parental controls]] is not in the list: it acts at once, without a question
-- [[Kefir Settings]] is in the list only on Kefir; a choice that is not on the console works as [[Off]]
--->
+This option chooses what **L** does on the [[Homebrew]] tab. With [[Off]], **L** turns the list one page back.
+
+Press **A** to open the page of choices, then press **A** on a row to pick it. A green tick marks the current choice. **B** goes back without a change.
+
+- [[Tools]]: any tile of the [[Tools]] tab. [[Game Tools]], [[Software]], [[Tools]] and [[Console Transfer]] each open a page of their rows, with [[The whole menu]] first.
+- [[Install & Share]]: the panel itself, [[Web Server]], [[MTP]], [[FTP]], [[PC Install (USB)]] or [[Ownfoil]].
+
+For [[MTP]] and [[FTP]], **L** turns the server on or off and shows a message. For [[Web Server]], Kefir Hub connects to the network first when the console is offline.
+
+[[Remove parental controls]] is not in the list, because it works at once without a question. [[Kefir Settings]] is in the list only on a console with Kefir. A choice that your console does not have works as [[Off]].
+
+The foot of the [[Homebrew]] tab shows **L** with the name of your choice. **R** still opens [[Tools]], and on the [[Tools]] tab **L** still goes back.
 
 <!-- shot: settings-l-button | the L button page: Off ticked, the Tools tiles, Install & Share -->
 
@@ -77,23 +68,13 @@ Changes are saved to the microSD card as soon as you make them. There is no Save
 
 | Option | What it does | Default |
 |---|---|---|
-| [[When to install]] | [[Off]]: never check. [[Silent]]: download in the background, the next start uses the new version. [[Ask]]: show a window when a new version is found, with [[Later]], [[Skip this update]] and [[Update]]. | [[Silent]] |
-| [[Update now]] | The value shows the state: [[Up to date]], [[Checking...]], a version number when one is waiting, [[Updating]], [[Failed]], or [[Ready — restart]]. Press **A** to download a waiting version, retry a failed one, or restart into a downloaded one. | |
+| [[When to install]] | [[Off]]: never check. [[Silent]]: download in the background, then ask to restart. [[Ask]]: show a window with [[Later]], [[Skip this update]] and [[Update]] when a new version is found. | [[Silent]] |
+| [[Apps and folders]] | The same choice for your other apps and synced folders. | [[Off]] |
 | [[Skipped version]] | Appears only after you skipped a version. Press **A** to be asked about it again. | |
 
-<!-- draft
-- [[Update now]] is no longer in [[Settings]] → [[General]] → [[Auto-update]]: update Kefir Hub by hand in [[Updater]] → [[Apps]] → Kefir Hub (**A**, the row shows the percent, then [[Press A to restart]]); see "Update apps"
--->
+Kefir Hub looks for a new version at the start. If the console was offline, it looks again when the network comes up. For the questions and the update by hand, see [Updater](updater.md).
 
-Kefir Hub checks for a new version at start and again whenever the network comes up after the console was offline (not while an update is found, downloading or installed). With [[Silent]], a new version found at start (with internet) downloads in the background right away. The [[Updating]] window title shows the old and the new version ("0.14.160 -> 0.14.161"); the lines under it say only [[Downloading]] and [[Installing]]. An update you accepted on screen ([[Ask]] → [[Update]], or [[Update Kefir Hub]] in [[About]]) restarts Kefir Hub by itself when it is installed. A [[Silent]] update asks when it is ready: [[Kefir Hub was updated to]] <version>, [[The new version runs after a restart. Restart now?]] with [[Later]] / [[Restart Kefir Hub]]. The new version is used on the next launch, and [[Update now]] then shows [[Ready — restart]].
-
-<!-- draft (v0.14.395): What's new in the restart prompt
-- The [[Silent]] restart prompt has a third button on the upper row: [[What's new]] (**Y**). Lower row: [[Later]] | [[Restart Kefir Hub]].
-- [[What's new]] shows the release notes from the running version up to the one just installed (English). **B** returns to the restart prompt.
-- The [[Ask]] prompt has the same button; see Updater → Kefir Hub update.
--->
-
-The [[About]] window shows the version, the release notes, and a button to [[Update Kefir Hub]] or [[Restart Kefir Hub]] when a newer version is available or already downloaded. Press **X** ([[Refresh notes]]) if the notes did not load.
+The [[About]] window shows the version and the release notes. When a newer version exists, it has the button [[Update Kefir Hub]] or [[Restart Kefir Hub]]. Press **X** ([[Refresh notes]]) if the notes did not load.
 
 <!-- shot: settings-about | About Kefir Hub window with version and release notes -->
 
@@ -109,11 +90,8 @@ The [[About]] window shows the version, the release notes, and a button to [[Upd
 
 **Where:** [[Settings]] → [[Homebrew]] → [[Forwarders]]
 
-<!-- draft
-- [[Address space]] / [[Address Space]] has a new value [[42-bit]] (the widest; DBI calls it "42 Bit"); it needs firmware 23.0.0 or newer: on an older firmware a 42-bit forwarder does not start
-- [[Automatic]] means 39-bit (0.14.241; in 0.14.232-240 it was 42-bit on firmware 23.0.0+, and such a HOME tile did not start on 23.0.1 / Atmosphère 1.12.1); the default stays [[Automatic]]; a tile made with 42-bit that does not open: delete it and make it again
-- in the forwarder editor the value cycles 42-bit → 39-bit → 36-bit → 32-bit → 32-bit (no alias) → back to 42-bit; 42-bit is a choice on purpose, the hint says it may not start
--->
+[[Address space]] or [[Address Space]] includes [[42-bit]], which is the widest option (called "42 Bit" in DBI). It requires firmware 23.0.0 or newer; on an older firmware, a 42-bit forwarder does not start. [[Automatic]] is the default and uses 39-bit. If a tile created with 42-bit does not open, delete it and create it again. In the forwarder editor, the value cycles through 42-bit, 39-bit, 36-bit, 32-bit, and 32-bit (no alias), then back to 42-bit. Selecting 42-bit is an explicit choice, and the hint notes that it may not start.
+
 | Option | What it does | Default |
 |---|---|---|
 | [[Ask every time]] | Opens the forwarder editor each time you create a forwarder, instead of using the defaults below. | Off |
@@ -149,35 +127,24 @@ All of them are explained on the [Saves](saves.md) page.
 |---|---|---|
 | [[Theme]] | Picks the Kefir Hub theme from the installed ones. See [Themes](themes.md). | Default |
 | [[Animated waves]] | Animated waves in the bottom bar. | On |
+| [[Animated background (Onyx)]] | The moving topographic lines behind the menus. Only with the theme "Onyx". | On |
 | [[Kefir Hub theme options]] | Sub-page with [[Select Theme]] and [[12 Hour Time]] — the same settings as [[Theme]] above and in [[General]]. | |
 
 ## [[Network]] {#network}
 
 Servers that let a PC reach the console. Details: [Share files with a PC](sharing.md).
 
-<!-- draft (v0.14.485): [[Network]] has a new option [[Saves in web server]] (default Off, Switch 1); [[FTP settings]] has a new option [[Show Saves]] (default Off, Switch 1). Details: sharing.md#ftp-settings and sharing.md#web-page -->
-
 | Option | What it does | Default |
 |---|---|---|
 | [[FTP]] | Runs the FTP server in the background. | Off |
-| [[FTP settings]] | Sub-page: [[Anonymous (no login)]] (default On), [[Username]], [[Password]], [[Port]] (default 5000). See [Sharing](sharing.md). | |
-
+| [[FTP settings]] | Sub-page: [[Anonymous (no login)]] (default On), [[Username]], [[Password]], [[Port]] (default 5000), and [[Show Saves]] (default Off, Switch 1). See [Sharing](sharing.md) and [FTP settings](sharing.md#ftp-settings). | |
 | [[MTP]] | Runs the MTP server (USB cable to a PC) in the background. Turning it on turns [[USB storage]] off, because both need the USB port. | On |
 | [[MTP storages]] | Sub-page: which drives the PC sees over MTP, their names, the game dump format and extra folders. See [Sharing](sharing.md). | |
-| [[PC Install on connect]] | When a computer is plugged in, Kefir Hub first asks for a USB install app (DBI Backend, ns-usbloader, Goldleaf) for a few seconds and opens [[PC Install (USB)]] if one answers. Otherwise MTP starts as before. See [PC Install over USB](install/usb.md#auto-open). | On |
+| [[PC Install on connect]] | When a computer is plugged in, Kefir Hub first asks for a USB install app (DBI Backend, ns-usbloader, Goldleaf) for a few seconds and opens [[PC Install (USB)]] if one answers. Otherwise MTP starts as before. Since v0.14.754, also available on Switch 2 for game updates only. See [PC Install over USB](install/usb.md#auto-open). | On |
+| [[Saves in web server]] | Adds the game saves to the web page. Switch 1 only. See [Share files with a PC](sharing.md#web-page). | Off |
 | [[Nxlink]] | Lets you send `.nro` files from a PC with the nxlink tool (for homebrew developers). | On |
-
-<!-- draft (v0.14.409): Upload connections
-- new row [[Upload connections]] in [[Settings]] → [[Network]], after [[Nxlink]]: [[Off]] (default), 2, 3, 4, 6, [[Auto]]; **A** opens the list
-- [[Auto]]: the page picks the connection count (1 to 6) by measuring the upload speed
-- web server only: the browser sends one file in 1 MB parts over several connections at once (can be faster over Wi-Fi); [[Off]] = one connection, as before; takes effect on the next upload; a game installed directly from the browser uses the same connections: its parts are read in order while they arrive
--->
-
-<!-- draft (v0.14.472): Switch 2 USB 3.0
-- Switch 2 only: row [[USB 3.0]] in [[Settings]] → [[Network]], in place of [[PC Install on connect]] (no game install on Switch 2); a switch, default = the console's own setting (On)
-- it sets the console's own system flag for the USB port (not Atmosphère, which the Switch 2 does not have); Off = the port connects to a PC at USB 2.0 only, for MTP problems with some cables and ports
-- after the change: [[USB 3.0 setting saved.\n\nThe change will not take effect until the console is rebooted.\n\nReboot now?]] with [[Later]] or [[Reboot]]
--->
+| [[Upload connections]] | In [[Settings]] → [[Network]], after [[Nxlink]]: press **A** to pick [[Off]], 2, 3, 4, 6, or [[Auto]]. Web server only: the browser sends one file in 1 MB parts over several connections at once, which can be faster over Wi-Fi. [[Auto]] picks 1 to 6 connections by measuring upload speed. [[Off]] uses one connection. Takes effect on the next upload. A game installed directly from the browser uses the same connections and reads its parts in order as they arrive. | [[Off]] |
+| [[USB 3.0]] | Switch 2 only, next to [[PC Install on connect]]: a switch that sets the console's own system flag for the USB port, not Atmosphère. [[Off]] connects the port to a PC at USB 2.0 only, for MTP problems with some cables and ports. After changing it, a dialog states the setting is saved and works only after a reboot, and asks to reboot now: [[Later]] or [[Reboot]]. | The console's own setting (On) |
 
 ## [[Sources]] {#sources}
 
@@ -186,7 +153,7 @@ Network locations and USB drives you browse and install from. Details: [File bro
 | Option | What it does | Default |
 |---|---|---|
 | [[+ Add network location]] | Adds an SMB, NFS, WebDAV, FTP or HTTP location. For FTP, the [[Server IP / Hostname]] field accepts "host:port" (for example 192.168.1.5:2121): the digits after the colon become the port and are written to the [[Port]] row, with the notice [[Port taken from the address:]]. A bare IPv6 address, a port of 0 or above 65535 stay as typed. The [[Port]] row asks with the console's number pad only (1 to 5 digits). WebDAV and HTTP keep the port inside the URL. | |
-| *each saved location* | **A** opens it in the file browser (or its edit page if it is not set up yet). **+** ([[Options]]) offers [[Enter/Connect]], [[Edit]], [[Test Connection]], [[Rename]], [[Properties]], [[Delete]]. | |
+| *each saved location* | **A** opens it in the file browser (or its edit page if it is not set up yet). **+** ([[Options]]) offers [[Connect]], [[Edit]], [[Rename]], [[Test Connection]], [[Properties]], [[Delete]]. | |
 | [[USB storage]] | Mounts USB drives connected to the console next to the microSD card. Turning it on turns [[MTP]] off. | On |
 
 By default both [[MTP]] and [[USB storage]] are on: a computer on the cable gets MTP, a USB drive gets mounted.
@@ -246,20 +213,15 @@ While the install queue runs, press **−** to darken the screen. These options 
 | Option | What it does | Default |
 |---|---|---|
 | [[Minus button]] | [[Lower brightness]], [[Turn off backlight]], or [[Screensaver]] (a black screen with a small moving readout). | [[Screensaver]] |
-| [[Inactivity timeout]] | Starts the screen-off mode by itself after no input for [[Off]], 30 s, 1, 2, 5 or 10 minutes during an install. After the queue has finished, the screen always turns off after 60 s without input. | [[Off]] |
+| [[Inactivity timeout]] | Starts the screen-off mode by itself after no input for [[Off]], 30 s, 1, 2, 3, 5 or 10 minutes during an install, or while a small transfer window is open (a copy over MTP to or from the PC, a queue install, or an update download). Any button brings the window back; a minimised window never starts it. After the queue has finished, the screen always turns off after 60 s without input. | [[Off]] |
 | [[Brightness]] | Panel brightness while the screen is lowered: 1–50 %. Ignored when the backlight is off. | 10 % |
 | [[OLED mode]] | Leaves the empty part of the progress bar black, so only useful pixels are lit. | On |
+| [[Screen type]] | Selects [[Auto]], OLED, or LCD. [[Auto]] only detects the Switch OLED hardware model and shows "[[Auto]] (OLED)" or "[[Auto]] (LCD)". Choose OLED for an aftermarket OLED panel such as Retro Remake SUPER7 OLED or SUPER5 OLED on a Lite, because Kefir Hub cannot read the panel. | [[Auto]] |
 | [[Preview]] | Shows the screensaver at its real brightness. Any button exits. | |
 | [[Show on screensaver]] | One switch per item: [[Clock]], [[Status]], [[Package counter]], [[Current file]], [[Progress bar]], [[Average speed]], [[Time remaining]], [[Elapsed time]], [[Battery]], [[Errors]], [[Speed graph]]. | all On |
+| [[Idle screensaver]] | When nothing runs in Kefir Hub and you press nothing, shows a drifting clock with the date and battery. Set to [[Off]], 30 s, 1, 2, 3, 5 or 10 min. Any button wakes it; the console still goes to sleep by its own timer. | 3 min |
 
-<!-- draft
-- new option [[Screen type]] in this table, after [[OLED mode]]: [[Auto]], OLED, LCD; default [[Auto]]
-- [[Auto]] knows only the Switch OLED model (hardware type); the row shows "[[Auto]] (OLED)" or "[[Auto]] (LCD)"
-- choose OLED for an aftermarket OLED panel (Retro Remake SUPER7 OLED, SUPER5 OLED on a Lite): the Hub cannot read the panel
-- on an OLED the battery calibration's drain screensaver lights the whole screen near white in slowly moving tints, the readout dark on it (a lit OLED pixel draws power); on an LCD the screensaver stays black at 100 % brightness
-- during the drain the screensaver ignores [[Minus button]] and [[Brightness]]: it is the readout page at full brightness
-- new in v0.14.336: [[Inactivity timeout]] also starts the screen-off mode while the small transfer window is open (a copy over MTP to or from the PC, a queue install, an update download); any button brings the window back; a minimised window never starts it
--->
+During battery calibration, the drain screensaver shows the readout page at full brightness and ignores [[Minus button]] and [[Brightness]]. On an OLED panel it lights the whole screen near white in slowly moving tints with a dark readout (a lit OLED pixel draws power), while on an LCD panel the screensaver stays black at 100 % brightness.
 
 ## [[Dump]] {#dump}
 
@@ -316,9 +278,4 @@ Deleting the file from Kefir Hub's own file browser does not work reliably: Kefi
 
 *Kefir Hub shows [[Warning! Logs are enabled, Kefir Hub will run slowly!]] at every start.* Turn [[Logging]] off.
 
-<!-- draft
-- since 0.14.414: [[Settings]] → [[Network]] → [[Web server]] (off by default): the web server runs in the background like [[FTP]], without its window; it starts a few seconds after the console is online, survives sleep, and stops when the console's address changes (then starts again by itself)
-- a [[WEB]] badge in the top bar, next to [[MTP]] and [[FTP]], lights up while the server runs
-- open http://kefir.local (or the console's IP) in a browser; the window with the QR code is still there when started from Tools, but closing it (B) no longer stops the server while this option is on
-- not available in Applet Mode (the server stays tied to its window there)
--->
+**The web server does not start by itself.** [[Settings]] → [[Network]] → [[Web server]] runs it in the background, but not in Applet Mode. Start Kefir Hub from its HOME Menu icon. The server starts a few seconds after the console goes online, and a **WEB** badge appears in the top bar. Open `http://kefir.local` or the console's IP address in a browser.

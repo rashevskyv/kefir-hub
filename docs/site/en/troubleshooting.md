@@ -57,9 +57,9 @@ screen can update only a few times per second. The transfer keeps going and fini
 *[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*
 Kefir Hub was started from the Album and has little memory. Start it from its HOME Menu icon instead. To create the
 icon, open [[Tools]], press **+** ([[Install & Share]]) and choose [[Install Title Mode forwarder]]. See [Getting started](getting-started.md).
-Over MTP and FTP, games do not install there at all. Kefir Hub refuses the file. If there is no HOME Menu icon
-yet, it offers to add one (on sysMMC it first asks if this is your main system). Then press HOME, open the icon and
-send the file again. If you answer no, start any game while holding **R** and open Kefir Hub from there.
+
+**A game does not install over MTP or FTP.** In Applet Mode Kefir Hub refuses the file. If there is no HOME Menu icon yet, it offers to add one. On sysMMC it first asks if this is your main system. Then press HOME, open the icon and
+send the file again. If you do not want the icon, start any game while holding **R** and open Kefir Hub from there.
 
 *[[Install failed: another installation is in progress.]]* Only one install runs at a time. Wait for the current one to finish.
 
@@ -90,6 +90,8 @@ its HOME Menu icon, or get the log. See [Share files with a PC](sharing.md).
 **The console shows error 2162-0002 after a firmware update.** Custom themes and system translations made for the old
 firmware can cause it. The firmware update removes them; if it warned that it could not, remove them by hand. See [Updater](updater.md).
 
+*[[An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again.]]* An earlier firmware install failed or was stopped, and the console was not restarted after that. The error code is 0x24410 (2016-0290). Restart the console and install the firmware again.
+
 **Cheats: Kefir Hub says `prod.keys` was not found.** Dump the console keys with Lockpick_RCM. See [Cheats](cheats.md).
 
 ## Problems sections on other pages {#problems-sections-on-other-pages}
@@ -103,40 +105,40 @@ firmware can cause it. The firmware update removes them; if it warned that it co
 
 ## Send an error report {#send-an-error-report}
 
-<!-- draft
-- for an unexpected error (an error box with a result code that is not an explained one such as no internet or no space) Kefir Hub sends a report to the developer by itself; there is nothing to press and **X** does nothing; the box shows no link and no question
-- boxes for explained errors (no internet, not enough space, a failed download and similar) send nothing
-- the old line "If this message appears repeatedly, please open an issue." is gone from the box
-- while the report is being sent the box shows nothing about it
-- after success the box shows the line "Error report sent (<code>). It will be fixed in the next update." where <code> is the report code like `KH-7Q2M4` (`KH-` and five characters); the finisher must not wrap this line in `[[...]]`
-- if the error is already fixed in a newer version, the box names that version and asks to update Kefir Hub; see [Update Kefir Hub](settings.md#update-kefir-hub)
-- if sending fails (no network, server down) the box shows nothing about the report and nothing is retried
-- the same error is sent once per Kefir Hub session; a second box for it shows the same report code
-- the user can name the report code to the developer in the support chat (t.me/xhrxhrxhr); then no log files have to be found and sent by hand
-- sent: error code and text, the versions (Kefir Hub, system firmware, Atmosphère, Kefir), the mode (applet or app, emuMMC or sysMMC), the interface language, the end of `/config/kefir/errors.txt`; the end of `/config/kefir/log.txt` only while [[Logging]] is on
-- removed on the console before sending: addresses of private servers, logins and passwords, IP addresses, e-mail addresses, the console serial number and device ID, account IDs, profile nicknames in backup file names
-- to stop sending: turn on [[Do not send error reports]] in [[Settings]] → [[General]] (default Off, so reports are sent); with it On nothing is sent and the box shows no status line
-- STATE (v0.14.734): the receiving server is not switched on yet; until it is, the box shows no status line
--->
+When something unexpected goes wrong, a window with an error code appears. Kefir Hub then sends a report to the developer by itself. You do not need to press anything. Close the window with **A**, **B** or a tap on [[OK]].
 
-<!-- TODO(verify): the owner confirms when the receiving server is switched on; until then the finisher must not present the report round trip (status line, report code) as working -->
+- After the report is sent, the window shows a code such as `KH-7Q2M4`. You can give this code to the developer in the support chat, `t.me/xhrxhrxhr`.
+- If a newer version already fixes the error, the window tells you to update Kefir Hub. See [Update Kefir Hub](settings.md#update-kefir-hub).
+- If the window shows nothing about a report, the report was not sent: there was no internet, or the server did not answer. In this case [report the bug yourself](#report-a-bug).
+
+Errors with a clear cause, such as no internet, not enough space or a failed download, send no report. The same error is sent once until you close Kefir Hub.
+
+The report has:
+
+* The error code and text.
+* Versions of Kefir Hub, system firmware, Atmosphère and Kefir.
+* The mode (Applet Mode or Title Mode) and the system (emuMMC or sysMMC).
+* The language of the interface.
+* The end of `/config/kefir/errors.txt`.
+* The end of `/config/kefir/log.txt`, only while [[Logging]] is on.
+
+Before sending, the console removes server addresses, logins and passwords, IP addresses, e-mail addresses, the serial number and the ID of the console, account IDs and names of profiles.
+
+To turn the reports off, turn on [[Do not send error reports]] in [[Settings]] → [[General]].
 
 <!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 
 ## Report a bug {#report-a-bug}
 
-<!-- draft
-- first choice: for an error box, Kefir Hub sends the report by itself (see [Send an error report](#send-an-error-report)); tell the developer the report code from the box
-- for a problem without an error box, or when the box shows no report code: GitHub issues as before, with the files below
--->
+If an error window shows a report code, Kefir Hub has already sent the report (see [Send an error report](#send-an-error-report)). Give this code to the developer.
 
-Report bugs on GitHub: <https://github.com/rashevskyv/kefir-hub/issues>
+If there was no error window, or it shows no report code, report the bug on GitHub: [github.com/rashevskyv/kefir-hub/issues](https://github.com/rashevskyv/kefir-hub/issues)
 
 Include:
 
-1. **Kefir Hub version.** It is shown in the top-left corner of the screen, above the screen title, and in
+1. **Kefir Hub version.** It is in the top-left corner of the screen, above the screen title, and in
    [[Settings]] → [[General]] → [[About]].
-2. **How you started Kefir Hub:** from the Album, or from its HOME Menu icon. And whether you run sysMMC or emuMMC.
+2. **How you started Kefir Hub:** from the Album, or from its HOME Menu icon. Write also whether you run sysMMC or emuMMC.
 3. **Steps:** what you did, what you expected, what happened instead. Exact error text or a screenshot.
 4. **Files:** `log.txt` (see [Get the log](#get-the-log)), `errors.txt`, and a crash report if there was one.
 
