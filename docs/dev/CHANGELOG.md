@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.752 — accept OpenPak Switch network profile v2
+OpenPak accepts v1 and v2 network profiles from the server and cache. Other versions and platforms are still rejected.
+host tests: pass (test_openpak_rules, MSVC) | nro: not built | switch: pending (enable OpenPak with an empty cache)
+
 ## v0.14.751 — kaiHEN with the nx2-flow fork in the Switch 2 Updater
 Updater → kaiHEN has one more build, Olmectron/nx2-flow: the SeanHeuc release named by the asset `kaihen-nx2-fork-<V>.zip` (pre-releases too), then the fork's hen/main and ro/main over it. The version is kept in /config/kefir/kaihen_fork.txt; the start-up check offers a newer fork. Needs a console restart. The base zip has no SHA-256 to check.
 host tests: pass (test_kaihen_update) except the 3 known places of v0.14.746 | nro: built at deploy | switch: pending (Switch 2: install the fork from the Updater, restart, start a game; go back to another build)

@@ -116,7 +116,7 @@ auto ReadProfile(const std::string& text, const std::vector<std::string>& famili
     }
     const Doc doc{text.data(), text.size()};
     auto* root = doc.root();
-    if (yyjson_get_sint(yyjson_obj_get(root, "version")) != 1 || Str(root, "platform") != "switch") {
+    if (!SupportsNetworkProfile(yyjson_get_sint(yyjson_obj_get(root, "version")), Str(root, "platform"))) {
         return out;
     }
     const auto server = Str(yyjson_obj_get(root, "server"), "address");

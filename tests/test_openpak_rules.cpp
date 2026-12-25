@@ -20,6 +20,13 @@ static auto Field(const std::string& json, const std::string& name) -> std::stri
 }
 
 int main() {
+    assert(SupportsNetworkProfile(1, "switch"));
+    assert(SupportsNetworkProfile(2, "switch"));
+    assert(!SupportsNetworkProfile(0, "switch"));
+    assert(!SupportsNetworkProfile(3, "switch"));
+    assert(!SupportsNetworkProfile(2, "3ds"));
+    assert(!SupportsNetworkProfile(1, ""));
+
     std::ifstream in{"tests/data/openpak_ceiling.json", std::ios::binary};
     const std::string env{std::istreambuf_iterator<char>{in}, {}};
     auto payload = Base64Decode(Field(env, "payload"));
