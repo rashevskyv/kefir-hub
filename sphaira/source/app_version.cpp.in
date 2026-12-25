@@ -1,0 +1,6 @@
+#include "app_version.hpp"
+
+const char* const APP_VERSION = "@sphaira_VERSION@";
+const char* const APP_VERSION_HASH = "@sphaira_VERSION_HASH@";
+const char* const APP_USER_AGENT = "Sphaira/@sphaira_VERSION@";
+const char* const APP_ZIP_COMMENT = "sphaira v@sphaira_VERSION_HASH@";

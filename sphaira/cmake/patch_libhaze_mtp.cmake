@@ -334,7 +334,7 @@ if(EXISTS "source/ptp_responder_mtp_operations.cpp")
         message(STATUS "[libhaze-patch] applied ptp_responder_mtp_operations.cpp SetObjectPropValue Name patch")
     endif()
 
-    file(WRITE "source/ptp_responder_mtp_operations.cpp" "${src}")
+    write_if_changed("source/ptp_responder_mtp_operations.cpp" "${src}")
 else()
     message(FATAL_ERROR "[libhaze-patch] source/ptp_responder_mtp_operations.cpp not found")
 endif()

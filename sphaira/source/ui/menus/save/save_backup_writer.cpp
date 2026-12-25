@@ -345,7 +345,7 @@ Result WriteSaveBackupZip(
         }
 
         zip_archive_open = false;
-        R_UNLESS(ZIP_OK == zipClose(zfile, "sphaira v" APP_VERSION_HASH), Result_ZipWriteInFileInZip);
+        R_UNLESS(ZIP_OK == zipClose(zfile, APP_ZIP_COMMENT), Result_ZipWriteInFileInZip);
     }
 
     if (use_checked_stream) {

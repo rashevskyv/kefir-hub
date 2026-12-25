@@ -323,7 +323,7 @@ void FsView::ZipFiles(fs::FsPath zip_out) {
 
         // the list of the files is written by the close: without it the archive is broken.
         auto rc = zip_targets();
-        if (ZIP_OK != zipClose(zfile, "sphaira v" APP_VERSION_HASH) && R_SUCCEEDED(rc)) {
+        if (ZIP_OK != zipClose(zfile, APP_ZIP_COMMENT) && R_SUCCEEDED(rc)) {
             rc = Result_ZipWriteInFileInZip;
         }
         if (R_FAILED(rc)) {

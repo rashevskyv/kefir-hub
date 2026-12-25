@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.796 — a new version or commit compiles one file, not the whole Hub
+- build: the version and the commit hash are compiled only in `app_version.cpp` (made from `sphaira/source/app_version.cpp.in`). Before, they were compiler flags, so each bump compiled about 500 files. Use `app_version.hpp` for them and do not put them in a header or a flag again.
+- build: a new configure no longer touches the sources of ftpsrv, libhaze, libsmb2, libnxtc, libnfs and libusbhsfs. An existing build folder compiles in full one last time.
+- host tests: quick pass; nro: built, a bump and a new commit compile 1 file each (0.14.788 code), the version texts and the NACP are the same as before; switch: pending.
+
 ## v0.14.795 — homebrew goes into folders by category
 - Homebrew: apps go into folders by category (ports, recompilations, decompilations, emulators, games, tools). The first time Kefir Hub asks if you want to keep it, and once more after the next restart of the console; "Put everything back" undoes it. The folders are virtual: no file moves. Apps that you placed yourself and starred apps stay.
 - New apps are sorted by themselves (you can turn this off), and Options has "Sort by category" for everything on the top level or for the marked apps.

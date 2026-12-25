@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.795)
+set(sphaira_VERSION 0.14.796)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -516,9 +516,12 @@ add_executable(sphaira
     source/yati/nx/nxdumptool_rsa.c
 )
 
+# the version and the git commit are in this one file only (include/app_version.hpp). As compile
+# definitions they are in flags.make, and every new version or commit rebuilds the whole target.
+configure_file(source/app_version.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/app_version.cpp @ONLY)
+target_sources(sphaira PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/app_version.cpp)
+
 target_compile_definitions(sphaira PRIVATE
-    -DAPP_VERSION="${sphaira_VERSION}"
-    -DAPP_VERSION_HASH="${sphaira_VERSION_HASH}"
     -DCURL_NO_OLDIES=1
     -DENABLE_NETWORK_INSTALL=$<BOOL:${ENABLE_NETWORK_INSTALL}>
     -DBUILD_SMB2

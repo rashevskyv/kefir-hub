@@ -79,7 +79,8 @@ FetchContent_Declare(nvjpg
 FetchContent_Declare(libsmb2
     GIT_REPOSITORY https://github.com/sahlberg/libsmb2.git
     GIT_TAG v4.0.0
-    PATCH_COMMAND patch -p1 -N -i ${CMAKE_CURRENT_SOURCE_DIR}/../assets/patches/libsmb2.patch || true
+    # runs at every configure, and patch -N adds the compat.h part again each time: skip a patched tree.
+    PATCH_COMMAND grep -q smb2_utf8_to_utf16 include/libsmb2-private.h || patch -p1 -N -i ${CMAKE_CURRENT_SOURCE_DIR}/../assets/patches/libsmb2.patch || true
 )
 
 FetchContent_Declare(libnfs
@@ -145,6 +146,11 @@ set(CMAKE_DISABLE_FIND_PACKAGE_GSSAPI ON)
 set(OPENSSL_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR})
 add_compile_definitions(__SWITCH__)
 
+# Each configure must give the same compiler flags as the last one, or all files build again:
+# libnfs leaves CORE_LIBRARIES in the cache and libsmb2 of the next configure links it,
+# libusbhsfs puts the time of the configure into a define.
+unset(CORE_LIBRARIES CACHE)
+set(ENV{SOURCE_DATE_EPOCH} 0)
 FetchContent_MakeAvailable(
     ftpsrv
     libhaze
@@ -159,8 +165,11 @@ FetchContent_MakeAvailable(
     libsmb2
     libnfs
 )
+unset(ENV{SOURCE_DATE_EPOCH})
 
-target_compile_definitions(libhaze PRIVATE -DSPHAIRA_VERSION="${sphaira_VERSION}")
+# a name and not the text of the version: see include/app_version.hpp.
+target_compile_definitions(libhaze PRIVATE SPHAIRA_VERSION=APP_VERSION)
+target_compile_options(libhaze PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/include/app_version.hpp)
 target_compile_definitions(smb2 PRIVATE -D__SWITCH__)
 target_sources(smb2 PRIVATE ${libsmb2_SOURCE_DIR}/lib/compat.c)
 
@@ -168,9 +177,11 @@ if (EXISTS "$ENV{DEVKITPRO}/libnx/include/switch/nacp.h")
     file(READ "$ENV{DEVKITPRO}/libnx/include/switch/nacp.h" LIBNX_NACP_HEADER)
     if (LIBNX_NACP_HEADER MATCHES "NacpLanguageEntryData[ \t\r\n]+lang_data")
         file(READ "${libnxtc_SOURCE_DIR}/source/nxtc.c" LIBNXTC_SOURCE)
-        string(REPLACE "nacp->lang_data.lang_data.lang" "nacp->lang_data.lang" LIBNXTC_SOURCE "${LIBNXTC_SOURCE}")
-        string(REPLACE "nacp->lang[" "nacp->lang_data.lang[" LIBNXTC_SOURCE "${LIBNXTC_SOURCE}")
-        file(WRITE "${libnxtc_SOURCE_DIR}/source/nxtc.c" "${LIBNXTC_SOURCE}")
+        string(REPLACE "nacp->lang_data.lang_data.lang" "nacp->lang_data.lang" LIBNXTC_PATCHED "${LIBNXTC_SOURCE}")
+        string(REPLACE "nacp->lang[" "nacp->lang_data.lang[" LIBNXTC_PATCHED "${LIBNXTC_PATCHED}")
+        if (NOT LIBNXTC_PATCHED STREQUAL LIBNXTC_SOURCE)
+            file(WRITE "${libnxtc_SOURCE_DIR}/source/nxtc.c" "${LIBNXTC_PATCHED}")
+        endif()
     endif()
 endif()
 
@@ -265,6 +276,13 @@ target_compile_definitions(ftpsrv PRIVATE
     bsdGetSockName=HubFtpBsdGetSockName
     bsdSend=HubFtpBsdSend
 )
+# ftpsrv puts the git commit of the Hub into a PUBLIC define that no library file uses:
+# every commit would rebuild each file that links ftpsrv.
+foreach(prop COMPILE_DEFINITIONS INTERFACE_COMPILE_DEFINITIONS)
+    get_target_property(ftpsrv_defs ftpsrv ${prop})
+    list(FILTER ftpsrv_defs EXCLUDE REGEX "^FTPSRV_VERSION_HASH=")
+    set_target_properties(ftpsrv PROPERTIES ${prop} "${ftpsrv_defs}")
+endforeach()
 
 add_library(ftpsrv_helper
     ${ftpsrv_SOURCE_DIR}/src/platform/nx/vfs_nx.c

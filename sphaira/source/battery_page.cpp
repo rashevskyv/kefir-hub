@@ -353,7 +353,7 @@ auto Backup(const Snapshot& s, std::string& name) -> Result {
     const auto* p = reinterpret_cast<const u8*>(&cal);
     R_TRY(fs.write_entire_file(fs::FsPath{name + ".cal"}, std::vector<u8>(p, p + sizeof(cal))));
 
-    std::string txt = "Kefir Hub " APP_VERSION " battery backup\n";
+    std::string txt = std::string{"Kefir Hub "} + APP_VERSION + " battery backup\n";
     txt += "MMC: " + MmcName(s) + "\n";
     txt += Fmt("battery version: CAL0 %d, set:cal %d; lot %s\n", s.cal0_version, s.setcal_version, s.lot.c_str());
     txt += Fmt("cycle count reliability: %d\n", s.reliability);

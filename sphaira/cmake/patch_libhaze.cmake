@@ -23,6 +23,14 @@
 # 16. source/usb_session.cpp: UsbError_UrbCancelled to ResultCancelled translation
 # 17. source/ptp_responder_ptp_operations.cpp: incomplete file deletion and aborted callback
 
+# this script runs at every configure: a write without a change would rebuild libhaze.
+function(write_if_changed path content)
+    file(READ "${path}" old)
+    if (NOT old STREQUAL content)
+        file(WRITE "${path}" "${content}")
+    endif()
+endfunction()
+
 include("${CMAKE_CURRENT_LIST_DIR}/patch_libhaze_base.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/patch_libhaze_ptp.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/patch_libhaze_mtp.cmake")
