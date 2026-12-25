@@ -38,8 +38,6 @@ public:
     void DrawFill(NVGcontext* vg, const NroEntry& e, const Vec4& image, const Vec4& visible, float radius);
     // what a row without a file says about itself
     auto Caption(const NroEntry& e) const -> std::string;
-    // "45%" during the download of this row, else empty
-    auto Percent(const NroEntry& e) const -> std::string;
 
     // one download at a time
     void Start(const kefir::GithubApp& app);

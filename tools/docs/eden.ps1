@@ -127,8 +127,10 @@ function Save-Recipe([string]$id, [string[]]$steps) {
 # The owner's own save backups and /games files on the Eden SD (real games and nicknames) must not show on docs shots. Hide-OwnData
 # moves every backup folder that does not come from docs/site/fixtures to $Hidden (same relative paths);
 # Restore-OwnData moves it back. Start-Hub hides, shoot.ps1 restores at the end: after a manual session run
-# Restore-OwnData yourself. Nothing is deleted.
+# Restore-OwnData yourself. Nothing is deleted. Homebrew of other projects stays in /switch (they may start it):
+# playlog.ini marks it hidden for the Hub, Restore-OwnData puts the old playlog.ini back.
 $Hidden = "$EdenDir\user\sdmc-hidden-by-docs"
+$PlayLog = "$Sdmc\config\kefir\playlog.ini"
 $BackupRoots = 'games', 'pictures', 'dumps', 'DBISaves', 'switch\DBI\saves', 'JKSV', 'switch\JKSV', 'switch\Checkpoint\saves', 'Checkpoint\saves'
 function Hide-OwnData {
   $n = 0
@@ -145,6 +147,13 @@ function Hide-OwnData {
     }
   }
   if ($n) { Write-Host "own backups hidden: $n folders -> $Hidden" }
+  if ((Test-Path $PlayLog) -and -not (Test-Path "$Hidden\playlog.ini")) {
+    New-Item -ItemType Directory -Force $Hidden | Out-Null
+    Copy-Item $PlayLog "$Hidden\playlog.ini"
+    $rows = Get-ChildItem "$Sdmc\switch\*.nro", "$Sdmc\switch\*\*.nro" | ForEach-Object { $_.FullName.Substring($Sdmc.Length) } |
+      Where-Object { $_ -ne '\switch\kefir-hub.nro' -and -not (Test-Path -LiteralPath "$fixtures$_") }
+    [System.IO.File]::AppendAllLines($PlayLog, [string[]]@($rows | ForEach-Object { "[$($_.Replace('\', '/'))]"; 'hidden=1' }))
+  }
 }
 function Restore-OwnData {
   if (-not (Test-Path $Hidden)) { return }
@@ -156,21 +165,28 @@ function Restore-OwnData {
       Move-Item -LiteralPath $item.FullName -Destination "$Sdmc\$root"
     }
   }
+  if (Test-Path "$Hidden\playlog.ini") { Move-Item -Force "$Hidden\playlog.ini" $PlayLog }
   if (-not (Get-ChildItem -Recurse -File -Force $Hidden)) { Remove-Item -Recurse -Force $Hidden }
   Write-Host "own backups restored"
 }
 
-# Only the docs Eden: other copies (E:\Switch\Eden-<project>) run other sessions' work at the same time.
-function DocsEden { Get-Process eden -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$EdenDir\eden.exe" } }
+# Only the Eden that Start-Hub started: other projects use the same copy, and their run is never closed.
+$script:EdenId = 0
+function DocsEden { if ($script:EdenId) { Get-Process -Id $script:EdenId -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'eden' } } }
+function Assert-EdenFree {
+  $other = Get-Process eden -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$EdenDir\eden.exe" -and $_.Id -ne $script:EdenId }
+  if ($other) { throw "Eden is busy (process $($other.Id -join ', ') started by someone else): wait until it exits" }
+}
 function Win { (DocsEden | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1).MainWindowHandle }
 
 # Launch Eden and wait until the Hub reads input (startup dialogs are the recipe's "startup" steps).
 function Start-Hub([int]$waitSec = 90) {
+  Assert-EdenFree
   DocsEden | Stop-Process -Force
   Start-Sleep -Milliseconds 500
   Remove-Item $InputTxt, "$InputTxt.tmp", $ReadyFile -ErrorAction SilentlyContinue
   Hide-OwnData
-  Start-Process -FilePath "$EdenDir\eden.exe" -ArgumentList '-g', "`"$HubNro`"" -WorkingDirectory $EdenDir
+  $script:EdenId = (Start-Process -FilePath "$EdenDir\eden.exe" -ArgumentList '-g', "`"$HubNro`"" -WorkingDirectory $EdenDir -PassThru).Id
   Sync $waitSec
   # the Hub reads input before Eden shows its first frame (black "Launching" screen while shaders compile)
   $tmp = "$env:TEMP\hub-first-frame.png"

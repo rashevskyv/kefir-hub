@@ -3,10 +3,13 @@
 //   https://host/a/b?x=1     -> http/host/a/b_x=1        (query: characters outside [A-Za-z0-9.=_-] become '_')
 //   POST body                -> <that path>.<fnv1a32 of the body, 8 hex digits>
 //   a path that is a folder  -> <folder>/index
+//   <that path>.progress     holds "<now> <total>" (bytes): the request stands there until the file is gone or the
+//                            user cancels, so a shot can show a running download
 // The Hub log lists each URL with the file it looked for ("[demo] http").
 
 #include "demo/demo_http.hpp"
 #include "demo/demo_http_path.hpp"
+#include "download_internal.hpp"
 #include "log.hpp"
 
 #include <cstdio>
@@ -53,6 +56,14 @@ auto HttpReply(const curl::Api& e) -> std::optional<curl::ApiResult> {
 
     const auto path = FixturePath(url, e.GetFields());
     std::vector<u8> data;
+    for (; ReadFile(path + ".progress", data); data.clear()) {
+        long long now{}, total{};
+        std::sscanf(std::string{data.begin(), data.end()}.c_str(), "%lld %lld", &now, &total);
+        if (curl::ProgressCallbackFunc2(const_cast<curl::Api*>(&e), total, now, 0, 0)) {
+            return curl::ApiResult{};
+        }
+        svcSleepThread(100'000'000);
+    }
     const bool found = ReadFile(path, data);
     log_write("[demo] http %s -> %s%s\n", url.c_str(), path.c_str(), found ? "" : " (missing)");
     if (!found) {

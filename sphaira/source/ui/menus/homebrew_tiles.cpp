@@ -157,12 +157,12 @@ auto Tiles::Caption(const NroEntry& e) const -> std::string {
         return i18n::get(app->description) + " " + "Press to download."_i18n;
     }
     auto text = "Downloading..."_i18n;
-    const auto percent = Percent(e);
-    if (!percent.empty()) {
-        text += " " + percent;
-    }
     const s64 now = m_progress->now;
     const s64 total = m_progress->total;
+    const float p = m_finishing ? 1.f : TileProgress(now, total);
+    if (p > 0.f) {
+        text += " " + std::to_string(static_cast<int>(p * 100.f)) + "%";
+    }
     if (now > 0) {
         text += "  " + grid::FormatBytes(now);
         if (total >= TILE_MIN_TOTAL) {
@@ -170,15 +170,6 @@ auto Tiles::Caption(const NroEntry& e) const -> std::string {
         }
     }
     return text;
-}
-
-auto Tiles::Percent(const NroEntry& e) const -> std::string {
-    const auto app = AppOf(e);
-    if (!app || !IsActive(*app)) {
-        return {};
-    }
-    const float p = m_finishing ? 1.f : TileProgress(m_progress->now, m_progress->total);
-    return p > 0.f ? std::to_string(static_cast<int>(p * 100.f)) + "%" : std::string{};
 }
 
 void Tiles::Start(const kefir::GithubApp& app) {

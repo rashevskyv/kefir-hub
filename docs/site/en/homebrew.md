@@ -30,7 +30,7 @@ an app in the [File Browser](file-browser.md).
 - a copy of the app in another folder under /switch counts as installed: no tile
 - TorrentShopNX and pipensx are also in [[Tools]] → [[Software]]
 -->
-<!-- shot: homebrew-download-tiles | Homebrew tab, Grid layout: the three grey download tiles with their captions -->
+<!-- shot: homebrew-download-tiles | Homebrew tab, Grid layout: grey download tiles with their captions, pipensx at 45 % of its download -->
 
 ## Launch an app
 1. Select the app. The header shows its path and its position in the list.

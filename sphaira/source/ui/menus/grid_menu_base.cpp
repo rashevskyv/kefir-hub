@@ -305,6 +305,12 @@ Vec4 Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
     // Title
     gfx::drawText(vg, text_x, 130.f + dy, 32.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED), name, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
+    // no author at all: `version` is a sentence about the entry, not a version
+    if (!author) {
+        gfx::drawTextBox(vg, text_x, 185.f + dy, 20.f, 890.f, theme->GetColour(ThemeEntryID_TEXT), version, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, 1.3f);
+        return icon_rect;
+    }
+
     // Author
     float bounds[4]{};
     nvgSave(vg);

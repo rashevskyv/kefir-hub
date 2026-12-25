@@ -12,6 +12,10 @@ Keep `config/kefir/config.ini` out of it: `shoot.ps1` sets the language and the 
 meme games: names per language, sizes, updates, add-ons, saves per Eden profile) and `icons/` (original 256x256
 covers, generated). Release builds ignore this folder.
 
+`sdmc/config/kefir/demo/http/<host>/<path>` answers the request to that URL (rules: `sphaira/source/demo/demo_http.cpp`).
+`<path>.progress` with `<now> <total>` (bytes) keeps the download standing at that progress, for a shot of a running
+download.
+
 `sdmc/dumps/<title id>/` holds the demo save backups (Kefir Hub archive format), written by
 `python tools/docs/make_demo_backups.py`. Owner uids come from the Eden profiles (Pixel, Kotyk, Guest in Eden's
 `nand/system/save/8000000000000010/su/avators/profiles.dat`): run it again after the Eden profiles change.

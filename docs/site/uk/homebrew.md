@@ -30,7 +30,7 @@
 - a copy of the app in another folder under /switch counts as installed: no tile
 - TorrentShopNX and pipensx are also in [[Tools]] → [[Software]]
 -->
-<!-- shot: homebrew-download-tiles | Homebrew tab, Grid layout: the three grey download tiles with their captions -->
+<!-- shot: homebrew-download-tiles | Homebrew tab, Grid layout: grey download tiles with their captions, pipensx at 45 % of its download -->
 
 ## Запуск застосунку
 1. Виберіть застосунок. У заголовку видно його шлях і позицію в списку.

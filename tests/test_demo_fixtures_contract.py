@@ -1,7 +1,7 @@
 """DOCS_DEMO fixtures (docs/site/fixtures/sdmc) are real data the demo build reads; check they stay readable.
 
 titles.json parses and its ids, icons and save owners are what sphaira/source/demo/ expects; every http fixture that
-is not an image, a text page or an archive.org archive list (HTML) parses as JSON; the save backups are zip archives with a 128-byte
+is not an image, a text page, a download progress or an archive.org archive list (HTML) parses as JSON; the save backups are zip archives with a 128-byte
 .nx_save_meta.bin of the right magic and owner; shots.json parses and every shot is a recipe or `user`.
 Standard library only (runs in tests/run.sh).
 """
@@ -78,6 +78,9 @@ def check_http():
         if f.name == "index" and f.parent.suffix in ARCHIVE_SUFFIXES:
             rows = ARCHIVE_ROW.findall(f.read_text(encoding="utf-8"))
             check(rows, f"http fixture {f.relative_to(DEMO)}: no rows of the archive.org 'View Archive' page")
+            continue
+        if f.suffix == ".progress":  # a download that stands still: "<now> <total>" (demo_http.cpp)
+            check(re.fullmatch(r"\d+ \d+", f.read_text(encoding="utf-8")), f"http fixture {f.relative_to(DEMO)}: not '<now> <total>'")
             continue
         try:
             json.loads(f.read_text(encoding="utf-8"))

@@ -8,6 +8,12 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.787 — the download tiles, seen on a screen
+- HB Menu layout: the big panel shows the caption of a tile as a text. It said "Author: -" and "Version: Downloading... 45%" (also for the Kefir Updater tile). List: the percent shows once. Grid: the megabytes have their own line.
+- Texts: a shorter caption of NXLoad in both French languages (it left the card); the Kefir Updater tile in Latin American Spanish had the text of another message; two Hungarian captions were missing.
+- docs: picture `homebrew-download-tiles` (EN, UK). A demo build can keep a download at a fixed progress (`<fixture>.progress`) and is always online. The shooting script stops only the Eden that it started, and does not start while another one runs.
+- host tests: pass; nro: built (Switch 1, DocsDemo); all four layouts, Onyx, classic and white themes, cancel, remove, failure, notification and start checked in Eden with demo replies; switch: pending.
+
 ## v0.14.786 — download tiles for NXLoad, TorrentShopNX and pipensx in the Homebrew tab
 - The three apps leave the Kefir package. When the card does not have one, the Homebrew tab shows its grey icon with a caption: **A** downloads the newest release from GitHub in the background, the icon fills with colour from the bottom up, and the app starts by itself. If another screen or a window is open by then, a message says that it is ready. **A** during the download asks before it cancels, "Remove" in the options hides the tile for good, and a deleted app gets its tile back. One download at a time; Switch 1 only.
 - A file that is not a whole NRO (an error page, a cut download) is never installed. The two torrent apps are also in Tools → Software.

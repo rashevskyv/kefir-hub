@@ -173,6 +173,19 @@ Result __wrap_ncmContentMetaDatabaseGet(NcmContentMetaDatabase* db, const NcmCon
     R_SUCCEED();
 }
 
+// always online with one address: Eden has none when the network adapter in its settings is unplugged.
+Result __wrap_nifmGetCurrentIpAddress(u32* out) {
+    *out = 192 | 168 << 8 | 56 << 16 | 1 << 24;
+    R_SUCCEED();
+}
+
+Result __wrap_nifmGetInternetConnectionStatus(NifmInternetConnectionType* type, u32* strength, NifmInternetConnectionStatus* status) {
+    *type = NifmInternetConnectionType_Ethernet;
+    *strength = 0;
+    *status = NifmInternetConnectionStatus_Connected;
+    R_SUCCEED();
+}
+
 // demo contents have no ticket.
 Result __wrap_ncmContentStorageGetRightsIdFromContentId(NcmContentStorage* cs, NcmRightsId* out_rights_id, const NcmContentId* content_id, FsContentAttributes attr) {
     if (!IsDemoContent(content_id)) {

@@ -208,7 +208,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
         std::string version = e.is_tile ? m_tiles.Caption(e) : std::string{e.GetDisplayVersion()};
         if (e.is_32bit) version = "32-bit"_i18n + "  " + version;
-        const auto icon = DrawHbMenuHeader(vg, theme, m_tiles.Image(vg, e), title_text.c_str(), e.GetAuthor(), version.c_str(), e.GetName());
+        const auto icon = DrawHbMenuHeader(vg, theme, m_tiles.Image(vg, e), title_text.c_str(), e.is_tile ? nullptr : e.GetAuthor(), version.c_str(), e.GetName());
         m_tiles.DrawFill(vg, e, icon, icon, 10.f);
     }
 
@@ -290,7 +290,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 card_version = m_tiles.Caption(e);
             } else {
                 subtitle = m_tiles.Caption(e);
-                card_version = layout == grid::LayoutType_List ? m_tiles.Percent(e) : std::string{};
+                card_version.clear();
             }
         }
 
@@ -320,6 +320,10 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 // instead of scrolling it. Offsets match DrawEntry's GridDetail text column.
                 const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
                 if (Tiles::AppOf(e)) {
+                    // the megabytes get their own line: a wrap cuts "3.19 MB" in two
+                    if (const auto gap = subtitle.find("  "); gap != std::string::npos) {
+                        subtitle.replace(gap, 2, "\n");
+                    }
                     // two sentences, up to 4 lines in the card (Onyx draws size 11 as 17 px)
                     gfx::drawTextBox(vg, v.x + 148.f, v.y + 72.f, theme->onyx ? 11.f : 15.f, v.w - 148.f - (theme->onyx ? 16.f : 30.f),
                         colour, subtitle.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE, nullptr, theme->onyx ? 1.f : 1.2f);

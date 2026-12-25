@@ -658,6 +658,14 @@
                 "wait 1.5"
             ]
         },
+        "homebrew-download-tiles": {
+            "steps": [
+                "Down 2",
+                "wait 0.5",
+                "A",
+                "wait 3"
+            ]
+        },
         "homebrew-options": {
             "steps": [
                 "Right 2",

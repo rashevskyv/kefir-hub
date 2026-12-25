@@ -156,7 +156,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Progress, minimize, screen off | transfers | progress_box*.cpp, app_frame.cpp | getting-started#long-tasks-and-background-tasks | doc |
 | Homebrew list, launch, sort, star, select, delete, edit, forwarder, search paths | Homebrew tab | homebrew*.cpp, forwarder_editor.cpp | homebrew | doc |
 | Homebrew virtual folders: new, copy/move/remove app, rename, icon, delete (v0.14.230) | Homebrew tab | homebrew_folders.cpp, homebrew_vfolders.hpp | homebrew#folders | draft |
-| Download tiles for NXLoad, TorrentShopNX, pipensx (not in the Kefir package) | Homebrew tab | homebrew_tiles.cpp, kefir_apps_state.hpp | homebrew#download-tiles | draft; shot and switch pending |
+| Download tiles for NXLoad, TorrentShopNX, pipensx (not in the Kefir package) | Homebrew tab | homebrew_tiles.cpp, kefir_apps_state.hpp | homebrew#download-tiles | draft; switch pending |
 | File Browser navigation, open by type, select, copy/move/delete/rename/create | File Browser | filebrowser/*.cpp | file-browser | doc |
 | View options, split screen, sources, USB, MTP host, network locations | File Browser | filebrowser_sources.cpp, settings_sources.cpp | file-browser#switch-sources, #add-a-network-share | doc |
 | List of sources on the left, copy/move to the other pane, Same folder (v0.14.773) | File Browser, L3 | filebrowser/sources_panel.cpp, filebrowser_ops_paste.cpp | file-browser#use-two-panes, #switch-sources | draft |
