@@ -176,10 +176,6 @@ Sidebar::Sidebar(const std::string& title, const std::string& sub, Side side, It
             break;
     }
 
-    // the panel's own separators sit on the shared header/footer lines, so the
-    // bands read as continuous across the panel edge.
-    m_top_bar = Vec4{m_pos.x + 15.f, layout::HEADER_LINE_Y, m_pos.w - 30.f, 1.f};
-    m_bottom_bar = Vec4{m_pos.x + 15.f, layout::FOOTER_LINE_Y, m_pos.w - 30.f, 1.f};
     m_title_pos = Vec2{m_pos.x + 30.f, m_pos.y + 40.f};
 
     // Rows are anchored to the top of the content band rather than floated
@@ -270,8 +266,6 @@ auto Sidebar::Draw(NVGcontext* vg, Theme* theme) -> void {
     if (!m_sub.empty()) {
         gfx::drawTextArgs(vg, m_pos.x + m_pos.w - 30.f, m_title_pos.y + 10.f, 16, NVG_ALIGN_TOP | NVG_ALIGN_RIGHT, theme->GetColour(ThemeEntryID_TEXT_INFO), m_sub.c_str());
     }
-    gfx::drawChromeLine(vg, theme, m_top_bar.x, m_top_bar.y, m_top_bar.w);
-    gfx::drawChromeLine(vg, theme, m_bottom_bar.x, m_bottom_bar.y, m_bottom_bar.w);
 
     Widget::Draw(vg, theme);
 

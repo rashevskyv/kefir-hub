@@ -8,6 +8,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.785 — no header and footer lines over the side menu
+- The lines of the page are drawn after its widgets, so they crossed over an open side menu in every theme but Onyx. They end at its edge now, and the menu draws no lines of its own.
+- host tests: pass; nro: built (Switch 1, Switch 2, DocsDemo), black, white and Onyx themes checked in Eden; switch: pending.
+
 ## v0.14.784 — Themezer asks again, a video in the browser can be moved, big files in a ZIP open
 - Themezer (Fire 1.1.6, NaGaa95/sphaira): a page that failed to load is asked for again with **A** ("Try again") and when the menu comes back on top; it stayed failed until the menu was opened again. A new search forgets the old number of pages: **R** before the first page arrived read past the list and could close the app.
 - Web page of the console (Fire 1.1.6, NaGaa95/sphaira): `/view` and `/download` answer a `Range` request (206) and an mp4 goes as `video/mp4`, so a video of the album can be moved to any moment (an iPhone plays nothing without both; not checked on a phone). One sender in place of two; the range parser of the games page is now a header with a host test.

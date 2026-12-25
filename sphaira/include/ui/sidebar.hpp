@@ -265,7 +265,7 @@ public:
     auto OnFocusLost() noexcept -> void override;
 
     // the panel spans the full height of its side of the screen and draws its
-    // own title and separators there, so it takes that slice of the header and
+    // own title there, so it takes that slice of the header and
     // footer over from the menu underneath instead of covering it - the
     // sidebar fill is not quite opaque and the menu's clock, storage bars and
     // hint row used to read straight through it.
@@ -305,8 +305,6 @@ private:
 
     std::unique_ptr<List> m_list;
 
-    Vec4 m_top_bar{};
-    Vec4 m_bottom_bar{};
     Vec2 m_title_pos{};
     Vec4 m_base_pos{};
 

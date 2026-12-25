@@ -444,10 +444,21 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
     } // draw_status
 
-    // the separators fence the content band off; a panel covering part of one
-    // redraws its own at the same y, so the line still reads as continuous.
-    gfx::drawChromeLine(vg, theme, layout::SIDE_X, layout::HEADER_LINE_Y, 1220.f);
-    gfx::drawChromeLine(vg, theme, layout::SIDE_X, layout::FOOTER_LINE_Y, 1220.f);
+    // the separators fence the content band off. this runs after the widgets, so
+    // they end at the edge of a side panel instead of crossing over it.
+    float line_left = layout::SIDE_X;
+    float line_right = SCREEN_WIDTH - layout::SIDE_X;
+    if (occlusion.w > 0.f) {
+        if (occlusion.x > 0.f) {
+            line_right = std::min(line_right, occlusion.x);
+        } else {
+            line_left = std::max(line_left, occlusion.x + occlusion.w);
+        }
+    }
+    if (line_left < line_right) {
+        gfx::drawChromeLine(vg, theme, line_left, layout::HEADER_LINE_Y, line_right - line_left);
+        gfx::drawChromeLine(vg, theme, line_left, layout::FOOTER_LINE_Y, line_right - line_left);
+    }
 
     // title block: left half of the header band, covered by a left side panel.
     if (occluded(Vec4{0.f, 0.f, SCREEN_WIDTH / 2.f, layout::HEADER_LINE_Y})) {
