@@ -4987,5 +4987,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Kopijuoti pasirinktus failus į aplanką, rodomą kitame skydelyje.",
   "Move to the other panel": "Perkelti į kitą skydelį",
   "Move the selected files into the folder that the other panel shows.": "Perkelti pasirinktus failus į aplanką, rodomą kitame skydelyje.",
-  "Same folder": "Tas pats aplankas"
+  "Same folder": "Tas pats aplankas",
+  "Games, ROMs and ports from torrents.": "Žaidimai, ROM ir portai iš torrent.",
+  "Games from RuTracker torrents.": "Žaidimai iš RuTracker torrent.",
+  "Downloading TorrentShopNX...": "Atsisiunčiama TorrentShopNX...",
+  "Press to download.": "Paspauskite, kad atsisiųstumėte.",
+  "Cancel the download?": "Atšaukti atsisiuntimą?",
+  "ready to start": "paruošta paleisti"
 }

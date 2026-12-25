@@ -17,6 +17,21 @@ an app in the [File Browser](file-browser.md).
 - A subfolder of `/switch/` with several `.nro` files shows all of them, also when one of them is named after the folder (before, only `<folder>/<folder>.nro` was listed and the rest were hidden).
 - Each card shows the app's file name (for example `vktest.nro`) on the second line, in place of the author, so builds of one app with the same title can be told apart; the hbmenu-style layout already shows file names.
 
+## Download tiles
+<!-- draft
+- NXLoad, TorrentShopNX and pipensx are no longer part of the Kefir package; when the card does not have one of them, [[Homebrew]] shows its grey icon as a download tile (Switch 1 only)
+- the tile says what the app is: [[Game catalog and download manager.]], [[Games, ROMs and ports from torrents.]], [[Games from RuTracker torrents.]], then [[Press to download.]]; in the [[Icon]] layout this text is in the header, in place of the path
+- **A** ([[Download]]), or a second tap, downloads the app from its GitHub release in the background; the icon fills with colour from the bottom to the top, with the percent and the megabytes
+- when the download is complete the app starts by itself; if you left the [[Homebrew]] tab or a window is open over it, it does not start: a message shows [[ready to start]]
+- **A** during the download ([[Cancel]]) asks [[Cancel the download?]] first; only one app downloads at a time
+- without internet **A** opens the Wi-Fi list
+- **+** on a tile: [[THIS HOMEBREW]] with [[Download]] and [[Remove]]; [[Remove]] hides the tile for good
+- an app that you delete after the download gets its grey tile again
+- a copy of the app in another folder under /switch counts as installed: no tile
+- TorrentShopNX and pipensx are also in [[Tools]] → [[Software]]
+-->
+<!-- shot: homebrew-download-tiles | Homebrew tab, Grid layout: the three grey download tiles with their captions -->
+
 ## Launch an app
 1. Select the app. The header shows its path and its position in the list.
 2. Press **A** ([[Launch]]). Kefir Hub closes and the app starts.

@@ -4987,5 +4987,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Salin file yang dipilih ke folder yang ditampilkan panel lain.",
   "Move to the other panel": "Pindahkan ke panel lain",
   "Move the selected files into the folder that the other panel shows.": "Pindahkan file yang dipilih ke folder yang ditampilkan panel lain.",
-  "Same folder": "Folder yang sama"
+  "Same folder": "Folder yang sama",
+  "Games, ROMs and ports from torrents.": "Game, ROM, dan port dari torrent.",
+  "Games from RuTracker torrents.": "Game dari torrent RuTracker.",
+  "Downloading TorrentShopNX...": "Mengunduh TorrentShopNX...",
+  "Press to download.": "Tekan untuk mengunduh.",
+  "Cancel the download?": "Batalkan unduhan?",
+  "ready to start": "siap dijalankan"
 }

@@ -288,7 +288,7 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
     }
 }
 
-void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char* name, const char* author, const char* version, const char* description) {
+Vec4 Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char* name, const char* author, const char* version, const char* description) {
     // Large icon on the left
     const float dy = HeaderShift();
     const Vec4 icon_rect{80.f, 120.f + dy, 200.f, 200.f};
@@ -343,6 +343,7 @@ void Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char*
         gfx::drawText(vg, version_val_x, version_y, 20.f, theme->GetColour(ThemeEntryID_TEXT), version, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     }
     nvgRestore(vg);
+    return icon_rect;
 }
 
 } // namespace sphaira::ui::menu::grid

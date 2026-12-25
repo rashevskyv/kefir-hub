@@ -43,6 +43,7 @@ struct GithubApp {
     bool gitlab = false;          // repo lives on gitlab.com, not github.com
     bool in_menu = true;          // false: only the Updater knows it (the Kefir package or another menu installs it)
     bool built_on_pc = false;     // the release has no nro (each user builds it on a PC): only its version is checked
+    bool tile = false;            // the Homebrew tab shows a download tile when the app is not on the card
 };
 
 inline constexpr GithubApp GITHUB_APPS[] = {
@@ -56,12 +57,14 @@ inline constexpr GithubApp GITHUB_APPS[] = {
     {"SimpleModDownloader", "Game mods from GameBanana.", "Downloading SimpleModDownloader...", "PoloNX/SimpleModDownloader",
         "SimpleModDownloader.nro", "/switch/SimpleModDownloader/SimpleModDownloader.nro", "romfs:/theme/simplemoddownloader.jpg", false},
     {"NXLoad", "Game catalog and download manager.", "Downloading NXLoad...", "Small182/NXLoad",
-        "NXLoad.nro", "/switch/NXLoad/NXLoad.nro", "romfs:/theme/nxload.jpg", false},
-    // the Kefir package puts these two on the card (Kefirosphere utilities/tools_config.json has the same repos and paths)
+        "NXLoad.nro", "/switch/NXLoad/NXLoad.nro", "romfs:/theme/nxload.jpg", false, false, true, false, true},
+    {"TorrentShopNX", "Games, ROMs and ports from torrents.", "Downloading TorrentShopNX...", "Langegen/TorrentShopNX",
+        "TorrentShopNX.nro", "/switch/TorrentShopNX/TorrentShopNX.nro", "romfs:/theme/torrentshopnx.jpg", false, false, true, false, true},
+    {"pipensx", "Games from RuTracker torrents.", "Downloading pipensx...", "i3sey/pipensx",
+        "pipensx.nro", "/switch/pipensx/pipensx.nro", "romfs:/theme/pipensx.jpg", false, false, true, false, true},
+    // the Kefir package puts this one on the card (Kefirosphere utilities/tools_config.json has the same repo and path)
     {"NXThemesInstaller", "Installs HOME menu themes.", "Downloading NXThemesInstaller...", "exelix11/SwitchThemeInjector",
         "NXThemesInstaller.nro", "/switch/NxThemesInstaller/NXThemesInstaller.nro", "", false, false, false},
-    {"pipensx", "Game catalog and torrent downloader.", "Downloading pipensx...", "i3sey/pipensx",
-        "pipensx.nro", "/switch/pipensx/pipensx.nro", "", false, false, false},
     // the nro holds the game's own code, so every user builds it from their dump: the asset is only the name of that file
     {"Wind Waker HD", "", "", "centollOS/SwitchWakerHD",
         "wwhd.nro", "/switch/wwhd/wwhd.nro", "", false, false, false, true},

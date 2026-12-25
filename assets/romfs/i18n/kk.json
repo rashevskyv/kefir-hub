@@ -5006,5 +5006,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Tañdalğan faildardy ekinşi panelde aşyq tūrğan qaltağa köşiru.",
   "Move to the other panel": "Ekinşi panelge jyljytu",
   "Move the selected files into the folder that the other panel shows.": "Tañdalğan faildardy ekinşi panelde aşyq tūrğan qaltağa jyljytu.",
-  "Same folder": "Sol qalta"
+  "Same folder": "Sol qalta",
+  "Games, ROMs and ports from torrents.": "Torrentterden oiyndar, ROM jäne porttar.",
+  "Games from RuTracker torrents.": "RuTracker torrentterinen oiyndar.",
+  "Downloading TorrentShopNX...": "TorrentShopNX jüktelude...",
+  "Press to download.": "Jükteu üşin basyñyz.",
+  "Cancel the download?": "Jükteudi boldyrmau kerek pe?",
+  "ready to start": "iske qosuğa daiyn"
 }

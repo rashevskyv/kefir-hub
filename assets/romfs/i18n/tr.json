@@ -4987,5 +4987,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Seçili dosyaları diğer panelin gösterdiği klasöre kopyalar.",
   "Move to the other panel": "Diğer panele taşı",
   "Move the selected files into the folder that the other panel shows.": "Seçili dosyaları diğer panelin gösterdiği klasöre taşır.",
-  "Same folder": "Aynı klasör"
+  "Same folder": "Aynı klasör",
+  "Games, ROMs and ports from torrents.": "Torrentlerden oyunlar, ROM'lar ve portlar.",
+  "Games from RuTracker torrents.": "RuTracker torrentlerinden oyunlar.",
+  "Downloading TorrentShopNX...": "TorrentShopNX indiriliyor...",
+  "Press to download.": "İndirmek için basın.",
+  "Cancel the download?": "İndirme iptal edilsin mi?",
+  "ready to start": "başlatmaya hazır"
 }

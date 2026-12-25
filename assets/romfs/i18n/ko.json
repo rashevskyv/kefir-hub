@@ -4992,5 +4992,11 @@
   "Copy the selected files into the folder that the other panel shows.": "선택한 파일을 다른 패널에 표시된 폴더로 복사합니다.",
   "Move to the other panel": "다른 패널로 이동",
   "Move the selected files into the folder that the other panel shows.": "선택한 파일을 다른 패널에 표시된 폴더로 이동합니다.",
-  "Same folder": "같은 폴더"
+  "Same folder": "같은 폴더",
+  "Games, ROMs and ports from torrents.": "토렌트의 게임, ROM, 포트.",
+  "Games from RuTracker torrents.": "RuTracker 토렌트의 게임.",
+  "Downloading TorrentShopNX...": "TorrentShopNX 다운로드 중...",
+  "Press to download.": "눌러서 다운로드하세요.",
+  "Cancel the download?": "다운로드를 취소할까요?",
+  "ready to start": "실행 준비 완료"
 }

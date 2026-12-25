@@ -4992,5 +4992,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Kopiera de valda filerna till mappen som den andra panelen visar.",
   "Move to the other panel": "Flytta till den andra panelen",
   "Move the selected files into the folder that the other panel shows.": "Flytta de valda filerna till mappen som den andra panelen visar.",
-  "Same folder": "Samma mapp"
+  "Same folder": "Samma mapp",
+  "Games, ROMs and ports from torrents.": "Spel, ROM-filer och portar från torrenter.",
+  "Games from RuTracker torrents.": "Spel från RuTracker-torrenter.",
+  "Downloading TorrentShopNX...": "Laddar ned TorrentShopNX...",
+  "Press to download.": "Tryck för att ladda ned.",
+  "Cancel the download?": "Avbryta nedladdningen?",
+  "ready to start": "redo att starta"
 }

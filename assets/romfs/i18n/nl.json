@@ -4992,5 +4992,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Kopieer de geselecteerde bestanden naar de map die het andere paneel toont.",
   "Move to the other panel": "Verplaatsen naar het andere paneel",
   "Move the selected files into the folder that the other panel shows.": "Verplaats de geselecteerde bestanden naar de map die het andere paneel toont.",
-  "Same folder": "Dezelfde map"
+  "Same folder": "Dezelfde map",
+  "Games, ROMs and ports from torrents.": "Games, ROM's en ports via torrents.",
+  "Games from RuTracker torrents.": "Games via RuTracker-torrents.",
+  "Downloading TorrentShopNX...": "TorrentShopNX downloaden...",
+  "Press to download.": "Druk om te downloaden.",
+  "Cancel the download?": "Download annuleren?",
+  "ready to start": "klaar om te starten"
 }

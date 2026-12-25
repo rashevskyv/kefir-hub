@@ -164,8 +164,11 @@ void Menu::Enter(u32 folder, u32 focus) {
 void Menu::UpdateActions() {
     const bool folder = IsFolderFocused();
     const bool at_root = m_folder == hb_folders::ROOT;
+    const auto tile = m_entries_current.empty() ? nullptr : Tiles::AppOf(GetEntry());
+    const auto label = folder ? "Open"_i18n : !tile ? "Launch"_i18n
+        : m_tiles.IsActive(*tile) ? "Cancel"_i18n : "Download"_i18n;
 
-    SetAction(Button::A, Action{folder ? "Open"_i18n : "Launch"_i18n, [this](){
+    SetAction(Button::A, Action{label, [this](){
         if (m_entries_current.empty()) {
             return;
         }
@@ -180,13 +183,12 @@ void Menu::UpdateActions() {
                 App::Push<menu::kefir::Menu>();
             }
 #endif
+        } else if (const auto app = Tiles::AppOf(e)) {
+            PressTile(*app);
         } else if (OfferDeleteHubCopy(e)) {
             // asked instead of starting a second Kefir Hub
         } else {
-            // the loader starts the Hub again when the app returns: OnFocusGained puts the cursor back here
-            ini_puts(INI_SECTION, "return_path", e.path.s, App::CONFIG_PATH);
-            ini_putl(INI_SECTION, "return_folder", m_folder, App::CONFIG_PATH);
-            nro_launch(e.path);
+            Launch(e.path);
         }
     }});
 

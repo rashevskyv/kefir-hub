@@ -5,6 +5,8 @@
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/homebrew_internal.hpp"
 #include "ui/menus/install_share.hpp"
+#include "ui/menus/wifi_menu.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/marks.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/error_box.hpp"
@@ -15,6 +17,7 @@
 #include "ui/forwarder_editor.hpp"
 #include "nacp_util.hpp"
 #include "owo.hpp"
+#include "net.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
@@ -55,6 +58,7 @@ auto LoadAppIcon(NVGcontext* vg, NroEntry& e) -> bool {
         }
         return e.image != 0;
     }
+    // a download tile has no file either: m_tiles holds its picture
     if (e.image || !e.icon_size || !e.icon_offset) {
         return false;
     }
@@ -122,6 +126,11 @@ Menu::Menu() : grid::Menu{"Homebrew"_i18n, MenuFlag_Tab} {
         }})
     );
 
+    m_tiles.on_change = [this](){
+        m_next_check = 0; // scans only if the card changed: a cancelled download must not load every icon again
+        SetIndex(m_index); // the A label and the header
+    };
+
     OnLayoutChange();
     ueventCreate(&g_change_uevent, true);
 }
@@ -139,15 +148,30 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 
     // the file manager, MTP, FTP, HTTP or a launched app may change the folders without a signal
     // ponytail: listing on the UI thread every 5 s; move to a worker thread if it shows as a stutter
-    if (armGetSystemTick() >= m_next_check) {
-        m_next_check = armGetSystemTick() + armNsToTicks(5'000'000'000ULL);
-        if (!m_entries.empty() && FingerprintInstalledNros() != m_scan_fp) {
-            m_dirty = true;
+    // the rows stay until the icon of a finished download is full
+    if (!m_tiles.Finishing()) {
+        if (armGetSystemTick() >= m_next_check) {
+            m_next_check = armGetSystemTick() + armNsToTicks(5'000'000'000ULL);
+            if (!m_entries.empty() && FingerprintInstalledNros() != m_scan_fp) {
+                m_dirty = true;
+            }
+        }
+
+        if (m_dirty) {
+            SortAndFindLastFile(true);
         }
     }
 
-    if (m_dirty) {
-        SortAndFindLastFile(true);
+    // after the scans above: they may be slow, and a long time between two ticks means that the user was away
+    if (const auto app = m_tiles.Tick()) {
+        Launch(fs::FsPath{std::string(app->nro_path)});
+        return;
+    }
+
+    if (m_layout.Get() == grid::LayoutType_Grid && !m_entries_current.empty()) {
+        if (const auto app = Tiles::AppOf(GetEntry()); app && m_tiles.IsActive(*app)) {
+            SetTitleSubHeading(m_tiles.Caption(GetEntry()), true);
+        }
     }
 
     MenuBase::Update(controller, touch);
@@ -178,13 +202,14 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
             has_star = e.has_star.value();
         }
-        std::string title_text = IsKefirUpdaterStub(e) ? std::string{e.GetName()} : GetNroFilename(e);
+        std::string title_text = e.is_tile ? std::string{e.GetName()} : GetNroFilename(e);
         if (has_star) {
             title_text = std::string("\u2605 ") + title_text;
         }
-        std::string version = IsKefirUpdaterStub(e) ? std::string{"Run to update Kefir"_i18n} : std::string{e.GetDisplayVersion()};
+        std::string version = e.is_tile ? m_tiles.Caption(e) : std::string{e.GetDisplayVersion()};
         if (e.is_32bit) version = "32-bit"_i18n + "  " + version;
-        DrawHbMenuHeader(vg, theme, e.image, title_text.c_str(), e.GetAuthor(), version.c_str(), e.GetName());
+        const auto icon = DrawHbMenuHeader(vg, theme, m_tiles.Image(vg, e), title_text.c_str(), e.GetAuthor(), version.c_str(), e.GetName());
+        m_tiles.DrawFill(vg, e, icon, icon, 10.f);
     }
 
     // max images per frame, in order to not hit io / gpu too hard.
@@ -258,14 +283,14 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
         }
 
-        if (IsKefirUpdaterStub(e)) {
+        if (e.is_tile) {
             // no file and no version: say what the tile does instead
             if (layout == grid::LayoutType_HbMenu) {
                 card_name = e.GetName();
-                card_version = "Run to update Kefir"_i18n;
+                card_version = m_tiles.Caption(e);
             } else {
-                subtitle = "Run to update Kefir"_i18n;
-                card_version.clear();
+                subtitle = m_tiles.Caption(e);
+                card_version = layout == grid::LayoutType_List ? m_tiles.Percent(e) : std::string{};
             }
         }
 
@@ -278,19 +303,30 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             } else {
                 std::vector<int> images;
                 for (const auto i : *preview) {
-                    images.push_back(m_entries[i].image);
+                    images.push_back(m_tiles.Image(vg, m_entries[i]));
                 }
                 DrawAppGrid(vg, theme, shape, images);
             }
         } else {
-            const bool wrap_hint = IsKefirUpdaterStub(e) && layout == grid::LayoutType_GridDetail;
-            DrawEntry(vg, theme, layout, v, selected, e.image, card_name.c_str(), wrap_hint ? "" : subtitle.c_str(), card_version.c_str(), e.selected);
+            const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail;
+            const auto r = DrawEntry(vg, theme, layout, v, selected, m_tiles.Image(vg, e), card_name.c_str(), wrap_hint ? "" : subtitle.c_str(), card_version.c_str(), e.selected);
+            // the hbmenu card draws its picture under the title banner: fill the same picture, not the banner
+            const bool hb = layout == grid::LayoutType_HbMenu;
+            const float radius = layout == grid::LayoutType_List ? (theme->onyx ? 8.f : 4.f) : gfx::cardRadius(theme, 5.f);
+            m_tiles.DrawFill(vg, e, hb ? Vec4{r.x, r.y + 23.f, r.w, r.h - 23.f} : r,
+                hb ? Vec4{r.x, r.y + 28.f, r.w, r.h - 28.f} : r, radius);
             if (wrap_hint) {
                 // the hint is the whole point of this tile: wrap it over the author and version lines
                 // instead of scrolling it. Offsets match DrawEntry's GridDetail text column.
                 const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
-                gfx::drawTextBox(vg, v.x + 148.f, v.y + 80.f, 18.f, v.w - 30.f - 148.f, colour, subtitle.c_str(),
-                    NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE, nullptr, 1.3f);
+                if (Tiles::AppOf(e)) {
+                    // two sentences, up to 4 lines in the card (Onyx draws size 11 as 17 px)
+                    gfx::drawTextBox(vg, v.x + 148.f, v.y + 72.f, theme->onyx ? 11.f : 15.f, v.w - 148.f - (theme->onyx ? 16.f : 30.f),
+                        colour, subtitle.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE, nullptr, theme->onyx ? 1.f : 1.2f);
+                } else {
+                    gfx::drawTextBox(vg, v.x + 148.f, v.y + 80.f, 18.f, v.w - 30.f - 148.f, colour, subtitle.c_str(),
+                        NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE, nullptr, 1.3f);
+                }
             }
         }
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
@@ -340,7 +376,7 @@ void Menu::SetIndex(s64 index) {
 
     UpdateActions();
 
-    if (IsStarEnabled() && !GetEntry().is_dir && !IsKefirUpdaterStub(GetEntry())) {
+    if (IsStarEnabled() && !GetEntry().is_dir && !GetEntry().is_tile) {
         const auto star_path = GenerateStarPath(GetEntry().path);
         if (fs::FsNativeSd().FileExists(star_path)) {
             SetAction(Button::L3, Action{"Unstar"_i18n, [this](){
@@ -364,7 +400,12 @@ void Menu::SetIndex(s64 index) {
     // todo: fix GetFileTimeStampRaw being different to timeGetCurrentTime
     // log_write("name: %s hbini.ts: %lu file.ts: %lu smaller: %s\n", e.GetName(), e.hbini.timestamp, e.timestamp.modified, e.hbini.timestamp < e.timestamp.modified ? "true" : "false");
 
-    SetTitleSubHeading(GetEntry().path, true);
+    // the icon grid has no room for a caption: a tile says it in the header, in place of the path
+    if (GetEntry().is_tile && m_layout.Get() == grid::LayoutType_Grid) {
+        SetTitleSubHeading(m_tiles.Caption(GetEntry()), true);
+    } else {
+        SetTitleSubHeading(GetEntry().path, true);
+    }
     this->SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(m_entries_current.size()));
 }
 
@@ -375,13 +416,13 @@ void Menu::OnLayoutChange() {
 }
 
 
-// X / Y marks (ui/marks.hpp): only apps take a mark, folders and the updater stub do not.
+// X / Y marks (ui/marks.hpp): only apps take a mark, folders and tiles do not.
 auto Menu::IsMarkRow() -> bool {
-    return m_selected_count && !m_entries_current.empty() && !GetEntry().is_dir && !IsKefirUpdaterStub(GetEntry());
+    return m_selected_count && !m_entries_current.empty() && !GetEntry().is_dir && !GetEntry().is_tile;
 }
 
 void Menu::ToggleCurrentSelection() {
-    const auto app = [this](size_t i) { const auto& e = GetEntry(i); return !e.is_dir && !IsKefirUpdaterStub(e); };
+    const auto app = [this](size_t i) { const auto& e = GetEntry(i); return !e.is_dir && !e.is_tile; };
     const auto next = marks::Toggle(m_entries_current.size(), m_index, [this](size_t i) -> auto& { return GetEntry(i).selected; }, app);
     m_selected_count = marks::Count(m_entries.size(), marks::Selected(m_entries));
     if (next != m_index) {
@@ -395,7 +436,7 @@ void Menu::InvertSelection() {
     const auto& rows = m_entries_index[Filter_All];
     const auto app = [this, &rows](size_t i) {
         const auto& e = Entry(rows[i]);
-        return !e.is_dir && !IsKefirUpdaterStub(e) && !(e.hbini.hidden && !m_show_hidden.Get());
+        return !e.is_dir && !e.is_tile && !(e.hbini.hidden && !m_show_hidden.Get());
     };
     m_selected_count = marks::OnY(rows.size(), [this, &rows](size_t i) -> auto& { return Entry(rows[i]).selected; }, app);
 }
@@ -408,7 +449,7 @@ auto Menu::GetSelectedEntries() const -> std::vector<NroEntry> {
     std::vector<NroEntry> out;
     if (m_selected_count > 0) {
         for (const auto& e : m_entries) {
-            if (e.selected && !IsKefirUpdaterStub(e)) {
+            if (e.selected && !e.is_tile) {
                 out.emplace_back(e);
             }
         }
@@ -417,7 +458,7 @@ auto Menu::GetSelectedEntries() const -> std::vector<NroEntry> {
     if (out.empty() && !m_entries_current.empty()) {
         const auto& focused = m_entries_current[m_index] < m_entries.size()
             ? m_entries[m_entries_current[m_index]] : m_folders[m_entries_current[m_index] - m_entries.size()];
-        if (!focused.is_dir && !IsKefirUpdaterStub(focused)) {
+        if (!focused.is_dir && !focused.is_tile) {
             out.emplace_back(focused);
         }
     }
@@ -425,5 +466,37 @@ auto Menu::GetSelectedEntries() const -> std::vector<NroEntry> {
     return out;
 }
 
+void Menu::Launch(const fs::FsPath& path) {
+    // the loader starts the Hub again when the app returns: OnFocusGained puts the cursor back here
+    ini_puts(INI_SECTION, "return_path", path.s, App::CONFIG_PATH);
+    ini_putl(INI_SECTION, "return_folder", m_folder, App::CONFIG_PATH);
+    nro_launch(path);
+}
+
+void Menu::PressTile(const kefir::GithubApp& app) {
+    if (m_tiles.IsActive(app)) {
+        if (m_tiles.Finishing()) {
+            return;
+        }
+        // asked, so a second impatient press does not kill the download
+        App::Push<OptionBox>("Cancel the download?"_i18n, "No"_i18n, "Yes"_i18n, 0, [this, &app](auto op_index){
+            if (op_index && *op_index && m_tiles.IsActive(app)) {
+                m_tiles.Cancel();
+            }
+        });
+    } else if (m_tiles.Busy()) {
+        App::Notify("Another transfer is in progress."_i18n);
+    } else if (!net::IsConnectedCached()) {
+        App::Push<wifi::Menu>(); // the Hub's own Wi-Fi list, as in the Updater's Apps tab
+    } else {
+        m_tiles.Start(app);
+        SetIndex(m_index);
+    }
+}
+
+void Menu::HideTile(const kefir::GithubApp& app) {
+    m_tiles.Remove(app);
+    SortAndFindLastFile(true);
+}
 
 } // namespace sphaira::ui::menu::homebrew

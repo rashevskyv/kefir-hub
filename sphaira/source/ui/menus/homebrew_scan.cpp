@@ -304,9 +304,11 @@ void Menu::ScanHomebrew() {
         std::strncpy(entry.nacp.lang.name, "Kefir Updater", sizeof(entry.nacp.lang.name) - 1);
         std::strncpy(entry.nacp.lang.author, "rashevskyv", sizeof(entry.nacp.lang.author) - 1);
         std::strncpy(entry.nacp.display_version, "Removed", sizeof(entry.nacp.display_version) - 1); // the stub's marker, never shown
+        entry.is_tile = true;
         entry.icon_size = 1; // the icon is not loaded yet (LoadAppIcon reads it from the romfs)
         m_entries.emplace_back(entry);
     }
+    m_tiles.AddRows(m_entries);
 
     log_write("nros found: %zu time_taken: %.2f\n", m_entries.size(), ts.GetSecondsD());
 
@@ -356,7 +358,7 @@ void Menu::Sort() {
         fs::FsNativeSd fs;
         fs::FsPath star_path;
         for (auto& p : m_entries) {
-            p.has_star = fs.FileExists(GenerateStarPath(p.path));
+            p.has_star = !p.is_tile && fs.FileExists(GenerateStarPath(p.path));
         }
     }
 

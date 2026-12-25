@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.786 — download tiles for NXLoad, TorrentShopNX and pipensx in the Homebrew tab
+- The three apps leave the Kefir package. When the card does not have one, the Homebrew tab shows its grey icon with a caption: **A** downloads the newest release from GitHub in the background, the icon fills with colour from the bottom up, and the app starts by itself. If another screen or a window is open by then, a message says that it is ready. **A** during the download asks before it cancels, "Remove" in the options hides the tile for good, and a deleted app gets its tile back. One download at a time; Switch 1 only.
+- A file that is not a whole NRO (an error page, a cut download) is never installed. The two torrent apps are also in Tools → Software.
+- host tests: pass; nro: built (Switch 1); switch: pending.
+
 ## v0.14.785 — no header and footer lines over the side menu
 - The lines of the page are drawn after its widgets, so they crossed over an open side menu in every theme but Onyx. They end at its edge now, and the menu draws no lines of its own.
 - host tests: pass; nro: built (Switch 1, Switch 2, DocsDemo), black, white and Onyx themes checked in Eden; switch: pending.

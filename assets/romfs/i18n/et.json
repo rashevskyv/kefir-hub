@@ -4987,5 +4987,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Kopeeri valitud failid kausta, mida teine paneel näitab.",
   "Move to the other panel": "Teisalda teisele paneelile",
   "Move the selected files into the folder that the other panel shows.": "Teisalda valitud failid kausta, mida teine paneel näitab.",
-  "Same folder": "Sama kaust"
+  "Same folder": "Sama kaust",
+  "Games, ROMs and ports from torrents.": "Mängud, ROM-id ja pordid torrentitest.",
+  "Games from RuTracker torrents.": "Mängud RuTrackeri torrentitest.",
+  "Downloading TorrentShopNX...": "TorrentShopNX-i allalaadimine...",
+  "Press to download.": "Allalaadimiseks vajuta.",
+  "Cancel the download?": "Kas tühistada allalaadimine?",
+  "ready to start": "käivitamiseks valmis"
 }

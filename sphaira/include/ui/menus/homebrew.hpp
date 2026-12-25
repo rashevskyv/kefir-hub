@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/menus/homebrew_delete.hpp"
+#include "ui/menus/homebrew_tiles.hpp"
 
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/list.hpp"
@@ -106,6 +107,11 @@ private:
     // focus: the folder row to select after going up
     void Enter(u32 folder, u32 focus = hb_folders::ROOT);
     void UpdateActions();
+    // starts an app; the Hub comes back to this folder and row
+    void Launch(const fs::FsPath& path);
+    // A on a download tile: download it, or ask to cancel its download
+    void PressTile(const kefir::GithubApp& app);
+    void HideTile(const kefir::GithubApp& app);
     auto IsFolderFocused() -> bool {
         return !m_entries_current.empty() && GetEntry().is_dir;
     }
@@ -154,6 +160,7 @@ private:
     s64 m_selected_count{};
     auto IsMarkRow() -> bool override;
     std::unique_ptr<List> m_list{};
+    Tiles m_tiles{};
     bool m_dirty{};
     u64 m_scan_fp{}; // FingerprintInstalledNros() at the last scan
     u64 m_next_check{}; // system tick of the next fingerprint check

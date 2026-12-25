@@ -43,14 +43,17 @@ int main() {
     assert(GithubTempPath(*uaplay) == "/switch/UAPlay_new.nro");
     assert(GithubTempPath(*FindGithubApp("/switch/ModCD/ModCD.nro")) == "/switch/ModCD/ModCD_new.nro");
 
-    // apps the Kefir package installs: found by path. pipensx releases on github.com/i3sey (its GitLab group stopped at 1.7.1,
+    // apps outside the App Store: found by path. pipensx releases on github.com/i3sey (its GitLab group stopped at 1.7.1,
     // while the App Store catalog followed GitHub: the two menus showed different "newest" versions)
     const auto* pipensx = FindGithubApp("/switch/pipensx/pipensx.nro");
-    assert(pipensx && !pipensx->gitlab && !pipensx->in_menu);
+    assert(pipensx && !pipensx->gitlab && pipensx->in_menu && pipensx->tile);
     assert(GithubReleaseApiUrl(*pipensx) == "https://api.github.com/repos/i3sey/pipensx/releases/latest");
     assert(GithubDownloadUrl(*pipensx) == "https://github.com/i3sey/pipensx/releases/latest/download/pipensx.nro");
     assert(SourceOf("/switch/NxThemesInstaller/NxThemesInstaller.nro", hub) == AppSource::Github);
     assert(ReleaseVersion("nxt-3.0.2") == "3.0.2");
+    const auto* shop = FindGithubApp("/switch/torrentshopnx/torrentshopnx.nro");
+    assert(shop && shop->in_menu && shop->tile);
+    assert(GithubDownloadUrl(*shop) == "https://github.com/Langegen/TorrentShopNX/releases/latest/download/TorrentShopNX.nro");
 
     // Wind Waker HD: its release has no nro, so the row tells about the new version and nothing downloads it
     const auto* wwhd = FindGithubApp("/switch/wwhd/wwhd.nro");

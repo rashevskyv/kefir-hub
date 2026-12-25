@@ -288,6 +288,9 @@ static void LoadAssocEntriesPath(const fs::FsPath& path, std::vector<FileAssocEn
                 assoc.path = usual.c_str();
                 file_exists = true;
             } else for (const auto& nro : homebrew::GetNroEntries()) {
+                if (nro.is_tile) {
+                    continue; // no file
+                }
                 const auto len = std::strlen(nro.path);
                 if (len < nro_name.length()) {
                     continue;

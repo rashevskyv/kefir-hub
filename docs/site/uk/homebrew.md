@@ -17,6 +17,21 @@
 - Підпапка `/switch/` з кількома файлами `.nro` показує їх усі, навіть якщо один із них названо як папка. Раніше показувався лише `<папка>/<папка>.nro`, решта була прихована.
 - Картка показує в другому рядку імʼя файлу застосунку (наприклад `vktest.nro`) замість автора. Так можна відрізнити збірки одного застосунку з однаковою назвою. Розкладка в стилі hbmenu і раніше показує імена файлів.
 
+## Плитки для завантаження
+<!-- draft
+- NXLoad, TorrentShopNX and pipensx are no longer part of the Kefir package; when the card does not have one of them, [[Homebrew]] shows its grey icon as a download tile (Switch 1 only)
+- the tile says what the app is: [[Game catalog and download manager.]], [[Games, ROMs and ports from torrents.]], [[Games from RuTracker torrents.]], then [[Press to download.]]; in the [[Icon]] layout this text is in the header, in place of the path
+- **A** ([[Download]]), or a second tap, downloads the app from its GitHub release in the background; the icon fills with colour from the bottom to the top, with the percent and the megabytes
+- when the download is complete the app starts by itself; if you left the [[Homebrew]] tab or a window is open over it, it does not start: a message shows [[ready to start]]
+- **A** during the download ([[Cancel]]) asks [[Cancel the download?]] first; only one app downloads at a time
+- without internet **A** opens the Wi-Fi list
+- **+** on a tile: [[THIS HOMEBREW]] with [[Download]] and [[Remove]]; [[Remove]] hides the tile for good
+- an app that you delete after the download gets its grey tile again
+- a copy of the app in another folder under /switch counts as installed: no tile
+- TorrentShopNX and pipensx are also in [[Tools]] → [[Software]]
+-->
+<!-- shot: homebrew-download-tiles | Homebrew tab, Grid layout: the three grey download tiles with their captions -->
+
 ## Запуск застосунку
 1. Виберіть застосунок. У заголовку видно його шлях і позицію в списку.
 2. Натисніть **A** ([[Launch]]). Kefir Hub закриється, і застосунок запуститься.

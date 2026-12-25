@@ -35,6 +35,7 @@ struct NroEntry {
     bool is_nacp_valid{};
     bool is_32bit{};
     bool selected{};
+    bool is_tile{}; // a row of the Homebrew menu without a file: a download tile or the Kefir Updater tile
     bool is_dir{}; // a row of the Homebrew menu that is a (virtual) folder: size is how many apps it holds
     u32 folder_id{};
     std::optional<bool> has_star{std::nullopt};

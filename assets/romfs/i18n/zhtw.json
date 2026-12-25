@@ -5044,5 +5044,11 @@
   "Copy the selected files into the folder that the other panel shows.": "將所選檔案複製到另一個面板顯示的資料夾。",
   "Move to the other panel": "移動到另一個面板",
   "Move the selected files into the folder that the other panel shows.": "將所選檔案移動到另一個面板顯示的資料夾。",
-  "Same folder": "相同資料夾"
+  "Same folder": "相同資料夾",
+  "Games, ROMs and ports from torrents.": "從種子下載遊戲、ROM 和移植版。",
+  "Games from RuTracker torrents.": "從 RuTracker 種子下載遊戲。",
+  "Downloading TorrentShopNX...": "正在下載 TorrentShopNX...",
+  "Press to download.": "按下即可下載。",
+  "Cancel the download?": "取消下載？",
+  "ready to start": "可以啟動了"
 }

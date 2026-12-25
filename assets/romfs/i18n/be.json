@@ -4987,5 +4987,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Скапіяваць выбраныя файлы ў папку, адкрытую на іншай панэлі.",
   "Move to the other panel": "Перамясціць на іншую панэль",
   "Move the selected files into the folder that the other panel shows.": "Перамясціць выбраныя файлы ў папку, адкрытую на іншай панэлі.",
-  "Same folder": "Тая самая папка"
+  "Same folder": "Тая самая папка",
+  "Games, ROMs and ports from torrents.": "Гульні, ROM і порты з торэнтаў.",
+  "Games from RuTracker torrents.": "Гульні з торэнтаў RuTracker.",
+  "Downloading TorrentShopNX...": "Спампоўка TorrentShopNX...",
+  "Press to download.": "Націсніце, каб спампаваць.",
+  "Cancel the download?": "Скасаваць спампоўку?",
+  "ready to start": "гатова да запуску"
 }

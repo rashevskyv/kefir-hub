@@ -4910,5 +4910,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Скопіювати вибрані файли в папку, відкриту на іншій панелі.",
   "Move to the other panel": "Перемістити на іншу панель",
   "Move the selected files into the folder that the other panel shows.": "Перемістити вибрані файли в папку, відкриту на іншій панелі.",
-  "Same folder": "Та сама папка"
+  "Same folder": "Та сама папка",
+  "Games, ROMs and ports from torrents.": "Ігри, ROM і порти з торентів.",
+  "Games from RuTracker torrents.": "Ігри з торентів RuTracker.",
+  "Downloading TorrentShopNX...": "Завантаження TorrentShopNX...",
+  "Press to download.": "Натисніть, щоб завантажити.",
+  "Cancel the download?": "Скасувати завантаження?",
+  "ready to start": "готово до запуску"
 }

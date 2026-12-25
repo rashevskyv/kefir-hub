@@ -4992,5 +4992,11 @@
   "Copy the selected files into the folder that the other panel shows.": "選択したファイルを、もう一方のパネルに表示中のフォルダーにコピーします。",
   "Move to the other panel": "もう一方のパネルに移動",
   "Move the selected files into the folder that the other panel shows.": "選択したファイルを、もう一方のパネルに表示中のフォルダーに移動します。",
-  "Same folder": "同じフォルダー"
+  "Same folder": "同じフォルダー",
+  "Games, ROMs and ports from torrents.": "トレントからゲーム、ROM、移植版を入手。",
+  "Games from RuTracker torrents.": "RuTrackerのトレントからゲームを入手。",
+  "Downloading TorrentShopNX...": "TorrentShopNXをダウンロード中...",
+  "Press to download.": "押してダウンロード。",
+  "Cancel the download?": "ダウンロードを中止しますか？",
+  "ready to start": "起動できます"
 }

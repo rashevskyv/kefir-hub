@@ -4987,5 +4987,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Kopēt atlasītos failus mapē, ko rāda otrs panelis.",
   "Move to the other panel": "Pārvietot uz otru paneli",
   "Move the selected files into the folder that the other panel shows.": "Pārvietot atlasītos failus uz mapi, ko rāda otrs panelis.",
-  "Same folder": "Tā pati mape"
+  "Same folder": "Tā pati mape",
+  "Games, ROMs and ports from torrents.": "Spēles, ROM un porti no torrentiem.",
+  "Games from RuTracker torrents.": "Spēles no RuTracker torrentiem.",
+  "Downloading TorrentShopNX...": "Lejupielādē TorrentShopNX...",
+  "Press to download.": "Nospiediet, lai lejupielādētu.",
+  "Cancel the download?": "Atcelt lejupielādi?",
+  "ready to start": "gatavs palaišanai"
 }

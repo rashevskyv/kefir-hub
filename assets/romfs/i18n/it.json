@@ -4992,5 +4992,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Copia i file selezionati nella cartella mostrata dall'altro pannello.",
   "Move to the other panel": "Sposta nell'altro pannello",
   "Move the selected files into the folder that the other panel shows.": "Sposta i file selezionati nella cartella mostrata dall'altro pannello.",
-  "Same folder": "Stessa cartella"
+  "Same folder": "Stessa cartella",
+  "Games, ROMs and ports from torrents.": "Giochi, ROM e port dai torrent.",
+  "Games from RuTracker torrents.": "Giochi dai torrent di RuTracker.",
+  "Downloading TorrentShopNX...": "Download di TorrentShopNX...",
+  "Press to download.": "Premi per scaricare.",
+  "Cancel the download?": "Annullare il download?",
+  "ready to start": "pronto per l'avvio"
 }

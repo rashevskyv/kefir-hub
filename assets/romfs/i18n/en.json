@@ -4910,5 +4910,11 @@
   "Copy to the other panel": "Copy to the other panel",
   "Move the selected files into the folder that the other panel shows.": "Move the selected files into the folder that the other panel shows.",
   "Move to the other panel": "Move to the other panel",
-  "Same folder": "Same folder"
+  "Same folder": "Same folder",
+  "Games, ROMs and ports from torrents.": "Games, ROMs and ports from torrents.",
+  "Games from RuTracker torrents.": "Games from RuTracker torrents.",
+  "Downloading TorrentShopNX...": "Downloading TorrentShopNX...",
+  "Press to download.": "Press to download.",
+  "Cancel the download?": "Cancel the download?",
+  "ready to start": "ready to start"
 }

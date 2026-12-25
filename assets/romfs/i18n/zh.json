@@ -5044,5 +5044,11 @@
   "Copy the selected files into the folder that the other panel shows.": "将所选文件复制到另一面板显示的文件夹。",
   "Move to the other panel": "移动到另一面板",
   "Move the selected files into the folder that the other panel shows.": "将所选文件移动到另一面板显示的文件夹。",
-  "Same folder": "相同文件夹"
+  "Same folder": "相同文件夹",
+  "Games, ROMs and ports from torrents.": "从种子下载游戏、ROM 和移植版。",
+  "Games from RuTracker torrents.": "从 RuTracker 种子下载游戏。",
+  "Downloading TorrentShopNX...": "正在下载 TorrentShopNX...",
+  "Press to download.": "按下即可下载。",
+  "Cancel the download?": "取消下载？",
+  "ready to start": "可以启动了"
 }

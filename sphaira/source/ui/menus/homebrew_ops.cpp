@@ -134,7 +134,7 @@ void Menu::StarHomebrew(bool star) {
     fs::FsNativeSd fs;
     size_t count = 0;
     for (const auto& e : targets) {
-        if (IsKefirUpdaterStub(e)) {
+        if (e.is_tile) {
             continue;
         }
         const auto star_path = GenerateStarPath(e.path);
@@ -360,11 +360,24 @@ void Menu::DisplayOptions() {
             AddFolderOptions(options.get());
             return;
         }
-        // the Kefir Updater tile has no file: its only action is to leave the list
-        if (m_selected_count == 0 && !m_entries_current.empty() && IsKefirUpdaterStub(GetEntry())) {
+        // a tile has no file: download it (not the Kefir Updater tile) or take it off the list
+        if (m_selected_count == 0 && !m_entries_current.empty() && GetEntry().is_tile) {
+            const auto app = Tiles::AppOf(GetEntry());
             options->Add<SidebarEntryHeader>("THIS HOMEBREW"_i18n);
-            options->Add<SidebarEntryCallback>("Remove"_i18n, [this](){
-                HideUpdaterStub();
+            if (app) {
+                const bool active = m_tiles.IsActive(*app);
+                options->Add<SidebarEntryCallback>(active ? "Cancel"_i18n : "Download"_i18n, [this, app, active](){
+                    if (active == m_tiles.IsActive(*app)) { // the download may end while the options are open
+                        PressTile(*app);
+                    }
+                }, true)->SetIcon(ActionIcon::Insert);
+            }
+            options->Add<SidebarEntryCallback>("Remove"_i18n, [this, app](){
+                if (app) {
+                    HideTile(*app);
+                } else {
+                    HideUpdaterStub();
+                }
             }, true)->SetIcon(ActionIcon::Delete);
             return;
         }
@@ -511,6 +524,7 @@ void Menu::DisplayOptions() {
     options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
         m_layout.Set(index_out);
         OnLayoutChange();
+        SetIndex(0); // a tile says different things in the header per layout
     }, m_layout.Get(), "Choose how apps are displayed on screen."_i18n)->SetIcon(ActionIcon::Layout);
 
     options->Add<SidebarEntryArray>("Sort"_i18n, sort_items, [this, sort_items](s64& index_out){

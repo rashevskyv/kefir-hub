@@ -4992,5 +4992,11 @@
   "Copy the selected files into the folder that the other panel shows.": "Sao chép các tệp đã chọn vào thư mục mà bảng kia đang hiển thị.",
   "Move to the other panel": "Di chuyển sang bảng kia",
   "Move the selected files into the folder that the other panel shows.": "Di chuyển các tệp đã chọn vào thư mục mà bảng kia đang hiển thị.",
-  "Same folder": "Cùng thư mục"
+  "Same folder": "Cùng thư mục",
+  "Games, ROMs and ports from torrents.": "Game, ROM và bản port từ torrent.",
+  "Games from RuTracker torrents.": "Game từ torrent RuTracker.",
+  "Downloading TorrentShopNX...": "Đang tải TorrentShopNX...",
+  "Press to download.": "Nhấn để tải xuống.",
+  "Cancel the download?": "Hủy tải xuống?",
+  "ready to start": "sẵn sàng khởi chạy"
 }
