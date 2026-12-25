@@ -153,6 +153,7 @@ private:
 
 // Onyx: a dialog or a panel fades out after it closed, and the page under a closed page comes in again.
 // Closed() keeps only the place of the widget. Call it before the widget goes, Revealed() for the one that is on top now.
+// All themes: a progress box that follows another one takes its place without an animation.
 void Closed(const Widget& widget);
 void Revealed(Widget& widget);
 void DrawClosed(NVGcontext* vg, const Theme* theme);

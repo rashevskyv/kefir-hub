@@ -8,6 +8,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.799 — No flashes while saves are checked before a bulk restore (all themes)
+- Each save without a slot on the console got a new "Checking backups..." box. The page under it went away at once, but the shade faded in, so a bright empty screen flashed for every save. Now the page stays until the box is fully open, and a box that follows another one goes on without an animation. The "Screen off" hint no longer blinks between the boxes.
+- host tests: pass (quick); nro: changed files compile, full build pending; switch: pending (restore several saves that are not on the console: the box must stay still).
+
 ## v0.14.797 — Switch 2: a USB drive works again, without the message that hangs the next game
 - Switch 2: `source/usb/usbhs_sw2.cpp` takes the place of libounce's `usbhs.c`. It opens `usb:hs` the way firmware 23 wants it: with a filter for USB drives. The old message (a bare process handle) is what hung the next game; the linker no longer takes that code at all. The facts about the service come from usbtool-ns2 and the usbms fork for Switch 2, the code is our own.
 - Switch 2: libusbhsfs gets a drive loop that sees a drive come and go, flushes the write cache a second after a write and before the release, and no longer reports a refused read or write as good.

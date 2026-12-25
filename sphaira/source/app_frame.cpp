@@ -336,9 +336,11 @@ void App::Draw() {
             // Start at the highest widget that blocks what is underneath it.
             // The blocker itself must still draw; skipping the whole stack is
             // what reduced DBI/local/USB install screens to the bare backdrop.
+            // A box that still fades in does not hide the page yet: without it the bright bare backdrop flashed.
             auto draw_it = menu_it;
             for (auto it = menu_it; ; it--) {
-                if (!(*it)->IsHidden() && (*it)->BlocksDrawUnder()) {
+                const bool fading = (*it)->GetOpenStyle() == ui::Widget::OpenStyle::Dialog && (*it)->m_open < 1.f;
+                if (!(*it)->IsHidden() && (*it)->BlocksDrawUnder() && !fading) {
                     draw_it = it;
                 }
                 if (it == m_widgets.rbegin()) {

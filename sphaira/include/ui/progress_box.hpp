@@ -235,7 +235,6 @@ private:
     // long jobs (the ones with the speed graph): Minus or the blank timeout starts the screensaver.
     Screensaver m_saver{};
     TimeStamp m_last_input{};
-    bool m_saver_action{};
     std::vector<CompatibilityWarning> m_compat_warnings{};
 };
 

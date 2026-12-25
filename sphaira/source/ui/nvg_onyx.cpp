@@ -41,6 +41,7 @@ struct {
     Vec4 pos{};
     Widget::OpenStyle style{};
     float shown{};
+    bool blocks{}; // it hid the page under it
 } s_closed;
 
 // moves what is drawn next away from its place. rest: 1 = as far as it starts from, 0 = in its place
@@ -521,17 +522,23 @@ OpenScope::~OpenScope() {
 }
 
 void Closed(const Widget& widget) {
-    s_closed = {widget.GetPos(), widget.GetOpenStyle(), widget.IsMinimized() || widget.IsHidden() ? 0.f : widget.m_open};
+    s_closed = {widget.GetPos(), widget.GetOpenStyle(), widget.IsMinimized() || widget.IsHidden() ? 0.f : widget.m_open, widget.BlocksDrawUnder()};
 }
 
 void Revealed(Widget& widget) {
     if (s_onyx && s_closed.style == Widget::OpenStyle::Page) {
         widget.m_open = 0.f; // a page comes in again when the one above it closes
     }
+    // one progress box right after another (the check of each save before a bulk restore): the new one goes on from where
+    // the old one was. An animation for each of them flashed the whole screen.
+    if (s_closed.blocks && widget.BlocksDrawUnder() && widget.m_open == 0.f) {
+        widget.m_open = s_closed.shown;
+        s_closed.shown = 0.f;
+    }
 }
 
 void DrawClosed(NVGcontext* vg, const Theme* theme) {
-    const auto& [pos, style, shown] = s_closed;
+    const auto& [pos, style, shown, blocks] = s_closed;
     if (!theme->onyx || shown <= 0.f || style == Widget::OpenStyle::None || style == Widget::OpenStyle::Page) {
         return;
     }

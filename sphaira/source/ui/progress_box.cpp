@@ -38,6 +38,8 @@ ProgressBox::ProgressBox(int image, const std::string& action, const std::string
     SetAction(Button::B, Action{"Back"_i18n, [this](){
         ShowCancelConfirmation();
     }});
+    // here, not in the first Update(): that comes after the first draw, and the hint row blinked with each new box.
+    SetAction(Button::SELECT, Action{"Screen off"_i18n, [this](){ m_saver.Start(); }});
 
     m_pos.w = 770.f;
     m_pos.h = 315.f;
@@ -135,11 +137,6 @@ auto ProgressBox::Update(Controller* controller, TouchInfo* touch) -> void {
     // settings, hands the screen to the screensaver; any input brings the box back.
     // A detached box (an MTP copy, an install) too: App::Update() calls StopSaver() while the box has no input.
     {
-        if (!m_saver_action) {
-            m_saver_action = true;
-            m_last_input.Update();
-            SetAction(Button::SELECT, Action{"Screen off"_i18n, [this](){ m_saver.Start(); }});
-        }
         if (m_saver.IsActive()) {
             m_saver.Update(controller, touch);
             if (m_saver.WantsWake(controller, touch)) {
