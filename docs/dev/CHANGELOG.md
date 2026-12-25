@@ -8,6 +8,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.794 — an update keeps the theme, only a new install starts with Onyx
+- The one-time move from the theme Default to Onyx (0.14.765, never released) is gone (owner, 2026-12-25). Every exit writes the theme to the config, so a console that had Default keeps it. A new install still starts with Onyx.
+- host tests: quick pass, the file compiles; nro: not built; switch: pending (a config with `theme=romfs:/themes/default_theme.ini` and no `onyx_default_done` starts with Default).
+
 ## v0.14.792 — the folder icon stands in the middle of its row
 - The own folder icon was centred together with its tab, so its body stood 3 px too low in the file lists. The body is in the middle now, in every place that draws this icon; the connection mark of the sources panel moved with it. Themes with their own folder picture are unchanged.
 - host tests: quick pass, both files compile; nro: not built; switch: pending (look at the file browser and the sources panel).

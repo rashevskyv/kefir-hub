@@ -116,7 +116,7 @@ This changes Kefir Hub only, not the console's Home menu.
 | [[Switch 2 cursor]] | Draws the selection cursor as a turning four-colour ring with a soft glow, like on Switch 2. The Switch 2 Dark and Switch 2 Light themes always use it. | Off |
 | [[Kefir Hub theme options]] | [[Select Theme]] (the same list as [[Theme]]) and [[12 Hour Time]] for the clock (default: [[Off]]). | — |
 
-Onyx is the default theme since v0.14.765. If your Kefir Hub still used Default, it changes to Onyx once; you can choose another theme afterwards.
+A new Kefir Hub starts with Onyx. An update keeps the theme that you had; to get Onyx, choose it in [[Theme]].
 
 **Onyx** looks and moves like Onyx Shell: dark grey, round cards and dialogs, and a turning four-colour ring around the selected item. Rows and cards are see-through, so the moving lines show behind them. When Onyx Shell is on the memory card, the accent colour comes from its file `/config/onyxshell/theme.ini`.
 
