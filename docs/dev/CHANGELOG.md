@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.788 — Latin names on the SD card
+- The console refuses, loses or hides a file or folder whose name has other than ASCII letters (0x202 for `enabled_Українізація`). Every path to the SD card now gets Latin letters: `Українізація` → `Ukrainizatsiia` (official table), `Pokémon` → `Pokemon`, `日` → `u65e5` (`sd_name.hpp`). A name that is already on the card stays as it is.
+- The change is at the linker (`--wrap` of the `fsFs*` calls, `sd_name.cpp`), so copy, unzip, downloads, MTP, FTP and the web page all get it. It follows every open SD card file system, because the FTP server opens its own.
+- host tests: quick pass (new `test_sd_name`); nro: built; switch: FTP on 23.6.0: create, write, read, list and rename with Ukrainian names; pending: MTP, unzip, the web page, the mod manager
+
 ## v0.14.787 — the download tiles, seen on a screen
 - HB Menu layout: the big panel shows the caption of a tile as a text. It said "Author: -" and "Version: Downloading... 45%" (also for the Kefir Updater tile). List: the percent shows once. Grid: the megabytes have their own line.
 - Texts: a shorter caption of NXLoad in both French languages (it left the card); the Kefir Updater tile in Latin American Spanish had the text of another message; two Hungarian captions were missing.

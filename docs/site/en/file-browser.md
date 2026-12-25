@@ -121,6 +121,13 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 [[Create File]] makes an empty file.
 
 <!-- draft
+- names on the SD card: the console refuses or hides a file or folder whose name has other than Latin letters; its own file system does this, not Kefir Hub
+- since 0.14.788 Kefir Hub writes such a name in Latin letters: `Українізація` becomes `Ukrainizatsiia`, `Pokémon` becomes `Pokemon`; a Japanese or Chinese character becomes its code (`u65e5`)
+- this works for everything that writes to the card: new folders, renaming, copying, unpacking archives, downloads, MTP, FTP, the web page
+- names already on the card do not change; give a file Latin letters before you copy it to the card on a PC
+-->
+
+<!-- draft
 - New section "Create a folder named with a Title ID" (for mods and translations, e.g. under /atmosphere/contents or /kaihen/contents).
 - Go to the parent folder, + > [[Advanced]] > [[Create folder with Title ID]] (also in picker mode).
 - Switch 1 asks [[Installed Games]] or [[All games]]. All games adds games that have a ticket but are not installed; installed ones come first, the others are marked [[not installed]] and may show only the Title ID.

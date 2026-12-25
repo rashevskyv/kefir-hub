@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.787)
+set(sphaira_VERSION 0.14.788)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -458,6 +458,7 @@ add_executable(sphaira
     source/system_info_storage.cpp
     source/control_patch.cpp
     source/minizip_helper.cpp
+    source/sd_name.cpp
     source/fs_archive.cpp
     source/fs_virtual_tree.cpp
     source/fs_zip.cpp
@@ -528,6 +529,13 @@ target_compile_definitions(sphaira PRIVATE KEFIR_OPENPAK=$<BOOL:${KEFIR_OPENPAK}
 
 # waits for the server to release transfer memory before free() (main.cpp, crash 2026-12-04).
 target_link_options(sphaira PRIVATE -Wl,--wrap=tmemClose)
+
+# every path to the SD card gets Latin names (source/sd_name.cpp): the console cannot keep the others.
+foreach(call CreateFile DeleteFile CreateDirectory DeleteDirectory DeleteDirectoryRecursively CleanDirectoryRecursively
+             RenameFile RenameDirectory GetEntryType GetFileTimeStampRaw SetConcatenationFileAttribute OpenFile OpenDirectory)
+    target_link_options(sphaira PRIVATE -Wl,--wrap=fsFs${call})
+endforeach()
+target_link_options(sphaira PRIVATE -Wl,--wrap=fsOpenSdCardFileSystem -Wl,--wrap=fsFsClose)
 
 option(DOCS_DEMO "docs screenshot build" OFF)
 target_compile_definitions(sphaira PRIVATE DOCS_DEMO=$<BOOL:${DOCS_DEMO}>)

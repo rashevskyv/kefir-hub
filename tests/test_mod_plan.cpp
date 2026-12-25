@@ -133,10 +133,8 @@ void Names() {
     assert(!LooksStaged({"romfs"}, {}) && !LooksStaged({"romfs.bin", "romfs.replace"}, {}) && !LooksStaged({"exefs"}, {"main"}));
     assert(SafeName("  .name. ") == "name");
     assert(SafeName(std::string(100, 'x')).size() == MAX_NAME);
-    // 2-byte letters: the cut keeps whole characters
-    std::string cyr;
-    for (int i = 0; i < 40; i++) cyr += "ж";
-    assert(SafeName(cyr).size() == MAX_NAME);
+    // the console does not list a folder with other letters: the name is the one the card will have
+    assert(SafeName("Українізація") == "Ukrainizatsiia");
     assert(UniqueName({"mod", "Mod 2"}, "Mod") == "Mod 3");
     assert(DefaultModName("HD textures [0100ABCD12345000] (v1.2).zip") == "HD textures");
     assert(DefaultModName("pack.tar.gz") == "pack");

@@ -14,6 +14,7 @@
 // top romfs wins over the folders, and of two folders the first by name wins a shared file.
 
 #include "release_text.hpp"
+#include "sd_name.hpp"
 
 #include <algorithm>
 #include <array>
@@ -137,9 +138,10 @@ inline auto Trim(std::string s) -> std::string {
     return s.substr(i);
 }
 
-// a mod name is a folder name: no path characters, no leading or trailing dots.
+// a mod name is a folder name: no path characters, no leading or trailing dots, Latin letters (sd_name.hpp): the
+// name is compared with the folders the card lists.
 inline auto SafeName(std::string_view raw) -> std::string {
-    std::string s{raw};
+    auto s = sd_name::ToLatin(raw);
     for (auto& c : s) {
         const auto u = static_cast<unsigned char>(c);
         if (u < 0x20 || u == 0x7F || std::string_view{"\\/:*?\"<>|"}.find(c) != std::string_view::npos) {
