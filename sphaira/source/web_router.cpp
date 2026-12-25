@@ -399,7 +399,7 @@ void HandleRequest(Socket sock) {
     }
 
     if (path == "/download") {
-        SendDownload(sock, GetQueryValue(query, "path"));
+        SendFile(sock, req, GetQueryValue(query, "path"), true);
         return;
     }
 
@@ -425,7 +425,7 @@ void HandleRequest(Socket sock) {
     }
 
     if (path == "/view") {
-        SendView(sock, GetQueryValue(query, "path"));
+        SendFile(sock, req, GetQueryValue(query, "path"), false);
         return;
     }
 

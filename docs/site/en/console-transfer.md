@@ -186,6 +186,10 @@ The sending console keeps the packed copies in `/config/kefir/console_send` unti
 
 On emuMMC, [[Share Screenshots & Videos]] shares the album of the emuMMC you booted.
 
+<!-- draft
+- (v0.14.784) a video opened in the browser from the console can be moved to any moment at once, also before it is loaded; the video goes with its type (video/mp4), which an iPhone needs
+-->
+
 ## Undo a profiles restore
 Before writing, Kefir Hub and TegraExplorer save a copy of the receiving console's profile and play-hours data on
 the memory card. If the console does not boot after a restore:

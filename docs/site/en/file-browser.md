@@ -239,6 +239,12 @@ Windows with a QR code (typing from a phone or PC, Web Sharing Server, Console T
    where the `.zip` file is.
 4. Press **B** at the top folder of the archive to leave it.
 
+<!-- draft
+- since v0.14.784 a file larger than the console's memory opens inside a ZIP: copy it out, install a game from it, take it over MTP; earlier Kefir Hub could close
+- a damaged file in a ZIP gives an error; earlier it was copied without a message, with a part missing
+- a copy that fails or is stopped leaves no unfinished file on the microSD card
+-->
+
 ## Unpack an archive {#unpack-a-zip-archive}
 ZIP, RAR, 7z, TAR and compressed `.tar.gz`/`.tar.xz`/`.tar.bz2` archives unpack the same way. A single `.gz`, `.xz` or
 `.bz2` file unpacks into one file named without that extension.

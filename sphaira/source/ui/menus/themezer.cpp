@@ -70,6 +70,38 @@ void Menu::UpdateFavoriteAction() {
     }
 }
 
+// A downloads the selected theme; on a page that failed to load it asks for the page again.
+void Menu::UpdateDownloadAction() {
+    if (m_pages[m_page_index].m_ready == PageLoadState::Error) {
+        SetAction(Button::A, Action{"Try again"_i18n, [this](){ PackListDownload(); }});
+        return;
+    }
+
+    SetAction(Button::A, Action{"Download"_i18n, [this](){
+        App::Push<OptionBox>(
+            "Download theme?"_i18n,
+            "Back"_i18n, "Download"_i18n, 1, [this](auto op_index){
+                if (op_index && *op_index) {
+                    const auto& page = m_pages[m_page_index];
+                    if (page.m_packList.size() && page.m_ready == PageLoadState::Done) {
+                        const auto& entry = page.m_packList[m_index];
+
+                        App::Push<ProgressBox>(entry.preview.lazy_image.image, "Downloading "_i18n, entry.details.name, [this, &entry](auto pbox) -> Result {
+                            return InstallTheme(pbox, entry);
+                        }, [this, &entry](Result rc){
+                            App::PushErrorBox(rc, "Failed to download theme"_i18n);
+
+                            if (R_SUCCEEDED(rc)) {
+                                App::Notify("Downloaded "_i18n + entry.details.name);
+                            }
+                        });
+                    }
+                }
+            }
+        );
+    }});
+}
+
 bool Menu::IsFavorite(const std::string& id) const {
     return std::find(m_favorite_ids.begin(), m_favorite_ids.end(), id) != m_favorite_ids.end();
 }
@@ -90,29 +122,6 @@ Menu::Menu(u32 flags) : MenuBase{"Themezer"_i18n, flags} {
     }});
 
     this->SetActions(
-        std::make_pair(Button::A, Action{"Download"_i18n, [this](){
-            App::Push<OptionBox>(
-                "Download theme?"_i18n,
-                "Back"_i18n, "Download"_i18n, 1, [this](auto op_index){
-                    if (op_index && *op_index) {
-                        const auto& page = m_pages[m_page_index];
-                        if (page.m_packList.size() && page.m_ready == PageLoadState::Done) {
-                            const auto& entry = page.m_packList[m_index];
-
-                            App::Push<ProgressBox>(entry.preview.lazy_image.image, "Downloading "_i18n, entry.details.name, [this, &entry](auto pbox) -> Result {
-                                return InstallTheme(pbox, entry);
-                            }, [this, &entry](Result rc){
-                                App::PushErrorBox(rc, "Failed to download theme"_i18n);
-
-                                if (R_SUCCEEDED(rc)) {
-                                    App::Notify("Downloaded "_i18n + entry.details.name);
-                                }
-                            });
-                        }
-                    }
-                }
-            );
-        }}),
         std::make_pair(Button::START, Action{"Options"_i18n, [this](){
             DisplayOptions();
         }}),
@@ -354,6 +363,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 void Menu::OnFocusGained() {
     MenuBase::OnFocusGained();
 
+    // such as when the page was opened before wi-fi was up.
+    if (m_pages[m_page_index].m_ready == PageLoadState::Error) {
+        PackListDownload();
+    }
+
     if (!m_checked_for_nro) {
         m_checked_for_nro = true;
 
@@ -382,6 +396,7 @@ void Menu::InvalidateAllPages() {
     m_pages.clear();
     m_pages.resize(1);
     m_page_index = 0;
+    m_page_index_max = 1; // unknown until the first page of the new list arrives
     PackListDownload();
 }
 
@@ -396,10 +411,13 @@ void Menu::PackListDownload() {
     m_list->SetYoff(0);
 
     // already downloaded
-    if (m_pages[m_page_index].m_ready != PageLoadState::None) {
+    const auto state = m_pages[m_page_index].m_ready;
+    if (state != PageLoadState::None && state != PageLoadState::Error) {
+        UpdateDownloadAction();
         return;
     }
     m_pages[m_page_index].m_ready = PageLoadState::Loading;
+    UpdateDownloadAction();
 
     Config config;
     config.page = page_index;
@@ -468,6 +486,7 @@ void Menu::PackListDownload() {
             if (!result.success) {
                 auto& page = m_pages[page_index-1];
                 page.m_ready = PageLoadState::Error;
+                UpdateDownloadAction();
                 log_write("failed to get themezer data...\n");
                 return;
             }
@@ -480,6 +499,7 @@ void Menu::PackListDownload() {
             if (!a.parsed || page_index > page_count) {
                 auto& page = m_pages[page_index-1];
                 page.m_ready = PageLoadState::Error;
+                UpdateDownloadAction();
                 log_write("failed to parse themezer data...\n");
                 return;
             }

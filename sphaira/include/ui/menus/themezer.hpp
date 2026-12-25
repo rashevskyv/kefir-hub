@@ -159,6 +159,7 @@ private:
 
     void ToggleFavorite();
     void UpdateFavoriteAction();
+    void UpdateDownloadAction();
     bool IsFavorite(const std::string& id) const;
 
 private:

@@ -10,7 +10,8 @@ namespace fs {
 // Read-only virtual filesystem over a .zip archive. Entries are indexed once
 // at construction (from the central directory) and directories are synthesised
 // from entry path prefixes, so the archive browses through the normal fs::Fs
-// path in the file manager. Opening a file decompresses it fully into memory.
+// path in the file manager. A small file is decompressed into memory when it is opened,
+// a big one while it is read.
 struct FsZip final : FsVirtualTree {
     explicit FsZip(const FsPath& zip_path);
     ~FsZip() override;
@@ -34,7 +35,7 @@ private:
 
     // builds the directory tree from the archive's central directory.
     Result BuildIndex();
-    // decompresses one entry fully into out (locks the shared unz handle).
+    // decompresses one small entry fully into out (locks the shared unz handle).
     Result DecompressFile(const std::string& key, std::vector<u8>& out);
 
     std::string m_zip_path{};

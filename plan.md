@@ -1010,7 +1010,8 @@ Batch 4 — the rest:
 - [x] FQ15 [DONE v0.14.776] hbl32 0.5.3 blob from Fire 1.1.5. Own commit.
 - [x] FQ17 [DONE v0.14.778] Xenosphere layouts for 32-bit homebrew (`vita32`, `ctr32`, `big32`): the NRO's "XEN0" record picks the NPDM name; Kefirosphere core 0029–0036 has the kernel side.
 - [x] FQ18 [DONE v0.14.779] The error box closes with B and by touch; a launch path or argument line longer than the loader's buffer is an error.
-- [ ] FQ16 **[USER]** console checks for FQ1–FQ15, FQ17, FQ18.
+- [x] FQ19 [DONE v0.14.784] Themezer asks for a failed page again, a video in the browser can be moved (HTTP Range), a ZIP entry larger than memory is streamed. FTP already retried a busy port (v0.14.526).
+- [ ] FQ16 **[USER]** console checks for FQ1–FQ15, FQ17–FQ19.
 
 ---
 

@@ -400,7 +400,7 @@ auto ProgressBox::CopyFile(fs::Fs* fs_src, fs::Fs* fs_dst, const fs::FsPath& src
     R_TRY(fs_dst->OpenFile(dst_path, FsOpenMode_Write, &dst_file));
     R_TRY(dst_file.SetSize(src_size));
 
-    R_TRY(thread::Transfer(this, src_size,
+    const auto rc = thread::Transfer(this, src_size,
         [&](void* data, s64 off, s64 size, u64* bytes_read) -> Result {
             const auto rc = src_file.Read(off, data, size, 0, bytes_read);
 
@@ -419,7 +419,17 @@ auto ProgressBox::CopyFile(fs::Fs* fs_src, fs::Fs* fs_dst, const fs::FsPath& src
 
             return rc;
         }, single_threaded ? thread::Mode::SingleThreaded : thread::Mode::MultiThreaded
-    ));
+    );
+
+    if (R_FAILED(rc)) {
+        // the file has its full size from the start, so half a copy would look like a whole one.
+        // only on the console's own storage: a server that went away would add another timeout.
+        dst_file.Close();
+        if (fs_dst->IsNative()) {
+            fs_dst->DeleteFile(dst_path);
+        }
+        return rc;
+    }
 
     // a move deletes the source next, so the copy must be on the disk now.
     return dst_file.Close();

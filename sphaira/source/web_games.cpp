@@ -1,5 +1,6 @@
 #include "web_games.hpp"
 #include "web_http.hpp"
+#include "web_part_range.hpp"
 #include "web_upload.hpp"
 #include "web.hpp"
 #include "app.hpp"
@@ -60,25 +61,6 @@ auto GetEntries(u64 app_id) -> std::shared_ptr<std::vector<title::NspEntry>> {
         it->entries = std::move(entries);
     }
     return it->entries;
-}
-
-// "bytes=START-" or "bytes=START-END"; false when absent or malformed.
-auto ParseRange(const std::string& header, s64 size, s64& start, s64& end) -> bool {
-    if (!header.starts_with("bytes=")) {
-        return false;
-    }
-    const char* p = header.c_str() + 6;
-    char* stop{};
-    start = std::strtoll(p, &stop, 10);
-    if (stop == p || *stop != '-' || start < 0 || start >= size) {
-        return false;
-    }
-    p = stop + 1;
-    end = *p ? std::strtoll(p, &stop, 10) : size - 1;
-    if (end < start || end >= size) {
-        end = size - 1;
-    }
-    return true;
 }
 
 } // namespace
@@ -165,7 +147,7 @@ void SendGameFile(Socket sock, const std::string& req, const std::string& query)
     const s64 size = entry.nsp_size;
 
     s64 start = 0, end = size - 1;
-    const bool ranged = ParseRange(HeaderValue(req, "Range"), size, start, end);
+    const bool ranged = WebParseRange(HeaderValue(req, "Range"), size, start, end);
     const s64 length = end - start + 1;
 
     char header[768]{};

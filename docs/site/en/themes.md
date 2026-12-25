@@ -50,6 +50,10 @@ Kefir Hub downloads theme files (`.nxtheme`). The NXThemes Installer app applies
 | **+** | [[Options]] |
 | **B** | [[Back]] |
 
+<!-- draft
+- (v0.14.784) a page that did not load (no network, the site does not answer): **A** is [[Try again]]; the page also loads again by itself when you come back to the menu
+-->
+
 ### Themezer options
 
 Press **+** ([[Themezer Options]]).

@@ -27,6 +27,9 @@ auto ContentTypeForPath(std::string_view path) -> const char* {
     if (path::EqualsIC(ext, "bmp")) {
         return "image/bmp";
     }
+    if (path::EqualsIC(ext, "mp4")) {
+        return "video/mp4"; // an iPhone plays nothing else
+    }
 
     return "application/octet-stream";
 }

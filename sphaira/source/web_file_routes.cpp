@@ -2,6 +2,7 @@
 #include "web_fs.hpp"
 #include "web_http.hpp"
 #include "web_pages.hpp"
+#include "web_part_range.hpp"
 #include "web_upload.hpp"
 #include "app.hpp"
 #include "defines.hpp"
@@ -289,7 +290,7 @@ auto BuildFolderPage(std::string path_str) -> std::string {
     return body;
 }
 
-void SendDownload(Socket sock, const std::string& rel) {
+void SendFile(Socket sock, const std::string& req, const std::string& rel, bool attachment) {
     if (rel.empty()) {
         SendResponse(sock, "400 Bad Request", "text/plain", "Missing file path");
         return;
@@ -316,38 +317,48 @@ void SendDownload(Socket sock, const std::string& rel) {
         return;
     }
 
-    char header[768]{};
+    // a browser seeks in a video by asking for the file from another byte on.
+    s64 offset{}, last{size - 1};
+    char content_range[96]{};
+    if (WebParseRange(HeaderValue(req, "Range"), size, offset, last)) {
+        std::snprintf(content_range, sizeof(content_range), "Content-Range: bytes %zd-%zd/%zd\r\n", offset, last, size);
+    }
+
+    char header[1280]{}; // a name of 255 characters is up to 765 bytes
     std::snprintf(header, sizeof(header),
-        "HTTP/1.1 200 OK\r\n"
-        "Content-Type: application/octet-stream\r\n"
-        "Content-Disposition: attachment; filename=\"%s\"\r\n"
+        "HTTP/1.1 %s\r\n"
+        "Content-Type: %s\r\n"
+        "Content-Disposition: %s; filename=\"%s\"\r\n"
         "Content-Length: %zd\r\n"
+        "%s"
+        "Accept-Ranges: bytes\r\n"
         "Cache-Control: no-store\r\n"
         "Connection: close\r\n"
         "\r\n",
-        name.c_str(), size);
+        content_range[0] ? "206 Partial Content" : "200 OK",
+        attachment ? "application/octet-stream" : ContentTypeForPath(path),
+        attachment ? "attachment" : "inline", name.c_str(), last - offset + 1, content_range);
 
     if (!SendString(sock, header)) {
         return;
     }
 
     // a big file shows on the server window as "Sending: <name>" with a bar, like a game being sent.
-    const bool show = size >= 1024 * 1024;
+    const bool show = attachment && size >= 1024 * 1024;
     if (show) {
         {
             std::scoped_lock lock{g_upload_state.name_mutex};
             g_upload_state.name = "Sending: " + name;
         }
         g_upload_state.total.store(size);
-        g_upload_state.bytes.store(0);
+        g_upload_state.bytes.store(offset);
         g_upload_state.active.store(true);
     }
     ON_SCOPE_EXIT(if (show) { g_upload_state.active.store(false); });
 
     std::vector<u8> buf(HTTP_FILE_CHUNK);
-    s64 offset{};
-    while (offset < size) {
-        const auto todo = std::min<s64>(buf.size(), size - offset);
+    while (offset <= last) {
+        const auto todo = std::min<s64>(buf.size(), last - offset + 1);
         u64 bytes_read{};
         if (R_FAILED(file.Read(offset, buf.data(), todo, FsReadOption_None, &bytes_read)) || !bytes_read) {
             return;
@@ -362,66 +373,6 @@ void SendDownload(Socket sock, const std::string& rel) {
         if (show) {
             g_upload_state.bytes.store(offset);
         }
-    }
-}
-
-void SendView(Socket sock, const std::string& rel) {
-    if (rel.empty()) {
-        SendResponse(sock, "400 Bad Request", "text/plain", "Missing file path");
-        return;
-    }
-
-    const auto path = CanonicalizeAbsolutePath(rel);
-    auto name = path;
-    if (const auto slash = name.find_last_of('/'); slash != std::string::npos) {
-        name = name.substr(slash + 1);
-    }
-    name = SanitizeFileName(name);
-
-    auto fsp = OpenFs(path);
-    auto& fs = *fsp;
-    fs::File file;
-    if (R_FAILED(fs.OpenFile(path, FsOpenMode_Read, &file))) {
-        SendResponse(sock, "404 Not Found", "text/plain", "Could not open file");
-        return;
-    }
-
-    s64 size{};
-    if (R_FAILED(file.GetSize(&size))) {
-        SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not read file size");
-        return;
-    }
-
-    char header[768]{};
-    std::snprintf(header, sizeof(header),
-        "HTTP/1.1 200 OK\r\n"
-        "Content-Type: %s\r\n"
-        "Content-Disposition: inline; filename=\"%s\"\r\n"
-        "Content-Length: %zd\r\n"
-        "Cache-Control: no-store\r\n"
-        "Connection: close\r\n"
-        "\r\n",
-        ContentTypeForPath(path), name.c_str(), size);
-
-    if (!SendString(sock, header)) {
-        return;
-    }
-
-    std::vector<u8> buf(HTTP_FILE_CHUNK);
-    s64 offset{};
-    while (offset < size) {
-        const auto todo = std::min<s64>(buf.size(), size - offset);
-        u64 bytes_read{};
-        if (R_FAILED(file.Read(offset, buf.data(), todo, FsReadOption_None, &bytes_read)) || !bytes_read) {
-            return;
-        }
-
-        if (!SendAll(sock, buf.data(), bytes_read)) {
-            return;
-        }
-        NoteFileActivity();
-
-        offset += bytes_read;
     }
 }
 
