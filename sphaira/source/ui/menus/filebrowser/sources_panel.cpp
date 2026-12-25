@@ -227,7 +227,7 @@ void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
 
         DrawElement(x + 13.f, y + 10.f, 40.f, 40.f, ThemeEntryID_ICON_FOLDER);
         if (e.type == FsType::Network) {
-            DrawConnectionBadge(vg, theme, x + 47.f, y + 44.f, GetSourceConnectionStatus(e.url.toString()));
+            DrawConnectionBadge(vg, theme, x + 47.f, y + 42.f, GetSourceConnectionStatus(e.url.toString()));
         }
 
         auto [name, info] = source_label::Split(e.name.toString());

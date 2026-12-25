@@ -133,6 +133,7 @@ void Draw(Pen p, VectorIcon icon) {
             break;
 
         case VectorIcon::Folder:
+            nvgTranslate(vg, 0.f, -6.f); // the body (26 to 86) is in the middle, the tab sticks out above it
             p.FolderBack(0.55f);
             p.Begin(); p.Rect(6, 37, 94, 86, 10); p.Fill();
             break;
