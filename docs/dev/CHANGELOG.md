@@ -14,7 +14,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.791 — a plain message for a folder that only a PC can delete
 - File browser: a folder that looks empty but cannot be deleted holds a name that the console cannot read (older Hubs could create one, see 0.14.788). Delete now says this and what to do, in a normal box instead of the red error box with a code. New text in all 27 languages.
-- host tests: quick pass; nro: pending; switch: pending (delete such a folder).
+- host tests: quick pass; nro: built; switch: pending (delete such a folder).
 
 ## v0.14.789 — Switch 2: the Hub never opens the USB host service
 - Switch 2 only. The next game hung the whole console after the Hub closed. Test copies on the console (2026-12-25): the menu plus one call, opening `usb:hs`, hung at once; everything but this call was clean 2 times. The open fails there, and the Hub tried again every second to look for a phone. Fire keeps `usb:hs` off there for the same result ("every later program then hangs until a reboot").

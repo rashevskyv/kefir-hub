@@ -114,12 +114,14 @@ Applied to the log part and to `message`/`note`. The rules, as the Hub code appl
 
 Run all commands in Windows PowerShell 5.1, in `D:\git\dev\kefir-hub\tools\report-relay`. Node 22 and a Cloudflare account with the zone `customfw.xyz` are needed. The private repository `rashevskyv/kefir-hub-reports` must exist.
 
+Short way: do steps 1-3, then start `setup.bat`. It does steps 4-10: it finds the installation ID, checks the permissions, signs in to Cloudflare, deploys, sets the secrets, sends the test report and offers to delete the key file.
+
 1. Create the GitHub App: GitHub -> Settings -> Developer settings -> GitHub Apps -> New GitHub App.
    - Name: `Kefir Hub Reports`. Homepage URL: any URL (the repository URL is fine).
    - Webhook: clear "Active". No callback URL.
    - Repository permissions: Issues = Read and write, Contents = Read and write, Metadata = Read-only.
    - "Where can this app be installed": Only on this account.
-2. On the App page: copy the **App ID** (top of "About"). Under "Private keys" press "Generate a private key". A `.pem` file downloads.
+2. On the App page: copy the **App ID** (top of "About"). Create a key: Credentials -> Key pairs -> New key (older page: "Private keys" -> "Generate a private key"). A `.pem` file downloads.
 3. Install the App: App page -> "Install App" -> your account -> "Only select repositories" -> `kefir-hub-reports` only.
 4. Find the **installation ID**: after the install, the browser URL is `https://github.com/settings/installations/<NUMBER>`. The number is the installation ID.
 5. Key format: GitHub gives PKCS#1 (`BEGIN RSA PRIVATE KEY`). WebCrypto accepts only PKCS#8. The relay converts PKCS#1 itself, so the downloaded file works as is. To convert it by hand anyway:
