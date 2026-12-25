@@ -24,31 +24,33 @@ On sysMMC Kefir Hub shows the ban warning before the install queue opens. See [B
 
 ## Install a whole folder {#folder}
 
-Kefir Hub can search a folder and all its subfolders for packages.
+Kefir Hub can search a folder and all its subfolders for games, and also for ports, mods, game data and saves.
 
 1. In the File Browser, highlight a folder. To use several folders, select them with **X**.
 2. Press **+** and select [[Install all from folder]].
 3. Kefir Hub shows [[Scanning...]] while it searches. Press **B** to stop.
-4. The [[Install queue]] opens with every package it found.
-
-If the folders hold no packages, you see [[No packages found.]]. [[Install all from folder]] is not offered in the list of drives or inside an archive.
-
-<!-- draft
-- the item "Install recursively" is renamed [[Install all from folder]]; the same item now also installs what is in the folder besides packages
-- a folder with only packages (NSP, NSZ, XCI, XCZ) works as before: the [[Install queue]] opens with every package
-- a folder that also holds a port, a mod, game data or a save is read like a release in DBI Backend Qt: a side panel opens with one tick per option, grouped by game; the usual options are ticked already
-- option kinds in the panel: [[Port]] (an NRO with its files, goes to /switch/<name>/), [[Game data]], [[Mod]] (LayeredFS files, go to /atmosphere/contents/<title ID>/), [[Game cache]] and [[Save data]] (written into the game's cache or the user's save)
-- a mod that comes with its own game update: that update is queued, not the newest one in the folder (a newer update breaks the mod)
-- language packs: the one in the Hub language is ticked, else English
-- archives (7z, zip, rar) in the folder are opened to see what they hold; they are extracted straight to the right place; on a network location archives are not opened
-- [[Install]] in the panel opens the [[Install queue]]: packages first, then each ticked option as its own row
-- a save that is already on the console is kept (ports and user saves); a file already in its place on the microSD is left as it is
-- two ticked mods that need different updates: a message asks to change the choice
-- nothing ticked and no packages: [[Nothing to install.]]
-- on a network location a data archive of a port is not installed (archives are not opened there): copy the folder to the microSD first
--->
+4. If the folder has only packages (NSP, NSZ, XCI, XCZ), the [[Install queue]] opens with all of them.
+5. If the folder has something else too, a side panel opens. Tick what you want and select [[Install]]. The [[Install queue]] opens with the packages first, then each ticked option.
 
 <!-- shot: install-sd-card-folder-choice | Install all from folder side panel: a game header, ticked Port and Mod options, Install at the top -->
+
+The panel has a group for each game. The usual options are already ticked:
+
+| Option | What it is | Where it goes |
+|---|---|---|
+| [[Port]] | A homebrew game (NRO) and its files | `/switch/<name>/` |
+| [[Mod]] | LayeredFS files | `/atmosphere/contents/<title ID>/` |
+| [[Game data]] | Files that the game or the port needs | The folder of the game or the port |
+| [[Game cache]], [[Save data]] | Data for the game cache or the save of a user | The console memory |
+
+- Of several language packs, Kefir Hub ticks the one in your language, or English.
+- If a mod comes with its own game update, Kefir Hub installs that update and not a newer one, because a newer update breaks the mod. If two ticked mods need different updates, change your choice.
+- Kefir Hub opens `7z`, `zip` and `rar` archives in the folder by itself, but not on a network location. Copy the folder to the microSD card first.
+- Saves on the console and files that are already on the card are not changed.
+
+[[No packages found.]] means that Kefir Hub found nothing to install in the folder. [[Nothing to install.]] means that you ticked nothing in the panel.
+
+[[Install all from folder]] is not offered in the list of drives or inside an archive.
 
 ## Review the queue {#queue}
 

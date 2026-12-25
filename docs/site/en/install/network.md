@@ -178,11 +178,7 @@ To change or remove a saved server, highlight it, press **+** and select [[Edit 
 <!-- shot: network-ownfoil-catalog | Ownfoil catalog in Icon view, New games selected, page counter visible -->
 <!-- shot: network-ownfoil-install-panel | Install panel of a game: Install options, Version, Add-on content, Install -->
 
-<!-- draft (v0.14.503)
-- catalog cards (every view and category) show the tag [[Installed]] when the console holds that base game or add-on; an update card has no tag
-- installing the same files again while they wait or install in the queue is refused with [[Already in the install queue]]
-- a card whose game or add-on is in the install queue shows the tag [[Installing]] while it installs and [[Waiting]] while it waits for its turn; the tag goes away when the job ends, then [[Installed]] shows if the console holds it
--->
+Catalog cards in every view and category show [[Installed]] when the console holds that base game or add-on. Update cards have no tag. While a game or add-on is in the install queue, its card shows [[Installing]] while it installs and [[Waiting]] while it waits for its turn. The tag disappears when the job ends, and [[Installed]] appears if the console holds it. Installing the same files again while they wait or install in the queue is refused with [[Already in the install queue]].
 
 ### Catalog options {#ownfoil-options}
 

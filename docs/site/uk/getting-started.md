@@ -19,10 +19,7 @@
 
 **Нижній рядок:** кнопки, які можна натиснути на цьому екрані, і що вони роблять. Підказки змінюються разом з екраном.
 
-<!-- draft
-Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
-(version from /kaihen/system.json on the microSD card) instead of AMS.
--->
+На Switch 2 Atmosphère немає. Замість AMS у заголовку показуються kaiHEN, його версія з `/kaihen/system.json` на карті пам'яті та дата його збірки.
 
 <!-- shot: getting-started-header | Close-up of the right side of the header: version, IP, storage bars, clock, battery, MTP/FTP badges -->
 
@@ -41,9 +38,7 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 | **ZL** / **ZR** | Перейти до першого / останнього елемента списку |
 | **R3** | Згорнути або розгорнути фонове завдання |
 
-<!-- draft
-- **L** on the [[Homebrew]] tab does what [[L button on the main screen]] in [[Settings]] → [[General]] sets; [[Off]] (default) = one page up (link: settings.md#l-button)
--->
+На вкладці [[Homebrew]] дія кнопки **L** залежить від параметра [[L button on the main screen]] у меню [[Settings]] → [[General]]. За замовчуванням значення — [[Off]], і воно переміщує на одну сторінку вгору (докладніше див. у розділі [L button](settings.md#l-button)).
 
 Екран може давати кнопці інше призначення. Нижній рядок завжди показує, що кожна кнопка робить саме зараз.
 Наприклад, у [Файловому браузері](file-browser.md) **−** повертає на один екран назад.
@@ -83,21 +78,12 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 - Торкніться елемента, щоб вибрати його. Торкніться ще раз, щоб відкрити.
 - Проведіть угору чи вниз, щоб прокрутити.
 - Торкніться підказки в нижньому рядку, щоб натиснути цю кнопку.
-<!-- draft
-- з 0.14.406: коли якісь елементи вибрано, дотик до будь-якого елемента перемикає його позначку (як **X**), курсор лишається на ньому; елемент не відкривається; коли нічого не вибрано, дотик працює як раніше
-- з 0.14.406: кожен список із позначками **X** / **Y** показує у футері **ZR+Y** [[Select all / none]] поруч із **Y** [[Invert]]
-- з 0.14.406: на плитках і в списках із прапорцями позначка — квадратна рамка кольору підсвічування теми; у вибраного елемента всередині менший зафарбований квадрат (раніше була галочка)
-- (v0.14.618) in a list where something is selected, **A** does the same as **X** (selects or unselects the row under the cursor) and the footer says [[Select]] next to **A**
-- (v0.14.618) applies to games, saves, homebrew, the file browser, users, Wi-Fi, backup lists, mods, ROM lists, the image viewer; rows that cannot be selected (folders in homebrew, "..") keep their usual **A**
-- (v0.14.618) actions on the selection are in **+**; with nothing selected **A** works as before; screens where **A** confirms the selection (restore from a list, install queue, archive extraction, cheat download, tick pop-ups, profile backup) are unchanged
--->
-
-<!-- draft (Fire 1.1.2 port): Joy-Con mouse (Switch 2 only)
-- put a Joy-Con 2 on a table with its side down: it is a mouse; a cursor shows where it points
-- ZL (left Joy-Con) or ZR (right Joy-Con) taps at the cursor; hold and move to scroll
-- the cursor hides 2 s after the Joy-Con stops moving; ZL/ZR then work as normal buttons again
-- the touch screen still works; a finger wins over the mouse
--->
+- Коли якісь елементи вибрано, дотик до будь-якого елемента перемикає його позначку так само як **X**. Курсор лишається на ньому, а елемент не відкривається. Коли нічого не вибрано, дотик працює як раніше.
+- На плитках і в списках із прапорцями позначка — це квадратна рамка кольору підсвічування теми. У вибраного елемента всередині є менший зафарбований квадрат.
+- Кожен список із позначками **X** / **Y** показує у футері **ZR+Y** [[Select all / none]] поруч із **Y** [[Invert]].
+- У списку, де щось вибрано, **A** діє так само як **X** — вибирає або знімає вибір із рядка під курсором, а у футері біля **A** написано [[Select]]. Це стосується ігор, збережень, хоумбрю, файлового браузера, користувачів, Wi-Fi, списків бекапів, модів, списків ROM і переглядача зображень. Рядки, які не можна вибрати (папки в хоумбрю, ".."), зберігають звичну дію **A**.
+- Дії над вибраним знаходяться в **+**. Коли нічого не вибрано, **A** працює як раніше. Екрани, де **A** підтверджує вибір (відновлення зі списку, черга встановлення, розпакування архівів, завантаження читів, спливні вікна з позначками, бекап профілю), не змінилися.
+- Лише на Switch 2: покладіть Joy-Con 2 на стіл боком донизу — він працює як миша, а курсор показує, куди він наведений. Натисніть **ZL** (лівий Joy-Con) або **ZR** (правий Joy-Con), щоб торкнутися в точці курсора; утримуйте й переміщуйте, щоб прокручувати. Через 2 с після зупинки руху Joy-Con курсор ховається, і **ZL** / **ZR** знову працюють як звичайні кнопки. Сенсорний екран далі працює, і дотик пальцем має пріоритет над мишею.
 
 ## Введення тексту
 Коли Kefir Hub потрібен текст (назва файлу, назва папки, адреса), відкривається клавіатура консолі.
@@ -127,11 +113,7 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 Копіювання, видалення, завантаження й встановлення показують вікно прогресу з кнопкою [[Stop]].
 Натисніть **B**, щоб зупинити. Kefir Hub спершу спитає [[Are you sure you wish to cancel?]]
 
-Деякі завдання можуть працювати у фоні, поки ви далі користуєтеся Kefir Hub: черга встановлення, передавання
-через MTP і вебсервер, завантаження оновлення Kefir Hub.
-
-<!-- draft (v0.14.640): the manual save backup is also a background task (**R3**), add it to the list above
--->
+Деякі завдання можуть працювати у фоні, поки ви далі користуєтеся Kefir Hub: черга встановлення, ручне резервне копіювання збережень (**R3**), передавання через MTP і вебсервер, завантаження оновлення Kefir Hub.
 
 1. Натисніть **R3**. Завдання згорнеться у значок із прогресом у правому верхньому куті.
 2. Натисніть **R3** ще раз або торкніться значка, щоб повернути вікно.
@@ -149,12 +131,13 @@ Header on Switch 2: there is no Atmosphere. It shows kaiHEN and its build date
 ## Підказки при першому запуску
 Кожна підказка показується один раз. Закрийте підказку кнопкою **A** або **B**.
 
-<!-- draft
-- Перший раз, коли відкривається головний екран: підказка обводить кнопку **R** у нижньому рядку і каже, що **R** відкриває [[Tools]].
-- Перший раз, коли ви відкриваєте [[Tools]]: підказка перелічує його сторінки: [[Game Tools]], [[Updater]] (замінює старий Kefir Updater), [[Themes]], [[Software]], [[Tools]] і [[Kefir Settings]].
-- Перший раз, коли ви відкриваєте [[Kefir Settings]]: підказка перелічує пункти, які були в старому оверлеї Ultrahand: [[Overclock status]], [[40MB Memory]], [[USB 3.0]], [[Redirect Emunand saves to SD]], [[8GB DRAM status]], [[OpenPak]] і [[Translate Interface]]. Вона також каже, що DBI і [[Homebrew App Store]] є в [[Software]].
-- Щоб показати підказки знову: [[Settings]] > [[General]] > [[Show first-run hints again]]. Підказка головного екрана з'явиться, коли ви повернетеся на головний екран.
--->
+Перший раз, коли відкривається головний екран, підказка обводить кнопку **R** у нижньому рядку і каже, що **R** відкриває [[Tools]].
+
+Перший раз, коли ви відкриваєте [[Tools]], підказка перелічує його сторінки: [[Game Tools]], [[Updater]] (замінює старий Kefir Updater), [[Themes]], [[Software]], [[Tools]] і [[Kefir Settings]].
+
+Перший раз, коли ви відкриваєте [[Kefir Settings]], підказка перелічує пункти, які були в старому оверлеї Ultrahand: [[Overclock status]], [[40MB Memory]], [[USB 3.0]], [[Redirect Emunand saves to SD]], [[8GB DRAM status]], [[OpenPak]] і [[Translate Interface]]. Вона також каже, що DBI і [[Homebrew App Store]] є в [[Software]].
+
+Щоб показати підказки знову: [[Settings]] > [[General]] > [[Show first-run hints again]]. Підказка головного екрана з'явиться, коли ви повернетеся на головний екран.
 
 ## Проблеми
 **Кнопка нічого не робить.** Погляньте на нижній рядок: можливо, на цьому екрані кнопка не має призначення або має інше.

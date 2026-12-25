@@ -12,22 +12,17 @@
 
 | Позначка | Що означає |
 |---|---|
-| SD / NAND | Де лежить гра: на карті пам'яті чи у внутрішній пам'яті. Якщо гра розділена між ними, видно обидві. |
+| SD / NAND | Де зберігається вміст гри: на карті пам'яті чи у внутрішній пам'яті. Якщо гра розділена між ними, показуються обидві. |
 | GC | Частина гри — на вставленому картриджі. |
 | Base, Update, DLC | Які частини встановлено. |
-| LayeredFS | У папці модів гри є файли, тож Atmosphère завантажує для неї моди. |
+| LayeredFS | Гра має мод. Позначка сіра, коли всі моди вимкнено. |
 | - | Основну гру не встановлено (лишилися тільки оновлення чи DLC). |
 
-Ігри без встановленого вмісту або з даними, які не вдалося прочитати, теж показуються, доки ви не вимкнете [[Show unavailable games]] (див. [Параметри](#options)).
+Ігри без встановленого вмісту або з даними, які не вдалося прочитати, теж з'являються, якщо ви не вимкнете [[Show unavailable games]] (див. [Параметри](#options)).
 
-<!-- draft
-- the list rescans by itself when a game was installed, updated or deleted while another screen was on top of it (a USB install that opened over the list, the installer, the file browser): on the way back the toast [[Updating application record list]] shows and the new game is in the list; [[Refresh]] is only needed when nothing changed in the console's records (a file copied by hand)
--->
+Список оновлюється сам, коли ви встановлюєте, оновлюєте, переміщуєте або видаляєте гру, а також коли ви вставляєте чи виймаєте картридж. Якщо чогось усе одно бракує, натисніть [[Refresh]] у **+** → [[Advanced]].
 
 ## Запустити гру
-<!-- draft
-- since v0.14.469: a game that asks "update the game?" although its update is installed (the system raised the needed version after going online or a firmware update) stops asking after the next Kefir Hub start; the Hub sets it back at start-up, nothing to press
--->
 
 1. Наведіть на гру.
 2. Натисніть **L3** (натисніть лівий стік).
@@ -35,6 +30,8 @@
 Запустити можна й з екрана подробиць: натисніть **L3** або **+** → [[Game actions]] → [[Launch]].
 
 Щоб консоль вибрала гру за вас, натисніть **+**, виберіть [[Launch random game]], а потім [[Launch]] у вікні.
+
+Гра, яка запитує «update the game?», хоча оновлення вже встановлено (система підняла потрібну версію після виходу в мережу або оновлення прошивки), перестає запитувати після наступного запуску Kefir Hub: програма повертає це значення під час запуску, натискати нічого не потрібно.
 
 ## Подробиці про гру
 1. Наведіть на гру й натисніть **A**.
@@ -45,7 +42,7 @@
 
 <!-- shot: games-details | Game Details screen: header stats, Content tab with base game and one update -->
 
-<!-- draft (v0.14.630): each base game and update row of the [[Content]] tab shows the number of the file and the version of the game, for example `v720896 (1.4.3)`; add-on content shows the number only; the question before [[Delete selected components]] shows the same -->
+На вкладці [[Content]] у кожному рядку основної гри й оновлення вказано номер файлу та версію гри, наприклад `v720896 (1.4.3)`. У рядку додаткового контенту вказано лише номер. Запитання перед [[Delete selected components]] показує те саме.
 
 Що робить **A** на рядку вкладки:
 
@@ -54,15 +51,17 @@
 - рядок на вкладці [[Mods]]: відкриває [[Mod Actions]] — див. [Моди](#mods);
 - рядок [[Saves]]: відкриває [[Save Actions]] — див. [Слоти збережень](#manage-save-slots).
 
-<!-- draft
-- since 0.14.760 **+** on every tab opens the menu of the row under the cursor (or of the ticked rows), the same menu as **A**; its last entry [[Game actions]] opens the menu of the whole game; with the cursor in the header (name, version, mods folder) **+** opens [[Game actions]] at once
-- order of [[Game actions]], the same as **+** on the Games list: [[Launch]], [[Dump]], [[Move to SD]] / [[Move to NAND]], [[Send to another console]] (Switch 1), edit name and icon, [[Create save]], [[Open mods folder]] or [[Create mods folder]], [[Tools]], [[Delete mods]] (only with mods), [[Archive]], [[Delete the whole game]] (on the list: [[Delete]])
-- [[Tools]] in it holds what is done once: [[Reset required version]], [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]], [[List meta records]]; on Switch 2 only [[Reset required version]], [[List meta records]] and [[Restore update]] (one entry for each saved update)
-- [[Archive]] and [[Delete the whole game]] on the details screen close it after they finish; the Games list then reads the library again
-- [[Delete the whole game]] keeps the save data, as on the list; with mods it also offers [[Delete with mods]]
-- two separate entries: [[Delete selected components]] (N) in the menu of a [[Content]] row deletes only the ticked rows, or the row under the cursor when none is ticked; [[Delete the whole game]] (last entry of [[Game actions]], before 0.14.757 a plain "Delete") deletes the base game, all updates and DLC, and its question lists them: base game and update with versions, number of DLC
-- (v0.14.600) вкладка [[Content]], меню одного DLC → [[Restore required version]]: повертає версію гри, яку DLC вимагало, доки Hub не знизив її під час встановлення (старі значення Hub зберігає в `/config/kefir/dlc_required.txt`); для DLC, якого Hub не змінював, він каже [[The Hub did not lower this DLC. Nothing to restore.]]
--->
+Починаючи з версії 0.14.760, кнопка **+** на кожній вкладці відкриває меню рядка під курсором або позначених рядків — те саме меню, що й **A**; його останній пункт [[Game actions]] відкриває меню всієї гри. Якщо курсор у заголовку (назва, версія, папка модів), **+** одразу відкриває [[Game actions]].
+
+У меню рядка [[Content]] є окремий пункт [[Delete selected components]], який видаляє лише позначені рядки або рядок під курсором, якщо нічого не позначено. Натомість [[Delete the whole game]] (останній пункт [[Game actions]]) видаляє основну гру, усі оновлення й DLC, а в запитанні перелічує їх: основну гру та оновлення з версіями і кількість DLC. Пункт [[Delete the whole game]] зберігає дані збережень, як і у списку ігор; за наявності модів також пропонує [[Delete with mods]].
+
+Порядок пунктів у [[Game actions]] такий самий, як у **+** у списку ігор: [[Launch]], [[Dump]], [[Move to SD]] / [[Move to NAND]], [[Send to another console]] (на Switch 1), редагування назви та іконки, [[Create save]], [[Open mods folder]] або [[Create mods folder]], [[Tools]], [[Delete mods]] (лише за наявності модів), [[Archive]], [[Delete the whole game]] (у списку — [[Delete]]).
+
+У [[Tools]] усередині [[Game actions]] зібрано одноразові дії: [[Reset required version]], [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]], [[List meta records]]; на Switch 2 доступні лише [[Reset required version]], [[List meta records]] і [[Restore update]] (окремий пункт для кожного збереженого оновлення).
+
+Пункти [[Archive]] та [[Delete the whole game]] на екрані подробиць закривають його після завершення, після чого список ігор знову зчитує бібліотеку.
+
+На вкладці [[Content]] у меню одного DLC є пункт [[Restore required version]]: він повертає версію гри, яку вимагав DLC до того, як Hub знизив її під час встановлення (старі значення Hub зберігає у `/config/kefir/dlc_required.txt`). Для DLC, яке Hub не змінював, з'являється повідомлення [[The Hub did not lower this DLC. Nothing to restore.]].
 
 ## Вибрати кілька ігор
 - **X** — позначити гру під курсором або зняти позначку.
@@ -83,92 +82,88 @@
 
 **Кілька ігор, зі списку:**
 1. Позначте ігри й натисніть **+**.
-2. Виберіть [[Move to SD]] або [[Move to NAND]]. Перенесення почнеться одразу, без зведення.
+2. Виберіть [[Move to SD]] або [[Move to NAND]]. Пункт [[Move to NAND]] з'являється, якщо хоча б одна вибрана гра має частину на карті пам'яті, а [[Move to SD]] — якщо хоча б одна має частину в NAND; для змішаного вибору показуються обидва. Перенесення почнеться одразу, без зведення. Для кожної гри переносяться лише ті частини, що розташовані в іншому сховищі; частини, які вже в цільовому сховищі, залишаються на місці. Перевірка вільного місця виконується для кожної гри окремо: за довгого вибору перші ігри можуть перенестися, а на одній із наступних процес зупиниться з помилкою нестачі місця.
 
 **Лише одна частина (наприклад, тільки DLC):** на вкладці [[Content]] натисніть **A** на потрібній частині й виберіть [[Move to SD]] або [[Move to NAND]].
-<!-- draft
-- Several games, mixed storage: [[Move to NAND]] is shown when at least one selected game has a part on microSD; [[Move to SD]] when at least one has a part on NAND; both are shown for a mixed selection
-- each game moves only its parts that are on the other storage; parts already on the target stay where they are
-- the free-space check runs per game: a long selection can move the first games and stop with a not-enough-space error on a later one
--->
-
-## Send a game to another console
-<!-- draft
-- new in v0.14.299: [[Send to another console]] in the list menu (select games, press **+**) and in [[Game actions]] of one game (open with **A**, press **+** → [[Game actions]])
-- it asks [[How is the other console connected?]]: [[USB cable]] or [[Wi-Fi (same network)]]; the games skip the [[Choose games]] step
-- then the same flow as [[Console Transfer]] → [[Send installed games]]: see the console-transfer page, section Move installed games
-- base game, updates and DLC of each selected game are sent
--->
 
 !!! warning
     Перенесення цілої гри не почнеться, якщо в цільовому сховищі замало вільного місця. Поки дані копіюються, перенесення можна скасувати; наприкінці, коли гра перемикається на нову копію, скасувати вже не можна. Не вимикайте консоль під час перенесення.
 
+## Надіслати гру на іншу консоль
+Ця функція доступна у меню списку (виберіть ігри та натисніть **+**) і в [[Game actions]] для однієї гри (відкрийте її кнопкою **A**, натисніть **+** → [[Game actions]]). Виберіть пункт [[Send to another console]]. Консоль запитає [[How is the other console connected?]]: вкажіть [[USB cable]] або [[Wi-Fi (same network)]]. Оскільки ігри вже вибрано, крок [[Choose games]] пропускається. Далі діє той самий процес, що й у [[Console Transfer]] → [[Send installed games]]: дивіться [Перенести встановлені ігри](console-transfer.md#move-installed-games). Для кожної вибраної гри передаються базова гра, оновлення та DLC.
+
 ## Вивантажити гру як NSP (дамп)
 1. Позначте ігри (або наведіть на одну), натисніть **+** і виберіть [[Dump]].
-2. Виберіть, що вивантажити: [[Dump All]], [[Dump Application]] (основна гра), [[Dump Patch]] (оновлення), [[Dump AddOnContent]] (DLC) або [[Dump DataPatch]]. Пропонуються лише ті частини, що є в усіх позначених іграх.
+2. Виберіть, що вивантажити: [[Dump All]], [[Dump Application]] (основна гра), [[Dump Patch]] (оновлення), [[Dump AddOnContent]] (DLC) або [[Dump DataPatch]]. Пропонуються лише ті частини, що є в усіх позначених іграх. На Switch 2 дамп містить основну гру, оновлення та DLC, і Kefir Hub питає про формат далі.
 3. У [[Select dump location]] виберіть, куди писати:
-    - [[microSD card (/dumps/)]] — файли потраплять у `/dumps/NSP/` на карті пам'яті;
-    - [[USB transfer (Switch 2 Switch)]] — передати на іншу консоль через USB;
-    - [[/dev/null (Speed Test)]] — дані читаються й відкидаються, щоб перевірити швидкість;
+    - [[microSD card (/dumps/)]] — файли потрапляють у `/dumps/NSP/` на карті пам'яті.
+    - [[USB transfer (Switch 2 Switch)]] — передати на іншу консоль через USB.
+    - [[USB export to PC (usb_export.py)]] — надсилає файли на ПК через кабель USB (див. нижче).
+    - [[/dev/null (Speed Test)]] — дані читаються й відкидаються, щоб перевірити швидкість.
     - тут також з'являються налаштовані мережеві розташування й USB-накопичувачі.
 
-<!-- draft (v0.14.505): USB export to a PC
-- new place in [[Select dump location]]: [[USB export to PC (usb_export.py)]] — sends the NSP files to a PC over the USB cable
-- on the PC: Python 3, `pip install pyusb crc32c`, on Windows the libusbK driver (Zadig); run `python usb_export.py <folder>` from `tools/usb/` of the Kefir Hub repo
-- `--library <folder>` (more than once allowed): a file whose title id and version (or newer) is already there or in the export folder is skipped; the progress shows [[Skipped, already on the PC]]
-- the console waits with [[Waiting for USB connection...]] until the script runs; MTP is off during the export and on again after it
-- a file arrives as `.temp` and gets its name when it is complete
--->
+Щоб вивантажити одну частину гри, відкрийте її відомості, натисніть **A** на частині на вкладці [[Content]] і виберіть [[Dump]].
 
-<!-- draft (v0.14.500): Switch 2 game actions
-- Switch 2 now shows: move to microSD/NAND (whole game and single components), delete components, delete the game, archive, create save, mods folder and delete mods
-- still hidden on Switch 2 (they need keys or sigpatches): edit game data, send to another console, create repack, compress, force language, restrictions, pack into romfs.bin, open the content in the file browser
--->
-<!-- draft (v0.14.613): Switch 2 reset required version
-- Switch 2 now also has [[Reset required version]] in the game options (one game: in [[Tools]]; several games: in the **+** menu itself)
-- it sets the version the console asks for at game start to zero, and lowers the game's newest-version entry to the installed update; use it after deleting an update to start the older version; an online check can bring the question back
-- it does not remove the update, does not back anything up, and does not change DLC (on Switch 2); a save made by a newer version may not load in an older one
--->
-<!-- draft (v0.14.635): reset required version for several games
-- with several games selected, [[Reset required version]] resets the ones it can and skips the others without an error
--->
-<!-- draft (v0.14.640): required versions are reset after a system software update
-- when Kefir Hub starts and the system software is newer than at its previous start (updated by the Hub or in any other way), it runs [[Reset required version]] for every installed game by itself; a progress window shows the game names, [[Stop]] cancels
-- it does not ask; games that cannot be reset are skipped; a DLC whose demand was lowered is listed afterwards, as with the manual action
-- the first start of this Kefir Hub version only remembers the system software version; a downgrade does nothing; sysMMC and emuMMC are counted separately
--->
+Параметри дампів — у **+** → [[Advanced]] → [[Dump options]] (див. [Параметри дампу](#dump-options)).
 
-<!-- draft (v0.14.614): Switch 2 update backup
-- Switch 2: [[Game Details]], content tab, on an update: [[Back up and delete update]] copies the update to `/config/kefir/update_backup/` on the memory card, deletes it and resets the required version; the game then starts in its older version
-- the older version may not read saves made after the update; back up saves first
-- the game options then show [[Restore update]] with the version number; it installs the saved update again, only when the game is installed and has no update; the backup stays on the card
-- both are refused for the game the Hub was started from
--->
-<!-- draft (v0.14.507): Switch 2 NUP games tab
-- pills like installed games: [[Base]], [[DLC]] (with a count when more than one), [[Update]] (an update inside the .nup, or an update-only .nup of the same game beside it), LayeredFS (the game has mod sets in NX2 BreRun's folder `nup-<title id>/modsets/`, with a count when more than one); RM and SR as two pills, one under the other
-- List layout: taller rows, bigger icon; name, path (scrolls), the pills under them; on the right RM over SR, [[Fits]] / [[Too big]], and the size always last (it no longer scrolls with the path)
-- Icon / Grid layouts: the same pills on the icon (top: Base/DLC/Update/LayeredFS, bottom: RM/SR), the green/red fit dot stays in the corner
-- A opens [[Start with]] (N Launcher / NX2 BreRun / [[Details]]); Y and START → [[Details]] open the details: Title ID, version, content (base, update version, DLC count), RM/SR, donor and fit, path, size (and file count of a split dump), mod set names, BreRun or N Launcher save folder with its size, [[Last played]] (time of BreRun's log.txt of the game)
-- the option "Default launcher" is gone: A always asks
-- (v0.14.513) [[Details]] is a full-screen [[Game Details]] card like the installed games' one, not a side panel: cover with the pills, publisher, Title ID, version (update version), Memory, [[Mods]]; right: [[Last played]], [[Donor]] and fit, [[Components]], [[Size]], [[Saves]] count and size, [[Update]]; the path under them; tabs [[Content]] (each package of the .nup: Application / Patch / AddOnContent with version and Title ID) and [[Saves]] (each launcher save folder with size and file count); L/R switch tabs, A opens [[Start with]], B goes back
-- (v0.14.517) mods and saves are read from every launcher's folder of the game: NX2 BreRun `nup-<title id>/`, N Launcher `/switch/n-launcher/<title id>/`, NX2 Flow `/nx2-flow/<title id>/`; mods = `mods/` (the default set, when not empty) and each folder of `modsets/`; the LayeredFS pill counts all of them
-- the card has three tabs: [[Content]], [[Mods]] (each mod set: the launcher in brackets, the set name, its path, size and file count; empty tab: [[No mods found for this game]]) and [[Saves]]
-- [[Saves]] tab: each launcher's `save/` and `saves/<slot>/`, and the donor game's own saves on the console (account, Save ID, size); rows grouped and sorted by the program they belong to, shown in brackets
-- [[Mods]] row: the number of mod sets and the launchers that hold them, e.g. "3 (BreRun, N Launcher)"
-- [[Donor]] takes two lines: the donor name, then [[Fits]] / [[Too big]] and the donor's RM / SR; [[Last played]] moved to the lower right group (newest log.txt of any launcher), [[Components]] left the stats (the [[Content]] tab shows the count)
-- long values (game name, path, mods, donor) scroll inside their column; the tab rows scroll with Up/Down and touch
-- (v0.14.518) Switch 1 dumps are listed too: `.nsp`, `.nsz`, `.xci` and 7-Zip split `.001` (later parts and `*.update.nsp` are not separate rows; the size counts all parts) from the same folders as the NUPs; pill "Switch 1"; no RM/SR, fit, mods or [[Details]]
-- (v0.14.529) A on a Switch 1 dump offers [[NX2 BreRun: game library]]: BreRun opens its library (it takes no path of a Switch 1 game), and A on the game's card there starts it through LayeredFS (with a donor; RomFS mod sets apply)
-- (v0.14.583, replaces the Y button above) list buttons as in Installed Games: **X** ticks a game, **Y** inverts the ticks, **B** drops them; **A** = [[Actions]]: the launchers and [[Details]]; **+**: [[ACTIONS]]: [[Open in file browser]] (one game) and [[Delete]] (the ticked games, or the one under the cursor), then the view options
-- (v0.14.583) [[Sort]]: [[Alphabetical]], [[Size]], [[Enough memory]] (games that fit the donor's memory first), [[Switch 2 / Switch 1]] (NUP games first, then Switch 1 dumps)
-- (v0.14.584) every icon has a number in its corner: **2** = a Switch 2 game, **1** = a Switch 1 dump. A Switch 1 `.nsp` / `.nsz` / `.xci` shows its own icon; this needs `/switch/prod.keys` on the card. A split `.001` dump has no icon
-- (v0.14.753) the tab is now called [[Games from files]] (was "NUP games"), because it lists NUP, NSP, NSZ and XCI files; the empty tab says [[No games found.]] and [[Put .nup / .nsp / .nsz / .xci files (or all parts of a split one) in /Games on the card.]]
-- (v0.14.753) [[Start with]] has NX2 Flow when `/switch/nx2-flow/nx2-flow.nro` is on the card: [[NX2 Flow: start this game]] starts the file at once, with the options and mods set for the game in NX2 Flow, and closing the game goes back to NX2 Flow; [[Open NX2 Flow]] opens its menu. A Switch 1 `.nsp` / `.xci` starts at once only when `/switch/prod.keys` and NX2 Flow's Switch modules (`/nx2-flow/compat/`) are on the card; NX2 Flow takes the modules out itself the first time. `.nsz` is not offered: NX2 Flow does not read it. 32-bit Switch 1 games start only from the NX2 Flow menu
--->
+### Вивантажити на ПК через USB
 
-З екрана подробиць: **+** → [[Game actions]] → [[Dump]], або на вкладці [[Content]] **A** → [[Dump]] для однієї частини.
+1. На ПК установіть Python 3, а потім виконайте `pip install pyusb crc32c`. На Windows також установіть драйвер libusbK за допомогою Zadig.
+2. Візьміть скрипт `usb_export.py` з папки `tools/usb/` репозиторію Kefir Hub.
+3. На консолі виберіть [[USB export to PC (usb_export.py)]]. Консоль показує [[Waiting for USB connection...]]
+4. На ПК запустіть `python usb_export.py <folder>`.
 
-Налаштування дампів — у **+** → [[Advanced]] → [[Dump options]] (див. [Параметри дампу](#dump-options)).
+Файл має розширення `.temp`, доки не буде завершено. З параметром `--library <folder>` скрипт пропускає версію гри, яка вже є в цій папці. Під час експорту MTP вимкнений, а після завершення вмикається знову.
+
+## Скинути потрібну версію
+
+Після видалення оновлення консоль може відмовитися запускати гру та знову вимагати оновлення. [[Reset required version]] прибирає цю вимогу. Ця дія доступна в **+** → [[Tools]] для однієї гри та безпосередньо в меню **+**, коли позначено кілька ігор.
+
+- Вона не видаляє оновлення і не створює резервну копію.
+- Перевірка в мережі може повернути запит.
+- Збереження, створене новішою версією, може не працювати в старішій.
+
+Після оновлення системної прошивки Kefir Hub під час свого наступного запуску сам робить це для кожної встановленої гри. Вікно показує прогрес, а [[Stop]] скасовує його. Kefir Hub пропускає ігри, які неможливо скинути.
+
+### Повернутися до версії без оновлення (Nintendo Switch 2)
+
+1. Зробіть резервну копію збережень гри.
+2. Відкрийте [[Game Details]], виберіть оновлення на вкладці [[Content]] і виберіть [[Back up and delete update]].
+
+Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, видаляє його та скидає потрібну версію. Щоб повернути оновлення, виберіть [[Restore update]] в параметрах гри. Обидві дії заборонені для гри, з якої було запущено Kefir Hub.
+
+## Ігри з файлів (Nintendo Switch 2) {#games-from-files}
+
+На Switch 2 список ігор має другу вкладку — [[Games from files]]. Натисніть **R**, щоб відкрити її. На ній показано файли `.nup`, `.nsp`, `.nsz` і `.xci` на карті пам'яті. Kefir Hub їх не встановлює: їх запускає завантажувач ігор. Про папки, завантажувачі та гру-донор див. у розділі [Запуск ігор з файлів](switch-2.md#games-from-files).
+
+Кожна гра показує:
+
+- число в кутку іконки: **2** для гри Switch 2, **1** для гри Switch 1;
+- мітки [[Base]], [[DLC]], [[Update]] та LayeredFS;
+- пам'ять, яка потрібна грі (RM і SR), з міткою [[Fits]] або [[Too big]];
+- шлях і розмір.
+
+Файл Switch 1 показує власну іконку лише тоді, коли на карті є `/switch/prod.keys`.
+
+| Кнопка | Дія |
+|---|---|
+| **A** | [[Actions]]: вибрати завантажувач або відкрити [[Details]] |
+| **X** | [[Select]] гру |
+| **Y** | [[Invert]] позначки |
+| **+** | [[Options]]: [[Open in file browser]] (для однієї гри), [[Delete]], порядок сортування та макет |
+| **L** | Повернення до встановлених ігор |
+
+Список можна сортувати за назвою, розміром, міткою [[Enough memory]] (спочатку ігри, що поміщаються) або [[Switch 2 / Switch 1]].
+
+[[Details]] відкриває картку гри з пунктами [[Last played]], [[Donor]], [[Size]], [[Saves]] та [[Update]]. **L** і **R** перемикають її вкладки:
+
+- [[Content]]: пакети у файлі.
+- [[Mods]]: моди кожного завантажувача. Див. [Моди](#mods).
+- [[Saves]]: збереження в папках завантажувачів та збереження консолі гри-донора.
+
+### Чого немає на Nintendo Switch 2
+
+Ці дії потребують функцій, яких Switch 2 ще не має, тому вони приховані: [[Send to another console]], [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]] та [[Dump options]].
 
 ## Зібрати один NSP (репак)
 Репак складає основну гру, її найновіше оновлення і всі DLC в один файл NSP.
@@ -206,23 +201,29 @@
 Пакети перекладу з файлом `kefir_lang.json` вмикають це самі під час встановлення.
 Це налаштування Atmosphère `override_language` у `/atmosphere/contents/<Title ID>/config.ini`.
 
-## Edit a game's name and icon
+## Змінити назву та іконку гри
 
 <!-- shot: games-edit-name-icon | Edit name and icon screen of an installed game: Name, publisher, version, icon, Language and Restrictions rows -->
 
-<!-- draft
-- open: on the Games list press **+** → [[Edit name and icon]]; or on the details screen press **+** → [[Game actions]] → [[Edit name and icon]]; or tap the game icon on the details screen
-- one screen: [[Name]], publisher, version, icon, [[Language]] (only when the game lists its languages; opens the same list as [[Force language]]) and [[Restrictions]] (the same switches as Game restrictions)
-- icon: a picture from SteamGridDB or from the file browser; [[Current icon]] keeps the game's own icon
-- after the icon was changed once, the icon dialog ([[Choose Icon Source]]) has a third button, [[Default icon]]: it puts the game's own icon into the preview; [[Save]] writes it
-- [[Save]] writes the change into the game's control data ("[[Saved]]"); the Hub then pushes the game record to the system again, so the HOME menu reads the new name and icon without a restart (switch: pending); the Games list and the details screen show the new icon at once
-- 0.14.440: on firmware 19.0.0+ the HOME menu keeps the name and icon in a second system cache that also survives a reboot; [[Save]] and Restore now clear it too; a game edited with an older Hub keeps its old HOME icon until it is saved once more
-- needs sigpatches (Kefir includes sys-patch), like Game restrictions
-- a big picture is saved at lower JPEG quality until it fits the game's icon slot; if it still does not fit: "[[This picture does not fit in the game's icon slot, even at low quality. Try a simpler picture.]]"
-- some games keep their name in a newer format (for example Zelda: Breath of the Wild): only the icon and version change, the Hub says "[[This game keeps its name in a newer format: only the icon and version change]]"
-- the first change keeps a copy of the original control data in `/config/kefir/control_original/`; after that **+** shows [[Restore original name and icon]]: it puts back the name, publisher, version and icon; restrictions stay as they are
-- installing the update again brings the game's own name and icon back (the update has its own control data)
--->
+Натисніть **+** → [[Edit name and icon]] у списку ігор. На екрані деталей натисніть **+** → [[Game actions]] → [[Edit name and icon]] або торкніться іконки гри.
+
+На одному екрані зібрані поля [[Name]], видавця, версії, іконки, а також пункти [[Language]] і [[Restrictions]]. Пункт [[Language]] з'являється лише тоді, коли гра вказує список своїх мов, і відкриває той самий список, що й [[Force language]]. Пункт [[Restrictions]] містить ті самі перемикачі, що й обмеження гри.
+
+Щоб змінити іконку, виберіть зображення зі SteamGridDB або з файлового браузера. Пункт [[Current icon]] залишає власну іконку гри. Після першої зміни іконки в діалозі [[Choose Icon Source]] з'являється третя кнопка [[Default icon]]: вона підставляє в попередній перегляд власну іконку гри, а записує її [[Save]].
+
+Натисніть [[Save]], щоб записати зміни в контрольні дані гри (з'явиться «[[Saved]]»). Після цього Hub повторно передає запис гри системі, тому меню HOME підхоплює нову назву та іконку без перезапуску. Список ігор і екран деталей показують нову іконку одразу.
+
+На прошивці 19.0.0+ меню HOME зберігає назву та іконку в другому системному кеші, який переживає перезавантаження; [[Save]] і Restore очищають і його. Гра, відредагована у старішій версії Hub, зберігає стару іконку в меню HOME, доки її не збережуть ще раз.
+
+Для роботи потрібні sigpatches (Kefir містить sys-patch), як і для обмежень гри.
+
+Завелике зображення зберігається з нижчою якістю JPEG, доки не влізе у слот іконки гри. Якщо воно все одно не поміщається, з'являється повідомлення «[[This picture does not fit in the game's icon slot, even at low quality. Try a simpler picture.]]».
+
+Деякі ігри зберігають назву в новішому форматі (наприклад, Zelda: Breath of the Wild): змінюються лише іконка та версія, а Hub повідомляє «[[This game keeps its name in a newer format: only the icon and version change]]».
+
+Перша зміна зберігає копію вихідних контрольних даних у `/config/kefir/control_original/`. Після цього в меню **+** з'являється [[Restore original name and icon]]: воно повертає назву, видавця, версію та іконку, а обмеження залишає як є.
+
+Повторне встановлення оновлення повертає власні назву та іконку гри, оскільки оновлення має власні контрольні дані.
 
 ## Папка модів
 Atmosphère завантажує моди гри з папки `/atmosphere/contents/<Title ID>/` на карті пам'яті (LayeredFS).
@@ -243,116 +244,133 @@ Atmosphère завантажує моди гри з папки `/atmosphere/cont
 
 <!-- shot: games-mods | Game Details, Mods tab: one mod on, one off, the Cheats row -->
 
-<!-- draft
-- Game Details, tab [[Mods]]: the game's mods marked ON or OFF; the last row [[Cheats]] opens the cheat files
-- **X** ticks a mod, **Y** inverts the ticks; **Right** = [[Enable]] and **Left** = [[Disable]] for the ticked mods, or for the focused mod when none is ticked
-- **+** or **A** = [[Mod Actions]]: [[Enable]] or [[Disable]], [[Rename]], [[Open mods folder]], [[Delete]]; with several mods ticked: [[Enable]], [[Disable]], [[Open mods folder]], [[Delete]]; the last entry is [[Game actions]]
-- (v0.14.618) while mods are ticked, **A** ticks or unticks; [[Mod Actions]] opens with **+**
-- enabling several ticked mods of which only one can be on changes nothing and says [[Only one of these mods can be on at a time.]]
-- one LayeredFS mod per game is on at a time: turning one on turns the other off; a mod made only of patches is independent
-- switching renames folders only (disabled_<name> inside atmosphere/contents/<Title ID>, patch files get .ips.off); applies at the next start of the game
-- files that were already in the mods folder show as [[Unnamed mod]]
-- FIX = a switch was interrupted; **A** → [[Finish enabling]] or [[Finish disabling]]
-- install: in Files select an archive or a folder, **+** → [[Install as mod]]; or open the archive and press **A** on the [[Install as mod]] row at the top; pick the game if asked; type a name or keep the offered one; the new mod is turned on
-- (v0.14.657) під час видалення мода вікно показує, який файл видаляється, скільки файлів готово з усіх і скільки файлів за секунду; довга назва гри в заголовку деталей прокручується.
-- (v0.14.656) встановлення й видалення мода можна згорнути клавішею R3, вони показують графік швидкості; вікно «Мод встановлено» показує витрачений час, середню й максимальну швидкість; архіви, надіслані з ПК і розпаковані на консолі (inbox, пакети SD, Файли › Розпакувати), використовують швидший запис.
-- (v0.14.654) deleting a mod, and cleaning what an aborted install left, shows a bar and the file count; it deletes file by file, so **B** cancels it and the console answers while it works
-- (v0.14.647) the game choice of [[Install as mod]] lists the installed games only (an archived game is not installed); the last row [[Not installed games]] opens the others; **B** there goes back to the installed games; **B** on the first list asks [[Stop installing the mod?]]
-- cheats inside the package are added; existing cheat files are not replaced
-- IPS patch folders put into atmosphere/exefs_patches by hand appear after the tab is opened; they can be switched, not renamed or deleted
-- [[Delete mods]] also removes mods that are off, DLC mods and the patch folders the Hub installed
-- badge: the [[Mods]] / LayeredFS pill shows only when the mods folder holds a mod (config.ini or cheats alone do not count); it is grey when every mod is off
-- Switch 2: the tab works with kaiHEN mods in kaihen/contents/<title id>; no Cheats row; patches and cheats in a package are skipped
-- Switch 2: when a game loader (NX2 Flow, BreRun, N Launcher) has put a game's files into that folder, the tab lists nothing and says to open the loader; the Hub changes nothing there
-- Switch 2: the tab also lists the mods of the loaders (NX2 Flow, N Launcher, BreRun); the right column says who reads the mod: kaiHEN or the loader; on / off writes the same file the loader uses, so both show the same; loaders that take one mod at a time switch the others off
-- Switch 2, tab NUP games: the game card, tab [[Mods]]: the same buttons (**X**, **Y**, **Left** / **Right**, **+** = [[Mod Actions]]); a Switch 1 dump has a card when its file name holds the title id
-- (v0.14.626) a translation mod can show its version in the right column, after the reader (for example "kaiHEN · v9"): it comes from `kefir_translation.json` in the mod's folder, written by the translation package; a missing or broken file shows the mod as before
-- Switch 2, [[Install as mod]] with a loader on the card asks [[Where to install the mod?]]: [[kaiHEN: installed game]] or a loader; for a loader it then asks the game (from the NUP games on the card) and copies only the RomFS files
-- (v0.14.586) Switch 1, with [[Low-memory mod loading]] on in [[Kefir Settings]]: the right column of a LayeredFS mod that is ON also says how Kefir loaded the mods at the game's last start: [[low memory]] and the time in seconds (the new loading worked); only the time (the old loading was used, normal for a `romfs.bin` mod); [[not loaded]] (the game ran without its mods)
-- it is read from `romfs_build_info.txt` in the game's mods folder; while the switch is on, Kefir writes that file at every start of the game with mods; the file is not a mod and the Hub does not change it; [[Delete mods]] removes it
-- (v0.14.587) Switch 1, several mods at once: on a Kefir that has it (patch core 0040) and with [[Low-memory mod loading]] on, a LayeredFS mod that holds only a `romfs` folder is switched on next to the other mods; nothing is switched off; **A** on each mod, or tick several mods and choose [[Enable]]
-- a mod with any other part (`exefs`, `exefs.nsp`, `romfs.bin`, `manual_html`, `romfslite`, `romfsliteex`) is still one per game: switching it on switches off only the other mod of that kind ([[Turned off: ]]), the `romfs`-only mods stay on
-- (v0.14.627) the `romfsliteex` / `romfslite` folders (RomFSLite, a lighter `romfs` for big mods) are parts of a mod: they go to disabled_<name> and back together with `exefs` and `romfs`
-- when two mods that are on hold the same file, the game sees one of them: the mod that was on in the old way (files at the top of the mods folder) wins, then the mods by name, A before B; the Hub can merge such files (see v0.14.589 below); after the next start of the game the right column of a mod that is ON says how many files were hidden: [[files overlap]]
-- at most 30 such mods on per game; mods of DLC are one at a time
-- with [[Low-memory mod loading]] off, or on Atmosphère without it: one LayeredFS mod per game as before; mods left on together show `[FIX]` ([[Interrupted. Press A.]]): [[Finish enabling]] makes that mod the active one and switches the others off, [[Finish disabling]] switches it off; no file is lost
-- (v0.14.589) Switch 1, files that several mods change: nothing to look for in a menu; after a mod is switched, renamed, deleted or installed, and when the Mods tab opens, the Hub looks through the mods that are on ([[Checking...]]); when several of them hold the same archive it asks once: [[Several of the mods that are on change the same files. Kefir Hub can merge these files so that the mods work together. Your mods are not changed. You can switch this off in the list of mods. Merge?]] with [[Yes]] and [[Not now]]
-- after [[Yes]] the Hub merges ([[Merging]]) and the list of mods gets the row [[Merged files of mods]] with `[ON]` and the count of files ([[merged]], [[first mod wins]]); from then on the Hub merges again by itself after every change of the mods of that game, without asking
-- to switch it off: **A** on the row [[Merged files of mods]] → [[Disable]]; the merged files are removed, the row stays as `[OFF]` and the Hub does not ask again; [[Enable]] on the same row merges again; [[Not now]] in the question gives the same `[OFF]` row; the row is not a mod: it cannot be ticked, renamed or deleted
-- **A** on the row → [[Shared files]]: each file, the mods that hold it, and [[merged]] or [[first mod wins]]; a row with `[FIX]` and [[Out of date. Press A.]] means a merge was stopped or failed: **A** → [[Enable]] tries again
-- it merges archives (SARC: `.pack`, `.sarc`, `.szs`, `.sbactorpack` and the like, also inside zstd `.zs` and Yaz0) and the resource size table (Breath of the Wild, Tears of the Kingdom): inner files that different mods changed all get in; an inner file that two mods changed differently comes from the first mod; any other shared file stays with the first mod ([[first mod wins]])
-- the merged copies are in the folder `enabled_!merged` in the game's mods folder; the mods themselves are never changed; an update of the game makes the Hub merge again; with fewer than two such mods on, the row and the merged files go away; mods changed from a PC (not in the Hub) are seen only when the Mods tab of the game is opened
-- needs `prod.keys`: the Hub reads the game's own files to see which mod changed what; from the Album only small archives (about 7 MB) are merged, start the Hub over a game (hold **R**) for big ones; [[Merge failed!]] = close the game and try again
-- a merge that was stopped (cancelled, failed, or the Hub closed in it) is not started again by itself: the row shows `[FIX]` until **A** → [[Enable]] or [[Disable]]
-- (v0.14.602) якщо мод із такою назвою вже є, встановлення питає, що робити: [[Update: new files over the old ones, nothing is deleted]], [[Replace: delete the old mod, then install]], [[Rename: install under another name]] (пропонує назву з « 2» і питає знову, якщо й така є) або [[Back]]; на Switch 2 для мода, який іде в завантажувач, є лише заміна
--->
+На вкладці [[Mods]] у [[Game Details]] показано моди гри з позначкою ON або OFF. Останній рядок, [[Cheats]], відкриває файли читів.
+
+### Як вмикати й вимикати моди
+
+- **Right** вмикає мод під курсором, **Left** вимикає його. Зміна спрацює під час наступного запуску гри.
+- **X** позначає мод, **Y** інвертує позначки. Після цього **Right** і **Left** діють на всі позначені моди.
+- **A** або **+** відкриває [[Mod Actions]]: [[Enable]] або [[Disable]], [[Rename]], [[Open mods folder]], [[Delete]]. Коли моди позначено, **A** позначає та знімає позначку, а дії відкриває лише **+**.
+
+Kefir Hub лише перейменовує папки: вимкнений мод лежить у `disabled_<name>` усередині `atmosphere/contents/<Title ID>`. Файли, які вже були в папці модів, показуються як [[Unnamed mod]].
+
+Якщо рядок показує `FIX`, зміну було перервано. Натисніть **A** і виберіть [[Finish enabling]] або [[Finish disabling]].
+
+### Як встановити мод
+
+1. У розділі [File Browser](file-browser.md) виберіть архів або папку, натисніть **+** і виберіть [[Install as mod]]. Або відкрийте архів і натисніть **A** на рядку [[Install as mod]] угорі.
+2. Виберіть гру, якщо Kefir Hub запитає. У списку є встановлені ігри; [[Not installed games]] відкриває решту.
+3. Введіть назву або залиште запропоновану.
+
+Новий мод вмикається сам. Під час роботи можна згорнути вікно кнопкою **R3**. Чити з пакета додаються, але не замінюють ваші чити.
+
+Якщо мод із такою назвою вже існує, виберіть один із варіантів:
+
+- [[Update: new files over the old ones, nothing is deleted]]
+- [[Replace: delete the old mod, then install]]
+- [[Rename: install under another name]]
+
+Видалений мод не потрапляє до кошика. **B** зупиняє видалення.
+
+### Скільки модів можуть працювати одночасно
+
+На Switch 1 зазвичай увімкнено один мод на гру. Коли ви вмикаєте інший, перший вимикається, і ви бачите [[Turned off: ]] та його назву. Мод лише з патчами не враховується.
+
+Кілька модів працюють разом, якщо виконуються всі умови:
+
+- у [[Kefir Settings]] увімкнено [[Low-memory mod loading]], і після цього консоль перезавантажили;
+- ваш Kefir підтримує це;
+- кожен мод має лише папку `romfs`.
+
+Одночасно можуть бути ввімкнені до 30 таких модів. Мод з іншими частинами (`exefs`, `exefs.nsp`, `romfs.bin`, `manual_html`, `romfslite`, `romfsliteex`) залишається одним на гру. Якщо ви позначите кілька модів, які не можуть працювати разом, і виберете [[Enable]], Kefir Hub покаже [[Only one of these mods can be on at a time.]] і нічого не змінить.
+
+Коли [[Low-memory mod loading]] увімкнено, права колонка також показує, як мод завантажився під час останнього запуску гри: `low memory` і час, лише час (завантажено старим способом) або `not loaded`.
+
+### Моди, які змінюють ті самі файли
 
 <!-- shot: games-mods-merge-question | The question after two mods that change the same archive are switched on: Not now, Yes -->
 
+Коли кілька ввімкнених модів містять той самий файл, гра бачить файл лише першого мода. Порядок — за назвою, A перед B. Kefir Hub сам знаходить такі моди та один раз запитує, чи об'єднати файли. Виберіть [[Yes]] або [[Not now]].
+
 <!-- shot: games-mods-merged-row | Mods tab: two mods ON and the row "Merged files of mods" with [ON] and the count of merged files -->
 
+Після [[Yes]] у списку з'являється рядок [[Merged files of mods]]. Відтоді Kefir Hub знову об'єднує файли сам після кожної зміни модів або оновлення гри. Ваші моди не змінюються: об'єднані копії лежать у папці `enabled_!merged`.
+
+- **A** на рядку → [[Shared files]]: кожен файл, моди, які його мають, і результат — [[merged]] або [[first mod wins]].
+- **A** на рядку → [[Disable]] видаляє об'єднані файли та зупиняє запитання. [[Enable]] об'єднує знову.
+- `FIX` на рядку означає, що об'єднання зупинилося або завершилося з помилкою. Натисніть **A** і виберіть [[Enable]].
+
+Kefir Hub об'єднує архіви (`.pack`, `.sarc`, `.szs`, `.sbactorpack`, також усередині `.zs`) і таблиці розмірів *Breath of the Wild* та *Tears of the Kingdom*. Коли два моди змінюють той самий файл усередині архіву, залишається версія першого мода. Для будь-якого іншого файлу виграє перший мод.
+
+Для об'єднання потрібен `/switch/prod.keys`. У режимі Applet Mode об'єднуються лише невеликі архіви, приблизно 7 MB; для більших запустіть Kefir Hub з його значка в меню HOME. Якщо ви бачите [[Merge failed!]], закрийте гру та спробуйте знову.
+
+### Моди на Nintendo Switch 2
+
+- Вкладка показує моди kaiHEN (`kaihen/contents/<title id>`) та завантажувачів ігор (NX2 Flow, N Launcher, BreRun). Права колонка називає того, хто читає мод.
+- Одночасно може бути ввімкнено один мод на гру.
+- Рядка [[Cheats]] немає. Патчі та чити в пакеті пропускаються.
+- Коли завантажувач поклав файли гри в папку kaiHEN, вкладка нічого не показує. Відкрийте завантажувач, щоб керувати цими модами.
+- [[Install as mod]] запитує [[Where to install the mod?]], коли на карті є завантажувач: [[kaiHEN: installed game]] або завантажувач.
+
 ## Слоти збережень
-Ці дії працюють зі збереженнями гри на самій консолі. Щоб створити резервну копію чи відновити збереження, скористайтеся розділом [Збереження](saves.md).
+Ці дії працюють зі збереженнями гри на консолі. Щоб створити резервні копії чи відновити багато ігор, скористайтеся розділом [Збереження](saves.md).
 
-Екран подробиць, вкладка [[Saves]]:
+Відкрийте подробиці гри та перейдіть на вкладку [[Saves]]. Кожен рядок — це користувач або тип збереження. Сірий рядок, [[No save yet. A restore creates it.]], означає користувача, який не має збереження цієї гри.
 
-- **X** або [[Create save slot]] — створює порожнє збереження для користувача, у якого його ще немає:
-    1. Виберіть користувача.
-    2. Виберіть розмір: стандартний, +16 МіБ або +64 МіБ.
-    3. Перевірте зведення й виберіть [[Create]].
-- [[Increase save size]] — збільшує слот збереження (+16 МіБ або +64 МіБ). Зменшити збереження не можна. Підтвердіть кнопкою [[Increase]].
-- [[Save information]] — показує користувача, тип, розмір і ID збереження.
-- [[Backup and restore]] — відкриває [[Saves]] лише з цією грою.
+- **X** позначає рядок, **Y** інвертує позначки.
+- **A** або **+** відкриває [[Save Actions]]. Поки рядки позначено, **A** ставить і знімає позначки, а дії відкриває лише **+**.
 
-<!-- draft
-- replaces the list above; Game Details, tab [[Saves]]: **X** ticks a user's row, **Y** inverts the ticks; **+** or **A** = [[Save Actions]]; its last entry is [[Game actions]]
-- (v0.14.618) while rows are ticked, **A** ticks or unticks; [[Save Actions]] opens with **+**
-- a user without a save of the game has a grey row, [[No save yet. A restore creates it.]]; it can be ticked
-- [[Save Actions]]: [[Create backup]] (the ticked saves); [[Restore]]: choose one backup of this game, made by any user; it goes to every ticked user, and missing saves are created; [[Backup and restore]]; [[Delete]] (a backup is made first)
-- with one row only, after [[Restore]]: [[Create save slot]] on a grey row (no question about the user), or [[Increase save size]] and [[Save information]] on an existing save
-- Switch 2, NUP game card, tab [[Saves]]: the same menu for the saves of the donor game; **+** on a launcher's save folder opens that folder in the file browser
--->
+| Дія | Що вона робить |
+|---|---|
+| [[Create backup]] | Створює резервні копії позначених збережень. |
+| [[Restore]] | Виберіть одну резервну копію цієї гри. Її отримує кожен позначений користувач; відсутнє збереження створюється. |
+| [[Backup and restore]] | Відкриває [[Saves]] лише з цією грою. |
+| [[Create save slot]] | На сірому рядку: створює порожнє збереження для цього користувача. Виберіть розмір: стандартний, +16 МіБ або +64 МіБ. |
+| [[Increase save size]] | Збільшує розмір збереження на 16 МіБ або 64 МіБ. Зменшити збереження неможливо. |
+| [[Save information]] | Показує користувача, тип, розмір та ідентифікатор збереження. |
+| [[Delete]] | Видаляє позначені збереження. Kefir Hub спочатку створює резервну копію. |
 
-Зі списку **+** → [[Create save]] створює стандартне збереження для всіх позначених ігор для вибраного користувача. Ігри, у яких це збереження вже є, пропускаються.
+Щоб створити збереження для кількох ігор, виберіть їх у списку та виберіть **+** → [[Create save]]. Ігри, які вже мають збереження для цього користувача, пропускаються.
 
-Коли гра під курсором або кілька ігор позначено, рядок сховища пам'яті, де встановлена гра, показує «розмір гри / вільне місце» (наприклад, «6.2 ГБ / 41.3 ГБ») замість самого розміру гри; решта рядків показують вільне місце, як і раніше.
+На Switch 2 вкладка [[Saves]] гри з файлу показує збереження гри-донора. Натисніть **+** на папці збережень завантажувача, щоб відкрити папку у файловому браузері.
 
 ## Сортування, пошук і фільтри
 Натисніть **+**:
 
 - [[View]] → [[Layout]]: [[List]], [[Icon]], [[Grid]] або [[HB Menu]].
-- [[View]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]]; [[Order]]: [[Descending]] або [[Ascending]].
+- [[View]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]], [[Size]]; [[Order]]: [[Descending]] або [[Ascending]].
 - [[View]] → [[Update play time]] — зчитує загальний час гри для кожної гри з журналу консолі й сортує за ним. Запустіть це перед сортуванням за [[Play time]].
-
-[[Size]] з'являється після [[Play time]] як новий варіант сортування: це встановлений розмір гри (основна гра, оновлення та DLC на карті пам'яті, системній пам'яті й картриджі). [[Descending]] ставитиме найбільшу гру першою. Список може на мить призупинитися, поки зчитуються розміри всіх ігор (це стосується і [[Storage]]).
+- [[Size]] сортує за встановленим розміром: основна гра, оновлення та DLC. [[Descending]] ставить найбільшу гру першою. Список може на мить зупинитися, поки Hub зчитує розміри (також для [[Storage]]).
 - [[Search]] — введіть частину назви, щоб лишилися тільки відповідні ігри. [[Clear search]] знову показує всі ігри.
 
 ## Параметри
 
-<!-- draft
-- one game focused or selected: **+** on the Games list has the same entries in the same order as [[Game actions]] on the details screen; [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]] and [[List meta records]] are in [[Tools]]
-- several games selected: [[Dump]], [[Move to SD]], [[Move to NAND]], [[Send to another console]], [[Create save]], [[Create mods folders]], [[Reset required version]], [[Archive]], [[Delete]]
-- after them the section [[LIBRARY]] for the list itself: [[Launch random game]], [[Search]], [[Clear search]], [[View]], [[Advanced]]
--->
+Натисніть **+** у списку ігор. Для однієї гри ви бачите ті самі пункти, що й у [[Game actions]] на її екрані відомостей. У [[Tools]] цього меню є [[Create repack]], [[Compress game]], [[Force language]], [[Restrictions]], [[Pack into romfs.bin]] та [[List meta records]].
 
-<!-- draft
-- [[Compress game]] checks before it reads the game: firmware 12.0.0+ (else [[Compressed games need firmware 12.0.0 or newer. Update the console first.]]); console keys /switch/prod.keys present and good (else [[The console keys (prod.keys) are missing, outdated or do not fit this console. Kefir Hub needs them to read and rebuild the game.]] and the offer [[Yes, dump the keys]]: the console restarts, Lockpick_RCM dumps the keys, the console starts again by itself; no Lockpick_RCM.bin in /bootloader/payloads = says so)
-- after the estimate it checks free space on the game's storage (microSD or console memory): the new copy + 2% of the storage (at least 64 MB); not enough = [[Not enough free space to compress this game.]] with needed / free / how much to free, nothing is written
-- an engine error about keys during the estimate or the compress also gives the dump offer; other errors show [[Compress failed!]] with the engine's words
-- engine hacBrewPackLZ 1.5.6
--->
-У **+** → [[View]] і **+** → [[Advanced]]. [[List meta records]] — у **+** → [[Tools]].
+Для кількох ігор ви бачите [[Dump]], [[Move to SD]], [[Move to NAND]], [[Send to another console]], [[Create save]], [[Create mods folders]], [[Reset required version]], [[Archive]] та [[Delete]].
 
-| Параметр | Що робить | Типово |
-|---|---|---|
-| [[Layout]] | Вигляд списку ігор. | [[Icon]] |
-| [[Sort]] / [[Order]] | Поле й напрямок сортування. | [[Updated]], [[Descending]] |
-| [[Show unavailable games]] | Показує ігри без встановленого вмісту або з даними, які не вдалося прочитати. | Увімк. |
-| [[Hide forwarders]] | Ховає ярлики-форвардери. | Вимк. |
-| [[List meta records]] | Для однієї позначеної гри: усі встановлені записи (тип, сховище, версія). | — |
-| [[Refresh]] | Пересканувати бібліотеку. | — |
-| [[Title cache]] | Зберігає назви й іконки ігор, щоб список відкривався швидше. | Увімк. |
-| [[Delete title cache]] | Очищає кеш; назви й іконки прочитаються заново. | — |
+Нижче [[LIBRARY]] містить параметри самого списку: [[Launch random game]], [[Search]], [[Clear search]], [[View]] та [[Advanced]].
+
+| Параметр | Де шукати | Що робить | Типово |
+|---|---|---|---|
+| [[Layout]] | [[View]] | Як відображаються ігри. | [[Icon]] |
+| [[Sort]] / [[Order]] | [[View]] | Поле й напрямок сортування. | [[Updated]], [[Descending]] |
+| [[Show unavailable games]] | [[View]] | Показує ігри без встановленого вмісту або з даними, які не вдалося прочитати. | Увімк. |
+| [[Hide forwarders]] | [[View]] | Ховає ярлики-форвардери. | Вимк. |
+| [[Refresh]] | [[Advanced]] | Повторно сканує бібліотеку. | — |
+| [[Title cache]] | [[Advanced]] | Зберігає назви й іконки ігор, щоб список відкривався швидше. | Увімк. |
+| [[Delete title cache]] | [[Advanced]] | Очищає кеш; назви й іконки зчитуються заново. | — |
+| [[List meta records]] | [[Tools]] | Одна гра: виводить перелік усіх встановлених записів (тип, сховище, версія). | — |
+
+### Стиснення гри
+
+[[Compress game]] зменшує встановлену гру. Kefir Hub спершу перевіряє кілька речей:
+
+- Прошивка має версію 12.0.0 або новішу. Старіша не запускає стиснені ігри.
+- Файл `/switch/prod.keys` є на карті та підходить до цієї консолі. Якщо ні, виберіть [[Yes, dump the keys]]: консоль перезапускається, зберігає ключі й запускається знову.
+- На сховищі вистачає вільного місця під нову копію. Якщо ні, Kefir Hub показує, скільки треба звільнити, і нічого не записує.
+
+Якщо стається інша помилка, ви бачите [[Compress failed!]] із її причиною.
 
 ## Параметри дампу
 **+** → [[Advanced]] → [[Dump options]]. Параметри XCI стосуються дампів картриджів (див. [Картридж](install/gamecard.md)).

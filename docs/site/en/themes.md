@@ -91,18 +91,9 @@ Create a Home menu theme from any image on the memory card.
 
 ## Remove a theme
 
-<!-- draft
-- since v0.14.545 the [[Themes]] page has its own row [[Uninstall theme]]: A asks [[Remove the installed theme?]] ([[Back]] / [[Uninstall]]), then [[The theme is removed. Restart the console to apply it.]] ([[Later]] / [[Restart]]); NXThemes Installer is no longer needed for this
-- it removes the theme layouts of the HOME menu, the user page and the player select; a system interface translation stays
-- with no theme installed it only says [[No theme is installed.]]
-- the first sentence of this section ("Kefir Hub has no button to remove...") is out of date: rewrite the section
--->
+The [[Themes]] page has the row [[Uninstall theme]]. Pressing **A** on [[Uninstall theme]] opens a confirmation prompt asking [[Remove the installed theme?]] with [[Back]] and [[Uninstall]]. Selecting [[Uninstall]] shows [[The theme is removed. Restart the console to apply it.]] with [[Later]] and [[Restart]]. If no theme is installed, it shows only [[No theme is installed.]].
 
-Kefir Hub has no button to remove an installed system theme. Use NXThemes Installer for that.
-In NXThemes Installer open "Uninstall theme" in the left column:
-
-- "Remove the current theme" brings back the default theme;
-- "Uninstall everything" removes all installed theme parts.
+Removing a theme removes the theme layouts of the HOME menu, the user page, and the player select, while keeping a system interface translation.
 
 Installing any firmware from the [Updater](updater.md) removes custom themes automatically, because themes made
 for another firmware can stop the console from booting (Atmosphère error 2162-0002). Install the theme again after the update.
@@ -115,34 +106,24 @@ This changes Kefir Hub only, not the console's Home menu.
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Theme]] | Kefir Hub's colour theme. Built in: Abyss, Black, Black alt-icons-SP, Default, OLED Black, White. | Default |
-| [[Animated waves]] | Animated waves in the bottom bar. | On |
-| [[Animated background (Onyx)]] | The moving topographic lines behind the menus. Only with the theme "Onyx". | On |
+| [[Theme]] | Kefir Hub's colour theme. Built in: Onyx, Abyss, Black, Black alt-icons-SP, Default, OLED Black, White, Switch 2 Dark and Switch 2 Light. | Onyx |
+| [[Animated waves]] | Animated waves in the bottom bar. Onyx does not draw them while [[Animated background (Onyx)]] is on. | On |
+| [[Animated background (Onyx)]] | Slow moving map lines behind the menus. Works only with the Onyx theme. Applet mode and Switch 2 draw a simpler version. | On |
+| [[Switch 2 cursor]] | Draws the selection cursor as a turning four-colour ring with a soft glow, like on Switch 2. The Switch 2 Dark and Switch 2 Light themes always use it. | Off |
 | [[Kefir Hub theme options]] | [[Select Theme]] (the same list as [[Theme]]) and [[12 Hour Time]] for the clock (default: [[Off]]). | — |
 
-Custom Kefir Hub themes (`.ini` files) placed in `/config/kefir/themes/` appear in the same list.
-See also [Settings](settings.md).
+Onyx is the default theme since v0.14.765. If your Kefir Hub still used Default, it changes to Onyx once; you can choose another theme afterwards.
 
-<!-- draft
-- new option [[Switch 2 cursor]] in [[Settings]] → [[Appearance]], default off: it draws the selection cursor as a turning four colour ring with a soft glow, like on Switch 2; it follows the corner rounding of each card
-- built-in themes "Switch 2 Dark" and "Switch 2 Light" are added to the [[Theme]] list; they use the Switch 2 cursor and the Switch 2 system palette, no matter how [[Switch 2 cursor]] is set
-- a custom theme can ask for the same cursor with the line `cursor_style = switch2` in its `[theme]` section
-- since v0.14.746 there is a built-in theme "Onyx" in the [[Theme]] list: the look of the HOME menu replacement Onyx Shell (dark grey, round cards and dialogs, a turning four colour focus ring as on Switch 2, since v0.14.749); it takes the accent colour from `/config/onyxshell/theme.ini` when Onyx Shell is on the card; since v0.14.765 it is the default theme (a console that still had "Default" moves to it once)
-- [[Animated background (Onyx)]], default on, works only with that theme: slow topographic lines behind the menus instead of the waves; a simpler drawing of them in applet mode and on Switch 2
-- a custom theme gets the same shapes and lines with `cursor_style = onyx` in its `[theme]` section
-- since v0.14.783 the theme also has the font of Onyx Shell (Onest) and its distances from the screen edges and between the rows
-- small texts (descriptions, badges, the header) are larger than in the other themes, to read them on the small screen of a Switch Lite
-- rows and cards on a page are see-through: the moving lines show behind them; dialogs and side panels stay opaque
-- a setting that is on or off shows a switch instead of the words
-- animations: rows fade out at the edge of a list, the scroll bar shows only while the list moves, pictures fade in, the selected tile rises over a shadow, a closed dialog or panel fades out, a page comes in again when the one above it closes
-- the key hints at the bottom of the main screen and of Tools go away after 3.5 seconds without input; any button or a touch brings them back
-- messages are a round pill at the bottom of the screen
-- new icons for folders and files in the file lists, in every theme except "Black alt-icons-SP"; in Onyx a folder has a light tone of the accent colour
-- new icons on the tiles of Tools and Game Tools, in every theme; all these icons and the marks of the App Store are shapes, not pictures, so they stay sharp on a TV
-- a theme of your own can still name its pictures (`icon_folder = ...`); the names `romfs:/theme/icon_*.png` of the built-in themes give the new shapes
-- all other themes look as before in everything else
-- since v0.14.747 all themes have animations: the ring pops when the cursor lands, a pressed item dips, lists scroll, pages, dialogs and side panels slide in
--->
+**Onyx** looks and moves like Onyx Shell: dark grey, round cards and dialogs, and a turning four-colour ring around the selected item. Rows and cards are see-through, so the moving lines show behind them. When Onyx Shell is on the memory card, the accent colour comes from its file `/config/onyxshell/theme.ini`.
+
+Two things work the same in every theme:
+
+- Messages appear as a round pill at the bottom of the screen.
+- Button hints at the bottom of the main screen and of [[Tools]] hide after 3.5 seconds. Press any button or touch the screen to show them again.
+
+**Your own themes.** Put `.ini` theme files in `/config/kefir/themes/`; they appear in the same list. A theme can name its own pictures (such as `icon_folder = ...`). To get the ring cursor in your theme, write `cursor_style = switch2` or `cursor_style = onyx` in its `[theme]` section.
+
+See also [Settings](settings.md).
 
 ## Problems
 
