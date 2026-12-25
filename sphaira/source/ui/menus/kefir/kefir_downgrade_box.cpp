@@ -80,6 +80,7 @@ auto DowngradeWarningBox::Update(Controller* controller, TouchInfo* touch) -> vo
 }
 
 auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
+    LayoutButtons(vg);
     gfx::dimBackground(vg);
     gfx::drawDialog(vg, theme, m_pos);
 
@@ -232,17 +233,13 @@ void DowngradeWarningBox::SetIndex(s64 index) {
     }
 }
 
-void DowngradeWarningBox::LayoutButtons() {
+void DowngradeWarningBox::LayoutButtons(NVGcontext* vg) {
     m_spacer_line = Vec4{m_pos.x, m_pos.y + m_pos.h - DOWNGRADE_BUTTON_HEIGHT - 2.f, m_pos.w, 2.f};
 
     auto box = m_pos;
-    box.w = m_pos.w / 2.f;
     box.y = m_pos.y + m_pos.h - DOWNGRADE_BUTTON_HEIGHT;
     box.h = DOWNGRADE_BUTTON_HEIGHT;
-
-    m_entries[0].UpdateLayout(box);
-    box.x += box.w;
-    m_entries[1].UpdateLayout(box);
+    LayoutButtonPair(vg, m_entries[0], m_entries[1], box);
 }
 
 } // namespace sphaira::ui::menu::kefir

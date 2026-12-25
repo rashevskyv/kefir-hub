@@ -45,9 +45,8 @@ static auto ButtonLift() -> float {
 auto HoldConfirmBox::GetButtonRect() const -> Vec4 {
     const float btn_h = m_compact ? 82.f : 86.f;
     const Vec4 button{m_pos.x, m_pos.y + m_pos.h - btn_h - ButtonLift(), m_pos.w, btn_h};
-    return m_compact
-        ? Vec4{button.x + 160.f, button.y + 10.f, button.w - 320.f, button.h - 20.f}
-        : Vec4{button.x + 150.f, button.y + 10.f, button.w - 300.f, button.h - 20.f};
+    // wide enough for "Hold A..." in every language (Kazakh and Spanish are the longest)
+    return {button.x + 80.f, button.y + 10.f, button.w - 160.f, button.h - 20.f};
 }
 
 void HoldConfirmBox::Update(Controller* controller, TouchInfo* touch) {

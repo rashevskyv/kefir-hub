@@ -59,7 +59,7 @@ public:
 
 private:
     void SetIndex(s64 index);
-    void LayoutButtons();
+    void LayoutButtons(NVGcontext* vg = nullptr);
 
     const std::string m_current_version;
     const std::string m_target_version;

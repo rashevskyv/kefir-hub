@@ -1,4 +1,5 @@
 #include "ui/option_box.hpp"
+#include "ui/button_row.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "app.hpp"
@@ -73,6 +74,28 @@ auto AddGlyphIfMissing(const std::string& text, const std::string& glyph) -> std
     return glyph + " " + text;
 }
 
+// Onyx: the ring stands inside the dialog, clear of its round corners
+auto RingInset() -> float {
+    return gfx::isOnyx() ? 16.f : 0.f;
+}
+
+// from the edge of a button to its text, never closer than this
+auto TextPad() -> float {
+    return gfx::isOnyx() ? RingInset() + 16.f : 24.f;
+}
+
+auto MaxTextSize() -> float {
+    return gfx::isOnyx() ? 22.f : 26.f;
+}
+
+auto TextWidth(NVGcontext* vg, const std::string& text, float size) -> float {
+    gfx::useBoldFont(vg, true); // only Onyx has one, its buttons are written with it
+    gfx::fontSize(vg, size);
+    const float w = nvgTextBounds(vg, 0.f, 0.f, text.c_str(), nullptr, nullptr);
+    gfx::useBoldFont(vg, false);
+    return w;
+}
+
 } // namespace
 
 OptionBoxEntry::OptionBoxEntry(const std::string& text, Vec4 pos)
@@ -84,31 +107,24 @@ OptionBoxEntry::OptionBoxEntry(const std::string& text, Vec4 pos)
 auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
     const auto colour = theme->GetColour(m_selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
     if (m_selected) {
-        // Onyx: the ring stands inside the dialog, clear of its round corners
-        const float inset = theme->onyx ? 16.f : 0.f;
+        const float inset = RingInset();
         gfx::drawRectOutline(vg, theme, 4.f, m_pos.x + inset, m_pos.y + inset, m_pos.w - inset * 2.f, m_pos.h - inset * 2.f);
     }
 
-    constexpr float pad = 10.f;
+    const float pad = TextPad();
     const float inner_w = m_pos.w - pad * 2.f;
-    constexpr float sizes[] = {26.f, 22.f, 18.f};
-    float size = 26.f;
+    float size = 0.f;
     bool fits = false;
-    for (const float sz : sizes) {
-        gfx::fontSize(vg, sz);
-        nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-        float b[4]{};
-        nvgTextBounds(vg, 0.f, 0.f, m_text.c_str(), nullptr, b);
-        if (b[2] - b[0] <= inner_w) {
-            size = sz;
-            fits = true;
+    for (const float sz : {MaxTextSize(), 22.f, 18.f}) {
+        size = sz;
+        fits = TextWidth(vg, m_text, size) <= inner_w;
+        if (fits) {
             break;
         }
-        size = sz;
     }
 
     if (fits && theme->onyx) {
-        gfx::drawTextBold(vg, m_text_pos.x, m_text_pos.y, std::min(size, 22.f), colour, m_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        gfx::drawTextBold(vg, m_text_pos.x, m_text_pos.y, size, colour, m_text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         return;
     }
     if (fits) {
@@ -133,6 +149,19 @@ auto OptionBoxEntry::Selected(bool enable) -> void {
 void OptionBoxEntry::UpdateLayout(const Vec4& pos) {
     m_pos = pos;
     m_text_pos = Vec2{m_pos.x + (m_pos.w / 2.f), m_pos.y + (m_pos.h / 2.f)};
+}
+
+auto OptionBoxEntry::GetNeededWidth(NVGcontext* vg) const -> float {
+    return TextWidth(vg, m_text, MaxTextSize()) + TextPad() * 2.f;
+}
+
+void LayoutButtonPair(NVGcontext* vg, OptionBoxEntry& left, OptionBoxEntry& right, Vec4 row) {
+    const float right_edge = row.x + row.w;
+    row.w = vg ? SplitRow(row.w, left.GetNeededWidth(vg), right.GetNeededWidth(vg)) : row.w / 2.f;
+    left.UpdateLayout(row);
+    row.x += row.w;
+    row.w = right_edge - row.x;
+    right.UpdateLayout(row);
 }
 
 OptionBox::OptionBox(const std::string& message, const Option& a, const Callback& cb, int image, bool own_image)
@@ -203,7 +232,6 @@ OptionBox::OptionBox(const std::string& message, const Option& a, const Option& 
     m_entries.emplace_back(AddGlyphIfMissing(a, "\uE0E1"), m_pos);
     m_entries.emplace_back(AddGlyphIfMissing(b, "\uE0F0"), m_pos);
     m_entries.emplace_back(AddGlyphIfMissing(c, "\uE0EF"), m_pos);
-    LayoutButtons();
 
     Setup(index);
 }
@@ -263,7 +291,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         const float button_rows = (m_base == 3 || HasExtra()) ? 2.f : 1.f;
         m_pos.h = m_button_yoff + OPTION_BUTTON_HEIGHT * button_rows;
         m_pos.y = (SCREEN_HEIGHT - m_pos.h) / 2.f;
-        LayoutButtons();
+        LayoutButtons(vg);
 
         m_layout_done = true;
     }
@@ -325,7 +353,7 @@ auto OptionBox::OnFocusLost() noexcept -> void {
     SetHidden(true);
 }
 
-void OptionBox::LayoutButtons() {
+void OptionBox::LayoutButtons(NVGcontext* vg) {
     m_spacer_line = Vec4{m_pos.x, m_pos.y + m_button_yoff - 2.f, m_pos.w, 2.f};
 
     auto box = m_pos;
@@ -337,22 +365,18 @@ void OptionBox::LayoutButtons() {
         Vec4 top = box;
         top.h = OPTION_BUTTON_HEIGHT;
         if (m_base == 3) {
-            top.w *= 0.5f;
-            m_entries[1].UpdateLayout(top);
-            top.x += top.w;
+            LayoutButtonPair(vg, m_entries[1], m_entries[3], top);
+        } else {
+            m_entries[m_base].UpdateLayout(top);
         }
-        m_entries[m_base].UpdateLayout(top);
 
         Vec4 bot = box;
         bot.y += OPTION_BUTTON_HEIGHT;
         bot.h = OPTION_BUTTON_HEIGHT;
         if (m_base > 1) {
-            bot.w *= 0.5f;
-        }
-        m_entries[0].UpdateLayout(bot);
-        bot.x += bot.w;
-        if (m_base > 1) {
-            m_entries[m_base - 1].UpdateLayout(bot);
+            LayoutButtonPair(vg, m_entries[0], m_entries[m_base - 1], bot);
+        } else {
+            m_entries[0].UpdateLayout(bot);
         }
         return;
     }
@@ -370,18 +394,11 @@ void OptionBox::LayoutButtons() {
         Vec4 bot = box;
         bot.y += OPTION_BUTTON_HEIGHT;
         bot.h = OPTION_BUTTON_HEIGHT;
-        bot.w *= 0.5f;
-        m_entries[0].UpdateLayout(bot);
-        bot.x += bot.w;
-        m_entries[2].UpdateLayout(bot);
+        LayoutButtonPair(vg, m_entries[0], m_entries[2], bot);
         return;
     }
 
-    box.w /= static_cast<float>(m_entries.size());
-    for (auto& e : m_entries) {
-        e.UpdateLayout(box);
-        box.x += box.w;
-    }
+    LayoutButtonPair(vg, m_entries[0], m_entries[1], box);
 }
 
 auto OptionBox::Setup(s64 index) -> void {

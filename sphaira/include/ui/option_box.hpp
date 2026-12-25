@@ -14,12 +14,17 @@ public:
 
     auto Selected(bool enable) -> void;
     void UpdateLayout(const Vec4& pos);
+    auto GetNeededWidth(NVGcontext* vg) const -> float; // the text and its margins
 
 private:
     std::string m_text{};
     Vec2 m_text_pos{};
     bool m_selected{false};
 };
+
+// two buttons in one row: a long text gets the room that its neighbour does not use.
+// vg: only while drawing. Without it nothing can be measured and the row is cut in half.
+void LayoutButtonPair(NVGcontext* vg, OptionBoxEntry& left, OptionBoxEntry& right, Vec4 row);
 
 class OptionBox final : public Widget {
 public:
@@ -48,7 +53,7 @@ public:
 private:
     auto Setup(s64 index) -> void; // common setup values
     void SetIndex(s64 index);
-    void LayoutButtons();
+    void LayoutButtons(NVGcontext* vg = nullptr);
     void MoveTo(float dx, float dy); // the nearest button in that direction (layout with the extra button)
     auto HasExtra() const -> bool { return static_cast<bool>(m_on_extra); }
 

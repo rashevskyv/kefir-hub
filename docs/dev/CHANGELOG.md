@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.801 — Dialog buttons: a long text no longer runs over the frame (all themes)
+- Two buttons in one row shared it in half. "Link and reboot" in Ukrainian was wider than its frame, next to a nearly empty "Later". Now the long button takes the room that its neighbour does not use, and the text keeps a margin of at least 16 px inside the frame. The same for the dialogs with three or four buttons and for the downgrade warning.
+- The "Hold A..." button is wider: the text left its frame in Kazakh, Spanish, Polish, Lithuanian and Turkish.
+- host tests: pass (quick, new `test_button_row`; the fixed button texts of the dialogs measured in 27 languages with the font of Onyx); nro: changed files compile, full build pending; switch: pending.
+
 ## v0.14.799 — No flashes while saves are checked before a bulk restore (all themes)
 - Each save without a slot on the console got a new "Checking backups..." box. The page under it went away at once, but the shade faded in, so a bright empty screen flashed for every save. Now the page stays until the box is fully open, and a box that follows another one goes on without an animation. The "Screen off" hint no longer blinks between the boxes.
 - host tests: pass (quick); nro: changed files compile, full build pending; switch: pending (restore several saves that are not on the console: the box must stay still).
