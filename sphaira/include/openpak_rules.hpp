@@ -114,6 +114,11 @@ inline auto IsNewerTag(const std::string& latest, const std::string& have) -> bo
     return false;
 }
 
+// Both profile versions use the same domain redirect fields.
+inline constexpr auto SupportsNetworkProfile(std::int64_t version, std::string_view platform) -> bool {
+    return (version == 1 || version == 2) && platform == "switch";
+}
+
 struct Profile {
     std::vector<std::string> suffixes, exact;
     std::vector<std::pair<std::string, std::string>> overrides; // name, address
