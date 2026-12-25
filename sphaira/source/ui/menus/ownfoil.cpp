@@ -371,9 +371,12 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
             // anything the list shows that isn't saved yet came out of a scan.
             if (!candidate.saved) {
-                const Vec4 tag{x + w - 90.f, y + h / 2.f - 14.f, 70.f, 28.f};
-                gfx::drawRect(vg, tag, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), 5.f);
-                gfx::drawTextArgs(vg, tag.x + tag.w / 2.f, tag.y + tag.h / 2.f, 18.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_BACKGROUND), "%s", "New"_i18n.c_str());
+                const auto tag = "New"_i18n;
+                gfx::fontSize(vg, 18.f);
+                const auto tag_w = nvgTextBounds(vg, 0, 0, tag.c_str(), nullptr, nullptr) + 20.f;
+                const Vec4 t{x + w - tag_w - 20.f, y + h / 2.f - 14.f, tag_w, 28.f};
+                gfx::drawRect(vg, t, theme->GetColour(ThemeEntryID_HIGHLIGHT_1), 5.f);
+                gfx::drawTextArgs(vg, t.x + t.w / 2.f, t.y + t.h / 2.f, 18.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_BACKGROUND), "%s", tag.c_str());
             }
         });
     }
