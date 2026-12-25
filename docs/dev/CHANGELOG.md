@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — finished docs and all screenshots in the new Onyx look
+- docs: the drafts are finished text now (EN and UK), and the pages agree with the code. `file-browser.md` and `homebrew.md` keep their drafts on `dev`: another session edits them; branch `docs` has their finished text.
+- docs: 105 screens retaken in English and Ukrainian with demo build 0.14.785 (new Onyx), saved with 256 colours (80 MB → 18 MB). Recipes and fixtures follow the current menus. No picture shows the owner's network name or address any more.
+- docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
+- tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
+
 ## v0.14.783 — the Onyx theme looks and moves like Onyx Shell
 - Onyx: the font (Onest), edges, row distances, corner radii and see-through cards of Onyx Shell; small texts are larger (Switch Lite); switches instead of on/off words; side menu and dialogs lie over the page without header and footer lines. Motion: rows fade at the list edge, the scroll bar shows only while the list moves, pictures fade in, the selected tile rises, closed dialogs and panels fade out, the hints on the main screen and Tools go away after 3.5 s. Other themes draw as before.
 - New icons for folders, files, the tiles of Tools and Game Tools and the App Store marks, in every theme (files: except "Black alt-icons-SP"). They are drawn as shapes (`ui/vector_icon`), so they are sharp in the dock; 24 PNG files are gone. Pictures named by a theme of the user still work. A title id folder without a known name shows its id once; the id came back as the "name" when the control data has no readable name.

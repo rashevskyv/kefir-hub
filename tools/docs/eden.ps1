@@ -172,6 +172,14 @@ function Start-Hub([int]$waitSec = 90) {
   Hide-OwnData
   Start-Process -FilePath "$EdenDir\eden.exe" -ArgumentList '-g', "`"$HubNro`"" -WorkingDirectory $EdenDir
   Sync $waitSec
+  # the Hub reads input before Eden shows its first frame (black "Launching" screen while shaders compile)
+  $tmp = "$env:TEMP\hub-first-frame.png"
+  for ($i = 0; $i -lt 40; $i++) {
+    Shot $tmp | Out-Null
+    $b = [System.Drawing.Bitmap]::FromFile($tmp); $c = $b.GetPixel(100, 700); $b.Dispose()
+    if ($c.R + $c.G + $c.B -gt 15) { break }
+  }
+  Remove-Item $tmp
   Start-Sleep 1  # first frames after the dialogs open
 }
 
@@ -188,7 +196,7 @@ function Grab([string]$path) {
 # Console frame only: the largest child window is the render widget; the 16:9 picture is centred in it.
 function Shot([string]$path) {
   Sync
-  Start-Sleep -Milliseconds 300  # the frame after the last press
+  Start-Sleep -Milliseconds 1200  # the frame after the last press: a busy PC shows it late
   $h = Win; $best = $null; $area = 0
   foreach ($c in [EdenW]::Children($h)) {
     $r = New-Object EdenW+RECT; [EdenW]::GetWindowRect($c, [ref]$r) | Out-Null

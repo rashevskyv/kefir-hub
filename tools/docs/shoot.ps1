@@ -49,7 +49,9 @@ if (Test-Path $Nro) { Copy-Item $Nro $HubNro -Force; Write-Host "hub: $Nro" } el
 $fixtures = "$Repo\docs\site\fixtures\sdmc"
 if (Test-Path $fixtures) { Copy-Item "$fixtures\*" $Sdmc -Recurse -Force }
 Set-HubIni config log_enabled '0'  # a log toast and the LOG badge must never be in a docs shot
+Set-HubIni saves auto_backup_changed '0'  # no backup card in the corner
 Set-HubIni report disabled '1'     # a stray error box must not send a report during the shots
+foreach ($h in 'main_shown', 'tools_shown', 'kefir_settings_shown') { Set-HubIni hints $h '1' }  # no first-run hint over a shot
 
 $Lang | ForEach-Object { Assert-Lang $_ }
 $taken = 0; $skipped = @(); $scene = $null; $iniSet = @()
@@ -61,6 +63,7 @@ function Launch($id, $lang) {
   DocsEden | Stop-Process -Force; Start-Sleep -Milliseconds 500
   foreach ($k in $script:iniSet) { $sk = $k -split '\.', 2; Set-HubIni $sk[0] $sk[1] '' }
   $script:iniSet = @()
+  Set-HubIni config auto_update '0'  # the newer release of the fixtures must not open its own box
   $ini = $data.shots.$id.ini
   if ($ini) { foreach ($p in $ini.PSObject.Properties) { $sk = $p.Name -split '\.', 2; Set-HubIni $sk[0] $sk[1] "$($p.Value)"; $script:iniSet += $p.Name } }
   Set-HubIni demo scene "$($data.shots.$id.scene)"
