@@ -3,7 +3,7 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## unreleased — finished docs and all screenshots in the new Onyx look
-- docs: the drafts are finished text now (EN and UK), and the pages agree with the code. `file-browser.md` and `homebrew.md` keep their drafts on `dev`: another session edits them; branch `docs` has their finished text.
+- docs: the drafts are finished text now (EN and UK), and the pages agree with the code. `file-browser.md` keeps its drafts on `dev`: another session edits it; branch `docs` has its finished text (merge it with `git merge-file`, base 439e7f6d).
 - docs: 105 screens retaken in English and Ukrainian with demo build 0.14.785 (new Onyx), saved with 256 colours (80 MB → 18 MB). Recipes and fixtures follow the current menus. No picture shows the owner's network name or address any more.
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
