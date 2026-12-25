@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.796)
+set(sphaira_VERSION 0.14.797)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -691,8 +691,8 @@ if (NINTENDO_SWITCH2)
     target_sources(sphaira PRIVATE source/music/thread_stack.c)
     target_link_options(sphaira PRIVATE -Wl,--wrap=__syscall_thread_create)
 
-    # usb:hs stays closed on Switch 2, also for libusbhsfs (main.cpp).
-    target_link_options(sphaira PRIVATE -Wl,--wrap=usbHsInitialize)
+    # takes the place of libounce's usbhs.c, also for libusbhsfs.
+    target_sources(sphaira PRIVATE source/usb/usbhs_sw2.cpp)
 endif()
 
 # built-in music, both consoles: the decoders of KaiPlayer (MIT), not the app.

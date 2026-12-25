@@ -42,6 +42,208 @@ if(NOT utils MATCHES "sphaira: no Atmosphere calls on Switch 2")
     message(STATUS "[libusbhsfs-patch] applied the Switch 2 patch (no Atmosphere calls)")
 endif()
 
+# Switch 2: usb:hs has other commands there, see source/usb/usbhs_sw2.cpp. It can move data but it has no control
+# transfers, and no event tells that a drive is gone. Each step puts text before and after `anchor`; `marker` is
+# a part of that text and shows a patched file.
+function(patch_sw2 file marker before anchor after)
+    file(READ "${file}" text)
+    string(FIND "${text}" "${marker}" at)
+    if(NOT at EQUAL -1)
+        return()
+    endif()
+    string(REPLACE "${anchor}" "${before}${anchor}${after}" text "${text}")
+    string(FIND "${text}" "${marker}" at)
+    if(at EQUAL -1)
+        message(FATAL_ERROR "[libusbhsfs-patch] ${file} has no place for the Switch 2 part '${marker}'")
+    endif()
+    file(WRITE "${file}" "${text}")
+    message(STATUS "[libusbhsfs-patch] ${file}: ${marker}")
+endfunction()
+
+# 1. Every data transfer goes through the synchronous call.
+set(old [==[
+    /* If we're running under a HOS version below 2.0.0, use __usbHsEpSubmitRequest() instead. */
+]==])
+patch_sw2("source/usbhsfs_request.c" "sphaira: Switch 2 transfer" [==[
+#ifdef __SWITCH2__
+    rc = usbHsEpPostBuffer(usb_ep_session, buf, size, xfer_size); /* sphaira: Switch 2 transfer */
+    goto end;
+#endif
+
+]==] "${old}" "")
+
+# 2. The thread looks at the drives once a second instead of waiting for events.
+set(old [==[
+    /* Check if any UMS devices are already connected to the console (no timeout). */
+]==])
+patch_sw2("source/usbhsfs_manager.c" "sphaira: Switch 2 drive loop" [==[
+#ifdef __SWITCH2__
+    /* sphaira: Switch 2 drive loop. A command to each idle drive shows if it is still there. */
+    void usbHsFsScsiPollDrive(UsbHsFsDriveContext *drive_ctx, bool last);
+    (void)idx;
+    (void)usb_if_available_waiter;
+    (void)usb_if_state_change_waiter;
+    (void)usbHsFsResetDrives;
+
+    while(R_FAILED(rc = waitSingle(thread_exit_waiter, 1000000000)))
+    {
+        /* usbHsFsExit() holds this mutex while it waits for this thread: never block on it. */
+        if (!mutexTryLock(&g_managerMutex)) continue;
+
+        for(u32 i = 0; i < g_driveCount; i++)
+        {
+            UsbHsFsDriveContext *drive_ctx = g_driveContexts[i];
+            if (!drive_ctx || !mutexTryLock(&(drive_ctx->mutex))) continue;
+            usbHsFsScsiPollDrive(drive_ctx, false);
+            mutexUnlock(&(drive_ctx->mutex));
+        }
+
+        bool removed = usbHsFsUpdateDriveContexts(true), added = usbHsFsUpdateDriveContexts(false);
+        if (removed || added)
+        {
+            ueventSignal(&g_usbStatusChangeEvent);
+            usbHsFsExecutePopulateCallback();
+        }
+
+        mutexUnlock(&g_managerMutex);
+    }
+#else
+]==] "${old}" "")
+
+set(old [==[
+    if (g_driveContexts)
+    {
+        /* Destroy drive contexts, one by one. */
+]==])
+patch_sw2("source/usbhsfs_manager.c" "sphaira: Switch 2 end of the drive loop" [==[
+#endif /* sphaira: Switch 2 end of the drive loop */
+
+]==] "${old}" "")
+
+# 3. A drive gets only the commands that every drive knows: an unknown one can STALL it, and only a control
+#    transfer clears that. Without MODE SENSE there is no FUA bit, so the cache is flushed after the writes.
+set(old [==[
+static __thread bool g_mediumPresent = true;
+]==])
+patch_sw2("source/usbhsfs_scsi.c" "sphaira: Switch 2 state" "" "${old}" [==[
+
+#ifdef __SWITCH2__
+/* sphaira: Switch 2 state. One drive at a time. */
+static bool g_usbDriveDirty = false;    /* written since the last good cache flush */
+static bool g_usbDrivePoll = false;     /* the command of the drive loop runs */
+static u32 g_usbDriveRepeats = 0;       /* how many times the current command was sent again */
+#endif
+]==])
+
+set(old [==[
+static bool usbHsFsScsiTransferCommand(UsbHsFsDriveContext *drive_ctx, ScsiCommandBlockWrapper *cbw, void *buf)
+{
+    if (!drive_ctx || !cbw || (cbw->dCBWDataTransferLength && !buf))
+    {
+        USBHSFS_LOG_MSG("Invalid parameters!");
+        return false;
+    }
+]==])
+patch_sw2("source/usbhsfs_scsi.c" "sphaira: Switch 2 commands" [==[
+#ifdef __SWITCH2__
+/* For the drive loop, and once more (last) before the drive is released. */
+void usbHsFsScsiPollDrive(UsbHsFsDriveContext *drive_ctx, bool last)
+{
+    g_usbDrivePoll = !last;
+    if (g_usbDriveDirty)
+    {
+        if (usbHsFsScsiSendSynchronizeCache10Command(drive_ctx, 0, 0, 0) || last) g_usbDriveDirty = false;
+    } else
+    if (!last)
+    {
+        usbHsFsScsiSendTestUnitReadyCommand(drive_ctx, 0);
+    }
+    g_usbDrivePoll = false;
+}
+#endif
+
+]==] "${old}" [==[
+
+#ifdef __SWITCH2__
+    /* sphaira: Switch 2 commands. */
+    switch(cbw->CBWCB[0])
+    {
+        case ScsiCommandOperationCode_TestUnitReady:
+        case ScsiCommandOperationCode_RequestSense:
+        case ScsiCommandOperationCode_ReadCapacity10:
+        case ScsiCommandOperationCode_ServiceActionIn:
+        case ScsiCommandOperationCode_Read10:
+        case ScsiCommandOperationCode_Read16:
+        case ScsiCommandOperationCode_SynchronizeCache10:
+            break;
+        case ScsiCommandOperationCode_Inquiry:
+            if (cbw->CBWCB[1] & 1) return false; /* Vital Product Data pages. */
+            break;
+        case ScsiCommandOperationCode_Write10:
+        case ScsiCommandOperationCode_Write16:
+            g_usbDriveDirty = true;
+            break;
+        default:
+            return false;
+    }
+#endif
+]==])
+
+set(old [==[
+        /* Reference: https://www.stix.id.au/wiki/SCSI_Sense_Data. */
+]==])
+patch_sw2("source/usbhsfs_scsi.c" "sphaira: Switch 2 answers" [==[
+#ifdef __SWITCH2__
+        /* sphaira: Switch 2 answers. The code below takes a refused read or write for a good one and can repeat a command for ever. */
+        const u8 command = cbw->CBWCB[0], key = sense_data.sense_key;
+        const bool flush = (command == ScsiCommandOperationCode_SynchronizeCache10);
+        const bool data = (flush || command == ScsiCommandOperationCode_Read10 || command == ScsiCommandOperationCode_Read16 || \
+                           command == ScsiCommandOperationCode_Write10 || command == ScsiCommandOperationCode_Write16);
+        const bool busy = (key == ScsiSenseKey_NotReady && sense_data.additional_sense_code != SCSI_ASC_MEDIUM_NOT_PRESENT);
+
+        if (flush && key == ScsiSenseKey_IllegalRequest)
+        {
+            ret = true; /* This drive has no cache to flush. */
+            goto end;
+        }
+
+        if (g_usbDrivePoll)
+        {
+            ret = false; /* The next look comes in a second. */
+            goto end;
+        }
+
+        /* Unit Attention: the drive only told that it is new and did not run the command. */
+        if (busy || key == ScsiSenseKey_AbortedCommand || key == ScsiSenseKey_UnitAttention || \
+            (data && (key == ScsiSenseKey_NoSense || (key == ScsiSenseKey_RecoveredError && csw.dCSWDataResidue))))
+        {
+            ret = false;
+            if (g_usbDriveRepeats < 10)
+            {
+                g_usbDriveRepeats++;
+                if (busy) usbHsFsUtilsSleep(1);
+                ret = usbHsFsScsiTransferCommand(drive_ctx, cbw, buf);
+                g_usbDriveRepeats--;
+            }
+            goto end;
+        }
+#endif
+
+]==] "${old}" "")
+
+# 4. The last cache flush: after the filesystem is unmounted, before the endpoints close.
+set(old [==[
+    /* Close USB interface and endpoint sessions. */
+]==])
+patch_sw2("source/usbhsfs_drive.c" "sphaira: Switch 2 last flush" [==[
+#ifdef __SWITCH2__
+    /* sphaira: Switch 2 last flush. */
+    void usbHsFsScsiPollDrive(UsbHsFsDriveContext *drive_ctx, bool last);
+    if (serviceIsActive(&(usb_out_ep_session_1->s)) && serviceIsActive(&(usb_in_ep_session_1->s))) usbHsFsScsiPollDrive(drive_ctx, true);
+#endif
+
+]==] "${old}" "")
+
 file(READ "${scsi_c}" src)
 if(src MATCHES "sphaira: 36-byte standard INQUIRY")
     message(STATUS "[libusbhsfs-patch] usbhsfs_scsi.c already patched")

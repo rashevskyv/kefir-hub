@@ -8,6 +8,12 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.797 — Switch 2: a USB drive works again, without the message that hangs the next game
+- Switch 2: `source/usb/usbhs_sw2.cpp` takes the place of libounce's `usbhs.c`. It opens `usb:hs` the way firmware 23 wants it: with a filter for USB drives. The old message (a bare process handle) is what hung the next game; the linker no longer takes that code at all. The facts about the service come from usbtool-ns2 and the usbms fork for Switch 2, the code is our own.
+- Switch 2: libusbhsfs gets a drive loop that sees a drive come and go, flushes the write cache a second after a write and before the release, and no longer reports a refused read or write as good.
+- Limits: one drive at a time, the first slot of a card reader; after a read or write error the drive must be plugged in again; a phone by cable stays off.
+- host tests: quick pass (new `test_usbhs_sw2`); nro: Switch 2 built, no old `usb:hs` code in the ELF, Switch 1 built (both before two last fixes in Switch 2-only code); switch: pending (see the drive, copy both ways, then close the Hub and start a game, 3 times; the same with HOME while the drive is in).
+
 ## v0.14.796 — a new version or commit compiles one file, not the whole Hub
 - build: the version and the commit hash are compiled only in `app_version.cpp` (made from `sphaira/source/app_version.cpp.in`). Before, they were compiler flags, so each bump compiled about 500 files. Use `app_version.hpp` for them and do not put them in a header or a flag again.
 - build: a new configure no longer touches the sources of ftpsrv, libhaze, libsmb2, libnxtc, libnfs and libusbhsfs. An existing build folder compiles in full one last time.

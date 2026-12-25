@@ -8,6 +8,7 @@
 #include "log.hpp"
 #include "net.hpp"
 #include "nxlink.h"
+#include "usb/usbhs_sw2_wire.hpp"
 #include "web.hpp"
 
 int main(int argc, char** argv) {
@@ -278,15 +279,6 @@ Result __wrap_tmemClose(TransferMemory* t) {
     return rc;
 }
 
-#ifdef __SWITCH2__
-// Linked with -Wl,--wrap=usbHsInitialize (sphaira/CMakeLists.txt): the Hub never opens usb:hs on Switch 2.
-// The open fails there (every log has a closed session, 0xE401: no USB drive, no phone), and after a try
-// the next game hangs the whole console: a test build with the menu and this call alone did it (2026-12-25).
-Result __wrap_usbHsInitialize(void) {
-    return MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
-}
-#endif
-
 void userAppExit(void) {
     log_write_error("[SHUTDOWN] begin userAppExit");
     sphaira::TimeStamp ts;
@@ -300,6 +292,8 @@ void userAppExit(void) {
 
 #ifndef __SWITCH2__
     nvExit(); // closes a reference that something left open: libnx does not do that before the next .nro
+#else
+    sphaira::usbhs_sw2::CloseForExit();
 #endif
     // Switch 2: not ours to close. When eglTerminate cannot retire the GPU, OunceVK needs its nv session
     // for its own exit hook (__nx_gpu_exit), which runs after this function.

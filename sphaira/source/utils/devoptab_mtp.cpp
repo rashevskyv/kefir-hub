@@ -119,6 +119,10 @@ Result OpenSessionOnInterface(const UsbHsInterface& iface) {
 // service down with it. Android uses this triple for both "File transfer"
 // (MTP) and PTP (AOSP media/mtp/MtpDescriptors.cpp).
 static Result QueryMtpInterfaces(UsbHsInterface* out, size_t size, s32* total) {
+#ifdef __SWITCH2__
+    R_THROW(MAKERESULT(Module_Libnx, LibnxError_NotInitialized)); // see PollPhoneArrived; do not keep the service open
+#endif
+
     // usbHsInitialize refcounts, and nothing here ever calls usbHsExit -- the
     // service stays up for the life of the app and libusbhsfs holds it too --
     // so initialising once keeps the count from creeping up per reconnect.
@@ -297,7 +301,7 @@ bool TakePhoneStoppedSharing() {
 
 bool PollPhoneArrived() {
 #ifdef __SWITCH2__
-    return false; // usb:hs stays closed there (main.cpp, __wrap_usbHsInitialize)
+    return false; // usb:hs offers only USB drives there (usb/usbhs_sw2.cpp)
 #endif
 
     // ui thread only, so a plain static is enough.

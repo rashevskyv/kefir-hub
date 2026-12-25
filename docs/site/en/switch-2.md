@@ -33,7 +33,9 @@ Game installation covers the microSD card, a USB drive, a PC, the network, the w
 Network shop (Ownfoil), DBI menu and [[Software]] menu, [[Cheats]], [[Emulators]], home menu themes (Themezer), system tools with the [[Users]] menu in them, and [[Kefir Settings]].
 
 <!-- draft
-- a USB drive or a phone connected to the console by cable is not available; the option [[USB storage]] in [[Settings]] → [[Sources]] has no effect. [[MTP]] (the console connected to a PC) works
+- a USB drive works from v0.14.797 when [[USB storage]] in [[Settings]] → [[Sources]] is on: it is in [[File Browser]] → [[Sources]]. One drive at a time; a card reader with several slots shows only the first one
+- after a read or write error the drive goes away: unplug it and plug it in again. Wait two seconds after a copy before you unplug it
+- a phone connected to the console by cable is not available. [[MTP]] (the console connected to a PC) works
 -->
 
 The Kefir and firmware tabs of the [[Updater]] apply to Switch 1 only.
