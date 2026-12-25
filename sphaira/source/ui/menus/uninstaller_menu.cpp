@@ -104,12 +104,8 @@ void UninstallerMenu::Draw(NVGcontext* vg, Theme* theme) {
     }
 
     nvgSave(vg);
-    const float list_x = 75.f;
-    const float list_y = GetY() + 44.f;
-    const float list_w = 1070.f;
-    const float list_h = 575.f;
     const float p = gfx::SELECTION_OUTLINE_PAD;
-    nvgScissor(vg, list_x - p, list_y - p, list_w + p * 2, list_h + p * 2);
+    nvgScissor(vg, 0.f, GetY() + 44.f - p, SCREEN_WIDTH, 575.f + p * 2);
 
     m_list->Draw(vg, theme, m_view.size(), m_index, [this](auto* vg, auto* theme, Vec4 v, auto i) {
         const auto& [x, y, w, h] = v;
@@ -192,7 +188,7 @@ void UninstallerMenu::DrawRamPanel(NVGcontext* vg, Theme* theme) {
             running++;
         }
     }
-    meminfo::DrawSystemPool(vg, theme, 80.f, GetY() + 6.f, m_system, running,
+    meminfo::DrawSystemPool(vg, theme, 80.f, GetY() + 2.f, m_system, running,
         static_cast<u32>(m_items.size()));
 }
 

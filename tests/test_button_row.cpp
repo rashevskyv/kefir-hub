@@ -20,6 +20,9 @@ int main() {
         assert(left >= a && W - left >= b);
     }
 
+    // the room that is left over goes to both in equal parts, so the texts have equal margins
+    assert(SplitRow(W, 206.f, 431.f) == 206.f + 66.5f);
+
     // too much for the row: both lose the same share, none disappears
     const float left = SplitRow(W, 400.f, 600.f);
     assert(left > 307.9f && left < 308.1f);

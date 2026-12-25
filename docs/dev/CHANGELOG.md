@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.803 — More room around the texts of buttons, no text over text or under a frame (Onyx)
+- Dialogs: two buttons share their row so that both texts have the same margins. "Cancel | Link and reboot" in Ukrainian has 49 px on each side, the tightest Ukrainian pair 32 px (before: 11 and less).
+- All 108 Ukrainian screenshots looked through. The frame of a selected row is no longer cut left and right in the four cheat lists and in the module manager, where the right text was cut too. The firmware downgrade warning gets as high as its text. "Sysmodule RAM" no longer lies under its numbers. A long description in Console Transfer scrolls. The name of the first backup group stands under the tabs, not behind them. The size of a storage, the owner of a backup and the heads of the fan curve list have margins.
+- host tests: pass (quick; button pairs and the downgrade warning measured in 27 languages with the font of Onyx); nro: changed files compile, full build pending; switch: pending.
+
 ## v0.14.802 — Shop: the "New" tag of a found server is as wide as its text
 - The tag had 70 px in every language, the French text needs 84. The same rule as the "Installed" tag next to it.
 - host tests: pass (quick); nro: changed file compiles, full build pending; switch: pending.

@@ -60,6 +60,7 @@ public:
 private:
     void SetIndex(s64 index);
     void LayoutButtons(NVGcontext* vg = nullptr);
+    auto DrawContent(NVGcontext* vg, Theme* theme) -> float;
 
     const std::string m_current_version;
     const std::string m_target_version;
@@ -67,6 +68,7 @@ private:
     const QrCode m_qr;
 
     s64 m_index{1};
+    bool m_fitted{}; // the dialog has the height of its texts
     Vec4 m_spacer_line{};
     std::vector<OptionBoxEntry> m_entries{};
 };

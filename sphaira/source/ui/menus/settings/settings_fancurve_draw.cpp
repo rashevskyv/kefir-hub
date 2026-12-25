@@ -391,10 +391,10 @@ void DrawFanCurveListHeader(NVGcontext* vg, Theme* theme) {
     const auto v = FanCurveListRect();
     const auto title_colour = theme->GetColour(ThemeEntryID_TEXT);
     const auto column_colour = theme->GetColour(ThemeEntryID_TEXT_INFO);
-    gfx::drawText(vg, v.x + 22.f, v.y, 23.f, title_colour, "Points:", NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
-    gfx::drawText(vg, v.x + 22.f, v.y + 34.f, 14.f, column_colour, "#", NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
-    gfx::drawText(vg, v.x + 150.f, v.y + 34.f, 14.f, column_colour, "Temp", NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
-    gfx::drawText(vg, v.x + v.w - 22.f, v.y + 34.f, 14.f, column_colour, "Fan", NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
+    gfx::drawText(vg, v.x + 22.f, v.y - 10.f, 23.f, title_colour, "Points:", NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+    gfx::drawText(vg, v.x + 22.f, v.y + 20.f, 14.f, column_colour, "#", NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+    gfx::drawText(vg, v.x + 150.f, v.y + 20.f, 14.f, column_colour, "Temp", NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
+    gfx::drawText(vg, v.x + v.w - 22.f, v.y + 20.f, 14.f, column_colour, "Fan", NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
 }
 
 } // namespace sphaira::ui::menu::settings

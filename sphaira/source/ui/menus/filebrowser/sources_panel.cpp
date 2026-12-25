@@ -244,13 +244,13 @@ void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         const auto text_x = x + (theme->onyx ? 58.f : 63.f);
-        const auto text_w = x + w - (theme->onyx ? 2.f : 8.f) - text_x;
+        const auto text_w = x + w - 12.f - text_x;
         const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
         const auto middle = y + h / 2.f;
         m_scroll_name.Draw(vg, moving == i, text_x, info.empty() ? middle : middle - 3.f, text_w, 20.f,
             NVG_ALIGN_LEFT | (info.empty() ? NVG_ALIGN_MIDDLE : NVG_ALIGN_BOTTOM), colour, name);
         if (!info.empty()) {
-            m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, theme->onyx ? 14.f : 16.f,
+            m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, theme->onyx ? 13.f : 16.f,
                 NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), info);
         }
 

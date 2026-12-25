@@ -79,10 +79,9 @@ auto RingInset() -> float {
     return gfx::isOnyx() ? 16.f : 0.f;
 }
 
-// from the edge of a button to its text, never closer than this
-auto TextPad() -> float {
-    return gfx::isOnyx() ? RingInset() + 16.f : 24.f;
-}
+// from the edge of a button to its text: never closer than MIN_GAP to the ring, GOOD_GAP where the row has the room
+constexpr float MIN_GAP = 24.f;
+constexpr float GOOD_GAP = 44.f;
 
 auto MaxTextSize() -> float {
     return gfx::isOnyx() ? 22.f : 26.f;
@@ -111,11 +110,11 @@ auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
         gfx::drawRectOutline(vg, theme, 4.f, m_pos.x + inset, m_pos.y + inset, m_pos.w - inset * 2.f, m_pos.h - inset * 2.f);
     }
 
-    const float pad = TextPad();
+    const float pad = RingInset() + MIN_GAP;
     const float inner_w = m_pos.w - pad * 2.f;
     float size = 0.f;
     bool fits = false;
-    for (const float sz : {MaxTextSize(), 22.f, 18.f}) {
+    for (const float sz : {MaxTextSize(), 22.f, 20.f, 18.f}) {
         size = sz;
         fits = TextWidth(vg, m_text, size) <= inner_w;
         if (fits) {
@@ -152,7 +151,7 @@ void OptionBoxEntry::UpdateLayout(const Vec4& pos) {
 }
 
 auto OptionBoxEntry::GetNeededWidth(NVGcontext* vg) const -> float {
-    return TextWidth(vg, m_text, MaxTextSize()) + TextPad() * 2.f;
+    return TextWidth(vg, m_text, MaxTextSize()) + (RingInset() + GOOD_GAP) * 2.f;
 }
 
 void LayoutButtonPair(NVGcontext* vg, OptionBoxEntry& left, OptionBoxEntry& right, Vec4 row) {

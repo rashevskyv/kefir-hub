@@ -2,6 +2,7 @@
 
 #include "ui/menus/menu_base.hpp"
 #include "ui/list.hpp"
+#include "ui/scrolling_text.hpp"
 #include "ui/sidebar.hpp"
 
 #include <functional>
@@ -47,6 +48,7 @@ private:
     std::vector<ConsoleTransferItem> m_items;
     s64 m_index{};
     std::unique_ptr<List> m_list;
+    ScrollingText m_scroll;
 };
 
 // Appends the "Install & Share" group (Web Server, MTP, PC Install over USB)

@@ -354,7 +354,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             gfx::drawRect(vg, strip, nvgRGBA(0, 0, 0, 170), 0.f);
             // a long owner ("All saves (bundle)" in some languages) first gets a smaller font, then
             // scrolls on the selected tile; centred text cut on both sides read as garbage.
-            const float avail_w = strip.w - 8.f;
+            const float avail_w = strip.w - 16.f;
             float font_size = 16.f;
             float bounds[4]{};
             gfx::fontSize(vg, font_size);
@@ -366,9 +366,9 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
             const float text_w = bounds[2] - bounds[0];
             nvgSave(vg);
-            nvgIntersectScissor(vg, strip.x + 4.f, strip.y, avail_w, strip.h);
+            nvgIntersectScissor(vg, strip.x + 8.f, strip.y, avail_w, strip.h);
             if (text_w > avail_w) {
-                m_owner_strip_scroll.Draw(vg, selected, strip.x + 4.f, strip.y + strip.h / 2.f, avail_w, font_size,
+                m_owner_strip_scroll.Draw(vg, selected, strip.x + 8.f, strip.y + strip.h / 2.f, avail_w, font_size,
                     NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, nvgRGB(255, 255, 255), owner);
             } else {
                 gfx::drawText(vg, strip.x + (strip.w - text_w) / 2.f, strip.y + strip.h / 2.f, font_size, nvgRGB(255, 255, 255), owner.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);

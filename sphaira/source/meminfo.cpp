@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <string>
 #include <switch.h>
 
 namespace sphaira::meminfo {
@@ -99,15 +100,21 @@ void DrawSystemPool(NVGcontext* vg, Theme* theme, float x, float y, const RamPoo
     const float bar_w = 1120.f;
     const float bar_h = 10.f;
 
-    ui::gfx::drawTextArgs(vg, x, y + 8.f, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, text, "%s", "Sysmodule RAM"_i18n.c_str());
+    // the columns stand at 220 and 560, a longer text pushes the next one to the right
+    float end = x;
+    const auto column = [&](float at, const NVGcolor& colour, const std::string& str) {
+        at = std::max(at, end);
+        ui::gfx::drawText(vg, at, y + 8.f, 14.f, colour, str.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+        float bounds[4]{};
+        ui::gfx::fontSize(vg, 14.f);
+        ui::gfx::textBounds(vg, 0.f, 0.f, bounds, str.c_str());
+        end = at + bounds[2] - bounds[0] + 16.f;
+    };
+    column(x, text, "Sysmodule RAM"_i18n);
     if (system.total) {
-        ui::gfx::drawTextArgs(vg, x + 220.f, y + 8.f, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, info,
-            "%s / %s",
-            utils::formatSizeStorage(system.used).c_str(),
-            utils::formatSizeStorage(system.total).c_str());
+        column(x + 220.f, info, utils::formatSizeStorage(system.used) + " / " + utils::formatSizeStorage(system.total));
     }
-    ui::gfx::drawTextArgs(vg, x + 560.f, y + 8.f, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, text,
-        "%u running / %u", running, total);
+    column(x + 560.f, text, "Running"_i18n + ": " + std::to_string(running) + " / " + std::to_string(total));
     if (system.total) {
         ui::gfx::drawTextArgs(vg, x + bar_w, y + 8.f, 14.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, info,
             "%s %s",

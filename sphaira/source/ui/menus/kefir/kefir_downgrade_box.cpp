@@ -80,10 +80,30 @@ auto DowngradeWarningBox::Update(Controller* controller, TouchInfo* touch) -> vo
 }
 
 auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
+    if (!m_fitted) {
+        // the language and the font decide how high the texts are: write them once unseen, then size the dialog
+        nvgSave(vg);
+        nvgGlobalAlpha(vg, 0.f);
+        const float content_h = DrawContent(vg, theme) - m_pos.y;
+        nvgRestore(vg);
+        m_pos.h = std::clamp(content_h + 18.f + DOWNGRADE_BUTTON_HEIGHT, m_pos.h, 700.f);
+        m_pos.y = (SCREEN_HEIGHT - m_pos.h) / 2.f;
+        m_fitted = true;
+    }
+
     LayoutButtons(vg);
     gfx::dimBackground(vg);
     gfx::drawDialog(vg, theme, m_pos);
+    DrawContent(vg, theme);
 
+    gfx::drawRect(vg, m_spacer_line, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+    for (auto& entry : m_entries) {
+        entry.Draw(vg, theme);
+    }
+}
+
+// returns where the content ends
+auto DowngradeWarningBox::DrawContent(NVGcontext* vg, Theme* theme) -> float {
     auto draw_box = [&](float x, float& cur_y, float size, float bound, const NVGcolor& colour, const char* str, float line_height = 1.25f, float margin_after = 0.f, bool bold = false) {
         nvgSave(vg);
         gfx::fontSize(vg, size);
@@ -207,12 +227,7 @@ auto DowngradeWarningBox::Draw(NVGcontext* vg, Theme* theme) -> void {
 
     const std::string resp_text = "By continuing, you accept full responsibility."_i18n;
     draw_box(col1_x, cur_y, 14.5f, left_w, theme->GetColour(ThemeEntryID_TEXT_INFO), resp_text.c_str(), 1.25f, 0.f);
-
-    // 6. Separator line and buttons
-    gfx::drawRect(vg, m_spacer_line, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
-    for (auto& entry : m_entries) {
-        entry.Draw(vg, theme);
-    }
+    return std::max(cur_y, qr_y + qr_total_w);
 }
 
 auto DowngradeWarningBox::OnFocusGained() noexcept -> void {

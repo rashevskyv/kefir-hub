@@ -216,7 +216,7 @@ void CheatContentMenu::Draw(NVGcontext* vg, Theme* theme) {
     // Clip area starts below the header text; inflated by the selection outline
     // pad so the highlight of edge rows isn't clipped.
     const float p = gfx::SELECTION_OUTLINE_PAD;
-    nvgScissor(vg, 75.f - p, GetY() + 40.f - p, 1220.f - 150.f + p * 2, SCREEN_HEIGHT - 100.f - (GetY() + 40.f) + p * 2);
+    nvgScissor(vg, 0.f, GetY() + 40.f - p, SCREEN_WIDTH, SCREEN_HEIGHT - 100.f - (GetY() + 40.f) + p * 2);
     ON_SCOPE_EXIT(nvgRestore(vg));
 
     constexpr float text_xoffset{15.f};

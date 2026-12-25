@@ -27,6 +27,10 @@ int main() {
     // tiles and detail cards fill the width between the margins
     const auto tiles = Relayout(6, {{40, 97, 1200, 539}, {93, 186, 174, 174}, 10, 10});
     assert(tiles.item.y == 115.f && Near(Right(tiles, 6), 1216.f));
+    // the saves: the name of a group is 30 px above its first tile and stays under the tab bar, two rows still fit
+    const auto saves = Relayout(6, {{40, 148, 1200, 488}, {93, 202, 174, 174}, 10, 10});
+    assert(saves.item.y - 30.f - 12.f > 138.f);
+    assert(saves.item.y + saves.item.h * 2.f + saves.pad_y * 2.f <= 148.f + 488.f);
     const auto cards = Relayout(3, {{40, 97, 1200, 539}, {75, 110, 370, 155}, 10, 10});
     assert(Near(Right(cards, 3), 1216.f) && cards.item.h + cards.pad_y == 165.f);
 
