@@ -36,7 +36,7 @@ auto ReadLines(const std::string& path) -> std::vector<std::string> {
     return lines;
 }
 
-auto WriteLines(const std::string& path, const std::vector<std::string>& lines) -> Result {
+auto WriteTextFile(const std::string& path, const std::string& text) -> Result {
     R_TRY(EnsureParentDirectory(path));
 
     // written next to the target and swapped in: a cut leaves the old file whole (system_settings.ini
@@ -48,9 +48,7 @@ auto WriteLines(const std::string& path, const std::vector<std::string>& lines) 
             R_THROW(Result_FsUnknownStdioError);
         }
 
-        for (const auto& line : lines) {
-            file << line << '\n';
-        }
+        file << text;
         file.close();
         if (!file) {
             DeletePath(next);
@@ -65,6 +63,14 @@ auto WriteLines(const std::string& path, const std::vector<std::string>& lines) 
     }
 
     R_SUCCEED();
+}
+
+auto WriteLines(const std::string& path, const std::vector<std::string>& lines) -> Result {
+    std::string text;
+    for (const auto& line : lines) {
+        text += line + '\n';
+    }
+    return WriteTextFile(path, text);
 }
 
 auto ExtractBracketName(const std::string& line) -> std::string {

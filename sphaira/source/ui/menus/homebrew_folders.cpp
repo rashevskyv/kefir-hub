@@ -6,10 +6,12 @@
 #include "app_paths.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#include "safe_swap.hpp"
 #include "swkbd.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/homebrew_internal.hpp"
 #include "ui/menus/kefir_menu.hpp"
+#include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/error_box.hpp"
@@ -69,20 +71,40 @@ void LoadFolderIcon(NVGcontext* vg, NroEntry& e) {
     }
 }
 
-void Menu::LoadFolders() {
-    std::vector<u8> data;
-    m_store = {};
-    if (R_SUCCEEDED(fs::FsNativeSd().read_entire_file(fs::FsPath{FOLDERS_FILE}, data))) {
-        m_store = hb_folders::Parse(std::string_view{reinterpret_cast<const char*>(data.data()), data.size()});
+auto LoadText(const std::string& path) -> std::optional<std::string> {
+    fs::FsNativeSd fs;
+    // a cut inside a save can leave only the old copy, and the sweep of the start may not have run yet
+    for (const auto& p : {path, path + safe_swap::OLD_SUFFIX}) {
+        FsDirEntryType type;
+        auto rc = fs.GetEntryType(fs::FsPath{p}, &type);
+        if (rc == FsError_PathNotFound) { // any other error is not "missing": the file must not be replaced
+            continue;
+        }
+        std::vector<u8> data;
+        if (R_SUCCEEDED(rc)) {
+            rc = fs.read_entire_file(fs::FsPath{p}, data);
+        }
+        if (R_FAILED(rc)) {
+            log_write("[homebrew] cannot read %s: 0x%X\n", p.c_str(), rc);
+            return std::nullopt;
+        }
+        return std::string(data.begin(), data.end());
     }
+    return std::string{};
 }
 
-void Menu::SaveFolders() {
-    const auto text = hb_folders::Format(m_store);
-    const auto rc = fs::FsNativeSd().write_entire_file(fs::FsPath{FOLDERS_FILE}, std::vector<u8>(text.begin(), text.end()));
+auto Menu::LoadFolders() -> bool {
+    const auto text = LoadText(FOLDERS_FILE);
+    m_store = hb_folders::Parse(text.value_or(""));
+    return text.has_value();
+}
+
+auto Menu::SaveFolders() -> bool {
+    const auto rc = settings::detail::WriteTextFile(FOLDERS_FILE, hb_folders::Format(m_store));
     if (R_FAILED(rc)) {
         App::PushErrorBox(rc, "Failed to save the folders"_i18n);
     }
+    return R_SUCCEEDED(rc);
 }
 
 void Menu::BuildView() {
@@ -354,6 +376,7 @@ void Menu::DeleteFolder(u32 id) {
         }
         hb_folders::DeleteFolder(m_store, id);
         SaveFolders();
+        ForgetSortFolder(id); // its id is used again by the next folder
         fs::FsNativeSd().DeleteFile(FolderIconPath(id));
         Enter(hb_folders::ROOT);
     });

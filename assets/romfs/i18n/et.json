@@ -4994,5 +4994,22 @@
   "Downloading TorrentShopNX...": "TorrentShopNX-i allalaadimine...",
   "Press to download.": "Allalaadimiseks vajuta.",
   "Cancel the download?": "Kas tühistada allalaadimine?",
-  "ready to start": "käivitamiseks valmis"
+  "ready to start": "käivitamiseks valmis",
+  "One moment, putting things in order": "Üks hetk, teeme korra majja",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Sinu rakendused on nüüd kategooriate kaupa kaustades. Kas jätta nii? Kui sa pole kindel, jäta kaustad alles. Küsime uuesti pärast konsooli järgmist taaskäivitust.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Sinu rakendused on nüüd kategooriate kaupa kaustades. Kas jätta nii? Kui sa pole kindel, jäta kaustad alles.",
+  "Keep the folders": "Jäta kaustad",
+  "Put everything back": "Taasta endine",
+  "Sort your apps into folders by category?": "Kas sortida rakendused kategooriate kaupa kaustadesse?",
+  "Leave it as it is": "Jäta nagu on",
+  "Sort into folders": "Sordi kaustadesse",
+  "Sort by category": "Sordi kategooria järgi",
+  "Sort new apps automatically": "Sordi uued rakendused automaatselt",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Paiguta rakendused kategooriate kaupa kaustadesse: pordid, emulaatorid, mängud, tööriistad jne. SD-kaardi faile ei teisaldata.",
+  "A new app on the SD card goes into the folder of its category.": "Uus rakendus SD-kaardil läheb oma kategooria kausta.",
+  "Recompilations": "Rekompileeringud",
+  "Decompilations": "Dekompilatsioonid",
+  "Moved into folders": "Kaustadesse teisaldatud",
+  "No known category": "Teadmata kategooriaga",
+  "Nothing to sort.": "Pole midagi sortida."
 }

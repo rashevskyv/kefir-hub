@@ -5,6 +5,9 @@
 Writes docs/site/fixtures/sdmc/switch/<app>/<app>.nro: a tiny .nro (header + asset section with an icon and a
 NACP, no code: it only has to be listed, never started), and config/kefir/homebrew_folders.txt with the folders
 (format: sphaira/include/homebrew_vfolders.hpp) plus a folder icon in config/kefir/homebrew_folders/<id>.jpg.
+For "Sort by category": homebrew_sort.txt says the first tidy is over (no panel and no question in the other shots;
+recipes show them with [demo] sort=panel|ask|again|back), and demo/homebrew_categories.txt gives categories to
+fictional apps (DOCS_DEMO builds only: the shipped table knows no fictional app).
 The .nro files are force-added to git (*.nro is ignored).
 """
 import io
@@ -30,6 +33,8 @@ FOLDERS = [(1, "Demo Tools", None), (2, "Emulators", "EMU")]
 # app, folder ids (0 = the top level). Pixel Painter and Save Juggler moved to Demo Tools; Retro Toaster
 # copied to Emulators (still on the top level); Goose Run has no record: top level only.
 MEMBERS = [("Pixel Painter", [1]), ("Save Juggler", [1]), ("Retro Toaster", [0, 2])]
+# app name in lower case, category: with the download tiles (tools) a tidy makes "Tools" and fills "Emulators"
+CATEGORIES = [("goose run", "emulator")]
 
 NACP_SIZE = 0x4000
 NACP_VERSION_OFFSET = 0x3060
@@ -75,6 +80,9 @@ def main():
     lines += [f"A\t{i}\t/switch/{app}/{app}.nro" for app, ids in MEMBERS for i in ids]
     (KEFIR / "homebrew_folders").mkdir(parents=True, exist_ok=True)
     (KEFIR / "homebrew_folders.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (KEFIR / "homebrew_sort.txt").write_text("state\tdone\n", encoding="utf-8", newline="\n")
+    (KEFIR / "demo/homebrew_categories.txt").write_text(
+        "".join(f"n\t{n}\t{c}\n" for n, c in CATEGORIES), encoding="utf-8", newline="\n")
     for i, n, text in FOLDERS:
         if text:
             (KEFIR / "homebrew_folders" / f"{i}.jpg").write_bytes(jpeg(text, n))

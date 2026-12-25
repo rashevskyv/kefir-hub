@@ -4994,5 +4994,22 @@
   "Downloading TorrentShopNX...": "Lejupielādē TorrentShopNX...",
   "Press to download.": "Nospiediet, lai lejupielādētu.",
   "Cancel the download?": "Atcelt lejupielādi?",
-  "ready to start": "gatavs palaišanai"
+  "ready to start": "gatavs palaišanai",
+  "One moment, putting things in order": "Mirkli, ieviešam kārtību",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Lietotnes tagad ir mapēs pa kategorijām. Atstāt tā? Ja neesat drošs, paturiet mapes. Pēc nākamās konsoles restartēšanas pajautāsim vēlreiz.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Lietotnes tagad ir mapēs pa kategorijām. Atstāt tā? Ja neesat drošs, paturiet mapes.",
+  "Keep the folders": "Paturēt mapes",
+  "Put everything back": "Atjaunot, kā bija",
+  "Sort your apps into folders by category?": "Sakārtot lietotnes mapēs pa kategorijām?",
+  "Leave it as it is": "Atstāt, kā ir",
+  "Sort into folders": "Sakārtot mapēs",
+  "Sort by category": "Kārtot pēc kategorijas",
+  "Sort new apps automatically": "Automātiski kārtot jaunas lietotnes",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Ievieto lietotnes mapēs pa kategorijām: porti, emulatori, spēles, rīki u. c. Faili SD kartē netiek pārvietoti.",
+  "A new app on the SD card goes into the folder of its category.": "Jauna lietotne SD kartē nonāk savas kategorijas mapē.",
+  "Recompilations": "Rekompilācijas",
+  "Decompilations": "Dekompilācijas",
+  "Moved into folders": "Pārvietots uz mapēm",
+  "No known category": "Nezināma kategorija",
+  "Nothing to sort.": "Nav ko kārtot."
 }

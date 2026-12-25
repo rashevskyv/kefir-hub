@@ -7,7 +7,8 @@
 // /config/kefir/homebrew_folders.txt, one record per line, tab separated:
 //   F <TAB> id <TAB> name      a folder
 //   A <TAB> id <TAB> nro path  the app is in folder id (ROOT = the top level)
-// An app with no A line is on the top level only.
+//   K <TAB> id <TAB> category  "Sort by category" puts this category into folder id, whatever its name is now
+// An app with no A line is on the top level only. "A 0" alone means that the user wants it there.
 
 #include <algorithm>
 #include <cstdint>
@@ -30,9 +31,15 @@ struct Member {
     std::string path{};
 };
 
+struct Kind {
+    uint32_t id{};
+    std::string category{};
+};
+
 struct Store {
     std::vector<Folder> folders{};
     std::vector<Member> members{};
+    std::vector<Kind> kinds{};
 };
 
 struct View {
@@ -87,11 +94,12 @@ inline auto IsIn(const Store& s, std::string_view path, uint32_t id) -> bool {
     return std::find(f.begin(), f.end(), id) != f.end();
 }
 
-// an empty set means the top level; the top level alone needs no record
+// An empty set means the top level. Only the user's actions come here, so the top level gets a record
+// too ("A 0"): an app that the user took out of a folder is not sorted into one again.
 inline void SetFolders(Store& s, std::string_view path, std::vector<uint32_t> ids) {
     std::erase_if(s.members, [&](const Member& m) { return m.path == path; });
-    if (ids.empty() || (ids.size() == 1 && ids[0] == ROOT)) {
-        return;
+    if (ids.empty()) {
+        ids.push_back(ROOT);
     }
     for (const auto id : ids) {
         s.members.push_back({id, std::string{path}});
@@ -158,8 +166,20 @@ inline auto RenameFolder(Store& s, uint32_t id, std::string_view name) -> bool {
 
 // the apps stay; the ones that were only in this folder go back to the top level
 inline void DeleteFolder(Store& s, uint32_t id) {
+    std::vector<std::string> paths;
+    for (const auto& m : s.members) {
+        if (m.id == id) {
+            paths.push_back(m.path);
+        }
+    }
     std::erase_if(s.folders, [&](const Folder& f) { return f.id == id; });
     std::erase_if(s.members, [&](const Member& m) { return m.id == id; });
+    std::erase_if(s.kinds, [&](const Kind& k) { return k.id == id; });
+    for (const auto& path : paths) {
+        if (std::none_of(s.members.begin(), s.members.end(), [&](const Member& m) { return m.path == path; })) {
+            s.members.push_back({ROOT, path});
+        }
+    }
 }
 
 inline auto BuildView(const Store& s, const std::vector<std::string>& paths, uint32_t cwd) -> View {
@@ -197,6 +217,9 @@ inline auto Format(const Store& s) -> std::string {
     for (const auto& m : s.members) {
         out += "A\t" + std::to_string(m.id) + "\t" + m.path + "\n";
     }
+    for (const auto& k : s.kinds) {
+        out += "K\t" + std::to_string(k.id) + "\t" + k.category + "\n";
+    }
     return out;
 }
 
@@ -229,6 +252,8 @@ inline auto Parse(std::string_view text) -> Store {
             s.folders.push_back({id, std::string{value}});
         } else if (kind == "A" && !value.empty() && value.front() == '/') {
             members.push_back({id, std::string{value}});
+        } else if (kind == "K" && id != ROOT && !value.empty()) {
+            s.kinds.push_back({id, std::string{value}});
         }
     }
     for (auto& m : members) {
@@ -236,6 +261,7 @@ inline auto Parse(std::string_view text) -> Store {
             s.members.push_back(std::move(m));
         }
     }
+    std::erase_if(s.kinds, [&](const Kind& k) { return !FindFolder(s, k.id); });
     return s;
 }
 

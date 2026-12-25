@@ -5013,5 +5013,22 @@
   "Downloading TorrentShopNX...": "TorrentShopNX jüktelude...",
   "Press to download.": "Jükteu üşin basyñyz.",
   "Cancel the download?": "Jükteudi boldyrmau kerek pe?",
-  "ready to start": "iske qosuğa daiyn"
+  "ready to start": "iske qosuğa daiyn",
+  "One moment, putting things in order": "Bır sät, tärtıpke keltırıp jatyrmyz",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Qoldanbalar endı sanattar boiynşa papkalarda. Osylai qaldyramyz ba? Senımdı bolmasañyz, papkalardy qaldyryñyz. Konsöl kelesı ret qaita ıske qosylğannan keiın tağy sūraimyz.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Qoldanbalar endı sanattar boiynşa papkalarda. Osylai qaldyramyz ba? Senımdı bolmasañyz, papkalardy qaldyryñyz.",
+  "Keep the folders": "Papkalardy qaldyru",
+  "Put everything back": "Bärın qaitaru",
+  "Sort your apps into folders by category?": "Qoldanbalardy sanattar boiynşa papkalarğa salu kerek pe?",
+  "Leave it as it is": "Sol küiı qaldyru",
+  "Sort into folders": "Papkalarğa salu",
+  "Sort by category": "Sanat boiynşa sūryptau",
+  "Sort new apps automatically": "Jaña qoldanbalardy avtomatty sūryptau",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Qoldanbalardy sanattar boiynşa papkalarğa salady: porttar, emuliatorlar, oiyndar, qūraldar jäne t.b. SD kartadağy faildar jyljymaidy.",
+  "A new app on the SD card goes into the folder of its category.": "SD kartadağy jaña qoldanba öz sanatynyñ papkasyna tüsedı.",
+  "Recompilations": "Rekompiliasialar",
+  "Decompilations": "Dekompiliasialar",
+  "Moved into folders": "Papkalarğa jyljytyldy",
+  "No known category": "Sanaty belgısız",
+  "Nothing to sort.": "Sūryptaityn eşteñe joq."
 }

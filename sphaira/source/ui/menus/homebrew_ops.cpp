@@ -542,6 +542,7 @@ void Menu::DisplayOptions() {
         SortAndFindLastFile();
     }, "Shows all hidden homebrew."_i18n)->SetIcon(ActionIcon::Toggle);
 
+    AddSortOptions(options.get());
     AddInstallShareOptions(options.get());
     AddSettingsOption(options.get());
 }

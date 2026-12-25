@@ -4994,5 +4994,22 @@
   "Downloading TorrentShopNX...": "Pobieranie TorrentShopNX...",
   "Press to download.": "Naciśnij, aby pobrać.",
   "Cancel the download?": "Anulować pobieranie?",
-  "ready to start": "gotowe do uruchomienia"
+  "ready to start": "gotowe do uruchomienia",
+  "One moment, putting things in order": "Chwileczkę, robimy porządek",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Aplikacje są teraz w folderach według kategorii. Zostawić tak? Jeśli nie masz pewności, zostaw foldery. Zapytamy jeszcze raz po następnym restarcie konsoli.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Aplikacje są teraz w folderach według kategorii. Zostawić tak? Jeśli nie masz pewności, zostaw foldery.",
+  "Keep the folders": "Zostaw foldery",
+  "Put everything back": "Przywróć jak było",
+  "Sort your apps into folders by category?": "Posortować aplikacje do folderów według kategorii?",
+  "Leave it as it is": "Zostaw jak jest",
+  "Sort into folders": "Posortuj do folderów",
+  "Sort by category": "Sortuj według kategorii",
+  "Sort new apps automatically": "Automatycznie sortuj nowe aplikacje",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Umieszcza aplikacje w folderach według kategorii: porty, emulatory, gry, narzędzia itd. Pliki na karcie SD nie są przenoszone.",
+  "A new app on the SD card goes into the folder of its category.": "Nowa aplikacja na karcie SD trafia do folderu swojej kategorii.",
+  "Recompilations": "Rekompilacje",
+  "Decompilations": "Dekompilacje",
+  "Moved into folders": "Przeniesiono do folderów",
+  "No known category": "Bez znanej kategorii",
+  "Nothing to sort.": "Nie ma czego sortować."
 }

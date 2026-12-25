@@ -10,6 +10,7 @@
 // No libnx: host-tested by tests/test_battery_calib_state.cpp.
 
 #include "battery_cutoff.hpp"
+#include "boot_time.hpp"
 
 #include <cstdint>
 #include <cstdlib>
@@ -171,15 +172,9 @@ struct Battery {
     bool cut_in_log{};        // the drain log has a cut-off of this drain (a low last line, then a gap): the console did switch off
 };
 
-inline constexpr std::int64_t BOOT_SAME_S = 120; // two boot times this close are one boot (the clock and the uptime differ a little)
-
-// the console started again since the drain was started
+// the console started again since the drain was started (unknown: no, a Hub restart is not a cut-off)
 inline auto Rebooted(const Marker& m, const Battery& b) -> bool {
-    if (!m.boot_time || !b.boot_time) {
-        return false; // unknown: do not take a Hub restart for a cut-off
-    }
-    const auto d = b.boot_time - m.boot_time;
-    return d > BOOT_SAME_S || d < -BOOT_SAME_S;
+    return OtherBoot(m.boot_time, b.boot_time);
 }
 
 enum class Found {

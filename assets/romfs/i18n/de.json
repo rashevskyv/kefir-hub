@@ -5000,5 +5000,22 @@
   "Downloading TorrentShopNX...": "TorrentShopNX wird heruntergeladen...",
   "Press to download.": "Zum Herunterladen drücken.",
   "Cancel the download?": "Download abbrechen?",
-  "ready to start": "startbereit"
+  "ready to start": "startbereit",
+  "One moment, putting things in order": "Einen Moment, wir räumen auf",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Deine Apps sind jetzt nach Kategorien in Ordner sortiert. So lassen? Wenn du unsicher bist, behalte die Ordner. Nach dem nächsten Neustart der Konsole fragen wir noch einmal.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Deine Apps sind jetzt nach Kategorien in Ordner sortiert. So lassen? Wenn du unsicher bist, behalte die Ordner.",
+  "Keep the folders": "Ordner behalten",
+  "Put everything back": "Alles zurücksetzen",
+  "Sort your apps into folders by category?": "Apps nach Kategorien in Ordner sortieren?",
+  "Leave it as it is": "So lassen",
+  "Sort into folders": "In Ordner sortieren",
+  "Sort by category": "Nach Kategorie sortieren",
+  "Sort new apps automatically": "Neue Apps automatisch sortieren",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Apps nach Kategorien in Ordner legen: Ports, Emulatoren, Spiele, Werkzeuge usw. Dateien auf der SD-Karte werden nicht verschoben.",
+  "A new app on the SD card goes into the folder of its category.": "Eine neue App auf der SD-Karte kommt in den Ordner ihrer Kategorie.",
+  "Recompilations": "Rekompilierungen",
+  "Decompilations": "Dekompilierungen",
+  "Moved into folders": "In Ordner verschoben",
+  "No known category": "Ohne bekannte Kategorie",
+  "Nothing to sort.": "Nichts zu sortieren."
 }

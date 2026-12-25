@@ -1,0 +1,2658 @@
+f	100 boxes nx	game
+f	2048	port
+f	2on1-installer	tool
+f	2planesswitch	game
+f	2ship	port
+f	3dnewland	port
+f	9dragons_nx	port
+f	_standalone	port
+f	a-square-astray-public	game
+f	a2racerre	port
+f	a5_nx	port
+f	a6_nx	port
+f	a7_nx	port
+f	a8retry_nx	port
+f	aa-reboot	tool
+f	abc_nx	port
+f	abforever_nx	port
+f	abreloaded_nx	port
+f	abrio_nx	port
+f	abseasons_nx	port
+f	abspace_nx	port
+f	abstarwars2_nx	port
+f	abstarwars_nx	port
+f	abuse	port
+f	abyssal_nx	port
+f	acnh-manager	tool
+f	acnh-manager-2.5.0	tool
+f	acnh_power_pockets	tool
+f	acpc_nx	port
+f	aio-switch-updater	tool
+f	airbornenx	port
+f	akira	tool
+f	albw	port
+f	albw-nx	recomp
+f	alephone	port
+f	alien_shooter-nx	recomp
+f	alienshooter	port
+f	amateursurgeon3_nx	port
+f	amateursurgeon4_nx	port
+f	amberlith-1.31.0	tool
+f	amiibogenerator	tool
+f	amiigo	tool
+f	amiipad	tool
+f	amiiswap	tool
+f	angrybird2_nx	port
+f	angrybirdas_nx	port
+f	angrybirdsclassic_nx	port
+f	angrybirdsjourney_nx	port
+f	animalcrossing-gcnx	decomp
+f	ankinx	tool
+f	aom_nx	port
+f	apollo_0.1	tool
+f	apotris	port
+f	appstore	tool
+f	aquaria	port
+f	argonrtp	tool
+f	arkanoid_nx	port
+f	armsx2nx	emulator
+f	armsx2nx-1.2.0-nvk	emulator
+f	arx	port
+f	ascii-starwars	tool
+f	assassinscreed_nx	port
+f	asurawrath_nx	recomp
+f	atomic-bomberman	port
+f	aurorachat-switch	tool
+f	autumn_webfishing_main	port
+f	avatar_nx	port
+f	avatool	tool
+f	avp_gold	port
+f	aw-nx	recomp
+f	awoo-installer	tool
+f	axchip8	emulator
+f	b3	recomp
+f	b3x	recomp
+f	babel-recomp	recomp
+f	backupnx	tool
+f	bad-apple	tool
+f	badpiggies_nx	port
+f	bakugan	port
+f	baldi_nx	port
+f	bananakong_nx	port
+f	bangaio-nx	recomp
+f	battd_nx	port
+f	battleblock_theater	recomp
+f	battleship	port
+f	battleship-remix	port
+f	bbloc	tool
+f	bean-controller-checker	tool
+f	bean-stick-checker	tool
+f	beatbanger-nx	port
+f	beatsaber1408ns2	port
+f	bejeweled	decomp
+f	bejeweled3	recomp
+f	bejeweled_nx	port
+f	belthasar	port
+f	betterbedrocknx	tool
+f	bia2_nx	port
+f	biggestdump	tool
+f	black	recomp
+f	blobby	port
+f	blockamokremix	game
+f	bloonspop_nx	port
+f	blur-nx	recomp
+f	bm64recompiled-v1.0.0	recomp
+f	bmhero_nx	recomp
+f	bo1zombies	decomp
+f	bo2zm	recomp
+f	bomberman_libgdx	game
+f	bombermannx	game
+f	bombsquad_nx	port
+f	bookreader_v2	tool
+f	botw-save-editor-gui	tool
+f	botw-unexplored	tool
+f	bouncemasters_nx	port
+f	bouncy_brawl	game
+f	bourne	recomp
+f	brainfuck_interpreter	tool
+f	breeze	tool
+f	brewser	tool
+f	brextreme	recomp
+f	brick	game
+f	brick-game-9999-in-1	game
+f	brogue	port
+f	bs	port
+f	bs_joyride_nx	port
+f	btd5_nx	port
+f	buckshot_roulette	port
+f	buffy_recomp	port
+f	burgershop2	port
+f	burgershop_nx	port
+f	burnout-nx	port
+f	bustershiddentreasure_nx	port
+f	buttonbreakswitch	port
+f	calculatenx	tool
+f	calculator_nx	tool
+f	camnx	tool
+f	cannonball	port
+f	cannonball_switch	port
+f	cardloader	port
+f	cardwars_nx	port
+f	castlevania	recomp
+f	cddaforswitch	tool
+f	celeste64	port
+f	cemu	emulator
+f	cena	port
+f	chaosring3_nx	port
+f	chaotixrecompiled	recomp
+f	chatnx	tool
+f	chaves	port
+f	checkpoint	tool
+f	cheezitthegame	game
+f	chip8-nx	emulator
+f	chocolatedoomnx	port
+f	chorensha	port
+f	chromium-nx	tool
+f	chronicletwo-switch	port
+f	chunkintercept	game
+f	clanbomber	port
+f	class09	port
+f	clayjam_nx	port
+f	clocktime	tool
+f	clover-nes	port
+f	cloverpit_nx	port
+f	clx	recomp
+f	clx-deko3d	recomp
+f	clx-vulkan	recomp
+f	cmvs-switch-v0.2.2	port
+f	cod1uo	recomp
+f	cod4mp	port
+f	cod6	recomp
+f	cod_mw3_mp	recomp
+f	cod_st	port
+f	codboz	port
+f	codx	recomp
+f	coi_nx	port
+f	cok	recomp
+f	coldfear	recomp
+f	colin-mcrae-rally-2.0	port
+f	colorsheep_nx	port
+f	comicnx	tool
+f	commandergenius	port
+f	condemned2-nx	recomp
+f	conkerrecomp	recomp
+f	connect-4-dual-edition	game
+f	consoleeditor	tool
+f	contrarebirth	recomp
+f	costumequest_nx	port
+f	courseinjector	tool
+f	cpp-snake-nx	game
+f	cpymo.for.nintendo.switch	port
+f	crazytaxi	port
+f	crazytaxi2	recomp
+f	crazytaxi_nx	port
+f	cse2	decomp
+f	css_nx	port
+f	ct3	port
+f	ct_nx	port
+f	ctr2_nx	port
+f	ctr_experiments_nx	port
+f	ctr_magic_nx	port
+f	ctr_nx	port
+f	ctr_timetravel_nx	port
+f	cttr-nx	recomp
+f	culdcept-nx	recomp
+f	custombootscreen	tool
+f	cutemanga	tool
+f	cvhd	recomp
+f	cvrevamped_nx	port
+f	cwkingdom_nx	port
+f	cyberfoil	tool
+f	d1x-switch	port
+f	d2x-rebirth	port
+f	d2x-switch	port
+f	daggerfall_nx	port
+f	dantheman_nx	port
+f	datadefense_nx	port
+f	daybreak	tool
+f	daytona	recomp
+f	dbi	tool
+f	dc-ulaunch_updater	tool
+f	dcr_sea_nx	port
+f	ddlc-love	port
+f	dead-space-2-xiao-fan	port
+f	deadpool	recomp
+f	deadspace_nx	port
+f	defjamx	recomp
+f	dekopon-switch1	emulator
+f	delve	tool
+f	desmume-nx	emulator
+f	destinia	port
+f	dethrace	port
+f	deusexgo_nx	port
+f	devil_may_cry_4_refrain	port
+f	devilutionx	port
+f	devilutionx-switch	port
+f	dhewm3nx	port
+f	di-nx	recomp
+f	diablo-nx	port
+f	dino	port
+f	dirt2	recomp
+f	dishonored	port
+f	dishwasher-nx	port
+f	dk64recomp	recomp
+f	dkc1	recomp
+f	dkc2recompswitch	recomp
+f	dmc_devil	recomp
+f	dns-mitm-checker	tool
+f	dokkaebihack	tool
+f	dolphin	emulator
+f	donut	tool
+f	doom	port
+f	doom-nx	port
+f	doom64ex	port
+f	downhill-revived	decomp
+f	dragons_crown_pro	port
+f	drally	port
+f	drasticds	emulator
+f	drdriller	game
+f	drmario	port
+f	drvsf-nx	port
+f	ds2	recomp
+f	dsmile_switch	emulator
+f	dsouls-nx-0.2	recomp
+f	duckstation	emulator
+f	ducktales_nx	port
+f	dukedashington	port
+f	dundef	recomp
+f	dungeonhunter2_nx	port
+f	dungeonhunter_nx	port
+f	dusklight	decomp
+f	dvdlogo	tool
+f	dw3-switch	recomp
+f	dxview	port
+f	earntodie2_nx	port
+f	earntodie_nx	port
+f	easypower	tool
+f	easyrpg-player	port
+f	ebookreaderswitch-0.4.0	tool
+f	ebookviewernx	tool
+f	edizon	tool
+f	eduke32	port
+f	eevee	tool
+f	eff1gy-link	tool
+f	eidos	decomp
+f	eldritch	port
+f	emerald-nx	port
+f	emulandersportal	tool
+f	emummc	tool
+f	emummc-toggle	tool
+f	emummcconfig	tool
+f	enigma	port
+f	eot_native_deko	port
+f	esmeraldanx	port
+f	ethornell-switch	port
+f	eventraidinjector	tool
+f	evil_within-nx	recomp
+f	evolution_saved_me_nx	port
+f	executive_nx	port
+f	exult	port
+f	ezremote-client	tool
+f	f2bgl	port
+f	f3nx	recomp
+f	fable2-nx	recomp
+f	factorial_nx	tool
+f	fake-08	emulator
+f	fallout-ce	port
+f	fallout2-ce	port
+f	fasterthanlight-nx	port
+f	fate_seeker_nx	port
+f	fc3	recomp
+f	fear2	recomp
+f	fear2-nx	port
+f	fear_nx	recomp
+f	feedingfrenzy	recomp
+f	feedingfrenzy2	recomp
+f	femulti	game
+f	ff3_3d_nx	port
+f	ff4	port
+f	ff4_3d_nx	port
+f	ff4tay_nx	port
+f	ffd2_nx	port
+f	ffd_nx	port
+f	fh-nx	port
+f	fh1nx	recomp
+f	fheroes2	port
+f	fiestarun_nx	port
+f	fifteen_nx	game
+f	firefox-nx	tool
+f	fireplace-nx	tool
+f	fizeau	tool
+f	fizzbuzz_nx	tool
+f	flappy_bird_nx	port
+f	flappybirdsfamily_nx	port
+f	flare	port
+f	flashcardsnx	tool
+f	flashnx	tool
+f	flavortown	tool
+f	flycast-2.7	emulator
+f	fnv	recomp
+f	fnxf_xiii-2_o3_lto	recomp
+f	fnxf_xiii_o3_lto	recomp
+f	fo2x-vulkan	recomp
+f	foldery	tool
+f	freespace2	port
+f	fruitninja_nx	port
+f	ftpd	tool
+f	ftpsrv	tool
+f	funkin	port
+f	funkin-rewritten	port
+f	futari	recomp
+f	futurama_nx	decomp
+f	fzero_recomp	recomp
+f	fzerogx	decomp
+f	g-diffuser	decomp
+f	gag-order	tool
+f	galaxian_nx	port
+f	gambatte	emulator
+f	gambonanza	port
+f	game-example	game
+f	gamelad	emulator
+f	gangstarmiami_nx	port
+f	gangstarwch_nx	port
+f	gdash_nx	port
+f	gdkgba	emulator
+f	gdloader	port
+f	gears-nx	recomp
+f	gen1recomp	recomp
+f	gen2recomped-game	recomp
+f	gh	recomp
+f	girlsareweird	port
+f	gizmoduck_nx	port
+f	gmca	tool
+f	gmrunner	port
+f	godfather	recomp
+f	goemon64recomp-nx	recomp
+f	gol	game
+f	goldenballoon	decomp
+f	goldleaf	tool
+f	gow2	recomp
+f	gow_switch	port
+f	gowithme.club_v1.7.0	tool
+f	gradius	recomp
+f	granny2_nx	port
+f	granny3_nx	port
+f	granny_nx	port
+f	gravity-defied-nx	port
+f	gravityrush	port
+f	green-nx	tool
+f	greeny	tool
+f	gt3r	port
+f	gt4r	recomp
+f	gta3	port
+f	gta3-nx	port
+f	gta4nx	port
+f	gtactw_nx	port
+f	gtalcs_nx	port
+f	gtasa_nx	port
+f	guitarnx	game
+f	guwange	recomp
+f	gw3nx	port
+f	gzdoom	port
+f	h3h-backgrounds	tool
+f	halo	decomp
+f	halyard	tool
+f	hamsters_nx	game
+f	happywheels_nx	port
+f	harrypotter2	port
+f	hawx_nx	port
+f	haze	tool
+f	hbas-survey	tool
+f	hcl-switch	port
+f	hcr_nx	port
+f	hctp	port
+f	hcu	recomp
+f	hdr-launcher	tool
+f	heartofdarkness_sdl	port
+f	heartstar	port
+f	hekatebrew	tool
+f	hekatetoolbox	tool
+f	hello_colours	tool
+f	heroes5	decomp
+f	heroes_lore_2	recomp
+f	heroes_lore_3	recomp
+f	heroes_lore_5	recomp
+f	heroes_lore_zero	recomp
+f	heroofsparta_nx	port
+f	heros_adventure_nx	port
+f	hexgem	game
+f	hexic2-nx	recomp
+f	hexichd-nx	recomp
+f	hitmango_nx	port
+f	hkchecker	tool
+f	hl2_nx	port
+f	hmd	port
+f	hmd_nx	port
+f	hmmmgc-nx	recomp
+f	hode	port
+f	hogsofwar	recomp
+f	hollycast	emulator
+f	homebrew-manager	tool
+f	homebrew_details	tool
+f	honeydew	emulator
+f	horizon	port
+f	hota	port
+f	hotd2	port
+f	hotpocolate	game
+f	humbug_nx	port
+f	huntfortheshadowrider	port
+f	hurrican	port
+f	iceage2	recomp
+f	ilomilo-nx	recomp
+f	impacto	port
+f	in-home-switching	tool
+f	infinityblade3_nx	port
+f	infinityblade_nx	port
+f	injustice	port
+f	insaniquarium_nx	port
+f	internal-speaker	tool
+f	invadersnx	game
+f	ioquake3nx	port
+f	ipswitch	tool
+f	ir_switch	tool
+f	isaac	recomp
+f	itc-nx	recomp
+f	iwbtgrt	port
+f	iz2s	tool
+f	iz2s-cheese	port
+f	j2me-nxx	emulator
+f	jak1	port
+f	jazz2	port
+f	jc-color-swapper	tool
+f	jctb	tool
+f	jellycar	game
+f	jetforcegemini-nx	recomp
+f	jetpackjoyride_nx	port
+f	jewelthief	game
+f	jfsw	port
+f	jksv	tool
+f	joycon_mouse_poc	tool
+f	joyoff	tool
+f	joyvibe	tool
+f	jsr_nx	port
+f	jsrf	port
+f	jsrf-unleashed	recomp
+f	julius	port
+f	jumpnbump	port
+f	kaikart-0.5.4	port
+f	kameo-nx	recomp
+f	kanelynch-nx	recomp
+f	kartswitch	port
+f	katamari-nx	recomp
+f	keflings-nx	recomp
+f	kens-labyrinth	port
+f	ketsui	recomp
+f	kex	tool
+f	kfc	port
+f	kgdoom	port
+f	khedgb	emulator
+f	khux_nx	port
+f	kicknx	tool
+f	killerbean_nx	port
+f	kinst	recomp
+f	kinst2	recomp
+f	kip_select	tool
+f	kirikiroid2-nx	port
+f	klooni1010	port
+f	kof2002um-nx	recomp
+f	krkrs_demo	tool
+f	krkrsdl2	port
+f	labyrinth2_nx	port
+f	ladeuda	game
+f	laines	emulator
+f	lainnx	port
+f	laserlords	port
+f	layton2_nx	port
+f	layton3_nx	port
+f	layton_nx	port
+f	laytonbmr_nx	port
+f	lbbg_nx	port
+f	lcgo_nx	port
+f	ldnmitm_config	tool
+f	legobatman	recomp
+f	lennytube	tool
+f	libparam_hook	tool
+f	libretro_fceumm	emulator
+f	libretro_gearboy	emulator
+f	libretro_genesisgx	emulator
+f	libretro_mame2000	emulator
+f	libretro_vbanext	emulator
+f	light_is_green-v1.0.6	tool
+f	lighthouse	decomp
+f	linkalho	tool
+f	lm-nx	recomp
+f	lnsor_nx	port
+f	localsend-nx	tool
+f	lodrecomp	recomp
+f	lookingglass	port
+f	los	recomp
+f	lostodysseyrecomp	recomp
+f	lotr	recomp
+f	love	port
+f	lovestory_demo	tool
+f	lp2-nx	recomp
+f	lp3-nx	recomp
+f	lswtcs	recomp
+f	lswtcs_nx	port
+f	lswtfa_nx	port
+f	luanti	port
+f	lugaru	port
+f	lummm_nx	port
+f	lunarnx	tool
+f	madagascar	recomp
+f	magicalquest_nx	port
+f	majora-remasked	port
+f	mame	emulator
+f	mame2003	emulator
+f	manaplus	port
+f	manhunt	recomp
+f	maprando-nx	tool
+f	marathonrecomp	recomp
+f	marchwind64	recomp
+f	mari0	port
+f	mariobrosnx	game
+f	masseffect-nx	port
+f	max_nx	port
+f	maxpayne	port
+f	mazenx	game
+f	mbultra	port
+f	mc	port
+f	mc1_nx	port
+f	mc2bp_nx	port
+f	mc3_nx	port
+f	mc4_nx	port
+f	mcdub3-nx-eur	recomp
+f	mcengine	port
+f	mcla-nx	port
+f	mcsandstorm_nx	port
+f	me2a-nx	port
+f	medabots_nx	recomp
+f	mega man w	port
+f	megabonk_nx	port
+f	megaman64recompiled	recomp
+f	megamangg_nx	port
+f	megamanx	recomp
+f	megazeux	port
+f	meinfiltrator_nx	port
+f	melee-nx	recomp
+f	melonds	emulator
+f	memory_game_nx	game
+f	mercenaries2	port
+f	meritous	port
+f	mgba	emulator
+f	mgr	recomp
+f	mgrr-nx	recomp
+f	mickeydonald_nx	port
+f	miiport	tool
+f	mil_manager	tool
+f	milkytracker	tool
+f	mindustry	port
+f	minecraft_pe_switch_1.0	port
+f	minecraftcpp	port
+f	minesweeper	game
+f	minesweeper-switch	game
+f	minesweeper_nx	game
+f	mini-ninjas	recomp
+f	mirrormagic	port
+f	mirrorsedge-nx	recomp
+f	miside_nx	port
+f	mister-companion-nx	tool
+f	mk9	recomp
+f	mkdax	recomp
+f	mkdd-nx	recomp
+f	mkds_re_nx-v1.0.3	port
+f	mksc_nx	port
+f	mm3d_native_game	recomp
+f	mmim_nx	port
+f	mmxregenesis_nx	port
+f	mod_manager_0.3	tool
+f	modcd	tool
+f	monhex	tool
+f	moonengine-0.5.2-switch	port
+f	moonlight	tool
+f	moonlight-switch	tool
+f	mp2-nx	recomp
+f	mpayne-nx	recomp
+f	mpayne2-nx	recomp
+f	mph-nx	recomp
+f	msr_0.6.2	recomp
+f	mtp-server-nx	tool
+f	mua-nx	port
+f	mulmash_nx	port
+f	musicplayer2	tool
+f	mvlo_nx	port
+f	mvp05	recomp
+f	mw12	port
+f	mysteryofsolarusdx	port
+f	mzmnx	recomp
+f	n-xplorer	tool
+f	n1dus	tool
+f	naruto	recomp
+f	nbajam	port
+f	nbasv2nx	recomp
+f	nblood	port
+f	nearchuckle_nx	port
+f	neopop	emulator
+f	nethersx2	emulator
+f	neumann	tool
+f	nexstatus	tool
+f	nexusmanager	tool
+f	nexvynos	tool
+f	nezumiiruka	emulator
+f	nezumiiruka-vulkan	emulator
+f	nfls2nx	recomp
+f	nfm_switch	port
+f	nfs3hp	recomp
+f	nfscarbon	recomp
+f	nfscx	port
+f	nfshp2-switch	decomp
+f	nfsmostwanted2012-0.4.0	port
+f	nfsmw-nx	port
+f	nfsps	recomp
+f	nfsu1x	recomp
+f	nfsu2x	recomp
+f	nier-nx	recomp
+f	nights-nx	recomp
+f	no100f-nx	port
+f	noies	emulator
+f	nomoore	game
+f	noods	emulator
+f	notification_led	tool
+f	nova2_nx	port
+f	nova3	port
+f	nova_nx	port
+f	nplus-nx	port
+f	nso-icon-tool	tool
+f	nut	tool
+f	nv-rs	port
+f	nx-activity-log	tool
+f	nx-dungeonrush	game
+f	nx-fetch-rem	tool
+f	nx-laserplayer	tool
+f	nx-locale-switcher	tool
+f	nx-midi	tool
+f	nx-ntpc	tool
+f	nx-plaza	tool
+f	nx-remote-play	tool
+f	nx-shell	tool
+f	nx-stream	port
+f	nx-torrent-player	tool
+f	nx-update-checker	tool
+f	nx-vr	tool
+f	nx-vvvvvv	port
+f	nx_pctl_manager	tool
+f	nxcloud	tool
+f	nxdock	tool
+f	nxdownload	tool
+f	nxdt_rw_poc	tool
+f	nxdumptool	tool
+f	nxengine-evo-v2.6.5-switch	port
+f	nxfixcheat	tool
+f	nxgallery	tool
+f	nxinput_client	tool
+f	nxjs	tool
+f	nxload	tool
+f	nxmilk	tool
+f	nxmp	tool
+f	nxoodles	game
+f	nxplay	tool
+f	nxquake	port
+f	nxquake2	port
+f	nxremotelauncher	tool
+f	nxsand	game
+f	nxsh	tool
+f	nxshare	tool
+f	nxsimpledownloader	tool
+f	nxthemesinstaller	tool
+f	nxtransmission	tool
+f	nzportable	port
+f	oblivion	port
+f	odamex	port
+f	onscripter-nx	port
+f	onscripter-nx-hd	port
+f	onyxshell	tool
+f	oot3d_native_game	recomp
+f	openaok	port
+f	openarenanx	port
+f	openblack	port
+f	openblops-nx	port
+f	openbor	port
+f	opence	decomp
+f	openclaw	port
+f	openfodder-switch	port
+f	openhomenx	tool
+f	openjazz	port
+f	openjazznx	port
+f	openlara	port
+f	openlf2-switch-arm64	port
+f	openliero	port
+f	openmohaa	port
+f	openmw	port
+f	opennfs	port
+f	openomf	port
+f	openprey	port
+f	openq4	port
+f	openra	port
+f	openrct2	port
+f	openshiina-0.9.2.1-switch	port
+f	openspindrift_nx	port
+f	opensupaplex	decomp
+f	opensyobonnx	port
+f	openttd	port
+f	opentyrian	port
+f	opentyrian2000-engaged-switch	port
+f	openxcom	port
+f	operation-darkness-nx	recomp
+f	oracles	decomp
+f	osbm-1.1-switch	port
+f	osmos_nx	port
+f	ounce2nx	port
+f	ouncemtp	tool
+f	ounceshell	tool
+f	outrun2006-nx	decomp
+f	pacman-nx	recomp
+f	pacmannx	game
+f	pacpac_switch	game
+f	papapear_nx	port
+f	papasburgeria_nx	port
+f	papascluckeria_nx	port
+f	papaspaleteria_nx	port
+f	paperboat	decomp
+f	papersplease_nx	port
+f	particlefire-nx	tool
+f	partyboard	port
+f	patchwork	tool
+f	payload_launcher	tool
+f	pcl_nx	port
+f	pd.arm64	decomp
+f	pd.jpn.arm64	decomp
+f	peggle1	recomp
+f	peggle2	recomp
+f	pepperandcarrotrunninggame	game
+f	pes13-fex	port
+f	pes21_nx-v0.1.98	port
+f	petka_and_vich_save_the_galaxy_1.0.0	port
+f	pewdiepie_nx	port
+f	pfbneo	emulator
+f	pgr3-nx	recomp
+f	pgr4-nx	recomp
+f	phantom-tracks	recomp
+f	phigros_nx	port
+f	pickr	game
+f	picodrive	emulator
+f	pijava-0.2.130-r53-fix-switch-gpu	emulator
+f	pinball	game
+f	pinball-nx	recomp
+f	pipensx	tool
+f	pivvot_nx	port
+f	pixel-painter	tool
+f	pixel_shuffle_nx	game
+f	pixelwheels	port
+f	pizzeria_nx	port
+f	pk2	port
+f	pkbakery	tool
+f	pkdex	tool
+f	pkhouse	tool
+f	pkse	tool
+f	pkteraraid	tool
+f	playguard	tool
+f	playlog	tool
+f	plenx	tool
+f	pluginmanager	tool
+f	pnes	emulator
+f	poinpy_nx	port
+f	pokemmo	port
+f	pokemon-ds-wide	port
+f	pokeplatinum	decomp
+f	pokerecomp	port
+f	pokerogue-nx	port
+f	pokersmash-nx	recomp
+f	pokeswitch	tool
+f	pong	game
+f	pong-nx	game
+f	poorbunny	port
+f	pop2	recomp
+f	portzone	tool
+f	postal	port
+f	pou_nx	port
+f	powder-nx_v1.0	port
+f	powertoolsnx	tool
+f	pplay	tool
+f	ppsspp	emulator
+f	ppsspp_gl	emulator
+f	prodinfoenabler	tool
+f	project-dam	decomp
+f	projectdream_nx	port
+f	projectgauntlet	recomp
+f	projectz.switch	port
+f	prototype	recomp
+f	prototype2	recomp
+f	psiops-switch-v0.1.0	recomp
+f	psnes	emulator
+f	psoplus	port
+f	psychonauts-nx	recomp
+f	pt	port
+f	pure	port
+f	pusha	game
+f	pvs_nx	port
+f	pvz-portable	port
+f	pvz2_nx	port
+f	pvz_fusion_nx	port
+f	pvz_touch_nx	port
+f	pvzdlc	port
+f	pvzultimate_nx	port
+f	pynx	tool
+f	pyrogenesis	port
+f	pz41	port
+f	q3arenanx	port
+f	quadropusrampage_nx	port
+f	quakespasmnx	port
+f	r6v	recomp
+f	ra-offline-cacher	tool
+f	ra2engine	port
+f	racewave46	recomp
+f	raikopon	emulator
+f	rainbowsix_shadow_vanguard_nx	port
+f	rampage	recomp
+f	randplaynx	tool
+f	raptor-switch-v0.5.2	port
+f	rawgl	port
+f	rayman_nx	port
+f	rcmreboot	tool
+f	rcmrebootinstant	tool
+f	re_tasm-nx	recomp
+f	realdrift_nx	port
+f	reblue	recomp
+f	reboot	tool
+f	reboot_to_payload	tool
+f	recca_base	recomp
+f	recharged	decomp
+f	recompnx	port
+f	recvx	decomp
+f	redriver2	port
+f	rehatched-nx	recomp
+f	rehomm4-v0.5.7-switch	port
+f	rein-nx	port
+f	rekhcom-v3.0.0-switch-beta	port
+f	reminiscence	port
+f	renpy-switch-the-question-v1.7.5	port
+f	renut	recomp
+f	renut-nx	port
+f	repop	recomp
+f	reset_parental_controls	tool
+f	residualvm	port
+f	retroarch_switch	emulator
+f	return-to-castle-nx	port
+f	revoltnx	port
+f	rhythmheronx	port
+f	riderszg	port
+f	ridgeracer_nx	port
+f	ringracers	port
+f	ristar_nx	port
+f	rocksndiamonds	port
+f	rogueleader-nx	recomp
+f	romm-switch-client	tool
+f	rondo-nx	recomp
+f	rotk	port
+f	rr3-native-rehost	port
+f	rr6-nx	recomp
+f	rrj	decomp
+f	rs64recomp	recomp
+f	rsv2-nx	recomp
+f	rune	tool
+f	rvgl	port
+f	rvgl_nx	port
+f	s4ep1	recomp
+f	s4ep2	recomp
+f	s4ep2_nx	port
+f	sa2	recomp
+f	safehouse	port
+f	salamander_nx	port
+f	saltynx-tool	tool
+f	samurai_ii_android	port
+f	sandboxels	port
+f	sasrt	recomp
+f	sc5p2	port
+f	scarfacenx	recomp
+f	scd2011	decomp
+f	scpcb-ue	port
+f	scratch-nx	tool
+f	screentester-nx	tool
+f	scudrace-nx	recomp
+f	scummvm	emulator
+f	sd2_nx	port
+f	sdlpal	port
+f	sdlpop	port
+f	sdsetup-switch	tool
+f	sdt_nx	port
+f	sealedbite	port
+f	secretofevermore	recomp
+f	sf4-nx	recomp
+f	sfa-nx	decomp
+f	sh2-nx	recomp
+f	sh3	recomp
+f	sh3-nx	recomp
+f	shadow	recomp
+f	shank1	recomp
+f	shank2	recomp
+f	shaolinmonks	recomp
+f	shaolinmonksrecomp	port
+f	sharenx	tool
+f	shasciw	game
+f	shattered-pixel-dungeon	port
+f	shd	recomp
+f	sheepdogwolf	port
+f	sheroes	recomp
+f	shh	recomp
+f	shiny-stash-live-map	tool
+f	shiromino	game
+f	showifi	tool
+f	silenthillpc	decomp
+f	simon-nx	game
+f	simple_mod_alchemist	tool
+f	simplemoddownloader	tool
+f	simplemodmanager	tool
+f	sims3	recomp
+f	sin	port
+f	sixguns	port
+f	sk_estival_versus	recomp
+f	skate3	recomp
+f	skymm-nx	tool
+f	skynx	tool
+f	slaytheswitch	game
+f	sleeping_dogs-nx	recomp
+f	sleepingdogs-fex	port
+f	slinks-adventure-v0.0.2pa-switch	game
+f	slither_nx	port
+f	slitherlinknx	game
+f	sm127_nx	port
+f	sm3dl	port
+f	sm63redux_nx	port
+f	smapi_nx	port
+f	smashhit_nx	port
+f	smb	port
+f	smbr	port
+f	smk-nx	port
+f	smk_nx	port
+f	smw	port
+f	smwr	port
+f	snake	game
+f	snakenx	game
+f	snapback-config	port
+f	snes9x2010nx	emulator
+f	snowboardkids2-recompiled	recomp
+f	soh	port
+f	solarus	port
+f	sonadvance-nx	port
+f	songate	tool
+f	sonic	port
+f	sonic-pocket-redux	port
+f	sonic3air	port
+f	sonic_advance2_nx_v0.3	decomp
+f	sonic_advance_nx	recomp
+f	sonic_allstars_nx	port
+f	sonic_fighters_nx	port
+f	sonic_runners_nx	port
+f	sonicadv	port
+f	sonicadventurere-nx	recomp
+f	sonicboomdash	port
+f	sonicdash_nx	port
+f	sonicjump_nx	port
+f	sonicjumpfever_nx	port
+f	sonicrush-nx	port
+f	sorx	port
+f	sotn-0.8.265-switch1	decomp
+f	soulcalibur2	port
+f	soulcalibur_nx	port
+f	spacecadetpinball	decomp
+f	spacehulk_nx	port
+f	spacemarine-nx	recomp
+f	spacenx	game
+f	spacevue	tool
+f	speedracer-nx	port
+f	spiderman_total_mayhem_nx	port
+f	spm-nx	recomp
+f	spongebob-nx	recomp
+f	sporegram	tool
+f	spotify-switch	tool
+f	spyronx	recomp
+f	srb2switch22	port
+f	ssam_tfe	port
+f	ssam_tse	port
+f	ssasr-nx	recomp
+f	ssbot	tool
+f	ssbumodmanager	tool
+f	sssv-nx	recomp
+f	ssx-android	port
+f	ssx3nx	port
+f	ssxot	recomp
+f	ssxtnx	port
+f	starfoxenhanced	decomp
+f	starship	port
+f	stepmania	port
+f	stevenrpg_nx	port
+f	stickwithit_nx	port
+f	stk	port
+f	stonestory_nx	port
+f	streamfin	tool
+f	street	recomp
+f	street2	recomp
+f	streetv3nx	recomp
+f	strikers	decomp
+f	sts2	port
+f	sts_nx-v0.1.1	port
+f	stt16bit_nx	port
+f	stupidzombies_nx	recomp
+f	subwaysurfers_nx	port
+f	sudokul	game
+f	sudokunx	game
+f	suitcase-ruue01_00	port
+f	sunset riders most wanted edition	decomp
+f	super3dx+nx	port
+f	superhaxagon	game
+f	superhexagon-nx	port
+f	supermarioallstars	recomp
+f	supermodel	emulator
+f	supermodysseyloader	tool
+f	supersquatsim	port
+f	supertux-switch	port
+f	svitch	tool
+f	svpc-nx	port
+f	svr2011	port
+f	sw2nes	emulator
+f	sw2ps2	emulator
+f	sw2snes	emulator
+f	switch-cheats-updater	tool
+f	switch-discord-activity	tool
+f	switch-frame-tap	tool
+f	switch-ftp-client	tool
+f	switch-ha	tool
+f	switch-hero	port
+f	switch-mtg-life-counter	tool
+f	switch-p8	emulator
+f	switch-play-statistics-viewer	tool
+f	switch-remote-play	tool
+f	switch-shot	game
+f	switch-smb-client	tool
+f	switch-time	tool
+f	switch_90dns_tester	tool
+f	switch_newpipe	tool
+f	switch_sdl_pong	game
+f	switchaircast	tool
+f	switchcast	tool
+f	switchdeck	tool
+f	switchfin	tool
+f	switchfox	tool
+f	switchfunkin	port
+f	switchident	tool
+f	switchident_console	tool
+f	switchinfonx	tool
+f	switchlancontroller	tool
+f	switchmx	tool
+f	switchnote	game
+f	switchnow	tool
+f	switchnow-0.0.12	tool
+f	switchnow-1.3.0	port
+f	switchpresence-rewritten-manager	tool
+f	switchslide	tool
+f	switchstrobe	tool
+f	switchtr-manager	tool
+f	switchu-manager	tool
+f	switchverifier	tool
+f	switchwaker	decomp
+f	switchwave	tool
+f	swordigo_nx	port
+f	sys-clk-editor	tool
+f	sys-clk-manager	tool
+f	sys-con	tool
+f	sysdvr-conf	tool
+f	sysinfo	tool
+f	systemshock	port
+f	t-rekt_nx	game
+f	t3dotm	recomp
+f	t6mp	decomp
+f	taisei	port
+f	tamatool-nx	emulator
+f	tasm2_nx	port
+f	tdkr_nx	port
+f	tdu-nx	port
+f	teenyfigure_nx	port
+f	teenytitans_nx	port
+f	tegraburn	tool
+f	tekken3_nx	recomp
+f	tekken6-nx	recomp
+f	tenchu	port
+f	terrordrome	port
+f	test_am	tool
+f	tetrisdx	recomp
+f	tetrisnx	game
+f	tetriswitch	game
+f	tf2_nx	port
+f	the-oracles-project-nx	port
+f	the_simpsons_game	recomp
+f	themezer-nx	tool
+f	theroom3_nx	port
+f	theroom4_nx	port
+f	thwww	port
+f	tico	emulator
+f	tico-dolphin	emulator
+f	tico-fbneo	emulator
+f	tico-fceumm	emulator
+f	tico-flycast	emulator
+f	tico-gambatte	emulator
+f	tico-genesisplusgx	emulator
+f	tico-mgba	emulator
+f	tico-mupen64plus	emulator
+f	tico-ppsspp	emulator
+f	tico-snes9x	emulator
+f	tico-swanstation	emulator
+f	tico-yabasanshiro	emulator
+f	ticodlplus	tool
+f	tictactoenx	game
+f	til_nx	game
+f	timernx	tool
+f	timeshift	port
+f	tinfoil	tool
+f	titansouls_nx	port
+f	tmc-switch-br-ptbr-v0.2.5	decomp
+f	tmc_aleks_ultimate_nx	decomp
+f	toheart-nx	port
+f	tombi	decomp
+f	tomod	tool
+f	tomotoolnx	tool
+f	toronja-link	recomp
+f	toronja-switch1	emulator
+f	torrentshopnx	tool
+f	totalpartykill	port
+f	totk-unexplored	tool
+f	touch-screen	tool
+f	touhou17	port
+f	touhou20	port
+f	touhou6	port
+f	touhou8	port
+f	townsmen_nx-v0.1.0	port
+f	transformers-nx	recomp
+f	translatenx	tool
+f	tripeaks-gdx	game
+f	triplane-turmoil	game
+f	trogdor-reburninated	game
+f	trophynx	tool
+f	truecrimenycpaleu	recomp
+f	tssm-dehydrated-0.9.10-switch	decomp
+f	tsto-nx	port
+f	tsvitch	tool
+f	tt	recomp
+f	tte	port
+f	ttt2	game
+f	turnips	tool
+f	turtlesintimereshelled-switch-0.113	recomp
+f	tw2de_nx_o3_lto	recomp
+f	tweebbo	port
+f	twinx	tool
+f	uae4all2	emulator
+f	uamoddownloader	tool
+f	uaplay	tool
+f	ue4cfgdumper	tool
+f	ufc3-runtime	recomp
+f	ultrahand-reload	tool
+f	umanager	tool
+f	umsdpong	game
+f	unleashedrecomp	recomp
+f	unlucky	game
+f	unreal	port
+f	unss	tool
+f	untitled	tool
+f	uprising_nx	recomp
+f	upthemall	tool
+f	uselesshb	tool
+f	usf4	recomp
+f	vanillara	port
+f	vanillatd	port
+f	vb_wario_switch	port
+f	vba-next	emulator
+f	vcmiclient	port
+f	vcs	recomp
+f	vcsnx	recomp
+f	vector_nx	port
+f	vf2	recomp
+f	vgedit	tool
+f	vgmplayernx	tool
+f	virtual_jaguar	emulator
+f	virtuaracingdeluxe	recomp
+f	vista	emulator
+f	vita3k	emulator
+f	vitasimnx	port
+f	vln_nx	port
+f	vm-switch	emulator
+f	von	recomp
+f	vovochka	port
+f	voyagernx	port
+f	vpl	port
+f	vukiem_nx	port
+f	wae	tool
+f	war1gus	port
+f	warband_nx	port
+f	wargus	port
+f	warioland4-nx	recomp
+f	watchdogs_nx	recomp
+f	waverace64recompiled	port
+f	wc	game
+f	whats_in_the_box_nx	game
+f	wiiero	port
+f	wiliwili	tool
+f	wine-nx-runtime	tool
+f	wmw2_nx	port
+f	wmw_nx	port
+f	wod_nx	port
+f	wolf4sdl	port
+f	wolf4sdl-switch	port
+f	wolfenstein	recomp
+f	woodyre	recomp
+f	wookreader	tool
+f	wotw_nx	port
+f	wwe2k14-nx	recomp
+f	wwenx	recomp
+f	wwhd	recomp
+f	xash	port
+f	xash3d-bshift	port
+f	xash3d-decay	port
+f	xash3d-dmc	port
+f	xash3d-gearbox	port
+f	xash3d-valve	port
+f	xdive_nx	port
+f	xmow	recomp
+f	xrick	port
+f	yamanx	tool
+f	yamu-nx	tool
+f	youlauncher-horizon-1.0.3	port
+f	your-turn-to-die	port
+f	ys1x_nx	port
+f	ytb-player	tool
+f	yugiohfmr-nx-v0.3.1.2-switch	recomp
+f	zelda3-aleks-nx	port
+f	zelda_save_editor	tool
+f	zeldaolb_nx	port
+f	zeldaroth_nx	port
+f	zenonia2_nx	port
+f	zerodroid	tool
+f	zerodroid_v1.0.1	tool
+f	zoe2	recomp
+f	zombievilleusa2_nx	port
+f	zombievilleusa_nx	port
+f	zombotron_nx	port
+f	zookeeper_nx	port
+f	zuma	recomp
+f	zumasrevenge	recomp
+f	魔兽争霸3冰封王座-switch-0.1.8	port
+n	0 a.d.	port
+n	100 boxes nx	game
+n	2 planes	game
+n	2048	port
+n	2on1 installer	tool
+n	2ship2harkinian switch	port
+n	3ds nx	recomp
+n	9dragons (cuu long tranh ba)	port
+n	a kingdom for keflings	recomp
+n	a square astray	game
+n	a2 racer ii	port
+n	aa-reboot	tool
+n	ab forever	port
+n	abseasons nx	port
+n	abuse	port
+n	abyssal: deep 3d submarine odyssey	port
+n	acnh power pockets	tool
+n	acnh-manager	tool
+n	adventure time: card wars kingdom	port
+n	adventures of mana	port
+n	after burner climax	port
+n	akira	tool
+n	aleph one	port
+n	alien vs predator gold	port
+n	alien-vs.-predator-gold-switch	port
+n	all-in-one switch updater	tool
+n	amateur surgeon 3	port
+n	amateur surgeon 4	port
+n	amberlith	tool
+n	american mcgee's alice	port
+n	amiibogenerator	tool
+n	amiigo	tool
+n	amiigomod	tool
+n	amiipad	tool
+n	amiiswap	tool
+n	angry birds 2	port
+n	angry birds classic	port
+n	angry birds epic	port
+n	angry birds journey	port
+n	angry birds reloaded	port
+n	angry birds rio	port
+n	angry birds space hd	port
+n	angry birds star wars	port
+n	angry birds star wars ii	port
+n	angry birds trilogy	recomp
+n	animal crossing gcnx	decomp
+n	animal crossing: city folk	port
+n	animal crossing: pocket camp	port
+n	ankinx	tool
+n	another world	port
+n	apollo	tool
+n	apotris nx splitscreen	port
+n	aquaria	port
+n	argon-nx	tool
+n	arkanoid nx	port
+n	armsx2	emulator
+n	armsx2 nx	emulator
+n	arx fatalis	port
+n	ascii star wars	tool
+n	asphalt 5 hd	port
+n	asphalt 6: adrenaline	port
+n	asphalt 7: heat	port
+n	asphalt 8: airborne	port
+n	asphalt 8: retry	port
+n	assassin's creed: altaïr's chronicles hd	port
+n	asura's wrath	recomp
+n	atomic bomberman	port
+n	aurorachat for switch	tool
+n	autorun	tool
+n	avatool	tool
+n	awoo installer	tool
+n	axchip8	emulator
+n	backupnx	tool
+n	bad piggies	port
+n	bakugan: battle brawlers	port
+n	baldi	port
+n	banana kong	port
+n	bangaio nx	recomp
+n	banjo kazooie	decomp
+n	battleblock theater	recomp
+n	battleship	port
+n	bbloc	tool
+n	beannx button checker	tool
+n	beannx stick checker	tool
+n	beat saber	port
+n	beatbanger nx	port
+n	beautiful katamari	recomp
+n	bejeweled deluxe	decomp
+n	bejeweled nx	port
+n	bejeweled3 nx	recomp
+n	bermuda syndrome	port
+n	betterbedrock nx	tool
+n	biggestdump	tool
+n	black	recomp
+n	blacklight_reswitch	recomp
+n	blobby volley 2	port
+n	blobby-volley-2-switch	port
+n	blockamok remix	game
+n	bloons adventure time td	port
+n	bloons pop!	port
+n	bloons super monkey 2	port
+n	bloons td 5 mobile	port
+n	blur	recomp
+n	blur nx	recomp
+n	bm64switch	recomp
+n	bo2 360 nx	recomp
+n	bo2 requiem nx	decomp
+n	bomberman hero	recomp
+n	bombermangdx	game
+n	bombermannx	game
+n	bombsquad	port
+n	bombsquad: joyride modpack	port
+n	bookreader	tool
+n	botw save editor gui	tool
+n	botw unxplored	tool
+n	bouncemasters	port
+n	bouncy brawl	game
+n	brainfuck interpreter	tool
+n	breeze	tool
+n	brewser	tool
+n	brextreme-nx	recomp
+n	brick game 9999-in-1	game
+n	bricks-nx	game
+n	broguece	port
+n	brothers in arms 2: global front hd	port
+n	browsenx	tool
+n	buckshot roulette	port
+n	budokai3 nx	recomp
+n	buffy the vampire slayer	port
+n	burger shop	port
+n	burger shop 2	port
+n	burnout 3: takedown	recomp
+n	burnout revenge	port
+n	buttonbreakswitch	port
+n	caesar iii	port
+n	calculatenx	tool
+n	calculator_nx	tool
+n	call of duty (2003) + united offensive (czn999)	recomp
+n	call of duty 4: modern warfare	port
+n	call of duty: advanced warfare	recomp
+n	call of duty: black ops	decomp
+n	call of duty: black ops zombies	port
+n	call of duty: modern warfare 3	recomp
+n	call of duty: strike team	port
+n	camnx	tool
+n	cannon fodder	port
+n	cannonball	port
+n	cannonball-switch	port
+n	captain claw	port
+n	cardloader	port
+n	cardwars nx	port
+n	castle of illusion	port
+n	castle of illusion starring mickey mouse	port
+n	castlevania rebirth recomp switch	recomp
+n	castlevania symphony of the night	port
+n	castlevania: curse of darkness	recomp
+n	castlevania: lords of shadow	recomp
+n	castlevania: rondo of blood	recomp
+n	castlevania: symphony of the night	decomp
+n	cave story engine 2	decomp
+n	cbfd switch	recomp
+n	cddaforswitch	tool
+n	celeste 64	port
+n	cemu	emulator
+n	cenanx	port
+n	chaos rings iii	port
+n	chatnx	tool
+n	checkpoint	tool
+n	cheez-itthegame	game
+n	chip8-nx	emulator
+n	cho ren sha 68k	port
+n	chocolate doom	port
+n	chocolate-doom-launcher	tool
+n	chromium nx	tool
+n	chrono trigger	port
+n	chunkintercept	game
+n	clanbomber	port
+n	clanbomber 2	port
+n	class of '09	port
+n	class of '09: the re-up	port
+n	clawswitch	port
+n	clay jam classic	port
+n	clock-time	tool
+n	cloverpit	port
+n	cmvs rs	port
+n	cod6 nx	recomp
+n	cold fear nx port	recomp
+n	colin mcrae rally 2.0	port
+n	color sheep	port
+n	comicnx	tool
+n	command & conquer / red alert	port
+n	command & conquer: red alert 2	port
+n	commander keen	port
+n	condemned 2: bloodshot	recomp
+n	conker: live & reloaded	recomp
+n	connect-4-dual-edition	game
+n	consoleeditor	tool
+n	contra rebirth recomp switch	recomp
+n	cosmologyofkyoto recompiled	recomp
+n	costume quest	port
+n	counter strike source	port
+n	cpp-snake-nx	game
+n	cpymo	port
+n	crash tag team racing	recomp
+n	crazy taxi	port
+n	crazy taxi 2	recomp
+n	crazy taxi 3: high roller	port
+n	culdcept saga	recomp
+n	custombootscreen	tool
+n	cut the rope	port
+n	cut the rope 2	port
+n	cut the rope: experiments	port
+n	cut the rope: magic	port
+n	cut the rope: time travel	port
+n	cutemanga	tool
+n	cvhd-recomp	recomp
+n	cvrevamped nx	port
+n	cyber troopers virtual-on	recomp
+n	cyberfoil	tool
+n	d.smile	emulator
+n	daggerfall unity	port
+n	dan the man	port
+n	dark cloud 2	port
+n	dark souls ii: scholar of the first sin	recomp
+n	data defense	port
+n	daybreak	tool
+n	daytona nx modern	recomp
+n	dbi	tool
+n	dbipatcher	tool
+n	dc-ulaunch_updater	tool
+n	ddlc-love	port
+n	dead island	recomp
+n	dead space (mobile)	port
+n	deadpool-nx	recomp
+n	deadspace_nx	port
+n	death rally	port
+n	def jam: fight for ny	recomp
+n	dekopon	emulator
+n	delve	tool
+n	demon's souls	recomp
+n	descent	port
+n	desmume-nx	emulator
+n	destinia	port
+n	dethrace (carmageddon)	port
+n	deus ex	port
+n	deus ex go	port
+n	devil may cry 4 refrain	port
+n	devilution-nx	port
+n	devilutionx	port
+n	dhewm3	port
+n	diablo	port
+n	diablo (devilutionx)	port
+n	digimon world 3	recomp
+n	dinorunnx	port
+n	dirt 2 recomp	recomp
+n	dishonored-nx	port
+n	disney crossy road	port
+n	dk64recomp nx	recomp
+n	dmc: devil may cry	recomp
+n	dns.mitm checker	tool
+n	do u no de wae	tool
+n	dokkaebi hack	tool
+n	dolphin	emulator
+n	donkey kong country	recomp
+n	donkey kong country 2	recomp
+n	donkey kong country — dkc1recomp-nx	recomp
+n	donut	tool
+n	doom	port
+n	doom 3	port
+n	doom 64 (doom64ex)	port
+n	doom64ex	port
+n	downhill domination	decomp
+n	dr-driller	game
+n	dr. mario mania	port
+n	dr. robotnik's ring racers	port
+n	dragon's crown pro	port
+n	drasticds	emulator
+n	driver 2 (redriver2)	port
+n	driver: san francisco	port
+n	ds, metroid prime hunters	recomp
+n	ds2_switch	recomp
+n	duckstation	emulator
+n	ducktales-nx	port
+n	duke dashington remastered	port
+n	duke nukem 3d	port
+n	dungeon defenders	recomp
+n	dungeon hunter	port
+n	dungeon hunter 2	port
+n	dungeonrush	game
+n	dvdlogo	tool
+n	dx1-switch	port
+n	dx2-switch	port
+n	dxxrebirth	port
+n	earn to die	port
+n	earntodie2 nx	port
+n	easypower	tool
+n	easyrpg player	port
+n	ebookreaderswitch	tool
+n	ebookviewernx	tool
+n	edizon	tool
+n	eduke32	port
+n	eevee	tool
+n	eff1gy	tool
+n	el chavo kart	port
+n	elder scrolls iii morrowind (openmw)	port
+n	eldritch	port
+n	emulanders	tool
+n	emummc-toggle	tool
+n	emummc-toggler	tool
+n	emummcconfig	tool
+n	emunand-swapper	tool
+n	enigma	port
+n	ethornell rs	port
+n	event raid injector	tool
+n	evolution saved me nx	port
+n	ezremote client	tool
+n	f-zero (snes)	recomp
+n	f-zero gx	decomp
+n	f.e.a.r. 2: project origin	port
+n	f2bgl	port
+n	fable ii	recomp
+n	factor nx	tool
+n	fake-08	emulator
+n	fallout 2 ce	port
+n	fallout 3	recomp
+n	fallout ce	port
+n	far cry (nearchuckle nx)	port
+n	far cry 3	recomp
+n	fate seeker	port
+n	fceumm	emulator
+n	fear nx	recomp
+n	fear2 recomp	recomp
+n	feeding frenzy 2	recomp
+n	feedingfrenzy nx	recomp
+n	ff4 nx	port
+n	fh-nx	port
+n	fheroes2	port
+n	fifteen nx	game
+n	final fantasy dimension ii	port
+n	final fantasy dimensions	port
+n	final fantasy iii 3d remake	port
+n	final fantasy iv	port
+n	final fantasy iv 3d remake	port
+n	final fantasy iv the after years	port
+n	final fantasy xiii	recomp
+n	final fantasy xiii-2	recomp
+n	fire emblem multiplayer	game
+n	firefonx	tool
+n	fireplace-nx	tool
+n	fix cheat	tool
+n	fizeau	tool
+n	fizzbuzz_nx	tool
+n	flappy bird	port
+n	flappy bird nx	game
+n	flappy birds family	port
+n	flare rpg	port
+n	flare-switch-port	port
+n	flashback	port
+n	flashcardsnx	tool
+n	flashnx	tool
+n	flatout 2	recomp
+n	flavortown	tool
+n	flycast	emulator
+n	fnf: switch funkin'	port
+n	fnf: v-slice (unofficial port)	port
+n	fo3ounce	port
+n	foldery	tool
+n	forza horizon	recomp
+n	freespace 2	port
+n	friday night funkin' rewritten	port
+n	friday night funkin', switch funkin'	port
+n	fruitninjaclassic	port
+n	ftl: faster than light	port
+n	ftpd	tool
+n	ftpsrv	tool
+n	funkin' rewritten	port
+n	funkinlegacy	port
+n	futurama	decomp
+n	g-diffuser	decomp
+n	gag order	tool
+n	galaxy on fire 3d	port
+n	gambatte	emulator
+n	gambonanza nx	port
+n	game of life	game
+n	game-example	game
+n	gamelad	emulator
+n	gangstar: miami vindication	port
+n	gangstar: west coast hustle	port
+n	gba, sonic advance	recomp
+n	gdkgba	emulator
+n	gearboy	emulator
+n	gears of war	recomp
+n	genesis plus gx	emulator
+n	geometry dash	port
+n	geometry wars 3: dimensions evolved	port
+n	gerenciador m.i.l.	tool
+n	girlsareweirdnx	port
+n	gizmoduck	port
+n	gmca	tool
+n	gmrunner	port
+n	god of war: betrayal	port
+n	godfather nx	recomp
+n	golden balloon	decomp
+n	goldleaf	tool
+n	gow-collection-nx	recomp
+n	gradius rebirth recomp	recomp
+n	gran turismo 3: a-spec	port
+n	grand theft auto chinatown wars	port
+n	grand theft auto iii	port
+n	grand theft auto liberty city stories	port
+n	grand theft auto san andreas	port
+n	grand theft auto: vice city stories	recomp
+n	grand-theft-auto-iv-native-port-nintendo-switch	port
+n	granny	port
+n	granny 3	port
+n	granny: chapter two	port
+n	gravity defied	port
+n	gravity rush	port
+n	green-nx	tool
+n	greeny	tool
+n	guardian heroes recomp public	recomp
+n	guitarnx	game
+n	guwange	recomp
+n	gzdoom	port
+n	gzdoom nx modern	port
+n	h3h backgrounds	tool
+n	half life	port
+n	half life 2	port
+n	halo: combat evolved	decomp
+n	halo: combat evolved (opence-nx)	decomp
+n	halo: combat evolved (port)	decomp
+n	halyard	tool
+n	hamsters nx	game
+n	happy wheels	port
+n	hard corps uprising recompiled	recomp
+n	harry potter and the chamber of secrets	port
+n	harvest moon: magical melody	recomp
+n	hb app store survey	tool
+n	hcl-switch	port
+n	hdr-launcher	tool
+n	heart of darkness	port
+n	heart of the alien	port
+n	heart star	port
+n	hekate toolbox	tool
+n	hekatebrew	tool
+n	hello colours!	tool
+n	heretic	port
+n	hero of sparta	port
+n	hero's adventure	port
+n	heroes lore 2: the knight of frozen sea	recomp
+n	heroes lore 3: stigmata of gaia	recomp
+n	heroes lore 5: covenant of darkness	recomp
+n	heroes lore: zero	recomp
+n	heroes of might & magic ii	port
+n	heroes of might & magic iii	port
+n	heroes of might and magic iv	port
+n	heroes of might and magic v	decomp
+n	hexgem	game
+n	hexic 2	recomp
+n	hexichd nx	recomp
+n	hill climb racing	port
+n	hitman go	port
+n	hkchecker	tool
+n	hode	port
+n	hogs of war	recomp
+n	hollycast	emulator
+n	homebrew app store	tool
+n	homebrew details	tool
+n	homebrew sd setup	tool
+n	homebrew-manager	tool
+n	honeydew	emulator
+n	hot pursuit	recomp
+n	hot-pocolate	game
+n	hota	port
+n	how many dudes?	port
+n	humbug nx	port
+n	hunt for the shadowrider	port
+n	hurrican	port
+n	ib3-switch	port
+n	iceage2-sw	recomp
+n	illusion of gaia	recomp
+n	ilomilo	recomp
+n	impacto	port
+n	import tuner challenge	recomp
+n	in-home-switching	tool
+n	infinity blade	port
+n	injustice nx	port
+n	insaniquarium deluxe	port
+n	internal speakers	tool
+n	invadersnx	game
+n	ioquake3-nx	port
+n	ipswitch	tool
+n	ir switch	tool
+n	isaacrecomp	recomp
+n	iwbtgr tribute edition	port
+n	iz2s cheese	port
+n	iz2s platform	tool
+n	j2menxx	emulator
+n	jak project	port
+n	jak project (port)	port
+n	james cameron's avatar	port
+n	jazz jackrabbit	port
+n	jazz jackrabbit (openjazz)	port
+n	jazz² resurrection	port
+n	jc-color-swapper	tool
+n	jctoolbox	tool
+n	jellycar	game
+n	jet force gemini	recomp
+n	jet set radio	port
+n	jetpack joyride	port
+n	jetsetradiofuture unleashed nx	recomp
+n	jewel thief	game
+n	jksv	tool
+n	joyconmouse	tool
+n	joyoff	tool
+n	joyvibe	tool
+n	julius	port
+n	jump n bump	port
+n	kaihen	tool
+n	kameo: elements of power	recomp
+n	kane & lynch: dead men	recomp
+n	kart switch	port
+n	ken's labyrinth	port
+n	ketsui nx	recomp
+n	kex	tool
+n	kgdoom	port
+n	khedgb	emulator
+n	kicknx	tool
+n	kid icarus: uprising	recomp
+n	killer bean unleashed	port
+n	killer instinct	recomp
+n	killer instinct 2	recomp
+n	kingdom hearts union χ dark road	port
+n	kingdom hearts: chain of memories	port
+n	kip select	tool
+n	kirikiri - demo	tool
+n	kirikiroid2 nx	port
+n	klooni 1010	port
+n	knuckles' chaotix	recomp
+n	krkr ns	port
+n	kung fu chaos switchport	port
+n	la deuda	game
+n	labyrinth 2	port
+n	lain	port
+n	laines	emulator
+n	lara croft go	port
+n	laserlords	port
+n	layton brothers mystery room	port
+n	ldn_mitm	tool
+n	legacyofdockness	recomp
+n	legend of sword and fairy	port
+n	lego batman beyond gotham	port
+n	lego ninjago shadow of ronin	port
+n	lego star wars the complete saga	port
+n	lego star wars the force awakens	port
+n	lego star wars: the complete saga	recomp
+n	lego the lord of the rings	recomp
+n	legobatman recomp	recomp
+n	lennytube	tool
+n	level up: mario's minigames mayhem	port
+n	libtransistor-examples	tool
+n	liero	port
+n	light is green	tool
+n	link's awakening dx hd - alek's ultimate nx edition (alek)	port
+n	linkalho	tool
+n	lm nx	recomp
+n	localsend nx	tool
+n	lost planet 2	recomp
+n	lost planet 3	recomp
+n	lostodysseyrecomp	recomp
+n	love nx	port
+n	love story (demo)	tool
+n	luanti	port
+n	lugaru	port
+n	lugaru hd	port
+n	lumiose shiny stash map	tool
+n	lunarnx	tool
+n	madagascar nx port	recomp
+n	madagascar: escape 2 africa	port
+n	magical quest trilogy (disney's)	port
+n	mame	emulator
+n	mame 2000	emulator
+n	mame-nx	emulator
+n	manaplus	port
+n	manhunt	recomp
+n	manhunt1_nx	recomp
+n	maprando-nx	tool
+n	marathon	port
+n	marathonrecomp	recomp
+n	mari0	port
+n	mario kart ds	port
+n	mario kart: double dash!!	recomp
+n	mario kart: super circuit	port
+n	mario party 4	port
+n	mario strikers charged	decomp
+n	mario vs. luigi online	port
+n	mariobrosnx	game
+n	marvel: ultimate alliance (gold edition)	port
+n	mass effect	port
+n	max payne 2: the fall of max payne	recomp
+n	max payne mobile	port
+n	mazenx	game
+n	mbhaxe	port
+n	mcdub3 nx	recomp
+n	mcosu	port
+n	mcosu-nx	port
+n	medabots nx	recomp
+n	medal of honor: allied assault	port
+n	mega man 64	recomp
+n	mega man regeared up	port
+n	mega man w switch homebrew	port
+n	mega man x dive offline	port
+n	mega man x regenesis	port
+n	megabonk	port
+n	megamanx nx	recomp
+n	megazeux	port
+n	melonds	emulator
+n	memory game nx	game
+n	mercenaries2-nx	port
+n	meritous	port
+n	metal gear rising: revengeance	recomp
+n	metroid zero mission nx	recomp
+n	metroid: samus returns	recomp
+n	mgba	emulator
+n	mgr-nx-deko	recomp
+n	micro nx save sync	tool
+n	midnight club: los angeles	port
+n	miibumms mega item mod	port
+n	miiport	tool
+n	miiport online	tool
+n	milkytrackernx	tool
+n	mindustry	port
+n	minecraft pe (mcpe alpha 0.6.1)	port
+n	minecraft pe switch port	port
+n	minecraft: java 1.12.2	port
+n	minesweeper	game
+n	minesweeper nx	game
+n	minesweepernx	game
+n	mini ninjas nx	recomp
+n	mirrormagic	port
+n	mirror’s edge	recomp
+n	miside	port
+n	mister companion nx	tool
+n	mk9-nx	recomp
+n	mod-manager	tool
+n	modcd	tool
+n	modern combat 2: black pegasus	port
+n	modern combat 3	port
+n	modern combat 4: zero hour	port
+n	modern combat: sandstorm	port
+n	monhex	tool
+n	moonlight	tool
+n	moonlight-nx	tool
+n	moonlight-switch	tool
+n	mortal kombat: deadly alliance	recomp
+n	mount and blade: warband	port
+n	mp2-nx	recomp
+n	mtg life counter	tool
+n	mtp server nx	tool
+n	mul.mash.tab.ba.gal.gal	port
+n	mushihimesama futari ver 1.5	recomp
+n	musicplayer2	tool
+n	mvp baseball 2005	recomp
+n	mystery of solarus dx	port
+n	mystical ninja starring goemon	recomp
+n	n+	port
+n	n-xplorer	tool
+n	n.o.v.a. 2	port
+n	n.o.v.a. 3	port
+n	n.o.v.a., near orbit vanguard alliance	port
+n	n1dus	tool
+n	n64, goldeneye 007	decomp
+n	n64, super smash bros.: smash remix (battleship-remix)	port
+n	naruto rise of a ninja nx	recomp
+n	nazi zombies: portable	port
+n	nba jam	port
+n	nba street vol. 2	recomp
+n	nbastreet3	recomp
+n	need for speed carbon	port
+n	need for speed underground	recomp
+n	need for speed: carbon	recomp
+n	need for speed: high stakes	port
+n	need for speed: hot pursuit 2	decomp
+n	need for speed: most wanted	port
+n	need for speed: most wanted (2012)	port
+n	need for speed: pro street	recomp
+n	need for speed: underground 2	recomp
+n	neopop-sdl	emulator
+n	nes classic edition port	port
+n	nethersx2	emulator
+n	neumann	tool
+n	nexstatus	tool
+n	nexus usb hats	tool
+n	nexvyn os nx	tool
+n	nflstreet2	recomp
+n	nfm switch port	port
+n	nfs carbon nx	recomp
+n	nfsmostwanted2012 android switch	port
+n	nier gestalt	recomp
+n	nier re[in]carnation	port
+n	nights nx	recomp
+n	no moore	game
+n	noies	emulator
+n	noods	emulator
+n	nsmbw nx	recomp
+n	nso-icon-tool	tool
+n	nx activity log	tool
+n	nx bad apple	tool
+n	nx mcp	tool
+n	nx mod manager	tool
+n	nx plaza - streetpass	tool
+n	nx remote launcher	tool
+n	nx remote play	tool
+n	nx simple downloader	tool
+n	nx-cgol	tool
+n	nx-duco-miner	tool
+n	nx-fetch-rem	tool
+n	nx-laserplayer	tool
+n	nx-locale-switcher	tool
+n	nx-midi	tool
+n	nx-ntpc	tool
+n	nx-shell	tool
+n	nx-sys-info	tool
+n	nx-torrent-player	tool
+n	nx-update-checker	tool
+n	nx-vvvvvv	port
+n	nx.js	tool
+n	nxblood	port
+n	nxcloud	tool
+n	nxdock	tool
+n	nxdownload	tool
+n	nxdumptool	tool
+n	nxengine-evo	port
+n	nxgallery	tool
+n	nxinput	tool
+n	nxload	tool
+n	nxmilk	tool
+n	nxmp	tool
+n	nxoodles!	game
+n	nxplay	tool
+n	nxquake	port
+n	nxquake2	port
+n	nxsand	game
+n	nxsh	tool
+n	nxshare	tool
+n	nxthemes installer	tool
+n	nxtransmission	tool
+n	odamex	port
+n	one must fall: 2097	port
+n	onscripter nx	port
+n	onscripter-nx	port
+n	onyxshell	tool
+n	open fodder	port
+n	open-ptk	port
+n	openaok	port
+n	openarena	port
+n	openarenanx	port
+n	openblack	port
+n	openblops-nx	port
+n	openbor	port
+n	openhomenx	tool
+n	openjazznx	port
+n	openlara	port
+n	openlf2	port
+n	openmw	port
+n	opennow	tool
+n	openpreyswitch	port
+n	openra	port
+n	openrct2	port
+n	openshiina	port
+n	opensupaplex	decomp
+n	opensyobonnx	port
+n	openttd	port
+n	operation darkness	recomp
+n	oracles nx	decomp
+n	osmos	port
+n	osu!stream (nx!stream)	port
+n	ounce2nx	port
+n	ouncemtp	tool
+n	outrun (cannonball engine)	port
+n	outrun2 decomp	decomp
+n	p.t.	port
+n	pac-man ce dx	recomp
+n	pacmannx	game
+n	pacpac	game
+n	papa pear saga	port
+n	papa's burgeria to go!	port
+n	papa's cluckeria to go!	port
+n	papa's paleteria to go!	port
+n	papa's pizzeria to go!	port
+n	paper mario	decomp
+n	papers, please	port
+n	particlefire-nx	tool
+n	patchwork nx	tool
+n	payload-launcher	tool
+n	payload_launcher	tool
+n	pc, minecraft: java edition 26.3 (horizon nx)	port
+n	pctl manager	tool
+n	peggle 2	recomp
+n	peggle1 nx	recomp
+n	pekka kana 2	port
+n	pepper and carrot	game
+n	perfect dark	decomp
+n	pes 2021 (efootball pes 2021 mobile)	port
+n	pes13 nx	port
+n	pewdiepie: legend of brofist	port
+n	pfbneo	emulator
+n	pgr4 nx	recomp
+n	phantasy star online episode i & ii plus	port
+n	phigros	port
+n	pickr	game
+n	picodrive	emulator
+n	pijava	emulator
+n	pinballnx	game
+n	pipensx	tool
+n	pivvot	port
+n	pixel painter	tool
+n	pixel shuffle nx	game
+n	pixel wheels	port
+n	pizza vs. skeletons	port
+n	pkbakery - donut editor	tool
+n	pkdex	tool
+n	pkhouse - local pokebank	tool
+n	pkse	tool
+n	pkteraraid - map viewer	tool
+n	plants vs zombies (pvz portable)	port
+n	plants vs. zombies 2	port
+n	plants vs. zombies ultimate	port
+n	plants vs. zombies: dlc edition	port
+n	plants vs. zombies: fusion	port
+n	plants vs. zombies: touch	port
+n	playguard	tool
+n	playlog	tool
+n	plutonium example	tool
+n	pnes	emulator
+n	pocket league crystal	port
+n	poinpy	port
+n	pokemmo	port
+n	pokemon ds widescreen	port
+n	pokemon ds widescreen (port)	port
+n	pokemon gen 1	recomp
+n	pokeplatinum	decomp
+n	poker smash	recomp
+n	pokerecomp	port
+n	pokerogue	port
+n	pokeswitch	tool
+n	pokémon (gen 2)	recomp
+n	pokémon black and white	decomp
+n	pokémon emerald	port
+n	pokémon pinball	recomp
+n	pong-nx	game
+n	poor bunny!	port
+n	porpoise	emulator
+n	portzone nx	tool
+n	postal	port
+n	pou	port
+n	powder-nx	game
+n	powertoolsnx	tool
+n	pplay	tool
+n	ppsspp	emulator
+n	ppsspp standalone	emulator
+n	prince of persia 2: the shadow and the flame	recomp
+n	prince of persia: the sands of time	recomp
+n	prodinfoenabler	tool
+n	professor layton curious village hd	port
+n	professor layton lost hope hd	port
+n	professor layton pandora's box hd	port
+n	project gotham racing 3	recomp
+n	project zomboid	port
+n	prototype-switch	recomp
+n	prototype2-nx	recomp
+n	psi ops switch	recomp
+n	psnes	emulator
+n	psychonauts	recomp
+n	pure (czn999)	port
+n	push a nx	game
+n	pynx	tool
+n	q3arenanx	port
+n	quadropus rampage	port
+n	quake	port
+n	quake 4	port
+n	quake ii	port
+n	quake iii arena	port
+n	quakespasmnx	port
+n	ra-offline	tool
+n	racewave46 switch	recomp
+n	raikopon	emulator
+n	rainbow six: shadow vanguard	port
+n	rampage: total destruction	recomp
+n	randplaynx	tool
+n	raptor: call of the shadows	port
+n	rawgl	port
+n	rayman fiesta run	port
+n	rayman jungle run	port
+n	rcmreboot	tool
+n	rcmrebootinstant	tool
+n	re-volt	port
+n	real drift car racing	port
+n	reblue	recomp
+n	reboot to payload	tool
+n	reboottopayloadswitch	tool
+n	recompnx	port
+n	redriver 2	port
+n	reminiscence	port
+n	renpy-switch	port
+n	renut nx	port
+n	reset-parental-controls-nx	tool
+n	resident code veronica nx port	decomp
+n	residualvm	port
+n	retroarch	emulator
+n	return to castle wolfenstein	port
+n	rhythm hero nx	port
+n	ridge racer slipstream	port
+n	ring racers	port
+n	ristar	port
+n	roadrash jailbreak decomp	decomp
+n	robert ludlum's the bourne conspiracy	recomp
+n	rocks'n'diamonds	port
+n	rollercoaster tycoon 2	port
+n	rr3 switch	port
+n	rr6-nx	recomp
+n	rune	tool
+n	rvgl (re-volt)	port
+n	sa nx	port
+n	salamander hd	port
+n	saltynx-tool	tool
+n	samurai ii: vengeance	port
+n	sandboxels	tool
+n	sandboxels nx	port
+n	sasrt nx	recomp
+n	sc5p2 nx	port
+n	scarface: the world is yours	recomp
+n	scooby-doo! night of 100 frights	port
+n	scp: containment breach	port
+n	scratch everywhere!	tool
+n	screen-nx	tool
+n	screentester-nx	tool
+n	scud race	recomp
+n	scummvm	emulator
+n	sdl pong	game
+n	sdlpop	port
+n	sealed bite	port
+n	secret of evermore	recomp
+n	segasonic the hedgehog	port
+n	senran kagura: estival versus	recomp
+n	serious-engine the first encounter	port
+n	serious-engine the second encounter	port
+n	sh3-nx	recomp
+n	shadow the hedgehog	recomp
+n	shadow warrior	port
+n	shank	recomp
+n	shank2-nx	recomp
+n	shasciw	game
+n	shattered pixel dungeon	port
+n	sheep, dog 'n' wolf	port
+n	shiromino	game
+n	showifi	tool
+n	silent hill	decomp
+n	silent hill 2 — sh2-nx	recomp
+n	silent hill 3 nx (gerisson)	recomp
+n	silent hill 4	port
+n	silent hill 4: the room	recomp
+n	silent hill: homecoming nx (gerisson)	recomp
+n	silent-hill-downpour-switch	recomp
+n	simon nx	game
+n	simple mod alchemist	tool
+n	simplemoddownloader	tool
+n	simplemodmanager	tool
+n	sims3-nx	recomp
+n	sin	port
+n	six guns	port
+n	skate 3	recomp
+n	skymm-nx	tool
+n	skynx	tool
+n	slay the spire	port
+n	slay the spire 2	port
+n	slay the switch	game
+n	sleeping dogs	recomp
+n	sleepingdogs nx	port
+n	slink's adventure	game
+n	slither.io	port
+n	slitherlinknx	game
+n	sly cooper and the thievius raccoonus	port
+n	smash hit	port
+n	smm2courseinjector	tool
+n	snake	game
+n	snakenx	game
+n	snapback	port
+n	snes9x_2010	emulator
+n	snes9x_2010_nx	emulator
+n	snowboardkids2 recomp switch	recomp
+n	soda dungeon 2	port
+n	sonadvance-nx	port
+n	songate	tool
+n	sonic 2006 (marathonrecomp)	recomp
+n	sonic 3 a.i.r. (angel island revisited)	port
+n	sonic 3d blast	port
+n	sonic 4 episode 2	port
+n	sonic advance 2	decomp
+n	sonic adventure	recomp
+n	sonic adventure 2	recomp
+n	sonic dash	port
+n	sonic dash 2: sonic boom	port
+n	sonic dream team	port
+n	sonic heroes	recomp
+n	sonic jump	port
+n	sonic jump fever	port
+n	sonic pocket adventure	port
+n	sonic robo blast 2	port
+n	sonic runners adventure	port
+n	sonic rush	port
+n	sonic the fighters	port
+n	sonic the hedgehog (2006)	recomp
+n	sonic the hedgehog 4: episode i	recomp
+n	sonic the hedgehog 4: episode ii	recomp
+n	sonic triple trouble 16-bit	port
+n	sonic unleashed	recomp
+n	sonic-cd-11-decompilation	decomp
+n	sonic3air	port
+n	sonicdreamteam-nx	port
+n	sorx	port
+n	soulcalibur	port
+n	soulcalibur2-nx	port
+n	space cadet	decomp
+n	space channel 5 part 2	port
+n	space game nx	game
+n	space hulk	port
+n	space station silicon valley	recomp
+n	spacemarine nx	recomp
+n	spacevue	tool
+n	speed racer: the great plan	port
+n	spider-man: edge of time	port
+n	spongebob squarepants: plankton's robotic revenge	recomp
+n	sporegram	tool
+n	spotify switch remote	tool
+n	spsv	tool
+n	srb2kart	port
+n	ssbot	tool
+n	ssbu mod manager	tool
+n	ssx	port
+n	ssx 3	port
+n	ssx on tour	recomp
+n	ssx tricky	port
+n	star fox (snes), starfox enhanced	decomp
+n	star fox adventures	decomp
+n	star trek voyager: elite force holomatch	port
+n	star wars rogue squadron ii: rogue leader	recomp
+n	star wars: rogue squadron	recomp
+n	starbound (openstarbound mobile)	port
+n	stardew valley	port
+n	starfox	port
+n	starship	port
+n	stepmania	port
+n	stepmania-nx	port
+n	steven universe: attack the light	port
+n	stick with it	port
+n	stone story rpg	port
+n	streamfinex	tool
+n	street fighter iv	recomp
+n	street nx	recomp
+n	street2 nx	recomp
+n	strikers	decomp
+n	sts2	port
+n	stupid zombies	recomp
+n	subway surfers	port
+n	sudokul	game
+n	sudokunx	game
+n	summer carnival ’92: recca	recomp
+n	sunset riders	decomp
+n	supaplex	decomp
+n	super hexagon	port
+n	super mario 127	port
+n	super mario 3d land	port
+n	super mario 63 redux	port
+n	super mario all-stars	recomp
+n	super mario bros. remastered	port
+n	super mario war nx	port
+n	super mario world remastered plus	port
+n	super methane brothers	port
+n	super modyssey loader	tool
+n	super robot wars 64	recomp
+n	super smash bros.	port
+n	super smash bros. melee	recomp
+n	super squat sim	port
+n	super squat simulator	port
+n	super-haxagon	game
+n	supermariowar nx	port
+n	supermk nx	port
+n	supermodel	emulator
+n	supertux	port
+n	supertux milestone 1	port
+n	supertuxkart	port
+n	svitch	tool
+n	sw2nes	emulator
+n	sw2ps2	emulator
+n	sw2snes	emulator
+n	switch 90dns tester	tool
+n	switch assistant	tool
+n	switch discord activity	tool
+n	switch frame tap	tool
+n	switch ftp client	tool
+n	switch hero	port
+n	switch hero (rafaelbonaldi)	port
+n	switch notification led	tool
+n	switch p8	emulator
+n	switch playtime tracker	tool
+n	switch pong	game
+n	switch shot	game
+n	switch smb client	tool
+n	switch-cheats-updater	tool
+n	switch-newpipe	tool
+n	switch-remote-play	tool
+n	switch-time	tool
+n	switchaircast	tool
+n	switchcast	tool
+n	switchdeck	tool
+n	switchfin	tool
+n	switchfishing (demo)	port
+n	switchfox	tool
+n	switchident	tool
+n	switchident-console	tool
+n	switchinfonx	tool
+n	switchlancontroller	tool
+n	switchmx	tool
+n	switchnote studio	game
+n	switchnow	port
+n	switchpluginmanager	tool
+n	switchpresence-rewritten	tool
+n	switchromm	tool
+n	switchslide	tool
+n	switchstrobe	tool
+n	switchtr manager	tool
+n	switchu	tool
+n	switchverifier	tool
+n	switchwave	tool
+n	swordigo	port
+n	sys-clk	tool
+n	sys-clk-editor	tool
+n	sys-con 1.x (2024)	tool
+n	sysdvr	tool
+n	system shock	port
+n	systemshock	port
+n	t-rekt nx	game
+n	taisei	port
+n	tamatool-nx	emulator
+n	tdkr_nx	port
+n	team fortress 2 reclassic	port
+n	teen titans go figure!	port
+n	teenage mutant ninja turtles (arcade)	decomp
+n	teenage mutant ninja turtles: turtles in time re-shelled	recomp
+n	teeny titans	port
+n	tegraburn	tool
+n	tekken3 nx	recomp
+n	tekken6-nx	recomp
+n	tenchu z	port
+n	terrordrome: rise of the boogeymen	port
+n	test drive unlimited	port
+n	tetris dx	recomp
+n	tetrisnx	game
+n	tetrisswitch	game
+n	th08 switch	port
+n	the amazing spider-man	recomp
+n	the amazing spider-man 2	port
+n	the dishwasher: vampire smile	port
+n	the elder scrolls iii: morrowind	port
+n	the elder scrolls iv: oblivion	port
+n	the evil within	recomp
+n	the executive	port
+n	the house of the dead 2	port
+n	the king of fighters 2002 unlimited match	recomp
+n	the legend of spyro: dawn of the dragon	recomp
+n	the legend of zelda: link's awakening dx hd	port
+n	the legend of zelda: majora's mask	port
+n	the legend of zelda: majora's mask 3d	port
+n	the legend of zelda: ocarina of time 3d	recomp
+n	the legend of zelda: phantom hourglass	recomp
+n	the legend of zelda: the minish cap	decomp
+n	the legend of zelda: the wind waker — switchwaker	decomp
+n	the legend of zelda: the wind waker — switchwaker ua	decomp
+n	the legend of zelda: twilight princess	decomp
+n	the legend of zelda: twilight princess — alek’s ultimate nx edition	decomp
+n	the legened of zelda: ocarina of time	port
+n	the lord of the rings: the return of the king	port
+n	the lord of the rings: the two towers	recomp
+n	the oracles project nx	port
+n	the powder toy	port
+n	the room three	port
+n	the simpsons	decomp
+n	the simpsons (arcade)	port
+n	the simpsons game	recomp
+n	the simpsons: hit & run	recomp
+n	the simpsons: hit and run	port
+n	the simpsons: tapped out	port
+n	the sims	port
+n	the spongebob squarepants movie	decomp
+n	themezernx	tool
+n	theroom4	port
+n	thunder force v	recomp
+n	ticket to earth	port
+n	tico	emulator
+n	tico dolphin	emulator
+n	tico fbneo	emulator
+n	tico fceumm	emulator
+n	tico flycast	emulator
+n	tico gambatte	emulator
+n	tico genesisplusgx	emulator
+n	tico mgba	emulator
+n	tico mupen64plus	emulator
+n	tico ppsspp	emulator
+n	tico snes9x	emulator
+n	tico swanstation	emulator
+n	tico yabasanshiro	emulator
+n	ticodl+	tool
+n	tictactoe for nx	game
+n	tictactoenx	game
+n	til nx	game
+n	timer-nx	tool
+n	timeshift-nx	port
+n	tinfoil	tool
+n	tiny toon adventures: buster's hidden treasure	port
+n	titansouls-nx	port
+n	to heart	port
+n	tom and jerry: war of the whiskers	port
+n	tom clancy's h.a.w.x hd	port
+n	tom clancy's rainbow six: vegas	recomp
+n	tom clancy’s rainbow six: vegas 2	recomp
+n	tomb raider	port
+n	tombi decomp	decomp
+n	tomotoolnx	tool
+n	torchlight	recomp
+n	torchlight rekindled	decomp
+n	toronja	emulator
+n	torrentshopnx	tool
+n	total party kill	port
+n	totk unexplored	tool
+n	touch screen	tool
+n	touhou 17: wily beast and weakest creature	port
+n	touhou 20: fossilized wonders	port
+n	touhou 6: embodiment of the scarlet devil	port
+n	touhou: wonderful waking world	port
+n	townsmen	port
+n	transformers	recomp
+n	transformers: the game	recomp
+n	translatenx	tool
+n	transport tycoon deluxe	port
+n	tripeaks	game
+n	triplane turmoil	game
+n	trogdor-reburninated	game
+n	trophynx (imperius)	tool
+n	true crime: new york city	recomp
+n	tsukihime	port
+n	tsvitch	tool
+n	turnips	tool
+n	tw2de_nx	recomp
+n	tweebbonx	port
+n	twinx	tool
+n	tyrian	port
+n	tyrian 2000	port
+n	uae4all2	emulator
+n	uamoddownloader	tool
+n	uaplay	tool
+n	ue4cfgdumper	tool
+n	ufc undisputed 3	recomp
+n	ulaunch	tool
+n	ultima vii	port
+n	ultimate spider-man: total mayhem hd	port
+n	ultimatetrainingmodpack	tool
+n	ultrahand overlay	tool
+n	umsdpong	game
+n	unleashedrecomp	recomp
+n	unlucky	game
+n	unreal / unreal gold	port
+n	untitled	tool
+n	uprisingnx	recomp
+n	upthemall	tool
+n	usb file transfer	tool
+n	useless homebrew	tool
+n	usf4-nx	recomp
+n	valkyrie profile lenneth	port
+n	vanilla-conquer	port
+n	vapor spec	emulator
+n	vba-next	emulator
+n	vba-next-switch	emulator
+n	vcs nx	recomp
+n	vectornx	port
+n	velikolepny vovochka	port
+n	very little nightmares	port
+n	vgedit	tool
+n	vgmplayernx	tool
+n	virtua fighter 2	recomp
+n	virtua racing deluxe	recomp
+n	virtual jaguar	emulator
+n	vista	emulator
+n	vita3k	emulator
+n	vm switch	emulator
+n	voyagernx	port
+n	vr poc	tool
+n	vu kiem offline	port
+n	vvvvvv	port
+n	wangan midnight maximum tune 3dx+	port
+n	warcraft i	port
+n	warcraft ii	port
+n	warcraft iii	port
+n	wario land (virtual boy)	port
+n	wario land 4	recomp
+n	warnel chawpiovs	game
+n	warthog (halo: combat evolved decomp)	decomp
+n	watch dogs	recomp
+n	wave race 64	port
+n	webfishing demo (switchfishing)	port
+n	whats in the box nx	game
+n	where's my water	port
+n	where's my water 2	port
+n	wii, super paper mario	recomp
+n	wiicompiled switch2	port
+n	wiiero	port
+n	wiliwili	tool
+n	wind waker hd	recomp
+n	wine-nx	tool
+n	wod nx	port
+n	wolf4sdl	port
+n	wolfenstein (2009)	recomp
+n	wolfenstein 3d	port
+n	woody woodpecker: escape from buzz buzzard park	recomp
+n	wookreader (comics)	tool
+n	wwe 2k14	recomp
+n	wwe all stars	recomp
+n	wwe smackdown vs. raw 2011	port
+n	wwe smackdown! here comes the pain	port
+n	x-men origins: wolverine – uncaged edition	recomp
+n	xash3d-switch	port
+n	xash3d-switch blue shift	port
+n	xash3d-switch opposing force	port
+n	xash3d-switch-decay	port
+n	xash3d-switch-dmc	port
+n	xcom (openxcom)	port
+n	xrick	port
+n	y'allarenuts	tool
+n	yamanx - turkish patcher	tool
+n	yamu nx	tool
+n	your turn to die	port
+n	ys chronicles 1	port
+n	ytb player	tool
+n	yu-gi-oh! forbidden memories	recomp
+n	yume nikki	port
+n	zelda fangames via solarus	port
+n	zelda oni link begins	port
+n	zelda save editor (alpha)	tool
+n	zelda save editor (beta)	tool
+n	zelda: a link to the past	port
+n	zelda: oracle of ages	port
+n	zelda: return of the hylian	port
+n	zenonia	port
+n	zerodroid	tool
+n	zg switch	port
+n	zombieville usa	port
+n	zombieville usa 2	port
+n	zombotron re-boot	port
+n	zone of the enders: the 2nd runner	recomp
+n	zookeeper dx	port
+n	zuma nx	recomp
+n	zuma's revenge	recomp

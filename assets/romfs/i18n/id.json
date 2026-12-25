@@ -4994,5 +4994,22 @@
   "Downloading TorrentShopNX...": "Mengunduh TorrentShopNX...",
   "Press to download.": "Tekan untuk mengunduh.",
   "Cancel the download?": "Batalkan unduhan?",
-  "ready to start": "siap dijalankan"
+  "ready to start": "siap dijalankan",
+  "One moment, putting things in order": "Sebentar, sedang merapikan",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Aplikasi Anda kini ada di folder menurut kategori. Biarkan begini? Jika ragu, simpan foldernya. Kami akan bertanya lagi setelah konsol dimulai ulang berikutnya.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Aplikasi Anda kini ada di folder menurut kategori. Biarkan begini? Jika ragu, simpan foldernya.",
+  "Keep the folders": "Simpan folder",
+  "Put everything back": "Kembalikan semua",
+  "Sort your apps into folders by category?": "Urutkan aplikasi ke folder menurut kategori?",
+  "Leave it as it is": "Biarkan saja",
+  "Sort into folders": "Urutkan ke folder",
+  "Sort by category": "Urutkan menurut kategori",
+  "Sort new apps automatically": "Urutkan aplikasi baru secara otomatis",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Masukkan aplikasi ke folder menurut kategori: port, emulator, game, alat, dan lainnya. File di kartu SD tidak dipindahkan.",
+  "A new app on the SD card goes into the folder of its category.": "Aplikasi baru di kartu SD masuk ke folder kategorinya.",
+  "Recompilations": "Rekompilasi",
+  "Decompilations": "Dekompilasi",
+  "Moved into folders": "Dipindahkan ke folder",
+  "No known category": "Kategori tidak diketahui",
+  "Nothing to sort.": "Tidak ada yang perlu diurutkan."
 }

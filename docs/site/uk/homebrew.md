@@ -141,6 +141,22 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 
 Пункт [[Delete]] на папці спочатку запитує підтвердження й видаляє лише саму папку — її програми залишаються в [[Homebrew]]. Список папок зберігається у файлі `/config/kefir/homebrew_folders.txt`, а іконки папок — у каталозі `/config/kefir/homebrew_folders/`.
 
+## Сортування за категоріями
+<!-- draft
+- Kefir Hub knows the category of many apps (by file name, then by app name): ports, recompilations, decompilations, emulators, games, tools; an app it does not know stays where it is; folders are virtual, no file moves
+- first start of the [[Homebrew]] tab with this version: a small panel [[One moment, putting things in order]] while apps and download tiles go into folders; a folder is made for two or more apps of a category (one is enough when the folder exists); starred apps, hidden apps, the Kefir Updater tile and apps that you placed yourself stay
+- then a question: [[Keep the folders]] (also **B**) or [[Put everything back]]; after the next restart of the console it asks once more (after "put back": [[Sort your apps into folders by category?]] [[Leave it as it is]] / [[Sort into folders]]), then never again
+- [[Put everything back]] removes only what the automatic sort did: your own folders and moves stay; it also turns off the switch below
+- [[Sort new apps automatically]] (**+**, VIEW; on by default): a new app is visible for a moment on the top level, then goes into the folder of its category, together with apps of that category that wait; an update of an app is not a new app
+- [[Sort by category]] (**+**, VIEW; top level): sorts every app on the top level, also the ones you took out of a folder, not starred ones; with apps marked by **X** it sorts exactly these apps, also starred or in the folder on screen; a message shows how many moved and how many have no known category; no undo
+- an app that you take out of a folder ([[Remove from this folder]], [[Move to folder]] → [[Homebrew]], folder [[Delete]]) is not sorted back automatically
+- a renamed category folder still gets the apps of its category; a folder with the category's name is used when it exists
+-->
+<!-- shot: homebrew-sort-panel | Homebrew tab after the first tidy: small panel with a progress bar over the folder rows -->
+<!-- shot: homebrew-sort-question | Question after the first tidy: Keep the folders / Put everything back -->
+<!-- shot: homebrew-sort-again | The same question after the restart of the console, without the last sentence -->
+<!-- shot: homebrew-sort-back | Question after the restart when the apps were put back: Leave it as it is / Sort into folders -->
+
 ## Передати програму на іншу консоль
 Натисніть **+** і виберіть [[Send to another console]]. Hub запакує всю папку програми (наприклад, `/switch/<програма>`) в один `.zip` і запропонує її по Wi-Fi. `.nro`, що лежить просто в `/switch`, надсилається окремо. На іншій консолі відкрийте [[Console Transfer]] → [[Receive files]]. Див. [Перенести файли й папки](console-transfer.md#move-files-and-folders). Консоль-відправник показує смугу для кожного файлу під час передачі.
 

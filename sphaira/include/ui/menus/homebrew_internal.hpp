@@ -4,6 +4,8 @@
 #include "option.hpp"
 
 #include <cstring>
+#include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 #include <switch.h>
@@ -48,6 +50,10 @@ inline auto IsKefirUpdaterEntry(const NroEntry& e) -> bool {
         !strcasecmp(e.GetName(), "Kefir Updater") ||
         !strcasecmp(e.path, KEFIR_UPDATER_STUB_PATH);
 }
+
+// The text of a small file that settings::detail::WriteTextFile writes. A missing file is empty text;
+// nullopt = the file is there but cannot be read, so nothing may be written over it by itself.
+auto LoadText(const std::string& path) -> std::optional<std::string>;
 
 // the picture of a (virtual) folder row: /config/kefir/homebrew_folders/<id>.jpg
 auto FolderIconPath(u32 id) -> fs::FsPath;

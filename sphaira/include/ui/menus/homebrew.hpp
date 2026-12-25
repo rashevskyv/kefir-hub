@@ -10,8 +10,10 @@
 #include "option.hpp"
 #include "owo.hpp"
 #include "homebrew_vfolders.hpp"
+#include "homebrew_autosort.hpp"
 
 #include <functional>
+#include <optional>
 
 namespace sphaira::ui {
 class Sidebar;
@@ -100,8 +102,8 @@ private:
     void CustomizeHomebrew();
     void ScanHomebrew();
     // virtual folders (homebrew_folders.cpp): tags kept in homebrew_folders.txt, no file on the card moves
-    void LoadFolders();
-    void SaveFolders();
+    auto LoadFolders() -> bool; // false: the file is there but cannot be read
+    auto SaveFolders() -> bool; // false: not saved, and an error box says so
     // the rows of m_folder: its folders (top level only) and its apps
     void BuildView();
     // focus: the folder row to select after going up
@@ -125,6 +127,23 @@ private:
     void DeleteFolder(u32 id);
     // copy: the apps stay where they are; move: they leave the folder on screen
     void PutInFolder(u32 to, bool move);
+    // "Sort by category" (homebrew_autosort.cpp)
+    enum class SortNext { None, Ask, Tidy };
+    auto SortState() -> hb_autosort::State&;
+    auto SortApps() const -> std::vector<hb_autosort::App>;
+    void FillCategories(std::vector<hb_autosort::App>& apps) const;
+    // The one place where rows move by the sort: saves `store`, then shows it. `paths` are the apps that move.
+    // false: not saved, nothing changed. The flight of the icons connects here.
+    auto Rearrange(const std::vector<std::string>& paths, hb_folders::Store store) -> bool;
+    auto FadeAlpha() const -> float;
+    void SortTick();
+    void TidyUp(bool first);
+    void SortNewApps();
+    void AskKeep(bool again);
+    void AskSortAgain();
+    void SortByCategory();
+    void AddSortOptions(Sidebar* options);
+    void ForgetSortFolder(u32 id);
     void Sort();
     void SortAndFindLastFile(bool scan = false);
     void FreeEntries();
@@ -165,11 +184,18 @@ private:
     u64 m_scan_fp{}; // FingerprintInstalledNros() at the last scan
     u64 m_next_check{}; // system tick of the next fingerprint check
 
+    std::optional<hb_autosort::State> m_sort_state{}; // read at the first use
+    SortNext m_sort_next{SortNext::None}; // waits until the menu is in front again
+    bool m_sort_check{}; // a scan ended: first tidy, or new apps
+    u64 m_sort_due{};    // system tick when the new apps move
+    u64 m_fade_tick{};   // the rows fade in after a move
+
     option::OptionLong m_sort{INI_SECTION, "sort", SortType::SortType_AlphabeticalStar};
     option::OptionLong m_order{INI_SECTION, "order", OrderType::OrderType_Descending};
     option::OptionLong m_layout{INI_SECTION, "layout", LayoutType::LayoutType_GridDetail};
     option::OptionBool m_show_hidden{INI_SECTION, "show_hidden", false};
     option::OptionBool m_updater_stub_hidden{INI_SECTION, "kefir_updater_hidden", false};
+    option::OptionBool m_sort_new{INI_SECTION, "sort_new", true}; // new apps go into category folders
 };
 
 // deletes a second copy of Kefir Hub (and its star file); the Hub HOME icon is pointed at /hbmenu.nro first.

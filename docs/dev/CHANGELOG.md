@@ -8,6 +8,12 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.795 — homebrew goes into folders by category
+- Homebrew: apps go into folders by category (ports, recompilations, decompilations, emulators, games, tools). The first time Kefir Hub asks if you want to keep it, and once more after the next restart of the console; "Put everything back" undoes it. The folders are virtual: no file moves. Apps that you placed yourself and starred apps stay.
+- New apps are sorted by themselves (you can turn this off), and Options has "Sort by category" for everything on the top level or for the marked apps.
+- `homebrew_folders.txt` is now replaced as a whole, so a full card or a cut does not lose your folders. "Ports" and "Games" had a wrong word in several languages.
+- host tests: quick pass (new `test_homebrew_autosort`); nro: DocsDemo built, no full release build yet; Eden: the first tidy, both questions, "put back", a new app, the menu with and without marks and a failed write are checked; switch: pending.
+
 ## v0.14.794 — an update keeps the theme, only a new install starts with Onyx
 - The one-time move from the theme Default to Onyx (0.14.765, never released) is gone (owner, 2026-12-25). Every exit writes the theme to the config, so a console that had Default keeps it. A new install still starts with Onyx.
 - host tests: quick pass, the file compiles; nro: not built; switch: pending (a config with `theme=romfs:/themes/default_theme.ini` and no `onyx_default_done` starts with Default).

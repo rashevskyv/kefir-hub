@@ -4994,5 +4994,22 @@
   "Downloading TorrentShopNX...": "Downloading TorrentShopNX...",
   "Press to download.": "Press to download.",
   "Cancel the download?": "Cancel the download?",
-  "ready to start": "ready to start"
+  "ready to start": "ready to start",
+  "One moment, putting things in order": "One moment, putting things in order",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.",
+  "Keep the folders": "Keep the folders",
+  "Put everything back": "Put everything back",
+  "Sort your apps into folders by category?": "Sort your apps into folders by category?",
+  "Leave it as it is": "Leave it as it is",
+  "Sort into folders": "Sort into folders",
+  "Sort by category": "Sort by category",
+  "Sort new apps automatically": "Sort new apps automatically",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.",
+  "A new app on the SD card goes into the folder of its category.": "A new app on the SD card goes into the folder of its category.",
+  "Recompilations": "Recompilations",
+  "Decompilations": "Decompilations",
+  "Moved into folders": "Moved into folders",
+  "No known category": "No known category",
+  "Nothing to sort.": "Nothing to sort."
 }

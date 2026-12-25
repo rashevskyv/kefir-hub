@@ -188,6 +188,8 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
             SetIndex(i);
         }
     }, this);
+
+    SortTick(); // last: the first tidy and new apps move rows
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
@@ -216,6 +218,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     const int image_load_max = 2;
     int image_load_count = 0;
 
+    nvgSave(vg);
+    nvgGlobalAlpha(vg, FadeAlpha());
     m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
         auto& e = GetEntry(pos);
         // a folder without its own icon shows the icons of its apps
@@ -335,6 +339,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
     });
+    nvgRestore(vg);
 }
 
 void Menu::OnFocusGained() {

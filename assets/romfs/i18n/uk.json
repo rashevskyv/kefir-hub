@@ -4917,5 +4917,22 @@
   "Downloading TorrentShopNX...": "Завантаження TorrentShopNX...",
   "Press to download.": "Натисніть, щоб завантажити.",
   "Cancel the download?": "Скасувати завантаження?",
-  "ready to start": "готово до запуску"
+  "ready to start": "готово до запуску",
+  "One moment, putting things in order": "Хвилинку, наводимо лад",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders. We will ask again after the next restart of the console.": "Програми розкладено по папках за категоріями. Залишити так? Якщо не впевнені, залиште папки. Після наступного перезавантаження консолі ми запитаємо ще раз.",
+  "Your apps are now in folders by category. Keep it like this? If you are not sure, keep the folders.": "Програми розкладено по папках за категоріями. Залишити так? Якщо не впевнені, залиште папки.",
+  "Keep the folders": "Залишити папки",
+  "Put everything back": "Повернути як було",
+  "Sort your apps into folders by category?": "Розкласти програми по папках за категоріями?",
+  "Leave it as it is": "Залишити як є",
+  "Sort into folders": "Розкласти по папках",
+  "Sort by category": "Сортувати за категоріями",
+  "Sort new apps automatically": "Сортувати нові програми",
+  "Put apps into folders by category: ports, emulators, games, tools and so on. Files on the SD card do not move.": "Розкласти програми по папках за категоріями: порти, емулятори, ігри, інструменти тощо. Файли на SD-картці не переміщуються.",
+  "A new app on the SD card goes into the folder of its category.": "Нова програма на SD-картці потрапляє в папку своєї категорії.",
+  "Recompilations": "Рекомпіляції",
+  "Decompilations": "Декомпіляції",
+  "Moved into folders": "Переміщено в папки",
+  "No known category": "Без відомої категорії",
+  "Nothing to sort.": "Нема чого сортувати."
 }

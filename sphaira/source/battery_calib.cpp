@@ -111,8 +111,7 @@ auto ReadBattery() -> Battery {
     PsmChargerType charger{};
     psmGetChargerType(&charger);
     b.charger_in = charger != PsmChargerType_Unconnected;
-    // when this boot began: now minus the time the console has been up
-    b.boot_time = Now() - static_cast<std::int64_t>(armTicksToNs(armGetSystemTick()) / 1'000'000'000ULL);
+    b.boot_time = BootTime();
     return b;
 }
 

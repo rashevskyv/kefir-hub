@@ -1389,6 +1389,42 @@
                 "wait 1"
             ]
         },
+        "homebrew-sort-panel": {
+            "ini": {
+                "demo.sort": "panel"
+            },
+            "steps": [
+                "wait 1"
+            ],
+            "fresh": true
+        },
+        "homebrew-sort-question": {
+            "ini": {
+                "demo.sort": "ask"
+            },
+            "steps": [
+                "wait 2"
+            ],
+            "fresh": true
+        },
+        "homebrew-sort-again": {
+            "ini": {
+                "demo.sort": "again"
+            },
+            "steps": [
+                "wait 2"
+            ],
+            "fresh": true
+        },
+        "homebrew-sort-back": {
+            "ini": {
+                "demo.sort": "back"
+            },
+            "steps": [
+                "wait 2"
+            ],
+            "fresh": true
+        },
         "homebrew-copy-to-folder": {
             "steps": [
                 "Right",

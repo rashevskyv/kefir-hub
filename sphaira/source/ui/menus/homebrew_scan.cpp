@@ -345,7 +345,8 @@ void Menu::ScanHomebrew() {
         return 1;
     }, &ini_user, App::PLAYLOG_PATH);
 
-    this->LoadFolders();
+    // first tidy or new apps, from Update (homebrew_autosort.cpp); not over folders that could not be read
+    m_sort_check = this->LoadFolders();
     this->BuildView();
     this->Sort();
     SetIndex(0);

@@ -9,6 +9,8 @@ namespace sphaira::ui::menu::settings::detail {
 
 auto ReadTextFile(const std::string& path) -> std::string;
 auto ReadLines(const std::string& path) -> std::vector<std::string>;
+// a cut or a full card leaves the old file whole
+auto WriteTextFile(const std::string& path, const std::string& text) -> Result;
 auto WriteLines(const std::string& path, const std::vector<std::string>& lines) -> Result;
 auto StartsWith(const std::string& str, const char* prefix) -> bool;
 auto SplitCommand(const std::string& line) -> std::vector<std::string>;
