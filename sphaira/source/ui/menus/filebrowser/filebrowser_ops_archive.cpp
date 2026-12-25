@@ -124,7 +124,10 @@ void FsView::OnDeleteCallback() {
 
             return DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections);
         }, [this, failed](Result rc){
-            if (rc != Result_TransferCancelled) {
+            if (!failed->empty() && delete_tree::HoldsUnreadableName(m_fs.get(), *failed, rc)) {
+                log_write("[DELETE] %s holds an entry with an unreadable name\n", failed->s);
+                App::Push<OptionBox>(failed->toString() + "\n\n" + "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there."_i18n, "OK"_i18n);
+            } else if (rc != Result_TransferCancelled) {
                 App::PushErrorBox(rc, failed->empty() ? "Failed to delete files"_i18n : "Failed to delete files"_i18n + "\n" + failed->toString());
             }
 

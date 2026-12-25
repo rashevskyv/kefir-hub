@@ -468,6 +468,7 @@
   "Create Switch Theme": "Erstellen Sie ein Switch-Thema",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Die Datei ist vom System oder einer anderen App gesperrt. Wenn Sie gerade einen Screenshot gemacht haben, warten Sie einen Moment und versuchen Sie es erneut.",
   "The specified file or directory path was not found.": "Der angegebene Datei- oder Verzeichnispfad wurde nicht gefunden.",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Dieser Ordner konnte nicht gelöscht werden. Er sieht leer aus, enthält aber eine Datei oder einen Ordner mit einem Namen, den die Konsole nicht lesen kann (zum Beispiel mit kyrillischen Buchstaben).\n\nVerbinde die microSD-Karte mit einem PC und lösche den Ordner dort.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Der Ordner ist nicht leer: Einige Dateien darin konnten nicht gelöscht werden. Lösche sie am PC und versuche es erneut.",
   "A file or directory with this name already exists.": "Eine Datei oder ein Verzeichnis mit diesem Namen existiert bereits.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Der Weg ist zu lang. Das Switch-Dateisystem hat eine Beschränkung auf 768 Zeichen.",

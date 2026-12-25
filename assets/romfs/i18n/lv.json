@@ -518,6 +518,7 @@
   "Create Switch Theme": "Izveidot Switch tēmu",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Failu bloķē sistēma vai cita lietotne. Ja tikko uzņēmāt ekrānuzņēmumu, uzgaidiet mirkli un mēģiniet vēlreiz.",
   "The specified file or directory path was not found.": "Norādītais faila vai direktorijas ceļš netika atrasts.",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Šo mapi neizdevās izdzēst. Tā izskatās tukša, bet tajā ir fails vai mape ar nosaukumu, ko konsole nevar nolasīt (piemēram, kirilicā).\n\nPievienojiet microSD karti datoram un izdzēsiet mapi tur.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Mape nav tukša: dažus tajā esošos failus neizdevās izdzēst. Izdzēsiet tos datorā un mēģiniet vēlreiz.",
   "A file or directory with this name already exists.": "Fails vai direktorija ar šādu nosaukumu jau eksistē.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Ceļš ir pārāk garš. Switch failu sistēmai ir 768 rakstzīmju ierobežojums.",

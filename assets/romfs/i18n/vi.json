@@ -468,6 +468,7 @@
   "Create Switch Theme": "Tạo chủ đề chuyển đổi",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Tệp bị khóa bởi hệ thống hoặc ứng dụng khác. Nếu bạn vừa chụp ảnh màn hình, hãy đợi một lát và thử lại.",
   "The specified file or directory path was not found.": "Không tìm thấy đường dẫn tệp hoặc thư mục được chỉ định.",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Không thể xóa thư mục này. Thư mục trông có vẻ trống nhưng chứa một tệp hoặc thư mục có tên mà máy không đọc được (ví dụ: chữ Kirin).\n\nHãy kết nối thẻ microSD với máy tính và xóa thư mục tại đó.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Thư mục không trống: không thể xóa một số tệp trong đó. Hãy xóa chúng từ máy tính rồi thử lại.",
   "A file or directory with this name already exists.": "Tệp hoặc thư mục có tên này đã tồn tại.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Con đường quá dài. Hệ thống tập tin Switch có giới hạn 768 ký tự.",

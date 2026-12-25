@@ -782,6 +782,7 @@
   "Create Switch Theme": "Створити тему Switch",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Файл заблоковано системою або іншою програмою. Якщо ви щойно зробили знімок екрана, зачекайте хвилинку та спробуйте знову.",
   "The specified file or directory path was not found.": "Вказаний шлях до файлу або папки не знайдено.",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Не вдалося видалити цю папку. Вона здається порожньою, але в ній є файл або папка з назвою, яку консоль не може прочитати (наприклад, кирилицею).\n\nПідключіть картку microSD до комп'ютера й видаліть папку там.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Папка не порожня: частину файлів у ній не вдалося видалити. Видаліть їх з ПК і спробуйте знову.",
   "A file or directory with this name already exists.": "Файл або папка з таким ім'ям вже існує.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Шлях занадто довгий. Файлова система Switch має ліміт у 768 символів.",

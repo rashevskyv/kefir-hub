@@ -83,5 +83,12 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
     R_SUCCEED();
 }
 
+// true when a folder that the console calls "not empty" lists nothing: what is inside has a name that the
+// console cannot read (its card driver reads names as Shift-JIS), and only a PC can delete it.
+inline bool HoldsUnreadableName(fs::Fs* fs, const fs::FsPath& path, Result rc) {
+    std::vector<FsDirectoryEntry> entries;
+    return rc == FsError_DirectoryNotEmpty && R_SUCCEEDED(List(fs, path, entries)) && entries.empty();
+}
+
 } // namespace delete_tree
 } // namespace sphaira::ui::menu::filebrowser

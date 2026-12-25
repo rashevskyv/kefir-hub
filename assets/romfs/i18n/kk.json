@@ -543,6 +543,7 @@
   "Create Switch Theme": "Switch taqyrybyn jasau",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Fail jüiemen nemese basqa qoldanbamen qūlyptalğan. Eger siz jaña ğana skrinşot jasağan bolsañyz, biraz kütip, qaitalap köriñiz.",
   "The specified file or directory path was not found.": "Körsetilgen fail nemese katalog joly tabylmady.",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Bul qaltany joiu mümkin bolmady. Ol bos bolyp körinedi, biraq işinde konsol atauyn oqi almaityn fail nemese qalta bar (mysaly, kirill äripterimen).\n\nmicroSD kartasyn kompüterge qosyp, qaltany sol jerde joiyñyz.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Qalta bos emes: ishindegi keıbir faıldardy joıý múmkin bolmady. Olardy DK arqyly joıyp, qaıtalap kórińiz.",
   "A file or directory with this name already exists.": "Būl ataudağy fail nemese katalog būrynnan bar.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "Jol tym ūzyn. Switch fail jüiesiniñ 768 tañbadan tūratyn şekteui bar.",

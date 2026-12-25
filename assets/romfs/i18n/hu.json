@@ -201,6 +201,7 @@
   "Pasting ": "Beillesztés ",
   "Pasting": "Beillesztés",
   "Rename": "Átnevezés",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Ezt a mappát nem sikerült törölni. Üresnek látszik, de van benne egy fájl vagy mappa, amelynek nevét a konzol nem tudja elolvasni (például cirill betűs).\n\nCsatlakoztasd a microSD-kártyát egy számítógéphez, és ott töröld a mappát.",
   "Failed to delete directory": "Nem sikerült törölni a mappát",
   "Failed to delete file": "Nem sikerült törölni a fájlt",
   "Extract zip": "ZIP kicsomagolása",

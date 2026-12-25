@@ -103,6 +103,7 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 - **B** stops a delete after the current file; files already deleted stay deleted
 - a big folder (tens of thousands of files, e.g. a game mod pack) takes minutes; the console stays usable meanwhile
 - since 0.14.758 **+** has no [[Delete]] while the cursor is on `..` and nothing is ticked: there is nothing to delete
+- since 0.14.791 a folder that looks empty but holds a name the console cannot read says so in a normal box and asks to delete it on a PC; without taking the card out: hekate, Tools, USB Tools, SD Card
 -->
 
 !!! warning

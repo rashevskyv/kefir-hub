@@ -569,6 +569,7 @@
   "Create Switch Theme": "Create Switch Theme",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.",
   "The specified file or directory path was not found.": "The specified file or directory path was not found.",
+  "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.",
   "A file or directory with this name already exists.": "A file or directory with this name already exists.",
   "The path is too long. The Switch filesystem has a 768-character limit.": "The path is too long. The Switch filesystem has a 768-character limit.",
