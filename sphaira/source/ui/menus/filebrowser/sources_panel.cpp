@@ -250,7 +250,16 @@ void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
         m_scroll_name.Draw(vg, moving == i, text_x, info.empty() ? middle : middle - 3.f, text_w, 20.f,
             NVG_ALIGN_LEFT | (info.empty() ? NVG_ALIGN_MIDDLE : NVG_ALIGN_BOTTOM), colour, name);
         if (!info.empty()) {
-            m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, theme->onyx ? 13.f : 16.f,
+            // two large sizes get a slightly smaller text instead of a cut one
+            float info_size = theme->onyx ? 13.f : 16.f;
+            for (float bounds[4]{}; info_size > 10.f; info_size -= 1.f) {
+                gfx::fontSize(vg, info_size);
+                gfx::textBounds(vg, 0.f, 0.f, bounds, info.c_str());
+                if (bounds[2] - bounds[0] <= text_w - 2.f) {
+                    break;
+                }
+            }
+            m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, info_size,
                 NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), info);
         }
 

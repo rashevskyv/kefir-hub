@@ -40,8 +40,8 @@ constexpr auto Relayout(int columns, ListGeometry g) -> ListGeometry {
     const bool card = IsCardRow(columns, g.item);
 
     if (columns == 6 && g.item.w == 174.f) {
-        // under a tab bar the tiles start lower: the name of the first group stands above them
-        g.item = {EDGE, g.view.y + (g.view.y > 138.f ? 40.f : 18.f), 172.f, 172.f};
+        // the saves (148) start lower: the name of the first group of backups stands between the tabs and the tiles
+        g.item = {EDGE, g.view.y + (g.view.y == 148.f ? 40.f : 18.f), 172.f, 172.f};
         g.pad_x = 24.f;
         g.pad_y = 44.f;
     } else if (columns == 3 && g.item.w == 370.f && left) {

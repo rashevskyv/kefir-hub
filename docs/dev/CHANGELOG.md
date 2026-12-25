@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.804 — File browser: the size of a storage is never cut
+- Two large sizes ("888.88 GB / 888.88 GB") get a slightly smaller text. After 0.14.803 they had half a pixel of room under Onyx. Only the saves start lower under their tabs, the games of Switch 2 stay where they were.
+- The new margins of 0.14.803 apply to every theme, the overlaps were seen under Onyx. The module manager now says "Running: 0 / 4" in the language of the user.
+- host tests: pass (quick); nro: changed files compile, full build pending; switch: pending.
+
 ## v0.14.803 — More room around the texts of buttons, no text over text or under a frame (Onyx)
 - Dialogs: two buttons share their row so that both texts have the same margins. "Cancel | Link and reboot" in Ukrainian has 49 px on each side, the tightest Ukrainian pair 32 px (before: 11 and less).
 - All 108 Ukrainian screenshots looked through. The frame of a selected row is no longer cut left and right in the four cheat lists and in the module manager, where the right text was cut too. The firmware downgrade warning gets as high as its text. "Sysmodule RAM" no longer lies under its numbers. A long description in Console Transfer scrolls. The name of the first backup group stands under the tabs, not behind them. The size of a storage, the owner of a backup and the heads of the fan curve list have margins.
