@@ -348,6 +348,11 @@ void App::Draw() {
                 }
             }
 
+            // the hidden page took its background along: keep the colour of the theme, not the clear colour.
+            if (draw_it != menu_it) {
+                DrawElement(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
+            }
+
             for (auto it = draw_it; ; it--) {
                 const auto& p = *it;
 

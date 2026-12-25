@@ -8,6 +8,11 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.806 — The background keeps the colour of the theme under a progress window
+- When a progress window (check of the saves, copy, install) was fully open, the page under it was no longer drawn and the bare teal clear colour showed. It was the same in every theme, so the screen changed colour with one jump. Now the background of the current theme stays.
+- The flashes from 0.14.799 are checked in the emulator with 12 saves (Onyx): before about 14 jumps of brightness in one check, now one smooth change.
+- host tests: pass (quick); nro: demo built, console build pending; switch: pending.
+
 ## v0.14.804 — File browser: the size of a storage is never cut
 - Two large sizes ("888.88 GB / 888.88 GB") get a slightly smaller text. After 0.14.803 they had half a pixel of room under Onyx. Only the saves start lower under their tabs, the games of Switch 2 stay where they were.
 - The new margins of 0.14.803 apply to every theme, the overlaps were seen under Onyx. The module manager now says "Running: 0 / 4" in the language of the user.
