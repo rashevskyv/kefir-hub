@@ -1,15 +1,25 @@
 #!/bin/bash
 # One lock for the shared devkitPro (/opt/devkitpro: packages, libnx) on this machine.
-#   dkp build  <command...>   builds run side by side
-#   dkp update <command...>   waits for all builds; new builds wait until it ends
+#   dkp build  <command...>   one build at a time; the next one waits its turn
+#   dkp update <command...>   the same queue, for changes to devkitPro or libnx
+#   dkp status                shows what builds now and how long
 # Installed as /usr/local/bin/dkp:
 #   wsl -u root install -m 755 /mnt/d/git/dev/kefir-hub/tools/dev/dkp /usr/local/bin/dkp
 # The lock is released by itself when the command ends, fails or is killed.
 
 mode=$1
 shift
+dir=${DKP_LOCK_DIR:-/var/lib/dkp}
+
+if [[ $mode == status ]]; then
+    if flock -n -x "$dir/lock" true; then echo "dkp: free"; else
+        echo "dkp: busy"
+        ps -eo etime=,cmd= | awk '/bin\/dkp (build|update)/ && !/awk/ {print "  " substr($0,1,200)}'
+    fi
+    exit 0
+fi
 if [[ $mode != build && $mode != update ]] || [[ $# -eq 0 ]]; then
-    echo "usage: dkp build|update <command...>" >&2
+    echo "usage: dkp build|update <command...> | dkp status" >&2
     exit 2
 fi
 
@@ -22,13 +32,10 @@ if [[ -n $DKP_MODE ]]; then
     exec "$@"
 fi
 
-dir=${DKP_LOCK_DIR:-/var/lib/dkp}
-# the gate lets a waiting update go first: without it a stream of builds starves it
+# the gate keeps one waiter at the front, so later commands do not overtake it
 exec 8<"$dir/gate" 9<"$dir/lock" || { echo "dkp: no lock files in $dir" >&2; exit 2; }
 flock -n 8 || { echo "dkp: waiting for devkitPro..." >&2; flock 8; }
-kind=-s
-[[ $mode == update ]] && kind=-x
-flock -n $kind 9 || { echo "dkp: waiting for $([[ $mode == update ]] && echo running builds || echo a devkitPro update)..." >&2; flock $kind 9; }
+flock -n -x 9 || { echo "dkp: waiting for the running build (see: dkp status)..." >&2; flock -x 9; }
 flock -u 8
 exec 8<&-
 
