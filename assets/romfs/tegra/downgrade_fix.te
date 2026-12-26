@@ -16,15 +16,23 @@ cleanFlags = {
         delfile("sd:/bootloader/hekate_ipl.ini.bak")
     }
     delfile("sd:/config/kefir/hekate-payload-request.ini")
+    hekateBack = 0
     if (fsexists("sd:/bootloader/update.bin")) {
         delfile("sd:/payload.bin")
-        copyfile("sd:/bootloader/update.bin", "sd:/payload.bin")
+        hekateBack = !copyfile("sd:/bootloader/update.bin", "sd:/payload.bin")
     }
 }
 
 goHekate = {
     println("Cleaning temp flags...")
     cleanFlags()
+    # On Mariko reset fully only after the modchip's payload has been restored.
+    if (hekateBack) {
+        if (!is_erista()) {
+            println("Restarting the console...")
+            reboot_ofw()
+        }
+    }
     println("Loading Hekate (bootloader/update.bin, payload.bin)...")
     rc = 1
     if (fsexists("sd:/bootloader/update.bin")) {

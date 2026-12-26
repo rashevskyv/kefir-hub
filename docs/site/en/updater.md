@@ -116,6 +116,10 @@ Only the selected folder is deleted. Parent folders and neighbouring files stay 
 
 ## Downgrade the firmware
 
+<!-- draft
+- after downgrade fix, a Mariko console restarts fully after Hekate is restored to payload.bin
+-->
+
 A downgrade installs a lower firmware than the current one. Kefir Hub shows the [[Firmware downgrade warning]] before it downloads or installs anything.
 
 <!-- shot: updater-downgrade-warning | Firmware downgrade warning box: Current/Target versions, downgrade fix note, Maintenance Mode steps, QR code, Cancel / confirm buttons -->

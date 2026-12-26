@@ -116,6 +116,10 @@
 
 ## Даунгрейд прошивки
 
+<!-- draft
+- after downgrade fix, a Mariko console restarts fully after Hekate is restored to payload.bin
+-->
+
 Даунгрейд встановлює прошивку, нижчу за поточну. Перед завантаженням або встановленням Kefir Hub показує [[Firmware downgrade warning]].
 
 <!-- shot: updater-downgrade-warning | Firmware downgrade warning box: Current/Target versions, downgrade fix note, Maintenance Mode steps, QR code, Cancel / confirm buttons -->
