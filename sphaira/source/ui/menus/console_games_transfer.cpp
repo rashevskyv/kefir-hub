@@ -293,7 +293,7 @@ void InstallRemote(const std::string& base_url, std::shared_ptr<std::vector<Remo
     });
 }
 
-void ShowReceivePicker(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games) {
+[[maybe_unused]] void ShowReceivePicker(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games) {
     auto ticks = std::make_shared<std::vector<u8>>(games->size(), 1);
 
     auto options = std::make_unique<Sidebar>("Receive games"_i18n, Sidebar::Side::RIGHT);

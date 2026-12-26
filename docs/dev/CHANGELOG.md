@@ -5,6 +5,9 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
+## v0.14.833 — Fix Switch 2 game-transfer compilation
+- Mark the Switch 1 receive picker as intentionally unused on Switch 2. Host tests: full pass; NRO: pending; Switch: pending.
+
 ## v0.14.832 — Fix game-share update ID formatting
 - Match the format specifiers to the unsigned long long returned by `strtoull` in the ShareBridge response and log. Host tests: full pass; NRO: pending; Switch: pending.
 
