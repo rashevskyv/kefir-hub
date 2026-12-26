@@ -8,6 +8,9 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.814 — Repair the MTP patch test fixture
+- Include the heap and database sources required by the current libhaze patch chain in its test fixture. Host tests: full suite passes; nro: not built; switch: pending.
+
 ## v0.14.813 — Return safely from downgrade fix on Mariko
 - After restoring Hekate to payload.bin, the downgrade-fix script performs the same full Mariko restart as the other TegraExplorer scripts. Host contract and interpreter simulation: pass; nro: not built; switch: pending.
 
