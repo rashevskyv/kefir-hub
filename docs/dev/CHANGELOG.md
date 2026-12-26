@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased
+- Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
+
 ## v0.14.824 — Classify FS MMC I/O errors and reject invalid cheat imports cleanly
 - `error_box_codes.cpp` maps Horizon OS FS description range `3500..3999` (`0x1BA602` / `2002-3539`) to `FsError_MmcAccessFailed` with storage-check advice and suppresses auto-reports. `ImportManualCheatFile` returns `Result_FsInvalidType`/`Result_FsEmpty` instead of bare `1`; `CheatGameSelectMenu` shows an `OptionBox` for invalid cheat files; `cheat_download_writer.cpp` returns `Result_FsEmpty` and propagates the real write error.
 - host tests: quick pass (`tests/run.sh --quick`); nro: built (`ReleaseWithInstall` and `Switch2`); switch: pending (manual import of a non-cheat `.txt` file).

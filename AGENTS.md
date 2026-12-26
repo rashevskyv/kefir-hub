@@ -13,7 +13,7 @@ Reports to the user are in Ukrainian; code, commits and this file are in English
   report instead of drifting.
 - This file is the only always-loaded context. Procedures live in `.agents/skills/*` (loaded when triggered),
   reference in `docs/` (read the section the task names). Hard limits live in tools, not sentences:
-  `tests/run.sh --quick`, the `test-build` checkpoint, the Graphify session hook.
+  `tests/run.sh --quick`, the `test-build` checkpoint, the SpannerCG session hook.
   When a rule can become a check, add the check to the tooling instead of a sentence here.
 
 ## Workspace
@@ -32,15 +32,14 @@ Reports to the user are in Ukrainian; code, commits and this file are in English
 3. `head -20 docs/dev/CHANGELOG.md` — what shipped recently.
 3b. Robot releases: in Claude Code the SessionStart hook runs `tools/dev/merge_master.py` itself (clean tree on `dev` only).
    Other agents run `python tools/dev/merge_master.py` before work.
-4. Graph: in Claude Code the SessionStart hook prints `Graphify: current|updated` — trust it. Other agents run
-   `graphify update .` only if source is newer than `graphify-out/GRAPH_REPORT.md`.
+4. Graph: sync SpannerCG with `wsl bash /mnt/c/Users/Administrator/.codex/spannercg/sync.sh /mnt/d/git/dev/kefir-hub`.
+   The Claude Code session hook also syncs; report failures and use ordinary code navigation as fallback.
 Do **not** read `README.md`, `docs/wiki/`, `docs/dev/AUDIT-*.md` or the whole `GRAPH_REPORT.md` unless the task needs them.
 
 ## Context discipline
-- Before reading code: `graphify explain "<symbol>"`, `graphify path "A" "B"`. Then open only the files it names,
+- Before reading code: use `spannercg_explore` for the relevant symbols and paths. Then open only the files it names,
   with line ranges. Never `cat` a file over 300 lines whole.
-- `GRAPH_REPORT.md`: read only `## Summary` and `## God Nodes` (first ~60 lines + the god-node block).
-- 19 structs are named `Menu` in different namespaces (table: `docs/dev/ARCHITECTURE.md`). Always qualify: `<path>::Menu` in graphify, `-l` + path in grep.
+- 19 structs are named `Menu` in different namespaces (table: `docs/dev/ARCHITECTURE.md`). Always qualify by path.
 - God nodes (`App` 841 edges, `Result`, `log_write`, `Fs`): a change there has blast radius — say so, keep it minimal.
 - Do not add new static/global state to `App`. New logic goes into free functions in the owning module.
 - Module routing: `docs/dev/ARCHITECTURE.md` (directories, Menu table, thread map). Quick list: Save UI `source/ui/menus/save*`,
@@ -81,7 +80,6 @@ Do **not** read `README.md`, `docs/wiki/`, `docs/dev/AUDIT-*.md` or the whole `G
 `task.md`, `walkthrough.md`, `audit.md` are retired — never create them; the CHANGELOG line is the walkthrough.
 Docs-only or tooling-only commits: no bump, prefix `docs:` / `chore:`, still note in CHANGELOG under `## unreleased`.
 
-## Graphify
-Canonical graph: repo-root `graphify-out/` only. Never create `sphaira/graphify-out/`.
-Run `graphify update .` after structural changes (new/moved files, new functions, changed includes);
-skip after body-only edits, comments, version bumps.
+## SpannerCG
+Use the local SpannerCG graph first. Sync after code changes before querying; WSL `/mnt` does not watch files reliably.
+Existing Graphify output is retained. `/graphify` invokes the compatibility skill and uses SpannerCG.
