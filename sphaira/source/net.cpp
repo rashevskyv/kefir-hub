@@ -207,6 +207,7 @@ auto IsOfflineError(Result rc) -> bool {
         case Result_ThemezerFailedToDownloadTheme:
         case Result_ThemezerFailedToDownloadThemeMeta:
         case Result_MainFailedToDownloadUpdate:
+        case Result_GameUpdatesListDownload:
         case Result_DumpFailedNetworkUpload:
             return !IsConnected();
     }

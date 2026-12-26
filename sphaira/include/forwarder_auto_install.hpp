@@ -23,8 +23,8 @@ void ShowDeferredNotice();
 
 // Before the owner deletes the second copy of Kefir Hub: the HOME icon of Kefir Hub (if there
 // is one) is installed again with /hbmenu.nro as its target, so it cannot point at the copy.
-// True when there is no such icon or it was reinstalled; false when it could not be.
-auto PointHubForwarderAtHbmenu() -> bool;
+// Succeeds when there is no such icon or it was reinstalled; otherwise returns the error.
+auto PointHubForwarderAtHbmenu() -> Result;
 auto IsHubForwarderInstalled() -> bool;
 
 } // namespace sphaira::forwarder_auto

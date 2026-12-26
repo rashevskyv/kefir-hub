@@ -241,13 +241,13 @@ void NotifyUi(const Plan& plan) {
     }}, false);
 }
 
-auto InstallKefirHubForwarder(u64 kefirhub_tid) -> bool {
+auto InstallKefirHubForwarder(u64 kefirhub_tid) -> Result {
     if (g_stop_requested) {
-        return false;
+        R_THROW(Result_FsNotActive);
     }
     if (!App::IsEmummc()) {
         log_write("[ForwarderAuto] Refusing to install forwarder: current environment is not confirmed EmuNAND\n");
-        return false;
+        R_THROW(Result_FsNotActive);
     }
 
     log_write("[ForwarderAuto] Generating and installing KefirHub forwarder (%016lx)...\n", kefirhub_tid);
@@ -278,10 +278,10 @@ auto InstallKefirHubForwarder(u64 kefirhub_tid) -> bool {
     const auto rc = install_forwarder(nullptr, config, NcmStorageId_SdCard);
     if (R_FAILED(rc)) {
         log_write("[ForwarderAuto] Failed to install KefirHub forwarder: 0x%X\n", rc);
-        return false;
+        return rc;
     }
     log_write("[ForwarderAuto] KefirHub forwarder installed successfully (%016lx)\n", kefirhub_tid);
-    return true;
+    R_SUCCEED();
 }
 
 void ThreadFunc(void*) {
@@ -341,7 +341,7 @@ void ThreadFunc(void*) {
 
     bool have_new = (src == LaunchSource::NewForwarder) || IsInstalled(kefirhub_tid);
     if (plan.install_new) {
-        if (InstallKefirHubForwarder(kefirhub_tid)) {
+        if (R_SUCCEEDED(InstallKefirHubForwarder(kefirhub_tid))) {
             have_new = true;
         }
     }
@@ -441,25 +441,25 @@ auto IsHubForwarderInstalled() -> bool {
     return IsInstalled(KEFIR_HUB_FORWARDER_TID);
 }
 
-auto PointHubForwarderAtHbmenu() -> bool {
+auto PointHubForwarderAtHbmenu() -> Result {
     // runs on a ProgressBox thread: let the start-up check finish its own install of the same title first.
     while (g_thread_active) {
         svcSleepThread(50'000'000);
     }
     // ns may be closed here: without it IsInstalled says "not installed" and the copy would go with the icon pointing at it.
-    if (R_FAILED(nsInitialize())) {
-        return false;
+    if (const auto rc = nsInitialize(); R_FAILED(rc)) {
+        return rc;
     }
     ON_SCOPE_EXIT(nsExit());
     if (!IsInstalled(KEFIR_HUB_FORWARDER_TID)) {
-        return true;
+        R_SUCCEED();
     }
     // started from that very icon as /hbmenu.nro: it already points there and cannot be reinstalled while it runs.
     if (App::IsHbmenu() && GetOwnProgramId() == KEFIR_HUB_FORWARDER_TID) {
-        return true;
+        R_SUCCEED();
     }
     if (!App::GetReplaceHbmenuEnable() && !App::IsHbmenu()) {
-        return false; // the target would be this executable, not /hbmenu.nro
+        R_THROW(Result_FsInvalidType); // the target would be this executable, not /hbmenu.nro
     }
     return InstallKefirHubForwarder(KEFIR_HUB_FORWARDER_TID);
 }

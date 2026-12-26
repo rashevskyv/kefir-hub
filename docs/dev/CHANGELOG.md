@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.822 — Propagate forwarder error and classify download/archive errors
+- `InstallKefirHubForwarder` and `PointHubForwarderAtHbmenu` now return `Result` instead of `bool`, so icon-update and Hub-copy-deletion failures surface the real `ns`/`owo` code instead of `Result_FsInvalidType`. Added `Result_GameUpdatesListDownload` to `net::IsOfflineError`, added `SphairaError_GameUpdatesListDownload`/`Parse` labels, descriptions for download/checksum/archive/empty-NSP errors, and suppressed auto-reports for `Result_GameUpdatesListDownload`, `Result_AppstoreFailedMd5`, and `Result_UnzOpen2_64`.
+- host tests: full pass (`tests/run.sh`); nro: built (`ReleaseWithInstall` and `Switch2`); switch: pending (replace-hbmenu icon error path, offline game-updates check, App Store checksum/archive failure messages).
+
 ## v0.14.821 — Fix ams:su session retry, firmware cancel, and NCM 210 handling
 - `_amssuInitialize` retries `sm::OutOfSessions` (`0x615`) briefly while a prior `ams:su` session closes; `amssuSetupUpdate` returns `2016-0290` when the transfer memory buffer is still held from an earlier attempt in this boot (instead of `0xD401`). `InstallFirmware` reuses the already-validated `use_exfat` flag (skipping a redundant `ValidateFirmware` pass) and ignores `Result_TransferCancelled`. Added `Module_Sm`, `NcmError_SystemUpdateNotFoundInPackage`, and `SmError_OutOfSessions` labels/descriptions (`NCM 210` no longer files auto-reports).
 - host tests: not run; nro: not built; switch: pending (firmware update, cancel during prepare and retry, invalid firmware folder).

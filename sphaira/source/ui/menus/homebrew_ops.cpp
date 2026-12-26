@@ -238,9 +238,7 @@ auto Menu::OfferDeleteHubCopy(const NroEntry& e) -> bool {
 }
 
 Result DeleteHubCopy(const fs::FsPath& path) {
-    if (!forwarder_auto::PointHubForwarderAtHbmenu()) {
-        R_THROW(Result_FsInvalidType);
-    }
+    R_TRY(forwarder_auto::PointHubForwarderAtHbmenu());
     fs::FsNativeSd fs;
     const auto star_path = GenerateStarPath(path);
     if (fs.FileExists(star_path)) {

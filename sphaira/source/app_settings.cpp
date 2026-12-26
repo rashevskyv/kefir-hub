@@ -414,10 +414,7 @@ void App::SetReplaceHbmenuEnable(bool enable) {
             // the HOME icon of Kefir Hub keeps the path it was installed with (this executable or
             // an old copy). Point it at /hbmenu.nro now; the file itself is replaced on exit.
             App::Push<ui::ProgressBox>(0, "Replace hbmenu on exit"_i18n, "", [](auto pbox) -> Result {
-                if (!forwarder_auto::PointHubForwarderAtHbmenu()) {
-                    R_THROW(Result_FsInvalidType);
-                }
-                R_SUCCEED();
+                return forwarder_auto::PointHubForwarderAtHbmenu();
             }, [](Result rc){
                 if (R_FAILED(rc)) {
                     App::PushErrorBox(rc, "Failed to update the Kefir Hub icon"_i18n);

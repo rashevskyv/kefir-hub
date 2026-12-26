@@ -97,6 +97,8 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_AppstoreFailedZipDownload: return "SphairaError_AppstoreFailedZipDownload";
         case Result_AppstoreFailedMd5: return "SphairaError_AppstoreFailedMd5";
         case Result_AppstoreFailedParseManifest: return "SphairaError_AppstoreFailedParseManifest";
+        case Result_GameUpdatesListDownload: return "SphairaError_GameUpdatesListDownload";
+        case Result_GameUpdatesListParse: return "SphairaError_GameUpdatesListParse";
         case Result_GameBadReadForDump: return "SphairaError_GameBadReadForDump";
         case Result_GameEmptyMetaEntries: return "SphairaError_GameEmptyMetaEntries";
         case Result_GameMultipleKeysFound: return "SphairaError_GameMultipleKeysFound";
@@ -270,8 +272,15 @@ auto GetResultDescription(Result rc) -> std::string {
         case Result_ThemezerFailedToDownloadTheme:
         case Result_ThemezerFailedToDownloadThemeMeta:
         case Result_MainFailedToDownloadUpdate:
+        case Result_GameUpdatesListDownload:
         case Result_CurlFailedEasyInit:
             return "Please check your internet connection and try again."_i18n;
+        case Result_AppstoreFailedMd5:
+            return "The downloaded file did not match its checksum. Check your internet connection and try again."_i18n;
+        case Result_UnzOpen2_64:
+            return "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again."_i18n;
+        case Result_GameNoNspEntriesBuilt:
+            return "This title has no dumpable content on the console."_i18n;
         case Result_AppFailedMusicDownload:
             return "Failed to download background music. Please check your internet connection."_i18n;
         case Result_GameMoveNotEnoughSpace:
@@ -339,6 +348,9 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
 
     switch (code) {
         case Result_AppstoreFailedZipDownload:
+        case Result_AppstoreFailedMd5:
+        case Result_UnzOpen2_64:
+        case Result_GameUpdatesListDownload:
         case Result_GhdlFailedToDownloadAsset:
         case Result_GhdlFailedToDownloadAssetJson:
         case Result_ThemezerFailedToDownloadTheme:
