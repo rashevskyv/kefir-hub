@@ -4,6 +4,7 @@
 #endif
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cstring>
 #include <ranges>
 
@@ -294,9 +295,12 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
                 log_write("\n\n");
                 #endif
 
-                fs.CreateDirectoryRecursivelyWithPath(e.GetPath());
+                if (const auto dir_rc = fs.CreateDirectoryRecursivelyWithPath(e.GetPath()); R_FAILED(dir_rc)) {
+                    log_write("[CURL] failed to create folder for %s: 0x%X\n", e.GetPath().s, dir_rc);
+                }
                 // the old file goes aside, not away, until the new one is in place
                 if (!safe_swap::Swap(e.GetPath().s, tmp_buf.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
+                    log_write("[CURL] safe_swap failed: %s -> %s (errno %d)\n", tmp_buf.s, e.GetPath().s, errno);
                     success = false;
                 }
             }

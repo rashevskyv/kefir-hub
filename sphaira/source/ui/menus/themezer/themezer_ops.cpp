@@ -9,6 +9,7 @@
 #include "nro.hpp"
 #include "threaded_file_transfer.hpp"
 #include "title_info.hpp"
+#include "themezer_path.hpp"
 #include "ui/menus/ghdl.hpp"
 #include "i18n.hpp"
 #include <switch.h>
@@ -31,21 +32,19 @@ auto BuildScreenshotTitle(const PackListEntry& pack, const ThemeEntry& theme) ->
 }
 
 auto SanitizedPathPart(const std::string& value, const char* fallback) -> fs::FsPath {
-    fs::FsPath out{value.empty() ? fallback : value.c_str()};
-    title::utilsReplaceIllegalCharacters(out, false);
-    return out;
+    return fs::FsPath{themezer_path::SanitizeSegment(value, fallback)};
 }
 
 auto BuildThemePath(const PackListEntry& entry, const ThemeEntry& theme) -> fs::FsPath {
-    const auto pack_name = SanitizedPathPart(entry.details.name, entry.id.empty() ? "Themezer Pack" : entry.id.c_str());
-    const auto pack_author = SanitizedPathPart(entry.creator.display_name, "Unknown");
-    const auto theme_name = SanitizedPathPart(theme.details.name, theme.id.empty() ? "Theme" : theme.id.c_str());
-    const auto target = SanitizedPathPart(ThemeTargetLabel(theme), "Theme");
-    const auto id = SanitizedPathPart(theme.id, "theme");
-
-    fs::FsPath out;
-    std::snprintf(out, sizeof(out), "%s/%s - By %s/%s (%s-%s).nxtheme", THEME_FOLDER.s, pack_name.s, pack_author.s, theme_name.s, target.s, id.s);
-    return out;
+    return fs::FsPath{themezer_path::BuildThemePath(
+        THEME_FOLDER.s,
+        entry.details.name,
+        entry.id,
+        entry.creator.display_name,
+        theme.details.name,
+        theme.id,
+        ThemeTargetLabel(theme)
+    )};
 }
 
 
@@ -130,6 +129,9 @@ auto InstallTheme(sphaira::ui::ProgressBox* pbox, const PackListEntry& entry) ->
             curl::OnProgress{pbox->OnDownloadProgressCallback()}
         );
 
+        if (!result.success) {
+            log_write("[THEMEZER] download failed: url=%s path=%s http=%ld\n", theme.download_url.c_str(), out_path.s, result.code);
+        }
         R_UNLESS(result.success, Result_ThemezerFailedToDownloadTheme);
         nxtheme_paths.emplace_back(out_path);
     }

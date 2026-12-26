@@ -109,12 +109,12 @@ void ShowProdKeysMissingDialog() {
                       static_cast<const char*>(lockpick_payload));
 
             if (!WritePayloadLaunchConfig(lockpick_payload)) {
-                App::Push<ErrorBox>("Failed to configure payload launch");
+                App::PushErrorBox(Result_FsUnknownStdioError, "Failed to configure payload launch");
                 return;
             }
 
             if (!utils::setHekateAutobootPayload(static_cast<const char*>(lockpick_payload))) {
-                App::Push<ErrorBox>("Failed to configure hekate");
+                App::PushErrorBox(Result_FsUnknownStdioError, "Failed to configure hekate");
                 return;
             }
 

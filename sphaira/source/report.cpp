@@ -35,8 +35,8 @@ constexpr size_t LOG_TAIL = 64 * 1024;
 
 std::atomic<int> g_disabled{-1}; // -1: not read from the config file yet
 
-// Errors sent in this Hub session: fingerprint -> the job of the first box. A later box shares that job,
-// so it shows the same line; if the first send failed, the shared job stays failed (no retry).
+// Errors sent in this Hub session: fingerprint -> the job of the first box. A later box shares that
+// job when it is in flight or already sent; transient send failures are retried if the error recurs.
 std::mutex g_seen_mutex;
 std::map<std::string, JobPtr> g_seen;
 
@@ -157,9 +157,17 @@ void OnShown(JobPtr& job) {
         std::scoped_lock lock{g_seen_mutex};
         const auto [it, inserted] = g_seen.try_emplace(job->fingerprint, job);
         if (!inserted) {
-            // sent already in this session: this box shares the job of the first one
-            job = it->second;
-            return;
+            State prev_state;
+            {
+                std::scoped_lock job_lock{it->second->mutex};
+                prev_state = it->second->state;
+            }
+            if (prev_state != State::Failed) {
+                // sent or in-flight already in this session: share that job
+                job = it->second;
+                return;
+            }
+            it->second = job;
         }
     }
     Start(job);

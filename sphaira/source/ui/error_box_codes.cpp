@@ -359,18 +359,6 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
     }
 
     switch (code) {
-        case Result_AppstoreFailedZipDownload:
-        case Result_AppstoreFailedMd5:
-        case Result_UnzOpen2_64:
-        case Result_GameUpdatesListDownload:
-        case Result_GhdlFailedToDownloadAsset:
-        case Result_GhdlFailedToDownloadAssetJson:
-        case Result_ThemezerFailedToDownloadTheme:
-        case Result_ThemezerFailedToDownloadThemeMeta:
-        case Result_MainFailedToDownloadUpdate:
-        case Result_AppFailedMusicDownload:
-        case Result_DumpFailedNetworkUpload:
-        case Result_CurlFailedEasyInit:
         case Result_NetNoConnection:
         case Result_SmbConnectionFailed:
         case Result_SmbNotSupported:
@@ -384,13 +372,6 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_NtpSetTimeFailed:
         case Result_Nro32NeedsForwarder:
         case Result_Nro32OverrideExists:
-        case FsError_TargetLocked:
-        case FsError_PathNotFound:
-        case FsError_PathAlreadyExists:
-        case FsError_DirectoryNotEmpty:
-        case FsError_TooLongPath:
-        case FsError_InvalidCharacter:
-        case Result_FsReadOnly:
         case MAKERESULT(Module_Ns, 290):
         case MAKERESULT(Module_Ncm, 210):
         case Result_GameMoveNotEnoughSpace:

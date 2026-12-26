@@ -15,7 +15,7 @@ struct ScreenshotEntry {
 };
 
 // Constants
-inline constexpr fs::FsPath THEME_FOLDER{"/themes/sphaira/"};
+inline constexpr fs::FsPath THEME_FOLDER{"/themes/sphaira"};
 inline constexpr auto CACHE_PATH = "/switch/sphaira/cache/themezer";
 inline constexpr auto GRAPHQL_URL = "https://api.themezer.net/graphql";
 inline constexpr const char* NRO_URL = "https://github.com/exelix11/SwitchThemeInjector";
