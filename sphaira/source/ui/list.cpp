@@ -27,7 +27,7 @@ List::List(s64 row, s64 page, const Vec4& pos, const Vec4& v, const Vec2& pad)
 }
 
 void List::Relayout() {
-    const bool onyx = gfx::isOnyx() && m_layout == Layout::GRID;
+    const bool onyx = gfx::isOnyx();
     if (m_onyx == onyx) {
         return;
     }
@@ -43,20 +43,6 @@ void List::Relayout() {
     m_v = {g.item.x, g.item.y, g.item.w, g.item.h};
     m_pad = {g.pad_x, g.pad_y};
     m_yoff *= GetMaxY() / old_step; // the same row stays on top
-}
-
-auto List::ClampX(float x, s64 count) const -> float {
-    float x_max = 0;
-
-    if (count >= m_page) {
-        // round up
-        if (count % m_row) {
-            count = count + (m_row - count % m_row);
-        }
-        x_max = (count - m_page) / m_row * GetMaxX();
-    }
-
-    return std::clamp(x, 0.F, x_max);
 }
 
 auto List::GetItemY(s64 index) const -> float {
@@ -98,8 +84,7 @@ void List::OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 cou
         if (is_touch) {
             m_focus_anim.Pressed();
         } else {
-            const bool horizontal = m_layout == Layout::HOME;
-            const float page = static_cast<float>(m_page) / m_row * (horizontal ? GetMaxX() : GetMaxY());
+            const float page = static_cast<float>(m_page) / m_row * GetMaxY();
             m_shift += old_yoff - m_yoff;
             if (std::abs(m_shift) > page * 1.5f) {
                 m_shift = 0.f; // from the first row to the last: rows flying by would say nothing
@@ -116,28 +101,19 @@ void List::OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 cou
         m_shift = 0.f; // the rows stay under the finger
     }
 
-    switch (m_layout) {
-        case Layout::HOME:
-            StepFling(touch, count, true);
-            OnUpdateHome(controller, touch, index, count, callback, widget);
-            break;
-        case Layout::GRID:
-            StepFling(touch, count, false);
-            OnUpdateGrid(controller, touch, index, count, callback, widget);
-            break;
-    }
+    StepFling(touch, count);
+    OnUpdateGrid(controller, touch, index, count, callback, widget);
 }
 
 void List::OnUpdateTouchOnly(TouchInfo* touch, s64 count) {
     Relayout();
-    const bool horizontal = m_layout == Layout::HOME;
-    StepFling(touch, count, horizontal);
-    OnTouchScroll(touch, count, horizontal);
+    StepFling(touch, count);
+    OnTouchScroll(touch, count);
 }
 
 auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
     const auto old_index = index;
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
 
     if (!count) {
         return false;
@@ -185,7 +161,7 @@ auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
 
 auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
     const auto old_index = index;
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
 
     if (!count) {
         return false;
@@ -204,7 +180,7 @@ auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
     if (index != old_index) {
         App::PlaySoundEffect(SoundEffect_Scroll);
         if (m_wrap && index == count - 1) {
-            m_yoff = m_layout == Layout::GRID ? ClampY(1e9f, count) : ClampX(1e9f, count);
+            m_yoff = ClampY(1e9f, count);
             return true;
         }
         s64 start = m_yoff / max * m_row;
@@ -231,7 +207,7 @@ auto List::ScrollPageDown(s64& index, s64 count) -> bool {
     }
 
     const auto step = std::max<s64>(m_row, m_page - m_row);
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
     const auto old_index = index;
     const auto old_yoff = m_yoff;
     auto start = static_cast<s64>(m_yoff / max) * m_row;
@@ -239,7 +215,7 @@ auto List::ScrollPageDown(s64& index, s64 count) -> bool {
     index = std::min<s64>(start + step, count - 1);
     start = (index / m_row) * m_row;
     const auto next_yoff = static_cast<float>(start / m_row) * max;
-    m_yoff = m_layout == Layout::GRID ? ClampY(next_yoff, count) : ClampX(next_yoff, count);
+    m_yoff = ClampY(next_yoff, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);
@@ -255,7 +231,7 @@ auto List::ScrollPageUp(s64& index, s64 count) -> bool {
     }
 
     const auto step = std::max<s64>(m_row, m_page - m_row);
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
     const auto old_index = index;
     const auto old_yoff = m_yoff;
     auto start = static_cast<s64>(m_yoff / max) * m_row;
@@ -263,7 +239,7 @@ auto List::ScrollPageUp(s64& index, s64 count) -> bool {
     start = std::max<s64>(0, start - step);
     index = std::min<s64>(start, count - 1);
     const auto next_yoff = static_cast<float>(start / m_row) * max;
-    m_yoff = m_layout == Layout::GRID ? ClampY(next_yoff, count) : ClampX(next_yoff, count);
+    m_yoff = ClampY(next_yoff, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);
@@ -280,12 +256,12 @@ auto List::ScrollToEnd(s64& index, s64 count) -> bool {
 
     const auto old_index = index;
     const auto old_yoff = m_yoff;
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
 
     index = count - 1;
     if (count > m_page) {
         const auto next_yoff = static_cast<float>(count) * max;
-        m_yoff = m_layout == Layout::GRID ? ClampY(next_yoff, count) : ClampX(next_yoff, count);
+        m_yoff = ClampY(next_yoff, count);
     } else {
         m_yoff = 0;
     }
@@ -322,7 +298,7 @@ void List::EnsureVisible(s64 index, s64 count) {
         return;
     }
 
-    if (m_layout == Layout::GRID && m_gap_after >= 0) {
+    if (m_gap_after >= 0) {
         index = std::clamp<s64>(index, 0, count - 1);
         const float item_top = GetItemY(index);
         const float item_bottom = item_top + m_v.h;
@@ -335,7 +311,7 @@ void List::EnsureVisible(s64 index, s64 count) {
         return;
     }
 
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
     if (max <= 0.f) {
         return;
     }
@@ -355,61 +331,7 @@ void List::EnsureVisible(s64 index, s64 count) {
     }
 
     const auto next_yoff = static_cast<float>(start / m_row) * max;
-    m_yoff = m_layout == Layout::GRID ? ClampY(next_yoff, count) : ClampX(next_yoff, count);
-}
-
-void List::OnUpdateHome(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget) {
-    const bool has_r2 = widget && widget->HasAction(Button::R2);
-    const bool has_l2 = widget && widget->HasAction(Button::L2);
-    const bool has_r  = widget && widget->HasAction(Button::R);
-    const bool has_l  = widget && widget->HasAction(Button::L);
-
-    if (controller && m_fast_scroll && !has_r2 && controller->GotDown(Button::R2)) {
-        if (ScrollToEnd(index, count)) {
-            callback(false, index);
-        }
-    } else if (controller && m_fast_scroll && !has_l2 && controller->GotDown(Button::L2)) {
-        if (ScrollToStart(index, count)) {
-            callback(false, index);
-        }
-    } else if (controller && GetPageJump() && (!has_r && controller->GotDown(Button::R))) {
-        if (ScrollPageDown(index, count)) {
-            callback(false, index);
-        }
-    } else if (controller && GetPageJump() && (!has_l && controller->GotDown(Button::L))) {
-        if (ScrollPageUp(index, count)) {
-            callback(false, index);
-        }
-    } else if (controller && controller->GotDown(Button::RIGHT)) {
-        if (ScrollDown(index, m_row, count)) {
-            callback(false, index);
-        }
-    } else if (controller && controller->GotDown(Button::LEFT)) {
-        if (ScrollUp(index, m_row, count)) {
-            callback(false, index);
-        }
-    } else if (touch && touch->is_clicked && touch->in_range(GetPos())) {
-        auto v = m_v;
-        v.x -= ClampX(m_yoff + m_y_prog, count);
-
-        for (s64 i = 0; i < count; i++, v.x += v.w + m_pad.x) {
-            if (v.x > GetX() + GetW()) {
-                break;
-            }
-
-            Vec4 vv = v;
-            // if not drawing, only return clipped v as its used for touch
-            vv.w = std::min(v.x + v.w, m_pos.x + m_pos.w) - v.x;
-            vv.h = std::min(v.y + v.h, m_pos.y + m_pos.h) - v.y;
-
-            if (touch->in_range(vv)) {
-                callback(true, i);
-                return;
-            }
-        }
-    } else if (touch) {
-        OnTouchScroll(touch, count, true);
-    }
+    m_yoff = ClampY(next_yoff, count);
 }
 
 void List::OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget) {
@@ -507,13 +429,13 @@ void List::OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64
             }
         }
     } else if (touch) {
-        OnTouchScroll(touch, count, false);
+        OnTouchScroll(touch, count);
     }
 }
 
 auto List::ScrollStepList(s64& index, s64 count, bool forward) -> bool {
     if (count <= 0) return false;
-    const auto max = m_layout == Layout::GRID ? GetMaxY() : GetMaxX();
+    const auto max = GetMaxY();
     const auto old_index = index;
     const auto old_yoff = m_yoff;
 
@@ -543,7 +465,7 @@ auto List::ScrollStepList(s64& index, s64 count, bool forward) -> bool {
     new_start = std::clamp<s64>(new_start, 0, max_start);
 
     const auto next_yoff = static_cast<float>(new_start) * max;
-    m_yoff = m_layout == Layout::GRID ? ClampY(next_yoff, count) : ClampX(next_yoff, count);
+    m_yoff = ClampY(next_yoff, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);

@@ -222,7 +222,6 @@ private:
         s64 first_backup_display{}; // display index of the first backup tile
         s64 display_count{};
         bool has_backups{};
-        bool horizontal{};          // HOME (HbMenu) layout scrolls sideways
         std::vector<Section> sections{};
     };
     auto ComputeGridSections() const -> GridSections;
@@ -231,7 +230,6 @@ private:
     auto ResolveDisplay(s64 display, s64 from, const GridSections& g) const -> s64;
     void DrawCategoryBorder(NVGcontext* vg, Theme* theme, const Vec4& v, const Entry& e);
     void DrawSectionDivider(NVGcontext* vg, Theme* theme, const Vec4& first_v, const GridSections& g, const std::string& label, bool align_above_tile) const;
-    void DrawHbMenuTitle(NVGcontext* vg, const Vec4& v, bool selected, const char* name);
     struct BackupColumnLayout {
         float max_title_w{0.f};
         float max_account_w{0.f};
@@ -362,7 +360,6 @@ private:
     std::unordered_set<u64> m_installed_app_ids{};
     std::vector<u64> m_installed_apps{};
     std::unique_ptr<List> m_list{};
-    ScrollingText m_hb_title_scroll{};
     ScrollingText m_owner_strip_scroll{}; // the owner strip under a backup tile
     bool m_is_reversed{};
     bool m_dirty{};

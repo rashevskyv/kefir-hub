@@ -374,7 +374,6 @@ void SystemToolsMenu::BuildList(float width) {
     const auto rows = std::min<s64>(static_cast<s64>(m_items.size()), 11);
     m_list = std::make_unique<List>(1, rows,
         Vec4{75.f, 132.f, width, row_h * static_cast<float>(rows) + 8.f}, Vec4{75.f, 132.f, width - 15.f, row_h});
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetCaption([this](s64 i){ return m_items[i].kind == settings::SettingsItemKind::Header; });
     // LEFT / RIGHT: caption to caption on a page with several (see Update), a page step on a plain list
     // of rows like every other list does. A picture pane is reached with R, so it does not take them.

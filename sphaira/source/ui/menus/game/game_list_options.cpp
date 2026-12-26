@@ -230,12 +230,11 @@ void Menu::DisplayViewOptions() {
     auto options = std::make_unique<Sidebar>("View Options"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    // item order matches LayoutType: List, Grid(Icon), GridDetail(Grid), HbMenu.
+    // item order matches LayoutType: List, Grid(Icon), GridDetail(Grid).
     SidebarEntryArray::Items layout_items;
     layout_items.push_back("List"_i18n);
     layout_items.push_back("Icon"_i18n);
     layout_items.push_back("Grid"_i18n);
-    layout_items.push_back("HB Menu"_i18n);
 
     options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
         m_layout.Set(index_out);

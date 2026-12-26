@@ -133,6 +133,7 @@ Menu::Menu() : grid::Menu{"Homebrew"_i18n, MenuFlag_Tab} {
         SetIndex(m_index); // the A label and the header
     };
 
+    grid::FixStoredLayout(m_layout);
     OnLayoutChange();
     ueventCreate(&g_change_uevent, true);
 }
@@ -140,7 +141,6 @@ Menu::Menu() : grid::Menu{"Homebrew"_i18n, MenuFlag_Tab} {
 Menu::~Menu() {
     *m_alive = false;
     g_menu = {};
-    for (auto& row : m_root_rows) if (row.image) nvgDeleteImage(App::GetVg(), row.image);
     FreeEntries();
 }
 
@@ -203,25 +203,6 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
-    if (m_folder == hb_folders::ROOT && m_layout.Get() == grid::LayoutType_HbMenu && !m_entries_current.empty()) {
-        auto& e = GetEntry();
-        bool has_star = false;
-        if (IsStarEnabled()) {
-            if (!e.has_star.has_value()) {
-                e.has_star = fs::FsNativeSd().FileExists(GenerateStarPath(e.path));
-            }
-            has_star = e.has_star.value();
-        }
-        std::string title_text = e.is_tile ? std::string{e.GetName()} : GetNroFilename(e);
-        if (has_star) {
-            title_text = std::string("\u2605 ") + title_text;
-        }
-        std::string version = e.is_tile ? m_tiles.Caption(e) : std::string{e.GetDisplayVersion()};
-        if (e.is_32bit) version = "32-bit"_i18n + "  " + version;
-        const auto icon = DrawHbMenuHeader(vg, theme, m_tiles.Image(vg, e), title_text.c_str(), e.is_tile ? nullptr : e.GetAuthor(), version.c_str(), e.GetName());
-        m_tiles.DrawFill(vg, e, icon, icon, 10.f);
-    }
-
     if (m_folder_enter_tick == 1) m_folder_enter_tick = armGetSystemTick();
     const float folder_time = m_folder_enter_tick
         ? static_cast<float>(armTicksToNs(armGetSystemTick() - m_folder_enter_tick)) / 1e9f : 1.f;
@@ -230,42 +211,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     const int image_load_max = 2;
     int image_load_count = 0;
     if (folder_open) {
-        m_root_list->Draw(vg, theme, m_root_rows.size(), m_root_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
-            auto& row = m_root_rows[pos];
-            if (row.folder && row.icon_pending && !row.image && image_load_count < image_load_max) {
-                NroEntry icon{};
-                icon.folder_id = row.folder_id;
-                LoadFolderIcon(vg, icon);
-                row.image = icon.image;
-                row.icon_pending = false;
-                ++image_load_count;
-            }
-            int image = row.image;
-            if (!row.folder) {
-                for (const auto& entry : m_entries) {
-                    if (row.path == entry.path.s) { image = entry.image; break; }
-                }
-            }
-            const auto rect = DrawEntry(vg, theme, m_layout.Get(), v, pos == m_root_index, image,
-                                        row.name.c_str(), "", "");
-            if (row.folder && !row.image) {
-                std::vector<int> images;
-                for (const auto& path : row.preview) {
-                    for (auto& entry : m_entries) {
-                        if (path == entry.path.s) {
-                            if (image_load_count < image_load_max && LoadAppIcon(vg, entry)) ++image_load_count;
-                            images.push_back(m_tiles.Image(vg, entry));
-                            break;
-                        }
-                    }
-                    if (images.size() >= hb_folders::PREVIEW_MAX) break;
-                }
-                const auto shape = m_layout.Get() == grid::LayoutType_HbMenu
-                    ? Vec4{rect.x, rect.y + 28.f, rect.w, rect.h - 28.f} : rect;
-                if (images.empty()) file_icon::DrawFolderShape(vg, theme, shape);
-                else DrawAppGrid(vg, theme, shape, images, false);
-            }
-        });
         gfx::drawRect(vg, Vec4{0.f, 87.f, 1280.f, 559.f}, nvgRGBA(0, 0, 0, 105));
         DrawFolderPanel(vg, theme, folder_time);
     }
@@ -307,11 +252,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
 
 
-        if (m_folder != hb_folders::ROOT) {
-            DrawFolderCard(vg, theme, v, pos, e);
-            return;
-        }
-
         bool has_star = false;
         if (IsStarEnabled()) {
             if (!e.has_star.has_value()) {
@@ -322,36 +262,26 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         std::string card_name;
         std::string card_version;
-        if (m_folder == hb_folders::ROOT && m_layout.Get() == grid::LayoutType_HbMenu) {
-            std::string nro_fn = GetNroFilename(e);
-            if (has_star) {
-                card_name = std::string("\u2605 ") + nro_fn;
-            } else {
-                card_name = nro_fn;
-            }
-            card_version = e.GetName();
+        if (has_star) {
+            card_name = std::string("\u2605 ") + e.GetName();
         } else {
-            if (has_star) {
-                card_name = std::string("\u2605 ") + e.GetName();
-            } else {
-                card_name = e.GetName();
-            }
-            card_version = e.GetDisplayVersion();
-            if (m_folder != hb_folders::ROOT || m_layout.Get() == grid::LayoutType_List) {
-                // right column, DBI-style: version in brackets, then the nro size.
-                card_version = (card_version.empty() ? "" : "[" + card_version + "]  ") + grid::FormatBytes(e.size);
-            }
+            card_name = e.GetName();
+        }
+        card_version = e.GetDisplayVersion();
+        if (m_layout.Get() == grid::LayoutType_List) {
+            // right column, DBI-style: version in brackets, then the nro size.
+            card_version = (card_version.empty() ? "" : "[" + card_version + "]  ") + grid::FormatBytes(e.size);
         }
 
-        const auto layout = m_folder == hb_folders::ROOT ? m_layout.Get() : static_cast<s64>(grid::LayoutType_List);
+        const auto layout = m_layout.Get();
         const auto selected = pos == m_index;
         if (e.is_32bit) card_version = "32-bit"_i18n + "  " + card_version;
         // the file name takes the author's line: builds of one app share the title and the author, only the file differs
-        auto subtitle = layout != grid::LayoutType_HbMenu ? GetNroFilename(e) : std::string{e.GetAuthor()};
+        auto subtitle = GetNroFilename(e);
         if (e.is_dir) {
             card_name = e.GetName();
             card_version = "Apps"_i18n + ": " + std::to_string(e.size - m_flight.CountComing(e.folder_id));
-            subtitle = layout != grid::LayoutType_HbMenu ? "Folder"_i18n : std::string{};
+            subtitle = "Folder"_i18n;
             if (layout == grid::LayoutType_List) {
                 card_version = "[" + card_version + "]";
             }
@@ -359,27 +289,21 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         if (e.is_tile) {
             // no file and no version: say what the tile does instead
-            if (layout == grid::LayoutType_HbMenu) {
-                card_name = e.GetName();
-                card_version = m_tiles.Caption(e);
-            } else {
-                subtitle = m_tiles.Caption(e);
-                card_version.clear();
-            }
+            subtitle = m_tiles.Caption(e);
+            card_version.clear();
         }
 
         // the flight of the sort starts and ends at the icon of a row
-        const auto record = [this, &v, pos, layout](const Vec4& r) {
-            m_flight.Record(RowKey(pos), v, layout == grid::LayoutType_HbMenu ? Vec4{r.x, r.y + 28.f, r.w, r.h - 28.f} : r);
+        const auto record = [this, &v, pos](const Vec4& r) {
+            m_flight.Record(RowKey(pos), v, r);
         };
 
         if (e.is_dir && !e.image) {
             // no picture chosen: the icons of its apps, or the folder shape when it is empty
             const auto r = DrawEntryNoImage(vg, theme, layout, v, selected, card_name.c_str(), subtitle.c_str(), card_version.c_str(), e.selected);
             record(r);
-            const auto shape = layout == grid::LayoutType_HbMenu ? Vec4{r.x, r.y + 28.f, r.w, r.h - 28.f} : r;
             if (apps.empty()) {
-                file_icon::DrawFolderShape(vg, theme, shape);
+                file_icon::DrawFolderShape(vg, theme, r);
             } else {
                 std::vector<int> images; // none while the first app is on its way
                 bool landed{};
@@ -389,17 +313,14 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                         landed |= m_flight.IsMoving(i);
                     }
                 }
-                DrawAppGrid(vg, theme, shape, images, landed && apps.size() > 1);
+                DrawAppGrid(vg, theme, r, images, landed && apps.size() > 1);
             }
         } else {
             const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail;
             const auto r = DrawEntry(vg, theme, layout, v, selected, m_tiles.Image(vg, e), card_name.c_str(), wrap_hint ? "" : subtitle.c_str(), card_version.c_str(), e.selected);
             record(r);
-            // the hbmenu card draws its picture under the title banner: fill the same picture, not the banner
-            const bool hb = layout == grid::LayoutType_HbMenu;
             const float radius = layout == grid::LayoutType_List ? (theme->onyx ? 8.f : 4.f) : gfx::cardRadius(theme, 5.f);
-            m_tiles.DrawFill(vg, e, hb ? Vec4{r.x, r.y + 23.f, r.w, r.h - 23.f} : r,
-                hb ? Vec4{r.x, r.y + 28.f, r.w, r.h - 28.f} : r, radius);
+            m_tiles.DrawFill(vg, e, r, r, radius);
             if (wrap_hint) {
                 // the hint is the whole point of this tile: wrap it over the author and version lines
                 // instead of scrolling it. Offsets match DrawEntry's GridDetail text column.
@@ -504,10 +425,10 @@ void Menu::SetIndex(s64 index) {
 void Menu::OnLayoutChange() {
     m_flight.Clear();
     if (m_folder != hb_folders::ROOT && m_root_list) {
-        // The layout setting changes the background only. Keep the folder list,
-        // its focus and its scroll position intact while the sidebar is open.
+        // an open folder uses the same layout: the focused app stays in view
         grid::Menu::OnLayoutChange(m_root_list, m_layout.Get());
-        m_root_list->EnsureVisible(m_root_index, m_root_rows.size());
+        grid::Menu::OnLayoutChange(m_list, m_layout.Get(), FOLDER_TOP);
+        m_list->EnsureVisible(m_index, m_entries_current.size());
     } else {
         m_index = 0;
         grid::Menu::OnLayoutChange(m_list, m_layout.Get());

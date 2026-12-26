@@ -37,7 +37,6 @@ Sw2Menu::Sw2Menu() : MenuBase{"Updater"_i18n, MenuFlag_None} {
     const auto& page = UPDATER_KEFIR_PAGE;
     const Vec4 v{page.x + 35.f, page.y, page.w - 70.f, BUILD_ROW_H};
     m_list = std::make_unique<List>(1, 4, page, v, Vec2{0.f, BUILD_ROW_GAP});
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetScrollBarPos(page.x + page.w - 10.f, page.y, page.h);
     Reload();
 }

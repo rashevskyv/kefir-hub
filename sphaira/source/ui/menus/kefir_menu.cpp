@@ -249,7 +249,6 @@ void Menu::OnLayoutChange() {
         const Vec4 v{75.f, GetY() + UPDATER_LIST_TOP_OFFSET, 1220.f - 150.f, UPDATER_LIST_ROW_HEIGHT};
         m_list = std::make_unique<List>(1, UPDATER_LIST_PAGE_ROWS, content_pos, v, Vec2{0.f, UPDATER_LIST_ROW_GAP});
     }
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetScrollBarPos(m_pos.x + m_pos.w, content_pos.y, content_pos.h);
 
     m_tile_entries = TileSlots(m_entries);

@@ -515,12 +515,11 @@ void Menu::DisplayOptions() {
     order_items.push_back("Descending"_i18n);
     order_items.push_back("Ascending"_i18n);
 
-    // item order matches LayoutType: List, Grid(Icon), GridDetail(Grid), HbMenu.
+    // item order matches LayoutType: List, Grid(Icon), GridDetail(Grid).
     SidebarEntryArray::Items layout_items;
     layout_items.push_back("List"_i18n);
     layout_items.push_back("Icon"_i18n);
     layout_items.push_back("Grid"_i18n);
-    layout_items.push_back("HB Menu"_i18n);
 
     options->Add<SidebarEntryArray>("Layout"_i18n, layout_items, [this](s64& index_out){
         m_layout.Set(index_out);

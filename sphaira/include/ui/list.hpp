@@ -10,11 +10,6 @@ namespace sphaira::ui {
 struct Widget;
 
 struct List final : Object {
-    enum class Layout {
-        HOME,
-        GRID,
-    };
-
     static constexpr s64 NO_FOCUS = -1;
 
     using Callback = std::function<void(NVGcontext* vg, Theme* theme, Vec4 v, s64 index)>;
@@ -84,15 +79,6 @@ struct List final : Object {
         return m_v.w + m_pad.x;
     }
 
-    auto GetLayout() const {
-        return m_layout;
-    }
-
-    void SetLayout(Layout layout) {
-        m_layout = layout;
-        Relayout();
-    }
-
     // rows that are a caption for the rows below them: Onyx draws no card behind them
     void SetCaption(std::function<bool(s64)> is_caption) {
         m_caption = std::move(is_caption);
@@ -141,15 +127,12 @@ struct List final : Object {
 
 private:
     auto Draw(NVGcontext* vg, Theme* theme) -> void override {}
-    auto ClampX(float x, s64 count) const -> float;
     auto ClampY(float y, s64 count) const -> float;
 
-    void OnUpdateHome(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget);
     void OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget);
-    // drag/flick shared by both layouts. returns true if it consumed the touch.
-    auto OnTouchScroll(TouchInfo* touch, s64 count, bool horizontal) -> bool;
-    void StepFling(TouchInfo* touch, s64 count, bool horizontal);
-    void DrawHome(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const;
+    // drag/flick. returns true if it consumed the touch.
+    auto OnTouchScroll(TouchInfo* touch, s64 count) -> bool;
+    void StepFling(TouchInfo* touch, s64 count);
     void DrawGrid(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const;
 
 private:
@@ -189,7 +172,6 @@ private:
     float m_fling{};
     bool m_was_touching{};
 
-    Layout m_layout{Layout::GRID};
     bool m_page_jump{true};
     bool m_wrap{true};
     bool m_fast_scroll{true};

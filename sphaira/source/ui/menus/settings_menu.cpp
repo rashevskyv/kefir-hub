@@ -35,7 +35,6 @@ Menu::Menu() : MenuBase{"Settings"_i18n, MenuFlag_None} {
     );
 
     m_category_list = std::make_unique<List>(1, 8, Vec4{76.f, 138.f, 300.f, 448.f}, Vec4{76.f, 138.f, 300.f, 56.f});
-    m_category_list->SetLayout(List::Layout::GRID);
     // up/down wrap around the ends; L/R (page) and ZL/ZR (ends) are driven
     // manually in Update() instead of via the List flags, because in a
     // single-column GRID those flags also capture dpad LEFT/RIGHT, which this
@@ -44,7 +43,6 @@ Menu::Menu() : MenuBase{"Settings"_i18n, MenuFlag_None} {
     m_category_list->SetFastScroll(false);
 
     m_item_list = std::make_unique<List>(1, 7, Vec4{420.f, 132.f, 780.f, 462.f}, Vec4{420.f, 132.f, 780.f, 66.f});
-    m_item_list->SetLayout(List::Layout::GRID);
     m_item_list->SetCaption([this](s64 i){ return CurrentItems()[i].kind == SettingsItemKind::Header; });
     m_item_list->SetPageJump(false);
     m_item_list->SetFastScroll(false);

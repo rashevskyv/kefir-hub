@@ -187,7 +187,6 @@ Menu::Menu() : MenuBase{"Tools"_i18n, MenuFlag_Tab} {
     const Vec2 pad{10.f, 10.f};
     const Vec4 v{75.f, 110.f, 370.f, 155.f};
     m_list = std::make_unique<List>(3, 9, m_pos, v, pad);
-    m_list->SetLayout(List::Layout::GRID);
 
     // Kefir Settings only work on Kefir.
     if (sphaira::hats::getKefirVersion().empty()) {
@@ -322,7 +321,6 @@ GameToolsMenu::GameToolsMenu() : MenuBase{"Game Tools"_i18n, MenuFlag_None} {
     const Vec2 pad{10.f, 10.f};
     const Vec4 v{75.f, 110.f, 370.f, 155.f};
     m_list = std::make_unique<List>(3, 9, m_pos, v, pad);
-    m_list->SetLayout(List::Layout::GRID);
     SetIndex(0);
 }
 

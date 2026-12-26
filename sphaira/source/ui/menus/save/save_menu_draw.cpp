@@ -46,19 +46,11 @@ auto FormatListInfo(const Entry& e) -> std::string {
     return bytes ? grid::FormatBytes(bytes) : std::string{};
 }
 
-auto FormatBackupRankMarker(const Entry& e) -> std::string {
-    if (!e.backup_rank_known) {
-        return "rk:?";
-    }
-    return (e.save_data_rank == FsSaveDataRank_Secondary) ? "rk:1" : "rk:0";
-}
-
 } // namespace
 
 auto Menu::ComputeGridSections() const -> GridSections {
     GridSections g;
     g.row = std::max<s64>(1, m_list ? m_list->GetRow() : 1);
-    g.horizontal = m_list && m_list->GetLayout() == List::Layout::HOME;
 
     const auto total = static_cast<s64>(m_entries.size());
     g.live_count = std::clamp<s64>(m_backup_start, 0, total);
@@ -213,35 +205,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         return;
     }
 
-    if (m_layout.Get() == grid::LayoutType_HbMenu) {
-        auto& e = m_entries[m_index];
-        u64 id = IsSystemLikeSave(e.save_data_type) ? e.system_save_data_id : e.application_id;
-        char title_id[33];
-        std::snprintf(title_id, sizeof(title_id), "%016lX", id);
-
-        const auto account = e.is_game_parent ?
-            BackupTileOwner(e, m_accounts) + "  •  " + (e.children.size() > 1 ? std::to_string(e.children.size()) + " backup groups"_i18n : "1 backup group"_i18n) :
-            (e.is_backup ?
-                FormatBackupAccount(e, m_accounts) + "  •  " + FormatBackupRankMarker(e) :
-                ((e.save_data_type == FsSaveDataType_Account && !m_all_accounts) ?
-                    GetAccountName(e.uid) : GetAccountSummary()));
-
-        const auto author_text = e.is_backup ?
-            FormatBackupTimestamp(e.backup_timestamp) : std::string{e.GetAuthor()};
-
-        const Vec4 header_cover{80.f, 120.f, 200.f, 200.f};
-        if (!m_app_id_filter) {
-            nvgSave(vg);
-            nvgTranslate(vg, 0.f, 26.f);
-            DrawHbMenuHeader(vg, theme, e.image, e.GetName(), author_text.c_str(), title_id, account.c_str());
-            DrawSaveBadges(vg, theme, header_cover, e);
-            nvgRestore(vg);
-        } else {
-            DrawHbMenuHeader(vg, theme, e.image, e.GetName(), author_text.c_str(), title_id, account.c_str());
-            DrawSaveBadges(vg, theme, header_cover, e);
-        }
-    }
-
     // max images per frame, in order to not hit io / gpu too hard.
     const int image_load_max = 2;
     int image_load_count = 0;
@@ -318,7 +281,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         // a game has one tile per backup owner: say whose it is wherever the layout shows text.
         const auto owner = e.is_game_parent ? BackupTileOwner(e, m_accounts) : std::string{};
         const auto list_name = e.is_game_parent && is_list ? std::string(e.GetName()) + "  ·  " + owner : std::string{};
-        const char* entry_name = (m_layout.Get() == grid::LayoutType_HbMenu) ? "" : (list_name.empty() ? e.GetName() : list_name.c_str());
+        const char* entry_name = list_name.empty() ? e.GetName() : list_name.c_str();
 
         float extra_right = 0.f;
         if (is_list) {
@@ -334,10 +297,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         Vec4 cover_v = image_v;
-        if (m_layout.Get() == grid::LayoutType_HbMenu) {
-            cover_v.y += 28.f;
-            cover_v.h -= 28.f;
-        }
         if (e.is_game_parent && (m_layout.Get() == grid::LayoutType_Grid || m_layout.Get() == grid::LayoutType_GridDetail)) {
             cover_v.h -= 26.f; // keep badges above the owner strip
         }
@@ -383,10 +342,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         // grey for deleted-game saves, yellow for backups, nothing otherwise.
         // framed on the whole tile so it reads in every layout.
         DrawCategoryBorder(vg, theme, v, e);
-
-        if (m_layout.Get() == grid::LayoutType_HbMenu) {
-            DrawHbMenuTitle(vg, v, selected, e.GetName());
-        }
 
         DrawSelectionMark(vg, theme, m_layout.Get(), v, image_v, e.selected, m_selected_count > 0);
 
@@ -446,48 +401,9 @@ void Menu::DrawCategoryBorder(NVGcontext* vg, Theme* theme, const Vec4& v, const
     DrawInnerBorder(vg, v, col, thickness, 5.f);
 }
 
-void Menu::DrawHbMenuTitle(NVGcontext* vg, const Vec4& v, bool selected, const char* name) {
-    if (!name || !*name) {
-        return;
-    }
-
-    constexpr float pad = 6.f;
-    const float avail_w = v.w - pad * 2.f;
-    const float text_y = v.y + 14.f;
-    constexpr float font_size = 15.f;
-    const auto text_col = nvgRGB(32, 32, 32);
-
-    float bounds[4]{};
-    gfx::fontSize(vg, font_size);
-    nvgTextAlign(vg, NVG_ALIGN_LEFT);
-    nvgTextBounds(vg, 0, 0, name, nullptr, bounds);
-    const float text_w = bounds[2] - bounds[0];
-
-    nvgSave(vg);
-    nvgIntersectScissor(vg, v.x, v.y, v.w, 28.f);
-
-    if (text_w > avail_w) {
-        m_hb_title_scroll.Draw(vg, selected, v.x + pad, text_y, avail_w, font_size,
-            NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, text_col, name);
-    } else {
-        const float text_x = v.x + (v.w - text_w) * 0.5f;
-        gfx::drawText(vg, text_x, text_y, font_size, text_col, name, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    }
-
-    nvgRestore(vg);
-}
-
 void Menu::DrawSectionDivider(NVGcontext* vg, Theme* theme, const Vec4& first_v, const GridSections& g, const std::string& label, bool align_above_tile) const {
     const auto text_col = theme->GetColour(ThemeEntryID_TEXT_INFO);
     const auto line_col = theme->GetColour(ThemeEntryID_LINE_SEPARATOR);
-
-    if (g.horizontal) {
-        // sideways layout: a vertical rule in the empty column, label on top.
-        const float cx = first_v.x - m_list->GetMaxX() + first_v.w / 2.f;
-        gfx::drawRect(vg, cx - 1.f, first_v.y, 2.f, first_v.h, line_col);
-        gfx::drawText(vg, cx, first_v.y - 8.f, 20.f, text_col, label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
-        return;
-    }
 
     // Keep every backup grid label the same distance above its first tile.
     const float cy = align_above_tile ? first_v.y - 30.f : first_v.y - m_list->GetMaxY() + first_v.h / 2.f;

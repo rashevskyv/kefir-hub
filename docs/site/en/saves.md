@@ -272,7 +272,7 @@ Press **+**. The title of the menu is the name of the chosen game, or the number
 |---|---|---|
 | [[Create backup]] / [[Restore]] / [[Delete]] | Same as the entries of **A**. On [[Backups]], [[Backup actions]] opens the menu of **A** and [[Delete]] moves the chosen backups to the Trash. | — |
 | [[Sync with remote]] | Two-way WebDAV sync, see above. | — |
-| [[Layout]] | [[Grid]], [[HB Menu]] or [[List]]. | [[Grid]] |
+| [[Layout]] | [[Grid]] or [[List]]. | [[Grid]] |
 | [[Sort]] / [[Order]] | Sort by [[Updated]], [[Alphabetical]] or [[Size]] (all saves of the game together); [[Descending]] or [[Ascending]]. [[Descending]] means A to Z and biggest first. | [[Updated]], [[Descending]] |
 | [[Accounts]] | Users whose saves are listed. | Current user |
 | [[Data Types]] | Save types that are listed. | `Account` |

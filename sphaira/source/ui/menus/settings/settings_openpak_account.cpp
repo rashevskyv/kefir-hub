@@ -93,7 +93,6 @@ OpenPakAccountMenu::OpenPakAccountMenu(std::string handle) : MenuBase{handle, Me
         }})
     );
     m_sections = std::make_unique<List>(1, kSections, Vec4{75.f, 132.f, 305.f, 480.f}, Vec4{75.f, 132.f, 290.f, kSectionH});
-    m_sections->SetLayout(List::Layout::GRID);
     m_sections->SetPageJump(false);
     MakeList();
     Fetch();
@@ -104,7 +103,6 @@ OpenPakAccountMenu::~OpenPakAccountMenu() = default;
 void OpenPakAccountMenu::MakeList() {
     const auto rows = std::max<s64>(1, static_cast<s64>(kRowsH / m_row_h));
     m_list = std::make_unique<List>(1, rows, Vec4{390.f, 132.f, kRowsW + 15.f, kRowsH}, Vec4{390.f, 132.f, kRowsW, m_row_h});
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetPageJump(false);
 }
 

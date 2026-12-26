@@ -6,43 +6,6 @@
 namespace sphaira::ui::draw_order {
 
 template <typename RectType, typename Callback>
-void TraverseHome(
-    RectType initial_v,
-    float step_x,
-    float min_x,
-    float max_x,
-    int64_t count,
-    int64_t focus_index,
-    Callback&& callback
-) {
-    RectType focused_v{};
-    bool has_focused = false;
-    auto v = initial_v;
-
-    for (int64_t i = 0; i < count; i++, v.x += step_x) {
-        // skip anything not visible
-        if (v.x + v.w < min_x) {
-            continue;
-        }
-
-        if (v.x > max_x) {
-            break;
-        }
-
-        if (i == focus_index) {
-            focused_v = v;
-            has_focused = true;
-        } else {
-            callback(v, i);
-        }
-    }
-
-    if (has_focused) {
-        callback(focused_v, focus_index);
-    }
-}
-
-template <typename RectType, typename Callback>
 void TraverseGrid(
     RectType initial_v,
     int64_t row_count,

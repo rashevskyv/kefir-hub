@@ -344,7 +344,7 @@ On Switch 2, the [[Saves]] tab of a game from a file shows the saves of the dono
 ## Sort, search and filter
 Press **+**:
 
-- [[View]] → [[Layout]]: [[List]], [[Icon]], [[Grid]] or [[HB Menu]].
+- [[View]] → [[Layout]]: [[List]], [[Icon]] or [[Grid]].
 - [[View]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]], [[Size]]; [[Order]]: [[Descending]] or [[Ascending]].
 - [[View]] → [[Update play time]]: reads the total play time of every game from the console's play log, then sorts by it. Run it before sorting by [[Play time]].
 - [[Size]] sorts by the installed size: base game, updates and DLC. [[Descending]] puts the biggest game first. The list can pause for a moment while the Hub reads the sizes (also for [[Storage]]).

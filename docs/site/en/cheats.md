@@ -96,7 +96,7 @@ In the game list of [[Download Exact Cheats]] and [[Import From File]], press **
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Layout]] | [[Icon]], [[Grid]] or [[HB Menu]]. | [[Icon]] |
+| [[Layout]] | [[Icon]] or [[Grid]]. | [[Icon]] |
 | [[Match Build ID exactly]] | When switched off and the database has no cheats for the game's own Build ID, Kefir Hub takes the cheats of the closest game version in the database and saves them under the game's own Build ID, accompanied by a notice. | On |
 
 Press **X** ([[Refresh]]) there to scan the games again.

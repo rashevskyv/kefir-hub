@@ -201,7 +201,6 @@ CheatDownloadMenu::CheatDownloadMenu(CheatSource source, const GameCheatInfo& ga
 
     const Vec4 v{75, GetY() + 42.f, 1220.f - 150.f, 60.f};
     m_list = std::make_unique<List>(1, 8, m_pos, v);
-    m_list->SetLayout(List::Layout::GRID);
 }
 
 CheatDownloadMenu::~CheatDownloadMenu() {

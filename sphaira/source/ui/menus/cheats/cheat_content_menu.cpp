@@ -43,7 +43,6 @@ CheatContentMenu::CheatContentMenu(const GameCheatInfo& game, const std::string&
 
     const Vec4 v{75, GetY() + 42.f, 1220.f - 150.f, 60.f};
     m_list = std::make_unique<List>(1, 8, m_pos, v);
-    m_list->SetLayout(List::Layout::GRID);
 }
 
 CheatContentMenu::~CheatContentMenu() {

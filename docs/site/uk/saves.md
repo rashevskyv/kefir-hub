@@ -272,7 +272,7 @@ Kefir Hub бере:
 |---|---|---|
 | [[Create backup]] / [[Restore]] / [[Delete]] | Те саме, що пункти меню **A**. На вкладці [[Backups]] пункт [[Backup actions]] відкриває меню **A**, а [[Delete]] переносить вибрані копії в кошик. | — |
 | [[Sync with remote]] | Двостороння синхронізація з WebDAV, див. вище. | — |
-| [[Layout]] | [[Grid]], [[HB Menu]] або [[List]]. | [[Grid]] |
+| [[Layout]] | [[Grid]] або [[List]]. | [[Grid]] |
 | [[Sort]] / [[Order]] | Сортування за [[Updated]], [[Alphabetical]] або [[Size]] (усі збереження гри разом); [[Descending]] чи [[Ascending]]. [[Descending]] означає від А до Я і спершу найбільші. | [[Updated]], [[Descending]] |
 | [[Accounts]] | Чиї збереження в списку. | Поточний користувач |
 | [[Data Types]] | Які типи збережень у списку. | `Account` |

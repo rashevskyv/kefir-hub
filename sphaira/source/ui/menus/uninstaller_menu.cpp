@@ -54,7 +54,6 @@ UninstallerMenu::UninstallerMenu() : MenuBase{"Module Manager"_i18n, MenuFlag_No
     const float row_h = 79.f;
 
     m_list = std::make_unique<List>(1, 7, Vec4{list_x, list_y, list_w, list_h}, Vec4{list_x, list_y, list_w, row_h});
-    m_list->SetLayout(List::Layout::GRID);
 }
 
 UninstallerMenu::~UninstallerMenu() = default;

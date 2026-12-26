@@ -25,7 +25,7 @@ auto Frames() -> float {
 
 // Coasts the view after the finger leaves. Called every frame, before input, so
 // a fresh touch cancels whatever is still moving.
-void List::StepFling(TouchInfo* touch, s64 count, bool horizontal) {
+void List::StepFling(TouchInfo* touch, s64 count) {
     if (!touch) {
         return;
     }
@@ -49,7 +49,7 @@ void List::StepFling(TouchInfo* touch, s64 count, bool horizontal) {
 
     const auto frames = Frames();
     const auto next = m_yoff + m_fling * frames;
-    m_yoff = horizontal ? ClampX(next, count) : ClampY(next, count);
+    m_yoff = ClampY(next, count);
 
     // hit an end: stop dead rather than grinding against the clamp.
     if (m_yoff != next) {
@@ -60,15 +60,13 @@ void List::StepFling(TouchInfo* touch, s64 count, bool horizontal) {
     m_fling *= std::pow(FLING_FRICTION, frames);
 }
 
-auto List::OnTouchScroll(TouchInfo* touch, s64 count, bool horizontal) -> bool {
+auto List::OnTouchScroll(TouchInfo* touch, s64 count) -> bool {
     if (!touch) {
         return false;
     }
 
     if (touch->is_scroll && touch->in_range(GetPos())) {
-        const auto prog = horizontal
-            ? (float)touch->initial.x - (float)touch->cur.x
-            : (float)touch->initial.y - (float)touch->cur.y;
+        const auto prog = (float)touch->initial.y - (float)touch->cur.y;
 
         // speed over the last frames of the drag, smoothed - one frame of
         // finger jitter should not decide where the flick ends up.
@@ -82,7 +80,7 @@ auto List::OnTouchScroll(TouchInfo* touch, s64 count, bool horizontal) -> bool {
     if (touch->is_end) {
         // the drag folds into the offset while its trailing speed stays in
         // m_fling, so letting go mid-swipe coasts instead of stopping dead.
-        m_yoff = horizontal ? ClampX(m_yoff + m_y_prog, count) : ClampY(m_yoff + m_y_prog, count);
+        m_yoff = ClampY(m_yoff + m_y_prog, count);
         m_y_prog = 0;
         m_y_prog_prev = 0;
         return true;

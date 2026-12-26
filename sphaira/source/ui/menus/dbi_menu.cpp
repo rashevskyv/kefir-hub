@@ -44,9 +44,7 @@ InstallSession::InstallSession(const std::string& title, u32 flags, TransportOri
     const Vec4 log_pos{70.f, GetY() + 235.f, 1140.f, 310.f};
     const Vec4 log_row{log_pos.x, log_pos.y, log_pos.w, 30.f};
     m_log_list = std::make_unique<List>(1, 10, log_pos, log_row);
-    m_log_list->SetLayout(List::Layout::GRID);
     m_error_list = std::make_unique<List>(1, 5, log_pos, Vec4{log_pos.x, log_pos.y, log_pos.w, 55.f});
-    m_error_list->SetLayout(List::Layout::GRID);
     m_graph_timestamp.Update();
     m_inactivity_timestamp.Update();
     UpdateActions();
@@ -74,7 +72,6 @@ Menu::Menu(u32 flags) : InstallSession{"PC Install (USB)"_i18n, flags, Transport
     const Vec4 queue_pos{70.f, GetY() + 63.f, 1140.f, 470.f};
     const Vec4 row{queue_pos.x, queue_pos.y, queue_pos.w, 78.f};
     m_list = std::make_unique<List>(1, 6, queue_pos, row);
-    m_list->SetLayout(List::Layout::GRID);
     UpdateActions();
 
 #if DOCS_DEMO
@@ -126,7 +123,6 @@ Menu::Menu(u32 flags, std::unique_ptr<yati::source::Usb> source, std::vector<std
     const Vec4 queue_pos{70.f, GetY() + 63.f, 1140.f, 470.f};
     const Vec4 row{queue_pos.x, queue_pos.y, queue_pos.w, 78.f};
     m_list = std::make_unique<List>(1, 6, queue_pos, row);
-    m_list->SetLayout(List::Layout::GRID);
     UpdateActions();
 
     // the probe already holds usb:ds (so MTP is not running) and dropped usb
@@ -166,7 +162,6 @@ Menu::Menu(u32 flags, fs::Fs* fs, std::vector<fs::FsPath> paths, std::vector<s64
 
     const Vec4 queue_pos{70.f, GetY() + 63.f, 1140.f, 470.f};
     m_list = std::make_unique<List>(1, 6, queue_pos, Vec4{queue_pos.x, queue_pos.y, queue_pos.w, 78.f});
-    m_list->SetLayout(List::Layout::GRID);
     UpdateActions();
 
     const auto create_rc = threadCreate(&m_thread, thread_func, this, nullptr, 1024 * 128, PRIO_PREEMPTIVE, 1);

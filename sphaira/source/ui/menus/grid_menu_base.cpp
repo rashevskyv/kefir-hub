@@ -117,48 +117,8 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
             gfx::drawTileShadow(vg, v);
         }
         gfx::drawRectOutline(vg, theme, 4.f, v, 5.f);
-    } else if (layout != LayoutType_HbMenu) {
+    } else {
         DrawElement(v, ThemeEntryID_GRID);
-    }
-
-    if (layout == LayoutType_HbMenu) {
-        // the classic hbmenu card is black and white; Onyx has its own card colours
-        const float radius = gfx::cardRadius(theme, 5.f);
-        const auto card = theme->onyx ? theme->GetColour(ThemeEntryID_GRID) : nvgRGB(32, 32, 32);
-        const auto banner = theme->onyx ? theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND) : nvgRGB(255, 255, 255);
-        const auto title = theme->onyx ? theme->GetColour(ThemeEntryID_TEXT) : nvgRGB(32, 32, 32);
-
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, x, y, w, h, radius);
-        nvgFillColor(vg, card);
-        nvgFill(vg);
-
-        // Draw image (overlapping slightly with top banner to hide its top rounded corners)
-        if (draw_image) {
-            gfx::drawImage(vg, x, y + 23.f, w, h - 23.f, image ?: App::GetDefaultImage(), radius);
-        }
-
-        // Draw top banner on top of the image
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, x, y, w, 28.f, radius);
-        nvgFillColor(vg, banner);
-        nvgFill(vg);
-        
-        // Flatten the bottom of the top banner
-        nvgBeginPath(vg);
-        nvgRect(vg, x, y + radius, w, 28.f - radius);
-        nvgFillColor(vg, banner);
-        nvgFill(vg);
-
-        // Keep the title inside the banner. The focused card scrolls long names;
-        // unfocused cards show the beginning of the clipped title.
-        if (name && *name) {
-            constexpr float title_pad = 6.f;
-            m_scroll_name.Draw(vg, selected, x + title_pad, y + 14.f, w - title_pad * 2.f,
-                15.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, title, name);
-        }
-
-        return v;
     }
 
     // List layout: small icon + name/author on one row
@@ -202,8 +162,10 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
         }
 
         const float text_clip_w = GetListTextClipWidth(vg, v, text_x, version, extra_right);
-        m_scroll_name.Draw(vg, selected, text_x, y + h / 2.f - 12.f, text_clip_w, 18.f, NVG_ALIGN_LEFT, theme->GetColour(text_id), name);
-        m_scroll_author.Draw(vg, selected, text_x, y + h / 2.f + 12.f, text_clip_w, 15.f, NVG_ALIGN_LEFT, theme->GetColour(ThemeEntryID_TEXT_INFO), author);
+        // MIDDLE: with the default baseline the two lines sat above the middle of the row
+        constexpr auto LEFT = NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE;
+        m_scroll_name.Draw(vg, selected, text_x, y + h / 2.f - 11.f, text_clip_w, 18.f, LEFT, theme->GetColour(text_id), name);
+        m_scroll_author.Draw(vg, selected, text_x, y + h / 2.f + 12.f, text_clip_w, 15.f, LEFT, theme->GetColour(ThemeEntryID_TEXT_INFO), author);
         return Vec4{icon_x, icon_y, icon_size, icon_size};
     }
 
@@ -246,7 +208,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     return image_v;
 }
 
-void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
+void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout, float top) {
     m_scroll_name.Reset();
     m_scroll_author.Reset();
     m_scroll_version.Reset();
@@ -254,7 +216,7 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
     // Keep list touch and clipping bounds between the persistent header/footer.
     // SELECTION_OUTLINE_PAD expands this to exactly x=30..1250, y=87..646.
     // a tab row (MenuFlag_TabBar) takes the top of the content band: everything moves down by `dy`
-    const float dy = HeaderShift();
+    const float dy = HeaderShift() + top;
     const Vec4 content_pos{40, 97 + dy, 1200, 539 - dy};
 
     switch (layout) {
@@ -276,80 +238,9 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
             list = std::make_unique<List>(3, 3*3, content_pos, v, pad);
         }   break;
 
-        case LayoutType_HbMenu: {
-            const Vec2 pad{16, 0};
-            const Vec4 v{80, 450, 140, 168};
-            list = std::make_unique<List>(1, 7, content_pos, v, pad);
-            list->SetLayout(List::Layout::HOME);
-        }   break;
-
         default:
             break;
     }
-}
-
-Vec4 Menu::DrawHbMenuHeader(NVGcontext* vg, Theme* theme, int image, const char* name, const char* author, const char* version, const char* description) {
-    // Large icon on the left
-    const float dy = HeaderShift();
-    const Vec4 icon_rect{80.f, 120.f + dy, 200.f, 200.f};
-    
-    // Draw outline border first (with animation glow)
-    gfx::drawRectOutline(vg, theme, 4.f, icon_rect, 10.f);
-    
-    // Draw image itself
-    gfx::drawImage(vg, icon_rect, image ?: App::GetDefaultImage(), 10.f);
-
-    // Text details on the right
-    const float text_x = 310.f;
-
-    // Title
-    gfx::drawText(vg, text_x, 130.f + dy, 32.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED), name, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
-
-    // no author at all: `version` is a sentence about the entry, not a version
-    if (!author) {
-        gfx::drawTextBox(vg, text_x, 185.f + dy, 20.f, 890.f, theme->GetColour(ThemeEntryID_TEXT), version, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, nullptr, 1.3f);
-        return icon_rect;
-    }
-
-    // Author
-    float bounds[4]{};
-    nvgSave(vg);
-    gfx::fontSize(vg, 20.f);
-    nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    
-    const float author_y = 195.f + dy;
-    const std::string author_label = "Author"_i18n + ": ";
-    const char* author_prefix = author_label.c_str();
-    nvgTextBounds(vg, text_x, author_y, author_prefix, nullptr, bounds);
-    float author_val_x = bounds[2] + 10.f;
-    
-    // Draw Author Label (Bold - 3 passes)
-    gfx::drawText(vg, text_x, author_y, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), author_prefix, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    gfx::drawText(vg, text_x + 0.6f, author_y, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), author_prefix, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    gfx::drawText(vg, text_x + 1.2f, author_y, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), author_prefix, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    
-    // Draw Author Value (Normal)
-    const char* author_str = (author && strlen(author) > 0) ? author : "-";
-    gfx::drawText(vg, author_val_x, author_y, 20.f, theme->GetColour(ThemeEntryID_TEXT), author_str, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-
-    // Version
-    if (version && strlen(version) > 0) {
-        const float version_y = 225.f + dy;
-        const auto version_label = "Version: "_i18n;
-        const char* version_prefix = version_label.c_str();
-        nvgTextBounds(vg, text_x, version_y, version_prefix, nullptr, bounds);
-        float version_val_x = bounds[2] + 10.f;
-        
-        // Draw Version Label (Bold - 3 passes)
-        gfx::drawText(vg, text_x, version_y, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), version_prefix, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-        gfx::drawText(vg, text_x + 0.6f, version_y, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), version_prefix, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-        gfx::drawText(vg, text_x + 1.2f, version_y, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), version_prefix, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-        
-        // Draw Version Value (Normal)
-        gfx::drawText(vg, version_val_x, version_y, 20.f, theme->GetColour(ThemeEntryID_TEXT), version, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    }
-    nvgRestore(vg);
-    return icon_rect;
 }
 
 } // namespace sphaira::ui::menu::grid

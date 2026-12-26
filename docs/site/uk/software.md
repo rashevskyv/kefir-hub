@@ -69,7 +69,7 @@
 | [[Filter]] | Показати одну категорію: [[All]], [[Games]], [[Emulators]], [[Tools]], [[Advanced]], [[Themes]], [[Legacy]], [[Misc]], [[Recompiles]]. | [[All]] |
 | [[Sort]] | [[Updated]], [[Downloads]], [[Size]] або [[Alphabetical]]. | [[Updated]] |
 | [[Order]] | [[Descending]] або [[Ascending]]. | [[Descending]] |
-| [[Layout]] | [[Icon]], [[Grid]] або [[HB Menu]]. | [[Grid]] |
+| [[Layout]] | [[Icon]] або [[Grid]]. | [[Grid]] |
 | [[Search]] | Пошук за назвою чи ключовим словом. Те саме робить **Y** у списку. Щоб вийти з результатів пошуку, натисніть **B**. | — |
 
 [[More by Author]] на сторінці застосунку показує всі застосунки того самого автора. Щоб повернутися до повного списку, натисніть **B**.

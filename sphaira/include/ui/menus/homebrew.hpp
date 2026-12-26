@@ -154,7 +154,6 @@ private:
     void OnLayoutChange();
     void DisplayOptions();
     void DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed);
-    void DrawFolderCard(NVGcontext* vg, Theme* theme, Vec4 v, s64 pos, NroEntry& e);
     void ToggleCurrentSelection();
     void InvertSelection();
     void ClearSelection();
@@ -172,6 +171,7 @@ private:
 private:
     std::shared_ptr<bool> m_alive{std::make_shared<bool>(true)};
     static constexpr inline const char* INI_SECTION = "homebrew";
+    static constexpr float FOLDER_TOP = 36.f; // the title of an open folder, above its items
 
     std::vector<NroEntry> m_entries{}; // every app found, whatever the folder
     std::vector<NroEntry> m_folders{}; // the folder rows of m_folder
@@ -179,10 +179,7 @@ private:
     hb_folders::Store m_store{};
     u32 m_folder{hb_folders::ROOT};
     u64 m_folder_enter_tick{};
-    struct BackgroundRow { std::string name; std::string path; bool folder; std::vector<std::string> preview; u32 folder_id; int image; bool icon_pending; };
-    std::vector<BackgroundRow> m_root_rows{};
-    std::unique_ptr<List> m_root_list{};
-    s64 m_root_index{};
+    std::unique_ptr<List> m_root_list{}; // the list of the top level while a folder is open: keeps its scroll
     std::vector<u32> m_entries_index[Filter_MAX]{};
     std::span<u32> m_entries_current{};
 

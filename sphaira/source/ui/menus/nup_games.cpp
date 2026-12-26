@@ -194,6 +194,7 @@ struct Menu final : grid::Menu {
         }});
         SetAction(Button::Y, Action{"Invert"_i18n, [this]() { marks::OnY(m_view.size(), Mark()); }});
         SetAction(Button::START, Action{"Options"_i18n, [this]() { Options(); }});
+        grid::FixStoredLayout(m_layout);
         SetLayout(m_layout.Get());
         Refresh();
     }
@@ -243,11 +244,6 @@ struct Menu final : grid::Menu {
         }
 
         const auto layout = m_layout.Get();
-        if (layout == grid::LayoutType_HbMenu) {
-            const auto& g = Current();
-            DrawHbMenuHeader(vg, theme, g.image, g.name.c_str(), npdm::Describe(g.info.memory).c_str(), grid::FormatBytes(g.size).c_str(), g.path.c_str());
-        }
-
         const bool any_marked = marks::Count(m_view.size(), Mark()) > 0;
         bool loaded_icon = false; // one icon per frame: each is a read from the card
         m_list->Draw(vg, theme, m_view.size(), m_index, [this, layout, any_marked, &loaded_icon](auto* vg, auto* theme, auto v, auto pos) {
@@ -369,7 +365,7 @@ private:
                 Refresh();
             }, "Show every game again."_i18n)->SetIcon(ActionIcon::Undo);
         }
-        const SidebarEntryArray::Items layouts{"List"_i18n, "Icon"_i18n, "Grid"_i18n, "HB Menu"_i18n};
+        const SidebarEntryArray::Items layouts{"List"_i18n, "Icon"_i18n, "Grid"_i18n};
         options->Add<SidebarEntryArray>("Layout"_i18n, layouts, [this](s64& i) {
             m_layout.Set(i);
             SetLayout(i);

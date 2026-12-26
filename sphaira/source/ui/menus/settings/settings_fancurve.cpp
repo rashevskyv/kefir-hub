@@ -47,7 +47,6 @@ FanCurveMenu::FanCurveMenu() : MenuBase{"Fan curve", MenuFlag_None} {
     RefreshActions();
 
     m_list = std::make_unique<List>(1, 9, FanCurveListRect(), FanCurveListItemRect());
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetPageJump(false);
     SetIndex(0);
 }

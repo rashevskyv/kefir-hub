@@ -63,7 +63,7 @@ On Switch 2, Kefir Hub shows [[Switch 2 cannot run 32-bit homebrew.]]
 |---|---|---|
 | [[Sort]] | [[Updated]]: last launched or last changed first. [[Alphabetical]]: by name. [[Size]]: by file size. The `(Star)` variants put starred apps first | [[Alphabetical (Star)]] |
 | [[Order]] | [[Descending]] or [[Ascending]]. Applies to [[Updated]] and [[Size]]; [[Alphabetical]] is always A to Z | [[Descending]] |
-| [[Layout]] | [[List]]: one row per app with version and file size. [[Icon]]: six icons per row, the name shows for the selected one. [[Grid]]: three tiles per row with icon, name, author and version. [[HB Menu]]: one row of icons that you move through with **Left** / **Right**, with a large info panel for the selected app, like the classic Homebrew Menu | [[Grid]] |
+| [[Layout]] | [[List]]: one row per app with version and file size. [[Icon]]: six icons per row, the name shows for the selected one. [[Grid]]: three tiles per row with icon, name, author and version | [[Grid]] |
 | [[Show Hidden]] | Also list apps that are marked as hidden | Off |
 
 ## Mark favorites
@@ -122,6 +122,11 @@ This rewrites the name and icon stored inside the `.nro` file, so every launcher
 Folders in Homebrew are virtual. They group apps in this list only. No file on the SD card moves, because many apps look for their files at a fixed place under `/switch`.
 
 Folders show first on the top level with the number of apps in them. There are no folders inside folders. One app can be in several folders. The top level ([[Homebrew]]) counts as a folder too, so an app can stay on the top level and be in a folder at the same time.
+
+<!-- draft
+- An open folder is a large panel over the whole list area: folder name and app count on top.
+- The apps in it use the same layout as the Homebrew menu (list, icon grid, detailed grid, HOME), with the same details per app.
+-->
 
 Press **A** ([[Open]]) to enter a folder. Press **B** to go back to the top level.
 

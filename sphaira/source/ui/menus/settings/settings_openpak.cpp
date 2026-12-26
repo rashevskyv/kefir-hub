@@ -228,7 +228,6 @@ OpenPakMenu::OpenPakMenu(const std::string& title, Builder build) : MenuBase{tit
 void OpenPakMenu::MakeList() {
     const auto rows = std::max<s64>(1, static_cast<s64>(462.f / m_row_h));
     m_list = std::make_unique<List>(1, rows, Vec4{75.f, 132.f, 1145.f, 462.f}, Vec4{75.f, 132.f, 1130.f, m_row_h});
-    m_list->SetLayout(List::Layout::GRID);
 }
 
 OpenPakMenu::~OpenPakMenu() = default;

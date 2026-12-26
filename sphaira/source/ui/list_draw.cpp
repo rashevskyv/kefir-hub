@@ -37,12 +37,8 @@ void List::StepAnimation() const {
 
 auto List::GetRect(s64 index, s64 count) const -> Vec4 {
     auto v = m_v;
-    if (m_layout == Layout::HOME) {
-        v.x += index * GetMaxX() - ClampX(m_yoff + m_y_prog, count);
-    } else {
-        v.x += (index % m_row) * GetMaxX();
-        v.y += GetItemY(index) - ClampY(m_yoff + m_y_prog, count);
-    }
+    v.x += (index % m_row) * GetMaxX();
+    v.y += GetItemY(index) - ClampY(m_yoff + m_y_prog, count);
     return v;
 }
 
@@ -82,14 +78,7 @@ void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callba
         nvgRestore(vg);
     }
 
-    switch (m_layout) {
-        case Layout::HOME:
-            DrawHome(vg, theme, count, focus_index, callback);
-            break;
-        case Layout::GRID:
-            DrawGrid(vg, theme, count, focus_index, callback);
-            break;
-    }
+    DrawGrid(vg, theme, count, focus_index, callback);
 }
 
 // a thin bar at the edge of the screen that is there only while the list moves
@@ -113,33 +102,6 @@ void List::DrawScrollbarOnyx(NVGcontext* vg, const Theme* theme, s64 count, floa
     gfx::drawRect(vg, x, m_scrollbar.y + at * (m_scrollbar.h - bar_h), 5.f, bar_h, theme->GetColour(ThemeEntryID_TEXT), 2.5f);
 }
 
-void List::DrawHome(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const {
-    const auto yoff = ClampX(m_yoff + m_y_prog, count) + m_shift;
-    auto v = m_v;
-    v.x -= yoff;
-
-    nvgSave(vg);
-    // the selection highlight (drawRectOutline) draws its border + drop shadow a
-    // few px OUTSIDE each item rect. clipping exactly at the list bounds cut the
-    // highlight of edge items, making it look sunken; pad the scissor so it can
-    // render on top. see drawRectOutlineInternal() in nvg_util.cpp.
-    ScissorContent(vg, m_pos);
-
-    draw_order::TraverseHome(
-        v,
-        v.w + m_pad.x,
-        GetX(),
-        GetX() + GetW(),
-        count,
-        focus_index,
-        [&](const Vec4& item_v, s64 i) {
-            callback(vg, theme, item_v, i);
-        }
-    );
-
-    nvgRestore(vg);
-}
-
 void List::DrawGrid(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const {
     const auto yoff = ClampY(m_yoff + m_y_prog, count) + m_shift;
     s64 start = std::max(0.f, yoff) / GetMaxY() * m_row;
@@ -160,7 +122,7 @@ void List::DrawGrid(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Ca
 
     nvgSave(vg);
     // pad the scissor so the selection highlight of edge items isn't clipped;
-    // see the note in DrawHome().
+    // a few px are drawn outside each item rect, see drawRectOutlineInternal() in nvg_util.cpp.
     ScissorContent(vg, m_pos);
 
     if (m_gap_after >= 0 && count > m_gap_after + 1) {

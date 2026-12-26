@@ -69,7 +69,7 @@ Press **+** ([[AppStore Options]]) in the list.
 | [[Filter]] | Show one category: [[All]], [[Games]], [[Emulators]], [[Tools]], [[Advanced]], [[Themes]], [[Legacy]], [[Misc]], [[Recompiles]]. | [[All]] |
 | [[Sort]] | [[Updated]], [[Downloads]], [[Size]] or [[Alphabetical]]. | [[Updated]] |
 | [[Order]] | [[Descending]] or [[Ascending]]. | [[Descending]] |
-| [[Layout]] | [[Icon]], [[Grid]] or [[HB Menu]]. | [[Grid]] |
+| [[Layout]] | [[Icon]] or [[Grid]]. | [[Grid]] |
 | [[Search]] | Search by name or keyword. **Y** in the list does the same. Press **B** to leave the search results. | — |
 
 [[More by Author]] on an app page shows all apps by the same author. Press **B** to return to the full list.

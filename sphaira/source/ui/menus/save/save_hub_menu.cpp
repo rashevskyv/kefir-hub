@@ -35,7 +35,6 @@ SaveHubMenu::SaveHubMenu(u32 flags) : MenuBase{"Saves"_i18n, flags} {
     const Vec2 pad{10.f, 10.f};
     const Vec4 v{75.f, 110.f, 370.f, 155.f};
     m_list = std::make_unique<List>(3, 3, m_pos, v, pad);
-    m_list->SetLayout(List::Layout::GRID);
 
     SetIndex(0);
 }

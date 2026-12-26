@@ -110,7 +110,6 @@ Menu::Menu(u32 flags, std::string search_term, bool open_card) : grid::Menu{"App
             SidebarEntryArray::Items layout_items;
             layout_items.push_back("Icon"_i18n);
             layout_items.push_back("Grid"_i18n);
-            layout_items.push_back("HB Menu"_i18n);
 
             options->Add<SidebarEntryCallback>("Update all apps"_i18n, [this](){
                 UpdateAllApps();
@@ -191,6 +190,7 @@ Menu::Menu(u32 flags, std::string search_term, bool open_card) : grid::Menu{"App
         });
     }
 
+    grid::FixStoredLayout(m_layout);
     OnLayoutChange();
 }
 
@@ -305,12 +305,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         const auto text = m_is_search && !m_is_author ? m_search_term + ": " + "not found in the AppStore"_i18n : "Empty!"_i18n;
         gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f, 36.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", text.c_str());
         return;
-    }
-
-    if (m_layout.Get() == grid::LayoutType_HbMenu) {
-        const auto index = m_entries_current[m_index];
-        auto& e = m_entries[index];
-        DrawHbMenuHeader(vg, theme, e.image.image ? e.image.image : m_default_image.image, e.title.c_str(), e.author.c_str(), e.version.c_str(), e.description.c_str());
     }
 
     // max images per frame, in order to not hit io / gpu too hard.

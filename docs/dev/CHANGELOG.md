@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.815 — An open Homebrew folder uses the layout of the menu
+- The folder is a large panel and shows its apps as list, icons or detailed cards, like the menu. The dimmed rows behind it (stripes under the mini icons, lost "Folder" text) are gone. List rows of all menus are centred vertically.
+- The HB Menu layout is removed from every menu, together with the sideways list mode. A saved HB Menu choice becomes the card layout.
+- host tests: quick pass; nro: built; switch: pending (every layout, root and folder; touch; a list in another menu; a console that had HB Menu selected).
+
 ## unreleased — finished docs and all screenshots in the new Onyx look
 - docs: the drafts are finished text now (EN and UK), and the pages agree with the code. `file-browser.md` keeps its drafts on `dev`: another session edits it; branch `docs` has its finished text (merge it with `git merge-file`, base 439e7f6d).
 - docs: 105 screens retaken in English and Ukrainian with demo build 0.14.785 (new Onyx), saved with 256 colours (80 MB → 18 MB). Recipes and fixtures follow the current menus. No picture shows the owner's network name or address any more.

@@ -60,9 +60,6 @@ void DrawLinkDot(NVGcontext* vg, const Vec4& image_v, const account_link::User& 
 } // namespace
 
 Menu::Menu(bool openpak) : grid::Menu{"Users"_i18n, MenuFlag_None}, m_openpak_asked{openpak} {
-    if (m_layout.Get() == LayoutType::LayoutType_HbMenu) {
-        m_layout.Set(LayoutType::LayoutType_GridDetail);
-    }
     m_openpak = openpak::kEnabled && (m_openpak_asked || openpak::Active() || !openpak::Accounts().empty());
     this->SetActions(
         std::make_pair(Button::A, Action{"Options"_i18n, [this](){
@@ -83,6 +80,7 @@ Menu::Menu(bool openpak) : grid::Menu{"Users"_i18n, MenuFlag_None}, m_openpak_as
         std::make_pair(Button::Y, Action{"Invert"_i18n, [this](){ InvertSelection(); }}),
         std::make_pair(Button::START, Action{"Options"_i18n, [this](){ ShowContextMenu(); }})
     );
+    grid::FixStoredLayout(m_layout);
     OnLayoutChange();
 }
 
@@ -121,7 +119,6 @@ void Menu::OnLayoutChange() {
     grid::Menu::OnLayoutChange(m_list, m_layout.Get());
     if (m_openpak) {
         m_list = std::make_unique<List>(1, 5, Vec4{75.f, 124.f, 1145.f, 428.f}, Vec4{75.f, 124.f, 1130.f, 80.f}, Vec2{0.f, 6.f});
-        m_list->SetLayout(List::Layout::GRID);
     } else if (m_layout.Get() == LayoutType::LayoutType_Grid) {
         const Vec4 content_pos{40, 97, 1200, 539};
         const Vec2 pad{10, 40};

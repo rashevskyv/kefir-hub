@@ -70,6 +70,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
         std::make_pair(Button::START, Action{"Options"_i18n, [this](){ DisplayOptions(); }})
     );
 
+    grid::FixStoredLayout(m_layout);
     OnLayoutChange();
 
     nsInitialize();
@@ -127,18 +128,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     if (m_entries.empty()) {
         gfx::drawTextArgs(vg, GetX() + GetW() / 2.f, GetY() + GetH() / 2.f, 36.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "Empty..."_i18n.c_str());
         return;
-    }
-
-    if (m_layout.Get() == grid::LayoutType_HbMenu) {
-        auto& e = m_entries[m_index];
-        char title_id[33];
-        std::snprintf(title_id, sizeof(title_id), "%016lX", e.app_id);
-        DrawHbMenuHeader(vg, theme, e.image, e.GetName(), e.GetAuthor(), title_id, e.GetAuthor());
-        const Vec4 header_cover{80.f, 120.f + HeaderShift(), 200.f, 200.f};
-        if (e.on_gamecard) {
-            DrawGameCardOutline(vg, header_cover);
-        }
-        DrawGameBadges(vg, theme, header_cover, e);
     }
 
     // max images per frame, in order to not hit io / gpu too hard.
@@ -202,11 +191,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             extra_right = MeasureListBadges(vg, e);
         }
         const auto image_v = DrawEntry(vg, theme, layout, v, selected, e.image, e.GetName(), e.GetAuthor(), version, e.selected, extra_right);
-        Vec4 cover_v = image_v;
-        if (layout == grid::LayoutType_HbMenu) {
-            cover_v.y += 28.f;
-            cover_v.h -= 28.f;
-        }
+        const Vec4 cover_v = image_v;
         if (e.on_gamecard) {
             DrawGameCardOutline(vg, cover_v);
         }

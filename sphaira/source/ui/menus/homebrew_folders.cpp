@@ -130,8 +130,6 @@ void Menu::BuildView() {
     if (m_folder != hb_folders::ROOT && !hb_folders::FindFolder(m_store, m_folder)) {
         m_folder = hb_folders::ROOT;
         if (m_root_list) m_list = std::move(m_root_list);
-        for (auto& row : m_root_rows) if (row.image) nvgDeleteImage(App::GetVg(), row.image);
-        m_root_rows.clear();
     }
 
     std::vector<std::string> paths;
@@ -171,6 +169,8 @@ void Menu::BuildView() {
 }
 
 
+// An open folder: a panel over the whole content band. The apps in it use the layout of the menu;
+// this draws the frame and the title and leaves the transform on for the list (restored by Draw).
 void Menu::DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed) {
     nvgSave(vg);
     const float t = std::clamp(elapsed / 0.21f, 0.f, 1.f);
@@ -179,73 +179,26 @@ void Menu::DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed) {
     nvgTranslate(vg, 640.f, 360.f);
     nvgScale(vg, scale, scale);
     nvgTranslate(vg, -640.f, -360.f);
-    const auto count = m_entries_current.size();
-    const float width = count == 1 ? 435.f : 730.f;
-    const auto rows = std::clamp<size_t>((count + 1) / 2, 1, 3);
-    const float height = 166.f + static_cast<float>(rows) * 103.f + static_cast<float>(rows - 1) * 10.f;
-    const float x = (1280.f - width) / 2.f;
-    const float y = (720.f - height) / 2.f;
-    gfx::dropShadow(vg, Vec4{x, y, width, height}, 26.f);
-    gfx::drawRect(vg, Vec4{x, y, width, height}, theme->GetColour(ThemeEntryID_POPUP), 26.f);
-    const auto* folder = hb_folders::FindFolder(m_store, m_folder);
-    if (folder) gfx::drawText(vg, x + 26.f, y + 40.f, 24.f, theme->GetColour(ThemeEntryID_TEXT),
-                              folder->name.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    const auto count_text = std::to_string(count) + " " + "Apps"_i18n;
-    gfx::drawText(vg, x + width - 26.f, y + 40.f, 16.f, theme->GetColour(ThemeEntryID_TEXT),
-                  count_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
-    auto line = theme->GetColour(ThemeEntryID_TEXT);
-    line.a *= 0.2f;
-    gfx::drawRect(vg, Vec4{x + 26.f, y + height - 62.f, width - 52.f, 1.f}, line);
-    const auto back = std::string{gfx::getButton(Button::B)} + "  " + "Back"_i18n;
-    const auto options = std::string{gfx::getButton(Button::START)} + "  " + "Options"_i18n;
-    const auto launch = std::string{gfx::getButton(Button::A)} + "  " + "Launch"_i18n;
-    gfx::drawText(vg, x + 34.f, y + height - 30.f, 16.f, theme->GetColour(ThemeEntryID_TEXT), back.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    gfx::drawText(vg, x + width / 2.f, y + height - 30.f, 16.f, theme->GetColour(ThemeEntryID_TEXT), options.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-    gfx::drawText(vg, x + width - 34.f, y + height - 30.f, 16.f, theme->GetColour(ThemeEntryID_TEXT), launch.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
-}
-
-void Menu::DrawFolderCard(NVGcontext* vg, Theme* theme, Vec4 v, s64 pos, NroEntry& e) {
-    auto bg = theme->GetColour(ThemeEntryID_TEXT);
-    bg.a *= 0.09f;
-    gfx::drawRect(vg, v, bg, 14.f);
-    if (pos == m_index) {
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, v.x - 3.f, v.y - 3.f, v.w + 6.f, v.h + 6.f, 16.f);
-        nvgStrokeColor(vg, theme->GetColour(ThemeEntryID_TEXT_SELECTED));
-        nvgStrokeWidth(vg, 3.f);
-        nvgStroke(vg);
+    const Vec4 panel{40.f, 90.f, 1200.f, 554.f};
+    gfx::dropShadow(vg, panel, 26.f);
+    gfx::drawRect(vg, panel, theme->GetColour(ThemeEntryID_POPUP), 26.f);
+    const float title_y = panel.y + 24.f;
+    if (const auto* folder = hb_folders::FindFolder(m_store, m_folder)) {
+        gfx::drawText(vg, panel.x + 26.f, title_y, 24.f, theme->GetColour(ThemeEntryID_TEXT),
+                      folder->name.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     }
-    const Vec4 icon{v.x + 12.f, v.y + 12.f, 77.f, 77.f};
-    gfx::drawImage(vg, icon, m_tiles.Image(vg, e) ?: App::GetDefaultImage(), 8.f);
-    nvgSave(vg);
-    nvgIntersectScissor(vg, v.x + 102.f, v.y, v.w - 110.f, v.h);
-    gfx::drawText(vg, v.x + 102.f, v.y + v.h / 2.f, 19.f,
-                  theme->GetColour(ThemeEntryID_TEXT), e.GetName(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    nvgRestore(vg);
-    DrawSelectionMark(vg, theme, grid::LayoutType_GridDetail, v, v, e.selected, m_selected_count > 0);
+    const auto count_text = std::to_string(m_entries_current.size()) + " " + "Apps"_i18n;
+    gfx::drawText(vg, panel.x + panel.w - 26.f, title_y, 16.f, theme->GetColour(ThemeEntryID_TEXT),
+                  count_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
 }
 
 void Menu::Enter(u32 folder, u32 focus) {
     // the same folder again (after a change): keep the place in the list
     const auto keep = folder == m_folder ? m_index : 0;
-    if (folder != m_folder && m_folder == hb_folders::ROOT && folder != hb_folders::ROOT) {
-        for (auto& row : m_root_rows) if (row.image) nvgDeleteImage(App::GetVg(), row.image);
-        m_root_rows.clear();
-        for (s64 i = 0; i < static_cast<s64>(m_entries_current.size()); ++i) {
-            auto& e = GetEntry(i);
-            m_root_rows.push_back({e.GetName(), e.path.s, e.is_dir, {}, e.folder_id, e.is_dir ? e.image : 0, e.is_dir && e.icon_size != 0});
-            if (e.is_dir) e.image = 0; // the background owns this image until the folder closes
-            if (e.is_dir) {
-                const auto& preview = m_folder_previews[m_entries_current[i] - m_entries.size()];
-                for (const auto index : preview) m_root_rows.back().preview.emplace_back(m_entries[index].path.s);
-            }
-        }
-        m_root_index = m_index;
+    if (folder != m_folder && m_folder == hb_folders::ROOT) {
         m_root_list = std::move(m_list);
     } else if (folder == hb_folders::ROOT && m_folder != hb_folders::ROOT && m_root_list) {
         m_list = std::move(m_root_list);
-        for (auto& row : m_root_rows) if (row.image) nvgDeleteImage(App::GetVg(), row.image);
-        m_root_rows.clear();
     }
     if (folder != m_folder) {
         m_folder_enter_tick = 1; // the first draw starts the animation
@@ -256,21 +209,9 @@ void Menu::Enter(u32 folder, u32 focus) {
     BuildView();
     Sort();
     if (m_folder != hb_folders::ROOT) {
-        const auto count = m_entries_current.size();
-        const auto columns = count == 1 ? 1 : 2;
-        const auto rows = std::clamp<size_t>((count + 1) / 2, 1, 3);
-        const float width = count == 1 ? 435.f : 730.f;
-        const float height = 166.f + static_cast<float>(rows) * 103.f + static_cast<float>(rows - 1) * 10.f;
-        const float x = (1280.f - width) / 2.f + 26.f;
-        const float y = (720.f - height) / 2.f + 76.f;
-        const float view_width = width - 52.f;
-        const float view_height = static_cast<float>(rows) * 103.f + static_cast<float>(rows - 1) * 10.f;
-        const float card_width = (view_width - (columns - 1) * 10.f) / columns;
-        const float scroll = m_list ? m_list->GetYoff() : 0.f;
-        m_list = std::make_unique<List>(columns, columns * rows, Vec4{x, y, view_width, view_height},
-                                       Vec4{x, y, card_width, 103.f}, Vec2{10.f, 10.f});
-        m_list->SetScrollBarPos(x + view_width + 5.f, y, view_height);
-        if (folder == m_folder && keep) m_list->SetYoff(scroll);
+        const float scroll = keep && m_list ? m_list->GetYoff() : 0.f;
+        grid::Menu::OnLayoutChange(m_list, m_layout.Get(), FOLDER_TOP);
+        m_list->SetYoff(scroll);
     }
     SetIndex(keep);
     if (m_folder != hb_folders::ROOT) m_list->EnsureVisible(m_index, m_entries_current.size());

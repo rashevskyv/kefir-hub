@@ -74,6 +74,7 @@ Menu::Menu(u32 flags, u64 app_id_filter, Category category)
         }});
     }
 
+    grid::FixStoredLayout(m_layout);
     OnLayoutChange();
     nsInitialize();
 
@@ -280,13 +281,6 @@ void Menu::OnLayoutChange() {
                 const Vec2 pad{10, 10};
                 const Vec4 v{75, 150, 370, 155};
                 m_list = std::make_unique<List>(3, 3*3, content_pos, v, pad);
-            }   break;
-
-            case grid::LayoutType_HbMenu: {
-                const Vec2 pad{16, 0};
-                const Vec4 v{80, 450, 140, 168};
-                m_list = std::make_unique<List>(1, 7, content_pos, v, pad);
-                m_list->SetLayout(List::Layout::HOME);
             }   break;
 
             default:

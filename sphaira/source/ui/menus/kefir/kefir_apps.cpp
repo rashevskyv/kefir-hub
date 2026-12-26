@@ -135,7 +135,6 @@ AppsTab::AppsTab(const Vec4& pos) {
     const Vec4 v{pos.x + 35.f, pos.y, pos.w - 70.f, ROW_H};
     const auto rows = std::max<s64>(1, static_cast<s64>((pos.h + ROW_GAP) / (ROW_H + ROW_GAP)));
     m_list = std::make_unique<List>(1, rows, pos, v, Vec2{0.f, ROW_GAP});
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetScrollBarPos(pos.x + pos.w - 10.f, pos.y, pos.h);
     Refresh();
 }

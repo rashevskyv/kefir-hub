@@ -114,7 +114,6 @@ Menu::Menu(std::vector<system_info::Group> groups) : MenuBase{"System informatio
     // the strip of figures takes the top of the page; the list starts below it
     const float top = m_metrics.empty() ? 0.f : METRICS_H + 10.f;
     m_list = std::make_unique<List>(1, 8, Vec4{75.f, 132.f + top, 1145.f, 462.f - top}, Vec4{75.f, 132.f + top, 1130.f, ROW_H});
-    m_list->SetLayout(List::Layout::GRID);
     m_list->SetPageJump(true);
     Rebuild();
     SetIndex(0);

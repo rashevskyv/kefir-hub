@@ -337,7 +337,7 @@ Kefir Hub об'єднує архіви (`.pack`, `.sarc`, `.szs`, `.sbactorpack`
 ## Сортування, пошук і фільтри
 Натисніть **+**:
 
-- [[View]] → [[Layout]]: [[List]], [[Icon]], [[Grid]] або [[HB Menu]].
+- [[View]] → [[Layout]]: [[List]], [[Icon]] або [[Grid]].
 - [[View]] → [[Sort]]: [[Updated]], [[Alphabetical]], [[Publisher]], [[Storage]], [[Last played]], [[Play time]], [[Size]]; [[Order]]: [[Descending]] або [[Ascending]].
 - [[View]] → [[Update play time]] — зчитує загальний час гри для кожної гри з журналу консолі й сортує за ним. Запустіть це перед сортуванням за [[Play time]].
 - [[Size]] сортує за встановленим розміром: основна гра, оновлення та DLC. [[Descending]] ставить найбільшу гру першою. Список може на мить зупинитися, поки Hub зчитує розміри (також для [[Storage]]).
