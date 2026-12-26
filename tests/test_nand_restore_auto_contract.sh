@@ -247,4 +247,24 @@ if check_contract "$TMPDIR/m17.te"; then
     exit 1
 fi
 
+# Every Hub script that starts Hekate: on Mariko a full reset, not a chainload
+# (kernel panic 0xf00 after the profile backup). reboot() is not a TegraExplorer function.
+check_exit() {
+    if grep -q '^[[:space:]]*reboot()' "$1"; then return 1; fi
+    if ! grep -q '= payload(' "$1"; then return 0; fi
+    grep -q 'hekateBack = !copyfile("sd:/bootloader/update.bin", "sd:/payload.bin")' "$1" || return 1
+    grep -A 4 '^    if (hekateBack) {' "$1" | grep -A 2 'if (!is_erista())' | grep -q 'reboot_ofw()'
+}
+for te in "$(dirname "$SCRIPT")"/*.te; do
+    if ! check_exit "$te"; then
+        echo "ERROR: $te does not restart a Mariko console with a full reset"
+        exit 1
+    fi
+done
+sed 's/!is_erista()/is_erista()/' "$SCRIPT" > "$TMPDIR/m18.te"
+if check_exit "$TMPDIR/m18.te"; then
+    echo "ERROR: failed to detect a missing Mariko reset"
+    exit 1
+fi
+
 echo "ok  nand_restore_auto_contract: all checks passed"

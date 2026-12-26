@@ -19,10 +19,19 @@ goHekate = {
         delfile("sd:/bootloader/hekate_ipl.ini.bak")
     }
     delfile("sd:/config/kefir/hekate-payload-request.ini")
+    hekateBack = 0
     if (fsexists("sd:/bootloader/update.bin")) {
         println("Restoring Hekate (payload.bin)...")
         delfile("sd:/payload.bin")
-        copyfile("sd:/bootloader/update.bin", "sd:/payload.bin")
+        hekateBack = !copyfile("sd:/bootloader/update.bin", "sd:/payload.bin")
+    }
+    # Mariko: full reset. A chainload keeps the hardware state of TegraExplorer (kernel panic 0xf00).
+    # Only with Hekate back in payload.bin: the modchip starts that file.
+    if (hekateBack) {
+        if (!is_erista()) {
+            println("Restarting the console...")
+            reboot_ofw()
+        }
     }
     println("Loading Hekate (bootloader/update.bin, payload.bin)...")
     rc = 1
@@ -44,7 +53,7 @@ goHekate = {
         color(0xFFFFFF)
         println("Press any button to reboot...")
         pause()
-        reboot()
+        reboot_ofw()
     }
 }
 
