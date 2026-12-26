@@ -91,7 +91,7 @@ private:
     // on_ack with the chosen fix policy. returns false if not a downgrade.
     bool PromptDowngradeAck(const std::string& target_version, const std::string& confirm_label, std::function<void(bool)> on_ack, std::function<void()> on_cancel = {});
     void StartFirmwareDownload(const UpdaterEntry& entry, std::optional<bool> acked_downgrade_fix);
-    void InstallFirmware(const std::string& display_name, const fs::FsPath& path = "/firmware", bool apply_downgrade_fix = false, std::optional<fs::FsPath> origin_zip = std::nullopt, bool is_manual_folder = false);
+    void InstallFirmware(const std::string& display_name, const fs::FsPath& path = "/firmware", bool apply_downgrade_fix = false, std::optional<fs::FsPath> origin_zip = std::nullopt, bool is_manual_folder = false, std::optional<bool> known_use_exfat = std::nullopt);
     void UpdateSubheading();
     void RefreshSystemInfo();
     bool IsDowngrade(const std::string& target_version) const;

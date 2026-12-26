@@ -13,6 +13,7 @@ enum {
     Module_Os = 3,
     Module_Ncm = 5,
     Module_Ns = 16,
+    Module_Sm = 21,
     Module_Spl = 26,
     Module_Nifm = 110,
     Module_Account = 124,

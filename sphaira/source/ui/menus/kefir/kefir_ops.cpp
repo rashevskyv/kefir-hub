@@ -310,8 +310,10 @@ void Menu::PromptInstallFirmware(const std::string& display_name, const fs::FsPa
                 return;
             }
             // the user already chose to update: no further question, install right away.
-            auto prompt_install_confirm = [this, display_name, path, origin_zip, is_manual_folder](bool apply_fix) {
-                InstallFirmware(display_name, path, apply_fix, origin_zip, is_manual_folder);
+            const bool use_exfat = validation->info.exfat_supported &&
+                                   R_SUCCEEDED(validation->validation.exfat_result);
+            auto prompt_install_confirm = [this, display_name, path, origin_zip, is_manual_folder, use_exfat](bool apply_fix) {
+                InstallFirmware(display_name, path, apply_fix, origin_zip, is_manual_folder, use_exfat);
             };
 
             // the downgrade warning/fix is only relevant when installing a LOWER firmware.
@@ -342,18 +344,29 @@ void Menu::PromptInstallFirmware(const std::string& display_name, const fs::FsPa
         });
 }
 
-void Menu::InstallFirmware(const std::string& display_name, const fs::FsPath& path, bool apply_downgrade_fix, std::optional<fs::FsPath> origin_zip, bool is_manual_folder) {
+void Menu::InstallFirmware(const std::string& display_name, const fs::FsPath& path, bool apply_downgrade_fix, std::optional<fs::FsPath> origin_zip, bool is_manual_folder, std::optional<bool> known_use_exfat) {
     auto fix = std::make_shared<DowngradeFixResult>();
 
     App::Push<ProgressBox>(0, "Updating Firmware"_i18n, display_name,
-        [path, apply_downgrade_fix, fix, is_manual_folder](auto pbox) -> Result {
-            FirmwareValidation validation{};
-            R_TRY(detail::ValidateFirmware(&validation, path));
-            const bool use_exfat = validation.info.exfat_supported &&
-                                   R_SUCCEEDED(validation.validation.exfat_result);
+        [path, apply_downgrade_fix, fix, is_manual_folder, known_use_exfat](auto pbox) -> Result {
+            bool use_exfat = false;
+            if (known_use_exfat.has_value()) {
+                use_exfat = *known_use_exfat;
+            } else {
+                FirmwareValidation validation{};
+                R_TRY(detail::ValidateFirmware(&validation, path));
+                use_exfat = validation.info.exfat_supported &&
+                            R_SUCCEEDED(validation.validation.exfat_result);
+            }
             return detail::InstallValidatedFirmware(pbox, use_exfat, path, apply_downgrade_fix, fix.get(), is_manual_folder);
         },
         [path, apply_downgrade_fix, fix, origin_zip, is_manual_folder](Result rc) {
+            if (rc == Result_TransferCancelled) {
+                if (origin_zip) {
+                    detail::CleanupManualFirmwareStaging();
+                }
+                return;
+            }
             if (R_FAILED(rc)) {
                 if (origin_zip) {
                     detail::CleanupManualFirmwareStaging();

@@ -14,6 +14,7 @@ auto GetResultModuleName(Result rc) -> const char* {
         case Module_Os: return "Os";
         case Module_Ncm: return "Ncm";
         case Module_Ns: return "Ns";
+        case Module_Sm: return "Sm";
         case Module_Spl: return "Spl";
         case Module_Account: return "Account";
         case Module_Applet: return "Applet";
@@ -48,6 +49,8 @@ auto GetResultCodeName(Result rc) -> const char* {
         case UsbError_UrbBadStatus: return "UsbError_UrbBadStatus";
 
         case MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer): return "LibnxError_IncompatSysVer";
+        case MAKERESULT(Module_Ncm, 210): return "NcmError_SystemUpdateNotFoundInPackage";
+        case MAKERESULT(Module_Sm, 3): return "SmError_OutOfSessions";
 
         case Result_TransferCancelled: return "SphairaError_TransferCancelled";
         case Result_StreamBadSeek: return "SphairaError_StreamBadSeek";
@@ -224,6 +227,10 @@ auto GetResultDescription(Result rc) -> std::string {
         // never clears it. An earlier install in this boot (failed or stopped) blocks the next one.
         case MAKERESULT(Module_Ns, 290):
             return "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again."_i18n;
+        case MAKERESULT(Module_Ncm, 210):
+            return "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again."_i18n;
+        case MAKERESULT(Module_Sm, 3):
+            return "The system service is busy or has no free sessions left. Restart the console and try again."_i18n;
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:
         case UsbError_UrbBadStatus:
@@ -361,6 +368,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case FsError_InvalidCharacter:
         case Result_FsReadOnly:
         case MAKERESULT(Module_Ns, 290):
+        case MAKERESULT(Module_Ncm, 210):
         case Result_GameMoveNotEnoughSpace:
         case FsError_UsableSpaceNotEnoughSdCard:
         case FsError_UsableSpaceNotEnoughMmcUser:

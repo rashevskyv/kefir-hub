@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.821 — Fix ams:su session retry, firmware cancel, and NCM 210 handling
+- `_amssuInitialize` retries `sm::OutOfSessions` (`0x615`) briefly while a prior `ams:su` session closes; `amssuSetupUpdate` returns `2016-0290` when the transfer memory buffer is still held from an earlier attempt in this boot (instead of `0xD401`). `InstallFirmware` reuses the already-validated `use_exfat` flag (skipping a redundant `ValidateFirmware` pass) and ignores `Result_TransferCancelled`. Added `Module_Sm`, `NcmError_SystemUpdateNotFoundInPackage`, and `SmError_OutOfSessions` labels/descriptions (`NCM 210` no longer files auto-reports).
+- host tests: not run; nro: not built; switch: pending (firmware update, cancel during prepare and retry, invalid firmware folder).
+
 ## v0.14.820 — Fix cheat BID filter, USB dump cancel, orphan save delete, and NSP storage guard
 - Cheats ignore non-BID `.txt` files (e.g. `toggles.txt`) and validate BID before rename; USB S2S dump cancellation returns `Result_TransferCancelled` instead of `0xFFFF` and suppresses the error box; save deletion skips pre-delete backup for orphan USER records missing with `FsError_TargetNotFound`; `BuildContentEntry` rejects invalid/inactive NCM storage IDs before querying metadata.
 - host tests: not run; nro: not built; switch: pending (cheat files with `toggles.txt`, cancel USB S2S dump, delete orphan save record, dump forwarder/unmounted title).
