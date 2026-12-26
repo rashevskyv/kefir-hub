@@ -337,6 +337,7 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         gfx::drawRect(vg, m_spacer_line, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
     }
 
+    const motion::CursorScope cursor{m_cursor};
     for (auto& p : m_entries) {
         p.Draw(vg, theme);
     }

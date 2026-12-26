@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/widget.hpp"
+#include "ui/motion.hpp"
 #include <optional>
 
 namespace sphaira::ui {
@@ -67,6 +68,7 @@ private:
     float m_button_yoff{};
 
     s64 m_index{};
+    motion::Cursor m_cursor{};
     std::vector<OptionBoxEntry> m_entries{};
     size_t m_base{}; // options that close the box; the extra button, if any, comes after them
     std::function<void()> m_on_extra{};
