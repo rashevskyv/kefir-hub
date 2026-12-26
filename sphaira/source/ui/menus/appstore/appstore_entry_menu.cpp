@@ -5,6 +5,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/sidebar.hpp"
 #include "app.hpp"
 #include "download.hpp"
@@ -242,6 +243,7 @@ void EntryMenu::Draw(NVGcontext* vg, Theme* theme) {
         auto text_id = ThemeEntryID_TEXT;
         if (m_index == (s32)i) {
             text_id = ThemeEntryID_TEXT_SELECTED;
+            const motion::CursorScope cursor{m_option_cursor};
             gfx::drawRectOutline(vg, theme, 4.f, Vec4{block_x, opt_y, block_w, block_h});
         }
 

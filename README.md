@@ -5,7 +5,7 @@ It launches homebrew, installs games, manages saves, cheats, themes and user pro
 It is the app that comes with Kefir (documentation: [hub.customfw.xyz](https://hub.customfw.xyz/)), but it is **not Kefir-only**.
 It also runs on plain Atmosphère with any other custom firmware pack.
 
-The selection outline moves between items in shared lists and grids, including the file browser.
+The selection outline moves between items in shared lists and grids, including the file browser, and in several custom menu controls.
 
 **Kefir Settings** in the Tools tab show up only when Kefir is installed.
 Kefir Hub looks for the version file `/switch/kefir-updater/version`. Without it, the item is hidden.

@@ -2,6 +2,7 @@
 
 #include "ui/menus/menu_base.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "app.hpp"
@@ -250,6 +251,7 @@ struct Menu final : MenuBase {
             const bool sel = static_cast<s64>(i) == m_index;
             if (sel) {
                 gfx::drawRect(vg, 560.f, y - 16.f, 650.f, 32.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+                const motion::CursorScope cursor{m_cursor};
                 gfx::drawRectOutline(vg, theme, 4.f, 560.f, y - 16.f, 650.f, 32.f);
             }
             const auto text = theme->GetColour(sel ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
@@ -283,6 +285,7 @@ struct Menu final : MenuBase {
     std::shared_ptr<Data> m_data;
     std::vector<Row> m_rows;
     s64 m_index{};
+    motion::Cursor m_cursor{};
 };
 
 } // namespace

@@ -6,6 +6,7 @@
 
 <!-- draft
 - In shared lists and grids, the focus outline moves smoothly to the newly selected item.
+- The outline also moves in game details, App Store actions, Storage Manager and Ownfoil title controls.
 -->
 
 ## Екран

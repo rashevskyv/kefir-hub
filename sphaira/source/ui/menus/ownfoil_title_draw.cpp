@@ -1,4 +1,5 @@
 #include "ui/menus/ownfoil_title_internal.hpp"
+#include "ui/nvg_onyx.hpp"
 
 namespace sphaira::ui::menu::ownfoil {
 
@@ -197,6 +198,7 @@ void TitleMenu::DrawPage(NVGcontext* vg, Theme* theme) {
                     // first, as the catalog draws it: the outline lays a shadow
                     // over the rect it surrounds, which would blank the thumbnail.
                     if (current) {
+                        const motion::CursorScope cursor{m_image_cursor};
                         gfx::drawRectOutline(vg, theme, 3.f, v);
                     }
 
@@ -251,6 +253,7 @@ void TitleMenu::DrawPage(NVGcontext* vg, Theme* theme) {
             // the highlight goes down before what is drawn on it.
             if (selected) {
                 gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND));
+                const motion::CursorScope cursor{m_row_cursor};
                 gfx::drawRectOutline(vg, theme, 4.f, v);
             } else {
                 gfx::drawRect(vg, v.x, v.y + v.h - 1.f, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));

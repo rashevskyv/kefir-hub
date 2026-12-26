@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/menus/menu_base.hpp"
+#include "ui/motion.hpp"
 #include "utils/ownfoil.hpp"
 #include "utils/ownfoil_api.hpp"
 #include "utils/ownfoil_installed.hpp"
@@ -193,6 +194,8 @@ private:
     bool m_artwork_done{};
     std::vector<int> m_screenshots{};
     s64 m_image_index{};
+    motion::Cursor m_image_cursor{};
+    motion::Cursor m_row_cursor{};
 
     // the page's parts, where 0 is the top of the big image.
     float m_text_y{};

@@ -446,6 +446,9 @@ auto OutlineRect(const Vec4& target) -> Vec4 {
     return {s_cursor->x.x, s_cursor->y.x, std::max(1.f, s_cursor->w.x), std::max(1.f, s_cursor->h.x)};
 }
 
+CursorScope::CursorScope(Cursor& cursor) : m_old_cursor{s_cursor} { s_cursor = &cursor; }
+CursorScope::~CursorScope() { s_cursor = m_old_cursor; }
+
 auto FocusLift() -> float {
     return s_focus_lift;
 }

@@ -108,6 +108,15 @@ private:
 // Only the outline moves; the selected item's content remains at its real position.
 auto OutlineRect(const Vec4& target) -> Vec4;
 
+// For focused controls drawn without List; nested list scopes restore this cursor.
+struct CursorScope {
+    explicit CursorScope(Cursor& cursor);
+    ~CursorScope();
+    CursorScope(const CursorScope&) = delete;
+private:
+    Cursor* const m_old_cursor;
+};
+
 // how far the item that is drawn now rose since the cursor landed on it, 0 to 1
 auto FocusLift() -> float;
 

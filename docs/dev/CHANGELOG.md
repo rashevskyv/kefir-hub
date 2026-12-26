@@ -5,6 +5,9 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
+## v0.14.830 — Animate focus in custom menu controls
+- Extended the moving focus outline to game detail counters, App Store actions, Storage Manager rows, and Ownfoil title screenshots and add-ons. Host tests: full pass; NRO: pending; Switch: pending.
+
 ## v0.14.829 — Auto-switch Switch 1 HTTP game share to ShareBridge when Switch 2 pulls an update
 - Added `sphaira/include/update_share_handoff.hpp` (unit tests in `tests/test_update_share_handoff.cpp`) with pure helpers for the HTTP `/games` → ShareBridge (TCP `55555`) handoff. Switch 1's `/games` JSON now includes `update_version` and exposes `GET /games/share-update?id=<16 hex>`, which closes the non-background HTTP box and starts `updates_transfer::Send(app_id, name)` on the main thread (debounced 3 s). `update_share::Connect()` now closes `s.fd` cleanly on retry/failure. On Switch 2, both `Receive game update` (fallback probe when port `55555` is closed) and `Receive games → Wi-Fi` now trigger `/games/share-update` and retry connecting to ShareBridge automatically (direct confirm for a single game, `PopupList` when multiple games have updates); Switch 1 → Switch 1 HTTP game sharing is unchanged.
 - host tests: full pass (`tests/run.sh`); nro: not built; switch: pending (Switch 1 HTTP → ShareBridge auto-handoff to Switch 2).

@@ -114,6 +114,7 @@ private:
     Menu& m_menu;
 
     s64 m_index{}; // where i am in the array
+    motion::Cursor m_option_cursor{};
     std::vector<Option> m_options{};
     LazyImage m_banner{};
     std::unique_ptr<List> m_list{};

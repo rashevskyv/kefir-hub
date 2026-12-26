@@ -3,6 +3,7 @@
 #include "ui/menus/game_menu.hpp"
 #include "ui/list.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "forced_language.hpp"
@@ -177,6 +178,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
 
         // the focus highlight fills its rect, so it goes down before the stats.
         if (m_header_focus) {
+            const motion::CursorScope cursor{m_header_cursor};
             gfx::drawRectOutline(vg, theme, 4.f, HEADER_CELL[m_header_index], 4.f);
         }
 
