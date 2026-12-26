@@ -9,6 +9,7 @@
 #include "ui/scrollable_text.hpp"
 
 #include "app.hpp"
+#include "defines.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
@@ -89,6 +90,10 @@ auto GetExistingCheats(u64 title_id) -> std::vector<std::pair<std::string, std::
             std::string name = entry.name;
             if (name.length() > 4 && name.substr(name.length() - 4) == ".txt") {
                 std::string build_id = name.substr(0, name.length() - 4);
+                if (!IsValidBuildId(build_id)) {
+                    log_write("[Cheats] Skipping non-cheat file: %s\n", name.c_str());
+                    continue;
+                }
                 cheats.push_back({build_id, name});
                 log_write("[Cheats] Found cheat: %s (Build ID: %s)\n", name.c_str(), build_id.c_str());
             }
@@ -146,7 +151,7 @@ namespace {
 auto RenameCheatBuildId(u64 title_id, const std::string& old_build_id, const std::string& new_build_id, bool overwrite) -> Result {
     const auto old_id = NormalizeBuildId(old_build_id);
     const auto new_id = NormalizeBuildId(new_build_id);
-    R_UNLESS(IsValidBuildId(old_id) && IsValidBuildId(new_id), 1);
+    R_UNLESS(IsValidBuildId(old_id) && IsValidBuildId(new_id), Result_FsInvalidType);
 
     fs::FsNativeSd fs;
     const auto cheats_dir = GetCheatsDirPath(title_id);
@@ -157,7 +162,7 @@ auto RenameCheatBuildId(u64 title_id, const std::string& old_build_id, const std
     fs::FsPath new_path;
     std::snprintf(new_path, sizeof(new_path), "%s/%s.txt", cheats_dir.c_str(), new_id.c_str());
 
-    R_UNLESS(fs.FileExists(old_path), 1);
+    R_UNLESS(fs.FileExists(old_path), FsError_PathNotFound);
 
     if (fs.FileExists(new_path)) {
         R_UNLESS(overwrite, FsError_PathAlreadyExists);
@@ -353,6 +358,10 @@ void CheatFilesMenu::OnFixBuildId() {
     }
 
     const auto cheat = m_cheats[m_index];
+    if (!IsValidBuildId(cheat.build_id)) {
+        App::Notify("Invalid cheat Build ID");
+        return;
+    }
     const auto target_build_id = ResolveManualTargetBuildId(m_game);
     if (!IsValidBuildId(target_build_id)) {
         if (!HasProdKeys()) {

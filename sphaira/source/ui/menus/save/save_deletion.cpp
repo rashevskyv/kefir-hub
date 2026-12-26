@@ -44,7 +44,14 @@ auto Menu::DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const st
         pbox->UpdateTransfer(i + 1, entries.size());
         // a copy into the trash first: no copy, no delete.
         pbox->SetActionName("Backing up before deleting..."_i18n);
-        R_TRY(BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, copy_root));
+        const Result backup_rc = BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, copy_root);
+        if (R_FAILED(backup_rc)) {
+            if (R_VALUE(backup_rc) == FsError_TargetNotFound && static_cast<FsSaveDataSpaceId>(e.save_data_space_id) == FsSaveDataSpaceId_User) {
+                log_write("[SAVE] save data missing on USER before delete (0x%016lX), skipping backup\n", e.save_data_id);
+            } else {
+                return backup_rc;
+            }
+        }
         pbox->SetActionName("Deleting save data..."_i18n);
         R_TRY(DeleteLiveSaveEntry(e));
     }
@@ -113,7 +120,14 @@ void Menu::DeleteSaves(std::vector<Entry> entries) {
             } else {
                 // a deleted save cannot come back, so keep an automatic backup first (DBI "foolproof delete").
                 pbox->SetActionName("Backing up before deleting..."_i18n);
-                R_TRY(BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, backup_root));
+                const Result backup_rc = BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, backup_root);
+                if (R_FAILED(backup_rc)) {
+                    if (R_VALUE(backup_rc) == FsError_TargetNotFound && static_cast<FsSaveDataSpaceId>(e.save_data_space_id) == FsSaveDataSpaceId_User) {
+                        log_write("[SAVE] save data missing on USER before delete (0x%016lX), skipping backup\n", e.save_data_id);
+                    } else {
+                        return backup_rc;
+                    }
+                }
                 pbox->SetActionName("Deleting save data..."_i18n);
                 R_TRY(DeleteLiveSaveEntry(e));
                 (*deleted_count)++;

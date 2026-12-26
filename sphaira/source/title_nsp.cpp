@@ -201,8 +201,13 @@ Result BuildNspEntryFromInfoEntries(const char* name, const fs::FsPath& path, st
 } // namespace
 
 Result BuildContentEntry(const NsApplicationContentMetaStatus& status, ContentInfoEntry& out) {
+    if (status.storageID != NcmStorageId_GameCard && status.storageID != NcmStorageId_BuiltInUser && status.storageID != NcmStorageId_SdCard) {
+        log_write("[NSP] invalid storageID %u for %016lX\n", status.storageID, status.application_id);
+        R_THROW(Result_GameNoNspEntriesBuilt);
+    }
     auto& cs = GetNcmCs(status.storageID);
     auto& db = GetNcmDb(status.storageID);
+    R_UNLESS(serviceIsActive(&db.s) && serviceIsActive(&cs.s), Result_GameNoNspEntriesBuilt);
     const u64 app_id = ncm::GetAppId(status.meta_type, status.application_id);
 
     NcmContentMetaKey key{};

@@ -181,7 +181,7 @@ Result DumpToUsbS2SStream(ui::ProgressBox* pbox, UsbTest* usb, std::span<const f
                     }
                 }
 
-                R_THROW(0xFFFF);
+                R_THROW(Result_TransferCancelled);
             }
         ));
     }
@@ -194,7 +194,7 @@ Result DumpToUsbS2SRandom(ui::ProgressBox* pbox, UsbTest* usb) {
         R_TRY(usb->PollCommands());
     }
 
-    R_THROW(0xFFFF);
+    R_THROW(Result_TransferCancelled);
 }
 
 Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const fs::FsPath> paths, bool stream) {
@@ -246,7 +246,7 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
         }
     }
 
-    R_THROW(0xFFFF);
+    R_THROW(Result_TransferCancelled);
 }
 #endif
 
@@ -434,7 +434,9 @@ void Dump(const std::shared_ptr<BaseSource>& source, const DumpLocation& locatio
 
         R_SUCCEED();
     }, [on_exit](Result rc){
-        App::PushErrorBox(rc, "Dump failed!"_i18n);
+        if (rc != Result_TransferCancelled) {
+            App::PushErrorBox(rc, "Dump failed!"_i18n);
+        }
 
         if (R_SUCCEEDED(rc)) {
             App::Notify("Dump successful!"_i18n);

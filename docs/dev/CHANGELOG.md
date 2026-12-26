@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.820 — Fix cheat BID filter, USB dump cancel, orphan save delete, and NSP storage guard
+- Cheats ignore non-BID `.txt` files (e.g. `toggles.txt`) and validate BID before rename; USB S2S dump cancellation returns `Result_TransferCancelled` instead of `0xFFFF` and suppresses the error box; save deletion skips pre-delete backup for orphan USER records missing with `FsError_TargetNotFound`; `BuildContentEntry` rejects invalid/inactive NCM storage IDs before querying metadata.
+- host tests: not run; nro: not built; switch: pending (cheat files with `toggles.txt`, cancel USB S2S dump, delete orphan save record, dump forwarder/unmounted title).
+
 ## v0.14.819 — Split error code tables into error_box_codes.cpp
 - Pure file split: moved module/code names, descriptions, `FormatResult`, and `ShouldShowIssue` from `error_box.cpp` to `error_box_codes.cpp` (no behavior change).
 - host tests: not run; nro: not built; switch: pending.
