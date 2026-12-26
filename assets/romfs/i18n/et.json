@@ -5011,5 +5011,10 @@
   "No known category": "Teadmata kategooriaga",
   "Nothing to sort.": "Pole midagi sortida.",
     "Installers": "Mängude paigaldajad",
-    "Delete app": "Kustuta rakendus"
+    "Delete app": "Kustuta rakendus",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Süsteem keeldus värskenduspäringust. Veendu, et mäng on sellele konsoolile installitud, värskendus on uuem kui installitud versioon ja vastab selle konsooli põlvkonnale, või taaskäivita konsool ja proovi uuesti.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Saada valitud mängud teisele Switch 1 konsoolile USB-kaabli või Wi-Fi kaudu.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Saada see mäng teisele Switch 1 konsoolile USB-kaabli või Wi-Fi kaudu.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "USB ootamine — ava teises konsoolis Võta vastu mänge → USB kaabel",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Teine konsool avab Konsooli edastus → Võta vastu mänge → Wi-Fi ja sisestab selle aadressi."
 }

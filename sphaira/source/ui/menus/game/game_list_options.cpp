@@ -2,6 +2,7 @@
 #include "ui/menus/game/game_internal.hpp"
 #include "ui/menus/game/game_edit.hpp"
 #include "ui/menus/console_games_transfer.hpp"
+#include "ui/menus/console_updates_transfer.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
@@ -104,12 +105,17 @@ void Menu::DisplayOptions() {
             std::vector<u64> ids;
             for (const auto& e : targets) ids.push_back(e.app_id);
             games_transfer::Send(std::move(ids));
-        }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
+        }, true, "Send the selected games to another Switch 1 over USB cable or Wi-Fi."_i18n)->SetIcon(ActionIcon::Move);
 
         if (targets.size() == 1) { // editing the control data needs sigpatches
             AddEditGameEntries(options.get(), &m_entries, targets.front().app_id);
         }
 #endif
+        if (targets.size() == 1 && (common_flags & title::ContentFlag_Patch)) {
+            options->Add<SidebarEntryCallback>("Send game update"_i18n, [entry = targets.front()](){
+                updates_transfer::Send(entry.app_id, entry.GetName());
+            }, true, "Give an installed game update to another console on the same network, also from a Switch 1 to a Switch 2. The other console must have the game."_i18n)->SetIcon(ActionIcon::Move);
+        }
 
         options->Add<SidebarEntryCallback>("Create save"_i18n, [this](){
             PopupList::Items items{};

@@ -86,7 +86,8 @@ inline bool CheckOffer(Offer& o) {
         return false;
     }
     return std::all_of(o.keys, o.keys + o.key_count, [&o](const MetaKey& k) {
-        return k.type == META_TYPE_PATCH && k.id == (o.application_id | 0x800);
+        return k.type == META_TYPE_PATCH && k.id == (o.application_id | 0x800)
+            && k.version != 0 && k.install_type == 0;
     });
 }
 

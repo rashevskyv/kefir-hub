@@ -5011,5 +5011,10 @@
   "No known category": "Kategori tidak diketahui",
   "Nothing to sort.": "Tidak ada yang perlu diurutkan.",
     "Installers": "Penginstal game",
-    "Delete app": "Hapus aplikasi"
+    "Delete app": "Hapus aplikasi",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Sistem menolak permintaan pembaruan. Pastikan game sudah terinstal di konsol ini, pembaruan lebih baru dari versi terinstal dan sesuai dengan generasi konsol ini, atau mulai ulang konsol dan coba lagi.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Kirim game yang dipilih ke Switch 1 lain melalui kabel USB atau Wi-Fi.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Kirim game ini ke Switch 1 lain melalui kabel USB atau Wi-Fi.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "Menunggu USB — buka Terima game → Kabel USB di konsol lainnya",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Konsol lainnya membuka Transfer Konsol → Terima game → Wi-Fi dan memasukkan alamat ini."
 }

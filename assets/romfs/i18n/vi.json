@@ -5016,5 +5016,10 @@
   "No known category": "Không rõ danh mục",
   "Nothing to sort.": "Không có gì để sắp xếp.",
     "Installers": "Trình cài đặt trò chơi",
-    "Delete app": "Xóa ứng dụng"
+    "Delete app": "Xóa ứng dụng",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Hệ thống đã từ chối yêu cầu cập nhật. Hãy đảm bảo trò chơi đã được cài đặt trên máy này, bản cập nhật mới hơn phiên bản hiện có và phù hợp với thế hệ máy, hoặc khởi động lại máy rồi thử lại.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Gửi các trò chơi đã chọn sang máy Switch 1 khác qua cáp USB hoặc Wi-Fi.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Gửi trò chơi này sang máy Switch 1 khác qua cáp USB hoặc Wi-Fi.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "Đang chờ USB — mở Nhận trò chơi → Cáp USB trên máy kia",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Máy kia mở Chuyển đổi máy → Nhận trò chơi → Wi-Fi và nhập địa chỉ này."
 }

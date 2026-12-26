@@ -5042,5 +5042,10 @@
   "No known category": "Sem categoria conhecida",
   "Nothing to sort.": "Nada para ordenar.",
     "Installers": "Instaladores de jogos",
-    "Delete app": "Eliminar aplicação"
+    "Delete app": "Eliminar aplicação",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "O sistema rejeitou o pedido de atualização. Certifique-se de que o jogo está instalado nesta consola, que a atualização é mais recente do que a versão instalada e corresponde à geração da consola, ou reinicie a consola e tente novamente.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Enviar os jogos selecionados para outra Switch 1 por cabo USB ou Wi-Fi.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Enviar este jogo para outra Switch 1 por cabo USB ou Wi-Fi.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "A aguardar USB — abra Receber jogos → Cabo USB na outra consola",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "A outra consola abre Transferência de consola → Receber jogos → Wi-Fi e insere este endereço."
 }

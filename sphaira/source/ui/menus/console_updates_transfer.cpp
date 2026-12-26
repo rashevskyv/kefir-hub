@@ -179,6 +179,27 @@ void Send() {
     });
 }
 
+void Send(u64 app_id, std::string name) {
+    net::RequireConnection([app_id, name = std::move(name)]() mutable {
+        SendProgress(name, [app_id, name](ProgressBox* pbox) -> Result {
+            R_TRY(title::Init());
+            ON_SCOPE_EXIT(title::Exit());
+            u32 version{};
+            title::MetaEntries installed;
+            title::GetMetaEntries(app_id, installed);
+            for (const auto& e : installed) {
+                if (e.meta_type == NcmContentMetaType_Patch && e.storageID != NcmStorageId_None) {
+                    version = std::max(version, e.version);
+                }
+            }
+            if (!version) {
+                return Result_UpdateFileUnsupported;
+            }
+            return update_share::SendInstalled(pbox, app_id, version, name);
+        });
+    });
+}
+
 void SendFile(fs::Fs* fs, const fs::FsPath& path) {
     net::RequireConnection([fs, path](){
         const std::string name{path::ExtractBasename(path.toString())};

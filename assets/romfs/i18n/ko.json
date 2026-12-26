@@ -5016,5 +5016,10 @@
   "No known category": "카테고리를 알 수 없음",
   "Nothing to sort.": "정리할 것이 없습니다.",
     "Installers": "게임 설치 도구",
-    "Delete app": "앱 삭제"
+    "Delete app": "앱 삭제",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "시스템이 업데이트 요청을 거부했습니다. 게임이 이 본체에 설치되어 있고, 업데이트가 설치된 버전보다 최신이며 이 본체 세대와 일치하는지 확인하거나 본체를 다시 시작한 후 다시 시도하세요.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "선택한 게임을 USB 케이블 또는 Wi-Fi로 다른 Switch 1에 보냅니다.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "이 게임을 USB 케이블 또는 Wi-Fi로 다른 Switch 1에 보냅니다.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "USB 대기 중 — 다른 본체에서 게임 받기 → USB 케이블을 여세요",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "다른 본체에서 본체 전송 → 게임 받기 → Wi-Fi를 열고 이 주소를 입력합니다."
 }

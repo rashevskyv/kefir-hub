@@ -45,6 +45,8 @@ void TestOffer() {
     assert(refused([](Offer& o) { o.record_count = 0; }));
     assert(refused([](Offer& o) { o.keys[0].type = 0x80; }));          // a base game
     assert(refused([](Offer& o) { o.keys[0].id = 0x0100000000000816; })); // another title
+    assert(refused([](Offer& o) { o.keys[0].version = 0; }));
+    assert(refused([](Offer& o) { o.keys[0].install_type = 1; }));
     assert(refused([](Offer& o) { o.key_count = 2; }));                // the second key is empty
 
     // a file has no share records

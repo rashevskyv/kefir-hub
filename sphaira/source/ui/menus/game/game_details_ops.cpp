@@ -1,6 +1,7 @@
 #include "ui/menus/game/game_details_internal.hpp"
 #include "ui/menus/game_menu.hpp"
 #include "ui/menus/console_games_transfer.hpp"
+#include "ui/menus/console_updates_transfer.hpp"
 #include "forced_language.hpp"
 #ifdef __SWITCH2__
 #include "sw2_dump.hpp"
@@ -293,9 +294,17 @@ void DbiDetailsMenu::ShowGameActions() {
 #ifndef __SWITCH2__
         options->Add<SidebarEntryCallback>("Send to another console"_i18n, [app_id = entry.app_id](){
             games_transfer::Send({app_id});
-        }, true, "Connect the two consoles with a USB-C cable. The other console opens Console Transfer → Receive games → USB cable."_i18n)->SetIcon(ActionIcon::Move);
+        }, true, "Send this game to another Switch 1 over USB cable or Wi-Fi."_i18n)->SetIcon(ActionIcon::Move);
         AddEditGameEntries(options.get(), m_entries, entry.app_id);
 #endif
+        const bool has_update = std::ranges::any_of(m_components, [](const auto& row){
+            return row.status.meta_type == NcmContentMetaType_Patch && row.status.storageID != NcmStorageId_None;
+        });
+        if (has_update) {
+            options->Add<SidebarEntryCallback>("Send game update"_i18n, [app_id = entry.app_id, name = entry.GetName()](){
+                updates_transfer::Send(app_id, name);
+            }, true, "Give an installed game update to another console on the same network, also from a Switch 1 to a Switch 2. The other console must have the game."_i18n)->SetIcon(ActionIcon::Move);
+        }
 
         options->Add<SidebarEntryCallback>("Create save"_i18n, [this](){
             ShowCreateSave(CurrentEntry().app_id, [this](){ LoadGame(); });

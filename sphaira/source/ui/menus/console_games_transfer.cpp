@@ -87,7 +87,8 @@ void StartSharing(std::vector<u64> ids) {
             return;
         }
 
-        WebPushServerProgressBox(result.ip_url, result.qr_image, "Send installed games"_i18n, WebAltLine(result));
+        WebPushServerProgressBox(result.ip_url, result.qr_image, "Send installed games"_i18n,
+            "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address."_i18n);
     });
 }
 

@@ -647,5 +647,10 @@
   "No known category": "Ismeretlen kategória",
   "Nothing to sort.": "Nincs mit rendezni.",
     "Installers": "Játéktelepítők",
-    "Delete app": "Alkalmazás törlése"
+    "Delete app": "Alkalmazás törlése",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "A rendszer elutasította a frissítési kérést. Győződj meg róla, hogy a játék telepítve van ezen a konzolon, a frissítés újabb a telepített verziónál és megfelel a konzol generációjának, vagy indítsd újra a konzolt és próbáld újra.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "A kiválasztott játékok küldése másik Switch 1 konzolra USB-kábellel vagy Wi-Fi-n keresztül.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "A játék küldése másik Switch 1 konzolra USB-kábellel vagy Wi-Fi-n keresztül.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "Várakozás USB-re — nyisd meg a Játékok fogadása → USB-kábel menüt a másik konzolon",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "A másik konzol megnyitja a Konzolátvitel → Játékok fogadása → Wi-Fi menüt, és beírja ezt a címet."
 }

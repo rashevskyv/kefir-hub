@@ -5030,5 +5030,10 @@
   "No known category": "Sanaty belgısız",
   "Nothing to sort.": "Sūryptaityn eşteñe joq.",
     "Installers": "Oıyn ornatqyştary",
-    "Delete app": "Qosymşany joıý"
+    "Delete app": "Qosymşany joıý",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Jüie jañartu suranysyn qabyldamady. Oiyn osy konsolda ornatylğanyna, jañartudyñ ornatylğan nusqadan jañaraq jäne osy konsol buynına säikes keletinine köz jetkiziñiz nemese konsoldi qaita qosyp, qaita bailanyp köriñiz.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Tañdalğan oiyndardy basqa Switch 1 konsolına USB kabeli nemese Wi-Fi arqyly jiberu.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Osy oiyndy basqa Switch 1 konsolına USB kabeli nemese Wi-Fi arqyly jiberu.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "USB kütilude — basqa konsolda Oiyndardy alu → USB kabeli bölimin aşyñyz",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Basqa konsol Konsoldi tasymaldau → Oiyndardy alu → Wi-Fi bölimin aşyp, osy mekenjaidy engizedi."
 }

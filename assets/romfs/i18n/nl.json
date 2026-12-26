@@ -5016,5 +5016,10 @@
   "No known category": "Zonder bekende categorie",
   "Nothing to sort.": "Niets te sorteren.",
     "Installers": "Game-installatieprogramma’s",
-    "Delete app": "App verwijderen"
+    "Delete app": "App verwijderen",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Het systeem heeft het updateverzoek geweigerd. Controleer of de game op deze console is geïnstalleerd, of de update nieuwer is dan de geïnstalleerde versie en past bij deze consolegeneratie, of start de console opnieuw op en probeer het opnieuw.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Stuur de geselecteerde games via USB-kabel of wifi naar een andere Switch 1.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Stuur deze game via USB-kabel of wifi naar een andere Switch 1.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "Wachten op USB — open Games ontvangen → USB-kabel op de andere console",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "De andere console opent Console-overdracht → Games ontvangen → Wi-Fi en voert dit adres in."
 }

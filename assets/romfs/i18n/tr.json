@@ -5011,5 +5011,10 @@
   "No known category": "Kategorisi bilinmiyor",
   "Nothing to sort.": "Sıralanacak bir şey yok.",
     "Installers": "Oyun yükleyicileri",
-    "Delete app": "Uygulamayı sil"
+    "Delete app": "Uygulamayı sil",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Sistem güncelleme isteğini reddetti. Oyunun bu konsolda yüklü olduğundan, güncellemenin yüklü sürümden daha yeni ve bu konsol nesline uygun olduğundan emin olun veya konsolu yeniden başlatıp tekrar deneyin.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Seçilen oyunları USB kablosu veya Wi-Fi ile başka bir Switch 1 konsoluna gönder.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Bu oyunu USB kablosu veya Wi-Fi ile başka bir Switch 1 konsoluna gönder.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "USB bekleniyor — diğer konsolda Oyunları Al → USB kablosu öğesini açın",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Diğer konsol Konsol Aktarımı → Oyunları Al → Wi-Fi öğesini açar ve bu adresi girer."
 }

@@ -5068,5 +5068,10 @@
   "No known category": "類別不明",
   "Nothing to sort.": "沒有需要整理的內容。",
     "Installers": "遊戲安裝工具",
-    "Delete app": "刪除應用程式"
+    "Delete app": "刪除應用程式",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "系統拒絕了更新請求。請確認遊戲已安裝在此主機上，更新版本高於目前安裝版本且與主機世代相符，或重新啟動主機後再試一次。",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "透過 USB 連接線或 Wi-Fi 將所選遊戲傳送到另一台 Switch 1。",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "透過 USB 連接線或 Wi-Fi 將此遊戲傳送到另一台 Switch 1。",
+    "Waiting for USB — open Receive games → USB cable on the other console": "正在等待 USB — 請在另一台主機上開啟 接收遊戲 → USB 連接線",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "另一台主機開啟 主機轉移 → 接收遊戲 → Wi-Fi 並輸入此地址。"
 }

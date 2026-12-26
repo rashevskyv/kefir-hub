@@ -242,7 +242,7 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
                 return rc;
             }
         } else {
-            pbox->NewTransfer("waiting for usb connection..."_i18n);
+            pbox->NewTransfer("Waiting for USB — open Receive games → USB cable on the other console"_i18n);
         }
     }
 

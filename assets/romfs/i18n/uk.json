@@ -4934,5 +4934,10 @@
   "No known category": "Без відомої категорії",
   "Nothing to sort.": "Нема чого сортувати.",
     "Installers": "Інсталятори ігор",
-    "Delete app": "Видалити додаток"
+    "Delete app": "Видалити додаток",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Система відхилила запит на оновлення. Переконайтеся, що гра встановлена на цій консолі, оновлення новіше за встановлену версію й відповідає поколінню консолі, або перезапустіть консоль і спробуйте ще раз.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Надіслати вибрані ігри на іншу Switch 1 через кабель USB або Wi-Fi.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Надіслати цю гру на іншу Switch 1 через кабель USB або Wi-Fi.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "Очікування USB — відкрийте Отримати ігри → Кабель USB на іншій консолі",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Інша консоль відкриває Перенесення консолі → Отримати ігри → Wi-Fi і вводить цю адресу."
 }

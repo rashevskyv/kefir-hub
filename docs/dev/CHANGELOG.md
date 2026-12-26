@@ -5,6 +5,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
+## v0.14.825 — Guard Switch 2 update receive, add Send game update to Games actions, and clarify transfer hints
+- `CheckOffer` now rejects patch keys with `version == 0` or `install_type != 0` (unit tests added in `tests/test_update_share.cpp`). `InstalledUpdate` checks application records when `GetMetaEntries` returns empty so unknown games fail with `Result_UpdateGameUnknown` on Switch 2 as well. Added diagnostic logs for `nsGetRequestServerStopper` failures, `RequestReceive` key fields, and local `installed`/`not_advised` state, plus `NsError_InvalidArgument` (`2016-0830` / `0x67C10`) name and description while keeping auto-reports enabled for Issue #17 diagnostics. Added `"Send game update"` directly to `Games → Actions` and game details when a single game has an installed update, and clarified USB/Wi-Fi transfer hints (all 27 i18n files updated).
+- host tests: full pass (`tests/run.sh`); nro: not built; switch: pending (Issue #17 retest on Switch 2 with DBI backend qt / Switch 1 → Switch 2 `Send game update`).
+
 ## v0.14.824 — Classify FS MMC I/O errors and reject invalid cheat imports cleanly
 - `error_box_codes.cpp` maps Horizon OS FS description range `3500..3999` (`0x1BA602` / `2002-3539`) to `FsError_MmcAccessFailed` with storage-check advice and suppresses auto-reports. `ImportManualCheatFile` returns `Result_FsInvalidType`/`Result_FsEmpty` instead of bare `1`; `CheatGameSelectMenu` shows an `OptionBox` for invalid cheat files; `cheat_download_writer.cpp` returns `Result_FsEmpty` and propagates the real write error.
 - host tests: quick pass (`tests/run.sh --quick`); nro: built (`ReleaseWithInstall` and `Switch2`); switch: pending (manual import of a non-cheat `.txt` file).

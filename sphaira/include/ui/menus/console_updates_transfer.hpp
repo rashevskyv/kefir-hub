@@ -6,6 +6,8 @@ namespace sphaira::ui::menu::updates_transfer {
 
 // Console Transfer → Send game update: pick an installed update, wait for the other console, hand it over.
 void Send();
+// the same for one specific game.
+void Send(u64 app_id, std::string name);
 // the same with an update file (.nsp). `fs` must outlive the transfer.
 void SendFile(fs::Fs* fs, const fs::FsPath& path);
 

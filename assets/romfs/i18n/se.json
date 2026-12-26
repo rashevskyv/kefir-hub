@@ -5016,5 +5016,10 @@
   "No known category": "Utan känd kategori",
   "Nothing to sort.": "Inget att sortera.",
     "Installers": "Spelinstallerare",
-    "Delete app": "Ta bort app"
+    "Delete app": "Ta bort app",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "Systemet avvisade uppdateringsbegäran. Kontrollera att spelet är installerat på konsolen, att uppdateringen är nyare än den installerade versionen och matchar konsolgenerationen, eller starta om konsolen och försök igen.",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "Skicka valda spel till en annan Switch 1 via USB-kabel eller Wi-Fi.",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "Skicka det här spelet till en annan Switch 1 via USB-kabel eller Wi-Fi.",
+    "Waiting for USB — open Receive games → USB cable on the other console": "Väntar på USB — öppna Ta emot spel → USB-kabel på den andra konsolen",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "Den andra konsolen öppnar Konsolöverföring → Ta emot spel → Wi-Fi och anger denna adress."
 }

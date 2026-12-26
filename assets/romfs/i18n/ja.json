@@ -5016,5 +5016,10 @@
   "No known category": "カテゴリ不明",
   "Nothing to sort.": "整理するものはありません。",
     "Installers": "ゲームインストーラー",
-    "Delete app": "アプリを削除"
+    "Delete app": "アプリを削除",
+    "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again.": "本体がアップデート要求を拒否しました。ゲームがこの本体にインストールされていること、アップデートが現在のバージョンより新しく本体世代に合っていることを確認するか、本体を再起動してからやり直してください。",
+    "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "選択したソフトを USB ケーブルまたは Wi-Fi で別の Switch 1 に送信します。",
+    "Send this game to another Switch 1 over USB cable or Wi-Fi.": "このソフトを USB ケーブルまたは Wi-Fi で別の Switch 1 に送信します。",
+    "Waiting for USB — open Receive games → USB cable on the other console": "USB 接続を待機中 — もう一方の本体で「ソフトを受信する」＞「USBケーブル」を開いてください",
+    "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "もう一方の本体で「本体間の引越し」＞「ソフトを受信する」＞「Wi-Fi」を開き、このアドレスを入力します。"
 }

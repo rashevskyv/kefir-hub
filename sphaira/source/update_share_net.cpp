@@ -33,7 +33,12 @@ constexpr u8 PROPER_PROGRAM_EXISTS = 0x08; // content meta attribute: a separate
 
 // ns gives out share records and takes share requests only while its background server is stopped.
 struct RequestServerStopper {
-    RequestServerStopper() { rc = nsGetRequestServerStopper(&stopper); }
+    RequestServerStopper() {
+        rc = nsGetRequestServerStopper(&stopper);
+        if (R_FAILED(rc)) {
+            log_write("[UPDATE] stopper: 0x%X\n", rc);
+        }
+    }
     ~RequestServerStopper() {
         if (R_SUCCEEDED(rc)) {
             nsRequestServerStopperClose(&stopper);
@@ -141,7 +146,12 @@ Result RequestReceive(AsyncResult* a, u32 address, u64 app_id, const MetaKey* ke
     if (R_SUCCEEDED(rc)) {
         eventLoadRemote(&a->event, event, false);
     }
-    log_write("[UPDATE] receive %016lX from %s: 0x%X\n", app_id, AddressText(address).c_str(), rc);
+    if (count > 0) {
+        log_write("[UPDATE] receive %016lX (key %016lX v%u type 0x%X itype %u, count %u) from %s: 0x%X\n",
+            app_id, keys[0].id, keys[0].version, keys[0].type, keys[0].install_type, count, AddressText(address).c_str(), rc);
+    } else {
+        log_write("[UPDATE] receive %016lX from %s: 0x%X\n", app_id, AddressText(address).c_str(), rc);
+    }
     return rc;
 }
 
@@ -149,6 +159,21 @@ Result RequestReceive(AsyncResult* a, u32 address, u64 app_id, const MetaKey* ke
 Result InstalledUpdate(u64 app_id, u32& version) {
     title::MetaEntries entries;
     R_TRY_RESULT(title::GetMetaEntries(app_id, entries), Result_UpdateGameUnknown);
+    if (entries.empty()) {
+        bool found = false;
+        title::ForEachApplicationRecord([app_id, &found](std::span<const NsApplicationRecord> records) {
+            if (found) {
+                return;
+            }
+            for (const auto& rec : records) {
+                if (rec.application_id == app_id) {
+                    found = true;
+                    return;
+                }
+            }
+        });
+        R_UNLESS(found, Result_UpdateGameUnknown);
+    }
     version = 0;
     for (const auto& e : entries) {
         if (e.meta_type == NcmContentMetaType_Patch) {
@@ -373,6 +398,7 @@ Result Connect(ui::InstallProgress* progress, u32 ip, Session& s) {
     R_UNLESS(!title::IsHostGame(o.application_id), Result_UpdateGameRunning);
     R_TRY(InstalledUpdate(o.application_id, s.installed));
     s.not_advised = o.platform != PLATFORM && ((o.flags | Switch2Mark(o.application_id)) & OfferFlag_Marked);
+    log_write("[UPDATE] local %016lX: installed v%u, not_advised %d\n", o.application_id, s.installed, s.not_advised ? 1 : 0);
     R_SUCCEED();
 }
 
