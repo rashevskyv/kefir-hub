@@ -13,6 +13,7 @@
 #include <cerrno>
 #include <cstdlib>
 #include <fcntl.h>
+#include <malloc.h> // memalign: the CI devkitPro image has no std::aligned_alloc
 #include <memory>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
@@ -135,7 +136,7 @@ struct FileServer {
     }
 
     Result Start() {
-        m_buffer.reset(static_cast<u8*>(std::aligned_alloc(0x1000, BUFFER_SIZE)));
+        m_buffer.reset(static_cast<u8*>(memalign(0x1000, BUFFER_SIZE)));
         R_UNLESS(m_buffer, Result_UpdatePeerLost);
         m_listener = Listen(CONTENT_PORT);
         R_UNLESS(m_listener >= 0, Result_UpdatePeerLost);

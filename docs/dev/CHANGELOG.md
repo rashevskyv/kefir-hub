@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.818 — Fix the CI build: memalign instead of std::aligned_alloc
+- `FileServer::Start()` in `update_share_server.hpp` uses `memalign` (`<malloc.h>`) instead of `std::aligned_alloc`, which is missing from the CI `devkitpro/devkita64:20250728` image.
+- host tests: quick pass (`tests/run.sh --quick`); nro: built (`ReleaseWithInstall` and `Switch2`); switch: pending (not needed for CI build fix).
+
 ## v0.14.817 — Bypass folder blur while investigating a hang
 - The folder keeps its compact panel with a cool tint and without GPU blur while an open-folder freeze is investigated. Network-storage connection progress now uses translated text; RM/SR badges in the games list sit one pixel lower.
 - Numbered NUP, NSP, NSZ and XCI parts show their total size and read available icons. Host tests: full pass; nro: rebuilt for Switch 1 and Switch 2 pending; Switch: pending for this exact revision.
