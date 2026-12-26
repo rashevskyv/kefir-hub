@@ -1,6 +1,8 @@
 #include "nup_preview.hpp"
+#include "nup_split_reader.hpp"
 
 #include <cstdio>
+#include <map>
 #include <vector>
 
 static int g_checks = 0;
@@ -114,6 +116,51 @@ int main() {
     // a split NUP: the meta blocks are at the end, past the first part. The header still reads.
     const auto cut = nup_preview::Read(Reader(f, f.size() - update.size() - base.size()), f.size());
     CHECK(cut.ok && cut.title.empty() && !cut.memory.ok && !cut.icon_size);
+
+    // The menu's reader must join parts even when the TOC and icon cross boundaries.
+    const size_t split1 = 0x83, split2 = p.icon_at + 2;
+    const std::map<std::string, Bytes> files{
+        {"game.nup.001", Bytes(f.begin(), f.begin() + split1)},
+        {"game.nup.002", Bytes(f.begin() + split1, f.begin() + split2)},
+        {"game.nup.003", Bytes(f.begin() + split2, f.end())}, {"game.nup", f},
+    };
+    auto size_of = [&files](const std::string& name, uint64_t& size) {
+        auto it = files.find(name);
+        if (it == files.end()) return false;
+        size = it->second.size();
+        return true;
+    };
+    auto read_file = [&files](const std::string& name, uint64_t at, void* out, size_t n) {
+        auto it = files.find(name);
+        if (it == files.end() || at > it->second.size() || n > it->second.size() - at) return false;
+        std::memcpy(out, it->second.data() + at, n);
+        return true;
+    };
+    nup_split::Reader split{"game.nup.001", split1, size_of, read_file};
+    const auto read_split = [&split](uint64_t at, void* out, size_t n) { return split.Read(at, out, n); };
+    const auto ps = nup_preview::Read(read_split, f.size());
+    CHECK(ps.ok && ps.title == p.title && ps.publisher == p.publisher && ps.version == p.version);
+    CHECK(ps.title_id == p.title_id && ps.memory.ok && ps.memory.rm_mib == p.memory.rm_mib && ps.memory.sr_mib == p.memory.sr_mib);
+    CHECK(ps.icon_at == p.icon_at && ps.icon_size == p.icon_size && ps.parts.size() == p.parts.size());
+    Bytes icon(ps.icon_size);
+    CHECK(read_split(ps.icon_at, icon.data(), icon.size()));
+    CHECK(std::equal(icon.begin(), icon.end(), f.begin() + p.icon_at));
+    Bytes all(f.size());
+    CHECK(read_split(0, all.data(), all.size()) && all == f);
+    uint8_t byte{};
+    CHECK(!read_split(f.size(), &byte, 1));
+    nup_split::Reader whole{"game.nup", f.size(), size_of, read_file};
+    CHECK(whole.Read(p.icon_at, icon.data(), icon.size()));
+    CHECK(!whole.Read(f.size(), &byte, 1));
+    auto missing = [&files](const std::string& name, uint64_t& size) {
+        if (name == "game.nup.002") return false;
+        auto it = files.find(name);
+        if (it == files.end()) return false;
+        size = it->second.size();
+        return true;
+    };
+    nup_split::Reader incomplete{"game.nup.001", split1, missing, read_file};
+    CHECK(!incomplete.Read(split1 - 1, all.data(), 2));
 
     auto bad = f;
     bad[3] = 2;

@@ -151,6 +151,10 @@
 
 <!-- shot: switch-2-games-from-files | Switch 2, Games from files: list with NUP games and a Switch 1 dump, memory pills Fits and Too big -->
 
+<!-- draft
+- Keep `.nup.001`, `.nup.002` and the following parts together. [[Games from files]] reads the icon and memory details across the parts.
+-->
+
 Kefir Hub показує файли ігор на карті пам'яті та запускає їх через завантажувач ігор. Гру виконує завантажувач. Kefir Hub нічого не встановлює.
 
 Підтримуються файли `.nup` (гра для Switch 2, цілий файл або частинами) і `.nsp`, `.nsz` та `.xci` (гра для Switch 1, цілий файл або частинами `.001`). Кладіть файли ігор у `/Games`. Kefir Hub також перевіряє `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` і `/iz2s/modules/nx2-brerun`.

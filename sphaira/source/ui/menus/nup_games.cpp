@@ -17,6 +17,7 @@
 #include "log.hpp"
 #include "nup_launch.hpp"
 #include "nup_preview.hpp"
+#include "nup_split_reader.hpp"
 #include "remote_shop.hpp"
 #include "sw2_dump.hpp"
 #include "title_info.hpp"
@@ -33,16 +34,29 @@ using nup_preview::Fit;
 
 constexpr int MAX_DEPTH = 4; // Games/<series>/<game>/<parts>
 
-auto Preview(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_preview::Preview {
-    fs::File f;
-    if (R_FAILED(sd.OpenFile(fs::FsPath{path}, FsOpenMode_Read, &f))) {
-        return {};
-    }
-    const auto read = [&f](uint64_t at, void* out, size_t n) {
-        u64 got{};
-        return R_SUCCEEDED(f.Read(static_cast<s64>(at), out, n, FsReadOption_None, &got)) && got == n;
+auto SplitReader(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_split::Reader {
+    const auto size_of = [&sd](const std::string& name, uint64_t& size_out) {
+        fs::File f;
+        s64 size{};
+        if (R_FAILED(sd.OpenFile(fs::FsPath{name}, FsOpenMode_Read, &f)) || R_FAILED(f.GetSize(&size)) || size <= 0) return false;
+        size_out = static_cast<uint64_t>(size);
+        return true;
     };
-    return nup_preview::Read(read, static_cast<uint64_t>(size));
+    const auto read = [&sd](const std::string& name, uint64_t at, void* out, size_t n) {
+        fs::File f;
+        u64 got{};
+        return R_SUCCEEDED(sd.OpenFile(fs::FsPath{name}, FsOpenMode_Read, &f)) &&
+            R_SUCCEEDED(f.Read(static_cast<s64>(at), out, n, FsReadOption_None, &got)) && got == n;
+    };
+    return {path, static_cast<uint64_t>(size), size_of, read};
+}
+
+auto Preview(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_preview::Preview {
+    if (size < 0) return {};
+    auto file = SplitReader(sd, path, size);
+    const auto read = [&file](uint64_t at, void* out, size_t n) { return file.Read(at, out, n); };
+    // Read() checks actual availability; the first part need not hold the entire header.
+    return nup_preview::Read(read, path.ends_with(".001") ? UINT64_MAX : static_cast<uint64_t>(size));
 }
 
 void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Game>& out) {
@@ -278,11 +292,9 @@ private:
             return 0;
         }
         fs::FsNativeSd sd;
-        fs::File f;
         std::vector<u8> data(g.info.icon_size);
-        u64 got{};
-        if (R_FAILED(sd.OpenFile(fs::FsPath{g.path}, FsOpenMode_Read, &f)) ||
-            R_FAILED(f.Read(g.info.icon_at, data.data(), data.size(), FsReadOption_None, &got)) || got != data.size()) {
+        auto file = SplitReader(sd, g.path, g.size);
+        if (!file.Read(g.info.icon_at, data.data(), data.size())) {
             return 0;
         }
         return nvgCreateImageMem(vg, 0, data.data(), data.size());

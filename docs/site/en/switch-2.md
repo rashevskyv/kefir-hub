@@ -152,6 +152,10 @@ Over MTP, the Games drive on the PC lists one `.nup` file for each prepared game
 
 <!-- shot: switch-2-games-from-files | Switch 2, Games from files: list with NUP games and a Switch 1 dump, memory pills Fits and Too big -->
 
+<!-- draft
+- Keep `.nup.001`, `.nup.002` and the following parts together. [[Games from files]] reads the icon and memory details across the parts.
+-->
+
 Kefir Hub lists game files from the microSD card and starts them through a game loader. The loader runs the game; Kefir Hub does not install anything.
 
 Supported files are `.nup` (a Switch 2 game, whole or split) and `.nsp`, `.nsz` and `.xci` (a Switch 1 game, whole or split as `.001`). Put game files in `/Games`. Kefir Hub also checks `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` and `/iz2s/modules/nx2-brerun`.

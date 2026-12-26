@@ -16,7 +16,7 @@
 
 namespace sphaira::nup_preview {
 
-// reads `size` bytes at `offset`; false when they are not there (past the end of a split part).
+// reads `size` bytes at `offset`; false when the requested bytes are not available.
 using ReadFn = std::function<bool(uint64_t offset, void* out, size_t size)>;
 
 struct Preview {

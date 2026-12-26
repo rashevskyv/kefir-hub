@@ -8,6 +8,9 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.812 — Show split NUP metadata and icons
+- Games from files reads numbered NUP parts together for the icon, title and memory badges. host tests: NUP pass; full suite fails existing Tegra and MTP contracts; Switch 2 syntax: pass; nro: not built; switch: pending.
+
 ## v0.14.811 — Folder panel follows the approved layout
 - Homebrew folder panels adapt to their contents, scroll larger lists, keep the background icons, and use the Hub's controller glyphs. The options sidebar keeps the folder and selection in place.
 - host tests: quick fails on existing Tegra script contract; Switch 1/2 syntax: pass; nro: not built; switch: pending.
