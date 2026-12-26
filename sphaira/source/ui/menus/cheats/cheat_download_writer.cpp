@@ -10,6 +10,7 @@
 #include "ui/error_box.hpp"
 
 #include "app.hpp"
+#include "defines.hpp"
 #include "log.hpp"
 #include "download.hpp"
 #include "fs.hpp"
@@ -155,12 +156,12 @@ auto WriteCheatFile(u64 title_id, const std::string& build_id, const std::vector
     }
 
     const auto sanitized = SanitizeCheatText(content);
-    R_UNLESS(!sanitized.text.empty(), 1);
+    R_UNLESS(!sanitized.text.empty(), Result_FsEmpty);
 
     const std::vector<u8> data(sanitized.text.begin(), sanitized.text.end());
-    if (R_FAILED(fs.write_entire_file(file_path, data))) {
-        log_write("[Cheats] Failed to write cheat file %s\n", file_path.s);
-        return 1;
+    if (const auto rc = fs.write_entire_file(file_path, data); R_FAILED(rc)) {
+        log_write("[Cheats] Failed to write cheat file %s: 0x%X\n", file_path.s, rc);
+        return rc;
     }
     log_write("[Cheats] Wrote %s: %zu cheats, %zu new, %zu dropped\n",
         file_path.s, sanitized.cheats, added_count, sanitized.dropped);

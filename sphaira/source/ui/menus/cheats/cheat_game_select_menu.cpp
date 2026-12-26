@@ -15,6 +15,7 @@
 #include "ui/menus/file_picker.hpp"
 
 #include "app.hpp"
+#include "defines.hpp"
 #include "log.hpp"
 #include "download.hpp"
 #include "fs.hpp"
@@ -356,6 +357,8 @@ void CheatGameSelectMenu::OnSelect() {
             const auto rc = ImportManualCheatFile(game.title_id, path, build_id);
             if (R_SUCCEEDED(rc)) {
                 App::Notify("Cheat file imported");
+            } else if (rc == Result_FsEmpty) {
+                App::Push<OptionBox>("This file does not contain valid Atmosphere cheats."_i18n, "OK"_i18n);
             } else {
                 App::PushErrorBox(rc, "Failed to import cheat file");
             }

@@ -28,6 +28,9 @@ auto GetResultModuleName(Result rc) -> const char* {
 }
 
 auto GetResultCodeName(Result rc) -> const char* {
+    if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 3500 && R_DESCRIPTION(rc) <= 3999) {
+        return "FsError_MmcAccessFailed";
+    }
     switch (rc) {
         case SvcError_TimedOut: return "SvcError_TimedOut";
         case SvcError_Cancelled: return "SvcError_Cancelled";
@@ -206,6 +209,9 @@ auto GetResultCodeName(Result rc) -> const char* {
 }
 
 auto GetResultDescription(Result rc) -> std::string {
+    if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 3500 && R_DESCRIPTION(rc) <= 3999) {
+        return "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card."_i18n;
+    }
     switch (rc) {
         case Result_Nro32NeedsForwarder:
             return "Hold R while starting a game, or open Kefir Hub from its HOME Menu icon. The icon must start /hbmenu.nro."_i18n;
@@ -343,6 +349,9 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
     const auto code = rc.value();
 
     if (R_MODULE(code) == Module_Nifm) {
+        return false;
+    }
+    if (R_MODULE(code) == Module_Fs && R_DESCRIPTION(code) >= 3500 && R_DESCRIPTION(code) <= 3999) {
         return false;
     }
 

@@ -3,6 +3,7 @@
 #include "ui/menus/cheats/cheats_lookup.hpp"
 #include "ui/menus/cheats/cheats_db.hpp"
 #include "fs.hpp"
+#include "defines.hpp"
 #include "log.hpp"
 #include "app.hpp"
 #include "utils/utils.hpp"
@@ -146,7 +147,7 @@ auto ImportManualCheatFile(u64 title_id, const fs::FsPath& source_path, const st
     const auto build_id = NormalizeBuildId(target_build_id);
     if (!IsValidBuildId(build_id)) {
         log_write("[Cheats] Manual import rejected invalid target Build ID: %s\n", target_build_id.c_str());
-        return 1;
+        R_THROW(Result_FsInvalidType);
     }
 
     std::vector<u8> data;
@@ -154,7 +155,7 @@ auto ImportManualCheatFile(u64 title_id, const fs::FsPath& source_path, const st
     const auto sanitized_content = SanitizeCheatText({reinterpret_cast<const char*>(data.data()), data.size()}).text;
     if (sanitized_content.empty()) {
         log_write("[Cheats] Manual import rejected invalid cheat file: %s\n", source_path.s);
-        return 1;
+        R_THROW(Result_FsEmpty);
     }
 
     const auto cheats_dir = GetCheatsDirPath(title_id);
