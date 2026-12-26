@@ -97,12 +97,16 @@ void StepFocus(Focus& focus);
 
 // around the drawing of the item under the cursor: scales it while it is pressed and tells the ring how far it popped
 struct FocusScope {
-    FocusScope(NVGcontext* vg, const Focus& focus, const Vec4& v);
+    FocusScope(NVGcontext* vg, const Focus& focus, Cursor& cursor, const Vec4& v);
     ~FocusScope();
     FocusScope(const FocusScope&) = delete;
 private:
     NVGcontext* const m_vg;
+    Cursor* const m_old_cursor;
 };
+
+// Only the outline moves; the selected item's content remains at its real position.
+auto OutlineRect(const Vec4& target) -> Vec4;
 
 // how far the item that is drawn now rose since the cursor landed on it, 0 to 1
 auto FocusLift() -> float;

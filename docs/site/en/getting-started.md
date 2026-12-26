@@ -4,6 +4,10 @@ How to move around Kefir Hub: buttons, the screen layout, option panels, dialogs
 
 <!-- shot: getting-started-layout | Homebrew tab with header, list and footer hints, nothing open -->
 
+<!-- draft
+- In shared lists and grids, the focus outline moves smoothly to the newly selected item.
+-->
+
 ## The screen
 **Header, left side:** the Kefir Hub version, the name of the current screen, the position in the list
 (for example `3 / 40`) and one line about the selected item.

@@ -5,6 +5,9 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
+## v0.14.828 — Animate focus between list and grid items
+- The selection outline follows an Onyx-style spring between items in shared lists and grids, including File Browser. Host tests: full pass; NRO: not built (changed UI translation units compiled); Switch: pending, including scrolling, split view, folders and rapid navigation.
+
 ## v0.14.827 — Fix curl cache race, add default connect timeout, and harden Themezer catalog loading
 - Guarded `Cache::get()` with `m_mutex` and checked `m_root`/`m_json` in `download_cache.cpp` to eliminate concurrent races across the 4 startup download threads. Set a default 15 s `CURLOPT_CONNECTTIMEOUT` in `download_curl_transfer.cpp` so stalled hosts cannot block the 4-thread pool for libcurl's 300 s default. `Themezer::PackListDownload()` now drops `Flag_Cache` on GraphQL POST (`Cache-Control: no-store`), uses `Priority::High` with `Timeout{10, 30}`, handles a failed `ToFileAsync()` queue result, and logs the HTTP status on failure.
 - host tests: quick pass (`tests/run.sh --quick`, `test_motion` flaked once and passed on rerun); nro: not built; switch: pending (Themezer catalog load after reboot).

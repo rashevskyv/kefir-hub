@@ -8,6 +8,10 @@
 
 <!-- shot: file-browser-list | File Browser in List layout inside /switch, header shows the path and 2 / 15 -->
 
+<!-- draft
+- The focus outline moves between files and folders in the list and grid layouts.
+-->
+
 ## Навігація
 Файловий браузер відкривається в останній папці, з якою ви працювали на карті пам'яті.
 

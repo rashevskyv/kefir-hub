@@ -30,6 +30,7 @@ u64 s_frame_ns{};
 float s_frame_dt{};
 float s_ring_scale{1.f};
 float s_focus_lift{1.f};
+motion::Cursor* s_cursor{}; // scoped to the focused list item on the UI thread
 float s_alpha{1.f}; // of the innermost motion::Fade
 float s_page_offset{};
 float s_hint_idle{}, s_hint_alpha{1.f};
@@ -417,7 +418,8 @@ void StepFocus(Focus& focus) {
     }
 }
 
-FocusScope::FocusScope(NVGcontext* vg, const Focus& focus, const Vec4& v) : m_vg{vg} {
+FocusScope::FocusScope(NVGcontext* vg, const Focus& focus, Cursor& cursor, const Vec4& v) : m_vg{vg}, m_old_cursor{s_cursor} {
+    s_cursor = &cursor;
     s_ring_scale = focus.ring.x;
     s_focus_lift = focus.lift;
     nvgSave(vg);
@@ -432,8 +434,16 @@ FocusScope::FocusScope(NVGcontext* vg, const Focus& focus, const Vec4& v) : m_vg
 
 FocusScope::~FocusScope() {
     nvgRestore(m_vg);
+    s_cursor = m_old_cursor;
     s_ring_scale = 1.f;
     s_focus_lift = 1.f;
+}
+
+auto OutlineRect(const Vec4& target) -> Vec4 {
+    if (!s_cursor) return target;
+    s_cursor->Step(target.x, target.y, target.w, target.h, s_frame_dt);
+    if (!s_cursor->Settled(target.x, target.y, target.w, target.h)) frame_pacing::MarkActive();
+    return {s_cursor->x.x, s_cursor->y.x, std::max(1.f, s_cursor->w.x), std::max(1.f, s_cursor->h.x)};
 }
 
 auto FocusLift() -> float {

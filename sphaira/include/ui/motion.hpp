@@ -52,6 +52,31 @@ struct Spring {
     }
 };
 
+// Position and size of the outline: use the same spring as Onyx's focus ring.
+// The first item appears in place; later targets keep their velocity when input is rapid.
+struct Cursor {
+    Spring x{}, y{}, w{}, h{};
+    bool initialized{};
+
+    void Reset() { initialized = false; }
+    void Step(float tx, float ty, float tw, float th, float dt) {
+        if (!initialized) {
+            x = {tx, 0.f}; y = {ty, 0.f}; w = {tw, 0.f}; h = {th, 0.f};
+            initialized = true;
+            return;
+        }
+        const auto advance = [dt](Spring& value, float target) {
+            value.Step(target, dt, 5.5f, 0.62f);
+            // Screen-space floats have less precision than a unit-scale spring.
+            if (std::fabs(value.x - target) < 0.001f && std::fabs(value.v) < 0.01f) value = {target, 0.f};
+        };
+        advance(x, tx); advance(y, ty); advance(w, tw); advance(h, th);
+    }
+    auto Settled(float tx, float ty, float tw, float th) const -> bool {
+        return initialized && x.Settled(tx) && y.Settled(ty) && w.Settled(tw) && h.Settled(th);
+    }
+};
+
 // what the item under the cursor does: the ring pops when the cursor lands, the item dips when it is pressed.
 // lift: 0 to 1, how far the item rose over its shadow since the cursor landed.
 struct Focus {

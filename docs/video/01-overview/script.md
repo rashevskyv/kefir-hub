@@ -48,3 +48,6 @@
 - index.md: does the Kefir package install Kefir Hub as `/hbmenu.nro`, so that the Album already opens Kefir Hub? If yes, scene 3 ("select Kefir Hub in the Homebrew Menu") and scene 30 need rewording. (TODO(verify) in index.md)
 - Scene 6: the forwarder entry asks for confirmation (code: "Confirmation is required"); check the exact dialog on the console before recording.
 - Scene 26: does the Restart Kefir Hub? dialog also appear when you pick the language that is already active? The scene assumes you pick a different one.
+
+## Re-record
+- Scenes 17 and 19: show the moving selection outline in the Tools grid and File Browser.

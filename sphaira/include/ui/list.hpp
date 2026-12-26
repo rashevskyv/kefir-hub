@@ -162,6 +162,7 @@ private:
     // everything that reads the offset sees the place where the list comes to rest.
     mutable float m_shift{};
     mutable motion::Focus m_focus_anim{};
+    mutable motion::Cursor m_cursor_anim{};
     mutable motion::ScrollFade m_bar_fade{};
     // in progress y offset, used when scrolling.
     float m_y_prog{};

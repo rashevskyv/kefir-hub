@@ -78,7 +78,8 @@ void drawRectIntenal(NVGcontext* vg, const Vec4& v, const NVGpaint& p, float rou
     nvgFill(vg);
 }
 
-void drawRectOutlineInternal(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float corner_radius = 4.0F) {
+void drawRectOutlineInternal(NVGcontext* vg, const Theme* theme, float size, const Vec4& target, float corner_radius = 4.0F) {
+    const auto v = motion::OutlineRect(target);
     if (drawCursorSwitch2(vg, theme, size, v, corner_radius) || drawCursorOnyx(vg, theme, size, v, corner_radius)) {
         return;
     }

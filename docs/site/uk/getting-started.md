@@ -4,6 +4,10 @@
 
 <!-- shot: getting-started-layout | Homebrew tab with header, list and footer hints, nothing open -->
 
+<!-- draft
+- In shared lists and grids, the focus outline moves smoothly to the newly selected item.
+-->
+
 ## Екран
 **Заголовок, ліворуч:** версія Kefir Hub, назва поточного екрана, позиція в списку (наприклад, `3 / 40`)
 і рядок про вибраний елемент.

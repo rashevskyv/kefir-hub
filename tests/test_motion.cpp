@@ -43,6 +43,24 @@ int main() {
     assert(low < 0.97f && low > 0.85f);
     assert(focus.Settled());
 
+    // The focus frame starts in place, travels between items, and settles.
+    Cursor cursor;
+    cursor.Step(20.f, 100.f, 240.f, 64.f, 1.f / 60.f);
+    assert(cursor.Settled(20.f, 100.f, 240.f, 64.f));
+    cursor.Step(20.f, 180.f, 240.f, 64.f, 1.f / 60.f);
+    assert(cursor.y.x > 100.f && cursor.y.x < 180.f);
+    assert(!cursor.Settled(20.f, 180.f, 240.f, 64.f));
+    for (int i = 0; i < 180; i++) cursor.Step(20.f, 180.f, 240.f, 64.f, 1.f / 60.f);
+    assert(cursor.Settled(20.f, 180.f, 240.f, 64.f));
+    // Re-target during motion, as when the controller is held down.
+    cursor.Step(120.f, 180.f, 120.f, 120.f, 1.f / 60.f);
+    cursor.Step(220.f, 180.f, 120.f, 120.f, 1.f / 60.f);
+    for (int i = 0; i < 180; i++) cursor.Step(220.f, 180.f, 120.f, 120.f, 1.f / 60.f);
+    assert(cursor.Settled(220.f, 180.f, 120.f, 120.f));
+    cursor.Reset();
+    cursor.Step(0.f, 0.f, 50.f, 50.f, 0.f);
+    assert(cursor.Settled(0.f, 0.f, 50.f, 50.f));
+
     // a longest allowed stall must not blow a spring up
     focus.Moved();
     for (int i = 0; i < 40; i++) focus.Step(MAX_DT);

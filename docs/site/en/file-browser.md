@@ -7,6 +7,10 @@ pack and unpack ZIP archives, view images, read and edit text files, and open fi
 
 <!-- shot: file-browser-list | File Browser in List layout inside /switch, header shows the path and 2 / 15 -->
 
+<!-- draft
+- The focus outline moves between files and folders in the list and grid layouts.
+-->
+
 ## Move around
 The File Browser opens in the last folder you used on the memory card.
 
