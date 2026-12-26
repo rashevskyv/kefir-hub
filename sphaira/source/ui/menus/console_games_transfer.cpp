@@ -1,4 +1,5 @@
 #include "ui/menus/console_games_transfer.hpp"
+#include "ui/menus/console_updates_transfer.hpp"
 #include "ui/menus/install_share.hpp"
 #include "ui/menus/dbi_menu.hpp"
 #include "ui/menus/game/game_internal.hpp"
@@ -50,6 +51,7 @@ struct RemoteFile {
 struct RemoteGame {
     std::string id{};
     std::string name{};
+    u32 update_version{};
     std::vector<RemoteFile> files{};
 
     auto Size() const -> s64 {
@@ -235,6 +237,7 @@ auto FetchRemoteGames(ProgressBox* pbox, const std::string& base_url, std::vecto
         }
         rg.id = id;
         rg.name = name && *name ? name : id;
+        rg.update_version = static_cast<u32>(yyjson_get_uint(yyjson_obj_get(game, "update_version")));
 
         yyjson_val* files = yyjson_obj_get(game, "files");
         size_t fi, fmax;
@@ -384,7 +387,35 @@ void ReceiveOverWifi() {
                 App::Push<OptionBox>("The other console offers no games.\n\nOn it, open Console Transfer → Send installed games first."_i18n, "OK"_i18n);
                 return;
             }
+#ifdef __SWITCH2__
+            auto with_updates = std::make_shared<std::vector<RemoteGame>>();
+            for (const auto& g : *games) {
+                if (g.update_version != 0) {
+                    with_updates->push_back(g);
+                }
+            }
+            if (with_updates->empty()) {
+                App::Push<OptionBox>("No installed game has an update."_i18n, "OK"_i18n);
+                return;
+            }
+            if (with_updates->size() == 1) {
+                const auto& g = (*with_updates)[0];
+                updates_transfer::ReceiveFromHttpGame(base_url, g.id, g.name);
+                return;
+            }
+            PopupList::Items items;
+            for (const auto& g : *with_updates) {
+                items.push_back(g.name + " v" + std::to_string(g.update_version >> 16));
+            }
+            App::Push<PopupList>("Receive game update"_i18n, items, [base_url, with_updates](auto index){
+                if (index) {
+                    const auto& g = (*with_updates)[*index];
+                    updates_transfer::ReceiveFromHttpGame(base_url, g.id, g.name);
+                }
+            });
+#else
             ShowReceivePicker(base_url, games);
+#endif
         }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
     });
 }

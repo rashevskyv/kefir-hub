@@ -13,5 +13,7 @@ void SendFile(fs::Fs* fs, const fs::FsPath& path);
 
 // Console Transfer → Receive game update: ask for the sending console's address, show the update, install it.
 void Receive();
+// Switch 2 automatic handoff: ask the sending console's HTTP /games server to switch to ShareBridge for `app_id_hex`.
+void ReceiveFromHttpGame(const std::string& base_url, std::string app_id_hex, std::string name);
 
 } // namespace sphaira::ui::menu::updates_transfer

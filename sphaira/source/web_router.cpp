@@ -419,6 +419,11 @@ void HandleRequest(Socket sock) {
         return;
     }
 
+    if (path == "/games/share-update") {
+        HandleShareUpdate(sock, query);
+        return;
+    }
+
     if (path == "/list-recursive") {
         HandleListRecursive(sock, query);
         return;

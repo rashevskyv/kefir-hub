@@ -21,5 +21,7 @@ auto WebGamesIsSharing() -> bool;
 void HandleGamesList(web::detail::Socket sock);
 // GET /games/file?id=<16 hex>&n=<index>: the nsp bytes; honours Range (206).
 void SendGameFile(web::detail::Socket sock, const std::string& req, const std::string& query);
+// GET /games/share-update?id=<16 hex>: switches the sending console to ShareBridge for that game's update.
+void HandleShareUpdate(web::detail::Socket sock, const std::string& query);
 
 } // namespace sphaira

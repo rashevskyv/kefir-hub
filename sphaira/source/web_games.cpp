@@ -7,9 +7,14 @@
 #include "title_info.hpp"
 #include "title_nsp.hpp"
 #include "defines.hpp"
+#include "evman.hpp"
 #include "log.hpp"
+#include "ui/menus/console_updates_transfer.hpp"
+#include "ui/progress_box.hpp"
+#include "update_share.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -35,6 +40,21 @@ bool g_title_init{};
 // ncm content reads are not safe to issue concurrently (see FsGameProxy), and
 // the server has several worker threads: one nsp read at a time.
 std::mutex g_read_mutex;
+std::atomic<u64> g_last_handoff_tick{0};
+
+auto InstalledPatchVersion(u64 app_id) -> u32 {
+    title::MetaEntries meta;
+    if (R_FAILED(title::GetMetaEntries(app_id, meta))) {
+        return 0;
+    }
+    u32 version{};
+    for (const auto& e : meta) {
+        if (e.meta_type == NcmContentMetaType_Patch && e.storageID != NcmStorageId_None) {
+            version = std::max(version, e.version);
+        }
+    }
+    return version;
+}
 
 auto GameName(u64 app_id) -> std::string {
     if (const auto data = title::Get(app_id); data && data->status == title::NacpLoadStatus::Loaded && data->lang.name[0]) {
@@ -116,7 +136,8 @@ void HandleGamesList(Socket sock) {
         std::snprintf(hex, sizeof(hex), "%016lX", id);
         json += first_game ? "" : ",";
         first_game = false;
-        json += "{\"id\":\"" + std::string{hex} + "\",\"name\":\"" + JsonEscape(name) + "\",\"files\":[";
+        json += "{\"id\":\"" + std::string{hex} + "\",\"name\":\"" + JsonEscape(name)
+            + "\",\"update_version\":" + std::to_string(InstalledPatchVersion(id)) + ",\"files\":[";
         for (size_t n = 0; n < entries->size(); n++) {
             const auto& e = (*entries)[n];
             json += n ? "," : "";
@@ -207,6 +228,56 @@ void SendGameFile(Socket sock, const std::string& req, const std::string& query)
         offset += bytes_read;
         g_upload_state.bytes.store(offset);
     }
+}
+
+void HandleShareUpdate(Socket sock, const std::string& query) {
+    const auto id_str = GetQueryValue(query, "id");
+    if (id_str.size() != 16) {
+        SendResponse(sock, "400 Bad Request", "text/plain", "Invalid id");
+        return;
+    }
+    const auto app_id = std::strtoull(id_str.c_str(), nullptr, 16);
+
+    std::string name;
+    {
+        std::scoped_lock lock{g_mutex};
+        const auto it = std::find_if(g_shared.begin(), g_shared.end(), [app_id](const SharedGame& g){ return g.app_id == app_id; });
+        if (it == g_shared.end()) {
+            SendResponse(sock, "404 Not Found", "text/plain", "Game not shared");
+            return;
+        }
+        name = it->name;
+    }
+
+    const auto version = InstalledPatchVersion(app_id);
+    if (!version) {
+        SendResponse(sock, "404 Not Found", "text/plain", "No installed update");
+        return;
+    }
+
+    char hex[17];
+    std::snprintf(hex, sizeof(hex), "%016lX", app_id);
+    const std::string reply = "{\"ok\":true,\"port\":" + std::to_string(update_share::OFFER_PORT)
+        + ",\"id\":\"" + std::string{hex} + "\",\"version\":" + std::to_string(version)
+        + ",\"name\":\"" + JsonEscape(name) + "\"}";
+    SendResponse(sock, "200 OK", "application/json", reply);
+
+    const u64 now = armGetSystemTick();
+    const u64 prev = g_last_handoff_tick.load(std::memory_order_relaxed);
+    if (prev && armTicksToNs(now - prev) < 3'000'000'000ULL) {
+        return;
+    }
+    g_last_handoff_tick.store(now, std::memory_order_relaxed);
+
+    evman::push(evman::FunctionalEventData{[app_id, name]() {
+        log_write("[WEB-GAMES] switching to ShareBridge for %016lX (%s)\n", app_id, name.c_str());
+        if (!App::GetWebBackground()) {
+            if (auto* pb = WebGetProgressBox()) {
+                pb->RequestExit();
+            }
+        }
+        ui::menu::updates_transfer::Send(app_id, name);
+    }}, false);
 }
 
 } // namespace sphaira

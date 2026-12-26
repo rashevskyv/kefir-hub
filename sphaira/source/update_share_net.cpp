@@ -361,6 +361,13 @@ Result SendFile(ui::InstallProgress* progress, yati::source::Base* source, const
 }
 
 Result Connect(ui::InstallProgress* progress, u32 ip, Session& s) {
+    if (s.fd >= 0) {
+        close(s.fd);
+        s.fd = -1;
+    }
+    bool ok = false;
+    ON_SCOPE_EXIT(if (!ok && s.fd >= 0) { close(s.fd); s.fd = -1; });
+
     const auto stop = [progress]() { return R_FAILED(progress->CheckCancelled()); };
     s.peer = ip;
     s.fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -399,6 +406,7 @@ Result Connect(ui::InstallProgress* progress, u32 ip, Session& s) {
     R_TRY(InstalledUpdate(o.application_id, s.installed));
     s.not_advised = o.platform != PLATFORM && ((o.flags | Switch2Mark(o.application_id)) & OfferFlag_Marked);
     log_write("[UPDATE] local %016lX: installed v%u, not_advised %d\n", o.application_id, s.installed, s.not_advised ? 1 : 0);
+    ok = true;
     R_SUCCEED();
 }
 
