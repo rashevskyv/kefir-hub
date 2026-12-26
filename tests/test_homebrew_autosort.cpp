@@ -181,7 +181,7 @@ void TestUndo() {
     hb_folders::Add(s, "/switch/own.nro", games);       // into a folder of the sort
     hb_folders::Move(s, "/switch/a.nro", tools, mine);  // a placed app moved elsewhere
 
-    const auto removed = Undo(s, st);
+    const auto removed = Undo(s, st, UK);
     assert((removed == Ids{tools}));
     assert(FindFolder(s, mine) && FindFolder(s, games) && !FindFolder(s, tools));
     assert((FoldersOf(s, "/switch/a.nro") == Ids{mine}) && (FoldersOf(s, "/switch/user.nro") == Ids{mine}));
@@ -191,6 +191,16 @@ void TestUndo() {
         assert(!HasRecord(s, p));
     }
     assert(st.placed.empty() && st.made.empty());
+    // the reused folder of the user keeps no K line, the folder of the sort that stays keeps its own
+    assert(s.kinds.size() == 1 && s.kinds[0].id == games);
+    {
+        Store r = s;
+        State st3;
+        Apply(r, Plan_(r, apps).moves, ROOT, UK, &st3);
+        hb_folders::RenameFolder(r, mine, "Renamed"); // the name no longer says the category: the K line stays
+        Undo(r, st3, UK);
+        assert(FindCategoryFolder(r, "emulator", "Емулятори") == mine);
+    }
     // the games still have their folder, the one emulator has the user's; the one tool left waits
     assert((Paths(Plan_(s, apps)) == V{"/switch/c.nro", "/switch/g1.nro", "/switch/g2.nro"}));
 
@@ -205,7 +215,7 @@ void TestUndo() {
     assert(reused == 1);
     State stale;
     stale.made = {reused};
-    assert(Undo(t, stale).empty() && FindFolder(t, reused)); // no K line: not ours
+    assert(Undo(t, stale, UK).empty() && FindFolder(t, reused)); // no K line: not ours
 
     // the category folder that the user deleted is made again only for a group
     assert(Plan_(t, {{"/switch/new.nro", "tool"}}).moves.empty());

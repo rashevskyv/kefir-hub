@@ -8,6 +8,13 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - docs: three recipes are marked `user`, because a normal run gives a wrong picture: `file-browser-network-list` needs an FTP server, `users-launch-reminder` needs emuMMC, `system-tools-fan-curve` needs the services `tc` and `fan`. The last two were taken with a patched copy of the demo build.
 - tools: the shooting script waits for the first frame of Eden and turns off hints, the auto backup card and auto-update.
 
+## v0.14.807 — The sort by category is a flight: icons move into their folders
+- Homebrew: when the sort moves apps, their icons fly in an arc into the folder, one after the other. The other rows slide to their new places, a new folder fades in, and the folder bumps; its picture and its app count change when an icon lands. "Put everything back" plays it backwards. The first tidy is slow and high ("Show"), every other move is quick. A button, a scroll or a touch ends the flight at once.
+- Homebrew: a new app on the card fades in and is seen on the top level for a moment before it moves.
+- Homebrew: a new list keeps the pictures that are loaded. Before, each new app on the card made every icon blink through the default picture.
+- "Keep the folders" no longer turns "Sort new apps automatically" on. "Put everything back" also forgets the category of a folder of yours that the sort only reused. When the folders file cannot be read, a manual folder action no longer saves over it. A folder change that cannot be saved no longer shows on the screen.
+- host tests: failed (Tegra script contract and MTP patch fixture); nro: not built; switch: pending.
+
 ## v0.14.806 — The background keeps the colour of the theme under a progress window
 - When a progress window (check of the saves, copy, install) was fully open, the page under it was no longer drawn and the bare teal clear colour showed. It was the same in every theme, so the screen changed colour with one jump. Now the background of the current theme stays.
 - The flashes from 0.14.799 are checked in the emulator with 12 saves (Onyx): before about 14 jumps of brightness in one check, now one smooth change.

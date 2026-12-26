@@ -3,6 +3,8 @@
 #include "ui/object.hpp"
 #include "ui/motion.hpp"
 
+#include <span>
+
 namespace sphaira::ui {
 
 struct Widget;
@@ -18,6 +20,17 @@ struct List final : Object {
     using Callback = std::function<void(NVGcontext* vg, Theme* theme, Vec4 v, s64 index)>;
     using TouchCallback = std::function<void(bool touch, s64 index)>;
 
+    // a row on its way to its place: where it is now, how visible and how big
+    struct Pose {
+        Vec4 v{};
+        float alpha{1.f};
+        float scale{1.f};
+    };
+    struct Moving {
+        std::function<Pose(s64 index, const Vec4& rest)> pose; // rest: the place of the row when nothing moves
+        std::span<const s64> leaving{}; // rows that are still in view, but their place is not
+    };
+
     List(s64 row, s64 page, const Vec4& pos, const Vec4& v, const Vec2& pad = {});
 
     void OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget = nullptr);
@@ -27,7 +40,10 @@ struct List final : Object {
     // is over without having to move the focus there first.
     void OnUpdateTouchOnly(TouchInfo* touch, s64 count);
 
-    void Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback) const;
+    void Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback, const Moving* moving = nullptr) const;
+
+    // the place of a row, on screen or not
+    auto GetRect(s64 index, s64 count) const -> Vec4;
 
     auto SetScrollBarPos(float x, float y, float h) {
         m_scrollbar.x = x;

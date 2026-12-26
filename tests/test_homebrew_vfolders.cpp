@@ -51,7 +51,7 @@ int main() {
     DeleteFolder(s, tools);
     assert(IsIn(s, paths[1], ROOT) && FoldersOf(s, paths[1]).size() == 1);
 
-    // the picture shows at most PREVIEW_MAX apps, the count shows all
+    // a folder knows all its apps: the picture shows PREVIEW_MAX of them that are not in the air
     {
         Store big;
         const auto f = CreateFolder(big, "Big");
@@ -61,7 +61,7 @@ int main() {
             Add(big, many.back(), f);
         }
         const auto bv = BuildView(big, many, ROOT);
-        assert(bv.counts[0] == 12 && bv.previews[0].size() == PREVIEW_MAX);
+        assert(bv.counts[0] == 12 && bv.previews[0].size() == 12);
     }
 
     // a broken file loses only its bad lines

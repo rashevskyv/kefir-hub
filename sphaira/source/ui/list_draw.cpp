@@ -7,6 +7,7 @@
 #include "frame_pacing.hpp"
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace sphaira::ui {
 namespace {
@@ -34,12 +35,32 @@ void List::StepAnimation() const {
     }
 }
 
-void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback _callback) const {
+auto List::GetRect(s64 index, s64 count) const -> Vec4 {
+    auto v = m_v;
+    if (m_layout == Layout::HOME) {
+        v.x += index * GetMaxX() - ClampX(m_yoff + m_y_prog, count);
+    } else {
+        v.x += (index % m_row) * GetMaxX();
+        v.y += GetItemY(index) - ClampY(m_yoff + m_y_prog, count);
+    }
+    return v;
+}
+
+void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback _callback, const Moving* moving) const {
     StepAnimation();
 
     const auto clip = layout::PaddedContentClipY(m_pos.y, m_pos.h, SELECTION_PAD);
     const Vec4 view{m_pos.x, clip.y, m_pos.w, clip.h};
-    const Callback callback = [&](NVGcontext* vg, Theme* theme, const Vec4& v, s64 i) {
+    const Callback callback = [&](NVGcontext* vg, Theme* theme, const Vec4& rest, s64 i) {
+        const auto [v, alpha, scale] = moving ? moving->pose(i, rest) : Pose{rest};
+        std::optional<motion::Fade> fade; // also takes the scale back
+        if (alpha != 1.f || scale != 1.f) {
+            fade.emplace(vg, alpha);
+            const float cx = v.x + v.w / 2.f, cy = v.y + v.h / 2.f;
+            nvgTranslate(vg, cx, cy);
+            nvgScale(vg, scale, scale);
+            nvgTranslate(vg, -cx, -cy);
+        }
         const auto kind = m_row > 1 ? motion::ItemScope::Tile
             : m_cards && !(m_caption && m_caption(i)) ? motion::ItemScope::Card : motion::ItemScope::Line;
         if (i != focus_index) {
@@ -51,6 +72,15 @@ void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callba
         const motion::ItemScope item{vg, theme, v, view, kind, true};
         _callback(vg, theme, v, i);
     };
+
+    if (moving && !moving->leaving.empty()) {
+        nvgSave(vg);
+        ScissorContent(vg, m_pos);
+        for (const auto i : moving->leaving) {
+            callback(vg, theme, GetRect(i, count), i);
+        }
+        nvgRestore(vg);
+    }
 
     switch (m_layout) {
         case Layout::HOME:

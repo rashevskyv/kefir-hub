@@ -291,7 +291,7 @@ inline auto IsSortFolder(const Store& s, uint32_t id) -> bool {
 
 // "Put everything back": the apps the sort placed leave their folder, with no record (they may be sorted
 // again), and a folder it made goes when it is empty. Returns the deleted folders.
-inline auto Undo(Store& s, State& st) -> std::vector<uint32_t> {
+inline auto Undo(Store& s, State& st, const NameOf& name_of) -> std::vector<uint32_t> {
     for (const auto& p : st.placed) {
         if (IsSortFolder(s, p.id)) {
             std::erase_if(s.members, [&](const auto& m) { return m.id == p.id && m.path == p.path; });
@@ -303,6 +303,18 @@ inline auto Undo(Store& s, State& st) -> std::vector<uint32_t> {
             hb_folders::DeleteFolder(s, id);
             removed.push_back(id);
         }
+    }
+    // a user's folder that the sort only reused loses the K line when its name still says the category:
+    // the next sort finds it by the name
+    for (const auto& p : st.placed) {
+        const auto f = hb_folders::FindFolder(s, p.id);
+        if (!f || std::find(st.made.begin(), st.made.end(), p.id) != st.made.end()) {
+            continue;
+        }
+        std::erase_if(s.kinds, [&](const auto& k) {
+            const auto c = FindCategory(k.category);
+            return k.id == p.id && c && (f->name == c->english || f->name == name_of(k.category));
+        });
     }
     st.placed.clear();
     st.made.clear();

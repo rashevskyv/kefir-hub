@@ -1394,7 +1394,7 @@
                 "demo.sort": "panel"
             },
             "steps": [
-                "wait 1"
+                "wait 3"
             ],
             "fresh": true
         },
@@ -1403,7 +1403,7 @@
                 "demo.sort": "ask"
             },
             "steps": [
-                "wait 2"
+                "wait 5"
             ],
             "fresh": true
         },
@@ -1412,7 +1412,7 @@
                 "demo.sort": "again"
             },
             "steps": [
-                "wait 2"
+                "wait 5"
             ],
             "fresh": true
         },
@@ -1421,7 +1421,7 @@
                 "demo.sort": "back"
             },
             "steps": [
-                "wait 2"
+                "wait 3"
             ],
             "fresh": true
         },

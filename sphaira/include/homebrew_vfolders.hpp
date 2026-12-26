@@ -45,7 +45,7 @@ struct Store {
 struct View {
     std::vector<uint32_t> folders{}; // top level only
     std::vector<size_t> counts{};    // apps in each of `folders`
-    std::vector<std::vector<size_t>> previews{}; // the first PREVIEW_MAX apps of each of `folders`
+    std::vector<std::vector<size_t>> previews{}; // the apps of each of `folders`: the first PREVIEW_MAX are its picture
     std::vector<size_t> apps{};      // indices into the path list given to BuildView
 };
 
@@ -199,9 +199,7 @@ inline auto BuildView(const Store& s, const std::vector<std::string>& paths, uin
             for (size_t j = 0; j < view.folders.size(); j++) {
                 if (view.folders[j] == id) {
                     view.counts[j]++;
-                    if (view.previews[j].size() < PREVIEW_MAX) {
-                        view.previews[j].push_back(i);
-                    }
+                    view.previews[j].push_back(i);
                 }
             }
         }

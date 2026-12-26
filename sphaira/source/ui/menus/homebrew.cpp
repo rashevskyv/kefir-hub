@@ -81,14 +81,15 @@ auto LoadAppIcon(NVGcontext* vg, NroEntry& e) -> bool {
     return false;
 }
 
-// a folder without its own picture: its app icons, 1 nearly full size, up to 4 in 2x2, up to 9 in 3x3
-void DrawAppGrid(NVGcontext* vg, Theme* theme, const Vec4& dest, const std::vector<int>& images) {
+// a folder without its own picture: its app icons, 1 nearly full size, up to 4 in 2x2, up to 9 in 3x3.
+// more: the other icons are on their way, so the first one is small too
+void DrawAppGrid(NVGcontext* vg, Theme* theme, const Vec4& dest, const std::vector<int>& images, bool more) {
     auto tint = theme->GetColour(ThemeEntryID_TEXT);
     tint.a *= 0.12f;
     gfx::drawRect(vg, dest, tint, 6.f);
 
     const int n = static_cast<int>(images.size());
-    const int cols = n == 1 ? 1 : n <= 4 ? 2 : 3;
+    const int cols = n == 1 && !more ? 1 : n <= 4 ? 2 : 3;
     const float side = std::min(dest.w, dest.h);
     const float pad = side * 0.06f;
     const float gap = side * 0.05f;
@@ -148,8 +149,8 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 
     // the file manager, MTP, FTP, HTTP or a launched app may change the folders without a signal
     // ponytail: listing on the UI thread every 5 s; move to a worker thread if it shows as a stutter
-    // the rows stay until the icon of a finished download is full
-    if (!m_tiles.Finishing()) {
+    // the rows stay until the icon of a finished download is full and the icons of the sort have landed
+    if (!m_tiles.Finishing() && !m_flight.Busy()) {
         if (armGetSystemTick() >= m_next_check) {
             m_next_check = armGetSystemTick() + armNsToTicks(5'000'000'000ULL);
             if (!m_entries.empty() && FingerprintInstalledNros() != m_scan_fp) {
@@ -172,6 +173,11 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
         if (const auto app = Tiles::AppOf(GetEntry()); app && m_tiles.IsActive(*app)) {
             SetTitleSubHeading(m_tiles.Caption(GetEntry()), true);
         }
+    }
+
+    // the user does not wait for the flight: the rows are at their places before the button or the finger acts
+    if (m_flight.Busy() && (controller->m_kdown || touch->is_touching || touch->is_clicked)) {
+        m_flight.Stop();
     }
 
     MenuBase::Update(controller, touch);
@@ -218,12 +224,17 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     const int image_load_max = 2;
     int image_load_count = 0;
 
-    nvgSave(vg);
-    nvgGlobalAlpha(vg, FadeAlpha());
+    m_flight.BeginFrame();
+    const List::Moving moving{[this](s64 pos, const Vec4& rest) {
+        return m_flight.PoseOf(pos, RowKey(pos), rest);
+    }, m_flight.Leaving()};
     m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
         auto& e = GetEntry(pos);
         // a folder without its own icon shows the icons of its apps
-        const auto* preview = e.is_dir ? &m_folder_previews[m_entries_current[pos] - m_entries.size()] : nullptr;
+        std::span<const u32> apps;
+        if (e.is_dir) {
+            apps = m_folder_previews[m_entries_current[pos] - m_entries.size()];
+        }
 
         // lazy load image
         if (image_load_count < image_load_max) {
@@ -231,7 +242,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 LoadFolderIcon(vg, e);
                 image_load_count++;
             } else if (e.is_dir && !e.image) {
-                for (const auto i : *preview) {
+                for (const auto i : apps.first(std::min(apps.size(), hb_folders::PREVIEW_MAX))) {
                     if (image_load_count < image_load_max && LoadAppIcon(vg, m_entries[i])) {
                         image_load_count++;
                     }
@@ -280,7 +291,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         auto subtitle = layout != grid::LayoutType_HbMenu ? GetNroFilename(e) : std::string{e.GetAuthor()};
         if (e.is_dir) {
             card_name = e.GetName();
-            card_version = "Apps"_i18n + ": " + std::to_string(e.size);
+            card_version = "Apps"_i18n + ": " + std::to_string(e.size - m_flight.CountComing(e.folder_id));
             subtitle = layout != grid::LayoutType_HbMenu ? "Folder"_i18n : std::string{};
             if (layout == grid::LayoutType_List) {
                 card_version = "[" + card_version + "]";
@@ -298,22 +309,33 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
         }
 
+        // the flight of the sort starts and ends at the icon of a row
+        const auto record = [this, &v, pos, layout](const Vec4& r) {
+            m_flight.Record(RowKey(pos), v, layout == grid::LayoutType_HbMenu ? Vec4{r.x, r.y + 28.f, r.w, r.h - 28.f} : r);
+        };
+
         if (e.is_dir && !e.image) {
             // no picture chosen: the icons of its apps, or the folder shape when it is empty
             const auto r = DrawEntryNoImage(vg, theme, layout, v, selected, card_name.c_str(), subtitle.c_str(), card_version.c_str(), e.selected);
+            record(r);
             const auto shape = layout == grid::LayoutType_HbMenu ? Vec4{r.x, r.y + 28.f, r.w, r.h - 28.f} : r;
-            if (preview->empty()) {
+            if (apps.empty()) {
                 file_icon::DrawFolderShape(vg, theme, shape);
             } else {
-                std::vector<int> images;
-                for (const auto i : *preview) {
-                    images.push_back(m_tiles.Image(vg, m_entries[i]));
+                std::vector<int> images; // none while the first app is on its way
+                bool landed{};
+                for (const auto i : apps) {
+                    if (images.size() < hb_folders::PREVIEW_MAX && !m_flight.IsComing(i, e.folder_id)) {
+                        images.push_back(m_tiles.Image(vg, m_entries[i]));
+                        landed |= m_flight.IsMoving(i);
+                    }
                 }
-                DrawAppGrid(vg, theme, shape, images);
+                DrawAppGrid(vg, theme, shape, images, landed && apps.size() > 1);
             }
         } else {
             const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail;
             const auto r = DrawEntry(vg, theme, layout, v, selected, m_tiles.Image(vg, e), card_name.c_str(), wrap_hint ? "" : subtitle.c_str(), card_version.c_str(), e.selected);
+            record(r);
             // the hbmenu card draws its picture under the title banner: fill the same picture, not the banner
             const bool hb = layout == grid::LayoutType_HbMenu;
             const float radius = layout == grid::LayoutType_List ? (theme->onyx ? 8.f : 4.f) : gfx::cardRadius(theme, 5.f);
@@ -338,8 +360,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
         }
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
-    });
-    nvgRestore(vg);
+    }, &moving);
+    DrawFlight(vg, theme);
 }
 
 void Menu::OnFocusGained() {
@@ -421,6 +443,7 @@ void Menu::SetIndex(s64 index) {
 
 void Menu::OnLayoutChange() {
     m_index = 0;
+    m_flight.Clear();
     grid::Menu::OnLayoutChange(m_list, m_layout.Get());
 }
 

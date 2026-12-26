@@ -282,8 +282,24 @@ auto RemoveSearchPath(const fs::FsPath& path) -> bool {
 }
 
 
+void KeepPictures(std::vector<NroEntry>& from, std::vector<NroEntry>& to) {
+    const auto vg = App::GetVg();
+    for (auto& e : from) {
+        const auto it = !e.image ? to.end() : std::ranges::find_if(to, [&e](const NroEntry& n) {
+            return e.is_dir ? n.folder_id == e.folder_id && n.icon_size
+                : n.path == e.path && n.size == e.size && n.timestamp.modified == e.timestamp.modified;
+        });
+        if (it != to.end() && !it->image) {
+            std::swap(it->image, e.image);
+        }
+        FreeEntry(vg, e);
+    }
+}
+
 void Menu::ScanHomebrew() {
     TimeStamp ts;
+    auto old_entries = std::exchange(m_entries, {});
+    auto old_folders = std::exchange(m_folders, {});
     FreeEntries();
     m_scan_fp = FingerprintInstalledNros(); // before the scan: a change during the scan shows at the next check
     m_entries = ScanInstalledNros();
@@ -309,6 +325,7 @@ void Menu::ScanHomebrew() {
         m_entries.emplace_back(entry);
     }
     m_tiles.AddRows(m_entries);
+    KeepPictures(old_entries, m_entries);
 
     log_write("nros found: %zu time_taken: %.2f\n", m_entries.size(), ts.GetSecondsD());
 
@@ -348,7 +365,17 @@ void Menu::ScanHomebrew() {
     // first tidy or new apps, from Update (homebrew_autosort.cpp); not over folders that could not be read
     m_sort_check = this->LoadFolders();
     this->BuildView();
+    KeepPictures(old_folders, m_folders);
     this->Sort();
+    if (!old_entries.empty()) {
+        std::vector<Flight::Key> added; // a new app on the SD card fades in
+        for (u32 i = 0; i < m_entries.size(); i++) {
+            if (std::ranges::none_of(old_entries, [&](const NroEntry& e) { return e.path == m_entries[i].path; })) {
+                added.push_back({false, i});
+            }
+        }
+        m_flight.Appear(std::move(added));
+    }
     SetIndex(0);
     m_dirty = false;
 }
@@ -362,6 +389,8 @@ void Menu::Sort() {
             p.has_star = !p.is_tile && fs.FileExists(GenerateStarPath(p.path));
         }
     }
+
+    m_flight.Clear(); // the rows change their places
 
     // returns true if lhs should be before rhs
     const auto sort = m_sort.Get();
@@ -510,6 +539,7 @@ void Menu::SortAndFindLastFile(bool scan) {
 
 void Menu::FreeEntries() {
     auto vg = App::GetVg();
+    m_flight.Clear(); // its icons are the entries' images
 
     for (auto&p : m_entries) {
         FreeEntry(vg, p);

@@ -27,6 +27,9 @@ inline void FreeEntry(NVGcontext* vg, NroEntry& e) {
     e.image = 0;
 }
 
+// A new list of the same rows takes over the loaded pictures, so it does not blink. The others are freed.
+void KeepPictures(std::vector<NroEntry>& from, std::vector<NroEntry>& to);
+
 inline auto GetNroFilename(const NroEntry& e) -> std::string {
     std::string filename;
     if (const auto dilem = std::strrchr(e.path.s, '/')) {

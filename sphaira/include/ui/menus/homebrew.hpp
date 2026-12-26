@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/menus/homebrew_delete.hpp"
+#include "ui/menus/homebrew_flight.hpp"
 #include "ui/menus/homebrew_tiles.hpp"
 
 #include "ui/menus/grid_menu_base.hpp"
@@ -103,7 +104,8 @@ private:
     void ScanHomebrew();
     // virtual folders (homebrew_folders.cpp): tags kept in homebrew_folders.txt, no file on the card moves
     auto LoadFolders() -> bool; // false: the file is there but cannot be read
-    auto SaveFolders() -> bool; // false: not saved, and an error box says so
+    // saves `store`, then takes it. false: not saved, m_store is as before and an error box says so
+    auto SaveFolders(hb_folders::Store store) -> bool;
     // the rows of m_folder: its folders (top level only) and its apps
     void BuildView();
     // focus: the folder row to select after going up
@@ -133,9 +135,11 @@ private:
     auto SortApps() const -> std::vector<hb_autosort::App>;
     void FillCategories(std::vector<hb_autosort::App>& apps) const;
     // The one place where rows move by the sort: saves `store`, then shows it. `paths` are the apps that move.
-    // false: not saved, nothing changed. The flight of the icons connects here.
-    auto Rearrange(const std::vector<std::string>& paths, hb_folders::Store store) -> bool;
-    auto FadeAlpha() const -> float;
+    // false: not saved, nothing changed.
+    auto Rearrange(const std::vector<std::string>& paths, hb_folders::Store store, const hb_flight::Look& look = hb_flight::QUICK) -> bool;
+    auto RowKey(s64 i) const -> Flight::Key;
+    auto RowsAtRest() const -> std::vector<Flight::Row>; // every row of the view, also off screen
+    void DrawFlight(NVGcontext* vg, Theme* theme, Flight::Layer layer = Flight::Layer::All);
     void SortTick();
     void TidyUp(bool first);
     void SortNewApps();
@@ -169,7 +173,7 @@ private:
 
     std::vector<NroEntry> m_entries{}; // every app found, whatever the folder
     std::vector<NroEntry> m_folders{}; // the folder rows of m_folder
-    std::vector<std::vector<u32>> m_folder_previews{}; // per folder row: the m_entries drawn as its picture
+    std::vector<std::vector<u32>> m_folder_previews{}; // per folder row: its m_entries, the first are drawn as its picture
     hb_folders::Store m_store{};
     u32 m_folder{hb_folders::ROOT};
     std::vector<u32> m_entries_index[Filter_MAX]{};
@@ -187,8 +191,8 @@ private:
     std::optional<hb_autosort::State> m_sort_state{}; // read at the first use
     SortNext m_sort_next{SortNext::None}; // waits until the menu is in front again
     bool m_sort_check{}; // a scan ended: first tidy, or new apps
-    u64 m_sort_due{};    // system tick when the new apps move
-    u64 m_fade_tick{};   // the rows fade in after a move
+    Flight m_flight{};   // the rows and icons on their way, and the rows of the last frame
+    bool m_folders_unread{}; // homebrew_folders.txt is there but cannot be read: do not save over it
 
     option::OptionLong m_sort{INI_SECTION, "sort", SortType::SortType_AlphabeticalStar};
     option::OptionLong m_order{INI_SECTION, "order", OrderType::OrderType_Descending};

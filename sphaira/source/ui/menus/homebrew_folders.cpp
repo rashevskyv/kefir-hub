@@ -96,15 +96,20 @@ auto LoadText(const std::string& path) -> std::optional<std::string> {
 auto Menu::LoadFolders() -> bool {
     const auto text = LoadText(FOLDERS_FILE);
     m_store = hb_folders::Parse(text.value_or(""));
+    m_folders_unread = !text.has_value();
     return text.has_value();
 }
 
-auto Menu::SaveFolders() -> bool {
-    const auto rc = settings::detail::WriteTextFile(FOLDERS_FILE, hb_folders::Format(m_store));
+auto Menu::SaveFolders(hb_folders::Store store) -> bool {
+    // the store on screen is empty then: a save would replace the user's folders with it
+    const auto rc = m_folders_unread ? Result_FsUnknownStdioError
+        : settings::detail::WriteTextFile(FOLDERS_FILE, hb_folders::Format(store));
     if (R_FAILED(rc)) {
         App::PushErrorBox(rc, "Failed to save the folders"_i18n);
+        return false;
     }
-    return R_SUCCEEDED(rc);
+    m_store = std::move(store);
+    return true;
 }
 
 void Menu::BuildView() {
@@ -274,10 +279,13 @@ void Menu::AddAppFolderOptions(Sidebar* options) {
 
     if (m_folder != hb_folders::ROOT) {
         options->Add<SidebarEntryCallback>("Remove from this folder"_i18n, [this](){
+            auto store = m_store;
             for (const auto& e : GetSelectedEntries()) {
-                hb_folders::Remove(m_store, e.path.s, m_folder);
+                hb_folders::Remove(store, e.path.s, m_folder);
             }
-            SaveFolders();
+            if (!SaveFolders(std::move(store))) {
+                return;
+            }
             ClearSelection();
             Enter(m_folder);
         }, true, "The app stays in its other folders. An app in no folder goes back to Homebrew."_i18n)->SetIcon(ActionIcon::FolderOut);
@@ -323,8 +331,11 @@ void Menu::NewFolder(std::function<void(u32)> on_created) {
     if (!CheckName(m_store, name, hb_folders::ROOT)) {
         return;
     }
-    const auto id = hb_folders::CreateFolder(m_store, name);
-    SaveFolders();
+    auto store = m_store;
+    const auto id = hb_folders::CreateFolder(store, name);
+    if (!SaveFolders(std::move(store))) {
+        return;
+    }
     if (on_created) {
         on_created(id);
     } else {
@@ -347,10 +358,11 @@ void Menu::EditFolder(u32 id) {
             return false;
         }
         if (values.title != FolderName(m_store, id)) {
-            if (!CheckName(m_store, values.title, id) || !hb_folders::RenameFolder(m_store, id, values.title)) {
+            auto store = m_store;
+            if (!CheckName(store, values.title, id) || !hb_folders::RenameFolder(store, id, values.title) ||
+                !SaveFolders(std::move(store))) {
                 return false;
             }
-            SaveFolders();
         }
         if (!values.icon.empty()) {
             fs::FsNativeSd fs;
@@ -374,8 +386,11 @@ void Menu::DeleteFolder(u32 id) {
         if (!op_index || !*op_index) {
             return;
         }
-        hb_folders::DeleteFolder(m_store, id);
-        SaveFolders();
+        auto store = m_store;
+        hb_folders::DeleteFolder(store, id);
+        if (!SaveFolders(std::move(store))) {
+            return;
+        }
         ForgetSortFolder(id); // its id is used again by the next folder
         fs::FsNativeSd().DeleteFile(FolderIconPath(id));
         Enter(hb_folders::ROOT);
@@ -387,14 +402,17 @@ void Menu::PutInFolder(u32 to, bool move) {
     if (targets.empty()) {
         return;
     }
+    auto store = m_store;
     for (const auto& e : targets) {
         if (move) {
-            hb_folders::Move(m_store, e.path.s, m_folder, to);
+            hb_folders::Move(store, e.path.s, m_folder, to);
         } else {
-            hb_folders::Add(m_store, e.path.s, to);
+            hb_folders::Add(store, e.path.s, to);
         }
     }
-    SaveFolders();
+    if (!SaveFolders(std::move(store))) {
+        return;
+    }
     App::Notify((move ? "Moved to "_i18n : "Copied to "_i18n) + FolderName(m_store, to));
     ClearSelection();
     Enter(m_folder);
