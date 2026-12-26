@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.823 — Last entry wins on duplicate keys in supported_firmware
+- `fwguard::SupportedByList` and `fwguard::InstalledSupported` now let the last valid entry win when `nx-links.json` contains duplicate Kefir release keys (regression from the Kefir 947 regex overwrite).
+- host tests: quick pass (`tests/run.sh --quick`); nro: not built; switch: pending.
+
 ## v0.14.822 — Propagate forwarder error and classify download/archive errors
 - `InstallKefirHubForwarder` and `PointHubForwarderAtHbmenu` now return `Result` instead of `bool`, so icon-update and Hub-copy-deletion failures surface the real `ns`/`owo` code instead of `Result_FsInvalidType`. Added `Result_GameUpdatesListDownload` to `net::IsOfflineError`, added `SphairaError_GameUpdatesListDownload`/`Parse` labels, descriptions for download/checksum/archive/empty-NSP errors, and suppressed auto-reports for `Result_GameUpdatesListDownload`, `Result_AppstoreFailedMd5`, and `Result_UnzOpen2_64`.
 - host tests: full pass (`tests/run.sh`); nro: built (`ReleaseWithInstall` and `Switch2`); switch: pending (replace-hbmenu icon error path, offline game-updates check, App Store checksum/archive failure messages).

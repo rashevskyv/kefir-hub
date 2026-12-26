@@ -101,7 +101,7 @@ inline auto SupportedByList(const SupportList& list, const std::string& release)
         if (!IsVersion(first) || !IsVersion(firmware) || version::IsLower(release, first)) {
             continue;
         }
-        if (from.empty() || version::IsLower(from, first)) {
+        if (from.empty() || !version::IsLower(first, from)) {
             from = first;
             supported = firmware;
         }
@@ -112,10 +112,14 @@ inline auto SupportedByList(const SupportList& list, const std::string& release)
 // What the INSTALLED Kefir supports. An entry for exactly this release wins, so the owner can also lower a value.
 // An inherited entry never lowers line 2 of the pack's own file: a stale list must not block a newer Kefir.
 inline auto InstalledSupported(const SupportList& list, const std::string& release, const std::string& line2) -> std::string {
+    std::string exact;
     for (const auto& [first, firmware] : list) {
         if (first == release && IsVersion(firmware)) {
-            return firmware;
+            exact = firmware;
         }
+    }
+    if (!exact.empty()) {
+        return exact;
     }
     const auto listed = SupportedByList(list, release);
     if (listed.empty() || (IsVersion(line2) && version::IsLower(listed, line2))) {

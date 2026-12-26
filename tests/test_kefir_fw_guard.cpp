@@ -67,6 +67,11 @@ int main() {
     CHECK(InstalledSupported(list, "927", "") == "23.0.0");
     CHECK(InstalledSupported({}, "945", "23.6.0") == "23.6.0");
 
+    // duplicate keys (e.g. a broken server file): last entry wins, matching standard JSON semantics
+    const SupportList dup_list{{"947", "21.1.0"}, {"947", "22.5.0"}, {"947", "23.6.0"}};
+    CHECK(SupportedByList(dup_list, "947") == "23.6.0");
+    CHECK(InstalledSupported(dup_list, "947", "23.6.0") == "23.6.0");
+
     std::printf("kefir_fw_guard: all checks passed\n");
     return 0;
 }
