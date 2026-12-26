@@ -15,7 +15,7 @@
 видаляєте застосунок у [Файловому браузері](file-browser.md).
 
 - Підпапка `/switch/` з кількома файлами `.nro` показує їх усі, навіть якщо один із них названо як папка.
-- Картка показує в другому рядку імʼя файлу застосунку (наприклад `vktest.nro`) замість автора. Так можна відрізнити збірки одного застосунку з однаковою назвою. Розкладка в стилі hbmenu теж показує імена файлів.
+- Картка показує в другому рядку імʼя файлу застосунку (наприклад `vktest.nro`) замість автора. Так можна відрізнити збірки одного застосунку з однаковою назвою.
 
 ## Плитки для завантаження
 <!-- draft
@@ -122,8 +122,8 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 <!-- shot: homebrew-folders | Homebrew tab, top level: folder rows "Demo Tools" (icons of its two apps) and "Emulators" (its own icon) before the apps -->
 
 <!-- draft
-- An open folder is a large panel over the whole list area: folder name and app count on top.
-- The apps in it use the same layout as the Homebrew menu (list, icon grid, detailed grid, HOME), with the same details per app.
+- An open folder is a compact frosted-glass panel in the middle of the screen, over the dimmed top level: folder name and app count on top. On Switch 2 the panel is almost opaque, without the blur.
+- The apps in it use the same layout as the Homebrew menu ([[List]], [[Icon]], [[Grid]]), one size smaller. In the [[Icon]] layout the name of the selected app is in the panel's title row.
 -->
 
 Натисніть **A** для пункту [[Open]], щоб увійти в папку, або **B**, щоб повернутися на верхній рівень. Щоб створити папку на верхньому рівні, натисніть **+** і виберіть [[New folder]], а потім введіть назву.
@@ -147,7 +147,7 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 Пункт [[Delete]] на папці спочатку запитує підтвердження й видаляє лише саму папку — її програми залишаються в [[Homebrew]]. Список папок зберігається у файлі `/config/kefir/homebrew_folders.txt`, а іконки папок — у каталозі `/config/kefir/homebrew_folders/`.
 
 <!-- draft
-- [[Open]] on a folder opens a small animated panel over the top-level Homebrew list; it grows for up to three rows, then scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
+- [[Open]] on a folder opens the panel with a short animation; the list in it scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
 - [[Remove from this folder]] removes only membership, leaving the NRO and other memberships; [[Delete app]] deletes the actual NRO after confirmation
 -->
 <!-- shot: homebrew-folder-open | Animated folder panel with apps over the top-level Homebrew list -->

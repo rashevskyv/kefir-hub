@@ -137,6 +137,7 @@ int main() {
         return true;
     };
     nup_split::Reader split{"game.nup.001", split1, size_of, read_file};
+    CHECK(split.Size() == f.size());
     const auto read_split = [&split](uint64_t at, void* out, size_t n) { return split.Read(at, out, n); };
     const auto ps = nup_preview::Read(read_split, f.size());
     CHECK(ps.ok && ps.title == p.title && ps.publisher == p.publisher && ps.version == p.version);
@@ -150,6 +151,7 @@ int main() {
     uint8_t byte{};
     CHECK(!read_split(f.size(), &byte, 1));
     nup_split::Reader whole{"game.nup", f.size(), size_of, read_file};
+    CHECK(whole.Size() == f.size());
     CHECK(whole.Read(p.icon_at, icon.data(), icon.size()));
     CHECK(!whole.Read(f.size(), &byte, 1));
     auto missing = [&files](const std::string& name, uint64_t& size) {
@@ -160,7 +162,35 @@ int main() {
         return true;
     };
     nup_split::Reader incomplete{"game.nup.001", split1, missing, read_file};
+    CHECK(incomplete.Size() == split1);
     CHECK(!incomplete.Read(split1 - 1, all.data(), 2));
+
+    // Switch 1 containers use the same reader, including the read of an icon across parts.
+    for (const auto* ext : {"xci", "nsp", "nsz"}) {
+        const auto prefix = std::string{"game."} + ext;
+        const std::map<std::string, Bytes> parts{
+            {prefix + ".001", Bytes(f.begin(), f.begin() + split1)},
+            {prefix + ".002", Bytes(f.begin() + split1, f.begin() + split2)},
+            {prefix + ".003", Bytes(f.begin() + split2, f.end())},
+        };
+        const auto part_size = [&parts](const std::string& name, uint64_t& size) {
+            const auto it = parts.find(name);
+            if (it == parts.end()) return false;
+            size = it->second.size();
+            return true;
+        };
+        const auto part_read = [&parts](const std::string& name, uint64_t at, void* out, size_t n) {
+            const auto it = parts.find(name);
+            if (it == parts.end() || at > it->second.size() || n > it->second.size() - at) return false;
+            std::memcpy(out, it->second.data() + at, n);
+            return true;
+        };
+        nup_split::Reader source{prefix + ".001", split1, part_size, part_read};
+        CHECK(source.Size() == f.size());
+        CHECK(source.Read(0, all.data(), all.size()) && all == f);
+        CHECK(source.Read(p.icon_at, icon.data(), icon.size()));
+        CHECK(std::equal(icon.begin(), icon.end(), f.begin() + p.icon_at));
+    }
 
     auto bad = f;
     bad[3] = 2;

@@ -34,8 +34,7 @@ struct Menu : MenuBase {
     using MenuBase::MenuBase;
 
 protected:
-    // top: extra space above the items, for a title inside the content band (an open folder)
-    void OnLayoutChange(std::unique_ptr<List>& list, int layout, float top = 0.f);
+    void OnLayoutChange(std::unique_ptr<List>& list, int layout);
     // how far the layouts move down under a tab row (MenuFlag_TabBar)
     auto HeaderShift() const -> float {
         return HasTabBar() ? tab_bar::BOTTOM - 92.f : 0.f;

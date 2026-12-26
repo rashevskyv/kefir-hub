@@ -171,8 +171,8 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
 
     Vec4 image_v = v;
 
-    if (layout == LayoutType_GridDetail && theme->onyx) {
-        // the detailed cards of the Onyx Shell library
+    if (layout == LayoutType_GridDetail && (theme->onyx || h < 150.f)) {
+        // the detailed cards of the Onyx Shell library; also the small cards of a folder panel
         image_v = {x + 12.f, y + 12.f, h - 24.f, h - 24.f};
         const float text_x = image_v.x + image_v.w + 16.f;
         const float text_clip_w = x + w - 16.f - text_x;
@@ -197,7 +197,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
         m_scroll_version.Draw(vg, selected, text_x, y + 115, text_clip_w, font_size, NVG_ALIGN_LEFT, theme->GetColour(text_id), version);
     } else if (theme->onyx) {
         gfx::drawTileName(vg, theme, m_scroll_name, v, selected, name);
-    } else if (selected) {
+    } else if (selected && name && *name) {
         gfx::drawAppLable(vg, theme, m_scroll_name, x, y, w, name);
     }
 
@@ -208,7 +208,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     return image_v;
 }
 
-void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout, float top) {
+void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
     m_scroll_name.Reset();
     m_scroll_author.Reset();
     m_scroll_version.Reset();
@@ -216,7 +216,7 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout, float top) {
     // Keep list touch and clipping bounds between the persistent header/footer.
     // SELECTION_OUTLINE_PAD expands this to exactly x=30..1250, y=87..646.
     // a tab row (MenuFlag_TabBar) takes the top of the content band: everything moves down by `dy`
-    const float dy = HeaderShift() + top;
+    const float dy = HeaderShift();
     const Vec4 content_pos{40, 97 + dy, 1200, 539 - dy};
 
     switch (layout) {

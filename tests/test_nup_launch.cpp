@@ -101,6 +101,11 @@ int main() {
     CHECK(Switch1Dump("Zelda.xci.update.nsp.001") == Switch1::Other);
     CHECK(Switch1Dump("Zelda.nup") == Switch1::No);
     CHECK(Switch1Dump("Zelda.nup.001") == Switch1::No);
+    CHECK(Switch1IsXci("/Games/Zelda.XCI.001"));
+    CHECK(Switch1IsXci("/Games/Zelda.xci"));
+    CHECK(!Switch1IsXci("/Games/Zelda.nsp.001"));
+    CHECK(!Switch1IsXci("/Games/Zelda.nsz.001"));
+    CHECK(!Switch1IsXci("/Games/Zelda.xci.002"));
     CHECK(Switch1Dump("cover.jpg") == Switch1::No);
     CHECK(Switch1Name("/Games/Switch1/Zelda [0100F2C0115B6000][v0].nsz.001") == "Zelda");
     CHECK(Switch1Name("/Games/Switch1/Mario Kart 8.xci") == "Mario Kart 8");

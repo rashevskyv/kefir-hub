@@ -71,6 +71,8 @@ public:
         dk::Device device;
         dk::Queue queue;
         nvg::DkRenderer* renderer;
+        dk::Image* frame; // the framebuffer being drawn, null outside App::Draw
+        u32 width, height; // of the framebuffer
     };
     static auto GetDkTarget() -> DkTarget;
 #endif
@@ -663,6 +665,7 @@ private: // from nanovg decko3d example by adubbz
     CMemPool::Handle depthBuffer_mem;
     CMemPool::Handle framebuffers_mem[NumFramebuffers];
     dk::Image depthBuffer;
+    dk::Image* m_frame{}; // the framebuffer of the current Draw
     dk::Image framebuffers[NumFramebuffers];
     DkCmdList framebuffer_cmdlists[NumFramebuffers];
     dk::UniqueSwapchain swapchain;

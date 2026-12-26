@@ -43,6 +43,17 @@ public:
         return true;
     }
 
+    uint64_t Size() {
+        while (Ensure(m_sizes.size())) {}
+        uint64_t total = 0;
+        constexpr auto limit = uint64_t{std::numeric_limits<int64_t>::max()};
+        for (const auto size : m_sizes) {
+            if (size > limit - total) return limit;
+            total += size;
+        }
+        return total;
+    }
+
 private:
     std::string Path(size_t part) const {
         if (!part) return m_first;

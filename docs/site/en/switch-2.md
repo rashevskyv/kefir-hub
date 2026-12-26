@@ -153,7 +153,7 @@ Over MTP, the Games drive on the PC lists one `.nup` file for each prepared game
 <!-- shot: switch-2-games-from-files | Switch 2, Games from files: list with NUP games and a Switch 1 dump, memory pills Fits and Too big -->
 
 <!-- draft
-- Keep `.nup.001`, `.nup.002` and the following parts together. [[Games from files]] reads the icon and memory details across the parts.
+- Keep numbered `.nup`, `.xci`, `.nsp` and `.nsz` parts together. [[Games from files]] reads the total size and available icon across the parts; NUP memory details are read too.
 -->
 
 Kefir Hub lists game files from the microSD card and starts them through a game loader. The loader runs the game; Kefir Hub does not install anything.

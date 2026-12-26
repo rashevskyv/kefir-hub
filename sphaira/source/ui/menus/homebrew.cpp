@@ -211,7 +211,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     const int image_load_max = 2;
     int image_load_count = 0;
     if (folder_open) {
-        gfx::drawRect(vg, Vec4{0.f, 87.f, 1280.f, 559.f}, nvgRGBA(0, 0, 0, 105));
+        DrawBehind(vg, theme, image_load_count);
+        gfx::drawRect(vg, Vec4{0.f, 87.f, 1280.f, 559.f}, nvgRGBA(0, 0, 0, 64));
         DrawFolderPanel(vg, theme, folder_time);
     }
 
@@ -227,7 +228,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
         return pose;
     }, m_flight.Leaving()};
-    m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
+    m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, folder_open, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
         auto& e = GetEntry(pos);
         // a folder without its own icon shows the icons of its apps
         std::span<const u32> apps;
@@ -293,6 +294,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             card_version.clear();
         }
 
+        // a small tile of the panel has no room for the classic label: the panel's title row names it
+        if (folder_open && layout == grid::LayoutType_Grid && !theme->onyx) {
+            card_name.clear();
+        }
+
         // the flight of the sort starts and ends at the icon of a row
         const auto record = [this, &v, pos](const Vec4& r) {
             m_flight.Record(RowKey(pos), v, r);
@@ -316,7 +322,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 DrawAppGrid(vg, theme, r, images, landed && apps.size() > 1);
             }
         } else {
-            const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail;
+            const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail && !folder_open;
             const auto r = DrawEntry(vg, theme, layout, v, selected, m_tiles.Image(vg, e), card_name.c_str(), wrap_hint ? "" : subtitle.c_str(), card_version.c_str(), e.selected);
             record(r);
             const float radius = layout == grid::LayoutType_List ? (theme->onyx ? 8.f : 4.f) : gfx::cardRadius(theme, 5.f);
@@ -343,6 +349,37 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }, &moving);
     DrawFlight(vg, theme);
     if (folder_open) nvgRestore(vg);
+}
+
+void Menu::DrawBehind(NVGcontext* vg, Theme* theme, int& image_load_count) {
+    m_root_list->Draw(vg, theme, m_behind.rows.size(), -1, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
+        const size_t i = m_behind.rows[pos];
+        const bool folder = i >= m_entries.size();
+        if (folder && i - m_entries.size() >= m_behind.folders.size()) {
+            return;
+        }
+        auto& e = folder ? m_behind.folders[i - m_entries.size()] : m_entries[i];
+        if (image_load_count < 2 && !folder && LoadAppIcon(vg, e)) {
+            image_load_count++;
+        }
+        const auto layout = m_layout.Get();
+        if (folder && !e.image) {
+            const auto r = DrawEntryNoImage(vg, theme, layout, v, false, e.GetName(), "", "", false);
+            std::vector<int> images;
+            for (const auto app : m_behind.previews[i - m_entries.size()]) {
+                if (images.size() < hb_folders::PREVIEW_MAX && app < m_entries.size()) {
+                    images.push_back(m_tiles.Image(vg, m_entries[app]));
+                }
+            }
+            if (images.empty()) {
+                file_icon::DrawFolderShape(vg, theme, r);
+            } else {
+                DrawAppGrid(vg, theme, r, images, false);
+            }
+        } else {
+            DrawEntry(vg, theme, layout, v, false, m_tiles.Image(vg, e), e.GetName(), "", "", false);
+        }
+    });
 }
 
 void Menu::OnFocusGained() {
@@ -427,7 +464,7 @@ void Menu::OnLayoutChange() {
     if (m_folder != hb_folders::ROOT && m_root_list) {
         // an open folder uses the same layout: the focused app stays in view
         grid::Menu::OnLayoutChange(m_root_list, m_layout.Get());
-        grid::Menu::OnLayoutChange(m_list, m_layout.Get(), FOLDER_TOP);
+        MakeFolderList();
         m_list->EnsureVisible(m_index, m_entries_current.size());
     } else {
         m_index = 0;

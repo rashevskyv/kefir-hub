@@ -19,6 +19,7 @@
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "ui/topo_background.hpp"
+#include "ui/backdrop_blur.hpp"
 #include "nacp_util.hpp"
 #include "net.hpp"
 #include "nro.hpp"
@@ -155,7 +156,7 @@ auto App::GetVg() -> NVGcontext* {
 
 #ifndef __SWITCH2__
 auto App::GetDkTarget() -> DkTarget {
-    return {g_app->device, g_app->queue, &*g_app->renderer};
+    return {g_app->device, g_app->queue, &*g_app->renderer, g_app->m_frame, g_app->s_width, g_app->s_height};
 }
 #endif
 
@@ -363,6 +364,7 @@ App::~App() {
     }
     nvgDeleteImage(vg, m_default_image);
     ui::topo::Exit();
+    ui::blur::Exit();
 
     this->destroyFramebufferResources();
 
@@ -493,7 +495,7 @@ void App::createFramebufferResources() {
     // Create layout for the framebuffers
     dk::ImageLayout layout_framebuffer;
     dk::ImageLayoutMaker{device}
-        .setFlags(DkImageFlags_UsageRender | DkImageFlags_UsagePresent | DkImageFlags_HwCompression)
+        .setFlags(DkImageFlags_UsageRender | DkImageFlags_UsagePresent | DkImageFlags_HwCompression | DkImageFlags_Usage2DEngine) // 2D: backdrop_blur.cpp
         .setFormat(DkImageFormat_RGBA8_Unorm)
         .setDimensions(s_width, s_height)
         .initialize(layout_framebuffer);

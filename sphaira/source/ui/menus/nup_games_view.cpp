@@ -102,8 +102,9 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
     const auto memory = MemoryPills(g, true);
     if (!memory.empty()) {
         const float w = std::max(PillWidth(vg, 15.f, memory[0]), PillWidth(vg, 15.f, memory[1]));
+        // One pixel lower aligns the RM/SR stack visually with the fit badge.
         for (size_t i = 0; i < memory.size(); i++) {
-            DrawPill(vg, x - w, v.y + v.h / 2.f - 25.f + i * 28.f, w, 22.f, 15.f, memory[i]);
+            DrawPill(vg, x - w, v.y + v.h / 2.f - 24.f + i * 28.f, w, 22.f, 15.f, memory[i]);
         }
         x -= w + 12.f;
     }

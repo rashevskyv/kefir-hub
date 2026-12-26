@@ -1,10 +1,11 @@
 // Switch 2 NUP tab: the icon of a Switch 1 dump (NSP / NSZ / XCI), read from its Control NCA.
-// The NCA is decrypted in software with the keys of /switch/prod.keys. A 7-Zip split dump has no icon.
+// The NCA is decrypted in software with the keys of /switch/prod.keys.
 
 #include "ui/menus/nup_games_internal.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
 #include "log.hpp"
+#include "nup_launch.hpp"
 #include "utils/devoptab_buffered.hpp"
 #include "utils/devoptab_romfs.hpp"
 #include "utils/utils.hpp"
@@ -14,13 +15,32 @@
 #include "yati/nx/es.hpp"
 #include "yati/nx/keys.hpp"
 #include "yati/nx/nca.hpp"
-#include "yati/source/file.hpp"
 
 #include <algorithm>
 #include <strings.h>
 
 namespace sphaira::ui::menu::nup_games {
 namespace {
+
+// Adapt the same numbered-file reader used for NUP previews to the container parsers.
+struct SplitSource final : yati::source::Base {
+    SplitSource(fs::FsNativeSd& sd, const std::string& path, s64 size) : m_reader{SplitReader(sd, path, size)} {}
+
+    Result Read(void* buf, s64 off, s64 size, u64* bytes_read) override {
+        *bytes_read = 0;
+        R_UNLESS(off >= 0 && size >= 0, FsError_InvalidSize);
+        R_UNLESS(m_reader.Read(static_cast<u64>(off), buf, static_cast<size_t>(size)), Result_StreamUnexpectedEof);
+        *bytes_read = static_cast<u64>(size);
+        R_SUCCEED();
+    }
+
+    Result GetSize(s64* out) override {
+        *out = static_cast<s64>(m_reader.Size());
+        R_SUCCEED();
+    }
+
+    nup_split::Reader m_reader;
+};
 
 // one file of the container, as a source of its own
 struct Part final : yati::source::Base {
@@ -55,10 +75,14 @@ Result ReadIcon(const std::string& path, std::vector<u8>& icon) {
     R_TRY(keys::parse_keys_file(keys));
 
     fs::FsNativeSd sd;
-    const auto file = std::make_shared<yati::source::File>(&sd, fs::FsPath{path});
-    R_TRY(file->GetOpenResult());
+    fs::File first;
+    s64 first_size{};
+    R_TRY(sd.OpenFile(fs::FsPath{path}, FsOpenMode_Read, &first));
+    R_TRY(first.GetSize(&first_size));
+    R_UNLESS(first_size >= 0, FsError_InvalidSize);
+    const auto file = std::make_shared<SplitSource>(sd, path, first_size);
     yati::container::Collections files;
-    if (path.size() > 4 && !strcasecmp(path.c_str() + path.size() - 4, ".xci")) {
+    if (nup_launch::Switch1IsXci(path)) {
         R_TRY(yati::container::Xci{file.get()}.GetCollections(files));
     } else {
         R_TRY(yati::container::Nsp{file.get()}.GetCollections(files));

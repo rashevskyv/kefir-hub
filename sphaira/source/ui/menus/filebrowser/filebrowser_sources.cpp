@@ -139,7 +139,8 @@ void FsView::ConnectToLocation(const FsEntry& target_entry) {
     const auto target_proto_str = target_entry.protocol.toString();
     std::string proto = (target_url_str.starts_with("smb://") || target_proto_str == "smb") ? "SMB" :
                         ((target_url_str.starts_with("nfs://") || target_proto_str == "nfs") ? "NFS" : "Network Storage");
-    std::string msg = "Connecting to " + proto + "...";
+    // Generic storage uses the existing translated progress text; protocol names stay visible.
+    std::string msg = proto == "Network Storage" ? "Connecting..."_i18n : "Connecting to "_i18n + proto + "...";
 
     App::Push<ProgressBox>(0, msg, target_entry.name, [this, target_entry](auto pbox) -> Result {
         const auto url_str = target_entry.url.toString();

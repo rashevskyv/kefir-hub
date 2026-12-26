@@ -171,7 +171,17 @@ private:
 private:
     std::shared_ptr<bool> m_alive{std::make_shared<bool>(true)};
     static constexpr inline const char* INI_SECTION = "homebrew";
-    static constexpr float FOLDER_TOP = 36.f; // the title of an open folder, above its items
+    // the top level as it was when a folder opened: it is drawn under the folder's panel
+    struct Behind {
+        std::vector<NroEntry> folders{}; // its folder rows, with their pictures
+        std::vector<std::vector<u32>> previews{};
+        std::vector<u32> rows{}; // like m_entries_current
+    };
+    Behind m_behind{};
+    void DrawBehind(NVGcontext* vg, Theme* theme, int& image_load_count);
+    void DropBehind();
+    void MakeFolderList(); // the list inside the panel of an open folder
+
 
     std::vector<NroEntry> m_entries{}; // every app found, whatever the folder
     std::vector<NroEntry> m_folders{}; // the folder rows of m_folder

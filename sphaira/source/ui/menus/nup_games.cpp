@@ -27,12 +27,6 @@
 #include <memory>
 
 namespace sphaira::ui::menu::nup_games {
-namespace {
-
-using namespace sphaira::nup_launch;
-using nup_preview::Fit;
-
-constexpr int MAX_DEPTH = 4; // Games/<series>/<game>/<parts>
 
 auto SplitReader(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_split::Reader {
     const auto size_of = [&sd](const std::string& name, uint64_t& size_out) {
@@ -50,6 +44,13 @@ auto SplitReader(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_s
     };
     return {path, static_cast<uint64_t>(size), size_of, read};
 }
+
+namespace {
+
+using namespace sphaira::nup_launch;
+using nup_preview::Fit;
+
+constexpr int MAX_DEPTH = 4; // Games/<series>/<game>/<parts>
 
 auto Preview(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_preview::Preview {
     if (size < 0) return {};
@@ -288,8 +289,12 @@ private:
             return 0;
         }
         fs::FsNativeSd sd;
+        fs::File first;
+        s64 first_size{};
+        if (R_FAILED(sd.OpenFile(fs::FsPath{g.path}, FsOpenMode_Read, &first)) ||
+            R_FAILED(first.GetSize(&first_size)) || first_size < 0) return 0;
         std::vector<u8> data(g.info.icon_size);
-        auto file = SplitReader(sd, g.path, g.size);
+        auto file = SplitReader(sd, g.path, first_size);
         if (!file.Read(g.info.icon_at, data.data(), data.size())) {
             return 0;
         }
@@ -514,15 +519,8 @@ void Open(MenuBase* games) {
         });
         const auto files = DumpFiles(sd, g.path);
         g.parts = static_cast<u32>(files.size());
-        if (g.switch1) { // the size of all 7-Zip parts
-            for (size_t i = 1; i < files.size(); i++) {
-                fs::File f;
-                s64 size{};
-                if (R_SUCCEEDED(sd.OpenFile(fs::FsPath{files[i]}, FsOpenMode_Read, &f)) && R_SUCCEEDED(f.GetSize(&size))) {
-                    g.size += size;
-                }
-            }
-        }
+        auto file = SplitReader(sd, g.path, g.size);
+        g.size = static_cast<s64>(file.Size());
         if (g.info.title_id) {
             g.mods = mods::LoadLoaderMods(g.info.title_id);
         }

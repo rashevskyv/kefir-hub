@@ -15,7 +15,7 @@ Files and folders whose name starts with a dot are skipped. The list updates by 
 an app in the [File Browser](file-browser.md).
 
 - A subfolder of `/switch/` with several `.nro` files shows all of them, also when one of them is named after the folder (before, only `<folder>/<folder>.nro` was listed and the rest were hidden).
-- Each card shows the app's file name (for example `vktest.nro`) on the second line, in place of the author, so builds of one app with the same title can be told apart; the hbmenu-style layout already shows file names.
+- Each card shows the app's file name (for example `vktest.nro`) on the second line, in place of the author, so builds of one app with the same title can be told apart.
 
 ## Download tiles
 <!-- draft
@@ -124,8 +124,8 @@ Folders in Homebrew are virtual. They group apps in this list only. No file on t
 Folders show first on the top level with the number of apps in them. There are no folders inside folders. One app can be in several folders. The top level ([[Homebrew]]) counts as a folder too, so an app can stay on the top level and be in a folder at the same time.
 
 <!-- draft
-- An open folder is a large panel over the whole list area: folder name and app count on top.
-- The apps in it use the same layout as the Homebrew menu (list, icon grid, detailed grid, HOME), with the same details per app.
+- An open folder is a compact frosted-glass panel in the middle of the screen, over the dimmed top level: folder name and app count on top. On Switch 2 the panel is almost opaque, without the blur.
+- The apps in it use the same layout as the Homebrew menu ([[List]], [[Icon]], [[Grid]]), one size smaller. In the [[Icon]] layout the name of the selected app is in the panel's title row.
 -->
 
 Press **A** ([[Open]]) to enter a folder. Press **B** to go back to the top level.
@@ -148,7 +148,7 @@ Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures 
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 <!-- draft
-- [[Open]] on a folder opens a small animated panel over the top-level Homebrew list; it grows for up to three rows, then scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
+- [[Open]] on a folder opens the panel with a short animation; the list in it scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
 - [[Remove from this folder]] removes only membership, leaving the NRO and other memberships; [[Delete app]] deletes the actual NRO after confirmation
 -->
 <!-- shot: homebrew-folder-open | Animated folder panel with apps over the top-level Homebrew list -->

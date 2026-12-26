@@ -540,6 +540,7 @@ void Menu::SortAndFindLastFile(bool scan) {
 void Menu::FreeEntries() {
     auto vg = App::GetVg();
     m_flight.Clear(); // its icons are the entries' images
+    DropBehind(); // ponytail: after a scan with a folder open the background stays empty until it closes
 
     for (auto&p : m_entries) {
         FreeEntry(vg, p);

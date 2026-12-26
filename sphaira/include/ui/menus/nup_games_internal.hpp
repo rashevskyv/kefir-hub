@@ -5,13 +5,18 @@
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
 #include "nup_preview.hpp"
+#include "nup_split_reader.hpp"
 #include "mod_loader_store.hpp"
 
 #include <functional>
 #include <string>
 #include <vector>
 
+namespace fs { struct FsNativeSd; }
+
 namespace sphaira::ui::menu::nup_games {
+
+auto SplitReader(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_split::Reader;
 
 struct Game {
     std::string path;

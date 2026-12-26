@@ -123,6 +123,12 @@ inline bool SameDump(std::string_view first, std::string_view other) {
 // parts are not games of their own. BreRun takes no path for these: the Hub opens its Switch 1 menu.
 enum class Switch1 { No, Game, Other };
 
+inline bool Switch1IsXci(std::string_view path) {
+    auto name = FolderKey(path.substr(path.find_last_of('/') + 1));
+    if (name.ends_with(".001")) name.resize(name.size() - 4);
+    return name.ends_with(".xci");
+}
+
 inline Switch1 Switch1Dump(std::string_view name) {
     std::string n;
     for (char c : name) n += detail::Lower(c);

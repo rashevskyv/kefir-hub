@@ -2,6 +2,14 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.817 — Bypass folder blur while investigating a hang
+- The folder keeps its compact panel with a cool tint and without GPU blur while an open-folder freeze is investigated. Network-storage connection progress now uses translated text; RM/SR badges in the games list sit one pixel lower.
+- Numbered NUP, NSP, NSZ and XCI parts show their total size and read available icons. Host tests: full pass; nro: rebuilt for Switch 1 and Switch 2 pending; Switch: pending for this exact revision.
+
+## v0.14.816 — An open Homebrew folder is a compact frosted-glass panel
+- A smaller centred panel over the dimmed top level, with smaller rows, tiles and cards. The glass is blurred by the deko3d 2D engine (the framebuffers got `Usage2DEngine`, nanovg is flushed once per frame while a folder is open). Switch 2 has no blur: the panel is almost opaque.
+- host tests: not run; nro: built; switch: failed (Switch 1 freezes when opening a folder with blur enabled).
+
 ## v0.14.815 — An open Homebrew folder uses the layout of the menu
 - The folder is a large panel and shows its apps as list, icons or detailed cards, like the menu. The dimmed rows behind it (stripes under the mini icons, lost "Folder" text) are gone. List rows of all menus are centred vertically.
 - The HB Menu layout is removed from every menu, together with the sideways list mode. A saved HB Menu choice becomes the card layout.

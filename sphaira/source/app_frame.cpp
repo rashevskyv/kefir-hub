@@ -293,6 +293,7 @@ void App::Draw() {
 #else
     const auto slot = this->queue.acquireImage(this->swapchain);
     m_frame_wait_accum_ms += (double)ts_wait.GetNs() / 1e+6;
+    m_frame = &this->framebuffers[slot];
     ui::topo::DrawField(); // draws into its own textures, so before the frame is bound
     this->queue.submitCommands(this->framebuffer_cmdlists[slot]);
     this->queue.submitCommands(this->render_cmdlist);
