@@ -454,7 +454,7 @@ void Menu::PackListDownload() {
 
     log_write("\npackList_body: %s\n\n", packList_body.c_str());
 
-    curl::Api().ToFileAsync(
+    const bool queued = curl::Api().ToFileAsync(
         curl::Url{GRAPHQL_URL},
         curl::Path{packlist_path},
         curl::Fields{packList_body},
@@ -462,7 +462,8 @@ void Menu::PackListDownload() {
             { "Accept", "application/json" },
             { "Content-Type", "application/json" },
         },
-        curl::Flags{curl::Flag_Cache},
+        curl::Priority::High,
+        curl::Timeout{10, 30},
         curl::StopToken{this->GetToken()},
         curl::OnComplete{[this, page_index, page_generation, alive_weak = std::weak_ptr<bool>(m_alive)](auto& result){
             auto alive = alive_weak.lock();
@@ -487,7 +488,7 @@ void Menu::PackListDownload() {
                 auto& page = m_pages[page_index-1];
                 page.m_ready = PageLoadState::Error;
                 UpdateDownloadAction();
-                log_write("failed to get themezer data...\n");
+                log_write("failed to get themezer data (http %ld)...\n", result.code);
                 return;
             }
 
@@ -522,6 +523,11 @@ void Menu::PackListDownload() {
             log_write("a.pagination.page_count: %zu\n", a.pagination.page_count);
         }
     });
+    if (!queued) {
+        m_pages[m_page_index].m_ready = PageLoadState::Error;
+        UpdateDownloadAction();
+        log_write("failed to queue themezer request\n");
+    }
 }
 
 

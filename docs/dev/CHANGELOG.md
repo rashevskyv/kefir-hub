@@ -5,6 +5,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
+## v0.14.827 — Fix curl cache race, add default connect timeout, and harden Themezer catalog loading
+- Guarded `Cache::get()` with `m_mutex` and checked `m_root`/`m_json` in `download_cache.cpp` to eliminate concurrent races across the 4 startup download threads. Set a default 15 s `CURLOPT_CONNECTTIMEOUT` in `download_curl_transfer.cpp` so stalled hosts cannot block the 4-thread pool for libcurl's 300 s default. `Themezer::PackListDownload()` now drops `Flag_Cache` on GraphQL POST (`Cache-Control: no-store`), uses `Priority::High` with `Timeout{10, 30}`, handles a failed `ToFileAsync()` queue result, and logs the HTTP status on failure.
+- host tests: quick pass (`tests/run.sh --quick`, `test_motion` flaked once and passed on rerun); nro: not built; switch: pending (Themezer catalog load after reboot).
+
 ## v0.14.826 — Fix Themezer double-slash path and report online download/FS errors to tracker
 - Added `sphaira/include/themezer_path.hpp` (tested in `tests/test_themezer_path.cpp`) to strip trailing slashes on `THEME_FOLDER` (no more `//` paths rejected by `sdmc:` rename) and trim leading spaces and trailing dots/spaces on segments; `themezer_ops.cpp` logs failed Themezer downloads with URL, path, and HTTP code; `download_curl_transfer.cpp` logs `CreateDirectoryRecursivelyWithPath` and `safe_swap::Swap` failures with `errno`. Routed the two codeless `ErrorBox` calls in `cheat_download_menu.cpp` through `App::PushErrorBox(Result_FsUnknownStdioError, ...)`, updated `report.cpp` to retry after transient `State::Failed` sends instead of caching failures for the session, and removed 19 online download and FS error codes from `ShouldShowIssue()` exclusions (genuine offline errors are still intercepted by `net::IsOfflineError`).
 - host tests: full pass (`tests/run.sh`); nro: not built; switch: pending (Themezer download, online error reporting).

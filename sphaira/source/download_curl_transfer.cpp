@@ -35,10 +35,10 @@ void SetCommonCurlOptions(CURL* curl, const Api& e) {
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_BUFFERSIZE, 1024*512);
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_UPLOAD_BUFFERSIZE, 1024*512);
 
-    // only a request that asks for it (curl::Timeout) has a time limit.
-    if (e.GetTimeout().m_connect > 0) {
-        CURL_EASY_SETOPT_LOG(curl, CURLOPT_CONNECTTIMEOUT, e.GetTimeout().m_connect);
-    }
+    // default 15 s connect timeout so stalled hosts cannot lock up the 4-thread pool for 5 min;
+    // total transfer time is only capped when the caller passes curl::Timeout.
+    const long connect_timeout = e.GetTimeout().m_connect > 0 ? e.GetTimeout().m_connect : 15L;
+    CURL_EASY_SETOPT_LOG(curl, CURLOPT_CONNECTTIMEOUT, connect_timeout);
     if (e.GetTimeout().m_total > 0) {
         CURL_EASY_SETOPT_LOG(curl, CURLOPT_TIMEOUT, e.GetTimeout().m_total);
     }

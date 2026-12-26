@@ -51,6 +51,9 @@ void Cache::exit() {
 }
 
 void Cache::get(const fs::FsPath& path, curl::Header& header) {
+    mutexLock(&m_mutex);
+    ON_SCOPE_EXIT(mutexUnlock(&m_mutex));
+
     const auto [etag, last_modified] = get_internal(path);
     if (!etag.empty()) {
         header.m_map.emplace("if-none-match", etag);
@@ -64,6 +67,10 @@ void Cache::get(const fs::FsPath& path, curl::Header& header) {
 void Cache::set(const fs::FsPath& path, const curl::Header& value) {
     mutexLock(&m_mutex);
     ON_SCOPE_EXIT(mutexUnlock(&m_mutex));
+
+    if (!m_json || !m_root) {
+        return;
+    }
 
     std::string etag_str;
     std::string last_modified_str;
@@ -81,7 +88,7 @@ void Cache::set(const fs::FsPath& path, const curl::Header& value) {
 }
 
 auto Cache::get_internal(const fs::FsPath& path) -> Value {
-    if (!fs::FsNativeSd().FileExists(path)) {
+    if (!m_root || !fs::FsNativeSd().FileExists(path)) {
         return {};
     }
 
