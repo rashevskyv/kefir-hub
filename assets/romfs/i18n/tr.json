@@ -5011,5 +5011,7 @@
   "Decompilations": "Kaynak koda dönüştürmeler",
   "Moved into folders": "Klasörlere taşındı",
   "No known category": "Kategorisi bilinmiyor",
-  "Nothing to sort.": "Sıralanacak bir şey yok."
+  "Nothing to sort.": "Sıralanacak bir şey yok.",
+    "Installers": "Oyun yükleyicileri",
+    "Delete app": "Uygulamayı sil"
 }

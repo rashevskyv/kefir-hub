@@ -4,7 +4,7 @@
 Run:    python make_homebrew_categories.py [--out FILE] [--store FILE] [--hbas FILE] [--games FILE]
 Check:  python make_homebrew_categories.py --check [--out FILE]
 
-Lines are "f<TAB>nro file name without .nro<TAB>category" or "n<TAB>app title<TAB>category".
+Lines are f (NRO file name), n (app title), or d (EmuRadar package directory), followed by tab, key, tab, category.
 Keys are lower-cased in ASCII only (as C tolower does); non-ASCII letters keep their case.
 Priority when sources disagree: hand-written list > EmuRadar store > Homebrew App Store.
 """
@@ -18,7 +18,7 @@ STORE_URL = "https://raw.githubusercontent.com/rashevskyv/emuradar-store/main/re
 HBAS_URL = "https://switch.cdn.fortheusers.org/repo.json"
 GAMES_URL = "https://raw.githubusercontent.com/SubmitGame/awesome-decomp-games/main/data/games.json"
 
-CATEGORIES = ("port", "recomp", "decomp", "emulator", "game", "tool")
+CATEGORIES = ("port", "recomp", "decomp", "emulator", "game", "tool", "installer")
 
 # never sorted into a folder
 EXCLUDE = {"hbmenu", "sphaira", "kefir-hub", "kefir hub", "kefir-updater", "kefir updater"}
@@ -37,11 +37,11 @@ STORE_FIX = {
         heroes_lore_decomp heroes5-switch nfshp2_switch_port nx-diffuser oracles-nx outrun2-decomp
         paperboat-nx-modern perfect_dark pokeplatinum project-dam-nx-old recharged
         resident-code-veronica-nx-port sfa-nx simpsons-port slipstreamce sonic-r-nx-modern sotn-decomp
-        spacecadetpinball-nx strikers sunset-port tmc tmnt-port warthog-switch
+        spacecadetpinball-nx strikers sunset-port tmc warthog-switch
         the-legend-of-zelda-twilight-princess-alek-s-ultimate-nx-edition
         dusklight-nx opence-nx paperboat-nx paperboat-switch-port recharged_nx
         the-legend-of-zelda-the-minish-cap-alek-s-ultimate-nx-edition""",
-    "recomp": "brextreme-nx cvhd-recomp mp2-nx sh3-nx shank2-nx",
+    "recomp": "brextreme-nx cvhd-recomp mp2-nx sh3-nx shank2-nx tmnt-port tmnt-turtles-in-time-reshelled-recompiled hard-corps-uprising-recompiled",
     "port": """funkin jazz2 jet-set-radio-nx mbhaxe-switch nfsmw-nx nx-vvvvvv openaok openblack
         openblops-nx recompnx sonadvance-nx sonic3air sonic_allstars_nx sleepingdogs_nx
         the-legend-of-zelda-link-s-awakening-dx-hd-alek-s-ultimate-nx-edition war1gus-nx-modern
@@ -98,16 +98,21 @@ MANUAL = [
     # recompilation projects kept on this computer
     ("HogsOfWar", "Hogs of War", "recomp"), ("zoe2", "Zone of the Enders: The 2nd Runner", "recomp"),
     ("clx", "Conker: Live & Reloaded", "recomp"), ("clx-deko3d", "Conker: Live & Reloaded", "recomp"),
+    ("hcu", "Hard Corps: Uprising", "recomp"),
+    ("NX-MCP-Launcher", "NX MCP Launcher", "tool"),
+    ("NX-Zain-Installer", "NX Zain Installer", "tool"),
+    ("DBI", "DBI", "installer"), ("tinfoil", "Tinfoil", "installer"),
+    ("Goldleaf", "Goldleaf", "installer"), ("Awoo-Installer", "Awoo Installer", "installer"),
+    ("2on1-installer", "2on1 Installer", "installer"),
     # well-known tools (release asset names checked on GitHub)
-    ("DBI", "DBI", "tool"), ("tinfoil", "Tinfoil", "tool"), ("Goldleaf", "Goldleaf", "tool"),
     ("HekateToolbox", "Hekate Toolbox", "tool"), ("JKSV", "JKSV", "tool"), ("Checkpoint", "Checkpoint", "tool"),
     ("ftpd", "ftpd", "tool"), ("aio-switch-updater", "All-in-One Switch Updater", "tool"),
     ("linkalho", "linkalho", "tool"), ("nxdumptool", "nxdumptool", "tool"),
-    ("Awoo-Installer", "Awoo Installer", "tool"), ("Fizeau", "Fizeau", "tool"), ("Breeze", "Breeze", "tool"),
+    ("Fizeau", "Fizeau", "tool"), ("Breeze", "Breeze", "tool"),
     ("EdiZon", "EdiZon", "tool"), ("Moonlight-Switch", "Moonlight", "tool"), ("Amiigo", "Amiigo", "tool"),
     # emulators
     ("retroarch_switch", "RetroArch", "emulator"), ("PPSSPP_GL", "PPSSPP", "emulator"),
-    ("mgba", "mGBA", "emulator"),
+    ("mgba", "mGBA", "emulator"), ("dolphin", "Dolphin", "emulator"),
 ]
 
 
@@ -158,12 +163,12 @@ def build(store, hbas, games):
 
     keys = {}  # (kind, key) -> (rank, {categories})
 
-    def add(rank, nro, title, category):
+    def add(rank, nro, title, category, directory=""):
         nro = lower(nro).removesuffix(".nro")
         title = lower(title)
         if nro in EXCLUDE or title in EXCLUDE:
             return
-        for kind, key in (("f", nro), ("n", title)):
+        for kind, key in (("f", nro), ("n", title), ("d", lower(directory))):
             if not key:
                 continue
             old_rank, categories = keys.get((kind, key), (0, set()))
@@ -187,13 +192,15 @@ def build(store, hbas, games):
                 category = {"game": "game", "emu": "emulator"}.get(package["category"], "tool")
             if rank == 1 and category == "port":
                 category = by_repo(package) or category
-            add(rank, re.split(r"[\\/]", binary)[-1], package.get("title", ""), category)
+            parts = re.split(r"[\\/]", binary)
+            directory = parts[-2] if rank == 2 and len(parts) > 2 and parts[-2].lower() != "switch" else ""
+            add(rank, parts[-1], package.get("title", ""), category, directory)
     for nro, title, category in MANUAL:
         add(3, nro, title, category)
 
     lines, dropped = [], []
     for (kind, key), (_, categories) in sorted(keys.items()):
-        if kind == "f" and key in GENERIC or kind == "n" and key in GENERIC:
+        if key in GENERIC:
             dropped.append(f"{kind} {key}: generic or shared name")
         elif len(categories) > 1:
             dropped.append(f"{kind} {key}: {', '.join(sorted(categories))}")
@@ -211,10 +218,10 @@ def check(path):
     table = {}
     for line in lines:
         kind, key, category = line.split("\t")
-        assert kind in ("f", "n") and key == lower(key) and category in CATEGORIES, line
+        assert kind in ("f", "n", "d") and key == lower(key) and category in CATEGORIES, line
         assert (kind, key) not in table, "duplicate key: " + line
         table[kind, key] = category
-    for nro, category in {"dbi": "tool", "retroarch_switch": "emulator", "jksv": "tool", "daybreak": "tool",
+    for nro, category in {"dbi": "installer", "retroarch_switch": "emulator", "jksv": "tool", "daybreak": "tool",
                           "dusklight": "decomp", "wwhd": "recomp", "nxthemesinstaller": "tool",
                           "gzdoom": "port", "pipensx": "tool", "dolphin": "emulator"}.items():
         assert table.get(("f", nro)) == category, f"{nro}: {table.get(('f', nro))}, expected {category}"

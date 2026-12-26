@@ -77,6 +77,7 @@ auto CategoryName(std::string_view category) -> std::string {
     if (category == "decomp") return "Decompilations"_i18n;
     if (category == "emulator") return "Emulators"_i18n;
     if (category == "game") return "Games"_i18n;
+    if (category == "installer") return "Installers"_i18n;
     return "Tools"_i18n;
 }
 
@@ -474,18 +475,36 @@ void Menu::SortByCategory() {
     auto apps = SortApps();
     FillCategories(apps);
     const auto plan = autosort::MakePlan(m_store, apps, marked ? autosort::Mode::Marked : autosort::Mode::All, cwd, CategoryName, IsStarred);
+    auto reclassify = marked ? std::vector<autosort::ReclassifyMove>{} : autosort::Reclassify(m_store, SortState(), apps);
+    std::erase_if(reclassify, [](const auto& item) { return IsStarred(item.move.path); });
     ClearSelection();
 
     std::string text;
-    if (plan.moves.empty()) {
+    if (plan.moves.empty() && reclassify.empty()) {
         text = "Nothing to sort."_i18n;
     } else {
         auto store = m_store;
         autosort::Apply(store, plan.moves, cwd, CategoryName, nullptr);
-        if (!Rearrange(PathsOf(plan.moves), std::move(store))) {
+        auto paths = PathsOf(plan.moves);
+        for (const auto& item : reclassify) {
+            autosort::Apply(store, {item.move}, item.from, CategoryName, nullptr);
+            paths.push_back(item.move.path);
+        }
+        if (!Rearrange(paths, std::move(store))) {
             return; // an error box is on the screen
         }
-        text = "Moved into folders"_i18n + ": " + std::to_string(plan.moves.size());
+        if (!reclassify.empty()) {
+            auto& state = SortState();
+            for (auto& p : state.placed) {
+                for (const auto& item : reclassify) {
+                    if (p.id == item.from && p.path == item.move.path) {
+                        p.id = autosort::FindCategoryFolder(m_store, item.move.category, CategoryName(item.move.category));
+                    }
+                }
+            }
+            SaveSortState(state);
+        }
+        text = "Moved into folders"_i18n + ": " + std::to_string(paths.size());
     }
     if (plan.unknown) {
         text += "  " + "No known category"_i18n + ": " + std::to_string(plan.unknown);

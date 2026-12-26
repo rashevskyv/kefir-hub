@@ -1477,6 +1477,14 @@
                 "A",
                 "wait 3"
             ]
+        },
+        "homebrew-folder-open": {
+            "steps": [
+                "Right",
+                "wait 0.5",
+                "A",
+                "wait 1"
+            ]
         }
     }
 }

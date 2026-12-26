@@ -1,6 +1,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#include "frame_pacing.hpp"
 #include "path_util.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/homebrew_internal.hpp"
@@ -40,7 +41,7 @@ void SignalChange() {
 
 namespace {
 
-// loads the icon of an app row; true when an image was made (counts against the per-frame budget)
+// Loads an app icon; every attempted read counts against the per-frame budget.
 auto LoadAppIcon(NVGcontext* vg, NroEntry& e) -> bool {
     // the Kefir Updater tile has no file: its icon is the one kefir-updater.nro had, kept in the romfs
     if (IsKefirUpdaterStub(e)) {
@@ -56,7 +57,7 @@ auto LoadAppIcon(NVGcontext* vg, NroEntry& e) -> bool {
         if (!e.image) {
             log_write("[homebrew] Kefir Updater icon failed to load from romfs\n");
         }
-        return e.image != 0;
+        return true;
     }
     // a download tile has no file either: m_tiles holds its picture
     if (e.image || !e.icon_size || !e.icon_offset) {
@@ -78,7 +79,7 @@ auto LoadAppIcon(NVGcontext* vg, NroEntry& e) -> bool {
     }
     // prevent loading of this icon again as it's already failed.
     e.icon_offset = e.icon_size = 0;
-    return false;
+    return true;
 }
 
 // a folder without its own picture: its app icons, 1 nearly full size, up to 4 in 2x2, up to 9 in 3x3.
@@ -201,7 +202,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
-    if (m_layout.Get() == grid::LayoutType_HbMenu && !m_entries_current.empty()) {
+    if (m_folder == hb_folders::ROOT && m_layout.Get() == grid::LayoutType_HbMenu && !m_entries_current.empty()) {
         auto& e = GetEntry();
         bool has_star = false;
         if (IsStarEnabled()) {
@@ -220,13 +221,57 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         m_tiles.DrawFill(vg, e, icon, icon, 10.f);
     }
 
-    // max images per frame, in order to not hit io / gpu too hard.
+    if (m_folder_enter_tick == 1) m_folder_enter_tick = armGetSystemTick();
+    const float folder_time = m_folder_enter_tick
+        ? static_cast<float>(armTicksToNs(armGetSystemTick() - m_folder_enter_tick)) / 1e9f : 1.f;
+    const bool folder_open = m_root_list && m_folder != hb_folders::ROOT;
+    // The background and foreground share the same per-frame icon budget.
     const int image_load_max = 2;
     int image_load_count = 0;
+    if (folder_open) {
+        m_root_list->Draw(vg, theme, m_root_rows.size(), m_root_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
+            const auto& row = m_root_rows[pos];
+            int image = 0;
+            if (!row.folder) {
+                for (const auto& entry : m_entries) {
+                    if (row.path == entry.path.s) { image = entry.image; break; }
+                }
+            }
+            const auto rect = DrawEntry(vg, theme, m_layout.Get(), v, pos == m_root_index, image,
+                                        row.name.c_str(), "", "");
+            if (row.folder) {
+                std::vector<int> images;
+                for (const auto& path : row.preview) {
+                    for (auto& entry : m_entries) {
+                        if (path == entry.path.s) {
+                            if (image_load_count < image_load_max && LoadAppIcon(vg, entry)) ++image_load_count;
+                            images.push_back(m_tiles.Image(vg, entry));
+                            break;
+                        }
+                    }
+                    if (images.size() >= hb_folders::PREVIEW_MAX) break;
+                }
+                const auto shape = m_layout.Get() == grid::LayoutType_HbMenu
+                    ? Vec4{rect.x, rect.y + 28.f, rect.w, rect.h - 28.f} : rect;
+                if (images.empty()) file_icon::DrawFolderShape(vg, theme, shape);
+                else DrawAppGrid(vg, theme, shape, images, false);
+            }
+        });
+        gfx::drawRect(vg, Vec4{0.f, 87.f, 1280.f, 559.f}, nvgRGBA(0, 0, 0, 105));
+        DrawFolderPanel(vg, theme, folder_time);
+    }
 
     m_flight.BeginFrame();
-    const List::Moving moving{[this](s64 pos, const Vec4& rest) {
-        return m_flight.PoseOf(pos, RowKey(pos), rest);
+    if (folder_open && folder_time < 0.21f) frame_pacing::MarkActive();
+    const List::Moving moving{[this, folder_time, folder_open](s64 pos, const Vec4& rest) {
+        auto pose = m_flight.PoseOf(pos, RowKey(pos), rest);
+        if (folder_open && folder_time < 0.21f) {
+            const float t = std::clamp(folder_time / 0.21f, 0.f, 1.f);
+            const float ease = 1.f - (1.f - t) * (1.f - t);
+            pose.v.x += 35.f * (1.f - ease);
+            pose.alpha *= ease;
+        }
+        return pose;
     }, m_flight.Leaving()};
     m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
         auto& e = GetEntry(pos);
@@ -253,6 +298,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
 
 
+        if (m_folder != hb_folders::ROOT) {
+            DrawFolderCard(vg, theme, v, pos, e);
+            return;
+        }
+
         bool has_star = false;
         if (IsStarEnabled()) {
             if (!e.has_star.has_value()) {
@@ -263,7 +313,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         std::string card_name;
         std::string card_version;
-        if (m_layout.Get() == grid::LayoutType_HbMenu) {
+        if (m_folder == hb_folders::ROOT && m_layout.Get() == grid::LayoutType_HbMenu) {
             std::string nro_fn = GetNroFilename(e);
             if (has_star) {
                 card_name = std::string("\u2605 ") + nro_fn;
@@ -278,13 +328,13 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 card_name = e.GetName();
             }
             card_version = e.GetDisplayVersion();
-            if (m_layout.Get() == grid::LayoutType_List) {
+            if (m_folder != hb_folders::ROOT || m_layout.Get() == grid::LayoutType_List) {
                 // right column, DBI-style: version in brackets, then the nro size.
                 card_version = (card_version.empty() ? "" : "[" + card_version + "]  ") + grid::FormatBytes(e.size);
             }
         }
 
-        const auto layout = m_layout.Get();
+        const auto layout = m_folder == hb_folders::ROOT ? m_layout.Get() : static_cast<s64>(grid::LayoutType_List);
         const auto selected = pos == m_index;
         if (e.is_32bit) card_version = "32-bit"_i18n + "  " + card_version;
         // the file name takes the author's line: builds of one app share the title and the author, only the file differs
@@ -362,6 +412,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
     }, &moving);
     DrawFlight(vg, theme);
+    if (folder_open) nvgRestore(vg);
 }
 
 void Menu::OnFocusGained() {
@@ -444,7 +495,14 @@ void Menu::SetIndex(s64 index) {
 void Menu::OnLayoutChange() {
     m_index = 0;
     m_flight.Clear();
-    grid::Menu::OnLayoutChange(m_list, m_layout.Get());
+    if (m_folder != hb_folders::ROOT && m_root_list) {
+        grid::Menu::OnLayoutChange(m_root_list, m_layout.Get());
+        m_list = std::make_unique<List>(2, 2, Vec4{347.f, 307.f, 586.f, 103.f},
+                                       Vec4{347.f, 307.f, 286.f, 103.f}, Vec2{14.f, 8.f});
+        m_list->SetScrollBarPos(944.f, 307.f, 103.f);
+    } else {
+        grid::Menu::OnLayoutChange(m_list, m_layout.Get());
+    }
 }
 
 

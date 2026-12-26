@@ -5016,5 +5016,7 @@
   "Decompilations": "デコンパイル",
   "Moved into folders": "フォルダに移動",
   "No known category": "カテゴリ不明",
-  "Nothing to sort.": "整理するものはありません。"
+  "Nothing to sort.": "整理するものはありません。",
+    "Installers": "ゲームインストーラー",
+    "Delete app": "アプリを削除"
 }

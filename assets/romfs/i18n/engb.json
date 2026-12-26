@@ -5011,5 +5011,7 @@
   "Decompilations": "Decompilations",
   "Moved into folders": "Moved into folders",
   "No known category": "No known category",
-  "Nothing to sort.": "Nothing to sort."
+  "Nothing to sort.": "Nothing to sort.",
+    "Installers": "Game installers",
+    "Delete app": "Delete app"
 }

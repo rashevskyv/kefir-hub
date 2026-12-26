@@ -30,7 +30,7 @@ struct Category {
 };
 inline constexpr Category CATEGORIES[] = {
     {"port", "Ports"}, {"recomp", "Recompilations"}, {"decomp", "Decompilations"},
-    {"emulator", "Emulators"}, {"game", "Games"}, {"tool", "Tools"},
+    {"emulator", "Emulators"}, {"game", "Games"}, {"tool", "Tools"}, {"installer", "Installers"},
 };
 
 // the name of a category's folder in the UI language
@@ -50,6 +50,7 @@ inline auto FindCategory(std::string_view key) -> const Category* {
 struct Table {
     std::map<std::string, std::string, std::less<>> files{}; // nro file name without .nro
     std::map<std::string, std::string, std::less<>> names{}; // app name
+    std::map<std::string, std::string, std::less<>> directories{}; // EmuRadar package directory
 };
 
 // as tools/dev/make_homebrew_categories.py makes its keys: ASCII lower case, single spaces
@@ -79,19 +80,19 @@ inline void ParseTable(std::string_view text, Table& table) {
         if (!line.empty() && line.back() == '\r') {
             line.remove_suffix(1);
         }
-        if (line.size() < 3 || line[1] != '\t' || (line[0] != 'f' && line[0] != 'n')) {
+        if (line.size() < 3 || line[1] != '\t' || (line[0] != 'f' && line[0] != 'n' && line[0] != 'd')) {
             continue;
         }
         const auto tab = line.find('\t', 2);
         if (tab == std::string_view::npos || !FindCategory(line.substr(tab + 1))) {
             continue;
         }
-        auto& map = line[0] == 'f' ? table.files : table.names;
+        auto& map = line[0] == 'f' ? table.files : line[0] == 'n' ? table.names : table.directories;
         map[std::string{line.substr(2, tab - 2)}] = line.substr(tab + 1);
     }
 }
 
-// the file name first, then the app name; empty = unknown
+// the file name, then the EmuRadar package directory, then the app name; empty = unknown
 inline auto Lookup(const Table& table, std::string_view path, std::string_view app_name) -> std::string {
     auto file = path.substr(path.rfind('/') + 1);
     if (path::EqualsIC(file.substr(file.size() < 4 ? 0 : file.size() - 4), ".nro")) {
@@ -99,6 +100,15 @@ inline auto Lookup(const Table& table, std::string_view path, std::string_view a
     }
     if (const auto it = table.files.find(Lower(file)); it != table.files.end()) {
         return it->second;
+    }
+    const auto slash = path.rfind('/');
+    if (slash != std::string_view::npos && slash > 0) {
+        const auto parent = path.substr(0, slash);
+        const auto parent_slash = parent.rfind('/');
+        const auto dir = parent.substr(parent_slash == std::string_view::npos ? 0 : parent_slash + 1);
+        if (!path::EqualsIC(dir, "switch")) {
+            if (const auto it = table.directories.find(Lower(dir)); it != table.directories.end()) return it->second;
+        }
     }
     if (const auto it = table.names.find(Lower(app_name)); it != table.names.end()) {
         return it->second;
@@ -215,6 +225,22 @@ struct State {
     std::vector<hb_folders::Member> placed{};
     std::vector<uint32_t> made{};
 };
+
+// Previously auto-sorted apps can be reclassified on an explicit sort. Do not touch
+// a membership that the user has already removed or an unknown category.
+struct ReclassifyMove { uint32_t from; Move move; };
+inline auto Reclassify(const Store& store, const State& state, const std::vector<App>& apps) -> std::vector<ReclassifyMove> {
+    std::vector<ReclassifyMove> out;
+    for (const auto& placed : state.placed) {
+        if (!hb_folders::IsIn(store, placed.path, placed.id)) continue;
+        const auto kind = std::find_if(store.kinds.begin(), store.kinds.end(), [&](const auto& k) { return k.id == placed.id; });
+        if (kind == store.kinds.end()) continue;
+        const auto app = std::find_if(apps.begin(), apps.end(), [&](const App& a) { return path::EqualsIC(a.path, placed.path); });
+        if (app == apps.end() || app->category.empty() || app->category == kind->category || app->hidden || app->fixed) continue;
+        out.push_back({placed.id, {app->path, app->category}});
+    }
+    return out;
+}
 
 inline auto AskAgain(const State& st, std::int64_t boot_now) -> bool {
     return st.phase == Phase::Asked && OtherBoot(st.boot, boot_now);

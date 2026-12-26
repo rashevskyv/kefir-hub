@@ -153,6 +153,8 @@ private:
     void FreeEntries();
     void OnLayoutChange();
     void DisplayOptions();
+    void DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed);
+    void DrawFolderCard(NVGcontext* vg, Theme* theme, Vec4 v, s64 pos, NroEntry& e);
     void ToggleCurrentSelection();
     void InvertSelection();
     void ClearSelection();
@@ -176,6 +178,11 @@ private:
     std::vector<std::vector<u32>> m_folder_previews{}; // per folder row: its m_entries, the first are drawn as its picture
     hb_folders::Store m_store{};
     u32 m_folder{hb_folders::ROOT};
+    u64 m_folder_enter_tick{};
+    struct BackgroundRow { std::string name; std::string path; bool folder; std::vector<std::string> preview; };
+    std::vector<BackgroundRow> m_root_rows{};
+    std::unique_ptr<List> m_root_list{};
+    s64 m_root_index{};
     std::vector<u32> m_entries_index[Filter_MAX]{};
     std::span<u32> m_entries_current{};
 

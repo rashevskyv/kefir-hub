@@ -427,7 +427,9 @@ void Menu::DisplayOptions() {
                 console_files::Send(std::move(paths));
             }, true, "Send the selected homebrew to another console on the same Wi-Fi. Its whole folder is packed."_i18n)->SetIcon(ActionIcon::Move);
 
-            options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
+            AddAppFolderOptions(options.get()); // folder removal precedes permanent deletion
+
+            options->Add<SidebarEntryCallback>("Delete app"_i18n, [this](){
                 const auto targets = GetSelectedEntries();
                 if (targets.empty()) {
                     return;
@@ -477,7 +479,6 @@ void Menu::DisplayOptions() {
                 }
             }, true, "Permanently delete all selected homebrew."_i18n)->SetIcon(ActionIcon::Delete);
 
-            AddAppFolderOptions(options.get()); // its own section: the folders are tags, not part of the app
 
 #ifndef __SWITCH2__ // forwarders are installed titles: no install on Switch 2
             if (targets.size() == 1 && m_selected_count == 0) {

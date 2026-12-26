@@ -57,10 +57,37 @@ void TestTable() {
     for (const char c : text.str()) {
         lines += c == '\n';
     }
-    assert(real.files.size() + real.names.size() == lines && lines > 2000);
+    assert(real.files.size() + real.names.size() + real.directories.size() == lines && lines > 2000);
+    assert(Lookup(real, "/switch/castlevania-rebirth-recomp-switch/castlevania.nro", "") == "recomp");
+    assert(Lookup(real, "/switch/centollos-switchwaker/switchwaker.nro", "") == "decomp");
+    assert(Lookup(real, "/switch/cbfd-switch/ConkerRecomp.nro", "") == "recomp");
+    assert(Lookup(real, "/switch/conker-lr-recomp/clx-vulkan-v2.nro", "") == "recomp");
+    assert(Lookup(real, "/switch/hard-corps-uprising-recompiled/hcu.nro", "") == "recomp");
+    assert(Lookup(real, "/switch/tmnt-port/TMNT.nro", "") == "recomp");
+    assert(Lookup(real, "/switch/nx-mcp/launcher.nro", "") == "tool");
+    assert(Lookup(real, "/switch/unknown/launcher.nro", "").empty());
+    assert(Lookup(real, "/switch/NX-Zain-Installer.nro", "NX Zain Installer") == "tool");
+    assert(Lookup(real, "/switch/DBI.nro", "DBI") == "installer");
+    assert(Lookup(real, "/switch/NXThemesInstaller.nro", "NXThemes Installer") == "tool");
     for (const auto name : {"NXLoad", "TorrentShopNX", "pipensx"}) { // the download tiles
         assert(Lookup(real, "/switch/" + std::string(name) + "/" + name + ".nro", name) == "tool");
     }
+}
+
+void TestReclassify() {
+    Store store;
+    const auto tools = CreateFolder(store, "Tools");
+    const auto mine = CreateFolder(store, "Mine");
+    store.kinds.push_back({tools, "tool"});
+    hb_folders::Move(store, "/switch/a.nro", ROOT, tools);
+    hb_folders::Move(store, "/switch/b.nro", ROOT, mine);
+    State state;
+    state.placed = {{tools, "/switch/a.nro"}, {tools, "/switch/b.nro"}};
+    auto changes = Reclassify(store, state, {{"/switch/a.nro", "installer"}, {"/switch/b.nro", "recomp"}});
+    assert(changes.size() == 1 && changes[0].from == tools && changes[0].move.category == "installer");
+    assert(Reclassify(store, state, {{"/switch/a.nro", ""}}).empty());
+    assert(Reclassify(store, state, {{"/switch/a.nro", "tool"}}).empty());
+    assert(Reclassify(store, state, {{"/switch/a.nro", "installer", true}}).empty());
 }
 
 void TestAuto() {
@@ -284,6 +311,7 @@ void TestState() {
 
 int main() {
     TestTable();
+    TestReclassify();
     TestAuto();
     TestUserRecords();
     TestMenuModes();

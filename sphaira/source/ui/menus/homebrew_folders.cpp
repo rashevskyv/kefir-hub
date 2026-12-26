@@ -13,6 +13,8 @@
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "ui/sidebar.hpp"
+#include "ui/nvg_util.hpp"
+#include "ui/marks.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/error_box.hpp"
 #include "ui/option_box.hpp"
@@ -23,6 +25,7 @@
 
 #include <minIni.h>
 #include <cstdio>
+#include <algorithm>
 
 namespace sphaira::ui::menu::homebrew {
 
@@ -126,6 +129,8 @@ void Menu::BuildView() {
     // the folder was deleted: back to the top level
     if (m_folder != hb_folders::ROOT && !hb_folders::FindFolder(m_store, m_folder)) {
         m_folder = hb_folders::ROOT;
+        if (m_root_list) m_list = std::move(m_root_list);
+        m_root_rows.clear();
     }
 
     std::vector<std::string> paths;
@@ -164,10 +169,77 @@ void Menu::BuildView() {
     }
 }
 
+
+void Menu::DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed) {
+    nvgSave(vg);
+    const float t = std::clamp(elapsed / 0.21f, 0.f, 1.f);
+    const float ease = 1.f - (1.f - t) * (1.f - t);
+    const float scale = 0.86f + 0.14f * ease;
+    nvgTranslate(vg, 640.f, 360.f);
+    nvgScale(vg, scale, scale);
+    nvgTranslate(vg, -640.f, -360.f);
+    gfx::drawRect(vg, Vec4{320.f, 230.f, 640.f, 269.f}, theme->GetColour(ThemeEntryID_POPUP), 26.f);
+    const auto* folder = hb_folders::FindFolder(m_store, m_folder);
+    if (folder) gfx::drawText(vg, 347.f, 274.f, 24.f, theme->GetColour(ThemeEntryID_TEXT),
+                              folder->name.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    const auto count = std::to_string(m_entries_current.size()) + " " + "Apps"_i18n;
+    gfx::drawText(vg, 933.f, 274.f, 16.f, theme->GetColour(ThemeEntryID_TEXT),
+                  count.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+    auto line = theme->GetColour(ThemeEntryID_TEXT);
+    line.a *= 0.2f;
+    gfx::drawRect(vg, Vec4{347.f, 430.f, 586.f, 1.f}, line);
+    const auto back = std::string{"B  "} + "Back"_i18n;
+    const auto options = std::string{"+  "} + "Options"_i18n;
+    gfx::drawText(vg, 355.f, 463.f, 16.f, theme->GetColour(ThemeEntryID_TEXT), back.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    gfx::drawText(vg, 925.f, 463.f, 16.f, theme->GetColour(ThemeEntryID_TEXT), options.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+}
+
+void Menu::DrawFolderCard(NVGcontext* vg, Theme* theme, Vec4 v, s64 pos, NroEntry& e) {
+    auto bg = theme->GetColour(ThemeEntryID_TEXT);
+    bg.a *= 0.09f;
+    gfx::drawRect(vg, v, bg, 14.f);
+    if (pos == m_index) {
+        nvgBeginPath(vg);
+        nvgRoundedRect(vg, v.x - 3.f, v.y - 3.f, v.w + 6.f, v.h + 6.f, 16.f);
+        nvgStrokeColor(vg, theme->GetColour(ThemeEntryID_TEXT_SELECTED));
+        nvgStrokeWidth(vg, 3.f);
+        nvgStroke(vg);
+    }
+    const Vec4 icon{v.x + 12.f, v.y + 12.f, 77.f, 77.f};
+    gfx::drawImage(vg, icon, m_tiles.Image(vg, e) ?: App::GetDefaultImage(), 8.f);
+    nvgSave(vg);
+    nvgIntersectScissor(vg, v.x + 102.f, v.y, v.w - 110.f, v.h);
+    gfx::drawText(vg, v.x + 102.f, v.y + v.h / 2.f, 19.f,
+                  theme->GetColour(ThemeEntryID_TEXT), e.GetName(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    nvgRestore(vg);
+    DrawSelectionMark(vg, theme, grid::LayoutType_GridDetail, v, v, e.selected, m_selected_count > 0);
+}
+
 void Menu::Enter(u32 folder, u32 focus) {
     // the same folder again (after a change): keep the place in the list
     const auto keep = folder == m_folder ? m_index : 0;
+    if (folder != m_folder && m_folder == hb_folders::ROOT && folder != hb_folders::ROOT) {
+        m_root_rows.clear();
+        for (s64 i = 0; i < static_cast<s64>(m_entries_current.size()); ++i) {
+            const auto& e = GetEntry(i);
+            m_root_rows.push_back({e.GetName(), e.path.s, e.is_dir, {}});
+            if (e.is_dir) {
+                const auto& preview = m_folder_previews[m_entries_current[i] - m_entries.size()];
+                for (const auto index : preview) m_root_rows.back().preview.emplace_back(m_entries[index].path.s);
+            }
+        }
+        m_root_index = m_index;
+        m_root_list = std::move(m_list);
+        m_list = std::make_unique<List>(2, 2, Vec4{347.f, 307.f, 586.f, 103.f},
+                                       Vec4{347.f, 307.f, 286.f, 103.f}, Vec2{14.f, 8.f});
+        m_list->SetScrollBarPos(944.f, 307.f, 103.f);
+    } else if (folder == hb_folders::ROOT && m_folder != hb_folders::ROOT && m_root_list) {
+        m_list = std::move(m_root_list);
+        m_root_rows.clear();
+    }
     if (folder != m_folder) {
+        m_folder_enter_tick = 1; // the first draw starts the animation
+        m_flight.Stop();
         ClearSelection();
     }
     m_folder = folder;

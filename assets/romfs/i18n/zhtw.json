@@ -5068,5 +5068,7 @@
   "Decompilations": "反編譯",
   "Moved into folders": "已移入資料夾",
   "No known category": "類別不明",
-  "Nothing to sort.": "沒有需要整理的內容。"
+  "Nothing to sort.": "沒有需要整理的內容。",
+    "Installers": "遊戲安裝工具",
+    "Delete app": "刪除應用程式"
 }

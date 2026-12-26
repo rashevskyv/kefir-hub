@@ -5016,5 +5016,7 @@
   "Decompilations": "디컴파일",
   "Moved into folders": "폴더로 이동함",
   "No known category": "카테고리를 알 수 없음",
-  "Nothing to sort.": "정리할 것이 없습니다."
+  "Nothing to sort.": "정리할 것이 없습니다.",
+    "Installers": "게임 설치 도구",
+    "Delete app": "앱 삭제"
 }

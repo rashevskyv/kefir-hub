@@ -4934,5 +4934,7 @@
   "Decompilations": "Декомпіляції",
   "Moved into folders": "Переміщено в папки",
   "No known category": "Без відомої категорії",
-  "Nothing to sort.": "Нема чого сортувати."
+  "Nothing to sort.": "Нема чого сортувати.",
+    "Installers": "Інсталятори ігор",
+    "Delete app": "Видалити додаток"
 }

@@ -125,7 +125,7 @@ Folders show first on the top level with the number of apps in them. There are n
 
 Press **A** ([[Open]]) to enter a folder. Press **B** to go back to the top level.
 
-Folder actions sit in their own [[FOLDERS]] section of the options, after the app actions and before FORWARDER. Each action has its own icon: a folder with two sheets for [[Copy to folder]], a folder with an arrow for [[Move to folder]], a folder with a minus for [[Remove from this folder]], and a folder with a plus for [[New folder]].
+Folder actions sit in their own [[FOLDERS]] section of the options, before [[Delete app]]. Each action has its own icon: a folder with two sheets for [[Copy to folder]], a folder with an arrow for [[Move to folder]], a folder with a minus for [[Remove from this folder]], and a folder with a plus for [[New folder]].
 
 1. To make a folder on the top level, press **+** and select [[New folder]] in the [[FOLDERS]] section (or under THIS FOLDER on a folder row), then type the name.
 2. On an app, or on apps selected with **X** and **Y**, press **+** to open the options:
@@ -142,15 +142,21 @@ Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures 
 <!-- shot: homebrew-folder-options | Homebrew options panel on a folder row: THIS FOLDER section with Open, Edit name and icon, Remove icon, New folder, Delete -->
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
+<!-- draft
+- [[Open]] on a folder opens a small animated panel over the top-level Homebrew list; **B** closes it
+- [[Remove from this folder]] removes only membership, leaving the NRO and other memberships; [[Delete app]] deletes the actual NRO after confirmation
+-->
+<!-- shot: homebrew-folder-open | Animated folder panel with apps over the top-level Homebrew list -->
+
 ## Sort by category
 <!-- draft
-- Kefir Hub knows the category of many apps (by file name, then by app name): ports, recompilations, decompilations, emulators, games, tools; an app it does not know stays where it is; folders are virtual, no file moves
+- Kefir Hub knows the category of many apps (by file name, EmuRadar package directory, then app name): ports, recompilations, decompilations, emulators, games, tools, [[Installers]]; an app it does not know stays where it is; folders are virtual, no file moves
 - first start of the [[Homebrew]] tab with this version: a small panel [[One moment, putting things in order]] while apps and download tiles go into folders; a folder is made for two or more apps of a category (one is enough when the folder exists); starred apps, hidden apps, the Kefir Updater tile and apps that you placed yourself stay
 - then a question: [[Keep the folders]] (also **B**) or [[Put everything back]]; after the next restart of the console it asks once more (after "put back": [[Sort your apps into folders by category?]] [[Leave it as it is]] / [[Sort into folders]]), then never again
 - [[Put everything back]] removes only what the automatic sort did: your own folders and moves stay; it also turns off the switch below ([[Keep the folders]] leaves the switch as it is, [[Sort into folders]] turns it on)
 - every move by the sort is shown: the icons fly in an arc into the folder row, one after the other, and the other rows slide to their new places; the folder bumps, and its picture and app count change when an icon lands; when the folder row is off screen, the icon flies to that edge of the list; [[Put everything back]] plays it backwards; the first sort is slower and higher, the others are quick; any button or touch ends the flight at once (not under the panel of the first sort)
 - [[Sort new apps automatically]] (**+**, VIEW; on by default): a new app is visible for a moment on the top level, then goes into the folder of its category, together with apps of that category that wait; an update of an app is not a new app
-- [[Sort by category]] (**+**, VIEW; top level): sorts every app on the top level, also the ones you took out of a folder, not starred ones; with apps marked by **X** it sorts exactly these apps, also starred or in the folder on screen; a message shows how many moved and how many have no known category; no undo
+- [[Sort by category]] (**+**, VIEW; top level): also reclassifies apps previously placed automatically if their category changed; sorts every app on the top level, also the ones you took out of a folder, not starred ones; with apps marked by **X** it sorts exactly these apps, also starred or in the folder on screen; a message shows how many moved and how many have no known category; no undo
 - an app that you take out of a folder ([[Remove from this folder]], [[Move to folder]] → [[Homebrew]], folder [[Delete]]) is not sorted back automatically
 - a renamed category folder still gets the apps of its category; a folder with the category's name is used when it exists
 -->

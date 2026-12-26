@@ -5016,5 +5016,7 @@
   "Decompilations": "Dekompileringar",
   "Moved into folders": "Flyttade till mappar",
   "No known category": "Utan känd kategori",
-  "Nothing to sort.": "Inget att sortera."
+  "Nothing to sort.": "Inget att sortera.",
+    "Installers": "Spelinstallerare",
+    "Delete app": "Ta bort app"
 }
