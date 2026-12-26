@@ -179,7 +179,7 @@ private:
     hb_folders::Store m_store{};
     u32 m_folder{hb_folders::ROOT};
     u64 m_folder_enter_tick{};
-    struct BackgroundRow { std::string name; std::string path; bool folder; std::vector<std::string> preview; };
+    struct BackgroundRow { std::string name; std::string path; bool folder; std::vector<std::string> preview; u32 folder_id; int image; bool icon_pending; };
     std::vector<BackgroundRow> m_root_rows{};
     std::unique_ptr<List> m_root_list{};
     s64 m_root_index{};

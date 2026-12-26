@@ -143,7 +143,7 @@ Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures 
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 <!-- draft
-- [[Open]] on a folder opens a small animated panel over the top-level Homebrew list; **B** closes it
+- [[Open]] on a folder opens a small animated panel over the top-level Homebrew list; it grows for up to three rows, then scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
 - [[Remove from this folder]] removes only membership, leaving the NRO and other memberships; [[Delete app]] deletes the actual NRO after confirmation
 -->
 <!-- shot: homebrew-folder-open | Animated folder panel with apps over the top-level Homebrew list -->

@@ -140,6 +140,7 @@ Menu::Menu() : grid::Menu{"Homebrew"_i18n, MenuFlag_Tab} {
 Menu::~Menu() {
     *m_alive = false;
     g_menu = {};
+    for (auto& row : m_root_rows) if (row.image) nvgDeleteImage(App::GetVg(), row.image);
     FreeEntries();
 }
 
@@ -230,8 +231,16 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     int image_load_count = 0;
     if (folder_open) {
         m_root_list->Draw(vg, theme, m_root_rows.size(), m_root_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
-            const auto& row = m_root_rows[pos];
-            int image = 0;
+            auto& row = m_root_rows[pos];
+            if (row.folder && row.icon_pending && !row.image && image_load_count < image_load_max) {
+                NroEntry icon{};
+                icon.folder_id = row.folder_id;
+                LoadFolderIcon(vg, icon);
+                row.image = icon.image;
+                row.icon_pending = false;
+                ++image_load_count;
+            }
+            int image = row.image;
             if (!row.folder) {
                 for (const auto& entry : m_entries) {
                     if (row.path == entry.path.s) { image = entry.image; break; }
@@ -239,7 +248,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
             const auto rect = DrawEntry(vg, theme, m_layout.Get(), v, pos == m_root_index, image,
                                         row.name.c_str(), "", "");
-            if (row.folder) {
+            if (row.folder && !row.image) {
                 std::vector<int> images;
                 for (const auto& path : row.preview) {
                     for (auto& entry : m_entries) {
@@ -493,14 +502,14 @@ void Menu::SetIndex(s64 index) {
 
 
 void Menu::OnLayoutChange() {
-    m_index = 0;
     m_flight.Clear();
     if (m_folder != hb_folders::ROOT && m_root_list) {
+        // The layout setting changes the background only. Keep the folder list,
+        // its focus and its scroll position intact while the sidebar is open.
         grid::Menu::OnLayoutChange(m_root_list, m_layout.Get());
-        m_list = std::make_unique<List>(2, 2, Vec4{347.f, 307.f, 586.f, 103.f},
-                                       Vec4{347.f, 307.f, 286.f, 103.f}, Vec2{14.f, 8.f});
-        m_list->SetScrollBarPos(944.f, 307.f, 103.f);
+        m_root_list->EnsureVisible(m_root_index, m_root_rows.size());
     } else {
+        m_index = 0;
         grid::Menu::OnLayoutChange(m_list, m_layout.Get());
     }
 }
