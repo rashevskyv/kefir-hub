@@ -7,12 +7,16 @@
 
 namespace sphaira::ui {
 
+// symbolic name for a module ("Fs", "Ncm"), or nullptr when unknown.
+auto GetResultModuleName(Result rc) -> const char*;
 // symbolic name for a result ("FsError_PathNotFound"), or "" when unknown.
 auto GetResultCodeName(Result rc) -> const char*;
 // translated, human-readable explanation of a result, or "" when there is none.
 auto GetResultDescription(Result rc) -> std::string;
 // the "0x%08X" form used wherever a raw result is shown to the user.
 auto FormatResult(Result rc) -> std::string;
+// true when this error should send an automatic report.
+auto ShouldShowIssue(std::optional<Result> rc) -> bool;
 // true while an ErrorBox exists (pushed or about to be). Any thread.
 auto ErrorBoxShown() -> bool;
 

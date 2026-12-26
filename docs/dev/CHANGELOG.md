@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.819 — Split error code tables into error_box_codes.cpp
+- Pure file split: moved module/code names, descriptions, `FormatResult`, and `ShouldShowIssue` from `error_box.cpp` to `error_box_codes.cpp` (no behavior change).
+- host tests: not run; nro: not built; switch: pending.
+
 ## v0.14.818 — Fix the CI build: memalign instead of std::aligned_alloc
 - `FileServer::Start()` in `update_share_server.hpp` uses `memalign` (`<malloc.h>`) instead of `std::aligned_alloc`, which is missing from the CI `devkitpro/devkita64:20250728` image.
 - host tests: quick pass (`tests/run.sh --quick`); nro: built (`ReleaseWithInstall` and `Switch2`); switch: pending (not needed for CI build fix).
