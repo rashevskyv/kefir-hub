@@ -256,7 +256,7 @@ void HandleShareUpdate(Socket sock, const std::string& query) {
     }
 
     char hex[17];
-    std::snprintf(hex, sizeof(hex), "%016lX", app_id);
+    std::snprintf(hex, sizeof(hex), "%016llX", app_id);
     const std::string reply = "{\"ok\":true,\"port\":" + std::to_string(update_share::OFFER_PORT)
         + ",\"id\":\"" + std::string{hex} + "\",\"version\":" + std::to_string(version)
         + ",\"name\":\"" + JsonEscape(name) + "\"}";
@@ -270,7 +270,7 @@ void HandleShareUpdate(Socket sock, const std::string& query) {
     g_last_handoff_tick.store(now, std::memory_order_relaxed);
 
     evman::push(evman::FunctionalEventData{[app_id, name]() {
-        log_write("[WEB-GAMES] switching to ShareBridge for %016lX (%s)\n", app_id, name.c_str());
+        log_write("[WEB-GAMES] switching to ShareBridge for %016llX (%s)\n", app_id, name.c_str());
         if (!App::GetWebBackground()) {
             if (auto* pb = WebGetProgressBox()) {
                 pb->RequestExit();
