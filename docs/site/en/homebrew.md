@@ -155,6 +155,7 @@ Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures 
 
 ## Sort by category
 <!-- draft
+- NXLoad, TorrentShopNX, pipensx, Tinfoil, Goldleaf and CyberFoil belong in [[Installers]]; DBI belongs in [[Tools]]. [[Sort by category]] reclassifies previously auto-sorted apps.
 - Kefir Hub knows the category of many apps (by file name, EmuRadar package directory, then app name): ports, recompilations, decompilations, emulators, games, tools, [[Installers]]; an app it does not know stays where it is; folders are virtual, no file moves
 - first start of the [[Homebrew]] tab with this version: a small panel [[One moment, putting things in order]] while apps and download tiles go into folders; a folder is made for two or more apps of a category (one is enough when the folder exists); starred apps, hidden apps, the Kefir Updater tile and apps that you placed yourself stay
 - then a question: [[Keep the folders]] (also **B**) or [[Put everything back]]; after the next restart of the console it asks once more (after "put back": [[Sort your apps into folders by category?]] [[Leave it as it is]] / [[Sort into folders]]), then never again

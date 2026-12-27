@@ -26,6 +26,7 @@
 #include "log.hpp"
 #include "app.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "fs.hpp"
 #include "fs_zip.hpp"
 #include "fs_archive.hpp"
@@ -366,6 +367,18 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }
     if (m_sources_focus || m_docked) {
         m_sources->Draw(vg, theme);
+    }
+    if (IsSplitScreen() || m_docked) {
+        const motion::CursorScope cursor{m_panel_cursor};
+        const auto pos = m_sources_focus && m_docked ? m_sources->GetPos() : view->GetPos();
+        const auto v = motion::OutlineRect(pos);
+        nvgBeginPath(vg);
+        nvgRoundedRect(vg, v.x, v.y, v.w, v.h, 5.f);
+        nvgStrokeColor(vg, theme->GetColour(ThemeEntryID_HIGHLIGHT_1));
+        nvgStrokeWidth(vg, 3.f);
+        nvgStroke(vg);
+    } else {
+        m_panel_cursor.Reset();
     }
 }
 

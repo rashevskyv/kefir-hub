@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.835 — Group game installers
+NXLoad, TorrentShopNX, pipensx and other game installers sort into Installers; DBI goes into Tools. Animated focus moves between game tabs and file-browser panels.
+host tests: pass | nro: not built | switch: pending
+
 ## v0.14.833.1 — OpenPak v0.6.2 (robot)
 Patch folders +0/-0, 89 files.
 host tests: pass (quick) | nro: built (CI) | switch: pending

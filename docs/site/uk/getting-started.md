@@ -5,6 +5,7 @@
 <!-- shot: getting-started-layout | Homebrew tab with header, list and footer hints, nothing open -->
 
 <!-- draft
+- The selection outline moves between Game Details tabs and between the visible file-browser panels.
 - In shared lists and grids, the focus outline moves smoothly to the newly selected item.
 - The outline also moves in game details, App Store actions, Storage Manager and Ownfoil title controls.
 - Confirmation dialogs use the same moving outline between their buttons.

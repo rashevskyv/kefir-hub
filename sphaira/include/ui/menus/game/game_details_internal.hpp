@@ -136,6 +136,7 @@ struct DbiDetailsMenu final : MenuBase {
     std::array<ScrollingText, 10> m_stat_label_scrolls{};
     bool m_header_focus{};
     motion::Cursor m_header_cursor{};
+    motion::Cursor m_tab_cursor{};
     bool m_hint_is_header{};
     u8 m_header_index{};
     u64 m_save_size{};

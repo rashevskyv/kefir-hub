@@ -305,6 +305,17 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             }
         }
 
+        {
+            const motion::CursorScope cursor{m_tab_cursor};
+            const auto tab_x = BAR_X + static_cast<size_t>(m_tab) * (tab_w + TAB_GAP);
+            const auto v = motion::OutlineRect(Vec4{tab_x, TAB_TOP, tab_w, TAB_H});
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, v.x, v.y, v.w, v.h, radius);
+            nvgStrokeColor(vg, accent);
+            nvgStrokeWidth(vg, 3.f);
+            nvgStroke(vg);
+        }
+
         if (R_FAILED(m_load_result) && !m_components.empty()) {
             gfx::drawTextArgs(vg, 810, 294, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP,
                 theme->GetColour(ThemeEntryID_ERROR), "Partial metadata read (0x%X)", m_load_result);

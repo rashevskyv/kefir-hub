@@ -50,16 +50,17 @@ STORE_FIX = {
     "emulator": """cemu-nx dekopon dolphin-nx duckstation raikopon tico-fceumm
         ppsspp-switch-community-build
         drasticds_nx hayatog-armsx2-nx palindromicbreadloaf-armsx2-nx nethersx2_nx""",
-    "tool": """2on1-installer acnh-power-pockets amiigo betterbedrock-nx green-nx localsend-nx monhex
+    "tool": """2on1-installer acnh-power-pockets amiigo betterbedrock-nx dbi green-nx localsend-nx monhex
         nextendo-status nx-mcp nx-remote-play nx2-brerun nxcloud nxdock opennow-switch patchwork-nx
         pokeswitch rune songate switch-discord-activity switch-frame-tap switch-retro-offline
-        switch2-gamevault switchdeck switchmx switchromm themezer-nx torrentshopnx ue4cfgdumper
+        switch2-gamevault switchdeck switchmx switchromm themezer-nx ue4cfgdumper
         yamanx zelda-save-editor zerodroid amberlith eff1gy switchpluginmanager trophynx portzone-nx
         emulanders greeny ligh_is_green iz2s-platform nexus-usb-hats amiipad ankinx chatnx cddaforswitch
         h3h-backgrounds hk-checker joyoff nx-activity-log nx-js nxsimpledownloader ouncemtp kicknx
         gamepad-media-center-aggregator onyxshell playguard playlog polonx-switchu switchaircast
         switch-playtime-tracker tegraburn-nx firefonx yamu-nx nexvyn-os-nx kaihen autorunhq-autorun
         danfromtico-autorun danfromtico-wine-nx qret-autorun""",
+    "installer": "nxload torrentshopnx pipensx cyberfoil",
 }
 
 # Homebrew App Store "game" entries that are ports; every other "game" entry stays "game"
@@ -92,8 +93,8 @@ MANUAL = [
     ("NX-Activity-Log", "NX Activity Log", "tool"),
     # Kefir Hub GITHUB_APPS
     ("UAModDownloader", "UAModDownloader", "tool"), ("UAPlay", "UAPlay", "tool"), ("ModCD", "ModCD", "tool"),
-    ("SimpleModDownloader", "SimpleModDownloader", "tool"), ("NXLoad", "NXLoad", "tool"),
-    ("TorrentShopNX", "TorrentShopNX", "tool"), ("pipensx", "pipensx", "tool"),
+    ("SimpleModDownloader", "SimpleModDownloader", "tool"), ("NXLoad", "NXLoad", "installer"),
+    ("TorrentShopNX", "TorrentShopNX", "installer"), ("pipensx", "pipensx", "installer"),
     ("wwhd", "Wind Waker HD", "recomp"),
     # recompilation projects kept on this computer
     ("HogsOfWar", "Hogs of War", "recomp"), ("zoe2", "Zone of the Enders: The 2nd Runner", "recomp"),
@@ -101,7 +102,7 @@ MANUAL = [
     ("hcu", "Hard Corps: Uprising", "recomp"),
     ("NX-MCP-Launcher", "NX MCP Launcher", "tool"),
     ("NX-Zain-Installer", "NX Zain Installer", "tool"),
-    ("DBI", "DBI", "installer"), ("tinfoil", "Tinfoil", "installer"),
+    ("DBI", "DBI", "tool"), ("tinfoil", "Tinfoil", "installer"), ("CyberFoil", "CyberFoil", "installer"),
     ("Goldleaf", "Goldleaf", "installer"), ("Awoo-Installer", "Awoo Installer", "installer"),
     ("2on1-installer", "2on1 Installer", "installer"),
     # well-known tools (release asset names checked on GitHub)
@@ -221,9 +222,11 @@ def check(path):
         assert kind in ("f", "n", "d") and key == lower(key) and category in CATEGORIES, line
         assert (kind, key) not in table, "duplicate key: " + line
         table[kind, key] = category
-    for nro, category in {"dbi": "installer", "retroarch_switch": "emulator", "jksv": "tool", "daybreak": "tool",
+    for nro, category in {"dbi": "tool", "retroarch_switch": "emulator", "jksv": "tool", "daybreak": "tool",
                           "dusklight": "decomp", "wwhd": "recomp", "nxthemesinstaller": "tool",
-                          "gzdoom": "port", "pipensx": "tool", "dolphin": "emulator"}.items():
+                          "gzdoom": "port", "pipensx": "installer", "nxload": "installer",
+                          "torrentshopnx": "installer", "cyberfoil": "installer", "goldleaf": "installer",
+                          "tinfoil": "installer", "dolphin": "emulator"}.items():
         assert table.get(("f", nro)) == category, f"{nro}: {table.get(('f', nro))}, expected {category}"
     for key in EXCLUDE:
         assert ("f", key) not in table and ("n", key) not in table, key + " must be left out"

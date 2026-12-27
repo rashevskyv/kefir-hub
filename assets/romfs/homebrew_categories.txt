@@ -127,7 +127,7 @@ d	culdcept-nx	recomp
 d	cvhd-recomp	recomp
 d	cvrevamped_nx	port
 d	cwkingdom_nx	port
-d	cyberfoil	tool
+d	cyberfoil	installer
 d	d-smile_nx	emulator
 d	daggerfall_nx	port
 d	danfromtico-autorun	tool
@@ -436,7 +436,7 @@ d	nx-yumenikki	port
 d	nx2-brerun	tool
 d	nxcloud	tool
 d	nxdock	tool
-d	nxload	tool
+d	nxload	installer
 d	nxsimpledownloader	tool
 d	nzportable	port
 d	onyxshell	tool
@@ -492,7 +492,7 @@ d	pgr4-nx	recomp
 d	phantom-tracks-nx	recomp
 d	phigros_nx	port
 d	pinball-nx	recomp
-d	pipensx	port
+d	pipensx	installer
 d	pivvot_nx	port
 d	playguard	tool
 d	playlog	tool
@@ -742,7 +742,7 @@ d	tmnt-turtles-in-time-reshelled-recompiled	recomp
 d	toheart-nx	port
 d	torchlight-nx	recomp
 d	torchlight-rekindled	decomp
-d	torrentshopnx	tool
+d	torrentshopnx	installer
 d	totalpartykill_nx	port
 d	townsmen_nx	port
 d	triaevum-switch	recomp
@@ -999,7 +999,7 @@ f	cutemanga	tool
 f	cvhd	recomp
 f	cvrevamped_nx	port
 f	cwkingdom_nx	port
-f	cyberfoil	tool
+f	cyberfoil	installer
 f	d1x-switch	port
 f	d2x-rebirth	port
 f	d2x-switch	port
@@ -1008,7 +1008,7 @@ f	dantheman_nx	port
 f	datadefense_nx	port
 f	daybreak	tool
 f	daytona	recomp
-f	dbi	installer
+f	dbi	tool
 f	dc-ulaunch_updater	tool
 f	dcr_sea_nx	port
 f	ddlc-love	port
@@ -1445,7 +1445,7 @@ f	nxfixcheat	tool
 f	nxgallery	tool
 f	nxinput_client	tool
 f	nxjs	tool
-f	nxload	tool
+f	nxload	installer
 f	nxmilk	tool
 f	nxmp	tool
 f	nxoodles	game
@@ -1526,7 +1526,7 @@ f	pickr	game
 f	picodrive	emulator
 f	pinball	game
 f	pinball-nx	recomp
-f	pipensx	tool
+f	pipensx	installer
 f	pivvot_nx	port
 f	pixel-painter	tool
 f	pixel_shuffle_nx	game
@@ -1872,7 +1872,7 @@ f	tmc_aleks_ultimate_nx	decomp
 f	toheart-nx	port
 f	tomod	tool
 f	tomotoolnx	tool
-f	torrentshopnx	tool
+f	torrentshopnx	installer
 f	totalpartykill	port
 f	totk-unexplored	tool
 f	touch-screen	tool
@@ -2182,14 +2182,14 @@ n	cutemanga	tool
 n	cvhd-recomp	recomp
 n	cvrevamped nx	port
 n	cyber troopers virtual-on	recomp
-n	cyberfoil	tool
+n	cyberfoil	installer
 n	d.smile	emulator
 n	daggerfall unity	port
 n	dan the man	port
 n	data defense	port
 n	daybreak	tool
 n	daytona nx modern	recomp
-n	dbi	installer
+n	dbi	tool
 n	dbipatcher	tool
 n	dc-ulaunch_updater	tool
 n	ddlc-love	port
@@ -2659,7 +2659,7 @@ n	nxdumptool	tool
 n	nxengine-evo	port
 n	nxgallery	tool
 n	nxinput	tool
-n	nxload	tool
+n	nxload	installer
 n	nxmilk	tool
 n	nxmp	tool
 n	nxoodles!	game
@@ -2732,7 +2732,7 @@ n	phigros	port
 n	pickr	game
 n	picodrive	emulator
 n	pinballnx	game
-n	pipensx	tool
+n	pipensx	installer
 n	pivvot	port
 n	pixel painter	tool
 n	pixel shuffle nx	game
@@ -3106,7 +3106,7 @@ n	tomb raider	port
 n	tomotoolnx	tool
 n	torchlight	recomp
 n	torchlight rekindled	decomp
-n	torrentshopnx	tool
+n	torrentshopnx	installer
 n	total party kill	port
 n	totk unexplored	tool
 n	touch screen	tool

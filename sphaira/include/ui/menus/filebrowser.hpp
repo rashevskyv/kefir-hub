@@ -499,6 +499,7 @@ private:
     bool m_sources_exit{};  // they were opened by B at the top of a source: one more B leaves
     bool m_docked{};        // they have their own place on the left; else they open over the files
     bool m_touching{};
+    motion::Cursor m_panel_cursor{};
 
     FsView* view{};
     std::unique_ptr<FsView> view_left{};

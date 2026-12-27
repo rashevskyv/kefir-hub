@@ -67,10 +67,13 @@ void TestTable() {
     assert(Lookup(real, "/switch/nx-mcp/launcher.nro", "") == "tool");
     assert(Lookup(real, "/switch/unknown/launcher.nro", "").empty());
     assert(Lookup(real, "/switch/NX-Zain-Installer.nro", "NX Zain Installer") == "tool");
-    assert(Lookup(real, "/switch/DBI.nro", "DBI") == "installer");
+    assert(Lookup(real, "/switch/DBI.nro", "DBI") == "tool");
     assert(Lookup(real, "/switch/NXThemesInstaller.nro", "NXThemes Installer") == "tool");
-    for (const auto name : {"NXLoad", "TorrentShopNX", "pipensx"}) { // the download tiles
-        assert(Lookup(real, "/switch/" + std::string(name) + "/" + name + ".nro", name) == "tool");
+    for (const auto name : {"NXLoad", "TorrentShopNX", "pipensx", "Tinfoil", "Goldleaf", "CyberFoil"}) {
+        assert(Lookup(real, "/switch/" + std::string(name) + "/" + name + ".nro", name) == "installer");
+    }
+    for (const auto name : {"NXLoad", "TorrentShopNX", "pipensx", "CyberFoil"}) {
+        assert(Lookup(real, "/switch/" + std::string(name) + "/main.nro", "") == "installer");
     }
 }
 
