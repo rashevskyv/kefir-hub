@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.833.1 — OpenPak v0.6.2 (robot)
+Patch folders +0/-0, 89 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
