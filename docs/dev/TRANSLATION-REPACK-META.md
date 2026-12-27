@@ -13,6 +13,8 @@ The translation repos publish `kefir_translation.json` inside the mod's `enabled
 
 Publisher limits: the file is at most 4 KiB; `version` is at most 16 printable ASCII characters. Else the Hub
 shows nothing. The Hub shows `translation.version` (a string, new on every publish) in Game Details → Mods (`mod_translation.hpp`).
+From v0.14.834 it also shows `translation.name` as the mod's title instead of the folder name. Raw UTF-8, at most 64 bytes,
+no `\` escapes. The folder name stays Latin: `enabled_Ukrainian` + `"name": "Українізація"`.
 Where the design below differs (a record in the title folder root, an int `version`), the contract wins. The
 `kefir_lang.json` pack inside an NSP is a separate thing and is unchanged.
 

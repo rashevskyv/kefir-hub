@@ -382,6 +382,9 @@ void Translation() {
              R"({"translation": {"version": "9"}} x)", R"({"translation": {"version": "9"})"}) {
         assert(TranslationVersion(bad).empty());
     }
+    assert(TranslationName(R"({"translation": {"name": "Українізація", "version": "9"}})") == "Українізація");
+    assert(TranslationName(R"({"translation": {"name": "\u0423", "version": "9"}})").empty());
+    assert(TranslationName("{}").empty());
     // over the publisher limit of 16 characters
     for (const auto* bad : {R"({"translation": {"version": "12345678901234567"}})"}) {
         assert(TranslationVersion(bad).empty());

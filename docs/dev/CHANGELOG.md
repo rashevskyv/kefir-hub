@@ -5,6 +5,9 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 - Agent tooling uses the local SpannerCG index and syncs it at session start; `/graphify` remains a compatibility entry point.
 
+## v0.14.834 — A translation names its mod
+- Game Details → Mods shows `translation.name` from `kefir_translation.json` instead of the folder name. Host tests: quick pass; NRO: pending; Switch: pending.
+
 ## v0.14.833 — Fix Switch 2 game-transfer compilation
 - Mark the Switch 1 receive picker as intentionally unused on Switch 2. Host tests: full pass; NRO: pending; Switch: pending.
 

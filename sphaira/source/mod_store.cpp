@@ -66,7 +66,9 @@ auto ReadFolder(fs::Fs& fs, const fs::FsPath& root, bool stack) -> Title {
                         std::vector<u8> data;
                         const auto path = fs::AppendPath(fs::AppendPath(root, e.name), inner.name);
                         if (R_SUCCEEDED(fs.read_entire_file(path, data))) {
-                            folder->translation = TranslationVersion({reinterpret_cast<const char*>(data.data()), data.size()});
+                            const std::string_view json{reinterpret_cast<const char*>(data.data()), data.size()};
+                            folder->translation = TranslationVersion(json);
+                            folder->translation_name = TranslationName(json);
                         }
                     }
                 }
@@ -213,6 +215,7 @@ auto Mods(const Card& card) -> std::vector<Mod> {
             for (auto& [mod, states] : found) {
                 if (mod.translation.empty() && Same(mod.name, f.name)) {
                     mod.translation = f.translation;
+                    mod.translation_name = f.translation_name;
                 }
             }
         }

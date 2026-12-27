@@ -1,7 +1,7 @@
 #pragma once
 
 // kefir_translation.json in a mod's enabled_/disabled_ folder, published by the translation
-// repos (docs/dev/TRANSLATION-REPACK-META.md, "Published contract"). Only translation.version is shown.
+// repos (docs/dev/TRANSLATION-REPACK-META.md, "Published contract"). translation.name (the mod's title) and translation.version are shown.
 // It is not a mod part: it only travels with its folder. Host-tested in tests/test_mod_plan.cpp.
 
 #include <cstddef>
@@ -75,22 +75,42 @@ struct Json {
 
 } // namespace detail
 
-// "v9" for the contract's file; empty for a broken one, which then shows as no file.
-inline auto TranslationVersion(std::string_view json) -> std::string {
+namespace detail {
+
+// the string translation.<key>, as written; empty when the file is broken or has none.
+inline auto TranslationString(std::string_view json, std::string_view key) -> std::string_view {
     if (json.size() > MAX_TRANSLATION_FILE) return {};
     if (json.starts_with("\xEF\xBB\xBF")) json.remove_prefix(3);
 
-    constexpr std::string_view path[]{"translation", "version"};
-    std::string_view version;
-    detail::Json doc{json};
-    if (!doc.Value(path, 2, version)) return {};
+    const std::string_view path[]{"translation", key};
+    std::string_view found;
+    Json doc{json};
+    if (!doc.Value(path, 2, found)) return {};
     doc.Space();
-    if (doc.i != json.size() || version.empty() || version.size() > 16) return {};
+    return doc.i == json.size() ? found : std::string_view{};
+}
+
+} // namespace detail
+
+// "v9" for the contract's file; empty for a broken one, which then shows as no file.
+inline auto TranslationVersion(std::string_view json) -> std::string {
+    const auto version = detail::TranslationString(json, "version");
+    if (version.empty() || version.size() > 16) return {};
     for (const char c : version) {
         if (c < 0x20 || c > 0x7E || c == '\\') return {};
     }
     const bool number = version[0] >= '0' && version[0] <= '9';
     return (number ? "v" : "") + std::string{version};
+}
+
+// the title to show instead of the folder's name: raw UTF-8, at most 64 bytes, no \ escapes.
+inline auto TranslationName(std::string_view json) -> std::string {
+    const auto name = detail::TranslationString(json, "name");
+    if (name.size() > 64) return {};
+    for (const unsigned char c : name) {
+        if (c < 0x20 || c == 0x7F || c == '\\') return {};
+    }
+    return std::string{name};
 }
 
 } // namespace sphaira::mods
