@@ -235,6 +235,9 @@ auto GetResultDescription(Result rc) -> std::string {
             return "The path is too long. The Switch filesystem has a 768-character limit."_i18n;
         case FsError_InvalidCharacter:
             return "The name contains invalid characters. Do not use characters like *, ?, :, etc."_i18n;
+        case 0x274002: // FatFsTooManyFilesOpenedS
+        case 0x274202: // FatFsTooManyFilesOpenedU
+            return "The console has too many files open. Close other apps or restart the console, then try again."_i18n;
         case Result_FsReadOnly:
             return "This directory or file is write-protected."_i18n;
         case Result_FsUnknownStdioError:

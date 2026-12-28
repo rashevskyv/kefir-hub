@@ -1,4 +1,5 @@
 {
+  "The console has too many files open. Close other apps or restart the console, then try again.": "La consola tiene demasiados archivos abiertos. Cierra otras aplicaciones o reinicia la consola y vuelve a intentarlo.",
   "The download server did not respond in time. Check the connection or try again later.": "El servidor de descarga no respondió a tiempo. Comprueba la conexión o inténtalo más tarde.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "La consola no encontró este juego. Actualiza la lista de juegos o reinicia la consola y vuelve a intentarlo.",
   "The download server address could not be resolved. Check the console's DNS settings or try again later.": "No se pudo resolver la dirección del servidor de descarga. Comprueba la configuración DNS de la consola o inténtalo más tarde.",

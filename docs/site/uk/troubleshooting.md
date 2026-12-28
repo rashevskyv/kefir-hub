@@ -61,6 +61,7 @@
 - Canceling a theme, Themezer screenshot or cheats-pack download stops it without a network error dialog.
 - A timed-out app download reports the timeout and suggests checking the connection or trying later; interrupted HTTP GETs downloaded into memory are retried.
 - If deleting homebrew fails, the error shows the file or folder path that failed, including a non-empty app folder.
+- If the file system reports too many open files, the error suggests closing other apps or restarting the console.
 -->
 
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.

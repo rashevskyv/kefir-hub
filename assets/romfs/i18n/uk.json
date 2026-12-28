@@ -1,4 +1,5 @@
 {
+  "The console has too many files open. Close other apps or restart the console, then try again.": "На консолі відкрито забагато файлів. Закрийте інші програми або перезапустіть консоль і спробуйте знову.",
   "The download server did not respond in time. Check the connection or try again later.": "Сервер завантаження не відповів вчасно. Перевірте з’єднання або спробуйте пізніше.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Консоль не знайшла цю гру. Оновіть список ігор або перезапустіть консоль, а потім спробуйте знову.",
   "The download server address could not be resolved. Check the console's DNS settings or try again later.": "Не вдалося визначити адресу сервера завантаження. Перевірте налаштування DNS консолі або спробуйте пізніше.",

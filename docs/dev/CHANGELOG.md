@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.847 — Explain the open-file limit
+Explain FAT filesystem open-file limit errors and suggest closing apps or restarting. host tests: pass (i18n) | nro: not built | switch: pending
+
 ## v0.14.846 — Show the path of failed homebrew deletion
 Show and log the file or folder that could not be removed; cancellation no longer opens an error. host tests: pass (quick) | nro: not built | switch: pending
 
