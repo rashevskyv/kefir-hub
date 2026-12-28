@@ -1,4 +1,6 @@
 {
+  "This NRO file is invalid or incomplete. Download or copy the app again.": "This NRO file is invalid or incomplete. Download or copy the app again.",
+  "The app file is missing. Restore it at this path or install the app again.": "The app file is missing. Restore it at this path or install the app again.",
   "Preparing games for MTP (NUP)": "Preparing games for MTP (NUP)",
   "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.": "Each .nup file is one game with base, update and DLC. Copy it to the PC to dump the game. A game appears here when the corner badge has prepared it.",
   "Looking for games": "Looking for games",

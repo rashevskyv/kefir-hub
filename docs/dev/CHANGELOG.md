@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.839 — Explain homebrew launch failures
+Show the NRO path on launch failure and explain missing or invalid files. host tests: pass (quick) | nro: not built | switch: pending
+
 ## v0.14.838 — Explain Themezer storage failures
 Report Themezer download storage errors, clean temporary files and update cached validators only after a successful replacement. host tests: pass | nro: not built | switch: pending
 

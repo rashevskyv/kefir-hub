@@ -218,6 +218,9 @@ auto GetResultDescription(Result rc) -> std::string {
             return "Hold R while starting a game, or open Kefir Hub from its HOME Menu icon. The icon must start /hbmenu.nro."_i18n;
         case Result_Nro32OverrideExists:
             return "This title has an ExeFS mod. Hold R while starting a different game, or open Kefir Hub from its HOME Menu icon."_i18n;
+        case Result_NroBadMagic:
+        case Result_NroBadSize:
+            return "This NRO file is invalid or incomplete. Download or copy the app again."_i18n;
         case FsError_TargetLocked:
             return "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again."_i18n;
         case FsError_PathNotFound:

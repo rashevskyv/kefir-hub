@@ -1,4 +1,6 @@
 {
+  "This NRO file is invalid or incomplete. Download or copy the app again.": "此 NRO 文件无效或不完整。请重新下载或复制应用。",
+  "The app file is missing. Restore it at this path or install the app again.": "应用文件不存在。请将其恢复到此路径，或重新安装应用。",
   "Sign in": "登录",
   "Switch on": "开启",
   "This profile is already linked to an account. Unlink it first: Tools → Users → Unlink Nintendo Account. Then sign in again.": "此用户已关联账号。请先解除关联：工具 → 用户 → 解除 Nintendo Account 关联。然后重新登录。",

@@ -174,7 +174,11 @@ void App::Loop() {
                     }
                     if (R_FAILED(rc)) {
                         log_write("[LaunchNroEventData] failed for %s: 0x%X\n", arg.path.c_str(), rc);
-                        App::PushErrorBox(rc, "Failed to launch"_i18n);
+                        auto message = "Failed to launch"_i18n + "\n" + nro_path;
+                        if (rc == FsError_PathNotFound || rc == FsError_FileNotFound) {
+                            message += "\n\n" + "The app file is missing. Restore it at this path or install the app again."_i18n;
+                        }
+                        App::PushErrorBox(rc, message);
                         return;
                     }
                     u64 timestamp{};

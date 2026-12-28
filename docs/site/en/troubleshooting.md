@@ -54,6 +54,7 @@ screen can update only a few times per second. The transfer keeps going and fini
 
 <!-- draft
 - Themezer distinguishes a storage failure while downloading from a network failure; the error tells the user to check the microSD card or available space.
+- A failed NRO launch shows its path. A missing file can be restored or the app reinstalled; an invalid or incomplete NRO should be downloaded or copied again.
 -->
 
 **Kefir Hub is slow overall.** Check that [[Logging]] is off.
