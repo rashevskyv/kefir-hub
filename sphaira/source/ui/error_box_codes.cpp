@@ -204,6 +204,7 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_UpdateFileCompressed: return "SphairaError_UpdateFileCompressed";
         case Result_UpdateFileNoIdentity: return "SphairaError_UpdateFileNoIdentity";
         case Result_UpdateFileIncomplete: return "SphairaError_UpdateFileIncomplete";
+        case Result_CurlResolveHost: return "SphairaError_CurlResolveHost";
     }
 
     return "";
@@ -289,6 +290,8 @@ auto GetResultDescription(Result rc) -> std::string {
         case Result_GameUpdatesListDownload:
         case Result_CurlFailedEasyInit:
             return "Please check your internet connection and try again."_i18n;
+        case Result_CurlResolveHost:
+            return "The download server address could not be resolved. Check the console's DNS settings or try again later."_i18n;
         case Result_AppstoreFailedMd5:
             return "The downloaded file did not match its checksum. Check your internet connection and try again."_i18n;
         case Result_UnzOpen2_64:

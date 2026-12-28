@@ -321,6 +321,7 @@ enum class SphairaResult : Result {
     UpdateFileCompressed,
     UpdateFileNoIdentity,
     UpdateFileIncomplete,
+    CurlResolveHost,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -490,6 +491,7 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(UpdateFileCompressed),
     MAKE_SPHAIRA_RESULT_ENUM(UpdateFileNoIdentity),
     MAKE_SPHAIRA_RESULT_ENUM(UpdateFileIncomplete),
+    MAKE_SPHAIRA_RESULT_ENUM(CurlResolveHost),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

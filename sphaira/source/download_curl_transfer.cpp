@@ -334,7 +334,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
         log_write("[CURL] file error: 0x%X\n", chunk.file_error);
     }
     log_write("Downloaded %s code: %ld %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res));
-    return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error};
+    return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error, res == CURLE_COULDNT_RESOLVE_HOST};
 }
 
 auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {

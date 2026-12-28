@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.841 — Explain app download DNS failures
+Distinguish an unresolved download server from other connection errors and suggest DNS checks or retrying later. host tests: pass | nro: not built | switch: pending
+
 ## v0.14.833.2 — OpenPak v0.6.3 (robot)
 Patch folders +0/-0, 89 files.
 host tests: pass (quick) | nro: built (CI) | switch: pending

@@ -176,6 +176,9 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
         if (pbox->ShouldExit()) {
             return Result_TransferCancelled;
         }
+        if (api_result.host_unresolved) {
+            return Result_CurlResolveHost;
+        }
         R_UNLESS(api_result.success, Result_AppstoreFailedZipDownload);
     }
 

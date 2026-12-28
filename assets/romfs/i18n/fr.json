@@ -1,4 +1,5 @@
 {
+  "The download server address could not be resolved. Check the console's DNS settings or try again later.": "Impossible de résoudre l’adresse du serveur de téléchargement. Vérifiez les paramètres DNS de la console ou réessayez plus tard.",
   "This NRO file is invalid or incomplete. Download or copy the app again.": "Ce fichier NRO est invalide ou incomplet. Téléchargez ou copiez à nouveau l’application.",
   "The app file is missing. Restore it at this path or install the app again.": "Le fichier de l’application est absent. Restaurez-le à cet emplacement ou réinstallez l’application.",
   "Sign in": "Se connecter",
