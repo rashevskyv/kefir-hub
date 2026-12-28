@@ -310,7 +310,8 @@ void Menu::DeleteHomebrew(const DeletePlan& plan, bool with_folder) {
         return;
     }
 
-    App::Push<ProgressBox>(0, "Deleting"_i18n, "", [targets, plan, with_folder](auto pbox) -> Result {
+    auto failed_path = std::make_shared<fs::FsPath>();
+    App::Push<ProgressBox>(0, "Deleting"_i18n, "", [targets, plan, with_folder, failed_path](auto pbox) -> Result {
         fs::FsNativeSd fs;
         for (size_t i = 0; i < targets.size(); i++) {
             R_TRY(pbox->ShouldExitResult());
@@ -320,21 +321,28 @@ void Menu::DeleteHomebrew(const DeletePlan& plan, bool with_folder) {
 
             const auto star_path = GenerateStarPath(e.path);
             if (fs.FileExists(star_path)) {
+                *failed_path = star_path;
                 R_TRY(fs.DeleteFile(star_path));
             }
 
+            *failed_path = e.path;
             R_TRY(fs.DeleteFile(e.path));
         }
         // the plan exists for one app only: its HOME tiles go with it, its folder when the user chose that
         DeleteTiles(plan);
         if (with_folder && !plan.folder.empty()) {
             // the native SD call: the free stdio fs::DeleteDirectoryRecursively is a stub (0xFFFF)
+            *failed_path = plan.folder;
             R_TRY(fs.DeleteDirectoryRecursively(plan.folder));
         }
         return 0;
-    }, [this](Result rc){
-        if (R_FAILED(rc)) {
-            App::PushErrorBox(rc, "Delete failed!"_i18n);
+    }, [this, failed_path](Result rc){
+        if (rc == Result_TransferCancelled) {
+            // The user stopped the operation; keep the list in sync with any files already removed.
+        } else if (R_FAILED(rc)) {
+            log_write("[HOMEBREW] delete failed for %s: 0x%X\n", failed_path->s, rc);
+            const auto path = failed_path->toString();
+            App::PushErrorBox(rc, "Delete failed!"_i18n + (path.empty() ? "" : "\n" + path));
         } else {
             App::Notify("Delete successful!"_i18n);
         }

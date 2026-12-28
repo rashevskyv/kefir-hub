@@ -60,6 +60,7 @@ screen can update only a few times per second. The transfer keeps going and fini
 - App Store removes a stale package record when its NRO is already absent; other errors removing the NRO or package record are reported.
 - Canceling a theme, Themezer screenshot or cheats-pack download stops it without a network error dialog.
 - A timed-out app download reports the timeout and suggests checking the connection or trying later; interrupted HTTP GETs downloaded into memory are retried.
+- If deleting homebrew fails, the error shows the file or folder path that failed, including a non-empty app folder.
 -->
 
 **Kefir Hub is slow overall.** Check that [[Logging]] is off.
