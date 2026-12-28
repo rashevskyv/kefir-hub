@@ -242,6 +242,8 @@ auto GetResultDescription(Result rc) -> std::string {
         // never clears it. An earlier install in this boot (failed or stopped) blocks the next one.
         case MAKERESULT(Module_Ns, 290):
             return "An earlier firmware install attempt is still held by the system. Only a restart clears it. Restart the console, then install the firmware again."_i18n;
+        case MAKERESULT(Module_Ns, 2):
+            return "The console could not find this game. Refresh the game list or restart the console, then try again."_i18n;
         case MAKERESULT(Module_Ns, 830):
             return "The system rejected the update request. Make sure the game is installed on this console, the update is newer than the installed version and matches this console generation, or restart the console and try again."_i18n;
         case MAKERESULT(Module_Ncm, 210):

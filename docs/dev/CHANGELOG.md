@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.842 — Explain missing game records
+Explain Ns title-not-found errors and log the failed game deletion stage. host tests: pass (quick) | nro: not built | switch: pending
+
 ## v0.14.841 — Explain app download DNS failures
 Distinguish an unresolved download server from other connection errors and suggest DNS checks or retrying later. host tests: pass | nro: not built | switch: pending
 

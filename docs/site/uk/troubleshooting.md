@@ -56,6 +56,7 @@
 - Themezer distinguishes a storage failure while downloading from a network failure; the error tells the user to check the microSD card or available space.
 - A failed NRO launch shows its path. A missing file can be restored or the app reinstalled; an invalid or incomplete NRO should be downloaded or copied again.
 - If the app store cannot resolve a download server, the error suggests checking the console's DNS settings or trying later.
+- If the system cannot find a game during removal, the error suggests refreshing the game list or restarting the console.
 -->
 
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.

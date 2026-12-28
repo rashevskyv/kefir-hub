@@ -1,4 +1,5 @@
 {
+  "The console could not find this game. Refresh the game list or restart the console, then try again.": "본체에서 이 게임을 찾을 수 없습니다. 게임 목록을 새로 고치거나 본체를 다시 시작한 후 다시 시도하세요.",
   "The download server address could not be resolved. Check the console's DNS settings or try again later.": "다운로드 서버 주소를 확인할 수 없습니다. 본체의 DNS 설정을 확인하거나 나중에 다시 시도하세요.",
   "This NRO file is invalid or incomplete. Download or copy the app again.": "이 NRO 파일이 잘못되었거나 불완전합니다. 앱을 다시 다운로드하거나 복사하세요.",
   "The app file is missing. Restore it at this path or install the app again.": "앱 파일이 없습니다. 이 경로에 파일을 복원하거나 앱을 다시 설치하세요.",

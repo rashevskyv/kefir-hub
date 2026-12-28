@@ -495,7 +495,9 @@ Result DeleteApplicationKeepSave(u64 app_id) {
     title::MetaEntries entries;
     // best-effort: an empty/failed listing just means there is no installed
     // content to remove (e.g. a leftover gamecard record), we still drop the record.
-    title::GetMetaEntries(app_id, entries);
+    if (const auto list_rc = title::GetMetaEntries(app_id, entries); R_FAILED(list_rc)) {
+        log_write("[GAME DELETE] list %016lX: 0x%X\n", app_id, list_rc);
+    }
 
     const bool on_gamecard = std::ranges::any_of(entries, [](const auto& s){
         return s.storageID == NcmStorageId_GameCard;
@@ -506,6 +508,9 @@ Result DeleteApplicationKeepSave(u64 app_id) {
 
     // delete installed content (base/update/DLC on NAND/SD); saves stay intact.
     const auto rc = nsDeleteApplicationEntity(app_id);
+    if (R_FAILED(rc)) {
+        log_write("[GAME DELETE] entity %016lX: 0x%X (installed=%d card=%d)\n", app_id, rc, has_installed, on_gamecard);
+    }
     // surface a genuine failure only for fully-installed titles. When any content
     // lives on the inserted gamecard it can't be removed and ns reports an error
     // even though the installed portion may be gone — tolerate it and still drop
@@ -523,7 +528,11 @@ Result DeleteApplicationKeepSave(u64 app_id) {
     }
     ON_SCOPE_EXIT(serviceClose(&srv));
 
-    return ns::DeleteApplicationRecord(srv_ptr, app_id);
+    const auto record_rc = ns::DeleteApplicationRecord(srv_ptr, app_id);
+    if (R_FAILED(record_rc)) {
+        log_write("[GAME DELETE] record %016lX: 0x%X\n", app_id, record_rc);
+    }
+    return record_rc;
 }
 
 } // namespace sphaira::ui::menu::game
