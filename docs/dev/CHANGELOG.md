@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840.2 — Themes: the row Uninstall theme is gone
+Removed the row, its code and its five strings in every language (owner, 2026-12-28). NXThemes Installer removes themes. Docs EN/UK and README follow; the `themes-list` screenshot still shows the row and must be retaken.
+host tests: pass (quick, i18n, doc labels) | nro: not built | switch: pending (Tools → Themes opens, no such row)
+
 ## v0.14.840.1 — Close every JPEG after loading it
 `ImageLoadFromFile` opened JPEG files through `nj::Image{path}`, which never closes them. Each Themezer thumbnail, Ownfoil picture and JPEG preview kept one file handle, until the card refused to create or open files (reports #18 / KH-NRT1H; likely #31). The file is now read and closed by the Hub, and decoded from memory.
 host tests: pass (quick) | nro: not built | switch: pending (Themezer: browse 10+ pages, then download a pack and start a homebrew app)

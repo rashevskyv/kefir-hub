@@ -95,9 +95,7 @@ Create a Home menu theme from any image on the memory card.
 
 ## Remove a theme
 
-The [[Themes]] page has the row [[Uninstall theme]]. Pressing **A** on [[Uninstall theme]] opens a confirmation prompt asking [[Remove the installed theme?]] with [[Back]] and [[Uninstall]]. Selecting [[Uninstall]] shows [[The theme is removed. Restart the console to apply it.]] with [[Later]] and [[Restart]]. If no theme is installed, it shows only [[No theme is installed.]].
-
-Removing a theme removes the theme layouts of the HOME menu, the user page, and the player select, while keeping a system interface translation.
+Kefir Hub installs themes through NXThemes Installer, and the same app removes them. Open NXThemes Installer and choose "Uninstall theme" in the left column. "Remove the current theme" brings back the default theme.
 
 Installing any firmware from the [Updater](updater.md) removes custom themes automatically, because themes made
 for another firmware can stop the console from booting (Atmosphère error 2162-0002). Install the theme again after the update.
