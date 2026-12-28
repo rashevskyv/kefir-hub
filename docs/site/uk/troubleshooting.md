@@ -59,6 +59,7 @@
 - If the system cannot find a game during removal, the error suggests refreshing the game list or restarting the console.
 - App Store removes a stale package record when its NRO is already absent; other errors removing the NRO or package record are reported.
 - Canceling a theme, Themezer screenshot or cheats-pack download stops it without a network error dialog.
+- A timed-out app download reports the timeout and suggests checking the connection or trying later; interrupted HTTP GETs downloaded into memory are retried.
 -->
 
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.

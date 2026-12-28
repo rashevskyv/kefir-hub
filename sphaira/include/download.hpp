@@ -153,6 +153,7 @@ struct ApiResult {
     fs::FsPath path; // empty if downloaded memory
     Result file_error{}; // filesystem failure; zero for network failures
     bool host_unresolved{}; // the server name could not be resolved
+    bool timed_out{};
 };
 
 struct DownloadEventData {

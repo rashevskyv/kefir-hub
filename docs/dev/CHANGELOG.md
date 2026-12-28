@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.845 — Retry timed-out app downloads
+Retry interrupted HTTP GETs to memory and explain an app download timeout. host tests: pass | nro: not built | switch: pending
+
 ## v0.14.844 — Respect canceled downloads
 Cancel theme, Themezer screenshot and cheats-pack downloads without reporting a network error. host tests: pass (quick) | nro: not built | switch: pending
 

@@ -185,6 +185,9 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
         if (api_result.host_unresolved) {
             return Result_CurlResolveHost;
         }
+        if (api_result.timed_out) {
+            return Result_CurlTimeout;
+        }
         R_UNLESS(api_result.success, Result_AppstoreFailedZipDownload);
     }
 

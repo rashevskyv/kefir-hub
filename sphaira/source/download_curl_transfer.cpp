@@ -218,17 +218,20 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_XFERINFODATA, &resume_progress);
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_XFERINFOFUNCTION, ResumeProgressCallback);
 
-    // Retry interrupted HTTP file downloads. Only bytes already persisted in the
-    // temporary file are used as the resume point; any in-memory tail is discarded.
+    // Retry interrupted HTTP GETs. Files resume from persisted bytes; memory
+    // downloads restart with an empty buffer.
     const bool is_http = e.GetUrl().rfind("http://", 0) == 0 || e.GetUrl().rfind("https://", 0) == 0;
     const bool is_get = !has_post && e.GetCustomRequest().empty() && !(e.GetFlags() & Flag_NoBody);
-    const bool can_retry_http = has_file && is_http && is_get;
-    const bool can_resume = can_retry_http && !(e.GetFlags() & Flag_Cache);
+    const bool can_retry_http = is_http && is_get;
+    const bool can_resume = has_file && can_retry_http && !(e.GetFlags() & Flag_Cache);
     const auto max_attempts = can_retry_http ? DOWNLOAD_MAX_ATTEMPTS : 1;
     CURLcode res = CURLE_OK;
 
     for (int attempt = 1; attempt <= max_attempts; ++attempt) {
         header_out.m_map.clear();
+        if (!has_file) {
+            chunk.data.clear();
+        }
         chunk.offset = 0;
         chunk.resume_rejected = false;
         chunk.resume_offset = can_resume ? chunk.file_offset : 0;
@@ -334,7 +337,8 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
         log_write("[CURL] file error: 0x%X\n", chunk.file_error);
     }
     log_write("Downloaded %s code: %ld %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res));
-    return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error, res == CURLE_COULDNT_RESOLVE_HOST};
+    return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error,
+        res == CURLE_COULDNT_RESOLVE_HOST, res == CURLE_OPERATION_TIMEDOUT};
 }
 
 auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {

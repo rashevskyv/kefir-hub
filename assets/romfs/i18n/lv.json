@@ -1,4 +1,5 @@
 {
+  "The download server did not respond in time. Check the connection or try again later.": "Lejupielādes serveris neatbildēja laikā. Pārbaudiet savienojumu vai mēģiniet vēlāk.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Konsole neatrada šo spēli. Atsvaidziniet spēļu sarakstu vai restartējiet konsoli un mēģiniet vēlreiz.",
   "The download server address could not be resolved. Check the console's DNS settings or try again later.": "Neizdevās noteikt lejupielādes servera adresi. Pārbaudiet konsoles DNS iestatījumus vai mēģiniet vēlāk.",
   "This NRO file is invalid or incomplete. Download or copy the app again.": "Šis NRO fails ir nederīgs vai nepilnīgs. Lejupielādējiet vai nokopējiet lietotni vēlreiz.",

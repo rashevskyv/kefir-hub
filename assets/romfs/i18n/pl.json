@@ -1,4 +1,5 @@
 {
+  "The download server did not respond in time. Check the connection or try again later.": "Serwer pobierania nie odpowiedział na czas. Sprawdź połączenie lub spróbuj ponownie później.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Konsola nie znalazła tej gry. Odśwież listę gier lub uruchom konsolę ponownie i spróbuj jeszcze raz.",
   "The download server address could not be resolved. Check the console's DNS settings or try again later.": "Nie udało się ustalić adresu serwera pobierania. Sprawdź ustawienia DNS konsoli lub spróbuj ponownie później.",
   "This NRO file is invalid or incomplete. Download or copy the app again.": "Ten plik NRO jest nieprawidłowy lub niekompletny. Pobierz albo skopiuj aplikację ponownie.",
