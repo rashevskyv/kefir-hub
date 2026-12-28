@@ -52,6 +52,10 @@
 
 ## Поширені проблеми {#common-problems}
 
+<!-- draft
+- Themezer distinguishes a storage failure while downloading from a network failure; the error tells the user to check the microSD card or available space.
+-->
+
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.
 
 *[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*

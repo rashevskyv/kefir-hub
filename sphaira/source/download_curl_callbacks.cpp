@@ -156,7 +156,8 @@ auto WriteFileCallback(void *contents, size_t size, size_t num_files, void *user
 
     // flush data if incomming data would overflow the buffer
     if (data_struct->offset && data_struct->data.size() < data_struct->offset + realsize) {
-        if (R_FAILED(data_struct->f.Write(data_struct->file_offset, data_struct->data.data(), data_struct->offset, FsWriteOption_None))) {
+        if (const auto rc = data_struct->f.Write(data_struct->file_offset, data_struct->data.data(), data_struct->offset, FsWriteOption_None); R_FAILED(rc)) {
+            data_struct->file_error = rc;
             return 0;
         }
 
@@ -166,7 +167,8 @@ auto WriteFileCallback(void *contents, size_t size, size_t num_files, void *user
 
     // we have a huge chunk! write it directly to file
     if (data_struct->data.size() < realsize) {
-        if (R_FAILED(data_struct->f.Write(data_struct->file_offset, contents, realsize, FsWriteOption_None))) {
+        if (const auto rc = data_struct->f.Write(data_struct->file_offset, contents, realsize, FsWriteOption_None); R_FAILED(rc)) {
+            data_struct->file_error = rc;
             return 0;
         }
 

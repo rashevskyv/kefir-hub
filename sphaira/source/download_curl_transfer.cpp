@@ -134,24 +134,31 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     Header header_out;
     DownloadHeaderContext header_context{&header_out, &chunk};
     fs::FsNativeSd fs;
+    bool temp_owned = false;
+    ON_SCOPE_EXIT(if (temp_owned) { chunk.f.Close(); fs.DeleteFile(tmp_buf); });
+    const auto file_failure = [](Result rc) { ApiResult result{}; result.file_error = rc; return result; };
 
     if (has_file) {
         GetDownloadTempPath(tmp_buf);
-        fs.CreateDirectoryRecursivelyWithPath(tmp_buf);
+        if (const auto rc = fs.CreateDirectoryRecursivelyWithPath(tmp_buf); R_FAILED(rc)) {
+            log_write("[CURL] failed to create temporary folder: 0x%X\n", rc);
+            return file_failure(rc);
+        }
 
         if (auto rc = fs.CreateFile(tmp_buf, 0, 0); R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
-            log_write("failed to create file: %s\n", tmp_buf.s);
-            return {};
+            log_write("failed to create file: %s: 0x%X\n", tmp_buf.s, rc);
+            return file_failure(rc);
         }
+        temp_owned = true;
 
-        if (R_FAILED(fs.OpenFile(tmp_buf, FsOpenMode_Write|FsOpenMode_Append, &chunk.f))) {
-            log_write("failed to open file: %s\n", tmp_buf.s);
-            return {};
+        if (const auto rc = fs.OpenFile(tmp_buf, FsOpenMode_Write|FsOpenMode_Append, &chunk.f); R_FAILED(rc)) {
+            log_write("failed to open file: %s: 0x%X\n", tmp_buf.s, rc);
+            return file_failure(rc);
         }
         // a temp file left by an earlier, longer download keeps its tail after the new bytes.
-        if (R_FAILED(chunk.f.SetSize(0))) {
-            log_write("failed to truncate file: %s\n", tmp_buf.s);
-            return {};
+        if (const auto rc = chunk.f.SetSize(0); R_FAILED(rc)) {
+            log_write("failed to truncate file: %s: 0x%X\n", tmp_buf.s, rc);
+            return file_failure(rc);
         }
 
         // only add etag if the dst file still exists.
@@ -229,6 +236,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
         if (!can_resume && chunk.file_offset > 0) {
             if (const auto rc = chunk.f.SetSize(0); R_FAILED(rc)) {
                 log_write("[CURL] failed to truncate temporary download before retry: 0x%X\n", rc);
+                chunk.file_error = rc;
                 res = CURLE_WRITE_ERROR;
                 break;
             }
@@ -245,6 +253,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
             log_write("[CURL] server rejected resume at %lld; restarting download\n", static_cast<long long>(chunk.resume_offset));
             if (const auto rc = chunk.f.SetSize(0); R_FAILED(rc)) {
                 log_write("[CURL] failed to truncate rejected partial download: 0x%X\n", rc);
+                chunk.file_error = rc;
                 res = CURLE_WRITE_ERROR;
                 break;
             }
@@ -266,25 +275,27 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_code);
 
     if (has_file) {
-        ON_SCOPE_EXIT( fs.DeleteFile(tmp_buf) );
         if (res == CURLE_OK && chunk.offset) {
             if (const auto rc = chunk.f.Write(chunk.file_offset, chunk.data.data(), chunk.offset, FsWriteOption_None); R_FAILED(rc)) {
                 log_write("[CURL] failed to flush final download chunk: 0x%X\n", rc);
+                chunk.file_error = rc;
                 res = CURLE_WRITE_ERROR;
                 success = false;
             }
         }
 
-        chunk.f.Close();
+        if (const auto rc = chunk.f.Close(); R_FAILED(rc) && R_SUCCEEDED(chunk.file_error)) {
+            log_write("[CURL] failed to close temporary download: 0x%X\n", rc);
+            chunk.file_error = rc;
+            success = false;
+            res = CURLE_WRITE_ERROR;
+        }
 
         if (res == CURLE_OK) {
             if (http_code == 304) {
                 log_write("cached download: %s\n", e.GetUrl().c_str());
             } else {
                 log_write("un-cached download: %s code: %lu\n", e.GetUrl().c_str(), http_code);
-                if (e.GetFlags() & Flag_Cache) {
-                    g_cache.set(e.GetPath(), header_out);
-                }
 
                 // enable to log received headers.
                 #if 0
@@ -297,11 +308,17 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
 
                 if (const auto dir_rc = fs.CreateDirectoryRecursivelyWithPath(e.GetPath()); R_FAILED(dir_rc)) {
                     log_write("[CURL] failed to create folder for %s: 0x%X\n", e.GetPath().s, dir_rc);
+                    chunk.file_error = dir_rc;
+                    success = false;
                 }
                 // the old file goes aside, not away, until the new one is in place
-                if (!safe_swap::Swap(e.GetPath().s, tmp_buf.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
+                if (success && !safe_swap::Swap(e.GetPath().s, tmp_buf.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
                     log_write("[CURL] safe_swap failed: %s -> %s (errno %d)\n", tmp_buf.s, e.GetPath().s, errno);
                     success = false;
+                    chunk.file_error = Result_FsUnknownStdioError;
+                }
+                if (success && (e.GetFlags() & Flag_Cache)) {
+                    g_cache.set(e.GetPath(), header_out);
                 }
             }
         }
@@ -313,8 +330,11 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
         }
     }
 
+    if (R_FAILED(chunk.file_error)) {
+        log_write("[CURL] file error: 0x%X\n", chunk.file_error);
+    }
     log_write("Downloaded %s code: %ld %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res));
-    return {success, http_code, header_out, chunk.data, e.GetPath()};
+    return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error};
 }
 
 auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {

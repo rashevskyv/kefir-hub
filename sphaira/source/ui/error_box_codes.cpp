@@ -232,6 +232,8 @@ auto GetResultDescription(Result rc) -> std::string {
             return "The name contains invalid characters. Do not use characters like *, ?, :, etc."_i18n;
         case Result_FsReadOnly:
             return "This directory or file is write-protected."_i18n;
+        case Result_FsUnknownStdioError:
+            return "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card."_i18n;
         // 2016-0290, ams:su CardUpdateAlreadySetup: ams_mitm keeps one update per boot and
         // never clears it. An earlier install in this boot (failed or stopped) blocks the next one.
         case MAKERESULT(Module_Ns, 290):

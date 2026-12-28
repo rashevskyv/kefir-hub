@@ -19,6 +19,22 @@
 #include <vector>
 
 namespace sphaira::ui::menu::themezer {
+namespace {
+Result DownloadFileError(Result rc) {
+    switch (rc) {
+        case 0:
+        case FsError_UsableSpaceNotEnoughSdCard:
+        case FsError_UsableSpaceNotEnoughMmcUser:
+        case FsError_UsableSpaceNotEnoughMmcSystem:
+        case FsError_TooLongPath:
+        case FsError_InvalidCharacter:
+        case Result_FsReadOnly:
+            return rc;
+        default:
+            return Result_FsUnknownStdioError;
+    }
+}
+}
 auto BuildScreenshotTitle(const PackListEntry& pack, const ThemeEntry& theme) -> std::string {
     std::string title = ThemeTargetLabel(theme);
     if (!theme.details.name.empty() && theme.details.name != title) {
@@ -131,6 +147,7 @@ auto InstallTheme(sphaira::ui::ProgressBox* pbox, const PackListEntry& entry) ->
 
         if (!result.success) {
             log_write("[THEMEZER] download failed: url=%s path=%s http=%ld\n", theme.download_url.c_str(), out_path.s, result.code);
+            R_TRY(DownloadFileError(result.file_error));
         }
         R_UNLESS(result.success, Result_ThemezerFailedToDownloadTheme);
         nxtheme_paths.emplace_back(out_path);
@@ -154,6 +171,7 @@ auto InstallThemePackage(sphaira::ui::ProgressBox* pbox, const std::string& name
         curl::Path{zip_path},
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
+    R_TRY(DownloadFileError(result.file_error));
     R_UNLESS(result.success, Result_ThemezerFailedToDownloadTheme);
 
     fs::FsNativeSd fs;

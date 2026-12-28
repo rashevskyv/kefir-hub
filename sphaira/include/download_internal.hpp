@@ -57,6 +57,7 @@ struct DataStruct {
     s64 file_offset{};
     s64 resume_offset{};
     bool resume_rejected{};
+    Result file_error{};
 };
 
 struct DownloadHeaderContext {

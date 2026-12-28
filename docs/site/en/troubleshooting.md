@@ -52,6 +52,10 @@ screen can update only a few times per second. The transfer keeps going and fini
 
 ## Common problems {#common-problems}
 
+<!-- draft
+- Themezer distinguishes a storage failure while downloading from a network failure; the error tells the user to check the microSD card or available space.
+-->
+
 **Kefir Hub is slow overall.** Check that [[Logging]] is off.
 
 *[[Applet Mode has limited memory. NSZ packages are unlikely to install. Use Title Mode for reliable installation.]]*

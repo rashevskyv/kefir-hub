@@ -151,6 +151,7 @@ struct ApiResult {
     Header header; // returned headers in request
     std::vector<u8> data; // empty if downloaded a file
     fs::FsPath path; // empty if downloaded memory
+    Result file_error{}; // filesystem failure; zero for network failures
 };
 
 struct DownloadEventData {
