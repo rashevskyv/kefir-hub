@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.833.2 — OpenPak v0.6.3 (robot)
+Patch folders +0/-0, 89 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## v0.14.840 — Align Game Details header and four-column saves table
 Move Languages and Mods hints inside their focus frames, align the six right-hand stats, and lay out Saves in four columns with full monospace save IDs. host tests: pass (quick + i18n) | nro: built (Switch 1 + Switch 2 via bc250-2) | switch: pending
 
