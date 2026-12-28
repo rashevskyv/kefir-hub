@@ -1,3 +1,4 @@
+#include "ui/menus/game/game_details_format.hpp"
 #include "ui/menus/game/game_details_internal.hpp"
 #include "ui/menus/game/game_edit.hpp"
 #include "ui/menus/game_menu.hpp"
@@ -28,6 +29,21 @@ using grid::FormatBytes;
 using title::ContentInfoEntry;
 using title::BuildContentEntry;
 
+namespace {
+
+auto MakeTabList(DbiDetailsMenu::Tab tab) -> std::unique_ptr<List> {
+    if (tab == DbiDetailsMenu::Tab::Saves) {
+        auto list = std::make_unique<List>(1, 4, Vec4{40.f, 384.f, 1200.f, 250.f}, Vec4{40.f, 384.f, 1200.f, 60.f}, Vec2{0.f, 0.f});
+        list->SetScrollBarPos(1240.f, 384.f, 240.f);
+        return list;
+    }
+    auto list = std::make_unique<List>(1, 4, LIST_AREA, Vec4{45.f, 382.f, 1190.f, 54.f}, Vec2{0.f, 5.f});
+    list->SetScrollBarPos(1240.f, 368.f, 256.f);
+    return list;
+}
+
+} // namespace
+
 DbiDetailsMenu::DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
         std::function<void(Entry, std::vector<u64>)> dump_callback,
         std::function<void(Entry, u32)> repack_callback,
@@ -48,9 +64,7 @@ DbiDetailsMenu::DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
             std::make_pair(Button::A, Action{"Actions"_i18n, [this](){ FireA(); }})
         );
 
-        const Vec4 row{45, 382, 1190, 54};
-        const Vec2 pad{0, 5};
-        m_list = std::make_unique<List>(1, 4, Vec4{40, 97, 1200, 539}, row, pad);
+        m_list = MakeTabList(m_tab);
         SyncSelectActions();
         LoadGame();
     }
@@ -165,107 +179,108 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
 
         // the name ends before the right column (x = 810): a longer one scrolls instead of running over "Play time"
         m_title_scroll.Draw(vg, true, 265.f, 105.f, 525.f, 28.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text, entry.GetName());
-        gfx::drawTextArgs(vg, 265, 140, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, info, "%s", entry.GetAuthor());
-
-        // a stat is a bold label (labels have no bold font, so drawTextBold
-        // over-draws them) followed by its value in the normal info weight,
-        // aligned to a fixed value column so the numbers line up. values that
-        // open something take the accent colour, so what is clickable is
-        // readable at a glance. NAND/SD are not repeated here - the header
-        // storage bars already show this title's usage.
-        constexpr float kStatSize = 18.f;
         const auto accent = theme->GetColour(ThemeEntryID_HIGHLIGHT_1);
 
-        // the focus highlight fills its rect, so it goes down before the stats.
+        // Fit and clip each cell independently: translations and account names can be much wider than English.
+        const auto measure_text = [&](float size, const std::string& value, bool bold = false) {
+            gfx::fontSize(vg, size);
+            gfx::useBoldFont(vg, bold);
+            float b[4]{};
+            gfx::textBounds(vg, 0.f, 0.f, b, value.c_str());
+            gfx::useBoldFont(vg, false);
+            return b[2] - b[0];
+        };
+        const auto draw_cell = [&](float x, float cy, float width, float size, const NVGcolor& colour,
+                                   const std::string& value, bool bold = false, bool right = false) {
+            nvgSave(vg);
+            nvgIntersectScissor(vg, x, cy - size, width, size * 2.f);
+            gfx::fontSize(vg, size);
+            gfx::useBoldFont(vg, bold);
+            const auto fitted = gfx::fitText(vg, value, width);
+            gfx::useBoldFont(vg, false);
+            const auto align = (right ? NVG_ALIGN_RIGHT : NVG_ALIGN_LEFT) | NVG_ALIGN_MIDDLE;
+            if (bold) {
+                gfx::drawTextBold(vg, right ? x + width : x, cy, size, colour, fitted.c_str(), align);
+            } else {
+                gfx::drawText(vg, right ? x + width : x, cy, size, colour, fitted.c_str(), align);
+            }
+            nvgRestore(vg);
+        };
+        draw_cell(265.f, 149.f, 525.f, 18.f, info, entry.GetAuthor());
+
+        // The fill is below all text. The animated outline is drawn above the header after the text.
         if (m_header_focus) {
-            const motion::CursorScope cursor{m_header_cursor};
-            gfx::drawRectOutline(vg, theme, 4.f, HEADER_CELL[m_header_index], 4.f);
+            gfx::drawRect(vg, HEADER_CELL[m_header_index], theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 4.f));
         }
-
-        struct StatItem {
-            std::string label;
-            std::string value;
-            bool clickable{false};
-            bool is_languages{false};
-            size_t label_scroll_idx{0};
-        };
-
-        const auto draw_stat_block = [&](float x, const std::vector<float>& y_positions, float row_w, const std::vector<StatItem>& items) {
-            float max_label_w = 0.f;
-            gfx::fontSize(vg, kStatSize);
-            for (const auto& item : items) {
-                float b[4];
-                gfx::textBounds(vg, 0, 0, b, item.label.c_str());
-                max_label_w = std::max(max_label_w, b[2] - b[0]);
-            }
-
-            const float max_allowed_label_w = row_w / (theme->onyx ? 2.4f : 3.f);
-            const float label_col_w = std::min(max_label_w, max_allowed_label_w);
-            const float val_x = x + label_col_w + 12.f;
-            const float val_w = (x + row_w) - val_x;
-
-            for (size_t i = 0; i < items.size(); i++) {
-                const auto& item = items[i];
-                const float y = y_positions[i];
-
-                float b[4];
-                gfx::fontSize(vg, kStatSize);
-                gfx::textBounds(vg, 0, 0, b, item.label.c_str());
-                const float label_w = b[2] - b[0];
-
-                if (label_w > max_allowed_label_w && item.label_scroll_idx < m_stat_label_scrolls.size()) {
-                    m_stat_label_scrolls[item.label_scroll_idx].Draw(
-                        vg, true, x, y, label_col_w, kStatSize, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, text, item.label, true);
-                } else {
-                    gfx::drawTextBold(vg, x, y, kStatSize, text, item.label.c_str());
-                }
-
-                if (item.is_languages) {
-                    m_language_scroll.Draw(vg, true, val_x, y + 1.f, val_w, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, accent, item.value);
-                } else {
-                    gfx::drawText(vg, val_x, y, kStatSize, item.clickable ? accent : info, item.value.c_str());
-                }
-            }
-        };
 
         char id_str[24];
         std::snprintf(id_str, sizeof(id_str), "%016lX", entry.app_id);
         char saves_str[48];
-        std::snprintf(saves_str, sizeof(saves_str), "%zu (%s allocated)", SaveCount(), FormatBytes(m_save_allocated_size).c_str());
+        std::snprintf(saves_str, sizeof(saves_str), "%zu (%s)", SaveCount(), FormatBytes(m_save_allocated_size).c_str());
+        const auto tid_label = "Title ID"_i18n;
+        const float tid_lw = std::min(measure_text(16.f, tid_label, true) + 2.f, 110.f);
+        draw_cell(266.f, 185.f, tid_lw, 16.f, text, tid_label, true);
+        const float tid_vx = 266.f + tid_lw + 8.f;
+        const float tid_vw = std::min(measure_text(16.f, id_str) + 4.f, 230.f);
+        draw_cell(tid_vx, 185.f, tid_vw, 16.f, info, id_str);
+        const float ver_x = tid_vx + tid_vw + 24.f;
+        const auto ver_label = "Version"_i18n;
+        const float ver_lw = std::min(measure_text(16.f, ver_label, true) + 2.f, std::max(0.f, 740.f - ver_x));
+        if (ver_lw > 0.f) {
+            draw_cell(ver_x, 185.f, ver_lw, 16.f, text, ver_label, true);
+        }
+        const float ver_vx = ver_x + ver_lw + 8.f;
+        if (ver_vx < 780.f) {
+            draw_cell(ver_vx, 185.f, 780.f - ver_vx, 16.f, info, m_display_version[0] ? m_display_version : "-");
+        }
 
-        // Block 1: Left column, upper pair (Title ID, Version)
-        draw_stat_block(265.f, {STAT_ROW_Y[0], STAT_ROW_Y[1]}, 530.f, {
-            StatItem{"Title ID"_i18n, id_str, false, false, 0},
-            StatItem{"Version"_i18n, m_display_version[0] ? m_display_version : "-", false, false, 1}
-        });
+        const auto& languages = HEADER_CELL[HeaderItem_Languages];
+        const auto& mods = HEADER_CELL[HeaderItem_Mods];
+        const auto language_text = ForcedLanguageText().empty() ? (m_languages.empty() ? "-" : m_languages) : ForcedLanguageText();
+        const auto lang_label = "Languages"_i18n;
+        const float lang_lw = std::min(measure_text(17.f, lang_label, true) + 2.f, 180.f);
+        draw_cell(266.f, languages.y + 15.f, lang_lw, 17.f, text, lang_label, true);
+        const float lang_vx = 266.f + lang_lw + 12.f;
+        const float lang_vw = std::max(40.f, 776.f - lang_vx);
+        nvgSave(vg);
+        nvgIntersectScissor(vg, lang_vx, languages.y + 2.f, lang_vw, 26.f);
+        m_language_scroll.Draw(vg, m_header_focus && m_header_index == HeaderItem_Languages,
+            lang_vx, languages.y + 15.f, lang_vw, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, accent, language_text);
+        nvgRestore(vg);
+        draw_cell(266.f, languages.y + 35.f, 510.f, 14.f, info, HeaderItemHint(HeaderItem_Languages));
 
-        // Block 2: Left column, lower pair (Languages, Mods folder)
-        draw_stat_block(265.f, {STAT_ROW_Y[2], STAT_ROW_Y[3]}, 530.f, {
-            StatItem{"Languages"_i18n, ForcedLanguageText().empty() ? (m_languages.empty() ? "-" : m_languages) : ForcedLanguageText(), false, true, 2},
-            StatItem{"Mods folder"_i18n, !entry.mods_folder ? "Not found"_i18n : (entry.layeredfs ? "Found"_i18n + " · " + FormatBytes(static_cast<u64>(m_mods_size)) : "Empty"_i18n), true, false, 3}
-        });
+        const auto mods_label = "Mods folder"_i18n;
+        const float mods_lw = std::min(measure_text(17.f, mods_label, true) + 2.f, 220.f);
+        draw_cell(266.f, mods.y + 15.f, mods_lw, 17.f, text, mods_label, true);
+        const float mods_vx = 266.f + mods_lw + 12.f;
+        const float mods_vw = std::max(40.f, 776.f - mods_vx);
+        const auto mod_text = !entry.mods_folder ? "Not found"_i18n
+            : (entry.layeredfs ? "Found"_i18n + " · " + FormatBytes(static_cast<u64>(m_mods_size)) : "Empty"_i18n);
+        draw_cell(mods_vx, mods.y + 15.f, mods_vw, 16.f, accent, mod_text);
+        draw_cell(266.f, mods.y + 35.f, 510.f, 14.f, info, "Open mods folder"_i18n);
 
-        // Block 3: Right column, upper pair (Play time, Last played)
-        draw_stat_block(810.f, {112.f, 142.f}, 425.f, {
-            StatItem{"Play time"_i18n, FormatPlaytime(entry.playtime), false, false, 4},
-            StatItem{"Last played"_i18n, FormatLastPlayed(entry.last_played), false, false, 5}
-        });
-
-        // Block 4: Right column, lower group (Components, Tickets, Saves, Save quota)
-        draw_stat_block(810.f, {STAT_ROW_Y[0], STAT_ROW_Y[1], STAT_ROW_Y[2], STAT_ROW_Y[3]}, 425.f, {
-            StatItem{"Components"_i18n, std::to_string(m_components.size()), true, false, 6},
-#ifdef __SWITCH2__ // tickets are not readable on Switch 2: this row shows the game's memory sizes instead
-            StatItem{"Memory"_i18n, m_memory.empty() ? "-" : m_memory, false, false, 7},
+        const auto draw_right = [&](int row, const std::string& label, const std::string& value, bool clickable) {
+            const float cy = 122.f + 32.f * static_cast<float>(row);
+            draw_cell(812.f, cy, 164.f, 16.f, text, label, true);
+            draw_cell(984.f, cy, 246.f, 16.f, clickable ? accent : info, value);
+        };
+        draw_right(0, "Play time"_i18n, FormatPlaytime(entry.playtime), false);
+        draw_right(1, "Last played"_i18n, FormatLastPlayed(entry.last_played), false);
+        draw_right(2, "Components"_i18n, std::to_string(m_components.size()), true);
+#ifdef __SWITCH2__
+        draw_right(3, "Memory"_i18n, m_memory.empty() ? "-" : m_memory, false);
 #else
-            StatItem{"Tickets"_i18n, std::to_string(m_tickets.size()), true, false, 7},
+        draw_right(3, "Tickets"_i18n, std::to_string(m_tickets.size()), true);
 #endif
-            StatItem{"Saves"_i18n, saves_str, true, false, 8},
-            StatItem{"Save quota"_i18n, FormatBytes(m_save_size) + " + " + FormatBytes(m_save_journal_size), false, false, 9}
-        });
+        draw_right(4, "Saves"_i18n, saves_str, true);
+        draw_right(5, "Save quota"_i18n, FormatBytes(m_save_size) + " + " + FormatBytes(m_save_journal_size), false);
 
-        const auto hint = m_header_focus ? HeaderItemHint(m_header_index)
-            : "Press Up on the first row to use the details above"_i18n;
-        gfx::drawText(vg, 265, theme->onyx ? 286.f : 289.f, 14.f, info, hint.c_str());
+        if (m_header_focus) {
+            const motion::CursorScope cursor{m_header_cursor};
+            motion::Recolour colours{theme};
+            colours.Set(ThemeEntryID_SELECTED_BACKGROUND, nvgRGBA(0, 0, 0, 0));
+            gfx::drawRectOutline(vg, theme, 3.f, HEADER_CELL[m_header_index], 4.f);
+        }
 
         const std::array<std::string, 3> tab_names{"Content"_i18n, "Saves"_i18n, "Mods"_i18n};
         const std::array<size_t, 3> tab_counts{m_components.size(), SaveCount(), m_mods.size() - std::ranges::count(m_mods, true, &mods::Mod::generated)};
@@ -291,9 +306,6 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             const float y = selected ? TAB_TOP : TAB_TOP + 5.f;
             const float h = body_top - y; // flat bottom always meets the panel edge.
             gfx::drawRectVarying(vg, Vec4{x, y, tab_w, h}, selected ? surface : recessed, radius, radius, 0.f, 0.f);
-            if (selected) {
-                gfx::drawRectVarying(vg, Vec4{x, y, tab_w, 3.f}, accent, radius, radius, 0.f, 0.f);
-            }
             const auto label_colour = theme->GetColour(selected ? ThemeEntryID_TEXT : ThemeEntryID_TEXT_INFO);
             char label[96];
             std::snprintf(label, sizeof(label), "%s  %zu", tab_names[i].c_str(), tab_counts[i]);
@@ -308,17 +320,14 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
         {
             const motion::CursorScope cursor{m_tab_cursor};
             const auto tab_x = BAR_X + static_cast<size_t>(m_tab) * (tab_w + TAB_GAP);
-            const auto v = motion::OutlineRect(Vec4{tab_x, TAB_TOP, tab_w, TAB_H});
-            nvgBeginPath(vg);
-            nvgRoundedRect(vg, v.x, v.y, v.w, v.h, radius);
-            nvgStrokeColor(vg, accent);
-            nvgStrokeWidth(vg, 3.f);
-            nvgStroke(vg);
+            const auto v = motion::OutlineRect(Vec4{tab_x, TAB_TOP, tab_w, 3.f});
+            gfx::drawRect(vg, v, accent, 1.f);
         }
 
         if (R_FAILED(m_load_result) && !m_components.empty()) {
-            gfx::drawTextArgs(vg, 810, 294, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP,
-                theme->GetColour(ThemeEntryID_ERROR), "Partial metadata read (0x%X)", m_load_result);
+            char warning[64];
+            std::snprintf(warning, sizeof(warning), "Partial metadata read (0x%X)", m_load_result);
+            draw_cell(265.f, 168.f, 525.f, 11.f, theme->GetColour(ThemeEntryID_ERROR), warning);
         }
 
         if (R_FAILED(m_load_result) && m_components.empty() && m_tab == Tab::Content) {
@@ -336,12 +345,36 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             return;
         }
 
-        m_list->Draw(vg, theme, CurrentCount(), m_row_index, [this](auto* vg, auto* theme, auto v, auto index){
-            const bool selected = index == m_row_index;
+        float hex_cell_width = 0.f;
+        if (m_tab == Tab::Saves) {
+            draw_cell(60.f, 368.f, 200.f, 13.f, info, "PROFILE"_i18n, true);
+            draw_cell(280.f, 368.f, 310.f, 13.f, info, "Type"_i18n, true);
+            draw_cell(610.f, 368.f, 280.f, 13.f, info, StripTrailingColon("Save ID: "_i18n), true);
+            draw_cell(910.f, 368.f, 310.f, 13.f, info, StripTrailingColon("Allocated: "_i18n), true, true);
+            nvgSave(vg);
+            gfx::fontSize(vg, 16.f);
+            gfx::useBoldFont(vg, false);
+            for (const char digit : "0123456789ABCDEF") {
+                if (!digit) break;
+                const char probe[]{digit, '\0'};
+                float bounds[4];
+                gfx::textBounds(vg, 0.f, 0.f, bounds, probe);
+                hex_cell_width = std::max(hex_cell_width, bounds[2] - bounds[0] + 1.f);
+            }
+            hex_cell_width = std::min(hex_cell_width, 280.f / 16.f);
+            nvgRestore(vg);
+        }
+
+        m_list->Draw(vg, theme, CurrentCount(), m_header_focus ? List::NO_FOCUS : m_row_index, [this, &draw_cell, hex_cell_width](auto* vg, auto* theme, auto v, auto index){
+            const bool selected = !m_header_focus && index == m_row_index;
             const auto primary = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
             const auto secondary = theme->GetColour(ThemeEntryID_TEXT_INFO);
             if (selected) {
                 gfx::drawRectOutline(vg, theme, 4.f, v, 4.f);
+            } else if (m_tab == Tab::Saves) {
+                if (index % 2 == 1) {
+                    gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_BACKGROUND), gfx::cardRadius(theme, 4.f));
+                }
             } else {
                 gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_BACKGROUND), 4.f);
             }
@@ -373,36 +406,43 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             } else if (m_tab == Tab::Mods) {
                 DrawModRow(vg, theme, v, index, selected);
             } else if (m_saves[index].missing) {
-                // a user without a save: grey, and still a place a backup can be restored to.
                 const auto grey = nvgRGB(130, 130, 130);
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, grey,
-                    "%s", m_saves[index].account.c_str());
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, grey,
-                    "%s", "No save yet. A restore creates it."_i18n.c_str());
+                const float cy = v.y + v.h * 0.5f;
+                draw_cell(v.x + 20.f, cy, 200.f, 17.f, grey, m_saves[index].account);
+                draw_cell(v.x + 240.f, cy, 940.f, 16.f, grey, "No save yet. A restore creates it."_i18n);
             } else {
                 const auto& row = m_saves[index];
-                const auto space_label = "[" + GetSaveSpaceLabel(row.info.save_data_space_id) + "]";
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 7, 18.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary,
-                    "%s", row.account.c_str());
-                gfx::drawTextArgs(vg, v.x + 280, v.y + 8, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                    "%s  %s", space_label.c_str(), i18n::get(save::GetSaveTypeLabel(row.info.save_data_type)).c_str());
-                const auto rank_str = row.info.save_data_rank == FsSaveDataRank_Primary ? "Primary"_i18n : "Secondary"_i18n;
-                gfx::drawTextArgs(vg, v.x + 560, v.y + 8, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                    ("Rank: %s · Index: %u"_i18n).c_str(), rank_str.c_str(), row.info.save_data_index);
-                gfx::drawTextArgs(vg, v.x + 860, v.y + 8, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                    ("Save ID: %016lX"_i18n).c_str(), row.info.save_data_id);
+                const float cy = v.y + v.h * 0.5f;
+                const float y_top = cy - 10.f;
+                const float y_bot = cy + 11.f;
+                const auto rank = row.info.save_data_rank == FsSaveDataRank_Primary ? "Primary"_i18n : "Secondary"_i18n;
+                const auto type = i18n::get(save::GetSaveTypeLabel(row.info.save_data_type));
+                const auto rank_index = FormatSaveRankIndex(rank, "Index: "_i18n, row.info.save_data_index);
+                char save_id[24];
+                std::snprintf(save_id, sizeof(save_id), "%016lX", row.info.save_data_id);
 
+                draw_cell(v.x + 20.f, y_top, 200.f, 17.f, primary, row.account);
+                draw_cell(v.x + 20.f, y_bot, 200.f, 13.f, secondary, GetSaveSpaceLabel(row.info.save_data_space_id));
+                draw_cell(v.x + 240.f, y_top, 310.f, 17.f, primary, type);
+                draw_cell(v.x + 240.f, y_bot, 310.f, 13.f, secondary, rank_index);
+                // Draw fixed-width hexadecimal digits, centred vertically in their column.
+                nvgSave(vg);
+                nvgIntersectScissor(vg, v.x + 570.f, v.y + 4.f, 280.f, v.h - 8.f);
+                for (size_t i = 0; i < 16; ++i) {
+                    gfx::drawText(vg, v.x + 570.f + hex_cell_width * (static_cast<float>(i) + 0.5f), cy,
+                        16.f, &save_id[i], &save_id[i] + 1, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, primary);
+                }
+                nvgRestore(vg);
+                draw_cell(v.x + 870.f, y_top, 310.f, 17.f, primary, FormatBytes(row.info.size), false, true);
                 if (row.has_extra) {
-                    gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary,
-                        ("Allocated: %s · Data: %s · Journal: %s"_i18n).c_str(),
-                        FormatBytes(row.info.size).c_str(),
-                        FormatBytes(row.extra.data_size).c_str(),
-                        FormatBytes(row.extra.journal_size).c_str());
+                    const auto sizes = FormatSaveDataJournal("Allocated: %s · Data: %s · Journal: %s"_i18n,
+                        FormatBytes(row.extra.data_size), FormatBytes(row.extra.journal_size));
+                    draw_cell(v.x + 870.f, y_bot, 310.f, 13.f, secondary, sizes, false, true);
                 } else {
-                    gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP,
-                        theme->GetColour(ThemeEntryID_ERROR),
-                        ("Allocated: %s · Extra data unreadable (0x%X)"_i18n).c_str(),
-                        FormatBytes(row.info.size).c_str(), row.extra_rc);
+                    char error[512];
+                    std::snprintf(error, sizeof(error), ("Extra data unreadable (0x%X)"_i18n).c_str(), row.extra_rc);
+                    draw_cell(v.x + 870.f, y_bot, 310.f, 12.f,
+                        theme->GetColour(ThemeEntryID_ERROR), error, false, true);
                 }
             }
         });
@@ -450,6 +490,7 @@ void DbiDetailsMenu::ChangeTab(s64 delta) {
 
 void DbiDetailsMenu::SetTab(Tab tab) {
         m_tab = tab;
+        m_list = MakeTabList(tab);
         m_row_index = 0;
         m_row_marks.clear();
         m_list->SetYoff(0);
@@ -474,6 +515,9 @@ auto DbiDetailsMenu::TabHeaderItem() const -> u8 {
 void DbiDetailsMenu::SetHeaderFocus(bool focus) {
         if (m_header_focus != focus) {
             App::PlaySoundEffect(SoundEffect_Focus);
+        }
+        if (!focus) {
+            m_header_cursor.Reset();
         }
         m_header_focus = focus;
     }

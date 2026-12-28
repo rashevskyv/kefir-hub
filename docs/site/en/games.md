@@ -34,6 +34,11 @@ To let the console pick for you, press **+** and choose [[Launch random game]], 
 A game that asks to update even when its update is installed (after going online or updating firmware raised the needed version) stops asking after the next Kefir Hub start. Kefir Hub resets this at start-up with nothing to press.
 
 ## See a game's details
+<!-- draft
+- In [[Game Details]], the language and mods cells each include a short hint inside their focus frame.
+- The [[Saves]] tab shows user, type, full save ID and allocated size in four columns; rank, index, data and journal sizes stay with their related values.
+-->
+<!-- shot: games-saves-table | Game Details saves tab with four aligned columns -->
 1. Focus the game and press **A**.
 2. The [[Game Details]] screen opens. The top shows [[Title ID]], [[Version]], [[Languages]], [[Mods folder]], [[Play time]], [[Last played]], and how many [[Components]], [[Tickets]] and [[Saves]] the game has.
 3. The bottom has three tabs: [[Content]] (base game, updates, DLC), [[Saves]] and [[Mods]] (see [Mods](#mods)). Switch tabs with **L** and **R**.

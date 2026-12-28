@@ -97,9 +97,6 @@ void DbiDetailsMenu::LoadGame() {
         m_forced_language = forced_language::Get(entry.app_id);
         m_language_scroll.Reset();
         m_title_scroll.Reset();
-        for (auto& scroll : m_stat_label_scrolls) {
-            scroll.Reset();
-        }
         m_save_size = 0;
         m_save_journal_size = 0;
 #ifdef __SWITCH2__

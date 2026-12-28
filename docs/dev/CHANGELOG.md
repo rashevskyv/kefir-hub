@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840 — Align Game Details header and four-column saves table
+Move Languages and Mods hints inside their focus frames, align the six right-hand stats, and lay out Saves in four columns with full monospace save IDs. host tests: pass (quick + i18n) | nro: built (Switch 1 + Switch 2 via bc250-2) | switch: pending
+
 ## v0.14.839 — Explain homebrew launch failures
 Show the NRO path on launch failure and explain missing or invalid files. host tests: pass (quick) | nro: not built | switch: pending
 

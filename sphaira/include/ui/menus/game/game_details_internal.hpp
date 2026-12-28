@@ -133,7 +133,6 @@ struct DbiDetailsMenu final : MenuBase {
     PopupList::Items m_language_list{};
     ScrollingText m_language_scroll{};
     ScrollingText m_title_scroll{};
-    std::array<ScrollingText, 10> m_stat_label_scrolls{};
     bool m_header_focus{};
     motion::Cursor m_header_cursor{};
     motion::Cursor m_tab_cursor{};

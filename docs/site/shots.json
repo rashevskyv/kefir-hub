@@ -34,6 +34,22 @@
                 "wait 3"
             ]
         },
+        "games-saves-table": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "A",
+                "wait 3",
+                "Right",
+                "A",
+                "wait 3",
+                "R",
+                "wait 1"
+            ]
+        },
         "games-move-summary": {
             "steps": [
                 "R",

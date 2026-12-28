@@ -126,17 +126,16 @@ enum HeaderItem : u8 {
 auto FormatPlaytime(u64 nanoseconds) -> std::string;
 auto FormatLastPlayed(u64 posix_seconds) -> std::string;
 
-// stat rows: left column label at x=265 (value at 372), right column at x=810
-// (value at 917). the cells below wrap those two columns row by row.
+// Shared with the NUP details card.
 inline constexpr float STAT_ROW_Y[]{178.f, 207.f, 236.f, 265.f};
 // the game icon on Game details; a tap opens Edit name and icon.
 inline constexpr Vec4 COVER{50.f, 108.f, 190.f, 190.f};
 inline constexpr Vec4 HEADER_CELL[HeaderItem_Count]{
-    {256.f, STAT_ROW_Y[2] - 6.f, 530.f, 28.f}, // languages
-    {256.f, STAT_ROW_Y[3] - 6.f, 530.f, 28.f}, // mods folder
-    {801.f, STAT_ROW_Y[0] - 6.f, 440.f, 28.f}, // components
-    {801.f, STAT_ROW_Y[1] - 6.f, 440.f, 28.f}, // tickets
-    {801.f, STAT_ROW_Y[2] - 6.f, 440.f, 28.f}, // saves
+    {252.f, 198.f, 538.f, 48.f}, // languages, including its hint
+    {252.f, 252.f, 538.f, 48.f}, // mods folder, including its hint
+    {804.f, 172.f, 436.f, 28.f}, // components
+    {804.f, 204.f, 436.f, 28.f}, // tickets
+    {804.f, 236.f, 436.f, 28.f}, // saves
 };
 
 // the tab bar, and the visible rows of the tab body below it. both are tappable,

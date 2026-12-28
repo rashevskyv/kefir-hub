@@ -34,6 +34,11 @@
 Гра, яка запитує «update the game?», хоча оновлення вже встановлено (система підняла потрібну версію після виходу в мережу або оновлення прошивки), перестає запитувати після наступного запуску Kefir Hub: програма повертає це значення під час запуску, натискати нічого не потрібно.
 
 ## Подробиці про гру
+<!-- draft
+- In [[Game Details]], the language and mods cells each include a short hint inside their focus frame.
+- The [[Saves]] tab shows user, type, full save ID and allocated size in four columns; rank, index, data and journal sizes stay with their related values.
+-->
+<!-- shot: games-saves-table | Game Details saves tab with four aligned columns -->
 1. Наведіть на гру й натисніть **A**.
 2. Відкриється екран [[Game Details]]. Угорі видно [[Title ID]], [[Version]], [[Languages]], [[Mods folder]], [[Play time]], [[Last played]], а також скільки в гри [[Components]], [[Tickets]] і [[Saves]].
 3. Унизу три вкладки: [[Content]] (основна гра, оновлення, DLC), [[Saves]] і [[Mods]] (див. [Моди](#mods)). Перемикайте їх кнопками **L** і **R**.
