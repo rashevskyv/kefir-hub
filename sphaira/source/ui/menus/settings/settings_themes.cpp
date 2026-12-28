@@ -8,6 +8,9 @@
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
+#include "ui/menus/settings/theme_files.hpp"
+#include "utils/utils.hpp"
+#include "fs.hpp"
 #include "defines.hpp"
 
 #include <minIni.h>
@@ -79,6 +82,31 @@ auto MakeThemePackageItem(std::string name, std::string description, std::string
     };
 }
 
+void UninstallTheme() {
+    fs::FsNativeSd sd;
+    if (!theme_files::AnyInstalled(sd)) {
+        App::Notify("No theme is installed."_i18n);
+        return;
+    }
+    // no "later": the HOME menu crashes the console when it reads a removed file before the restart (theme_files.hpp)
+    App::Push<OptionBox>("Remove the installed theme?"_i18n + "\n\n" + "The console restarts after this."_i18n,
+        "Back"_i18n, "Uninstall"_i18n, 0, [](auto op_index){
+        if (!op_index || !*op_index) {
+            return;
+        }
+        fs::FsNativeSd sd;
+        std::string failed;
+        if (const auto rc = theme_files::Remove(sd, failed); R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Failed to delete "_i18n + failed);
+            return;
+        }
+        fsdevCommitDevice("sdmc");
+        if (R_FAILED(utils::requestForcedReboot())) {
+            App::Push<OptionBox>("The theme is removed. Restart the console to apply it."_i18n, "OK"_i18n);
+        }
+    });
+}
+
 auto BuildThemeItems() -> std::vector<SettingsItem> {
     std::vector<SettingsItem> items;
 
@@ -92,6 +120,16 @@ auto BuildThemeItems() -> std::vector<SettingsItem> {
             App::Push<ui::menu::themezer::Menu>(MenuFlag_None);
         },
         SettingsItemKind::Folder,
+    });
+
+    items.emplace_back(SettingsItem{
+        "Uninstall theme"_i18n,
+        "Delete the installed theme without opening Theme Patcher."_i18n,
+        [](){
+            return std::string{};
+        },
+        UninstallTheme,
+        SettingsItemKind::Normal,
     });
 
     items.emplace_back(MakeThemePackageItem(

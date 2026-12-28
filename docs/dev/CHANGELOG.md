@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840.6 — Themes: Uninstall theme is back and removes the whole theme
+The row is back (its removal in v0.14.840.2 was a misreading). It now removes what NXThemes Installer writes: `romfs/lyt` of the HOME menu, the user page and the player select, and the font of a theme, which used to stay. All or nothing: a part that cannot move puts the others back and is named in the error. The console restarts at once, there is no Later: Atmosphère keeps the old file list until a restart and aborts when the HOME menu reads a removed file. Translations stay. Logic in `theme_files.hpp`.
+host tests: pass (quick with the new test_theme_files, i18n, doc labels, docs drafts) | nro: not built | switch: pending (install a theme and a font, Uninstall theme, check the default look after the restart; the same with a system translation installed)
+
 ## v0.14.840.5 — Translations and NXThemesInstaller download without the GitHub API
 Report #32 (KH-J7AHF, KH-FJBKX): api.github.com answered 403 (60 requests an hour per internet address), so the translation list did not load. When the release list fails, the zip addresses are now built from the tag (checked against all 7 releases). Themezer downloads NXThemesInstaller.nro from its direct address and then offers to install the themes that were just downloaded.
 host tests: pass (quick) | nro: not built | switch: pending (Translate Interface after the limit; Themezer without NXThemesInstaller on the card)
@@ -16,6 +20,7 @@ host tests: pass (quick; the header also against an in-memory card with a 255 ch
 
 ## v0.14.840.2 — Themes: the row Uninstall theme is gone
 Removed the row, its code and its five strings in every language (owner, 2026-12-28). NXThemes Installer removes themes. Docs EN/UK and README follow; the `themes-list` screenshot still shows the row and must be retaken.
+Undone in v0.14.840.6: the owner asked for a row that works, not for its removal.
 host tests: pass (quick, i18n, doc labels) | nro: not built | switch: pending (Tools → Themes opens, no such row)
 
 ## v0.14.840.1 — Close every JPEG after loading it
