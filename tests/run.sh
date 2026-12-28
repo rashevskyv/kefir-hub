@@ -18,12 +18,14 @@ tmpdir="$(mktemp -d)"
 # A test may list extra translation units, one per line, at the top of the file:
 #     // LINK: sphaira/source/foo_logic.cpp
 # Only libnx-free sources may be listed (they are compiled with the host g++).
+# "// FLAGS: ..." adds compiler options for that test.
 for src in tests/test_*.cpp; do
     (
         out="$tmpdir/$(basename "$src" .cpp)"
         links=$(sed -n 's#^// LINK: *\([^[:space:]]*\).*#\1#p' "$src" | tr -d '\r')
+        flags=$(sed -n 's#^// FLAGS: *##p' "$src" | tr -d '\r')
         # shellcheck disable=SC2086
-        g++ -std=c++20 -Wall -Wextra -Werror -I sphaira/include "$src" $links -o "$out"
+        g++ -std=c++20 -Wall -Wextra -Werror -I sphaira/include $flags "$src" $links -o "$out"
         "$out"
     ) &
     pids="$pids $!"

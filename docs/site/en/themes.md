@@ -35,7 +35,7 @@ Kefir Hub downloads theme files (`.nxtheme`). The NXThemes Installer app applies
 2. Browse the packs. Each tile shows a preview, the name and the author.
 3. Press **Y** ([[Screenshot]]) to see the screenshots of the selected pack.
 4. Press **A** ([[Download]]) and confirm "[[Download theme?]]".
-5. Every theme of the pack is saved to `/themes/sphaira/` on the memory card, in a folder named after the pack and its author.
+5. Every theme of the pack is saved to `/themes/sphaira/` on the memory card, in a folder named after the pack and its author, in Latin letters. When the name had to change, the folder also has the number of the pack.
 6. Choose [[Install]] when asked, and apply the theme in NXThemes Installer.
 
 <!-- shot: themes-themezer-grid | Themezer grid with preview tiles, page counter in the subheading -->

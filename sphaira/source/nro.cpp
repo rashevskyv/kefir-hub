@@ -460,9 +460,8 @@ auto nro_add_arg(std::string arg) -> std::string {
 }
 
 auto nro_add_arg_file(std::string arg) -> std::string {
-    if (!arg.starts_with("sdmc:")) {
-        arg = "sdmc:" + arg;
-    }
+    // the other program does not change names (sd_name.hpp): it gets the one that is on the card
+    arg = "sdmc:" + sd_name::OnCard(arg.starts_with("sdmc:") ? arg.substr(5) : arg);
     if (arg.contains(' ')) {
         return '\"' + arg + '\"';
     }

@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 
 namespace {
 
@@ -25,13 +26,21 @@ struct Card {
 std::array<Card, 8> g_cards{};
 Mutex g_cards_mutex{};
 
-// one path for a libnx call. ASCII paths cost one scan; only a non-Latin name asks the card.
+// One path for a libnx call. ASCII paths cost one scan; only a non-Latin name asks the card.
+// libnx has the kernel send FS_MAX_PATH bytes from the pointer, whatever the length of the text. A std::string is
+// shorter: when the memory after it could not be sent (the GPU's, for one) the call failed with 0xD401 (KH-DB3G2, a
+// theme by "trường-bùi"). So every path goes from a buffer of the full size.
 struct Path {
     Path(FsFileSystem* fs, const char* path);
+    Path(const Path&) = delete;
     operator const char*() const { return m_path; }
 
+private:
+    // false: too long for a call
+    auto Set(std::string_view path) -> bool;
+
     const char* m_path;
-    std::string m_latin;
+    char m_buf[FS_MAX_PATH];
 };
 
 } // namespace
@@ -92,8 +101,18 @@ SD_WRAP(fsFsOpenDirectory, u32 mode, FsDir* out) { return __real_fsFsOpenDirecto
 
 namespace {
 
+auto Path::Set(std::string_view path) -> bool {
+    if (path.size() >= sizeof(m_buf)) {
+        return false;
+    }
+    std::memcpy(m_buf, path.data(), path.size());
+    std::memset(m_buf + path.size(), 0, sizeof(m_buf) - path.size());
+    m_path = m_buf;
+    return true;
+}
+
 Path::Path(FsFileSystem* fs, const char* path) : m_path{path} {
-    if (!path || sphaira::sd_name::IsAscii(path)) {
+    if (!path || !Set(path) || sphaira::sd_name::IsAscii(path)) {
         return;
     }
     mutexLock(&g_cards_mutex);
@@ -102,13 +121,14 @@ Path::Path(FsFileSystem* fs, const char* path) : m_path{path} {
     if (!is_card) {
         return;
     }
-    m_latin = sphaira::sd_name::CardPath(path, [fs](const std::string& at) {
+    Set(sphaira::sd_name::CardPath(path, [this, fs](const std::string& at) {
         FsDirEntryType type;
-        return at.size() < FS_MAX_PATH && R_SUCCEEDED(__real_fsFsGetEntryType(fs, at.c_str(), &type));
-    });
-    if (m_latin.size() < FS_MAX_PATH) {
-        m_path = m_latin.c_str();
-    }
+        return Set(at) && R_SUCCEEDED(__real_fsFsGetEntryType(fs, m_buf, &type));
+    })) || Set(path);
 }
 
 } // namespace
+
+auto sphaira::sd_name::OnCard(const std::string& path) -> std::string {
+    return std::string{Path{fsdevGetDeviceFileSystem("sdmc:"), path.c_str()}};
+}

@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840.7 — Names in any language reach the card; Themezer folders are Latin, short and one per pack
+Report #38 (KH-DB3G2, a theme by "trường-bùi", 0xD401): for a non-Latin path `sd_name.cpp` gave libnx a pointer into a `std::string`, but the kernel sends 769 bytes from it, so the call failed whenever the memory behind the string could not be sent. It could hit any non-Latin path to the card since v0.14.788, depending on what lay in memory. Every path now goes from a buffer of the full size.
+`sd_name.hpp`: Vietnamese, Romanian and wide letters become plain Latin (other scripts still their code, `u65e5`), broken UTF-8 can no longer turn into "/" or a zero byte, names over 120 characters are cut between letters with a hash. What v0.14.788-840 left on the card is still found. Themezer: paths under 240 characters, the pack id in the folder when the name or author had to change; NXThemes Installer and other programs get the name that is on the card. Web upload drops dots and spaces at the end of a name. Known limit: outside Themezer two names with the same spelling ("мій", "мії") in one folder are still one file.
+host tests: pass (quick; new test_sd_name_wrap runs sd_name.cpp under the address sanitizer and fails on the old code) | nro: not built | switch: pending (Themezer: download and install a pack whose author has non-Latin letters; unzip and upload Cyrillic and Japanese names)
+
 ## v0.14.840.6 — Themes: Uninstall theme is back and removes the whole theme
 The row is back (its removal in v0.14.840.2 was a misreading). It now removes what NXThemes Installer writes: `romfs/lyt` of the HOME menu, the user page and the player select, and the font of a theme, which used to stay. All or nothing: a part that cannot move puts the others back and is named in the error. The console restarts at once, there is no Later: Atmosphère keeps the old file list until a restart and aborts when the HOME menu reads a removed file. Translations stay. Logic in `theme_files.hpp`.
 host tests: pass (quick with the new test_theme_files, i18n, doc labels, docs drafts) | nro: not built | switch: pending (install a theme and a font, Uninstall theme, check the default look after the restart; the same with a system translation installed)
