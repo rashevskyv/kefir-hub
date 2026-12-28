@@ -10,7 +10,7 @@
 #include "threaded_file_transfer.hpp"
 #include "title_info.hpp"
 #include "themezer_path.hpp"
-#include "ui/menus/ghdl.hpp"
+#include "ui/menus/homebrew.hpp"
 #include "i18n.hpp"
 #include <switch.h>
 #include <algorithm>
@@ -79,6 +79,36 @@ auto HasNro() -> bool {
     return GetNroPath() != nullptr;
 }
 
+void DownloadThemesInstaller(std::function<void()> on_done) {
+    App::Push<ProgressBox>(0, "Downloading "_i18n, "NXThemesInstaller", [](auto pbox) -> Result {
+        pbox->NewTransfer("Downloading NXThemesInstaller..."_i18n);
+        const auto result = curl::Api().ToFile(
+            curl::Url{NRO_URL},
+            curl::Path{NRO_DOWNLOAD_PATH},
+            curl::OnProgress{pbox->OnDownloadProgressCallback()}
+        );
+        R_TRY(pbox->ShouldExitResult());
+        if (!result.success) {
+            log_write("[THEMEZER] installer download failed: http=%ld\n", result.code);
+            R_TRY(DownloadFileError(result.file_error));
+        }
+        R_UNLESS(result.success, Result_GhdlFailedToDownloadAsset);
+        R_SUCCEED();
+    }, [on_done](Result rc){
+        if (rc == Result_TransferCancelled) {
+            return;
+        }
+        App::PushErrorBox(rc, "Failed to download application"_i18n);
+        if (R_SUCCEEDED(rc)) {
+            homebrew::SignalChange();
+            App::Notify("Downloaded "_i18n + "NXThemesInstaller");
+            if (on_done) {
+                on_done();
+            }
+        }
+    });
+}
+
 void PromptInstallTheme(const std::vector<std::string>& nxtheme_paths) {
     if (HasNro()) {
         App::Push<OptionBox>(
@@ -106,14 +136,9 @@ void PromptInstallTheme(const std::vector<std::string>& nxtheme_paths) {
     } else {
         App::Push<OptionBox>(
             "NXthemes_Installer.nro not found, download now?"_i18n,
-            "Back"_i18n, "Download"_i18n, 1, [](auto op_index){
+            "Back"_i18n, "Download"_i18n, 1, [nxtheme_paths](auto op_index){
                 if (op_index && *op_index) {
-                    const gh::AssetEntry asset{
-                        .name = "NXThemesInstaller.nro",
-                        .path = "/switch/Switch_themes_Installer/NXThemesInstaller.nro",
-                    };
-
-                    gh::Download(NRO_URL, asset);
+                    DownloadThemesInstaller([nxtheme_paths]() { PromptInstallTheme(nxtheme_paths); });
                 }
             }
         );

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840.5 — Translations and NXThemesInstaller download without the GitHub API
+Report #32 (KH-J7AHF, KH-FJBKX): api.github.com answered 403 (60 requests an hour per internet address), so the translation list did not load. When the release list fails, the zip addresses are now built from the tag (checked against all 7 releases). Themezer downloads NXThemesInstaller.nro from its direct address and then offers to install the themes that were just downloaded.
+host tests: pass (quick) | nro: not built | switch: pending (Translate Interface after the limit; Themezer without NXThemesInstaller on the card)
+
 ## v0.14.840.4 — Clear messages for long paths and small saves; cancel is not an error
 Extracting to a path over ~255 characters (report #37) says what the limit is and what to do; the old text named a wrong limit of 768. Restoring a backup larger than the console save (report #35) returns `SaveTooSmall` and points to Increase save size. Pressing B while the translation list loads (likely report #32) no longer shows a failed download. The first two no longer send reports.
 host tests: pass (full except network) | nro: not built | switch: pending (the three messages)

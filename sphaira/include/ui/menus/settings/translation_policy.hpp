@@ -130,4 +130,18 @@ inline auto GetMetadataUrl(const std::string& metadata_tag) -> std::string {
     return "https://raw.githubusercontent.com/NX-Family/NX-Translation/" + metadata_tag + "/api.json";
 }
 
+// the direct address of a language's zip, for when api.github.com refuses to list the release
+// (60 requests an hour per internet address, then 403). The first two releases name files the old way.
+inline auto GetAssetUrl(const std::string& target_tag, const std::string& id) -> std::string {
+    const auto dash = target_tag.find('-');
+    if (id.empty() || dash == std::string::npos) {
+        return {};
+    }
+    const bool old_name = target_tag == "FW16.1.0-TR1.09" || target_tag == "FW17.0.0-TR1.11";
+    const auto file = old_name
+        ? target_tag.substr(dash + 1) + "_" + id + "_" + target_tag.substr(0, dash) + ".zip"
+        : "NX-Translation_" + id + ".zip";
+    return "https://github.com/NX-Family/NX-Translation/releases/download/" + target_tag + "/" + file;
+}
+
 } // namespace sphaira::ui::menu::settings

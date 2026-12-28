@@ -7,6 +7,7 @@
 #include "utils/utils.hpp"
 #include "i18n.hpp"
 #include "app.hpp"
+#include "log.hpp"
 #include <array>
 #include <vector>
 #include <string>
@@ -120,31 +121,34 @@ auto FetchAndCacheTranslations(ProgressBox* pbox, const std::string& target_tag,
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
     R_TRY(pbox->ShouldExitResult()); // B stops curl too: not a failed download
-    R_UNLESS(rel_res.success, Result_CurlFailedEasyInit);
-
-    auto rel_doc = yyjson_read(reinterpret_cast<const char*>(rel_res.data.data()), rel_res.data.size(), 0);
-    R_UNLESS(rel_doc, Result_FsEmpty);
-    ON_SCOPE_EXIT(yyjson_doc_free(rel_doc));
-
-    auto rel_root = yyjson_doc_get_root(rel_doc);
-    R_UNLESS(rel_root && yyjson_is_obj(rel_root), Result_FsEmpty);
-
-    auto assets_val = yyjson_obj_get(rel_root, "assets");
-    R_UNLESS(assets_val && yyjson_is_arr(assets_val), Result_FsEmpty);
-
     std::unordered_map<std::string, std::string> asset_urls;
-    size_t a_idx, a_max;
-    yyjson_val* a_val;
-    yyjson_arr_foreach(assets_val, a_idx, a_max, a_val) {
-        if (!yyjson_is_obj(a_val)) continue;
-        auto name_val = yyjson_obj_get(a_val, "name");
-        auto url_val = yyjson_obj_get(a_val, "browser_download_url");
-        if (name_val && url_val && yyjson_is_str(name_val) && yyjson_is_str(url_val)) {
-            std::string aname = yyjson_get_str(name_val);
-            std::string aurl = yyjson_get_str(url_val);
-            std::string lower_name = aname;
-            std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(), [](unsigned char c){ return std::tolower(c); });
-            asset_urls[lower_name] = aurl;
+    if (!rel_res.success) {
+        // most often GitHub's hourly limit (403): the files themselves are served without it
+        log_write("[TRANSLATE] release list failed: http=%ld, using direct addresses\n", rel_res.code);
+    } else {
+        auto rel_doc = yyjson_read(reinterpret_cast<const char*>(rel_res.data.data()), rel_res.data.size(), 0);
+        R_UNLESS(rel_doc, Result_FsEmpty);
+        ON_SCOPE_EXIT(yyjson_doc_free(rel_doc));
+
+        auto rel_root = yyjson_doc_get_root(rel_doc);
+        R_UNLESS(rel_root && yyjson_is_obj(rel_root), Result_FsEmpty);
+
+        auto assets_val = yyjson_obj_get(rel_root, "assets");
+        R_UNLESS(assets_val && yyjson_is_arr(assets_val), Result_FsEmpty);
+
+        size_t a_idx, a_max;
+        yyjson_val* a_val;
+        yyjson_arr_foreach(assets_val, a_idx, a_max, a_val) {
+            if (!yyjson_is_obj(a_val)) continue;
+            auto name_val = yyjson_obj_get(a_val, "name");
+            auto url_val = yyjson_obj_get(a_val, "browser_download_url");
+            if (name_val && url_val && yyjson_is_str(name_val) && yyjson_is_str(url_val)) {
+                std::string aname = yyjson_get_str(name_val);
+                std::string aurl = yyjson_get_str(url_val);
+                std::string lower_name = aname;
+                std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(), [](unsigned char c){ return std::tolower(c); });
+                asset_urls[lower_name] = aurl;
+            }
         }
     }
 
@@ -236,6 +240,10 @@ auto FetchAndCacheTranslations(ProgressBox* pbox, const std::string& target_tag,
             if (auto it = asset_urls.find(fname); it != asset_urls.end()) {
                 asset_url = it->second;
             }
+        }
+
+        if (asset_url.empty() && !rel_res.success) {
+            asset_url = GetAssetUrl(target_tag, id);
         }
 
         if (asset_url.empty()) {
