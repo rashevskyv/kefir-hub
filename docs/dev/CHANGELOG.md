@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.843 — Remove stale app store records
+Finish uninstall when the app NRO is already absent and report failures removing package metadata. host tests: pass (quick) | nro: not built | switch: pending
+
 ## v0.14.842 — Explain missing game records
 Explain Ns title-not-found errors and log the failed game deletion stage. host tests: pass (quick) | nro: not built | switch: pending
 

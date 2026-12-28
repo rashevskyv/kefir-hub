@@ -102,7 +102,12 @@ auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
 
     if (manifest.empty()) {
         if (!entry.binary.empty()) {
-            R_TRY(fs.DeleteFile(entry.binary));
+            const auto rc = fs.DeleteFile(entry.binary);
+            // A stale store entry may point to an app already removed elsewhere.
+            // Still remove its package metadata; other failures must be reported.
+            if (R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_FileNotFound) {
+                return rc;
+            }
         }
     } else {
         for (auto& e : manifest) {
@@ -124,8 +129,9 @@ auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
     // remove directory, this will also delete manifest and info
     const auto dir = BuildPackageCachePath(entry);
     pbox->NewTransfer("Removing "_i18n + dir.toString());
-    if (R_FAILED(fs.DeleteDirectoryRecursively(dir))) {
-        log_write("failed to delete folder: %s\n", dir.s);
+    if (const auto rc = fs.DeleteDirectoryRecursively(dir); R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_FileNotFound) {
+        log_write("failed to delete folder: %s: 0x%X\n", dir.s, rc);
+        return rc;
     } else {
         log_write("deleted: %s\n", dir.s);
     }

@@ -57,6 +57,7 @@ screen can update only a few times per second. The transfer keeps going and fini
 - A failed NRO launch shows its path. A missing file can be restored or the app reinstalled; an invalid or incomplete NRO should be downloaded or copied again.
 - If the app store cannot resolve a download server, the error suggests checking the console's DNS settings or trying later.
 - If the system cannot find a game during removal, the error suggests refreshing the game list or restarting the console.
+- App Store removes a stale package record when its NRO is already absent; other errors removing the NRO or package record are reported.
 -->
 
 **Kefir Hub is slow overall.** Check that [[Logging]] is off.
