@@ -66,6 +66,33 @@ int main() {
     assert(drastic[1].dest == "/switch/drastic/system/nds_firmware.bin");
     assert(Plan(m, Target::Flycast, {}).empty());
 
+    // System.dat lists incompatible flat and folder forms for Super Game Boy.
+    // RetroArch on Switch prefers bsnes's flat files, independent of list order.
+    Manifest sgb;
+    sgb.source = "https://example.invalid/";
+    sgb.systems.push_back({"nintendo-sgb", "Super Game Boy", "sgb", {
+        {"SGB1.sfc/program.rom", "one", "", 1},
+        {"SGB1.sfc/sgb1.boot.rom", "boot", "", 1},
+        {"SGB2.sfc/program.rom", "two", "", 1},
+        {"SGB1.sfc", "one", "", 1},
+        {"SGB2.sfc", "two", "", 1},
+    }});
+    sgb.cores.push_back({"bsnes", {"nintendo-snes"}});
+    const auto bsnes_systems = SystemsOfCores(sgb, {"bsnes", "bsnes"});
+    assert(bsnes_systems.size() == 2 && bsnes_systems[1] == "nintendo-sgb");
+    const auto sgb_flat = Plan(sgb, Target::RetroArch, {});
+    assert(sgb_flat.size() == 2);
+    assert(sgb_flat[0].dest == "/retroarch/cores/system/SGB1.sfc");
+    assert(sgb_flat[1].dest == "/retroarch/cores/system/SGB2.sfc");
+    // Do not suppress a folder form when its flat alternative is not present.
+    sgb.systems[0].files.pop_back();
+    const auto sgb_one_flat = Plan(sgb, Target::RetroArch, {});
+    assert(sgb_one_flat.size() == 2);
+    assert(sgb_one_flat[0].dest == "/retroarch/cores/system/SGB2.sfc/program.rom");
+    assert(sgb_one_flat[1].dest == "/retroarch/cores/system/SGB1.sfc");
+    // Other emulator targets do not use the RetroArch layout rule.
+    assert(Plan(sgb, Target::Tico, {}).size() == 4);
+
     // the target table is complete and in enum order
     assert(Targets().size() == static_cast<size_t>(Target::Count));
     for (size_t i = 0; i < Targets().size(); i++) {

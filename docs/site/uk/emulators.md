@@ -7,6 +7,10 @@
 <!-- shot: emulators-page | Emulators page with a Download BIOS for RetroArch row, its file count and folder -->
 
 ## Завантажити BIOS
+<!-- draft
+- RetroArch on Switch uses the flat SGB1.sfc and SGB2.sfc files for bsnes. The plan omits same-named higan/nSide directory variants when the flat files are available.
+- An existing directory with either name is never deleted or moved; the download reports the path conflict.
+-->
 <!-- shot: emulators-ask-retroarch | The question for RetroArch: only for the installed cores, or all, each with the file count and size -->
 На сторінці по одному рядку для кожного емулятора на карті пам'яті з кількістю файлів, розміром і папкою. Якщо емуляторів немає, ви бачите [[No emulator found on the SD card]] і список емуляторів, які знає Kefir Hub.
 

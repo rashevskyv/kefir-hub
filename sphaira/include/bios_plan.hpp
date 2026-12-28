@@ -140,6 +140,14 @@ inline std::vector<std::string> SystemsOfCores(const Manifest& m, const std::vec
                 if (!seen) out.push_back(id);
             }
         }
+        // Upstream's bsnes system list omits Super Game Boy although this
+        // Switch core uses SGB1.sfc / SGB2.sfc from the system directory.
+        if (core == "bsnes") {
+            bool available = false, seen = false;
+            for (const auto& system : m.systems) available |= system.id == "nintendo-sgb";
+            for (const auto& id : out) seen |= id == "nintendo-sgb";
+            if (available && !seen) out.push_back("nintendo-sgb");
+        }
     }
     return out;
 }
@@ -177,7 +185,22 @@ inline std::vector<Job> Plan(const Manifest& m, Target target, const std::vector
             for (const auto& id : only) wanted = wanted || id == sys.id;
             if (!wanted) continue;
         }
+        // Switch's bsnes core expects SGB1.sfc and SGB2.sfc as files.
+        // System.dat also lists higan's same-named directories, which cannot
+        // coexist with those files on the SD card. Prefer the flat form only
+        // when this system actually has the corresponding file.
+        bool flat_sgb1 = false, flat_sgb2 = false;
+        if (target == Target::RetroArch && sys.id == "nintendo-sgb") {
+            for (const auto& f : sys.files) {
+                flat_sgb1 |= f.dest == "SGB1.sfc";
+                flat_sgb2 |= f.dest == "SGB2.sfc";
+            }
+        }
         for (const auto& f : sys.files) {
+            if ((flat_sgb1 && f.dest.starts_with("SGB1.sfc/")) ||
+                (flat_sgb2 && f.dest.starts_with("SGB2.sfc/"))) {
+                continue;
+            }
             auto dest = DestPath(target, sys, f);
             if (dest.empty()) continue;
             jobs.push_back({m.source + EncodePath(f.path), std::move(dest), f.sha1, f.size});

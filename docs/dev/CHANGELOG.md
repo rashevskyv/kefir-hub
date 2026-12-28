@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.849 — Prefer Switch bsnes BIOS paths
+Select flat Super Game Boy BIOS files for RetroArch and include them when the installed bsnes core is selected. host tests: pass | nro: not built | switch: pending
+
 ## v0.14.848 — Continue past download path conflicts
 Skip and explain file-versus-folder collisions without stopping the rest of a download queue. host tests: pass (quick) | nro: not built | switch: pending
 
