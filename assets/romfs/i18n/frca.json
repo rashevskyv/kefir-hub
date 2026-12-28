@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "Un fichier et un dossier nécessitent le même chemin. Renommez ou déplacez l’élément existant, puis réessayez.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Trop de fichiers sont ouverts sur la console. Fermez les autres applications ou redémarrez la console, puis réessayez.",
   "The download server did not respond in time. Check the connection or try again later.": "Le serveur de téléchargement n’a pas répondu à temps. Vérifiez la connexion ou réessayez plus tard.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "La console ne trouve pas ce jeu. Actualisez la liste des jeux ou redémarrez la console, puis réessayez.",

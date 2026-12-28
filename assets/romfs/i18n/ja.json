@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "ファイルとフォルダーに同じパスが必要です。既存の項目を名前変更または移動してから、もう一度お試しください。",
   "The console has too many files open. Close other apps or restart the console, then try again.": "本体で開いているファイルが多すぎます。他のアプリを閉じるか本体を再起動してから、もう一度お試しください。",
   "The download server did not respond in time. Check the connection or try again later.": "ダウンロードサーバーから時間内に応答がありませんでした。接続を確認するか、後でもう一度お試しください。",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "本体がこのゲームを見つけられませんでした。ゲーム一覧を更新するか、本体を再起動してからやり直してください。",

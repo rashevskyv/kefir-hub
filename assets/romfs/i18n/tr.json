@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "Bir dosya ve klasör aynı yolu gerektiriyor. Mevcut öğeyi yeniden adlandırın veya taşıyın, ardından tekrar deneyin.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Konsolda çok fazla dosya açık. Diğer uygulamaları kapatın veya konsolu yeniden başlatıp tekrar deneyin.",
   "The download server did not respond in time. Check the connection or try again later.": "İndirme sunucusu zamanında yanıt vermedi. Bağlantıyı kontrol edin veya daha sonra tekrar deneyin.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Konsol bu oyunu bulamadı. Oyun listesini yenileyin veya konsolu yeniden başlatıp tekrar deneyin.",

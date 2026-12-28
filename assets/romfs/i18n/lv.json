@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "Failam un mapei ir nepieciešams viens un tas pats ceļš. Pārdēvējiet vai pārvietojiet esošo vienumu un mēģiniet vēlreiz.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Konsolē ir atvērts pārāk daudz failu. Aizveriet citas lietotnes vai restartējiet konsoli un mēģiniet vēlreiz.",
   "The download server did not respond in time. Check the connection or try again later.": "Lejupielādes serveris neatbildēja laikā. Pārbaudiet savienojumu vai mēģiniet vēlāk.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Konsole neatrada šo spēli. Atsvaidziniet spēļu sarakstu vai restartējiet konsoli un mēģiniet vēlreiz.",

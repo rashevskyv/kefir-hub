@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "En fil och en mapp behöver samma sökväg. Byt namn på eller flytta det befintliga objektet och försök igen.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "För många filer är öppna på konsolen. Stäng andra appar eller starta om konsolen och försök igen.",
   "The download server did not respond in time. Check the connection or try again later.": "Nedladdningsservern svarade inte i tid. Kontrollera anslutningen eller försök igen senare.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Konsolen kunde inte hitta spelet. Uppdatera spellistan eller starta om konsolen och försök igen.",

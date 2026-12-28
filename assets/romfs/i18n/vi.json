@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "Một tệp và một thư mục cần cùng đường dẫn. Hãy đổi tên hoặc di chuyển mục hiện có rồi thử lại.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Máy đang mở quá nhiều tệp. Hãy đóng các ứng dụng khác hoặc khởi động lại máy rồi thử lại.",
   "The download server did not respond in time. Check the connection or try again later.": "Máy chủ tải xuống không phản hồi kịp thời. Hãy kiểm tra kết nối hoặc thử lại sau.",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "Máy không tìm thấy trò chơi này. Hãy làm mới danh sách trò chơi hoặc khởi động lại máy rồi thử lại.",

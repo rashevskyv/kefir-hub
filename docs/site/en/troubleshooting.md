@@ -62,6 +62,7 @@ screen can update only a few times per second. The transfer keeps going and fini
 - A timed-out app download reports the timeout and suggests checking the connection or trying later; interrupted HTTP GETs downloaded into memory are retried.
 - If deleting homebrew fails, the error shows the file or folder path that failed, including a non-empty app folder.
 - If the file system reports too many open files, the error suggests closing other apps or restarting the console.
+- If a file and folder need the same path during a download queue, the queue skips the conflict, continues the remaining downloads and shows the conflicting path.
 -->
 
 **Kefir Hub is slow overall.** Check that [[Logging]] is off.

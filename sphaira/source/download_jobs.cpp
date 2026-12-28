@@ -30,6 +30,7 @@ struct Outcome {
     int skipped{};
     int failed{};
     std::string last_error;
+    std::string conflict_path;
     UnpackStats unpacked;
 };
 
@@ -60,6 +61,16 @@ auto FileSizeOnSd(fs::Fs& fs, const fs::FsPath& path) -> s64 {
 // `done` of `total` bytes of the whole list were fetched before this job: the second bar of the box follows the whole list
 auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std::uint64_t done, std::uint64_t total) -> Result {
     const fs::FsPath dest{job.dest};
+    const auto conflict = [&](const std::string& path) -> Result {
+        log_write("[jobs] path conflict: %s (destination %s)\n", path.c_str(), job.dest.c_str());
+        out.failed++;
+        out.last_error = job.dest;
+        out.conflict_path = path;
+        R_SUCCEED();
+    };
+    if (fs.DirExists(dest)) {
+        return conflict(job.dest);
+    }
     if (job.size && FileSizeOnSd(fs, dest) == static_cast<s64>(job.size)) {
         out.skipped++;
         R_SUCCEED();
@@ -77,7 +88,16 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
 
     const fs::FsPath part{job.dest + ".part"};
     const fs::FsPath part_map{job.dest + ".part.map"};
-    fs.CreateDirectoryRecursivelyWithPath(dest);
+    const auto dir_rc = fs.CreateDirectoryRecursivelyWithPath(dest);
+    // A file can occupy an ancestor that this job needs as a folder. The
+    // recursive mkdir helper may report that path as already existing.
+    for (size_t slash = job.dest.find('/', 1); slash != std::string::npos; slash = job.dest.find('/', slash + 1)) {
+        const auto ancestor = job.dest.substr(0, slash);
+        if (fs.FileExists(fs::FsPath{ancestor})) {
+            return conflict(ancestor);
+        }
+    }
+    R_TRY(dir_rc);
     pbox->NewTransfer(BaseName(job.dest));
     const auto name = BaseName(job.dest);
     const curl::OnProgress on_progress{[pbox, done, total, name, shown = s64{-1}](s64 dltotal, s64 dlnow, s64 connections, s64) mutable {
@@ -139,8 +159,15 @@ auto Fetch(ui::ProgressBox* pbox, fs::Fs& fs, const Job& job, Outcome& out, std:
         }
     }
 
-    fs.DeleteFile(dest);
-    R_TRY(fs.RenameFile(part, dest));
+    const auto delete_rc = fs.DeleteFile(dest);
+    if (R_FAILED(delete_rc) && delete_rc != FsError_PathNotFound && delete_rc != FsError_FileNotFound) {
+        return delete_rc;
+    }
+    const auto rename_rc = fs.RenameFile(part, dest);
+    if (rename_rc == FsError_PathAlreadyExists && fs.DirExists(dest)) {
+        return conflict(job.dest);
+    }
+    R_TRY(rename_rc);
     fs.DeleteFile(part_map);
     out.downloaded++;
     R_SUCCEED();
@@ -233,7 +260,11 @@ void Run(const std::string& title, std::vector<Job> jobs, std::function<void()> 
             text += ", " + std::to_string(out->unpacked.unpacked) + " " + "unpacked"_i18n;
         }
         if (out->failed) {
-            App::Push<ui::OptionBox>(text + "\n" + "Last failed file: "_i18n + out->last_error, "OK"_i18n);
+            text += "\n" + "Last failed file: "_i18n + out->last_error;
+            if (!out->conflict_path.empty()) {
+                text += "\n\n" + "A file and a folder need the same path. Rename or move the existing item, then try again."_i18n + "\n" + out->conflict_path;
+            }
+            App::Push<ui::OptionBox>(text, "OK"_i18n);
         } else if (out->unpacked.kept) {
             // an archive that did not unpack stays on the card as it came: a set inside another archive, no room, an error
             App::Push<ui::OptionBox>(text + "\n" + std::to_string(out->unpacked.kept) + " " + "archives stay packed (see the log). Unpack them on a computer or with the file manager."_i18n

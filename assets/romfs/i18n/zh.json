@@ -1,4 +1,5 @@
 {
+  "A file and a folder need the same path. Rename or move the existing item, then try again.": "文件和文件夹需要使用同一路径。请重命名或移动现有项目，然后重试。",
   "The console has too many files open. Close other apps or restart the console, then try again.": "主机打开的文件过多。请关闭其他应用或重启主机，然后重试。",
   "The download server did not respond in time. Check the connection or try again later.": "下载服务器未及时响应。请检查连接或稍后重试。",
   "The console could not find this game. Refresh the game list or restart the console, then try again.": "主机找不到此游戏。请刷新游戏列表或重启主机，然后重试。",
