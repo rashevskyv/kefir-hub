@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840.3 — Delete files whose path is too long for the console
+File Browser, mods: a folder with files over the ~255 character path limit (0x2EE602, report #36) moves to a short name in the card root and is deleted there; on an error or cancel what is left goes back. A file that the system holds for a moment (0xE02, report #34) is tried again for up to a second.
+host tests: pass (quick; the header also against an in-memory card with a 255 character limit, not committed) | nro: not built | switch: pending (delete a folder made on a PC with paths over 255 characters; cancel in the middle)
+
 ## v0.14.840.2 — Themes: the row Uninstall theme is gone
 Removed the row, its code and its five strings in every language (owner, 2026-12-28). NXThemes Installer removes themes. Docs EN/UK and README follow; the `themes-list` screenshot still shows the row and must be retaken.
 host tests: pass (quick, i18n, doc labels) | nro: not built | switch: pending (Tools → Themes opens, no such row)
