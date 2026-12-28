@@ -192,6 +192,9 @@ Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, в�
     Повторне встановлення оновлення повертає початкові обмеження; тоді перемкніть їх знову.
 
 ## Примусова мова гри
+<!-- draft
+- In Ukrainian, [[British English]] starts with a capital letter, matching [[American English]].
+-->
 Запускайте гру іншою мовою, ніж мова консолі, наприклад англійською для перекладу, що замінює англійський текст.
 
 1. Відкрийте екран подробиць гри, натисніть **+** → [[Game actions]] → [[Tools]] → [[Force language]].

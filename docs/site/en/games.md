@@ -197,6 +197,9 @@ Let a game start without a linked Nintendo Account, or allow screenshots and vid
     sys-patch). Installing the update again brings the original restrictions back; switch them again then.
 
 ## Force a game's language
+<!-- draft
+- In Ukrainian, [[British English]] starts with a capital letter, matching [[American English]].
+-->
 Start a game in another language than the console's, for example English for a translation that replaces the English text.
 
 1. Open the game's details screen, press **+** → [[Game actions]] → [[Tools]] → [[Force language]].
