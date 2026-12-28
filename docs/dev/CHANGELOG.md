@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.836 — Refresh the HOME icon from Album
+On Switch 1 emuMMC, recreate an existing Hub forwarder after an applet launch. host tests: pass | nro: not built | switch: pending
+
 ## v0.14.835 — Group game installers
 NXLoad, TorrentShopNX, pipensx and other game installers sort into Installers; DBI goes into Tools. Animated focus moves between game tabs and file-browser panels.
 host tests: pass | nro: not built | switch: pending

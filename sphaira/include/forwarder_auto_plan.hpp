@@ -111,6 +111,15 @@ struct Plan {
     Notice notice{Notice::None};
 };
 
+// Only the installed Hub icon may be recreated while the Hub runs as an applet.
+inline auto RecreateAlbumIcon(bool is_applet, bool installed, bool is_emummc) -> bool {
+    return is_applet && installed && is_emummc;
+}
+
+inline auto RemovePreviousRecord(bool recreated, bool installed, bool legacy) -> bool {
+    return !recreated && (installed || legacy);
+}
+
 inline auto ClassifyLaunch(bool is_application, std::uint64_t own_tid, std::uint64_t kefirhub_tid, std::string_view name) -> LaunchSource {
     if (!is_application) {
         return LaunchSource::Album;

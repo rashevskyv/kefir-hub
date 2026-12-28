@@ -241,7 +241,7 @@ void NotifyUi(const Plan& plan) {
     }}, false);
 }
 
-auto InstallKefirHubForwarder(u64 kefirhub_tid) -> Result {
+auto InstallKefirHubForwarder(u64 kefirhub_tid, bool recreate = false) -> Result {
     if (g_stop_requested) {
         R_THROW(Result_FsNotActive);
     }
@@ -275,7 +275,7 @@ auto InstallKefirHubForwarder(u64 kefirhub_tid) -> Result {
 
     config.options = HubIconOptions();
 
-    const auto rc = install_forwarder(nullptr, config, NcmStorageId_SdCard);
+    const auto rc = install_forwarder(nullptr, config, NcmStorageId_SdCard, recreate);
     if (R_FAILED(rc)) {
         log_write("[ForwarderAuto] Failed to install KefirHub forwarder: 0x%X\n", rc);
         return rc;
@@ -305,10 +305,9 @@ void ThreadFunc(void*) {
     const bool old_installed = HasOldForwarder(kefirhub_tid, own_tid);
     auto plan = Decide(src, new_installed, old_installed);
 
-    // nxlink / Album argv is not the HOME-icon path. Installing from it would
-    // mint a second 0x05 title and stall ns until the NCA is done. If a Kefir
-    // Hub icon already exists, leave it.
-    if (src == LaunchSource::Album && plan.install_new && HasOwnKefirHubIcon(kefirhub_tid, own_tid)) {
+    // A game or title-mode launch may use another Hub icon. Do not replace it
+    // while that application is running; applet launches can recreate the icon.
+    if (src == LaunchSource::Album && App::IsApplication() && plan.install_new && HasOwnKefirHubIcon(kefirhub_tid, own_tid)) {
         log_write("[ForwarderAuto] skip install: a Kefir Hub HOME icon already exists\n");
         plan.install_new = false;
         if (!plan.delete_old) {
@@ -339,13 +338,21 @@ void ThreadFunc(void*) {
         return;
     }
 
-    bool have_new = (src == LaunchSource::NewForwarder) || IsInstalled(kefirhub_tid);
+    const bool recreate = RecreateAlbumIcon(App::IsApplet(), new_installed, App::IsEmummc());
+    if (recreate) {
+        plan.install_new = true;
+    }
+    bool have_new = !recreate && ((src == LaunchSource::NewForwarder) || IsInstalled(kefirhub_tid));
     if (plan.install_new) {
-        if (R_SUCCEEDED(InstallKefirHubForwarder(kefirhub_tid))) {
+        if (R_SUCCEEDED(InstallKefirHubForwarder(kefirhub_tid, recreate))) {
             have_new = true;
+        } else if (recreate) {
+            evman::push(evman::FunctionalEventData{[](){
+                App::Notify("Failed to install forwarder"_i18n);
+            }}, false);
         }
     }
-    if (plan.delete_old) {
+    if (plan.delete_old && have_new) {
         CleanOldInstalledForwarders(kefirhub_tid, own_tid);
     }
     // Our previous HOME icon (different path-hash TID) is not an HBL forwarder,

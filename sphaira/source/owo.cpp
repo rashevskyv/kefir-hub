@@ -17,6 +17,7 @@
 #include "yati/nx/crypto.hpp"
 
 #include "owo_internal.hpp"
+#include "forwarder_auto_plan.hpp"
 #ifndef __SWITCH2__
 #include "launch32.hpp"
 #include "nro.hpp"
@@ -72,7 +73,7 @@ auto owo_default_title_id(const std::string& nro_path, const std::string& args) 
 
 namespace {
 
-auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id) -> Result {
+auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id, bool recreate_hub) -> Result {
     if (pbox) {
         pbox->SetTitle(config.name);
         pbox->SetImageDataConst(config.icon);
@@ -217,6 +218,12 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         content_meta_data = meta_entry.content_meta_data;
     }
 
+    // Build every replacement in memory before removing the existing Hub title.
+    if (recreate_hub) {
+        R_UNLESS(tid == forwarder_auto::KEFIR_HUB_FORWARDER_TID && App::IsApplet() && App::IsEmummc(), Result_OwoBadArgs);
+        R_TRY(nsDeleteApplicationCompletely(tid));
+    }
+
     // write ncas
     {
         NcmContentStorage cs;
@@ -279,7 +286,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         }
 
         // remove previous application record
-        if (already_installed || hosversionBefore(2,0,0)) {
+        if (forwarder_auto::RemovePreviousRecord(recreate_hub, already_installed, hosversionBefore(2,0,0))) {
             const auto rc = ns::DeleteApplicationRecord(srv_ptr, tid);
             R_UNLESS(R_SUCCEEDED(rc) || hosversionBefore(2,0,0), rc);
         }
@@ -287,7 +294,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         R_TRY(ns::PushApplicationRecord(srv_ptr, tid, &content_storage_record, 1));
 
         // force flush
-        if (already_installed || hosversionBefore(2,0,0)) {
+        if (already_installed || recreate_hub || hosversionBefore(2,0,0)) {
             const auto rc = ns::InvalidateApplicationControlCache(srv_ptr, tid);
             R_UNLESS(R_SUCCEEDED(rc) || hosversionBefore(2,0,0), rc);
         }
@@ -305,8 +312,8 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
 
 } // namespace
 
-auto install_forwarder(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id) -> Result {
-    return install_forwader_internal(pbox, config, storage_id);
+auto install_forwarder(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id, bool recreate_hub) -> Result {
+    return install_forwader_internal(pbox, config, storage_id, recreate_hub);
 }
 
 auto install_forwarder(OwoConfig& config, NcmStorageId storage_id) -> Result {

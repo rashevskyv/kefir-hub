@@ -66,6 +66,6 @@ struct OwoConfig {
 auto owo_default_title_id(const std::string& nro_path, const std::string& args) -> u64;
 
 auto install_forwarder(OwoConfig& config, NcmStorageId storage_id) -> Result;
-auto install_forwarder(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id) -> Result;
+auto install_forwarder(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id, bool recreate_hub = false) -> Result;
 
 } // namespace sphaira

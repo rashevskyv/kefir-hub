@@ -5,6 +5,7 @@ How to move around Kefir Hub: buttons, the screen layout, option panels, dialogs
 <!-- shot: getting-started-layout | Homebrew tab with header, list and footer hints, nothing open -->
 
 <!-- draft
+- On Switch 1 emuMMC, after an applet launch from Album, the Hub recreates its existing HOME icon to bring it forward. Switch 2 and sysMMC are excluded; if installation fails, the icon may need to be installed again.
 - The selection outline moves between Game Details tabs and between the visible file-browser panels.
 - In shared lists and grids, the focus outline moves smoothly to the newly selected item.
 - The outline also moves in game details, App Store actions, Storage Manager and Ownfoil title controls.

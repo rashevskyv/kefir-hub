@@ -270,6 +270,17 @@ int RunTests() {
 } // namespace
 
 int main() {
+    using sphaira::forwarder_auto::RecreateAlbumIcon;
+    CHECK(RecreateAlbumIcon(true, true, true));
+    CHECK(!RecreateAlbumIcon(false, true, true));
+    CHECK(!RecreateAlbumIcon(true, false, true));
+    CHECK(!RecreateAlbumIcon(true, true, false));
+    using sphaira::forwarder_auto::RemovePreviousRecord;
+    CHECK(!RemovePreviousRecord(true, true, false));
+    CHECK(!RemovePreviousRecord(true, false, true));
+    CHECK(RemovePreviousRecord(false, true, false));
+    CHECK(RemovePreviousRecord(false, false, true));
+    CHECK(!RemovePreviousRecord(false, false, false));
     // an icon made by 0.14.232-0.14.240 (the 42-bit default) is made again; others are left alone
     using sphaira::forwarder_auto::InstalledIconNeedsReinstall;
     CHECK(InstalledIconNeedsReinstall("0.14.232") && InstalledIconNeedsReinstall("0.14.240") && InstalledIconNeedsReinstall("0.14.236 [abc]"));
