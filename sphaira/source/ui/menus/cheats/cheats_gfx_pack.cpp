@@ -156,6 +156,7 @@ void PromptCheatPackDownload(const char* title, const char* url, bool tick_insta
                 curl::Url{url},
                 curl::OnProgress{pbox->OnDownloadProgressCallback()}
             );
+            R_TRY(pbox->ShouldExitResult());
             R_UNLESS(result.success && !result.data.empty(), Result_CurlFailedEasyInit);
 
             auto installed = detail::EnumerateInstalledGames();
@@ -188,6 +189,9 @@ void PromptCheatPackDownload(const char* title, const char* url, bool tick_insta
             R_SUCCEED();
         },
         [title, games, tick_installed_version](Result rc) {
+            if (rc == Result_TransferCancelled) {
+                return;
+            }
             if (R_FAILED(rc)) {
                 App::PushErrorBox(rc, "Failed to install cheats pack"_i18n);
                 return;

@@ -37,7 +37,9 @@ auto MakeFavoriteThemeItem(ui::menu::themezer::PackListEntry entry) -> SettingsI
                         App::Push<ProgressBox>(0, "Downloading "_i18n, entry.details.name, [entry](auto pbox) -> Result {
                             return ui::menu::themezer::InstallTheme(pbox, entry);
                         }, [entry](Result rc){
-                            App::PushErrorBox(rc, "Failed to download theme"_i18n);
+                            if (rc != Result_TransferCancelled) {
+                                App::PushErrorBox(rc, "Failed to download theme"_i18n);
+                            }
 
                             if (R_SUCCEEDED(rc)) {
                                 App::Notify("Downloaded "_i18n + entry.details.name);
@@ -67,7 +69,9 @@ auto MakeThemePackageItem(std::string name, std::string description, std::string
                         App::Push<ProgressBox>(0, "Downloading "_i18n, name, [name, url](auto pbox) -> Result {
                             return ui::menu::themezer::InstallThemePackage(pbox, name, url);
                         }, [name](Result rc){
-                            App::PushErrorBox(rc, "Failed to download theme"_i18n);
+                            if (rc != Result_TransferCancelled) {
+                                App::PushErrorBox(rc, "Failed to download theme"_i18n);
+                            }
 
                             if (R_SUCCEEDED(rc)) {
                                 App::Notify("Downloaded "_i18n + name);

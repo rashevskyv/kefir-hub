@@ -127,7 +127,7 @@ auto InstallTheme(sphaira::ui::ProgressBox* pbox, const PackListEntry& entry) ->
     std::vector<std::string> nxtheme_paths;
     for (const auto& theme : entry.themes) {
         if (pbox->ShouldExit()) {
-            break;
+            return pbox->ShouldExitResult();
         }
         if (theme.download_url.empty()) {
             continue;
@@ -144,6 +144,8 @@ auto InstallTheme(sphaira::ui::ProgressBox* pbox, const PackListEntry& entry) ->
             curl::Path{out_path},
             curl::OnProgress{pbox->OnDownloadProgressCallback()}
         );
+
+        R_TRY(pbox->ShouldExitResult());
 
         if (!result.success) {
             log_write("[THEMEZER] download failed: url=%s path=%s http=%ld\n", theme.download_url.c_str(), out_path.s, result.code);
@@ -171,6 +173,7 @@ auto InstallThemePackage(sphaira::ui::ProgressBox* pbox, const std::string& name
         curl::Path{zip_path},
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
+    R_TRY(pbox->ShouldExitResult());
     R_TRY(DownloadFileError(result.file_error));
     R_UNLESS(result.success, Result_ThemezerFailedToDownloadTheme);
 

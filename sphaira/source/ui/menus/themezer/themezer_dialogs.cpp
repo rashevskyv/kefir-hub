@@ -109,12 +109,15 @@ void Menu::DisplayScreenshots() {
                     curl::OnProgress{pbox->OnDownloadProgressCallback()}
                 );
 
+                R_TRY(pbox->ShouldExitResult());
                 R_UNLESS(result.success, Result_ThemezerFailedToDownloadThemeMeta);
             }
 
             R_SUCCEED();
         }, [paths, titles](Result rc){
-            App::PushErrorBox(rc, "Failed to download screenshot"_i18n);
+            if (rc != Result_TransferCancelled) {
+                App::PushErrorBox(rc, "Failed to download screenshot"_i18n);
+            }
             if (R_SUCCEEDED(rc) && !paths->empty()) {
                 App::Push<fileview::Menu>((*paths)[0], *paths, 0, *titles);
             }

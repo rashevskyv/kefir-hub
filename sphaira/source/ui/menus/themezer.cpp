@@ -89,7 +89,9 @@ void Menu::UpdateDownloadAction() {
                         App::Push<ProgressBox>(entry.preview.lazy_image.image, "Downloading "_i18n, entry.details.name, [this, &entry](auto pbox) -> Result {
                             return InstallTheme(pbox, entry);
                         }, [this, &entry](Result rc){
-                            App::PushErrorBox(rc, "Failed to download theme"_i18n);
+                            if (rc != Result_TransferCancelled) {
+                                App::PushErrorBox(rc, "Failed to download theme"_i18n);
+                            }
 
                             if (R_SUCCEEDED(rc)) {
                                 App::Notify("Downloaded "_i18n + entry.details.name);
