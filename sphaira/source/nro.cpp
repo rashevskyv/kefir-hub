@@ -6,6 +6,7 @@
 #include "log.hpp"
 #include "nacp_util.hpp"
 #include "path_util.hpp"
+#include "sd_name.hpp"
 
 #include <switch.h>
 #include <algorithm>
