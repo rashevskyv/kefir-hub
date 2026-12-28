@@ -204,6 +204,7 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_UpdateFileCompressed: return "SphairaError_UpdateFileCompressed";
         case Result_UpdateFileNoIdentity: return "SphairaError_UpdateFileNoIdentity";
         case Result_UpdateFileIncomplete: return "SphairaError_UpdateFileIncomplete";
+        case Result_SaveTooSmall: return "SphairaError_SaveTooSmall";
     }
 
     return "";
@@ -230,7 +231,7 @@ auto GetResultDescription(Result rc) -> std::string {
         case FsError_DirectoryNotEmpty:
             return "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again."_i18n;
         case FsError_TooLongPath:
-            return "The path is too long. The Switch filesystem has a 768-character limit."_i18n;
+            return "The path is too long. The microSD card accepts about 255 characters for the folders and the file name together. Use a folder closer to the root of the card or shorter folder names, then try again."_i18n;
         case FsError_InvalidCharacter:
             return "The name contains invalid characters. Do not use characters like *, ?, :, etc."_i18n;
         case Result_FsReadOnly:
@@ -342,6 +343,8 @@ auto GetResultDescription(Result rc) -> std::string {
             return "The file is compressed (NSZ). Unpack it to NSP on a PC first."_i18n;
         case Result_UpdateFileNoIdentity:
             return "The Hub cannot tell which update this is. Put the title ID and the version in the file name: Game [0100000000000800][v65536].nsp"_i18n;
+        case Result_SaveTooSmall:
+            return "The save on the console is too small for this backup. Open this game in Games, go to its Saves tab, use Increase save size, then restore again."_i18n;
         case Result_UpdateFileIncomplete:
             return "The update file has no part that the console asked for. Copy or download the file again."_i18n;
         default:
@@ -407,6 +410,8 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_UpdateFileUnsupported:
         case Result_UpdateFileCompressed:
         case Result_UpdateFileNoIdentity:
+        case Result_SaveTooSmall:
+        case FsError_TooLongPath:
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:
         case UsbError_UrbBadStatus:

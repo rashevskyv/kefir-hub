@@ -54,6 +54,8 @@
 
 <!-- draft
 - Themezer distinguishes a storage failure while downloading from a network failure; the error tells the user to check the microSD card or available space.
+- A path over about 255 characters (folders and file name together): extracting there fails and the error says to use a folder closer to the root or shorter names. Deleting such files in the File Browser works.
+- Restoring a backup larger than the save on the console: the error says to use [[Increase save size]] on the [[Saves]] tab of the game, then restore again.
 - A failed NRO launch shows its path. A missing file can be restored or the app reinstalled; an invalid or incomplete NRO should be downloaded or copied again.
 -->
 

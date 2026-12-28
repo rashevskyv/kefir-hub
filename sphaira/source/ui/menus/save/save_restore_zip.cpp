@@ -196,7 +196,9 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     // directories, allocation, and journal overhead are not accounted for;
     // verified sizing/growth remains queued.
     if (summary.file_bytes > live.data_size) {
-        return FsError_InvalidSize;
+        log_write("[SAVE] restore: the backup has %lld bytes, the save takes %lld\n",
+            static_cast<long long>(summary.file_bytes), static_cast<long long>(live.data_size));
+        return Result_SaveTooSmall;
     }
 
     // The unzip commits as it goes and keeps the tree in short pieces (/.khub_long). Whatever fails once the

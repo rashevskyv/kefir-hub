@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.840.4 — Clear messages for long paths and small saves; cancel is not an error
+Extracting to a path over ~255 characters (report #37) says what the limit is and what to do; the old text named a wrong limit of 768. Restoring a backup larger than the console save (report #35) returns `SaveTooSmall` and points to Increase save size. Pressing B while the translation list loads (likely report #32) no longer shows a failed download. The first two no longer send reports.
+host tests: pass (full except network) | nro: not built | switch: pending (the three messages)
+
 ## v0.14.840.3 — Delete files whose path is too long for the console
 File Browser, mods: a folder with files over the ~255 character path limit (0x2EE602, report #36) moves to a short name in the card root and is deleted there; on an error or cancel what is left goes back. A file that the system holds for a moment (0xE02, report #34) is tried again for up to a second.
 host tests: pass (quick; the header also against an in-memory card with a 255 character limit, not committed) | nro: not built | switch: pending (delete a folder made on a PC with paths over 255 characters; cancel in the middle)

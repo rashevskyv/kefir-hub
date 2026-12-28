@@ -119,6 +119,7 @@ auto FetchAndCacheTranslations(ProgressBox* pbox, const std::string& target_tag,
         },
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
+    R_TRY(pbox->ShouldExitResult()); // B stops curl too: not a failed download
     R_UNLESS(rel_res.success, Result_CurlFailedEasyInit);
 
     auto rel_doc = yyjson_read(reinterpret_cast<const char*>(rel_res.data.data()), rel_res.data.size(), 0);
@@ -154,6 +155,7 @@ auto FetchAndCacheTranslations(ProgressBox* pbox, const std::string& target_tag,
         curl::Url{api_url},
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
+    R_TRY(pbox->ShouldExitResult());
     R_UNLESS(api_res.success, Result_CurlFailedEasyInit);
 
     auto api_doc = yyjson_read(reinterpret_cast<const char*>(api_res.data.data()), api_res.data.size(), 0);
