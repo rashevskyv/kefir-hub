@@ -8,6 +8,7 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "ui/option_box.hpp"
+#include "ui/progress_box.hpp"
 #include "ui/menus/appstore.hpp"
 #include "ui/menus/tools_menu.hpp"
 #include "ui/menus/settings/settings_internal.hpp"
@@ -135,6 +136,51 @@ auto ToJobs(const std::vector<Job>& plan) -> std::vector<jobs::Job> {
     return out;
 }
 
+void StartBiosDownload(const std::string& title, const std::vector<jobs::Job>& items, Target target) {
+    if (target != Target::RetroArch) {
+        jobs::Run(title, items);
+        return;
+    }
+    fs::FsNativeSd fs;
+    auto backups = PlanSgbBackups(items,
+        [&fs](const auto& path) { return fs.DirExists(fs::FsPath{path}); },
+        [&fs](const auto& path) { return fs.FileExists(fs::FsPath{path}) || fs.DirExists(fs::FsPath{path}); });
+    if (!backups || backups->empty()) {
+        jobs::Run(title, items);
+        return;
+    }
+    std::string message = "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them."_i18n;
+    for (const auto& backup : *backups) message += "\n\n" + backup.from + " → " + backup.to;
+    App::Push<ui::OptionBox>(message, "Back"_i18n, "Skip"_i18n, "Move"_i18n + " + " + "Download"_i18n, 0,
+        [title, items, backups = *backups](auto op) {
+            if (!op || *op == 0) return;
+            if (*op == 1) { jobs::Run(title, items); return; }
+            if (*op != 2) return;
+            auto failed = std::make_shared<std::string>();
+            App::Push<ui::ProgressBox>(0, "Moving"_i18n, "",
+                [backups, failed](auto pbox) -> Result {
+                    fs::FsNativeSd sd;
+                    R_TRY(sd.GetFsOpenResult());
+                    for (const auto& backup : backups) {
+                        R_TRY(pbox->ShouldExitResult());
+                        *failed = backup.from;
+                        const fs::FsPath dest{backup.to};
+                        if (sd.FileExists(dest) || sd.DirExists(dest)) return FsError_PathAlreadyExists;
+                        R_TRY(sd.RenameDirectory(fs::FsPath{backup.from}, dest));
+                        log_write("[bios] saved folder %s -> %s\n", backup.from.c_str(), backup.to.c_str());
+                    }
+                    R_SUCCEED();
+                }, [title, items, failed](Result rc) {
+                    if (rc == Result_TransferCancelled) return;
+                    if (R_FAILED(rc)) {
+                        App::PushErrorBox(rc, "Move failed!"_i18n + "\n" + *failed);
+                        return;
+                    }
+                    jobs::Run(title, items);
+                });
+        });
+}
+
 // the question for one emulator: all its BIOS files, or only the systems it has content for
 void Ask(std::shared_ptr<Manifest> m, Target target) {
     fs::FsNativeSd fs;
@@ -147,8 +193,8 @@ void Ask(std::shared_ptr<Manifest> m, Target target) {
     if (installed.empty()) {
         App::Push<ui::OptionBox>(
             "Download all BIOS files for "_i18n + name + " (" + jobs::Describe(all) + ")?" + where,
-            "Back"_i18n, "Download"_i18n, 1, [all = std::move(all), title](auto op) {
-                if (op && *op == 1) jobs::Run(title, all);
+            "Back"_i18n, "Download"_i18n, 1, [all = std::move(all), title, target](auto op) {
+                if (op && *op == 1) StartBiosDownload(title, all, target);
             });
         return;
     }
@@ -158,9 +204,9 @@ void Ask(std::shared_ptr<Manifest> m, Target target) {
     App::Push<ui::OptionBox>(
         "Download BIOS files for "_i18n + name + "?" + where,
         "Back"_i18n, what + " (" + jobs::Describe(some) + ")", "All"_i18n + " (" + jobs::Describe(all) + ")", 1,
-        [all = std::move(all), some = std::move(some), title](auto op) {
-            if (op && *op == 1) jobs::Run(title, some);
-            if (op && *op == 2) jobs::Run(title, all);
+        [all = std::move(all), some = std::move(some), title, target](auto op) {
+            if (op && *op == 1) StartBiosDownload(title, some, target);
+            if (op && *op == 2) StartBiosDownload(title, all, target);
         });
 }
 

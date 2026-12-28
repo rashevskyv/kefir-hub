@@ -3,6 +3,7 @@
 #include "bios_plan.hpp"
 #include <cassert>
 #include <cstdio>
+#include <set>
 
 using namespace sphaira::bios;
 
@@ -84,6 +85,26 @@ int main() {
     assert(sgb_flat.size() == 2);
     assert(sgb_flat[0].dest == "/retroarch/cores/system/SGB1.sfc");
     assert(sgb_flat[1].dest == "/retroarch/cores/system/SGB2.sfc");
+    const std::string root = "/retroarch/cores/system/";
+    std::set<std::string> dirs{root + "SGB1.sfc", root + "SGB2.sfc"};
+    std::set<std::string> occupied{root + "SGB1.sfc.khub-backup"};
+    auto is_dir = [&](const std::string& p) { return dirs.contains(p); };
+    auto exists = [&](const std::string& p) { return dirs.contains(p) || occupied.contains(p); };
+    auto backups = PlanSgbBackups(sgb_flat, is_dir, exists);
+    assert(backups && backups->size() == 2);
+    assert((*backups)[0].to == root + "SGB1.sfc.khub-backup-1");
+    assert((*backups)[1].to == root + "SGB2.sfc.khub-backup");
+    auto first_only = std::vector<Job>{sgb_flat[0], sgb_flat[0]};
+    backups = PlanSgbBackups(first_only, is_dir, exists);
+    assert(backups && backups->size() == 1);
+    first_only.push_back({"", root + "SGB1.sfc.khub-backup-1", "", 0});
+    backups = PlanSgbBackups(first_only, is_dir, exists);
+    assert(backups && (*backups)[0].to == root + "SGB1.sfc.khub-backup-2");
+    dirs.clear();
+    assert(PlanSgbBackups(sgb_flat, is_dir, exists)->empty());
+    dirs.insert(root + "SGB1.sfc");
+    for (int i = 1; i < 100; ++i) occupied.insert(root + "SGB1.sfc.khub-backup-" + std::to_string(i));
+    assert(!PlanSgbBackups(sgb_flat, is_dir, exists));
     // Do not suppress a folder form when its flat alternative is not present.
     sgb.systems[0].files.pop_back();
     const auto sgb_one_flat = Plan(sgb, Target::RetroArch, {});

@@ -9,8 +9,9 @@ BIOS files for the emulators on your microSD card: Kefir Hub finds the installed
 ## Download BIOS
 <!-- draft
 - RetroArch on Switch uses the flat SGB1.sfc and SGB2.sfc files for bsnes. The plan omits same-named higan/nSide directory variants when the flat files are available.
-- An existing directory with either name is never deleted or moved; the download reports the path conflict.
+- If a directory already uses either name, show its original path and a unique backup path. [[Back]] cancels; [[Skip]] continues without moving it; [[Move]] + [[Download]] moves it first. The user must confirm. No existing backup is overwritten. Apps that need the old path may stop finding the moved directory.
 -->
+<!-- shot: emulators-sgb-conflict | Existing SGB folders and the backup paths offered before downloading -->
 <!-- shot: emulators-ask-retroarch | The question for RetroArch: only for the installed cores, or all, each with the file count and size -->
 The page has one row for each emulator on the card, with the number of files, the size and the folder. If there is no emulator, you see [[No emulator found on the SD card]] and a list of the emulators that Kefir Hub knows.
 

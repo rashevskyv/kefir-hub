@@ -1,4 +1,5 @@
 {
+  "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "Pindahkan folder yang ada ke jalur cadangan di bawah ini? Aplikasi mungkin tidak lagi menemukannya di jalur lama.",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "File dan folder memerlukan jalur yang sama. Ubah nama atau pindahkan item yang ada, lalu coba lagi.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Terlalu banyak file terbuka di konsol. Tutup aplikasi lain atau mulai ulang konsol, lalu coba lagi.",
   "The download server did not respond in time. Check the connection or try again later.": "Server unduhan tidak merespons tepat waktu. Periksa koneksi atau coba lagi nanti.",

@@ -5,6 +5,7 @@
 // No libnx here, so tests/test_bios_plan.cpp runs it on the host.
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -158,6 +159,37 @@ struct Job {
     std::string sha1;
     std::uint64_t size{};
 };
+
+struct SgbBackup {
+    std::string from;
+    std::string to;
+};
+
+// Preserve existing directories when a flat bsnes BIOS file needs the same path.
+template <typename Jobs, typename IsDirectory, typename Exists>
+std::optional<std::vector<SgbBackup>> PlanSgbBackups(const Jobs& jobs, IsDirectory is_directory, Exists exists) {
+    std::vector<SgbBackup> backups;
+    for (const auto* name : {"SGB1.sfc", "SGB2.sfc"}) {
+        const std::string source = std::string{Info(Target::RetroArch).bios_root} + name;
+        bool selected = false;
+        for (const auto& job : jobs) selected |= job.dest == source;
+        if (!selected || !is_directory(source)) continue;
+
+        bool found = false;
+        for (int n = 0; n < 100; ++n) {
+            auto dest = source + ".khub-backup" + (n ? "-" + std::to_string(n) : "");
+            bool planned = false;
+            for (const auto& job : jobs) planned |= job.dest == dest;
+            if (!planned && !exists(dest)) {
+                backups.push_back({source, std::move(dest)});
+                found = true;
+                break;
+            }
+        }
+        if (!found) return std::nullopt;
+    }
+    return backups;
+}
 
 inline std::string EncodePath(std::string_view path) {
     static constexpr char hex[] = "0123456789ABCDEF";

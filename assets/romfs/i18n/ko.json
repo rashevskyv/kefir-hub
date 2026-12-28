@@ -1,4 +1,5 @@
 {
+  "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "기존 폴더를 아래 백업 경로로 이동할까요? 앱에서 이전 경로의 폴더를 찾지 못할 수 있습니다.",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "파일과 폴더에 같은 경로가 필요합니다. 기존 항목의 이름을 바꾸거나 이동한 후 다시 시도하세요.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "본체에서 너무 많은 파일이 열려 있습니다. 다른 앱을 닫거나 본체를 다시 시작한 후 다시 시도하세요.",
   "The download server did not respond in time. Check the connection or try again later.": "다운로드 서버가 제시간에 응답하지 않았습니다. 연결을 확인하거나 나중에 다시 시도하세요.",

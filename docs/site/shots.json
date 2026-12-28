@@ -3,6 +3,9 @@
         "wait 5"
     ],
     "shots": {
+        "emulators-sgb-conflict": {
+            "user": true
+        },
         "index-tools-tab": {
             "steps": [
                 "R",

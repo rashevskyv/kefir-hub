@@ -1,4 +1,5 @@
 {
+  "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "¿Mover las carpetas existentes a las rutas de respaldo indicadas? Las aplicaciones podrían dejar de encontrarlas en sus rutas anteriores.",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "Un archivo y una carpeta necesitan la misma ruta. Cambia el nombre o mueve el elemento existente e inténtalo de nuevo.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "La consola tiene demasiados archivos abiertos. Cierra otras aplicaciones o reinicia la consola e inténtalo de nuevo.",
   "The download server did not respond in time. Check the connection or try again later.": "El servidor de descarga no respondió a tiempo. Revisa la conexión o inténtalo más tarde.",
