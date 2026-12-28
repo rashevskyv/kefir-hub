@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.851.1 — OpenPak v0.7.0 (robot)
+Patch folders +0/-0, 89 files.
+host tests: pass (quick) | nro: built (CI) | switch: pending
+
 ## v0.14.851 — Integrate report fixes
 Merge the report fixes with the current development branch. host tests: pass | nro: not built | switch: pending
 
