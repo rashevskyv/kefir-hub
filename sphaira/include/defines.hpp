@@ -323,6 +323,8 @@ enum class SphairaResult : Result {
     UpdateFileIncomplete,
     CurlResolveHost,
     CurlTimeout,
+    // the backup holds more data than the save on the console can take.
+    SaveTooSmall,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -494,6 +496,7 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(UpdateFileIncomplete),
     MAKE_SPHAIRA_RESULT_ENUM(CurlResolveHost),
     MAKE_SPHAIRA_RESULT_ENUM(CurlTimeout),
+    MAKE_SPHAIRA_RESULT_ENUM(SaveTooSmall),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

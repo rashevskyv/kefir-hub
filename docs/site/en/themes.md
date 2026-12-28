@@ -35,7 +35,7 @@ Kefir Hub downloads theme files (`.nxtheme`). The NXThemes Installer app applies
 2. Browse the packs. Each tile shows a preview, the name and the author.
 3. Press **Y** ([[Screenshot]]) to see the screenshots of the selected pack.
 4. Press **A** ([[Download]]) and confirm "[[Download theme?]]".
-5. Every theme of the pack is saved to `/themes/sphaira/` on the memory card, in a folder named after the pack and its author.
+5. Every theme of the pack is saved to `/themes/sphaira/` on the memory card, in a folder named after the pack and its author, in Latin letters. When the name had to change, the folder also has the number of the pack.
 6. Choose [[Install]] when asked, and apply the theme in NXThemes Installer.
 
 <!-- shot: themes-themezer-grid | Themezer grid with preview tiles, page counter in the subheading -->
@@ -95,9 +95,9 @@ Create a Home menu theme from any image on the memory card.
 
 ## Remove a theme
 
-The [[Themes]] page has the row [[Uninstall theme]]. Pressing **A** on [[Uninstall theme]] opens a confirmation prompt asking [[Remove the installed theme?]] with [[Back]] and [[Uninstall]]. Selecting [[Uninstall]] shows [[The theme is removed. Restart the console to apply it.]] with [[Later]] and [[Restart]]. If no theme is installed, it shows only [[No theme is installed.]].
+The [[Themes]] page has the row [[Uninstall theme]]. Pressing **A** on [[Uninstall theme]] opens a confirmation prompt asking [[Remove the installed theme?]] with [[Back]] and [[Uninstall]]. Selecting [[Uninstall]] removes the theme and restarts the console at once; the console starts with its default look. If no theme is installed, it shows only [[No theme is installed.]].
 
-Removing a theme removes the theme layouts of the HOME menu, the user page, and the player select, while keeping a system interface translation.
+This removes the theme of the HOME menu, the user page and the player select, and the font of the theme. A system interface translation stays. If one of the files cannot be removed, Kefir Hub puts the others back, names that file and does not restart.
 
 Installing any firmware from the [Updater](updater.md) removes custom themes automatically, because themes made
 for another firmware can stop the console from booting (Atmosphère error 2162-0002). Install the theme again after the update.

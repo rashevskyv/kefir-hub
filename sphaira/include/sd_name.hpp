@@ -6,13 +6,20 @@
 // A new name is therefore written in Latin letters. libnx-free, tests/test_sd_name.cpp runs it on the host;
 // source/sd_name.cpp applies it to every path that goes to the SD card.
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <iterator>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace sphaira::sd_name {
+
+// the longest Latin name made from another script. The console takes about 255 characters for a whole path, and one
+// Japanese letter becomes five.
+inline constexpr std::size_t MAX_LATIN = 120;
 
 inline auto IsAscii(std::string_view s) -> bool {
     for (const unsigned char c : s) {
@@ -41,6 +48,10 @@ inline auto NextCodePoint(std::string_view s, std::size_t& i) -> std::uint32_t {
         }
         cp = cp << 6 | (c & 0x3F);
     }
+    // a character in more bytes than it needs ("/" as E0 80 AF), half of a pair, or past the end of Unicode
+    if (cp < (more == 3 ? 0x10000u : more == 2 ? 0x800u : 0x80u) || (cp >= 0xD800 && cp < 0xE000) || cp > 0x10FFFF) {
+        return 0xFFFFFFFF;
+    }
     i += more;
     return cp;
 }
@@ -65,21 +76,57 @@ inline auto CyrillicToLatin(std::uint32_t lower, bool start, bool after_z) -> co
     }
 }
 
-// one file or folder name in ASCII. An ASCII name comes back as it is.
-// ponytail: "мій" and "мії" both give "mii"; two such names in one folder become one. Add a hash if that ever happens.
-inline auto ToLatin(std::string_view name) -> std::string {
+// FNV-1a of the raw text, 8 hex digits: tells apart names that were cut or changed into the same text
+inline auto ShortHash(std::string_view text) -> std::string {
+    std::uint32_t h = 2166136261u;
+    for (const char c : text) {
+        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+    }
+    static constexpr char HEX[] = "0123456789abcdef";
+    std::string out(8, '0');
+    for (int i = 7; i >= 0; i--, h >>= 4) {
+        out[static_cast<std::size_t>(i)] = HEX[h & 15];
+    }
+    return out;
+}
+
+// the Latin letter under the marks of a Vietnamese, Romanian, Pinyin... letter; 0: none
+inline auto MarkedLatin(std::uint32_t cp) -> char {
+    static constexpr std::string_view FROM_0180 =
+        "bB?????Cc?D???EEEFfG???IKkl??NnOOo??Pp?????tTtTUu?VYyZz??????????????????????AaIiOoUuUuUuUuUueAaAa??GgGgKkOo"
+        "Oo??j???Gg??NnAa????AaAaEeEeIiIiOoOoRrRrUuUuSsTt??Hh?d??ZzAaEeOoOoOoOoYy??????ACcLT????BU?EeJj??RrYy";
+    static constexpr std::string_view FROM_1E00 =
+        "AaBbBbBbCcDdDdDdDdDdEeEeEeEeEeFfGgHhHhHhHhHhIiIiKkKkKkLlLlLlLlMmMmMmNnNnNnNnOoOoOoOoPpPpRrRrRrRrSsSsSsSsSsTt"
+        "TtTtTtUuUuUuUuUuVvVvWwWwWwWwWwXxXxYyZzZzZzhtwy????SdAaAaAaAaAaAaAaAaAaAaAaAaEeEeEeEeEeEeEeEeIiIiOoOoOoOoOoOo"
+        "OoOoOoOoOoOoUuUuUuUuUuUuUuYyYyYyYy??????";
+    static_assert(FROM_0180.size() == 0x250 - 0x180 && FROM_1E00.size() == 0x100);
+
+    char c = '?';
+    if (cp >= 0x180 && cp < 0x250) {
+        c = FROM_0180[cp - 0x180];
+    } else if (cp >= 0x1E00 && cp < 0x1F00) {
+        c = FROM_1E00[cp - 0x1E00];
+    } else if ((cp >= 0xFF10 && cp <= 0xFF19) || (cp >= 0xFF21 && cp <= 0xFF3A) || (cp >= 0xFF41 && cp <= 0xFF5A)) {
+        c = static_cast<char>(cp - 0xFEE0); // a wide Latin letter or digit of a Japanese or Chinese keyboard
+    }
+    return c == '?' ? '\0' : c;
+}
+
+// One file or folder name in ASCII, at most `max` characters: a longer one is cut between two letters and gets a hash
+// of the whole name; its extension stays. `v0_14_788`: the spelling of the first versions, for what they left on the card.
+// ponytail: "мій" and "мії" both give "mii"; two such names in one folder become one. A caller that gets names from
+// strangers adds an id of its own (themezer_path.hpp).
+inline auto ShortLatin(std::string_view name, std::size_t max, bool v0_14_788 = false) -> std::string {
     static constexpr std::string_view FROM_00C0 =
         "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo-ouuuuyty"
         "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIiIiJjKkkLlLlLlLlLlNnNnNnnNnOoOoOoOoRrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";
     static_assert(FROM_00C0.size() == 0x180 - 0xC0);
 
-    if (IsAscii(name)) {
-        return std::string{name};
-    }
-
     std::string out;
+    std::vector<std::size_t> letters; // where each letter of `out` starts: a place to cut
     bool in_word = false, after_z = false;
     for (std::size_t i = 0; i < name.size();) {
+        letters.push_back(out.size());
         const auto cp = NextCodePoint(name, i);
         const auto upper = (cp >= 0x0400 && cp <= 0x042F) || cp == 0x0490;
         const auto lower = !upper ? cp : cp == 0x0490 ? 0x0491 : cp < 0x0410 ? cp + 0x50 : cp + 0x20;
@@ -102,6 +149,9 @@ inline auto ToLatin(std::string_view name) -> std::string {
         } else if (cp >= 0xC0 && cp < 0x180) {
             in_word = true;
             out += FROM_00C0[cp - 0xC0];
+        } else if (const auto marked = v0_14_788 ? '\0' : MarkedLatin(cp)) {
+            in_word = true;
+            out += marked;
         } else if ((cp >= 0x0300 && cp < 0x0370) || cp == 0x2019 || cp == 0x02BC) {
             // an accent written as its own character, an apostrophe: the word goes on
         } else if (cp == 0xAB || cp == 0xBB || cp == 0xAE || cp == 0xA9 || cp == 0x2122 || cp == 0xFE0F ||
@@ -131,14 +181,31 @@ inline auto ToLatin(std::string_view name) -> std::string {
     }
 
     // FAT drops a space or a dot at the end
-    while (!out.empty() && (out.back() == ' ' || out.back() == '.')) {
-        out.pop_back();
+    const auto trim = [](std::string& s) {
+        while (!s.empty() && (s.back() == ' ' || s.back() == '.')) {
+            s.pop_back();
+        }
+    };
+    trim(out);
+    if (out.size() > max && !v0_14_788) {
+        const auto dot = out.rfind('.');
+        const auto ext = dot != out.npos && out.size() - dot <= 8 && out.find(' ', dot) == out.npos ? out.substr(dot) : std::string{};
+        const auto tail = "_" + ShortHash(name) + ext;
+        const auto room = max > tail.size() ? max - tail.size() : 0;
+        out.resize(*std::prev(std::upper_bound(letters.begin(), letters.end(), room)));
+        trim(out);
+        out += tail;
     }
     return out.empty() ? "_" : out;
 }
 
+// an ASCII name comes back as it is.
+inline auto ToLatin(std::string_view name) -> std::string {
+    return IsAscii(name) ? std::string{name} : ShortLatin(name, MAX_LATIN);
+}
+
 // The path to use on the card. A non-Latin name that `exists(path)` finds there stays as it is, so names written by
-// older versions keep working; any other one becomes Latin. An ASCII path never asks the card.
+// older versions keep working, and so does its Latin spelling of v0.14.788-840; any other one becomes Latin. An ASCII path never asks the card.
 template <typename Exists>
 auto CardPath(std::string_view path, Exists&& exists) -> std::string {
     std::string out;
@@ -150,7 +217,12 @@ auto CardPath(std::string_view path, Exists&& exists) -> std::string {
         out += name;
         if (!IsAscii(name) && !exists(out)) {
             out.resize(at);
-            out += ToLatin(name);
+            const auto latin = ToLatin(name), old = ShortLatin(name, MAX_LATIN, true);
+            out += old;
+            if (old != latin && !exists(out)) {
+                out.resize(at);
+                out += latin;
+            }
         }
         if (slash == path.npos) {
             break;
@@ -160,5 +232,10 @@ auto CardPath(std::string_view path, Exists&& exists) -> std::string {
     }
     return out;
 }
+
+#ifdef __SWITCH__
+// where `path` lies on the SD card: another program that gets the path must get the name the card has.
+auto OnCard(const std::string& path) -> std::string;
+#endif
 
 } // namespace sphaira::sd_name

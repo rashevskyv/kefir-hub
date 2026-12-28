@@ -2,6 +2,7 @@
 
 #include "ui/menus/themezer.hpp"
 #include "fs.hpp"
+#include <functional>
 #include <string>
 #include <vector>
 #include <span>
@@ -18,7 +19,9 @@ struct ScreenshotEntry {
 inline constexpr fs::FsPath THEME_FOLDER{"/themes/sphaira"};
 inline constexpr auto CACHE_PATH = "/switch/sphaira/cache/themezer";
 inline constexpr auto GRAPHQL_URL = "https://api.themezer.net/graphql";
-inline constexpr const char* NRO_URL = "https://github.com/exelix11/SwitchThemeInjector";
+// the file itself, not the release list: api.github.com allows 60 requests an hour per internet address
+inline constexpr const char* NRO_URL = "https://github.com/exelix11/SwitchThemeInjector/releases/latest/download/NXThemesInstaller.nro";
+inline constexpr const char* NRO_DOWNLOAD_PATH = "/switch/Switch_themes_Installer/NXThemesInstaller.nro"; // same path as appstore
 
 inline constexpr const char* NRO_PATHS[]{
     "/switch/NXThemesInstaller.nro",
@@ -75,6 +78,9 @@ auto GetPreviewUrl(const Preview& preview) -> std::string;
 auto loadPreviewImage(Preview& preview, std::string_view id) -> bool;
 void from_json(const fs::FsPath& path, PackList& e);
 auto DelimitedThemesToPackListEntry(const std::string& themes_str, PackListEntry& entry) -> bool;
+
+// downloads NXThemesInstaller, then calls `on_done` when it is on the card
+void DownloadThemesInstaller(std::function<void()> on_done = {});
 
 // Path / naming
 auto ThemeTargetLabel(const ThemeEntry& theme) -> const char*;

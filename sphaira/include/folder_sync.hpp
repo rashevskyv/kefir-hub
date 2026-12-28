@@ -4,6 +4,8 @@
 // The pure part: the link, the paths and the plan of one sync. libnx-free, tests/test_folder_sync.cpp runs it on the host.
 // The list file is a JSON array a PC can edit: [{"name","repo","branch","remote_dir","local_dir"}].
 
+#include "sd_name.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -303,19 +305,8 @@ inline auto PathSafeName(std::string out) -> std::string {
     return out;
 }
 
-// FNV-1a of the raw text, 8 hex digits: tells apart names that PathSafeName turns into the same text
-inline auto ShortHash(std::string_view text) -> std::string {
-    std::uint32_t h = 2166136261u;
-    for (const char c : text) {
-        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
-    }
-    static constexpr char HEX[] = "0123456789abcdef";
-    std::string out(8, '0');
-    for (int i = 7; i >= 0; i--, h >>= 4) {
-        out[static_cast<size_t>(i)] = HEX[h & 15];
-    }
-    return out;
-}
+// tells apart names that PathSafeName turns into the same text
+using sd_name::ShortHash;
 
 // the file name of an entry's manifest: repo, remote folder, name and the local folder, without anything a
 // path would not take, cut to fit a FAT name, and a hash of the raw text. The local folder is in it: two entries

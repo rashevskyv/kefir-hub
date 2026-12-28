@@ -13,7 +13,6 @@
 #include "image.hpp"
 #include "title_info.hpp"
 #include "nro.hpp"
-#include "ui/menus/ghdl.hpp"
 #include <minIni.h>
 #include <switch.h>
 #include <algorithm>
@@ -377,15 +376,9 @@ void Menu::OnFocusGained() {
         if (!HasNro()) {
             App::Push<OptionBox>(
                 "NXthemes_Installer.nro not found, download now?"_i18n,
-                "Back"_i18n, "Download"_i18n, 1, [this](auto op_index){
+                "Back"_i18n, "Download"_i18n, 1, [](auto op_index){
                     if (op_index && *op_index) {
-                        const gh::AssetEntry asset{
-                            .name = "NXThemesInstaller.nro",
-                            // same path as appstore
-                            .path = "/switch/Switch_themes_Installer/NXThemesInstaller.nro",
-                        };
-
-                        gh::Download(NRO_URL, asset);
+                        DownloadThemesInstaller();
                     }
                 }
             );

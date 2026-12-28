@@ -5,6 +5,9 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "ui/progress_box.hpp"
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
 #include <vector>
 
 namespace sphaira::ui::menu::filebrowser {
@@ -28,7 +31,11 @@ inline Result List(fs::Fs* fs, const fs::FsPath& path, std::vector<FsDirectoryEn
 // adds the number of files and folders under `path` (not `path` itself) to `count`.
 inline Result Count(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& count) {
     std::vector<FsDirectoryEntry> entries;
-    R_TRY(List(fs, path, entries));
+    if (const auto rc = List(fs, path, entries); rc == FsError_TooLongPath) {
+        R_SUCCEED(); // Delete gets there by a shorter path; the bar only counts less
+    } else {
+        R_TRY(rc);
+    }
     for (const auto& e : entries) {
         R_TRY(pbox->ShouldExitResult());
         count++;
@@ -51,9 +58,21 @@ inline void Progress(ProgressBox* pbox, const char* name, s64 done, s64 total) {
     svcSleepThread(1'000'000);
 }
 
-// deletes `path` and everything under it; `done` counts every file and folder removed, `path` included.
-// On failure `failed` names the file or folder that could not be deleted, for the error box.
-inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed) {
+// the card answers "locked" for a moment while the system closes a file (Atmosphère retries it the same way):
+// up to a second, then the error is real.
+template<typename Op>
+inline Result RetryLocked(const Op& op) {
+    auto rc = op();
+    for (int i = 0; i < 10 && rc == FsError_TargetLocked; i++) {
+        svcSleepThread(100'000'000);
+        rc = op();
+    }
+    return rc;
+}
+
+inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed);
+
+inline Result DeleteAsNamed(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed) {
     std::vector<FsDirectoryEntry> entries;
     failed = path;
     R_TRY(List(fs, path, entries));
@@ -64,13 +83,14 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
             R_TRY(Delete(pbox, fs, child, done, total, failed));
         } else {
             failed = child;
-            R_TRY(fs->DeleteFile(child));
-            pbox->UpdateTransfer(++done, total);
-            Progress(pbox, e.name, done, total);
+            R_TRY(RetryLocked([&] { return fs->DeleteFile(child); }));
+            ++done;
+            pbox->UpdateTransfer(done, std::max(done, total));
+            Progress(pbox, e.name, done, std::max(done, total));
         }
     }
     failed = path;
-    if (const auto rc = fs->DeleteDirectory(path); rc == FsError_DirectoryNotEmpty) {
+    if (const auto rc = RetryLocked([&] { return fs->DeleteDirectory(path); }); rc == FsError_DirectoryNotEmpty) {
         // the listing missed some entries (0x1002 on the console, 2026-12-17): the native call removes the rest
         log_write("[DELETE] %s not empty after its listing was deleted, deleting recursively\n", path.s);
         if (R_FAILED(fs->DeleteDirectoryRecursively(path))) {
@@ -79,8 +99,37 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
     } else {
         R_TRY(rc);
     }
-    pbox->UpdateTransfer(++done, total);
+    ++done;
+    pbox->UpdateTransfer(done, std::max(done, total));
     R_SUCCEED();
+}
+
+// deletes `path` and everything under it; `done` counts every file and folder removed, `path` included.
+// On failure `failed` names the file or folder that could not be deleted, for the error box.
+// A PC or a torrent app can leave files whose full path is longer than the console accepts (about 255
+// characters, 0x2EE602). The folder that holds them moves to a short name in the root and is deleted there.
+inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed) {
+    const auto rc = DeleteAsNamed(pbox, fs, path, done, total, failed);
+    if (rc != FsError_TooLongPath) {
+        return rc;
+    }
+
+    fs::FsPath moved;
+    int n = 0;
+    do {
+        std::snprintf(moved, sizeof(moved), "/.khub_del%03d", n);
+    } while (fs->DirExists(moved) && ++n < 1000);
+    // no gain (one name alone is too long), or the folder's own path is too long: then its parent moves.
+    if (std::strlen(path) <= std::strlen(moved) || R_FAILED(fs->RenameDirectory(path, moved))) {
+        return rc;
+    }
+
+    log_write("[DELETE] path too long, deleting %s as %s\n", path.s, moved.s);
+    const auto moved_rc = Delete(pbox, fs, moved, done, total, failed);
+    if (R_FAILED(moved_rc) && R_SUCCEEDED(fs->RenameDirectory(moved, path))) {
+        failed = path; // what is left is back where the user knows it
+    }
+    return moved_rc;
 }
 
 // true when a folder that the console calls "not empty" lists nothing: what is inside has a name that the

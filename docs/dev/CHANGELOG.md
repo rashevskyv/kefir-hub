@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.851 — Integrate report fixes
+Merge the report fixes with the current development branch. host tests: pass | nro: not built | switch: pending
+
 ## v0.14.850 — Preserve conflicting SGB folders
 Offer to move existing SGB folders to unique backups before downloading bsnes BIOS files. host tests: pass | nro: not built | switch: pending
 
@@ -31,6 +34,39 @@ Explain Ns title-not-found errors and log the failed game deletion stage. host t
 
 ## v0.14.841 — Explain app download DNS failures
 Distinguish an unresolved download server from other connection errors and suggest DNS checks or retrying later. host tests: pass | nro: not built | switch: pending
+## v0.14.840.8 — Build fix for v0.14.840.7
+v0.14.840.7 did not build: `nro.cpp` lacked the include of `sd_name.hpp`.
+host tests: pass (quick) | nro: not built | switch: pending (as v0.14.840.7)
+
+## v0.14.840.7 — Names in any language reach the card; Themezer folders are Latin, short and one per pack
+Report #38 (KH-DB3G2, a theme by "trường-bùi", 0xD401): for a non-Latin path `sd_name.cpp` gave libnx a pointer into a `std::string`, but the kernel sends 769 bytes from it, so the call failed whenever the memory behind the string could not be sent. It could hit any non-Latin path to the card since v0.14.788, depending on what lay in memory. Every path now goes from a buffer of the full size.
+`sd_name.hpp`: Vietnamese, Romanian and wide letters become plain Latin (other scripts still their code, `u65e5`), broken UTF-8 can no longer turn into "/" or a zero byte, names over 120 characters are cut between letters with a hash. What v0.14.788-840 left on the card is still found. Themezer: paths under 240 characters, the pack id in the folder when the name or author had to change; NXThemes Installer and other programs get the name that is on the card. Web upload drops dots and spaces at the end of a name. Known limit: outside Themezer two names with the same spelling ("мій", "мії") in one folder are still one file.
+host tests: pass (quick; new test_sd_name_wrap runs sd_name.cpp under the address sanitizer and fails on the old code) | nro: not built | switch: pending (Themezer: download and install a pack whose author has non-Latin letters; unzip and upload Cyrillic and Japanese names)
+
+## v0.14.840.6 — Themes: Uninstall theme is back and removes the whole theme
+The row is back (its removal in v0.14.840.2 was a misreading). It now removes what NXThemes Installer writes: `romfs/lyt` of the HOME menu, the user page and the player select, and the font of a theme, which used to stay. All or nothing: a part that cannot move puts the others back and is named in the error. The console restarts at once, there is no Later: Atmosphère keeps the old file list until a restart and aborts when the HOME menu reads a removed file. Translations stay. Logic in `theme_files.hpp`.
+host tests: pass (quick with the new test_theme_files, i18n, doc labels, docs drafts) | nro: not built | switch: pending (install a theme and a font, Uninstall theme, check the default look after the restart; the same with a system translation installed)
+
+## v0.14.840.5 — Translations and NXThemesInstaller download without the GitHub API
+Report #32 (KH-J7AHF, KH-FJBKX): api.github.com answered 403 (60 requests an hour per internet address), so the translation list did not load. When the release list fails, the zip addresses are now built from the tag (checked against all 7 releases). Themezer downloads NXThemesInstaller.nro from its direct address and then offers to install the themes that were just downloaded.
+host tests: pass (quick) | nro: not built | switch: pending (Translate Interface after the limit; Themezer without NXThemesInstaller on the card)
+
+## v0.14.840.4 — Clear messages for long paths and small saves; cancel is not an error
+Extracting to a path over ~255 characters (report #37) says what the limit is and what to do; the old text named a wrong limit of 768. Restoring a backup larger than the console save (report #35) returns `SaveTooSmall` and points to Increase save size. Pressing B while the translation list loads (likely report #32) no longer shows a failed download. The first two no longer send reports.
+host tests: pass (full except network) | nro: not built | switch: pending (the three messages)
+
+## v0.14.840.3 — Delete files whose path is too long for the console
+File Browser, mods: a folder with files over the ~255 character path limit (0x2EE602, report #36) moves to a short name in the card root and is deleted there; on an error or cancel what is left goes back. A file that the system holds for a moment (0xE02, report #34) is tried again for up to a second.
+host tests: pass (quick; the header also against an in-memory card with a 255 character limit, not committed) | nro: not built | switch: pending (delete a folder made on a PC with paths over 255 characters; cancel in the middle)
+
+## v0.14.840.2 — Themes: the row Uninstall theme is gone
+Removed the row, its code and its five strings in every language (owner, 2026-12-28). NXThemes Installer removes themes. Docs EN/UK and README follow; the `themes-list` screenshot still shows the row and must be retaken.
+Undone in v0.14.840.6: the owner asked for a row that works, not for its removal.
+host tests: pass (quick, i18n, doc labels) | nro: not built | switch: pending (Tools → Themes opens, no such row)
+
+## v0.14.840.1 — Close every JPEG after loading it
+`ImageLoadFromFile` opened JPEG files through `nj::Image{path}`, which never closes them. Each Themezer thumbnail, Ownfoil picture and JPEG preview kept one file handle, until the card refused to create or open files (reports #18 / KH-NRT1H; likely #31). The file is now read and closed by the Hub, and decoded from memory.
+host tests: pass (quick) | nro: not built | switch: pending (Themezer: browse 10+ pages, then download a pack and start a homebrew app)
 
 ## v0.14.833.2 — OpenPak v0.6.3 (robot)
 Patch folders +0/-0, 89 files.

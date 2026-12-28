@@ -212,6 +212,11 @@ static int test_urls() {
     CHECK(GetMetadataUrl("FW22.5.0-TR2.01") == "https://raw.githubusercontent.com/NX-Family/NX-Translation/FW22.5.0-TR2.01/api.json");
     CHECK(GetReleaseUrl("").empty());
     CHECK(GetMetadataUrl("").empty());
+    const std::string base = "https://github.com/NX-Family/NX-Translation/releases/download/";
+    CHECK(GetAssetUrl("FW22.5.0-TR2.01", "ukrainian") == base + "FW22.5.0-TR2.01/NX-Translation_ukrainian.zip");
+    CHECK(GetAssetUrl("FW17.0.0-TR1.11", "ukrainian") == base + "FW17.0.0-TR1.11/TR1.11_ukrainian_FW17.0.0.zip");
+    CHECK(GetAssetUrl("", "ukrainian").empty());
+    CHECK(GetAssetUrl("FW22.5.0-TR2.01", "").empty());
     return 0;
 }
 

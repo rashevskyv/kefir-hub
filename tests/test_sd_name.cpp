@@ -35,6 +35,32 @@ int main() {
     Expect(ToLatin("😀"), "u1f600");
     Expect(ToLatin("№5"), "No5");
 
+    // Vietnamese, whole and split into letter and marks; Romanian; wide letters; the first Latin names (v0.14.788)
+    Expect(ToLatin("trường-bùi"), "truong-bui");
+    Expect(ToLatin("tru\xCC\x9Bo\xCC\x9B\xCC\x80ng-bu\xCC\x80i"), "truong-bui");
+    Expect(ToLatin("Nguyễn Đặng Ỷ"), "Nguyen Dang Y");
+    Expect(ToLatin("București Ștefan"), "Bucuresti Stefan");
+    Expect(ToLatin("ＡＢｃ１／"), "ABc1uff0f");
+    Expect(ShortLatin("trường", MAX_LATIN, true), "tru01b0u1eddng");
+
+    // "/" and a zero byte in more bytes than they need, half of a pair, past the end of Unicode: bytes, not characters
+    Expect(ToLatin("a\xE0\x80\xAF" "b"), "axe0x80xafb");
+    Expect(ToLatin("a\xE0\x80\x80" "b"), "axe0x80x80b");
+    Expect(ToLatin("\xED\xA0\x80"), "xedxa0x80");
+    Expect(ToLatin("\xF4\x90\x80\x80"), "xf4x90x80x80");
+
+    // a long name: cut between two letters, a hash of the whole name, the extension stays
+    std::string forest;
+    for (int i = 0; i < 60; i++) {
+        forest += "森";
+    }
+    const auto one = ToLatin(forest + ".nsp"), two = ToLatin(forest + "林.nsp");
+    Expect(std::to_string(one.size() <= MAX_LATIN && two.size() <= MAX_LATIN && one != two), "1");
+    Expect(one.substr(one.size() - 4), ".nsp");
+    Expect(std::to_string(one.rfind('_') % 5), "0");
+    Expect(ToLatin(std::string(300, 'a')), std::string(300, 'a'));
+    Expect(std::to_string(ShortLatin(std::string(300, 'a'), 60).size()), "60");
+
     // never empty, never ends with a dot or a space; a byte that is not UTF-8 gives its code
     Expect(ToLatin("ь"), "_");
     Expect(ToLatin("Гра…"), "Hra");
@@ -61,6 +87,10 @@ int main() {
     Expect(CardPath("/switch/Гра/мод/a.txt", exists), "/switch/Hra/mod/a.txt");
     Expect(CardPath("/старе/нове.txt", exists), "/старе/nove.txt");
     Expect(CardPath("/старе", exists), "/старе");
+    card.insert("/tru01b0u1eddng"); // made by v0.14.788-840
+    Expect(CardPath("/trường/a", exists), "/tru01b0u1eddng/a");
+    card.erase("/tru01b0u1eddng");
+    Expect(CardPath("/trường/a", exists), "/truong/a");
     Expect(CardPath("/Гра/", exists), "/Hra/");
     Expect(CardPath("/", exists), "/");
 

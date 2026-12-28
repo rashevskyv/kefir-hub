@@ -3,6 +3,7 @@
 #undef NDEBUG
 #include <cassert>
 #include <cstdio>
+#include <set>
 
 using namespace sphaira::themezer_path;
 
@@ -24,7 +25,7 @@ int main() {
     assert(SanitizeSegment("Author. ", "fb") == "Author");
 
     const auto p3 = BuildThemePath("/themes/sphaira/", "My Pack...", "P1", "Author. ", "Theme.. ", "T1", "Lock Screen");
-    assert(p3 == "/themes/sphaira/My Pack - By Author/Theme (Lock Screen-T1).nxtheme");
+    assert(p3 == "/themes/sphaira/My Pack - By Author (P1)/Theme (Lock Screen-T1).nxtheme");
     assert(p3.find("//") == std::string::npos);
 
     // Empty or dots/spaces-only values fall back cleanly.
@@ -32,6 +33,41 @@ int main() {
     assert(SanitizeSegment("  ...  ", "Fallback") == "Fallback");
     const auto p4 = BuildThemePath("/themes/sphaira/", "...", "PACK9", "", "  ", "", "");
     assert(p4 == "/themes/sphaira/PACK9 - By Unknown/Theme (Theme-theme).nxtheme");
+
+    // the theme the console refused, KH-DB3G2 (2026-12-28), written with whole and with split letters
+    const auto viet = "/themes/sphaira/cat - By truong-bui (9F1)/cat (Home Menu-177D3).nxtheme";
+    assert(BuildThemePath("/themes/sphaira", "cat", "9F1", "trường-bùi", "cat", "177D3", "Home Menu") == viet);
+    assert(BuildThemePath("/themes/sphaira", "cat", "9F1", "tru\xCC\x9Bo\xCC\x9B\xCC\x80ng-bu\xCC\x80i", "cat", "177D3", "Home Menu") == viet);
+
+    // any script, emoji, broken UTF-8, separators in disguise, nothing left, very long: a path the console takes,
+    // with three parts below /themes, and one folder per pack
+    std::string many;
+    for (int i = 0; i < 100; i++) {
+        many += "森";
+    }
+    const std::string names[] = {
+        "мій", "мії", "Pokémon", "Pokemon", "Pokemon.", "ゼルダの伝説", "塞尔达传说", "젤다의 전설", "ธีมสีดำ", "ثيم أسود", "ערכת נושא", "काला विषय",
+        "Θέμα", "Թեմա", "თემა", "ገጽታ", "😀", "👨‍👩‍👧", "🇺🇦", "™", "ь", "...", " ", "", "a/b", "a:b", "..", "../..", "\xE0\x80\xAF", "\xFF\xFE", "\xD0",
+        "\xED\xA0\x80", "\xF4\x90\x80\x80", "Ｆｕｌｌ", many, many + "林", std::string(300, 'x'), std::string(300, 'x') + "y", "a\nb", "CON ", "x\x7F",
+    };
+    std::set<std::string> folders;
+    int id = 0;
+    for (const auto& name : names) {
+        const auto pack_id = "P" + std::to_string(id++);
+        for (const auto& author : {std::string{"Bob"}, name}) {
+            const auto path = BuildThemePath("/themes/sphaira", name, pack_id, author, name, "T1", name);
+            assert(path.size() <= 240 && path.starts_with("/themes/sphaira/") && path.ends_with("-T1).nxtheme"));
+            const auto rest = path.substr(16);
+            const auto slash = rest.find('/');
+            assert(slash != rest.npos && rest.find('/', slash + 1) == rest.npos);
+            const auto folder = rest.substr(0, slash);
+            assert(folder.back() != ' ' && folder.back() != '.' && folder.front() != ' ');
+            for (const unsigned char c : rest) {
+                assert(c >= 0x20 && c < 0x7F && std::string_view{"\\:*?\"<>|"}.find(static_cast<char>(c)) == std::string_view::npos);
+            }
+            assert(folders.insert(folder).second);
+        }
+    }
 
     std::puts("test_themezer_path: ok");
     return 0;

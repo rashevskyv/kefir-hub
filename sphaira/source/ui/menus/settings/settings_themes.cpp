@@ -8,7 +8,8 @@
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
-#include "ui/menus/settings/settings_translations.hpp"
+#include "ui/menus/settings/theme_files.hpp"
+#include "utils/utils.hpp"
 #include "fs.hpp"
 #include "defines.hpp"
 
@@ -85,38 +86,28 @@ auto MakeThemePackageItem(std::string name, std::string description, std::string
     };
 }
 
-// What Theme Patcher / NXThemes Installer writes: the layouts of the HOME menu, the user page and the player select.
-// Only romfs/lyt: the same title folders also hold the system translations (romfs/message).
-constexpr const char* THEME_DIRS[]{
-    "/atmosphere/contents/0100000000001000/romfs/lyt",
-    "/atmosphere/contents/0100000000001013/romfs/lyt",
-    "/atmosphere/contents/0100000000001007/romfs/lyt",
-};
-
 void UninstallTheme() {
     fs::FsNativeSd sd;
-    if (std::ranges::none_of(THEME_DIRS, [&sd](const char* dir) { return sd.DirExists(dir); })) {
+    if (!theme_files::AnyInstalled(sd)) {
         App::Notify("No theme is installed."_i18n);
         return;
     }
-    App::Push<OptionBox>("Remove the installed theme?"_i18n, "Back"_i18n, "Uninstall"_i18n, 0, [](auto op_index){
+    // no "later": the HOME menu crashes the console when it reads a removed file before the restart (theme_files.hpp)
+    App::Push<OptionBox>("Remove the installed theme?"_i18n + "\n\n" + "The console restarts after this."_i18n,
+        "Back"_i18n, "Uninstall"_i18n, 0, [](auto op_index){
         if (!op_index || !*op_index) {
             return;
         }
         fs::FsNativeSd sd;
-        for (const auto* dir : THEME_DIRS) {
-            if (sd.DirExists(dir)) {
-                if (const auto rc = sd.DeleteDirectoryRecursively(dir); R_FAILED(rc)) {
-                    App::PushErrorBox(rc, "Failed"_i18n);
-                    return;
-                }
-            }
+        std::string failed;
+        if (const auto rc = theme_files::Remove(sd, failed); R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Failed to delete "_i18n + failed);
+            return;
         }
-        App::Push<OptionBox>("The theme is removed. Restart the console to apply it."_i18n, "Later"_i18n, "Restart"_i18n, 1, [](auto op_index){
-            if (op_index && *op_index) {
-                detail::RebootAfterSetting();
-            }
-        });
+        fsdevCommitDevice("sdmc");
+        if (R_FAILED(utils::requestForcedReboot())) {
+            App::Push<OptionBox>("The theme is removed. Restart the console to apply it."_i18n, "OK"_i18n);
+        }
     });
 }
 

@@ -204,6 +204,9 @@ auto SanitizeFileName(std::string name) -> std::string {
     while (!out.empty() && (out == "." || out == ".." || out.front() == '.')) {
         out.erase(out.begin());
     }
+    while (!out.empty() && (out.back() == ' ' || out.back() == '.')) {
+        out.pop_back(); // the card drops them: the file would not be found under its name
+    }
 
     if (out.empty()) {
         out = "upload.bin";

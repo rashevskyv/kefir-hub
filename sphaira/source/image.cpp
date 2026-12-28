@@ -231,12 +231,14 @@ auto ImageLoadFromMemory(std::span<const u8> data, u32 flags) -> ImageResult {
 auto ImageLoadFromFile(const fs::FsPath& file, u32 flags) -> ImageResult {
 #ifdef USE_NVJPG
     if (flags & ImageFlag_JPEG) {
-        std::vector<u8> head;
-        if (R_SUCCEEDED(fs::FsNativeSd{}.read_entire_file(file, head)) && !image::NvjpgSupports(head)) {
-            return ImageLoadFromMemory(head, 0);
+        // read here, never through nj::Image{path}: it opens the file and does not close it. Every picture
+        // then kept one handle, and after some hundreds the card refused to open or create any file.
+        std::vector<u8> data;
+        if (R_FAILED(fs::FsNativeSd{}.read_entire_file(file, data)) && R_FAILED(fs::read_entire_file(file, data))) {
+            log_write("failed image load: cannot read %s\n", file.s);
+            return {};
         }
-        auto result = ImageLoadInternalNvjpg(nj::Image{file}, false);
-        return result.data.empty() ? ImageLoadFromFile(file, 0) : result;
+        return ImageLoadFromMemory(data, flags);
     }
     else
 #endif
