@@ -1,0 +1,61 @@
+diff --git a/source/usbhsfs_manager.c b/source/usbhsfs_manager.c
+index a6fbb14..5a3fcd6 100644
+--- a/source/usbhsfs_manager.c
++++ b/source/usbhsfs_manager.c
+@@ -657,6 +657,24 @@ static void usbHsFsDriveManagerThreadFuncSXOS(void *arg)
+ }
+ #endif
+ 
++#ifndef __SWITCH2__
++/* usbHsFsExit() holds the mutex while it waits for the drive manager thread, so the thread must not block on it. */
++/* Returns false, without the mutex, if the thread has to exit. */
++static bool usbHsFsLockManagerMutexOrExit(void)
++{
++    while(!mutexTryLock(&g_managerMutex))
++    {
++        if (R_FAILED(waitSingle(waiterForUEvent(&g_usbDriveManagerThreadExitEvent), 10000000))) continue;
++
++        /* Waiting cleared the event. */
++        ueventSignal(&g_usbDriveManagerThreadExitEvent);
++        return false;
++    }
++
++    return true;
++}
++#endif
++
+ static void usbHsFsDriveManagerThreadFuncAtmosphere(void *arg)
+ {
+     NX_IGNORE_ARG(arg);
+@@ -677,7 +695,11 @@ static void usbHsFsDriveManagerThreadFuncAtmosphere(void *arg)
+         /* Reset each UMS device so we can safely issue Start Unit commands later on (if needed). */
+         /* A Stop Unit command could have been issued before for each UMS device (e.g. if an app linked against this library was previously launched, but the UMS devices weren't disconnected). */
+         /* Performing a bus reset on each one makes it possible to re-use them. */
+-        SCOPED_LOCK(&g_managerMutex) usbHsFsResetDrives();
++        if (usbHsFsLockManagerMutexOrExit())
++        {
++            usbHsFsResetDrives();
++            mutexUnlock(&g_managerMutex);
++        }
+ 
+ #ifdef DEBUG
+         /* Flush logfile. */
+@@ -711,7 +733,8 @@ static void usbHsFsDriveManagerThreadFuncAtmosphere(void *arg)
+         /* Exit event triggered. */
+         if (idx == 2) break;
+ 
+-        SCOPED_LOCK(&g_managerMutex)
++        if (!usbHsFsLockManagerMutexOrExit()) break;
++
+         {
+             /* Update drive contexts. */
+             bool ctx_updated = usbHsFsUpdateDriveContexts(idx == 1);
+@@ -738,6 +761,8 @@ static void usbHsFsDriveManagerThreadFuncAtmosphere(void *arg)
+             }
+         }
+ 
++        mutexUnlock(&g_managerMutex);
++
+ #ifdef DEBUG
+         /* Flush logfile. */
+         usbHsFsLogFlushLogFile();

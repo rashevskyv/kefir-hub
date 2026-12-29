@@ -1,5 +1,6 @@
 #include "usb_install_probe.hpp"
 #include "app.hpp"
+#include "location.hpp"
 #include "log.hpp"
 #include "utils/thread.hpp"
 
@@ -108,10 +109,7 @@ void Finish(std::unique_ptr<yati::source::Usb>& out_source, std::vector<std::str
     g_source.reset();
     g_names.clear();
     if (!out_source && App::GetHddEnable()) {
-        if (App::GetWriteProtect()) {
-            usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-        }
-        usbHsFsInitialize(1);
+        location::InitUsbDrives();
     }
     g_state = State::Idle;
 }

@@ -5,6 +5,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.861 — USB drives: fixes from Fire 1.1.7, one place for the mount options
+Switch 1. From NaGaa95/sphaira 6382839e: pulling a drive out during a copy does not hang, every partition of a GPT drive mounts, a write to a read-only NTFS drive is an error, right sizes over 2 TB. Ours: closing Hub does not hang when a drive goes away at that moment; hidden files and the NTFS journal replay stay on after the read-only switch (nine places set the options, now one).
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.14.860 — settings: positive names, one "Send to server" choice
 "Skip ..." switches are now "install / verify" switches (stored config unchanged), with the same names in Settings, the queue panel and Install Options. "Auto-sync after backup" + "Upload auto backups" are one choice "Send to server": Nothing / Auto backups / All new backups. 25 languages, docs, videos' texts.
 Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.

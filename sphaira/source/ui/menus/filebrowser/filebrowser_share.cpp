@@ -51,7 +51,6 @@
 #include "yati/source/file.hpp"
 
 #include <minIni.h>
-#include <usbhsfs.h>
 #include <minizip/zip.h>
 #include <minizip/unzip.h>
 #include <dirent.h>
@@ -263,10 +262,9 @@ void FsView::MountUsbStorage() {
         haze::Exit();
     }
 
-    usbHsFsSetFileSystemMountFlags(App::GetWriteProtect() ? UsbHsFsMountFlags_ReadOnly : 0);
     // a no-op when the stack is already up; this is the path that recovers the
     // case where it was never started at boot.
-    usbHsFsInitialize(1);
+    location::InitUsbDrives();
 
     const auto devices = location::GetStdio(false);
     if (devices.empty()) {

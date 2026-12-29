@@ -1,3 +1,5 @@
 # OpenPak patch files: byte-exact (their sizes are listed in sphaira/include/openpak_snapshot.hpp)
 assets/romfs/openpak/sd/** -text
 tools/dev/dkp text eol=lf
+# git apply reads them on Linux: a CR would go into the patched sources
+sphaira/cmake/patches/** text eol=lf

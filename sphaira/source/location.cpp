@@ -43,8 +43,7 @@ void EnsureUsbHsFsInitialized() {
         return;
     }
 
-    usbHsFsSetFileSystemMountFlags(App::GetWriteProtect() ? UsbHsFsMountFlags_ReadOnly : 0);
-    if (R_SUCCEEDED(usbHsFsInitialize(1))) {
+    if (R_SUCCEEDED(InitUsbDrives())) {
         log_write("[USBHSFS] dynamically initialized usbHsFs Host interface\n");
         // deliberately no settle wait here. Drives mount on the library's own
         // thread and a listing built a moment too early just misses them --
@@ -54,6 +53,18 @@ void EnsureUsbHsFsInitialized() {
 }
 
 } // namespace
+
+void ApplyUsbMountFlags() {
+    // without the replay, an NTFS drive that was pulled out of a PC (dirty journal) is refused for writing.
+    // no UpdateAccessTimes: it writes to an NTFS drive after every read, which makes installs slow.
+    usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ShowHiddenFiles |
+        (App::GetWriteProtect() ? UsbHsFsMountFlags_ReadOnly : UsbHsFsMountFlags_ReplayJournal));
+}
+
+Result InitUsbDrives() {
+    ApplyUsbMountFlags();
+    return usbHsFsInitialize(1);
+}
 
 void Add(const Entry& e) {
     if (e.name.empty()) {

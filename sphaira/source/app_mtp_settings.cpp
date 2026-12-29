@@ -4,6 +4,7 @@
 #include "ui/menus/install_stream_menu_base.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "location.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #ifdef __SWITCH2__
@@ -161,10 +162,7 @@ void App::ApplyMtpEnable(bool enable, bool notify_conflict) {
                     g_app->m_mtp_enabled.Set(false);
                 }
             } else if (!usbHsFsGetStatusChangeUserEvent()) {
-                if (App::GetWriteProtect()) {
-                    usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-                }
-                usbHsFsInitialize(1);
+                location::InitUsbDrives();
             }
         } else {
             haze::Exit();

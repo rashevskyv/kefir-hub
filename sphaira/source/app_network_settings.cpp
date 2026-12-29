@@ -3,6 +3,7 @@
 #include "ntp.hpp"
 #include "i18n.hpp"
 #include "ftpsrv_helper.hpp"
+#include "location.hpp"
 #include "web.hpp"
 #include "ui/menus/install_stream_menu_base.hpp"
 #include <usbhsfs.h>
@@ -135,10 +136,7 @@ void App::SetHddEnable(bool enable) {
         }
         g_app->m_hdd_enabled.Set(enable);
         if (enable) {
-            if (App::GetWriteProtect()) {
-                usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-            }
-            usbHsFsInitialize(1);
+            location::InitUsbDrives();
         } else {
             usbHsFsExit();
         }
@@ -148,12 +146,7 @@ void App::SetHddEnable(bool enable) {
 void App::SetWriteProtect(bool enable) {
     if (App::GetWriteProtect() != enable) {
         g_app->m_hdd_write_protect.Set(enable);
-
-        if (enable) {
-            usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-        } else {
-            usbHsFsSetFileSystemMountFlags(0);
-        }
+        location::ApplyUsbMountFlags();
     }
 }
 

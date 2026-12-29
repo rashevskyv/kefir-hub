@@ -11,6 +11,7 @@
 #include "defines.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
+#include "location.hpp"
 #include "log.hpp"
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
@@ -225,10 +226,7 @@ Menu::~Menu() {
     } else {
         if (App::GetHddEnable()) {
             const TimeStamp ts;
-            if (App::GetWriteProtect()) {
-                usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-            }
-            usbHsFsInitialize(1);
+            location::InitUsbDrives();
             log_write("[PERF] usb drives back in %zums\n", (size_t)ts.GetMs());
         }
     }

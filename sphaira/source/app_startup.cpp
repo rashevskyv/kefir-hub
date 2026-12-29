@@ -18,6 +18,7 @@
 #include "ftpsrv_helper.hpp"
 #include "haze_helper.hpp"
 #include "keys_dump.hpp"
+#include "location.hpp"
 #include "image.hpp"
 #include "nacp_util.hpp"
 #include "net.hpp"
@@ -43,7 +44,6 @@ extern "C" NVGcontext* nvgCreateDk(nvg::DkRenderer* renderer, int flags);
 #if DOCS_DEMO
 #include "demo/demo_scene.hpp"
 #endif
-#include <usbhsfs.h>
 #include <switch.h>
 
 #include <algorithm>
@@ -543,10 +543,6 @@ App::App(const char* argv0) {
         nxlinkInitialize(nxlink_callback);
     }
 
-    if (App::GetWriteProtect()) {
-        usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-    }
-
     // MTP and USB storage may both be on (both are by default): the port goes to
     // whatever is plugged in. A PC (low-power charger) starts MTP in the main loop,
     // and haze::Init drops the host stack; haze::Exit gives it back for a drive.
@@ -554,7 +550,7 @@ App::App(const char* argv0) {
     mark("nxlink");
 
     if (App::GetHddEnable()) {
-        usbHsFsInitialize(1);
+        location::InitUsbDrives();
     }
 
     mark("usb mass storage");

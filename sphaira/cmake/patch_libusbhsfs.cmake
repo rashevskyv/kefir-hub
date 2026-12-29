@@ -17,6 +17,29 @@ if(NOT EXISTS "${scsi_c}")
     return()
 endif()
 
+# patches/libusbhsfs-fixes.patch is from Fire 1.1.7 (NaGaa95/sphaira 6382839e): no hang when a drive is pulled out
+# during a copy, no use after free with files still open, every GPT partition mounts, a bad name or a write to a
+# read-only NTFS volume is an error, a damaged NTFS entry does not hide the rest of its folder.
+# patches/libusbhsfs-exit.patch is ours: usbHsFsExit() and the drive thread could wait for each other for ever.
+function(apply_patch name file marker)
+    file(READ "${file}" text)
+    if(text MATCHES "${marker}")
+        return()
+    endif()
+    execute_process(
+        COMMAND git apply --ignore-whitespace "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/${name}"
+        RESULT_VARIABLE result
+    )
+    file(READ "${file}" text) # git apply can say 0 and change nothing if the folder is not its own repository
+    if(NOT result EQUAL 0 OR NOT text MATCHES "${marker}")
+        message(FATAL_ERROR "[libusbhsfs-patch] failed to apply ${name}")
+    endif()
+    message(STATUS "[libusbhsfs-patch] applied ${name}")
+endfunction()
+
+apply_patch(libusbhsfs-fixes.patch "source/usbhsfs_mount.c" "usbHsFsMountLockVolume")
+apply_patch(libusbhsfs-exit.patch "source/usbhsfs_manager.c" "usbHsFsLockManagerMutexOrExit")
+
 # Switch 2 has no Atmosphère: do not read the Exosphère version (spl item 65000) and do not send
 # sm the Atmosphère command 65100 ("has service"). No fsp-usb and no SX OS there, so the answer is no.
 set(utils_c "source/usbhsfs_utils.c")

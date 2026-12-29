@@ -82,4 +82,9 @@ using StdioEntries = std::vector<StdioEntry>;
 auto GetStdio(bool write) -> StdioEntries;
 auto GetMtpHostDevices(bool write) -> StdioEntries;
 
+// mount flags of the usb drives, from the settings. They apply to the drives that mount after the call.
+void ApplyUsbMountFlags();
+// starts the usb drive stack with these flags, does nothing if it already runs.
+Result InitUsbDrives();
+
 } // namespace sphaira::location

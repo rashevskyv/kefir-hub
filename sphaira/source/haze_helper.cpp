@@ -6,6 +6,7 @@
 #include "evman.hpp"
 #include "forwarder_auto_install.hpp"
 #include "i18n.hpp"
+#include "location.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/sd_inbox.hpp"
@@ -523,10 +524,7 @@ bool Init() {
 
     if (!::haze::Initialize(haze_callback, THREAD_PRIO, THREAD_CORE, g_fs_entries)) {
         g_fs_entries.clear();
-        if (App::GetWriteProtect()) {
-            usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-        }
-        usbHsFsInitialize(1);
+        location::InitUsbDrives();
         return false;
     }
 
@@ -558,10 +556,7 @@ void Exit(bool reinit_usb_host) {
 
     if (reinit_usb_host) {
         // hand the port back to host so a flash drive is visible again.
-        if (App::GetWriteProtect()) {
-            usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-        }
-        usbHsFsInitialize(1);
+        location::InitUsbDrives();
     }
 }
 

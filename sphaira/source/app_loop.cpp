@@ -13,6 +13,7 @@
 #include "log.hpp"
 #include "nro.hpp"
 #include "launch32.hpp"
+#include "location.hpp"
 #include "ui/option_box.hpp"
 #include "nxlink.h"
 #include "web.hpp"
@@ -108,10 +109,7 @@ void App::Loop() {
             }
             // hdd_enabled=0 keeps the USB host stack down (the setting the start-up already honours)
             if (App::GetHddEnable() && !haze::IsRunning() && !usbHsFsGetStatusChangeUserEvent()) {
-                if (App::GetWriteProtect()) {
-                    usbHsFsSetFileSystemMountFlags(UsbHsFsMountFlags_ReadOnly);
-                }
-                usbHsFsInitialize(1);
+                location::InitUsbDrives();
                 log_write("[USB] host stack up for flash detection\n");
             }
         }
