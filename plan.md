@@ -1013,6 +1013,18 @@ Batch 4 — the rest:
 - [x] FQ19 [DONE v0.14.784] Themezer asks for a failed page again, a video in the browser can be moved (HTTP Range), a ZIP entry larger than memory is streamed. FTP already retried a busy port (v0.14.526).
 - [ ] FQ16 **[USER]** console checks for FQ1–FQ15, FQ17–FQ19.
 
+## Phase FR — port Fire 1.1.7 (NaGaa95/sphaira, 2026-12-29)
+Function, not code. Budget: 2 commits, one build of both consoles.
+Skipped on purpose: delete saves (ours makes a copy first), kaiHEN reload itself (since v0.14.579), Spanish texts (we have our own), plugins, the Switch 2 start-up
+guard for USB drives (v0.14.789 removed the cause of that hang), "show system files" and "ignore hibernation" options.
+- [x] FR1 USB drives: Fire's libusbhsfs fixes (unplug during a copy, partitions after the first on GPT, NTFS), our fix for the hang on exit, one place for the mount flags.
+- [x] FR2 Video: a jump in .ts, .m2ts, .mpg and .vob starts at a key frame.
+- [x] FR3 Switch 2: the player threads use every core, right colours, turned phone videos; HOME is blocked during a kaiHEN reload, with a time limit.
+- [ ] FR4 **[OWNER]** decide: NAND partitions over MTP/FTP, read-only (about 210 lines + an ftpsrv patch).
+- [ ] FR5 **[OWNER]** decide: hardware video decoding on Switch 2 (about 300 lines, see FP18).
+- [ ] FR6 **[OWNER]** decide: Switch 2 USB drives with larger transfers, recovery after an error and several drives, as in Fire (needs console tests).
+- [ ] FR7 **[USER]** console checks for FR1–FR3.
+
 ---
 
 ## Not to do (from audit)

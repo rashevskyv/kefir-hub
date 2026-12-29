@@ -205,6 +205,13 @@ When you have more than the memory card, press **B** at the top folder of the ca
 The drive opens at once. If MTP is running, Kefir Hub stops it: both use the same USB port.
 A drive marked `[read-only]` is protected. Turn this off in [[Settings]] → [[Sources]] → [[USB storage read-only]].
 
+<!-- draft v0.14.861, Switch 1:
+- a drive with a GPT partition table shows every partition that is FAT32, exFAT or NTFS (before: only the first one)
+- a drive that is pulled out during a copy gives an error; Kefir Hub does not hang
+- a file that cannot be written to a read-only NTFS drive gives an error (before: it looked like a success)
+- the free space of a drive larger than 2 TB is right
+-->
+
 <!-- draft
 - New section "Install games from a phone" (like DBI): connect the phone to the console with a USB-C cable; on the phone pick USB mode "File transfer"
 - Kefir Hub shows [[Phone connected]] with the storage name; [[Open in file browser]] opens the phone's storage (read-only); pick the NSP/NSZ/XCI and install it as from the card
@@ -384,6 +391,11 @@ v0.14.700: A on a video in a network folder (SMB, WebDAV, FTP, NFS) or on a USB 
 A on a video file on the microSD card, a network folder or a USB drive opens it in Kefir Hub; [[Play with NXMP]] stays in the + list (shown only when NXMP is installed).
 Switch 1 decodes with the hardware (H.264, H.265, VP8, VP9, MPEG-1/2/4, VC-1, WMV3), the GPU draws the picture; every other codec (older WMV, MS-MPEG4, H.263, FLV, AV1) is decoded on the CPU, and a file that the hardware cannot play (a profile it lacks, repeated errors) continues in software from the same place. Music files (MP3, FLAC, ...) play in Kefir Hub on Switch 1 as well.
 Launched from the Album (applet mode) the player keeps smaller buffers because an applet has little memory: a very large file may stutter there; start Kefir Hub from a game or the HOME icon for those. -->
+
+<!-- draft v0.14.862:
+- a jump in a .ts, .m2ts, .mpg or .vob video starts at a whole picture (before: the picture stood still for up to several seconds)
+- Switch 2: a video filmed with an upright phone is shown upright; the colours of HD videos are right (before: slightly wrong)
+-->
 
 For video and audio files, **+** also has [[Play with NXMP]]. If NXMP is not installed, Kefir Hub offers to open the
 App Store.

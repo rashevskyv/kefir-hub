@@ -95,6 +95,8 @@ Press **+** to open the options:
 - [[Add fork link]]: adds a GitHub repository whose releases have a kaiHEN zip.
 - [[Remove fork link]]: removes such a repository.
 
+<!-- draft v0.14.862: during a kaiHEN reload the HOME button does nothing; if the reload does not end in 2 minutes, Kefir Hub shows an error and asks to restart the console; if the screen does not change at all, hold POWER and restart the console -->
+
 At start, the Hub offers a new version of the build that is on the card. Select [[Skip this update]] to skip that version.
 
 !!! warning

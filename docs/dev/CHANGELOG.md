@@ -5,6 +5,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.862 — video: right jumps in .ts/.mpg, Switch 2 colours and turned videos (ideas from Fire 1.1.7)
+A jump in .ts, .m2ts, .mpg and .vob starts at a key frame. The sound and picture from before a jump no longer set the clock, so a jump while paused shows the new picture (all formats). Switch 2: right colours for HD, phone videos upright, player threads on every core. kaiHEN reload: HOME is blocked, time limit of 2 minutes when the new HEN answers. plan.md phase FR.
+Verified: host tests: pass (video jumps in WSL, the boards have no FFmpeg); nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.14.861 — USB drives: fixes from Fire 1.1.7, one place for the mount options
 Switch 1. From NaGaa95/sphaira 6382839e: pulling a drive out during a copy does not hang, every partition of a GPT drive mounts, a write to a read-only NTFS drive is an error, right sizes over 2 TB. Ours: closing Hub does not hang when a drive goes away at that moment; hidden files and the NTFS journal replay stay on after the read-only switch (nine places set the options, now one).
 Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.

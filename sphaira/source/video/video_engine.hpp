@@ -46,6 +46,7 @@ struct Frame {
     int w{}, h{};
     int serial{};
     std::vector<u8> rgba; // Switch 2
+    int rotation{};       // Switch 2: w and h are the size before the turn
     GpuFrame gpu;         // Switch 1: w and h are the size to show, the planes are in gpu
 };
 
@@ -131,13 +132,14 @@ private:
     void AudioLoop();
     void VideoLoop();
     bool OpenFile();
-    void DoSeek(double target);
+    void DoSeek();
+    void Dispatch(AVPacket* packet);    // to the queue of its stream, takes the packet's data
     void HandleSubPacket(AVPacket* packet, int stream, double base);
     void LoadExternalSubs();
     void Fail(const char* what);
     void SetClock(double t);             // m_mutex held
     auto ClockLocked() const -> double;  // m_mutex held
-    void AudioSync(double heard);
+    void AudioSync(double heard, int serial);
     void LogSecond();
 
     std::string m_path;

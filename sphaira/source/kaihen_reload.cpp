@@ -49,6 +49,7 @@ struct Outcome {
 };
 
 constexpr u64 BEGIN_TIMEOUT_NS = 15'000'000'000ULL; // HEN waits for other applications to close
+constexpr u64 RELOAD_TIMEOUT_NS = 120'000'000'000ULL;
 
 // hbloader gives every NRO RO's session as the "ldr:ro" override; RO hands out HEN sessions on it.
 auto OpenHen(Service* out) -> Result {
@@ -78,6 +79,10 @@ auto DoReload(ui::ProgressBox* pbox, Outcome& outcome) -> Result {
     Service hen;
     R_TRY(OpenHen(&hen));
     ON_SCOPE_EXIT(serviceClose(&hen));
+
+    // HOME stops this process half way, and nobody follows the reload then.
+    appletBeginBlockingHomeButtonShortAndLongPressed(0);
+    ON_SCOPE_EXIT(appletEndBlockingHomeButtonShortAndLongPressed());
 
     Handle session = INVALID_HANDLE;
     R_TRY(serviceDispatch(&hen, HEN_RELOAD_FROM_APPLICATION,
@@ -110,9 +115,11 @@ auto DoReload(ui::ProgressBox* pbox, Outcome& outcome) -> Result {
     __nx_applet_exit_mode = 1;
 
     // only the new HEN answers from here on; a request waits until it has started
-    // ponytail: no timeout, a new HEN that hangs needs a console restart anyway
+    // ponytail: the timeout is for a new HEN that answers. One that never starts holds the request:
+    // the POWER button restarts the console, a watchdog thread if that is ever reported.
     Result rc;
     while (R_SUCCEEDED(rc = GetStatus(&next, status)) && status.phase != Phase_Finished && status.phase != Phase_Failed) {
+        R_UNLESS(armTicksToNs(armGetSystemTick() - start) < RELOAD_TIMEOUT_NS, FAILED);
         svcSleepThread(50'000'000);
     }
     R_TRY(rc);

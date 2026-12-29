@@ -91,6 +91,8 @@
 - [[Add fork link]]: додає репозиторій GitHub, у релізах якого є архів zip із kaiHEN.
 - [[Remove fork link]]: видаляє такий репозиторій.
 
+<!-- draft v0.14.862: during a kaiHEN reload the HOME button does nothing; if the reload does not end in 2 minutes, Kefir Hub shows an error and asks to restart the console; if the screen does not change at all, hold POWER and restart the console -->
+
 Під час запуску Hub пропонує нову версію збірки, яка стоїть на карті пам'яті. Виберіть [[Skip this update]], щоб пропустити цю версію.
 
 !!! warning

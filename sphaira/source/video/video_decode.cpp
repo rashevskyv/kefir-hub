@@ -12,6 +12,7 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/channel_layout.h>
+#include <libavutil/display.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 }
@@ -37,6 +38,17 @@ void ApplyVolume(u8* pcm, size_t samples, int percent) {
 
 } // namespace
 
+auto GetRotation(const AVStream* stream) -> int {
+    const auto parameters = stream->codecpar;
+    const auto data = av_packet_side_data_get(parameters->coded_side_data, parameters->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+    if (!data || data->size < sizeof(int32_t) * 9) {
+        return 0;
+    }
+    // the matrix turns counterclockwise.
+    const auto angle = -av_display_rotation_get(reinterpret_cast<const int32_t*>(data->data));
+    return std::isnan(angle) ? 0 : ((static_cast<int>(std::lrint(angle / 90.0)) % 4 + 4) % 4) * 90;
+}
+
 void Engine::AudioLoop() {
     while (!m_opened && !m_failed && !m_quit) {
         svcSleepThread(10'000'000);
@@ -57,7 +69,7 @@ void Engine::AudioLoop() {
     const AudioHost host{
         [&]{ return m_quit || m_aq.serial != serial; },
         [&]{ return m_paused.load(); },
-        [&](double heard){ AudioSync(heard); },
+        [&](double heard){ AudioSync(heard, serial); },
     };
 
     AVCodecContext* codec{};
@@ -150,7 +162,7 @@ void Engine::AudioLoop() {
                 ApplyVolume(pcm.data(), static_cast<size_t>(got) * 2, m_volume);
                 // paused after a jump: the picture sets the clock, not the sound.
                 if (m_resync && !m_paused) {
-                    AudioSync(time);
+                    AudioSync(time, serial);
                 }
                 out->Write(pcm.data(), static_cast<size_t>(got) * 4, time, speed, host);
             }
@@ -170,6 +182,7 @@ void Engine::VideoLoop() {
 #ifdef __SWITCH2__
     SwsContext* sws{};
     ON_SCOPE_EXIT(sws_freeContext(sws));
+    const auto rotation = GetRotation(m_format->streams[m_video_index]);
 #else
     int bad_pictures{};    // Make() failed this many times in a row
     bool wait_flush{};     // the decoder was changed: the packets up to the seek are not for it
@@ -254,9 +267,14 @@ void Engine::VideoLoop() {
                 Fail("unsupported picture format");
                 return;
             }
+            // swscale takes every file for BT.601. Most files do not say what they are: the size tells, as on Switch 1.
+            const int matrix = frame->colorspace != AVCOL_SPC_UNSPECIFIED ? frame->colorspace
+                : frame->height >= 720 || frame->width >= 1280 ? SWS_CS_ITU709 : SWS_CS_ITU601;
+            sws_setColorspaceDetails(sws, sws_getCoefficients(matrix), frame->color_range == AVCOL_RANGE_JPEG,
+                sws_getCoefficients(SWS_CS_DEFAULT), 0, 0, 1 << 16, 1 << 16);
 
             t0 = armGetSystemTick();
-            Frame out{time, w, h, serial, std::vector<u8>(static_cast<size_t>(w) * h * 4)};
+            Frame out{time, w, h, serial, std::vector<u8>(static_cast<size_t>(w) * h * 4), rotation};
             u8* planes[4]{out.rgba.data()};
             const int strides[4]{w * 4};
             sws_scale(sws, frame->data, frame->linesize, 0, frame->height, planes, strides);

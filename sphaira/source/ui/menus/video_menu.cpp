@@ -472,9 +472,13 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         } else {
             nvgUpdateImage(vg, m_image, frame.rgba.data());
         }
+        m_rotation = frame.rotation;
     }
     image_w = static_cast<float>(m_image_w);
     image_h = static_cast<float>(m_image_h);
+    if (m_rotation % 180) {
+        std::swap(image_w, image_h);
+    }
     const bool has_image = m_image != 0;
 #else
     // the picture is drawn by the GPU before the nanovg pass of this frame (it is submitted first), and clears the screen.
@@ -506,7 +510,12 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     }
 #ifdef __SWITCH2__
     if (has_image) {
-        gfx::drawImage(vg, rect.x, rect.y, rect.w, rect.h, m_image);
+        const auto w = m_rotation % 180 ? rect.h : rect.w, h = m_rotation % 180 ? rect.w : rect.h;
+        nvgSave(vg);
+        nvgTranslate(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f);
+        nvgRotate(vg, nvgDegToRad(static_cast<float>(m_rotation)));
+        gfx::drawImage(vg, -w / 2, -h / 2, w, h, m_image);
+        nvgRestore(vg);
     }
 #else
     m_renderer->Draw(rect);

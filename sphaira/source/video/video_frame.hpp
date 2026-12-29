@@ -10,6 +10,7 @@
 #include <memory>
 
 struct AVBufferRef;
+struct AVStream;
 
 namespace sphaira::video {
 
@@ -52,5 +53,8 @@ struct GpuFrame {
 // the GPU maps this memory: it holds one more reference to it until the mapping goes away.
 auto RefMemory(const GpuFrame& frame) -> void*;
 void UnrefMemory(void* ref);
+
+// how far the picture is turned to show it, clockwise: 0, 90, 180, 270 (the videos of a phone). Both consoles.
+auto GetRotation(const AVStream* stream) -> int;
 
 } // namespace sphaira::video

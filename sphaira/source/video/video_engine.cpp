@@ -1,6 +1,8 @@
 #include "video_engine.hpp"
+#include "video_keyframe.hpp"
 #include "defines.hpp"
 #include "log.hpp"
+#include "utils/thread.hpp"
 
 #include <dirent.h>
 
@@ -178,9 +180,12 @@ void Engine::Start(const char* path, double start) {
         Seek(start);
     }
     const auto spawn = [this](int bit, Thread& thread, void(*fn)(void*)) {
+        // on every core: they would all stay on the one of the UI thread.
+#ifdef __SWITCH2__
+        if (R_SUCCEEDED(utils::CreateThread(&thread, fn, this, STACK, 0x2C))) {
+#else
         if (R_SUCCEEDED(threadCreate(&thread, fn, this, nullptr, STACK, 0x2C, -2))) {
-#ifndef __SWITCH2__
-            UseAllCores(thread.handle); // they would all stay on the core of the UI thread
+            UseAllCores(thread.handle);
 #endif
             if (R_SUCCEEDED(threadStart(&thread))) {
                 m_started |= bit;
@@ -286,6 +291,9 @@ auto Engine::Info() -> std::string {
 
 bool Engine::TakeFrame(Frame& out) {
     SCOPED_MUTEX(&m_mutex);
+    if (m_seek_pending) {
+        return false; // the pictures here are of the old place, they must not set the clock
+    }
     const auto serial = m_vq.serial.load();
     while (!m_frames.empty() && m_frames.front().serial != serial) {
         m_frames.pop_front();
@@ -335,9 +343,12 @@ bool Engine::Ended() {
 }
 
 // the sound that is heard now: the picture follows it.
-void Engine::AudioSync(double heard) {
+void Engine::AudioSync(double heard, int serial) {
     heard += m_audio_delay;
     SCOPED_MUTEX(&m_mutex);
+    if (m_seek_pending || serial != m_aq.serial) {
+        return; // sound of the place before the jump
+    }
     if (m_resync || std::abs(heard - ClockLocked()) > 0.1) {
         SetClock(heard);
         m_resync = false;
@@ -459,29 +470,52 @@ bool Engine::OpenFile() {
     return true;
 }
 
-void Engine::DoSeek(double target) {
-    // flags first: Ended() must not see the old end while the seek is on its way.
-    m_demux_eof = false;
-    m_video_done = false;
-    m_audio_done = m_audio_stream < 0;
-    m_seek_pending = false;
+void Engine::DoSeek() {
+    double target;
+    bool exact, forward;
+    {
+        // in one step: a jump can take seconds on a slow network, and nothing of the old place may play or
+        // move the clock meanwhile. m_seek_pending last: Ended() must not see the old end.
+        SCOPED_MUTEX(&m_mutex);
+        target = m_seek_target;
+        exact = m_seek_exact;
+        forward = m_seek_forward;
+        m_aq.Flush();
+        m_vq.Flush();
+        m_frames.clear();
+        m_demux_eof = false;
+        m_video_done = false;
+        m_audio_done = m_audio_stream < 0;
+        m_seek_pending = false;
+    }
     // exact: from the key frame before the target, the frames up to it are decoded and not shown.
     // fast (L/R, scrub, a tap on the bar): the nearest key frame in the direction of the jump is shown
     // at once, as a 1080p H.264 file can need seconds to decode up to an exact target.
     const auto ts = static_cast<int64_t>((target + m_origin) * AV_TIME_BASE);
-    const bool exact = m_seek_exact;
+    if (HasNoIndex(m_format)) {
+        Packets packets;
+        const auto key = ReadFromKeyFrame({m_format, m_video_index, m_origin, target, !exact && forward, m_applet ? 8 << 20 : 24 << 20},
+            packets, [this] { return m_quit || m_seek_pending; });
+        if (m_quit || m_seek_pending) {
+            return;
+        }
+        if (!std::isnan(key)) {
+            // no key frame ahead (the end of the file): do not jump back to the one before it.
+            m_skip_until = exact || (forward && key < target) ? target : -1.0;
+            for (const auto packet : packets.list) {
+                Dispatch(packet);
+            }
+            return;
+        }
+    }
     const auto rc = exact ? av_seek_frame(m_format, -1, ts, AVSEEK_FLAG_BACKWARD)
-        : m_seek_forward ? avformat_seek_file(m_format, -1, ts, ts, INT64_MAX, 0)
+        : forward ? avformat_seek_file(m_format, -1, ts, ts, INT64_MAX, 0)
         : avformat_seek_file(m_format, -1, INT64_MIN, ts, ts, 0);
     if (rc < 0 && (exact || av_seek_frame(m_format, -1, ts, AVSEEK_FLAG_BACKWARD) < 0)) {
         log_write("[video] seek to %.1f failed\n", target);
         return;
     }
     m_skip_until = exact ? target : -1.0;
-    m_aq.Flush();
-    m_vq.Flush();
-    SCOPED_MUTEX(&m_mutex);
-    m_frames.clear();
 }
 
 void Engine::LogSecond() {
@@ -496,6 +530,20 @@ void Engine::LogSecond() {
         ms(m_t_read), ms(m_t_decode), ms(m_t_scale), ms(m_t_audio), ms(m_t_wait));
 }
 
+void Engine::Dispatch(AVPacket* packet) {
+    const auto index = packet->stream_index;
+    const auto ts = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
+    const auto time = ts == AV_NOPTS_VALUE ? std::nan("") : ts * av_q2d(m_format->streams[index]->time_base) - m_origin;
+    if (index == m_video_index) {
+        m_vq.Push(packet, time);
+    } else if (index == m_audio_stream && m_audio_active) {
+        m_aq.Push(packet, time);
+    } else if (m_sub_decoders.count(index)) {
+        HandleSubPacket(packet, index, std::isnan(time) ? 0.0 : time);
+    }
+    av_packet_unref(packet);
+}
+
 void Engine::DemuxLoop() {
     if (!OpenFile()) {
         return;
@@ -508,7 +556,8 @@ void Engine::DemuxLoop() {
     while (!m_quit) {
         LogSecond();
         if (m_seek_pending) {
-            DoSeek(m_seek_target);
+            DoSeek();
+            continue; // a newer jump can wait already
         }
         // as ffplay: stop reading only when both streams have enough, so a file that stores the picture
         // far ahead of the sound (or the reverse) does not starve the other stream; Over() caps the memory.
@@ -528,18 +577,7 @@ void Engine::DemuxLoop() {
             continue;
         }
 
-        const auto index = packet->stream_index;
-        const auto stream = m_format->streams[index];
-        const auto ts = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
-        const auto time = ts == AV_NOPTS_VALUE ? std::nan("") : ts * av_q2d(stream->time_base) - m_origin;
-        if (index == m_video_index) {
-            m_vq.Push(packet, time);
-        } else if (index == m_audio_stream && m_audio_active) {
-            m_aq.Push(packet, time);
-        } else if (m_sub_decoders.count(index)) {
-            HandleSubPacket(packet, index, std::isnan(time) ? 0.0 : time);
-        }
-        av_packet_unref(packet);
+        Dispatch(packet);
     }
 }
 

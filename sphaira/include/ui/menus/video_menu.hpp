@@ -72,7 +72,7 @@ private:
 
 #ifdef __SWITCH2__
     int m_image{};
-    int m_image_w{}, m_image_h{};
+    int m_image_w{}, m_image_h{}, m_rotation{};
 #else
     std::unique_ptr<sphaira::video::Renderer> m_renderer; // made at the first frame
 #endif
