@@ -231,8 +231,7 @@ void Menu::SetIndex(s64 index) {
         this->SetSubHeading("0 / 0");
     }
 
-    // a game from a file has a card instead of console save actions
-    this->SetAction(Button::A, Action{m_entries[m_index].file_game ? "Details"_i18n : "Actions"_i18n, [this](){
+    this->SetAction(Button::A, Action{"Actions"_i18n, [this](){
         PromptSaveAction();
     }});
 

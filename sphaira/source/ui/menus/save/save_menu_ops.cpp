@@ -11,6 +11,7 @@
 #include "ui/menus/save/save_locations.hpp"
 #include "ui/menus/save/save_menu_detail.hpp"
 #include "ui/menus/save/save_folder_discovery.hpp"
+#include "save_file_backup.hpp"
 #include "account/account_link.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include <vector>
@@ -42,7 +43,7 @@ void Menu::RestoreSaves(std::vector<Entry> sources, std::vector<Entry> targets, 
     }
 
     for (const auto& dst : targets) {
-        if (dst.is_backup || (dst.save_data_id == 0 && !dst.is_planned_create)) {
+        if (dst.is_backup || (dst.save_data_id == 0 && !dst.is_planned_create && !dst.sd_save)) {
             App::Push<OptionBox>("Cannot restore directly to backup or invalid save target."_i18n, "OK"_i18n);
             return;
         }
@@ -110,12 +111,14 @@ auto BackupBytes(fs::Fs* fs, const fs::FsPath& path, bool is_directory) -> s64 {
 }
 
 // the lines of the restore question that do not name a game.
-auto RestoreNotes(bool many, bool replaces_live) -> std::string {
+auto RestoreNotes(bool many, bool replaces_live, bool sd_save = false) -> std::string {
     std::string notes;
     if (many) {
         notes += "If a save cannot be restored, the others still are; the ones that failed are listed at the end."_i18n + "\n";
     }
-    if (replaces_live) {
+    if (replaces_live && sd_save) {
+        notes += "Before the save is replaced, a backup of it is made. To undo, restore that backup."_i18n + "\n";
+    } else if (replaces_live) {
         notes += "Before a save is replaced, a copy of it is kept on the microSD card (/dumps/recovery)."_i18n + "\n";
     }
     // started as a title, Kefir Hub is the running game itself; only a game suspended under the
@@ -174,6 +177,11 @@ void Menu::ShowRestoreConfirm(
     }
     const auto line_of = [&accounts](const Entry& src, const Entry& dst) -> std::string {
         std::string who;
+#ifdef __SWITCH2__
+        if (dst.sd_save) {
+            who = SdSaveLabel(dst);
+        } else
+#endif
         if (src.save_data_type == FsSaveDataType_Account) {
             who = AccountLabel(dst.uid, accounts);
             if (who.empty()) {
@@ -196,7 +204,7 @@ void Menu::ShowRestoreConfirm(
     }
 
     const bool replaces_live = std::any_of(targets->begin(), targets->end(), [](const Entry& dst) { return !dst.is_planned_create; });
-    prompt += RestoreNotes(sources->size() > 1, replaces_live);
+    prompt += RestoreNotes(sources->size() > 1, replaces_live, targets->front().sd_save != nullptr);
 
     const auto run = [this, sources, targets, location, backup_root](bool make_safety_copy) {
         ExecuteRestore(sources, targets, location, backup_root, make_safety_copy);
@@ -330,7 +338,10 @@ void Menu::ExecuteRestore(
         }
 
         R_SUCCEED();
-    }, [sources, restored, failures, stopped, created_slot_kept, recovery_paths](Result rc) {
+    }, [this, sources, targets, restored, failures, stopped, created_slot_kept, recovery_paths](Result rc) {
+        if (targets->front().sd_save) {
+            ScanHomebrew(); // the tile shows the size of the saves on the card
+        }
         if (R_FAILED(rc)) {
             App::PushErrorBox(rc, "Restore failed!"_i18n);
             return;
@@ -486,7 +497,7 @@ Result Menu::RestoreSaveInternal(ProgressBox* pbox, const Entry& e, const fs::Fs
     if (out_created_slot_retained) {
         *out_created_slot_retained = false;
     }
-    R_UNLESS(!e.is_backup && (e.save_data_id != 0 || e.is_planned_create), FsError_PathNotFound);
+    R_UNLESS(!e.is_backup && (e.save_data_id != 0 || e.is_planned_create || e.sd_save), FsError_PathNotFound);
     pbox->SetTitle(e.GetName());
     if (e.image) {
         pbox->SetImage(e.image);
@@ -497,6 +508,12 @@ Result Menu::RestoreSaveInternal(ProgressBox* pbox, const Entry& e, const fs::Fs
     }
 
     log_write("restoring save: %s\n", path.s);
+
+    if (e.sd_save && !e.skip_recovery) { // the safety copy is a usual backup: "Restore" on the same tile undoes it
+        pbox->SetActionName("Creating recovery backup..."_i18n);
+        R_TRY(BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, DEFAULT_BACKUP_ROOT));
+        pbox->SetActionName("Restore"_i18n);
+    }
 
     fs::FsStdio stdio_fs;
     fs::FsNativeSd sd_fs;

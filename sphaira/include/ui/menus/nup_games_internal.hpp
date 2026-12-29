@@ -6,6 +6,7 @@
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
 #include "nup_preview.hpp"
+#include "nup_saves.hpp"
 #include "nup_split_reader.hpp"
 #include "mod_loader_store.hpp"
 
@@ -72,13 +73,14 @@ auto LoadGames(const Donor& donor) -> std::vector<Game>;
 // the icon as an image (0: none). Reads the card: one per frame
 auto LoadIcon(NVGcontext* vg, const Game& g) -> int;
 
-// a folder with saves of a game from a file: every launcher keeps its own save/ and saves/<slot>/ on the card
+// a folder with a save of a game from a file (nup_saves.hpp)
 struct SaveFolder {
-    std::string launcher;
-    std::string path;
+    nup_saves::Place place;
     u64 bytes{};
     u32 files{};
 };
+// "NX2 Flow · Slot 2 · LayeredFS · Nick"
+auto PlaceLabel(const nup_saves::Place& place) -> std::string;
 // `last_run`: the time of the newest launcher log of the game (0: never)
 auto SaveFolders(u64 title_id, u64* last_run = nullptr) -> std::vector<SaveFolder>;
 
@@ -87,6 +89,12 @@ auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<Me
 
 // the icon (JPEG) of a Switch 1 dump, from inside it; empty when it cannot be read
 auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8>;
+// the game's NACP; empty when it cannot be read
+auto ReadNacp(const Game& game) -> std::vector<u8>;
+
+// the folders where the launchers on this console will look for the game's save: the one a user has, or the
+// one the whole console shares. They may not exist yet.
+auto DefaultSaves(const Game& game, bool device) -> std::vector<nup_saves::Place>;
 
 // the popup with the launchers that can start the game, and "Details" when `details` is set
 void ChooseLauncher(const Game& game, std::function<void()> details);

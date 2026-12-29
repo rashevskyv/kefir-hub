@@ -373,6 +373,18 @@ inline auto IsSafeFilename(std::string_view name) -> bool {
 
 namespace sphaira::path {
 
+// `path` without the file system root it starts with ("/", "ums0:", a folder that stands for a root) and
+// without the slashes after it: the name inside an archive. Empty for the root itself.
+inline auto BelowRoot(std::string_view path, std::string_view root) -> std::string_view {
+    if (path.starts_with(root)) {
+        path.remove_prefix(root.size());
+    }
+    while (path.starts_with('/')) {
+        path.remove_prefix(1);
+    }
+    return path;
+}
+
 // Returns true if `path` is within `parent` (or equals `parent`), matching on
 // directory component boundaries case-insensitively. Trailing slashes are ignored.
 inline auto IsSubpathOf(std::string_view path, std::string_view parent) -> bool {

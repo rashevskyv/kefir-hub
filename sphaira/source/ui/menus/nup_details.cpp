@@ -6,6 +6,7 @@
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/menus/loader_mod_actions.hpp"
 #include "ui/menus/filebrowser.hpp"
+#include "ui/menus/save/save_paths.hpp"
 #include "ui/list.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
@@ -203,7 +204,7 @@ struct DetailsMenu final : MenuBase {
         m_save_bytes = 0;
         for (auto& f : SaveFolders(m_game.info.title_id, &last_played)) {
             m_save_bytes += f.bytes;
-            m_saves.push_back({std::move(f.launcher), std::move(f.path), Describe({f.bytes, f.files})});
+            m_saves.push_back({PlaceLabel(f.place), std::move(f.place.path), Describe({f.bytes, f.files})});
         }
         m_last_played = FormatTime(last_played);
         LoadMods();
@@ -402,41 +403,54 @@ struct DetailsMenu final : MenuBase {
 
 } // namespace
 
+auto PlaceLabel(const nup_saves::Place& p) -> std::string {
+    const std::string dot = " \xC2\xB7 ";
+    auto out = p.launcher;
+    if (p.old) {
+        out += dot + "old folder"_i18n;
+    }
+    if (!p.slot.empty()) {
+        out += dot + "Slot"_i18n + " " + p.slot;
+    }
+    if (p.kind != nup_saves::Kind::Flat) {
+        out += dot + "LayeredFS" + dot;
+        out += p.kind == nup_saves::Kind::Device ? i18n::get(save::GetSaveTypeLabel(FsSaveDataType_Device))
+                                                 : save::AccountLabel(AccountUid{{p.uid[0], p.uid[1]}}, App::GetAccountList());
+    }
+    return out;
+}
+
 auto SaveFolders(u64 title_id, u64* last_run) -> std::vector<SaveFolder> {
     fs::FsNativeSd sd;
-    char id[17];
-    std::snprintf(id, sizeof(id), "%016lX", title_id);
-    std::vector<SaveFolder> out;
-    std::vector<std::string> seen;
-    for (const auto& home : nup_launch::GameHomes(id)) {
-        const auto key = nup_launch::FolderKey(home.dir);
-        if (std::ranges::find(seen, key) != seen.end() || !sd.DirExists(home.dir)) {
-            continue;
-        }
-        seen.push_back(key);
-        std::vector<std::string> slots;
-        if (sd.DirExists(home.dir + "/save")) {
-            slots.push_back(home.dir + "/save");
-        }
-        fs::Dir d;
+    const auto folders = [&](const std::string& dir) {
+        std::vector<std::string> names;
         std::vector<FsDirectoryEntry> entries;
-        if (R_SUCCEEDED(sd.OpenDirectory(fs::FsPath{home.dir + "/saves"}, FsDirOpenMode_ReadDirs, &d)) && R_SUCCEEDED(d.ReadAll(entries))) {
-            d.Close();
+        fs::Dir d;
+        if (R_SUCCEEDED(sd.OpenDirectory(fs::FsPath{dir}, FsDirOpenMode_ReadDirs, &d)) && R_SUCCEEDED(d.ReadAll(entries))) {
             for (const auto& e : entries) {
-                slots.push_back(home.dir + "/saves/" + e.name);
+                names.emplace_back(e.name);
             }
         }
-        for (const auto& path : slots) {
-            DirSize size;
-            SumDir(sd, path, 0, size);
-            out.push_back({home.launcher, path, size.bytes, size.files});
-        }
-        FsTimeStampRaw ts{};
-        if (last_run && R_SUCCEEDED(sd.GetFileTimeStampRaw(fs::FsPath{home.dir + "/log.txt"}, &ts)) && ts.is_valid) {
-            *last_run = std::max<u64>(*last_run, ts.modified);
+        return names;
+    };
+    std::vector<SaveFolder> out;
+    for (auto& place : nup_saves::Find(title_id, folders)) {
+        DirSize size;
+        SumDir(sd, place.path, 0, size);
+        out.push_back({std::move(place), size.bytes, size.files});
+    }
+    std::ranges::stable_sort(out, {}, [](const SaveFolder& f) { return f.place.launcher; });
+
+    if (last_run) {
+        char id[17];
+        std::snprintf(id, sizeof(id), "%016lX", title_id);
+        for (const auto& home : nup_launch::GameHomes(id)) {
+            FsTimeStampRaw ts{};
+            if (R_SUCCEEDED(sd.GetFileTimeStampRaw(fs::FsPath{home.dir + "/log.txt"}, &ts)) && ts.is_valid) {
+                *last_run = std::max<u64>(*last_run, ts.modified);
+            }
         }
     }
-    std::ranges::stable_sort(out, {}, &SaveFolder::launcher);
     return out;
 }
 

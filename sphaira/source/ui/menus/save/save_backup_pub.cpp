@@ -407,11 +407,9 @@ static void NotifyDeepSave(bool flattened) {
 
 Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& location, const Entry& e, bool compressed, bool is_auto, const fs::FsPath& backup_root, fs::FsPath* out_path) const {
     if (out_path) *out_path = {};
-    if (e.save_data_id == 0) {
+    if (e.save_data_id == 0 && !e.sd_save) {
         return 0;
     }
-
-    const auto fs = MakeFsForLocation(location);
 
     pbox->SetTitle(e.GetName());
     if (e.image) {
@@ -421,6 +419,12 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
     } else {
         pbox->SetImage(0);
     }
+
+#ifdef __SWITCH2__
+    if (e.sd_save) {
+        return BackupSdSave(pbox, location, e, compressed, is_auto, backup_root, out_path);
+    }
+#endif
 
     const auto save_data_space_id = (FsSaveDataSpaceId)e.save_data_space_id;
 
@@ -483,7 +487,12 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
     } else {
         R_TRY(walk_rc);
     }
-    auto& save_fs = *save;
+    return WriteBackup(pbox, location, &*save, e, extra, collections, compressed, is_auto, backup_root, out_path, flattened);
+}
+
+Result Menu::WriteBackup(ProgressBox* pbox, const dump::DumpLocation& location, fs::Fs* save_fs, const Entry& e, const FsSaveDataExtraData& extra,
+    const filebrowser::FsDirCollections& collections, bool compressed, bool is_auto, const fs::FsPath& backup_root, fs::FsPath* out_path, bool flattened) const {
+    const auto fs = MakeFsForLocation(location);
 
     // the save file may be empty, this isn't an error, but we exit early: a
     // metadata-only archive is hidden by the backup library and refused on restore.
@@ -580,7 +589,7 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
             R_TRY(pbox->ShouldExitResult());
         }
 
-        R_TRY(WriteSaveBackupZip(pbox, &sd_fs, owned_temp_path, &save_fs, e, extra, collections, GetAccountName(e.uid), dbi_format, compressed, false, true));
+        R_TRY(WriteSaveBackupZip(pbox, &sd_fs, owned_temp_path, save_fs, e, extra, collections, GetAccountName(e.uid), dbi_format, compressed, false, true));
 
         if (pbox) {
             R_TRY(pbox->ShouldExitResult());
@@ -620,7 +629,7 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
         fs->CreateDirectoryRecursivelyWithPath(temp_path);
         ON_SCOPE_EXIT(fs->DeleteFile(temp_path));
 
-        R_TRY(WriteSaveBackupZip(pbox, fs.get(), temp_path, &save_fs, e, extra, collections, GetAccountName(e.uid), dbi_format, compressed, false, false));
+        R_TRY(WriteSaveBackupZip(pbox, fs.get(), temp_path, save_fs, e, extra, collections, GetAccountName(e.uid), dbi_format, compressed, false, false));
 
         fs->DeleteFile(path);
         R_TRY(fs->RenameFile(temp_path, path));

@@ -84,7 +84,10 @@ static nup_preview::ReadFn Reader(const Bytes& f, uint64_t limit) {
 
 int main() {
     Bytes base, update;
+    Bytes nacp(0x4000, 0);
+    nacp[0x3078] = 0x5a; // the owner of the save
     Fact(base, 0, Npdm(64, 0));
+    Fact(base, 1, nacp);
     Fact(base, 4, Str("Splatoon Raiders"));
     Fact(base, 5, Str("Nintendo"));
     Fact(base, 3, Str("1.0.0"));
@@ -101,6 +104,7 @@ int main() {
     CHECK(p.version == "1.0.1");              // the update's wins
     CHECK(p.memory.ok && p.memory.rm_mib == 128 && p.memory.sr_mib == 20);
     CHECK(p.icon_size == 7 && f[p.icon_at] == 0xff);
+    CHECK(p.nacp_size == 0x4000 && f[p.nacp_at + 0x3078] == 0x5a); // the update has none: the base's
     CHECK(p.has_base && p.has_update && p.update_version == 65536 && p.dlc_count == 0);
     CHECK(p.publisher == "Nintendo");
     CHECK(p.parts.size() == 2 && p.parts[0].kind == 1 && p.parts[0].version == 65536 && p.parts[1].id == 0x0400380020056000);

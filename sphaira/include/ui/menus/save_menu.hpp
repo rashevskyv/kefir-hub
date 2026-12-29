@@ -16,10 +16,13 @@
 #include <unordered_set>
 #include <unordered_map>
 #include "ui/menus/save/save_slot_backend.hpp"
+#include "nup_saves.hpp"
 
 namespace sphaira::ui::menu::nup_games { struct Game; }
 
 namespace sphaira::ui::menu::save {
+
+struct SdSave; // save_file_backup.cpp
 
 enum class BackupSource : u8 {
     KefirHub = 0,
@@ -83,9 +86,11 @@ struct Entry final : FsSaveDataInfo {
     bool is_game_parent{};
     std::vector<Entry> children{};
     u32 save_types_mask{0};
-    // Switch 2: the tile of a game that runs from a file. Its saves are a launcher's folders on the card, so
-    // no console save action takes this tile, and it takes no mark (save_file_games.cpp).
+    // Switch 2: the tile of a game that runs from a file. Its saves are a launcher's folders on the card: it has
+    // its own action menu, and it takes no mark (save_file_games.cpp, save_file_backup.cpp).
     std::shared_ptr<nup_games::Game> file_game{};
+    // one such folder as the save to copy or to restore to; save_data_id is 0 then.
+    std::shared_ptr<const SdSave> sd_save{};
 
     auto GetName() const -> const char* {
         return lang.name;
@@ -182,7 +187,13 @@ private:
 #ifdef __SWITCH2__
     void AddFileGames(bool reread); // one tile per game that runs from a file
     void OpenFileGame(const Entry& e);
+    void PromptFileSaveAction(const Entry& tile);
+    void DeleteFileSave(const Entry& e);
+    void RestoreFileSave(const Entry& game, const nup_saves::SaveRules& rules, std::vector<nup_saves::Place> places);
+    Result BackupSdSave(ProgressBox* pbox, const dump::DumpLocation& location, const Entry& e, bool compressed, bool is_auto, const fs::FsPath& backup_root, fs::FsPath* out_path) const;
 #endif
+    // asks for one backup of the game among those whose save type is wanted
+    void PickGameBackup(u64 app_id, std::function<bool(u8 type)> wanted, std::function<void(const Entry& backup)> picked);
     void OnLayoutChange();
     void DisplaySaveOptions();
     void DisplayAccountOptions();
@@ -323,6 +334,9 @@ private:
     Result RestoreSaveInternal(ProgressBox* pbox, const Entry& e, const fs::FsPath& path, fs::FsPath* out_recovery_path = nullptr, bool* out_mutation_started = nullptr) const;
     Result RestoreSaveInternal(ProgressBox* pbox, const Entry& e, const fs::FsPath& path, fs::FsPath* out_recovery_path, bool* out_mutation_started, bool* out_created_slot_retained) const;
     Result BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& location, const Entry& e, bool compressed, bool is_auto = false, const fs::FsPath& backup_root = "/dumps", fs::FsPath* out_path = nullptr) const;
+    // the last step of a backup: `save_fs` is the opened save, `collections` its files
+    Result WriteBackup(ProgressBox* pbox, const dump::DumpLocation& location, fs::Fs* save_fs, const Entry& e, const FsSaveDataExtraData& extra,
+        const filebrowser::FsDirCollections& collections, bool compressed, bool is_auto, const fs::FsPath& backup_root, fs::FsPath* out_path, bool flattened) const;
     // every restorable archive for e across all backup formats/locations,
     // newest first.
     auto CollectBackups(fs::Fs* fs, const Entry& e, const fs::FsPath& backup_root) const -> std::vector<BackupCandidate>;

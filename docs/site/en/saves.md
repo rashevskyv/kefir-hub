@@ -22,8 +22,12 @@ The line under the title shows which users and which save types are listed. By d
 <!-- draft
 - Nintendo Switch 2: [[Installed Games]] also shows every game that runs from a file, each as its own tile with the green badge `File`; in the default sort order they come first
 - a game that is installed and also runs from a file has two tiles: the installed one with the console saves, the `File` one with the saves that the loaders keep on the memory card
-- **A** on a `File` tile is [[Details]]: it opens the game card on its [[Saves]] tab, where **+** is [[Open in file browser]]
-- a `File` tile takes no mark, and [[Backup]], [[Restore]] and [[Delete]] do not work on it
+- **A** on a `File` tile opens [[Save Action]]: [[Create backup]], [[Restore]], [[Delete]], [[Details]] (the game card on its [[Saves]] tab, where **+** is [[Open in file browser]]). A `File` tile takes no mark, so it is not in a backup of many games
+- the save of such a game is a folder that a loader (NX2 Flow, N Launcher, BreRun) keeps on the memory card. More than one folder: [[Which save?]] lists them with the loader, the slot and the user. A folder that all users share: [[Whose save is it?]] asks for the user to write into the backup
+- [[Create backup]] makes the same archive in the same place as for an installed game: `/dumps/<game>/<date>/`, shown on the [[Backups]] tab. It can be restored to the installed game, also on a Nintendo Switch 1 when the game is a Switch 1 game
+- [[Restore]] takes any backup of the game, also one made from the installed game or on a Nintendo Switch 1. [[Where to restore?]] lists the folders that the loaders on the console use for this game; the folder is made if it is not there. The save that is replaced gets a backup first, unless you select [[Without a copy]]
+- [[Delete]] moves the folder to the Trash for 30 days
+- [[Restore]] on the [[Backups]] tab still restores to a console save, not to a loader's folder: use the `File` tile for that
 -->
 
 ### Save-type badges

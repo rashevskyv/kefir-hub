@@ -195,7 +195,7 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
     if (!haze::ReleaseSaveMounts()) { // only while the PC has a save open over MTP
         return FsError_TargetLocked;
     }
-    R_UNLESS(!e.is_backup && (e.save_data_id != 0 || e.is_planned_create), FsError_PathNotFound);
+    R_UNLESS(!e.is_backup && (e.save_data_id != 0 || e.is_planned_create || e.sd_save), FsError_PathNotFound);
 
     // 1. Length bounds check with strnlen
     const size_t raw_len = strnlen(folder_path.s, sizeof(folder_path.s));

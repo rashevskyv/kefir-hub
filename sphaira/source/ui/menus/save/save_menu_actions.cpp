@@ -38,7 +38,7 @@ void Menu::PromptSaveAction() {
     const auto seeds = GetSelectedEntries();
     if (seeds.empty()) {
 #ifdef __SWITCH2__
-        OpenFileGame(m_entries[m_index]);
+        PromptFileSaveAction(m_entries[m_index]);
 #endif
         return;
     }

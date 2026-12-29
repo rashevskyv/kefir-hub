@@ -19,11 +19,17 @@
 namespace sphaira::ui::menu::save {
 
 void Menu::RestorePickedBackup(u64 app_id, u8 type, std::vector<AccountUid> dests) {
+    PickGameBackup(app_id, [type](u8 t) { return t == type; }, [this, dests](const Entry& backup) {
+        RestoreBackupGroups({backup}, false, MakeSdCardDumpLocation(), DEFAULT_BACKUP_ROOT, false, std::nullopt, dests);
+    });
+}
+
+void Menu::PickGameBackup(u64 app_id, std::function<bool(u8 type)> wanted, std::function<void(const Entry& backup)> picked) {
     if (BlockedByRunningBackup()) {
         return;
     }
     auto found = std::make_shared<std::vector<Entry>>();
-    App::Push<ProgressBox>(0, "Checking backups..."_i18n, "", [this, found, app_id, type](auto pbox) -> Result {
+    App::Push<ProgressBox>(0, "Checking backups..."_i18n, "", [this, found, app_id, wanted](auto pbox) -> Result {
         std::vector<Entry> all;
         ReadBackupEntries(all, [pbox](size_t done, size_t total, const fs::FsPath&) {
             pbox->UpdateTransfer(done, total);
@@ -31,13 +37,13 @@ void Menu::RestorePickedBackup(u64 app_id, u8 type, std::vector<AccountUid> dest
         });
         R_TRY(pbox->ShouldExitResult());
         for (auto& group : all) {
-            if (group.application_id == app_id && group.save_data_type == type) {
+            if (group.application_id == app_id && wanted(group.save_data_type)) {
                 detail::LoadControlEntry(group); // the confirmation names the game
                 found->push_back(std::move(group));
             }
         }
         R_SUCCEED();
-    }, [this, found, dests](Result rc) {
+    }, [found, picked](Result rc) {
         if (R_FAILED(rc)) {
             return; // cancelled
         }
@@ -70,11 +76,11 @@ void Menu::RestorePickedBackup(u64 app_id, u8 type, std::vector<AccountUid> dest
             const auto who = FormatBackupAccount(c, accounts);
             items.emplace_back(when + (who.empty() ? std::string{} : " \xC2\xB7 " + who) + " \xC2\xB7 " + GetBackupSourceLabel(c.backup_source));
         }
-        App::Push<PopupList>("Select backup"_i18n, items, [this, choices, dests](auto index) {
+        App::Push<PopupList>("Select backup"_i18n, items, [choices, picked](auto index) {
             if (!index || *index >= static_cast<s64>(choices->size())) {
                 return;
             }
-            RestoreBackupGroups({(*choices)[*index]}, false, MakeSdCardDumpLocation(), DEFAULT_BACKUP_ROOT, false, std::nullopt, dests);
+            picked((*choices)[*index]);
         });
     });
 }

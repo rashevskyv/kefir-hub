@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.889 — Switch 2 Saves: backup, restore and delete for games that run from files
+A on a "File" tile opens Save Action: Create backup, Restore, Delete, Details. The save is a folder of NX2 Flow, N Launcher or BreRun on the card; its backup is the usual archive in the usual place (`/dumps/<game>/<date>/`, with the console's save data: owner, sizes, user), so it goes to the installed game, also on a Switch 1, and a backup made there goes to the launcher's folder. A restore unpacks and checks beside the folder, then swaps the two; the replaced save gets a backup first. Delete moves the folder to the Trash. A folder that BreRun is working on is refused (`save_file_backup.*`, `nup_saves.hpp`).
+The card of a game from a file lists the save folders of every launcher, with the slot, LayeredFS and the user; before, it missed the BreRun and LayeredFS ones.
+Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions); switch: pending (the three actions with each launcher; a backup moved to a Switch 1 and back; a restore from the "Backups" tab still goes to a console save only).
+
 ## v0.14.888 — WebDAV save sync uploads again; a download with a gateway error is retried
 The upload to an existing WebDAV folder failed with "Unsupported protocol": the folder check left its answer unread on the connection and the upload read it (rashevskyv/kefir issue 179, libcurl 7.69.1). HTTP 502, 503 and 504 are retried (reports issue 26). A failed game delete logs the application that runs (reports issue 46).
 Verified: host tests: quick pass; nro: built (Switch 1, on top of v0.14.885); switch: pending (no upload to a WebDAV server tried).

@@ -1,4 +1,4 @@
-// Switch 2 NUP tab: the icon of a Switch 1 dump (NSP / NSZ / XCI), read from its Control NCA.
+// Switch 2 NUP tab: the icon and the NACP of a Switch 1 dump (NSP / NSZ / XCI), read from its Control NCA.
 // The NCA is decrypted in software with the keys of /switch/prod.keys.
 
 #include "ui/menus/nup_games_internal.hpp"
@@ -17,6 +17,7 @@
 #include "yati/nx/nca.hpp"
 
 #include <algorithm>
+#include <span>
 #include <strings.h>
 
 namespace sphaira::ui::menu::nup_games {
@@ -70,7 +71,8 @@ Result NcaKey(yati::source::Base& file, const yati::container::Collections& file
     R_SUCCEED();
 }
 
-Result ReadIcon(const std::string& path, std::vector<u8>& icon) {
+// the first of `names` that the Control NCA of the dump has
+Result ReadControlFile(const std::string& path, std::span<const char* const> names, std::vector<u8>& out) {
     keys::Keys keys;
     R_TRY(keys::parse_keys_file(keys));
 
@@ -109,13 +111,11 @@ Result ReadIcon(const std::string& path, std::vector<u8>& icon) {
         devoptab::romfs::RomfsCollection romfs;
         R_TRY(devoptab::romfs::LoadRomfsCollection(&reader, offset, romfs));
 
-        for (const auto* language : {"AmericanEnglish", "BritishEnglish", "Japanese", "French", "German", "Spanish",
-                "LatinAmericanSpanish", "CanadianFrench", "Italian", "Dutch", "Portuguese", "BrazilianPortuguese",
-                "Russian", "Korean", "TraditionalChinese", "SimplifiedChinese"}) {
+        for (const std::string name : names) {
             devoptab::romfs::FileEntry entry;
-            if (devoptab::romfs::find_file(romfs, "/icon_" + std::string{language} + ".dat", entry) && entry.size && entry.size <= 0x100000) {
-                icon.resize(entry.size);
-                return reader.Read2(icon.data(), entry.offset, icon.size());
+            if (devoptab::romfs::find_file(romfs, name, entry) && entry.size && entry.size <= 0x100000) {
+                out.resize(entry.size);
+                return reader.Read2(out.data(), entry.offset, out.size());
             }
         }
         break;
@@ -126,12 +126,38 @@ Result ReadIcon(const std::string& path, std::vector<u8>& icon) {
 } // namespace
 
 auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8> {
+    static constexpr const char* NAMES[]{
+        "/icon_AmericanEnglish.dat", "/icon_BritishEnglish.dat", "/icon_Japanese.dat", "/icon_French.dat",
+        "/icon_German.dat", "/icon_Spanish.dat", "/icon_LatinAmericanSpanish.dat", "/icon_CanadianFrench.dat",
+        "/icon_Italian.dat", "/icon_Dutch.dat", "/icon_Portuguese.dat", "/icon_BrazilianPortuguese.dat",
+        "/icon_Russian.dat", "/icon_Korean.dat", "/icon_TraditionalChinese.dat", "/icon_SimplifiedChinese.dat",
+    };
     std::vector<u8> icon;
-    if (const auto rc = ReadIcon(path, icon); R_FAILED(rc)) {
+    if (const auto rc = ReadControlFile(path, NAMES, icon); R_FAILED(rc)) {
         log_write("[NUP] no icon in %s: 0x%X\n", path.c_str(), rc);
         return {};
     }
     return icon;
+}
+
+auto ReadNacp(const Game& game) -> std::vector<u8> {
+    static constexpr const char* NAMES[]{"/control.nacp"};
+    std::vector<u8> nacp;
+    if (game.switch1) {
+        if (const auto rc = ReadControlFile(game.path, NAMES, nacp); R_FAILED(rc)) {
+            log_write("[NUP] no NACP in %s: 0x%X\n", game.path.c_str(), rc);
+            return {};
+        }
+        return nacp;
+    }
+    fs::FsNativeSd sd;
+    fs::File first;
+    s64 first_size{};
+    if (!game.info.nacp_size || R_FAILED(sd.OpenFile(fs::FsPath{game.path}, FsOpenMode_Read, &first)) || R_FAILED(first.GetSize(&first_size))) {
+        return {};
+    }
+    nacp.resize(game.info.nacp_size);
+    return SplitReader(sd, game.path, first_size).Read(game.info.nacp_at, nacp.data(), nacp.size()) ? nacp : std::vector<u8>{};
 }
 
 } // namespace sphaira::ui::menu::nup_games

@@ -26,6 +26,8 @@ struct Preview {
     std::string version;  // display version, e.g. "1.0.2"
     uint64_t icon_at{};   // jpeg or png, 0 when none
     uint32_t icon_size{};
+    uint64_t nacp_at{};   // the raw NACP, 0 when none
+    uint32_t nacp_size{};
     npdm::Memory memory{};
     bool has_base{};
     uint32_t update_version{}; // newest update inside the NUP, 0 when none (an update can have version 0 only by mistake)
@@ -173,6 +175,10 @@ inline Preview Read(const ReadFn& read, uint64_t size) {
         if (out.version.empty() && IsNacp(f[first + NACP])) out.version = Text(read, {f[first + NACP].at + 0x3060, 16}, 16);
         if (out.title.empty()) out.title = Text(read, f[first + TITLE], 128);
         if (out.publisher.empty()) out.publisher = Text(read, f[first + PUBLISHER], 128);
+        if (!out.nacp_size && IsNacp(f[first + NACP])) {
+            out.nacp_at = f[first + NACP].at;
+            out.nacp_size = f[first + NACP].size;
+        }
         if (!out.icon_size && IsIcon(read, f[first + ICON])) {
             out.icon_at = f[first + ICON].at;
             out.icon_size = f[first + ICON].size;

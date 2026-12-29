@@ -1,6 +1,7 @@
 #include "save_restore_zip.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "save_backup_writer.hpp"
+#include "save_file_backup.hpp"
 #include "app.hpp"
 #include "log.hpp"
 #include "fs.hpp"
@@ -52,6 +53,11 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         return FsError_TargetLocked;
     }
     R_UNLESS(!e.is_backup, FsError_PathNotFound);
+#ifdef __SWITCH2__
+    if (e.sd_save) {
+        return RestoreSdSave(pbox, e, path, out_mutation_started, allow_empty);
+    }
+#endif
     R_UNLESS(e.save_data_id != 0 || e.is_planned_create, FsError_PathNotFound);
 
     // lifts the cancel shield raised below, right before the save is rewritten.

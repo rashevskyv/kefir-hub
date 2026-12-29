@@ -101,6 +101,43 @@ void LaunchFlow(const Game& game, bool direct) {
 
 } // namespace
 
+auto DefaultSaves(const Game& game, bool device) -> std::vector<nup_saves::Place> {
+    fs::FsNativeSd sd;
+    const auto accounts = App::GetAccountList();
+    std::vector<nup_saves::Place> out;
+    const auto add = [&](const char* launcher, const std::string& home, std::initializer_list<const char*> options) {
+        std::vector<u8> cfg;
+        for (const auto* name : options) {
+            if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{home + name}, cfg))) {
+                break;
+            }
+            cfg.clear();
+        }
+        for (const auto& a : accounts) {
+            out.push_back(nup_saves::DefaultPlace(launcher, home, {reinterpret_cast<const char*>(cfg.data()), cfg.size()}, game.switch1, device, a.uid.uid));
+            if (out.back().kind != nup_saves::Kind::User) {
+                break; // one folder, whoever plays
+            }
+        }
+    };
+    char home[48];
+    if (sd.FileExists(fs::FsPath{FLOW_MENU}) && FlowReads(game.path)) {
+        std::snprintf(home, sizeof(home), "/nx2-flow/%016lx", game.info.title_id);
+        add("NX2 Flow", home, {"/game.cfg"});
+    }
+    if (!FindFirst(NLAUNCHER_PATHS).empty()) {
+        std::snprintf(home, sizeof(home), "/switch/n-launcher/%016lX", game.info.title_id);
+        add("N Launcher", home, {"/game.cfg"});
+    }
+    const auto brerun = nup_saves::BreRunHomes(game.info.title_id);
+    for (size_t i = 0; i < brerun.size(); i++) {
+        if (sd.FileExists(fs::FsPath{BRERUN_PATHS[i]})) {
+            add("BreRun", brerun[i], {"/loader.cfg", "/loader.cfg.previous"});
+        }
+    }
+    return out;
+}
+
 // A: the launchers that can start the game, and its details
 void ChooseLauncher(const Game& game, std::function<void()> details) {
     const auto nlauncher = FindFirst(NLAUNCHER_PATHS);

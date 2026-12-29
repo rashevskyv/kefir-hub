@@ -5,6 +5,7 @@
 #include "defines.hpp"
 #include "threaded_file_transfer.hpp"
 #include "minizip_helper.hpp"
+#include "path_util.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/save/save_paths.hpp"
 #include <ctime>
@@ -189,39 +190,16 @@ Result WriteSaveBackupZip(
             R_UNLESS(ZIP_OK == zipCloseFileInZip(zfile), Result_ZipWriteInFileInZip);
         }
 
-        // dbi stores explicit directory entries with absolute paths.
-        if (dbi_format) {
+        // explicit directory entries; dbi stores them with absolute paths.
+        if (dbi_format || recovery_mode) {
             for (const auto& collection : collections) {
-                if (collection.path == "/") {
+                const std::string rel_dir{path::BelowRoot(collection.path.s, save_fs->Root().s)};
+                if (rel_dir.empty()) {
                     continue;
                 }
 
                 fs::FsPath dir_name;
-                std::snprintf(dir_name, sizeof(dir_name), "%s/", collection.path.s);
-                R_UNLESS(ZIP_OK == zipOpenNewFileInZip(zfile, dir_name, &zip_info_default, NULL, 0, NULL, 0, NULL, Z_DEFLATED, Z_NO_COMPRESSION), Result_ZipOpenNewFileInZip);
-                bool dir_entry_open = true;
-                ON_SCOPE_EXIT({
-                    if (dir_entry_open && zfile) {
-                        zipCloseFileInZip(zfile);
-                    }
-                });
-                dir_entry_open = false;
-                R_UNLESS(ZIP_OK == zipCloseFileInZip(zfile), Result_ZipWriteInFileInZip);
-            }
-        } else if (recovery_mode) {
-            for (const auto& collection : collections) {
-                if (collection.path == "/") {
-                    continue;
-                }
-                const char* rel_dir = collection.path.s;
-                while (*rel_dir == '/') {
-                    rel_dir++;
-                }
-                if (*rel_dir == '\0') {
-                    continue;
-                }
-                fs::FsPath dir_name;
-                std::snprintf(dir_name, sizeof(dir_name), "%s/", rel_dir);
+                std::snprintf(dir_name, sizeof(dir_name), dbi_format ? "/%s/" : "%s/", rel_dir.c_str());
                 R_UNLESS(ZIP_OK == zipOpenNewFileInZip(zfile, dir_name, &zip_info_default, NULL, 0, NULL, 0, NULL, Z_DEFLATED, Z_NO_COMPRESSION), Result_ZipOpenNewFileInZip);
                 bool dir_entry_open = true;
                 ON_SCOPE_EXIT({
@@ -235,24 +213,13 @@ Result WriteSaveBackupZip(
         }
 
         const auto zip_add = [&](const fs::FsPath& file_path) -> Result {
-            const char* file_name_in_zip = file_path.s;
-
-            // strip root path (/ or ums0:)
-            if (!std::strncmp(file_name_in_zip, save_fs->Root(), std::strlen(save_fs->Root()))) {
-                file_name_in_zip += std::strlen(save_fs->Root());
-            }
-
-            // root paths are banned in zips, they will warn when extracting otherwise.
-            while (file_name_in_zip[0] == '/') {
-                file_name_in_zip++;
-            }
-
-            // dbi stores entries with absolute paths.
-            fs::FsPath dbi_name;
+            // without the root (/, ums0: or the folder of the save): root paths are banned in zips, they will
+            // warn when extracting otherwise. dbi stores entries with absolute paths.
+            std::string name_in_zip{path::BelowRoot(file_path.s, save_fs->Root().s)};
             if (dbi_format) {
-                std::snprintf(dbi_name, sizeof(dbi_name), "/%s", file_name_in_zip);
-                file_name_in_zip = dbi_name.s;
+                name_in_zip.insert(0, 1, '/');
             }
+            const char* file_name_in_zip = name_in_zip.c_str();
 
             pbox->NewTransfer(file_name_in_zip);
 
@@ -341,7 +308,10 @@ Result WriteSaveBackupZip(
                 space);
 
             R_TRY(write_meta_file(DBI_SAVE_INFO_NAME, info, std::strlen(info)));
-            R_TRY(write_meta_file(DBI_SAVE_EXTRA_NAME, &extra, sizeof(extra)));
+            // a save folder of a game from a file has none when the game's NACP cannot be read
+            if (extra.attr.application_id) {
+                R_TRY(write_meta_file(DBI_SAVE_EXTRA_NAME, &extra, sizeof(extra)));
+            }
         }
 
         zip_archive_open = false;

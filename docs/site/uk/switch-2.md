@@ -212,6 +212,10 @@ kaiHEN читає моди встановленої гри, зокрема пе�
 
 Якщо гру запущено з файлу, її збереження зберігає завантажувач у власній папці. Переглянути їх можна у картці гри на вкладці [[Saves]]. Гра також має власну плитку в [[Saves]] → [[Installed Games]].
 
+<!-- draft
+- the tile of a game from a file in [[Saves]] → [[Installed Games]] has [[Create backup]], [[Restore]] and [[Delete]]; the backups have the usual format, so a save moves between the file game, the installed game and a Nintendo Switch 1 (see saves.md)
+-->
+
 ## Підключити до ПК {#connect-to-a-pc}
 
 Для передачі файлів працюють MTP, FTP і вебсервер, докладніше див. [sharing.md](sharing.md). На ПК консоль відображається як «Nintendo Switch 2».

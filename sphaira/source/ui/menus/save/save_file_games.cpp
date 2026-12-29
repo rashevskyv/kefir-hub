@@ -1,5 +1,5 @@
 // Switch 2, Saves screen: tiles of the games that run from files. Their saves are folders on the card that a
-// launcher keeps, not console saves: the tile shows them and opens the game's card on its Saves tab.
+// launcher keeps, not console saves: the tile shows their size. Its actions are in save_file_backup.cpp.
 
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/nup_games_internal.hpp"

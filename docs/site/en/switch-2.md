@@ -203,6 +203,10 @@ If the Hub shows [[A game loader is using this game's mods folder. Open the load
 ## Saves
 Backup and restore work as on Switch 1, see [Saves](saves.md). You can also create a save and use a larger save size. On Switch 2, [[Auto backup of changed saves]] is off by default. For a game started from a file, its loader keeps its saves in its own folder, and you can find them in the game card under the [[Saves]] tab. The game also has its own tile in [[Saves]] → [[Installed Games]].
 
+<!-- draft
+- the tile of a game from a file in [[Saves]] → [[Installed Games]] has [[Create backup]], [[Restore]] and [[Delete]]; the backups have the usual format, so a save moves between the file game, the installed game and a Nintendo Switch 1 (see saves.md)
+-->
+
 ## Connect to a PC {#connect-to-a-pc}
 MTP, FTP and the web server transfer files; see [Sharing](sharing.md). The PC shows the console as "Nintendo Switch 2".
 
