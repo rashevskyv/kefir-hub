@@ -4,7 +4,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 
 ## v0.14.880 — Switch 2 Games: three tabs, and saves of games from files are tiles
 Games has the tabs "Games from files", "Installed Games" and "All games" (both kinds in one list, sorted files first or installed first); every tab bar keeps its place when the tab changes. The card of a game from a file shows no donor saves, and a long save list stays in its frame. Saves / "Installed Games" has one tile per game that runs from a file (badge "File", A opens its card).
-Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree); switch: pending.
+Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions; the committed files compile by themselves); switch: pending.
 
 ## unreleased
 i18n: the Kazakh "Install to selected" is in Latin script, as the rest of the file (the host tests failed on it since v0.14.877).

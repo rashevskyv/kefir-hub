@@ -125,7 +125,7 @@ private:
 
         const auto layout = m_layout.Get();
         const bool list = layout == grid::LayoutType_List;
-        const auto bytes = e.nand_size + e.sd_size + e.gc_size + e.ModsBytes();
+        const auto bytes = e.nand_size + e.sd_size + e.gc_size;
         const auto size = bytes ? grid::FormatBytes(bytes) : std::string{};
         const auto icon = DrawEntry(vg, theme, layout, v, selected, e.image, e.GetName(), e.GetAuthor(), size.c_str(), false,
             list ? game::MeasureListBadges(vg, e) : 0.f);
