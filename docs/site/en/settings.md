@@ -298,12 +298,12 @@ By default both [[MTP]] and [[USB storage]] are on: a computer on the cable gets
 |---|---|---|
 | [[About]] | Shows the installed version and the release notes of the latest version. | |
 | [[Auto-update]] | How new versions are installed. Sub-page: see [[[Auto-update]]](#update-kefir-hub). |  |
-| [[Do not send error reports]] | Stops Kefir Hub from sending a report to the developer when an unexpected error appears. See [Send an error report](troubleshooting.md#send-an-error-report). | Off |
+| [[Send error reports]] | Kefir Hub sends a report to the developer when an unexpected error appears. See [Send an error report](troubleshooting.md#send-an-error-report). | On |
 | [[For developers]] | Logging and scripted input. Sub-page: see [[[For developers]]](#for-developers). |  |
 | [[Restart Kefir Hub]] | Closes and reopens Kefir Hub. | |
 | [[Exit]] | Closes Kefir Hub. | |
 
-<!-- shot: settings-do-not-send-error-reports | Settings, About Hub category, the Do not send error reports toggle (no PNG needed) -->
+<!-- shot: settings-send-error-reports | Settings, About Hub category, the Send error reports toggle (no PNG needed) -->
 
 ### Update Kefir Hub {#update-kefir-hub}
 

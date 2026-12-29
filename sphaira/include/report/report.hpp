@@ -10,7 +10,7 @@
 
 namespace sphaira::report {
 
-// Setting "Do not send error reports" (config.ini, [report] disabled; default off = reports are sent)
+// Setting "Send error reports" shows the inverse of config.ini [report] disabled (default 0 = reports are sent)
 auto IsDisabled() -> bool; // any thread
 void SetDisabled(bool disabled);
 

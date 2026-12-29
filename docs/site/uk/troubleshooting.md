@@ -139,7 +139,7 @@ Kefir Hub запущено з Альбому, і йому бракує пам'я
 
 Перед надсиланням консоль видаляє адреси серверів, логіни й паролі, IP-адреси, адреси електронної пошти, серійний номер та ідентифікатор консолі, ідентифікатори акаунтів і назви профілів.
 
-Щоб вимкнути звіти, увімкніть [[Do not send error reports]] у [[Settings]] → [[About Hub]].
+Щоб вимкнути звіти, вимкніть [[Send error reports]] у [[Settings]] → [[About Hub]].
 
 <!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 

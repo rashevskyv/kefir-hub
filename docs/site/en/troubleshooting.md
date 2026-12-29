@@ -143,7 +143,7 @@ The report has:
 
 Before sending, the console removes server addresses, logins and passwords, IP addresses, e-mail addresses, the serial number and the ID of the console, account IDs and names of profiles.
 
-To turn the reports off, turn on [[Do not send error reports]] in [[Settings]] → [[About Hub]].
+To turn the reports off, turn off [[Send error reports]] in [[Settings]] → [[About Hub]].
 
 <!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 

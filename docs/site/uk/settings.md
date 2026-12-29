@@ -298,12 +298,12 @@
 |---|---|---|
 | [[About]] | Показує встановлену версію та примітки до випуску найновішої версії. | |
 | [[Auto-update]] | Як встановлюються нові версії. Підсторінка: див. [[[Auto-update]]](#update-kefir-hub). |  |
-| [[Do not send error reports]] | Зупиняє надсилання звітів розробнику від Kefir Hub у разі виникнення неочікуваної помилки. Див. [Надіслати звіт про помилку](troubleshooting.md#send-an-error-report). | Вимк. |
+| [[Send error reports]] | Kefir Hub надсилає розробнику звіт, коли виникає неочікувана помилка. Див. [Надіслати звіт про помилку](troubleshooting.md#send-an-error-report). | Увімк. |
 | [[For developers]] | Журнал і скриптований ввід. Підсторінка: див. [[[For developers]]](#for-developers). |  |
 | [[Restart Kefir Hub]] | Закриває та знову відкриває Kefir Hub. | |
 | [[Exit]] | Закриває Kefir Hub. | |
 
-<!-- shot: settings-do-not-send-error-reports | Settings, About Hub category, the Do not send error reports toggle (no PNG needed) -->
+<!-- shot: settings-send-error-reports | Settings, About Hub category, the Send error reports toggle (no PNG needed) -->
 
 ### Оновлення Kefir Hub {#update-kefir-hub}
 

@@ -165,7 +165,10 @@ void Menu::BuildCategories() {
                     App::Push<AboutBox>();
                 }},
                 MakeFolderItem("Auto-update"_i18n, "When and how new versions are installed."_i18n, BuildAutoUpdateItems),
-                MakeBoolItem("Do not send error reports"_i18n, "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this on to send nothing."_i18n, report::IsDisabled, report::SetDisabled),
+                // the config key says "disabled", the row says what happens: On = reports are sent
+                MakeBoolItem("Send error reports"_i18n, "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this off to send nothing."_i18n,
+                    [](){ return !report::IsDisabled(); },
+                    [](bool on){ report::SetDisabled(!on); }),
                 MakeFolderItem("For developers"_i18n, "Logging and scripted input for debugging."_i18n, BuildDeveloperItems),
                 { "Restart Kefir Hub"_i18n, "Close and reopen the application."_i18n, [](){ return std::string{}; }, [](){
                     App::ExitRestart();

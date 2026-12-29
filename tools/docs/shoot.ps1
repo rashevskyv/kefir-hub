@@ -50,7 +50,7 @@ $fixtures = "$Repo\docs\site\fixtures\sdmc"
 if (Test-Path $fixtures) { Copy-Item "$fixtures\*" $Sdmc -Recurse -Force }
 Set-HubIni config log_enabled '0'  # a log toast and the LOG badge must never be in a docs shot
 Set-HubIni saves auto_backup_changed '0'  # no backup card in the corner
-Set-HubIni report disabled '1'     # a stray error box must not send a report during the shots
+Set-HubIni report disabled ''      # default: "Send error reports" shows On; a DocsDemo build sends nothing to the network
 foreach ($h in 'main_shown', 'tools_shown', 'kefir_settings_shown') { Set-HubIni hints $h '1' }  # no first-run hint over a shot
 
 $Lang | ForEach-Object { Assert-Lang $_ }
