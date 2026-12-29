@@ -46,13 +46,22 @@ if [[ $mode == build && -z $DKP_LOCAL && -r $map ]]; then
     d=$PWD
     until [[ -e $d/.git || $d == / ]]; do d=$(dirname "$d"); done
     where="$PWD $* "
-    [[ -f $d/.git ]] && where+="$(<"$d/.git") "  # a worktree: this names its main checkout
-    while read -r name host _; do
+    if [[ -f $d/.git ]]; then  # a worktree: this names its main checkout, sometimes with a relative path
+        g=$(tr -d '\r' <"$d/.git"); g=${g#gitdir: }
+        [[ $g == ..* ]] && g=$(realpath -m "$d/$g")
+        where+="$g "
+    fi
+    while read -r name host rest; do
         [[ -z $name || $name == \#* ]] && continue
-        if [[ $where =~ [/\\]dev[/\\]$name[^A-Za-z0-9_.-] ]]; then
+        trees="[/\\]dev[/\\]$name"
+        for x in $rest; do
+            [[ $x == was=* ]] && trees+="|${x#was=}"        # the old WSL tree of a recompiled game
+            [[ $x == at=* ]] && trees+="|${x#at=}/$name"    # a project that is not in D:\git\dev
+        done
+        if [[ $where =~ ($trees)[^A-Za-z0-9_.-] ]]; then
             echo "dkp: $name builds on $host, not on this PC. In the checkout run: bcb <command>" >&2
             echo "dkp: (python D:/git/scripts/bcb.py <command>; it syncs, builds there and brings the result back)" >&2
-            echo "dkp: only if the board is down: DKP_LOCAL=1 dkp build <command>" >&2
+            echo "dkp: only if the board is down, or this is not its Switch build: DKP_LOCAL=1 dkp build <command>" >&2
             exit 3
         fi
     done < <(tr -d '\r' <"$map")
