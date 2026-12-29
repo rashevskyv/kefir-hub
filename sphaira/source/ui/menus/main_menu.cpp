@@ -413,22 +413,17 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
         nvgRestore(vg);
     }
 
-    // page dots, like a phone home screen: the main screen and Tools. A pill keeps them readable over tiles.
+    // page strip, the same as under the Onyx Shell dock: one segment per page, the longer accent part moves with the page.
     const auto r = PageDotsRect();
-    gfx::drawRect(vg, r, nvgRGBA(0, 0, 0, 110), r.h / 2.f);
-    const bool on_tools = p > SCREEN_WIDTH / 2.f;
+    constexpr float H = 5.f, GAP = 6.f, SEG = 22.f, ON = 22.f;
+    const float at = std::clamp(p / float(SCREEN_WIDTH), 0.f, 1.f);
+    float x = r.x + (r.w - (2 * SEG + GAP + ON)) / 2.f;
     for (int i = 0; i < 2; i++) {
-        const float cx = r.x + r.w / 2.f + (i ? 12.f : -12.f);
-        nvgBeginPath(vg);
-        nvgCircle(vg, cx, r.y + r.h / 2.f, 5.f);
-        if ((i == 1) == on_tools) {
-            nvgFillColor(vg, theme->GetColour(ThemeEntryID_TEXT));
-            nvgFill(vg);
-        } else {
-            nvgStrokeColor(vg, theme->GetColour(ThemeEntryID_TEXT));
-            nvgStrokeWidth(vg, 1.5f);
-            nvgStroke(vg);
-        }
+        const float on = std::max(0.f, 1.f - std::abs(at - i)), w = SEG + ON * on;
+        auto col = nvgLerpRGBA(theme->GetColour(ThemeEntryID_TEXT), theme->GetColour(ThemeEntryID_HIGHLIGHT_1), on);
+        col.a = .32f + .68f * on;
+        gfx::drawRect(vg, Vec4{x, r.y + (r.h - H) / 2.f, w, H}, col, H / 2.f);
+        x += w + GAP;
     }
 }
 
@@ -455,7 +450,7 @@ auto MainMenu::SlideRest() const -> float {
 }
 
 auto MainMenu::PageDotsRect() -> Vec4 {
-    return Vec4{SCREEN_WIDTH / 2.f - 30.f, 612.f, 60.f, 22.f};
+    return Vec4{SCREEN_WIDTH / 2.f - 50.f, 654.f, 100.f, 24.f}; // the strip sits at y 666, like in Onyx Shell
 }
 
 void MainMenu::OnFocusGained() {
