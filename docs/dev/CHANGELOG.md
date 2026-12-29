@@ -3,6 +3,7 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## unreleased
+i18n: the Kazakh "Install to selected" is in Latin script, as the rest of the file (the host tests failed on it since v0.14.877).
 ui: every list keeps one row in sight past the cursor, at the top and at the bottom: it moves when the cursor goes to the row before the last one (`ui/list_scroll.hpp`, host test). Before, only the file browser and the install queue did this.
 ui: the main screen / Tools page dots are now the Onyx Shell page strip (the accent part moves with the page).
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
