@@ -13,27 +13,21 @@ quick=0
 fail=0
 
 echo "== host unit tests =="
-pids=""
 tmpdir="$(mktemp -d)"
 # A test may list extra translation units, one per line, at the top of the file:
 #     // LINK: sphaira/source/foo_logic.cpp
 # Only libnx-free sources may be listed (they are compiled with the host g++).
 # "// FLAGS: ..." adds compiler options for that test.
-for src in tests/test_*.cpp; do
-    (
-        out="$tmpdir/$(basename "$src" .cpp)"
-        links=$(sed -n 's#^// LINK: *\([^[:space:]]*\).*#\1#p' "$src" | tr -d '\r')
-        flags=$(sed -n 's#^// FLAGS: *##p' "$src" | tr -d '\r')
-        # shellcheck disable=SC2086
-        g++ -std=c++20 -Wall -Wextra -Werror -I sphaira/include $flags "$src" $links -o "$out"
-        "$out"
-    ) &
-    pids="$pids $!"
-done
-
-for pid in $pids; do
-    wait "$pid" || fail=1
-done
+# One compiler per core: all tests at once took 30 GB of memory.
+# shellcheck disable=SC2016
+printf '%s\n' tests/test_*.cpp | xargs -P "$(nproc)" -n 1 sh -c '
+    src=$1
+    out="$0/$(basename "$src" .cpp)"
+    links=$(sed -n "s#^// LINK: *\([^[:space:]]*\).*#\1#p" "$src" | tr -d "\r")
+    flags=$(sed -n "s#^// FLAGS: *##p" "$src" | tr -d "\r")
+    g++ -std=c++20 -Wall -Wextra -Werror -I sphaira/include $flags "$src" $links -o "$out" && "$out" ||
+        { echo "FAILED: $src"; exit 1; }
+' "$tmpdir" || fail=1
 rm -rf "$tmpdir"
 
 echo
@@ -61,6 +55,10 @@ echo "== ftpsrv patch shape check =="
 echo
 echo "== rar backend on the real UnRAR sources (fixtures) =="
 sh ./tests/test_rar_host.sh || fail=1
+
+echo
+echo "== video jumps without a list of key frames =="
+sh ./tests/test_video_keyframe.sh || fail=1
 
 echo
 echo "== nand restore auto script contract check =="
