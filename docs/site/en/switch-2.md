@@ -81,6 +81,7 @@ The kaiHEN tab has four builds:
 - **Ben216k/kaihen**: mods for system programs and applets, force quit with **L** + **R** + **ZL** + **ZR** + **+**, reload without a restart.
 
 The build on the card shows [[On the card:]] and its version.
+<!-- draft v0.14.884: the kaiHEN build that is on the card is always the first row of the list, and the cursor starts on it -->
 
 To install or change a build:
 

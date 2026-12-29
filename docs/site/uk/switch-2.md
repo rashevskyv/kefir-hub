@@ -77,6 +77,7 @@
 - **Ben216k/kaihen**: моди для системних програм і аплетів, примусовий вихід кнопками **L** + **R** + **ZL** + **ZR** + **+**, перезавантаження без перезапуску консолі.
 
 Збірка на карті пам'яті показує [[On the card:]] та свою версію.
+<!-- draft v0.14.884: the kaiHEN build that is on the card is always the first row of the list, and the cursor starts on it -->
 
 Щоб встановити або змінити збірку:
 

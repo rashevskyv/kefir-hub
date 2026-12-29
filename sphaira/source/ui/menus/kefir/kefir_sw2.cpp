@@ -45,9 +45,15 @@ Sw2Menu::~Sw2Menu() = default;
 
 void Sw2Menu::Reload() {
     m_builds = kaihen_update::Builds();
-    m_index = std::clamp<s64>(m_index, 0, static_cast<s64>(m_builds.size()) - 1);
-    m_selected_repo = kaihen_update::SelectedRepo();
     m_version = kaihen_update::InstalledVersion();
+    // the build on the card is always the first row; when it changes, the cursor goes with it
+    if (auto repo = kaihen_update::SelectedRepo(); repo != m_selected_repo) {
+        m_selected_repo = std::move(repo);
+        m_index = 0;
+        m_list->SetYoff(0);
+    }
+    std::ranges::stable_partition(m_builds, [this](const auto& b){ return b.repo == m_selected_repo; });
+    m_index = std::clamp<s64>(m_index, 0, static_cast<s64>(m_builds.size()) - 1);
 }
 
 // an install changes the card while this menu is under its boxes: read it again when they close
