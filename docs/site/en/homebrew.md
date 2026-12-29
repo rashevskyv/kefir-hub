@@ -126,6 +126,7 @@ Folders show first on the top level with the number of apps in them. There are n
 <!-- draft
 - An open folder takes the whole screen, on a sheet of frosted glass over the top level: icons of the same size and in the same places as on the top level, in the layout of the Homebrew menu ([[List]], [[Icon]], [[Grid]]).
 - The title is the name of the folder, and the line above it shows `Homebrew ›`: that is where **B** goes.
+- Only **B** leaves a folder: [[Tools]] is not beside it, so the **R** hint and the page strip are off there, and a sideways drag does nothing. **R** turns the pages of a long list.
 -->
 
 Press **A** ([[Open]]) to enter a folder. Press **B** to go back to the top level.
@@ -148,12 +149,12 @@ Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures 
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 <!-- draft
-- the panel grows out of the folder's row or tile and goes back into it when **B** closes it; the icons in it are ready at once
+- the icons in a folder are ready at once when it opens
 - the same folders, order and stars show in Kefir Shell when its option "Sync folders and order with Kefir Hub" is on (Kefir Shell settings; on by default when Kefir Hub is on the card); a change made there shows here within 5 seconds
-- [[Open]] on a folder opens the panel with a short animation; the list in it scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
+- in a folder **+** opens the normal options without moving or reopening the folder
 - [[Remove from this folder]] removes only membership, leaving the NRO and other memberships; [[Delete app]] deletes the actual NRO after confirmation
 -->
-<!-- shot: homebrew-folder-open | Animated folder panel with apps over the top-level Homebrew list -->
+<!-- shot: homebrew-folder-open | An open folder on frosted glass over the top level: apps in the grid, the title is the folder, only B leads back -->
 
 ## Sort by category
 <!-- draft

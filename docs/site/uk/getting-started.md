@@ -61,7 +61,7 @@
 одразу й повертає на [[Homebrew]].
 
 <!-- draft
-- a screen that you open from [[Tools]], a folder in [[Homebrew]] and a folder in the File Browser lie on a thick sheet of frosted glass over the screen before it; the left side of that screen shows past the edge of the glass, darker
+- a screen that you open from [[Tools]] and a folder in [[Homebrew]] lie on a thick sheet of frosted glass over the screen before it: that screen and the background are blurred under the glass; the left side of that screen shows past the edge of the glass, darker; the glass has round corners on the left and ends just under the header and just above the footer, which stay as they are; a folder in the File Browser opens at once, without glass
 - the line above the title shows the way back, for example `Tools › Game tools ›` (the last two levels); **B** goes one step back; on the [[Homebrew]] and [[Tools]] tabs this line shows the Kefir Hub version, and **L** / **R** switch the tabs
 - the glass flies in from the right when a screen or a folder opens, and flies back when **B** closes it; the screen below moves away and shows during that time
 - every list and grid keeps one row in view past the cursor, at the top and at the bottom

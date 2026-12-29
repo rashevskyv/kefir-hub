@@ -9,7 +9,6 @@
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
-#include "ui/pages.hpp"
 #include "ui/menus/file_viewer.hpp"
 #include "ui/menus/theme_creator.hpp"
 #include "ui/menus/appstore.hpp"
@@ -161,8 +160,9 @@ Menu::~Menu() {
     devoptab::UmountAllNeworkDevices();
 }
 
-void Menu::SetFolderPicker(FolderPickCallback cb, std::string title, std::string confirm, std::string create_name) {
+void Menu::SetFolderPicker(FolderPickCallback cb, std::string title, std::string confirm, std::string create_name, std::string file_confirm) {
     m_on_folder_picked = std::move(cb);
+    m_picker_file_confirm = std::move(file_confirm);
     m_folder_pick_confirm = confirm.empty() ? "Install firmware from this folder?"_i18n : std::move(confirm);
     m_picker_create_name = std::move(create_name);
     SetTitle(title.empty() ? "Select firmware folder"_i18n : std::move(title));
@@ -170,14 +170,14 @@ void Menu::SetFolderPicker(FolderPickCallback cb, std::string title, std::string
     view->RemoveAction(Button::Y);
 }
 
-void Menu::ConfirmFolderPick(const fs::FsPath& folder) {
+void Menu::ConfirmFolderPick(const fs::FsPath& folder, const std::string& question) {
     if (!m_on_folder_picked) {
         return;
     }
 
     const std::string path_str = folder.s[0] ? folder.s : "/";
-    std::string prompt = m_folder_pick_confirm;
-    if (m_folder_pick_confirm == "Install firmware from this folder?"_i18n && path::EqualsIC(text_helper::GetExtension(folder.s), "zip")) {
+    std::string prompt = question.empty() ? m_folder_pick_confirm : question;
+    if (prompt == "Install firmware from this folder?"_i18n && path::EqualsIC(text_helper::GetExtension(folder.s), "zip")) {
         prompt = "Install firmware from this archive?"_i18n;
     }
     App::Push<OptionBox>(
@@ -323,17 +323,16 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
     UpdateLayout();
     const auto moved = MoveFocus(controller, touch);
 
-    // workaround the buttons not being display properly.
-    // basically, inherit all actions from the view (or the sources), draw them,
-    // then restore state after.
-    // ponytail: the restore erases them again, so the hint row is re-measured
-    // twice a frame here while every other menu caches it. Hoist the inherit to
-    // when the view's action set actually changes if it ever shows up in a
-    // profile.
+    // the page runs and shows the buttons of the part in use (the files or the sources). They stay until the next
+    // frame: the footer is drawn after Draw().
     auto* const active = GetActive();
     const auto actions = active->GetActions();
+    for (const auto& [button, action] : std::exchange(m_borrowed, actions)) {
+        if (!actions.contains(button)) {
+            RemoveAction(button);
+        }
+    }
     SetActions(actions);
-    ON_SCOPE_EXIT(RemoveActions(actions));
 
     MenuBase::Update(controller, touch);
     if (!moved && active == GetActive()) { // else this press has done its work
@@ -342,12 +341,6 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
-    // see Menu::Update(). A picture of the page has no button hints, and it is taken while a press opens a folder:
-    // the restore would erase the action that runs.
-    const auto actions = pages::InPicture() ? Actions{} : GetActive()->GetActions();
-    SetActions(actions);
-    ON_SCOPE_EXIT(RemoveActions(actions));
-
     MenuBase::Draw(vg, theme);
 
     // the sources get narrow and shaded while the files are used. Not docked: at rest, so docking does not slide.
@@ -457,7 +450,6 @@ void Menu::SetView(FsView* new_view) {
 void Menu::SetSplitScreen(bool enable) {
     if (m_split_screen != enable) {
         m_split_screen = enable;
-        pages::DropFolders(*this); // two folders side by side have no level under them
         FocusSources(false);
 
         if (m_split_screen) {

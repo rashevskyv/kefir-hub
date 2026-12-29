@@ -372,6 +372,13 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
         // centered over the bars themselves, not over the labels + bars + values block
         const float margin_m = std::max(4.f, (bar_w - block1_w) * 0.5f);
 
+        // "off" is a paler text colour of the theme: a fixed grey was lost on the light themes
+        const auto off_col = [&](float alpha) {
+            auto col = theme->GetColour(ThemeEntryID_TEXT);
+            col.a = alpha;
+            return col;
+        };
+
         float cur_badge_x = bar_x + margin_m;
         for (const auto& b : badges) {
             gfx::fontSize(vg, badge_font);
@@ -382,15 +389,15 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
             const NVGcolor bg_col = b.amber ? nvgRGBA(96, 64, 12, 220)
                 : b.blue ? nvgRGBA(26, 54, 96, 220)
                 : b.is_active ? nvgRGBA(28, 68, 42, 220)
-                : nvgRGBA(55, 55, 58, 160);
+                : off_col(0.12f);
             const NVGcolor dot_col = b.amber ? nvgRGBA(245, 158, 11, 255)
                 : b.blue ? nvgRGBA(96, 165, 250, 255)
                 : b.is_active ? nvgRGBA(76, 210, 120, 255)
-                : nvgRGBA(130, 130, 135, 200);
+                : off_col(0.45f);
             const NVGcolor text_col = b.amber ? nvgRGBA(254, 243, 199, 255)
                 : b.blue ? nvgRGBA(219, 234, 254, 255)
                 : b.is_active ? nvgRGBA(225, 255, 235, 255)
-                : theme->GetColour(ThemeEntryID_TEXT_INFO);
+                : off_col(0.75f);
 
             // Container
             gfx::drawRect(vg, cur_badge_x, badge_y, bw, badge_h, bg_col, theme->onyx ? badge_h / 2.f : 4.f);

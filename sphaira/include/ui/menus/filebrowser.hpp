@@ -429,12 +429,13 @@ struct Menu final : MenuBase {
     // firmware dump). the callback receives the chosen folder path. selection
     // is by pressing START, or by opening any file inside the target folder.
     using FolderPickCallback = std::function<void(const fs::FsPath&)>;
-    void SetFolderPicker(FolderPickCallback cb, std::string title = {}, std::string confirm = {}, std::string create_name = {});
+    // with `file_confirm`, A on a file picks the file itself and asks that; else it picks the folder.
+    void SetFolderPicker(FolderPickCallback cb, std::string title = {}, std::string confirm = {}, std::string create_name = {}, std::string file_confirm = {});
     auto IsFolderPicker() const -> bool { return static_cast<bool>(m_on_folder_picked); }
     // the view's buttons are dispatched by this menu, so it answers for the view.
     auto IsMarkRow() -> bool override;
     // confirm and commit the chosen folder (asks first, then closes the picker).
-    void ConfirmFolderPick(const fs::FsPath& folder);
+    void ConfirmFolderPick(const fs::FsPath& folder, const std::string& question = {});
 
     static auto GetNewPath(const fs::FsPath& root_path, const fs::FsPath& file_path) -> fs::FsPath {
         return fs::AppendPath(root_path, file_path);
@@ -502,6 +503,7 @@ private:
     bool m_docked{};        // they have their own place on the left; else they open over the files
     bool m_touching{};
     float m_files_focus{1.f};// docked: 0 = the sources are used, 1 = the files are. Animates their widths and shade.
+    Actions m_borrowed{};   // the buttons of the part in use, set on this page too
 
     FsView* view{};
     std::unique_ptr<FsView> view_left{};
@@ -512,6 +514,7 @@ private:
     FolderPickCallback m_on_folder_picked{};
     std::string m_folder_pick_confirm{};
     std::string m_picker_create_name{};
+    std::string m_picker_file_confirm{};
     std::function<void()> m_pending_launch_connect{};
 
     option::OptionLong m_sort{INI_SECTION, "sort", SortType::SortType_Alphabetical};

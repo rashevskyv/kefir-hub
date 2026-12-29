@@ -259,7 +259,7 @@ void Menu::UpdateActions() {
             Enter(e.folder_id);
         } else if (IsKefirUpdaterEntry(e)) {
 #ifndef __SWITCH2__ // the tile is not there (homebrew_scan.cpp)
-            if (on_open_updater) {
+            if (on_open_updater && !InFolder()) { // a folder has no way to Tools to show
                 on_open_updater();
             } else {
                 App::Push<menu::kefir::Menu>();

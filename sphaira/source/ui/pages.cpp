@@ -1,9 +1,11 @@
 #include "ui/pages.hpp"
+#include "ui/layout.hpp"
 #include "ui/menus/menu_base.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/offscreen.hpp"
 #include "ui/page_pose.hpp"
+#include "ui/topo_background.hpp"
 #include "app.hpp"
 #include "frame_pacing.hpp"
 
@@ -19,6 +21,9 @@ constexpr float DIM = 0.5f; // the page next to the glass loses this much of its
 constexpr int STRIPS = 96;  // of a page in the flight, each of them is flat
 constexpr int FROST_W = 320, FROST_H = 180;
 constexpr float STRIP_W = 64.f; // the part of the lower page that is in sight at rest, a little wider than SIDE
+// the glass ends by itself, with round corners, before it comes to the header and the footer (owner, 2026-12-30)
+constexpr float TOP = layout::CONTENT_TOP + 4.f, BOTTOM = layout::CONTENT_BOTTOM - 4.f;
+constexpr float ROUND = 18.f, FADE = 12.f;
 
 // one level that lies over another one
 struct Level {
@@ -95,17 +100,60 @@ auto Take(int& image, Picture picture, const DrawFunc& draw) -> bool {
     return ok;
 }
 
-// nine copies next to each other. The step is in units of the page.
-auto Smear(int to, int from, float dx, float dy, float x = 0.f) -> bool {
+auto IsLight(const Theme* theme) -> bool {
+    const auto text = theme->GetColour(ThemeEntryID_TEXT);
+    return text.r + text.g + text.b < 1.5f;
+}
+
+// a colour that dies out at the top and the bottom of the glass
+auto EndsPaint(NVGcontext* vg, NVGcolor colour, float fade) -> NVGpaint {
+    auto none = colour;
+    none.a = 0.f;
+    return nvgBoxGradient(vg, -SCREEN_WIDTH, TOP + fade / 2.f, SCREEN_WIDTH * 3.f, BOTTOM - TOP - fade, 0.f, fade, colour, none);
+}
+
+// the same for what is already in the picture
+void FadeEnds(NVGcontext* vg, float fade) {
+    nvgGlobalCompositeBlendFunc(vg, NVG_ZERO, NVG_SRC_ALPHA);
+    nvgBeginPath(vg);
+    nvgRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    nvgFillPaint(vg, EndsPaint(vg, nvgRGB(0, 0, 0), fade));
+    nvgFill(vg);
+}
+
+// nine copies next to each other. The step is in units of the page. Each copy goes into the mean of the ones before it:
+// a sum of ninths would leave a dark wallpaper only every ninth shade.
+auto Smear(int to, int from, float dx, float dy, bool last = false) -> bool {
     return offscreen::Draw(to, SCREEN_WIDTH, SCREEN_HEIGHT, [=](NVGcontext* vg) {
-        nvgGlobalCompositeBlendFunc(vg, NVG_ONE, NVG_ONE);
         nvgShapeAntiAlias(vg, 0);
-        for (int i = -4; i <= 4; i++) {
+        for (int i = 0; i < 9; i++) {
             nvgBeginPath(vg);
             nvgRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT);
-            nvgFillPaint(vg, nvgImagePattern(vg, x + i * dx, i * dy, SCREEN_WIDTH, SCREEN_HEIGHT, 0.f, from, 1.f / 9.f));
+            nvgFillPaint(vg, nvgImagePattern(vg, (i - 4) * dx, (i - 4) * dy, SCREEN_WIDTH, SCREEN_HEIGHT, 0.f, from, 1.f / (i + 1)));
             nvgFill(vg);
         }
+        if (last) {
+            FadeEnds(vg, FADE);
+        }
+    });
+}
+
+// what is behind the glass at rest: the wallpaper, a veil, and the lower page
+auto Behind(int image) -> bool {
+    topo::DrawField(); // the lines may not have been on screen yet
+    return offscreen::Draw(image, SCREEN_WIDTH, SCREEN_HEIGHT, [](NVGcontext* vg) {
+        const auto* theme = &App::GetApp()->m_theme;
+        nvgShapeAntiAlias(vg, 0);
+        topo::DrawLines(); // as App::Draw does
+        topo::DrawFallback(vg);
+        if (!topo::Request()) {
+            DrawElement(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
+        }
+        nvgBeginPath(vg);
+        nvgRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT);
+        nvgFillColor(vg, IsLight(theme) ? nvgRGBA(255, 255, 255, 120) : nvgRGBA(8, 14, 22, 70));
+        nvgFill(vg);
+        Quad(vg, -SHIFT, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, s_lower, 0.6f);
     });
 }
 
@@ -120,11 +168,13 @@ auto MakeGlass(Level& level) -> bool {
         level.strip = offscreen::Create(std::lround(STRIP_W * offscreen::Scale()), std::lround(SCREEN_HEIGHT * offscreen::Scale()));
     }
     // twice: one box looks like a box
-    return Smear(s_small, s_lower, STEP, 0.f, -SHIFT) && Smear(level.frost, s_small, 0.f, STEP)
+    return Behind(level.frost)
         && Smear(s_small, level.frost, STEP, 0.f) && Smear(level.frost, s_small, 0.f, STEP)
+        && Smear(s_small, level.frost, STEP, 0.f) && Smear(level.frost, s_small, 0.f, STEP, true)
         && offscreen::Draw(level.strip, STRIP_W, SCREEN_HEIGHT, [](NVGcontext* vg) {
             nvgShapeAntiAlias(vg, 0);
             Quad(vg, -SHIFT, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, s_lower, 1.f);
+            FadeEnds(vg, FADE * 2.f);
         });
 }
 
@@ -186,44 +236,83 @@ void Warp(NVGcontext* vg, int image, const Pose& pose, float alpha, float right)
     nvgRestore(vg);
 }
 
-void GlassPath(NVGcontext* vg, const Pose& pose) {
-    constexpr float RIGHT = 1340.f, TOP = -40.f, BOTTOM = 760.f;
-    const Point corners[]{Project(pose, SIDE, TOP), Project(pose, RIGHT, TOP), Project(pose, RIGHT, BOTTOM), Project(pose, SIDE, BOTTOM)};
+// The left side of the glass with its two round corners, down or up. edge: its front, t: the thickness, 0 for the front
+// itself. Both lines meet where the corners end, so the thickness goes to nothing there.
+void SideLine(NVGcontext* vg, float edge, float t, bool down) {
+    constexpr float CURVE = 0.4477f; // of a quarter of a circle
+    const float x = edge - t, in = edge + ROUND, bend = x + (ROUND + t) * CURVE;
+    const float from = down ? TOP : BOTTOM, to = down ? BOTTOM : TOP, step = down ? ROUND : -ROUND;
+    nvgLineTo(vg, in, from);
+    nvgBezierTo(vg, bend, from, x, from + step * CURVE, x, from + step);
+    nvgLineTo(vg, x, to - step);
+    nvgBezierTo(vg, x, to - step * CURVE, bend, to, in, to);
+}
+
+// it goes on past the right side of the screen: no frame around the page
+void GlassPath(NVGcontext* vg, float edge) {
+    constexpr float RIGHT = SCREEN_WIDTH + 20.f;
     nvgBeginPath(vg);
-    nvgMoveTo(vg, corners[0].x, corners[0].y);
-    for (int i = 1; i < 4; i++) {
-        nvgLineTo(vg, corners[i].x, corners[i].y);
-    }
+    nvgMoveTo(vg, RIGHT, TOP);
+    SideLine(vg, edge, 0.f, true);
+    nvgLineTo(vg, RIGHT, BOTTOM);
     nvgClosePath(vg);
 }
 
-// a band over the whole height that goes from one colour to the other
-void Band(NVGcontext* vg, float x, float w, NVGcolor from, NVGcolor to) {
+void SidePath(NVGcontext* vg, float edge, float t) {
     nvgBeginPath(vg);
-    nvgRect(vg, x, 0.f, w, SCREEN_HEIGHT);
-    nvgFillPaint(vg, nvgLinearGradient(vg, x, 0.f, x + w, 0.f, from, to));
-    nvgFill(vg);
+    nvgMoveTo(vg, edge + ROUND, TOP);
+    SideLine(vg, edge, t, true);
+    SideLine(vg, edge, 0.f, false);
+    nvgClosePath(vg);
 }
 
-auto IsLight(const Theme* theme) -> bool {
-    const auto text = theme->GetColour(ThemeEntryID_TEXT);
-    return text.r + text.g + text.b < 1.5f;
+// a bright line along the side. It goes around the corners, tail further, and dies out there.
+void Glint(NVGcontext* vg, float edge, float t, float w, float tail, NVGcolor colour) {
+    const float in = edge + ROUND;
+    auto none = colour;
+    none.a = 0.f;
+    nvgBeginPath(vg);
+    nvgMoveTo(vg, in + tail, TOP);
+    SideLine(vg, edge, t, true);
+    nvgLineTo(vg, in + tail, BOTTOM);
+    nvgStrokeWidth(vg, w);
+    nvgStrokePaint(vg, nvgLinearGradient(vg, in - ROUND / 2.f, 0.f, in + tail, 0.f, colour, none));
+    nvgStroke(vg);
 }
 
 // the thickness of the glass: its left side, t wide, up to the front edge
 void DrawSide(NVGcontext* vg, float edge, float t, int frost, float shown, bool light) {
+    constexpr float SHADOW = 26.f;
     const float side = edge - t;
     const auto white = [shown](int a) { return nvgRGBA(226, 240, 255, a * shown); };
     const auto black = [shown](int a) { return nvgRGBA(0, 0, 0, a * shown); };
-    Band(vg, side - 26.f, 26.f, black(0), black(light ? 70 : 150)); // its shadow on the page under it
-    nvgBeginPath(vg); // the page bent by the glass
-    nvgRect(vg, side, 0.f, t, SCREEN_HEIGHT);
+
+    nvgBeginPath(vg); // its shadow on the page under it
+    nvgMoveTo(vg, side - SHADOW, TOP);
+    SideLine(vg, edge, t, true);
+    nvgLineTo(vg, side - SHADOW, BOTTOM);
+    nvgClosePath(vg);
+    nvgFillPaint(vg, nvgBoxGradient(vg, side + SHADOW / 2.f, TOP + SHADOW / 2.f, SCREEN_WIDTH, BOTTOM - TOP - SHADOW, ROUND, SHADOW,
+        black(light ? 70 : 150), black(0)));
+    nvgFill(vg);
+
+    SidePath(vg, edge, t); // the page bent by the glass
     nvgFillPaint(vg, nvgImagePattern(vg, t * 2.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, 0.f, frost, shown));
     nvgFill(vg);
-    Band(vg, side, t, white(light ? 190 : 96), white(light ? 90 : 30));
-    Band(vg, side, 1.5f, white(120), white(120));
-    Band(vg, edge - 2.f, 2.f, white(215), white(215));
-    Band(vg, edge, 22.f, light ? black(18) : white(34), light ? black(0) : white(0));
+    SidePath(vg, edge, t);
+    nvgFillPaint(vg, nvgLinearGradient(vg, side, 0.f, edge, 0.f, white(light ? 190 : 96), white(light ? 90 : 30)));
+    nvgFill(vg);
+    GlassPath(vg, edge);
+    nvgFillPaint(vg, nvgLinearGradient(vg, edge, 0.f, edge + 22.f, 0.f, light ? black(18) : white(34), light ? black(0) : white(0)));
+    nvgFill(vg);
+
+    Glint(vg, edge, t, 1.5f, 0.f, white(120));
+    Glint(vg, edge - 1.f, 0.f, 2.f, 34.f, white(215));
+}
+
+// the header and the footer are the same for every level (owner, 2026-12-30): nothing of the glass goes there
+void ClipToContent(NVGcontext* vg) {
+    nvgIntersectScissor(vg, 0.f, layout::CONTENT_TOP, SCREEN_WIDTH, layout::CONTENT_HEIGHT);
 }
 
 // everything but the page on the glass. t: where the flight is, 1 at rest.
@@ -234,6 +323,7 @@ void Paint(NVGcontext* vg, const Theme* theme, const Level& level, float t) {
     const float edge = Project(glass, SIDE, 0.f).x;
     const float shown = std::min(1.f, e * 2.2f);
     nvgSave(vg);
+    ClipToContent(vg);
 
     if (edge > 0.f) {
         nvgSave(vg);
@@ -247,13 +337,15 @@ void Paint(NVGcontext* vg, const Theme* theme, const Level& level, float t) {
     }
 
     if (shown > 0.01f && edge < SCREEN_WIDTH) {
-        const float pass = 360.f * e * (1.f - e); // thicker while it moves
-        GlassPath(vg, glass);
-        nvgFillColor(vg, light ? nvgRGBA(255, 255, 255, std::min(255.f, 120.f + pass) * shown) : nvgRGBA(8, 14, 22, (70.f + pass) * shown));
+        GlassPath(vg, edge);
+        nvgFillPaint(vg, nvgImagePattern(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, 0.f, level.frost, shown));
         nvgFill(vg);
-        GlassPath(vg, glass);
-        nvgFillPaint(vg, nvgImagePattern(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, 0.f, level.frost, 0.6f * shown));
-        nvgFill(vg);
+        if (t < 1.f) { // thicker while it moves
+            const float pass = 360.f * e * (1.f - e) * shown;
+            GlassPath(vg, edge);
+            nvgFillPaint(vg, EndsPaint(vg, light ? nvgRGBA(255, 255, 255, pass) : nvgRGBA(8, 14, 22, pass), FADE));
+            nvgFill(vg);
+        }
         DrawSide(vg, edge, 12.f * std::clamp(FOCAL / Depth(glass, SIDE), 1.f, 2.5f), level.frost, shown, light);
 
         if (t < 1.f) { // a light runs over the glass
@@ -262,7 +354,7 @@ void Paint(NVGcontext* vg, const Theme* theme, const Level& level, float t) {
             for (const float x : {at - 90.f, at}) {
                 nvgSave(vg);
                 nvgIntersectScissor(vg, x, 0.f, 90.f, SCREEN_HEIGHT);
-                GlassPath(vg, glass);
+                GlassPath(vg, edge);
                 nvgFillPaint(vg, nvgLinearGradient(vg, x, 0.f, x + 90.f, 0.f, x < at ? off : on, x < at ? on : off));
                 nvgFill(vg);
                 nvgRestore(vg);
@@ -279,7 +371,7 @@ void Prepare(std::span<const std::unique_ptr<Widget>> widgets, bool hidden) {
     if (refresh) {
         Finish();
         for (auto it = s_levels.begin(); it != s_levels.end();) {
-            if (it->folder && (!it->redraw || !Take(s_lower, Picture::Lower, it->redraw) || !MakeGlass(*it))) {
+            if (it->folder && (!Take(s_lower, Picture::Lower, it->redraw) || !MakeGlass(*it))) {
                 Free(*it); // the old colours would be wrong
                 it = s_levels.erase(it);
             } else {
@@ -351,7 +443,7 @@ void DrawFlight(NVGcontext* vg, const Theme* theme) {
     Paint(vg, theme, s_flight.level, s_flight.t);
     const float e = Ease(s_flight.t);
     nvgSave(vg);
-    nvgIntersectScissor(vg, 0.f, 87.f, SCREEN_WIDTH, 559.f); // it is large while it is near: not over the header and the footer
+    ClipToContent(vg);
     Warp(vg, s_upper, Glass(e), std::min(1.f, e * 2.2f), SCREEN_WIDTH);
     nvgRestore(vg);
 }

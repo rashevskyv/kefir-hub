@@ -30,9 +30,10 @@ void DrawFlight(NVGcontext* vg, const Theme* theme);
 // before the widget goes
 void Closed(Widget& widget);
 
-// folders inside one menu. Both before the menu changes what it shows.
-// redraw: draws the level under the folder at any time (a new theme needs it), may be empty.
-void OpenFolder(menu::MenuBase& menu, DrawFunc redraw = {});
+// Homebrew folders. Both before the menu changes what it shows. The folders of the file browser are not levels: one
+// goes through many of them in a row (owner, 2026-12-30).
+// redraw: draws the level under the folder at any time (a new theme needs it).
+void OpenFolder(menu::MenuBase& menu, DrawFunc redraw);
 void CloseFolder(menu::MenuBase& menu);
 // the menu shows a folder that was not opened step by step: no flight
 void SetFolder(menu::MenuBase& menu, DrawFunc redraw);

@@ -2,6 +2,14 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.895 — the glass blurs the wallpaper too and ends with round corners; file browser folders open without it
+ui: the glass now blurs all that is behind it: the wallpaper (a colour, a picture or the lines of the Onyx theme) as well as the level under it. Before, the wallpaper stayed sharp through it. The blurred picture is made once per transition, so moving lines stand still under the glass (`ui/pages.cpp`).
+ui: the glass, its side and its shadow end 4 px short of the header and the footer, with round corners on the left; the bright edge goes around the corners and dies out, the frost and the level beside it fade at both ends. Nothing of it, also in the flight, goes over the header and the footer (the look was chosen with Astra).
+file browser: a folder opens at once, without glass and flight, as before v0.14.887; the footer shows the A, B, X, Y hints of the files or the sources again: they were taken away before the footer was drawn (`filebrowser.cpp`).
+homebrew: in an open folder the **R** Tools hint and the page strip are off, and a sideways drag does nothing: only **B** goes back. **R** turns the pages of a long list there. The Kefir Updater tile in a folder opens the updater at once.
+header: the inactive MTP, FTP and WEB marks take a paler text colour of the theme; on the light themes they were grey on grey and could not be read (`menu_base_draw.cpp`).
+Verified: Eden: the screens at rest in five themes (Onyx, white, Switch 2 light, black, default), the flight in and out (Onyx), a Homebrew folder opened and closed 31 times (20 of them with 120 ms between A and B), quick A, B on a Tools page and in the file browser; host tests: quick pass, the full run fails only on 13 keys of v0.14.889/891 without a translation; nro: built (Switch 1 and Switch 2, this commit alone); switch: pending (smooth flight, no freeze after many folder opens on Switch 1).
+
 ## v0.14.894 — Cachalote and Toronja are downloaded on demand; Wii U games open too
 A GameCube, Wii, Wii U (`.wua`, `.wux`, `.wud`) or 3DS game whose program is not on the card offers to download it, then starts. Updater → Apps updates both. The forwarder editor offers the download too.
 Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, this commit alone); switch: pending (download of each program, one game per console, an update from the Updater).

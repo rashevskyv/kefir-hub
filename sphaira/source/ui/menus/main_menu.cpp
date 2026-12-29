@@ -323,14 +323,14 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
         return;
     }
 
-    if (m_current_menu == m_centre_menu.get() && hint::TakeFirst(FirstRunHint::Main)) {
+    if (m_current_menu == m_centre_menu.get() && !InFolder() && hint::TakeFirst(FirstRunHint::Main)) {
         App::Push<HintBox>("Press R to open Tools. Games, saves, Kefir and firmware updates, themes and Kefir settings are there."_i18n,
                            m_current_menu->GetUiButtons(), Button::R);
         m_peek_pending = true;
     }
 
     // a tap on the page dots flips the page, like R / L
-    if (touch && touch->is_clicked && touch->in_range(PageDotsRect())) {
+    if (touch && touch->is_clicked && touch->in_range(PageDotsRect()) && !InFolder()) {
         SwitchTo(m_current_menu == m_centre_menu.get() ? m_tools_menu.get() : m_centre_menu.get());
     }
 
@@ -342,7 +342,7 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
     if (touch && touch->is_touching && !touch->is_pinch) {
         const float dx = float((s32)touch->cur.x - (s32)touch->initial.x);
         const float dy = float((s32)touch->cur.y - (s32)touch->initial.y);
-        if (!m_dragging && std::abs(dx) > 30.f && std::abs(dx) > 2.f * std::abs(dy)) {
+        if (!m_dragging && !InFolder() && std::abs(dx) > 30.f && std::abs(dx) > 2.f * std::abs(dy)) {
             m_dragging = true;
             m_drag_base = SlideRest();
         }
@@ -361,6 +361,12 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
     }
 
     m_current_menu->Update(controller, child_touch);
+
+    if (const bool in_folder = InFolder(); in_folder != m_in_folder) {
+        m_in_folder = in_folder;
+        AddOnLRPress();
+        CopyActionsToCurrentMenu();
+    }
 
     // offline at the start: the check failed. Look again when the network comes up (also after a later reconnect),
     // unless an update is already found, downloading or installed.
@@ -413,6 +419,10 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
         nvgRestore(vg);
     }
 
+    if (InFolder()) {
+        return;
+    }
+
     // page strip, the same as under the Onyx Shell dock: one segment per page, the longer accent part moves with the page.
     const auto r = PageDotsRect();
     constexpr float H = 5.f, GAP = 6.f, SEG = 22.f, ON = 22.f;
@@ -447,6 +457,10 @@ void MainMenu::StartUpdaterGuide() {
 
 auto MainMenu::SlideRest() const -> float {
     return m_current_menu == m_tools_menu.get() ? float(SCREEN_WIDTH) : 0.f;
+}
+
+auto MainMenu::InFolder() const -> bool {
+    return m_current_menu == m_centre_menu.get() && static_cast<const homebrew::Menu&>(*m_centre_menu).InFolder();
 }
 
 auto MainMenu::PageDotsRect() -> Vec4 {
@@ -529,11 +543,14 @@ void MainMenu::AddOnLRPress() {
 
     // CopyActionsToCurrentMenu only sets: a copy of an L that was since turned off would stay
     m_centre_menu->RemoveAction(Button::L);
+    m_centre_menu->RemoveAction(Button::R);
 
     if (m_current_menu == m_centre_menu.get()) {
-        SetAction(Button::R, Action{i18n::get(m_tools_menu->GetShortTitle()), [this]{
-            SwitchTo(m_tools_menu.get());
-        }});
+        if (!InFolder()) {
+            SetAction(Button::R, Action{i18n::get(m_tools_menu->GetShortTitle()), [this]{
+                SwitchTo(m_tools_menu.get());
+            }});
+        }
         // none chosen: no L action, so the list keeps L for turning the page
         if (const auto name = l_button::Label(); !name.empty()) {
             SetAction(Button::L, Action{name, []{ l_button::Run(); }});

@@ -98,6 +98,10 @@ struct Menu final : grid::Menu {
     // the Kefir Updater tile stays off the list from now on
     void HideUpdaterStub();
 
+    auto InFolder() const -> bool {
+        return m_folder != hb_folders::ROOT;
+    }
+
 private:
     void SetIndex(s64 index);
     void InstallHomebrew();

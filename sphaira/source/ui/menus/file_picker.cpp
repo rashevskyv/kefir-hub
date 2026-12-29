@@ -4,7 +4,6 @@
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/error_box.hpp"
-#include "ui/pages.hpp"
 #include "ui/file_icon.hpp"
 #include "ui/menus/file_viewer.hpp"
 
@@ -254,7 +253,6 @@ void Menu::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     m_entries_index_hidden.clear();
     m_entries_current = {};
     m_previous_highlighted_file.clear();
-    pages::DropFolders(*this); // another place, not a folder in this one
     m_fs_entry = new_entry;
 
     switch (new_entry.type) {
@@ -310,7 +308,6 @@ Menu::Menu(const LocationCallback& cb, const std::vector<std::string>& filter, c
             const auto& entry = GetEntry();
 
             if (entry.type == FsDirEntryType_Dir) {
-                pages::OpenFolder(*this);
                 Scan(GetNewPathCurrent());
             } else if (!m_pick_directory) {
                 if (IsImagePicker()) {
@@ -332,7 +329,6 @@ Menu::Menu(const LocationCallback& cb, const std::vector<std::string>& filter, c
                 const auto end = view.find_last_of('/');
                 assert(end != view.npos);
 
-                pages::CloseFolder(*this);
                 if (end == 0) {
                     Scan(m_fs->Root(), true);
                 } else {

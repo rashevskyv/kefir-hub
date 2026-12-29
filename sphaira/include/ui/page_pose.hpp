@@ -11,7 +11,7 @@ namespace sphaira::ui::pages {
 constexpr float MID_X = 640.f, MID_Y = 360.f;
 constexpr float FOCAL = 1000.f; // a page at this depth has its own size
 
-constexpr float SIDE = 30.f;  // the left side of the glass at rest: the titles start at 40, the buttons at the bottom at 31
+constexpr float SIDE = 30.f;  // the left side of the glass at rest: the content of a page starts here (MenuBase)
 constexpr float SHIFT = 76.f; // the page under it goes this far to the left: its first column looks out at the side
 
 // a flat sheet: moved by x, y, at depth z, turned by yaw around its own vertical line at pivot

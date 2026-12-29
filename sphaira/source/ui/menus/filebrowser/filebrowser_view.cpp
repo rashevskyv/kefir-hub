@@ -6,7 +6,6 @@
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/marks.hpp"
-#include "ui/pages.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
@@ -114,6 +113,10 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                 }
                 const auto& entry = GetEntry();
                 if (entry.IsFile()) {
+                    if (!m_menu->m_picker_file_confirm.empty()) {
+                        m_menu->ConfirmFolderPick(GetNewPathCurrent(), m_menu->m_picker_file_confirm);
+                        return;
+                    }
                     if (path::EqualsIC(entry.GetExtension(), "zip")) {
                         m_menu->ConfirmFolderPick(GetNewPathCurrent());
                         return;
@@ -148,9 +151,6 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
             const auto& entry = GetEntry();
 
             if (entry.type == FsDirEntryType_Dir) {
-                if (!m_menu->IsSplitScreen()) {
-                    pages::OpenFolder(*m_menu);
-                }
                 Scan(GetNewPathCurrent());
             } else {
                 // special case for nro
