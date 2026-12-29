@@ -75,6 +75,8 @@
 
 Якщо ви виберете [[Link to OpenPak]] для профілю, який усе ще має прив'язку Nintendo Account, Kefir Hub пропонує [[Unlink and reboot]]. Після перезапуску він одразу запитує: [[Link to OpenPak]] або [[Later]].
 
+<!-- draft v0.14.885: when the sign-in screen ran to its end and the console then refuses the link, the error box says [[Failed to link Nintendo Account.]] with the error code, not that the sign-in could not be opened -->
+
 <!-- shot: users-delete-hold | Hold-to-confirm dialog for deleting one user -->
 
 ## Прив'язати профілі до Nintendo Account офлайн {#link-profiles-to-a-nintendo-account-offline}

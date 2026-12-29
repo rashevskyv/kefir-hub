@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.885 — Link to OpenPak: a refused link no longer says that the sign-in did not open
+When the sign-in screen ran and the console then refuses the link, the box says "Failed to link Nintendo Account." with the code. The log holds the profile's link state before the register and after the failure (reports issue 45; why 0x1047C comes on a profile without a Nintendo link is not known).
+Verified: host tests: quick pass; nro: built (Switch 1); switch: pending.
+
 ## v0.14.884 — Switch 2 Updater: the kaiHEN on the card is the first row
 The build that the Hub marks "On the card" is at the top of the kaiHEN list, and the cursor starts on it. The other builds keep their order.
 Verified: host tests: quick pass; nro: built (Switch 2); switch: pending.

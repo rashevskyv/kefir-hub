@@ -36,9 +36,29 @@ auto IsCancel(Result rc) -> bool {
     return rc == AccountError_Cancelled || rc == AccountError_CancelledByUser;
 }
 
-void PushManualSteps(Result rc) {
-    App::PushErrorBox(rc,
+void PushManualSteps(Result rc, bool signed_in = false) {
+    App::PushErrorBox(rc, signed_in ? "Failed to link Nintendo Account."_i18n :
         "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org."_i18n);
+}
+
+// what the console knows about the profile around a link: 0x1907C = no network service account yet,
+// success with linked=0 = it has one, without a Nintendo Account on it
+void LogLinkState(AccountUid uid, const char* when) {
+    Service accsu{};
+    Service admin{};
+    bool linked = false;
+    Result rc = smGetService(&accsu, "acc:su");
+    if (R_SUCCEEDED(rc)) {
+        rc = serviceDispatchIn(&accsu, 250, uid, // GetBaasAccountAdministrator
+            .out_num_objects = 1,
+            .out_objects = &admin);
+        if (R_SUCCEEDED(rc)) {
+            rc = serviceDispatchOut(&admin, 250, linked); // IsLinkedWithNintendoAccount
+            serviceClose(&admin);
+        }
+        serviceClose(&accsu);
+    }
+    log_write("[acclink] profile %s: rc=0x%X linked=%d\n", when, rc, linked);
 }
 
 // OpenPak is not loaded on this boot. On the emuMMC Kefir Hub switches it on and restarts; after the
@@ -178,7 +198,8 @@ void ReleaseWorkMemory(TransferMemory* t) {
 
 // The system link flow for an existing profile (mode 8 + the registration request).
 // Path under test: floating registration request + psel mode 8 + cmd 103.
-Result LinkExistingProfile(AccountUid uid) {
+// signed_in: the sign-in screen ran to its end, so a failure after it is a failed link, not a failed open.
+Result LinkExistingProfile(AccountUid uid, bool& signed_in) {
     Service accsu{};
     Result rc = smGetService(&accsu, "acc:su");
     log_write("[acclink] open acc:su: 0x%X\n", rc);
@@ -222,10 +243,12 @@ Result LinkExistingProfile(AccountUid uid) {
         }
 
         if (R_SUCCEEDED(rc)) {
+            signed_in = true;
             u64 nsa_id = 0; // diagnostic: shows whether the applet filled the request
             const Result irc = serviceDispatchOut(&req, 12, nsa_id); // GetAccountId
             log_write("[acclink] GetAccountId: 0x%X id=%016llX\n", irc, (unsigned long long)nsa_id);
 
+            LogLinkState(uid, "before the register");
             Service ctx{};
             rc = serviceDispatchIn(&req, 103, uid, // RegisterNetworkServiceAccountWithUidAsync. GUESS for an existing profile
                 .out_num_objects = 1,
@@ -280,18 +303,22 @@ void OfferUnlink(const AccountUid& uid, const std::string& name, const std::stri
 }
 
 void ConsoleLink(const AccountUid& uid, const std::string& name, const std::string& handle) {
-    const auto rc = LinkExistingProfile(uid);
+    bool signed_in = false;
+    const auto rc = LinkExistingProfile(uid, signed_in);
     App::ResetTouchAfterApplet();
     log_write("[openpak] link screen: 0x%X, linked %d\n", rc, IsLinked(uid));
     if (R_FAILED(rc)) {
         if (IsCancel(rc)) {
             return;
         }
+        if (signed_in) {
+            LogLinkState(uid, "after the failure");
+        }
         // 2124-0130: the profile still has a Nintendo Account link. Any other error is not solved by an unlink.
         if (rc == kAlreadyLinked && !KnownUnlinked(uid)) {
             OfferUnlink(uid, name, handle);
         } else {
-            PushManualSteps(rc);
+            PushManualSteps(rc, signed_in);
         }
         return;
     }

@@ -75,6 +75,8 @@ If a profile shows [[Link status unavailable]], Kefir Hub cannot read its link a
 
 If you choose [[Link to OpenPak]] on a profile that still has a Nintendo Account link, Kefir Hub offers [[Unlink and reboot]]. After the restart it asks at once: [[Link to OpenPak]] or [[Later]].
 
+<!-- draft v0.14.885: when the sign-in screen ran to its end and the console then refuses the link, the error box says [[Failed to link Nintendo Account.]] with the error code, not that the sign-in could not be opened -->
+
 <!-- shot: users-delete-hold | Hold-to-confirm dialog for deleting one user -->
 
 ## Link profiles to a Nintendo Account offline
