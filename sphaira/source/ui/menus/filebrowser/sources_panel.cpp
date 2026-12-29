@@ -40,7 +40,10 @@ auto SpaceKey(const FsEntry& e) -> std::string {
 
 auto ReadSpace(const FsEntry& e) -> SourceSpace {
     struct statvfs st{};
-    if (statvfs(e.root, &st)) {
+    const TimeStamp ts;
+    const int rc = statvfs(e.root, &st);
+    log_write("[SOURCES] free space of %s: %d, %zu ms\n", e.root.s, rc, (size_t)ts.GetMs());
+    if (rc) {
         return {};
     }
     return {static_cast<s64>(st.f_bavail * st.f_frsize), static_cast<s64>(st.f_blocks * st.f_frsize)};

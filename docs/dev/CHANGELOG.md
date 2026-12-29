@@ -7,6 +7,10 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.864 — USB drives: a big drive opens at once, "USB storage" off is a full off
+Hub stood still for ever when a drive was opened (v0.14.840 log): the free space thread and the file browser waited for each other inside libusbhsfs. The Fire 1.1.7 fixes of v0.14.861 removed that; the free space count still held the drive for 2000 commands (1 TB exFAT), now it reads 64 KB at a time (17 commands). New host test with the real library code (`tests/test_libusbhsfs.sh`): the old library hangs in it, the new one opens the folder. With "USB storage" off no code path starts the drive stack (before: `GetStdio()` and the end of MTP did); an MTP session that the cable started no longer leaves "USB storage" off for the next start. The log has the time of the free space count and of a folder scan.
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending on both consoles.
+
 ## v0.14.863 — an NSP / NSZ can carry a translation as a mod
 `kefir_pack.json` + `kefir_mod*.zip` next to clean titles: after the install (card, MTP, FTP, USB) Hub asks once and installs the mod with its name, version and forced game language. File browser row "Install the mod from this package". Packages with the translation inside the titles work as before. SWUK Shop NX 0.5.53 builds both kinds (`patch-mod`, `bundle-mod`). Format: `docs/dev/NSP-EXTRAS-DESIGN.md`. Saves in a package: design only.
 Verified: host tests: pass; nro: built (Switch 1 and Switch 2, before v0.14.862 was committed); switch: pending, with DBI and Fire too.

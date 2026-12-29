@@ -281,6 +281,11 @@ Network locations and USB drives you browse and install from. Details: [File bro
 
 By default both [[MTP]] and [[USB storage]] are on: a computer on the cable gets MTP, a USB drive gets mounted.
 
+<!-- draft
+- from v0.14.864 [[USB storage]] off is a full off: Hub does not open a connected drive and does not show it in [[File Browser]] → [[Sources]]. Before, a drive could still mount
+- a phone connected by cable still shows when [[USB storage]] is off (Switch 1)
+-->
+
 <!-- TODO(verify): does changing USB storage read-only apply to a drive that is already connected, or only after reconnecting it? -->
 
 <!-- shot: settings-sources | Sources category with one network location and one USB drive listed -->

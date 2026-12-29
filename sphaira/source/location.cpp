@@ -62,6 +62,10 @@ void ApplyUsbMountFlags() {
 }
 
 Result InitUsbDrives() {
+    // off is off: with the setting off no code path may open a drive
+    if (!App::GetHddEnable()) {
+        return MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
+    }
     ApplyUsbMountFlags();
     return usbHsFsInitialize(1);
 }
@@ -130,7 +134,10 @@ auto Load() -> Entries {
 }
 
 auto GetStdio(bool write) -> StdioEntries {
-    EnsureUsbHsFsInitialized();
+    // no drives with the setting off, so an idle MTP server keeps the port
+    if (App::GetHddEnable()) {
+        EnsureUsbHsFsInitialized();
+    }
 
     static UsbHsFsDevice devices[0x20];
     const auto count = usbHsFsListMountedDevices(devices, std::size(devices));

@@ -1,0 +1,77 @@
+diff --git a/source/fatfs/ff.c b/source/fatfs/ff.c
+index a4c66fe..6fa5bdb 100644
+--- a/source/fatfs/ff.c
++++ b/source/fatfs/ff.c
+@@ -4382,46 +4382,33 @@ FRESULT ff_getfree (
+ 					if (stat == 0) nfree++;
+ 				} while (++clst < fs->n_fatent);
+ 			} else {
+-#if FF_FS_EXFAT
+-				if (fs->fs_type == FS_EXFAT) {	/* exFAT: Scan allocation bitmap */
+-					BYTE bm;
+-					UINT b;
+-
+-					clst = fs->n_fatent - 2;	/* Number of clusters */
+-					sect = fs->bitbase;			/* Bitmap sector */
+-					i = 0;						/* Offset in the sector */
+-					do {	/* Counts numbuer of bits with zero in the bitmap */
+-						if (i == 0) {	/* New sector? */
+-							res = move_window(fs, sect++);
+-							if (res != FR_OK) break;
+-						}
+-						for (b = 8, bm = ~fs->win[i]; b && clst; b--, clst--) {
+-							nfree += bm & 1;
+-							bm >>= 1;
+-						}
+-						i = (i + 1) % SS(fs);
+-					} while (clst);
+-				} else
+-#endif
+-				{	/* FAT16/32: Scan WORD/DWORD FAT entries */
+-					clst = fs->n_fatent;	/* Number of entries */
+-					sect = fs->fatbase;		/* Top of the FAT */
+-					i = 0;					/* Offset in the sector */
+-					do {	/* Counts numbuer of entries with zero in the FAT */
+-						if (i == 0) {	/* New sector? */
+-							res = move_window(fs, sect++);
+-							if (res != FR_OK) break;
+-						}
+-						if (fs->fs_type == FS_FAT16) {
+-							if (ld_word(fs->win + i) == 0) nfree++;
+-							i += 2;
+-						} else {
+-							if ((ld_dword(fs->win + i) & 0x0FFFFFFF) == 0) nfree++;
+-							i += 4;
+-						}
+-						i %= SS(fs);
+-					} while (--clst);
++				/* sphaira: 64 KB at a time. One sector at a time is 2000 commands for a 1 TB exFAT drive and 100000 for */
++				/* a FAT32 drive without a stored free count, and the drive is locked until the end. */
++				const UINT bits = (fs->fs_type == FS_EXFAT) ? 1 : (fs->fs_type == FS_FAT16) ? 16 : 32;	/* Size of an entry */
++				BYTE *buf = ff_memalloc(0x10000);
++
++				clst = (bits == 1) ? fs->n_fatent - 2 : fs->n_fatent;	/* Number of entries */
++				sect = (bits == 1) ? fs->bitbase : fs->fatbase;		/* Top of the bitmap or of the FAT */
++				res = buf ? sync_window(fs) : FR_NOT_ENOUGH_CORE;	/* The window can hold a changed sector */
++				while (res == FR_OK && clst) {
++					const DWORD part = (clst < 0x80000 / bits) ? clst : 0x80000 / bits;	/* Entries in this read */
++					const UINT size = (part * bits + 7) / 8;
++
++					if (ff_disk_read(fs->pdrv, buf, sect, (size + SS(fs) - 1) / SS(fs)) != RES_OK) {
++						res = FR_DISK_ERR; break;
++					}
++					sect += 0x10000 / SS(fs);
++					clst -= part;
++					if (bits == 1) {
++						if (part % 8) buf[size - 1] |= 0xFF << (part % 8);	/* No clusters there */
++						for (i = 0; i < size; i++) nfree += 8 - __builtin_popcount(buf[i]);
++					} else if (bits == 16) {
++						for (i = 0; i < size; i += 2) nfree += (ld_word(buf + i) == 0);
++					} else {
++						for (i = 0; i < size; i += 4) nfree += ((ld_dword(buf + i) & 0x0FFFFFFF) == 0);
++					}
+ 				}
++				ff_memfree(buf);
+ 			}
+ 			if (res == FR_OK) {		/* Update parameters if succeeded */
+ 				*nclst = nfree;			/* Return the free clusters */

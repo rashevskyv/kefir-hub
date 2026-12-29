@@ -4,13 +4,11 @@
 #include "ui/menus/install_stream_menu_base.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
-#include "location.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #ifdef __SWITCH2__
 #include "sw2_dump.hpp"
 #endif
-#include <usbhsfs.h>
 #include <switch.h>
 #include <string>
 #include <vector>
@@ -161,8 +159,6 @@ void App::ApplyMtpEnable(bool enable, bool notify_conflict) {
                 } else {
                     g_app->m_mtp_enabled.Set(false);
                 }
-            } else if (!usbHsFsGetStatusChangeUserEvent()) {
-                location::InitUsbDrives();
             }
         } else {
             haze::Exit();

@@ -137,6 +137,7 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     m_entries_index_hidden.clear();
     m_entries_index_search.clear();
 
+    const TimeStamp ts;
     fs::Dir d;
     R_TRY(m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d));
 
@@ -144,6 +145,7 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     R_TRY(d.ReadAll(dir_entries));
 
     const auto count = dir_entries.size();
+    log_write("scan: %zu entries, %zu ms\n", count, (size_t)ts.GetMs());
     m_entries.reserve(count);
     m_entries_index.reserve(count);
     m_entries_index_hidden.reserve(count);

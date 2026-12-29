@@ -293,6 +293,13 @@ App::~App() {
         log_write("closing mtp\n");
         haze::Exit(false);
     }
+    // the cable switched MTP on and USB storage off, not the user: do not keep that for the next start
+    if (m_usb_auto_mtp && m_mtp_enabled.Get()) {
+        m_mtp_enabled.Set(false);
+        if (m_usb_auto_mtp_restore_hdd) {
+            m_hdd_enabled.Set(true);
+        }
+    }
     sphaira::devoptab::mtp::CloseMtpSession();
 
     mark("mtp");

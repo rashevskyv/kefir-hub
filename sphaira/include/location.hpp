@@ -84,7 +84,7 @@ auto GetMtpHostDevices(bool write) -> StdioEntries;
 
 // mount flags of the usb drives, from the settings. They apply to the drives that mount after the call.
 void ApplyUsbMountFlags();
-// starts the usb drive stack with these flags, does nothing if it already runs.
+// starts the usb drive stack with these flags, does nothing if it already runs. An error if "USB storage" is off.
 Result InitUsbDrives();
 
 } // namespace sphaira::location

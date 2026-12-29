@@ -21,6 +21,8 @@ endif()
 # during a copy, no use after free with files still open, every GPT partition mounts, a bad name or a write to a
 # read-only NTFS volume is an error, a damaged NTFS entry does not hide the rest of its folder.
 # patches/libusbhsfs-exit.patch is ours: usbHsFsExit() and the drive thread could wait for each other for ever.
+# patches/libusbhsfs-freespace.patch is ours: the free space of a big drive took thousands of commands, and nothing else
+# could use the drive in that time (the file browser asks for it in the moment it opens the drive).
 function(apply_patch name file marker)
     file(READ "${file}" text)
     if(text MATCHES "${marker}")
@@ -39,6 +41,7 @@ endfunction()
 
 apply_patch(libusbhsfs-fixes.patch "source/usbhsfs_mount.c" "usbHsFsMountLockVolume")
 apply_patch(libusbhsfs-exit.patch "source/usbhsfs_manager.c" "usbHsFsLockManagerMutexOrExit")
+apply_patch(libusbhsfs-freespace.patch "source/fatfs/ff.c" "sphaira: 64 KB at a time")
 
 # Switch 2 has no Atmosphère: do not read the Exosphère version (spl item 65000) and do not send
 # sm the Atmosphère command 65100 ("has service"). No fsp-usb and no SX OS there, so the answer is no.

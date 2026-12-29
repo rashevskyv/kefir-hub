@@ -516,8 +516,7 @@ bool Init() {
     }
 
     g_should_exit = false;
-    // always drop the host stack, even if the "USB storage" setting is off:
-    // detection keeps usbhsfs up whenever MTP is not actually serving a PC.
+    // MTP and USB storage may both be on: the drive stack is up while MTP does not serve a PC.
     if (usbHsFsGetStatusChangeUserEvent()) {
         usbHsFsExit();
     }
@@ -555,7 +554,7 @@ void Exit(bool reinit_usb_host) {
     log_write("[MTP] exitied\n");
 
     if (reinit_usb_host) {
-        // hand the port back to host so a flash drive is visible again.
+        // hand the port back to host so a flash drive is visible again (if "USB storage" is on).
         location::InitUsbDrives();
     }
 }

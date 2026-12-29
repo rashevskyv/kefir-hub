@@ -98,7 +98,8 @@ auto LoadSources(bool take_port, bool images) -> std::vector<FsEntry> {
     };
 
 #if !DOCS_DEMO // the demo drive needs no port
-    if (take_port || (usbHsFsGetStatusChangeUserEvent() && !haze::IsRunning()))
+    // with "USB storage" off the drive stack never runs, but a phone still shows
+    if (take_port || ((usbHsFsGetStatusChangeUserEvent() || !App::GetHddEnable()) && !haze::IsRunning()))
 #endif
     {
         add_devices(location::GetStdio(false));

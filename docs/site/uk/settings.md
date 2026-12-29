@@ -281,6 +281,11 @@
 
 За замовчуванням увімкнені і [[MTP]], і [[USB storage]]: комп'ютер на кабелі отримує MTP, а USB-диск монтується.
 
+<!-- draft
+- з v0.14.864 вимкнений пункт [[USB storage]] вимикає диски повністю: Hub не відкриває під'єднаний диск і не показує його в [[File Browser]] → [[Sources]]. Раніше диск міг підключитися й так
+- телефон, під'єднаний кабелем, видно й тоді, коли [[USB storage]] вимкнено (Switch 1)
+-->
+
 <!-- TODO(verify): does changing USB storage read-only apply to a drive that is already connected, or only after reconnecting it? -->
 
 <!-- shot: settings-sources | Sources category with one network location and one USB drive listed -->
