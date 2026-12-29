@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.853 — File Browser: no pane frame, the unused side is shaded, sources narrow with an animation
+The rectangle around the active pane is gone (also in the split screen). With the sources docked, the side without the cursor is shaded, and the sources are 80 px narrower while the files are used.
+host tests: pass | nro: built | switch: pending (all themes: LEFT/RIGHT both ways, list and grid, split screen, sources list opened over a pane)
+
 ## v0.14.852 — Unpack FW 21+ compressed NACP titles on Switch 1 and 2
 Unpack `titles_data_format == 1` raw-DEFLATE title blocks in place before reading NACP names in the Games list, cheats scanner, profile export, installer, and forwarder check; remove the Switch-2-only guard and broken 0x3215 offset fallback.
 host tests: pass | nro: not built | switch: pending (verify Zelda BotW & TotK names and publisher in Games list)

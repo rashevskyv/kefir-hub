@@ -31,6 +31,7 @@ struct SourceSpace {
 // With two panels it is hidden, and opens over the active panel when asked for.
 struct SourcesPanel final : Widget {
     static constexpr float WIDTH = 310.f;
+    static constexpr float SHRINK = 80.f; // how much narrower it is while the cursor is with the files
 
     explicit SourcesPanel(Menu* menu);
 
@@ -45,6 +46,7 @@ struct SourcesPanel final : Widget {
     void MeasureNetworkSpace(const FsEntry& entry); // right after the connection was made
     void SelectOpen(); // puts the cursor on the source of the files on the right
     void SetPlace(float x);
+    void SetShrink(float px); // 0: full WIDTH
     void DisplayOptions();
 
     // is there anything to choose besides the card?

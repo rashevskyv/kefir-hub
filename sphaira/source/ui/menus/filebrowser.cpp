@@ -27,6 +27,7 @@
 #include "app.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "frame_pacing.hpp"
 #include "fs.hpp"
 #include "fs_zip.hpp"
 #include "fs_archive.hpp"
@@ -347,6 +348,24 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
     MenuBase::Draw(vg, theme);
 
+    // the sources get narrow and shaded while the files are used. Not docked: at rest, so docking does not slide.
+    const float target = m_sources_focus ? 0.f : 1.f;
+    m_files_focus = m_docked ? motion::Approach(m_files_focus, target, motion::FrameDelta(), 14.f, 0.005f) : target;
+    if (m_files_focus != target) {
+        frame_pacing::MarkActive();
+    }
+    const float shrink = m_docked ? SourcesPanel::SHRINK * m_files_focus : 0.f;
+    m_sources->SetShrink(shrink);
+    view->SetShrink(shrink);
+
+    const auto shade = [vg, theme](const Vec4& v, float amount) {
+        if (amount > 0.f) {
+            auto colour = theme->GetColour(ThemeEntryID_FOCUS);
+            colour.a *= amount;
+            gfx::drawRect(vg, v, colour, 5.f);
+        }
+    };
+
     if (IsSplitScreen()) {
         view_left->Draw(vg, theme);
         view_right->Draw(vg, theme);
@@ -362,23 +381,13 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         view->Draw(vg, theme);
     }
 
-    if (m_sources_focus) { // like the other panel
-        gfx::drawRect(vg, view->GetPos(), theme->GetColour(ThemeEntryID_FOCUS), 5);
-    }
+    // the part that is not used is shaded, like the other panel.
+    shade(view->GetPos(), m_docked ? 1.f - m_files_focus : m_sources_focus ? 1.f : 0.f);
     if (m_sources_focus || m_docked) {
         m_sources->Draw(vg, theme);
     }
-    if (IsSplitScreen() || m_docked) {
-        const motion::CursorScope cursor{m_panel_cursor};
-        const auto pos = m_sources_focus && m_docked ? m_sources->GetPos() : view->GetPos();
-        const auto v = motion::OutlineRect(pos);
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, v.x, v.y, v.w, v.h, 5.f);
-        nvgStrokeColor(vg, theme->GetColour(ThemeEntryID_HIGHLIGHT_1));
-        nvgStrokeWidth(vg, 3.f);
-        nvgStroke(vg);
-    } else {
-        m_panel_cursor.Reset();
+    if (m_docked) {
+        shade(m_sources->GetPos(), m_files_focus);
     }
 }
 

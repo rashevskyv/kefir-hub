@@ -47,6 +47,8 @@
 - with more than the memory card, the list of [[Sources]] stands on the left: **Left** goes to it, **Right** goes back to the files; **L** and **R** turn the pages of the file list
 - in the split screen: **L** opens or closes [[Sources]] over the active pane, **R** ([[Same folder]]) opens in the other pane the source and folder of the active pane
 - at the top folder of any source, **B** moves the cursor to [[Sources]]; **B** in that list closes the File Browser. With only the memory card, **B** closes the File Browser at once, as before
+- the side without the cursor is shaded: the files while the cursor is in [[Sources]], the list of [[Sources]] while it is in the files; no frame around a side
+- the list of [[Sources]] gets a little narrower while the cursor is in the files (the files get the room) and widens again on return, with an animation
 -->
 
 ## Відкриття файлу

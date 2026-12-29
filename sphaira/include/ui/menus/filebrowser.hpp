@@ -292,6 +292,7 @@ private:
     void MountUsbStorage();
     void QueueRemoteMetadata();
     void ApplyRemoteMetadata();
+    void SetShrink(float px); // the left edge moves by px into the room a narrower sources panel left
 
     struct MetadataJob {
         u64 generation{};
@@ -327,6 +328,7 @@ private:
 
     std::unique_ptr<List> m_list{};
     Vec4 m_list_clip{};
+    Vec4 m_side_pos{}; // as SetSide() laid it out, see SetShrink()
     std::vector<int> m_thumbs{};
     std::vector<file_icon::Mosaic> m_mosaics{};
 
@@ -499,7 +501,7 @@ private:
     bool m_sources_exit{};  // they were opened by B at the top of a source: one more B leaves
     bool m_docked{};        // they have their own place on the left; else they open over the files
     bool m_touching{};
-    motion::Cursor m_panel_cursor{};
+    float m_files_focus{}; // docked: 0 = the sources are used, 1 = the files are. Animates their widths and shade.
 
     FsView* view{};
     std::unique_ptr<FsView> view_left{};

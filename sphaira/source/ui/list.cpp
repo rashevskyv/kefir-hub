@@ -40,7 +40,7 @@ void List::Relayout() {
         g = onyx::Relayout(static_cast<int>(m_row), g);
     }
     m_pos = {g.view.x, g.view.y, g.view.w, g.view.h};
-    m_v = {g.item.x, g.item.y, g.item.w, g.item.h};
+    m_v = {g.item.x + m_dx, g.item.y, g.item.w + m_dw, g.item.h};
     m_pad = {g.pad_x, g.pad_y};
     m_yoff *= GetMaxY() / old_step; // the same row stays on top
 }

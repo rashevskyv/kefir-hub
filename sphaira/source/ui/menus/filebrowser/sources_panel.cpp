@@ -84,6 +84,15 @@ void SourcesPanel::SetPlace(float x) {
     SetIndex(m_index);
 }
 
+void SourcesPanel::SetShrink(float px) {
+    if (!m_list) {
+        return;
+    }
+    SetW(WIDTH - px);
+    m_list->SetStretch(0.f, -px);
+    m_list->SetScrollBarPos(GetX() + GetW() - 8.f, GetY() + 43.f, GetH() - 60.f);
+}
+
 void SourcesPanel::SetIndex(s64 index) {
     m_index = index;
     if (m_list) {

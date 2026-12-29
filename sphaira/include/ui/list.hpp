@@ -125,6 +125,15 @@ struct List final : Object {
 
     auto GetItemY(s64 index) const -> float;
 
+    // moves and widens the rows of a pane that changes its width, without a new list (it would lose its place).
+    // Against the laid out place: the Onyx layout finds its lists by their exact size.
+    void SetStretch(float dx, float dw) {
+        m_v.x += dx - m_dx;
+        m_v.w += dw - m_dw;
+        m_dx = dx;
+        m_dw = dw;
+    }
+
 private:
     auto Draw(NVGcontext* vg, Theme* theme) -> void override {}
     auto ClampY(float y, s64 count) const -> float;
@@ -143,6 +152,7 @@ private:
     Vec2 m_pad{};
 
     Vec4 m_scrollbar{};
+    float m_dx{}, m_dw{}; // SetStretch()
 
     // where the owner put the list and where the theme has it, see onyx_layout.hpp
     const Vec4 m_base_pos;
