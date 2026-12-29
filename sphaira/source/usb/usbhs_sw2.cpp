@@ -3,149 +3,248 @@
 // Every public usbHs* function is defined here, so the linker never takes usbhs.o from libounce;
 // a function that is missing here gives a "multiple definition" error, not the old message.
 //
-// Nintendo does not document the service. What we know about it comes from two drivers that work on consoles:
+// Nintendo does not document the service. What we know about it comes from drivers that work on consoles:
 // USB Tool for Switch 2 (github.com/ignotusbucius/usbtool-ns2, no licence) and usbms of the nx2 fork of kaiHEN
-// (GPL-2.0-only). Take only facts from them, never code: neither licence fits the Hub.
-// Control transfers are not known there: they return an error and libusbhsfs does without them
-// (cmake/patch_libusbhsfs.cmake has the other half of this work).
-//
-// ponytail: one drive at a time, and a drive that gave one bad answer (a STALL too) must be plugged in again.
+// (GPL-2.0-only), from which we take only facts, and Fire 1.1.7 (GPL-3.0, sphaira/switch2/usbhsfs/usb_hs2.c):
+// the large transfer, the control transfer, the device reset and the offers of further drives.
+// The service is picky (Fire): an endpoint is bound only once and nothing is bound after that has failed, no other
+// request or layout than these is sent, and there is only one session, which is never cloned.
+// The endpoints are in usbhs_sw2_pipe.cpp, cmake/patch_libusbhsfs.cmake has the libusbhsfs half of this work.
 #include "usb/usbhs_sw2_wire.hpp"
+#include "usbhs_sw2_pipe.hpp"
 #include "defines.hpp"
 #include "log.hpp"
 
 #include <switch.h>
+#include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 
 namespace {
 
 namespace wire = sphaira::usbhs_sw2;
+using wire::Endpoint;
 
 constexpr Result NotAvailable = MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
 constexpr Result TransferFailed = MAKERESULT(Module_Libnx, LibnxError_IoError);
-constexpr u64 TransferTimeout = 30'000'000'000; // long: a drive can write its whole cache before it answers
-constexpr u64 CancelTimeout = 2'000'000'000;
-constexpr u32 DataSize = 0x5000; // the size that is known to work
+constexpr Result CtrlTimedOut = MAKERESULT(Module_Libnx, LibnxError_Timeout);
+constexpr Result NotAllowed = 0x1125; // a control transfer that the usb module keeps for itself
+constexpr Result NoReportYet = 0x57D25;
+constexpr u64 CtrlTimeout = 3'000'000'000;
+constexpr u64 CtrlCancelTimeout = 2'000'000'000;
+constexpr u64 CtrlPoll = 100'000'000;
+constexpr u64 ResetTimeout = 3'000'000'000;
+constexpr u64 ResetDelay = 300'000'000;
+constexpr u32 MaxDrives = 4;
+constexpr u32 StatusSize = 13; // only a status wrapper is read in this size
 
 // Commands, by the object that takes them. All objects live in the domain of our one session.
 enum ServiceCommand : u32 { OpenClient = 0 };
 enum ClientCommand : u32 { GetStateEvent = 0, QueryOffer = 1, Acquire = 2 };
-enum InterfaceCommand : u32 { OpenPipe = 4 };
-enum EndpointCommand : u32 { Bind = 0, GetDoneEvent = 1, StartBatch = 2, Cancel = 3 };
+enum InterfaceCommand : u32 { GetCtrlEvent = 1, StartCtrl = 2, GetCtrlReport = 3, ResetDevice = 5, CancelCtrl = 10 };
 
-struct Endpoint {
-    Service s;
-    u8* data;
-    u8* reports; // one page, shared with the service
-    TransferMemory tmem;
-    bool tmem_made;
-    Handle done;
-    u32 transfer; // id of the last batch
-    u32 running;  // its transfers without a report
+struct Drive {
+    Mutex mutex; // held for a transfer: a slow drive does not stop the others
+    UsbHsInterface info;
+    Service interface;
+    Handle ctrl_done;
+    Endpoint in, out;
+    u32 status_errors;               // failed status reads in a row
+    bool attached;                  // written with g_mutex and mutex, read with either
+    std::atomic<bool> dead;          // nothing more is sent to it
+    std::atomic<u32> in_id, out_id;  // object ids of the endpoints, to find the drive of a transfer
 };
 
-// everything below is guarded by g_mutex
+// g_mutex guards everything up to the drives, and is taken before the mutex of a drive
 Mutex g_mutex;
 u32 g_users;
 bool g_open_failed; // never tried again
 bool g_bind_failed; // no drive is taken after that
-Service g_root, g_client, g_interface;
+Service g_root, g_client;
 Handle g_state_event;
-u32 g_looks;       // queries since the service was opened
-u32 g_released_id; // the interface that we gave back: the same plug-in, not a new drive
-UsbHsInterface g_drive;
-Endpoint g_in, g_out;
-bool g_attached, g_dead;
-bool g_no_batches; // the service refused four transfers at once: the next drive gets them one by one
+UsbHsInterface g_offer;
+u64 g_last_look;       // result and id of the last query, so the log only gets the changes
+u32 g_used[32];        // ids that were taken: one that is still offered is the same plug-in, not a new drive
+u32 g_used_count;
+Service g_parked[8];   // interfaces that stay ours without endpoints: the drives behind one are only offered then
+u32 g_parked_count;
+wire::ResetBudget g_resets;
+Drive g_drives[MaxDrives];
+
+std::atomic<wire::Shape> g_shape{wire::Shape::Big};
+std::atomic<bool> g_big_works; // a large transfer went through: a later failure is not the service refusing the size
+Mutex g_ctrl_mutex;            // one control transfer at a time (Fire); taken last
+u8* g_ctrl_page;               // its data, which nobody here reads
 
 Event g_no_event; // libusbhsfs wants pointers to events; its patched thread never waits on them
 
-// The next IPC call overwrites the reply.
-Handle ReplyHandle() {
-    const auto reply = hipcParseResponse(armGetTls());
-    return reply.num_copy_handles ? reply.copy_handles[0] : reply.num_move_handles ? reply.move_handles[0] : INVALID_HANDLE;
+bool Used(u32 id) {
+    const auto end = g_used + std::min<u32>(g_used_count, std::size(g_used));
+    return std::find(g_used, end, id) != end;
 }
 
-// rc of a call that must return an object of our domain.
-Result CheckObject(const char* what, Result rc, Service& s) {
-    if (R_SUCCEEDED(rc) && !(serviceIsDomainSubservice(&s) && s.session == g_root.session)) {
-        rc = NotAvailable;
+// A control transfer: its result is all that is used, what an IN request returns stays in the page.
+Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length) {
+    SCOPED_MUTEX(&g_ctrl_mutex);
+    if (d.ctrl_done == INVALID_HANDLE) {
+        R_TRY(serviceDispatch(&d.interface, GetCtrlEvent));
+        d.ctrl_done = wire::ReplyHandle();
+        R_UNLESS(d.ctrl_done != INVALID_HANDLE, NotAvailable);
     }
-    log_write("[USBHS2] %s: 0x%X, object %u\n", what, rc, s.object_id);
-    if (R_FAILED(rc)) {
-        serviceClose(&s);
-        s = {};
+    if (!g_ctrl_page) {
+        g_ctrl_page = static_cast<u8*>(aligned_alloc(wire::WIRE_PAGE, wire::WIRE_PAGE));
+        R_UNLESS(g_ctrl_page, MAKERESULT(Module_Libnx, LibnxError_OutOfMemory));
+        std::memset(g_ctrl_page, 0, wire::WIRE_PAGE);
     }
-    return rc;
-}
 
-void CloseHandle(Handle& handle) {
-    if (handle != INVALID_HANDLE) {
-        svcCloseHandle(handle);
-        handle = INVALID_HANDLE;
-    }
-}
+    const struct { u8 type, request; u16 value, index, length; u64 address, unused; } in{
+        type, request, value, index, length, reinterpret_cast<u64>(g_ctrl_page), 0};
+    static_assert(sizeof(in) == 0x18);
+    armDCacheFlush(g_ctrl_page, wire::WIRE_PAGE);
+    svcResetSignal(d.ctrl_done);
+    R_TRY(serviceDispatchIn(&d.interface, StartCtrl, in));
 
-// The service can hold the pages for a moment after the close (see __wrap_tmemClose in main.cpp).
-void FreePages(u8*& pages, size_t size) {
-    const auto address = reinterpret_cast<u64>(pages);
-    for (int i = 0; pages && i < 1000; i++) { // up to 1 s
-        MemoryInfo info{};
-        u32 page_info{};
-        if (R_SUCCEEDED(svcQueryMemory(&info, &page_info, address)) && !info.attr && info.perm == Perm_Rw &&
-            info.addr + info.size >= address + size) {
-            std::free(pages);
-            pages = nullptr;
-        } else {
-            svcSleepThread(1'000'000);
+    struct { u32 id, result; u64 address, moved; } report{};
+    const auto wait = [&](u64 timeout) -> Result {
+        const auto start = armGetSystemTick();
+        for (;;) {
+            svcResetSignal(d.ctrl_done); // first, so a report that comes after the query signals it again
+            const auto rc = serviceDispatchOut(&d.interface, GetCtrlReport, report);
+            if (rc != NoReportYet) {
+                return rc;
+            }
+            R_UNLESS(armTicksToNs(armGetSystemTick() - start) < timeout, CtrlTimedOut);
+            svcWaitSynchronizationSingle(d.ctrl_done, CtrlPoll);
         }
+    };
+
+    const auto rc = wait(CtrlTimeout);
+    if (R_FAILED(rc)) {
+        serviceDispatch(&d.interface, CancelCtrl);
+        if (wait(CtrlCancelTimeout) == CtrlTimedOut) {
+            g_ctrl_page = nullptr; // the device can still write to it: it is lost
+        }
+        return rc;
     }
-    if (pages) {
-        log_write_error("[USBHS2] pages %p still in use: not freed", pages);
-        pages = nullptr;
-    }
+    return report.result;
 }
 
-void Detach() {
-    if (!g_attached) {
+// An unplugged drive signals nothing. Fire asks for the number of units, and as not every drive knows that,
+// for the languages of its names.
+bool IsConnected(Drive& d) {
+    const u16 interface = d.info.inf.interface_desc.bInterfaceNumber;
+    auto rc = Control(d, 0xA1 /* in, class, interface */, 0xFE /* GET_MAX_LUN */, 0, interface, 1);
+    if (R_FAILED(rc) && rc != CtrlTimedOut) {
+        rc = Control(d, 0x80 /* in, standard, device */, USB_REQUEST_GET_DESCRIPTOR, USB_DT_STRING << 8, 0, 4);
+    }
+    return R_SUCCEEDED(rc);
+}
+
+// Asks which drive is on offer. 0x725: none.
+bool Offer(UsbHsInterface& out) {
+    wire::ProfileBytes raw{};
+    const auto rc = serviceDispatch(&g_client, QueryOffer,
+        .buffer_attrs = { SfBufferAttr_Out | SfBufferAttr_HipcPointer | SfBufferAttr_FixedSize },
+        .buffers = { { raw.data(), raw.size() } },
+    );
+
+    wire::Profile profile{};
+    const bool usable = R_SUCCEEDED(rc) && wire::ParseProfile(raw, profile);
+    const u64 look = u64(rc) << 32 | profile.id;
+    const bool news = look != g_last_look;
+    g_last_look = look;
+    if (R_FAILED(rc)) {
+        if (news) {
+            log_write("[USBHS2] query: 0x%X\n", rc);
+        }
+        return false;
+    }
+
+    out = {};
+    out.inf.ID = profile.id;
+    static_assert(sizeof(out.device_desc) == sizeof(profile.device));
+    static_assert(sizeof(out.inf.interface_desc) == sizeof(profile.interface));
+    static_assert(sizeof(usb_endpoint_descriptor) == sizeof(profile.in));
+    std::memcpy(&out.device_desc, profile.device.data(), profile.device.size());
+    std::memcpy(&out.inf.interface_desc, profile.interface.data(), profile.interface.size());
+    std::memcpy(&out.inf.input_endpoint_descs[0], profile.in.data(), profile.in.size());
+    std::memcpy(&out.inf.output_endpoint_descs[0], profile.out.data(), profile.out.size());
+
+    const bool again = Used(profile.id);
+    if (news) {
+        log_write("[USBHS2] interface %u, device %04x:%04x, in 0x%02x, out 0x%02x%s%s\n", profile.id,
+            out.device_desc.idVendor, out.device_desc.idProduct, profile.in[2], profile.out[2],
+            usable ? "" : ": not a drive we can use", again ? ": already taken, ignored" : "");
+    }
+    return usable && !again;
+}
+
+// The drive is offered again with a new id. The endpoints have to be closed, and the interface stays open until it
+// is back (Fire). True: it is back.
+bool Reset(Drive& d) {
+    if (!g_resets.Take(armTicksToNs(armGetSystemTick()))) {
+        log_write("[USBHS2] drive %u: too many resets, it stays unused until it is plugged in again\n", d.info.inf.ID);
+        return false;
+    }
+
+    const auto rc = serviceDispatch(&d.interface, ResetDevice);
+    bool back = false;
+    const auto start = armGetSystemTick();
+    while (R_SUCCEEDED(rc) && !back && armTicksToNs(armGetSystemTick() - start) < ResetTimeout) {
+        svcSleepThread(CtrlPoll);
+        UsbHsInterface offer;
+        back = Offer(offer) && offer.device_desc.idVendor == d.info.device_desc.idVendor &&
+            offer.device_desc.idProduct == d.info.device_desc.idProduct;
+    }
+    if (back) {
+        svcSleepThread(ResetDelay);
+    }
+    log_write("[USBHS2] drive %u (%04x:%04x): device reset 0x%X, %s\n", d.info.inf.ID, d.info.device_desc.idVendor,
+        d.info.device_desc.idProduct, rc, back ? "it is offered again" : "it did not come back");
+    return back;
+}
+
+// g_mutex is held. closing: the service goes away too, so nothing is reset or kept.
+void Detach(Drive& d, bool closing) {
+    SCOPED_MUTEX(&d.mutex);
+    if (!d.attached) {
         return;
     }
-    for (auto* e : {&g_out, &g_in}) {
-        if (e->running) {
-            const auto rc = serviceDispatchIn(&e->s, Cancel, e->transfer);
-            while (R_SUCCEEDED(rc) && e->running && R_SUCCEEDED(svcWaitSynchronizationSingle(e->done, CancelTimeout))) {
-                svcResetSignal(e->done);
-                wire::Reports reports{};
-                wire::TakeReports(e->reports, reports);
-                e->running -= std::min(e->running, reports.count);
-            }
-            log_write("[USBHS2] cancel: 0x%X, %u still running\n", rc, e->running);
-        }
+    d.in_id = d.out_id = 0;
+    wire::CancelEndpoint(d.out);
+    wire::CancelEndpoint(d.in);
+    bool stopped = wire::CloseEndpoint(d.out);
+    stopped &= wire::CloseEndpoint(d.in);
+
+    // Fire: an unplugged drive is closed. One that is still there is reset if it stopped working, else it stays
+    // ours, because the drives behind it are only offered while it is taken.
+    bool keep = !closing && IsConnected(d);
+    if (keep && d.dead && stopped && Reset(d)) {
+        keep = false;
     }
-    serviceClose(&g_out.s);
-    serviceClose(&g_in.s);
-    for (auto* e : {&g_out, &g_in}) {
-        if (e->tmem_made) {
-            tmemClose(&e->tmem);
-        }
-        CloseHandle(e->done);
-        if (!e->running) { // else: leak them, the service can still use them
-            FreePages(e->data, DataSize);
-            FreePages(e->reports, wire::WIRE_PAGE);
-        }
-        *e = {};
+    wire::CloseHandle(d.ctrl_done);
+    if (keep) {
+        auto& slot = g_parked[g_parked_count++ % std::size(g_parked)];
+        serviceClose(&slot); // the oldest one, when all are taken
+        slot = d.interface;
+    } else {
+        serviceClose(&d.interface);
     }
-    serviceClose(&g_interface);
-    g_interface = {};
-    g_released_id = g_drive.inf.ID;
-    g_attached = false;
-    log_write("[USBHS2] drive %u released\n", g_released_id);
+    d.interface = {};
+    d.attached = false;
+    log_write("[USBHS2] drive %u released, interface %s\n", d.info.inf.ID, keep ? "kept" : "closed");
 }
 
 void Close() {
-    Detach();
-    CloseHandle(g_state_event);
+    for (auto& d : g_drives) {
+        Detach(d, true);
+    }
+    for (auto& s : g_parked) {
+        serviceClose(&s);
+        s = {};
+    }
+    wire::CloseHandle(g_state_event);
     serviceClose(&g_client);
     serviceClose(&g_root);
     g_client = g_root = {};
@@ -153,8 +252,9 @@ void Close() {
 }
 
 Result Open() {
-    g_looks = 0;
-    g_released_id = 0;
+    g_used_count = g_parked_count = 0; // the ids are only good while usb:hs is open
+    g_last_look = 0;
+    g_resets = {};
 
     auto rc = smGetService(&g_root, "usb:hs");
     log_write("[USBHS2] get usb:hs: 0x%X\n", rc);
@@ -172,7 +272,7 @@ Result Open() {
             .out_num_objects = 1,
             .out_objects = &g_client,
         );
-        rc = CheckObject("open client", rc, g_client);
+        rc = wire::CheckObject("open client", rc, g_client, g_root);
     }
     if (R_FAILED(rc)) {
         g_open_failed = true;
@@ -182,166 +282,131 @@ Result Open() {
 
     const auto event_rc = serviceDispatch(&g_client, GetStateEvent);
     if (R_SUCCEEDED(event_rc)) {
-        g_state_event = ReplyHandle();
+        g_state_event = wire::ReplyHandle();
     }
     log_write("[USBHS2] state event: 0x%X, handle 0x%X\n", event_rc, g_state_event);
     R_SUCCEED();
 }
 
-Result OpenEndpoint(Endpoint& e, const usb_endpoint_descriptor& desc) {
-    const struct { u8 address; u8 pad[3]; u32 max_urbs; } in{desc.bEndpointAddress, {}, wire::MAX_URBS};
-    const auto rc = serviceDispatchIn(&g_interface, OpenPipe, in,
-        .out_num_objects = 1,
-        .out_objects = &e.s,
-    );
-    return CheckObject("open endpoint", rc, e.s);
-}
-
-Result BindEndpoint(Endpoint& e) {
-    e.data = static_cast<u8*>(aligned_alloc(wire::WIRE_PAGE, DataSize));
-    e.reports = static_cast<u8*>(aligned_alloc(wire::WIRE_PAGE, wire::WIRE_PAGE));
-    R_UNLESS(e.data && e.reports, MAKERESULT(Module_Libnx, LibnxError_OutOfMemory));
-    std::memset(e.data, 0, DataSize);
-    std::memset(e.reports, 0, wire::WIRE_PAGE);
-    R_TRY(tmemCreateFromMemory(&e.tmem, e.reports, wire::WIRE_PAGE, Perm_Rw));
-    e.tmem_made = true;
-
-    // Must run at most once for an endpoint object, whatever it returns.
-    const struct { u32 data_size, reports_size; u64 data; } in{DataSize, wire::WIRE_PAGE, reinterpret_cast<u64>(e.data)};
-    auto rc = serviceDispatchIn(&e.s, Bind, in,
-        .in_num_handles = 1,
-        .in_handles = { e.tmem.handle },
-    );
-    log_write("[USBHS2] bind: 0x%X\n", rc);
-    if (R_FAILED(rc)) {
-        g_bind_failed = true;
-        return rc;
-    }
-
-    rc = serviceDispatch(&e.s, GetDoneEvent);
-    if (R_SUCCEEDED(rc)) {
-        e.done = ReplyHandle();
-    }
-    log_write("[USBHS2] completion event: 0x%X, handle 0x%X\n", rc, e.done);
-    R_TRY(rc);
-    R_UNLESS(e.done != INVALID_HANDLE, NotAvailable);
-    R_SUCCEED();
-}
-
-Result Attach() {
-    const u32 id = g_drive.inf.ID;
+Result Attach(Drive& d) {
+    g_used[g_used_count++ % std::size(g_used)] = g_offer.inf.ID;
+    const u32 id = g_offer.inf.ID;
     auto rc = serviceDispatchIn(&g_client, Acquire, id,
         .out_num_objects = 1,
-        .out_objects = &g_interface,
+        .out_objects = &d.interface,
     );
-    R_TRY(CheckObject("acquire", rc, g_interface));
+    R_TRY(wire::CheckObject("acquire", rc, d.interface, g_root));
 
-    g_attached = true;
-    g_dead = false;
-    rc = OpenEndpoint(g_out, g_drive.inf.output_endpoint_descs[0]);
-    if (R_SUCCEEDED(rc)) rc = OpenEndpoint(g_in, g_drive.inf.input_endpoint_descs[0]);
-    if (R_SUCCEEDED(rc)) rc = BindEndpoint(g_out);
-    if (R_SUCCEEDED(rc)) rc = BindEndpoint(g_in);
+    {
+        SCOPED_MUTEX(&d.mutex);
+        d.info = g_offer;
+        d.status_errors = 0;
+        d.ctrl_done = INVALID_HANDLE;
+        d.in = d.out = {};
+        d.in.done = d.out.done = INVALID_HANDLE;
+        d.dead = false;
+        d.attached = true;
+        rc = wire::OpenEndpoint(d.interface, d.out, d.info.inf.output_endpoint_descs[0]);
+        if (R_SUCCEEDED(rc)) rc = wire::OpenEndpoint(d.interface, d.in, d.info.inf.input_endpoint_descs[0]);
+        if (R_SUCCEEDED(rc)) rc = wire::BindEndpoint(d.out, g_bind_failed);
+        if (R_SUCCEEDED(rc)) rc = wire::BindEndpoint(d.in, g_bind_failed);
+        d.in_id = d.in.s.object_id;
+        d.out_id = d.out.s.object_id;
+    }
     if (R_FAILED(rc)) {
-        log_write("[USBHS2] the endpoints did not open: 0x%X\n", rc);
-        Detach();
+        log_write("[USBHS2] drive %u: the endpoints did not open: 0x%X\n", id, rc);
+        Detach(d, false);
     }
     return rc;
 }
 
-// Asks which drive is on offer, but only when there can be a new one: the event fires when a drive comes
-// or goes back. Around the start it can fire before we listen, so the first looks do not wait for it.
-bool FindDrive() {
-    const bool fired = g_state_event != INVALID_HANDLE && R_SUCCEEDED(svcWaitSynchronizationSingle(g_state_event, 0));
-    if (fired) {
-        svcResetSignal(g_state_event);
+// g_mutex is held.
+Drive* FindInterface(const UsbHsClientIfSession* s) {
+    for (auto& d : g_drives) {
+        if (d.attached && s->s.object_id == d.interface.object_id) {
+            return &d;
+        }
     }
-    if (g_looks < 3) {
-        g_looks++;
-    } else if (!fired && g_state_event != INVALID_HANDLE) {
-        return false;
-    }
-
-    wire::ProfileBytes raw{};
-    const auto rc = serviceDispatch(&g_client, QueryOffer,
-        .buffer_attrs = { SfBufferAttr_Out | SfBufferAttr_HipcPointer | SfBufferAttr_FixedSize },
-        .buffers = { { raw.data(), raw.size() } },
-    );
-    log_write("[USBHS2] query: 0x%X, event %d\n", rc, fired); // 0x725: no drive
-    if (R_FAILED(rc)) {
-        return false;
-    }
-
-    wire::Profile profile;
-    const bool usable = wire::ParseProfile(raw, profile);
-    g_drive = {};
-    g_drive.inf.ID = profile.id;
-    static_assert(sizeof(g_drive.device_desc) == sizeof(profile.device));
-    static_assert(sizeof(g_drive.inf.interface_desc) == sizeof(profile.interface));
-    static_assert(sizeof(usb_endpoint_descriptor) == sizeof(profile.in));
-    std::memcpy(&g_drive.device_desc, profile.device.data(), profile.device.size());
-    std::memcpy(&g_drive.inf.interface_desc, profile.interface.data(), profile.interface.size());
-    std::memcpy(&g_drive.inf.input_endpoint_descs[0], profile.in.data(), profile.in.size());
-    std::memcpy(&g_drive.inf.output_endpoint_descs[0], profile.out.data(), profile.out.size());
-
-    const bool again = profile.id == g_released_id;
-    log_write("[USBHS2] interface %u, device %04x:%04x, in 0x%02x, out 0x%02x%s%s\n", profile.id,
-        g_drive.device_desc.idVendor, g_drive.device_desc.idProduct, profile.in[2], profile.out[2],
-        usable ? "" : ": not a drive we can use", again ? ": already released, ignored" : "");
-    return usable && !again;
+    return nullptr;
 }
 
-// One batch from the start of the bound buffer. After any doubt the drive stays dead: nothing more is sent to it.
-Result Transfer(Endpoint& e, u32 size, u32& moved) {
-    R_UNLESS(!g_dead, TransferFailed);
-    g_dead = true;
-
-    wire::Reports reports{};
-    wire::TakeReports(e.reports, reports);
-    if (reports.count) {
-        log_write("[USBHS2] a report nobody waits for\n");
-        return TransferFailed;
+// The mutex of the drive is held. After a STALL the endpoint is cleared and libusbhsfs goes on (it reads the status,
+// or sends the status request again); after anything worse the drive is dead, and releasing it resets the device.
+void Recover(Drive& d, Endpoint& e, wire::Outcome outcome, const wire::Chunk& chunk, bool command, bool status, Result rc) {
+    // a size that never worked may be what the service refuses
+    if (chunk.size > wire::WIRE_PAGE * wire::MAX_URBS && !g_big_works && g_shape.exchange(wire::Shape::Batch) == wire::Shape::Big) {
+        log_write("[USBHS2] transfer of 0x%X failed, 0x%X: from now on four pages at a time\n", chunk.size, rc);
     }
 
-    const u32 urbs = size > wire::WIRE_PAGE ? wire::MAX_URBS : 1;
-    u32 sizes[wire::MAX_URBS];
-    std::fill_n(sizes, urbs, size / urbs);
-    armDCacheFlush(e.data, size);
-    svcResetSignal(e.done);
-
-    const struct { u32 offset, reserved; } in{};
-    auto rc = serviceDispatchInOut(&e.s, StartBatch, in, e.transfer,
-        .buffer_attrs = { SfBufferAttr_In | SfBufferAttr_HipcPointer },
-        .buffers = { { sizes, urbs * sizeof(u32) } },
-    );
-    if (R_FAILED(rc)) {
-        log_write("[USBHS2] batch of 0x%X: 0x%X\n", size, rc);
-        g_no_batches = g_no_batches || urbs > 1;
-        return rc;
-    }
-
-    e.running = urbs;
-    while (reports.count < urbs) {
-        // After a short transfer the drive has nothing for the rest: do not wait long for it.
-        const bool failed = reports.error || reports.moved < u64(reports.count) * sizes[0];
-        rc = svcWaitSynchronizationSingle(e.done, failed ? CancelTimeout : TransferTimeout);
-        if (R_FAILED(rc)) {
-            log_write("[USBHS2] batch of 0x%X: %u of %u reports, 0x%X\n", size, reports.count, urbs, rc);
-            return rc; // Detach cancels the rest
+    const char* why = nullptr;
+    if (outcome != wire::Outcome::Stalled) {
+        why = "no usable answer";
+    } else if (command) {
+        why = "the drive refused a command wrapper";
+    } else if (status && ++d.status_errors > 1) { // once is allowed (Fire)
+        why = "the status failed twice";
+    } else {
+        const auto clear = Control(d, 0x02 /* out, standard, endpoint */, USB_REQUEST_CLEAR_FEATURE, 0 /* halt */, e.address, 0);
+        if (R_SUCCEEDED(clear) || clear == NotAllowed) { // not allowed: the next transfer tells
+            log_write("[USBHS2] drive %u endpoint 0x%02x: transfer of 0x%X failed, 0x%X; clear halt 0x%X, going on\n",
+                d.info.inf.ID, e.address, chunk.size, rc, clear);
+            return;
         }
-        svcResetSignal(e.done);
-        wire::TakeReports(e.reports, reports);
-        e.running = urbs - std::min(urbs, reports.count);
+        log_write("[USBHS2] drive %u endpoint 0x%02x: clear halt 0x%X\n", d.info.inf.ID, e.address, clear);
+        why = "the halt was not cleared";
     }
-    armDCacheFlush(e.data, size);
 
-    // A batch that ends early is an error: the transfers after the short one have taken the bytes that follow.
-    if (reports.count != urbs || reports.error || reports.moved > size || (urbs > 1 && reports.moved != size)) {
-        log_write("[USBHS2] batch of 0x%X: %u reports, result 0x%X, moved 0x%lX\n", size, reports.count, reports.error, reports.moved);
-        return reports.error ? reports.error : TransferFailed;
+    d.dead = true;
+    log_write("[USBHS2] drive %u (%04x:%04x) endpoint 0x%02x: transfer of 0x%X, 0x%X: %s, the drive is given up\n", d.info.inf.ID,
+        d.info.device_desc.idVendor, d.info.device_desc.idProduct, e.address, chunk.size, rc, why);
+    wire::CancelEndpoint(e);
+}
+
+// The mutex of the drive is held.
+Result Move(Drive& d, bool in, u8* buffer, u32 size, u32& moved) {
+    auto& e = in ? d.in : d.out;
+    while (moved < size) {
+        R_UNLESS(!d.dead, TransferFailed);
+        const auto shape = g_shape.load();
+        const auto chunk = wire::NextChunk(size - moved, shape);
+        if (!in) {
+            std::memcpy(e.data, buffer + moved, chunk.size);
+        }
+
+        u32 got = 0;
+        Result rc = 0;
+        const auto outcome = wire::RunBatch(e, chunk, got, rc);
+        const auto next = wire::StepDown(shape, size - moved, g_big_works);
+        if (outcome == wire::Outcome::Refused && next != shape) {
+            g_shape = next; // nothing moved: the same bytes go again, in smaller pieces
+            log_write("[USBHS2] batch of 0x%X refused, 0x%X: smaller ones from now on\n", chunk.size, rc);
+            continue;
+        }
+
+        if (in) {
+            std::memcpy(buffer + moved, e.data, got);
+        }
+        moved += got;
+
+        const bool status = in && chunk.size == StatusSize;
+        if (outcome != wire::Outcome::Done) {
+            Recover(d, e, outcome, chunk, !in && wire::IsCommandWrapper(e.data, chunk.size), status, rc);
+            return rc;
+        }
+        if (status && got) {
+            d.status_errors = 0;
+        }
+        if (chunk.size > wire::WIRE_PAGE * wire::MAX_URBS) {
+            g_big_works = true;
+        }
+        if (status && wire::IsBrokenStatus(e.data, got)) {
+            d.dead = true;
+            log_write("[USBHS2] drive %u: the status is a phase error or no status, the drive is given up\n", d.info.inf.ID);
+        }
+        if (got < chunk.size) {
+            break; // the drive has no more
+        }
     }
-    moved = reports.moved;
-    g_dead = false;
     R_SUCCEED();
 }
 
@@ -396,25 +461,29 @@ Result usbHsDestroyInterfaceAvailableEvent(Event*, u8) {
     R_SUCCEED();
 }
 
-// No IPC while a drive is attached: the event keeps the news until it is gone.
+// One drive is on offer at a time; the next one comes when this one is taken. libusbhsfs asks once a second, and
+// the state event is not relied on: it can be missed around the start and during a reset.
 Result usbHsQueryAvailableInterfaces(const UsbHsInterfaceFilter* filter, UsbHsInterface* interfaces, size_t size, s32* total) {
     SCOPED_MUTEX(&g_mutex);
     *total = 0;
     R_UNLESS(g_users, NotAvailable);
-    if (filter->bInterfaceClass == USB_CLASS_MASS_STORAGE && size >= sizeof(*interfaces) && !g_attached && !g_bind_failed && FindDrive()) {
-        *interfaces = g_drive;
+    const bool room = std::any_of(std::begin(g_drives), std::end(g_drives), [](const Drive& d) { return !d.attached; });
+    if (filter->bInterfaceClass == USB_CLASS_MASS_STORAGE && size >= sizeof(*interfaces) && room && !g_bind_failed && Offer(g_offer)) {
+        *interfaces = g_offer;
         *total = 1;
     }
     R_SUCCEED();
 }
 
+// libusbhsfs releases every drive that is not in this list.
 Result usbHsQueryAcquiredInterfaces(UsbHsInterface* interfaces, size_t size, s32* total) {
     SCOPED_MUTEX(&g_mutex);
     *total = 0;
     R_UNLESS(g_users, NotAvailable);
-    if (g_attached && !g_dead && size >= sizeof(*interfaces)) {
-        *interfaces = g_drive;
-        *total = 1;
+    for (const auto& d : g_drives) {
+        if (d.attached && !d.dead && size >= (*total + 1) * sizeof(*interfaces)) {
+            interfaces[(*total)++] = d.info;
+        }
     }
     R_SUCCEED();
 }
@@ -426,29 +495,35 @@ Result usbHsQueryAllInterfaces(const UsbHsInterfaceFilter*, UsbHsInterface*, siz
 
 Result usbHsAcquireUsbIf(UsbHsClientIfSession* s, UsbHsInterface* interface) {
     SCOPED_MUTEX(&g_mutex);
-    R_UNLESS(g_users && !g_attached && !g_bind_failed && interface->inf.ID == g_drive.inf.ID, NotAvailable);
-    R_TRY(Attach());
-    *s = {};
-    s->s = g_interface;
-    s->ID = g_drive.inf.ID;
-    s->inf = g_drive;
-    R_SUCCEED();
+    R_UNLESS(g_users && !g_bind_failed && interface->inf.ID == g_offer.inf.ID, NotAvailable);
+    for (auto& d : g_drives) {
+        if (!d.attached) {
+            R_TRY(Attach(d));
+            *s = {};
+            s->s = d.interface;
+            s->ID = d.info.inf.ID;
+            s->inf = d.info;
+            R_SUCCEED();
+        }
+    }
+    return NotAvailable;
 }
 
 // The endpoints open and close together with the interface.
 void usbHsIfClose(UsbHsClientIfSession* s) {
     SCOPED_MUTEX(&g_mutex);
-    if (g_attached && s->s.object_id == g_interface.object_id) {
-        Detach();
+    if (auto* d = FindInterface(s)) {
+        Detach(*d, false);
     }
     *s = {};
 }
 
 Result usbHsIfOpenUsbEp(UsbHsClientIfSession* s, UsbHsClientEpSession* ep, u16, u32, struct usb_endpoint_descriptor* desc) {
     SCOPED_MUTEX(&g_mutex);
-    R_UNLESS(g_attached && s->s.object_id == g_interface.object_id, NotAvailable);
+    const auto* d = FindInterface(s);
+    R_UNLESS(d, NotAvailable);
     *ep = {};
-    ep->s = (desc->bEndpointAddress & USB_ENDPOINT_IN) ? g_in.s : g_out.s;
+    ep->s = (desc->bEndpointAddress & USB_ENDPOINT_IN) ? d->in.s : d->out.s;
     ep->desc = *desc;
     R_SUCCEED();
 }
@@ -458,28 +533,27 @@ void usbHsEpClose(UsbHsClientEpSession* s) {
 }
 
 Result usbHsEpPostBuffer(UsbHsClientEpSession* s, void* buffer, u32 size, u32* moved) {
-    SCOPED_MUTEX(&g_mutex);
     *moved = 0;
     const bool in = s->desc.bEndpointAddress & USB_ENDPOINT_IN;
-    auto& e = in ? g_in : g_out;
-    R_UNLESS(g_attached && s->s.object_id == e.s.object_id, NotAvailable);
-
-    while (*moved < size) {
-        auto* user = static_cast<u8*>(buffer) + *moved;
-        const u32 chunk = g_no_batches ? std::min(size - *moved, wire::WIRE_PAGE) : wire::ChunkSize(size - *moved);
-        if (!in) {
-            std::memcpy(e.data, user, chunk);
-        }
-        u32 got = 0;
-        R_TRY(Transfer(e, chunk, got));
-        if (in) {
-            std::memcpy(user, e.data, got);
-        }
-        *moved += got;
-        if (got < chunk) {
-            break; // the drive has no more
+    const u32 id = s->s.object_id;
+    for (auto& d : g_drives) {
+        if (id && (in ? d.in_id : d.out_id) == id) {
+            SCOPED_MUTEX(&d.mutex);
+            R_UNLESS((in ? d.in_id : d.out_id) == id, NotAvailable);
+            return Move(d, in, static_cast<u8*>(buffer), size, *moved);
         }
     }
+    return NotAvailable;
+}
+
+// The only control transfer that is answered: nothing is sent, a halt was cleared when it happened (Recover).
+// Everything else libusbhsfs can ask for is refused with a libnx result, and it does without.
+Result usbHsIfCtrlXfer(UsbHsClientIfSession* s, u8 bmRequestType, u8 bRequest, u16, u16, u16 wLength, void* buffer, u32* transferred) {
+    SCOPED_MUTEX(&g_mutex);
+    const auto* d = FindInterface(s);
+    R_UNLESS(d && !d->dead && wire::IsEndpointStatusRequest(bmRequestType, bRequest) && buffer && wLength == 2, NotAvailable);
+    std::memset(buffer, 0, wLength);
+    *transferred = wLength;
     R_SUCCEED();
 }
 
@@ -488,7 +562,6 @@ Result usbHsIfSetInterface(UsbHsClientIfSession*, UsbHsInterfaceInfo*, u8) { ret
 Result usbHsIfGetInterface(UsbHsClientIfSession*, UsbHsInterfaceInfo*) { return NotAvailable; }
 Result usbHsIfGetAlternateInterface(UsbHsClientIfSession*, UsbHsInterfaceInfo*, u8) { return NotAvailable; }
 Result usbHsIfGetCurrentFrame(UsbHsClientIfSession*, u32*) { return NotAvailable; }
-Result usbHsIfCtrlXfer(UsbHsClientIfSession*, u8, u8, u16, u16, u16, void*, u32*) { return NotAvailable; }
 Result usbHsIfResetDevice(UsbHsClientIfSession*) { return NotAvailable; }
 Result usbHsEpPostBufferAsync(UsbHsClientEpSession*, void*, u32, u64, u32*) { return NotAvailable; }
 Result usbHsEpGetXferReport(UsbHsClientEpSession*, UsbHsXferReport*, u32, u32*) { return NotAvailable; }

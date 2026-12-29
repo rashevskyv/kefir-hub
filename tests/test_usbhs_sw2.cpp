@@ -52,9 +52,57 @@ static void TestProfile() {
 }
 
 static void TestChunks() {
-    assert(ChunkSize(31) == 31 && ChunkSize(0x1000) == 0x1000);
-    assert(ChunkSize(0x1001) == 0x1000 && ChunkSize(0x3FFF) == 0x1000);
-    assert(ChunkSize(0x4000) == 0x4000 && ChunkSize(0x800000) == 0x4000);
+    const auto is = [](std::uint32_t remaining, Shape shape, std::uint32_t size, std::uint32_t urbs) {
+        const auto c = NextChunk(remaining, shape);
+        return c.size == size && c.urbs == urbs;
+    };
+    // one large transfer
+    assert(is(31, Shape::Big, 31, 1) && is(0x1001, Shape::Big, 0x1001, 1));
+    assert(is(0x40000, Shape::Big, 0x40000, 1) && is(0x800000, Shape::Big, 0x40000, 1));
+    // the older shapes
+    assert(is(0x3FFF, Shape::Batch, 0x1000, 1) && is(0x4000, Shape::Batch, 0x4000, 4));
+    assert(is(0x800000, Shape::Batch, 0x4000, 4));
+    assert(is(31, Shape::Page, 31, 1) && is(0x800000, Shape::Page, 0x1000, 1));
+
+    // a refused batch: only a shape that sends something else
+    assert(StepDown(Shape::Big, 0x40000, false) == Shape::Batch);
+    assert(StepDown(Shape::Big, 0x2000, false) == Shape::Batch);
+    assert(StepDown(Shape::Big, 31, false) == Shape::Big);
+    assert(StepDown(Shape::Big, 0x40000, true) == Shape::Big);
+    assert(StepDown(Shape::Batch, 0x4000, true) == Shape::Page);
+    assert(StepDown(Shape::Batch, 0x2000, false) == Shape::Batch);
+    assert(StepDown(Shape::Page, 0x40000, false) == Shape::Page);
+}
+
+static void TestBulkOnly() {
+    std::uint8_t cbw[31]{'U', 'S', 'B', 'C'};
+    assert(IsCommandWrapper(cbw, sizeof(cbw)));
+    assert(!IsCommandWrapper(cbw, 30));
+    cbw[0] = 0;
+    assert(!IsCommandWrapper(cbw, sizeof(cbw)));
+
+    std::uint8_t csw[13]{'U', 'S', 'B', 'S'};
+    assert(!IsBrokenStatus(csw, sizeof(csw)));
+    csw[12] = 1; // the drive refused the command: that is a good status
+    assert(!IsBrokenStatus(csw, sizeof(csw)));
+    csw[12] = 2; // phase error
+    assert(IsBrokenStatus(csw, sizeof(csw)));
+    std::uint8_t swapped[13]{'S', 'B', 'S', 'U'};
+    assert(!IsBrokenStatus(swapped, sizeof(swapped)));
+    std::uint8_t data[13]{};
+    assert(IsBrokenStatus(data, sizeof(data)));
+    assert(!IsBrokenStatus(data, 0)); // the empty packet after the data
+
+    assert(IsEndpointStatusRequest(0x82, 0));
+    assert(!IsEndpointStatusRequest(0x80, 0) && !IsEndpointStatusRequest(0x02, 1));
+}
+
+static void TestResetBudget() {
+    ResetBudget b;
+    assert(b.Take(1) && b.Take(2) && b.Take(3));
+    assert(!b.Take(4));
+    assert(!b.Take(ResetBudget::WINDOW_NS)); // a minute after the last one, not the first
+    assert(b.Take(3 + ResetBudget::WINDOW_NS));
 }
 
 static void TestReports() {
@@ -86,6 +134,8 @@ int main() {
     TestFilter();
     TestProfile();
     TestChunks();
+    TestBulkOnly();
+    TestResetBudget();
     TestReports();
     std::puts("usbhs_sw2: ok");
 }

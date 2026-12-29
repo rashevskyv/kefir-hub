@@ -270,6 +270,34 @@ patch_sw2("source/usbhsfs_drive.c" "sphaira: Switch 2 last flush" [==[
 
 ]==] "${old}" "")
 
+# 5. Several drives at once: the dirty flag of step 3 belongs to the drive, and the other two to the thread that
+#    runs the command. This changes the text that the steps above put in, so it also reaches a tree that has it.
+set(old [==[
+    UsbHsFsDriveLogicalUnitContext **lun_ctx;]==])
+patch_sw2("source/usbhsfs_drive.h" "sphaira: Switch 2 dirty drive" [==[
+#ifdef __SWITCH2__
+    bool sw2_dirty; /* sphaira: Switch 2 dirty drive. Written since the last good cache flush. */
+#endif
+]==] "${old}" "")
+
+file(READ "${scsi_c}" src)
+string(FIND "${src}" "drive_ctx->sw2_dirty" at)
+if(at EQUAL -1)
+    string(REPLACE "static bool g_usbDriveDirty = false;" "/* dirty: UsbHsFsDriveContext.sw2_dirty */" src "${src}")
+    string(REPLACE "g_usbDriveDirty" "drive_ctx->sw2_dirty" src "${src}")
+    string(REPLACE "static bool g_usbDrivePoll" "static __thread bool g_usbDrivePoll" src "${src}")
+    string(REPLACE "static u32 g_usbDriveRepeats" "static __thread u32 g_usbDriveRepeats" src "${src}")
+    string(REPLACE "State. One drive at a time. */" "State. */" src "${src}")
+    foreach(marker "drive_ctx->sw2_dirty" "static __thread bool g_usbDrivePoll" "static __thread u32 g_usbDriveRepeats")
+        string(FIND "${src}" "${marker}" at)
+        if(at EQUAL -1)
+            message(FATAL_ERROR "[libusbhsfs-patch] no place for the Switch 2 part '${marker}'")
+        endif()
+    endforeach()
+    file(WRITE "${scsi_c}" "${src}")
+    message(STATUS "[libusbhsfs-patch] ${scsi_c}: Switch 2 state per drive")
+endif()
+
 file(READ "${scsi_c}" src)
 if(src MATCHES "sphaira: 36-byte standard INQUIRY")
     message(STATUS "[libusbhsfs-patch] usbhsfs_scsi.c already patched")

@@ -33,8 +33,9 @@ Game installation covers the microSD card, a USB drive, a PC, the network, the w
 Network shop (Ownfoil), DBI menu and [[Software]] menu, [[Cheats]], [[Emulators]], home menu themes (Themezer), system tools with the [[Users]] menu in them, and [[Kefir Settings]].
 
 <!-- draft
-- a USB drive works from v0.14.797 when [[USB storage]] in [[Settings]] → [[Sources]] is on: it is in [[File Browser]] → [[Sources]]. One drive at a time; a card reader with several slots shows only the first one
-- after a read or write error the drive goes away: unplug it and plug it in again. Wait two seconds after a copy before you unplug it
+- a USB drive works from v0.14.797 when [[USB storage]] in [[Settings]] → [[Sources]] is on: it is in [[File Browser]] → [[Sources]]. A card reader with several slots shows only the first one
+- from v0.14.875 up to four drives work at the same time, through a hub too, and copies are faster
+- after a read or write error the Hub resets the drive, and it comes back by itself in a few seconds. If it does not come back (three resets in a minute is the limit), unplug it and plug it in again. Wait two seconds after a copy before you unplug it
 - a phone connected to the console by cable is not available. [[MTP]] (the console connected to a PC) works
 -->
 
