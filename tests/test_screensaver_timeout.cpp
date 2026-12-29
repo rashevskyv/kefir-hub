@@ -72,6 +72,14 @@ int main() {
     assert(!tracker.Update(BlankPhase_Finished, false, kFinishedBlankTimeoutSec, idle_input, 900.0)); // finished again
     assert(tracker.Update(BlankPhase_Finished, false, kFinishedBlankTimeoutSec, idle_input, 960.0));
 
+    // 8. The shared choice table: ascending, and it offers the 3 min default of the idle screensaver
+    bool has_3_min = false;
+    for (size_t i = 0; i < std::size(kTimeoutSteps); i++) {
+        assert(i == 0 || kTimeoutSteps[i] > kTimeoutSteps[i - 1]);
+        has_3_min = has_3_min || kTimeoutSteps[i] == 180;
+    }
+    assert(has_3_min);
+
     std::cout << "ok  screensaver_timeout: all checks passed\n";
     return 0;
 }

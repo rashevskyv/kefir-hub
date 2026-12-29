@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "forwarder_choices.hpp"
 #include "auto_update.hpp"
 #include "log.hpp"
 #include "ui/option_box.hpp"
@@ -191,11 +192,11 @@ auto App::GetForwarderAsk() -> bool {
 }
 
 auto App::GetForwarderAddressSpace() -> long {
-    return std::clamp<long>(g_app->m_forwarder_address_space.Get(), 0, 5);
+    return std::clamp<long>(g_app->m_forwarder_address_space.Get(), 0, std::size(FORWARDER_ADDRESS_SPACE_LABELS) - 1);
 }
 
 void App::SetForwarderAddressSpace(long mode) {
-    g_app->m_forwarder_address_space.Set(std::clamp<long>(mode, 0, 5));
+    g_app->m_forwarder_address_space.Set(std::clamp<long>(mode, 0, std::size(FORWARDER_ADDRESS_SPACE_LABELS) - 1));
 }
 
 auto App::GetForwarderCpuCores() -> long {

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.857 — Forwarder address space and screen off timeout fixes
+Settings → Homebrew → Forwarders no longer reads past its list when 42-bit is stored; the queue panel knows the 3 min screen off timeout.
+host tests: pass | nro: not built alone (built with the next version) | switch: pending
+
 ## unreleased
 docs: EN and UK drafts for the paste name collision and for DNS or timeout failures that offer no report (v0.14.856).
 

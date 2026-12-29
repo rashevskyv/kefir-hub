@@ -2,6 +2,7 @@
 #include "ui/menus/settings/settings_internal.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/screensaver.hpp"
+#include "ui/screensaver_timeout.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
 
@@ -18,16 +19,6 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
         "Screensaver",
     };
     static constexpr long BRIGHTNESS_STEPS[] = { 1, 5, 10, 20, 30, 50 };
-    static constexpr const char* TIMEOUT_LABELS[] = {
-        "Off",
-        "30 s",
-        "1 min",
-        "2 min",
-        "3 min",
-        "5 min",
-        "10 min",
-    };
-    static constexpr long TIMEOUT_STEPS[] = { 0, 30, 60, 120, 180, 300, 600 };
 
     std::vector<SettingsItem> items;
 
@@ -53,9 +44,9 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
         "Automatically start the screen off mode after a period of inactivity during installation."_i18n,
         [](){
             const long timeout = App::GetBlankTimeout();
-            for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
-                if (TIMEOUT_STEPS[i] == timeout) {
-                    return i18n::get(TIMEOUT_LABELS[i]);
+            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
+                if (ui::kTimeoutSteps[i] == timeout) {
+                    return i18n::get(ui::kTimeoutLabels[i]);
                 }
             }
             return i18n::get("Off");
@@ -64,15 +55,15 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
             PopupList::Items list;
             s64 index = 0;
             const long timeout = App::GetBlankTimeout();
-            for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
-                list.push_back(i18n::get(TIMEOUT_LABELS[i]));
-                if (TIMEOUT_STEPS[i] == timeout) {
+            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
+                list.push_back(i18n::get(ui::kTimeoutLabels[i]));
+                if (ui::kTimeoutSteps[i] == timeout) {
                     index = i;
                 }
             }
             App::Push<PopupList>("Inactivity timeout"_i18n, std::move(list), [](std::optional<s64> op_index){
                 if (op_index) {
-                    App::SetBlankTimeout(TIMEOUT_STEPS[*op_index]);
+                    App::SetBlankTimeout(ui::kTimeoutSteps[*op_index]);
                 }
             }, index);
         }
@@ -83,9 +74,9 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
         "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer."_i18n,
         [](){
             const long timeout = App::GetIdleSaverTimeout();
-            for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
-                if (TIMEOUT_STEPS[i] == timeout) {
-                    return i18n::get(TIMEOUT_LABELS[i]);
+            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
+                if (ui::kTimeoutSteps[i] == timeout) {
+                    return i18n::get(ui::kTimeoutLabels[i]);
                 }
             }
             return i18n::get("Off");
@@ -94,15 +85,15 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
             PopupList::Items list;
             s64 index = 0;
             const long timeout = App::GetIdleSaverTimeout();
-            for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
-                list.push_back(i18n::get(TIMEOUT_LABELS[i]));
-                if (TIMEOUT_STEPS[i] == timeout) {
+            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
+                list.push_back(i18n::get(ui::kTimeoutLabels[i]));
+                if (ui::kTimeoutSteps[i] == timeout) {
                     index = i;
                 }
             }
             App::Push<PopupList>("Idle screensaver"_i18n, std::move(list), [](std::optional<s64> op_index){
                 if (op_index) {
-                    App::SetIdleSaverTimeout(TIMEOUT_STEPS[*op_index]);
+                    App::SetIdleSaverTimeout(ui::kTimeoutSteps[*op_index]);
                 }
             }, index);
         }

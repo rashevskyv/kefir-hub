@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 namespace sphaira::ui {
 
@@ -33,6 +34,12 @@ enum BlankPhase : int {
 };
 
 inline constexpr long kFinishedBlankTimeoutSec = 60;
+
+// The "off after" choices in seconds (0 = off) and their labels. One table for the settings page and the
+// queue panel: a value set in one place must have a name in the other.
+inline constexpr long kTimeoutSteps[] = { 0, 30, 60, 120, 180, 300, 600 };
+inline constexpr const char* kTimeoutLabels[] = { "Off", "30 s", "1 min", "2 min", "3 min", "5 min", "10 min" };
+static_assert(std::size(kTimeoutSteps) == std::size(kTimeoutLabels));
 
 class InactivityTracker {
 public:

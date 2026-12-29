@@ -5,6 +5,7 @@
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include "ui/marks.hpp"
+#include "ui/screensaver_timeout.hpp"
 #include "ui/sidebar.hpp"
 
 #include <algorithm>
@@ -306,15 +307,6 @@ void Menu::DisplayQueueOptions(bool left_side) {
             "Screensaver",
         };
         static constexpr long BRIGHTNESS_STEPS[] = { 1, 5, 10, 20, 30, 50 };
-        static constexpr const char* TIMEOUT_LABELS[] = {
-            "Off",
-            "30 s",
-            "1 min",
-            "2 min",
-            "5 min",
-            "10 min",
-        };
-        static constexpr long TIMEOUT_STEPS[] = { 0, 30, 60, 120, 300, 600 };
 
         SidebarEntryArray::Items mode_items;
         for (const auto& label : MODE_LABELS) {
@@ -328,15 +320,15 @@ void Menu::DisplayQueueOptions(bool left_side) {
         SidebarEntryArray::Items timeout_items;
         s64 current_timeout_idx = 0;
         const long current_timeout = App::GetBlankTimeout();
-        for (size_t i = 0; i < std::size(TIMEOUT_STEPS); i++) {
-            timeout_items.push_back(i18n::get(TIMEOUT_LABELS[i]));
-            if (TIMEOUT_STEPS[i] == current_timeout) {
+        for (size_t i = 0; i < std::size(kTimeoutSteps); i++) {
+            timeout_items.push_back(i18n::get(kTimeoutLabels[i]));
+            if (kTimeoutSteps[i] == current_timeout) {
                 current_timeout_idx = static_cast<s64>(i);
             }
         }
         sub->Add<SidebarEntryArray>("Inactivity timeout"_i18n, timeout_items, [](s64& index_out) {
-            if (index_out >= 0 && index_out < static_cast<s64>(std::size(TIMEOUT_STEPS))) {
-                App::SetBlankTimeout(TIMEOUT_STEPS[index_out]);
+            if (index_out >= 0 && index_out < static_cast<s64>(std::size(kTimeoutSteps))) {
+                App::SetBlankTimeout(kTimeoutSteps[index_out]);
             }
         }, current_timeout_idx, "Automatically start the screen off mode after a period of inactivity during installation."_i18n);
 

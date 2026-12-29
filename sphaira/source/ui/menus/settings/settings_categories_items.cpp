@@ -14,6 +14,7 @@
 #include "ui/screensaver.hpp"
 #include "ui/steamgriddb_icon.hpp"
 #include "app.hpp"
+#include "forwarder_choices.hpp"
 #include "auto_update.hpp"
 #include "evman.hpp"
 #include "i18n.hpp"
@@ -217,7 +218,6 @@ auto BuildSaveBackupSearchPathsItems() -> std::vector<SettingsItem> {
 }
 
 auto BuildForwarderItems() -> std::vector<SettingsItem> {
-    static constexpr const char* ADDRESS_SPACE_LABELS[] = { "Automatic", "36-bit", "39-bit", "32-bit", "32-bit (no alias)" };
     static constexpr const char* CPU_CORE_LABELS[] = { "3 cores", "4 cores" };
     static constexpr const char* SVC_DEBUG_LABELS[] = { "Automatic", "Enabled", "Disabled" };
 
@@ -232,11 +232,11 @@ auto BuildForwarderItems() -> std::vector<SettingsItem> {
 
     items.emplace_back(SettingsItem{
         "Address space"_i18n,
-        "How much virtual memory the app gets. Leave Automatic (39-bit). 36-bit: only if an old app does not start. 32-bit and 32-bit (no alias): only when the app itself asks for it (Wine-NX, Box64)."_i18n,
-        [](){ return i18n::get(ADDRESS_SPACE_LABELS[App::GetForwarderAddressSpace()]); },
+        "How much virtual memory the app gets. Leave Automatic (39-bit). 42-bit is the widest, but such a forwarder may not start (it did not on 23.0.1); try it only on purpose. 36-bit: only if an old app does not start. 32-bit and 32-bit (no alias): only when the app itself asks for it (Wine-NX, Box64)."_i18n,
+        [](){ return i18n::get(FORWARDER_ADDRESS_SPACE_LABELS[App::GetForwarderAddressSpace()]); },
         [](){
             PopupList::Items list;
-            for (const auto& label : ADDRESS_SPACE_LABELS) {
+            for (const auto& label : FORWARDER_ADDRESS_SPACE_LABELS) {
                 list.push_back(i18n::get(label));
             }
             App::Push<PopupList>("Address space"_i18n, std::move(list), [](std::optional<s64> op_index){
