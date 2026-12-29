@@ -250,6 +250,10 @@ void AppsTab::Build() {
             }
             row.latest = row.store->version;
             row.state = StoreState(*row.store);
+            if (appstore::IsForkOnCard(*row.store)) { // the store knows the original Onyx Shell only
+                row.latest.clear();
+                row.state = AppState::NoInfo;
+            }
             // RetroArch installs the buildbot nightly: the build date is its version, not the store's number
             if (appstore::IsRetroArchPackage(*row.store)) {
                 auto record = ReadTextFile(appstore::RETROARCH_NIGHTLY_RECORD);
@@ -424,6 +428,10 @@ void AppsTab::UpdateGithubApp(const AppRow& row) {
             "\n\ngithub.com/" + std::string(app->repo) + "/releases", "OK"_i18n);
         return;
     }
+    if (app->updates_itself) {
+        App::Push<OptionBox>("Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates."_i18n, "OK"_i18n);
+        return;
+    }
     App::Push<ProgressBox>(0, "Updating"_i18n, row.name, [app](auto pbox) -> Result {
         return GithubJob(pbox, *app);
     }, [this, name = row.name](Result rc) {
@@ -458,7 +466,7 @@ auto AppsTab::UpdatableRows(bool honour_skips) const -> std::vector<AppRow> {
         if (row.store && appstore::IsProtectedPackage(*row.store)) {
             continue; // Onyx Shell updates itself
         }
-        if (IsBuiltOnPc(row.path)) {
+        if (IsTellOnly(row.path)) {
             continue; // nothing to download
         }
         if (row.source == AppSource::Dbi && fs::FsNativeSd().FileExists("/switch/DBI/translation.bin") &&
@@ -493,10 +501,11 @@ void AppsTab::UpdateAll(bool honour_skips) {
         App::Notify("Already the newest version."_i18n);
         return;
     }
-    App::Push<ProgressBox>(0, "Updating"_i18n, "", [rows](auto pbox) -> Result {
+    auto failed = std::make_shared<std::string>();
+    App::Push<ProgressBox>(0, "Updating"_i18n, "", [rows, failed](auto pbox) -> Result {
         using settings::DbiTranslationEntry;
         Result first_error = 0;
-        for (const auto& row : *rows) {
+        for (auto& row : *rows) {
             pbox->NewTransfer(row.name);
             Result rc = 0;
             if (row.source == AppSource::Github) {
@@ -521,13 +530,19 @@ void AppsTab::UpdateAll(bool honour_skips) {
             if (rc == Result_TransferCancelled) {
                 return rc;
             }
-            if (R_FAILED(rc) && R_SUCCEEDED(first_error)) { // one failed app does not stop the others
-                first_error = rc;
+            if (R_FAILED(rc)) { // one failed app does not stop the others
+                log_write_error("[APPS] update of %s failed: 0x%X", row.name.c_str(), rc);
+                failed->append(failed->empty() ? "" : ", ").append(row.name);
+                first_error = R_FAILED(first_error) ? first_error : rc;
             }
         }
         return first_error;
-    }, [this](Result rc) {
-        Installed(rc, "Updating"_i18n);
+    }, [this, failed](Result rc) {
+        Installed(rc, failed->empty() ? "Updating"_i18n : *failed);
+        if (R_FAILED(rc)) { // the other apps are new on the card
+            homebrew::SignalChange();
+            Build();
+        }
     });
 }
 
@@ -536,7 +551,8 @@ void AppsTab::Installed(Result rc, const std::string& name) {
         return;
     }
     if (R_FAILED(rc)) {
-        App::PushErrorBox(rc, "Failed"_i18n);
+        log_write_error("[APPS] update failed 0x%X: %s", rc, name.c_str());
+        App::PushErrorBox(rc, "Failed"_i18n + "\n" + name);
         return;
     }
     homebrew::SignalChange();
@@ -583,7 +599,7 @@ auto AppsTab::StatusText(const AppRow& row) const -> std::string {
         }
     }
     switch (row.state) {
-        case AppState::Update: return IsBuiltOnPc(row.path) ? "New version"_i18n : "UPDATE"_i18n;
+        case AppState::Update: return IsTellOnly(row.path) ? "New version"_i18n : "UPDATE"_i18n;
         case AppState::Latest: return "Up to date"_i18n;
         case AppState::NoInfo: break;
     }

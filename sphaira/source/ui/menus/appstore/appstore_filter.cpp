@@ -18,8 +18,22 @@
 #include <vector>
 
 namespace sphaira::ui::menu::appstore {
+auto IsForkOnCard(Entry& e) -> bool {
+    NacpStruct nacp;
+    if (!IsProtectedPackage(e) || R_FAILED(nro_get_nacp(SHELL_NRO, nacp))) {
+        return false;
+    }
+    e.installed_version = nacp_util::GetDisplayVersion(nacp);
+    return IsShellFork(nacp_util::GetName(nacp), e.installed_version, e.version);
+}
+
 // the status of a store entry whose binary is on the card. Shared with the Updater's Apps tab.
 void ClassifyInstalledBinary(Entry& e) {
+    if (IsProtectedPackage(e)) { // the shell's own version decides, not the store's record: the shell updates itself
+        const bool fork = IsForkOnCard(e);
+        e.status = !fork && !e.installed_version.empty() && version::IsNewer(e.installed_version, e.version) ? EntryStatus::Update : EntryStatus::Local;
+        return;
+    }
     // first check the info.json
     ReadFromInfoJson(e);
     // if we didn't get an installed_version from info.json, try reading it from NACP

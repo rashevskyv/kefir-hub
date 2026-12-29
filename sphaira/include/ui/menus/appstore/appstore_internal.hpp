@@ -103,9 +103,10 @@ auto FindCaseInsensitive(std::string_view base, std::string_view term) -> bool;
 auto IsRetroArchPackage(const Entry& e) -> bool;
 // Onyx Shell replaces HOME (three exefs.nsp) and updates itself: Hub must not auto-update or remove it.
 inline auto IsProtectedPackage(const Entry& e) -> bool { return e.name == "onyxshell"; }
+// e is the store's Onyx Shell, but the card has our fork of it (Kefir Shell). Sets installed_version to the shell's own.
+auto IsForkOnCard(Entry& e) -> bool;
 
 // App operations
-auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, const fs::FsPath& dest_path) -> Result;
 auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result;
 auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result;
 auto InstallDirectApp(ProgressBox* pbox, const Entry& entry) -> Result; // Switch 2 catalogs, appstore_direct.cpp

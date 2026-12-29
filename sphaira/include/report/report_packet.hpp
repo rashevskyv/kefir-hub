@@ -10,6 +10,7 @@
 #include <source_location>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace sphaira::report {
 
@@ -126,6 +127,40 @@ inline std::string TailLines(const std::string& text, size_t max) {
         }
     }
     return s;
+}
+
+// A session that closed well leaves about 12 "[SHUTDOWN]" lines in errors.txt, and they pushed the useful lines
+// out of the reports. Only its last line stays, and every step of a second or more. A session that did not reach
+// the end (a "[START]" comes first, or the text stops) keeps all its lines.
+inline std::string DropCleanShutdowns(const std::string& text) {
+    std::vector<std::string_view> lines;
+    std::vector<size_t> steps; // the shutdown lines of the current session, as indexes in `lines`
+    for (size_t pos = 0; pos < text.size();) {
+        const auto nl = text.find('\n', pos);
+        const auto end = nl == std::string::npos ? text.size() : nl + 1;
+        const auto line = std::string_view{text}.substr(pos, end - pos);
+        pos = end;
+        lines.push_back(line);
+        if (line.find("[START]") != line.npos) {
+            steps.clear();
+        } else if (line.find("[SHUTDOWN] end userAppExit") != line.npos) {
+            for (const auto i : steps) {
+                lines[i] = {};
+            }
+            steps.clear();
+        } else if (line.find("[SHUTDOWN] begin ") != line.npos || line.find("[SHUTDOWN] end ") != line.npos) {
+            const auto ms = line.rfind(" ms)");
+            const auto open = ms == line.npos ? line.npos : line.rfind('(', ms);
+            if (open == line.npos || ms - open - 1 < 4) { // under 4 digits: less than 1000 ms
+                steps.push_back(lines.size() - 1);
+            }
+        }
+    }
+    std::string out;
+    for (const auto line : lines) {
+        out += line;
+    }
+    return out;
 }
 
 // "file.cpp:123" for a call site; "" when the location is empty (a default-constructed source_location).

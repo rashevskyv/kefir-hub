@@ -200,7 +200,7 @@ void FsView::DeletePaths(std::vector<fs::FsPath> paths) {
                 R_TRY(delete_tree::Delete(pbox, m_fs.get(), p, done, total, *failed));
             } else {
                 *failed = p;
-                R_TRY(m_fs->DeleteFile(p));
+                R_TRY(delete_tree::DeleteOne(m_fs.get(), p));
                 pbox->UpdateTransfer(++done, total);
             }
         }

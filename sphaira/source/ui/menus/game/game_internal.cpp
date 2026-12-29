@@ -516,6 +516,7 @@ Result DeleteApplicationKeepSave(u64 app_id) {
     // even though the installed portion may be gone — tolerate it and still drop
     // the record.
     if (R_FAILED(rc) && has_installed && !on_gamecard) {
+        LogTitleState("delete the content", app_id, rc);
         return rc;
     }
 
@@ -530,9 +531,40 @@ Result DeleteApplicationKeepSave(u64 app_id) {
 
     const auto record_rc = ns::DeleteApplicationRecord(srv_ptr, app_id);
     if (R_FAILED(record_rc)) {
-        log_write("[GAME DELETE] record %016lX: 0x%X\n", app_id, record_rc);
+        LogTitleState("delete the record", app_id, record_rc);
     }
-    return record_rc;
+    // 0x410: ns has no record of this title, so there is nothing left to delete (issue 21)
+    return record_rc == 0x410 ? 0 : record_rc;
+}
+
+void LogTitleState(const char* step, u64 app_id, Result rc) {
+    log_write_error("[TITLE] %016lX: %s failed 0x%X (%s)", app_id, step, rc, App::IsApplet() ? "applet" : "application");
+
+    bool record{}, installed{};
+    const auto records_rc = title::ForEachApplicationRecord([&](std::span<const NsApplicationRecord> records) {
+        record |= std::ranges::any_of(records, [app_id](const auto& r) { return r.application_id == app_id; });
+    });
+    const auto installed_rc = nsIsAnyApplicationEntityInstalled(app_id, &installed);
+    log_write_error("[TITLE] ns: record %d (0x%X), content installed %d (0x%X)", record, records_rc, installed, installed_rc);
+
+    // ncm knows the content without the record of ns
+    if (R_FAILED(title::Init())) {
+        return;
+    }
+    ON_SCOPE_EXIT(title::Exit());
+    for (const auto& [storage, name] : {std::pair{NcmStorageId_GameCard, "card"}, {NcmStorageId_BuiltInUser, "nand"}, {NcmStorageId_SdCard, "sd"}}) {
+        NcmContentMetaKey keys[8];
+        s32 total{}, written{};
+        const auto list_rc = ncmContentMetaDatabaseList(&title::GetNcmDb(storage), &total, &written, keys, std::size(keys),
+            NcmContentMetaType_Unknown, app_id, 0, UINT64_MAX, NcmContentInstallType_Full);
+        std::string line;
+        for (s32 i = 0; i < written; i++) {
+            char text[48];
+            std::snprintf(text, sizeof(text), " %02X:%016lX:v%u", keys[i].type, keys[i].id, keys[i].version);
+            line += text;
+        }
+        log_write_error("[TITLE] ncm %s: %d (0x%X)%s", name, total, list_rc, line.c_str());
+    }
 }
 
 } // namespace sphaira::ui::menu::game

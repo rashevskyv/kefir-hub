@@ -630,5 +630,7 @@
   "Tick at least one place": "Jelölj be legalább egy helyet",
   "Choose the NX2 Relink folder of the game": "Válaszd ki a játék NX2 Relink mappáját",
   "Updates: Updater, Apps": "Frissítések: Updater, Alkalmazások",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "A Kefir Shell maga telepíti a frissítéseit. A HOME képernyőn nyisd meg a Kefir Shell beállításait, és válaszd a Kezelőfelület → Frissítés keresése pontot.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Ez a csomag az eredeti Onyx Shell. Lecseréli a Kefir Shellt. Folytatod?",
   "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "A másik konzol megnyitja a Konzolátvitel → Játékok fogadása → Wi-Fi menüt, és beírja ezt a címet."
 }

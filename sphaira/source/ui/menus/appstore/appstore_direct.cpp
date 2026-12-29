@@ -7,6 +7,7 @@
 #include "ui/progress_box.hpp"
 #include "download.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "log.hpp"
 #include "i18n.hpp"
 #include "hasher.hpp"
@@ -62,8 +63,11 @@ auto InstallDirectApp(ProgressBox* pbox, const Entry& entry) -> Result {
     if (is_nro) {
         const fs::FsPath dst{entry.binary};
         fs.CreateDirectoryRecursivelyWithPath(dst);
-        fs.DeleteFile(dst);
-        R_TRY(fs.RenameFile(temp, dst));
+        fs_diag::RetryLocked([&] { return fs.DeleteFile(dst); });
+        if (const auto rc = fs_diag::RetryLocked([&] { return fs.RenameFile(temp, dst); }); R_FAILED(rc)) {
+            fs_diag::LogFailure("store", "put in place", &fs, dst, rc);
+            return rc;
+        }
         manifest = "U: " + entry.binary.substr(1) + "\n";
     } else {
         pbox->NewTransfer("Extracting app files"_i18n);

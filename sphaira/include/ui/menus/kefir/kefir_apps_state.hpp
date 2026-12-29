@@ -44,6 +44,7 @@ struct GithubApp {
     bool in_menu = true;          // false: only the Updater knows it (the Kefir package or another menu installs it)
     bool built_on_pc = false;     // the release has no nro (each user builds it on a PC): only its version is checked
     bool tile = false;            // the Homebrew tab shows a download tile when the app is not on the card
+    bool updates_itself = false;  // more than one nro: the app installs its own update, only its version is checked
 };
 
 inline constexpr GithubApp GITHUB_APPS[] = {
@@ -68,6 +69,9 @@ inline constexpr GithubApp GITHUB_APPS[] = {
     // the nro holds the game's own code, so every user builds it from their dump: the asset is only the name of that file
     {"Wind Waker HD", "", "", "centollOS/SwitchWakerHD",
         "wwhd.nro", "/switch/wwhd/wwhd.nro", "", false, false, false, true},
+    // our fork of Onyx Shell. The store lists the original package only, so the version comes from our own release
+    {"Kefir Shell", "", "", "rashevskyv/onyxshell",
+        "kefirshell.nro", "/switch/kefirshell/kefirshell.nro", "", false, false, false, false, false, true},
 };
 
 inline auto GithubDownloadUrl(const GithubApp& app) -> std::string {
@@ -120,10 +124,10 @@ inline auto FindGithubApp(std::string_view nro_path) -> const GithubApp* {
     return nullptr;
 }
 
-// an update the Hub can only tell about: there is no nro to download
-inline auto IsBuiltOnPc(std::string_view nro_path) -> bool {
+// an update the Hub can only tell about: it does not download it
+inline auto IsTellOnly(std::string_view nro_path) -> bool {
     const auto* app = FindGithubApp(nro_path);
-    return app && app->built_on_pc;
+    return app && (app->built_on_pc || app->updates_itself);
 }
 
 // hub_path: the file the Hub's own update writes. The Hub and DBI never take a store entry,

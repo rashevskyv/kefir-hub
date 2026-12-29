@@ -100,7 +100,7 @@ MANUAL = [
     ("HogsOfWar", "Hogs of War", "recomp"), ("zoe2", "Zone of the Enders: The 2nd Runner", "recomp"),
     ("clx", "Conker: Live & Reloaded", "recomp"), ("clx-deko3d", "Conker: Live & Reloaded", "recomp"),
     ("hcu", "Hard Corps: Uprising", "recomp"),
-    ("NX-MCP-Launcher", "NX MCP Launcher", "tool"),
+    ("NX-MCP-Launcher", "NX MCP Launcher", "tool"), ("kefirshell", "Kefir Shell", "tool"),
     ("NX-Zain-Installer", "NX Zain Installer", "tool"),
     ("DBI", "DBI", "tool"), ("tinfoil", "Tinfoil", "installer"), ("CyberFoil", "CyberFoil", "installer"),
     ("Goldleaf", "Goldleaf", "installer"), ("Awoo-Installer", "Awoo Installer", "installer"),

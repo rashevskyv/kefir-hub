@@ -3,6 +3,7 @@
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
+#include "fs_diag.hpp"
 #include "path_util.hpp"
 #include "sd_name.hpp"
 #include "log.hpp"
@@ -16,12 +17,15 @@ namespace {
 // renames keep going after a failure: the other files still move, the first error is shown.
 Result MoveOnSameFs(fs::Fs* fs, const FileEntry& entry, const fs::FsPath& src_path, const fs::FsPath& dst_path, bool replace_existing) {
     if (entry.IsDir()) {
-        return fs->RenameDirectory(src_path, dst_path);
+        R_TRY(fs->RenameDirectory(src_path, dst_path));
+    } else {
+        if (replace_existing && fs->FileExists(dst_path)) {
+            R_TRY(fs->DeleteFile(dst_path));
+        }
+        R_TRY(fs->RenameFile(src_path, dst_path));
     }
-    if (replace_existing && fs->FileExists(dst_path)) {
-        R_TRY(fs->DeleteFile(dst_path));
-    }
-    return fs->RenameFile(src_path, dst_path);
+    fs_diag::AppChanged(src_path.s, dst_path.s);
+    R_SUCCEED();
 }
 
 // a folder that is already there is fine, any other failure is not.

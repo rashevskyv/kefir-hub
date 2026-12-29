@@ -1,4 +1,5 @@
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "log.hpp"
 
 #include <cstdio>
@@ -19,6 +20,7 @@ Result OpenFile(fs::Fs* fs, const fs::FsPath& path, u32 mode, File* f) {
     if (f->m_fs->IsNative()) {
         auto nfs = (fs::FsNative*)f->m_fs;
         R_TRY(fsFsOpenFile(&nfs->m_fs, path, mode, &f->m_native));
+        sphaira::fs_diag::Opened(f, path, mode);
     } else if (f->m_fs->IsVirtual()) {
         R_TRY(f->m_fs->vOpenFile(path, mode, f));
     } else {
@@ -141,6 +143,7 @@ Result File::Close() {
     if (serviceIsActive(&m_native.s)) {
         fsFileClose(&m_native);
         m_native = {};
+        sphaira::fs_diag::Closed(this);
         if (m_fs && (m_mode & FsOpenMode_Write)) {
             rc = m_fs->Commit();
         }

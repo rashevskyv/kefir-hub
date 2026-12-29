@@ -9,6 +9,7 @@
 #include "ui/install_queue.hpp"
 #include "defines.hpp"
 #include "evman.hpp"
+#include "fs_diag.hpp"
 #include "haze_helper.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
@@ -172,9 +173,10 @@ void App::Loop() {
                         }
                     }
                     if (R_FAILED(rc)) {
-                        log_write("[LaunchNroEventData] failed for %s: 0x%X\n", arg.path.c_str(), rc);
+                        log_write_error("[LAUNCH] failed 0x%X, asked by %s: %s", rc, arg.from.c_str(), nro_path.c_str());
                         auto message = "Failed to launch"_i18n + "\n" + nro_path;
                         if (rc == FsError_PathNotFound || rc == FsError_FileNotFound) {
+                            fs_diag::LogMissing(nro_path);
                             message += "\n\n" + "The app file is missing. Restore it at this path or install the app again."_i18n;
                         }
                         App::PushErrorBox(rc, message);

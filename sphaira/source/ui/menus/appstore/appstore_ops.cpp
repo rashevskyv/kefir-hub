@@ -3,6 +3,7 @@
 #include "ui/menus/appstore_util.hpp"
 #include "ui/progress_box.hpp"
 #include "app.hpp"
+#include "archive_extract.hpp"
 #include "download.hpp"
 #include "fs.hpp"
 #include "log.hpp"
@@ -11,7 +12,6 @@
 #include "threaded_file_transfer.hpp"
 #include "utils/utils.hpp"
 #include <switch.h>
-#include <physfs.h>
 #include <minizip/unzip.h>
 #include "minizip_helper.hpp"
 #include <algorithm>
@@ -21,84 +21,6 @@
 #include <vector>
 
 namespace sphaira::ui::menu::appstore {
-auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, const fs::FsPath& dest_root) -> Result {
-    if (!PHYSFS_isInit()) {
-        PHYSFS_init(nullptr);
-    }
-
-    if (!PHYSFS_mount(archive_path.s, "temp_mount", 1)) {
-        log_write("PHYSFS_mount failed: %s\n", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
-        return Result_UnzOpen2_64;
-    }
-    ON_SCOPE_EXIT(PHYSFS_unmount(archive_path.s));
-
-    fs::FsNativeSd fs;
-    R_TRY(fs.GetFsOpenResult());
-
-    std::function<Result(const std::string&)> extract_dir = [&](const std::string& vdir) -> Result {
-        char** files = PHYSFS_enumerateFiles(vdir.c_str());
-        // NULL is an error; an empty folder gives an empty list.
-        R_UNLESS(files, Result_UnzOpen2_64);
-        ON_SCOPE_EXIT(PHYSFS_freeList(files));
-
-        for (char** i = files; *i != nullptr; i++) {
-            if (pbox && pbox->ShouldExit()) return Result_TransferCancelled;
-
-            std::string sub_vpath = vdir.empty() ? *i : (vdir + "/" + *i);
-            PHYSFS_Stat stat{};
-            R_UNLESS(PHYSFS_stat(sub_vpath.c_str(), &stat), Result_UnzOpen2_64);
-
-            std::string rel_path = sub_vpath;
-            if (rel_path.starts_with("temp_mount/")) {
-                rel_path = rel_path.substr(11);
-            } else if (rel_path == "temp_mount") {
-                continue;
-            }
-
-            std::string full_dest = dest_root.s;
-            if (full_dest.empty() || full_dest.back() != '/') {
-                full_dest += '/';
-            }
-            full_dest += rel_path;
-
-            if (stat.filetype == PHYSFS_FILETYPE_DIRECTORY) {
-                fs.CreateDirectoryRecursively(full_dest);
-                R_TRY(extract_dir(sub_vpath));
-            } else if (stat.filetype == PHYSFS_FILETYPE_REGULAR) {
-                fs.CreateDirectoryRecursivelyWithPath(full_dest);
-                if (pbox) {
-                    pbox->NewTransfer(rel_path);
-                }
-
-                PHYSFS_File* f = PHYSFS_openRead(sub_vpath.c_str());
-                R_UNLESS(f, Result_UnzOpen2_64);
-                ON_SCOPE_EXIT(PHYSFS_close(f));
-
-                fs::File dest_file;
-                fs.DeleteFile(full_dest);
-                R_TRY(fs.CreateFile(full_dest, stat.filesize, 0));
-                R_TRY(fs.OpenFile(full_dest, FsOpenMode_Write, &dest_file));
-
-                std::vector<u8> buffer(128 * 1024);
-                s64 write_offset = 0;
-                while (true) {
-                    if (pbox && pbox->ShouldExit()) return Result_TransferCancelled;
-                    PHYSFS_sint64 read_bytes = PHYSFS_readBytes(f, buffer.data(), buffer.size());
-                    if (read_bytes <= 0) break;
-                    R_TRY(dest_file.Write(write_offset, buffer.data(), read_bytes, FsWriteOption_None));
-                    write_offset += read_bytes;
-                }
-                dest_file.Close();
-                // the file already has its full size: a short read leaves a wrong tail.
-                R_UNLESS(write_offset == stat.filesize, Result_UnzOpen2_64);
-            }
-        }
-        return 0;
-    };
-
-    return extract_dir("temp_mount");
-}
-
 auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
     fs::FsNativeSd fs;
 
@@ -155,10 +77,7 @@ auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
 // 2. md5 check the zip
 // 3. parse manifest and unzip everything to placeholder
 // 4. move everything from placeholder to normal location
-auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
-    if (entry.direct) {
-        return InstallDirectApp(pbox, entry);
-    }
+static auto InstallZipApp(ProgressBox* pbox, const Entry& entry) -> Result {
     const bool is_retroarch = IsRetroArchPackage(entry);
     const fs::FsPath zip_out = is_retroarch ? "/switch/sphaira/cache/appstore/temp.7z" : "/switch/sphaira/cache/appstore/temp.zip";
     std::vector<u8> buf(1024 * 512); // 512KiB
@@ -223,7 +142,8 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
     if (is_retroarch) {
         if (!pbox->ShouldExit()) {
             pbox->NewTransfer("Extracting RetroArch Nightly"_i18n);
-            R_TRY(ExtractPhysfsArchive(pbox, zip_out, "/"));
+            // as a stream: PhysFS unpacked a whole solid block into memory for one file and failed (issue 44)
+            R_TRY(archive::Extract(pbox, &fs, zip_out, "/", {}, true));
 
             // Write info.json so it's registered as installed Nightly
             const auto info_path = BuildInfoCachePath(entry);
@@ -382,6 +302,15 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
 
     log_write("finished install :)\n");
     R_SUCCEED();
+}
+
+auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
+    const auto rc = entry.direct ? InstallDirectApp(pbox, entry) : InstallZipApp(pbox, entry);
+    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+        // the file and the step of a card error are in the "[FS]" lines before this one
+        log_write_error("[APPSTORE] install %s %s failed: 0x%X", entry.name.c_str(), entry.version.c_str(), rc);
+    }
+    return rc;
 }
 
 // case-insensitive version of str.find()

@@ -170,6 +170,12 @@ When finished, the result is `<app>: [[updated]]`. Pressing **A** on an app with
 
 Wind Waker HD (SwitchWakerHD, `/switch/wwhd/wwhd.nro`) shows [[New version]], not [[UPDATE]]. Each user builds the game on a computer from their own copy, so the Hub only compares the version with the GitHub release. Pressing **A** shows how to update and the address of the release; **Y** and the check at the start leave it out.
 
+<!-- draft v0.14.872: Kefir Shell (our version of the home screen Onyx Shell; before: also named Onyx Shell):
+- it has its own row "Kefir Shell" in the [[Apps]] tab; the newest version comes from the releases of Kefir Shell, not from the original Onyx Shell
+- it installs its updates itself: on the HOME screen open the Kefir Shell settings, Shell → Check for updates. **A** on the row says this; **Y** leaves it out
+- the original Onyx Shell of the App Store no longer shows [[UPDATE]] over Kefir Shell; installing it there asks first, because it replaces Kefir Shell
+-->
+
 The top row of the [[Apps]] tab, [[Add folder sync]], adds a folder sync with **A**. Links (folder sync, fork link) first ask [[Manual (Keyboard)]] or [[From Phone / PC]] (QR code or web page). For folder sync, the Hub asks [[GitHub folder link]] (for example [https://github.com/user/repo/tree/main/folder](https://github.com/user/repo/tree/main/folder); the repo alone also works), then asks [[Folder on the card]] (default `/switch/<folder name>`). Choosing the card folder asks [[Browse]] (folder picker, which has [[Create folder with Title ID]]) or [[Type the path]]. The last question of folder sync is [[Name shown in the Updater]], offering the repository name.
 
 A synced folder appears as a row in the tab. [[Installed:]] and [[Newest:]] are the short ids of its last commit, and it shows [[UPDATE]] when the folder changed. Pressing **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay. The list is `/config/kefir/folder_sync.json`, a JSON array of `name`, `repo`, `branch`, `remote_dir`, `local_dir`, and can be edited on a PC. A mod can add itself: a `.json` file in `/config/kefir/folder_sync.d/` (one entry or an array) is moved into the list when the [[Apps]] tab loads; existing entries stay, and a deleted one does not come back.

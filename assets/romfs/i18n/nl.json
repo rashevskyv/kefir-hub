@@ -4347,6 +4347,8 @@
   "No update info": "Geen update-info",
   "Press A to restart": "Druk op A om opnieuw te starten",
   "Failed, press A to try again": "Mislukt, druk op A om het opnieuw te proberen",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell installeert zijn updates zelf. Open op het HOME-scherm de instellingen van Kefir Shell en kies Shell → Zoeken naar updates.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Dit pakket is de originele Onyx Shell. Het vervangt je Kefir Shell. Doorgaan?",
   "No source knows this app.": "Geen enkele bron kent deze app.",
   "New version": "Nieuwe versie",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Dit spel wordt op een computer gebouwd van je eigen kopie van het spel. Kefir Hub kan het niet downloaden. Bouw de nieuwe versie op de computer en kopieer die op de kaart over de oude:",

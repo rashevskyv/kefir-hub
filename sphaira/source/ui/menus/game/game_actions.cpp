@@ -240,7 +240,11 @@ void ConfirmArchiveGame(const Entry& entry, std::function<void()> on_done) {
                 return;
             }
             App::Push<ProgressBox>(0, "Archiving"_i18n, "", [app_id](auto) -> Result {
-                return nsDeleteApplicationEntity(app_id);
+                const auto rc = nsDeleteApplicationEntity(app_id);
+                if (R_FAILED(rc)) {
+                    LogTitleState("archive", app_id, rc);
+                }
+                return rc;
             }, [on_done](Result rc){
                 App::PushErrorBox(rc, "Archive failed!"_i18n);
                 if (R_SUCCEEDED(rc)) {
@@ -317,8 +321,11 @@ void ResetRequiredVersions(std::vector<Entry> targets) {
             // an archived game or a DLC alone has no installed version: it does not stop the others
             if (const auto rc = title::ResetRequiredVersion(e.app_id, lowered.get()); R_SUCCEEDED(rc)) {
                 done++;
-            } else if (R_SUCCEEDED(first_error)) {
-                first_error = rc;
+            } else {
+                LogTitleState("reset required version", e.app_id, rc);
+                if (R_SUCCEEDED(first_error)) {
+                    first_error = rc;
+                }
             }
         }
         // with several games the ones that cannot be reset are skipped silently

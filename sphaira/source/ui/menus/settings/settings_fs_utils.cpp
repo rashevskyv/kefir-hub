@@ -1,5 +1,6 @@
 #include "ui/menus/settings/settings_fs_utils.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "log.hpp"
 #include "safe_swap.hpp"
 #include "utils/utils.hpp"
@@ -210,7 +211,8 @@ auto CopyFileSimple(const std::string& src, const std::string& dst) -> Result {
         if (rc == FsError_TargetLocked && SameFileContents(src, dst)) {
             R_SUCCEED();
         }
-        log_write("[copy] %s: 0x%X\n", dst.c_str(), rc);
+        fs::FsNativeSd fs;
+        fs_diag::LogFailure("copy", "open for writing", &fs, dst, rc);
         R_THROW(rc);
     }
 
@@ -299,7 +301,12 @@ auto MovePath(const std::string& src, const std::string& dst) -> Result {
     } else {
         R_TRY(CopyFileSimple(src, next));
     }
-    R_UNLESS(safe_swap::Swap(dst, next, [](const std::string& p) { DeletePath(p); }), fsdevGetLastResult());
+    if (!safe_swap::Swap(dst, next, [](const std::string& p) { DeletePath(p); })) {
+        const auto rc = fsdevGetLastResult();
+        fs::FsNativeSd fs;
+        fs_diag::LogFailure("move", "put in place", &fs, dst, rc);
+        R_THROW(rc);
+    }
     R_TRY(DeletePath(src));
     R_SUCCEED();
 }

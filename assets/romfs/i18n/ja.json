@@ -4347,6 +4347,8 @@
   "No update info": "アップデート情報なし",
   "Press A to restart": "Aで再起動",
   "Failed, press A to try again": "失敗しました。Aで再試行",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shellは自分で更新をインストールします。HOME画面でKefir Shellの設定を開き、「シェル」→「更新を確認」を選んでください。",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "このパッケージは元のOnyx Shellです。お使いのKefir Shellが置き換えられます。続けますか？",
   "No source knows this app.": "このアプリを知っているソースはありません。",
   "New version": "新バージョン",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "このゲームは、自分で所有するゲームのコピーからパソコンでビルドします。Kefir Hubではダウンロードできません。パソコンで新しいバージョンをビルドし、カードの古いファイルに上書きコピーしてください:",

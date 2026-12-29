@@ -4399,6 +4399,8 @@
   "No update info": "沒有更新資訊",
   "Press A to restart": "按 A 重新啟動",
   "Failed, press A to try again": "失敗，按 A 重試",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell 會自行安裝更新。請在主畫面開啟 Kefir Shell 設定，選擇「介面」→「檢查更新」。",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "此套件是原版 Onyx Shell，會取代您的 Kefir Shell。是否繼續？",
   "No source knows this app.": "沒有來源認識此應用程式。",
   "New version": "新版本",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "此遊戲需在電腦上用您自己的遊戲副本建置，Kefir Hub 無法下載。請在電腦上建置新版本，然後複製到記憶卡並覆蓋舊版本：",

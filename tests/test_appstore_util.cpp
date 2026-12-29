@@ -18,6 +18,10 @@ int main() {
     assert(!IsLaunchableBinary("/SaltySD/saltynx_core32.elf"));
     assert(!IsLaunchableBinary("none") && !IsLaunchableBinary("") && !IsLaunchableBinary(".nro"));
 
+    // the original Onyx Shell and our fork share their folders: only the original takes the store's package
+    assert(IsShellFork("Kefir Shell", "1.0.390", "1.0.400") && IsShellFork("Onyx Shell", "1.0.388", "1.0.386"));
+    assert(!IsShellFork("Onyx Shell", "1.0.385", "1.0.386") && !IsShellFork("Onyx Shell", "1.0.386", "1.0.386"));
+
     // filesize is in KiB: 300 MiB and up go to the SD card, smaller zips stay in memory
     assert(!IsLargeAppstoreDownload(27848));            // a 27 MiB app
     assert(!IsLargeAppstoreDownload(300 * 1024 - 1));

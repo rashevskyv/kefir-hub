@@ -4342,6 +4342,8 @@
   "No update info": "Brak informacji o aktualizacji",
   "Press A to restart": "Naciśnij A, aby uruchomić ponownie",
   "Failed, press A to try again": "Niepowodzenie, naciśnij A, aby spróbować ponownie",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell sama instaluje swoje aktualizacje. Na ekranie HOME otwórz ustawienia Kefir Shell i wybierz Powłoka → Sprawdź aktualizacje.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Ten pakiet to oryginalna Onyx Shell. Zastąpi twoją Kefir Shell. Kontynuować?",
   "No source knows this app.": "Żadne źródło nie zna tej aplikacji.",
   "New version": "Nowa wersja",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Tę grę buduje się na komputerze z własnej kopii gry. Kefir Hub nie może jej pobrać. Zbuduj nową wersję na komputerze i skopiuj ją na kartę w miejsce starej:",

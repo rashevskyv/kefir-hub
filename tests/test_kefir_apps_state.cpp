@@ -57,8 +57,13 @@ int main() {
 
     // Wind Waker HD: its release has no nro, so the row tells about the new version and nothing downloads it
     const auto* wwhd = FindGithubApp("/switch/wwhd/wwhd.nro");
-    assert(wwhd && !wwhd->in_menu && IsBuiltOnPc("/switch/WWHD/wwhd.nro"));
-    assert(!IsBuiltOnPc("/switch/pipensx/pipensx.nro") && !IsBuiltOnPc("/switch/ftpd/ftpd.nro"));
+    assert(wwhd && !wwhd->in_menu && IsTellOnly("/switch/WWHD/wwhd.nro"));
+    assert(!IsTellOnly("/switch/pipensx/pipensx.nro") && !IsTellOnly("/switch/ftpd/ftpd.nro"));
+    // Kefir Shell: the version of our fork's release, and the shell installs it itself. The original keeps the store's row
+    const auto* shell = FindGithubApp("/switch/kefirshell/kefirshell.nro");
+    assert(shell && shell->updates_itself && !shell->built_on_pc && !shell->in_menu && !shell->tile);
+    assert(IsTellOnly(shell->nro_path) && GithubReleaseApiUrl(*shell) == "https://api.github.com/repos/rashevskyv/onyxshell/releases/latest");
+    assert(SourceOf("/switch/onyxshell/onyxshell.nro", hub) == AppSource::Store);
     assert(SourceOf("/switch/wwhd/wwhd.nro", hub) == AppSource::Github);
     assert(GithubReleaseApiUrl(*wwhd) == "https://api.github.com/repos/centollOS/SwitchWakerHD/releases/latest");
     assert(AppStateOf("1.2.2", ReleaseVersion("v1.3.0")) == AppState::Update);

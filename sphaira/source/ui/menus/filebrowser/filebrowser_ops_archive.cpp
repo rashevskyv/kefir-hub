@@ -60,7 +60,7 @@ void FsView::OnDeleteCallback() {
                 }
             }
         } else {
-            if (auto rc = m_fs->DeleteFile(full_path); R_FAILED(rc)) {
+            if (auto rc = delete_tree::DeleteOne(m_fs.get(), full_path); R_FAILED(rc)) {
                 App::PushErrorBox(rc, "Failed to delete file"_i18n);
             }
             use_progress_box = false;
@@ -102,7 +102,7 @@ void FsView::OnDeleteCallback() {
                     } else {
                         log_write("deleting file: %s\n", full_path.s);
                         *failed = full_path;
-                        R_TRY(src_fs->DeleteFile(full_path));
+                        R_TRY(delete_tree::DeleteOne(src_fs, full_path));
                         pbox->UpdateTransfer(++done, total); // DeleteTree counts a folder itself
                     }
                 }
@@ -126,7 +126,7 @@ void FsView::OnDeleteCallback() {
         }, [this, failed](Result rc){
             if (!failed->empty() && delete_tree::HoldsUnreadableName(m_fs.get(), *failed, rc)) {
                 log_write("[DELETE] %s holds an entry with an unreadable name\n", failed->s);
-                App::Push<OptionBox>(failed->toString() + "\n\n" + "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there."_i18n, "OK"_i18n);
+                App::Push<OptionBox>(failed->toString() + "\n\n" + delete_tree::UnreadableNameText(), "OK"_i18n);
             } else if (rc != Result_TransferCancelled) {
                 App::PushErrorBox(rc, failed->empty() ? "Failed to delete files"_i18n : "Failed to delete files"_i18n + "\n" + failed->toString());
             }

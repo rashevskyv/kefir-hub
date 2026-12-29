@@ -1251,6 +1251,7 @@ f	kameo-nx	recomp
 f	kanelynch-nx	recomp
 f	kartswitch	port
 f	katamari-nx	recomp
+f	kefirshell	tool
 f	keflings-nx	recomp
 f	kens-labyrinth	port
 f	ketsui	recomp
@@ -2459,6 +2460,7 @@ n	kaihen	tool
 n	kameo: elements of power	recomp
 n	kane & lynch: dead men	recomp
 n	kart switch	port
+n	kefir shell	tool
 n	ken's labyrinth	port
 n	ketsui nx	recomp
 n	kex	tool

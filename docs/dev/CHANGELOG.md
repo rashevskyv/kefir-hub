@@ -8,6 +8,12 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.872 — error reports name the file and its holder; Kefir Shell is its own app
+A file operation that fails now logs its step, the file, what is at that path, who holds it and which programs run (`fs_diag`, `[FS]` lines): unzip, copy, move, delete, app start, record delete (reports 43, 22, 28, 21, 24). A locked file gets one second of retries. An app folder is deleted entry by entry (28); 0x410 on deleting a game record means "already gone" (21). A clean shutdown no longer fills the reports.
+A `.7z` of an app update (RetroArch nightly) is unpacked as a stream with `archive::Extract` and logs its reason; PhysFS, which failed on it, is gone (44).
+Our Onyx Shell fork is "Kefir Shell" in Updater, Apps: the newest version comes from `rashevskyv/onyxshell`, and the App Store does not offer the original as its update (it did: the store has 1.0.386 of the author). Installing the original over it asks first.
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending (no false Onyx Shell update; delete an app with its folder; update an app that runs; update RetroArch).
+
 ## v0.14.871 — Switch 2: tick the places of a mod, NX2 Relink, releases for loaders
 "Where to install the mod?" is a tick list: kaiHEN, NX2 Flow, N Launcher, NX2 Relink, BreRun; any number of them. A release packed for the loaders (`nx2-flow/<id>/mods/`, `switch/n-launcher/<id>/mods/`, e.g. Splatoon Raiders UA) is now recognised and copied into the game's `mods/` folder of each ticked place, `/nx2-relink/<folder>/mods/` included; its folder sync entries go to Updater, Apps for those places only. Before, "Install as mod" found no mod files in such an archive.
 Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.

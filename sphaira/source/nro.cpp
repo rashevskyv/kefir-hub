@@ -6,6 +6,7 @@
 #include "log.hpp"
 #include "nacp_util.hpp"
 #include "path_util.hpp"
+#include "report/report_packet.hpp"
 #include "sd_name.hpp"
 
 #include <switch.h>
@@ -215,13 +216,13 @@ auto nro_get_icon_internal(fs::File* f, u64 size, u64 offset) -> std::vector<u8>
     return icon;
 }
 
-auto launch_internal(const std::string& path, const std::string& argv) -> Result {
+auto launch_internal(const std::string& path, const std::string& argv, std::string from) -> Result {
     // envSetNextLoad runs on the main thread when LaunchNroEventData is
     // handled. Calling it here used to be fine for UI launches, and a data
     // race when nxlink invoked nro_launch from its worker.
     log_write("queue launch with path: %s argv: %s\n", path.c_str(), argv.c_str());
 
-    evman::push(evman::LaunchNroEventData{path, argv});
+    evman::push(evman::LaunchNroEventData{path, argv, std::move(from)});
     R_SUCCEED();
 }
 
@@ -432,7 +433,7 @@ auto nro_update_info(const fs::FsPath& path, std::string_view name, std::span<co
     R_SUCCEED();
 }
 
-auto nro_launch(std::string path, std::string args) -> Result {
+auto nro_launch(std::string path, std::string args, std::source_location from) -> Result {
     if (path.empty()) {
         return 1;
     }
@@ -450,7 +451,7 @@ auto nro_launch(std::string path, std::string args) -> Result {
         args = nro_add_arg(path) + ' ' + args;
     }
 
-    return launch_internal(path, args);
+    return launch_internal(path, args, report::SiteOf(from));
 }
 
 auto nro_add_arg(std::string arg) -> std::string {

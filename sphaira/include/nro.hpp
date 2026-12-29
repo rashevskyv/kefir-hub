@@ -1,6 +1,7 @@
 #pragma once
 
 #include <switch.h>
+#include <source_location>
 #include <vector>
 #include <string>
 #include <span>
@@ -80,7 +81,7 @@ auto nro_get_nacp(const fs::FsPath& path, NacpStruct& nacp) -> Result;
 auto nro_update_info(const fs::FsPath& path, std::string_view name, std::span<const u8> icon) -> Result;
 
 // path is pre-appended to args, such that argv[0] == path
-auto nro_launch(std::string path, std::string args = {}) -> Result;
+auto nro_launch(std::string path, std::string args = {}, std::source_location from = std::source_location::current()) -> Result;
 
 // if the arg contains a space, it will wrap it in quotes
 auto nro_add_arg(std::string arg) -> std::string;

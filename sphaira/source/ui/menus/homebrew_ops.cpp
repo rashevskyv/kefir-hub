@@ -2,6 +2,7 @@
 #include "log.hpp"
 #include "fs.hpp"
 #include "path_util.hpp"
+#include "ui/menus/filebrowser_delete_tree.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/homebrew_internal.hpp"
 #include "ui/menus/install_share.hpp"
@@ -29,6 +30,8 @@
 #include <functional>
 
 namespace sphaira::ui::menu::homebrew {
+
+namespace tree = filebrowser::delete_tree;
 
 void Menu::InstallHomebrew() {
     const auto& nro = GetEntry();
@@ -322,25 +325,28 @@ void Menu::DeleteHomebrew(const DeletePlan& plan, bool with_folder) {
             const auto star_path = GenerateStarPath(e.path);
             if (fs.FileExists(star_path)) {
                 *failed_path = star_path;
-                R_TRY(fs.DeleteFile(star_path));
+                R_TRY(tree::DeleteOne(&fs, star_path));
             }
 
             *failed_path = e.path;
-            R_TRY(fs.DeleteFile(e.path));
+            R_TRY(tree::DeleteOne(&fs, e.path));
         }
         // the plan exists for one app only: its HOME tiles go with it, its folder when the user chose that
         DeleteTiles(plan);
         if (with_folder && !plan.folder.empty()) {
-            // the native SD call: the free stdio fs::DeleteDirectoryRecursively is a stub (0xFFFF)
-            *failed_path = plan.folder;
-            R_TRY(fs.DeleteDirectoryRecursively(plan.folder));
+            // entry by entry, as the file browser: one native call stopped with "not empty" (issue 28), and it names no file
+            s64 done{}, total{1};
+            R_TRY(tree::Count(pbox, &fs, plan.folder, total));
+            R_TRY(tree::Delete(pbox, &fs, plan.folder, done, total, *failed_path));
         }
         return 0;
     }, [this, failed_path](Result rc){
+        fs::FsNativeSd fs;
         if (rc == Result_TransferCancelled) {
             // The user stopped the operation; keep the list in sync with any files already removed.
+        } else if (tree::HoldsUnreadableName(&fs, *failed_path, rc)) {
+            App::Push<OptionBox>(failed_path->toString() + "\n\n" + tree::UnreadableNameText(), "OK"_i18n);
         } else if (R_FAILED(rc)) {
-            log_write("[HOMEBREW] delete failed for %s: 0x%X\n", failed_path->s, rc);
             const auto path = failed_path->toString();
             App::PushErrorBox(rc, "Delete failed!"_i18n + (path.empty() ? "" : "\n" + path));
         } else {

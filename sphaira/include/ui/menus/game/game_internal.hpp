@@ -158,6 +158,8 @@ inline constexpr s8 HEADER_LEFT[] {  0,  1,  0,  1,  1 };
 inline constexpr s8 HEADER_RIGHT[]{  2,  3,  2,  3,  4 };
 
 Result DeleteApplicationKeepSave(u64 app_id);
+// errors.txt gets what ns and ncm know about the title: whether it has a record, and its content on each storage
+void LogTitleState(const char* step, u64 app_id, Result rc);
 
 // mods = everything in /atmosphere/contents/<tid> except cheats/, which the cheats menu owns.
 auto ModsFolderSize(u64 app_id) -> s64;

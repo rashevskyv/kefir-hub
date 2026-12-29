@@ -163,6 +163,19 @@ int main() {
     assert(TailLines("abc\ndef\nghi\n", 8) == "def\nghi\n");   // the cut falls on a line start
     assert(TailLines("abcdefghij", 3).empty());
 
+    // ---- DropCleanShutdowns ----
+    const std::string bye = "[t] [SHUTDOWN] end userAppExit (301 ms), exit mode 0\n";
+    const std::string steps = "[t] [SHUTDOWN] begin mtp\n[t] [SHUTDOWN] end mtp (12 ms)\n";
+    const std::string slow = "[t] [SHUTDOWN] end web (1500 ms)\n";
+    const std::string held = "[t] [SHUTDOWN] tmem 0x1 (0x2) still held by the server: not freed\n";
+    // a clean end: its last line, the slow step and the lines that are not steps stay
+    assert(DropCleanShutdowns("[t] a\n" + steps + slow + held + bye + "[t] b") == "[t] a\n" + slow + held + bye + "[t] b");
+    // the session stopped inside its shutdown: every step stays
+    const auto stopped = steps + "[t] [START] v1\n";
+    assert(DropCleanShutdowns(stopped + steps + bye) == stopped + bye);
+    assert(DropCleanShutdowns(steps) == steps);
+    assert(DropCleanShutdowns("").empty());
+
     // ---- BuildPacket ----
     Meta m;
     m.hub = "0.14.733";

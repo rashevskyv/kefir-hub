@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.871)
+set(sphaira_VERSION 0.14.872)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -352,6 +352,7 @@ add_executable(sphaira
     source/evman.cpp
     source/fs.cpp
     source/fs_file_dir.cpp
+    source/fs_diag.cpp
     source/image.cpp
     source/location.cpp
     source/log.cpp
@@ -621,8 +622,6 @@ find_package(ZLIB REQUIRED)
 find_library(minizip_lib minizip REQUIRED)
 find_path(minizip_inc minizip REQUIRED)
 
-find_library(physfs_lib physfs REQUIRED)
-
 find_package(CURL REQUIRED)
 find_path(mbedtls_inc mbedtls REQUIRED)
 find_library(mbedcrypto_lib mbedcrypto REQUIRED)
@@ -651,7 +650,6 @@ target_link_libraries(sphaira PRIVATE
     smb2
     nfs
 
-    ${physfs_lib}
     ${minizip_lib}
     ZLIB::ZLIB
     CURL::libcurl

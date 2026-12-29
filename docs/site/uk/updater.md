@@ -164,6 +164,12 @@
 
 Натискання **A** на програмі без оновлення виводить [[Already the newest version.]] або [[No source knows this app.]]. Натисніть **X** ([[Refresh]]), щоб перевірити ще раз.
 
+<!-- draft v0.14.872: Kefir Shell (our version of the home screen Onyx Shell; before: also named Onyx Shell):
+- it has its own row "Kefir Shell" in the [[Apps]] tab; the newest version comes from the releases of Kefir Shell, not from the original Onyx Shell
+- it installs its updates itself: on the HOME screen open the Kefir Shell settings, Shell → Check for updates. **A** on the row says this; **Y** leaves it out
+- the original Onyx Shell of the App Store no longer shows [[UPDATE]] over Kefir Shell; installing it there asks first, because it replaces Kefir Shell
+-->
+
 На вкладці [[Apps]] верхній рядок [[Add folder sync]] додає папку натисканням **A**. Під час запиту посилання (синхронізація папки, форк) спочатку з'являється вибір між [[Manual (Keyboard)]] і [[From Phone / PC]] (QR-код або вебсторінка). Для синхронізації папки Hub запитує [[GitHub folder link]] (наприклад [https://github.com/user/repo/tree/main/folder](https://github.com/user/repo/tree/main/folder), підійде і сам репозиторій), а потім — [[Folder on the card]] (типово `/switch/<folder name>`). Вибір папки на карті відбувається через [[Browse]] (вибір папки, де є [[Create folder with Title ID]]) або [[Type the path]]. Останнє запитання синхронізації — [[Name shown in the Updater]] (пропонується назва репозиторію).
 
 Синхронізована папка відображається як рядок вкладки: [[Installed:]] і [[Newest:]] — це короткі ідентифікатори її останнього коміту, а мітка [[UPDATE]] з'являється, коли папка змінилася. Натискання **A** (або **Y**) копіює лише нові та змінені файли й видаляє ті, що прибрали з папки і які записала попередня синхронізація; інші файли в папці на карті залишаються. Натисніть **+**, щоб відкрити меню лише для вибраного рядка: там є [[Update]], а для синхронізації папки також [[Rename]], [[Edit]] (посилання GitHub або папка на карті; нова папка отримує всі файли, старі лишаються) і [[Delete]] (запитує підтвердження; файли лишаються на карті).

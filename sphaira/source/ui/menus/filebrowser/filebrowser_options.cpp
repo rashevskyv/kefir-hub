@@ -2,6 +2,7 @@
 #include "archive_extract_plan.hpp"
 #include "text_helper.hpp"
 #include "rom_collections_ui.hpp"
+#include "fs_diag.hpp"
 #include "path_util.hpp"
 #include "zip_extract_plan.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
@@ -292,8 +293,10 @@ void FsView::AddRenameOption(Sidebar* options) {
                 }
 
                 if (R_SUCCEEDED(rc)) {
+                    fs_diag::AppChanged(src_path.s, dst_path.s);
                     SortAndFindLastFile(true);
                 } else {
+                    fs_diag::LogFailure("rename", dst_path, m_fs.get(), src_path, rc);
                     const auto msg = std::string("Failed to rename file: ") + entry.name;
                     App::PushErrorBox(rc, msg);
                 }

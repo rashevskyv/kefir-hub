@@ -15,6 +15,7 @@ namespace sphaira::evman {
 struct LaunchNroEventData {
     std::string path;
     std::string argv;
+    std::string from; // the code that asked for the launch, for errors.txt
 };
 
 struct ExitEventData {

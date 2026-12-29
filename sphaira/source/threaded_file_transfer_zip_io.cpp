@@ -3,6 +3,7 @@
 #include "threaded_file_transfer_zip_io.hpp"
 #include "log.hpp"
 #include "defines.hpp"
+#include "fs_diag.hpp"
 #include "ui/progress_box.hpp"
 
 #include <vector>
@@ -270,23 +271,33 @@ Result TransferUnzipInternal(
         return 0;
     }
 
+    // an error report without the file and the step cannot be solved (issue 43): both go to errors.txt
+    const auto fail = [&](const char* step, Result rc) {
+        if (rc != Result_TransferCancelled) {
+            fs_diag::LogFailure("unzip", step, fs, path, rc);
+        }
+        return rc;
+    };
+
     Result rc;
     if (R_FAILED(rc = fs->CreateDirectoryRecursivelyWithPath(path)) && rc != FsError_PathAlreadyExists) {
-        log_write("failed to create folder: %s 0x%04X\n", path.s, rc);
-        R_THROW(rc);
+        return fail("create folder", rc);
     }
 
-    if (R_FAILED(rc = fs->CreateFile(path, size, 0)) && rc != FsError_PathAlreadyExists) {
-        log_write("failed to create file: %s 0x%04X\n", path.s, rc);
-        R_THROW(rc);
+    if (R_FAILED(rc = fs_diag::RetryLocked([&] { return fs->CreateFile(path, size, 0); })) && rc != FsError_PathAlreadyExists) {
+        return fail("create file", rc);
     }
+    const bool existing = rc == FsError_PathAlreadyExists;
 
     fs::File f;
-    R_TRY(fs->OpenFile(path, FsOpenMode_Write, &f));
+    if (R_FAILED(rc = fs_diag::RetryLocked([&] { return fs->OpenFile(path, FsOpenMode_Write, &f); }))) {
+        return fail("open for writing", rc);
+    }
 
     // only update the size if this is an existing file.
-    if (rc == FsError_PathAlreadyExists) {
-        R_TRY(f.SetSize(size));
+    if (existing && R_FAILED(rc = f.SetSize(size))) {
+        f.Close(); // LogFailure looks at the file
+        return fail("set size", rc);
     }
 
     // NOTES: do not use temp file with rename / delete after as it massively slows
@@ -317,11 +328,20 @@ Result TransferUnzipInternal(
         nullptr, mode, SMALL_BUFFER_SIZE, update_progress ? TransferProgressCallback{} : TransferProgressCallback{[](s64, s64){}}
     );
 
-    R_TRY(transfer_rc);
+    if (R_FAILED(transfer_rc)) {
+        f.Close();
+        return fail("write", transfer_rc);
+    }
     // validate crc32 (if set in the info).
-    R_UNLESS(!crc32 || crc32 == crc32_out, 0x8);
+    if (crc32 && crc32 != crc32_out) {
+        f.Close();
+        return fail("check crc32", 0x8);
+    }
     // the last bytes and the commit are written here.
-    return f.Close();
+    if (R_FAILED(rc = f.Close())) {
+        return fail("close", rc);
+    }
+    R_SUCCEED();
 }
 
 Result TransferUnzip(ui::ProgressBox* pbox, void* zfile, fs::Fs* fs, const fs::FsPath& path, s64 size, u32 crc32, Mode mode, bool update_progress) {

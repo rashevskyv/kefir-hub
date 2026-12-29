@@ -1,6 +1,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "path_util.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/homebrew_internal.hpp"
@@ -145,6 +146,7 @@ void NotifyFileCreated(std::string_view path) {
 }
 
 void NotifyFileDeleted(std::string_view path) {
+    fs_diag::AppChanged(path);
     if (ShouldSignalChange(path, false)) {
         SignalChange();
     }
@@ -157,12 +159,14 @@ void NotifyDirectoryCreated(std::string_view path) {
 }
 
 void NotifyDirectoryDeleted(std::string_view path) {
+    fs_diag::AppChanged(path);
     if (ShouldSignalChange(path, true)) {
         SignalChange();
     }
 }
 
 void NotifyRename(std::string_view old_path, std::string_view new_path, bool is_directory) {
+    fs_diag::AppChanged(old_path, new_path);
     if (ShouldSignalChange(old_path, is_directory) || ShouldSignalChange(new_path, is_directory)) {
         SignalChange();
     }

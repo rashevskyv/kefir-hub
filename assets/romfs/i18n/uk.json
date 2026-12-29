@@ -4493,6 +4493,8 @@
   "No update info": "Немає даних про оновлення",
   "Press A to restart": "Натисніть A, щоб перезапустити",
   "Failed, press A to try again": "Помилка, натисніть A, щоб повторити",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell встановлює свої оновлення сама. На головному екрані відкрийте налаштування Kefir Shell і виберіть Оболонка → Перевірити оновлення.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Це пакет оригінальної Onyx Shell. Він замінить вашу Kefir Shell. Продовжити?",
   "No source knows this app.": "Жодне джерело не знає цієї програми.",
   "New version": "Нова версія",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Цю гру збирають на комп'ютері з власної копії гри. Kefir Hub не може її завантажити. Зберіть нову версію на комп'ютері та скопіюйте її на картку поверх старої:",

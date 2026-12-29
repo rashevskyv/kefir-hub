@@ -4342,6 +4342,8 @@
   "No update info": "Värskendusteave puudub",
   "Press A to restart": "Taaskäivitamiseks vajuta A",
   "Failed, press A to try again": "Ebaõnnestus, proovi uuesti, vajutades A",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell paigaldab oma uuendused ise. Ava avakuval Kefir Shelli seaded ja vali Kest → Otsi uuendusi.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "See pakett on algne Onyx Shell. See asendab sinu Kefir Shelli. Kas jätkata?",
   "No source knows this app.": "Ükski allikas ei tunne seda rakendust.",
   "New version": "Uus versioon",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "See mäng koostatakse arvutis sinu enda mängukoopiast. Kefir Hub ei saa seda alla laadida. Koosta uus versioon arvutis ja kopeeri see kaardile vana peale:",

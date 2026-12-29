@@ -4342,6 +4342,8 @@
   "No update info": "Nėra informacijos apie atnaujinimus",
   "Press A to restart": "Paspauskite A, kad paleistumėte iš naujo",
   "Failed, press A to try again": "Nepavyko, paspauskite A ir bandykite dar kartą",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell pati įdiegia savo naujinius. Pradžios ekrane atverkite Kefir Shell nustatymus ir pasirinkite Apvalkalas → Tikrinti naujinius.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Šis paketas yra originali Onyx Shell. Ji pakeis jūsų Kefir Shell. Tęsti?",
   "No source knows this app.": "Joks šaltinis nepažįsta šios programos.",
   "New version": "Nauja versija",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Šis žaidimas sukuriamas kompiuteryje iš jūsų pačių žaidimo kopijos. Kefir Hub negali jo atsisiųsti. Sukurkite naują versiją kompiuteryje ir nukopijuokite ją į kortelę vietoj senosios:",

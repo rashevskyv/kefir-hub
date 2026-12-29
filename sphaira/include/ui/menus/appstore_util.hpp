@@ -1,5 +1,7 @@
 #pragma once
 
+#include "version_compare.hpp"
+
 #include <cstdlib>
 #include <string>
 #include <string_view>
@@ -25,6 +27,16 @@ inline auto IsRetroArchPackageName(std::string_view name, std::string_view title
 // a package's "binary" is not always an app: SaltyNX names /SaltySD/saltynx_core32.elf, others "none".
 inline auto IsLaunchableBinary(std::string_view binary) -> bool {
     return binary.size() > 4 && strncasecmp(binary.data() + binary.size() - 4, ".nro", 4) == 0;
+}
+
+// The shell itself. The store's "binary" is a small helper beside it, whose version never changes:
+// compared with the store it always looked older.
+constexpr const char* SHELL_NRO = "/config/onyxshell/onyxshell.nro";
+
+// Is the shell on the card our fork (Kefir Shell), not the original Onyx Shell of the store? Both use the same folders.
+// The first builds of the fork kept the old name; their version is above the store's.
+inline auto IsShellFork(std::string_view name, const std::string& installed, const std::string& store_version) -> bool {
+    return name == "Kefir Shell" || version::IsNewer(store_version, installed);
 }
 
 constexpr const char* RETROARCH_NIGHTLY_URL ="https://buildbot.libretro.com/nightly/nintendo/switch/libnx/RetroArch.7z";

@@ -4342,6 +4342,8 @@
   "No update info": "Güncelleme bilgisi yok",
   "Press A to restart": "Yeniden başlatmak için A'ya basın",
   "Failed, press A to try again": "Başarısız, tekrar denemek için A'ya basın",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell güncellemelerini kendisi yükler. HOME ekranında Kefir Shell ayarlarını açın ve Kabuk → Güncellemeleri denetle seçeneğini seçin.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Bu paket özgün Onyx Shell'dir. Kefir Shell'inizin yerine geçer. Devam edilsin mi?",
   "No source knows this app.": "Hiçbir kaynak bu uygulamayı tanımıyor.",
   "New version": "Yeni sürüm",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Bu oyun, bilgisayarda kendi oyun kopyanızdan derlenir. Kefir Hub onu indiremez. Yeni sürümü bilgisayarda derleyin ve karttaki eskisinin üzerine kopyalayın:",

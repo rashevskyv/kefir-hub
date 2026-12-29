@@ -90,7 +90,8 @@ void Start(const JobPtr& job) {
     log_flush();
     // log.txt belongs to the session in which "Logging" was on: with the setting off the file is an old one
     const auto log = App::GetLogEnable() ? ReadTail(paths::LOG, LOG_TAIL) : std::string{};
-    const auto body = BuildPacket(meta, ReadTail(paths::ERROR_LOG, ERRORS_TAIL), log);
+    const auto errors = TailLines(DropCleanShutdowns(ReadTail(paths::ERROR_LOG, 4 * ERRORS_TAIL)), ERRORS_TAIL);
+    const auto body = BuildPacket(meta, errors, log);
     log_write("[report] sending %zu bytes for %s %s\n", body.size(), meta.code.c_str(), meta.site.c_str());
 
     // the answer arrives on the main thread (the event loop); `job` keeps the state alive

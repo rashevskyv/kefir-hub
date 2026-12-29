@@ -334,8 +334,10 @@ void EntryMenu::UpdateOptions() {
         });
     };
 
-    const Option install_option{"Install"_i18n, install};
-    const Option update_option{"Update"_i18n, install};
+    auto probe = m_entry;
+    const auto over_fork = IsForkOnCard(probe) ? "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?"_i18n : std::string{};
+    const Option install_option{"Install"_i18n, over_fork, install};
+    const Option update_option{"Update"_i18n, over_fork, install};
     const Option launch_option{"Launch"_i18n, "Launch "_i18n + m_entry.title + '?', launch};
     const Option remove_option{"Remove"_i18n, "Completely remove "_i18n + m_entry.title + '?', uninstall};
 

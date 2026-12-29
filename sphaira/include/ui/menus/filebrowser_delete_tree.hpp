@@ -2,6 +2,7 @@
 
 #include "defines.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "ui/progress_box.hpp"
@@ -58,16 +59,22 @@ inline void Progress(ProgressBox* pbox, const char* name, s64 done, s64 total) {
     svcSleepThread(1'000'000);
 }
 
-// the card answers "locked" for a moment while the system closes a file (Atmosphère retries it the same way):
-// up to a second, then the error is real.
-template<typename Op>
-inline Result RetryLocked(const Op& op) {
-    auto rc = op();
-    for (int i = 0; i < 10 && rc == FsError_TargetLocked; i++) {
-        svcSleepThread(100'000'000);
-        rc = op();
+using fs_diag::RetryLocked;
+
+// errors.txt gets the entry that stopped the job. A path that is too long is not the end: Delete tries again.
+inline Result Failed(const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc) {
+    if (rc != FsError_TooLongPath) {
+        fs_diag::LogFailure("delete", step, fs, path, rc);
     }
     return rc;
+}
+
+inline Result DeleteOne(fs::Fs* fs, const fs::FsPath& file) {
+    if (const auto rc = RetryLocked([&] { return fs->DeleteFile(file); }); R_FAILED(rc)) {
+        return Failed("delete file", fs, file, rc);
+    }
+    fs_diag::AppChanged(file.s);
+    R_SUCCEED();
 }
 
 inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed);
@@ -75,7 +82,9 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
 inline Result DeleteAsNamed(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& done, s64 total, fs::FsPath& failed) {
     std::vector<FsDirectoryEntry> entries;
     failed = path;
-    R_TRY(List(fs, path, entries));
+    if (const auto rc = List(fs, path, entries); R_FAILED(rc)) {
+        return Failed("list folder", fs, path, rc);
+    }
     for (const auto& e : entries) {
         R_TRY(pbox->ShouldExitResult());
         const auto child = Join(path, e.name);
@@ -83,7 +92,7 @@ inline Result DeleteAsNamed(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& pat
             R_TRY(Delete(pbox, fs, child, done, total, failed));
         } else {
             failed = child;
-            R_TRY(RetryLocked([&] { return fs->DeleteFile(child); }));
+            R_TRY(DeleteOne(fs, child));
             ++done;
             pbox->UpdateTransfer(done, std::max(done, total));
             Progress(pbox, e.name, done, std::max(done, total));
@@ -93,12 +102,14 @@ inline Result DeleteAsNamed(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& pat
     if (const auto rc = RetryLocked([&] { return fs->DeleteDirectory(path); }); rc == FsError_DirectoryNotEmpty) {
         // the listing missed some entries (0x1002 on the console, 2026-12-17): the native call removes the rest
         log_write("[DELETE] %s not empty after its listing was deleted, deleting recursively\n", path.s);
-        if (R_FAILED(fs->DeleteDirectoryRecursively(path))) {
-            return rc;
+        if (const auto native_rc = fs->DeleteDirectoryRecursively(path); R_FAILED(native_rc)) {
+            log_write_error("[FS] delete: the native call failed too: 0x%X", native_rc);
+            return Failed("delete folder", fs, path, rc);
         }
-    } else {
-        R_TRY(rc);
+    } else if (R_FAILED(rc)) {
+        return Failed("delete folder", fs, path, rc);
     }
+    fs_diag::AppChanged(path.s);
     ++done;
     pbox->UpdateTransfer(done, std::max(done, total));
     R_SUCCEED();
@@ -145,6 +156,10 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
 inline bool HoldsUnreadableName(fs::Fs* fs, const fs::FsPath& path, Result rc) {
     std::vector<FsDirectoryEntry> entries;
     return rc == FsError_DirectoryNotEmpty && R_SUCCEEDED(List(fs, path, entries)) && entries.empty();
+}
+
+inline auto UnreadableNameText() -> std::string {
+    return "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there."_i18n;
 }
 
 } // namespace delete_tree

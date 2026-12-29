@@ -4503,6 +4503,8 @@
   "No update info": "No update info",
   "Press A to restart": "Press A to restart",
   "Failed, press A to try again": "Failed, press A to try again",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?",
   "No source knows this app.": "No source knows this app.",
   "New version": "New version",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:",

@@ -4347,6 +4347,8 @@
   "No update info": "Không có thông tin cập nhật",
   "Press A to restart": "Nhấn A để khởi động lại",
   "Failed, press A to try again": "Thất bại, nhấn A để thử lại",
+  "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell tự cài các bản cập nhật của mình. Ở màn hình HOME, mở cài đặt của Kefir Shell rồi chọn Giao diện → Kiểm tra cập nhật.",
+  "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Gói này là Onyx Shell gốc. Nó sẽ thay thế Kefir Shell của bạn. Tiếp tục?",
   "No source knows this app.": "Không có nguồn nào biết ứng dụng này.",
   "New version": "Phiên bản mới",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Trò chơi này được dựng trên máy tính từ bản sao trò chơi của chính bạn. Kefir Hub không thể tải xuống. Hãy dựng phiên bản mới trên máy tính rồi chép vào thẻ, ghi đè bản cũ:",
