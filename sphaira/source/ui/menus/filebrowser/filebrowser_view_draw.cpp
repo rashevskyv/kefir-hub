@@ -362,9 +362,7 @@ void FsView::SetShrink(float px) {
     }
     SetX(m_side_pos.x - px);
     SetW(m_side_pos.w + px);
-    // the tiles keep their columns, so they only move to stay in the middle.
-    const auto grid = m_menu->IsIconLayout();
-    m_list->SetStretch(grid ? -px / 2.f : -px, grid ? 0.f : px);
+    m_list->SetStretch(-px, px, m_menu->IsIconLayout()); // the tiles keep their columns
     m_list_clip.x = GetX();
     m_list_clip.w = GetW();
 }

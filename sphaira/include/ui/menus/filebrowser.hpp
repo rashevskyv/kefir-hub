@@ -501,7 +501,7 @@ private:
     bool m_sources_exit{};  // they were opened by B at the top of a source: one more B leaves
     bool m_docked{};        // they have their own place on the left; else they open over the files
     bool m_touching{};
-    float m_files_focus{}; // docked: 0 = the sources are used, 1 = the files are. Animates their widths and shade.
+    float m_files_focus{1.f};// docked: 0 = the sources are used, 1 = the files are. Animates their widths and shade.
 
     FsView* view{};
     std::unique_ptr<FsView> view_left{};

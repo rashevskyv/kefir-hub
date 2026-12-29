@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.854 — File Browser: the narrowing no longer clips the left edge of the files
+The list view (clip and touch area) moves with the rows; opening the File Browser no longer replays the shade from the start.
+host tests: pass | nro: see v0.14.853 entry | switch: pending (touch on the file icons and on the narrow sources)
+
 ## v0.14.853 — File Browser: no pane frame, the unused side is shaded, sources narrow with an animation
 The rectangle around the active pane is gone (also in the split screen). With the sources docked, the side without the cursor is shaded, and the sources are 80 px narrower while the files are used.
 host tests: pass | nro: built | switch: pending (all themes: LEFT/RIGHT both ways, list and grid, split screen, sources list opened over a pane)
