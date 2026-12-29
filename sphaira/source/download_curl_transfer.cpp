@@ -264,7 +264,10 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
             chunk.file_offset = 0;
         }
 
-        const bool retryable = chunk.resume_rejected || IsRetryableDownloadError(res);
+        long status{};
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+        const bool gateway = res == CURLE_HTTP_RETURNED_ERROR && status >= 502 && status <= 504; // a busy CDN
+        const bool retryable = chunk.resume_rejected || gateway || IsRetryableDownloadError(res);
         if (!g_running || e.GetToken().stop_requested() || !retryable || attempt == max_attempts) {
             break;
         }
@@ -460,7 +463,10 @@ auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
     CURL_EASY_SETOPT_LOG(curl, CURLOPT_WRITEDATA, &chunk_out);
 
     // perform upload and cleanup after and report the result.
+    char why[CURL_ERROR_SIZE]{}; // curl's own sentence: the error name alone does not say the cause
+    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, why);
     const auto res = curl_easy_perform(curl);
+    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, nullptr);
     bool success = res == CURLE_OK;
 
     long http_code = 0;
@@ -470,7 +476,7 @@ auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
         chunk.f.Close();
     }
 
-    log_write("Uploaded %s code: %ld %s\n", url.c_str(), http_code, curl_easy_strerror(res));
+    log_write("Uploaded %s code: %ld %s %s\n", url.c_str(), http_code, curl_easy_strerror(res), why);
     return {success, http_code, header_out, chunk_out.data};
 }
 
@@ -500,7 +506,8 @@ auto WebdavCreateFolder(CURL* curl, const Api& e) -> bool {
         auto e2 = e;
         e2.SetOption(Path{});
         e2.SetOption(Url{e.GetUrl() + "/" + path_view});
-        e2.SetOption(Flags{e.GetFlags() | Flag_NoBody});
+        // never Flag_NoBody here: PROPFIND and MKCOL answer with a body, curl 7.69 keeps the
+        // connection and the PUT reads that body as its own answer ("Unsupported protocol")
         e2.SetOption(CustomRequest{"PROPFIND"});
         e2.SetOption(Header{
             { "Depth", "0" },

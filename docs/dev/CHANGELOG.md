@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.888 — WebDAV save sync uploads again; a download with a gateway error is retried
+The upload to an existing WebDAV folder failed with "Unsupported protocol": the folder check left its answer unread on the connection and the upload read it (rashevskyv/kefir issue 179, libcurl 7.69.1). HTTP 502, 503 and 504 are retried (reports issue 26). A failed game delete logs the application that runs (reports issue 46).
+Verified: host tests: quick pass; nro: built (Switch 1, on top of v0.14.885); switch: pending (no upload to a WebDAV server tried).
+
 ## v0.14.887 — a screen or a folder flies in on thick glass over the one before it
 ui: a screen opened from Tools, a Homebrew folder and a folder in the file browser (not in split screen, not at the border of a zip) come from the right on a sheet of frosted glass and lie over the level before it; its left side stays in sight, darker, past the edge of the glass. **B** sends the glass back. It replaces the flat sheet with a frame of 0.14.878. The blur is made once per opening, from a picture of the lower level, by NanoVG into textures (`ui/offscreen.*`, step 5 of `patch_nanovg.cmake`), not live by the 2D engine as in 0.14.816 (`ui/pages.*`, `ui/page_pose.hpp`, host test).
 homebrew: an open folder takes the whole screen: the same icon size and places as on the top level, in place of the small panel. The title is the folder, the line above it is the way back.

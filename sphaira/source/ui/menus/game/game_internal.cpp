@@ -540,6 +540,16 @@ Result DeleteApplicationKeepSave(u64 app_id) {
 
 void LogTitleState(const char* step, u64 app_id, Result rc) {
     log_write_error("[TITLE] %016lX: %s failed 0x%X (%s)", app_id, step, rc, App::IsApplet() ? "applet" : "application");
+    // which application runs now: ns may refuse to touch a running game (issue 46)
+    if (R_SUCCEEDED(pmdmntInitialize())) {
+        ON_SCOPE_EXIT(pmdmntExit());
+        u64 pid{}, program{};
+        auto run_rc = pmdmntGetApplicationProcessId(&pid);
+        if (R_SUCCEEDED(run_rc)) {
+            run_rc = pmdmntGetProgramId(&program, pid);
+        }
+        log_write_error("[TITLE] running application %016lX (0x%X)", program, run_rc);
+    }
 
     bool record{}, installed{};
     const auto records_rc = title::ForEachApplicationRecord([&](std::span<const NsApplicationRecord> records) {
