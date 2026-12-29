@@ -245,7 +245,7 @@ Network sources in the File Browser show their name in the title (`FTP:/`), not 
 
 Windows with a QR code (typing from a phone or PC, Web Sharing Server, Console Transfer, SteamGridDB API key) show the console's IP address (for example `192.168.50.69/input`), the same address the QR code opens.
 
-<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Port, Username, Password, Test Connection -->
+<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Share Name, Username, Password, Test Connection -->
 <!-- shot: file-browser-remote-input | Wait screen for typing from a phone: QR code, the console IP address, "Press B to cancel" -->
 <!-- shot: file-browser-network-list | File Browser on an FTP source: title FTP:/ and a list of folders and files with real sizes -->
 

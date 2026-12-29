@@ -20,7 +20,7 @@ Ways to copy the file while Kefir Hub is still open: over [[MTP]] with a USB cab
 
 While [[Logging]] is on, every start shows [[Warning! Logs are enabled, Kefir Hub will run slowly!]]. This is expected.
 
-<!-- shot: troubleshooting-logging | Settings, General category, Logging option set to On -->
+<!-- shot: troubleshooting-logging | Settings, About Hub, For developers: Logging set to On -->
 
 ## The error list (errors.txt) {#the-error-list-errorstxt}
 

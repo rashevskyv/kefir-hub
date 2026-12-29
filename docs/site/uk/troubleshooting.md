@@ -20,7 +20,7 @@
 
 Поки [[Logging]] увімкнено, під час кожного запуску з'являється [[Warning! Logs are enabled, Kefir Hub will run slowly!]]. Так і має бути.
 
-<!-- shot: troubleshooting-logging | Settings, General category, Logging option set to On -->
+<!-- shot: troubleshooting-logging | Settings, About Hub, For developers: Logging set to On -->
 
 ## Список помилок (errors.txt) {#the-error-list-errorstxt}
 

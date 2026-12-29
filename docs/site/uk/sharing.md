@@ -102,7 +102,7 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 3. У FTP-програмі підключіться до цієї адреси на порт `5000`. З типовими налаштуваннями підходить будь-яке ім'я
    користувача і пароль, навіть порожні.
 
-<!-- shot: sharing-ftp-settings | Settings, Network: FTP on, FTP settings, MTP, MTP storages, Nxlink -->
+<!-- shot: sharing-ftp-settings | Settings, PC access, FTP folder: FTP, Anonymous, Username, Password, Port, Show Saves, Show NAND and contents -->
 
 На верхньому рівні сервера видно:
 
@@ -125,8 +125,8 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
 | [[Username]] | Ім'я користувача, яке має використати FTP-програма, коли [[Anonymous (no login)]] вимкнено. | Не задано |
 | [[Password]] | Пароль для цього імені користувача. | Не задано |
 | [[Port]] | Порт, який прослуховує сервер, 1–65535. | `5000` |
-| [[Show NAND and contents]] | Додає системне сховище: `bis_user`, `bis_system`, `content_user`, `content_system` і `content_sdcard`. | Вимкнено |
 | [[Show Saves]] | Додає папку `saves` зі збереженнями ігор. Лише для Switch 1. | Вимкнено |
+| [[Show NAND and contents]] | Додає системне сховище: `bis_user`, `bis_system`, `content_user`, `content_system` і `content_sdcard`. | Вимкнено |
 
 Щоб вимагати вхід, задайте [[Username]] і [[Password]], а потім вимкніть [[Anonymous (no login)]]. Якщо обидва поля порожні,
 сервер усе одно пускає будь-кого, тож ви не заблокуєте собі доступ. Кожна зміна перезапускає сервер, що працює; підключіть
@@ -189,16 +189,16 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 | [[Show microSD card]] | Показує диск карти пам'яті. | Увімкнено |
 | [[Show Install folder]] | Показує диск для встановлення. | Увімкнено |
 | [[Install folders in Games]] | Переносить [[Install to SD]] і [[Install to NAND]] на диск `Games` і ховає диск для встановлення. | Вимкнено |
+| [[Show Games]] | Показує диск зі встановленими іграми. | Увімкнено |
+| [[Dump format]] | Як диск ігор показує ігри, див. нижче. | [[Both]] |
 | [[Show Saves]] | Показує диск із розпакованими збереженнями. | Увімкнено |
 | [[Show NAND Saves (USER:/save)]] | Показує диск із сирими збереженнями ігор. Є й на Switch 2. | Вимкнено |
 | [[Show NAND System Saves (SYSTEM:/save)]] | Показує диск із сирими збереженнями системи. Є й на Switch 2. | Вимкнено |
 | [[Show contents folders]] | Показує диски `Contents (microSD card)`, `Contents (NAND user)` і `Contents (NAND system)`. | Вимкнено |
-| [[Show Games]] | Показує диск зі встановленими іграми. | Увімкнено |
-| [[Dump format]] | Як диск ігор показує ігри, див. нижче. | [[Both]] |
 | [[microSD card name]] | Ваша назва для диска карти пам'яті. | `microSD card` |
 | [[Install folder name]] | Ваша назва для диска для встановлення. | `Install (NSP, XCI, NSZ, XCZ)` |
-| [[Add folder]] | Виберіть папку на карті пам'яті; вона стане окремим диском. | |
 | *кожна додана папка* | Виберіть її й натисніть [[Remove]] у діалозі [[Remove this folder from MTP?]], щоб прибрати. | |
+| [[Add folder]] | Виберіть папку на карті пам'яті; вона стане окремим диском. | |
 
 Зміна перезапускає MTP-з'єднання, що працює. Якщо всі диски вимкнено, MTP не запускається, і ви бачите
 [[No MTP storages enabled]].
@@ -223,7 +223,7 @@ USB-накопичувачі, і консоль показує [[USB storage tur
 
 Коли завершується копіювання на диск `microSD card` (вікно [[Copying via MTP]] закривається), Hub перевіряє те, що надійшло; інші диски (`Install`, `Saves`, `Games`) не перевіряються. Якщо скопійовано один архів (zip, rar, 7z, tar, gz, xz, bz2), Hub запитує [[Extract the archive copied over MTP?]]. Натискання **A** на [[Extract]] відкриває варіанти файлового браузера: [[Show contents]] (перелічує файли в архіві), [[Replace existing files]] (вимкнено: наявні файли зберігаються), [[Extract here]] (у папку архіву), витягнення в папку з назвою архіву, [[Extract to root]] і [[Extract to...]] (відкривається файловий браузер; виберіть папку й підтвердьте [[Extract to this folder?]]). Якщо скопійовано кілька архівів, відкривається список [[Archives copied over MTP]], де натискання **A** на архіві відкриває ті самі варіанти для нього; багатотомний архів (`name.part1.rar`, `name.7z.001`) вважається одним елементом. Пакунок microSD (файл `*.kefir-sd.tar` або `*.kefir-sd.zip`, за бажанням із `.kefir/rules`) встановлюється одразу з вікном прогресу та за тими самими правилами, що й шлях DBI USB: `Nintendo`, `emuMMC` і завантажувач ніколи не перезаписуються, а наявні збереження зберігаються. Після встановлення Hub запитує [[Delete the installed file?]] ([[Keep]] / [[Delete]], **B** залишає файл). Збережений пакунок записується у `/config/kefir/inbox_kept.txt` (ім'я та розмір) і повторно під час запуску не встановлюється, тоді як новий файл із тим самим іменем та іншим розміром встановлюється. Пакунок, під час встановлення якого сталася помилка, залишається на місці й показується помилка. Під час запуску Hub запитує [[Install the microSD bundles from /_install/?]], якщо в цій папці є пакунки (у порядку назв).
 
-<!-- shot: sharing-mtp-storages | Settings, MTP storages page with the Show toggles, Dump format = Both, names and Add folder -->
+<!-- shot: sharing-mtp-storages | Settings, PC access, MTP folder: MTP, the Show toggles, Dump format = Both -->
 
 ## Поділитися однією папкою {#mount}
 

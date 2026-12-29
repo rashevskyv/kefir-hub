@@ -62,7 +62,7 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 **Де:** [[Tools]] → [[Settings]] → [[Games]]
 
-<!-- shot: install-index-settings-install | Settings, Install page with the three groups visible -->
+<!-- shot: install-index-settings-install | Settings, Games category: Install location, Skip if already installed and the folders -->
 
 На сторінці [[Games]] угорі є [[Install location]] і [[Skip if already installed]]. [[Allow downgrade]] і [[Several updates of one game]] — у папці [[What to install]]. Решта параметрів цієї таблиці — у [[Space, speed and queue]].
 

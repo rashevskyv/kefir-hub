@@ -100,7 +100,7 @@ The FTP server runs in the background while Kefir Hub is open.
 3. In the FTP program, connect to that address on port `5000`. With the default settings any user name and
    password work, also empty ones.
 
-<!-- shot: sharing-ftp-settings | Settings, Network: FTP on, FTP settings, MTP, MTP storages, Nxlink -->
+<!-- shot: sharing-ftp-settings | Settings, PC access, FTP folder: FTP, Anonymous, Username, Password, Port, Show Saves, Show NAND and contents -->
 
 The top level of the server shows:
 
@@ -123,8 +123,8 @@ The top level of the server shows:
 | [[Username]] | User name the FTP program must use when [[Anonymous (no login)]] is off. | Not set |
 | [[Password]] | Password for that user name. | Not set |
 | [[Port]] | Port the server listens on, 1–65535. | `5000` |
-| [[Show NAND and contents]] | Adds the system storage: `bis_user`, `bis_system`, `content_user`, `content_system` and `content_sdcard`. | Off |
 | [[Show Saves]] | Adds the folder `saves` with the game saves. Switch 1 only. | Off |
+| [[Show NAND and contents]] | Adds the system storage: `bis_user`, `bis_system`, `content_user`, `content_system` and `content_sdcard`. | Off |
 
 To require a login, set [[Username]] and [[Password]], then turn [[Anonymous (no login)]] off. If both are empty,
 the server still lets anyone in, so you cannot lock yourself out. Each change restarts a running server; connect the
@@ -191,16 +191,16 @@ When a copy to the `microSD card` drive ends and the [[Copying via MTP]] dialog 
 | [[Show microSD card]] | Shows the microSD card drive. | On |
 | [[Show Install folder]] | Shows the install drive. | On |
 | [[Install folders in Games]] | Puts [[Install to SD]] and [[Install to NAND]] into the `Games` drive and hides the install drive. | Off |
+| [[Show Games]] | Shows the installed games drive. | On |
+| [[Dump format]] | How the games drive lists games, see below. | [[Both]] |
 | [[Show Saves]] | Shows the unpacked saves drive. | On |
 | [[Show NAND Saves (USER:/save)]] | Shows the raw game saves drive (available on Switch 2 as well). | Off |
 | [[Show NAND System Saves (SYSTEM:/save)]] | Shows the raw system saves drive (available on Switch 2 as well). | Off |
 | [[Show contents folders]] | Shows `Contents (microSD card)`, `Contents (NAND user)` and `Contents (NAND system)`. | Off |
-| [[Show Games]] | Shows the installed games drive. | On |
-| [[Dump format]] | How the games drive lists games, see below. | [[Both]] |
 | [[microSD card name]] | Your own name for the microSD card drive. | `microSD card` |
 | [[Install folder name]] | Your own name for the install drive. | `Install (NSP, XCI, NSZ, XCZ)` |
-| [[Add folder]] | Pick a folder on the microSD card; it becomes its own drive. | |
 | *each added folder* | Select it and choose [[Remove]] at [[Remove this folder from MTP?]] to remove it. | |
+| [[Add folder]] | Pick a folder on the microSD card; it becomes its own drive. | |
 
 Changing an option restarts a running MTP connection so the PC sees the updated drives again. If every drive is off, MTP does not start and you see [[No MTP storages enabled]].
 
@@ -222,7 +222,7 @@ Deleting a game's NSP in the drive root or `Merged`, a forwarder in `Forwarders`
 
 A game on a game card in the slot appears on the `Games` drive like an installed game: on Switch 1 as NSP files in `Merged` and `Separate`, and on Switch 2 as `.nup`. If you insert or remove a game card while MTP is running, open or refresh the drive on the PC to see the change. On Switch 2, the drive root has one `<game>.nup` per game (combining base game, update and DLC) and the [[Mods]] folder, with no `Separate` folder, no `Forwarders` folder and no [[Dump format]] setting. On Switch 2, a game appears once prepared: the [[Preparing games for MTP (NUP)]] corner badge prepares games on a game card (including one inserted while MTP runs) and the game from which Kefir Hub was launched. It does not prepare other digital games on Switch 2 because the system provides their files only with the game's license, and Kefir Hub requests a license only when you copy a game. Dump such a game once as [[NUP]] in [[Games]] so it appears afterward, and dump it again after an update. If the system also refuses the license for a dump, launch Kefir Hub from that game so the badge prepares it; a game the system refused is not retried automatically on every launch.
 
-<!-- shot: sharing-mtp-storages | Settings, MTP storages page with the Show toggles, Dump format = Both, names and Add folder -->
+<!-- shot: sharing-mtp-storages | Settings, PC access, MTP folder: MTP, the Show toggles, Dump format = Both -->
 
 ## Share one folder {#mount}
 

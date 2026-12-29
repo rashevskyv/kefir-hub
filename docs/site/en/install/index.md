@@ -56,7 +56,7 @@ In the install queue you can also set the target of one package: highlight it an
 
 **Where:** [[Tools]] → [[Settings]] → [[Games]]
 
-<!-- shot: install-index-settings-install | Settings, Install page with the three groups visible -->
+<!-- shot: install-index-settings-install | Settings, Games category: Install location, Skip if already installed and the folders -->
 
 On the [[Games]] page, [[Install location]] and [[Skip if already installed]] are at the top. [[Allow downgrade]] and [[Several updates of one game]] are in [[What to install]]. The other settings of this table are in [[Space, speed and queue]].
 

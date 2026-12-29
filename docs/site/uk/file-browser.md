@@ -249,7 +249,7 @@
 
 Ті самі налаштування є в [[Settings]] → [[Sources]], див. [Налаштування](settings.md). У списку джерел **+** має [[Edit]], [[Rename]], [[Test Connection]], [[Properties]] і [[Delete]] для джерела під курсором.
 
-<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Port, Username, Password, Test Connection -->
+<!-- shot: file-browser-add-source | Source settings page of a network source: Name, Protocol, Server IP / Hostname, Share Name, Username, Password, Test Connection -->
 <!-- shot: file-browser-remote-input | Wait screen for typing from a phone: QR code, the console IP address, "Press B to cancel" -->
 <!-- shot: file-browser-network-list | File Browser on an FTP source: title FTP:/ and a list of folders and files with real sizes -->
 

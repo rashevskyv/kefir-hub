@@ -640,6 +640,9 @@
             ]
         },
         "settings-sources": {
+            "ini": {
+                "config.hdd_write_protect": "1"
+            },
             "steps": [
                 "R",
                 "wait 1",

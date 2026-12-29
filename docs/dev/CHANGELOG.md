@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased
+docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
+
 ## v0.14.859 — file browser: the unused side fades, sources rows have gaps
 No grey sheet over the unused side or split pane: its content fades. The cursor ring no longer covers the next source. Narrow sources fit long names; free size only when "free / total" has no room.
 Verified: host tests quick: pass; DocsDemo nro: built; Eden: onyx, default, white, switch2 dark seen; switch: pending. Doc screenshots: not retaken.
