@@ -379,6 +379,9 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
 
     switch (code) {
         case Result_NetNoConnection:
+        // DNS or server trouble: no Hub change can fix it.
+        case Result_CurlResolveHost:
+        case Result_CurlTimeout:
         case Result_SmbConnectionFailed:
         case Result_SmbNotSupported:
         case Result_SaveSyncFailed:

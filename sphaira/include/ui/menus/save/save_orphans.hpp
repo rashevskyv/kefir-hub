@@ -10,6 +10,9 @@ namespace sphaira::ui::menu::save {
 // of games and saves whose data no longer exists.
 auto FindRecordsWithoutData(const std::vector<FsSaveDataInfo>& saves) -> std::vector<FsSaveDataInfo>;
 
+// True only when the user partition says the file of this save is not there.
+auto IsSaveDataFileMissing(u64 save_data_id) -> bool;
+
 // fs refuses to delete such a record (2002-1002 TargetNotFound: it looks for the file first). Puts an
 // empty file in its place and deletes again, so fs removes the file and the record; removes the empty
 // file again when that fails too.

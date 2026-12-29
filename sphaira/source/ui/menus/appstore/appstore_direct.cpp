@@ -38,7 +38,7 @@ auto InstallDirectApp(ProgressBox* pbox, const Entry& entry) -> Result {
     if (pbox->ShouldExit()) {
         return Result_TransferCancelled;
     }
-    R_UNLESS(api_result.success, Result_AppstoreFailedZipDownload);
+    R_UNLESS(api_result.success, curl::FailureResult(api_result, Result_AppstoreFailedZipDownload));
 
     // from_json drops entries without a SHA-256, so every download is checked.
     pbox->NewTransfer("Checking SHA-256"_i18n);

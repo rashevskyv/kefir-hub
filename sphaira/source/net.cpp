@@ -200,6 +200,8 @@ auto IsOfflineError(Result rc) -> bool {
     // up for a dead server or a bad url on a perfectly connected console.
     switch (rc) {
         case Result_CurlFailedEasyInit:
+        case Result_CurlResolveHost:
+        case Result_CurlTimeout:
         case Result_AppFailedMusicDownload:
         case Result_AppstoreFailedZipDownload:
         case Result_GhdlFailedToDownloadAsset:

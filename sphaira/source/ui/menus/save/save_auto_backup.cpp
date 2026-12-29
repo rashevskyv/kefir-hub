@@ -142,7 +142,7 @@ auto Menu::AutoBackupChangedOn(ProgressBox* pbox, const std::vector<AccountUid>&
         log_write("[AUTOBACKUP] %zu saves without data left out\n", without_data.size());
     }
     for (auto& e : saves) {
-        if (without_data.contains(e.save_data_id)) {
+        if (e.save_data_space_id == FsSaveDataSpaceId_User && without_data.contains(e.save_data_id)) {
             continue;
         }
         if (autobackup::IsExcluded(exclusions, e.application_id, e.save_data_type) || autobackup::TooBig(e.size, limit)) {

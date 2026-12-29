@@ -37,7 +37,8 @@ auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, con
 
     std::function<Result(const std::string&)> extract_dir = [&](const std::string& vdir) -> Result {
         char** files = PHYSFS_enumerateFiles(vdir.c_str());
-        if (!files) return 0;
+        // NULL is an error; an empty folder gives an empty list.
+        R_UNLESS(files, Result_UnzOpen2_64);
         ON_SCOPE_EXIT(PHYSFS_freeList(files));
 
         for (char** i = files; *i != nullptr; i++) {
@@ -45,7 +46,7 @@ auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, con
 
             std::string sub_vpath = vdir.empty() ? *i : (vdir + "/" + *i);
             PHYSFS_Stat stat{};
-            if (!PHYSFS_stat(sub_vpath.c_str(), &stat)) continue;
+            R_UNLESS(PHYSFS_stat(sub_vpath.c_str(), &stat), Result_UnzOpen2_64);
 
             std::string rel_path = sub_vpath;
             if (rel_path.starts_with("temp_mount/")) {
@@ -70,7 +71,7 @@ auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, con
                 }
 
                 PHYSFS_File* f = PHYSFS_openRead(sub_vpath.c_str());
-                if (!f) continue;
+                R_UNLESS(f, Result_UnzOpen2_64);
                 ON_SCOPE_EXIT(PHYSFS_close(f));
 
                 fs::File dest_file;
@@ -88,6 +89,8 @@ auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, con
                     write_offset += read_bytes;
                 }
                 dest_file.Close();
+                // the file already has its full size: a short read leaves a wrong tail.
+                R_UNLESS(write_offset == stat.filesize, Result_UnzOpen2_64);
             }
         }
         return 0;
@@ -97,8 +100,15 @@ auto ExtractPhysfsArchive(ProgressBox* pbox, const fs::FsPath& archive_path, con
 }
 
 auto UninstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
-    const auto manifest = LoadAndParseManifest(entry);
     fs::FsNativeSd fs;
+
+    // a list that is there but cannot be read keeps the record, or the app's files lose their list.
+    std::vector<u8> data;
+    if (const auto rc = fs.read_entire_file(BuildManifestCachePath(entry), data);
+        R_FAILED(rc) && rc != FsError_PathNotFound && rc != FsError_FileNotFound) {
+        return rc;
+    }
+    const auto manifest = ParseManifest(std::span{reinterpret_cast<const char*>(data.data()), data.size()});
 
     if (manifest.empty()) {
         if (!entry.binary.empty()) {
@@ -182,13 +192,7 @@ auto InstallApp(ProgressBox* pbox, const Entry& entry) -> Result {
         if (pbox->ShouldExit()) {
             return Result_TransferCancelled;
         }
-        if (api_result.host_unresolved) {
-            return Result_CurlResolveHost;
-        }
-        if (api_result.timed_out) {
-            return Result_CurlTimeout;
-        }
-        R_UNLESS(api_result.success, Result_AppstoreFailedZipDownload);
+        R_UNLESS(api_result.success, curl::FailureResult(api_result, Result_AppstoreFailedZipDownload));
     }
 
     ON_SCOPE_EXIT(fs.DeleteFile(zip_out));

@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <iterator>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -231,6 +232,15 @@ auto CardPath(std::string_view path, Exists&& exists) -> std::string {
         path.remove_prefix(slash + 1);
     }
     return out;
+}
+
+// false: an earlier file of the same batch already has this path on the card. Two source names can be one Latin name
+// ("má" and "mạ" are both "ma"), and FAT ignores the case: the second file must not overwrite the first.
+inline auto Claim(std::set<std::string>& taken, std::string card_path) -> bool {
+    for (auto& c : card_path) {
+        c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    }
+    return taken.insert(std::move(card_path)).second;
 }
 
 #ifdef __SWITCH__

@@ -4,6 +4,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
 #include "path_util.hpp"
+#include "sd_name.hpp"
 #include "log.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
@@ -138,6 +139,16 @@ void FsView::OnPasteCallback(bool replace_existing) {
             auto src_fs = selected.SrcFs();
             const auto is_same_fs = selected.SameFs(this);
 
+            // without this, a move of two files with one card name loses one of them.
+            std::set<std::string> taken;
+            const auto claim = [this, &taken](const fs::FsPath& dst) -> Result {
+                if (IsSd() && !sd_name::Claim(taken, sd_name::OnCard(dst.toString()))) {
+                    log_write("[FB] two files get one name on the card: %s\n", dst.s);
+                    R_THROW(FsError_PathAlreadyExists);
+                }
+                R_SUCCEED();
+            };
+
             if (is_same_fs && selected.m_type == SelectedType::Cut) {
                 Result first_error{};
                 for (const auto& p : selected.m_files) {
@@ -150,7 +161,11 @@ void FsView::OnPasteCallback(bool replace_existing) {
                     pbox->SetTitle(p.name);
                     pbox->NewTransfer("Pasting "_i18n + src_path);
 
-                    if (const auto rc = MoveOnSameFs(m_fs.get(), p, src_path, dst_path, replace_existing); R_FAILED(rc)) {
+                    auto rc = claim(dst_path);
+                    if (R_SUCCEEDED(rc)) {
+                        rc = MoveOnSameFs(m_fs.get(), p, src_path, dst_path, replace_existing);
+                    }
+                    if (R_FAILED(rc)) {
                         log_write("[FB] move failed: %s 0x%X\n", src_path.s, rc);
                         first_error = R_FAILED(first_error) ? first_error : rc;
                     }
@@ -202,6 +217,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
                     } else {
                         pbox->SetTitle(p.name);
                         pbox->NewTransfer("Copying "_i18n + src_path);
+                        R_TRY(claim(dst_path));
                         if (replace_existing && m_fs->FileExists(dst_path)) {
                             R_TRY(m_fs->DeleteFile(dst_path));
                         }
@@ -235,6 +251,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
 
                         pbox->SetTitle(p.name);
                         pbox->NewTransfer("Copying "_i18n + src_path);
+                        R_TRY(claim(dst_path));
                         if (replace_existing && m_fs->FileExists(dst_path)) {
                             R_TRY(m_fs->DeleteFile(dst_path));
                         }

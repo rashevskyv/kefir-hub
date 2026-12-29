@@ -45,6 +45,11 @@ auto FindRecordsWithoutData(const std::vector<FsSaveDataInfo>& saves) -> std::ve
     return out;
 }
 
+auto IsSaveDataFileMissing(u64 save_data_id) -> bool {
+    fs::FsNativeBis bis(FsBisPartitionId_User);
+    return R_SUCCEEDED(bis.GetFsOpenResult()) && IsMissing(bis, save_data_id);
+}
+
 auto DeleteRecordWithoutData(u64 save_data_id) -> Result {
     fs::FsNativeBis bis(FsBisPartitionId_User);
     R_TRY(bis.GetFsOpenResult());

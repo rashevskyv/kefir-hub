@@ -355,6 +355,10 @@ Result RunSync() {
     u64 network_time{};
     Result rc = Result_NtpResolveFailed;
     for (const auto server : SERVERS) {
+        // app exit waits for this thread: a failed lookup takes about 8 s, so try no further server.
+        if (g_stop) {
+            R_THROW(rc);
+        }
         rc = QueryServer(server, &network_time);
         if (R_SUCCEEDED(rc)) {
             break;

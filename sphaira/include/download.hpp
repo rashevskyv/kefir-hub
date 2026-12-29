@@ -156,6 +156,20 @@ struct ApiResult {
     bool timed_out{};
 };
 
+// The result code of a failed download: the most useful cause first.
+inline auto FailureResult(const ApiResult& result, Result fallback) -> Result {
+    if (R_FAILED(result.file_error)) {
+        return result.file_error;
+    }
+    if (result.host_unresolved) {
+        return Result_CurlResolveHost;
+    }
+    if (result.timed_out) {
+        return Result_CurlTimeout;
+    }
+    return fallback;
+}
+
 struct DownloadEventData {
     OnComplete callback;
     ApiResult result;

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.856 — Error reports: saves, store, paste, network errors
+A save record without data no longer stops a backup (report #40). A paste of two names that become one Latin card name stops instead of overwriting. DNS and timeout failures show as connection problems with no report (#20, #41, #42). A failed store extract or unreadable uninstall list is an error. LAN probes and NTP no longer delay screens or exit.
+host tests: pass (quick) | nro: built (Switch and Switch 2, bc250-2) | switch: pending (back up all saves with empty records; install a store app with DNS broken; paste "má" and "mạ" together)
+
 ## v0.14.855 — Settings sources split by section (no behaviour change)
 The two settings files over 600 lines are split: builders for FTP/MTP, Saves and the screen settings have their own files.
 host tests: pass (quick) | nro: not built | switch: pending

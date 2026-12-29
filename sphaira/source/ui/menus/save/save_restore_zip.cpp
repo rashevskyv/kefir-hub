@@ -98,6 +98,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     Result meta_rc = 0;
     const auto meta_status = ReadArchiveSaveMetadata(zfile, pbox, archive_meta, &meta_rc);
     if (meta_status == ArchiveMetaStatus::Invalid) {
+        log_write("save archive metadata invalid: 0x%X\n", meta_rc);
         R_THROW(R_FAILED(meta_rc) ? meta_rc : Result_UnzOpen2_64);
     }
 

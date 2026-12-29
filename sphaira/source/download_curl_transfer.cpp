@@ -222,7 +222,8 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     // downloads restart with an empty buffer.
     const bool is_http = e.GetUrl().rfind("http://", 0) == 0 || e.GetUrl().rfind("https://", 0) == 0;
     const bool is_get = !has_post && e.GetCustomRequest().empty() && !(e.GetFlags() & Flag_NoBody);
-    const bool can_retry_http = is_http && is_get;
+    // a memory request with its own total limit (LAN probes) runs once: the caller sized that time.
+    const bool can_retry_http = is_http && is_get && (has_file || e.GetTimeout().m_total <= 0);
     const bool can_resume = has_file && can_retry_http && !(e.GetFlags() & Flag_Cache);
     const auto max_attempts = can_retry_http ? DOWNLOAD_MAX_ATTEMPTS : 1;
     CURLcode res = CURLE_OK;

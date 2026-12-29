@@ -194,7 +194,7 @@ It shows up on the [[Backups]] tab as one more archive in the [[Kefir Hub]] grou
 
 If both saves and backups are ticked on the [[All]] tab, Kefir Hub asks you to select only one kind.
 
-**Saves without data.** After the user partition was formatted, for example when a compressed emuMMC was made, the console can keep records of saves whose data is gone. When you open the saves for the first time after a start, Kefir Hub looks for such records and tells you how many there are. [[Remove]] deletes all of them, [[Keep]] leaves them. They cannot be backed up or restored, because there is nothing left to save.
+**Saves without data.** After the user partition was formatted, for example when a compressed emuMMC was made, the console can keep records of saves whose data is gone. When you open the saves for the first time after a start, Kefir Hub looks for such records and tells you how many there are. [[Remove]] deletes all of them, [[Keep]] leaves them. They cannot be backed up or restored, because there is nothing left to save. A backup of several saves leaves them out and tells you how many there were.
 
 ## Delete backups
 - One game: on the [[Backups]] tab, **A** on the game → choose a line → [[Delete]].

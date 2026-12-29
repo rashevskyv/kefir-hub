@@ -126,8 +126,16 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
 
     log_write("[DELETE] path too long, deleting %s as %s\n", path.s, moved.s);
     const auto moved_rc = Delete(pbox, fs, moved, done, total, failed);
-    if (R_FAILED(moved_rc) && R_SUCCEEDED(fs->RenameDirectory(moved, path))) {
-        failed = path; // what is left is back where the user knows it
+    if (R_FAILED(moved_rc)) {
+        if (const auto back = RetryLocked([&] { return fs->RenameDirectory(moved, path); }); R_FAILED(back)) {
+            // a cancel shows no error box: the move back must report, or the files stay hidden under a dot name.
+            failed = moved;
+            return back;
+        }
+        // what is left is back where the user knows it. A folder deeper down that stayed hidden keeps its name.
+        if (!std::strncmp(failed, moved, std::strlen(moved))) {
+            failed = path;
+        }
     }
     return moved_rc;
 }

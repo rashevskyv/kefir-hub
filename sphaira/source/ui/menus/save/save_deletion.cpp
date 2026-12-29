@@ -31,6 +31,14 @@ auto DeleteLiveSaveEntry(const Entry& e) -> Result {
     return rc;
 }
 
+// Delete without a backup only when the save has no data to copy: the same error code can also
+// come from a later backup step, and then the save must stay.
+auto CanDeleteWithoutBackup(const Entry& e, Result backup_rc) -> bool {
+    return R_VALUE(backup_rc) == FsError_TargetNotFound
+        && static_cast<FsSaveDataSpaceId>(e.save_data_space_id) == FsSaveDataSpaceId_User
+        && IsSaveDataFileMissing(e.save_data_id);
+}
+
 } // namespace
 
 auto Menu::DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const std::string& trash_item) -> Result {
@@ -46,7 +54,7 @@ auto Menu::DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const st
         pbox->SetActionName("Backing up before deleting..."_i18n);
         const Result backup_rc = BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, copy_root);
         if (R_FAILED(backup_rc)) {
-            if (R_VALUE(backup_rc) == FsError_TargetNotFound && static_cast<FsSaveDataSpaceId>(e.save_data_space_id) == FsSaveDataSpaceId_User) {
+            if (CanDeleteWithoutBackup(e, backup_rc)) {
                 log_write("[SAVE] save data missing on USER before delete (0x%016lX), skipping backup\n", e.save_data_id);
             } else {
                 return backup_rc;
@@ -122,7 +130,7 @@ void Menu::DeleteSaves(std::vector<Entry> entries) {
                 pbox->SetActionName("Backing up before deleting..."_i18n);
                 const Result backup_rc = BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, true, true, backup_root);
                 if (R_FAILED(backup_rc)) {
-                    if (R_VALUE(backup_rc) == FsError_TargetNotFound && static_cast<FsSaveDataSpaceId>(e.save_data_space_id) == FsSaveDataSpaceId_User) {
+                    if (CanDeleteWithoutBackup(e, backup_rc)) {
                         log_write("[SAVE] save data missing on USER before delete (0x%016lX), skipping backup\n", e.save_data_id);
                     } else {
                         return backup_rc;

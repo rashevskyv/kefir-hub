@@ -91,6 +91,13 @@ int main() {
     Expect(CardPath("/trường/a", exists), "/tru01b0u1eddng/a");
     card.erase("/tru01b0u1eddng");
     Expect(CardPath("/trường/a", exists), "/truong/a");
+    // two source names, one card name: the second file of a batch is refused
+    std::set<std::string> taken;
+    const auto claim = [&](const std::string& path) { return std::string{Claim(taken, path) ? "new" : "taken"}; };
+    Expect(claim(CardPath("/d/má.txt", exists)), "new");
+    Expect(claim(CardPath("/d/mạ.txt", exists)), "taken");
+    Expect(claim("/D/MA.TXT"), "taken");
+    Expect(claim("/d/other.txt"), "new");
     Expect(CardPath("/Гра/", exists), "/Hra/");
     Expect(CardPath("/", exists), "/");
 

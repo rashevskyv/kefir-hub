@@ -18,6 +18,7 @@
 #include "ui/menus/save/save_paths.hpp"
 #include "ui/menus/save/save_locations.hpp"
 #include "ui/menus/save/save_menu_detail.hpp"
+#include "ui/menus/save/save_orphans.hpp"
 #include "ui/menus/save/save_slot_backend.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include "path_util.hpp"
@@ -77,7 +78,29 @@ void Menu::BackupSaves(std::vector<Entry> entries) {
     BackupSaves(std::move(entries), MakeSdCardDumpLocation(), DEFAULT_BACKUP_ROOT);
 }
 
+namespace {
+
+// A formatted user partition (a compressed emuMMC) keeps the record and not the data: nothing to copy
+// there, and one such record must not stop the backup of the others. Gives the number left out.
+auto DropSavesWithoutData(std::vector<Entry>& entries) -> std::size_t {
+    std::set<u64> without_data;
+    for (const auto& info : FindRecordsWithoutData(std::vector<FsSaveDataInfo>(entries.begin(), entries.end()))) {
+        without_data.insert(info.save_data_id);
+    }
+    // each space numbers its records on its own: an SD card save can carry the same id.
+    const auto dropped = std::erase_if(entries, [&](const Entry& e) {
+        return e.save_data_space_id == FsSaveDataSpaceId_User && without_data.contains(e.save_data_id);
+    });
+    if (dropped) {
+        log_write("[SAVE] %zu saves without data left out of the backup\n", dropped);
+    }
+    return dropped;
+}
+
+} // namespace
+
 auto Menu::BackupSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const fs::FsPath& backup_root) -> Result {
+    DropSavesWithoutData(entries);
     const auto location = MakeSdCardDumpLocation();
     const auto total = static_cast<s64>(entries.size() > 1 ? entries.size() : 0);
     s64 done = 0;
@@ -94,6 +117,11 @@ auto Menu::BackupSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const fs
 
 void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root) {
     if (BlockedByRunningBackup()) {
+        return;
+    }
+    const auto without_data = DropSavesWithoutData(entries);
+    if (entries.empty() && without_data) {
+        App::Notify("Saves without data: "_i18n + std::to_string(without_data));
         return;
     }
     auto created_paths = std::make_shared<std::vector<fs::FsPath>>(entries.size());
@@ -121,15 +149,21 @@ void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& loc
                 (*up_to_date)++;
                 continue;
             }
-            R_TRY(helper->BackupSaveInternal(pbox, location, e, App::GetSaveCompressBackup(), false, backup_root, &(*created_paths)[i]));
+            if (const auto rc = helper->BackupSaveInternal(pbox, location, e, App::GetSaveCompressBackup(), false, backup_root, &(*created_paths)[i]); R_FAILED(rc)) {
+                log_write("[SAVE] backup failed for save 0x%016lX: 0x%X\n", e.save_data_id, rc);
+                R_THROW(rc);
+            }
         }
         R_SUCCEED();
-    }, [helper, entries, location, created_paths, up_to_date](Result rc, bool minimized){
+    }, [helper, entries, location, created_paths, up_to_date, without_data](Result rc, bool minimized){
         g_backup_running = false;
         g_backups_done++;
         App::PushErrorBox(rc, "Backup failed!"_i18n);
 
         if (R_SUCCEEDED(rc)) {
+            if (without_data) {
+                App::Notify("Saves without data: "_i18n + std::to_string(without_data));
+            }
             // empty and unchanged saves are skipped, so a successful run may have written nothing.
             const auto created = std::ranges::count_if(*created_paths, [](const auto& p) { return !p.empty(); });
             if (*up_to_date && !created) {

@@ -73,7 +73,7 @@ void Open() {
         R_TRY(pbox->ShouldExitResult());
         if (!result.success || result.data.empty()) {
             log_write("[updates] list download failed, http %ld\n", result.code);
-            R_THROW(Result_GameUpdatesListDownload);
+            R_THROW(curl::FailureResult(result, Result_GameUpdatesListDownload));
         }
 
         std::unordered_map<std::uint64_t, std::uint32_t> latest;
