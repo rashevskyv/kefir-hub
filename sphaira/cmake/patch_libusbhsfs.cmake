@@ -298,6 +298,10 @@ if(at EQUAL -1)
     message(STATUS "[libusbhsfs-patch] ${scsi_c}: Switch 2 state per drive")
 endif()
 
+# 6. Both consoles, after the steps above because it changes the Switch 2 drive loop too: patches/libusbhsfs-screen.patch
+#    is ours. The screen waited up to 30 seconds for a drive that was slow or did not answer.
+apply_patch(libusbhsfs-screen.patch "source/usbhsfs_manager.c" "sphaira: list for the screen")
+
 file(READ "${scsi_c}" src)
 if(src MATCHES "sphaira: 36-byte standard INQUIRY")
     message(STATUS "[libusbhsfs-patch] usbhsfs_scsi.c already patched")

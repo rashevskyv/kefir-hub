@@ -127,6 +127,40 @@ static void *folder_thread(void *arg)
     return arg;
 }
 
+static void *busy_thread(void *arg)
+{
+    mutexLock(&g_managerMutex);
+    space_done = 2;
+    sleep(1);
+    mutexUnlock(&g_managerMutex);
+    return arg;
+}
+
+// The drive thread holds g_managerMutex while it waits for a drive, up to 30 seconds. The Hub makes these calls in every
+// frame, so they must not wait for it (v0.14.875 did).
+static bool screen_waits(void)
+{
+    UsbHsFsDevice list[4];
+    struct timespec a, b;
+    pthread_t busy;
+
+    if (usbHsFsGetStatusChangeUserEvent() || usbHsFsListMountedDevices(list, 4)) return true; // before the start
+    g_usbHsFsInitialized = true;
+    usbHsFsUpdateList();
+    pthread_create(&busy, NULL, busy_thread, NULL);
+    while (space_done != 2) usleep(100);
+
+    clock_gettime(CLOCK_MONOTONIC, &a);
+    const bool event = usbHsFsGetStatusChangeUserEvent();
+    const u32 count = usbHsFsListMountedDevices(list, 4);
+    clock_gettime(CLOCK_MONOTONIC, &b);
+    pthread_join(busy, NULL);
+
+    const double ms = (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6;
+    printf("screen: %u drive(s) \"%s\", waited %.1f ms\n", count, count ? list[0].name : "", ms);
+    return !event || count != 1 || strcmp(list[0].name, "ums0:") || ms > 500;
+}
+
 int main(int argc, char **argv)
 {
     const bool fat32 = argc > 1 && !strcmp(argv[1], "fat32");
@@ -165,5 +199,6 @@ int main(int argc, char **argv)
     const u64 got = space.f_bfree * space.f_frsize / ((u64)fatfs.csize * SECTOR);
     printf("%s: %u reads, %llu free clusters of %llu, %d files\n", fat32 ? "fat32" : "exfat", reads,
         (unsigned long long)got, (unsigned long long)want, files);
-    return !(space_done == 1 && folder_done == 1 && got == want && files == (fat32 ? 0 : FILES) && reads < 40);
+    const bool good = space_done == 1 && folder_done == 1 && got == want && files == (fat32 ? 0 : FILES) && reads < 40;
+    return !good || screen_waits();
 }

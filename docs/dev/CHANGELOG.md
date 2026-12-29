@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.883 — USB drives: a slow or silent drive no longer stops the screen
+The screen asks libusbhsfs for its drives in every frame and waited while the library talked to a drive: up to 30 seconds when the drive did not answer. The library now keeps a ready list for the screen (`patches/libusbhsfs-screen.patch`, both consoles) and tells about removed drives before it opens new ones. Leaving the Hub or switching "USB storage" off while a drive is silent can still take up to a minute.
+Verified: host tests: pass on top of v0.14.877 (`tests/test_libusbhsfs.sh` checks these calls); on top of v0.14.880 only the two i18n checks fail, because four of its new texts are in en.json alone; 16 scenarios with the real Switch 2 driver and library on a made-up drive (memory and thread checks clean; the drive loop of Switch 1 has the host test only); nro: built (Switch 1 and Switch 2); switch: pending for this version. The owner confirmed v0.14.875 on 2026-12-29: a 954 GB exFAT drive opens, a video plays from it, it can be pulled out, nothing hangs.
+
 ## v0.14.880 — Switch 2 Games: three tabs, and saves of games from files are tiles
 Games has the tabs "Games from files", "Installed Games" and "All games" (both kinds in one list, sorted files first or installed first); every tab bar keeps its place when the tab changes. The card of a game from a file shows no donor saves, and a long save list stays in its frame. Saves / "Installed Games" has one tile per game that runs from a file (badge "File", A opens its card).
 Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions; the committed files compile by themselves); switch: pending.

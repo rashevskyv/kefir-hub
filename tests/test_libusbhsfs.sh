@@ -1,5 +1,6 @@
 #!/bin/sh
-# The patched libusbhsfs: the free space of a drive and its root folder at the same time, see tests/libusbhsfs/main.c.
+# The patched libusbhsfs: the free space of a drive and its root folder at the same time, and the calls that the Hub makes
+# in every frame while the library waits for a drive, see tests/libusbhsfs/main.c.
 # Uses the sources that a Switch build fetched.
 set -e
 root="$(pwd)"
@@ -27,6 +28,10 @@ fn() { awk -v n="$2(" 'index($0, n) && /^[A-Za-z]/ && !/;$/ {p=1} p {print} p &&
     fn usbhsfs_mount.c usbHsFsMountGetFatVolumeLogicalUnitContext
     fn usbhsfs_manager.c usbHsFsManagerGetLogicalUnitContextForFatFsDriveNumber
     grep -h '^__thread char __usbhsfs_dev_path_buf' ./*.c
+    awk '/^#define MAX_USB_INTERFACES/ || /^static .* g_(list|usbHsFsInitialized|isSXOS|sxOSDevice|usbStatusChangeEvent)/' usbhsfs_manager.c
+    for f in FillDeviceElement PopulateDeviceList UpdateList GetStatusChangeUserEvent ListMountedDevices; do
+        fn usbhsfs_manager.c "usbHsFs$f"
+    done
 } > "$tmp/lib_parts.h"
 
 gcc -std=gnu11 -O1 -w -Werror=implicit-function-declaration -I "$tmp" -I "$root/tests/libusbhsfs" -I . -I ../include -o "$tmp/t" "$root/tests/libusbhsfs/main.c" \

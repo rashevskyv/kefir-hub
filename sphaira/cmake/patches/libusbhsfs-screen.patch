@@ -1,0 +1,150 @@
+diff --git a/source/usbhsfs_manager.c b/source/usbhsfs_manager.c
+index fca90fa..420472a 100644
+--- a/source/usbhsfs_manager.c
++++ b/source/usbhsfs_manager.c
+@@ -48,6 +48,12 @@ static u32 g_driveCount = 0;
+ 
+ static UEvent g_usbStatusChangeEvent = {0};
+ 
++/* sphaira: list for the screen. The drive manager thread holds g_managerMutex while it waits for a drive, up to 30 seconds. */
++/* The screen asks for the event in every frame and for the list once a second: neither may take that mutex. */
++static Mutex g_listMutex = 0;                       /* Taken last, only for a copy in memory. */
++static UsbHsFsDevice g_list[MAX_USB_INTERFACES];    /* Made anew before each status change signal. */
++static u32 g_listCount = 0;
++
+ static UsbHsFsPopulateCb g_populateCb = NULL;
+ static void *g_populateCbUserData = NULL;
+ 
+@@ -67,6 +73,7 @@ static bool usbHsFsAddDriveContextToList(UsbHsInterface *usb_if);
+ 
+ static void usbHsFsExecutePopulateCallback(void);
+ static u32 usbHsFsPopulateDeviceList(UsbHsFsDevice *out, u32 device_count, u32 max_count);
++static void usbHsFsUpdateList(void);
+ static void usbHsFsFillDeviceElement(UsbHsFsDriveContext *drive_ctx, UsbHsFsDriveLogicalUnitContext *lun_ctx, UsbHsFsDriveLogicalUnitFileSystemContext *fs_ctx, UsbHsFsDevice *device);
+ 
+ Result usbHsFsInitialize(u8 event_idx)
+@@ -218,7 +225,7 @@ Result usbHsFsInitialize(u8 event_idx)
+         }
+ 
+         /* Update flag. */
+-        g_usbHsFsInitialized = true;
++        __atomic_store_n(&g_usbHsFsInitialized, true, __ATOMIC_RELEASE);
+ 
+ end:
+         /* Close usb:hs service if initialization failed. */
+@@ -286,48 +293,27 @@ void usbHsFsExit(void)
+ #endif
+ 
+         /* Update flag. */
+-        g_usbHsFsInitialized = false;
++        __atomic_store_n(&g_usbHsFsInitialized, false, __ATOMIC_RELEASE);
++        usbHsFsUpdateList();
+     }
+ }
+ 
+ UEvent *usbHsFsGetStatusChangeUserEvent(void)
+ {
+-    UEvent *event = NULL;
+-    SCOPED_LOCK(&g_managerMutex) event = (g_usbHsFsInitialized ? &g_usbStatusChangeEvent : NULL);
+-    return event;
++    return (__atomic_load_n(&g_usbHsFsInitialized, __ATOMIC_ACQUIRE) ? &g_usbStatusChangeEvent : NULL);
+ }
+ 
+ u32 usbHsFsListMountedDevices(UsbHsFsDevice *out, u32 max_count)
+ {
+     u32 ret = 0;
+ 
+-    SCOPED_LOCK(&g_managerMutex)
++    SCOPED_LOCK(&g_listMutex)
+     {
+-        u32 device_count = usbHsFsGetMountedDeviceCount();
+-
+-        if ((!g_isSXOS && (!g_driveCount || !g_driveContexts)) || !device_count || !out || !max_count)
+-        {
+-            USBHSFS_LOG_MSG("Invalid parameters!");
+-            break;
+-        }
+-
+-        if (g_isSXOS)
+-        {
+-            /* Copy device data, update return value and exit right away. */
+-            memcpy(out, &g_sxOSDevice, sizeof(UsbHsFsDevice));
+-            ret = device_count;
+-            break;
+-        }
+-
+-        /* Populate device list. */
+-        ret = usbHsFsPopulateDeviceList(out, device_count, max_count);
++        if (!out) break;
++        ret = (g_listCount < max_count ? g_listCount : max_count);
++        memcpy(out, g_list, ret * sizeof(UsbHsFsDevice));
+     }
+ 
+-#ifdef DEBUG
+-    /* Flush logfile. */
+-    usbHsFsLogFlushLogFile();
+-#endif
+-
+     return ret;
+ }
+ 
+@@ -385,6 +371,7 @@ bool usbHsFsUnmountDevice(const UsbHsFsDevice *device, bool signal_status_event)
+         /* Destroy drive context and remove it from our pointer array. */
+         usbHsFsRemoveDriveContextFromListByIndex(drive_ctx_idx, true);
+ 
++        usbHsFsUpdateList();
+         USBHSFS_LOG_MSG("Successfully unmounted UMS device with ID %d.", device->usb_if_id);
+ 
+         if (signal_status_event)
+@@ -630,6 +617,7 @@ static void usbHsFsDriveManagerThreadFuncSXOS(void *arg)
+ 
+                     /* Signal user-mode event. */
+                     USBHSFS_LOG_MSG("Signaling status change event.");
++                    usbHsFsUpdateList();
+                     ueventSignal(&g_usbStatusChangeEvent);
+ 
+                     /* Execute user-provided callback. */
+@@ -707,9 +695,11 @@ static void usbHsFsDriveManagerThreadFuncAtmosphere(void *arg)
+             mutexUnlock(&(drive_ctx->mutex));
+         }
+ 
+-        bool removed = usbHsFsUpdateDriveContexts(true), added = usbHsFsUpdateDriveContexts(false);
+-        if (removed || added)
++        /* First tell about the drives that are gone: a new one can need a long time. */
++        for(int remove = 1; remove >= 0; remove--)
+         {
++            if (!usbHsFsUpdateDriveContexts(remove)) continue;
++            usbHsFsUpdateList();
+             ueventSignal(&g_usbStatusChangeEvent);
+             usbHsFsExecutePopulateCallback();
+         }
+@@ -785,6 +775,7 @@ static void usbHsFsDriveManagerThreadFuncAtmosphere(void *arg)
+             {
+                 /* Signal user-mode event if contexts were updated. */
+                 USBHSFS_LOG_MSG("Signaling status change event.");
++                usbHsFsUpdateList();
+                 ueventSignal(&g_usbStatusChangeEvent);
+ 
+                 /* Execute user-provided callback. */
+@@ -1135,6 +1126,21 @@ static void usbHsFsExecutePopulateCallback(void)
+     }
+ }
+ 
++/* g_managerMutex is held. */
++static void usbHsFsUpdateList(void)
++{
++    SCOPED_LOCK(&g_listMutex)
++    {
++        if (g_isSXOS)
++        {
++            g_list[0] = g_sxOSDevice;
++            g_listCount = (g_isSXOSDeviceAvailable ? 1 : 0);
++        } else {
++            g_listCount = usbHsFsPopulateDeviceList(g_list, MAX_USB_INTERFACES, MAX_USB_INTERFACES);
++        }
++    }
++}
++
+ static u32 usbHsFsPopulateDeviceList(UsbHsFsDevice *out, u32 device_count, u32 max_count)
+ {
+     bool end = false;
