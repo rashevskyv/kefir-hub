@@ -116,6 +116,10 @@ Kefir Hub запущено з Альбому, і йому бракує пам'я
 
 ## Надіслати звіт про помилку {#send-an-error-report}
 
+<!-- draft
+- a download that fails because of DNS or a timeout counts as a connection problem: Kefir Hub does not offer an error report for it (app store, Kefir apps, themes)
+-->
+
 Коли стається щось несподіване, з'являється вікно з кодом помилки. Тоді Kefir Hub сам надсилає звіт розробнику. Натискати нічого не потрібно. Закрийте вікно кнопкою **A**, **B** або торкніться [[OK]].
 
 - Після надсилання звіту вікно показує код, наприклад `KH-7Q2M4`. Ви можете передати цей код розробнику в чаті підтримки `t.me/xhrxhrxhr`.

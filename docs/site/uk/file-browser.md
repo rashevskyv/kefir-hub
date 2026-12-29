@@ -99,6 +99,7 @@
 - it takes the selected items, or the item under the cursor; an existing name asks [[Replace]] as before; [[Move to the other panel]] is grey for read-only files
 - [[Copy]], [[Cut]] and [[Paste]] stay as they are with one pane
 - a folder cannot be pasted into itself or into the folder it is already in: [[This is the source folder, or a folder inside it. Choose another folder.]]
+- two copied items that would get the same Latin name on the microSD card (for example má and mạ): the paste stops at the second one with an error and does not overwrite the first
 -->
 
 ## Видалення файлів

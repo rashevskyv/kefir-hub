@@ -120,6 +120,10 @@ firmware can cause it. The firmware update removes them; if it warned that it co
 
 ## Send an error report {#send-an-error-report}
 
+<!-- draft
+- a download that fails because of DNS or a timeout counts as a connection problem: Kefir Hub does not offer an error report for it (app store, Kefir apps, themes)
+-->
+
 When something unexpected goes wrong, a window with an error code appears. Kefir Hub then sends a report to the developer by itself. You do not need to press anything. Close the window with **A**, **B** or a tap on [[OK]].
 
 - After the report is sent, the window shows a code such as `KH-7Q2M4`. You can give this code to the developer in the support chat, `t.me/xhrxhrxhr`.
