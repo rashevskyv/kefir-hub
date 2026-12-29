@@ -3,6 +3,7 @@
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
 ## unreleased
+tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
 ## v0.14.862 — video: right jumps in .ts/.mpg, Switch 2 colours and turned videos (ideas from Fire 1.1.7)
