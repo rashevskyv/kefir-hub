@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased — demo input: a button is released before the next press
+demo build only: with frames longer than ~60 ms the next press of `input.txt` ate the release of the one before, so a quick **A**, **B** became **B** alone and closed the Hub (`demo_input.cpp`). A real pad always reports the release.
+Verified: Eden: 20 quick folder opens and closes; not in the release NROs.
+
 ## v0.14.895 — the glass blurs the wallpaper too and ends with round corners; file browser folders open without it
 ui: the glass now blurs all that is behind it: the wallpaper (a colour, a picture or the lines of the Onyx theme) as well as the level under it. Before, the wallpaper stayed sharp through it. The blurred picture is made once per transition, so moving lines stand still under the glass (`ui/pages.cpp`).
 ui: the glass, its side and its shadow end 4 px short of the header and the footer, with round corners on the left; the bright edge goes around the corners and dies out, the frost and the level beside it fade at both ends. Nothing of it, also in the flight, goes over the header and the footer (the look was chosen with Astra).

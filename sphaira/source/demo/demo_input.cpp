@@ -146,7 +146,8 @@ void PollInput(u64& kdown, u64& kheld, u64& kup) {
     }
 
     const u64 now = armTicksToNs(armGetSystemTick());
-    if (now < g_next_ns) {
+    // an action runs when its button goes up: with slow frames the next press must not eat that
+    if (g_held || now < g_next_ns) {
         return;
     }
     if (g_queue.empty()) {
