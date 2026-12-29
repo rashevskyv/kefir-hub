@@ -358,36 +358,23 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     m_sources->SetShrink(shrink);
     view->SetShrink(shrink);
 
-    const auto shade = [vg, theme](const Vec4& v, float amount) {
-        if (amount > 0.f) {
-            auto colour = theme->GetColour(ThemeEntryID_FOCUS);
-            colour.a *= amount;
-            gfx::drawRect(vg, v, colour, 5.f);
-        }
-    };
+    // the part that is not used fades back. No sheet over it: the background stays whole.
+    const auto faded = [](float amount) { return 1.f - 0.55f * amount; };
 
     if (IsSplitScreen()) {
-        view_left->Draw(vg, theme);
-        view_right->Draw(vg, theme);
-
-        if (view == view_left.get()) {
-            gfx::drawRect(vg, view_right->GetPos(), theme->GetColour(ThemeEntryID_FOCUS), 5);
-        } else {
-            gfx::drawRect(vg, view_left->GetPos(), theme->GetColour(ThemeEntryID_FOCUS), 5);
+        for (auto* v : {view_left.get(), view_right.get()}) {
+            const motion::Fade fade{vg, faded(v != view || m_sources_focus ? 1.f : 0.f)};
+            v->Draw(vg, theme);
         }
-
         gfx::drawRect(vg, SCREEN_WIDTH/2, GetY(), 1, GetH(), theme->GetColour(ThemeEntryID_LINE));
     } else {
+        const motion::Fade fade{vg, faded(m_docked ? 1.f - m_files_focus : m_sources_focus ? 1.f : 0.f)};
         view->Draw(vg, theme);
     }
 
-    // the part that is not used is shaded, like the other panel.
-    shade(view->GetPos(), m_docked ? 1.f - m_files_focus : m_sources_focus ? 1.f : 0.f);
     if (m_sources_focus || m_docked) {
+        const motion::Fade fade{vg, faded(m_docked ? m_files_focus : 0.f)};
         m_sources->Draw(vg, theme);
-    }
-    if (m_docked) {
-        shade(m_sources->GetPos(), m_files_focus);
     }
 }
 

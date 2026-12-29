@@ -31,7 +31,7 @@ struct SourceSpace {
 // With two panels it is hidden, and opens over the active panel when asked for.
 struct SourcesPanel final : Widget {
     static constexpr float WIDTH = 310.f;
-    static constexpr float SHRINK = 80.f; // how much narrower it is while the cursor is with the files
+    static constexpr float SHRINK = 40.f; // how much narrower it is while the cursor is with the files
 
     explicit SourcesPanel(Menu* menu);
 

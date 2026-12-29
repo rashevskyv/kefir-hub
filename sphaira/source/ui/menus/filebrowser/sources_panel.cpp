@@ -77,8 +77,8 @@ void SourcesPanel::SetPlace(float x) {
     }
     const auto pos = m_menu->GetPos();
     SetPos(Vec4{x, pos.y, WIDTH, pos.h});
-    // the rows are on one line with the rows of the files.
-    m_list = std::make_unique<List>(1, 8, m_pos, Vec4{x + 10.f, pos.y + 43.f, WIDTH - 25.f, 60.f});
+    // a gap between the rows: the cursor ring of one must not cover its neighbours.
+    m_list = std::make_unique<List>(1, 7, m_pos, Vec4{x + 10.f, pos.y + 43.f, WIDTH - 25.f, 60.f}, Vec2{0.f, 10.f});
     m_list->SetScrollBarPos(x + WIDTH - 8.f, pos.y + 43.f, pos.h - 60.f);
     m_list->SetPageJump(false); // RIGHT goes to the files
     SetIndex(m_index);
@@ -230,8 +230,6 @@ void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
         }
         if (selected) {
             gfx::drawRectOutline(vg, theme, 4.f, v);
-        } else if (i != std::ssize(m_entries) - 1) {
-            gfx::drawRect(vg, Vec4{x, y + h, w, 1.f}, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
         }
 
         DrawElement(x + 13.f, y + 10.f, 40.f, 40.f, ThemeEntryID_ICON_FOLDER);
@@ -256,17 +254,29 @@ void SourcesPanel::Draw(NVGcontext* vg, Theme* theme) {
         const auto text_w = x + w - 12.f - text_x;
         const auto colour = theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT);
         const auto middle = y + h / 2.f;
-        m_scroll_name.Draw(vg, moving == i, text_x, info.empty() ? middle : middle - 3.f, text_w, 20.f,
+
+        const auto fits = [vg, text_w](float size, const std::string& text) {
+            float bounds[4]{};
+            gfx::fontSize(vg, size);
+            gfx::textBounds(vg, 0.f, 0.f, bounds, text.c_str());
+            return bounds[2] - bounds[0] <= text_w - 2.f;
+        };
+        // in the narrow panel a long name gets a smaller text before it is cut
+        float name_size = 20.f;
+        while (name_size > 15.f && !fits(name_size, name)) {
+            name_size -= 0.5f;
+        }
+        m_scroll_name.Draw(vg, moving == i, text_x, info.empty() ? middle : middle - 3.f, text_w, name_size,
             NVG_ALIGN_LEFT | (info.empty() ? NVG_ALIGN_MIDDLE : NVG_ALIGN_BOTTOM), colour, name);
         if (!info.empty()) {
-            // two large sizes get a slightly smaller text instead of a cut one
+            // two large sizes get a slightly smaller text; where they still do not fit, the free size alone
             float info_size = theme->onyx ? 13.f : 16.f;
-            for (float bounds[4]{}; info_size > 10.f; info_size -= 1.f) {
-                gfx::fontSize(vg, info_size);
-                gfx::textBounds(vg, 0.f, 0.f, bounds, info.c_str());
-                if (bounds[2] - bounds[0] <= text_w - 2.f) {
-                    break;
-                }
+            while (info_size > 11.f && !fits(info_size, info)) {
+                info_size -= 1.f;
+            }
+            if (known && !fits(info_size, info)) {
+                info = utils::formatSizeStorage(space->second.free);
+                info_size = theme->onyx ? 13.f : 16.f;
             }
             m_scroll_info.Draw(vg, moving == i, text_x, middle + 1.f, text_w, info_size,
                 NVG_ALIGN_LEFT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), info);
