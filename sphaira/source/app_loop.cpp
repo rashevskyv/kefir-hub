@@ -1,5 +1,6 @@
 #include "app_frame_buffer.hpp"
 #include "orphan_content.hpp"
+#include "pack_extras.hpp"
 #include "keys_dump.hpp"
 #include "battery_page.hpp"
 #include "auto_update.hpp"
@@ -240,6 +241,7 @@ void App::Loop() {
 
         this->Poll();
         orphan_content::Poll();
+        pack_extras::Poll();
 #ifndef __SWITCH2__ // Switch 2: no payload to dump the keys, no battery calibration
         keys_dump::Poll();
         battery::PollInterruptedDrain();

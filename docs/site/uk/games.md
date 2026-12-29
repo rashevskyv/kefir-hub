@@ -272,6 +272,15 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 
 Новий мод вмикається сам. Під час роботи можна згорнути вікно кнопкою **R3**. Чити з пакета додаються, але не замінюють ваші чити.
 
+<!-- draft v0.14.863: a game file (NSP or NSZ) can hold a translation as a mod.
+- The game is installed first and stays clean. When all installs end, Kefir Hub asks once: [[This package also holds a mod. Install it?]]
+- The mod then is in the Mods tab: the user can turn it off, delete it, or install a newer package to update it.
+- Works for a file on the card, MTP, FTP and USB.
+- Later, without installing the game again: in the File Browser select the file, press **+** and choose [[Install the mod from this package]].
+- If the package sets a game language, Kefir Hub turns on [[Force language]] together with the mod. Turning the mod off does not change the language back.
+- Other installers (DBI and others) install only the clean game and say nothing about the mod.
+-->
+
 Якщо мод із такою назвою вже існує, виберіть один із варіантів:
 
 - [[Update: new files over the old ones, nothing is deleted]]

@@ -6,6 +6,7 @@
 
 #include "mod_install.hpp"
 #include "mod_install_plan.hpp"
+#include "pack_extras.hpp"
 #include "sd_bundle_rules.hpp"
 #include "i18n.hpp"
 
@@ -80,6 +81,12 @@ void FsView::AddModInstallOption(Sidebar* options) {
         return;
     }
     const auto& entry = GetEntry();
+    if (const auto path = GetNewPathCurrent(); IsSd() && entry.IsFile() && pack_extras::HasMods(path)) {
+        options->Add<SidebarEntryCallback>("Install the mod from this package"_i18n, [path](){
+            pack_extras::StartInstall(path);
+        }, true, "Installs only the mod, for example a translation. The installed game files are not changed."_i18n)->SetIcon(ActionIcon::Insert);
+        return;
+    }
     if (!entry.IsDir() && (in_archive || !sd_bundle::IsDropArchive(entry.name))) {
         return;
     }

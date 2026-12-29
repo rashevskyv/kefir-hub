@@ -20,7 +20,7 @@
 #include "i18n.hpp"
 #include "log.hpp"
 #include "utils/utils.hpp"
-#include "forced_language.hpp"
+#include "pack_extras.hpp"
 #include "control_patch.hpp"
 #include "keys_dump.hpp"
 #include "nacp_util.hpp"
@@ -36,31 +36,13 @@ namespace sphaira::yati {
 namespace detail {
 namespace {
 
-// kefir_lang.json in the PFS0 root: the language a translation pack must start the game in.
-void ReadLanguagePack(source::Base* source, const container::CollectionEntry& collection, std::optional<forced_language::PackInfo>& out) {
-    std::string json(std::min<s64>(collection.size, 4096), '\0');
-    u64 bytes_read{};
-    forced_language::PackInfo pack;
-    if (R_SUCCEEDED(source->Read(json.data(), collection.offset, json.size(), &bytes_read)) &&
-        forced_language::ParsePack(std::string_view{json.data(), bytes_read}, pack)) {
-        out = pack;
-    } else {
-        log_write("[LANG] ignoring %s\n", collection.name.c_str());
-    }
-}
-
-// only after the title is in: the pack must belong to one of the installed metas.
-void ApplyLanguagePack(const std::optional<forced_language::PackInfo>& pack, std::span<const CnmtCollection> cnmts) {
-    if (!pack) {
-        return;
-    }
+// only after the titles are in: what the package carries must belong to one of them.
+void FinishExtras(pack_extras::Collector& extras, std::span<const CnmtCollection> cnmts) {
+    std::vector<u64> app_ids;
     for (const auto& cnmt : cnmts) {
-        if (ncm::GetAppId(cnmt.key) == pack->title_id) {
-            forced_language::Set(pack->title_id, pack->language);
-            return;
-        }
+        app_ids.push_back(ncm::GetAppId(cnmt.key));
     }
-    log_write("[LANG] pack title %016lX matches no installed meta\n", pack->title_id);
+    extras.Finish(app_ids);
 }
 
 // Settings → Games → Game restrictions: patch each installed game's control data afterwards.
@@ -82,10 +64,6 @@ void ApplyInstallPatches(std::span<const CnmtCollection> cnmts) {
             log_write("[CONTROL] install patch %016lX failed: 0x%X\n", app_id, rc);
         }
     }
-}
-
-auto IsLanguagePack(const container::CollectionEntry& collection) -> bool {
-    return !strcasecmp(collection.name.c_str(), forced_language::PACK_FILE.data());
 }
 
 } // namespace
@@ -337,12 +315,9 @@ Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const co
     R_TRY(yati->ParseTicketsIntoCollection(tickets, collections, true));
 
     std::vector<CnmtCollection> cnmts{};
-    std::optional<forced_language::PackInfo> language_pack{};
     for (const auto& collection : collections) {
         log_write("found collection: %s\n", collection.name.c_str());
-        if (IsLanguagePack(collection)) {
-            ReadLanguagePack(source, collection, language_pack);
-        } else if (path::EndsWithIC(collection.name, ".cnmt.nca") || path::EndsWithIC(collection.name, ".cnmt.ncz")) {
+        if (path::EndsWithIC(collection.name, ".cnmt.nca") || path::EndsWithIC(collection.name, ".cnmt.ncz")) {
             auto& cnmt = cnmts.emplace_back(NcaCollection{collection});
             cnmt.type = NcmContentType_Meta;
         }
@@ -397,7 +372,15 @@ Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const co
     patch_resets_finalized = true;
     R_TRY(reset_patch_versions());
 
-    ApplyLanguagePack(language_pack, cnmts);
+    // the game is in: a mod that cannot be read, or a cancel here, does not fail the install.
+    pack_extras::Collector extras;
+    for (const auto& collection : collections) {
+        if (pack_extras::Collector::IsExtra(collection.name) && R_FAILED(extras.Take(pbox, source, collection))) {
+            extras.manifest.reset();
+            break;
+        }
+    }
+    FinishExtras(extras, cnmts);
     ApplyInstallPatches(cnmts);
     log_write("success!\n");
     R_SUCCEED();
@@ -417,7 +400,7 @@ Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, co
     std::vector<NcaCollection> ncas{};
     std::vector<CnmtCollection> cnmts{};
     std::vector<TikCollection> tickets{};
-    std::optional<forced_language::PackInfo> language_pack{};
+    pack_extras::Collector extras;
 
     ON_SCOPE_EXIT(
         for (const auto& cnmt : cnmts) {
@@ -449,8 +432,8 @@ Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, co
             } else {
                 R_TRY(yati->InstallNca(tickets, nca));
             }
-        } else if (IsLanguagePack(collection)) {
-            ReadLanguagePack(source, collection, language_pack);
+        } else if (pack_extras::Collector::IsExtra(collection.name)) {
+            R_TRY(extras.Take(pbox, source, collection));
         } else if (path::EndsWithIC(collection.name, ".tik") || path::EndsWithIC(collection.name, ".cert")) {
             FsRightsId rights_id{};
             keys::parse_hex_key(rights_id.c, collection.name.c_str());
@@ -519,7 +502,7 @@ Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, co
     patch_resets_finalized = true;
     R_TRY(reset_patch_versions());
 
-    ApplyLanguagePack(language_pack, cnmts);
+    FinishExtras(extras, cnmts);
     ApplyInstallPatches(cnmts);
     log_write("success!\n");
     R_SUCCEED();

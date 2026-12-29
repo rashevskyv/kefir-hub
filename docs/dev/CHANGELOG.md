@@ -6,6 +6,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.863 — an NSP / NSZ can carry a translation as a mod
+`kefir_pack.json` + `kefir_mod*.zip` next to clean titles: after the install (card, MTP, FTP, USB) Hub asks once and installs the mod with its name, version and forced game language. File browser row "Install the mod from this package". Packages with the translation inside the titles work as before. SWUK Shop NX 0.5.53 builds both kinds (`patch-mod`, `bundle-mod`). Format: `docs/dev/NSP-EXTRAS-DESIGN.md`. Saves in a package: design only.
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2, before v0.14.862 was committed); switch: pending, with DBI and Fire too.
+
 ## v0.14.862 — video: right jumps in .ts/.mpg, Switch 2 colours and turned videos (ideas from Fire 1.1.7)
 A jump in .ts, .m2ts, .mpg and .vob starts at a key frame. The sound and picture from before a jump no longer set the clock, so a jump while paused shows the new picture (all formats). Switch 2: right colours for HD, phone videos upright, player threads on every core. kaiHEN reload: HOME is blocked, time limit of 2 minutes when the new HEN answers. plan.md phase FR.
 Verified: host tests: pass (video jumps in WSL, the boards have no FFmpeg); nro: built (Switch 1 and Switch 2); switch: pending.

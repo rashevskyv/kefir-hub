@@ -3,10 +3,9 @@
 // that turns out broken leaves the installed mods as they were.
 #include "mod_install.hpp"
 
-#include "mod_install_plan.hpp"
+#include "mod_install_job.hpp"
 #include "mod_store.hpp"
 #include "mod_merge_store.hpp"
-#include "mod_loader_store.hpp"
 #ifdef __SWITCH2__
 #include "ui/menus/nup_games.hpp"
 #endif
@@ -32,30 +31,6 @@ namespace {
 
 namespace text = release::detail;
 
-struct Job {
-    fs::FsPath source;
-    bool archive{};
-    std::string inner; // the folder inside the archive to install from
-
-    std::vector<Variant> variants;
-    std::vector<u64> installed;
-    Variant variant;
-    u64 game{};
-    std::string name;
-    bool replace{};
-    bool update{};   // same name: the files go into the folders the mod already has; nothing is deleted
-    bool keep_off{}; // the mod being replaced or updated was off: so is the result
-    bool left_off{}; // installed, but it could not be switched on
-    bool switched_off{}; // an update turned the mod off to write into it: when it fails, the mod stays off
-
-    size_t files{}, cheats{}, skipped{};
-    double wall_seconds{};
-    ui::ProgressBox::Stats stats{};
-    std::vector<std::string> turned_off;
-    std::optional<LoaderMod> loader; // Switch 2: the game loader chosen instead of kaiHEN
-};
-using JobPtr = std::shared_ptr<Job>;
-
 auto SourceName(const Job& job) -> std::string {
     return text::Basename(job.inner.empty() ? std::string_view{job.source.s} : std::string_view{job.inner});
 }
@@ -79,6 +54,8 @@ Result ListFolder(ui::ProgressBox* pbox, fs::Fs& fs, const fs::FsPath& path, con
     R_SUCCEED();
 }
 
+} // namespace
+
 Result Scan(ui::ProgressBox* pbox, Job& job) {
     fs::FsNativeSd fs;
     std::vector<std::string> files;
@@ -97,6 +74,8 @@ Result Scan(ui::ProgressBox* pbox, Job& job) {
         }
     });
 }
+
+namespace {
 
 // `places`: source entry -> where it goes
 Result CopyFiles(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const Job& job, const std::map<std::string, std::string>& places) {
@@ -180,7 +159,8 @@ Result WriteLoaderMod(ui::ProgressBox* pbox, Job& job) {
 }
 #endif
 
-// writes the chosen variant and turns it into a mod.
+} // namespace
+
 Result WriteMod(ui::ProgressBox* pbox, Job& job) {
 #ifdef __SWITCH2__
     if (job.loader) {
@@ -307,6 +287,8 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     R_SUCCEED();
 }
 
+namespace {
+
 void Install(JobPtr job) {
     if (App::HasActiveTransfer() || App::GetProgressActive()) {
         App::Notify("Another transfer is in progress."_i18n);
@@ -350,7 +332,8 @@ void Install(JobPtr job) {
     App::PushTransfer(std::move(box));
 }
 
-// the mod of that name already in the target; the value says whether it is off.
+} // namespace
+
 auto Existing(const Job& job) -> std::optional<bool> {
 #ifdef __SWITCH2__
     if (job.loader) {
@@ -369,6 +352,8 @@ auto Existing(const Job& job) -> std::optional<bool> {
     }
     return std::nullopt;
 }
+
+namespace {
 
 // the names of the mods already in the game: a new name is chosen next to them
 auto TakenNames(u64 game) -> std::vector<std::string> {
