@@ -85,73 +85,72 @@ void App::DisplayInstallOptions(bool left_side) {
     }, "Defaults baked into forwarders you create."_i18n);
 #endif
 
-    options->Add<ui::SidebarEntryBool>("Allow downgrade"_i18n, App::GetApp()->m_allow_downgrade,
-        "Allows for installing title updates that are lower than the currently installed update."_i18n);
-
     ui::SidebarEntryArray::Items skip_installed_items;
     skip_installed_items.push_back("Reinstall"_i18n);
     skip_installed_items.push_back("Skip"_i18n);
     skip_installed_items.push_back("Prompt"_i18n);
-    options->Add<ui::SidebarEntryArray>("Skip if already installed"_i18n, skip_installed_items, [](s64& index_out){
+    options->Add<ui::SidebarEntryArray>("If already installed"_i18n, skip_installed_items, [](s64& index_out){
         App::GetApp()->m_skip_if_already_installed.Set(index_out);
     }, (s64)App::GetApp()->m_skip_if_already_installed.Get(),
         "For titles / ncas already installed: reinstall, skip, or prompt each time."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Save options globally"_i18n, App::GetApp()->m_save_settings_globally,
+    options->Add<ui::SidebarEntryBool>("Remember queue changes"_i18n, App::GetApp()->m_save_settings_globally,
         "When enabled, changing options in the queue context menu updates global Settings. When disabled, changes only apply to the current install session."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Ticket only"_i18n, App::GetApp()->m_ticket_only,
+    // the config keys say "skip", the rows say what happens: On = installed / checked
+    const auto add_not_skipped = [&options](const std::string& title, option::OptionBool& skip, const std::string& help){
+        options->Add<ui::SidebarEntryBool>(title, !skip.Get(), [&skip](bool& on){ skip.Set(!on); }, help);
+    };
+
+    options->Add<ui::SidebarEntryHeader>("What to install"_i18n);
+
+    add_not_skipped("Base game"_i18n, App::GetApp()->m_skip_base, "Install the base game from a package."_i18n);
+    add_not_skipped("Updates"_i18n, App::GetApp()->m_skip_patch, "Install game updates from a package."_i18n);
+    add_not_skipped("DLC"_i18n, App::GetApp()->m_skip_addon, "Install DLC from a package."_i18n);
+    add_not_skipped("DLC updates"_i18n, App::GetApp()->m_skip_data_patch, "Install updates for DLC (data patches) from a package."_i18n);
+    add_not_skipped("Tickets"_i18n, App::GetApp()->m_skip_ticket, "Install the tickets from a package. Keep this on unless you know why not."_i18n);
+
+    options->Add<ui::SidebarEntryBool>("Install tickets only"_i18n, App::GetApp()->m_ticket_only,
         "Installs tickets only, useful if the title was already installed however the tickets were missing or corrupted."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Skip base"_i18n, App::GetApp()->m_skip_base,
-        "Skips installing the base application."_i18n);
+    options->Add<ui::SidebarEntryBool>("Allow downgrade"_i18n, App::GetApp()->m_allow_downgrade,
+        "Allows for installing title updates that are lower than the currently installed update."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Skip patch"_i18n, App::GetApp()->m_skip_patch,
-        "Skips installing updates."_i18n);
+    options->Add<ui::SidebarEntryHeader>("Verification and conversion"_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Skip dlc"_i18n, App::GetApp()->m_skip_addon,
-        "Skips installing DLC."_i18n);
-
-    options->Add<ui::SidebarEntryBool>("Skip data patch"_i18n, App::GetApp()->m_skip_data_patch,
-        "Skips installing DLC update (data patch)."_i18n);
-
-    options->Add<ui::SidebarEntryBool>("Skip ticket"_i18n, App::GetApp()->m_skip_ticket,
-        "Skips installing tickets, not recommended."_i18n);
-
-    options->Add<ui::SidebarEntryBool>("Skip NCA hash verify"_i18n, App::GetApp()->m_skip_nca_hash_verify,
-        "Enables the option to skip sha256 verification. This is a hash over the entire NCA. "\
+    add_not_skipped("Verify file integrity"_i18n, App::GetApp()->m_skip_nca_hash_verify,
+        "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. "\
         "It is used to verify that the NCA is valid / not corrupted. "\
         "You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. "\
         "That check performs various hash checks, including the hash over the NCA.\n\n"\
-        "It is recommended to keep this disabled."_i18n);
+        "It is recommended to keep this enabled."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Skip RSA header verify"_i18n, App::GetApp()->m_skip_rsa_header_fixed_key_verify,
-        "Enables the option to skip RSA NCA fixed key verification. "\
-        "This is a hash over the NCA header. It is used to verify that the header has not been modified. "\
+    add_not_skipped("Verify Nintendo signature"_i18n, App::GetApp()->m_skip_rsa_header_fixed_key_verify,
+        "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. "\
         "The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\n"\
-        "It is recommended to keep this disabled, unless you need to install nsp/xci converts."_i18n);
+        "It is recommended to keep this enabled, unless you need to install nsp/xci converts."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Ignore distribution bit"_i18n, App::GetApp()->m_ignore_distribution_bit,
+    options->Add<ui::SidebarEntryBool>("Ignore origin flag"_i18n, App::GetApp()->m_ignore_distribution_bit,
         "If set, it will ignore the distribution bit in the NCA header. "\
         "The distribution bit is used to signify whether a NCA is Eshop or GameCard. "\
         "You cannot (normally) launch install games that have the distruction bit set to GameCard.\n\n"\
         "It is recommended to keep this disabled."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Convert to common ticket"_i18n, App::GetApp()->m_convert_to_common_ticket,
+    options->Add<ui::SidebarEntryBool>("Convert ticket on install"_i18n, App::GetApp()->m_convert_to_common_ticket,
         "[Requires keys] Converts personalised tickets to common (fake) tickets.\n\n"\
         "It is recommended to keep this enabled."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Convert to standard crypto"_i18n, App::GetApp()->m_convert_to_standard_crypto,
+    options->Add<ui::SidebarEntryBool>("Install without ticket"_i18n, App::GetApp()->m_convert_to_standard_crypto,
         "[Requires keys] Converts titlekey to standard crypto, also known as \"ticketless\".\n\n"\
         "It is recommended to keep this disabled."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Lower master key"_i18n, App::GetApp()->m_lower_master_key,
+    options->Add<ui::SidebarEntryBool>("Re-encrypt to master key 0"_i18n, App::GetApp()->m_lower_master_key,
         "[Requires keys] Encrypts the keak (key area key) with master key 0, which allows the game to be launched on every fw. "\
         "Implicitly performs standard crypto.\n\n"\
         "Do note that just because the game can be launched on any fw (as it can be decrypted), doesn't mean it will work. It is strongly recommened to update your firmware and Atmosphere version in order to play the game, rather than enabling this option.\n\n"\
         "It is recommended to keep this disabled."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Lower system version"_i18n, App::GetApp()->m_lower_system_version,
+    options->Add<ui::SidebarEntryBool>("Lower required firmware"_i18n, App::GetApp()->m_lower_system_version,
         "Sets the system_firmware field in the cnmt extended header to 0. "\
         "Note: if the master key is higher than fw version, the game still won't launch as the fw won't have the key to decrypt keak (see above).\n\n"\
         "It is recommended to keep this disabled."_i18n);
@@ -253,13 +252,13 @@ void App::DisplayDumpOptions(bool left_side) {
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     options->Add<ui::SidebarEntryBool>(
-        "Created nested folder"_i18n, App::GetApp()->m_dump_app_folder,
+        "Create nested folder"_i18n, App::GetApp()->m_dump_app_folder,
         "Creates a folder using the name of the game.\n"\
         "For example, /dumps/XCI/name/name.xci"\
         "Disabling this would use /dumps/XCI/name.xci"_i18n
     );
     options->Add<ui::SidebarEntryBool>(
-        "Append folder with .xci"_i18n, App::GetApp()->m_dump_append_folder_with_xci,
+        "Name XCI folder like the file"_i18n, App::GetApp()->m_dump_append_folder_with_xci,
         "XCI dumps will name the folder with the .xci extension.\n"\
         "For example, /dumps/XCI/name.xci/name.xci\n\n"
         "Some devices only function if the xci folder is named exactly the same as the xci."_i18n
@@ -274,7 +273,7 @@ void App::DisplayDumpOptions(bool left_side) {
         "For example, /dumps/XCI/name/name (trimmed).xci"_i18n
     );
     options->Add<ui::SidebarEntryBool>(
-        "Convert to common ticket"_i18n, App::GetApp()->m_dump_convert_to_common_ticket,
+        "Convert ticket on dump"_i18n, App::GetApp()->m_dump_convert_to_common_ticket,
         "Converts personalised ticket to a fake common ticket."_i18n
     );
 }

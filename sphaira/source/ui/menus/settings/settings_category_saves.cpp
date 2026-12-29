@@ -109,8 +109,7 @@ namespace {
 auto BuildServerCopyItems() -> std::vector<SettingsItem> {
     return {
         MakeSaveSyncLocationItem(),
-        MakeBoolItem("Auto-sync after backup"_i18n, "Shared with Backup: upload every new backup, manual or automatic, to the save sync location."_i18n, App::GetSaveAutosync, App::SetSaveAutosync),
-        MakeUploadAutoBackupsItem(),
+        MakeServerUploadItem(),
         MakeBoolItem("Include remote backups"_i18n, "When restoring, also list backups that exist on WebDAV but not on this console."_i18n, App::GetSaveRestoreIncludeRemote, App::SetSaveRestoreIncludeRemote),
     };
 }

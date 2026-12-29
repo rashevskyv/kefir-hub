@@ -89,7 +89,7 @@ While the queue runs, three rows of text show the progress. Row 1 shows the [[Pa
 | **R3** | [[Minimize]]. |
 | **−** | [[Screen off]]. |
 
-If [[Skip if already installed]] is set to [[Prompt]], the queue stops at each installed title and asks [[Already installed. Reinstall?]].
+If [[If already installed]] is set to [[Prompt]], the queue stops at each installed title and asks [[Already installed. Reinstall?]].
 
 ## Keep using the console while it installs {#minimize}
 
@@ -143,11 +143,11 @@ Press **X** ([[Cancel queue]]) and confirm. Packages that finished stay installe
 
 ## Queue options {#queue-options}
 
-Press **+** in the queue. Changes are saved to Settings when [[Save options globally]] is on; otherwise they apply to this queue only.
+Press **+** in the queue. Changes are saved to Settings when [[Remember queue changes]] is on; otherwise they apply to this queue only.
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Skip if already installed]] | [[Reinstall]], [[Skip]] or [[Prompt]] for content that is already installed. | [[Skip]] |
+| [[If already installed]] | [[Reinstall]], [[Skip]] or [[Prompt]] for content that is already installed. | [[Skip]] |
 | [[Install location]] | Where packages go (see [Where games go](index.md#location)). | [[Automatic]] |
 | [[Reserve free space (system)]] | Space in MB to keep free on the system memory. | 500 |
 | [[Reserve free space (microSD)]] | Space in MB to keep free on the microSD card. | 500 |
@@ -167,6 +167,6 @@ All other install options are in Settings, see [Install options](index.md#instal
 
 **The queue warns about free space.** You see [[Selected packages may not fit after the configured reserve. Continue?]]. Unselect some packages, move some to the other storage with **L3**, or lower the reserve in [[Options]].
 
-**The screen seems to freeze during a long install.** The install keeps going. If this bothers you, turn off [[Boost CPU during transfer]] in [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]].
+**The screen seems to freeze during a long install.** The install keeps going. If this bothers you, turn off [[Speed up install and compression]] in [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]].
 
-<!-- TODO(verify): does turning off Boost CPU during transfer actually keep the UI responsive during installs? -->
+<!-- TODO(verify): does turning off Speed up install and compression actually keep the UI responsive during installs? -->

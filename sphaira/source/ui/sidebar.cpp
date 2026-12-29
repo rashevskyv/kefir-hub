@@ -116,7 +116,7 @@ void SidebarEntryBase::DrawEntry(NVGcontext* vg, Theme* theme, const std::string
     // wrapping onto a second line is the last resort, used only when BOTH
     // sides are individually so long (over 3/4 of the row each) that
     // neither could reasonably sit beside the other. A long label with a
-    // short value ("Auto-sync after backup: On") must stay on one line -
+    // short value ("Include remote backups: On") must stay on one line -
     // the label simply takes whatever the value doesn't need and scrolls
     // on focus if that still isn't enough. Same the other way around.
     if (label_w > usable_w * 0.75f && value_w > usable_w * 0.75f) {

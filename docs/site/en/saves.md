@@ -52,11 +52,11 @@ Opened from a game's details ([[Backup and restore]], see [Games](games.md#manag
 2. Press **A** and choose [[Create backup]]. (Or press **+** → [[Create backup]].)
 3. [[Backup Options]] opens:
     - [[Location]] — where to write. `sd://dumps` is the default. [[Choose Folder...]] lets you pick another folder on the microSD card or on a USB drive; the last 5 picked folders are remembered.
-    - [[Auto-sync after backup]] — also upload the new backup to WebDAV (see [Sync with WebDAV](#sync-backups-with-webdav)).
+    - [[Send to server]] — which new backups to upload to WebDAV: [[Nothing]], [[Auto backups]] or [[All new backups]] (see [Sync with WebDAV](#sync-backups-with-webdav)). This is the same option as in Settings.
     - [[ACCOUNTS]] — which users' saves to back up (shown when the console has more than one user). All relevant save types (Account, Device, BCAT, and Cache) are included in the bundle automatically.
 4. Choose [[Start Backup]] at the top.
 
-<!-- shot: saves-backup-options | Backup Options sidebar: Start Backup, Location sd://dumps, Auto-sync after backup, ACCOUNTS with two users -->
+<!-- shot: saves-backup-options | Backup Options sidebar: Start Backup, Location sd://dumps, Send to server, ACCOUNTS with two users -->
 
 When it finishes you see [[Backup successful!]].
 
@@ -64,7 +64,7 @@ Kefir Hub backs up only saves that changed. It compares each save with its newes
 
 When some selected saves were backed up and some were unchanged, the dialog reads "[[Backups created:]] N" and "[[Already up to date:]] M" on two lines. Two users with the same nickname are told apart everywhere in Saves by the last 4 characters of their user ID, for example "nin10do (B486)" and "nin10do (9BBD)": in the [[ACCOUNTS]] list of [[Backup Options]] / [[Restore Options]] and in the restore confirmation. [[Restore for user]] puts the cursor on the user who made that backup. After a restore the dialog lists the [[Safety copies of the replaced saves:]] and says how to undo: [[File Browser]] → `recovery.zip` → **+** → [[Restore save data]]. Backups of two users of one game made within the same second no longer fail the whole batch; the second file gets the next second in its name.
 
-Press **R3** in the backup progress window to shrink it to a badge in the top right corner and keep using Kefir Hub. Press **R3** again to open it. The upload of [[Auto-sync after backup]] stays in the badge too. Until the backup ends, another backup, restore, and delete of saves answer [[A save backup is still running. Wait until it ends.]]. When another background task already runs, the window cannot be minimized.
+Press **R3** in the backup progress window to shrink it to a badge in the top right corner and keep using Kefir Hub. Press **R3** again to open it. The upload to the server stays in the badge too. Until the backup ends, another backup, restore, and delete of saves answer [[A save backup is still running. Wait until it ends.]]. When another background task already runs, the window cannot be minimized.
 
 ## Where backups are stored
 Default folder: `/dumps` on the microSD card.
@@ -241,7 +241,7 @@ At each start Kefir Hub copies the saves that changed since their last backup. I
 | [[Size limit]] | Leaves out saves that are bigger than this: 16 MB, 64 MB, 256 MB or 1 GB. | [[Off]] |
 | [[Excluded games]] | Games and save types to leave out. [[Add game]] adds one; **A** on a row removes it. | — |
 
-To send the copies to a server, use [[Settings]] → [[Saves]] → [[Server copies]]. [[Auto-sync after backup]] uploads every new backup. [[Upload auto backups]] also uploads each automatic copy and deletes the older automatic copy on the server.
+To send the copies to a server, use [[Settings]] → [[Saves]] → [[Server copies]] → [[Send to server]]. [[Auto backups]] uploads only the automatic copies. [[All new backups]] uploads automatic and manual backups. The upload of an automatic copy deletes the older automatic copy on the server.
 
 The copies are normal backups on the [[Backups]] tab. Each save has one automatic copy: the new copy replaces the older one, and the older one does not go to the Trash.
 
@@ -261,7 +261,13 @@ You need a WebDAV network location. Add one in [[Tools]] → [[Settings]] → [[
 
 Only the backup library on the microSD card is synced: `/dumps` and `/switch/DBI/saves`. On the server the backups go to the folder `sphaira-saves`. Downloaded backups are not applied: use [Restore](#restore-a-save) afterwards.
 
-**Automatic upload after each backup:** turn on [[Auto-sync after backup]] (in [[Backup Options]] or in settings). Only the new backup ZIP is uploaded, to the location set in [[Save sync location]] (or the first WebDAV location if none is set).
+**Automatic upload after each backup:** set [[Send to server]] (in [[Backup Options]] or in [[Settings]] → [[Saves]] → [[Server copies]]):
+
+- [[Nothing]]: no backup is uploaded.
+- [[Auto backups]]: only the automatic copies are uploaded.
+- [[All new backups]] (default): automatic and manual backups are uploaded.
+
+Only the new backup ZIP is uploaded, to the location set in [[Save sync location]] (or the first WebDAV location if none is set). Nothing is sent until you add a WebDAV location.
 
 **Use server backups when restoring:** turn on [[Include remote backups]] (in [[Restore Options]] or in settings). Before the backup list is shown, backups that exist only on the server are downloaded. This works when one save is selected on [[Installed Games]] or [[Deleted Games]].
 
@@ -289,9 +295,9 @@ The list settings are in [[What to show]]. The server settings are in [[Server c
 | [[Default location]] | The [[Location]] preselected for backup and restore. | `sd://dumps` |
 | [[Compress backup]] | As above. | On |
 | [[Backup folders]] | Extra microSD folders searched for backups. | none |
-| [[Auto-sync after backup]] | Upload each new backup to WebDAV. | On |
+| [[Send to server]] | Which new backups are uploaded to WebDAV: [[Nothing]], [[Auto backups]] or [[All new backups]]. | [[All new backups]] |
 | [[Include remote backups]] | Download server-only backups before restoring. | Off |
-| [[Save sync location]] | The WebDAV location used by auto-sync. | [[None]] |
+| [[Save sync location]] | The WebDAV location used by [[Send to server]]. | [[None]] |
 
 ## Problems
 **[[Please select only live saves or only backups.]]** Your selection mixes saves from the console and backups. Select only one kind.

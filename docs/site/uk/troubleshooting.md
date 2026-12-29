@@ -40,14 +40,14 @@
 
 <!-- TODO(verify): does Atmosphère write a crash_reports entry for every Kefir Hub crash in both Applet Mode (Album) and as a HOME Menu title? -->
 
-## Kefir Hub ніби завис під час передачі {#kefir-hub-looks-frozen-during-a-transfer}
+## Kefir Hub ніби завис під час встановлення {#kefir-hub-looks-frozen-during-a-transfer}
 
-**Під час встановлення чи копіювання смуга прогресу стоїть, а екран майже не оновлюється.**
-На час передачі [[Boost CPU during transfer]] підвищує частоту процесора і знижує частоту графіки, тому
-екран може оновлюватися лише кілька разів на секунду. Передача триває і завершується; кнопка HOME працює.
+**Під час встановлення чи стиснення гри смуга прогресу стоїть, а екран майже не оновлюється.**
+[[Speed up install and compression]] підвищує частоту процесора і знижує частоту графіки, тому
+екран може оновлюватися лише кілька разів на секунду. Робота триває і завершується; кнопка HOME працює.
 
-- Дочекайтеся кінця передачі.
-- Якщо потрібен плавний екран, вимкніть [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Boost CPU during transfer]].
+- Дочекайтеся кінця встановлення чи стиснення.
+- Якщо потрібен плавний екран, вимкніть [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Speed up install and compression]].
   Встановлення стиснених пакунків (NSZ, XCZ) може стати повільнішим.
 
 ## Поширені проблеми {#common-problems}

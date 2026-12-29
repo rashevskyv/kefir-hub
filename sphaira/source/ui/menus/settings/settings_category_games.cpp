@@ -61,7 +61,7 @@ auto MakeInstallLocationItem() -> SettingsItem {
 }
 
 auto MakeAlreadyInstalledItem() -> SettingsItem {
-    return { "Skip if already installed"_i18n, "Skip or prompt for titles or NCAs that are already installed."_i18n, [](){
+    return { "If already installed"_i18n, "Skip or prompt for titles or NCAs that are already installed."_i18n, [](){
         const auto val = App::GetApp()->m_skip_if_already_installed.Get();
         if (val >= 0 && val < 3) {
             static constexpr const char* labels[] = {
@@ -78,7 +78,7 @@ auto MakeAlreadyInstalledItem() -> SettingsItem {
         items.push_back("Skip"_i18n);
         items.push_back("Prompt"_i18n);
 
-        App::Push<PopupList>("Already installed behaviour"_i18n, std::move(items), [](std::optional<s64> op_index){
+        App::Push<PopupList>("If already installed"_i18n, std::move(items), [](std::optional<s64> op_index){
             if (op_index) {
                 App::GetApp()->m_skip_if_already_installed.Set(*op_index);
             }
@@ -86,14 +86,21 @@ auto MakeAlreadyInstalledItem() -> SettingsItem {
     }};
 }
 
+// the config keys say "skip", the rows say what happens: On = installed / checked
+auto MakeNotSkippedItem(std::string label, std::string description, option::OptionBool& skip) -> SettingsItem {
+    return MakeBoolItem(std::move(label), std::move(description),
+        [&skip](){ return !skip.Get(); },
+        [&skip](bool on){ skip.Set(!on); });
+}
+
 auto BuildInstallContentItems() -> std::vector<SettingsItem> {
     auto* app = App::GetApp();
     return {
-        MakeOptionItem("Skip base game"_i18n, "Skip installing base applications."_i18n, app->m_skip_base),
-        MakeOptionItem("Skip game updates"_i18n, "Skip installing title updates."_i18n, app->m_skip_patch),
-        MakeOptionItem("Skip DLC"_i18n, "Skip installing DLC content."_i18n, app->m_skip_addon),
-        MakeOptionItem("Skip DLC updates"_i18n, "Skip installing updates for DLC (data patches)."_i18n, app->m_skip_data_patch),
-        MakeOptionItem("Skip tickets"_i18n, "Skip installing tickets."_i18n, app->m_skip_ticket),
+        MakeNotSkippedItem("Base game"_i18n, "Install the base game from a package."_i18n, app->m_skip_base),
+        MakeNotSkippedItem("Updates"_i18n, "Install game updates from a package."_i18n, app->m_skip_patch),
+        MakeNotSkippedItem("DLC"_i18n, "Install DLC from a package."_i18n, app->m_skip_addon),
+        MakeNotSkippedItem("DLC updates"_i18n, "Install updates for DLC (data patches) from a package."_i18n, app->m_skip_data_patch),
+        MakeNotSkippedItem("Tickets"_i18n, "Install the tickets from a package. Keep this on unless you know why not."_i18n, app->m_skip_ticket),
         MakeOptionItem("Install tickets only"_i18n, "Install tickets without any title content."_i18n, app->m_ticket_only),
 #if ENABLE_NETWORK_INSTALL
         { "Several updates of one game"_i18n, "The queue has more than one update for a game: install only the newest one, or ask which one. An update older than the one on the console is asked about when it is the only one in the queue."_i18n, [](){
@@ -117,11 +124,11 @@ auto BuildInstallContentItems() -> std::vector<SettingsItem> {
 auto BuildVerifyItems() -> std::vector<SettingsItem> {
     auto* app = App::GetApp();
     return {
-        MakeOptionItem("Skip NCA hash verify"_i18n, "Skip SHA-256 verification over NCA content."_i18n, app->m_skip_nca_hash_verify),
-        MakeOptionItem("Skip RSA header verify"_i18n, "Skip RSA NCA fixed-key header verification."_i18n, app->m_skip_rsa_header_fixed_key_verify),
+        MakeNotSkippedItem("Verify file integrity"_i18n, "Check the SHA-256 of every file while installing, to catch a damaged one."_i18n, app->m_skip_nca_hash_verify),
+        MakeNotSkippedItem("Verify Nintendo signature"_i18n, "Check that every file header carries Nintendo's signature."_i18n, app->m_skip_rsa_header_fixed_key_verify),
         MakeOptionItem("Ignore origin flag"_i18n, "Ignore the NCA distribution bit that marks content as gamecard or digital."_i18n, app->m_ignore_distribution_bit),
         MakeOptionItem("Convert ticket on install"_i18n, "Convert a personalized ticket to a common one while installing."_i18n, app->m_convert_to_common_ticket),
-        MakeOptionItem("Convert to standard crypto"_i18n, "Convert titlekey to standard crypto."_i18n, app->m_convert_to_standard_crypto),
+        MakeOptionItem("Install without ticket"_i18n, "Convert titlekey to standard crypto."_i18n, app->m_convert_to_standard_crypto),
         MakeOptionItem("Re-encrypt to master key 0"_i18n, "Encrypt key area keys with master key 0 so older firmware can read them."_i18n, app->m_lower_master_key),
         MakeOptionItem("Lower required firmware"_i18n, "Lower the required system version recorded in the metadata."_i18n, app->m_lower_system_version),
     };
@@ -142,8 +149,8 @@ auto BuildInstallQueueItems() -> std::vector<SettingsItem> {
             "Enter System Reserve Free Space (MB)"_i18n, App::GetInstallReserveMb, App::SetInstallReserveMb),
         MakeReserveItem("Reserve free space (microSD)"_i18n, "Free space to keep on the microSD card when planning installs (MB)."_i18n,
             "Enter microSD Reserve Free Space (MB)"_i18n, App::GetInstallReserveSdMb, App::SetInstallReserveSdMb),
-        MakeOptionItem("Boost CPU during transfer"_i18n, "Enable CPU boost during transfers."_i18n, app->m_progress_boost_mode),
-        MakeOptionItem("Save options globally"_i18n, "Save install options globally or locally for session."_i18n, app->m_save_settings_globally),
+        MakeOptionItem("Speed up install and compression"_i18n, "Raise the CPU clock while games are installed or compressed."_i18n, app->m_progress_boost_mode),
+        MakeOptionItem("Remember queue changes"_i18n, "Keep the options you change in the queue for next time."_i18n, app->m_save_settings_globally),
         MakeOptionItem("Ban warning on sysMMC"_i18n, "Warn before every install while the console runs sysMMC."_i18n, app->m_install_ban_warning),
     };
 }

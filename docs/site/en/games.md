@@ -392,11 +392,11 @@ If something else goes wrong, you see [[Compress failed!]] with the reason.
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Created nested folder]] | Puts each dump in a folder named after the game. | On |
-| [[Append folder with .xci]] | Names that folder with the `.xci` extension too. | On |
+| [[Create nested folder]] | Puts each dump in a folder named after the game. | On |
+| [[Name XCI folder like the file]] | Names that folder with the `.xci` extension too. | On |
 | [[Trim XCI]] | Cuts unused space from the end of an XCI. | Off |
 | [[Label trimmed XCI]] | Adds "(trimmed)" to the name of a trimmed XCI. | Off |
-| [[Convert to common ticket]] | Converts a personalised ticket to a common one in the dump. | On |
+| [[Convert ticket on dump]] | Converts a personalised ticket to a common one in the dump. | On |
 
 ## Problems
 **[[Move]] or [[Move to SD]] is missing.** The game is already completely on that storage. Only directions with something to move are offered.

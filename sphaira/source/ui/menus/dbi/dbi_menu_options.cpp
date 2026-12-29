@@ -233,7 +233,7 @@ void Menu::DisplayQueueOptions(bool left_side) {
     skip_installed_items.push_back("Prompt"_i18n);
 
     s64 current_skip = global ? App::GetApp()->m_skip_if_already_installed.Get() : m_session_skip_if_already_installed;
-    options->Add<SidebarEntryArray>("Skip if already installed"_i18n, skip_installed_items, [this, global](s64& index_out){
+    options->Add<SidebarEntryArray>("If already installed"_i18n, skip_installed_items, [this, global](s64& index_out){
         if (global) {
             App::GetApp()->m_skip_if_already_installed.Set(index_out);
         } else {

@@ -62,9 +62,9 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 **Де:** [[Tools]] → [[Settings]] → [[Games]]
 
-<!-- shot: install-index-settings-install | Settings, Games category: Install location, Skip if already installed and the folders -->
+<!-- shot: install-index-settings-install | Settings, Games category: Install location, If already installed and the folders -->
 
-На сторінці [[Games]] угорі є [[Install location]] і [[Skip if already installed]]. [[Allow downgrade]] і [[Several updates of one game]] — у папці [[What to install]]. Решта параметрів цієї таблиці — у [[Space, speed and queue]].
+На сторінці [[Games]] угорі є [[Install location]] і [[If already installed]]. [[Allow downgrade]] і [[Several updates of one game]] — у папці [[What to install]]. Решта параметрів цієї таблиці — у [[Space, speed and queue]].
 
 | Параметр | Що робить | Типово |
 |---|---|---|
@@ -72,9 +72,9 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 | [[Install location]] | Куди йдуть пакети, див. [Куди встановлюються ігри](#location). | [[Automatic]] |
 | [[Allow downgrade]] | Встановлює оновлення гри, старіше за наявне на консолі, без запитання. Коли вимкнено, Kefir Hub запитує. | Вимк. |
 | [[Several updates of one game]] | Обробляє кілька оновлень однієї гри в черзі: [[Newest]] або [[Ask]]. | [[Newest]] |
-| [[Skip if already installed]] | Що робити з уже встановленим вмістом: [[Reinstall]], [[Skip]] або [[Prompt]] (щоразу питати [[Already installed. Reinstall?]]). | [[Skip]] |
-| [[Save options globally]] | Увімкнено: зміни в [[Options]] черги зберігаються в налаштуваннях. Вимкнено: діють лише для поточної черги. | Увімк. |
-| [[Boost CPU during transfer]] | Під час передавання процесор працює швидше. | Увімк. |
+| [[If already installed]] | Що робити з уже встановленим вмістом: [[Reinstall]], [[Skip]] або [[Prompt]] (щоразу питати [[Already installed. Reinstall?]]). | [[Skip]] |
+| [[Remember queue changes]] | Увімкнено: зміни в [[Options]] черги зберігаються в налаштуваннях. Вимкнено: діють лише для поточної черги. | Увімк. |
+| [[Speed up install and compression]] | Під час встановлення і стиснення ігор процесор працює швидше. | Увімк. |
 | [[Reserve free space (system)]] | Запас вільного місця в системній пам'яті під час планування встановлення, МБ. | 500 |
 | [[Reserve free space (microSD)]] | Запас вільного місця на microSD під час планування встановлення, МБ. | 500 |
 | [[Screen during long work]] | Що робить **−**, поки працює черга. Це в [[Settings]] → [[Appearance]]. Див. [Вимкніть екран](sd-card.md#screen-off). | — |
@@ -88,35 +88,35 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[Install tickets only]] | Встановлює лише тікети (ліцензії). Вміст, якого бракує, все одно записується. Знадобиться, коли гра встановлена, а її тікет зник або пошкоджений, див. [Відновити тікети](#repair-tickets). | Вимк. |
-| [[Skip base game]] | Не встановлює основну гру. | Вимк. |
-| [[Skip game updates]] | Не встановлює оновлення. | Вимк. |
-| [[Skip DLC]] | Не встановлює DLC. | Вимк. |
-| [[Skip DLC updates]] | Не встановлює оновлення DLC. | Вимк. |
-| [[Skip tickets]] | Не встановлює тікети. Не рекомендується: гра може не запуститися. | Вимк. |
+| [[Base game]] | Встановлює основну гру з пакета. | Увімк. |
+| [[Updates]] | Встановлює оновлення гри з пакета. | Увімк. |
+| [[DLC]] | Встановлює DLC з пакета. | Увімк. |
+| [[DLC updates]] | Встановлює оновлення DLC з пакета. | Увімк. |
+| [[Tickets]] | Встановлює тікети з пакета. Не вимикайте: без тікета гра може не запуститися. | Увімк. |
 
 [[Verification and conversion]]
 
 | Параметр | Що робить | Типово |
 |---|---|---|
-| [[Skip NCA hash verify]] | Пропускає перевірку, що дані гри не пошкоджені. | Увімк. |
-| [[Skip RSA header verify]] | Пропускає перевірку підпису Nintendo на заголовках даних. Потрібно для конвертованих NSP/XCI. | Увімк. |
+| [[Verify file integrity]] | Перевіряє під час встановлення, що дані гри не пошкоджені. | Вимк. |
+| [[Verify Nintendo signature]] | Перевіряє підпис Nintendo на заголовках даних. Щоб встановлювати конвертовані NSP/XCI, не вмикайте. | Вимк. |
 | [[Ignore origin flag]] | Ігнорує позначку, звідки вміст: з картриджа чи з eShop. Встановлений вміст із позначкою картриджа зазвичай не запускається. | Вимк. |
 | [[Convert ticket on install]] | Перетворює персональні тікети на загальні. Потрібні ключі консолі. | Увімк. |
-| [[Convert to standard crypto]] | Встановлює гру так, щоб їй не був потрібен тікет. Потрібні ключі консолі. | Вимк. |
+| [[Install without ticket]] | Встановлює гру так, щоб їй не був потрібен тікет. Потрібні ключі консолі. | Вимк. |
 | [[Re-encrypt to master key 0]] | Перешифровує ключі гри, щоб їх могла прочитати будь-яка прошивка. Гра все одно може не працювати; краще оновити прошивку. Потрібні ключі консолі. | Вимк. |
 | [[Lower required firmware]] | Знижує версію прошивки, яку вимагає гра. Не допоможе, якщо грі потрібні ключі, яких ваша прошивка не має. | Увімк. |
 
-У меню [[Options]] черги (натисніть **+** у черзі) є [[Skip if already installed]], [[Install location]] і налаштування резерву, тож їх можна змінити для одного сеансу. Див. [Параметри черги](sd-card.md#queue-options).
+У меню [[Options]] черги (натисніть **+** у черзі) є [[If already installed]], [[Install location]] і налаштування резерву, тож їх можна змінити для одного сеансу. Див. [Параметри черги](sd-card.md#queue-options).
 
-Встановлення через MTP, FTP і браузер не використовують [[Skip if already installed]], [[Convert to standard crypto]] і [[Re-encrypt to master key 0]]: вміст завжди встановлюється заново, а гра не конвертується.
+Встановлення через MTP, FTP і браузер не використовують [[If already installed]], [[Install without ticket]] і [[Re-encrypt to master key 0]]: вміст завжди встановлюється заново, а гра не конвертується.
 
 ### Відновити тікети {#repair-tickets}
-Під час встановлення з карти пам'яті, USB-накопичувача або з ПК через USB параметр [[Skip if already installed]]
+Під час встановлення з карти пам'яті, USB-накопичувача або з ПК через USB параметр [[If already installed]]
 у значенні [[Skip]] пропускає весь пакет уже встановленої гри разом із тікетом. Тому сам лише
 [[Install tickets only]] для встановленої гри нічого не робить.
 
 1. Увімкніть [[Install tickets only]].
-2. Для [[Skip if already installed]] виберіть [[Reinstall]].
+2. Для [[If already installed]] виберіть [[Reinstall]].
 3. Встановіть пакет гри ще раз.
 
 Встановлення через MTP, FTP і браузер завжди імпортують тікети.
@@ -133,7 +133,7 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 **«The title was installed successfully, but cannot run on this console yet».** Грі потрібна новіша системна прошивка, ніж є на консолі. Оновіть прошивку й Kefir (див. [Оновлення](../updater.md)). Перевстановлювати гру не потрібно.
 
-**Пакет пропущено, бо його вже встановлено.** Параметр [[Skip if already installed]] має значення [[Skip]]. Задайте [[Reinstall]] або [[Prompt]].
+**Пакет пропущено, бо його вже встановлено.** Параметр [[If already installed]] має значення [[Skip]]. Задайте [[Reinstall]] або [[Prompt]].
 
 **Оновлення пропущено.** На консолі вже є новіше або в черзі є кілька оновлень і параметр [[Several updates of one game]] має значення [[Newest]]. Щоб повернутися до старішого оновлення, увімкніть [[Allow downgrade]]. Якщо старіше оновлення єдине в черзі, Kefir Hub запитає вас про це.
 

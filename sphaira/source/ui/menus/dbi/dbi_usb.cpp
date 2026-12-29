@@ -402,7 +402,7 @@ void Menu::ThreadFunction() {
                 } else if (R_SUCCEEDED(install_rc)) {
                     if (m_current_file_skipped) {
                         AddLog("Skipped: "_i18n + name + " — " + "already installed"_i18n, LogKind::Success);
-                        AddLog("Change \"Skip if already installed\" in Settings to reinstall."_i18n, LogKind::Normal);
+                        AddLog("Change \"If already installed\" in Settings to reinstall."_i18n, LogKind::Normal);
                     } else {
                         AddLog("Installed: "_i18n + name, LogKind::Success);
                     }

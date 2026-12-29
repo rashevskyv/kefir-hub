@@ -89,7 +89,7 @@ Kefir Hub може шукати в папці та всіх її підпапк�
 | **R3** | [[Minimize]]. |
 | **−** | [[Screen off]]. |
 
-Якщо [[Skip if already installed]] має значення [[Prompt]], черга зупиняється на кожній встановленій грі й питає [[Already installed. Reinstall?]].
+Якщо [[If already installed]] має значення [[Prompt]], черга зупиняється на кожній встановленій грі й питає [[Already installed. Reinstall?]].
 
 ## Користуйтеся консоллю під час встановлення {#minimize}
 
@@ -143,11 +143,11 @@ Kefir Hub може шукати в папці та всіх її підпапк�
 
 ## Параметри черги {#queue-options}
 
-Натисніть **+** у черзі. Зміни зберігаються в налаштуваннях, коли ввімкнено [[Save options globally]]; інакше вони діють лише для цієї черги.
+Натисніть **+** у черзі. Зміни зберігаються в налаштуваннях, коли ввімкнено [[Remember queue changes]]; інакше вони діють лише для цієї черги.
 
 | Параметр | Що робить | Типово |
 |---|---|---|
-| [[Skip if already installed]] | [[Reinstall]], [[Skip]] або [[Prompt]] для вже встановленого вмісту. | [[Skip]] |
+| [[If already installed]] | [[Reinstall]], [[Skip]] або [[Prompt]] для вже встановленого вмісту. | [[Skip]] |
 | [[Install location]] | Куди йдуть пакети (див. [Куди встановлюються ігри](index.md#location)). | [[Automatic]] |
 | [[Reserve free space (system)]] | Скільки МБ залишати вільними в пам'яті системи. | 500 |
 | [[Reserve free space (microSD)]] | Скільки МБ залишати вільними на карті пам'яті. | 500 |
@@ -167,6 +167,6 @@ Kefir Hub може шукати в папці та всіх її підпапк�
 
 **Черга попереджає про вільне місце.** З'являється [[Selected packages may not fit after the configured reserve. Continue?]]. Зніміть вибір із частини пакетів, перенесіть деякі на інше сховище кнопкою **L3** або зменште резерв в [[Options]].
 
-**Під час довгого встановлення екран ніби зависає.** Встановлення триває. Якщо це заважає, вимкніть [[Boost CPU during transfer]] у [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]].
+**Під час довгого встановлення екран ніби зависає.** Встановлення триває. Якщо це заважає, вимкніть [[Speed up install and compression]] у [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]].
 
-<!-- TODO(verify): does turning off Boost CPU during transfer actually keep the UI responsive during installs? -->
+<!-- TODO(verify): does turning off Speed up install and compression actually keep the UI responsive during installs? -->

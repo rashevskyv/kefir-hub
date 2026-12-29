@@ -451,9 +451,9 @@ void Menu::PromptSaveTypeOptions(SaveOp op) {
         });
 
         if (op == SaveOp::Backup) {
-            options->Add<SidebarEntryBool>("Auto-sync after backup"_i18n, App::GetSaveAutosync(), [](bool& v_out){
-                App::SetSaveAutosync(v_out);
-            }, "After each Backup, automatically upload only the newly created backup ZIP to WebDAV. Does not sync your whole backup library - use Sync with remote (Save Options) for that."_i18n);
+            options->Add<SidebarEntryArray>("Send to server"_i18n, ServerUploadChoices(), [](s64& index_out){
+                SetServerUpload(index_out);
+            }, GetServerUpload(), "Which new backups go to WebDAV: none, only the automatic ones, or also the manual ones. Does not sync your whole backup library - use Sync with remote (Save Options) for that."_i18n);
         } else if (op == SaveOp::Restore) {
             options->Add<SidebarEntryBool>("Include remote backups"_i18n, App::GetSaveRestoreIncludeRemote(), [](bool& v_out){
                 App::SetSaveRestoreIncludeRemote(v_out);

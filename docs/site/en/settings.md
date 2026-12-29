@@ -101,7 +101,7 @@ Install and dump defaults. Switch 1 only. What each option does is on the [Insta
 | Option | Default |
 |---|---|
 | [[Install location]] | [[Automatic]] |
-| [[Skip if already installed]] | [[Skip]] |
+| [[If already installed]] | [[Skip]] |
 | [[What to install]] | sub-page |
 | [[Verification and conversion]] | sub-page |
 | [[Game restrictions]] | sub-page |
@@ -112,11 +112,11 @@ Install and dump defaults. Switch 1 only. What each option does is on the [Insta
 
 | Option | Default |
 |---|---|
-| [[Skip base game]] | Off |
-| [[Skip game updates]] | Off |
-| [[Skip DLC]] | Off |
-| [[Skip DLC updates]] | Off |
-| [[Skip tickets]] | Off |
+| [[Base game]] | On |
+| [[Updates]] | On |
+| [[DLC]] | On |
+| [[DLC updates]] | On |
+| [[Tickets]] | On |
 | [[Install tickets only]] | Off |
 | [[Several updates of one game]] | [[Newest]] |
 | [[Allow downgrade]] | Off |
@@ -125,11 +125,11 @@ Install and dump defaults. Switch 1 only. What each option does is on the [Insta
 
 | Option | Default |
 |---|---|
-| [[Skip NCA hash verify]] | On |
-| [[Skip RSA header verify]] | On |
+| [[Verify file integrity]] | Off |
+| [[Verify Nintendo signature]] | Off |
 | [[Ignore origin flag]] | Off |
 | [[Convert ticket on install]] | On |
-| [[Convert to standard crypto]] | Off |
+| [[Install without ticket]] | Off |
 | [[Re-encrypt to master key 0]] | Off |
 | [[Lower required firmware]] | On |
 
@@ -149,12 +149,12 @@ They patch each installed game's restrictions (see [Game restrictions](games.md#
 |---|---|---|
 | [[Reserve free space (system)]] | Free space to keep on system memory when an install is planned, in MB (0 to 32768). | 500 MB |
 | [[Reserve free space (microSD)]] | Free space to keep on the microSD card when an install is planned, in MB (0 to 32768). | 500 MB |
-| [[Boost CPU during transfer]] | Raises the CPU clock during installs. | On |
-| [[Save options globally]] | Keeps options changed in the queue for later installs. | On |
+| [[Speed up install and compression]] | Raises the CPU clock while games are installed or compressed. | On |
+| [[Remember queue changes]] | Keeps options changed in the queue for later installs. | On |
 | [[Ban warning on sysMMC]] | Warns before every install on sysMMC. | On |
 
-[[Boost CPU during transfer]] speeds up installs but lowers the graphics clock, so the screen can look frozen
-while a transfer runs. See [Kefir Hub looks frozen](troubleshooting.md#kefir-hub-looks-frozen-during-a-transfer).
+[[Speed up install and compression]] lowers the graphics clock, so the screen can look frozen
+while a game is installed or compressed. See [Kefir Hub looks frozen](troubleshooting.md#kefir-hub-looks-frozen-during-a-transfer).
 
 ### [[Dump]] {#dump}
 
@@ -188,8 +188,7 @@ All of them are explained on the [Saves](saves.md) page.
 | Option | Default |
 |---|---|
 | [[Save sync location]] | [[None]] |
-| [[Auto-sync after backup]] | On |
-| [[Upload auto backups]] | Off |
+| [[Send to server]] | [[All new backups]] |
 | [[Include remote backups]] | Off |
 
 ### [[What to show]] {#what-to-show}

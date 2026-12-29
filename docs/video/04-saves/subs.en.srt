@@ -311,17 +311,21 @@ On the server the backups are in the sphaira-saves folder.
 Downloaded backups are not applied by themselves; restore them as shown earlier.
 
 79
-00:04:34,867 --> 00:04:39,733
-"Auto-sync after backup" uploads every new backup right after it is made.
+00:04:34,867 --> 00:04:40,133
+"Send to server" sets which new backups are uploaded right after they are made:
 
 80
-00:04:39,733 --> 00:04:45,333
-"Include remote backups" in Restore Options downloads the backups that exist only on
+00:04:40,133 --> 00:04:42,867
+Nothing, Auto backups or All new backups.
 
 81
-00:04:45,333 --> 00:04:47,400
-the server before you pick one.
+00:04:42,867 --> 00:04:48,467
+"Include remote backups" in Restore Options downloads the backups that exist only on
 
 82
-00:04:47,400 --> 00:04:50,800
+00:04:48,467 --> 00:04:50,533
+the server before you pick one.
+
+83
+00:04:50,533 --> 00:04:53,933
 For more, read the Saves page in the documentation.

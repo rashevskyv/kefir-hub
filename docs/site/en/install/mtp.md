@@ -74,8 +74,8 @@ When you cancel on the console, Windows shows no error: the copy window closes.
 
 ## Things that work differently over MTP {#differences}
 
-- [[Skip if already installed]] is not used: a game that is already installed is installed again.
-- [[Convert to standard crypto]] and [[Re-encrypt to master key 0]] are not applied.
+- [[If already installed]] is not used: a game that is already installed is installed again.
+- [[Install without ticket]] and [[Re-encrypt to master key 0]] are not applied.
 - [[Install location]] decides where the game goes (see [Where games go](index.md#location)). In the `Games` folders [[Install to SD]] and [[Install to NAND]] the folder decides instead.
 - A `.nro` homebrew file copied into the install drive is not installed as a game. It is saved to `/switch/<name>/<name>.nro` and appears in the Homebrew tab.
 

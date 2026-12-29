@@ -15,6 +15,11 @@ constexpr s64 SYNC_PROGRESS_SCALE = 1'000'000;
 
 auto WebdavLocationKey(std::string url) -> std::string;
 auto GetWebdavLocations() -> std::vector<location::Entry>;
+// "Send to server": 0 nothing, 1 automatic backups only, 2 all new backups (save_auto_backup.cpp)
+auto ServerUploadChoices() -> std::vector<std::string>;
+auto GetServerUpload() -> s64;
+void SetServerUpload(s64 choice);
+
 // the "Save sync location" of the settings, else the first WebDAV location; none when there is no WebDAV location.
 auto PickSyncLocation() -> std::optional<location::Entry>;
 // uploads a backup file on the microSD card to "sphaira-saves/<save folder>/<file name>" on the WebDAV location.

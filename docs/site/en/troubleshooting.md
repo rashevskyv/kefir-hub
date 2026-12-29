@@ -40,14 +40,14 @@ says how many errors were recorded; press **Y** to review them on the console. S
 
 <!-- TODO(verify): does Atmosphère write a crash_reports entry for every Kefir Hub crash in both Applet Mode (Album) and as a HOME Menu title? -->
 
-## Kefir Hub looks frozen during a transfer {#kefir-hub-looks-frozen-during-a-transfer}
+## Kefir Hub looks frozen during an install {#kefir-hub-looks-frozen-during-a-transfer}
 
-**The progress bar stops moving and the screen barely updates while installing or copying.**
-During a transfer [[Boost CPU during transfer]] raises the processor speed and lowers the graphics speed, so the
-screen can update only a few times per second. The transfer keeps going and finishes; the HOME button still works.
+**The progress bar stops moving and the screen barely updates while a game is installed or compressed.**
+[[Speed up install and compression]] raises the processor speed and lowers the graphics speed, so the
+screen can update only a few times per second. The work keeps going and finishes; the HOME button still works.
 
-- Wait for the transfer to finish.
-- If you want a smooth screen, turn off [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Boost CPU during transfer]].
+- Wait for the install or compression to finish.
+- If you want a smooth screen, turn off [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Speed up install and compression]].
   Installs of compressed packages (NSZ, XCZ) can get slower.
 
 ## Common problems {#common-problems}

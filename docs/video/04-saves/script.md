@@ -6,7 +6,7 @@
 - Three older Kefir Hub backups of game A in `/dumps` (make them before recording, a few minutes apart) for the Select backup list.
 - A DBI backup ZIP of game B in `/switch/DBI/saves` (made with DBI), so the Backups tab shows a DBI group. Optional: a JKSV folder in `/JKSV`.
 - MTP **off** (no USB cable connected; Settings → PC access → MTP → MTP off).
-- Wi-Fi connected. A WebDAV server on the PC or NAS, already added as a network location and chosen in Settings → Saves → Server copies → Save sync location. Auto-sync after backup is On by default; turn it **off** before scene 4, or the first backup also uploads to WebDAV.
+- Wi-Fi connected. A WebDAV server on the PC or NAS, already added as a network location and chosen in Settings → Saves → Server copies → Save sync location. Send to server is All new backups by default; set it to **Nothing** before scene 4, or the first backup also uploads to WebDAV.
 - Optional: one game deleted earlier whose save is still on the console (for the Deleted Games tab).
 
 | # | Shot | Action | Voiceover (UK) | Voiceover (EN) |
@@ -39,7 +39,7 @@
 | 26 | Settings, Saves, Server copies, Save sync location | — (show the WebDAV location already selected) | Копії можна тримати й на сервері WebDAV. Додайте його в «Налаштування», «Збереження», «Копії на сервері», «Розташування синхронізації збережень», пункт «+ Додати мережеве джерело». | You can also keep backups on a WebDAV server. Add it in Settings, Saves, Server copies, "Save sync location", "+ Add network location". |
 | 27 | saves-list | Select games with X, press +, choose Sync with remote | Позначте ігри, натисніть плюс і виберіть «Синхронізувати з хмарою». Копії, яких немає на сервері, вивантажуються туди, а яких немає на карті пам'яті, завантажуються на неї. | Select the games, press plus and choose "Sync with remote". Backups missing on the server are uploaded, and backups missing on the card are downloaded. |
 | 28 | saves-list | Wait for the sync | Файли з однаковою назвою ніколи не перезаписуються. На сервері копії лежать у папці sphaira-saves. Завантажені копії самі не застосовуються: відновіть їх, як ми робили раніше. | Files with the same name are never overwritten. On the server the backups are in the sphaira-saves folder. Downloaded backups are not applied by themselves; restore them as shown earlier. |
-| 29 | saves-backup-options | Highlight Auto-sync after backup | «Автосинк після бекапу» вивантажує кожну нову копію одразу після створення. А «Показувати віддалені бекапи» в опціях відновлення перед вибором копії завантажує ті, що є лише на сервері. | "Auto-sync after backup" uploads every new backup right after it is made. "Include remote backups" in Restore Options downloads the backups that exist only on the server before you pick one. |
+| 29 | saves-backup-options | Highlight Send to server, press A, show the three values | Пункт «Відправляти на сервер» визначає, які нові копії вивантажуються одразу після створення: «Нічого», «Автобекапи» чи «Усі нові». А «Показувати віддалені бекапи» в опціях відновлення перед вибором копії завантажує ті, що є лише на сервері. | "Send to server" sets which new backups are uploaded right after they are made: Nothing, Auto backups or All new backups. "Include remote backups" in Restore Options downloads the backups that exist only on the server before you pick one. |
 | 30 | saves-list | — | Детальніше читайте на сторінці «Збереження» в документації. | For more, read the Saves page in the documentation. |
 
 ## Open questions
@@ -48,5 +48,6 @@
 ## Re-record
 
 - Scenes 3, 5, 6, 9, 12, 21, and 22: game bundles, source selection, and account options changed.
+- Scene 29: "Send to server" with three values replaced the switch "Auto-sync after backup".
 - Scene 3 & saves-list: save-type badges (Acc, Device, BCAT, Cache) on game tiles and list rows.
 - [USER] Retake `saves-list`, `saves-backup-options`, and `saves-backup-group` in EN and UK. Capture the Restore Options source/account controls too. Eden capture returned black frames in this environment; existing images remain reference captures.

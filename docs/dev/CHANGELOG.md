@@ -5,6 +5,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## unreleased
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.860 — settings: positive names, one "Send to server" choice
+"Skip ..." switches are now "install / verify" switches (stored config unchanged), with the same names in Settings, the queue panel and Install Options. "Auto-sync after backup" + "Upload auto backups" are one choice "Send to server": Nothing / Auto backups / All new backups. 25 languages, docs, videos' texts.
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.14.859 — file browser: the unused side fades, sources rows have gaps
 No grey sheet over the unused side or split pane: its content fades. The cursor ring no longer covers the next source. Narrow sources fit long names; free size only when "free / total" has no room.
 Verified: host tests quick: pass; DocsDemo nro: built; Eden: onyx, default, white, switch2 dark seen; switch: pending. Doc screenshots: file browser set retaken (9 screens, en + uk).

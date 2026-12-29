@@ -76,7 +76,7 @@ Under **Games -> Options -> Saves** for any installed game:
 - **Read-Only MTP Saves:** When exposing save partitions over USB MTP (**Show NAND Saves**), saves are presented in a structured hierarchy (`Game Name [TitleID] / User Profile / ...`) in **read-only** mode to prevent host operating systems from inadvertently corrupting raw save containers.
 - **WebDAV Cloud Synchronization:**
   - Synchronize backups with remote WebDAV servers via **Sync with remote**: local backups missing remotely are uploaded and remote backups missing locally are downloaded. The backup folder structure (e.g. `sphaira-saves/Save/Super Mario Odyssey`) is created automatically.
-  - Enable **Auto-sync saves after backup** in Advanced Options to upload new backups immediately upon creation.
+  - **Send to server** (**Settings → Saves → Server copies**, or **Backup Options**) chooses which new backups are uploaded right after creation: **Nothing**, **Auto backups** or **All new backups** (default).
 
 ---
 

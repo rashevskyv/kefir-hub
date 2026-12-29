@@ -56,9 +56,9 @@ In the install queue you can also set the target of one package: highlight it an
 
 **Where:** [[Tools]] → [[Settings]] → [[Games]]
 
-<!-- shot: install-index-settings-install | Settings, Games category: Install location, Skip if already installed and the folders -->
+<!-- shot: install-index-settings-install | Settings, Games category: Install location, If already installed and the folders -->
 
-On the [[Games]] page, [[Install location]] and [[Skip if already installed]] are at the top. [[Allow downgrade]] and [[Several updates of one game]] are in [[What to install]]. The other settings of this table are in [[Space, speed and queue]].
+On the [[Games]] page, [[Install location]] and [[If already installed]] are at the top. [[Allow downgrade]] and [[Several updates of one game]] are in [[What to install]]. The other settings of this table are in [[Space, speed and queue]].
 
 | Option | What it does | Default |
 |---|---|---|
@@ -66,9 +66,9 @@ On the [[Games]] page, [[Install location]] and [[Skip if already installed]] ar
 | [[Install location]] | Where packages go, see [Where games go](#location). | [[Automatic]] |
 | [[Allow downgrade]] | Installs a game update older than the one on the console without a question. When off, Kefir Hub asks. | Off |
 | [[Several updates of one game]] | How the queue handles multiple updates for the same game: [[Newest]] or [[Ask]]. | [[Newest]] |
-| [[Skip if already installed]] | What to do with content that is already installed: [[Reinstall]], [[Skip]], or [[Prompt]] (ask [[Already installed. Reinstall?]] each time). | [[Skip]] |
-| [[Save options globally]] | On: changes you make in the queue's [[Options]] are saved to Settings. Off: they apply to the current queue only. | On |
-| [[Boost CPU during transfer]] | Runs the CPU faster during transfers. | On |
+| [[If already installed]] | What to do with content that is already installed: [[Reinstall]], [[Skip]], or [[Prompt]] (ask [[Already installed. Reinstall?]] each time). | [[Skip]] |
+| [[Remember queue changes]] | On: changes you make in the queue's [[Options]] are saved to Settings. Off: they apply to the current queue only. | On |
+| [[Speed up install and compression]] | Runs the CPU faster while games are installed or compressed. | On |
 | [[Reserve free space (system)]] | Free space to keep on system memory when an install is planned, in MB. | 500 |
 | [[Reserve free space (microSD)]] | Free space to keep on the microSD card when an install is planned, in MB. | 500 |
 | [[Screen during long work]] | What **−** does while a queue runs. It is in [[Settings]] → [[Appearance]]. See [Turn the screen off](sd-card.md#screen-off). | — |
@@ -86,35 +86,35 @@ MTP, FTP, and web uploads send each file once and cannot defer questions. Their 
 | Option | What it does | Default |
 |---|---|---|
 | [[Install tickets only]] | Installs only the tickets (licences). Content that is missing is still written. Use it when a game is installed but its ticket is missing or damaged, see [Repair tickets](#repair-tickets). | Off |
-| [[Skip base game]] | Does not install the base game. | Off |
-| [[Skip game updates]] | Does not install updates. | Off |
-| [[Skip DLC]] | Does not install DLC. | Off |
-| [[Skip DLC updates]] | Does not install DLC updates. | Off |
-| [[Skip tickets]] | Does not install tickets. Not recommended: the game may not start. | Off |
+| [[Base game]] | Installs the base game from a package. | On |
+| [[Updates]] | Installs game updates from a package. | On |
+| [[DLC]] | Installs DLC from a package. | On |
+| [[DLC updates]] | Installs DLC updates from a package. | On |
+| [[Tickets]] | Installs the tickets from a package. Keep it on: without a ticket the game may not start. | On |
 
 [[Verification and conversion]]
 
 | Option | What it does | Default |
 |---|---|---|
-| [[Skip NCA hash verify]] | Skips the check that the game data is not corrupted. | On |
-| [[Skip RSA header verify]] | Skips the check that the data headers are signed by Nintendo. Needed for converted NSP/XCI files. | On |
+| [[Verify file integrity]] | Checks during the install that the game data is not corrupted. | Off |
+| [[Verify Nintendo signature]] | Checks that the data headers are signed by Nintendo. Keep it off to install converted NSP/XCI files. | Off |
 | [[Ignore origin flag]] | Ignores the mark that says content came from a game card or from the eShop. Content marked as game card normally does not start when installed. | Off |
 | [[Convert ticket on install]] | Turns personalised tickets into common ones. Needs the console keys. | On |
-| [[Convert to standard crypto]] | Installs the game so it does not need a ticket. Needs the console keys. | Off |
+| [[Install without ticket]] | Installs the game so it does not need a ticket. Needs the console keys. | Off |
 | [[Re-encrypt to master key 0]] | Re-encrypts the game keys so any firmware can read them. The game may still not work; updating the firmware is the better fix. Needs the console keys. | Off |
 | [[Lower required firmware]] | Lowers the firmware version the game asks for. Does not help if the game needs keys your firmware does not have. | On |
 
-The queue's [[Options]] menu (press **+** in the queue) has [[Skip if already installed]], [[Install location]] and the reserve settings, so you can change them for one session. See [Queue options](sd-card.md#queue-options).
+The queue's [[Options]] menu (press **+** in the queue) has [[If already installed]], [[Install location]] and the reserve settings, so you can change them for one session. See [Queue options](sd-card.md#queue-options).
 
-MTP, FTP and web-browser installs do not use [[Skip if already installed]], [[Convert to standard crypto]] or [[Re-encrypt to master key 0]]: content is always installed again, and the game is not converted.
+MTP, FTP and web-browser installs do not use [[If already installed]], [[Install without ticket]] or [[Re-encrypt to master key 0]]: content is always installed again, and the game is not converted.
 
 ### Repair tickets {#repair-tickets}
-For installs from the microSD card, a USB drive or a PC over USB, [[Skip if already installed]] set to [[Skip]]
+For installs from the microSD card, a USB drive or a PC over USB, [[If already installed]] set to [[Skip]]
 skips the whole package of a game that is already installed, ticket included. [[Install tickets only]] alone
 therefore does nothing for an installed game.
 
 1. Set [[Install tickets only]] to On.
-2. Set [[Skip if already installed]] to [[Reinstall]].
+2. Set [[If already installed]] to [[Reinstall]].
 3. Install the game's package again.
 
 MTP, FTP and web-browser installs always import the tickets.
@@ -131,7 +131,7 @@ MTP, FTP and web-browser installs always import the tickets.
 
 **"The title was installed successfully, but cannot run on this console yet".** The game needs a newer firmware than the console has. Update the firmware and Kefir (see [Updater](../updater.md)). You do not need to install the game again.
 
-**A package is skipped with "already installed".** [[Skip if already installed]] is set to [[Skip]]. Set it to [[Reinstall]] or [[Prompt]].
+**A package is skipped with "already installed".** [[If already installed]] is set to [[Skip]]. Set it to [[Reinstall]] or [[Prompt]].
 
 **An update is skipped.** The console already has a newer one, or the queue has several updates and [[Several updates of one game]] is set to [[Newest]]. To go back to an older update, turn on [[Allow downgrade]]. If the older update is the only one in the queue, Kefir Hub asks you about it.
 

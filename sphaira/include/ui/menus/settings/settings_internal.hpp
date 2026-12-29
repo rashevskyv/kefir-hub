@@ -48,7 +48,7 @@ auto BuildHomebrewSearchPathsItems() -> std::vector<SettingsItem>;
 auto BuildSaveBackupSearchPathsItems() -> std::vector<SettingsItem>;
 auto BuildSavesCategoryItems() -> std::vector<SettingsItem>;
 auto BuildAutoBackupItems() -> std::vector<SettingsItem>; // save_auto_backup.cpp: it owns the options
-auto MakeUploadAutoBackupsItem() -> SettingsItem; // save_auto_backup.cpp
+auto MakeServerUploadItem() -> SettingsItem; // save_auto_backup.cpp
 auto BuildForwarderItems() -> std::vector<SettingsItem>;
 auto BuildScreensaverItems() -> std::vector<SettingsItem>;
 auto BuildLongWorkScreenItems() -> std::vector<SettingsItem>;

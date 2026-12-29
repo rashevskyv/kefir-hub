@@ -101,7 +101,7 @@
 | Параметр | Типово |
 |---|---|
 | [[Install location]] | [[Automatic]] |
-| [[Skip if already installed]] | [[Skip]] |
+| [[If already installed]] | [[Skip]] |
 | [[What to install]] | підсторінка |
 | [[Verification and conversion]] | підсторінка |
 | [[Game restrictions]] | підсторінка |
@@ -112,11 +112,11 @@
 
 | Параметр | Типово |
 |---|---|
-| [[Skip base game]] | Вимк. |
-| [[Skip game updates]] | Вимк. |
-| [[Skip DLC]] | Вимк. |
-| [[Skip DLC updates]] | Вимк. |
-| [[Skip tickets]] | Вимк. |
+| [[Base game]] | Увімк. |
+| [[Updates]] | Увімк. |
+| [[DLC]] | Увімк. |
+| [[DLC updates]] | Увімк. |
+| [[Tickets]] | Увімк. |
 | [[Install tickets only]] | Вимк. |
 | [[Several updates of one game]] | [[Newest]] |
 | [[Allow downgrade]] | Вимк. |
@@ -125,11 +125,11 @@
 
 | Параметр | Типово |
 |---|---|
-| [[Skip NCA hash verify]] | Увімк. |
-| [[Skip RSA header verify]] | Увімк. |
+| [[Verify file integrity]] | Вимк. |
+| [[Verify Nintendo signature]] | Вимк. |
 | [[Ignore origin flag]] | Вимк. |
 | [[Convert ticket on install]] | Увімк. |
-| [[Convert to standard crypto]] | Вимк. |
+| [[Install without ticket]] | Вимк. |
 | [[Re-encrypt to master key 0]] | Вимк. |
 | [[Lower required firmware]] | Увімк. |
 
@@ -149,11 +149,11 @@
 |---|---|---|
 | [[Reserve free space (system)]] | Запас вільного місця в системній пам'яті під час планування встановлення, МБ (від 0 до 32768). | 500 MB |
 | [[Reserve free space (microSD)]] | Запас вільного місця на microSD під час планування встановлення, МБ (від 0 до 32768). | 500 MB |
-| [[Boost CPU during transfer]] | Підвищує частоту процесора під час встановлення. | Увімк. |
-| [[Save options globally]] | Зберігає змінені в черзі параметри для наступних встановлень. | Увімк. |
+| [[Speed up install and compression]] | Підвищує частоту процесора під час встановлення і стиснення ігор. | Увімк. |
+| [[Remember queue changes]] | Зберігає змінені в черзі параметри для наступних встановлень. | Увімк. |
 | [[Ban warning on sysMMC]] | Попереджає перед кожним встановленням на sysMMC. | Увімк. |
 
-[[Boost CPU during transfer]] пришвидшує встановлення, але знижує частоту графіки, тож під час передачі екран
+[[Speed up install and compression]] знижує частоту графіки, тож під час встановлення чи стиснення гри екран
 може здаватися завислим. Див. [Kefir Hub ніби завис](troubleshooting.md#kefir-hub-looks-frozen-during-a-transfer).
 
 ### [[Dump]] {#dump}
@@ -188,8 +188,7 @@
 | Параметр | Типово |
 |---|---|
 | [[Save sync location]] | [[None]] |
-| [[Auto-sync after backup]] | Увімк. |
-| [[Upload auto backups]] | Вимк. |
+| [[Send to server]] | [[All new backups]] |
 | [[Include remote backups]] | Вимк. |
 
 ### [[What to show]] {#what-to-show}

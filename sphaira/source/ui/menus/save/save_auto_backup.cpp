@@ -321,6 +321,20 @@ auto StopAutoBackup() -> bool {
     return true;
 }
 
+// "Send to server": two config flags behind one choice
+auto ServerUploadChoices() -> std::vector<std::string> {
+    return {"Nothing"_i18n, "Auto backups"_i18n, "All new backups"_i18n};
+}
+
+auto GetServerUpload() -> s64 {
+    return App::GetSaveAutosync() ? 2 : Upload().Get() ? 1 : 0;
+}
+
+void SetServerUpload(s64 choice) {
+    App::SetSaveAutosync(choice == 2);
+    Upload().Set(choice == 1);
+}
+
 } // namespace sphaira::ui::menu::save
 
 namespace sphaira::ui::menu::settings {
@@ -407,10 +421,16 @@ auto BuildExcludedItems() -> std::vector<SettingsItem> {
 } // namespace
 
 // on the "Server copies" page, next to the location; here because this file owns the option
-auto MakeUploadAutoBackupsItem() -> SettingsItem {
-    return MakeOptionItem("Upload auto backups"_i18n,
-        "Upload each new automatic copy to the save sync location, also when \"Auto-sync after backup\" is off."_i18n,
-        save::Upload());
+auto MakeServerUploadItem() -> SettingsItem {
+    return { "Send to server"_i18n, "Which new backups go to the save sync location: none, only the automatic ones, or also the manual ones."_i18n, [](){
+        return save::ServerUploadChoices()[save::GetServerUpload()];
+    }, [](){
+        App::Push<PopupList>("Send to server"_i18n, save::ServerUploadChoices(), [](std::optional<s64> op_index){
+            if (op_index) {
+                save::SetServerUpload(*op_index);
+            }
+        }, save::GetServerUpload());
+    }};
 }
 
 auto BuildAutoBackupItems() -> std::vector<SettingsItem> {

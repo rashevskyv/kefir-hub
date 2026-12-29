@@ -315,7 +315,7 @@ auto TitleMenu::IsVersionOffered(s64 version) const -> bool {
     }
 
     // yati only treats an older *update* as a downgrade; the base game under an
-    // installed update is skipped outright by "Skip if already installed".
+    // installed update is skipped outright by "If already installed".
     return version > 0 && App::GetApp()->m_allow_downgrade.Get();
 }
 
