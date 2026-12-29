@@ -17,18 +17,48 @@ struct Menu::FileGames {
     std::vector<u64> save_bytes; // parallel to games
 };
 
+namespace {
+
+// the saves are found by the id. An update in a file of its own is not a game when the base is there too
+auto UpdateOnly(const std::vector<nup_games::Game>& games, const nup_games::Game& g) -> bool {
+    return !g.switch1 && !g.info.has_base && std::ranges::any_of(games, [&g](const auto& o) {
+        return o.info.title_id == g.info.title_id && o.info.has_base;
+    });
+}
+
+} // namespace
+
+void Menu::LoadFileGames() {
+    m_file_games = std::make_shared<FileGames>();
+    m_file_games->donor = nup_games::ReadDonor();
+    m_file_games->games = nup_games::LoadGames(m_file_games->donor);
+    for (const auto& g : m_file_games->games) {
+        u64 bytes{};
+        for (const auto& f : nup_games::SaveFolders(g.info.title_id)) {
+            bytes += f.bytes;
+        }
+        m_file_games->save_bytes.push_back(bytes);
+    }
+}
+
+auto Menu::FindFileGame(u64 save_title) -> std::shared_ptr<nup_games::Game> {
+    if (!m_file_games) {
+        LoadFileGames();
+    }
+    for (auto& g : m_file_games->games) {
+        const auto id = g.info.title_id;
+        // an edition has the id after the one its saves are under (nup_saves::SaveTitle)
+        if (id && (id == save_title || id == save_title + 1) && !UpdateOnly(m_file_games->games, g)
+            && nup_saves::SaveTitle(id, nup_saves::ReadRules(nup_games::ReadNacp(g))) == save_title) {
+            return {m_file_games, &g};
+        }
+    }
+    return {};
+}
+
 void Menu::AddFileGames(bool reread) {
     if (reread || !m_file_games) {
-        m_file_games = std::make_shared<FileGames>();
-        m_file_games->donor = nup_games::ReadDonor();
-        m_file_games->games = nup_games::LoadGames(m_file_games->donor);
-        for (const auto& g : m_file_games->games) {
-            u64 bytes{};
-            for (const auto& f : nup_games::SaveFolders(g.info.title_id)) {
-                bytes += f.bytes;
-            }
-            m_file_games->save_bytes.push_back(bytes);
-        }
+        LoadFileGames();
     }
 
     auto& games = m_file_games->games;
@@ -36,11 +66,7 @@ void Menu::AddFileGames(bool reread) {
     for (size_t i = 0; i < games.size(); i++) {
         auto& g = games[i];
         const auto id = g.info.title_id;
-        // the saves are found by the id. An update in a file of its own is not a game when the base is there too
-        const bool update_only = !g.switch1 && !g.info.has_base && std::ranges::any_of(games, [id](const auto& o) {
-            return o.info.title_id == id && o.info.has_base;
-        });
-        if (!id || update_only || !added.insert(id).second) {
+        if (!id || UpdateOnly(games, g) || !added.insert(id).second) {
             continue;
         }
         g.icon_tried = false; // the picture of the last tile went with it

@@ -181,6 +181,12 @@ For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the folder `/nx
 
 [[Details]] in the same menu opens the card of the game with its content, mods and saves. Press **+** to sort the list, change the layout, open the folder of the file, or select [[Delete]]. [[Delete]] removes the file and all parts of a split file. For more about the list, see [Games](games.md#games-from-files).
 
+<!-- draft
+- the content tab of the card of a Switch 1 file now lists the base game, updates and DLC: type of file (NSP / NSZ / XCI), version, Title ID, size and file name
+- it reads the game's own file and the other files of the same game in the same folder (an update `.update.nsp`, separate update or DLC files with the game's Title ID or name)
+- it needs `/switch/prod.keys`; without them the tab shows [[Could not read the contents. Check /switch/prod.keys.]]
+-->
+
 ## Mods {#mods}
 kaiHEN reads an installed game's mods from `/kaihen/contents/<Title ID>`, with `romfs` and `exefs` inside the Title ID folder.
 

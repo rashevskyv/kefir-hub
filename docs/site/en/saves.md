@@ -27,7 +27,8 @@ The line under the title shows which users and which save types are listed. By d
 - [[Create backup]] makes the same archive in the same place as for an installed game: `/dumps/<game>/<date>/`, shown on the [[Backups]] tab. It can be restored to the installed game, also on a Nintendo Switch 1 when the game is a Switch 1 game
 - [[Restore]] takes any backup of the game, also one made from the installed game or on a Nintendo Switch 1. [[Where to restore?]] lists the folders that the loaders on the console use for this game; the folder is made if it is not there. The save that is replaced gets a backup first, unless you select [[Without a copy]]
 - [[Delete]] moves the folder to the Trash for 30 days
-- [[Restore]] on the [[Backups]] tab still restores to a console save, not to a loader's folder: use the `File` tile for that
+- [[Restore]] on the [[Backups]] tab does the same for a game that only runs from a file: [[Where to restore?]] lists the loaders' folders. For an installed game it restores to the console save
+- a loader's folder that all users share holds normal and device saves together: restoring one of them replaces the whole folder. The copy of the replaced folder stays in `/dumps/recovery`
 -->
 
 ### Save-type badges

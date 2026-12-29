@@ -38,6 +38,10 @@ struct Preview {
         uint8_t kind{}; // 0 base, 1 update, 2 add-on, 3 add-on update
         uint64_t id{};
         uint32_t version{};
+        // only for a Switch 1 dump (nup_games_icon.cpp): of the packages of a NUP these are not read
+        uint64_t size{};
+        std::string display{}; // "1.0.2"
+        std::string file{};    // the file that holds the package
     };
     std::vector<Part> parts;   // the packages in TOC order
 };

@@ -2917,6 +2917,7 @@
   "No downloadable assets found.": "No downloadable assets found.",
   "No input received": "No input received",
   "No installed components": "No installed components",
+  "Could not read the contents. Check /switch/prod.keys.": "Could not read the contents. Check /switch/prod.keys.",
   "No modules match this filter": "No modules match this filter",
   "No rights IDs or tickets": "No rights IDs or tickets",
   "Not a boolean value": "Not a boolean value",

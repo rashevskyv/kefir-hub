@@ -94,12 +94,11 @@ struct DetailsMenu final : MenuBase {
         // the first rectangle clips the rows: the panel under the tabs, not the whole card
         m_list = std::make_unique<List>(1, 4, LIST_AREA, Vec4{45, 382, 1190, 54}, Vec2{0, 5});
         m_list->SetScrollBarPos(1240.f, 368.f, 256.f);
-        Load();
-        if (saves) {
-            SetTab(Tab_Saves);
-        } else if (g.switch1) {
-            SetTab(Tab_Mods); // there is no content list for a Switch 1 dump
+        if (m_game.switch1) {
+            ReadSwitch1Content(m_game);
         }
+        Load();
+        SetTab(saves ? Tab_Saves : Tab_Content);
     }
 
     auto ModKey(size_t i) const -> std::string {
@@ -330,7 +329,8 @@ struct DetailsMenu final : MenuBase {
 
         if (!Count()) {
             const auto empty = m_tab == Tab_Saves ? "No save data found for this title"_i18n
-                : m_tab == Tab_Mods ? "No mods found for this game"_i18n : "No installed components"_i18n;
+                : m_tab == Tab_Mods ? "No mods found for this game"_i18n
+                : g.switch1 ? "Could not read the contents. Check /switch/prod.keys."_i18n : "No installed components"_i18n;
             gfx::drawText(vg, 640, 475, 22.f, info, empty.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             return;
         }
@@ -350,14 +350,23 @@ struct DetailsMenu final : MenuBase {
             }
             if (m_tab == Tab_Content) {
                 const auto& p = m_game.info.parts[index];
-                gfx::drawTextBold(vg, v.x + 15, v.y + 7, 18.f, tag_col, "[NUP]");
+                // a NUP, or the kind of the Switch 1 file that holds the package
+                const auto whole = nup_launch::Switch1Whole(p.file);
+                const auto type = !m_game.switch1 ? "[NUP]" : whole.ends_with(".xci") ? "[XCI]" : whole.ends_with(".nsz") ? "[NSZ]" : "[NSP]";
+                gfx::drawTextBold(vg, v.x + 15, v.y + 7, 18.f, tag_col, type);
                 gfx::drawTextArgs(vg, v.x + 105, v.y + 6, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, primary, "%s", KindName(p.kind));
-                if (p.kind == 0 && !m_game.info.version.empty()) {
-                    gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "%s (v%u)", m_game.info.version.c_str(), p.version);
+                // a NUP has one display version, the base game's
+                const auto& display = m_game.switch1 || p.kind != 0 ? p.display : m_game.info.version;
+                if (!display.empty()) {
+                    gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "%s (v%u)", display.c_str(), p.version);
                 } else {
                     gfx::drawTextArgs(vg, v.x + 430, v.y + 8, 17.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "v%u", p.version);
                 }
-                gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "Title ID  %016lX", p.id);
+                const auto where = p.file.empty() ? std::string{} : "   " + FormatBytes(p.size) + " \xC2\xB7 " + p.file;
+                nvgSave(vg);
+                nvgIntersectScissor(vg, v.x, v.y, v.w - 10.f, v.h);
+                gfx::drawTextArgs(vg, v.x + 15, v.y + 31, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_TOP, secondary, "Title ID  %016lX%s", p.id, where.c_str());
+                nvgRestore(vg);
                 return;
             }
             // "[N Launcher] name" over the path or the save's details; the program groups the rows

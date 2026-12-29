@@ -145,7 +145,7 @@ void Menu::ConfirmBatchRestore(const std::vector<Entry>& seeds, std::function<vo
     const auto prompt = "Saves to restore: "_i18n + std::to_string(seeds.size()) + "\n\n" + RestoreNotes(true, any_live);
     if (!any_live) {
         App::Push<OptionBox>(prompt, "No"_i18n, "Restore"_i18n, [scan](auto choice) {
-            if (choice && *choice == 1) scan(false);
+            if (choice && *choice == 1) scan(true); // no console save, but a launcher's folder may get a copy
         });
         return;
     }
@@ -429,6 +429,11 @@ void Menu::RestoreSavesPicked(Entry e, const Entry& group, const dump::DumpLocat
     if (const auto account = e.save_data_type == FsSaveDataType_Account ? GetAccountName(e.uid) : std::string{}; !account.empty()) {
         target_name += " (" + account + ")";
     }
+#ifdef __SWITCH2__
+    if (e.sd_save) {
+        target_name += "\n" + SdSaveLabel(e);
+    }
+#endif
     const std::string prompt = "Restore save data to\n"_i18n + target_name + "?\n\n" + "A safety recovery backup will be created on SD before overwriting.\nPlease close the running game and disable MTP."_i18n;
 
     auto start_restore = [this, e = std::move(e), location, backup_root, chosen = std::move(chosen), is_raw]() mutable {
@@ -479,7 +484,7 @@ void Menu::RestoreSavesPicked(Entry e, const Entry& group, const dump::DumpLocat
         });
     };
 
-    if (e.is_planned_create) {
+    if (e.is_planned_create && !e.sd_save) { // a launcher's folder: nothing has asked yet
         start_restore();
         return;
     }

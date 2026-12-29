@@ -91,6 +91,9 @@ auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<Me
 auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8>;
 // the game's NACP; empty when it cannot be read
 auto ReadNacp(const Game& game) -> std::vector<u8>;
+// the base game, updates and DLC of a Switch 1 dump, from its own file and those of the same game beside it:
+// fills the game's parts, versions and publisher (and the title id, when the file name has none)
+void ReadSwitch1Content(Game& game);
 
 // the folders where the launchers on this console will look for the game's save: the one a user has, or the
 // one the whole console shares. They may not exist yet.

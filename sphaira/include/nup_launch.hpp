@@ -129,6 +129,15 @@ inline bool Switch1IsXci(std::string_view path) {
     return name.ends_with(".xci");
 }
 
+// lower case, without the number of a split part: "Zelda.NSP.001" -> "zelda.nsp"
+inline std::string Switch1Whole(std::string_view path) {
+    auto out = FolderKey(path);
+    if (out.size() > 4 && out[out.size() - 4] == '.' && detail::AllDigits(std::string_view{out}.substr(out.size() - 3))) {
+        out.resize(out.size() - 4);
+    }
+    return out;
+}
+
 inline Switch1 Switch1Dump(std::string_view name) {
     std::string n;
     for (char c : name) n += detail::Lower(c);
@@ -142,6 +151,12 @@ inline Switch1 Switch1Dump(std::string_view name) {
         return Switch1::No;
     }
     return later_part || v.find(".update.") != std::string_view::npos ? Switch1::Other : Switch1::Game;
+}
+
+// the base, an update or a DLC of the game `app`, by the id in a file name (DLC ids are app + 0x1000 + n)
+inline bool Switch1SameFamily(uint64_t app, uint64_t id) {
+    const auto base = id & ~uint64_t{0xFFF};
+    return base == app || base == app + 0x1000;
 }
 
 // "/Games/Switch1/Zelda [0100...][v0].nsz.001" -> "Zelda"

@@ -14,6 +14,7 @@
 #include "ui/menus/save/save_folder_discovery.hpp"
 #include "ui/menus/save/save_user_match.hpp"
 #include "save_menu_internal.hpp"
+#include "save_file_backup.hpp"
 #include "minizip_helper.hpp"
 #include <minizip/unzip.h>
 #include <algorithm>
@@ -415,6 +416,22 @@ void Menu::RestoreSingleBackupGroup(Entry group, const AccountUid* explicit_dest
 
     const auto on_account_ready = [this, group, location, backup_root](const AccountUid* explicit_uid) {
         const auto candidates = FindLiveRestoreCandidates(group, explicit_uid);
+        const auto on_target = [this, group, location, backup_root](std::optional<Entry> target) {
+            if (!target) {
+                return;
+            }
+
+            if (group.backup_members.size() == 1) {
+                RestoreSavesPicked(std::move(*target), group, location, backup_root, group.backup_members.front().path);
+            } else {
+                ShowRestorePickerPopup(std::move(*target), group, location, backup_root, {}, group.backup_members);
+            }
+        };
+#ifdef __SWITCH2__
+        if (candidates.empty() && RestoreToFileGame(group, explicit_uid, on_target)) {
+            return;
+        }
+#endif
         if (candidates.empty()) {
             // the archive picker answers after this returns: keep the uid itself, not the caller's pointer.
             const AccountUid dest_uid = explicit_uid ? *explicit_uid : AccountUid{};
@@ -437,17 +454,7 @@ void Menu::RestoreSingleBackupGroup(Entry group, const AccountUid* explicit_dest
             return;
         }
 
-        ResolveRestoreTarget(group, explicit_uid, [this, group, location, backup_root](std::optional<Entry> target) {
-            if (!target) {
-                return;
-            }
-
-            if (group.backup_members.size() == 1) {
-                RestoreSavesPicked(std::move(*target), group, location, backup_root, group.backup_members.front().path);
-            } else {
-                ShowRestorePickerPopup(std::move(*target), group, location, backup_root, {}, group.backup_members);
-            }
-        });
+        ResolveRestoreTarget(group, explicit_uid, on_target);
     };
 
     if (explicit_dest_uid) {
@@ -584,12 +591,21 @@ void Menu::PromptBatchRestoreTargets(
             return;
         }
 
-        const auto key = SaveEntryKey(*target);
+        // a launcher's folder is one target, whoever the backup belongs to
+        const auto target_key = [](const Entry& e) -> std::string {
+#ifdef __SWITCH2__
+            if (e.sd_save) {
+                return SdSaveKey(e);
+            }
+#endif
+            return SaveEntryKey(e);
+        };
+        const auto key = target_key(*target);
         if (!seen_target_keys->insert(key).second) {
             // two backups go to one save (the same game in /dumps and in a DBI or JKSV folder):
             // the newer one is restored, the other one is left out. no question.
             size_t first = 0;
-            while (first < step && SaveEntryKey((*resolved_targets)[first]) != key) first++;
+            while (first < step && target_key((*resolved_targets)[first]) != key) first++;
             auto& cur = (*seeds)[step];
             log_write("[RESTORE] %s: two backups for one save: %s, %s; the newer one is restored\n",
                 cur.GetName(), first < step ? (*seeds)[first].backup_path.s : "?", cur.backup_path.s);
@@ -617,6 +633,11 @@ void Menu::PromptBatchRestoreTargets(
     const auto& current_seed = (*seeds)[step];
     const auto resolve_for_uid = [this, &current_seed, on_target_resolved, skip_step, step, seeds](const AccountUid* uid) {
         const auto candidates = FindLiveRestoreCandidates(current_seed, uid);
+#ifdef __SWITCH2__
+        if (candidates.empty() && RestoreToFileGame(current_seed, uid, on_target_resolved)) {
+            return;
+        }
+#endif
         if (candidates.empty()) {
             const auto archive_path = current_seed.backup_members.empty()
                 ? current_seed.backup_path

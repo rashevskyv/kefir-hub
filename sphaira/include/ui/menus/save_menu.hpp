@@ -186,6 +186,12 @@ private:
     void FreeEntries();
 #ifdef __SWITCH2__
     void AddFileGames(bool reread); // one tile per game that runs from a file
+    void LoadFileGames();
+    // the game from a file whose saves a backup of `save_title` holds; null when there is none
+    auto FindFileGame(u64 save_title) -> std::shared_ptr<nup_games::Game>;
+    // The console has no save for this backup, and the game only runs from a file: a new console save would be
+    // of no use, so `cb` gets a launcher's folder. False: not such a game. `uid`: the user, when chosen already.
+    bool RestoreToFileGame(const Entry& backup, const AccountUid* uid, std::function<void(std::optional<Entry>)> cb);
     void OpenFileGame(const Entry& e);
     void PromptFileSaveAction(const Entry& tile);
     void DeleteFileSave(const Entry& e);

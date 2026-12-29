@@ -9,6 +9,8 @@ namespace sphaira::ui::menu::save {
 
 // "NX2 Flow · Slot 2 · LayeredFS · Nick"
 auto SdSaveLabel(const Entry& e) -> std::string;
+// one key per folder: two backups that go to one folder are one target
+auto SdSaveKey(const Entry& e) -> std::string;
 // puts the archive into that folder: unpacked and checked beside it first, then swapped with the present one.
 Result RestoreSdSave(ProgressBox* pbox, const Entry& e, const fs::FsPath& archive, bool* out_mutation_started, bool allow_empty);
 

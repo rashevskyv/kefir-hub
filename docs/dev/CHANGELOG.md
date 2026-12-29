@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.891 — Switch 2: contents of Switch 1 file games; Backups restores to the loader's folder
+The card of a game from a Switch 1 file (NSP / NSZ / XCI) lists the base game, updates and DLC: from that file and the other files of the game beside it. Needs `/switch/prod.keys`. It was always empty.
+[[Restore]] on the Backups tab for a game that only runs from a file goes to a launcher's folder, not to a new console save that no launcher reads. A folder that all users share holds account and device saves: restoring one replaces all of it (the copy stays in `/dumps/recovery`).
+Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions); switch: pending (an NSP with a separate update, an XCI, and a restore from Backups).
+
 ## v0.14.889 — Switch 2 Saves: backup, restore and delete for games that run from files
 A on a "File" tile opens Save Action: Create backup, Restore, Delete, Details. The save is a folder of NX2 Flow, N Launcher or BreRun on the card; its backup is the usual archive in the usual place (`/dumps/<game>/<date>/`, with the console's save data: owner, sizes, user), so it goes to the installed game, also on a Switch 1, and a backup made there goes to the launcher's folder. A restore unpacks and checks beside the folder, then swaps the two; the replaced save gets a backup first. Delete moves the folder to the Trash. A folder that BreRun is working on is refused (`save_file_backup.*`, `nup_saves.hpp`).
 The card of a game from a file lists the save folders of every launcher, with the slot, LayeredFS and the user; before, it missed the BreRun and LayeredFS ones.

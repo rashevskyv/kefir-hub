@@ -21,6 +21,7 @@
 #include "ui/menus/save/save_paths.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <ctime>
 #include <memory>
@@ -93,10 +94,77 @@ void PickOne(std::string title, std::vector<T> items, Label label, std::function
     });
 }
 
+struct FileSaves {
+    Entry game; // the tile, with the game's name as the console gives it: a backup lands in the installed game's folder
+    nup_saves::SaveRules rules;
+    std::vector<Place> places; // those with files
+};
+
+auto ReadFileSaves(const Entry& tile) -> FileSaves {
+    FileSaves out{tile};
+    const auto nacp = nup_games::ReadNacp(*tile.file_game);
+    out.rules = nup_saves::ReadRules(nacp);
+    if (out.rules.known) {
+        auto plain = std::make_unique<NacpStruct>();
+        std::memcpy(plain.get(), nacp.data(), std::min(nacp.size(), sizeof(NacpStruct)));
+        NacpLanguageEntry* lang{};
+        if (nacp_util::EnsurePlainTitles(*plain) && R_SUCCEEDED(nacpGetLanguageEntry(plain.get(), &lang)) && lang && lang->name[0]) {
+            out.game.lang = *lang;
+        }
+    }
+    for (auto& f : nup_games::SaveFolders(tile.application_id)) {
+        if (f.files) {
+            out.places.push_back(std::move(f.place));
+        }
+    }
+    return out;
+}
+
+// where a backup can go: the folder of a present save of its kind, or the one a launcher would make.
+// A folder of one user only of `uid`, when the user is chosen already
+auto FileSaveTargets(const FileSaves& saves, const Entry& backup, const AccountUid* uid) -> std::vector<Entry> {
+    const bool device = backup.save_data_type == FsSaveDataType_Device;
+    std::vector<Entry> targets;
+    fs::FsNativeSd sd;
+    const auto add = [&](const Place& p) {
+        const auto key = nup_launch::FolderKey(p.path);
+        const bool other_user = uid && p.kind == Kind::User && (p.uid[0] != uid->uid[0] || p.uid[1] != uid->uid[1]);
+        if (p.old || other_user || nup_saves::IsDevice(p, saves.rules) != device || std::ranges::any_of(targets, [&](const Entry& t) {
+                return nup_launch::FolderKey(t.sd_save->place.path) == key;
+            })) {
+            return;
+        }
+        auto e = MakeEntry(saves.game, saves.rules, p);
+        // nothing to replace only when the folder is not there: a file count can miss files
+        e.is_planned_create = e.skip_recovery = !sd.DirExists(fs::FsPath{p.path});
+        if (!device && p.kind == Kind::Flat) {
+            const auto accounts = App::GetAccountList();
+            const auto i = std::max<s64>(AccountIndexOf(backup.uid, accounts), 0);
+            if (uid) {
+                e.uid = *uid;
+            } else if (i < static_cast<s64>(accounts.size())) {
+                e.uid = accounts[i].uid;
+            }
+        }
+        targets.push_back(std::move(e));
+    };
+    for (const auto& p : saves.places) {
+        add(p);
+    }
+    for (const auto& p : nup_games::DefaultSaves(*saves.game.file_game, device)) {
+        add(p);
+    }
+    return targets;
+}
+
 } // namespace
 
 auto SdSaveLabel(const Entry& e) -> std::string {
     return PlaceLabel(e.sd_save->place);
+}
+
+auto SdSaveKey(const Entry& e) -> std::string {
+    return nup_launch::FolderKey(e.sd_save->place.path);
 }
 
 void Menu::PromptFileSaveAction(const Entry& tile) {
@@ -113,25 +181,7 @@ void Menu::PromptFileSaveAction(const Entry& tile) {
             return;
         }
 
-        // the name of the game as the console gives it, so that the backup lands in the installed game's folder
-        auto game = tile;
-        const auto nacp = nup_games::ReadNacp(*tile.file_game);
-        const auto rules = nup_saves::ReadRules(nacp);
-        if (rules.known) {
-            auto plain = std::make_unique<NacpStruct>();
-            std::memcpy(plain.get(), nacp.data(), std::min(nacp.size(), sizeof(NacpStruct)));
-            NacpLanguageEntry* lang{};
-            if (nacp_util::EnsurePlainTitles(*plain) && R_SUCCEEDED(nacpGetLanguageEntry(plain.get(), &lang)) && lang && lang->name[0]) {
-                game.lang = *lang;
-            }
-        }
-
-        std::vector<Place> places;
-        for (auto& f : nup_games::SaveFolders(tile.application_id)) {
-            if (f.files) {
-                places.push_back(std::move(f.place));
-            }
-        }
+        auto [game, rules, places] = ReadFileSaves(tile);
         if (*op == 1) {
             RestoreFileSave(game, rules, std::move(places));
             return;
@@ -187,37 +237,12 @@ void Menu::DeleteFileSave(const Entry& e) {
     }, e.image);
 }
 
-// First the backup, then the folder it goes to: a present save of that kind, or the one a launcher would make.
+// First the backup, then the folder it goes to.
 void Menu::RestoreFileSave(const Entry& game, const nup_saves::SaveRules& rules, std::vector<nup_saves::Place> places) {
     PickGameBackup(nup_saves::SaveTitle(game.application_id, rules), [](u8 type) {
         return type == FsSaveDataType_Account || type == FsSaveDataType_Device;
-    }, [this, game, rules, places](const Entry& backup) {
-        const bool device = backup.save_data_type == FsSaveDataType_Device;
-        std::vector<Entry> targets;
-        const auto add = [&](const Place& p, bool is_new) {
-            const auto key = nup_launch::FolderKey(p.path);
-            if (p.old || nup_saves::IsDevice(p, rules) != device || std::ranges::any_of(targets, [&](const Entry& t) {
-                    return nup_launch::FolderKey(t.sd_save->place.path) == key;
-                })) {
-                return;
-            }
-            auto e = MakeEntry(game, rules, p);
-            e.is_planned_create = is_new; // nothing there to replace
-            if (!device && p.kind == Kind::Flat) {
-                const auto accounts = App::GetAccountList();
-                const auto i = std::max<s64>(AccountIndexOf(backup.uid, accounts), 0);
-                if (i < static_cast<s64>(accounts.size())) {
-                    e.uid = accounts[i].uid;
-                }
-            }
-            targets.push_back(std::move(e));
-        };
-        for (const auto& p : places) {
-            add(p, false);
-        }
-        for (const auto& p : nup_games::DefaultSaves(*game.file_game, device)) {
-            add(p, true);
-        }
+    }, [this, saves = FileSaves{game, rules, std::move(places)}](const Entry& backup) {
+        auto targets = FileSaveTargets(saves, backup, nullptr);
         if (targets.empty()) {
             App::Push<OptionBox>("No launcher on this console keeps such a save for this game."_i18n, "OK"_i18n);
             return;
@@ -226,6 +251,37 @@ void Menu::RestoreFileSave(const Entry& game, const nup_saves::SaveRules& rules,
             RestoreSaves({backup}, {target}, MakeSdCardDumpLocation(), DEFAULT_BACKUP_ROOT);
         });
     });
+}
+
+bool Menu::RestoreToFileGame(const Entry& backup, const AccountUid* uid, std::function<void(std::optional<Entry>)> cb) {
+    const auto type = backup.save_data_type;
+    if ((type != FsSaveDataType_Account && type != FsSaveDataType_Device)
+        || backup.save_data_rank != FsSaveDataRank_Primary || backup.save_data_index != 0) {
+        return false;
+    }
+    if (m_installed_app_ids.empty()) {
+        BuildInstalledAppIds();
+    }
+    // an installed game takes a console save, also when a file of it is there
+    if (m_installed_app_ids.contains(backup.application_id)) {
+        return false;
+    }
+    const auto file_game = FindFileGame(backup.application_id);
+    if (!file_game || m_installed_app_ids.contains(file_game->info.title_id)) { // an installed edition
+        return false;
+    }
+    Entry tile = backup;
+    tile.application_id = file_game->info.title_id;
+    tile.file_game = file_game;
+    std::snprintf(tile.lang.name, sizeof(tile.lang.name), "%s", file_game->name.c_str());
+    const auto saves = ReadFileSaves(tile);
+    auto targets = FileSaveTargets(saves, backup, uid);
+    if (targets.empty()) {
+        return false; // no launcher here keeps such a save: as for any game that is not installed
+    }
+    const std::string name = saves.game.lang.name;
+    PickOne<Entry>("Where to restore?"_i18n + " " + name, std::move(targets), SdSaveLabel, std::move(cb));
+    return true;
 }
 
 Result Menu::BackupSdSave(ProgressBox* pbox, const dump::DumpLocation& location, const Entry& e, bool compressed, bool is_auto, const fs::FsPath& backup_root, fs::FsPath* out_path) const {

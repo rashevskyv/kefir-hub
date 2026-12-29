@@ -103,6 +103,12 @@ int main() {
     CHECK(Switch1Dump("Zelda.nup.001") == Switch1::No);
     CHECK(Switch1IsXci("/Games/Zelda.XCI.001"));
     CHECK(Switch1IsXci("/Games/Zelda.xci"));
+    CHECK(!Switch1IsXci("/Games/Zelda.xci.update.nsp"));
+    CHECK(Switch1Whole("/Games/Zelda.NSP.001") == "/games/zelda.nsp");
+    CHECK(Switch1Whole("/Games/Zelda.xci.update.nsp") == "/games/zelda.xci.update.nsp");
+    CHECK(Switch1SameFamily(0x01007EF00011E000, 0x01007EF00011E800)); // update
+    CHECK(Switch1SameFamily(0x01007EF00011E000, 0x01007EF00011F001)); // DLC
+    CHECK(!Switch1SameFamily(0x01007EF00011E000, 0x01007EF000120000));
     CHECK(!Switch1IsXci("/Games/Zelda.nsp.001"));
     CHECK(!Switch1IsXci("/Games/Zelda.nsz.001"));
     CHECK(!Switch1IsXci("/Games/Zelda.xci.002"));
