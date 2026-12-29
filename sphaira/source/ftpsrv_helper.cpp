@@ -131,6 +131,9 @@ void UpdateFtpVisibleDevices() {
             visible.push_back(name);
         }
     }
+    if (GetShowNand()) {
+        visible.push_back("bis");
+    }
     vfs_nx_set_visible_devices(visible.data(), visible.size());
 }
 
@@ -496,7 +499,7 @@ auto MakeMountName(const std::string& clean, const std::vector<Mount>& taken) ->
 
     // a device name that collides with a built-in would shadow it in the root
     // listing (or be shadowed by it, depending on lookup order).
-    if (name == "sd" || name == "sdmc" || name == "install" || name == "saves") {
+    if (name == "sd" || name == "sdmc" || name == "install" || name == "saves" || name == "bis") {
         name += "_folder";
     }
 

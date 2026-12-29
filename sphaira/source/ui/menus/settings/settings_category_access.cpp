@@ -35,6 +35,11 @@ auto MtpGamesLayoutDescription(long layout) -> std::string {
 }
 #endif
 
+// FTP ("bis:") and MTP ("NAND backup") show the same partitions.
+auto NandBackupInfo() -> std::string {
+    return "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now."_i18n;
+}
+
 // Upload connections: one table for the value text and the popup. Stored values: 0 Off, 2/3/4/6, 7 Auto.
 struct UploadConnsChoice {
     const char* label; // nullptr: Off (value 0) or Auto (value 7), translated when shown
@@ -121,6 +126,7 @@ auto BuildFtpItems() -> std::vector<SettingsItem> {
     items.emplace_back(MakeBoolItem("Show Saves"_i18n, "Show a saves folder with decrypted game saves. Copy save files to the PC and back; each change is saved on the console at once."_i18n, App::GetFtpShowSaves, App::SetFtpShowSaves));
 #endif
     items.emplace_back(MakeBoolItem("Show NAND and contents"_i18n, "Show the NAND partitions USER and SYSTEM and the installed contents folders. Changing files there can break the console."_i18n, sphaira::ftpsrv::GetShowSystem, sphaira::ftpsrv::SetShowSystem));
+    items.emplace_back(MakeBoolItem("NAND backup (read-only)"_i18n, NandBackupInfo(), sphaira::ftpsrv::GetShowNand, sphaira::ftpsrv::SetShowNand));
 
     return items;
 }
@@ -174,6 +180,7 @@ auto BuildMtpItems() -> std::vector<SettingsItem> {
     items.emplace_back(MakeBoolItem("Show NAND Saves (USER:/save)"_i18n, "Show a read/write drive with raw NAND user save files (DISA containers)."_i18n, App::GetMtpShowRawSaves, App::SetMtpShowRawSaves));
     items.emplace_back(MakeBoolItem("Show NAND System Saves (SYSTEM:/save)"_i18n, "Show a read/write drive with raw NAND system save files."_i18n, App::GetMtpShowRawSystemSaves, App::SetMtpShowRawSystemSaves));
     items.emplace_back(MakeBoolItem("Show contents folders"_i18n, "Show drives with the installed contents folders (microSD card, NAND user, NAND system). Changing files there can break the console."_i18n, sphaira::haze::GetShowContents, sphaira::haze::SetShowContents));
+    items.emplace_back(MakeBoolItem("NAND backup (read-only)"_i18n, NandBackupInfo(), sphaira::haze::GetShowNand, sphaira::haze::SetShowNand));
 
     items.emplace_back(MakeHeader("Names and own folders"_i18n));
     items.emplace_back(SettingsItem{

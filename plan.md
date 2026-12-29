@@ -1023,7 +1023,7 @@ guard for USB drives (v0.14.789 removed the cause of that hang), "show system fi
 - [x] FR1 USB drives: Fire's libusbhsfs fixes (unplug during a copy, partitions after the first on GPT, NTFS), our fix for the hang on exit, one place for the mount flags.
 - [x] FR2 Video: a jump in .ts, .m2ts, .mpg and .vob starts at a key frame.
 - [x] FR3 Switch 2: the player threads use every core, right colours, turned phone videos; HOME is blocked during a kaiHEN reload, with a time limit.
-- [ ] FR4 **[OWNER]** decide: NAND partitions over MTP/FTP, read-only (about 210 lines + an ftpsrv patch).
+- [x] FR4 [DONE v0.14.873] NAND partitions over MTP and FTP, read-only, off by default.
 - [ ] FR5 **[OWNER]** decide: hardware video decoding on Switch 2 (about 300 lines, see FP18).
 - [ ] FR6 **[OWNER]** decide: Switch 2 USB drives with larger transfers, recovery after an error and several drives, as in Fire (needs console tests).
 - [ ] FR7 **[USER]** console checks for FR1–FR3.

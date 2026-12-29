@@ -4344,6 +4344,8 @@
   "Failed, press A to try again": "Başarısız, tekrar denemek için A'ya basın",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell güncellemelerini kendisi yükler. HOME ekranında Kefir Shell ayarlarını açın ve Kabuk → Güncellemeleri denetle seçeneğini seçin.",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Bu paket özgün Onyx Shell'dir. Kefir Shell'inizin yerine geçer. Devam edilsin mi?",
+  "NAND backup (read-only)": "NAND yedeği (salt okunur)",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "Dahili belleğin bölümlerini yedeklemek için dosya olarak gösterir. Yalnızca okunabilirler. Tam yedek BootPartition1Root.bin, BootPartition2Root.bin ve UserDataRoot.bin dosyalarından oluşur. UserDataRoot.bin tüm bellek kadar büyüktür. emuMMC ile bunlar şu anda çalışan sistemin bölümleridir.",
   "No source knows this app.": "Hiçbir kaynak bu uygulamayı tanımıyor.",
   "New version": "Yeni sürüm",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Bu oyun, bilgisayarda kendi oyun kopyanızdan derlenir. Kefir Hub onu indiremez. Yeni sürümü bilgisayarda derleyin ve karttaki eskisinin üzerine kopyalayın:",

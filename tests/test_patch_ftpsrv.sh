@@ -20,6 +20,7 @@ if [ -n "$SRC_DIR" ]; then
     cmake -P "$PATCH_SCRIPT" > "$TMPDIR/out1.log" 2>&1
     grep -q "sphaira: filesystem mutation notifications" "src/platform/nx/vfs_nx.h"
     grep -q "sphaira: filesystem mutation callbacks" "src/platform/nx/vfs/vfs_nx_fs.c"
+    grep -q "sphaira: NAND backup" "src/platform/nx/vfs/vfs_nx_storage.c"
 
     # Pass 2: Verify idempotency
     cmake -P "$PATCH_SCRIPT" > "$TMPDIR/out2.log" 2>&1

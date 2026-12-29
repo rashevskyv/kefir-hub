@@ -4344,6 +4344,8 @@
   "Failed, press A to try again": "Gagal, tekan A untuk mencoba lagi",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell memasang pembaruannya sendiri. Di layar HOME, buka pengaturan Kefir Shell lalu pilih Shell → Periksa pembaruan.",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Paket ini adalah Onyx Shell yang asli. Paket ini menggantikan Kefir Shell Anda. Lanjutkan?",
+  "NAND backup (read-only)": "Cadangan NAND (hanya baca)",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "Menampilkan partisi memori internal sebagai file untuk dicadangkan. Partisi ini hanya bisa dibaca. Cadangan lengkap terdiri dari BootPartition1Root.bin, BootPartition2Root.bin, dan UserDataRoot.bin. UserDataRoot.bin sebesar seluruh memori. Dengan emuMMC, ini adalah partisi sistem yang sedang berjalan.",
   "No source knows this app.": "Tidak ada sumber yang mengenal aplikasi ini.",
   "New version": "Versi baru",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Game ini dibuat di komputer dari salinan game milik Anda sendiri. Kefir Hub tidak dapat mengunduhnya. Buat versi baru di komputer lalu salin ke kartu untuk menimpa yang lama:",

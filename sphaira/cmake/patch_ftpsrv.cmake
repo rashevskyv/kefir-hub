@@ -563,3 +563,5 @@ static struct tm* unpack_time(const time_t* local_timer, struct tm* buf) {
         message(STATUS "[ftpsrv-patch] applied file time UTC patch")
     endif()
 endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/patch_ftpsrv_nand.cmake")

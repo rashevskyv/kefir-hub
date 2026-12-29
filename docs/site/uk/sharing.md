@@ -135,6 +135,16 @@ FTP-програму знову.
 !!! warning
     Ви можете записувати дані в папки параметра [[Show NAND and contents]]. Помилкова зміна там може пошкодити консоль. Вмикайте цей параметр лише тоді, коли розумієте, що робите.
 
+<!-- draft v0.14.873: new switch [[NAND backup (read-only)]], off by default, in two places:
+- [[Settings]] → [[PC access]] → [[FTP]]: adds the folder `bis` with one file for each partition of the internal memory
+- [[Settings]] → [[PC access]] → [[MTP]]: adds the drive `NAND backup` with the same files
+- a full backup is three files: BootPartition1Root.bin, BootPartition2Root.bin, UserDataRoot.bin (as large as the whole memory, 32 or 64 GB; 256 GB on Switch 2); the other files are parts of it
+- the files can only be read: the console refuses a write, a delete and a rename, although Windows shows the drive as writable
+- a partition that the system has locked is not in the list
+- with emuMMC these are the partitions of the system that runs now, not of the sysMMC
+- warning for the page: the files hold the identity of the console (PRODINFO) and the accounts; do not give them to anybody; with FTP and [[Anonymous (no login)]] on, everyone in the network can read them, so turn the switch off after the backup
+-->
+
 У папці `saves` є папка для кожної гри, далі папка для кожного типу збереження, а тоді файли. Ви можете читати, завантажувати, замінювати, перейменовувати та видаляти файли всередині збереження, і кожна зміна зберігається одразу. Ви не можете змінювати папки ігор і типів. Файл, який завеликий для збереження, не записується, і консоль показує [[A save file was not written]]. Спочатку зробіть резервну копію збереження (див. [Збереження](saves.md)).
 
 ## Підключення через MTP {#mtp}

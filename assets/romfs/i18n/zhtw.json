@@ -4401,6 +4401,8 @@
   "Failed, press A to try again": "失敗，按 A 重試",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell 會自行安裝更新。請在主畫面開啟 Kefir Shell 設定，選擇「介面」→「檢查更新」。",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "此套件是原版 Onyx Shell，會取代您的 Kefir Shell。是否繼續？",
+  "NAND backup (read-only)": "NAND 備份（唯讀）",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "以檔案形式顯示內部儲存空間的分割區，方便備份。這些分割區只能讀取。完整備份包括 BootPartition1Root.bin、BootPartition2Root.bin 和 UserDataRoot.bin。UserDataRoot.bin 與整個儲存空間一樣大。使用 emuMMC 時，顯示的是目前執行中系統的分割區。",
   "No source knows this app.": "沒有來源認識此應用程式。",
   "New version": "新版本",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "此遊戲需在電腦上用您自己的遊戲副本建置，Kefir Hub 無法下載。請在電腦上建置新版本，然後複製到記憶卡並覆蓋舊版本：",

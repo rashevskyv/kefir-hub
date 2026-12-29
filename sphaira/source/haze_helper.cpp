@@ -443,6 +443,15 @@ bool Init() {
         }
     });
 
+    storage_defs.push_back({
+        GetShowNand(),
+        "",
+        "NAND backup",
+        [](const char* display_name) {
+            return MakeFsNandProxy("nand", display_name);
+        }
+    });
+
     // read/write, like the NAND saves drives: the PC sees the raw .nca folders.
     constexpr struct { FsContentStorageId id; const char* internal; const char* name; } CONTENTS[]{
         { FsContentStorageId_SdCard, "contents_sd", "Contents (microSD card)" },

@@ -300,6 +300,7 @@ std::shared_ptr<::haze::FileSystemProxyImpl> MakeFsInstallProxy(const char* name
 #endif
 std::shared_ptr<::haze::FileSystemProxyImpl> MakeFsSaveProxy(const char* name, const char* display_name);
 std::shared_ptr<::haze::FileSystemProxyImpl> MakeFsGameProxy(const char* name, const char* display_name);
+std::shared_ptr<::haze::FileSystemProxyImpl> MakeFsNandProxy(const char* name, const char* display_name);
 
 void haze_callback(const ::haze::CallbackData *data);
 

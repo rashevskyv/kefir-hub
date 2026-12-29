@@ -133,6 +133,16 @@ FTP program again.
 !!! warning
     You can write to the folders of [[Show NAND and contents]]. A wrong change there can break the console. Turn this option on only when you know what you do.
 
+<!-- draft v0.14.873: new switch [[NAND backup (read-only)]], off by default, in two places:
+- [[Settings]] → [[PC access]] → [[FTP]]: adds the folder `bis` with one file for each partition of the internal memory
+- [[Settings]] → [[PC access]] → [[MTP]]: adds the drive `NAND backup` with the same files
+- a full backup is three files: BootPartition1Root.bin, BootPartition2Root.bin, UserDataRoot.bin (as large as the whole memory, 32 or 64 GB; 256 GB on Switch 2); the other files are parts of it
+- the files can only be read: the console refuses a write, a delete and a rename, although Windows shows the drive as writable
+- a partition that the system has locked is not in the list
+- with emuMMC these are the partitions of the system that runs now, not of the sysMMC
+- warning for the page: the files hold the identity of the console (PRODINFO) and the accounts; do not give them to anybody; with FTP and [[Anonymous (no login)]] on, everyone in the network can read them, so turn the switch off after the backup
+-->
+
 The folder `saves` has a folder for each game, then a folder for each type of save, then the files. You can read, upload, replace, rename and delete files inside a save, and each change is saved at once. You cannot change the folders of the games and of the types. A file that is too large for the save is not written, and the console shows [[A save file was not written]]. Back up the save first (see [Saves](saves.md)).
 
 ## Connect over MTP {#mtp}

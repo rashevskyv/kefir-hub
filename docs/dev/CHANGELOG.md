@@ -8,6 +8,10 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.873 — the partitions of the internal memory over MTP and FTP, read-only
+New switch "NAND backup (read-only)", off by default, in Settings → PC access → FTP (folder `bis`) and MTP (drive "NAND backup"): one file for each partition, for a backup without a payload. A write, a delete and a rename are refused. Idea from Fire 1.1.7, own code (`nand_read.hpp`: aligned reads, host test).
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending (list of partitions, UserDataRoot.bin over 4 GB by MTP, FTP resume, emuMMC, PRODINFO on Switch 2).
+
 ## v0.14.872 — error reports name the file and its holder; Kefir Shell is its own app
 A file operation that fails now logs its step, the file, what is at that path, who holds it and which programs run (`fs_diag`, `[FS]` lines): unzip, copy, move, delete, app start, record delete (reports 43, 22, 28, 21, 24). A locked file gets one second of retries. An app folder is deleted entry by entry (28); 0x410 on deleting a game record means "already gone" (21). A clean shutdown no longer fills the reports.
 A `.7z` of an app update (RetroArch nightly) is unpacked as a stream with `archive::Extract` and logs its reason; PhysFS, which failed on it, is gone (44).

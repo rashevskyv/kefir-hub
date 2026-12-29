@@ -4349,6 +4349,8 @@
   "Failed, press A to try again": "Thất bại, nhấn A để thử lại",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell tự cài các bản cập nhật của mình. Ở màn hình HOME, mở cài đặt của Kefir Shell rồi chọn Giao diện → Kiểm tra cập nhật.",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Gói này là Onyx Shell gốc. Nó sẽ thay thế Kefir Shell của bạn. Tiếp tục?",
+  "NAND backup (read-only)": "Sao lưu NAND (chỉ đọc)",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "Hiện các phân vùng của bộ nhớ trong dưới dạng tệp để sao lưu. Chỉ có thể đọc chúng. Bản sao lưu đầy đủ gồm BootPartition1Root.bin, BootPartition2Root.bin và UserDataRoot.bin. UserDataRoot.bin lớn bằng toàn bộ bộ nhớ. Với emuMMC, đây là các phân vùng của hệ thống đang chạy.",
   "No source knows this app.": "Không có nguồn nào biết ứng dụng này.",
   "New version": "Phiên bản mới",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Trò chơi này được dựng trên máy tính từ bản sao trò chơi của chính bạn. Kefir Hub không thể tải xuống. Hãy dựng phiên bản mới trên máy tính rồi chép vào thẻ, ghi đè bản cũ:",

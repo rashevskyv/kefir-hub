@@ -41,4 +41,9 @@ std::vector<std::string> GetFtpMountedNames();
 bool GetShowSystem();
 void SetShowSystem(bool enable);
 
+// the NAND partitions as read-only files ("bis:"), to make a backup of them.
+// off by default; changing it restarts a running server.
+bool GetShowNand();
+void SetShowNand(bool enable);
+
 } // namespace sphaira::ftpsrv

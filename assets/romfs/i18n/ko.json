@@ -4349,6 +4349,8 @@
   "Failed, press A to try again": "실패했습니다. A를 눌러 다시 시도하세요",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell은 업데이트를 스스로 설치합니다. HOME 화면에서 Kefir Shell 설정을 열고 셸 → 업데이트 확인을 선택하세요.",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "이 패키지는 원본 Onyx Shell입니다. 사용 중인 Kefir Shell을 대체합니다. 계속할까요?",
+  "NAND backup (read-only)": "NAND 백업(읽기 전용)",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "내부 저장소의 파티션을 파일로 표시하여 백업할 수 있게 합니다. 읽기만 가능합니다. 전체 백업은 BootPartition1Root.bin, BootPartition2Root.bin, UserDataRoot.bin입니다. UserDataRoot.bin의 크기는 저장소 전체와 같습니다. emuMMC에서는 지금 실행 중인 시스템의 파티션입니다.",
   "No source knows this app.": "이 앱을 아는 소스가 없습니다.",
   "New version": "새 버전",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "이 게임은 본인이 소유한 게임 사본으로 컴퓨터에서 빌드합니다. Kefir Hub에서는 다운로드할 수 없습니다. 컴퓨터에서 새 버전을 빌드한 다음 카드의 이전 파일에 덮어쓰세요:",

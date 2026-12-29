@@ -4344,6 +4344,8 @@
   "Failed, press A to try again": "Niepowodzenie, naciśnij A, aby spróbować ponownie",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell sama instaluje swoje aktualizacje. Na ekranie HOME otwórz ustawienia Kefir Shell i wybierz Powłoka → Sprawdź aktualizacje.",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Ten pakiet to oryginalna Onyx Shell. Zastąpi twoją Kefir Shell. Kontynuować?",
+  "NAND backup (read-only)": "Kopia NAND (tylko odczyt)",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "Pokazuje partycje pamięci wewnętrznej jako pliki, aby zrobić ich kopię zapasową. Można je tylko odczytywać. Pełna kopia to BootPartition1Root.bin, BootPartition2Root.bin i UserDataRoot.bin. UserDataRoot.bin zajmuje tyle, co cała pamięć. Z emuMMC są to partycje systemu, który działa teraz.",
   "No source knows this app.": "Żadne źródło nie zna tej aplikacji.",
   "New version": "Nowa wersja",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Tę grę buduje się na komputerze z własnej kopii gry. Kefir Hub nie może jej pobrać. Zbuduj nową wersję na komputerze i skopiuj ją na kartę w miejsce starej:",

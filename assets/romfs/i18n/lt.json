@@ -4344,6 +4344,8 @@
   "Failed, press A to try again": "Nepavyko, paspauskite A ir bandykite dar kartą",
   "Kefir Shell installs its updates itself. On the HOME screen, open the Kefir Shell settings and choose Shell → Check for updates.": "Kefir Shell pati įdiegia savo naujinius. Pradžios ekrane atverkite Kefir Shell nustatymus ir pasirinkite Apvalkalas → Tikrinti naujinius.",
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Šis paketas yra originali Onyx Shell. Ji pakeis jūsų Kefir Shell. Tęsti?",
+  "NAND backup (read-only)": "NAND atsarginė kopija (tik skaityti)",
+  "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "Rodo vidinės atminties skaidinius kaip failus, kad galėtumėte padaryti jų atsarginę kopiją. Juos galima tik skaityti. Visa kopija – tai BootPartition1Root.bin, BootPartition2Root.bin ir UserDataRoot.bin. UserDataRoot.bin yra tokio dydžio kaip visa atmintis. Naudojant emuMMC, tai yra dabar veikiančios sistemos skaidiniai.",
   "No source knows this app.": "Joks šaltinis nepažįsta šios programos.",
   "New version": "Nauja versija",
   "This game is built on a computer from your own copy of the game. Kefir Hub cannot download it. Build the new version on the computer and copy it to the card over the old one:": "Šis žaidimas sukuriamas kompiuteryje iš jūsų pačių žaidimo kopijos. Kefir Hub negali jo atsisiųsti. Sukurkite naują versiją kompiuteryje ir nukopijuokite ją į kortelę vietoj senosios:",

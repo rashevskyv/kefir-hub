@@ -57,4 +57,9 @@ bool ReleaseMtpSaveMounts();
 bool GetShowContents();
 void SetShowContents(bool enable);
 
+// the NAND partitions as read-only files in one drive, to make a backup of them.
+// off by default; changing it restarts a running MTP.
+bool GetShowNand();
+void SetShowNand(bool enable);
+
 } // namespace sphaira::haze
