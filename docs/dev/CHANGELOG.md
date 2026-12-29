@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.894 — Cachalote and Toronja are downloaded on demand; Wii U games open too
+A GameCube, Wii, Wii U (`.wua`, `.wux`, `.wud`) or 3DS game whose program is not on the card offers to download it, then starts. Updater → Apps updates both. The forwarder editor offers the download too.
+Verified: host tests: quick pass; nro: built (Switch 1, this commit alone); switch: pending (download of each program, one game per console, an update from the Updater).
+
 ## v0.14.892 — 3DS games open in Toronja, GameCube and Wii games in Cachalote
 When `toronja.nro` or `cachalote.nro` is on the card, the file browser and ROMS start a game from a `3ds`, `gc` or `wii` folder in it (two files in `assets/romfs/assoc`). The Hub does not download the programs yet.
 Verified: host tests: not run (no code); nro: not built; switch: pending (start one game of each, from the file browser and from ROMS).

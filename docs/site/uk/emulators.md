@@ -92,14 +92,13 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 - **[[No emulator found for this file]]**: встановіть емулятор для цієї системи. [[Get RetroArch]] і [[Get Tico]] на сторінці Emulators відкривають Homebrew App Store.
 - **[[Could not read the archive on archive.org]]**: спробуйте пізніше. Деякі позиції мають обмежений доступ, і archive.org не видає їх без облікового запису.
 
-## Ігри 3DS, GameCube та Wii {#card-3ds-gc-wii}
+## Ігри 3DS, GameCube, Wii та Wii U {#card-3ds-gc-wii}
 <!-- draft
-- A on a game file opens it in the emulator that is on the card. New in this version: Toronja for Nintendo 3DS, Cachalote for GameCube and Wii. The Hub does not download them.
-- Put the games in a folder named after the system: `3ds`, `gc` or `wii` (for example `/roms/3ds`).
+- A on a game file opens it in its program: Toronja for Nintendo 3DS, Cachalote for GameCube, Wii and Wii U.
+- If the program is not on the card, the Hub asks, downloads it from its GitHub release and starts the game. Updater → Apps updates it.
+- Put the games in a folder named after the system: `3ds`, `gc`, `wii` or `wiiu` (for example `/roms/3ds`). Wii U files: .wua .wux .wud.
 - Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
-- Program names: the Hub finds `toronja.nro` and `cachalote.nro` in the homebrew list. Download: github.com/Olmectron/toronja, github.com/Olmectron/cachalote.
 - Wii .iso and .wbfs with encrypted contents need the user's own key file `/cachalote/common.key`; .rvz and .wia do not.
-- Install from the release zip (`switch/toronja.nro`). The separate release files are named `toronja-switch1.nro` / `toronja-switch2.nro`: rename to `toronja.nro`, else the Hub does not see it.
 - Open the Hub with full memory, not from the Album.
 -->
 

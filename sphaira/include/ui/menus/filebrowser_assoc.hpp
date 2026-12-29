@@ -67,6 +67,7 @@ inline constexpr RomDatabaseEntry PATHS[]{
     { "nds", "Nintendo - Nintendo DS", { "ds", } },
     { "gc", "Nintendo - GameCube", { "gamecube", "ngc", } },
     { "wii", "Nintendo - Wii", {} },
+    { "wiiu", "Nintendo - Wii U", {} },
     { "fds", "Nintendo - Famicom Disk System", { "Nintendo - Family Computer Disk System", } },
     { "fds", "Nintendo - Family Computer Disk System", { "Nintendo - Famicom Disk System", } },
     { "nes", "Nintendo - Nintendo Entertainment System"},

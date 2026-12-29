@@ -14,6 +14,7 @@
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
 #include "auto_update.hpp"
+#include "launcher_apps.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
@@ -412,6 +413,9 @@ void AppsTab::UpdateStoreApp(const AppRow& row) {
 namespace {
 auto GithubJob(ProgressBox* pbox, const GithubApp& app) -> Result {
     using namespace settings::detail;
+    if (IsLauncher(app)) { // a zip
+        return launcher_apps::Install(pbox, app);
+    }
     R_TRY(DownloadFile(pbox, i18n::get(app.downloading), GithubDownloadUrl(app), GithubTempPath(app)));
     R_TRY(MovePath(GithubTempPath(app), std::string(app.nro_path)));
     R_SUCCEED();

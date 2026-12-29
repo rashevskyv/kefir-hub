@@ -1,6 +1,7 @@
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/homebrew.hpp"
+#include "ui/menus/kefir/kefir_apps_state.hpp"
 #include "path_util.hpp"
 #include "app_paths.hpp"
 #include "log.hpp"
@@ -16,6 +17,8 @@
 #include <strings.h>
 
 namespace sphaira::ui::menu::filebrowser::detail {
+
+namespace kefir = sphaira::ui::menu::kefir;
 
 constexpr const char* NXMP_PATHS[]{
     "/switch/nxmp/nxmp.nro",
@@ -297,6 +300,17 @@ static void LoadAssocEntriesPath(const fs::FsPath& path, std::vector<FileAssocEn
                 }
                 if (!strcasecmp(nro.path + len - nro_name.length(), nro_name.c_str())) {
                     assoc.path = nro.path;
+                    file_exists = true;
+                    break;
+                }
+            }
+        }
+
+        // a launcher is offered even when it is not on the card: nro_launch downloads it
+        if (!file_exists) {
+            for (const auto& app : kefir::GITHUB_APPS) {
+                if (kefir::IsLauncher(app) && kefir::SamePath(assoc.name, app.name)) {
+                    assoc.path = std::string(app.nro_path).c_str();
                     file_exists = true;
                     break;
                 }

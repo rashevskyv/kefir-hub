@@ -5,6 +5,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "nacp_util.hpp"
+#include "launcher_apps.hpp"
 #include "path_util.hpp"
 #include "report/report_packet.hpp"
 #include "sd_name.hpp"
@@ -436,6 +437,11 @@ auto nro_update_info(const fs::FsPath& path, std::string_view name, std::span<co
 auto nro_launch(std::string path, std::string args, std::source_location from) -> Result {
     if (path.empty()) {
         return 1;
+    }
+
+    // a launcher that is not on the card yet: the user is asked, and the game starts after the install
+    if (launcher_apps::OfferInstall(path, [path, args, from]() { nro_launch(path, args, from); })) {
+        R_SUCCEED();
     }
 
     // keeps compat with hbloader

@@ -34,8 +34,13 @@ int main() {
     assert(SourceOf("/switch/UAPlay/UAPlay.nro", hub) == AppSource::Store);
     for (const auto& app : GITHUB_APPS) {
         assert(FindGithubApp(app.nro_path) == &app);
-        assert(app.nro_path.ends_with(".nro") && app.nro_path.ends_with(app.asset));
+        assert(app.nro_path.ends_with(".nro") && (IsLauncher(app) || app.nro_path.ends_with(app.asset)));
     }
+    // a launcher comes as a zip named after the release version
+    const auto* cachalote = FindGithubApp("/switch/cachalote/cachalote.nro");
+    assert(cachalote && IsLauncher(*cachalote) && !cachalote->in_menu && !cachalote->tile);
+    assert(AssetName(*cachalote, ReleaseVersion("v0.1.2")) == "cachalote-0.1.2-switch.zip");
+    assert(AssetName(*FindGithubApp("/switch/toronja.nro"), "0.9.37") == "toronja-switch-1.zip");
     const auto* uaplay = FindGithubApp("/switch/UAPlay.nro");
     assert(uaplay && uaplay->ukrainian_only);
     assert(GithubDownloadUrl(*uaplay) == "https://github.com/Small182/UAPlay-nx/releases/latest/download/UAPlay.nro");

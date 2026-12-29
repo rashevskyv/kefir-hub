@@ -1030,9 +1030,10 @@ guard for USB drives (v0.14.789 removed the cause of that hang), "show system fi
 
 ## Phase FS — 3DS, GameCube, Wii and Vita games from the Hub (2026-12-30)
 - [x] FS1 [DONE v0.14.892] Associations: Toronja (3DS), Cachalote (GameCube, Wii).
-- [ ] FS2 Cachalote as a module: offered even when absent; asks, downloads the release zip, installs, starts the game; Updater keeps it current; no Homebrew tile.
-- [ ] FS3 PS Vita list from `/switch/vista/vita/ux0/app/`: mockup first. Vista RC13 takes the title ID from `.launch_request`, not from argv.
-- [ ] FS4 **[USER]** console checks for FS1.
+- [x] FS2 [DONE v0.14.894] Cachalote and Toronja: offered when absent, downloaded from their release zip, kept current by the Updater. Wii U formats.
+- [ ] FS3 **[USER]** console checks for FS1–FS2.
+
+PS Vita: not wanted (owner, 2026-12-30). Do not add it.
 
 ---
 

@@ -6,6 +6,7 @@
 #include "nro.hpp"
 #include "owo.hpp"
 #include "launch32.hpp"
+#include "launcher_apps.hpp"
 #include "i18n.hpp"
 #include "ui/forwarder_editor.hpp"
 #include <cstdio>
@@ -17,6 +18,10 @@ using namespace detail;
 void ShowRomForwarderEditor(const FileAssocEntry& assoc, const RomDatabaseIndexs& db_indexs, const FileEntry& entry, const fs::FsPath& arg_path) {
     NroEntry nro{};
     NacpStruct nacp{};
+    // a forwarder needs the program's file; after the install the user opens the editor again
+    if (launcher_apps::OfferInstall(assoc.path.toString(), {})) {
+        return;
+    }
     if (R_FAILED(nro_parse(assoc.path, nro)) || R_FAILED(nro_get_nacp(assoc.path, nacp))) {
         App::Notify("Failed to parse nro"_i18n);
         return;

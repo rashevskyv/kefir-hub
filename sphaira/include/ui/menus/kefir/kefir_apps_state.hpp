@@ -47,6 +47,15 @@ struct GithubApp {
     bool updates_itself = false;  // more than one nro: the app installs its own update, only its version is checked
 };
 
+// the zips of the programs that open game files; "{v}" is the release version
+#ifdef __SWITCH2__
+inline constexpr std::string_view CACHALOTE_ZIP = "cachalote-{v}-switch2.zip";
+inline constexpr std::string_view TORONJA_ZIP = "toronja-switch-2.zip";
+#else
+inline constexpr std::string_view CACHALOTE_ZIP = "cachalote-{v}-switch.zip";
+inline constexpr std::string_view TORONJA_ZIP = "toronja-switch-1.zip";
+#endif
+
 inline constexpr GithubApp GITHUB_APPS[] = {
     {"UAModDownloader", "Ukrainian mods.", "Downloading UAModDownloader...", "pro100luk/UAModDownloader",
         "UAModDownloader.nro", "/switch/UAModDownloader/UAModDownloader.nro", "romfs:/theme/uamoddownloader.jpg", true},
@@ -72,7 +81,24 @@ inline constexpr GithubApp GITHUB_APPS[] = {
     // our fork of Onyx Shell. The store lists the original package only, so the version comes from our own release
     {"Kefir Shell", "", "", "rashevskyv/onyxshell",
         "kefirshell.nro", "/switch/kefirshell/kefirshell.nro", "", false, false, false, false, false, true},
+    // the launchers (launcher_apps.hpp). The name is the name of their ini in romfs:/assoc
+    {"Cachalote", "", "", "Olmectron/cachalote",
+        CACHALOTE_ZIP, "/switch/cachalote/cachalote.nro", "", false, false, false},
+    {"Toronja", "", "", "Olmectron/toronja",
+        TORONJA_ZIP, "/switch/toronja.nro", "", false, false, false},
 };
+
+inline auto IsLauncher(const GithubApp& app) -> bool {
+    return app.asset.ends_with(".zip");
+}
+
+inline auto AssetName(const GithubApp& app, std::string_view version) -> std::string {
+    std::string name(app.asset);
+    if (const auto at = name.find("{v}"); at != std::string::npos) {
+        name.replace(at, 3, version);
+    }
+    return name;
+}
 
 inline auto GithubDownloadUrl(const GithubApp& app) -> std::string {
     if (app.gitlab) {
@@ -135,6 +161,10 @@ inline auto IsTellOnly(std::string_view nro_path) -> bool {
 inline auto SourceOf(std::string_view nro_path, std::string_view hub_path) -> AppSource {
     if (SamePath(nro_path, hub_path)) {
         return AppSource::Hub;
+    }
+    // the launchers release a build for each console
+    if (const auto* app = FindGithubApp(nro_path); app && IsLauncher(*app)) {
+        return AppSource::Github;
     }
 #ifndef __SWITCH2__ // DBI and GITHUB_APPS release Switch 1 builds: never offer them over a Switch 2 file
     if (SamePath(nro_path, DBI_NRO_PATH)) {
