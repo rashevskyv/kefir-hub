@@ -1,7 +1,8 @@
 #!/bin/bash
-# One lock for the shared devkitPro (/opt/devkitpro: packages, libnx) on this machine.
-#   dkp build  <command...>   one build at a time; the next one waits its turn
-#   dkp update <command...>   the same queue, for changes to devkitPro or libnx
+# Build queue for one machine with a shared /opt/devkitpro.
+#   dkp build  <command...>   several builds at once: <dir>/slots of them (default 1);
+#                             never two in the same checkout (cd into it first)
+#   dkp update <command...>   alone, for changes to devkitPro or libnx
 #   dkp status                shows what builds now and how long
 # Installed as /usr/local/bin/dkp:
 #   wsl -u root install -m 755 /mnt/d/git/dev/kefir-hub/tools/dev/dkp /usr/local/bin/dkp
@@ -32,10 +33,33 @@ if [[ -n $DKP_MODE ]]; then
     exec "$@"
 fi
 
-# the gate keeps one waiter at the front, so later commands do not overtake it
 exec 8<"$dir/gate" 9<"$dir/lock" || { echo "dkp: no lock files in $dir" >&2; exit 2; }
+
+if [[ $mode == build ]]; then
+    # one build per checkout
+    tree=$(git rev-parse --show-toplevel 2>/dev/null) || tree=$PWD
+    tl=/tmp/dkp-tree-$(printf %s "$tree" | cksum | cut -d' ' -f1)
+    [[ -e $tl ]] || (umask 0; : >"$tl")
+    exec 7<"$tl" || exit 2
+    flock -n 7 || { echo "dkp: waiting, $tree already builds (see: dkp status)..." >&2; flock 7; }
+    # one of N slots; ponytail: polling, no order among waiters
+    n=$(cat "$dir/slots" 2>/dev/null); [[ $n =~ ^[1-9]$ ]] || n=1
+    said=
+    while :; do
+        for ((i = 1; i <= n; i++)); do
+            [[ -e /tmp/dkp-slot-$i ]] || (umask 0; : >"/tmp/dkp-slot-$i")
+            exec 6<"/tmp/dkp-slot-$i" || exit 2
+            flock -n 6 && break 2
+        done
+        [[ $said ]] || { echo "dkp: waiting for a free slot (see: dkp status)..." >&2; said=1; }
+        sleep 3
+    done
+fi
+
+# the gate keeps one waiter at the front, so new builds do not overtake an update
+share=-x; [[ $mode == build ]] && share=-s
 flock -n 8 || { echo "dkp: waiting for devkitPro..." >&2; flock 8; }
-flock -n -x 9 || { echo "dkp: waiting for the running build (see: dkp status)..." >&2; flock -x 9; }
+flock -n $share 9 || { echo "dkp: waiting for devkitPro (see: dkp status)..." >&2; flock $share 9; }
 flock -u 8
 exec 8<&-
 
