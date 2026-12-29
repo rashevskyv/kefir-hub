@@ -191,7 +191,7 @@ kaiHEN читає моди встановленої гри, зокрема пе�
 2. Якщо на карті пам'яті є завантажувач, Hub запитає [[Where to install the mod?]] і запропонує вибрати [[kaiHEN: installed game]] або завантажувач.
 3. Завантажувач отримує лише файли RomFS; чити й патчі з пакета пропускаються.
 <!-- draft
-- Switch 2: [[Where to install the mod?]] is a tick list: [[kaiHEN: installed game]], NX2 Flow, N Launcher, NX2 Relink, and BreRun when it is on the card. Tick one or more places, then select [[Install]].
+- Switch 2: [[Where to install the mod?]] is a tick list: [[kaiHEN: installed game]], NX2 Flow, N Launcher, NX2 Relink, and BreRun when it is on the card. Tick one or more places, then select [[Install to selected]].
 - A place that is not on the card is grey.
 - A release packed for the loaders (`nx2-flow/<Title ID>/mods/`, `switch/n-launcher/<Title ID>/mods/`) goes into the game's `mods/` folder in NX2 Flow and N Launcher, and into `/nx2-relink/<folder>/mods/`. No name is asked. Files with the same name are replaced.
 - Other mods get a named set in NX2 Flow and N Launcher, as before. NX2 Relink always gets the files in its `mods/` folder.

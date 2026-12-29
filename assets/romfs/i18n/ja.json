@@ -4636,6 +4636,7 @@
   "Downloading new firmware files": "新しいファームウェアファイルをダウンロード中",
   "Where to install the mod?": "MODのインストール先を選択",
   "Tick at least one place": "インストール先を1つ以上選んでください",
+  "Install to selected": "選択先にインストール",
   "Choose the NX2 Relink folder of the game": "このゲームのNX2 Relinkフォルダーを選択",
   "Updates: Updater, Apps": "更新: アップデーター、アプリ",
   "Copying firmware files the console already has": "本体にすでにあるファームウェアファイルをコピー中",

@@ -372,7 +372,7 @@ auto ChooseTargets(JobPtr job) -> bool {
             [rows, i] { return (*rows)[i].on; }, [rows, i](bool on) { (*rows)[i].on = on; }, "");
         entry->Depends([present = row.present] { return present; }, "Not found"_i18n);
     }
-    side->Add<ui::SidebarEntryCallback>("Install"_i18n, [job, rows] {
+    side->Add<ui::SidebarEntryCallback>("Install to selected"_i18n, [job, rows] {
         auto choice = std::make_shared<Choice>();
         for (const auto& row : *rows) {
             if (row.on) {

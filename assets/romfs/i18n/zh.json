@@ -4688,6 +4688,7 @@
   "Downloading new firmware files": "正在下载新固件文件",
   "Where to install the mod?": "将模组安装到何处？",
   "Tick at least one place": "请至少勾选一个位置",
+  "Install to selected": "安装到所选位置",
   "Choose the NX2 Relink folder of the game": "选择此游戏的 NX2 Relink 文件夹",
   "Updates: Updater, Apps": "更新：更新程序、应用",
   "Copying firmware files the console already has": "正在复制主机已有的固件文件",

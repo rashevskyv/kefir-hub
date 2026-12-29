@@ -8,6 +8,10 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.877 — Switch 2 mods: the row under the tick list is "Install to selected"
+It was "Install" and did not read as the button that applies the ticks.
+Verified: nro: the changed file compiles on the board; host tests: quick pass; switch: pending.
+
 ## v0.14.876 — Switch 2: a loader set that cannot be switched on no longer stops the install
 A mod that goes into a loader's `mods/` folder is copied first and then reported as off, instead of "Install failed" (`mod_install_targets.cpp`).
 Verified: nro: the changed file compiles on the board; host tests: quick pass; switch: pending.

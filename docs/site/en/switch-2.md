@@ -187,7 +187,7 @@ Manage mods in the game card on the [[Mods]] tab using the same buttons as on Sw
 
 Select [[Install as mod]] on a mod package or folder to install it. If a loader is on the card, the Hub prompts [[Where to install the mod?]] to choose [[kaiHEN: installed game]] or a loader; a loader receives only RomFS files. Cheats and patches in a package are skipped.
 <!-- draft
-- Switch 2: [[Where to install the mod?]] is a tick list: [[kaiHEN: installed game]], NX2 Flow, N Launcher, NX2 Relink, and BreRun when it is on the card. Tick one or more places, then select [[Install]].
+- Switch 2: [[Where to install the mod?]] is a tick list: [[kaiHEN: installed game]], NX2 Flow, N Launcher, NX2 Relink, and BreRun when it is on the card. Tick one or more places, then select [[Install to selected]].
 - A place that is not on the card is grey.
 - A release packed for the loaders (`nx2-flow/<Title ID>/mods/`, `switch/n-launcher/<Title ID>/mods/`) goes into the game's `mods/` folder in NX2 Flow and N Launcher, and into `/nx2-relink/<folder>/mods/`. No name is asked. Files with the same name are replaced.
 - Other mods get a named set in NX2 Flow and N Launcher, as before. NX2 Relink always gets the files in its `mods/` folder.
