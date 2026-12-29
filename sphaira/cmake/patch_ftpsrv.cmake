@@ -527,6 +527,33 @@ ${ac_old}#endif
     endif()
 endif()
 
+# --- 9. src/ftpsrv.c : a transfer always closes its file -------------------
+# (a) A second RETR/STOR/APPE/LIST/NLST during a transfer wrote over the open file handle of the first one. Nothing could
+# close that file any more: "Device or resource busy" (no delete, rename or upload) until Hub was closed.
+# (b) Horizon reports a data connection that the client dropped as an error alone, without IN or OUT. The loop skipped it,
+# and the file stayed open for the rest of the session. Go on with the transfer: send() or recv() returns the real error.
+if(EXISTS "src/ftpsrv.c")
+    file(READ "src/ftpsrv.c" src)
+    set(tr_was "${src}")
+    if(NOT src MATCHES "sphaira: one transfer at a time")
+        set(tr_old "no data connection.\");\n                } else {\n")
+        string(REPLACE "${tr_old}" "no data connection.\");
+                } else if (cmd->data_connection_required && session->transfer.mode != FTP_TRANSFER_MODE_NONE) {
+                    /* sphaira: one transfer at a time, a second one would lose the open file of the first */
+                    ftp_client_msg(session, 450, \"Requested file action not taken, a transfer is in progress.\");
+                } else {\n" src "${src}")
+    endif()
+    string(REPLACE "if (fds[sd].revents & (FtpSocketPollType_IN | FtpSocketPollType_OUT)) {"
+        "if (fds[sd].revents) { /* sphaira: a lost data connection too */" src "${src}")
+    if(NOT src MATCHES "sphaira: one transfer at a time" OR NOT src MATCHES "sphaira: a lost data connection too")
+        message(FATAL_ERROR "[ftpsrv-patch] failed to apply transfer guard to ftpsrv.c")
+    endif()
+    if(NOT src STREQUAL tr_was)
+        file(WRITE "src/ftpsrv.c" "${src}")
+    endif()
+    message(STATUS "[ftpsrv-patch] ftpsrv.c transfer guard is in place")
+endif()
+
 # --- 5. src/ftpsrv.c : file times in UTC -----------------------------------
 # Switch file times are local wall-clock seconds; upstream prints them as if they
 # were UTC, so clients show them shifted by the zone offset (Windows Explorer reads

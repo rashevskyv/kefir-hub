@@ -1,7 +1,8 @@
 #!/bin/sh
 set -e
 
-PATCH_SCRIPT="$(pwd)/sphaira/cmake/patch_ftpsrv.cmake"
+ROOT="$(pwd)"
+PATCH_SCRIPT="$ROOT/sphaira/cmake/patch_ftpsrv.cmake"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
@@ -26,6 +27,16 @@ if [ -n "$SRC_DIR" ]; then
     cmake -P "$PATCH_SCRIPT" > "$TMPDIR/out2.log" 2>&1
     grep -q "vfs_nx.h mutation notifications already patched" "$TMPDIR/out2.log"
     grep -q "vfs_nx_fs.c already patched" "$TMPDIR/out2.log"
+
+    # The patched library runs here on its Linux platform.
+    cc -O1 -o "$TMPDIR/busy" "$ROOT/tests/test_ftpsrv_busy.c" src/ftpsrv.c src/platform/unistd/vfs_unistd.c \
+        -Isrc -Isrc/platform/unistd \
+        -DFTP_VFS_HEADER='"platform/unistd/vfs_unistd.h"' -DFTP_SOCKET_HEADER='"platform/unistd/socket_unistd.h"' \
+        -DFTPSRV_VERSION_STR='"x"' -DFTPSRV_VERSION_HASH='"x"' -DFTP_PATHNAME_SIZE=0x301 -DFTP_MAX_SESSIONS=16 \
+        -DFTP_FILE_BUFFER_SIZE=524288 -DHAVE_POLL=1 -DHAVE_LSTAT=1 -DHAVE_STRNCASECMP=1 -DHAVE_GMTIME_R=1 \
+        -DHAVE_LOCALTIME_R=1 -DHAVE_SO_REUSEADDR=1
+    truncate -s 64M "$TMPDIR/big.bin"
+    timeout 60 "$TMPDIR/busy" "$TMPDIR/big.bin"
 
     # Pass 3: Verify rejection of corrupted file
     echo "corrupted" > "src/platform/nx/vfs/vfs_nx_fs.c"

@@ -1,6 +1,8 @@
 #include "ftpsrv_socket.hpp"
 
 #include <cerrno>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <sys/socket.h>
 
 extern "C" {
@@ -48,7 +50,18 @@ extern "C" int HubFtpBsdAccept(int fd, sockaddr* address, socklen_t* size) {
     const auto client = bsdAccept(fd, address, size);
     if (client < 0) {
         RecordPressure("accept()");
+        return client;
     }
+
+    // A client that vanishes (sleep, Wi-Fi lost) sends no FIN. BSD asks after 2 hours by default, and until then the
+    // session keeps its file open: no delete, rename or upload. Ask after 30 s of silence, end the session after 60 s.
+    const auto set = [client](int level, int name, int value) {
+        bsdSetSockOpt(client, level, name, &value, sizeof(value));
+    };
+    set(SOL_SOCKET, SO_KEEPALIVE, 1);
+    set(IPPROTO_TCP, TCP_KEEPINTVL, 10);
+    set(IPPROTO_TCP, TCP_KEEPCNT, 3);
+    set(IPPROTO_TCP, TCP_KEEPIDLE, 30); // last: it starts the timer with the values above
     return client;
 }
 
