@@ -7,7 +7,7 @@ docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed pictur
 
 ## v0.14.859 — file browser: the unused side fades, sources rows have gaps
 No grey sheet over the unused side or split pane: its content fades. The cursor ring no longer covers the next source. Narrow sources fit long names; free size only when "free / total" has no room.
-Verified: host tests quick: pass; DocsDemo nro: built; Eden: onyx, default, white, switch2 dark seen; switch: pending. Doc screenshots: not retaken.
+Verified: host tests quick: pass; DocsDemo nro: built; Eden: onyx, default, white, switch2 dark seen; switch: pending. Doc screenshots: file browser set retaken (9 screens, en + uk).
 
 ## v0.14.858 — Settings menu: new categories and folders
 General, Appearance (Screensaver, Screen during long work), Games, Saves, Homebrew, PC access (FTP, Web server, MTP with a server lamp), Sources, About Hub. 3 duplicate rows and 2 dead toggles removed, reserve free space rows added, the screensaver can be turned off on Switch 2. Docs, video scripts and UI names follow; screenshots are not retaken yet.
