@@ -335,6 +335,9 @@ The merge needs `/switch/prod.keys`. In Applet Mode only small archives are merg
 - There is no [[Cheats]] row. Patches and cheats in a package are skipped.
 - When a loader has put the files of a game into the kaiHEN folder, the tab lists nothing. Open the loader to manage these mods.
 - [[Install as mod]] asks [[Where to install the mod?]] when a loader is on the card: [[kaiHEN: installed game]] or a loader.
+<!-- draft
+- Switch 2: the places are a tick list, one or more (NX2 Flow, N Launcher, NX2 Relink, kaiHEN). See the Switch 2 page, Mods.
+-->
 
 ## Manage save slots
 These actions work on the game's save data on the console. To back up or restore many games, use [Saves](saves.md).

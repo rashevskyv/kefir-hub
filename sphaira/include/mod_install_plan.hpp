@@ -4,12 +4,15 @@
 // (docs/dev/MODS-DESIGN.md, section 6). Pure logic, host-tested in tests/test_mod_install_plan.cpp.
 
 #include "mod_plan.hpp"
+#include "mod_translation.hpp"
 #include "release_plan.hpp"
 
 #include <algorithm>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace sphaira::mods {
@@ -27,6 +30,7 @@ struct Entry {
     std::string root; // the folder in the source that holds this variant
     uint64_t tid{};   // 0: the path names no title
     std::string rest; // Payload: the path inside contents/<id>; Patch, Cheat: the file name
+    bool loader_mods{}; // Payload from a game loader's own mods/ folder in the source
 };
 
 // entries that share a root: one thing the user can install.
@@ -69,7 +73,7 @@ inline auto LooksLikeMod(std::string_view name, bool is_dir, bool in_archive) ->
             return true;
         }
     }
-    return in_archive && release::detail::IsHex16(name);
+    return in_archive && (release::detail::IsHex16(name) || Same(name, "nx2-flow"));
 }
 
 inline auto Classify(std::string_view path) -> Entry {
@@ -87,6 +91,20 @@ inline auto Classify(std::string_view path) -> Entry {
     }
 
     for (size_t i = 0; i < n; i++) {
+        // a release packed for the Switch 2 game loaders holds their mods/ folder of the game, which is the RomFS
+        // itself: nx2-flow/<id>/mods/..., switch/n-launcher/<id>/mods/... A mods/<name>/romfs/ there is a Switch 1
+        // pack of N Launcher: the rules below read it
+        const auto id = low(i) == "nx2-flow" ? i + 1 : low(i) == "switch" && low(i + 1) == "n-launcher" ? i + 2 : n;
+        if (hex16(id) && low(id + 1) == "mods" && id + 2 < n && low(id + 3) != "romfs" && low(id + 3) != "exefs") {
+            const auto file = text::Join(parts, id + 2, n);
+            out.tid = text::ParseHex(parts[id]);
+            out.root = text::Join(parts, 0, i);
+            out.kind = Kind::Payload;
+            out.rest = Same(file, TRANSLATION_FILE) ? std::string{TRANSLATION_FILE} : "romfs/" + file;
+            out.loader_mods = true;
+            return out;
+        }
+
         const auto j = low(i) == "atmosphere" || low(i) == "kaihen" ? i + 1 : i; // the CFW's folder
         size_t rest = n;
         if ((low(j) == "contents" || low(j) == "titles") && hex16(j + 1)) {
@@ -125,9 +143,10 @@ inline auto Classify(std::string_view path) -> Entry {
 // sorted by root. A root with nothing but cheats is not a mod.
 inline auto Variants(const std::vector<std::string>& paths) -> std::vector<Variant> {
     std::vector<Variant> out;
+    std::set<std::pair<uint64_t, std::string>> copies; // a release holds the same files once per loader
     for (const auto& path : paths) {
         auto e = Classify(path);
-        if (e.kind == Kind::Skip) {
+        if (e.kind == Kind::Skip || (e.loader_mods && !copies.emplace(e.tid, e.rest).second)) {
             continue;
         }
         auto it = std::find_if(out.begin(), out.end(), [&](auto& v) { return Same(v.root, e.root); });
@@ -141,6 +160,11 @@ inline auto Variants(const std::vector<std::string>& paths) -> std::vector<Varia
     });
     std::sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.root < b.root; });
     return out;
+}
+
+// true: the variant is a release for the game loaders, and goes into their mods/ folder.
+inline auto IsLoaderRelease(const Variant& v) -> bool {
+    return std::ranges::any_of(v.entries, &Entry::loader_mods);
 }
 
 // the games the variant's paths name.

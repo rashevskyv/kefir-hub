@@ -328,6 +328,9 @@ Kefir Hub об'єднує архіви (`.pack`, `.sarc`, `.szs`, `.sbactorpack`
 - Рядка [[Cheats]] немає. Патчі та чити в пакеті пропускаються.
 - Коли завантажувач поклав файли гри в папку kaiHEN, вкладка нічого не показує. Відкрийте завантажувач, щоб керувати цими модами.
 - [[Install as mod]] запитує [[Where to install the mod?]], коли на карті є завантажувач: [[kaiHEN: installed game]] або завантажувач.
+<!-- draft
+- Switch 2: the places are a tick list, one or more (NX2 Flow, N Launcher, NX2 Relink, kaiHEN). See the Switch 2 page, Mods.
+-->
 
 ## Слоти збережень
 Ці дії працюють зі збереженнями гри на консолі. Щоб створити резервні копії чи відновити багато ігор, скористайтеся розділом [Збереження](saves.md).

@@ -185,6 +185,14 @@ kaiHEN reads an installed game's mods from `/kaihen/contents/<Title ID>`, with `
 Manage mods in the game card on the [[Mods]] tab using the same buttons as on Switch 1; see [Games](games.md). The [[Mods]] tab also lists mods for the loaders NX2 Flow, N Launcher, and BreRun, and the right column shows which loader reads each mod. NX2 Flow and N Launcher use one mod set at a time: enabling one disables the others.
 
 Select [[Install as mod]] on a mod package or folder to install it. If a loader is on the card, the Hub prompts [[Where to install the mod?]] to choose [[kaiHEN: installed game]] or a loader; a loader receives only RomFS files. Cheats and patches in a package are skipped.
+<!-- draft
+- Switch 2: [[Where to install the mod?]] is a tick list: [[kaiHEN: installed game]], NX2 Flow, N Launcher, NX2 Relink, and BreRun when it is on the card. Tick one or more places, then select [[Install]].
+- A place that is not on the card is grey.
+- A release packed for the loaders (`nx2-flow/<Title ID>/mods/`, `switch/n-launcher/<Title ID>/mods/`) goes into the game's `mods/` folder in NX2 Flow and N Launcher, and into `/nx2-relink/<folder>/mods/`. No name is asked. Files with the same name are replaced.
+- Other mods get a named set in NX2 Flow and N Launcher, as before. NX2 Relink always gets the files in its `mods/` folder.
+- NX2 Relink folder: the one whose `port.json` names the game. Otherwise the Hub asks which folder.
+- When the release brings update entries (`config/kefir/folder_sync.d`), the Hub adds them for the chosen places to Updater, Apps tab.
+-->
 
 Mods copied from a PC into a game's Mods folder over MTP or the Games drive are placed in `/kaihen/contents/<Title ID>`. A mod archive sent to the console may write only to `/switch`, `/kaihen/contents`, and `/kaihen/exefs_patches`. Any files in a Switch 1 archive under `atmosphere/...` are not written, and the Hub reports how many files were skipped.
 

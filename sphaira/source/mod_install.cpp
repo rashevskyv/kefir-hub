@@ -6,9 +6,6 @@
 #include "mod_install_job.hpp"
 #include "mod_store.hpp"
 #include "mod_merge_store.hpp"
-#ifdef __SWITCH2__
-#include "ui/menus/nup_games.hpp"
-#endif
 #include "archive_extract.hpp"
 #include "title_folder.hpp"
 #include "title_info.hpp"
@@ -67,6 +64,11 @@ Result Scan(ui::ProgressBox* pbox, Job& job) {
         R_TRY(ListFolder(pbox, fs, job.source, text::Basename(job.source.s), files));
     }
     job.variants = Variants(files);
+    for (const auto& f : files) {
+        if (const auto path = text::Normalize(f); path.find(folder_sync::DROP_DIR.substr(1)) != std::string::npos && path.ends_with(".json")) {
+            job.sync_files.push_back(f);
+        }
+    }
 
     return title::ForEachApplicationRecord([&job](std::span<const NsApplicationRecord> records) {
         for (const auto& r : records) {
@@ -74,8 +76,6 @@ Result Scan(ui::ProgressBox* pbox, Job& job) {
         }
     });
 }
-
-namespace {
 
 // `places`: source entry -> where it goes
 Result CopyFiles(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const Job& job, const std::map<std::string, std::string>& places) {
@@ -100,6 +100,8 @@ Result CopyFiles(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const Job& job, cons
     }
     R_SUCCEED();
 }
+
+namespace {
 
 #ifdef __SWITCH2__
 // into a game loader's folder: only RomFS files. A staging folder becomes the mod, then the
@@ -373,7 +375,9 @@ auto TargetLocked(const Job& job) -> bool {
     return IsLocked(job.game);
 }
 
-void AskName(JobPtr job, const std::string& again = {}) {
+} // namespace
+
+void AskName(JobPtr job, const std::string& again) {
     if (TargetLocked(*job)) {
         App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
         return;
@@ -428,12 +432,16 @@ void AskName(JobPtr job, const std::string& again = {}) {
     Install(job);
 }
 
+namespace {
+
 void PickGame(JobPtr job, std::vector<u64> only) {
     title_folder::PickInstalled(std::move(only), [job](const std::string& hex) {
         job->game = text::ParseHex(hex);
         AskName(job);
     });
 }
+
+} // namespace
 
 void ChooseGame(JobPtr job) {
     const auto named = Games(job->variant);
@@ -458,78 +466,12 @@ void ChooseGame(JobPtr job) {
     }
 }
 
-#ifdef __SWITCH2__
-void UseLoader(JobPtr job, const std::string& launcher, u64 game) {
-    job->game = game;
-    for (const auto& home : LoaderHomes(game)) {
-        if (launcher == LoaderName(home.loader)) {
-            job->loader = home;
-            AskName(job);
-            return;
-        }
-    }
-    App::Notify("No games found."_i18n);
-}
+namespace {
 
-// a loader's games are files on the card, not installed titles
-void PickLoaderGame(JobPtr job, const std::string& launcher) {
-    if (const auto named = Games(job->variant); named.size() == 1) {
-        UseLoader(job, launcher, named.front());
-        return;
-    }
-    auto games = std::make_shared<std::vector<std::pair<u64, std::string>>>();
-    App::Push<ui::ProgressBox>(0, "Loading"_i18n, "", [games](auto) -> Result {
-        *games = ui::menu::nup_games::Titles();
-        R_SUCCEED();
-    }, [job, games, launcher](Result) {
-        if (games->empty()) {
-            App::Push<ui::OptionBox>("No games found."_i18n, "OK"_i18n);
-            return;
-        }
-        ui::PopupList::Items rows;
-        for (const auto& [id, name] : *games) {
-            char hex[17];
-            std::snprintf(hex, sizeof(hex), "%016lX", id);
-            rows.push_back(name + "  [" + hex + "]");
-        }
-        auto list = std::make_unique<ui::PopupList>("Choose a game"_i18n, std::move(rows), [job, games, launcher](std::optional<s64> op) {
-            if (op && *op >= 0 && *op < static_cast<s64>(games->size())) {
-                UseLoader(job, launcher, (*games)[*op].first);
-            }
-        });
-        list->SetMenuStyle(true);
-        App::Push(std::move(list));
-    });
-}
-#endif
-
-// Switch 2 with a game loader on the card: kaiHEN (installed games) or one of the loaders.
+// Switch 2 with a game loader on the card: tick the places. Else kaiHEN alone.
 void ChooseTarget(JobPtr job) {
 #ifdef __SWITCH2__
-    std::vector<std::string> loaders;
-    for (const auto& home : LoaderHomes(0)) { // only which loaders there are
-        if (const std::string name = LoaderName(home.loader); std::ranges::find(loaders, name) == loaders.end()) {
-            loaders.push_back(name);
-        }
-    }
-    if (!loaders.empty()) {
-        ui::PopupList::Items rows{"kaiHEN: installed game"_i18n};
-        for (const auto& name : loaders) {
-            rows.push_back(name);
-        }
-        auto list = std::make_unique<ui::PopupList>("Where to install the mod?"_i18n, std::move(rows),
-            [job, loaders](std::optional<s64> op) {
-                if (!op || *op < 0 || *op > static_cast<s64>(loaders.size())) {
-                    return;
-                }
-                if (*op == 0) {
-                    ChooseGame(job);
-                } else {
-                    PickLoaderGame(job, loaders[*op - 1]);
-                }
-            });
-        list->SetMenuStyle(true);
-        App::Push(std::move(list));
+    if (ChooseTargets(job)) {
         return;
     }
 #endif

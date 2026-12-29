@@ -627,5 +627,8 @@
   "Send the selected games to another Switch 1 over USB cable or Wi-Fi.": "A kiválasztott játékok küldése másik Switch 1 konzolra USB-kábellel vagy Wi-Fi-n keresztül.",
   "Send this game to another Switch 1 over USB cable or Wi-Fi.": "A játék küldése másik Switch 1 konzolra USB-kábellel vagy Wi-Fi-n keresztül.",
   "Waiting for USB — open Receive games → USB cable on the other console": "Várakozás USB-re — nyisd meg a Játékok fogadása → USB-kábel menüt a másik konzolon",
+  "Tick at least one place": "Jelölj be legalább egy helyet",
+  "Choose the NX2 Relink folder of the game": "Válaszd ki a játék NX2 Relink mappáját",
+  "Updates: Updater, Apps": "Frissítések: Updater, Alkalmazások",
   "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "A másik konzol megnyitja a Konzolátvitel → Játékok fogadása → Wi-Fi menüt, és beírja ezt a címet."
 }

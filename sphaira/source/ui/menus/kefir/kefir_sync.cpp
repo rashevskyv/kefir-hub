@@ -127,10 +127,23 @@ void MigrateLegacyManifests(const std::vector<Entry>& list) {
 
 } // namespace
 
+auto SyncRead(const std::string& path) -> std::vector<Entry> {
+    return ReadList(path);
+}
+
 auto SyncLoad() -> std::vector<Entry> {
     auto list = ReadList(std::string(folder_sync::LIST_PATH));
     MigrateLegacyManifests(list);
     return list;
+}
+
+auto SyncAdd(const std::vector<Entry>& added) -> bool {
+    auto list = SyncLoad();
+    bool changed = false;
+    for (const auto& e : added) {
+        changed |= folder_sync::AddNew(list, e);
+    }
+    return !changed || R_SUCCEEDED(Save(list));
 }
 
 void SyncImport() {
@@ -149,13 +162,8 @@ void SyncImport() {
         if (added.empty()) {
             continue; // not ours to delete: the author can see it was not taken
         }
-        auto list = SyncLoad();
-        bool changed = false;
-        for (const auto& e : added) {
-            changed |= folder_sync::AddNew(list, e);
-        }
         // taken once: what the user deletes later does not come back
-        if (!changed || R_SUCCEEDED(Save(list))) {
+        if (SyncAdd(added)) {
             fs::FsNativeSd().DeleteFile(fs::FsPath{file});
         }
     }

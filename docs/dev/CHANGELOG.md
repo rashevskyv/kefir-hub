@@ -8,6 +8,10 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.871 — Switch 2: tick the places of a mod, NX2 Relink, releases for loaders
+"Where to install the mod?" is a tick list: kaiHEN, NX2 Flow, N Launcher, NX2 Relink, BreRun; any number of them. A release packed for the loaders (`nx2-flow/<id>/mods/`, `switch/n-launcher/<id>/mods/`, e.g. Splatoon Raiders UA) is now recognised and copied into the game's `mods/` folder of each ticked place, `/nx2-relink/<folder>/mods/` included; its folder sync entries go to Updater, Apps for those places only. Before, "Install as mod" found no mod files in such an archive.
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.14.867 — settings: "Do not send error reports" is now "Send error reports"
 The row says what happens: On (the default) sends the report, Off sends nothing. The `[report] disabled` key and the behaviour do not change. Docs: the two About Hub screenshots and the EN/UK texts; docs shots keep the default.
 Verified: host tests: quick pass; nro: built (DocsDemo, Switch 1); switch: pending.

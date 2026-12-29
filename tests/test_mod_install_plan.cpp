@@ -32,6 +32,17 @@ void Paths() {
     // a mod packed for kaiHEN (Switch 2)
     Is("Mod/kaihen/contents/0100abcd12340000/romfs/a", Kind::Payload, "Mod", GAME, "romfs/a");
     Is("kaihen/contents/0100ABCD12340000/romfs.replace", Kind::Payload, "", GAME, "romfs.replace");
+    // a release packed for the Switch 2 game loaders: their mods/ folder is the RomFS
+    Is("nx2-flow/0100ABCD12340000/mods/Font/a.bfarc", Kind::Payload, "", GAME, "romfs/Font/a.bfarc");
+    Is("Pack/switch/n-launcher/0100abcd12340000/mods/Mals/b", Kind::Payload, "Pack", GAME, "romfs/Mals/b");
+    Is("nx2-flow/0100ABCD12340000/mods/kefir_translation.json", Kind::Payload, "", GAME, "kefir_translation.json");
+    for (const auto* skip : {"nx2-flow/0100ABCD12340000/mods", "nx2-flow/0100ABCD12340000/game.cfg", "switch/n-launcher/menu.cfg",
+            "config/kefir/folder_sync.d/x.json"}) {
+        assert(Classify(skip).kind == Kind::Skip);
+    }
+    assert(LooksLikeMod("nx2-flow", true, true));
+    Is("switch/n-launcher/0100ABCD12340000/mods/Cool/romfs/a", Kind::Payload, "switch/n-launcher/0100ABCD12340000/mods/Cool", 0,
+        "romfs/a");
 
     for (const auto* skip : {"romfs/../../../evil", "contents/0100ABCD12340000/romfs/./a", "readme.txt","Mod/screenshot.png", "romfs", "romfs.bin/x",
             "atmosphere/contents/0100ABCD12340000/config.ini", "atmosphere/contents/0100ABCD12340000/flags/boot2.flag",
@@ -56,6 +67,14 @@ void Grouping() {
     });
     assert(one.size() == 1 && one[0].entries.size() == 4);
     assert(Games(one[0]) == std::vector<uint64_t>{GAME});
+    // a release holds the same files once per loader: one copy is installed
+    const auto release = Variants({
+        "nx2-flow/0100ABCD12340000/mods/Mals/a",
+        "switch/n-launcher/0100ABCD12340000/mods/Mals/a",
+        "config/kefir/folder_sync.d/x.json",
+    });
+    assert(release.size() == 1 && release[0].entries.size() == 1 && IsLoaderRelease(release[0]));
+    assert(!IsLoaderRelease(one[0]));
 }
 
 void Resolving() {

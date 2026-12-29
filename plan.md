@@ -901,6 +901,9 @@ Report: a 2.7 GB TOTK mod zip (TKMM export: `exefs/` + `RomfsLiteEX/TKMM001..013
       `kefir-mod.ini` there (name = archive stem, source archive, date) so a later mod manager can list and re-enable mods.
 - [ ] MI5 Later: mod manager (library, enable/disable, conflicts by file lists), Switch 2 `sdmc:/kaihen/layeredfs/<TID>/`.
 - [ ] MI6 **[USER]** console check: the TOTK pack, a pack with a TID folder, a second mod over an installed one.
+- [x] MI7 (owner, 2026-12-29, v0.14.871) Switch 2: tick list of mod places (kaiHEN, NX2 Flow, N Launcher, NX2
+      Relink, BreRun), releases packed for the loaders, folder sync entries for the chosen places.
+      **[USER]** console check of each place.
 
 ---
 
