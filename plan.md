@@ -1024,7 +1024,7 @@ guard for USB drives (v0.14.789 removed the cause of that hang), "show system fi
 - [x] FR2 Video: a jump in .ts, .m2ts, .mpg and .vob starts at a key frame.
 - [x] FR3 Switch 2: the player threads use every core, right colours, turned phone videos; HOME is blocked during a kaiHEN reload, with a time limit.
 - [x] FR4 [DONE v0.14.873] NAND partitions over MTP and FTP, read-only, off by default.
-- [ ] FR5 **[OWNER]** decide: hardware video decoding on Switch 2 (about 300 lines, see FP18).
+- [x] FR5 [DONE v0.14.874] Hardware video decoding on Switch 2: H.264, VP8, VP9 to 1080p60, AV1 to 4K; else the CPU as before.
 - [ ] FR6 **[OWNER]** decide: Switch 2 USB drives with larger transfers, recovery after an error and several drives, as in Fire (needs console tests).
 - [ ] FR7 **[USER]** console checks for FR1–FR3.
 

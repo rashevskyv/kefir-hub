@@ -4,8 +4,9 @@
 //   demux  reads packets into two bounded queues (audio, video) and decodes text subtitles,
 //   audio  decodes, resamples and feeds audout; the sound is the master clock,
 //   video  decodes and makes the pictures that the menu takes with TakeFrame():
-//          Switch 2: sws to RGBA on the CPU; Switch 1: nvtegra hardware decode when the codec has it,
-//          and NV12/P010 planes for the GPU (video_gpu.hpp), no RGBA.
+//          Switch 2: the console's decoder (video_hw2.hpp) and NV12 (video_draw2.hpp), else sws to RGBA
+//          on the CPU; Switch 1: nvtegra hardware decode when the codec has it, and NV12/P010 planes for
+//          the GPU (video_gpu.hpp), no RGBA.
 // A seek flushes the queues (their serial number changes) and every thread follows the serial.
 // Everything public is safe to call from the UI thread.
 
@@ -13,6 +14,8 @@
 #include "video_subs.hpp"
 #ifndef __SWITCH2__
 #include "video_gpu.hpp"
+#else
+#include "video_hw2.hpp"
 #endif
 
 #include <switch.h>
@@ -45,9 +48,14 @@ struct Frame {
     double time{};
     int w{}, h{};
     int serial{};
-    std::vector<u8> rgba; // Switch 2
+    std::vector<u8> rgba; // Switch 2: RGBA of the CPU decoder, or NV12 when nv12 is set
     int rotation{};       // Switch 2: w and h are the size before the turn
     GpuFrame gpu;         // Switch 1: w and h are the size to show, the planes are in gpu
+    // Switch 2, hardware decoder: w and h are the picture, the pixel shape is in aspect.
+    bool nv12{};
+    bool full_range{};
+    Matrix matrix{};
+    float aspect{1.f};
 };
 
 // packets between the demux thread and one decoder, bounded by bytes and by seconds.
@@ -122,7 +130,8 @@ public:
 #ifndef __SWITCH2__
     bool Hardware() const { return m_gpu.Hardware(); } // the pictures come from the hardware decoder
 #else
-    bool Hardware() const { return false; }
+    bool Hardware() const { return m_hw_on; }
+    void Recycle(std::vector<u8>&& buffer); // the pixels of a taken frame, for the next one
 #endif
 
 private:
@@ -131,6 +140,12 @@ private:
     void DemuxLoop();
     void AudioLoop();
     void VideoLoop();
+    void PushFrame(Frame& frame, size_t limit, int serial); // waits for room, gives up at a jump
+#ifdef __SWITCH2__
+    void OpenCpu();                      // video_hw2.cpp
+    bool HardwareLoop(int& serial);      // video_hw2.cpp
+    auto TakeBuffer() -> std::vector<u8>;
+#endif
     bool OpenFile();
     void DoSeek();
     void Dispatch(AVPacket* packet);    // to the queue of its stream, takes the packet's data
@@ -159,6 +174,10 @@ private:
     AVCodecContext* m_vcodec{};
 #ifndef __SWITCH2__
     GpuOut m_gpu;                          // Switch 1 only
+#else
+    HwDecoder m_hw;                        // Switch 2 only
+    std::atomic<bool> m_hw_on{};
+    std::vector<std::vector<u8>> m_spare;  // m_mutex
 #endif
     bool m_applet{};                       // an applet has little memory: smaller queues
     AVIOContext* m_avio{};                 // network, USB: our own reader (read-ahead of 1 MB)

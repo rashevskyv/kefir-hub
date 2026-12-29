@@ -8,6 +8,10 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.874 — Switch 2: the console's own decoder plays videos
+H.264, VP8 and VP9 up to 1920x1088 and AV1 up to 3840x2160 (8-bit) go through the hardware decoder of libounce, and the GPU draws the picture at its full size. Before, the CPU decoded everything and the picture was cut down to 1280x720. HEVC, 10-bit, interlaced and larger files stay on the CPU; when the decoder refuses a file, the CPU goes on from the same place. The log names the way: "hardware" or "software, <reason>". Idea from Fire 1.1.7. Switch 1 already used its hardware.
+Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending (colours and orientation, 1080p60, AV1 4K, jumps, sleep, several files in a row, files on the CPU).
+
 ## v0.14.873 — the partitions of the internal memory over MTP and FTP, read-only
 New switch "NAND backup (read-only)", off by default, in Settings → PC access → FTP (folder `bis`) and MTP (drive "NAND backup"): one file for each partition, for a backup without a payload. A write, a delete and a rename are refused. Idea from Fire 1.1.7, own code (`nand_read.hpp`: aligned reads, host test).
 Verified: host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending (list of partitions, UserDataRoot.bin over 4 GB by MTP, FTP resume, emuMMC, PRODINFO on Switch 2).

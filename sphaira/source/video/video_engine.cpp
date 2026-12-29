@@ -407,26 +407,27 @@ bool Engine::OpenFile() {
     if (m_video_index >= 0 && codec) {
         m_vcodec = m_gpu.OpenDecoder(format->streams[m_video_index], format);
     }
-#else
-    if (m_video_index >= 0 && codec) {
-        m_vcodec = avcodec_alloc_context3(codec);
-        if (m_vcodec && avcodec_parameters_to_context(m_vcodec, format->streams[m_video_index]->codecpar) >= 0) {
-            m_vcodec->thread_count = 6;
-            m_vcodec->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
-            if (avcodec_open2(m_vcodec, codec, nullptr) < 0) {
-                avcodec_free_context(&m_vcodec);
-            }
-        } else {
-            avcodec_free_context(&m_vcodec);
+#endif
+    m_origin = format->start_time != AV_NOPTS_VALUE ? format->start_time / static_cast<double>(AV_TIME_BASE) : 0.0;
+#ifdef __SWITCH2__
+    if (m_video_index >= 0) {
+        const auto st = format->streams[m_video_index];
+        const auto why = m_hw.Open(format, st, m_origin);
+        m_hw_on = why.empty();
+        log_write("[video] %s %dx%d %.2f fps: %s%s\n", avcodec_get_name(st->codecpar->codec_id), st->codecpar->width, st->codecpar->height,
+            st->avg_frame_rate.den ? av_q2d(st->avg_frame_rate) : 0.0, why.empty() ? "hardware" : "software, ", why.c_str());
+        if (!m_hw_on) {
+            OpenCpu();
         }
     }
-#endif
+    if (!m_vcodec && !m_hw_on) {
+#else
     if (!m_vcodec) {
+#endif
         Fail("no video this build can decode");
         return false;
     }
 
-    m_origin = format->start_time != AV_NOPTS_VALUE ? format->start_time / static_cast<double>(AV_TIME_BASE) : 0.0;
     if (format->duration > 0) {
         m_duration = format->duration / static_cast<double>(AV_TIME_BASE);
     }
@@ -440,7 +441,9 @@ bool Engine::OpenFile() {
         SCOPED_MUTEX(&m_mutex);
         const auto vs = format->streams[m_video_index];
         char info[160];
-        std::snprintf(info, sizeof(info), "%s %dx%d, %.0f fps", m_vcodec->codec->name, m_vcodec->width, m_vcodec->height,
+        // no FFmpeg context when the decoder of the Switch 2 has the stream.
+        std::snprintf(info, sizeof(info), "%s %dx%d, %.0f fps", m_vcodec ? m_vcodec->codec->name : avcodec_get_name(vs->codecpar->codec_id),
+            m_vcodec ? m_vcodec->width : vs->codecpar->width, m_vcodec ? m_vcodec->height : vs->codecpar->height,
             vs->avg_frame_rate.den ? av_q2d(vs->avg_frame_rate) : 0.0);
         m_info = info;
         for (unsigned i = 0; i < format->nb_streams; i++) {

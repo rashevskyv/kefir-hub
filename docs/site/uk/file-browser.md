@@ -403,6 +403,12 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 - Switch 2: a video filmed with an upright phone is shown upright; the colours of HD videos are right (before: slightly wrong)
 -->
 
+<!-- draft v0.14.874, Switch 2:
+- the console's own video decoder now plays H.264, VP8, VP9 (up to 1920x1080, 60 fps) and AV1 (up to 3840x2160), 8-bit; the picture has its full size (before: the CPU decoded everything and the picture was cut down to 1280x720)
+- HEVC (H.265), 10-bit, interlaced and larger H.264/VP9 videos are still decoded on the CPU, 1280x720 at most
+- when the decoder cannot play a file, the CPU goes on from the same place by itself
+-->
+
 Для відео- та аудіофайлів **+** має також [[Play with NXMP]]. Якщо NXMP не встановлено, Kefir Hub запропонує
 відкрити App Store.
 

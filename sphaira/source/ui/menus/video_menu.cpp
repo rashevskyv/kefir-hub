@@ -6,6 +6,8 @@
 #include "video/video_resume_store.hpp"
 #ifndef __SWITCH2__
 #include "video/video_renderer.hpp"
+#else
+#include "video/video_draw2.hpp"
 #endif
 
 #include <algorithm>
@@ -460,8 +462,14 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     const bool got = m_engine.TakeFrame(frame);
 
 #ifdef __SWITCH2__
-    gfx::drawRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, nvgRGB(0, 0, 0));
-    if (got && frame.rgba.size() == static_cast<size_t>(frame.w) * frame.h * 4) {
+    if (got && frame.nv12) {
+        if (!m_nv12) {
+            m_nv12 = std::make_unique<sphaira::video::Nv12Picture>();
+        }
+        m_nv12->Upload(frame);
+        m_engine.Recycle(std::move(frame.rgba));
+    } else if (got && frame.rgba.size() == static_cast<size_t>(frame.w) * frame.h * 4) {
+        m_nv12.reset(); // the hardware gave up: the CPU pictures go through nanovg
         if (!m_image || frame.w != m_image_w || frame.h != m_image_h) {
             if (m_image) {
                 nvgDeleteImage(vg, m_image);
@@ -474,12 +482,21 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
         m_rotation = frame.rotation;
     }
+    // the hardware picture clears the screen itself: a nanovg rect would cover it.
+    if (!m_nv12) {
+        gfx::drawRect(vg, 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, nvgRGB(0, 0, 0));
+    }
     image_w = static_cast<float>(m_image_w);
     image_h = static_cast<float>(m_image_h);
     if (m_rotation % 180) {
         std::swap(image_w, image_h);
     }
-    const bool has_image = m_image != 0;
+    if (m_nv12) {
+        const auto size = m_nv12->Size();
+        image_w = size.x;
+        image_h = size.y;
+    }
+    const bool has_image = m_nv12 || m_image != 0;
 #else
     // the picture is drawn by the GPU before the nanovg pass of this frame (it is submitted first), and clears the screen.
     if (!m_renderer) {
@@ -499,17 +516,15 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     Vec4 rect{};
     if (has_image) {
         const auto fit = SCREEN_WIDTH / image_w, fit_h = SCREEN_HEIGHT / image_h;
-#ifdef __SWITCH2__
-        const auto original = 1.f;
-#else
-        const auto original = std::min({1.f, fit, fit_h}); // the picture is not cut down to 720p here: never larger than the screen
-#endif
+        const auto original = std::min({1.f, fit, fit_h}); // a picture can be larger than the screen: never larger than that
         const auto scale = m_picture == 0 ? std::min(fit, fit_h) : m_picture == 1 ? std::max(fit, fit_h) : original;
         const auto dw = image_w * scale, dh = image_h * scale;
         rect = {(SCREEN_WIDTH - dw) / 2, (SCREEN_HEIGHT - dh) / 2, dw, dh};
     }
 #ifdef __SWITCH2__
-    if (has_image) {
+    if (m_nv12) {
+        m_nv12->Draw(rect);
+    } else if (has_image) {
         const auto w = m_rotation % 180 ? rect.h : rect.w, h = m_rotation % 180 ? rect.w : rect.h;
         nvgSave(vg);
         nvgTranslate(vg, SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f);

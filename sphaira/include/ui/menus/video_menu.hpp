@@ -10,14 +10,17 @@
 
 #ifndef __SWITCH2__
 namespace sphaira::video { struct Renderer; }
+#else
+namespace sphaira::video { class Nv12Picture; }
 #endif
 
 namespace sphaira::ui::menu::video {
 
 inline constexpr std::string_view EXTENSIONS[] = {"mp4", "mkv", "avi", "mov", "m4v", "webm", "ts", "m2ts", "mts", "mpg", "mpeg", "m2v", "vob", "flv", "wmv", "3gp", "ogv"};
 
-// full screen player (video/video_engine.hpp), audout plays the sound. Switch 2: FFmpeg decodes on the CPU and the
-// picture goes through nanovg. Switch 1: the hardware decodes where it can and the GPU draws the picture below nanovg.
+// full screen player (video/video_engine.hpp), audout plays the sound. Switch 2: the hardware decodes where it can and
+// GLES draws the picture below nanovg, else FFmpeg decodes on the CPU and the picture goes through nanovg.
+// Switch 1: the hardware decodes where it can and the GPU draws the picture below nanovg.
 // The controls and the look follow KaiVideo (MIT, github.com/mizuiroame/kaivideo).
 struct Menu final : MenuBase {
     Menu(const fs::FsPath& path);
@@ -73,6 +76,7 @@ private:
 #ifdef __SWITCH2__
     int m_image{};
     int m_image_w{}, m_image_h{}, m_rotation{};
+    std::unique_ptr<sphaira::video::Nv12Picture> m_nv12; // pictures of the hardware decoder, in place of m_image
 #else
     std::unique_ptr<sphaira::video::Renderer> m_renderer; // made at the first frame
 #endif

@@ -171,26 +171,71 @@ void Engine::AudioLoop() {
     }
 }
 
+// the menu takes frames when their time has come: wait for room.
+void Engine::PushFrame(Frame& frame, size_t limit, int serial) {
+    const auto t0 = armGetSystemTick();
+    ON_SCOPE_EXIT(m_t_wait += armGetSystemTick() - t0);
+    while (!m_quit && serial == m_vq.serial) {
+        {
+            SCOPED_MUTEX(&m_mutex);
+            if (m_frames.size() < limit) {
+                m_frames.push_back(std::move(frame));
+                return;
+            }
+        }
+        svcSleepThread(5'000'000);
+    }
+}
+
+#ifdef __SWITCH2__
+void Engine::Recycle(std::vector<u8>&& buffer) {
+    SCOPED_MUTEX(&m_mutex);
+    if (m_spare.size() < 2) {
+        m_spare.push_back(std::move(buffer));
+    }
+}
+
+auto Engine::TakeBuffer() -> std::vector<u8> {
+    SCOPED_MUTEX(&m_mutex);
+    if (m_spare.empty()) {
+        return {};
+    }
+    auto buffer = std::move(m_spare.back());
+    m_spare.pop_back();
+    return buffer;
+}
+#endif
+
 void Engine::VideoLoop() {
     while (!m_opened && !m_failed && !m_quit) {
         svcSleepThread(10'000'000);
     }
+#ifdef __SWITCH2__
+    if (!m_opened || m_quit || (!m_vcodec && !m_hw_on)) {
+#else
     if (!m_opened || m_quit || !m_vcodec) {
+#endif
         return;
     }
 
+    int serial{};
+    bool wait_flush{};     // the decoder was changed: the packets up to the seek are not for it
 #ifdef __SWITCH2__
+    if (m_hw_on) {
+        if (!HardwareLoop(serial)) {
+            return;
+        }
+        wait_flush = true; // the hardware gave up: the CPU decoder goes on from here
+    }
     SwsContext* sws{};
     ON_SCOPE_EXIT(sws_freeContext(sws));
     const auto rotation = GetRotation(m_format->streams[m_video_index]);
 #else
     int bad_pictures{};    // Make() failed this many times in a row
-    bool wait_flush{};     // the decoder was changed: the packets up to the seek are not for it
 #endif
     auto frame = av_frame_alloc();
     ON_SCOPE_EXIT(av_frame_free(&frame));
     const auto tb = av_q2d(m_format->streams[m_video_index]->time_base);
-    int serial{};
     int late_run{};
     bool drained{};
 
@@ -283,19 +328,7 @@ void Engine::VideoLoop() {
             const auto limit = FRAME_QUEUE;
 #endif
 
-            // the menu takes frames when their time has come: wait for room.
-            t0 = armGetSystemTick();
-            ON_SCOPE_EXIT(m_t_wait += armGetSystemTick() - t0);
-            while (!m_quit && serial == m_vq.serial) {
-                {
-                    SCOPED_MUTEX(&m_mutex);
-                    if (m_frames.size() < limit) {
-                        m_frames.push_back(std::move(out));
-                        break;
-                    }
-                }
-                svcSleepThread(5'000'000);
-            }
+            PushFrame(out, limit, serial);
         }
     };
 
@@ -336,7 +369,6 @@ void Engine::VideoLoop() {
             drained = false;
             late_run = 0;
             m_video_done = false;
-#ifndef __SWITCH2__
             wait_flush = false;
         } else if (wait_flush) {
             // from before the seek that goes with the new decoder. If that seek failed (a source that cannot
@@ -345,7 +377,6 @@ void Engine::VideoLoop() {
                 continue;
             }
             wait_flush = false;
-#endif
         }
         auto t0 = armGetSystemTick();
         const auto rc = avcodec_send_packet(m_vcodec, item.pkt);

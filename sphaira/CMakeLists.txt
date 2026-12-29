@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.873)
+set(sphaira_VERSION 0.14.874)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -723,6 +723,11 @@ target_link_libraries(sphaira PRIVATE kaiaudio)
 
 # the built-in video player, both consoles: devkitPro's switch-ffmpeg (built for Switch 1, the CPU code runs on Switch 2 too).
 target_sources(sphaira PRIVATE source/ui/menus/video_menu.cpp source/ui/menus/video_osd.cpp source/video/video_engine.cpp source/video/video_decode.cpp source/video/video_subs.cpp source/video/video_resume.cpp source/video/video_engine_subs.cpp)
+if (NINTENDO_SWITCH2)
+    # Switch 2: the console's decoder (libounce) and the GLES3 drawing of its pictures.
+    target_sources(sphaira PRIVATE source/video/video_hw2.cpp source/video/video_draw2.cpp)
+    set_source_files_properties(source/video/video_hw2.cpp PROPERTIES COMPILE_OPTIONS "-idirafter;${DEVKITPRO}/portlibs/switch/include")
+endif()
 if (NOT NINTENDO_SWITCH2)
     # Switch 1: nvtegra hardware decode and the pictures for the GPU (video_gpu.hpp).
     target_sources(sphaira PRIVATE source/video/video_gpu.cpp source/video/video_renderer.cpp source/video/video_threads.cpp)
