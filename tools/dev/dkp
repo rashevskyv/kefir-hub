@@ -3,7 +3,10 @@
 #   dkp build  <command...>   several builds at once: <dir>/slots of them (default 1);
 #                             never two in the same checkout (cd into it first)
 #   dkp update <command...>   alone, for changes to devkitPro or libnx
+#   dkp sync   <command...>   only the lock of the checkout, no slot (bcb uses it to copy files)
 #   dkp status                shows what builds now and how long
+# On the PC (WSL) `dkp build` refuses the projects that build on a BC-250 board: use bcb for them
+# (D:\git\scripts\bcb.py). DKP_LOCAL=1 overrides that when the board is down.
 # Installed as /usr/local/bin/dkp:
 #   wsl -u root install -m 755 /mnt/d/git/dev/kefir-hub/tools/dev/dkp /usr/local/bin/dkp
 # The lock is released by itself when the command ends, fails or is killed.
@@ -15,12 +18,16 @@ dir=${DKP_LOCK_DIR:-/var/lib/dkp}
 if [[ $mode == status ]]; then
     if flock -n -x "$dir/lock" true; then echo "dkp: free"; else
         echo "dkp: busy"
-        ps -eo etime=,cmd= | awk '/bin\/dkp (build|update)/ && !/awk/ {print "  " substr($0,1,200)}'
+        for p in $(pgrep -f 'bin/dkp (build|update|sync) '); do
+            [[ $(ps -o comm= -p "$p") == dkp ]] || continue
+            [[ $(ps -o comm= --ppid "$p") =~ ^(flock|sleep)$ ]] && st=waits || st=runs
+            echo "  $st $(ps -o etime= -p "$p" | tr -d ' ') $(readlink "/proc/$p/cwd"): $(ps -o args= -p "$p" | cut -d' ' -f3- | cut -c1-160)"
+        done
     fi
     exit 0
 fi
-if [[ $mode != build && $mode != update ]] || [[ $# -eq 0 ]]; then
-    echo "usage: dkp build|update <command...> | dkp status" >&2
+if [[ ! $mode =~ ^(build|update|sync)$ ]] || [[ $# -eq 0 ]]; then
+    echo "usage: dkp build|update|sync <command...> | dkp status" >&2
     exit 2
 fi
 
@@ -33,15 +40,41 @@ if [[ -n $DKP_MODE ]]; then
     exec "$@"
 fi
 
+# on the PC: this project builds on a board
+map=${DKP_BOARDS:-/mnt/d/git/scripts/bcb-projects.txt}
+if [[ $mode == build && -z $DKP_LOCAL && -r $map ]]; then
+    d=$PWD
+    until [[ -e $d/.git || $d == / ]]; do d=$(dirname "$d"); done
+    where="$PWD $* "
+    [[ -f $d/.git ]] && where+="$(<"$d/.git") "  # a worktree: this names its main checkout
+    while read -r name host _; do
+        [[ -z $name || $name == \#* ]] && continue
+        if [[ $where =~ [/\\]dev[/\\]$name[^A-Za-z0-9_.-] ]]; then
+            echo "dkp: $name builds on $host, not on this PC. In the checkout run: bcb <command>" >&2
+            echo "dkp: (python D:/git/scripts/bcb.py <command>; it syncs, builds there and brings the result back)" >&2
+            echo "dkp: only if the board is down: DKP_LOCAL=1 dkp build <command>" >&2
+            exit 3
+        fi
+    done < <(tr -d '\r' <"$map")
+fi
+
 exec 8<"$dir/gate" 9<"$dir/lock" || { echo "dkp: no lock files in $dir" >&2; exit 2; }
 
-if [[ $mode == build ]]; then
-    # one build per checkout
+if [[ $mode != update ]]; then
+    # one build or sync per checkout
     tree=$(git rev-parse --show-toplevel 2>/dev/null) || tree=$PWD
     tl=/tmp/dkp-tree-$(printf %s "$tree" | cksum | cut -d' ' -f1)
     [[ -e $tl ]] || (umask 0; : >"$tl")
     exec 7<"$tl" || exit 2
     flock -n 7 || { echo "dkp: waiting, $tree already builds (see: dkp status)..." >&2; flock 7; }
+fi
+
+if [[ $mode == sync ]]; then
+    DKP_MODE=$mode "$@"
+    exit
+fi
+
+if [[ $mode == build ]]; then
     # one of N slots; ponytail: polling, no order among waiters
     n=$(cat "$dir/slots" 2>/dev/null); [[ $n =~ ^[1-9]$ ]] || n=1
     said=

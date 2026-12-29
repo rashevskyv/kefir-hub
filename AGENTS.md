@@ -48,8 +48,8 @@ Do **not** read `README.md`, `docs/wiki/`, `docs/dev/AUDIT-*.md` or the whole `G
 
 ## Build and test policy
 - **No NRO build during normal edit turns.** Work in batches: several commits, then one build checkpoint.
-- Every devkitPro build runs as `dkp build <command>`; every devkitPro/libnx update as `dkp update <command>`.
-- Build checkpoint = run the `test-build` skill (`.agents/skills/test-build/SKILL.md` (canonical; `.claude/skills/test-build/` is a stub pointing there)) in WSL. Mandatory at the
+- Every NRO build runs as `bcb <command>` in this checkout: it builds on a BC-250 board and brings the NRO back. WSL refuses the build. Every devkitPro/libnx update runs as `dkp update <command>` on that machine.
+- Build checkpoint = run the `test-build` skill (`.agents/skills/test-build/SKILL.md` (canonical; `.claude/skills/test-build/` is a stub pointing there)). Mandatory at the
   end of every plan phase and after at most 5 unbuilt commits. Fix errors surgically, bump, commit.
 - Host tests are cheap and **required** after touching pure logic, headers, tests or patches:
   `wsl bash -lc 'cd /mnt/d/git/dev/kefir-hub && tests/run.sh'` (≈1 min; no devkitPro needed).

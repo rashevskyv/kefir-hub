@@ -37,11 +37,10 @@ Need both, matching this version:
 - Switch 1: `build/ReleaseWithInstall/switch/kefir-hub/kefir-hub.nro` (preset `ReleaseWithInstall`)
 - Switch 2: `build/Switch2/kefir-hub.nro` (preset `Switch2`, libounce), copied to `build/Switch2/hub-switch2.nro`
 
-Build from `/home/xhr/dev/kefir-hub` (the build caches are configured from that mount) with DEVKITPRO set.
-Quote the bash script so PowerShell does not expand `$(nproc)`:
+Build on a BC-250 board from Git Bash in `D:\git\dev\kefir-hub`. `bcb` syncs the sources and puts the NROs at the paths above:
 
 ```
-wsl bash -lc 'export DEVKITPRO=/opt/devkitpro; cd /home/xhr/dev/kefir-hub && dkp build bash -c "for p in ReleaseWithInstall Switch2; do cmake --preset \$p && cmake --build --preset \$p --parallel \$(nproc) || exit 1; done && cp build/Switch2/kefir-hub.nro build/Switch2/hub-switch2.nro"'
+bcb 'for p in ReleaseWithInstall Switch2; do cmake --preset $p && cmake --build --preset $p --parallel 8 || exit 1; done && cp build/Switch2/kefir-hub.nro build/Switch2/hub-switch2.nro'
 ```
 
 Check that both files carry the version string `0.14.X`.

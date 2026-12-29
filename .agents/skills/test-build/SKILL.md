@@ -1,7 +1,7 @@
 ---
 name: test-build
 description: >
-  Test building Sphaira / Kefir Hub via WSL, fix compilation/linker errors iteratively,
+  Test building Sphaira / Kefir Hub on a BC-250 board (bcb), fix compilation/linker errors iteratively,
   bump version in sphaira/CMakeLists.txt, add a CHANGELOG entry, tick plan.md, and commit fixes.
   Triggers: /test-build, /протестуй-збірку, "Протестуй збірку", "протестуй збірку",
   "test build", "перевір збірку", "виправ помилки збірки".
@@ -15,23 +15,21 @@ Workflow for testing project compilation, diagnosing build/link errors, applying
 
 ## Build Environment & Requirements
 
-- **Environment**: WSL (Windows Subsystem for Linux) with devkitPro installed at `/opt/devkitpro`.
-- **Primary Checkout**: `D:\git\dev\kefir-hub` (mapped to `/mnt/d/git/dev/kefir-hub` in WSL). Do not use worktrees.
+- **Environment**: a BC-250 board, through `bcb` (`D:\git\scripts\bcb.py`). It syncs this checkout, waits for a free slot, builds and brings the NRO back. Not WSL.
+- **Primary Checkout**: `D:\git\dev\kefir-hub`. Do not use worktrees.
 - **Preset**: `ReleaseWithInstall` (the shipped one; `Release` without network install does not link since v0.13.960).
 
 ## Procedure
 
 ### 1. Run Compilation
 
-Execute the build via WSL:
+Run in `D:\git\dev\kefir-hub`:
 
 ```bash
-wsl bash -lc 'cd /mnt/d/git/dev/kefir-hub && dkp build sh -c "cmake --preset ReleaseWithInstall && cmake --build --preset ReleaseWithInstall --parallel $(nproc)"'
+bcb "cmake --preset ReleaseWithInstall && cmake --build --preset ReleaseWithInstall --parallel 8"
 ```
 
-`dkp build` holds the machine's devkitPro lock, so nothing replaces libnx in the middle of the build (`tools/dev/dkp`).
-
-Alternatively run `./build.sh`.
+`bcb` uses `dkp build` on the board, so nothing replaces libnx in the middle of the build (`tools/dev/dkp`).
 
 ### 2. Inspect Output & Diagnose Errors
 
