@@ -1028,6 +1028,12 @@ guard for USB drives (v0.14.789 removed the cause of that hang), "show system fi
 - [x] FR6 [DONE v0.14.875] Switch 2 USB drives: transfers of 256 KB, recovery after an error, up to four drives.
 - [ ] FR7 **[USER]** console checks for FR1–FR6.
 
+## Phase FS — 3DS, GameCube, Wii and Vita games from the Hub (2026-12-30)
+- [x] FS1 [DONE v0.14.892] Associations: Toronja (3DS), Cachalote (GameCube, Wii).
+- [ ] FS2 Cachalote as a module: offered even when absent; asks, downloads the release zip, installs, starts the game; Updater keeps it current; no Homebrew tile.
+- [ ] FS3 PS Vita list from `/switch/vista/vita/ux0/app/`: mockup first. Vista RC13 takes the title ID from `.launch_request`, not from argv.
+- [ ] FS4 **[USER]** console checks for FS1.
+
 ---
 
 ## Not to do (from audit)

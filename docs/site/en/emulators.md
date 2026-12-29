@@ -106,6 +106,16 @@ The right side shows the cover of the game under the cursor and its size, [[Year
 - **[[No emulator found for this file]]**: install an emulator for this system. [[Get RetroArch]] and [[Get Tico]] on the Emulators page open the Homebrew App Store.
 - **[[Could not read the archive on archive.org]]**: try again later. Some items are restricted, and archive.org does not give them without an account.
 
+## 3DS, GameCube and Wii games {#card-3ds-gc-wii}
+<!-- draft
+- A on a game file opens it in the emulator that is on the card. New in this version: Toronja for Nintendo 3DS, Cachalote for GameCube and Wii. The Hub does not download them.
+- Put the games in a folder named after the system: `3ds`, `gc` or `wii` (for example `/roms/3ds`).
+- Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
+- Program names: the Hub finds `toronja.nro` and `cachalote.nro` in the homebrew list. Download: github.com/Olmectron/toronja, github.com/Olmectron/cachalote.
+- Encrypted Wii .iso, .ciso, .wbfs, .wad need the user's own key file `/cachalote/common.key`.
+- Open the Hub with full memory, not from the Album.
+-->
+
 ## See also
 - [Games](games.md)
 - [Homebrew](homebrew.md): installing RetroArch, Tico and the other emulators
