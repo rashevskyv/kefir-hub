@@ -8,6 +8,7 @@
 #include "joycon_mouse.hpp"
 #include "app_idle_saver.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "ui/topo_background.hpp"
 
 #include <switch.h>
@@ -263,6 +264,7 @@ void App::Update() {
             if (!popped_at_least1) {
                 ui::motion::Closed(*m_widgets.back());
             }
+            ui::pages::Closed(*m_widgets.back());
             m_widgets.pop_back();
             popped_at_least1 = true;
         } else {
@@ -354,12 +356,25 @@ void App::Draw() {
                 DrawElement(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
             }
 
+            // a page opens or closes: the background stays, and the page it was opened from goes to the back
+            if (ui::pages::BeginFrame(draw_it == menu_it ? menu_it->get() : nullptr)) {
+                ui::menu::MenuBase::DrawBackdrop(vg, &m_theme);
+                const auto lower = std::find_if(std::next(menu_it), m_widgets.rend(), [](const auto& w) {
+                    return w->IsMenu() && !w->IsHidden() && !w->IsMinimized();
+                });
+                if (const auto open = (*menu_it)->m_open; open < 1.f && lower != m_widgets.rend()) {
+                    const ui::pages::Scope scope{vg, ui::pages::Lower(open)};
+                    (*lower)->Draw(vg, &m_theme);
+                }
+            }
+
             for (auto it = draw_it; ; it--) {
                 const auto& p = *it;
 
                 // draw all normal (non-modal) content/widgets on top of the menu first.
                 if (!p->IsHidden() && !p->IsModal()) {
                     const ui::motion::OpenScope scope{vg, &m_theme, *p};
+                    const ui::pages::Scope page{vg, *p};
                     p->Draw(vg, &m_theme);
                 }
 
@@ -367,6 +382,7 @@ void App::Draw() {
                     break;
                 }
             }
+            ui::pages::DrawClosed(vg, &m_theme);
 
             // draw standard header/footer chrome after normal content/widgets if no stacked widget opts out.
             bool allow_chrome = true;

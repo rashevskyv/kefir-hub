@@ -25,13 +25,16 @@ auto SplitListInfo(std::string_view info) -> std::pair<std::string, std::string>
     return {{}, std::string{info}};
 }
 
-// an icon that has just been loaded comes in over the default one (Onyx theme, see gfx::imageFade)
-void DrawIcon(NVGcontext* vg, const Vec4& v, int image, float radius) {
+// an icon that has just been loaded comes in over a plain tile (Onyx theme, see gfx::imageFade).
+// The default image is only for an entry that has no icon: it must not flash before the real one.
+void DrawIcon(NVGcontext* vg, const Theme* theme, const Vec4& v, int image, float radius) {
     const float fade = gfx::imageFade(image);
-    if (!image || fade < 1.f) {
+    if (!image) {
         gfx::drawImage(vg, v, App::GetDefaultImage(), radius);
+    } else if (image == IMAGE_LOADING || fade < 1.f) {
+        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_GRID), radius);
     }
-    if (image) {
+    if (image > 0) {
         const motion::Fade scope{vg, fade};
         gfx::drawImage(vg, v, image, radius);
     }
@@ -131,7 +134,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
         const float icon_x = x + 13.f; // clear of the bar of a marked row
         const float icon_y = y + (h - icon_size) / 2.f;
         if (draw_image) {
-            DrawIcon(vg, Vec4{icon_x, icon_y, icon_size, icon_size}, image, theme->onyx ? 8.f : 4.f);
+            DrawIcon(vg, theme, Vec4{icon_x, icon_y, icon_size, icon_size}, image, theme->onyx ? 8.f : 4.f);
         }
         const float text_x = icon_x + icon_size + 14.f;
 
@@ -202,7 +205,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     }
 
     if (draw_image) {
-        DrawIcon(vg, image_v, image, gfx::cardRadius(theme, 5.f));
+        DrawIcon(vg, theme, image_v, image, gfx::cardRadius(theme, 5.f));
     }
 
     return image_v;

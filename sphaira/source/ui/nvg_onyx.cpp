@@ -32,12 +32,13 @@ float s_ring_scale{1.f};
 float s_focus_lift{1.f};
 motion::Cursor* s_cursor{}; // scoped to the focused list item on the UI thread
 float s_alpha{1.f}; // of the innermost motion::Fade
-float s_page_offset{};
 float s_hint_idle{}, s_hint_alpha{1.f};
 bool s_onyx{};
 int s_font{-1}, s_font_bold{-1};
+// how visible each image is. An id is never used twice, so an entry is a few bytes for each icon seen since the start
+std::unordered_map<int, float> s_image_seen;
 
-// the dialog or the page that closed last: only where it was, the widget itself is gone
+// the dialog that closed last: only where it was, the widget itself is gone
 struct {
     Vec4 pos{};
     Widget::OpenStyle style{};
@@ -365,17 +366,21 @@ void drawToggle(NVGcontext* vg, const Theme* theme, float x, float cy, bool on, 
 }
 
 auto imageFade(int image) -> float {
-    // an image id is never used twice, so an entry is a few bytes for each icon seen since the start
-    static std::unordered_map<int, float> s_seen;
     if (!s_onyx || image <= 0) {
         return 1.f;
     }
-    auto& at = s_seen[image];
+    auto& at = s_image_seen[image];
     if (at < 1.f) {
         frame_pacing::MarkActive();
         at = std::min(1.f, at + std::min(s_frame_dt, 1.f / 30.f) / 0.22f);
     }
     return at;
+}
+
+void imageReady(int image) {
+    if (image > 0) {
+        s_image_seen[image] = 1.f;
+    }
 }
 
 void applyOnyxAccent(Theme& theme) {
@@ -505,7 +510,7 @@ OpenScope::OpenScope(NVGcontext* vg, Theme* theme, Widget& widget) : m_vg{vg}, m
         m_colours.Set(ThemeEntryID_GRID, FromHex(0x3d3d3d));
         m_colours.Set(ThemeEntryID_SELECTED_BACKGROUND, FromHex(0x4a4a4a));
     }
-    if (widget.m_open >= 1.f) {
+    if (widget.m_open >= 1.f || style == Widget::OpenStyle::Page) { // a page: pages::Scope
         return;
     }
     frame_pacing::MarkActive();
@@ -517,12 +522,6 @@ OpenScope::OpenScope(NVGcontext* vg, Theme* theme, Widget& widget) : m_vg{vg}, m
     if (style == Widget::OpenStyle::None) {
         return;
     }
-    if (style == Widget::OpenStyle::Page) {
-        // no fade: a page is opaque and nothing is drawn under it
-        s_page_offset = rest * 16.f;
-        nvgTranslate(vg, 0.f, s_page_offset);
-        return;
-    }
     Place(vg, style, widget.GetX(), rest);
     s_alpha *= widget.m_open;
     nvgGlobalAlpha(vg, s_alpha);
@@ -531,7 +530,6 @@ OpenScope::OpenScope(NVGcontext* vg, Theme* theme, Widget& widget) : m_vg{vg}, m
 OpenScope::~OpenScope() {
     nvgRestore(m_vg);
     s_alpha = m_alpha;
-    s_page_offset = 0.f;
 }
 
 void Closed(const Widget& widget) {
@@ -539,9 +537,6 @@ void Closed(const Widget& widget) {
 }
 
 void Revealed(Widget& widget) {
-    if (s_onyx && s_closed.style == Widget::OpenStyle::Page) {
-        widget.m_open = 0.f; // a page comes in again when the one above it closes
-    }
     // one progress box right after another (the check of each save before a bulk restore): the new one goes on from where
     // the old one was. An animation for each of them flashed the whole screen.
     if (s_closed.blocks && widget.BlocksDrawUnder() && widget.m_open == 0.f) {
@@ -582,10 +577,6 @@ auto HintFade(bool input) -> float {
         s_hint_alpha = Approach(s_hint_alpha, show ? 1.f : 0.f, s_frame_dt, show ? 14.f : 6.f, 0.01f);
     }
     return s_hint_alpha;
-}
-
-auto PageOffset() -> float {
-    return s_page_offset;
 }
 
 } // namespace motion

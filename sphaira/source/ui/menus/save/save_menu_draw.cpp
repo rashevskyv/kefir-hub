@@ -7,6 +7,7 @@
 #include "ui/menus/save/save_badges.hpp"
 #include "save_menu_internal.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/layout.hpp"
 
 #include <algorithm>
@@ -235,8 +236,24 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
     }
 
+    // asks for the name and the icon. false: they are on their way
+    const auto fetch = [](Entry& e) {
+        if (e.status == title::NacpLoadStatus::None) {
+            if (!IsSystemLikeSave(e.save_data_type)) {
+                title::PushAsync(e.application_id);
+                e.status = title::NacpLoadStatus::Progress;
+            } else {
+                detail::FakeNacpEntryForSystem(e);
+            }
+        } else if (e.status == title::NacpLoadStatus::Progress) {
+            detail::LoadResultIntoEntry(e, title::GetAsync(e.application_id));
+        }
+        return e.status != title::NacpLoadStatus::Progress;
+    };
+    bool waiting = false;
+
     const auto g = ComputeGridSections();
-    m_list->Draw(vg, theme, g.display_count, EntryToDisplay(m_index, g), [this, &image_load_count, g, &backup_cols](NVGcontext* vg, Theme* theme, Vec4 v, s64 disp) {
+    m_list->Draw(vg, theme, g.display_count, EntryToDisplay(m_index, g), [this, &fetch, &waiting, &image_load_count, g, &backup_cols](NVGcontext* vg, Theme* theme, Vec4 v, s64 disp) {
         const auto entry = DisplayToEntry(disp, g);
         if (entry < 0) {
             return; // empty divider gap; the label is drawn with the first backup tile.
@@ -252,16 +269,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             }
         }
 
-        if (e.status == title::NacpLoadStatus::None) {
-            if (!IsSystemLikeSave(e.save_data_type)) {
-                title::PushAsync(e.application_id);
-                e.status = title::NacpLoadStatus::Progress;
-            } else {
-                detail::FakeNacpEntryForSystem(e);
-            }
-        } else if (e.status == title::NacpLoadStatus::Progress) {
-            detail::LoadResultIntoEntry(e, title::GetAsync(e.application_id));
-        }
+        const bool ready = fetch(e);
+        waiting |= !ready;
 
         // lazy load image
         if (image_load_count < image_load_max) {
@@ -269,6 +278,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 image_load_count++;
             }
         }
+        const int icon = e.image || (ready && image_load_count < image_load_max) ? e.image : grid::IMAGE_LOADING;
 
         const auto selected = entry == m_index;
         Vec4 image_v = v;
@@ -289,7 +299,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         if (!IsSystemLikeSave(e.save_data_type)) {
-            image_v = DrawEntry(vg, theme, m_layout.Get(), v, selected, e.image, entry_name, author_str.c_str(), info.c_str(), e.selected, extra_right);
+            image_v = DrawEntry(vg, theme, m_layout.Get(), v, selected, icon, entry_name, author_str.c_str(), info.c_str(), e.selected, extra_right);
         } else {
             image_v = DrawEntryNoImage(vg, theme, m_layout.Get(), v, selected, entry_name, author_str.c_str(), info.c_str(), e.selected, extra_right);
             gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_GRID), 5);
@@ -346,6 +356,22 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         DrawSelectionMark(vg, theme, m_layout.Get(), v, image_v, e.selected, m_selected_count > 0);
 
     });
+
+    // the next page is loaded before the cursor gets there
+    if (!waiting && !image_load_count) {
+        m_list->Preload(g.display_count, [this, &fetch, g](s64 disp) {
+            const auto entry = DisplayToEntry(disp, g);
+            if (entry < 0) {
+                return false;
+            }
+            auto& e = m_entries[entry];
+            if (!fetch(e) || e.image || !detail::LoadControlImage(e, title::GetAsync(e.application_id))) {
+                return false;
+            }
+            gfx::imageReady(e.image);
+            return true;
+        });
+    }
 }
 
 void Menu::DrawBackupSecondaryColumns(NVGcontext* vg, Theme* theme, const Vec4& v, const Vec4& image_v, const Entry& e, const BackupColumnLayout& layout, const char* info, float extra_right) const {

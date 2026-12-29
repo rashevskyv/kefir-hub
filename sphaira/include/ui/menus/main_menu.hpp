@@ -30,6 +30,8 @@ struct MainMenu final : Widget {
         return true;
     }
 
+    auto GetOpenStyle() const -> OpenStyle override { return OpenStyle::Page; }
+
     auto IsMainScreen() const -> bool override;
     void OpenMainScreen() override;
 

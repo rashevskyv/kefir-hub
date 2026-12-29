@@ -21,6 +21,7 @@
 #include "ui/popup_list.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 
 #include "yati/nx/ncm.hpp"
 #include "yati/nx/ns.hpp"
@@ -143,7 +144,19 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     // not urgent - they resume once the transfer ends.
     const bool storage_busy = App::GetProgressActive();
 
-    m_list->Draw(vg, theme, m_entries.size(), m_index, [this, storage_busy, &image_load_count, &summary_load_count, &content_load_count](auto* vg, auto* theme, auto v, auto pos) {
+    // asks for the name and the icon. false: they are on their way
+    const auto fetch = [](Entry& e) {
+        if (e.status == title::NacpLoadStatus::None) {
+            title::PushAsync(e.app_id);
+            e.status = title::NacpLoadStatus::Progress;
+        } else if (e.status == title::NacpLoadStatus::Progress) {
+            LoadResultIntoEntry(e, title::GetAsync(e.app_id));
+        }
+        return e.status != title::NacpLoadStatus::Progress;
+    };
+    bool waiting = false;
+
+    m_list->Draw(vg, theme, m_entries.size(), m_index, [this, storage_busy, &fetch, &waiting, &image_load_count, &summary_load_count, &content_load_count](auto* vg, auto* theme, auto v, auto pos) {
         auto& e = m_entries[pos];
 
         // the archived state, a few entries a frame
@@ -152,12 +165,8 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             content_load_count++;
         }
 
-        if (e.status == title::NacpLoadStatus::None) {
-            title::PushAsync(e.app_id);
-            e.status = title::NacpLoadStatus::Progress;
-        } else if (e.status == title::NacpLoadStatus::Progress) {
-            LoadResultIntoEntry(e, title::GetAsync(e.app_id));
-        }
+        const bool ready = fetch(e);
+        waiting |= !ready;
 
         // lazy load image
         if (image_load_count < image_load_max) {
@@ -165,6 +174,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 image_load_count++;
             }
         }
+        const int icon = e.image || (ready && image_load_count < image_load_max) ? e.image : grid::IMAGE_LOADING;
 
         if (!storage_busy && !e.summary_attempted && summary_load_count < 1) {
             LoadGameSummary(e);
@@ -190,7 +200,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             version = list_info.c_str();
             extra_right = MeasureListBadges(vg, e);
         }
-        const auto image_v = DrawEntry(vg, theme, layout, v, selected, e.image, e.GetName(), e.GetAuthor(), version, e.selected, extra_right);
+        const auto image_v = DrawEntry(vg, theme, layout, v, selected, icon, e.GetName(), e.GetAuthor(), version, e.selected, extra_right);
         const Vec4 cover_v = image_v;
         if (e.on_gamecard) {
             DrawGameCardOutline(vg, cover_v);
@@ -214,6 +224,28 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
     });
+
+    // the next page is loaded before the cursor gets there
+    if (!waiting && !image_load_count && !summary_load_count) {
+        m_list->Preload(m_entries.size(), [this, &fetch](s64 pos) {
+            auto& e = m_entries[pos];
+            if (!fetch(e)) {
+                return false;
+            }
+            if (!e.image && LoadControlImage(e, title::GetAsync(e.app_id))) {
+                gfx::imageReady(e.image);
+                return true;
+            }
+            if (!e.content_loaded) {
+                LoadContentState(e);
+            }
+            if (!e.summary_attempted) {
+                LoadGameSummary(e);
+                return true;
+            }
+            return false;
+        });
+    }
 }
 
 void Menu::OnFocusGained() {

@@ -385,12 +385,13 @@ void Menu::ScanHomebrew() {
 }
 
 
-void Menu::Sort() {
+void Menu::Sort(bool stars) {
     if (IsStarEnabled()) {
         fs::FsNativeSd fs;
-        fs::FsPath star_path;
         for (auto& p : m_entries) {
-            p.has_star = !p.is_tile && fs.FileExists(GenerateStarPath(p.path));
+            if (stars || !p.has_star.has_value()) {
+                p.has_star = !p.is_tile && fs.FileExists(GenerateStarPath(p.path));
+            }
         }
     }
 
@@ -538,6 +539,7 @@ void Menu::SortAndFindLastFile(bool scan) {
 void Menu::FreeEntries() {
     auto vg = App::GetVg();
     m_flight.Clear(); // its icons are the entries' images
+    m_closed = {};
     DropBehind(); // ponytail: after a scan with a folder open the background stays empty until it closes
 
     for (auto&p : m_entries) {

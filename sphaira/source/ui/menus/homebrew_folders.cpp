@@ -44,6 +44,11 @@ auto FolderName(const hb_folders::Store& s, u32 id) -> std::string {
     return f ? f->name : std::string{};
 }
 
+// the top level under the panel of a folder
+void DimLevel(NVGcontext* vg, float shown) {
+    gfx::drawRect(vg, Vec4{0.f, 87.f, 1280.f, 559.f}, nvgRGBAf(0.f, 0.f, 0.f, 0.25f * shown));
+}
+
 // a name for a new or renamed folder; says why when it cannot be used
 auto CheckName(const hb_folders::Store& s, const std::string& name, u32 self) -> bool {
     if (!hb_folders::IsValidName(name)) {
@@ -104,6 +109,20 @@ auto Menu::LoadFolders() -> bool {
     m_store = hb_folders::Parse(text.value_or(""));
     m_folders_unread = !text.has_value();
     return text.has_value();
+}
+
+auto Menu::ArrangementChanged() -> bool {
+    if constexpr (DOCS_DEMO) {
+        return false; // its screens show folders that are not on the card
+    }
+    const auto changed = [](option::OptionLong& option, const char* key) {
+        char value[16]{};
+        const auto was = option.Get();
+        return ini_gets(INI_SECTION, key, "", value, sizeof(value), App::CONFIG_PATH) > 0 && option.LoadFrom(key, value) && option.Get() != was;
+    };
+    const bool sort = changed(m_sort, "sort"), order = changed(m_order, "order");
+    const auto text = LoadText(FOLDERS_FILE);
+    return sort || order || (text && hb_folders::Format(hb_folders::Parse(*text)) != hb_folders::Format(m_store));
 }
 
 auto Menu::SaveFolders(hb_folders::Store store) -> bool {
@@ -188,15 +207,35 @@ void Menu::DropBehind() {
 }
 
 // An open folder: a tinted panel over the dimmed top level. The apps in it use the layout of the menu;
-// this draws the frame and the title and leaves the transform on for the list (restored by Draw).
-void Menu::DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed) {
-    nvgSave(vg);
-    const float t = std::clamp(elapsed / 0.21f, 0.f, 1.f);
-    const float ease = 1.f - (1.f - t) * (1.f - t);
-    const float scale = 0.86f + 0.14f * ease;
-    nvgTranslate(vg, 640.f, 360.f);
-    nvgScale(vg, scale, scale);
-    nvgTranslate(vg, -640.f, -360.f);
+// this draws the frame and the title, the caller draws the list while panel holds the transform.
+void Menu::DrawOpenFolder(NVGcontext* vg, Theme* theme, std::optional<pages::Scope>& panel) {
+    if (m_folder_shown < 1.f) {
+        m_folder_shown = pages::Step(m_folder_shown, 1.f);
+    }
+    DrawStill(vg, theme, *m_root_list, m_behind);
+    DimLevel(vg, m_folder_shown);
+    panel.emplace(vg, pages::OutOf(m_folder_from.x, m_folder_from.y, m_folder_shown));
+    // the classic icon grid draws no names (see Draw)
+    const bool names = m_layout.Get() == grid::LayoutType_Grid && !theme->onyx && !m_entries_current.empty();
+    DrawFolderPanel(vg, theme, FolderName(m_store, m_folder).c_str(), m_entries_current.size(), names ? GetEntry().GetName() : nullptr);
+}
+
+void Menu::DrawClosedFolder(NVGcontext* vg, Theme* theme) {
+    if (!m_closed.list) {
+        return;
+    }
+    m_closed.shown = pages::Step(m_closed.shown, 0.f);
+    if (m_closed.shown <= 0.f) {
+        m_closed = {};
+        return;
+    }
+    DimLevel(vg, m_closed.shown);
+    const pages::Scope panel{vg, pages::OutOf(m_folder_from.x, m_folder_from.y, m_closed.shown)};
+    DrawFolderPanel(vg, theme, m_closed.name.c_str(), m_closed.level.rows.size(), nullptr);
+    DrawStill(vg, theme, *m_closed.list, m_closed.level);
+}
+
+void Menu::DrawFolderPanel(NVGcontext* vg, const Theme* theme, const char* name, size_t apps, const char* focused) {
     const auto g = folder_panel::Make(static_cast<int>(m_layout.Get()), theme->onyx);
     const Vec4 panel{g.panel.x, g.panel.y, g.panel.w, g.panel.h};
     gfx::dropShadow(vg, panel, folder_panel::RADIUS);
@@ -222,15 +261,12 @@ void Menu::DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed) {
     nvgStroke(vg);
 
     const float title_y = panel.y + 30.f;
-    if (const auto* folder = hb_folders::FindFolder(m_store, m_folder)) {
-        gfx::drawText(vg, panel.x + 26.f, title_y, 22.f, text, folder->name.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    }
-    // the classic icon grid draws no names (see Draw)
-    if (m_layout.Get() == grid::LayoutType_Grid && !theme->onyx && !m_entries_current.empty()) {
+    gfx::drawText(vg, panel.x + 26.f, title_y, 22.f, text, name, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    if (focused) {
         gfx::drawText(vg, panel.x + panel.w / 2.f, title_y, 18.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED),
-                      GetEntry().GetName(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+                      focused, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
     }
-    const auto count_text = "Apps"_i18n + ": " + std::to_string(m_entries_current.size());
+    const auto count_text = "Apps"_i18n + ": " + std::to_string(apps);
     gfx::drawText(vg, panel.x + panel.w - 26.f, title_y, 15.f, theme->GetColour(ThemeEntryID_TEXT_INFO),
                   count_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
 }
@@ -238,24 +274,36 @@ void Menu::DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed) {
 void Menu::Enter(u32 folder, u32 focus) {
     // the same folder again (after a change): keep the place in the list
     const auto keep = folder == m_folder ? m_index : 0;
+    std::vector<NroEntry> old_folders;
+    if (folder != m_folder) {
+        m_closed = {};
+    }
     if (folder != m_folder && m_folder == hb_folders::ROOT) {
+        const auto tile = m_list->GetRect(m_index, m_entries_current.size());
+        m_folder_from = {tile.x + tile.w / 2.f, std::clamp(tile.y + tile.h / 2.f, 87.f, 646.f)};
+        m_folder_shown = 0.f;
         m_root_list = std::move(m_list);
         DropBehind();
         m_behind.rows.assign(m_entries_current.begin(), m_entries_current.end());
         m_behind.folders = std::exchange(m_folders, {});
         m_behind.previews = std::exchange(m_folder_previews, {});
     } else if (folder == hb_folders::ROOT && m_folder != hb_folders::ROOT && m_root_list) {
+        m_closed.level.rows.assign(m_entries_current.begin(), m_entries_current.end());
+        m_closed.name = FolderName(m_store, m_folder);
+        m_closed.shown = std::exchange(m_folder_shown, 1.f);
+        m_closed.list = std::move(m_list);
         m_list = std::move(m_root_list);
+        old_folders = std::exchange(m_behind.folders, {});
         DropBehind();
     }
     if (folder != m_folder) {
-        m_folder_enter_tick = 1; // the first draw starts the animation
         m_flight.Stop();
         ClearSelection();
     }
     m_folder = folder;
     BuildView();
-    Sort();
+    KeepPictures(old_folders, m_folders); // the top level is on screen now: its pictures must not blink
+    Sort(false);
     if (m_folder != hb_folders::ROOT) {
         const float scroll = keep && m_list ? m_list->GetYoff() : 0.f;
         MakeFolderList();
@@ -368,6 +416,7 @@ void Menu::AddAppFolderOptions(Sidebar* options) {
 
     if (m_folder != hb_folders::ROOT) {
         options->Add<SidebarEntryCallback>("Remove from this folder"_i18n, [this](){
+            LoadFolders();
             auto store = m_store;
             for (const auto& e : GetSelectedEntries()) {
                 hb_folders::Remove(store, e.path.s, m_folder);
@@ -417,6 +466,7 @@ void Menu::NewFolder(std::function<void(u32)> on_created) {
     if (R_FAILED(swkbd::ShowText(name, "New folder"_i18n.c_str(), "")) || name.empty()) {
         return;
     }
+    LoadFolders();
     if (!CheckName(m_store, name, hb_folders::ROOT)) {
         return;
     }
@@ -447,6 +497,7 @@ void Menu::EditFolder(u32 id) {
             return false;
         }
         if (values.title != FolderName(m_store, id)) {
+            LoadFolders();
             auto store = m_store;
             if (!CheckName(store, values.title, id) || !hb_folders::RenameFolder(store, id, values.title) ||
                 !SaveFolders(std::move(store))) {
@@ -475,6 +526,7 @@ void Menu::DeleteFolder(u32 id) {
         if (!op_index || !*op_index) {
             return;
         }
+        LoadFolders();
         auto store = m_store;
         hb_folders::DeleteFolder(store, id);
         if (!SaveFolders(std::move(store))) {
@@ -489,6 +541,11 @@ void Menu::DeleteFolder(u32 id) {
 void Menu::PutInFolder(u32 to, bool move) {
     const auto targets = GetSelectedEntries();
     if (targets.empty()) {
+        return;
+    }
+    LoadFolders();
+    if (to != hb_folders::ROOT && !hb_folders::FindFolder(m_store, to)) {
+        Enter(hb_folders::ROOT); // Kefir Shell deleted it while its name was on the screen
         return;
     }
     auto store = m_store;

@@ -37,6 +37,11 @@ struct List final : Object {
 
     void Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback callback, const Moving* moving = nullptr) const;
 
+    // Icons before they are needed. Call it after Draw() when the ones on screen are there: load(index) goes over the
+    // rows in sight and one page past each edge, nearest first, until it returns true (that was the work of one frame).
+    // false: nothing is left to load. While the rows move, the page opens or a transfer runs it only says true.
+    auto Preload(s64 count, const std::function<bool(s64 index)>& load) const -> bool;
+
     // the place of a row, on screen or not
     auto GetRect(s64 index, s64 count) const -> Vec4;
 

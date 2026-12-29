@@ -106,6 +106,7 @@ bool LoadControlImage(Entry& e, title::ThreadResultData* result) {
             log_write("\t[image load] time taken: %.2fs %zums\n", ts.GetSecondsD(), ts.GetMs());
             return true;
         }
+        result->icon.clear(); // not a picture: do not decode it again in every frame
     }
 
     return false;

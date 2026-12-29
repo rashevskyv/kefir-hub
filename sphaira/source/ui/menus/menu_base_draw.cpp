@@ -468,17 +468,14 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     // the title block starts as far from the left edge as the status block ends from the right one.
     const float title_x = SCREEN_WIDTH - bar_right;
 
-    // the row above the title: the version, the path of the file browser
+    // the row above the title: the version or the way back, the path of the file browser
     const float top_row_y = start_y - (theme->onyx ? 34.f : 28.f);
 
-    // Measure version text for positioning on the top row
     gfx::fontSize(vg, 14.f);
-    char ver_buf[64];
-    std::snprintf(ver_buf, sizeof(ver_buf), "v%s", APP_VERSION);
-    gfx::textBounds(vg, 0, 0, bounds, ver_buf);
-    const float ver_w = bounds[2] - bounds[0];
-
-    gfx::drawTextArgs(vg, title_x, top_row_y, 14.f, NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM, theme->GetColour(ThemeEntryID_TEXT_INFO), "v%s", APP_VERSION);
+    const auto path = gfx::fitText(vg, PathText(), m_title_sub_heading_top_row ? 260.f : 420.f);
+    gfx::textBounds(vg, 0, 0, bounds, path.c_str());
+    const float path_w = bounds[2] - bounds[0];
+    gfx::drawText(vg, title_x, top_row_y, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), path.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
 
     constexpr float GAP_MARGIN = 30.f;
     constexpr float GAP_INNER = 20.f;
@@ -579,8 +576,8 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
     if (!m_title_sub_heading.empty()) {
         if (m_title_sub_heading_top_row) {
-            // Upper expanded slot after measured version text (10px gap)
-            const float top_left = title_x + ver_w + 10.f;
+            // Upper expanded slot after the version or the way back (10px gap)
+            const float top_left = title_x + path_w + 10.f;
             const float top_w = gap_right - top_left;
             if (top_w > 0) {
                 m_scroll_title_sub_heading.Draw(vg, true, top_left, top_row_y, top_w, 16,

@@ -132,7 +132,15 @@ struct MenuBase : Widget {
 
     static auto GetPolledData(bool force_refresh = false) -> PolledData;
 
+    // the background of every page, with its lines or waves
+    static void DrawBackdrop(NVGcontext* vg, Theme* theme);
+
 private:
+    // the pages under this one, the main screen first
+    auto Parents() const -> std::vector<const MenuBase*>;
+    // the line above the title: the way back to the main screen ("Tools › Game tools ›"), there the version
+    auto PathText() const -> std::string;
+
     std::string m_title{};
     std::string m_title_sub_heading{};
     bool m_title_sub_heading_top_row{false};

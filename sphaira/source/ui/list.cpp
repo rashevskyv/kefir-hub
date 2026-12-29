@@ -5,6 +5,7 @@
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "ui/onyx_layout.hpp"
 #include "app.hpp"
 #include "log.hpp"
@@ -263,6 +264,14 @@ void List::EnsureVisible(s64 index, s64 count) {
     const float view = static_cast<float>(m_page / m_row) * row;
     const float total = GetItemY(count - 1) + row;
     m_yoff = list_scroll::Reveal(m_yoff, GetItemY(index), row, view, total, !m_from_touch);
+}
+
+auto List::Preload(s64 count, const std::function<bool(s64)>& load) const -> bool {
+    if (m_shift != 0.f || m_y_prog != 0.f || m_fling != 0.f || pages::Moving() || App::GetProgressActive()) {
+        return true;
+    }
+    const auto first = TopRow() * m_row;
+    return list_scroll::VisitNear(first, first + m_page + m_row, count, m_page, load);
 }
 
 auto List::TopRow() const -> s64 {

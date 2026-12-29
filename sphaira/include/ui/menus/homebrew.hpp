@@ -6,6 +6,7 @@
 
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/list.hpp"
+#include "ui/pages.hpp"
 #include "nro.hpp"
 #include "fs.hpp"
 #include "option.hpp"
@@ -103,7 +104,10 @@ private:
     void CustomizeHomebrew();
     void ScanHomebrew();
     // virtual folders (homebrew_folders.cpp): tags kept in homebrew_folders.txt, no file on the card moves
-    auto LoadFolders() -> bool; // false: the file is there but cannot be read
+    // false: the file is there but cannot be read. Also before each change of the user: Onyx Shell writes the same file
+    // while the Hub waits in the background
+    auto LoadFolders() -> bool;
+    auto ArrangementChanged() -> bool; // the folders or the sort on the card are not the ones on screen
     // saves `store`, then takes it. false: not saved, m_store is as before and an error box says so
     auto SaveFolders(hb_folders::Store store) -> bool;
     // the rows of m_folder: its folders (top level only) and its apps
@@ -148,12 +152,15 @@ private:
     void SortByCategory();
     void AddSortOptions(Sidebar* options);
     void ForgetSortFolder(u32 id);
-    void Sort();
+    // stars: look on the SD card which apps have one. false: only for the apps not asked before
+    void Sort(bool stars = true);
     void SortAndFindLastFile(bool scan = false);
     void FreeEntries();
     void OnLayoutChange();
     void DisplayOptions();
-    void DrawFolderPanel(NVGcontext* vg, Theme* theme, float elapsed);
+    void DrawOpenFolder(NVGcontext* vg, Theme* theme, std::optional<pages::Scope>& panel);
+    void DrawClosedFolder(NVGcontext* vg, Theme* theme);
+    void DrawFolderPanel(NVGcontext* vg, const Theme* theme, const char* name, size_t apps, const char* focused);
     void ToggleCurrentSelection();
     void InvertSelection();
     void ClearSelection();
@@ -178,7 +185,10 @@ private:
         std::vector<u32> rows{}; // like m_entries_current
     };
     Behind m_behind{};
-    void DrawBehind(NVGcontext* vg, Theme* theme, int& image_load_count);
+    // rows without a cursor, as they were
+    void DrawStill(NVGcontext* vg, Theme* theme, const List& list, const Behind& level);
+    // one icon a frame when the ones on screen are there: the next page, the apps in the folders, the level behind
+    void PreloadIcons(NVGcontext* vg);
     void DropBehind();
     void MakeFolderList(); // the list inside the panel of an open folder
 
@@ -188,7 +198,15 @@ private:
     std::vector<std::vector<u32>> m_folder_previews{}; // per folder row: its m_entries, the first are drawn as its picture
     hb_folders::Store m_store{};
     u32 m_folder{hb_folders::ROOT};
-    u64 m_folder_enter_tick{};
+    float m_folder_shown{1.f}; // 0 to 1 while a folder opens
+    Vec2 m_folder_from{};      // the middle of its tile
+    // the folder that closed last, until it is back in its tile
+    struct {
+        std::unique_ptr<List> list{};
+        Behind level{};
+        std::string name{};
+        float shown{};
+    } m_closed{};
     std::unique_ptr<List> m_root_list{}; // the list of the top level while a folder is open: keeps its scroll
     std::vector<u32> m_entries_index[Filter_MAX]{};
     std::span<u32> m_entries_current{};

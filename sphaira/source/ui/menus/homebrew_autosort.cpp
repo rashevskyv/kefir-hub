@@ -472,6 +472,9 @@ void Menu::ForgetSortFolder(u32 id) {
 void Menu::SortByCategory() {
     const bool marked = m_selected_count > 0;
     const auto cwd = marked ? m_folder : hb_folders::ROOT;
+    if constexpr (!DOCS_DEMO) {
+        LoadFolders();
+    }
     auto apps = SortApps();
     FillCategories(apps);
     const auto plan = autosort::MakePlan(m_store, apps, marked ? autosort::Mode::Marked : autosort::Mode::All, cwd, CategoryName, IsStarred);

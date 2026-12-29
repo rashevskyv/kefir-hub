@@ -9,6 +9,12 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.878 — a screen lies over the one before it, folders open and close, icons are ready before they show
+ui: a screen opened from Tools is a sheet of frosted glass over the screen before it, whose edges stay in sight; the line above the title is the way back ("Tools › Game tools ›") in place of the version. A screen comes forward when it opens and goes back when it closes; a Homebrew folder grows out of its tile and goes back into it (`ui/pages.*`, `ui/page_pose.hpp`, host test). Plain drawing, no blur pass.
+ui: grids (games, saves, cheats, Homebrew and its folders) load the icons of the next rows before you scroll to them, one per frame and never during a movement; an open folder uses the pictures of the top level (`List::Preload`, host test). While a cover loads, a plain tile holds its place, not the default picture.
+homebrew: folders, sort and order that another program (Kefir Shell) changes on the card show within 5 seconds, and the Hub reads the folder file again before each change of its own, so neither program loses what the other wrote.
+Verified: host tests: pass and nro: built, both on the shared tree with unfinished work of other sessions in it (a build of this commit alone was still in the queue); Eden: Homebrew folder, Game tools, Games and a game card in the Onyx, white, black and default themes; switch: pending (smooth movement, a second page of a large game list, folders changed in Kefir Shell). The glass sheet of a page is a first version: the next one takes over the glass of Kefir Shell. Docs drafts EN and UK; the pictures of the docs are to be taken again.
+
 ## v0.14.877 — Switch 2 mods: the row under the tick list is "Install to selected"
 It was "Install" and did not read as the button that applies the ticks.
 Verified: nro: the changed file compiles on the board; host tests: quick pass; switch: pending.

@@ -30,6 +30,9 @@ auto FormatBytes(u64 bytes) -> std::string;
 inline constexpr float LIST_INFO_COL_GAP = 10.f;
 inline constexpr const char* LIST_INFO_VALUE_SAMPLE = "1023.99 MB";
 
+// DrawEntry: the icon is on its way, a plain tile holds its place. 0: the entry has none, the default image
+inline constexpr int IMAGE_LOADING = -1;
+
 struct Menu : MenuBase {
     using MenuBase::MenuBase;
 

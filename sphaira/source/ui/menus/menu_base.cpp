@@ -14,6 +14,7 @@
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "ui/topo_background.hpp"
 #include "i18n.hpp"
 #include "utils/utils.hpp"
@@ -214,12 +215,35 @@ auto Hit(const TouchInfo* touch, size_t count) -> s64 {
 
 } // namespace tab_bar
 
-void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
-    // the content rises when a page opens, its background does not
-    const Vec4 screen{0.f, -motion::PageOffset(), SCREEN_WIDTH, SCREEN_HEIGHT};
+auto MenuBase::Parents() const -> std::vector<const MenuBase*> {
+    std::vector<const MenuBase*> out;
+    for (const auto& w : App::GetApp()->m_widgets) {
+        const auto* page = w->IsMenu() ? w->GetChromeOwner() : nullptr;
+        if (page == this) {
+            return out;
+        } else if (page) {
+            out.emplace_back(page);
+        }
+    }
+    return {}; // Tools while Homebrew is on screen
+}
+
+auto MenuBase::PathText() const -> std::string {
+    const auto parents = Parents();
+    if (parents.empty()) {
+        return std::string("v") + APP_VERSION;
+    }
+    std::string out;
+    for (size_t i = parents.size() - std::min<size_t>(parents.size(), 2); i < parents.size(); i++) {
+        out += parents[i]->m_title + " › ";
+    }
+    return out;
+}
+
+void MenuBase::DrawBackdrop(NVGcontext* vg, Theme* theme) {
     const bool lines = topo::Request();
     if (!lines) {
-        DrawElement(screen, ThemeEntryID_BACKGROUND);
+        DrawElement(Vec4{0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT}, ThemeEntryID_BACKGROUND);
     }
 
     if (!lines && App::GetAnimatedWavesEnable()) {
@@ -278,6 +302,13 @@ void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
         col1.a = 0.30f;
         draw_wave(695.f, 8.f, 0.005f, 1.6f, col1);
     }
+}
+
+void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
+    if (!pages::Moving()) {
+        DrawBackdrop(vg, theme);
+    }
+    pages::DrawSheet(vg, theme, Parents().size());
 
     if (!m_tabs.empty()) {
         tab_bar::Draw(vg, theme, m_tabs, m_tab);

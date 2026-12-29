@@ -4,9 +4,11 @@
 
 #include <cmath>
 #include <cstdio>
+#include <vector>
 #include "ui/list_scroll.hpp"
 
 using sphaira::ui::list_scroll::Reveal;
+using sphaira::ui::list_scroll::VisitNear;
 
 static int g_fail = 0;
 
@@ -38,7 +40,28 @@ static void Walk(int page, int rows, float row_h) {
     CHECK(yoff == 0.f);
 }
 
+// the icons ahead of the cursor: the rows in sight first, then outwards, never outside the list
+static void Near() {
+    std::vector<int64_t> seen;
+    const auto all = [&](int64_t i) { seen.push_back(i); return false; };
+    CHECK(!VisitNear(4, 6, 20, 3, all));
+    CHECK((seen == std::vector<int64_t>{4, 5, 6, 3, 7, 2, 8, 1}));
+    seen.clear();
+    CHECK(!VisitNear(0, 6, 4, 3, all)); // everything is on screen
+    CHECK((seen == std::vector<int64_t>{0, 1, 2, 3}));
+    seen.clear();
+    CHECK(!VisitNear(0, 6, 0, 3, all));
+    CHECK(seen.empty());
+    // one icon a frame: each call stops at the first row without one, so all rows get theirs one by one
+    std::vector<bool> loaded(20);
+    int frames = 0;
+    while (VisitNear(4, 6, 20, 3, [&](int64_t i) { return !loaded[i] && (loaded[i] = true); })) frames++;
+    CHECK(frames == 8);
+}
+
 int main() {
+    Near();
+
     for (const int page : {2, 3, 6, 7}) {
         for (const int rows : {1, 2, 3, 7, 8, 50}) {
             Walk(page, rows, 80.f);

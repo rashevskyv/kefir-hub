@@ -80,6 +80,7 @@ void drawToggle(NVGcontext* vg, const Theme* theme, float x, float cy, bool on, 
 
 // 0 to 1 over the first moments an image is on screen
 auto imageFade(int image) -> float;
+void imageReady(int image); // it was loaded before its row came into view: no fade
 
 // sets the accent colours of the theme to the one picked in Onyx Shell (its theme.ini on the SD card)
 void applyOnyxAccent(Theme& theme);
@@ -152,7 +153,7 @@ private:
     Recolour m_colours;
 };
 
-// around the drawing of a widget: a page rises, a dialog grows, a panel slides in from its edge.
+// around the drawing of a widget: a dialog grows, a panel slides in from its edge. The pages: ui/pages.hpp.
 // Onyx: the rows and cards on a dialog or a panel are lighter than it, on a page they are dark glass.
 struct OpenScope {
     OpenScope(NVGcontext* vg, Theme* theme, Widget& widget);
@@ -164,7 +165,7 @@ private:
     Recolour m_colours;
 };
 
-// Onyx: a dialog or a panel fades out after it closed, and the page under a closed page comes in again.
+// Onyx: a dialog or a panel fades out after it closed.
 // Closed() keeps only the place of the widget. Call it before the widget goes, Revealed() for the one that is on top now.
 // All themes: a progress box that follows another one takes its place without an animation.
 void Closed(const Widget& widget);
@@ -173,8 +174,5 @@ void DrawClosed(NVGcontext* vg, const Theme* theme);
 
 // Onyx: how visible the key hints of a main page are. They go away after 3.5 s without input and come back with it.
 auto HintFade(bool input) -> float;
-
-// how far the page that is drawn now still has to rise. Its background cancels it: only the content moves.
-auto PageOffset() -> float;
 
 } // namespace sphaira::ui::motion

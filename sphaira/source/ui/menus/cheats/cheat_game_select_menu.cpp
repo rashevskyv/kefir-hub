@@ -7,6 +7,7 @@
 #include "ui/menus/cheats/cheats_db.hpp"
 
 #include "ui/nvg_util.hpp"
+#include "ui/nvg_onyx.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
@@ -62,6 +63,7 @@ bool LoadGameControlImage(GameCheatInfo& game, title::ThreadResultData* result) 
             game.image = nvgCreateImageRGBA(App::GetVg(), image.w, image.h, 0, image.data.data());
             return true;
         }
+        result->icon.clear(); // not a picture: do not decode it again in every frame
     }
 
     return false;
@@ -233,9 +235,8 @@ void CheatGameSelectMenu::Draw(NVGcontext* vg, Theme* theme) {
         const int image_load_max = 2;
         int image_load_count = 0;
 
-        m_list->Draw(vg, theme, m_games.size(), m_index, [this, &image_load_count](auto* vg, auto* theme, Vec4 v, auto i) {
-            auto& game = m_games[i];
-
+        // asks for the name and the icon. false: they are on their way
+        const auto fetch = [](GameCheatInfo& game) {
             if (game.status == title::NacpLoadStatus::None) {
                 std::snprintf(game.lang.name, sizeof(game.lang.name), "%s", game.name.c_str());
                 title::PushAsync(game.title_id);
@@ -243,19 +244,40 @@ void CheatGameSelectMenu::Draw(NVGcontext* vg, Theme* theme) {
             } else if (game.status == title::NacpLoadStatus::Progress) {
                 LoadGameResult(game, title::GetAsync(game.title_id));
             }
+            return game.status != title::NacpLoadStatus::Progress;
+        };
+        bool waiting = false;
+
+        m_list->Draw(vg, theme, m_games.size(), m_index, [this, &fetch, &waiting, &image_load_count](auto* vg, auto* theme, Vec4 v, auto i) {
+            auto& game = m_games[i];
+            const bool ready = fetch(game);
+            waiting |= !ready;
 
             if (image_load_count < image_load_max) {
                 if (LoadGameControlImage(game, title::GetAsync(game.title_id))) {
                     image_load_count++;
                 }
             }
+            const int icon = game.image || (ready && image_load_count < image_load_max) ? game.image : grid::IMAGE_LOADING;
 
             char title_id[33];
             std::snprintf(title_id, sizeof(title_id), "%016lX v%u", game.title_id, game.version);
 
             const auto selected = m_index == i;
-            DrawEntry(vg, theme, m_layout.Get(), v, selected, game.image, GetGameDisplayName(game), GetGameDisplayAuthor(game), title_id);
+            DrawEntry(vg, theme, m_layout.Get(), v, selected, icon, GetGameDisplayName(game), GetGameDisplayAuthor(game), title_id);
         });
+
+        // the next page is loaded before the cursor gets there
+        if (!waiting && !image_load_count) {
+            m_list->Preload(m_games.size(), [this, &fetch](s64 i) {
+                auto& game = m_games[i];
+                if (!fetch(game) || game.image || !LoadGameControlImage(game, title::GetAsync(game.title_id))) {
+                    return false;
+                }
+                gfx::imageReady(game.image);
+                return true;
+            });
+        }
     }
 }
 

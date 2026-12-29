@@ -58,6 +58,14 @@ The main screen has two tabs: [[Homebrew]] and [[Tools]].
 Screens you open from [[Tools]] stack on top of each other. **B** closes the current one. **−** closes all of
 them at once and takes you back to [[Homebrew]].
 
+<!-- draft
+- a screen that you open from [[Tools]] lies as a sheet of frosted glass over the screen before it; the edge of each lower sheet shows at the sides and at the top (two edges at most)
+- the line above the title shows the way back, for example `Tools › Game tools ›` (the last two levels); **B** goes one step back; on the [[Homebrew]] and [[Tools]] tabs this line shows the Kefir Hub version, and **L** / **R** switch the tabs
+- the new screen comes forward when it opens and goes back when **B** closes it; the screen below shows during that time
+- every list and grid keeps one row in view past the cursor, at the top and at the bottom
+- the icons of the next rows of a grid load before you scroll to them
+-->
+
 ## Options panels
 **+** opens a panel on the right side with the actions and settings for the current screen.
 

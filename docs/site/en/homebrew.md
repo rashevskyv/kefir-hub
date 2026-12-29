@@ -148,6 +148,8 @@ Folders are stored in `/config/kefir/homebrew_folders.txt`, and folder pictures 
 <!-- shot: homebrew-copy-to-folder | Copy to folder list for an app: Demo Tools, Emulators, New folder -->
 
 <!-- draft
+- the panel grows out of the folder's row or tile and goes back into it when **B** closes it; the icons in it are ready at once
+- the same folders, order and stars show in Kefir Shell when its option "Sync folders and order with Kefir Hub" is on (Kefir Shell settings; on by default when Kefir Hub is on the card); a change made there shows here within 5 seconds
 - [[Open]] on a folder opens the panel with a short animation; the list in it scrolls; **B** closes it; **+** opens the normal sidebar without moving or reopening the folder
 - [[Remove from this folder]] removes only membership, leaving the NRO and other memberships; [[Delete app]] deletes the actual NRO after confirmation
 -->
