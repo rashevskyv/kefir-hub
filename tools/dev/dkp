@@ -47,8 +47,8 @@ if [[ $mode == build ]]; then
     said=
     while :; do
         for ((i = 1; i <= n; i++)); do
-            [[ -e /tmp/dkp-slot-$i ]] || (umask 0; : >"/tmp/dkp-slot-$i")
-            exec 6<"/tmp/dkp-slot-$i" || exit 2
+            [[ -e /tmp/dkp-slot${dir//\//-}-$i ]] || (umask 0; : >"/tmp/dkp-slot${dir//\//-}-$i")
+            exec 6<"/tmp/dkp-slot${dir//\//-}-$i" || exit 2
             flock -n 6 && break 2
         done
         [[ $said ]] || { echo "dkp: waiting for a free slot (see: dkp status)..." >&2; said=1; }
