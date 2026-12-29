@@ -28,7 +28,7 @@
 - [[Restore]] takes any backup of the game, also one made from the installed game or on a Nintendo Switch 1. [[Where to restore?]] lists the folders that the loaders on the console use for this game; the folder is made if it is not there. The save that is replaced gets a backup first, unless you select [[Without a copy]]
 - [[Delete]] moves the folder to the Trash for 30 days
 - [[Restore]] on the [[Backups]] tab does the same for a game that only runs from a file: [[Where to restore?]] lists the loaders' folders. For an installed game it restores to the console save
-- a loader's folder that all users share holds normal and device saves together: restoring one of them replaces the whole folder. The copy of the replaced folder stays in `/dumps/recovery`
+- a loader's folder that all users share holds normal and device saves together: restoring one of them replaces the whole folder. Before that, the Hub makes an ordinary backup of the folder; restore that backup to undo
 -->
 
 ### Плашки типів збережень

@@ -8,7 +8,7 @@ Verified: host tests: not run (no code); nro: not built; switch: pending (start 
 
 ## v0.14.891 — Switch 2: contents of Switch 1 file games; Backups restores to the loader's folder
 The card of a game from a Switch 1 file (NSP / NSZ / XCI) lists the base game, updates and DLC: from that file and the other files of the game beside it. Needs `/switch/prod.keys`. It was always empty.
-[[Restore]] on the Backups tab for a game that only runs from a file goes to a launcher's folder, not to a new console save that no launcher reads. A folder that all users share holds account and device saves: restoring one replaces all of it (the copy stays in `/dumps/recovery`).
+[[Restore]] on the Backups tab for a game that only runs from a file goes to a launcher's folder, not to a new console save that no launcher reads. A folder that all users share holds account and device saves: restoring one replaces all of it (an ordinary backup of the folder is made first).
 Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions); switch: pending (an NSP with a separate update, an XCI, and a restore from Backups).
 
 ## v0.14.889 — Switch 2 Saves: backup, restore and delete for games that run from files
