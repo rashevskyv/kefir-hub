@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.855 — Settings sources split by section (no behaviour change)
+The two settings files over 600 lines are split: builders for FTP/MTP, Saves and the screen settings have their own files.
+host tests: pass (quick) | nro: not built | switch: pending
+
 ## v0.14.854 — File Browser: the narrowing no longer clips the left edge of the files
 The list view (clip and touch area) moves with the rows; opening the File Browser no longer replays the shade from the start.
 host tests: pass | nro: see v0.14.853 entry | switch: pending (touch on the file icons and on the narrow sources)
