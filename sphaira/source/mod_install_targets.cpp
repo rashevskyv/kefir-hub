@@ -84,7 +84,9 @@ auto ReadRelinkPorts() -> std::vector<RelinkPort> {
     fs::FsNativeSd fs;
     if (target.loader) { // the default set: it is brought back if it was parked, and chosen
         const auto before = LoadLoaderMods(job.game);
-        R_TRY(SetLoaderMod(*target.loader, true));
+        // as in WriteMod: the files are copied even when the set cannot be switched on (mods/ and mods.off both
+        // there, for one), and the summary says it is off
+        job.left_off = R_FAILED(SetLoaderMod(*target.loader, true));
         for (const auto& now : LoadLoaderMods(job.game)) {
             for (const auto& old : before) {
                 if (old.on && !now.on && old.home == target.loader->home && now.home == old.home && Same(old.name, now.name)) {

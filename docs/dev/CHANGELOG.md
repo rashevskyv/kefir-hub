@@ -8,6 +8,10 @@ ui: the main screen / Tools page dots are now the Onyx Shell page strip (the acc
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
 
+## v0.14.876 — Switch 2: a loader set that cannot be switched on no longer stops the install
+A mod that goes into a loader's `mods/` folder is copied first and then reported as off, instead of "Install failed" (`mod_install_targets.cpp`).
+Verified: nro: the changed file compiles on the board; host tests: quick pass; switch: pending.
+
 ## v0.14.875 — Switch 2 USB drives: large transfers, recovery, up to four drives
 One transfer is now up to 256 KB (before: four of 4 KB). A drive that stops answering is reset and comes back by itself (three times in a minute at most) instead of "unplug it and plug it in again". Up to four drives work at once, a hub included. The interface to `usb:hs` stays the new one (`usbhs_sw2_wire.hpp`), so a game started after the Hub does not hang. Idea from Fire 1.1.7, own code.
 Verified: host tests: pass (`test_usbhs_sw2`); nro: built (Switch 1 and Switch 2); switch: pending (copy speed, unplug during a copy, two drives through a hub, exit from the Hub, a game after it).
