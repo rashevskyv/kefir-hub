@@ -158,9 +158,6 @@ private:
     void FreeEntries();
     void OnLayoutChange();
     void DisplayOptions();
-    void DrawOpenFolder(NVGcontext* vg, Theme* theme, std::optional<pages::Scope>& panel);
-    void DrawClosedFolder(NVGcontext* vg, Theme* theme);
-    void DrawFolderPanel(NVGcontext* vg, const Theme* theme, const char* name, size_t apps, const char* focused);
     void ToggleCurrentSelection();
     void InvertSelection();
     void ClearSelection();
@@ -178,35 +175,28 @@ private:
 private:
     std::shared_ptr<bool> m_alive{std::make_shared<bool>(true)};
     static constexpr inline const char* INI_SECTION = "homebrew";
-    // the top level as it was when a folder opened: it is drawn under the folder's panel
+    // the top level as it was when a folder opened: the folder lies on glass over it (ui/pages.hpp)
     struct Behind {
         std::vector<NroEntry> folders{}; // its folder rows, with their pictures
         std::vector<std::vector<u32>> previews{};
         std::vector<u32> rows{}; // like m_entries_current
     };
     Behind m_behind{};
-    // rows without a cursor, as they were
-    void DrawStill(NVGcontext* vg, Theme* theme, const List& list, const Behind& level);
-    // one icon a frame when the ones on screen are there: the next page, the apps in the folders, the level behind
-    void PreloadIcons(NVGcontext* vg);
+    // without a cursor
+    void DrawBehind(NVGcontext* vg, Theme* theme);
+    // one icon a frame when the ones on screen are there: the next page, the apps in the folders, the level behind.
+    // false: all of them are there
+    auto PreloadIcons(NVGcontext* vg) -> bool;
     void DropBehind();
-    void MakeFolderList(); // the list inside the panel of an open folder
-
 
     std::vector<NroEntry> m_entries{}; // every app found, whatever the folder
     std::vector<NroEntry> m_folders{}; // the folder rows of m_folder
     std::vector<std::vector<u32>> m_folder_previews{}; // per folder row: its m_entries, the first are drawn as its picture
     hb_folders::Store m_store{};
     u32 m_folder{hb_folders::ROOT};
-    float m_folder_shown{1.f}; // 0 to 1 while a folder opens
-    Vec2 m_folder_from{};      // the middle of its tile
-    // the folder that closed last, until it is back in its tile
-    struct {
-        std::unique_ptr<List> list{};
-        Behind level{};
-        std::string name{};
-        float shown{};
-    } m_closed{};
+    // the Hub started inside a folder: the glass needs a new picture when the icons behind it are there
+    bool m_glass_waits{};
+    bool m_icons_ready{};
     std::unique_ptr<List> m_root_list{}; // the list of the top level while a folder is open: keeps its scroll
     std::vector<u32> m_entries_index[Filter_MAX]{};
     std::span<u32> m_entries_current{};

@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.887 — a screen or a folder flies in on thick glass over the one before it
+ui: a screen opened from Tools, a Homebrew folder and a folder in the file browser (not in split screen, not at the border of a zip) come from the right on a sheet of frosted glass and lie over the level before it; its left side stays in sight, darker, past the edge of the glass. **B** sends the glass back. It replaces the flat sheet with a frame of 0.14.878. The blur is made once per opening, from a picture of the lower level, by NanoVG into textures (`ui/offscreen.*`, step 5 of `patch_nanovg.cmake`), not live by the 2D engine as in 0.14.816 (`ui/pages.*`, `ui/page_pose.hpp`, host test).
+homebrew: an open folder takes the whole screen: the same icon size and places as on the top level, in place of the small panel. The title is the folder, the line above it is the way back.
+Verified: Eden: the flight in and out (Onyx; Homebrew folder, Game tools, Games, a folder in the file browser, a quick **B**) and the screens at rest (Onyx, white, black, default). host tests: pass, but for the 4 keys of v0.14.880 that no language has yet ("Game from a file", "Games from files first", "Installed games first", "View and launch games: …"); nro: built (Switch 1 and Switch 2); switch: pending (smoothness, and that the glass does not stop the GPU of Switch 1).
+
 ## v0.14.885 — Link to OpenPak: a refused link no longer says that the sign-in did not open
 When the sign-in screen ran and the console then refuses the link, the box says "Failed to link Nintendo Account." with the code. The log holds the profile's link state before the register and after the failure (reports issue 45; why 0x1047C comes on a profile without a Nintendo link is not known).
 Verified: host tests: quick pass; nro: built (Switch 1); switch: pending.

@@ -88,6 +88,9 @@ struct MenuBase : Widget {
     }
 
     void SetTitle(std::string title);
+    // a folder inside this menu is a level of its own: SetTitle names it, and the path above it ends with this name.
+    // Empty at the top level.
+    void SetParentTitle(std::string title) { m_parent_title = std::move(title); }
     void SetTitleSubHeading(std::string sub_heading, bool top_row = false);
     // two small stacked lines drawn right after the title (top / bottom).
     // The title sub heading shifts right to make room. Empty strings hide it.
@@ -142,6 +145,7 @@ private:
     auto PathText() const -> std::string;
 
     std::string m_title{};
+    std::string m_parent_title{};
     std::string m_title_sub_heading{};
     bool m_title_sub_heading_top_row{false};
     std::string m_sub_heading{};

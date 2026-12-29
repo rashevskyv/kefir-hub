@@ -1,43 +1,56 @@
 #pragma once
 
-// Where two pages stand while one of them opens over the other or closes. Pure logic, host test in tests/test_page_pose.cpp.
+// Where the glass of a page and the page under it stand in space while the glass flies in or away.
+// Pure logic, host test in tests/test_page_pose.cpp.
 
 #include <algorithm>
+#include <cmath>
 
 namespace sphaira::ui::pages {
 
+constexpr float MID_X = 640.f, MID_Y = 360.f;
+constexpr float FOCAL = 1000.f; // a page at this depth has its own size
+
+constexpr float SIDE = 30.f;  // the left side of the glass at rest: the titles start at 40, the buttons at the bottom at 31
+constexpr float SHIFT = 76.f; // the page under it goes this far to the left: its first column looks out at the side
+
+// a flat sheet: moved by x, y, at depth z, turned by yaw around its own vertical line at pivot
 struct Pose {
-    float scale{1.f}; // around the middle of the screen
-    float x{}, y{};
-    float alpha{1.f};
+    float x{}, y{}, z{FOCAL}, yaw{}, pivot{MID_X};
 };
 
-// over: 0 = only the lower page is there, 1 = the upper one lies over it. The upper page comes from the front, the lower
-// one goes to the back. Their texts are never both strong: the lower one is gone at 0.6, the upper one starts at 0.2.
-constexpr auto Upper(float over) -> Pose {
-    return {1.f + 0.06f * (1.f - over), 0.f, 44.f * (1.f - over), std::clamp((over - 0.2f) / 0.6f, 0.f, 1.f)};
-}
-
-constexpr auto Lower(float over) -> Pose {
-    return {1.f - 0.07f * over, 0.f, 0.f, std::clamp(1.f - over / 0.6f, 0.f, 1.f)};
-}
-
-// a folder comes out of its tile and goes back into it. x, y: the middle of the tile. shown: 0 = in the tile, 1 = open.
-constexpr auto OutOf(float x, float y, float shown) -> Pose {
-    const float rest = 1.f - shown;
-    return {1.f - 0.75f * rest, (x - 640.f) * rest, (y - 360.f) * rest, std::clamp(shown / 0.5f, 0.f, 1.f)};
-}
-
-// the sheet at rest. Its bottom is off the screen, the first badge of the header starts at y 8, the widest line at x 30.
-struct Sheet {
-    float x, y, w, h;
+struct Point {
+    float x, y;
 };
-constexpr float SHEET_RADIUS = 26.f;
 
-// step 0: the page itself, 1: the edge of the one under it, half as far out
-constexpr auto SheetAt(int step) -> Sheet {
-    const float x = 16.f / float(1 << step), y = 6.f / float(1 << step);
-    return {x, y, 1280.f - 2.f * x, 720.f + SHEET_RADIUS * 2.f};
+// e: 0 = the glass is away, 1 = it lies over the page
+constexpr auto Ease(float t) -> float {
+    return t * t * (3.f - 2.f * t);
+}
+
+// the page under the glass gives way to the left and to the back
+constexpr auto Under(float e) -> Pose {
+    const float swing = 4.f * e * (1.f - e);
+    return {-SHIFT * e - 100.f * swing, 0.f, FOCAL + 90.f * swing, -0.14f * swing, MID_X};
+}
+
+// the glass comes from the right, past the camera, like a blade that closes over the page
+constexpr auto Glass(float e) -> Pose {
+    const float rest = 1.f - e;
+    return {520.f * rest, -70.f * rest, FOCAL - 180.f * rest, 0.7f * rest, 1180.f};
+}
+
+inline auto Depth(const Pose& p, float x) -> float {
+    return std::max(120.f, p.z + (x - p.pivot) * std::sin(p.yaw));
+}
+
+// the point x, y of the sheet on the screen
+inline auto Project(const Pose& p, float x, float y) -> Point {
+    const float k = FOCAL / Depth(p, x);
+    return {
+        MID_X + k * (p.pivot - MID_X + p.x + (x - p.pivot) * std::cos(p.yaw)),
+        MID_Y + k * (p.y + y - MID_Y),
+    };
 }
 
 } // namespace sphaira::ui::pages

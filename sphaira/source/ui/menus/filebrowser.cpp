@@ -9,6 +9,7 @@
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
+#include "ui/pages.hpp"
 #include "ui/menus/file_viewer.hpp"
 #include "ui/menus/theme_creator.hpp"
 #include "ui/menus/appstore.hpp"
@@ -341,8 +342,9 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 }
 
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
-    // see Menu::Update().
-    const auto actions = GetActive()->GetActions();
+    // see Menu::Update(). A picture of the page has no button hints, and it is taken while a press opens a folder:
+    // the restore would erase the action that runs.
+    const auto actions = pages::InPicture() ? Actions{} : GetActive()->GetActions();
     SetActions(actions);
     ON_SCOPE_EXIT(RemoveActions(actions));
 
@@ -455,6 +457,7 @@ void Menu::SetView(FsView* new_view) {
 void Menu::SetSplitScreen(bool enable) {
     if (m_split_screen != enable) {
         m_split_screen = enable;
+        pages::DropFolders(*this); // two folders side by side have no level under them
         FocusSources(false);
 
         if (m_split_screen) {

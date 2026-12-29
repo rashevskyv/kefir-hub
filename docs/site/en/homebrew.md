@@ -124,8 +124,8 @@ Folders in Homebrew are virtual. They group apps in this list only. No file on t
 Folders show first on the top level with the number of apps in them. There are no folders inside folders. One app can be in several folders. The top level ([[Homebrew]]) counts as a folder too, so an app can stay on the top level and be in a folder at the same time.
 
 <!-- draft
-- An open folder is a compact frosted-glass panel in the middle of the screen, over the dimmed top level: folder name and app count on top. On Switch 2 the panel is almost opaque, without the blur.
-- The apps in it use the same layout as the Homebrew menu ([[List]], [[Icon]], [[Grid]]), one size smaller. In the [[Icon]] layout the name of the selected app is in the panel's title row.
+- An open folder takes the whole screen, on a sheet of frosted glass over the top level: icons of the same size and in the same places as on the top level, in the layout of the Homebrew menu ([[List]], [[Icon]], [[Grid]]).
+- The title is the name of the folder, and the line above it shows `Homebrew ›`: that is where **B** goes.
 -->
 
 Press **A** ([[Open]]) to enter a folder. Press **B** to go back to the top level.

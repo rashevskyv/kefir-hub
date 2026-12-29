@@ -308,8 +308,9 @@ if (NINTENDO_SWITCH2)
     )
     target_include_directories(nanovg PUBLIC ${nanovg_SOURCE_DIR}/include)
     target_include_directories(nanovg PRIVATE ${nanovg_SOURCE_DIR}/include/nanovg)
-    # upstream nanovg/src also has an old stb_image.h: give its directory only to the two GLES files.
+    # upstream nanovg/src also has an old stb_image.h: give its directory only to the GLES files.
     set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/source/nanovg_gles.c ${CMAKE_CURRENT_SOURCE_DIR}/source/app_gles.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/source/ui/offscreen.cpp
         PROPERTIES INCLUDE_DIRECTORIES ${nanovg_gl_SOURCE_DIR}/src)
     target_compile_definitions(nanovg PRIVATE STBI_NO_BMP STBI_NO_PSD STBI_NO_TGA STBI_NO_GIF STBI_NO_HDR STBI_NO_PIC STBI_NO_PNM)
     target_link_libraries(nanovg PRIVATE stb)

@@ -173,6 +173,7 @@ MenuBase::MenuBase(const std::string& title, u32 flags) : m_title{title}, m_flag
 }
 
 MenuBase::~MenuBase() {
+    pages::DropFolders(*this);
 }
 
 void MenuBase::Update(Controller* controller, TouchInfo* touch) {
@@ -229,13 +230,23 @@ auto MenuBase::Parents() const -> std::vector<const MenuBase*> {
 }
 
 auto MenuBase::PathText() const -> std::string {
-    const auto parents = Parents();
-    if (parents.empty()) {
+    std::vector<std::string> names;
+    const auto add_folder = [&names](const MenuBase& page) {
+        if (!page.m_parent_title.empty()) {
+            names.push_back(page.m_parent_title);
+        }
+    };
+    for (const auto* page : Parents()) {
+        add_folder(*page);
+        names.push_back(page->m_title);
+    }
+    add_folder(*this);
+    if (names.empty()) {
         return std::string("v") + APP_VERSION;
     }
     std::string out;
-    for (size_t i = parents.size() - std::min<size_t>(parents.size(), 2); i < parents.size(); i++) {
-        out += parents[i]->m_title + " › ";
+    for (size_t i = names.size() - std::min<size_t>(names.size(), 2); i < names.size(); i++) {
+        out += names[i] + " › ";
     }
     return out;
 }
@@ -305,10 +316,10 @@ void MenuBase::DrawBackdrop(NVGcontext* vg, Theme* theme) {
 }
 
 void MenuBase::Draw(NVGcontext* vg, Theme* theme) {
-    if (!pages::Moving()) {
+    if (!pages::InPicture()) {
         DrawBackdrop(vg, theme);
     }
-    pages::DrawSheet(vg, theme, Parents().size());
+    pages::DrawGlass(vg, theme, *this);
 
     if (!m_tabs.empty()) {
         tab_bar::Draw(vg, theme, m_tabs, m_tab);

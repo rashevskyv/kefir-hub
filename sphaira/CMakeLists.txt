@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.885)
+set(sphaira_VERSION 0.14.887)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -282,6 +282,7 @@ add_executable(sphaira
     source/ui/nvg_util.cpp
     source/ui/nvg_cursor_s2.cpp
     source/ui/nvg_onyx.cpp
+    source/ui/offscreen.cpp
     source/ui/pages.cpp
     source/ui/topo_background.cpp
     source/ui/backdrop_blur.cpp

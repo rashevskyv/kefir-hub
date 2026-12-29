@@ -510,7 +510,7 @@ OpenScope::OpenScope(NVGcontext* vg, Theme* theme, Widget& widget) : m_vg{vg}, m
         m_colours.Set(ThemeEntryID_GRID, FromHex(0x3d3d3d));
         m_colours.Set(ThemeEntryID_SELECTED_BACKGROUND, FromHex(0x4a4a4a));
     }
-    if (widget.m_open >= 1.f || style == Widget::OpenStyle::Page) { // a page: pages::Scope
+    if (widget.m_open >= 1.f || style == Widget::OpenStyle::Page) { // a page: ui/pages.hpp
         return;
     }
     frame_pacing::MarkActive();

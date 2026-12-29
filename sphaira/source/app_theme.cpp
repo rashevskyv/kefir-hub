@@ -3,6 +3,7 @@
 #include "ui/error_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
@@ -290,6 +291,7 @@ void App::LoadTheme(const ThemeMeta& meta) {
         ui::gfx::applyOnyxAccent(m_theme);
     }
     ui::gfx::useThemeFont(vg, m_theme); // menus measure their texts before the next frame
+    ui::pages::Refresh();
 }
 
 // todo: only use opendir on if romfs, otherwise use native fs

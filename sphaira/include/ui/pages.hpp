@@ -1,38 +1,54 @@
 #pragma once
 
-// A page that was opened from another page lies over it like a sheet of frosted glass: a narrow edge of the lower level
-// stays in sight around it. The sheet comes from the front when it opens and goes back there when it closes.
+// A page that was opened from another one, and an open folder, lie on a sheet of frosted glass over the level before it.
+// The glass flies in from the right when the level opens and goes back when it closes. Both pages are pictures during the
+// flight (ui/offscreen.hpp); at rest the page is live again and only the glass under it is a picture.
+// Main thread only. What takes a picture must not run between nvgBeginFrame and nvgEndFrame.
 
-#include "ui/nvg_onyx.hpp"
-#include "ui/page_pose.hpp"
 #include "ui/widget.hpp"
+
+#include <functional>
+#include <memory>
+#include <span>
+
+namespace sphaira::ui::menu {
+struct MenuBase;
+}
 
 namespace sphaira::ui::pages {
 
-// once per drawn frame, before the pages. top: the page on screen, nullptr when a box hides it. The answer is Moving().
-auto BeginFrame(const Widget* top) -> bool;
+using DrawFunc = std::function<void(NVGcontext*, Theme*)>;
 
-// true while a page opens or closes: App draws the background once, in its place, and the pages leave it out
+// once per frame, before anything goes to the screen: starts the flight of a new page and moves the running one.
+// hidden: something else owns the screen.
+void Prepare(std::span<const std::unique_ptr<Widget>> widgets, bool hidden);
+
+// true while a level opens or closes: DrawFlight takes the place of the page on screen
 auto Moving() -> bool;
+void DrawFlight(NVGcontext* vg, const Theme* theme);
 
-// before the widget goes: the one under it comes back to the front, see DrawClosed
-void Closed(const Widget& widget);
+// before the widget goes
+void Closed(Widget& widget);
 
-// the sheet of the page that closed. Only the glass: the page itself is gone.
-void DrawClosed(NVGcontext* vg, Theme* theme);
+// folders inside one menu. Both before the menu changes what it shows.
+// redraw: draws the level under the folder at any time (a new theme needs it), may be empty.
+void OpenFolder(menu::MenuBase& menu, DrawFunc redraw = {});
+void CloseFolder(menu::MenuBase& menu);
+// the menu shows a folder that was not opened step by step: no flight
+void SetFolder(menu::MenuBase& menu, DrawFunc redraw);
+// the menu is at its top level again, or it goes
+void DropFolders(const menu::MenuBase& menu);
 
-// the glass of a page. levels: how many pages are under it.
-void DrawSheet(NVGcontext* vg, const Theme* theme, size_t levels);
+// a picture is being taken: the page leaves the background out
+auto InPicture() -> bool;
 
-// one frame of a move from 0 to 1 or back. A slow frame (a page that loads its content) does not eat the animation.
-auto Step(float cur, float target) -> float;
+// the glass under the content of the menu, nothing on a top level
+void DrawGlass(NVGcontext* vg, const Theme* theme, const menu::MenuBase& menu);
 
-// around the drawing of a page that moves. Other widgets stay as they are.
-struct Scope {
-    Scope(NVGcontext* vg, Widget& widget);
-    Scope(NVGcontext* vg, const Pose& pose);
-private:
-    motion::Fade m_fade;
-};
+// the theme changed: new pictures at the next frame
+void Refresh();
+
+// before the GPU objects of App go
+void Exit();
 
 } // namespace sphaira::ui::pages

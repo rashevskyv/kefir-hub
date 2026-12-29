@@ -18,6 +18,7 @@
 #include "log.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "ui/topo_background.hpp"
 #include "ui/backdrop_blur.hpp"
 #include "nacp_util.hpp"
@@ -371,6 +372,7 @@ App::~App() {
     }
     nvgDeleteImage(vg, m_default_image);
     ui::topo::Exit();
+    ui::pages::Exit();
     ui::blur::Exit();
 
     this->destroyFramebufferResources();

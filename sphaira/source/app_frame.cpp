@@ -287,6 +287,19 @@ void App::Update() {
 void App::Draw() {
     ui::motion::BeginFrame();
     ui::topo::BeginFrame(m_theme.onyx && !idle_saver::OwnsScreen());
+
+    // a blocking ProgressBox on the widget stack (NAND/SD move, install)
+    // already dims the screen. redrawing the games grid behind it fights ncm
+    // for the GPU and freezes B/Stop. detached transfers (web server, MTP)
+    // must still paint the menu underneath so the dim is actually translucent.
+    std::shared_ptr<ui::menu::dbi::InstallSession> session;
+    {
+        SCOPED_MUTEX(&m_install_session_mutex);
+        session = m_active_install_session;
+    }
+    const bool detached_blocks_under = session && session->BlocksDrawUnder();
+    ui::pages::Prepare(m_widgets, detached_blocks_under); // draws into its own pictures, so before the frame of the screen
+
     const TimeStamp ts_wait;
     g_loop_stage = 6;
 #ifdef __SWITCH2__
@@ -306,17 +319,6 @@ void App::Draw() {
     nvgScale(vg, m_scale.x, m_scale.y);
     ui::gfx::useThemeFont(vg, m_theme);
     ui::topo::DrawFallback(vg);
-
-    // a blocking ProgressBox on the widget stack (NAND/SD move, install)
-    // already dims the screen. redrawing the games grid behind it fights ncm
-    // for the GPU and freezes B/Stop. detached transfers (web server, MTP)
-    // must still paint the menu underneath so the dim is actually translucent.
-    std::shared_ptr<ui::menu::dbi::InstallSession> session;
-    {
-        SCOPED_MUTEX(&m_install_session_mutex);
-        session = m_active_install_session;
-    }
-    const bool detached_blocks_under = session && session->BlocksDrawUnder();
 
     // find the last menu in the list, start drawing from there
     auto menu_it = m_widgets.rend();
@@ -356,25 +358,15 @@ void App::Draw() {
                 DrawElement(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, ThemeEntryID_BACKGROUND);
             }
 
-            // a page opens or closes: the background stays, and the page it was opened from goes to the back
-            if (ui::pages::BeginFrame(draw_it == menu_it ? menu_it->get() : nullptr)) {
-                ui::menu::MenuBase::DrawBackdrop(vg, &m_theme);
-                const auto lower = std::find_if(std::next(menu_it), m_widgets.rend(), [](const auto& w) {
-                    return w->IsMenu() && !w->IsHidden() && !w->IsMinimized();
-                });
-                if (const auto open = (*menu_it)->m_open; open < 1.f && lower != m_widgets.rend()) {
-                    const ui::pages::Scope scope{vg, ui::pages::Lower(open)};
-                    (*lower)->Draw(vg, &m_theme);
-                }
-            }
-
             for (auto it = draw_it; ; it--) {
                 const auto& p = *it;
 
                 // draw all normal (non-modal) content/widgets on top of the menu first.
-                if (!p->IsHidden() && !p->IsModal()) {
+                if (it == menu_it && ui::pages::Moving()) {
+                    ui::menu::MenuBase::DrawBackdrop(vg, &m_theme);
+                    ui::pages::DrawFlight(vg, &m_theme);
+                } else if (!p->IsHidden() && !p->IsModal()) {
                     const ui::motion::OpenScope scope{vg, &m_theme, *p};
-                    const ui::pages::Scope page{vg, *p};
                     p->Draw(vg, &m_theme);
                 }
 
@@ -382,7 +374,6 @@ void App::Draw() {
                     break;
                 }
             }
-            ui::pages::DrawClosed(vg, &m_theme);
 
             // draw standard header/footer chrome after normal content/widgets if no stacked widget opts out.
             bool allow_chrome = true;

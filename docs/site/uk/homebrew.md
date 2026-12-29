@@ -122,8 +122,8 @@ Kefir Hub видаляє файл `.nro`. Папка застосунку та �
 <!-- shot: homebrew-folders | Homebrew tab, top level: folder rows "Demo Tools" (icons of its two apps) and "Emulators" (its own icon) before the apps -->
 
 <!-- draft
-- An open folder is a compact frosted-glass panel in the middle of the screen, over the dimmed top level: folder name and app count on top. On Switch 2 the panel is almost opaque, without the blur.
-- The apps in it use the same layout as the Homebrew menu ([[List]], [[Icon]], [[Grid]]), one size smaller. In the [[Icon]] layout the name of the selected app is in the panel's title row.
+- An open folder takes the whole screen, on a sheet of frosted glass over the top level: icons of the same size and in the same places as on the top level, in the layout of the Homebrew menu ([[List]], [[Icon]], [[Grid]]).
+- The title is the name of the folder, and the line above it shows `Homebrew ›`: that is where **B** goes.
 -->
 
 Натисніть **A** для пункту [[Open]], щоб увійти в папку, або **B**, щоб повернутися на верхній рівень. Щоб створити папку на верхньому рівні, натисніть **+** і виберіть [[New folder]], а потім введіть назву.

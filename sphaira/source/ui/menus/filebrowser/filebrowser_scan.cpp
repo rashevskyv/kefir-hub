@@ -9,6 +9,7 @@
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
+#include "ui/pages.hpp"
 #include "ui/menus/file_viewer.hpp"
 #include "ui/menus/theme_creator.hpp"
 #include "ui/menus/appstore.hpp"
@@ -273,6 +274,9 @@ void FsView::WalkUp() {
         const auto end = view.find_last_of('/');
         assert(end != view.npos);
 
+        if (!m_menu->IsSplitScreen()) {
+            pages::CloseFolder(*m_menu);
+        }
         if (end == 0) {
             Scan(m_fs->Root(), true);
         } else {
@@ -408,6 +412,7 @@ void FsView::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     m_entries_index_search.clear();
     m_entries_current = {};
     m_previous_highlighted_file.clear();
+    pages::DropFolders(*m_menu); // another place, not a folder in this one
     m_selected_count = 0;
     m_fs_entry = new_entry;
 

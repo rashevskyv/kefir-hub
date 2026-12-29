@@ -252,3 +252,29 @@ if(NOT pool_src MATCHES "m_storage")
     endif()
     message(STATUS "[nanovg-patch] out of memory is an error, not an abort")
 endif()
+
+# ---- step 5: an RGBA image that is made without data can be drawn into (ui/offscreen.cpp) ----
+file(READ "${hpp}" hpp_src)
+file(READ "${cpp}" cpp_src)
+if(NOT hpp_src MATCHES "GetRenderTarget")
+    nanovg_replace(hpp_src
+        "            void UpdateViewSize(unsigned int view_width, unsigned int view_height);"
+        "            void UpdateViewSize(unsigned int view_width, unsigned int view_height);
+
+            /* An RGBA image that was made without data, else nullptr. */
+            dk::Image *GetRenderTarget(int id);")
+    nanovg_replace(cpp_src
+        "    void DkRenderer::UpdateViewSize("
+        "    dk::Image *DkRenderer::GetRenderTarget(int id) {
+        const auto texture = this->FindTexture(id);
+        return texture != nullptr && texture->GetDescriptor().type == NVG_TEXTURE_RGBA ? &texture->GetImage() : nullptr;
+    }
+
+    void DkRenderer::UpdateViewSize(")
+    nanovg_replace(cpp_src
+        "dk::ImageLayoutMaker{device}.setFlags(0)."
+        "dk::ImageLayoutMaker{device}.setFlags(type == NVG_TEXTURE_RGBA && data == nullptr ? DkImageFlags_UsageRender : 0).")
+    file(WRITE "${hpp}" "${hpp_src}")
+    file(WRITE "${cpp}" "${cpp_src}")
+    message(STATUS "[nanovg-patch] images to draw into")
+endif()

@@ -9,7 +9,6 @@
 #include "ui/menus/wifi_menu.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "ui/marks.hpp"
-#include "ui/folder_panel.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/error_box.hpp"
 #include "ui/option_box.hpp"
@@ -179,6 +178,11 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
         }
     }
 
+    if (m_glass_waits && m_icons_ready) {
+        m_glass_waits = false;
+        pages::Refresh();
+    }
+
     // the user does not wait for the flight: the rows are at their places before the button or the finger acts
     if (m_flight.Busy() && (controller->m_kdown || touch->is_touching || touch->is_clicked)) {
         m_flight.Stop();
@@ -205,19 +209,14 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
-    const bool folder_open = m_root_list && m_folder != hb_folders::ROOT;
     const int image_load_max = 2;
     int image_load_count = 0;
-    std::optional<pages::Scope> panel;
-    if (folder_open) {
-        DrawOpenFolder(vg, theme, panel);
-    }
 
     m_flight.BeginFrame();
     const List::Moving moving{[this](s64 pos, const Vec4& rest) {
         return m_flight.PoseOf(pos, RowKey(pos), rest);
     }, m_flight.Leaving()};
-    m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, folder_open, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
+    m_list->Draw(vg, theme, m_entries_current.size(), m_index, [this, &image_load_count](auto* vg, auto* theme, auto v, auto pos) {
         auto& e = GetEntry(pos);
         // a folder without its own icon shows the icons of its apps
         std::span<const u32> apps;
@@ -284,11 +283,6 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             card_version.clear();
         }
 
-        // a small tile of the panel has no room for the classic label: the panel's title row names it
-        if (folder_open && layout == grid::LayoutType_Grid && !theme->onyx) {
-            card_name.clear();
-        }
-
         // the flight of the sort starts and ends at the icon of a row
         const auto record = [this, &v, pos](const Vec4& r) {
             m_flight.Record(RowKey(pos), v, r);
@@ -312,7 +306,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 DrawAppGrid(vg, theme, r, images, landed && apps.size() > 1);
             }
         } else {
-            const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail && !folder_open;
+            const bool wrap_hint = e.is_tile && layout == grid::LayoutType_GridDetail;
             const auto r = DrawEntry(vg, theme, layout, v, selected, m_tiles.Image(vg, e), card_name.c_str(), wrap_hint ? "" : subtitle.c_str(), card_version.c_str(), e.selected);
             record(r);
             const float radius = layout == grid::LayoutType_List ? (theme->onyx ? 8.f : 4.f) : gfx::cardRadius(theme, 5.f);
@@ -338,14 +332,10 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
     }, &moving);
     DrawFlight(vg, theme);
-    panel.reset();
-    DrawClosedFolder(vg, theme);
-    if (!image_load_count && m_folder_shown >= 1.f && !m_closed.list) {
-        PreloadIcons(vg);
-    }
+    m_icons_ready = !image_load_count && !pages::Moving() && !PreloadIcons(vg);
 }
 
-void Menu::PreloadIcons(NVGcontext* vg) {
+auto Menu::PreloadIcons(NVGcontext* vg) -> bool {
     const auto load = [vg](NroEntry& e) {
         if (!LoadAppIcon(vg, e)) {
             return false;
@@ -367,21 +357,20 @@ void Menu::PreloadIcons(NVGcontext* vg) {
             return true;
         }
         // what the folder shows first when it opens
-        const size_t page = folder_panel::Make(static_cast<int>(m_layout.Get()), gfx::isOnyx()).page;
-        return std::ranges::any_of(previews[i] | std::views::take(page), [&](u32 app) {
+        return std::ranges::any_of(previews[i] | std::views::take(m_list->GetPage()), [&](u32 app) {
             return app < m_entries.size() && load(m_entries[app]);
         });
     };
-    if (m_list->Preload(m_entries_current.size(), [&](s64 i) { return load_row(m_entries_current[i], m_folders, m_folder_previews); })) {
-        return;
-    }
-    if (m_root_list) {
-        m_root_list->Preload(m_behind.rows.size(), [&](s64 i) { return load_row(m_behind.rows[i], m_behind.folders, m_behind.previews); });
-    }
+    return m_list->Preload(m_entries_current.size(), [&](s64 i) { return load_row(m_entries_current[i], m_folders, m_folder_previews); })
+        || (m_root_list && m_root_list->Preload(m_behind.rows.size(), [&](s64 i) { return load_row(m_behind.rows[i], m_behind.folders, m_behind.previews); }));
 }
 
-void Menu::DrawStill(NVGcontext* vg, Theme* theme, const List& list, const Behind& level) {
-    list.Draw(vg, theme, level.rows.size(), -1, [this, &level](auto* vg, auto* theme, auto v, auto pos) {
+void Menu::DrawBehind(NVGcontext* vg, Theme* theme) {
+    if (!m_root_list) {
+        return;
+    }
+    const auto& level = m_behind;
+    m_root_list->Draw(vg, theme, level.rows.size(), -1, [this, &level](auto* vg, auto* theme, auto v, auto pos) {
         const size_t i = level.rows[pos];
         const bool folder = i >= m_entries.size();
         if (folder && i - m_entries.size() >= level.folders.size()) {
@@ -419,7 +408,12 @@ void Menu::OnFocusGained() {
             const auto folder = static_cast<u32>(ini_getl(INI_SECTION, "return_folder", hb_folders::ROOT, App::CONFIG_PATH));
             ini_puts(INI_SECTION, "return_path", nullptr, App::CONFIG_PATH);
             ini_puts(INI_SECTION, "return_folder", nullptr, App::CONFIG_PATH);
+            m_glass_waits = true; // nothing opens here: the Hub starts inside the folder
             Enter(folder); // a deleted folder falls back to the top level
+            m_glass_waits = m_folder != hb_folders::ROOT;
+            if (m_glass_waits) {
+                pages::SetFolder(*this, [this](auto* vg, auto* theme) { DrawBehind(vg, theme); });
+            }
             for (s64 i = 0; i < static_cast<s64>(m_entries_current.size()); i++) {
                 if (!GetEntry(i).is_dir && !std::strcmp(GetEntry(i).path.s, path)) {
                     SetIndex(i);
@@ -487,15 +481,14 @@ void Menu::SetIndex(s64 index) {
 
 void Menu::OnLayoutChange() {
     m_flight.Clear();
-    m_closed = {};
+    grid::Menu::OnLayoutChange(m_list, m_layout.Get());
     if (m_folder != hb_folders::ROOT && m_root_list) {
-        // an open folder uses the same layout: the focused app stays in view
+        // the level behind an open folder uses the same layout, and the focused app stays in view
         grid::Menu::OnLayoutChange(m_root_list, m_layout.Get());
-        MakeFolderList();
+        pages::Refresh();
         m_list->EnsureVisible(m_index, m_entries_current.size());
     } else {
         m_index = 0;
-        grid::Menu::OnLayoutChange(m_list, m_layout.Get());
     }
 }
 

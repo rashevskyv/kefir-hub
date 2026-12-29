@@ -12,8 +12,6 @@
 #include "ui/menus/homebrew_internal.hpp"
 #include "ui/menus/kefir_menu.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
-#include "ui/backdrop_blur.hpp"
-#include "ui/folder_panel.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/nvg_util.hpp"
@@ -42,11 +40,6 @@ auto FolderName(const hb_folders::Store& s, u32 id) -> std::string {
     }
     const auto f = hb_folders::FindFolder(s, id);
     return f ? f->name : std::string{};
-}
-
-// the top level under the panel of a folder
-void DimLevel(NVGcontext* vg, float shown) {
-    gfx::drawRect(vg, Vec4{0.f, 87.f, 1280.f, 559.f}, nvgRGBAf(0.f, 0.f, 0.f, 0.25f * shown));
 }
 
 // a name for a new or renamed folder; says why when it cannot be used
@@ -153,7 +146,11 @@ void Menu::BuildView() {
         m_folder = hb_folders::ROOT;
         if (m_root_list) m_list = std::move(m_root_list);
         DropBehind();
+        pages::DropFolders(*this);
     }
+    const bool root = m_folder == hb_folders::ROOT;
+    SetTitle(FolderName(m_store, m_folder));
+    SetParentTitle(root ? "" : FolderName(m_store, hb_folders::ROOT));
 
     std::vector<std::string> paths;
     paths.reserve(m_entries.size());
@@ -191,14 +188,6 @@ void Menu::BuildView() {
     }
 }
 
-
-void Menu::MakeFolderList() {
-    const auto g = folder_panel::Make(static_cast<int>(m_layout.Get()), gfx::isOnyx());
-    m_list = std::make_unique<List>(g.columns, g.page, Vec4{g.view.x, g.view.y, g.view.w, g.view.h},
-        Vec4{g.item.x, g.item.y, g.item.w, g.item.h}, Vec2{g.pad_x, g.pad_y});
-    m_list->SetScrollBarPos(g.panel.x + g.panel.w - 14.f, g.view.y, g.view.h);
-}
-
 void Menu::DropBehind() {
     for (auto& f : m_behind.folders) {
         FreeEntry(App::GetVg(), f);
@@ -206,92 +195,21 @@ void Menu::DropBehind() {
     m_behind = {};
 }
 
-// An open folder: a tinted panel over the dimmed top level. The apps in it use the layout of the menu;
-// this draws the frame and the title, the caller draws the list while panel holds the transform.
-void Menu::DrawOpenFolder(NVGcontext* vg, Theme* theme, std::optional<pages::Scope>& panel) {
-    if (m_folder_shown < 1.f) {
-        m_folder_shown = pages::Step(m_folder_shown, 1.f);
-    }
-    DrawStill(vg, theme, *m_root_list, m_behind);
-    DimLevel(vg, m_folder_shown);
-    panel.emplace(vg, pages::OutOf(m_folder_from.x, m_folder_from.y, m_folder_shown));
-    // the classic icon grid draws no names (see Draw)
-    const bool names = m_layout.Get() == grid::LayoutType_Grid && !theme->onyx && !m_entries_current.empty();
-    DrawFolderPanel(vg, theme, FolderName(m_store, m_folder).c_str(), m_entries_current.size(), names ? GetEntry().GetName() : nullptr);
-}
-
-void Menu::DrawClosedFolder(NVGcontext* vg, Theme* theme) {
-    if (!m_closed.list) {
-        return;
-    }
-    m_closed.shown = pages::Step(m_closed.shown, 0.f);
-    if (m_closed.shown <= 0.f) {
-        m_closed = {};
-        return;
-    }
-    DimLevel(vg, m_closed.shown);
-    const pages::Scope panel{vg, pages::OutOf(m_folder_from.x, m_folder_from.y, m_closed.shown)};
-    DrawFolderPanel(vg, theme, m_closed.name.c_str(), m_closed.level.rows.size(), nullptr);
-    DrawStill(vg, theme, *m_closed.list, m_closed.level);
-}
-
-void Menu::DrawFolderPanel(NVGcontext* vg, const Theme* theme, const char* name, size_t apps, const char* focused) {
-    const auto g = folder_panel::Make(static_cast<int>(m_layout.Get()), theme->onyx);
-    const Vec4 panel{g.panel.x, g.panel.y, g.panel.w, g.panel.h};
-    gfx::dropShadow(vg, panel, folder_panel::RADIUS);
-    auto tint = theme->GetColour(ThemeEntryID_POPUP);
-    // The GPU blur is disabled after a folder-open hang. Keep sharp background icons
-    // subdued, while giving the panel the cool tint of the approved design.
-    const auto foreground = theme->GetColour(ThemeEntryID_TEXT);
-    const bool dark = foreground.r + foreground.g + foreground.b > 1.5f;
-    const auto ice = dark ? nvgRGB(20, 34, 47) : nvgRGB(220, 232, 241);
-    tint.r = tint.r * 0.65f + ice.r * 0.35f;
-    tint.g = tint.g * 0.65f + ice.g * 0.35f;
-    tint.b = tint.b * 0.65f + ice.b * 0.35f;
-    tint.a *= 0.94f;
-    gfx::drawRect(vg, panel, tint, folder_panel::RADIUS);
-
-    const auto text = theme->GetColour(ThemeEntryID_TEXT);
-    auto edge = text;
-    edge.a = 0.14f;
-    nvgBeginPath(vg);
-    nvgRoundedRect(vg, panel.x + 0.5f, panel.y + 0.5f, panel.w - 1.f, panel.h - 1.f, folder_panel::RADIUS);
-    nvgStrokeColor(vg, edge);
-    nvgStrokeWidth(vg, 1.f);
-    nvgStroke(vg);
-
-    const float title_y = panel.y + 30.f;
-    gfx::drawText(vg, panel.x + 26.f, title_y, 22.f, text, name, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-    if (focused) {
-        gfx::drawText(vg, panel.x + panel.w / 2.f, title_y, 18.f, theme->GetColour(ThemeEntryID_TEXT_SELECTED),
-                      focused, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-    }
-    const auto count_text = "Apps"_i18n + ": " + std::to_string(apps);
-    gfx::drawText(vg, panel.x + panel.w - 26.f, title_y, 15.f, theme->GetColour(ThemeEntryID_TEXT_INFO),
-                  count_text.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
-}
-
 void Menu::Enter(u32 folder, u32 focus) {
     // the same folder again (after a change): keep the place in the list
     const auto keep = folder == m_folder ? m_index : 0;
     std::vector<NroEntry> old_folders;
-    if (folder != m_folder) {
-        m_closed = {};
-    }
     if (folder != m_folder && m_folder == hb_folders::ROOT) {
-        const auto tile = m_list->GetRect(m_index, m_entries_current.size());
-        m_folder_from = {tile.x + tile.w / 2.f, std::clamp(tile.y + tile.h / 2.f, 87.f, 646.f)};
-        m_folder_shown = 0.f;
+        if (!m_glass_waits) {
+            pages::OpenFolder(*this, [this](auto* vg, auto* theme) { DrawBehind(vg, theme); });
+        }
         m_root_list = std::move(m_list);
         DropBehind();
         m_behind.rows.assign(m_entries_current.begin(), m_entries_current.end());
         m_behind.folders = std::exchange(m_folders, {});
         m_behind.previews = std::exchange(m_folder_previews, {});
     } else if (folder == hb_folders::ROOT && m_folder != hb_folders::ROOT && m_root_list) {
-        m_closed.level.rows.assign(m_entries_current.begin(), m_entries_current.end());
-        m_closed.name = FolderName(m_store, m_folder);
-        m_closed.shown = std::exchange(m_folder_shown, 1.f);
-        m_closed.list = std::move(m_list);
+        pages::CloseFolder(*this);
         m_list = std::move(m_root_list);
         old_folders = std::exchange(m_behind.folders, {});
         DropBehind();
@@ -306,7 +224,7 @@ void Menu::Enter(u32 folder, u32 focus) {
     Sort(false);
     if (m_folder != hb_folders::ROOT) {
         const float scroll = keep && m_list ? m_list->GetYoff() : 0.f;
-        MakeFolderList();
+        grid::Menu::OnLayoutChange(m_list, m_layout.Get());
         m_list->SetYoff(scroll);
     }
     SetIndex(keep);
