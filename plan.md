@@ -112,7 +112,7 @@ Evidence already on disk (git-ignored `scratch/`): `scratch/log-saves-session-v9
 - [x] H8 `[USER decision]` **MTP routing NSP → Install / other → SD (A9) does not work.** The user said this was
       deliberately dropped. Decide: fix it, or delete the routing code (less code, fewer states). Until decided — no work.
 - [x] H10 **Log spam + suspicious result in save scan.** `scratch/log-saves-session-v934.txt` shows `[SAVE] fsOpenSaveDataInfoReader failed for space 100: 0x…ee202` ~70 times in 5 minutes (twice per UI action), and the result value **increments by 0x00400000 on every call** (0xc22ee202, 0xc26ee202, …) — a Result should not change like that; check whether the logged value is actually a Result or a leaked handle/session id, and whether something is opened and never closed per call. Space 100 = `FsSaveDataSpaceId_ProperSystem`; it needs permissions the app does not have — skip it (or probe once and remember). Also `[SAVE] account uid is not found: 0x0` appears right before the B4/B5 flows — a uid-0 (Device) entry is being resolved as an account; likely the same root as H5/H6.
-- [ ] H10 **Zelda: Breath of the Wild shows the name "E" (user, 2026-11-09, still there).** The NACP v2 fix in the
+- [x] H10 **Zelda: Breath of the Wild shows the name "E" (user, 2026-11-09, still there).** The NACP v2 fix in the
       CHANGELOG (`## unreleased`, "Game names from a NACP v2") was never confirmed on the console, and the user still
       sees the English letter "E" instead of the name. Reproduce with the log first (`/config/kefir/log.txt`, look for
       "[nacp v2] decoded name" for 01007EF00011E000 on the first launch; if the line is missing, the fix is not in the

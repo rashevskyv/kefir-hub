@@ -23,12 +23,14 @@
 #include "forced_language.hpp"
 #include "control_patch.hpp"
 #include "keys_dump.hpp"
+#include "nacp_util.hpp"
 #include "orphan_content.hpp"
 #include <sys/statvfs.h>
 
 #include <minIni.h>
 #include <algorithm>
 #include <atomic>
+#include <memory>
 
 namespace sphaira::yati {
 namespace detail {
@@ -297,11 +299,14 @@ Result Yati::InstallNca(std::span<TikCollection> tickets, NcaCollection& nca) {
     if (nca.header.content_type == nca::ContentType_Program) {
         // todo: verify npdm key.
     } else if (nca.header.content_type == nca::ContentType_Control) {
-        NacpLanguageEntry entry;
+        auto nacp = std::make_unique<NacpStruct>();
         std::vector<u8> icon;
         // this may fail if tickets aren't installed and the nca uses title key crypto.
-        if (R_SUCCEEDED(nca::ParseControl(path, nca.header.program_id, &entry, sizeof(entry), &icon))) {
-            pbox->SetInstallTitle(entry.name);
+        if (R_SUCCEEDED(nca::ParseControl(path, nca.header.program_id, nacp.get(), sizeof(*nacp), &icon))) {
+            NacpLanguageEntry* lang = nullptr;
+            if (nacp_util::EnsurePlainTitles(*nacp) && R_SUCCEEDED(nacpGetLanguageEntry(nacp.get(), &lang)) && lang && lang->name[0]) {
+                pbox->SetInstallTitle(lang->name);
+            }
             pbox->SetInstallImage(icon);
         }
     }

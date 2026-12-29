@@ -24,7 +24,7 @@
 
 #include <nxtc.h>
 #include <minIni.h>
-#include <zlib.h>
+#include "nacp_util.hpp"
 
 namespace sphaira::title {
 namespace {
@@ -334,34 +334,29 @@ auto ThreadData::Get(u64 app_id, bool* cached) -> ThreadResultData* {
             FakeNacpEntry(result.get());
         } else {
             bool valid = true;
+            const bool was_packed = control->nacp.titles_data_format == 1;
+            const bool unpacked_ok = nacp_util::EnsurePlainTitles(control->nacp);
             NacpLanguageEntry* lang{};
             // ns can pick English on a console set to another language (zh-CN): take the entry for the
             // system language first, as the other lists do, and ask ns only when that name is empty.
-            const bool has_lang = (R_SUCCEEDED(nacpGetLanguageEntry(&control->nacp, &lang)) && lang && lang->name[0])
-                || (R_SUCCEEDED(nsGetApplicationDesiredLanguage(&control->nacp, &lang)) && lang);
+            const bool has_lang = unpacked_ok && (
+                (R_SUCCEEDED(nacpGetLanguageEntry(&control->nacp, &lang)) && lang && lang->name[0])
+                || (R_SUCCEEDED(nsGetApplicationDesiredLanguage(&control->nacp, &lang)) && lang));
             if (has_lang) {
                 result->lang = *lang;
-
-                // NACP v2 fallback: a name that is not text means the new compressed format (FW 20.0+)
-                if (IsRawNacpName({result->lang.name, strnlen(result->lang.name, sizeof(result->lang.name))})) {
-                    const auto* raw = reinterpret_cast<const u8*>(&control->nacp);
-                    bool decoded = TryParseNacpV2(raw, sizeof(NacpStruct), result->lang.name, result->lang.author);
-                    if (decoded) {
-                        log_write("\t\t[nacp v2] decoded name: %s\n", result->lang.name);
-                    } else {
-                        log_write("\t\t[nacp v2] fallback failed, trying full raw nacp block\n");
-                        // Try on full control block (name section may be in the trailing bytes after nacp)
-                        const auto* raw_full = reinterpret_cast<const u8*>(control.get());
-                        decoded = TryParseNacpV2(raw_full, actual_size, result->lang.name, result->lang.author);
-                    }
-                    if (decoded) {
-#ifdef __SWITCH2__
-                        control->nacp.titles_data_format = 0; // plain entries now: else the cache reads them as deflate
-#endif
-                    } else { // not a name at all: show the title id and keep the junk out of the cache
-                        std::snprintf(result->lang.name, sizeof(result->lang.name), "%016lX", app_id); valid = false;
-                    }
+                if (was_packed) {
+                    log_write("\t\t[nacp v2] decoded name for %016lX: %s\n", app_id, result->lang.name);
                 }
+                if (IsRawNacpName({result->lang.name, strnlen(result->lang.name, sizeof(result->lang.name))})) {
+                    std::snprintf(result->lang.name, sizeof(result->lang.name), "%016lX", app_id);
+                    result->lang.author[0] = '\0';
+                    valid = false;
+                }
+            } else if (!unpacked_ok) {
+                log_write("\t\t[nacp v2] unpack failed for %016lX\n", app_id);
+                std::snprintf(result->lang.name, sizeof(result->lang.name), "%016lX", app_id);
+                result->lang.author[0] = '\0';
+                valid = false;
             } else {
                 FakeNacpEntry(result.get());
                 valid = false;

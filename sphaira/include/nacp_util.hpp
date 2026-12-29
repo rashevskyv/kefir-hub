@@ -1,7 +1,9 @@
 #pragma once
 
+#include "nacp_titles.hpp"
 #include <switch.h>
 #include <cstddef>
+#include <cstdint>
 
 namespace sphaira::nacp_util {
 namespace detail {
@@ -16,6 +18,15 @@ auto GetLanguageEntries(T& nacp) {
 }
 
 } // namespace detail
+
+// Unpacks FW 21.0.0+ compressed title entries (titles_data_format == 1) in place
+// so libnx nacpGetLanguageEntry() and GetLanguageEntry() read plain text entries.
+inline bool EnsurePlainTitles(NacpStruct& nacp) {
+    static_assert(sizeof(NacpStruct) == nacp_titles::NACP_SIZE);
+    static_assert(sizeof(NacpLanguageEntry) == nacp_titles::ENTRY_SIZE);
+    static_assert(offsetof(NacpStruct, titles_data_format) == nacp_titles::OFF_TITLES_DATA_FORMAT);
+    return nacp_titles::UnpackNacp(reinterpret_cast<std::uint8_t*>(&nacp), sizeof(nacp));
+}
 
 inline auto GetLanguageEntry(NacpStruct& nacp, std::size_t index = 0) -> NacpLanguageEntry& {
     return detail::GetLanguageEntries(nacp)[index];

@@ -8,6 +8,7 @@
 #include "fs.hpp"
 #include "log.hpp"
 #include "minizip_helper.hpp"
+#include "nacp_util.hpp"
 #include "title_info.hpp"
 
 #include <algorithm>
@@ -91,7 +92,7 @@ auto CollectInstalledApps() -> std::vector<AppInfo> {
                 u64 actual_size = 0;
                 if (R_SUCCEEDED(nsGetApplicationControlData(NsApplicationControlSource_Storage, app_id, control.get(), sizeof(NsApplicationControlData), &actual_size))) {
                     NacpLanguageEntry* lang = nullptr;
-                    if (R_SUCCEEDED(nacpGetLanguageEntry(&control->nacp, &lang)) && lang) {
+                    if (nacp_util::EnsurePlainTitles(control->nacp) && R_SUCCEEDED(nacpGetLanguageEntry(&control->nacp, &lang)) && lang) {
                         name = lang->name;
                     }
                 }

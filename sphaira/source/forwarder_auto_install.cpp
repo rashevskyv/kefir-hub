@@ -45,6 +45,9 @@ auto TitleName(u64 tid) -> std::string {
     if (R_FAILED(nsGetApplicationControlData(NsApplicationControlSource_Storage, tid, control_data.get(), sizeof(NsApplicationControlData), &actual_size))) {
         return {};
     }
+    if (!nacp_util::EnsurePlainTitles(control_data->nacp)) {
+        return {};
+    }
     return nacp_util::GetName(control_data->nacp);
 }
 

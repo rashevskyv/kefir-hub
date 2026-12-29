@@ -79,6 +79,10 @@ auto GetTitleName(u64 title_id) -> std::string {
     };
 
     const auto extract_nacp_name = [&](u64 source_title_id, NacpStruct& nacp) -> std::string {
+        if (!nacp_util::EnsurePlainTitles(nacp)) {
+            log_write("[Cheats] GetTitleName: failed to unpack packed NACP for %016lx\n", source_title_id);
+            return "";
+        }
         NacpLanguageEntry* lang_entry = nullptr;
         const auto rc = nacpGetLanguageEntry(&nacp, &lang_entry);
         if (R_SUCCEEDED(rc) && lang_entry) {

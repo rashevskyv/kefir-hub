@@ -71,7 +71,6 @@ Result GetComponentContents(NcmContentMetaDatabase& db, const NsApplicationConte
 Result RepointApplicationRecord(u64 app_id, const NcmContentMetaKey& key, NcmStorageId target_storage);
 
 void FakeNacpEntry(ThreadResultData* e);
-bool TryParseNacpV2(const u8* raw_nacp, size_t raw_size, char* out_name, char* out_author);
 Result LoadControlManual(u64 id, NacpStruct& nacp, ThreadResultData* data);
 
 } // namespace sphaira::title
