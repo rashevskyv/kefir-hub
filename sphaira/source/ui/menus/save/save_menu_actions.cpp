@@ -37,6 +37,9 @@ void Menu::PromptSaveAction() {
 
     const auto seeds = GetSelectedEntries();
     if (seeds.empty()) {
+#ifdef __SWITCH2__
+        OpenFileGame(m_entries[m_index]);
+#endif
         return;
     }
 
@@ -108,7 +111,7 @@ void Menu::PromptLiveSaveAction(const std::vector<Entry>& seeds) {
 
             case 2: {
                 for (auto& e : m_entries) {
-                    if (!e.is_backup) {
+                    if (!e.is_backup && !e.file_game) {
                         const bool match = IsSystemLikeSave(e.save_data_type)
                             ? selected_sys.contains(e.system_save_data_id)
                             : selected_apps.contains(e.application_id);

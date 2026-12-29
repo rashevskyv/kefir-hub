@@ -43,6 +43,10 @@ auto MemoryPills(const Game& g, bool unit) -> std::vector<Pill> {
             {"SR " + std::to_string(g.info.memory.sr_mib) + tail, MEMORY_COL}};
 }
 
+auto FitPill(const Game& g) -> Pill {
+    return g.fit == Fit::Fits ? Pill{"Fits"_i18n, nvgRGB(30, 130, 60)} : Pill{"Too big"_i18n, nvgRGB(170, 45, 45)};
+}
+
 auto PillWidth(NVGcontext* vg, float font, const Pill& p) -> float {
     float b[4]{};
     gfx::fontSize(vg, font);
@@ -92,8 +96,7 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
     x -= (b[2] - b[0]) + grid::LIST_INFO_COL_GAP + 6.f;
 
     if (g.fit != Fit::Unknown) {
-        const bool ok = g.fit == Fit::Fits;
-        const Pill fit{ok ? "Fits"_i18n : "Too big"_i18n, ok ? nvgRGB(30, 130, 60) : nvgRGB(170, 45, 45)};
+        const auto fit = FitPill(g);
         const float w = std::max(80.f, PillWidth(vg, 18.f, fit));
         DrawPill(vg, x - w, v.y + v.h / 2.f - 14.f, w, 28.f, 18.f, fit);
         x -= w + 12.f;
@@ -135,6 +138,36 @@ void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g) {
     draw_column(BadgePills(g), icon.y + 5.f, true);
     draw_column(MemoryPills(g, false), icon.y + icon.h - 5.f, false);
     DrawConsoleNumber(vg, icon, g);
+}
+
+void DrawFitDot(NVGcontext* vg, const Vec4& icon, const Game& g) {
+    if (g.fit == Fit::Unknown) {
+        return;
+    }
+    nvgBeginPath(vg);
+    nvgCircle(vg, icon.x + icon.w - 16.f, icon.y + 16.f, 10.f);
+    nvgFillColor(vg, FitPill(g).col);
+    nvgFill(vg);
+}
+
+auto ListPills(NVGcontext* vg, const Vec4& row, const Game& g, bool draw) -> float {
+    constexpr float font = 14.f, h = 22.f, gap = 5.f;
+    auto pills = BadgePills(g);
+    if (g.fit != Fit::Unknown) {
+        pills.push_back(FitPill(g));
+    }
+    float width = 0.f;
+    for (const auto& p : pills) {
+        width += PillWidth(vg, font, p) + (width > 0.f ? gap : 0.f);
+    }
+    if (draw) {
+        float b[4]{};
+        gfx::fontSize(vg, 18.f);
+        gfx::textBounds(vg, 0, 0, b, grid::LIST_INFO_VALUE_SAMPLE);
+        const float right = row.x + row.w - 15.f - (b[2] - b[0]) - grid::LIST_INFO_COL_GAP;
+        DrawPillRow(vg, right - width, row.y + (row.h - h) / 2.f, h, font, pills);
+    }
+    return width;
 }
 
 } // namespace sphaira::ui::menu::nup_games

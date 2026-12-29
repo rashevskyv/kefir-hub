@@ -7,8 +7,23 @@
 #include <cstring>
 
 namespace sphaira::ui::menu::save {
+namespace {
+
+// a game from a file has no save types: its badge tells it from the installed game with the same picture
+auto CollectLabels(const Entry& entry, std::array<const char*, kMaxSaveBadges>& labels) -> size_t {
+    if (entry.file_game) {
+        labels[0] = "File";
+        return 1;
+    }
+    return CollectSaveBadgeLabels(entry.save_types_mask, labels);
+}
+
+} // namespace
 
 auto SaveBadgeColour(const char* label) -> NVGcolor {
+    if (!std::strcmp(label, "File")) {
+        return nvgRGBA(24, 120, 62, 255);
+    }
     if (!std::strcmp(label, "Acc")) {
         return nvgRGBA(0, 78, 190, 255);
     }
@@ -35,7 +50,7 @@ auto SaveBadgeColour(const char* label) -> NVGcolor {
 
 void DrawSaveBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entry) {
     std::array<const char*, kMaxSaveBadges> labels{};
-    const auto count = CollectSaveBadgeLabels(entry.save_types_mask, labels);
+    const auto count = CollectLabels(entry, labels);
     if (!count) {
         return;
     }
@@ -87,7 +102,7 @@ constexpr float LIST_BADGE_GAP = 4.f;
 
 auto MeasureSaveListBadges(NVGcontext* vg, const Entry& entry) -> float {
     std::array<const char*, kMaxSaveBadges> labels{};
-    const auto count = CollectSaveBadgeLabels(entry.save_types_mask, labels);
+    const auto count = CollectLabels(entry, labels);
     if (!count) {
         return 0.f;
     }
@@ -106,7 +121,7 @@ auto MeasureSaveListBadges(NVGcontext* vg, const Entry& entry) -> float {
 
 void DrawSaveListBadges(NVGcontext* vg, const Vec4& row, const Entry& entry, bool has_size) {
     std::array<const char*, kMaxSaveBadges> labels{};
-    const auto count = CollectSaveBadgeLabels(entry.save_types_mask, labels);
+    const auto count = CollectLabels(entry, labels);
     if (!count) {
         return;
     }

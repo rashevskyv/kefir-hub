@@ -151,7 +151,7 @@ For a digital game, the system provides the files only when the game's license i
 Over MTP, the Games drive on the PC lists one `.nup` file for each prepared game: a game card, the game Kefir Hub was launched from, or a game already dumped as [[NUP]]. The badge [[Preparing games for MTP (NUP)]] indicates this work in progress. See [sharing.md](sharing.md) for details.
 
 ## Start games from files {#games-from-files}
-**Where:** [[Tools]] → [[Games]] → **R** ([[Games from files]])
+**Where:** [[Tools]] → [[Games]] → [[Games from files]]
 
 <!-- shot: switch-2-games-from-files | Switch 2, Games from files: list with NUP games and a Switch 1 dump, memory pills Fits and Too big -->
 
@@ -200,7 +200,7 @@ Mods copied from a PC into a game's Mods folder over MTP or the Games drive are 
 If the Hub shows [[A game loader is using this game's mods folder. Open the loader so it puts the files back.]], the loader has placed another game's files in that folder. The Hub makes no changes in that folder until you open the loader and let it restore its files.
 
 ## Saves
-Backup and restore work as on Switch 1, see [Saves](saves.md). You can also create a save and use a larger save size. On Switch 2, [[Auto backup of changed saves]] is off by default. For a game started from a file, its loader keeps its saves in its own folder, and you can find them in the game card under the [[Saves]] tab.
+Backup and restore work as on Switch 1, see [Saves](saves.md). You can also create a save and use a larger save size. On Switch 2, [[Auto backup of changed saves]] is off by default. For a game started from a file, its loader keeps its saves in its own folder, and you can find them in the game card under the [[Saves]] tab. The game also has its own tile in [[Saves]] → [[Installed Games]].
 
 ## Connect to a PC {#connect-to-a-pc}
 MTP, FTP and the web server transfer files; see [Sharing](sharing.md). The PC shows the console as "Nintendo Switch 2".

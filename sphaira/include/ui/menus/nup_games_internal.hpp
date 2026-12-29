@@ -1,6 +1,7 @@
 #pragma once
 
-// Switch 2 NUP tab: the game record and the drawing / info helpers that nup_games.cpp uses.
+// Switch 2, games from files: the game record, the "Games from files" tab and the drawing / info helpers.
+// The Games screen (games_menu.cpp) and the Saves screen use them.
 
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
@@ -9,6 +10,7 @@
 #include "mod_loader_store.hpp"
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -47,12 +49,41 @@ void DrawListRow(NVGcontext* vg, Theme* theme, const Vec4& v, bool selected, con
 // pills on a tile's icon: Base / DLC / Update / LayeredFS on top, RM / SR under them
 void DrawTilePills(NVGcontext* vg, const Vec4& icon, const Game& g);
 
-// the game the Hub runs inside; id 0 when the Hub is not an application
+// a green or red dot in the icon's corner: does the game fit in the donor's memory
+void DrawFitDot(NVGcontext* vg, const Vec4& icon, const Game& g);
+
+// the pills (what the file holds, the fit) of a list row of the usual height, left of the size column.
+// Returns their width; `draw` false only measures.
+auto ListPills(NVGcontext* vg, const Vec4& row, const Game& g, bool draw) -> float;
+
+// the game the Hub runs inside; id 0 when the Hub is not an application. A game from a file runs in that
+// process, so it gets the donor's main.npdm and with it the donor's RM and SR.
 struct Donor {
     u64 id{};
     std::string name;
+    npdm::Memory limits{};
     std::string memory; // "RM 3072 MiB · SR 512 MiB"
 };
+auto ReadDonor() -> Donor;
+
+// every game file of the card by name, with its size, parts, mods and fit. Reads the card
+auto LoadGames(const Donor& donor) -> std::vector<Game>;
+
+// the icon as an image (0: none). Reads the card: one per frame
+auto LoadIcon(NVGcontext* vg, const Game& g) -> int;
+
+// a folder with saves of a game from a file: every launcher keeps its own save/ and saves/<slot>/ on the card
+struct SaveFolder {
+    std::string launcher;
+    std::string path;
+    u64 bytes{};
+    u32 files{};
+};
+// `last_run`: the time of the newest launcher log of the game (0: never)
+auto SaveFolders(u64 title_id, u64* last_run = nullptr) -> std::vector<SaveFolder>;
+
+// the "Games from files" tab over `games`, which the caller keeps (with the images) longer than the tab
+auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<MenuBase>;
 
 // the icon (JPEG) of a Switch 1 dump, from inside it; empty when it cannot be read
 auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8>;
@@ -60,7 +91,8 @@ auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8>;
 // the popup with the launchers that can start the game, and "Details" when `details` is set
 void ChooseLauncher(const Game& game, std::function<void()> details);
 
-// the full-screen card of a game, laid out like the installed games' Game Details; A runs `start`
-void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start);
+// the full-screen card of a game, laid out like the installed games' Game Details; A runs `start`.
+// `saves`: it opens on the Saves tab
+void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start, bool saves = false);
 
 } // namespace sphaira::ui::menu::nup_games

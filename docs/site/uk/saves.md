@@ -19,6 +19,13 @@
 
 Рядок під заголовком показує, чиї збереження і яких типів зараз у списку. Спочатку видно тільки звичайні збереження ігор (тип `Account`) поточного користувача.
 
+<!-- draft
+- Nintendo Switch 2: [[Installed Games]] also shows every game that runs from a file, each as its own tile with the green badge `File`; in the default sort order they come first
+- a game that is installed and also runs from a file has two tiles: the installed one with the console saves, the `File` one with the saves that the loaders keep on the memory card
+- **A** on a `File` tile is [[Details]]: it opens the game card on its [[Saves]] tab, where **+** is [[Open in file browser]]
+- a `File` tile takes no mark, and [[Backup]], [[Restore]] and [[Delete]] do not work on it
+-->
+
 ### Плашки типів збережень
 
 Плитки ігор показують невеликі кольорові плашки для фактичних типів збережень у тому ж стилі, що й на екрані [[Games]]:

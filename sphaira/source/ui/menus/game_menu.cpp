@@ -94,7 +94,7 @@ Menu::~Menu() {
     es::Exit();
 }
 
-void Menu::Update(Controller* controller, TouchInfo* touch) {
+auto Menu::Poll() -> bool {
     if (m_card_watch.Changed()) {
         OnGameCardChanged();
         m_card_recheck_tick = armGetSystemTick() + armNsToTicks(2'000'000'000);
@@ -102,10 +102,16 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
         m_card_recheck_tick = 0;
         OnGameCardChanged();
     }
-    if (m_dirty) {
-        App::Notify("Updating application record list"_i18n);
-        SortAndFindLastFile(true);
+    if (!m_dirty) {
+        return false;
     }
+    App::Notify("Updating application record list"_i18n);
+    SortAndFindLastFile(true);
+    return true;
+}
+
+void Menu::Update(Controller* controller, TouchInfo* touch) {
+    Poll();
 
     MenuBase::Update(controller, touch);
     m_list->OnUpdate(controller, touch, m_index, m_entries.size(), [this](bool touch, auto i) {
@@ -250,7 +256,15 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
 void Menu::OnFocusGained() {
     MenuBase::OnFocusGained();
+    Reload(false);
+}
+
+void Menu::Reload(bool drop_search) {
     openpak::RefreshTitlesAsync(); // the OpenPak badges
+    if (drop_search && !m_search_query.empty()) {
+        m_search_query.clear();
+        m_entries.clear();
+    }
     if (m_entries.empty()) {
         ScanHomebrew();
         return;

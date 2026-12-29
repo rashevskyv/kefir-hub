@@ -19,6 +19,13 @@ The screen has three tabs. Switch with **L** and **R**, or tap a tab.
 
 The line under the title shows which users and which save types are listed. By default you see only the current user's normal game saves (`Account` type).
 
+<!-- draft
+- Nintendo Switch 2: [[Installed Games]] also shows every game that runs from a file, each as its own tile with the green badge `File`; in the default sort order they come first
+- a game that is installed and also runs from a file has two tiles: the installed one with the console saves, the `File` one with the saves that the loaders keep on the memory card
+- **A** on a `File` tile is [[Details]]: it opens the game card on its [[Saves]] tab, where **+** is [[Open in file browser]]
+- a `File` tile takes no mark, and [[Backup]], [[Restore]] and [[Delete]] do not work on it
+-->
+
 ### Save-type badges
 
 Game tiles show small colored badges for their actual save types, matching the style on the [[Games]] screen:

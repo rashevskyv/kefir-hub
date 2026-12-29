@@ -337,7 +337,8 @@ void drawTabBar(NVGcontext* vg, const Theme* theme, const Vec4& bar, const char*
         const float x = bar.x + float(i) * (w + TAB_GAP);
         const float y = bar.y + 5.f;
         drawRectVarying(vg, Vec4{x, y, w, body_top - y}, theme->GetColour(ThemeEntryID_GRID), radius, radius, 0.f, 0.f);
-        drawText(vg, x + w * 0.5f, (y + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), labels[i], NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        // the middle of the whole bar, as the selected tab has it: a label does not jump when its tab is chosen
+        drawText(vg, x + w * 0.5f, (bar.y + body_top) * 0.5f, 20.f, theme->GetColour(ThemeEntryID_TEXT_INFO), labels[i], NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
     }
     drawRect(vg, bar.x, body_top, bar.w, 1.f, theme->GetColour(ThemeEntryID_LINE));
     if (selected >= 0 && selected < count) {

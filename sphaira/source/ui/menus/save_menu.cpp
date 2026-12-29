@@ -231,8 +231,16 @@ void Menu::SetIndex(s64 index) {
         this->SetSubHeading("0 / 0");
     }
 
+    // a game from a file has a card instead of console save actions
+    this->SetAction(Button::A, Action{m_entries[m_index].file_game ? "Details"_i18n : "Actions"_i18n, [this](){
+        PromptSaveAction();
+    }});
+
     char title[0x100];
-    if (m_entries[m_index].is_game_parent) {
+    if (m_entries[m_index].file_game) {
+        const auto bytes = m_entries[m_index].sort_size;
+        std::snprintf(title, sizeof(title), "%s | %s | %016lX", "Game from a file"_i18n.c_str(), bytes ? grid::FormatBytes(bytes).c_str() : "None"_i18n.c_str(), id);
+    } else if (m_entries[m_index].is_game_parent) {
         const auto types = FormatSaveTypesSummary(m_entries[m_index].save_types_mask);
         const std::string groups_str = m_entries[m_index].children.size() > 1 ? " backup groups"_i18n : " backup group"_i18n;
         std::snprintf(title, sizeof(title), "%s | %s | %zu%s | %016lX", BackupTileOwner(m_entries[m_index], m_accounts).c_str(), types.c_str(), m_entries[m_index].children.size(), groups_str.c_str(), id);

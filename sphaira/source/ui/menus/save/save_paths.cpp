@@ -234,7 +234,7 @@ auto DisplayEntryKey(const Entry& e) -> std::string {
     if (IsSystemLikeSave(e.save_data_type)) {
         std::snprintf(key, sizeof(key), "system:%u:%016lX", e.save_data_type, e.system_save_data_id);
     } else {
-        std::snprintf(key, sizeof(key), "app:%016lX", e.application_id);
+        std::snprintf(key, sizeof(key), "%s:%016lX", e.file_game ? "file" : "app", e.application_id);
     }
     return key;
 }

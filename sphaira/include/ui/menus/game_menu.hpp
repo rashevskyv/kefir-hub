@@ -94,6 +94,19 @@ struct Menu final : grid::Menu {
     void Draw(NVGcontext* vg, Theme* theme) override;
     void OnFocusGained() override;
 
+    // Switch 2, the "All games" tab (games_menu.cpp) shows and opens the games of this list:
+    auto Entries() -> std::vector<Entry>& { return m_entries; }
+    // brings the list up to date (scans it the first time); without the search, which would hide games there.
+    void Reload(bool drop_search);
+    // a game or a card came or went: rescans. true when it did.
+    auto Poll() -> bool;
+    // what `button` does on that entry: A opens its details, L3 starts it.
+    void Act(s64 index, Button button) {
+        ClearSelection();
+        SetIndex(index);
+        FireAction(button);
+    }
+
 private:
     void SetIndex(s64 index);
     void ScanHomebrew();

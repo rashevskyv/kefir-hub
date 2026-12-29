@@ -309,7 +309,7 @@ void DbiDetailsMenu::Draw(NVGcontext* vg, Theme* theme) {
             const auto label_colour = theme->GetColour(selected ? ThemeEntryID_TEXT : ThemeEntryID_TEXT_INFO);
             char label[96];
             std::snprintf(label, sizeof(label), "%s  %zu", tab_names[i].c_str(), tab_counts[i]);
-            const float text_y = (y + body_top) * 0.5f;
+            const float text_y = (TAB_TOP + body_top) * 0.5f; // one height for every tab: a label does not jump
             if (selected) {
                 gfx::drawTextBold(vg, x + tab_w * 0.5f, text_y, 20.f, label_colour, label, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             } else {

@@ -144,7 +144,13 @@ Kefir Hub copies the update to `/config/kefir/update_backup/`, deletes it and re
 
 ## Games from files (Nintendo Switch 2) {#games-from-files}
 
-On Switch 2 the list of games has a second tab, [[Games from files]]. Press **R** to open it. It shows the `.nup`, `.nsp`, `.nsz` and `.xci` files on the memory card. Kefir Hub does not install them: a game loader starts them. For the folders, the loaders and the donor game, see [Start games from files](switch-2.md#games-from-files).
+On Switch 2 the first tab of the list of games is [[Games from files]]. It shows the `.nup`, `.nsp`, `.nsz` and `.xci` files on the memory card. Kefir Hub does not install them: a game loader starts them. For the folders, the loaders and the donor game, see [Start games from files](switch-2.md#games-from-files).
+
+<!-- draft
+- Nintendo Switch 2: the [[Games]] screen has three tabs, in this order: [[Games from files]], [[Installed Games]], [[All games]]. **L** and **R** switch them, or tap a tab
+- [[All games]] shows installed games and games from files in one list; its sort order can put files first ([[Games from files first]]) or installed games first ([[Installed games first]])
+- in [[All games]], **A** does what it does in the tab the game comes from
+-->
 
 Each game shows:
 
@@ -161,7 +167,7 @@ A Switch 1 file shows its own icon only when `/switch/prod.keys` is on the card.
 | **X** | [[Select]] a game |
 | **Y** | [[Invert]] the marks |
 | **+** | [[Options]]: [[Open in file browser]] (for one game), [[Delete]], the sort order and the layout |
-| **L** | Back to the installed games |
+| **L** / **R** | Change the tab |
 
 You can sort the list by name, by size, by [[Enough memory]] (games that fit first) or by [[Switch 2 / Switch 1]].
 
@@ -169,7 +175,7 @@ You can sort the list by name, by size, by [[Enough memory]] (games that fit fir
 
 - [[Content]]: the packages in the file.
 - [[Mods]]: the mods of every loader. See [Mods](#mods).
-- [[Saves]]: the saves in the folders of the loaders, and the console saves of the donor game.
+- [[Saves]]: the saves in the folders of the loaders.
 
 ### What is not there on Nintendo Switch 2
 
@@ -359,7 +365,7 @@ Open the details of a game and go to the [[Saves]] tab. Each row is a user or a 
 
 To create a save for several games, select them in the list and choose **+** → [[Create save]]. Games that already have a save for that user are skipped.
 
-On Switch 2, the [[Saves]] tab of a game from a file shows the saves of the donor game. Press **+** on the save folder of a loader to open the folder in the file browser.
+On Switch 2, the [[Saves]] tab of a game from a file shows the save folders of its loaders. Press **+** on a folder to open it in the file browser.
 
 ## Sort, search and filter
 Press **+**:

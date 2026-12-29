@@ -152,6 +152,13 @@ void Menu::ScanHomebrew(bool keep_backup_cache) {
         }
     }
 
+#ifdef __SWITCH2__
+    // first, as in the Games menu. A game that is also installed has a second tile with the console's saves
+    if (m_category == Category::Installed && !m_app_id_filter) {
+        AddFileGames(!keep_backup_cache);
+    }
+#endif
+
     if (m_category != Category::Backups) {
         for (const auto app_id : m_installed_apps) {
             const bool has_save = game_representatives.contains(app_id);
@@ -186,7 +193,7 @@ void Menu::ScanHomebrew(bool keep_backup_cache) {
     m_backup_start = static_cast<s64>(m_entries.size());
     bool has_uninstalled = false;
     for (const auto& e : m_entries) {
-        if (!IsSystemLikeSave(e.save_data_type) && !m_installed_app_ids.contains(e.application_id)) {
+        if (!e.file_game && !IsSystemLikeSave(e.save_data_type) && !m_installed_app_ids.contains(e.application_id)) {
             has_uninstalled = true;
             break;
         }
@@ -359,7 +366,7 @@ void Menu::ScanHomebrew(bool keep_backup_cache) {
     }
 
     for (auto& e : m_entries) {
-        if (!IsSystemLikeSave(e.save_data_type) && !m_installed_app_ids.contains(e.application_id)) {
+        if (!e.file_game && !IsSystemLikeSave(e.save_data_type) && !m_installed_app_ids.contains(e.application_id)) {
             if (e.lang.name[0] == '\0') {
                 const auto it = backup_name_lookup.find(e.application_id);
                 if (it != backup_name_lookup.end() && !it->second.empty()) {
@@ -374,7 +381,7 @@ void Menu::ScanHomebrew(bool keep_backup_cache) {
     }
 
     for (auto& e : m_entries) {
-        if (!e.is_backup) {
+        if (!e.is_backup && !e.file_game) {
             const auto it = save_sizes.find(e.application_id);
             e.sort_size = it != save_sizes.end() ? it->second : 0;
         }

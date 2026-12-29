@@ -3,6 +3,9 @@
 #include "image.hpp"
 #include "ui/menus/save/save_menu_detail.hpp"
 #include "ui/menus/save/save_paths.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/nup_games_internal.hpp"
+#endif
 #include "app_paths.hpp"
 #include "download.hpp"
 #include "fs.hpp"
@@ -177,6 +180,16 @@ bool LoadControlImage(Entry& e, title::ThreadResultData* result) {
     if (e.image) {
         return false;
     }
+
+#ifdef __SWITCH2__
+    if (e.file_game) { // its own picture, not the one of an installed game with the same id
+        if (!e.file_game->icon_tried) {
+            e.file_game->icon_tried = true;
+            e.image = nup_games::LoadIcon(App::GetVg(), *e.file_game);
+        }
+        return e.image != 0;
+    }
+#endif
 
     // 1. Keep local/NXTC/sys-tweak icon loading first.
     if (result && !result->icon.empty()) {

@@ -150,7 +150,7 @@
 Отримати файли NUP можна і через MTP. На диску ігор на ПК відображається один файл `.nup` для кожної підготовленої гри: гри на картриджі, гри, з якої запущено Kefir Hub, або гри, вже збереженої як [[NUP]]. Під час підготовки відображається значок [[Preparing games for MTP (NUP)]]. Докладніше дивіться у [sharing.md](sharing.md).
 
 ## Запускати ігри з файлів {#games-from-files}
-**Де:** [[Tools]] → [[Games]] → **R** ([[Games from files]])
+**Де:** [[Tools]] → [[Games]] → [[Games from files]]
 
 <!-- shot: switch-2-games-from-files | Switch 2, Games from files: list with NUP games and a Switch 1 dump, memory pills Fits and Too big -->
 
@@ -209,7 +209,7 @@ kaiHEN читає моди встановленої гри, зокрема пе�
 
 На Switch 2 параметр [[Auto backup of changed saves]] типово вимкнено.
 
-Якщо гру запущено з файлу, її збереження зберігає завантажувач у власній папці. Переглянути їх можна у картці гри на вкладці [[Saves]].
+Якщо гру запущено з файлу, її збереження зберігає завантажувач у власній папці. Переглянути їх можна у картці гри на вкладці [[Saves]]. Гра також має власну плитку в [[Saves]] → [[Installed Games]].
 
 ## Підключити до ПК {#connect-to-a-pc}
 

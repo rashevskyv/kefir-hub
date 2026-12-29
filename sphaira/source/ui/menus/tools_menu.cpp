@@ -27,7 +27,7 @@
 #include "hats_version.hpp"
 #include "zero_fill.hpp"
 #include "system_cleanup.hpp"
-#include "ui/menus/nup_games.hpp"
+#include "ui/menus/games_menu.hpp"
 #include "ui/menus/system_info_menu.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
@@ -114,17 +114,8 @@ auto TileItems() -> std::vector<ToolItem> {
         }},
 #ifdef __SWITCH2__
         // Switch 2: Game Tools would hold only these two, so they are tiles of their own.
-        { "Games"_i18n, "View, launch and manage installed games."_i18n, gfx::VectorIcon::Games, [](){
-            // two tabs: installed games and games from files. R (or a tap) opens the files tab on top of this one;
-            // it replaces the list's R page jump here.
-            auto games = std::make_unique<ui::menu::game::Menu>(MenuFlag_TabBar);
-            auto* tab = games.get();
-            games->SetTabBar({"Installed Games"_i18n, "Games from files"_i18n}, 0, [tab](s64 i) {
-                if (i == 1) {
-                    ui::menu::nup_games::Open(tab);
-                }
-            });
-            App::Push(std::move(games));
+        { "Games"_i18n, "View and launch games: installed ones and from files."_i18n, gfx::VectorIcon::Games, [](){
+            ui::menu::games::Open();
         }},
         { "Saves"_i18n, "Backup and restore save data."_i18n, gfx::VectorIcon::Saves, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
@@ -289,9 +280,15 @@ void Menu::DisplayConnectionOptions() {
 
 auto GameToolItems() -> std::vector<ToolItem> {
     std::vector<ToolItem> items{
+#ifdef __SWITCH2__
+        { "Games"_i18n, "View and launch games: installed ones and from files."_i18n, gfx::VectorIcon::Games, [](){
+            ui::menu::games::Open();
+        }},
+#else
         { "Games"_i18n, "View, launch and manage installed games."_i18n, gfx::VectorIcon::Games, [](){
             App::Push<ui::menu::game::Menu>(MenuFlag_None);
         }},
+#endif
         { "Saves"_i18n, "Backup and restore save data."_i18n, gfx::VectorIcon::Saves, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
         }},

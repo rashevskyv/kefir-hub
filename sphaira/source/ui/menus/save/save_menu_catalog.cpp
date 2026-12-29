@@ -337,7 +337,7 @@ void Menu::Sort() {
     if (sort != SortType_Updated) {
         // names of installed games are loaded lazily by Draw; sorting needs them now.
         for (auto& e : m_entries) {
-            if (!e.is_backup && m_installed_app_ids.contains(e.application_id)) {
+            if (!e.is_backup && !e.file_game && m_installed_app_ids.contains(e.application_id)) {
                 detail::LoadControlEntry(e);
             }
         }

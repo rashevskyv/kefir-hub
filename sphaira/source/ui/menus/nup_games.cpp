@@ -159,27 +159,17 @@ struct Menu final : grid::Menu {
 
     auto IsMarkRow() -> bool override { return marks::Count(m_view.size(), Mark()) > 0; }
 
-    Menu(MenuBase* games, std::vector<Game> entries, npdm::Memory donor, Donor info)
-    : grid::Menu{"Games from files"_i18n, MenuFlag_TabBar}, m_all{std::move(entries)}, m_donor{donor}, m_donor_info{std::move(info)} {
-        for (auto& g : m_all) {
-            g.fit = nup_preview::Fits(g.info.memory, m_donor);
+    Menu(std::vector<Game>& games, const Donor& donor)
+    : grid::Menu{"Games"_i18n, MenuFlag_TabBar}, m_all{games}, m_donor{donor} {
+        if (m_donor.limits.ok) {
+            m_donor_text = "Donor"_i18n + ": " + m_donor.name + " \xC2\xB7 " + m_donor.memory;
         }
-        if (m_donor.ok) {
-            m_donor_info.memory = npdm::Describe(m_donor);
-            m_donor_text = "Donor"_i18n + ": " + m_donor_info.name + " \xC2\xB7 " + m_donor_info.memory;
-        }
-        SetTabBar({"Installed Games"_i18n, "Games from files"_i18n}, 1, [this](s64 tab) {
-            if (tab == 0) {
-                SetPop();
-            }
-        });
         // the buttons of the installed games' list: X ticks, Y inverts, B drops the ticks.
-        SetAction(Button::B, Action{"Back"_i18n, [this, games]() {
+        SetAction(Button::B, Action{"Back"_i18n, [this]() {
             if (marks::Count(m_view.size(), Mark())) {
                 marks::SetAll(m_view.size(), false, Mark());
                 return;
             }
-            games->SetPop();
             SetPop();
         }});
         SetAction(Button::A, Action{"Actions"_i18n, [this]() {
@@ -198,14 +188,6 @@ struct Menu final : grid::Menu {
         grid::FixStoredLayout(m_layout);
         SetLayout(m_layout.Get());
         Refresh();
-    }
-
-    ~Menu() override {
-        for (const auto& g : m_all) {
-            if (g.image) {
-                nvgDeleteImage(App::GetVg(), g.image);
-            }
-        }
     }
 
     auto GetShortTitle() const -> const char* override { return "NUP"; }
@@ -269,38 +251,12 @@ struct Menu final : grid::Menu {
             const auto memory = npdm::Describe(g.info.memory);
             const auto icon = DrawEntry(vg, theme, layout, v, selected, g.image, g.name.c_str(), memory.c_str(), grid::FormatBytes(g.size).c_str(), g.selected);
             DrawTilePills(vg, icon, g);
-            if (g.fit != Fit::Unknown) { // the fit as a dot in the icon's corner
-                nvgBeginPath(vg);
-                nvgCircle(vg, icon.x + icon.w - 16.f, icon.y + 16.f, 10.f);
-                nvgFillColor(vg, g.fit == Fit::Fits ? nvgRGB(30, 130, 60) : nvgRGB(170, 45, 45));
-                nvgFill(vg);
-            }
+            DrawFitDot(vg, icon, g);
             DrawSelectionMark(vg, theme, layout, v, v, g.selected, any_marked);
         });
     }
 
 private:
-    static auto LoadIcon(NVGcontext* vg, const Game& g) -> int {
-        if (g.switch1) {
-            auto data = ReadSwitch1Icon(g.path);
-            return data.empty() ? 0 : nvgCreateImageMem(vg, 0, data.data(), data.size());
-        }
-        if (!g.info.icon_size) {
-            return 0;
-        }
-        fs::FsNativeSd sd;
-        fs::File first;
-        s64 first_size{};
-        if (R_FAILED(sd.OpenFile(fs::FsPath{g.path}, FsOpenMode_Read, &first)) ||
-            R_FAILED(first.GetSize(&first_size)) || first_size < 0) return 0;
-        std::vector<u8> data(g.info.icon_size);
-        auto file = SplitReader(sd, g.path, first_size);
-        if (!file.Read(g.info.icon_at, data.data(), data.size())) {
-            return 0;
-        }
-        return nvgCreateImageMem(vg, 0, data.data(), data.size());
-    }
-
     auto Current() -> Game& { return m_all[m_view[m_index]]; }
 
     // the shown games: the search filter, then the sort
@@ -390,7 +346,7 @@ private:
 
     void Details() {
         if (!m_view.empty() && Current().info.title_id) { // a Switch 1 dump: only if its name has the id
-            ShowInfo(Current(), m_donor_info,[g = Current()] { ChooseLauncher(g, {}); });
+            ShowInfo(Current(), m_donor, [g = Current()] { ChooseLauncher(g, {}); });
         }
     }
 
@@ -480,12 +436,11 @@ private:
     }
 
     static constexpr const char* INI_SECTION = "nup_games";
-    std::vector<Game> m_all;
+    std::vector<Game>& m_all; // the Games screen owns it: the "All games" tab shows the same games
     std::vector<size_t> m_view; // indexes into m_all
     std::string m_query;
-    npdm::Memory m_donor;
+    const Donor& m_donor;
     std::string m_donor_text;
-    Donor m_donor_info;
     RowText m_row_text{};  // the selected row scrolls its long name and path
     RowText m_idle_text{}; // the other rows only clip
     s64 m_index{};
@@ -509,12 +464,13 @@ auto Titles() -> std::vector<std::pair<u64, std::string>> {
     return out;
 }
 
-void Open(MenuBase* games) {
+auto LoadGames(const Donor& donor) -> std::vector<Game> {
+    TimeStamp ts;
     fs::FsNativeSd sd;
-    auto games_found = ScanAll(sd);
+    auto games = ScanAll(sd);
     // an update NUP beside its base marks the base too; mods and split parts for the pills and details
-    for (auto& g : games_found) {
-        g.update_beside = std::ranges::any_of(games_found, [&g](const Game& o) {
+    for (auto& g : games) {
+        g.update_beside = std::ranges::any_of(games, [&g](const Game& o) {
             return &o != &g && o.info.title_id == g.info.title_id && o.info.has_update && !o.info.has_base;
         });
         const auto files = DumpFiles(sd, g.path);
@@ -524,24 +480,54 @@ void Open(MenuBase* games) {
         if (g.info.title_id) {
             g.mods = mods::LoadLoaderMods(g.info.title_id);
         }
+        g.fit = nup_preview::Fits(g.info.memory, donor.limits);
     }
+    log_write("[NUP] %zu games from files in %zu ms\n", games.size(), ts.GetMs());
+    return games;
+}
 
-    // the donor: the game whose process the Hub runs in. A NUP runs in that process, so it gets the
-    // donor's main.npdm and with it the donor's RM and SR.
-    npdm::Memory donor{};
-    Donor info;
+auto ReadDonor() -> Donor {
+    Donor out;
     u64 program_id{};
     if (App::IsApplication() && R_SUCCEEDED(svcGetInfo(&program_id, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0))) {
         const u64 app_id = program_id & ~u64{0xFFF};
-        donor = sw2dump::Memory(app_id);
+        out.limits = sw2dump::Memory(app_id);
+        if (out.limits.ok) {
+            out.memory = npdm::Describe(out.limits);
+        }
         const auto* t = title::Get(app_id);
         char id[17];
         std::snprintf(id, sizeof(id), "%016lX", app_id);
-        info.id = app_id;
-        info.name = t && t->lang.name[0] ? t->lang.name : id;
-        log_write("[NUP] donor %016lX %s\n", app_id, npdm::Describe(donor).c_str());
+        out.id = app_id;
+        out.name = t && t->lang.name[0] ? t->lang.name : id;
+        log_write("[NUP] donor %016lX %s\n", app_id, out.memory.c_str());
     }
-    App::Push(std::make_unique<Menu>(games, std::move(games_found), donor, std::move(info)));
+    return out;
+}
+
+auto LoadIcon(NVGcontext* vg, const Game& g) -> int {
+    if (g.switch1) {
+        auto data = ReadSwitch1Icon(g.path);
+        return data.empty() ? 0 : nvgCreateImageMem(vg, 0, data.data(), data.size());
+    }
+    if (!g.info.icon_size) {
+        return 0;
+    }
+    fs::FsNativeSd sd;
+    fs::File first;
+    s64 first_size{};
+    if (R_FAILED(sd.OpenFile(fs::FsPath{g.path}, FsOpenMode_Read, &first)) ||
+        R_FAILED(first.GetSize(&first_size)) || first_size < 0) return 0;
+    std::vector<u8> data(g.info.icon_size);
+    auto file = SplitReader(sd, g.path, first_size);
+    if (!file.Read(g.info.icon_at, data.data(), data.size())) {
+        return 0;
+    }
+    return nvgCreateImageMem(vg, 0, data.data(), data.size());
+}
+
+auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<MenuBase> {
+    return std::make_unique<Menu>(games, donor);
 }
 
 } // namespace sphaira::ui::menu::nup_games

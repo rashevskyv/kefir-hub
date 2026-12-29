@@ -139,7 +139,13 @@ Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, в�
 
 ## Ігри з файлів (Nintendo Switch 2) {#games-from-files}
 
-На Switch 2 список ігор має другу вкладку — [[Games from files]]. Натисніть **R**, щоб відкрити її. На ній показано файли `.nup`, `.nsp`, `.nsz` і `.xci` на карті пам'яті. Kefir Hub їх не встановлює: їх запускає завантажувач ігор. Про папки, завантажувачі та гру-донор див. у розділі [Запуск ігор з файлів](switch-2.md#games-from-files).
+На Switch 2 перша вкладка списку ігор — [[Games from files]]. На ній показано файли `.nup`, `.nsp`, `.nsz` і `.xci` на карті пам'яті. Kefir Hub їх не встановлює: їх запускає завантажувач ігор. Про папки, завантажувачі та гру-донор див. у розділі [Запуск ігор з файлів](switch-2.md#games-from-files).
+
+<!-- draft
+- Nintendo Switch 2: the [[Games]] screen has three tabs, in this order: [[Games from files]], [[Installed Games]], [[All games]]. **L** and **R** switch them, or tap a tab
+- [[All games]] shows installed games and games from files in one list; its sort order can put files first ([[Games from files first]]) or installed games first ([[Installed games first]])
+- in [[All games]], **A** does what it does in the tab the game comes from
+-->
 
 Кожна гра показує:
 
@@ -156,7 +162,7 @@ Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, в�
 | **X** | [[Select]] гру |
 | **Y** | [[Invert]] позначки |
 | **+** | [[Options]]: [[Open in file browser]] (для однієї гри), [[Delete]], порядок сортування та макет |
-| **L** | Повернення до встановлених ігор |
+| **L** / **R** | Перемкнути вкладку |
 
 Список можна сортувати за назвою, розміром, міткою [[Enough memory]] (спочатку ігри, що поміщаються) або [[Switch 2 / Switch 1]].
 
@@ -164,7 +170,7 @@ Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, в�
 
 - [[Content]]: пакети у файлі.
 - [[Mods]]: моди кожного завантажувача. Див. [Моди](#mods).
-- [[Saves]]: збереження в папках завантажувачів та збереження консолі гри-донора.
+- [[Saves]]: збереження в папках завантажувачів.
 
 ### Чого немає на Nintendo Switch 2
 
@@ -352,7 +358,7 @@ Kefir Hub об'єднує архіви (`.pack`, `.sarc`, `.szs`, `.sbactorpack`
 
 Щоб створити збереження для кількох ігор, виберіть їх у списку та виберіть **+** → [[Create save]]. Ігри, які вже мають збереження для цього користувача, пропускаються.
 
-На Switch 2 вкладка [[Saves]] гри з файлу показує збереження гри-донора. Натисніть **+** на папці збережень завантажувача, щоб відкрити папку у файловому браузері.
+На Switch 2 вкладка [[Saves]] гри з файлу показує папки збережень її завантажувачів. Натисніть **+** на папці, щоб відкрити її у файловому браузері.
 
 ## Сортування, пошук і фільтри
 Натисніть **+**:

@@ -3,7 +3,6 @@
 
 #include "ui/menus/nup_games_internal.hpp"
 #include "ui/menus/game/game_internal.hpp"
-#include "ui/menus/game/game_save_actions.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/menus/loader_mod_actions.hpp"
 #include "ui/menus/filebrowser.hpp"
@@ -33,7 +32,6 @@ struct Row {
     std::string program;
     std::string title;
     std::string detail;
-    s64 donor{-1}; // Saves tab: the console save behind the row; -1: a folder on the card
 };
 
 struct DirSize {
@@ -84,7 +82,7 @@ struct Stat {
 };
 
 struct DetailsMenu final : MenuBase {
-    DetailsMenu(const Game& g, Donor donor, std::function<void()> start)
+    DetailsMenu(const Game& g, Donor donor, std::function<void()> start, bool saves)
     : MenuBase{"Game Details"_i18n, MenuFlag_None}, m_game{g}, m_donor{std::move(donor)} {
         SetActions(
             std::make_pair(Button::B, Action{"Back"_i18n, [this]() { SetPop(); }}),
@@ -92,9 +90,13 @@ struct DetailsMenu final : MenuBase {
             std::make_pair(Button::R, Action{"Next tab"_i18n, [this]() { SetTab((m_tab + 1) % Tab_Count); }}),
             std::make_pair(Button::A, Action{"Start with"_i18n, std::move(start)})
         );
-        m_list = std::make_unique<List>(1, 4, Vec4{40, 97, 1200, 539}, Vec4{45, 382, 1190, 54}, Vec2{0, 5});
+        // the first rectangle clips the rows: the panel under the tabs, not the whole card
+        m_list = std::make_unique<List>(1, 4, LIST_AREA, Vec4{45, 382, 1190, 54}, Vec2{0, 5});
+        m_list->SetScrollBarPos(1240.f, 368.f, 256.f);
         Load();
-        if (g.switch1) {
+        if (saves) {
+            SetTab(Tab_Saves);
+        } else if (g.switch1) {
             SetTab(Tab_Mods); // there is no content list for a Switch 1 dump
         }
     }
@@ -131,48 +133,43 @@ struct DetailsMenu final : MenuBase {
         m_row = std::clamp<s64>(m_row, 0, std::max<s64>(Count(), 1) - 1);
     }
 
-    // a folder on the card takes no tick: the saves menu works on console saves.
     auto IsMarkRow() -> bool override {
-        return m_row < Count() && CanMark(m_row) && std::ranges::any_of(m_marks, [](u8 m) { return m; });
-    }
-
-    auto CanMark(size_t i) const -> bool {
-        return m_tab == Tab_Mods || (m_tab == Tab_Saves && m_saves[i].donor >= 0);
-    }
-
-    auto Targets() -> std::vector<size_t> {
-        m_marks.resize(Count(), 0);
-        return marks::Targets(Count(), m_row, [this](size_t i) -> u8& { return m_marks[i]; },
-            [this](size_t i) { return CanMark(i); });
+        return m_tab == Tab_Mods && std::ranges::any_of(m_marks, [](u8 m) { return m; });
     }
 
     auto TargetMods() -> std::vector<mods::LoaderMod> {
+        m_marks.resize(Count(), 0);
         std::vector<mods::LoaderMod> out;
-        for (const auto i : Targets()) {
+        for (const auto i : marks::Targets(Count(), m_row, [this](size_t i) -> u8& { return m_marks[i]; })) {
             out.push_back(m_loader_mods[i]);
         }
         return out;
     }
 
-    // the buttons of a tab, as in the installed games' card: X / Y tick rows, + opens their
-    // menu; on Mods right switches them on and left switches them off.
+    // the buttons of a tab, as in the installed games' card: on Mods X / Y tick rows, + opens their menu, right
+    // switches them on and left switches them off. A row of Saves is a folder on the card: + opens it, no ticks.
     void SyncActions() {
-        if (m_tab == Tab_Content) {
-            RemoveAction(Button::X);
-            RemoveAction(Button::Y);
-            RemoveAction(Button::START);
-        } else {
+        RemoveAction(Button::X);
+        RemoveAction(Button::Y);
+        RemoveAction(Button::START);
+        if (m_tab == Tab_Mods) {
             SetAction(Button::X, Action{"Select"_i18n, [this]() {
                 m_marks.resize(Count(), 0);
-                m_row = marks::Toggle(Count(), m_row, [this](size_t i) -> u8& { return m_marks[i]; },
-                    [this](size_t i) { return CanMark(i); });
+                m_row = marks::Toggle(Count(), m_row, [this](size_t i) -> u8& { return m_marks[i]; });
                 m_list->EnsureVisible(m_row, Count());
             }});
             SetAction(Button::Y, Action{"Invert"_i18n, [this]() {
                 m_marks.resize(Count(), 0);
-                marks::OnY(Count(), [this](size_t i) -> u8& { return m_marks[i]; }, [this](size_t i) { return CanMark(i); });
+                marks::OnY(Count(), [this](size_t i) -> u8& { return m_marks[i]; });
             }});
-            SetAction(Button::START, Action{m_tab == Tab_Mods ? "Mod Actions"_i18n : "Save Actions"_i18n, [this]() { ShowActions(); }});
+            SetAction(Button::START, Action{"Mod Actions"_i18n, [this]() {
+                ShowLoaderModActions(TargetMods(), [this]() { LoadMods(); });
+            }});
+        } else if (m_tab == Tab_Saves && !m_saves.empty()) {
+            SetAction(Button::START, Action{"Open in file browser"_i18n, [this]() {
+                constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
+                App::Push<filebrowser::Menu>(MenuFlag_None, sd, fs::FsPath{m_saves[m_row].title});
+            }});
         }
         // left / right switch mods, so the list must not page with them.
         m_list->SetPageJump(m_tab != Tab_Mods);
@@ -189,99 +186,26 @@ struct DetailsMenu final : MenuBase {
         }
     }
 
-    void ShowActions() {
-        if (m_tab == Tab_Mods) {
-            ShowLoaderModActions(TargetMods(), [this]() { LoadMods(); });
-            return;
-        }
-        const auto targets = Targets();
-        if (targets.empty()) {
-            if (m_row < static_cast<s64>(m_saves.size())) { // a launcher's save folder: only files
-                constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
-                App::Push<filebrowser::Menu>(MenuFlag_None, sd, fs::FsPath{m_saves[m_row].title});
-            }
-            return;
-        }
-        std::vector<game::GameSaveRow> rows;
-        for (const auto i : targets) {
-            rows.push_back(m_donor_saves[m_saves[i].donor]);
-        }
-        game::ShowSaveActions(m_save_helper, m_donor.id, m_donor.name, rows, m_donor_saves, [this]() { ReloadSaves(); });
-    }
-
-    // a changed list drops the ticks: they go by position.
-    void ReloadSaves() {
-        const auto before = m_saves.size();
-        Load();
-        if (m_saves.size() != before) {
-            m_marks.clear();
-        }
-    }
-
     void OnFocusGained() override {
         MenuBase::OnFocusGained();
-        if (m_tab == Tab_Saves) { // a restore or a delete has just ended
-            ReloadSaves();
+        if (m_tab == Tab_Saves) { // the file browser may have changed the folders
+            Load();
+            m_row = std::clamp<s64>(m_row, 0, std::max<s64>(Count(), 1) - 1);
+            SyncActions();
         }
     }
 
     auto GetShortTitle() const -> const char* override { return "Game Details"; }
 
     void Load() {
-        fs::FsNativeSd sd;
-        char id[17];
-        std::snprintf(id, sizeof(id), "%016lX", m_game.info.title_id);
         u64 last_played{};
         m_saves.clear();
-        m_donor_saves.clear();
         m_save_bytes = 0;
-
-        // every launcher's folder of the game: save/ and saves/<slot>/, and log.txt for the last run
-        std::vector<std::string> seen;
-        for (const auto& home : nup_launch::GameHomes(id)) {
-            const auto key = nup_launch::FolderKey(home.dir);
-            if (std::ranges::find(seen, key) != seen.end() || !sd.DirExists(home.dir)) {
-                continue;
-            }
-            seen.push_back(key);
-            std::vector<std::string> slots;
-            if (sd.DirExists(home.dir + "/save")) {
-                slots.push_back(home.dir + "/save");
-            }
-            fs::Dir d;
-            std::vector<FsDirectoryEntry> entries;
-            if (R_SUCCEEDED(sd.OpenDirectory(fs::FsPath{home.dir + "/saves"}, FsDirOpenMode_ReadDirs, &d)) && R_SUCCEEDED(d.ReadAll(entries))) {
-                d.Close();
-                for (const auto& e : entries) {
-                    slots.push_back(home.dir + "/saves/" + e.name);
-                }
-            }
-            for (const auto& path : slots) {
-                DirSize size;
-                SumDir(sd, path, 0, size);
-                m_save_bytes += size.bytes;
-                m_saves.push_back({home.launcher, path, Describe(size)});
-            }
-            FsTimeStampRaw ts{};
-            if (R_SUCCEEDED(sd.GetFileTimeStampRaw(fs::FsPath{home.dir + "/log.txt"}, &ts)) && ts.is_valid) {
-                last_played = std::max<u64>(last_played, ts.modified);
-            }
+        for (auto& f : SaveFolders(m_game.info.title_id, &last_played)) {
+            m_save_bytes += f.bytes;
+            m_saves.push_back({std::move(f.launcher), std::move(f.path), Describe({f.bytes, f.files})});
         }
         m_last_played = FormatTime(last_played);
-
-        // the donor's own saves on the console: the game runs in the donor, so these are its saves too
-        if (m_donor.id) {
-            u64 allocated{};
-            game::LoadGameSaves(m_donor.id, m_donor_saves, allocated);
-            for (size_t i = 0; i < m_donor_saves.size(); i++) {
-                const auto& r = m_donor_saves[i];
-                char save_id[64];
-                std::snprintf(save_id, sizeof(save_id), ("Save ID: %016lX"_i18n).c_str(), r.info.save_data_id);
-                m_saves.push_back({m_donor.name, r.account, std::string{save_id} + " \xC2\xB7 " + FormatBytes(r.info.size), static_cast<s64>(i)});
-            }
-            m_save_bytes += allocated;
-        }
-        std::ranges::stable_sort(m_saves, {}, &Row::program);
         LoadMods();
     }
 
@@ -395,10 +319,11 @@ struct DetailsMenu final : MenuBase {
             }
             const auto label = names[i] + "  " + std::to_string(counts[i]);
             const auto col = selected ? text : info;
+            const float label_y = (TAB_TOP + body_top) * 0.5f; // one height for every tab: a label does not jump
             if (selected) {
-                gfx::drawTextBold(vg, x + TAB_W * 0.5f, (y + body_top) * 0.5f, 20.f, col, label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+                gfx::drawTextBold(vg, x + TAB_W * 0.5f, label_y, 20.f, col, label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             } else {
-                gfx::drawText(vg, x + TAB_W * 0.5f, (y + body_top) * 0.5f, 20.f, col, label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+                gfx::drawText(vg, x + TAB_W * 0.5f, label_y, 20.f, col, label.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
             }
         }
 
@@ -468,8 +393,6 @@ struct DetailsMenu final : MenuBase {
     std::vector<mods::LoaderMod> m_loader_mods; // the same rows as m_mods
     std::vector<u8> m_marks; // ticked rows of the open tab
     std::vector<Row> m_saves;
-    std::vector<game::GameSaveRow> m_donor_saves;
-    std::shared_ptr<save::Menu> m_save_helper; // does the work of the Saves tab
     u64 m_save_bytes{};
     std::string m_last_played;
     std::array<ScrollingText, SCROLL_COUNT> m_scroll{};
@@ -479,8 +402,46 @@ struct DetailsMenu final : MenuBase {
 
 } // namespace
 
-void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start) {
-    App::Push(std::make_unique<DetailsMenu>(g, donor, std::move(start)));
+auto SaveFolders(u64 title_id, u64* last_run) -> std::vector<SaveFolder> {
+    fs::FsNativeSd sd;
+    char id[17];
+    std::snprintf(id, sizeof(id), "%016lX", title_id);
+    std::vector<SaveFolder> out;
+    std::vector<std::string> seen;
+    for (const auto& home : nup_launch::GameHomes(id)) {
+        const auto key = nup_launch::FolderKey(home.dir);
+        if (std::ranges::find(seen, key) != seen.end() || !sd.DirExists(home.dir)) {
+            continue;
+        }
+        seen.push_back(key);
+        std::vector<std::string> slots;
+        if (sd.DirExists(home.dir + "/save")) {
+            slots.push_back(home.dir + "/save");
+        }
+        fs::Dir d;
+        std::vector<FsDirectoryEntry> entries;
+        if (R_SUCCEEDED(sd.OpenDirectory(fs::FsPath{home.dir + "/saves"}, FsDirOpenMode_ReadDirs, &d)) && R_SUCCEEDED(d.ReadAll(entries))) {
+            d.Close();
+            for (const auto& e : entries) {
+                slots.push_back(home.dir + "/saves/" + e.name);
+            }
+        }
+        for (const auto& path : slots) {
+            DirSize size;
+            SumDir(sd, path, 0, size);
+            out.push_back({home.launcher, path, size.bytes, size.files});
+        }
+        FsTimeStampRaw ts{};
+        if (last_run && R_SUCCEEDED(sd.GetFileTimeStampRaw(fs::FsPath{home.dir + "/log.txt"}, &ts)) && ts.is_valid) {
+            *last_run = std::max<u64>(*last_run, ts.modified);
+        }
+    }
+    std::ranges::stable_sort(out, {}, &SaveFolder::launcher);
+    return out;
+}
+
+void ShowInfo(const Game& g, const Donor& donor, std::function<void()> start, bool saves) {
+    App::Push(std::make_unique<DetailsMenu>(g, donor, std::move(start), saves));
 }
 
 } // namespace sphaira::ui::menu::nup_games

@@ -17,6 +17,8 @@
 #include <unordered_map>
 #include "ui/menus/save/save_slot_backend.hpp"
 
+namespace sphaira::ui::menu::nup_games { struct Game; }
+
 namespace sphaira::ui::menu::save {
 
 enum class BackupSource : u8 {
@@ -81,6 +83,9 @@ struct Entry final : FsSaveDataInfo {
     bool is_game_parent{};
     std::vector<Entry> children{};
     u32 save_types_mask{0};
+    // Switch 2: the tile of a game that runs from a file. Its saves are a launcher's folders on the card, so
+    // no console save action takes this tile, and it takes no mark (save_file_games.cpp).
+    std::shared_ptr<nup_games::Game> file_game{};
 
     auto GetName() const -> const char* {
         return lang.name;
@@ -174,6 +179,10 @@ private:
     void Sort();
     void SortAndFindLastFile(bool scan);
     void FreeEntries();
+#ifdef __SWITCH2__
+    void AddFileGames(bool reread); // one tile per game that runs from a file
+    void OpenFileGame(const Entry& e);
+#endif
     void OnLayoutChange();
     void DisplaySaveOptions();
     void DisplayAccountOptions();
@@ -245,7 +254,7 @@ private:
             }
         }
 
-        if (!m_entries.empty() && out.empty()) {
+        if (!m_entries.empty() && out.empty() && !m_entries[m_index].file_game) {
             out.emplace_back(m_entries[m_index]);
         }
 
@@ -371,6 +380,10 @@ private:
     bool m_backup_scan_pending{}; // the current view needs the library; Update() starts the scan
     struct BackupScanJob; // thread + progress, see save_menu_scan.cpp
     std::unique_ptr<BackupScanJob> m_backup_scan{};
+#ifdef __SWITCH2__
+    struct FileGames;
+    std::shared_ptr<FileGames> m_file_games{}; // kept while only the tab changes
+#endif
 
     std::vector<AccountProfileBase> m_accounts{};
     s64 m_account_index{};

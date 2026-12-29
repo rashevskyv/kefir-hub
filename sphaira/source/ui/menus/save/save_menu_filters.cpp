@@ -16,7 +16,7 @@
 namespace sphaira::ui::menu::save {
 
 void Menu::ToggleCurrentSelection() {
-    const auto next = marks::Toggle(m_entries.size(), m_index, marks::Selected(m_entries));
+    const auto next = marks::Toggle(m_entries.size(), m_index, marks::Selected(m_entries), [this](size_t i) { return !m_entries[i].file_game; });
     m_selected_count = marks::Count(m_entries.size(), marks::Selected(m_entries));
     if (next != m_index) {
         SetIndex(next);
@@ -35,7 +35,7 @@ void Menu::InvertSelection() {
         m_selected_count = marks::Count(m_entries.size(), marks::Selected(m_entries));
         return;
     }
-    m_selected_count = marks::OnY(m_entries.size(), marks::Selected(m_entries));
+    m_selected_count = marks::OnY(m_entries.size(), marks::Selected(m_entries), [this](size_t i) { return !m_entries[i].file_game; });
 }
 
 void Menu::ChangeCategory(s64 delta) {
@@ -290,7 +290,7 @@ void Menu::DisplaySaveOptions() {
     auto options = std::make_unique<Sidebar>(heading, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-    if (!m_entries.empty()) {
+    if (!picked.empty()) {
         options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
         if (m_category == Category::Backups) {
             // the same menu as A: Restore, Restore for a specific user, Verify integrity...

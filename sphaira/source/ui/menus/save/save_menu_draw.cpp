@@ -417,8 +417,8 @@ void Menu::DrawCategoryBorder(NVGcontext* vg, Theme* theme, const Vec4& v, const
         col = nvgRGBA(0xF2, 0xC5, 0x22, 160); // yellow: backup archive
     } else if (IsSystemLikeSave(e.save_data_type)) {
         return; // system saves are not games; leave them unframed
-    } else if (m_installed_app_ids.contains(e.application_id)) {
-        return; // installed game: ordinary save, no border
+    } else if (e.file_game || m_installed_app_ids.contains(e.application_id)) {
+        return; // the game is here: ordinary save, no border
     } else {
         col = nvgRGBA(0x9A, 0x9A, 0x9A, 160); // grey: deleted-game save
     }
