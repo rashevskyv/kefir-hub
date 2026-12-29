@@ -373,7 +373,6 @@ App::App(const char* argv0) {
             else if (app->m_skip_ticket.LoadFrom(Key, Value)) {}
             else if (app->m_skip_nca_hash_verify.LoadFrom(Key, Value)) {}
             else if (app->m_skip_rsa_header_fixed_key_verify.LoadFrom(Key, Value)) {}
-            else if (app->m_skip_rsa_npdm_fixed_key_verify.LoadFrom(Key, Value)) {}
             else if (app->m_ignore_distribution_bit.LoadFrom(Key, Value)) {}
             else if (app->m_convert_to_common_ticket.LoadFrom(Key, Value)) {}
             else if (app->m_convert_to_standard_crypto.LoadFrom(Key, Value)) {}

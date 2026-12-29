@@ -379,10 +379,6 @@ void Menu::DisplaySaveOptions() {
         auto options = std::make_unique<Sidebar>("Advanced Options"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
 
-        options->Add<SidebarEntryBool>("Auto backup on restore"_i18n, App::GetSaveAutoBackupOnRestore(), [](bool& v_out){
-            App::SetSaveAutoBackupOnRestore(v_out);
-        }, "ZIP restores always create a verified SD recovery archive regardless of this setting. RAW container restore is unsupported."_i18n);
-
         options->Add<SidebarEntryBool>("Compress backup"_i18n, App::GetSaveCompressBackup(), [](bool& v_out){
             App::SetSaveCompressBackup(v_out);
         }, "Save backups as compressed ZIP archives to reduce disk space."_i18n);

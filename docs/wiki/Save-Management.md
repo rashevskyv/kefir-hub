@@ -13,7 +13,7 @@ Entering **Saves** from the Tools tab presents 3 dedicated categories navigable 
 
 **Backup destination:** **Saves → Backup → Default location** sets the folder preselected in Backup Options; you can choose another folder for an individual run. Game saves are written beneath the selected folder as DBI-compatible ZIP archives. `/switch/DBI/saves` and `/DBISaves` remain sources for restoring existing backups.
 
-- **Custom Save Backup Search Paths:** Configure additional folders to scan for save backups under **Settings -> Saves -> Save Backup Search Paths** using the folder picker. Discovered backups in these folders are indexed alongside standard paths (`/dumps` and `/switch/DBI/saves`).
+- **Custom Save Backup Search Paths:** Configure additional folders to scan for save backups under **Settings -> Saves -> Backup folders** using the folder picker. Discovered backups in these folders are indexed alongside standard paths (`/dumps` and `/switch/DBI/saves`).
 
 ---
 

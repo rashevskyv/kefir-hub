@@ -34,6 +34,8 @@ auto ResolveItemIndex(const std::vector<SettingsItem>& items, s64 index, s64 fro
 
 // switch or lamp of the row (if any) at the right edge; true when drawn. `value_text` is drawn left of a lamp.
 auto DrawSettingsIndicator(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem& item, bool selected, const std::string& value_text) -> bool;
+// the lamp of a folder row, after its label (`label_w` is the room the label has)
+void DrawLabelLamp(NVGcontext* vg, const SettingsItem& item, float text_x, float cy, float label_w);
 auto SettingsItemTextX(const SettingsItem& item, float x) -> float;
 void DrawSettingsItemKindIcon(NVGcontext* vg, Theme* theme, const SettingsItem& item, Vec4 v, bool selected);
 void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem& item, bool selected);
@@ -46,11 +48,14 @@ auto BuildHomebrewSearchPathsItems() -> std::vector<SettingsItem>;
 auto BuildSaveBackupSearchPathsItems() -> std::vector<SettingsItem>;
 auto BuildSavesCategoryItems() -> std::vector<SettingsItem>;
 auto BuildAutoBackupItems() -> std::vector<SettingsItem>; // save_auto_backup.cpp: it owns the options
+auto MakeUploadAutoBackupsItem() -> SettingsItem; // save_auto_backup.cpp
 auto BuildForwarderItems() -> std::vector<SettingsItem>;
-auto BuildScreenOffItems() -> std::vector<SettingsItem>;
-auto BuildMtpStorageItems() -> std::vector<SettingsItem>;
-auto BuildFtpItems() -> std::vector<SettingsItem>;
-auto BuildThemeOptionItems() -> std::vector<SettingsItem>;
+auto BuildScreensaverItems() -> std::vector<SettingsItem>;
+auto BuildLongWorkScreenItems() -> std::vector<SettingsItem>;
+auto BuildPcAccessCategoryItems() -> std::vector<SettingsItem>;
+#ifndef __SWITCH2__
+auto BuildGamesCategoryItems() -> std::vector<SettingsItem>;
+#endif
 #ifdef __SWITCH2__
 auto MakeUsb30DeviceItem() -> SettingsItem; // settings_kefir.cpp
 auto Usb30DeviceEnabled() -> bool; // the console's own flag (set:sys); the status bar shows it too

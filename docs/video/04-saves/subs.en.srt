@@ -219,105 +219,109 @@ and Checkpoint, grouped by the app that made them.
 Kefir Hub looks in the standard folders of these apps.
 
 56
-00:03:07,600 --> 00:03:13,133
-If your backups are somewhere else, add the folder in Settings, Saves, "Save Backup
+00:03:07,600 --> 00:03:12,800
+If your backups are somewhere else, add the folder in Settings, Saves, "Backup
 
 57
-00:03:13,133 --> 00:03:15,133
-Search Paths".
+00:03:12,800 --> 00:03:14,800
+folders".
 
 58
-00:03:15,133 --> 00:03:20,533
+00:03:14,800 --> 00:03:20,200
 Each game has a tile for each backup source representing the complete save bundle
 
 59
-00:03:20,533 --> 00:03:22,533
+00:03:20,200 --> 00:03:22,200
 for all users.
 
 60
-00:03:22,533 --> 00:03:26,867
+00:03:22,200 --> 00:03:26,533
 Highlight it and press A to open actions for this game's backups.
 
 61
-00:03:26,867 --> 00:03:30,533
+00:03:26,533 --> 00:03:30,200
 To restore several games together, select tiles with X.
 
 62
-00:03:30,533 --> 00:03:34,933
+00:03:30,200 --> 00:03:34,600
 Choose Restore and continue as before: user, backup, confirmation.
 
 63
-00:03:34,933 --> 00:03:39,533
+00:03:34,600 --> 00:03:39,200
 In the same menu, "Verify integrity" checks the group's ZIP archives.
 
 64
-00:03:39,533 --> 00:03:43,933
+00:03:39,200 --> 00:03:43,600
 "Delete older backups" keeps only the newest backup in each group.
 
 65
-00:03:43,933 --> 00:03:47,667
+00:03:43,600 --> 00:03:47,333
 Backups on a USB drive do not appear on the Backups tab.
 
 66
-00:03:47,667 --> 00:03:52,667
+00:03:47,333 --> 00:03:52,333
 To restore one, start from the Installed Games tab and pick the drive under
 
 67
-00:03:52,667 --> 00:03:54,667
+00:03:52,333 --> 00:03:54,333
 Location.
 
 68
-00:03:54,667 --> 00:03:59,133
+00:03:54,333 --> 00:03:58,800
 Delete erases the save from the console and does not make a backup.
 
 69
-00:03:59,133 --> 00:04:01,467
+00:03:58,800 --> 00:04:01,133
 Make a backup before you choose it.
 
 70
-00:04:01,467 --> 00:04:04,467
+00:04:01,133 --> 00:04:04,133
 You can also keep backups on a WebDAV server.
 
 71
-00:04:04,467 --> 00:04:09,400
-Add it in Settings, Saves, "Save sync location", "+ Add network location".
+00:04:04,133 --> 00:04:09,333
+Add it in Settings, Saves, Server copies, "Save sync location", "+ Add network
 
 72
-00:04:09,400 --> 00:04:13,333
-Select the games, press plus and choose "Sync with remote".
+00:04:09,333 --> 00:04:11,333
+location".
 
 73
-00:04:13,333 --> 00:04:18,600
-Backups missing on the server are uploaded, and backups missing on the card are
+00:04:11,333 --> 00:04:15,267
+Select the games, press plus and choose "Sync with remote".
 
 74
-00:04:18,600 --> 00:04:20,600
-downloaded.
+00:04:15,267 --> 00:04:20,533
+Backups missing on the server are uploaded, and backups missing on the card are
 
 75
-00:04:20,600 --> 00:04:23,733
-Files with the same name are never overwritten.
+00:04:20,533 --> 00:04:22,533
+downloaded.
 
 76
-00:04:23,733 --> 00:04:27,600
-On the server the backups are in the sphaira-saves folder.
+00:04:22,533 --> 00:04:25,667
+Files with the same name are never overwritten.
 
 77
-00:04:27,600 --> 00:04:32,933
-Downloaded backups are not applied by themselves; restore them as shown earlier.
+00:04:25,667 --> 00:04:29,533
+On the server the backups are in the sphaira-saves folder.
 
 78
-00:04:32,933 --> 00:04:37,800
-"Auto-sync after backup" uploads every new backup right after it is made.
+00:04:29,533 --> 00:04:34,867
+Downloaded backups are not applied by themselves; restore them as shown earlier.
 
 79
-00:04:37,800 --> 00:04:43,400
-"Include remote backups" in Restore Options downloads the backups that exist only on
+00:04:34,867 --> 00:04:39,733
+"Auto-sync after backup" uploads every new backup right after it is made.
 
 80
-00:04:43,400 --> 00:04:45,467
-the server before you pick one.
+00:04:39,733 --> 00:04:45,333
+"Include remote backups" in Restore Options downloads the backups that exist only on
 
 81
-00:04:45,467 --> 00:04:48,867
+00:04:45,333 --> 00:04:47,400
+the server before you pick one.
+
+82
+00:04:47,400 --> 00:04:50,800
 For more, read the Saves page in the documentation.

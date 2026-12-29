@@ -300,7 +300,6 @@ inline GcSource::GcSource(const ApplicationEntry& entry, fs::FsNativeGameCard* f
     // we don't need to verify the nca's, this speeds up installs.
     m_config.skip_nca_hash_verify = true;
     m_config.skip_rsa_header_fixed_key_verify = true;
-    m_config.skip_rsa_npdm_fixed_key_verify = true;
 }
 
 inline Result GcSource::Read(void* buf, s64 off, s64 size, u64* bytes_read) {

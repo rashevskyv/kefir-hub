@@ -34,14 +34,6 @@ void App::SetSaveShowBackups(bool enable) {
     g_app->m_save_show_backups.Set(enable);
 }
 
-auto App::GetSaveAutoBackupOnRestore() -> bool {
-    return g_app->m_save_auto_backup_on_restore.Get();
-}
-
-void App::SetSaveAutoBackupOnRestore(bool enable) {
-    g_app->m_save_auto_backup_on_restore.Set(enable);
-}
-
 auto App::GetSaveCompressBackup() -> bool {
     return g_app->m_save_compress_backup.Get();
 }

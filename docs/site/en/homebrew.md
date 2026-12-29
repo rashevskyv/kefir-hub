@@ -216,13 +216,13 @@ You can also make a forwarder for any `.nro` or for a game ROM from the [File Br
 ## Add a search folder
 Kefir Hub can list apps from folders other than `/switch/`.
 
-1. Go to [[Tools]] → [[Settings]] → [[Homebrew]] → [[Homebrew Search Paths]].
+1. Go to [[Tools]] → [[Settings]] → [[Homebrew]] → [[Program folders]].
 2. Choose [[Add folder]] and pick the folder on the memory card.
 
 Or, in the [File Browser](file-browser.md), put the cursor on the folder (without selecting anything), press **+**,
 choose [[Advanced]] and then [[Add to Homebrew Search Paths]].
 
-To remove a search folder, select it in [[Homebrew Search Paths]], or use [[Delete Homebrew Search Paths]] in the
+To remove a search folder, select it in [[Program folders]], or use [[Delete Homebrew Search Paths]] in the
 File Browser.
 
 ## More in the options panel

@@ -4,7 +4,7 @@
 **Before recording:**
 - UI language Ukrainian. Wi-Fi connected (App Store, translation list).
 - Memory card: a few homebrew apps in `/switch`; a test folder with some files to copy and delete (for example `/video-test`); one small `.zip` archive; an `.ini` file with an `enabled = true` style line (a copy, not a live config); a FAT32 or exFAT USB drive connected for the two-pane shot (optional, otherwise both panes show the card).
-- MTP turned off in Settings → Network (USB storage and MTP share the port).
+- MTP turned off in Settings → PC access → MTP (USB storage and MTP share the port).
 - App Store: one app not installed (to install on camera) and one installed app with an update available, if possible.
 - Module Manager: a few sysmodules installed, at least one running and one stopped. Pick a harmless module to toggle on camera (not sys-patch, not the fan module).
 - Fan curve: the Kefir fan module not yet installed, so the install offer can be filmed. Restore the original curve after recording.

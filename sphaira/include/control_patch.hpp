@@ -30,7 +30,7 @@ Result ReadOriginalIcon(u64 app_id, std::vector<u8>& out);
 // deletes them. A game update brings a new control NCA, which has no original kept.
 Result RestoreOriginal(u64 app_id);
 
-// install-time switches (Settings → Install), kept in the Hub config.ini, not in App.
+// install-time switches (Settings → Games), kept in the Hub config.ini, not in App.
 bool GetInstallNoLinkedAccount();
 void SetInstallNoLinkedAccount(bool v);
 bool GetInstallScreenshots();

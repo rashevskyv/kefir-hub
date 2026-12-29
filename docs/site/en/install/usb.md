@@ -41,7 +41,7 @@ The queue, the progress screen, minimizing, screen off and the summary work the 
 
 ## Open automatically on connect {#auto-open}
 
-Set [[PC Install on connect]] (on by default) in Settings → Network. When a handheld console is plugged into a computer by cable, after 2 seconds Kefir Hub opens the USB install link and waits a few seconds for a PC app that is already running (DBI Backend, ns-usbloader, Goldleaf). If one answers, [[PC Install (USB)]] opens by itself with the file list already loaded. If nobody answers, MTP starts as before. The PC app must be started before or right after plugging in; Kefir Hub cannot start the app on the computer. Turn the setting off to always get MTP on connect.
+Set [[PC Install on connect]] (on by default) in [[Settings]] → [[PC access]]. When a handheld console is plugged into a computer by cable, after 2 seconds Kefir Hub opens the USB install link and waits a few seconds for a PC app that is already running (DBI Backend, ns-usbloader, Goldleaf). If one answers, [[PC Install (USB)]] opens by itself with the file list already loaded. If nobody answers, MTP starts as before. The PC app must be started before or right after plugging in; Kefir Hub cannot start the app on the computer. Turn the setting off to always get MTP on connect.
 
 ## Change the queue from the PC {#live-queue}
 

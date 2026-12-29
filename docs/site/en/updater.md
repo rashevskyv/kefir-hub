@@ -180,7 +180,7 @@ Press **+** to open the menu of the selected row only: [[Update]]. A folder sync
 
 ## Update Kefir Hub
 
-Kefir Hub looks for its own new version when it starts. If the console was offline, it looks again when the network comes up. Set the behaviour in [[Settings]] → [[General]] → [[Auto-update]] (see [Settings](settings.md)).
+Kefir Hub looks for its own new version when it starts. If the console was offline, it looks again when the network comes up. Set the behaviour in [[Settings]] → [[About Hub]] → [[Auto-update]] (see [Settings](settings.md)).
 
 | Option | What it does | Default |
 |---|---|---|

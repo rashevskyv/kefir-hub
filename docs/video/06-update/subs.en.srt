@@ -379,57 +379,57 @@ It checks for a new version once, when it starts, so it needs internet at that
 moment.
 
 96
-00:05:33,733 --> 00:05:37,400
-The behaviour is set in Settings, General, Auto-update.
+00:05:33,733 --> 00:05:37,533
+The behaviour is set in Settings, About Hub, Auto-update.
 
 97
-00:05:37,400 --> 00:05:39,600
+00:05:37,533 --> 00:05:39,733
 When to install has three values.
 
 98
-00:05:39,600 --> 00:05:41,600
+00:05:39,733 --> 00:05:41,733
 Off never checks.
 
 99
-00:05:41,600 --> 00:05:47,133
+00:05:41,733 --> 00:05:47,267
 Silent downloads in the background, and the next launch opens the new version; this
 
 100
-00:05:47,133 --> 00:05:49,133
+00:05:47,267 --> 00:05:49,267
 is the default.
 
 101
-00:05:49,133 --> 00:05:51,133
+00:05:49,267 --> 00:05:51,267
 Ask shows a prompt.
 
 102
-00:05:51,133 --> 00:05:55,267
+00:05:51,267 --> 00:05:55,400
 With Ask, this appears at launch: "A new version is available.
 
 103
-00:05:55,267 --> 00:05:57,267
+00:05:55,400 --> 00:05:57,400
 Update now?".
 
 104
-00:05:57,267 --> 00:05:59,267
+00:05:57,400 --> 00:05:59,400
 Later asks again next time.
 
 105
-00:05:59,267 --> 00:06:02,533
+00:05:59,400 --> 00:06:02,667
 Skip this update stops asking about this version.
 
 106
-00:06:02,533 --> 00:06:05,000
+00:06:02,667 --> 00:06:05,133
 Update downloads and installs it now.
 
 107
-00:06:05,000 --> 00:06:07,400
+00:06:05,133 --> 00:06:07,533
 When it finishes, restart Kefir Hub.
 
 108
-00:06:07,400 --> 00:06:11,467
+00:06:07,533 --> 00:06:11,600
 By hand you update Kefir Hub in the Updater, on the Apps tab.
 
 109
-00:06:11,467 --> 00:06:15,867
+00:06:11,600 --> 00:06:16,000
 Read more on the Updater and Settings pages of the Kefir Hub docs.

@@ -114,15 +114,17 @@ When the whole queue has finished, Kefir Hub turns the screen off by itself afte
 in the same [[Minus button]] mode. Any button wakes it and the result screen is still there. Starting a new
 install stops that countdown.
 
-These settings are in the queue's [[Options]] → [[Screen off (Minus)]] and in [[Tools]] → [[Settings]] → [[Install]] → [[Screen off (Minus)]]:
+These settings are in the queue's [[Options]] → [[Screen off (Minus)]] and in [[Tools]] → [[Settings]] → [[Appearance]] → [[Screen during long work]]:
 
 | Option | What it does | Default |
 |---|---|---|
 | [[Minus button]] | What **−** does while the queue runs. | [[Screensaver]] |
-| [[Inactivity timeout]] | Turn the screen off by itself after this long without input: Off, 30 s, 1, 2, 5 or 10 min. | Off |
+| [[Inactivity timeout]] | Turn the screen off by itself after this long without input: Off, 30 s, 1, 2, 3, 5 or 10 min. | Off |
 | [[Brightness]] | Brightness for [[Lower brightness]]. | 10% |
 | [[OLED mode]] | Keeps unused parts of the screensaver black. | On |
 | [[Show on screensaver]] | Which details the screensaver shows: clock, status, package counter, current file, progress bar, speed, time remaining, elapsed time, battery, errors, speed graph. | All on |
+
+On the [[Settings]] page, [[OLED mode]] and [[Show on screensaver]] are in [[Appearance]] → [[Screensaver]].
 
 <!-- shot: install-sd-card-screensaver | Screensaver during an install with clock, progress bar and battery -->
 
@@ -165,6 +167,6 @@ All other install options are in Settings, see [Install options](index.md#instal
 
 **The queue warns about free space.** You see [[Selected packages may not fit after the configured reserve. Continue?]]. Unselect some packages, move some to the other storage with **L3**, or lower the reserve in [[Options]].
 
-**The screen seems to freeze during a long install.** The install keeps going. If this bothers you, turn off [[Boost CPU during transfer]] in [[Tools]] → [[Settings]] → [[Install]].
+**The screen seems to freeze during a long install.** The install keeps going. If this bothers you, turn off [[Boost CPU during transfer]] in [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]].
 
 <!-- TODO(verify): does turning off Boost CPU during transfer actually keep the UI responsive during installs? -->

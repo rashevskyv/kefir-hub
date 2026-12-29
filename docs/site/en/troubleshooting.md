@@ -6,7 +6,7 @@ What to do when something goes wrong, and how to collect what a bug report needs
 
 The log records what Kefir Hub did. It is off by default because writing it slows the app down.
 
-1. Open [[Tools]] → [[Settings]] → [[General]] and turn [[Logging]] on.
+1. Open [[Tools]] → [[Settings]] → [[About Hub]] → [[For developers]] and turn [[Logging]] on.
 2. Do the thing that fails again.
 3. Copy `/config/kefir/log.txt` to a PC **before you start Kefir Hub again**.
 4. Turn [[Logging]] off.
@@ -47,7 +47,7 @@ During a transfer [[Boost CPU during transfer]] raises the processor speed and l
 screen can update only a few times per second. The transfer keeps going and finishes; the HOME button still works.
 
 - Wait for the transfer to finish.
-- If you want a smooth screen, turn off [[Tools]] → [[Settings]] → [[Install]] → [[Boost CPU during transfer]].
+- If you want a smooth screen, turn off [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Boost CPU during transfer]].
   Installs of compressed packages (NSZ, XCZ) can get slower.
 
 ## Common problems {#common-problems}
@@ -79,11 +79,11 @@ send the file again. If you do not want the icon, start any game while holding *
 *[[Install failed: another installation is in progress.]]* Only one install runs at a time. Wait for the current one to finish.
 
 *[[There is not enough free space on the selected storage.]]* Free up space, or choose another
-[[Install location]] in [[Settings]] → [[Install]].
+[[Install location]] in [[Settings]] → [[Games]].
 
 **A USB drive is not seen, or MTP disappears when you plug a drive in.** MTP and USB drives share the console's
 USB port, so only one works at a time. Kefir Hub says [[MTP turned off to free the USB port]] or
-[[USB storage turned off to free the USB port]]. Choose [[MTP]] in [[Settings]] → [[Network]], or [[USB storage]]
+[[USB storage turned off to free the USB port]]. Choose [[MTP]] in [[Settings]] → [[PC access]] → [[MTP]], or [[USB storage]]
 in [[Settings]] → [[Sources]].
 
 **Copying a folder to the microSD card over MTP does nothing.** Known problem. Open the folder on the PC and copy the files inside it instead. See [MTP install](install/mtp.md).
@@ -143,7 +143,7 @@ The report has:
 
 Before sending, the console removes server addresses, logins and passwords, IP addresses, e-mail addresses, the serial number and the ID of the console, account IDs and names of profiles.
 
-To turn the reports off, turn on [[Do not send error reports]] in [[Settings]] → [[General]].
+To turn the reports off, turn on [[Do not send error reports]] in [[Settings]] → [[About Hub]].
 
 <!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 
@@ -156,7 +156,7 @@ If there was no error window, or it shows no report code, report the bug on GitH
 Include:
 
 1. **Kefir Hub version.** It is in the top-left corner of the screen, above the screen title, and in
-   [[Settings]] → [[General]] → [[About]].
+   [[Settings]] → [[About Hub]] → [[About]].
 2. **How you started Kefir Hub:** from the Album, or from its HOME Menu icon. Write also whether you run sysMMC or emuMMC.
 3. **Steps:** what you did, what you expected, what happened instead. Exact error text or a screenshot.
 4. **Files:** `log.txt` (see [Get the log](#get-the-log)), `errors.txt`, and a crash report if there was one.

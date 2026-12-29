@@ -23,7 +23,7 @@ enum UpdateChoiceMode : long {
     UpdateChoice_Ask = 1,    // ask for each update until one is picked
 };
 
-// Settings > Install; defined in dbi_session.cpp (ENABLE_NETWORK_INSTALL builds).
+// Settings > Games > What to install; defined in dbi_session.cpp (ENABLE_NETWORK_INSTALL builds).
 option::OptionLong& UpdateChoiceOption();
 
 enum class UpdateStep { Install, Skip, Ask };

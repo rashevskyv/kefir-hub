@@ -104,15 +104,30 @@ void PickSaveDefaultLocationFolder() {
     );
 }
 
+namespace {
+
+auto BuildServerCopyItems() -> std::vector<SettingsItem> {
+    return {
+        MakeSaveSyncLocationItem(),
+        MakeBoolItem("Auto-sync after backup"_i18n, "Shared with Backup: upload every new backup, manual or automatic, to the save sync location."_i18n, App::GetSaveAutosync, App::SetSaveAutosync),
+        MakeUploadAutoBackupsItem(),
+        MakeBoolItem("Include remote backups"_i18n, "When restoring, also list backups that exist on WebDAV but not on this console."_i18n, App::GetSaveRestoreIncludeRemote, App::SetSaveRestoreIncludeRemote),
+    };
+}
+
+auto BuildSaveShownItems() -> std::vector<SettingsItem> {
+    return {
+        MakeBoolItem("Installed game saves"_i18n, "Show saves belonging to games that are currently installed."_i18n, App::GetSaveShowInstalled, App::SetSaveShowInstalled),
+        MakeBoolItem("Deleted game saves"_i18n, "Show orphaned saves whose game is no longer installed."_i18n, App::GetSaveShowDeleted, App::SetSaveShowDeleted),
+        MakeBoolItem("Backups"_i18n, "Show a tile for every game that has a save backup on the SD card."_i18n, App::GetSaveShowBackups, App::SetSaveShowBackups),
+    };
+}
+
+} // namespace
+
 auto BuildSavesCategoryItems() -> std::vector<SettingsItem> {
     std::vector<SettingsItem> items;
 
-    items.emplace_back(MakeHeader("Show"_i18n));
-    items.emplace_back(MakeBoolItem("Installed game saves"_i18n, "Show saves belonging to games that are currently installed."_i18n, App::GetSaveShowInstalled, App::SetSaveShowInstalled));
-    items.emplace_back(MakeBoolItem("Deleted game saves"_i18n, "Show orphaned saves whose game is no longer installed."_i18n, App::GetSaveShowDeleted, App::SetSaveShowDeleted));
-    items.emplace_back(MakeBoolItem("Backups"_i18n, "Show a tile for every game that has a save backup on the SD card."_i18n, App::GetSaveShowBackups, App::SetSaveShowBackups));
-
-    items.emplace_back(MakeHeader("Backup"_i18n));
     items.emplace_back(SettingsItem{
         "Default location"_i18n,
         "Storage used for Backup and Restore unless you pick another."_i18n,
@@ -158,14 +173,10 @@ auto BuildSavesCategoryItems() -> std::vector<SettingsItem> {
         }
     });
     items.emplace_back(MakeBoolItem("Compress backup"_i18n, "Save backups as compressed ZIP archives to reduce disk space."_i18n, App::GetSaveCompressBackup, App::SetSaveCompressBackup));
-    items.emplace_back(MakeFolderItem("Auto backup"_i18n, "Copy changed saves on each Hub start, upload them, size limit and excluded games."_i18n, BuildAutoBackupItems));
-    items.emplace_back(MakeBoolItem("Auto backup on restore"_i18n, "ZIP restores always create a verified SD recovery archive regardless of this setting. RAW container restore is unsupported."_i18n, App::GetSaveAutoBackupOnRestore, App::SetSaveAutoBackupOnRestore));
-    items.emplace_back(MakeFolderItem("Save Backup Search Paths"_i18n, "Manage custom folders scanned for save backups."_i18n, BuildSaveBackupSearchPathsItems));
-
-    items.emplace_back(MakeHeader("Remote"_i18n));
-    items.emplace_back(MakeBoolItem("Auto-sync after backup"_i18n, "After each Backup, upload the new ZIP to the WebDAV location below."_i18n, App::GetSaveAutosync, App::SetSaveAutosync));
-    items.emplace_back(MakeBoolItem("Include remote backups"_i18n, "When restoring, also list backups that exist on WebDAV but not on this console."_i18n, App::GetSaveRestoreIncludeRemote, App::SetSaveRestoreIncludeRemote));
-    items.emplace_back(MakeSaveSyncLocationItem());
+    items.emplace_back(MakeFolderItem("Auto backup"_i18n, "Copy changed saves on each Hub start, size limit and excluded games."_i18n, BuildAutoBackupItems));
+    items.emplace_back(MakeFolderItem("Server copies"_i18n, "Upload backups to a network location and list the ones stored there."_i18n, BuildServerCopyItems));
+    items.emplace_back(MakeFolderItem("What to show"_i18n, "Which games and backups the Saves menu lists."_i18n, BuildSaveShownItems));
+    items.emplace_back(MakeFolderItem("Backup folders"_i18n, "Manage custom folders scanned for save backups."_i18n, BuildSaveBackupSearchPathsItems));
 
     return items;
 }

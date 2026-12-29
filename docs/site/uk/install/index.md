@@ -17,7 +17,7 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 Попередження зʼявляється перед кожним встановленням з таких джерел: файловий менеджер (Install, Install all from folder, **A** на файлі NSP або XCI), Install Forwarder у файловому менеджері та в Homebrew, Ownfoil, Console Transfer (отримання ігор) і PC Install (USB). Встановлення через MTP і мережеві потоки (FTP, веб-сервер) попередження не показують.
 
-Щоб увімкнути попередження знову: [[Tools]] → [[Settings]] → [[Install]] → [[Ban warning on sysMMC]]. Цей самий параметр є в бічному меню: Menu (**Y**) → Advanced → Install options. Ключ в ini: `install_ban_warning`. Типово: увімкнено.
+Щоб увімкнути попередження знову: [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Ban warning on sysMMC]]. Цей самий параметр є в бічному меню: Menu (**Y**) → Advanced → Install options. Ключ в ini: `install_ban_warning`. Типово: увімкнено.
 
 <!-- shot: install-index-ban-warning | Ban warning dialog on sysMMC with Back, Install and Don't show again buttons -->
 
@@ -60,11 +60,11 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 
 ## Параметри встановлення {#install-options}
 
-**Де:** [[Tools]] → [[Settings]] → [[Install]]
+**Де:** [[Tools]] → [[Settings]] → [[Games]]
 
 <!-- shot: install-index-settings-install | Settings, Install page with the three groups visible -->
 
-[[Where and when]]
+На сторінці [[Games]] угорі є [[Install location]] і [[Skip if already installed]]. [[Allow downgrade]] і [[Several updates of one game]] — у папці [[What to install]]. Решта параметрів цієї таблиці — у [[Space, speed and queue]].
 
 | Параметр | Що робить | Типово |
 |---|---|---|
@@ -75,7 +75,9 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 | [[Skip if already installed]] | Що робити з уже встановленим вмістом: [[Reinstall]], [[Skip]] або [[Prompt]] (щоразу питати [[Already installed. Reinstall?]]). | [[Skip]] |
 | [[Save options globally]] | Увімкнено: зміни в [[Options]] черги зберігаються в налаштуваннях. Вимкнено: діють лише для поточної черги. | Увімк. |
 | [[Boost CPU during transfer]] | Під час передавання процесор працює швидше. | Увімк. |
-| [[Screen off (Minus)]] | Що робить **−**, поки працює черга, див. [Вимкніть екран](sd-card.md#screen-off). | — |
+| [[Reserve free space (system)]] | Запас вільного місця в системній пам'яті під час планування встановлення, МБ. | 500 |
+| [[Reserve free space (microSD)]] | Запас вільного місця на microSD під час планування встановлення, МБ. | 500 |
+| [[Screen during long work]] | Що робить **−**, поки працює черга. Це в [[Settings]] → [[Appearance]]. Див. [Вимкніть екран](sd-card.md#screen-off). | — |
 
 Коли в черзі є два або більше оновлень однієї гри (версія береться з назви файлу, наприклад `[v196608]`), вирішує [[Several updates of one game]], а не порядок файлів. За [[Newest]] встановлюється лише найвище оновлення; решта пропускаються з приміткою «a newer update is in the queue». За [[Ask]] кожне з таких оновлень запитує «The queue has N updates for this game. Install vX?»; перше **Yes** обирає це оновлення, а інші оновлення цієї гри пропускаються. Коли в черзі одне оновлення гри і воно старіше за наявне на консолі, Kefir Hub запитує: старіше оновлення може бути потрібне для перекладу або мода. Коли в черзі кілька оновлень і вибрано [[Newest]], на консолі залишається новіше оновлення. Коли [[Allow downgrade]] увімкнено, старіше оновлення встановлюється без запитання.
 
@@ -98,7 +100,6 @@ Kefir Hub встановлює ігри, оновлення та DLC з файл
 |---|---|---|
 | [[Skip NCA hash verify]] | Пропускає перевірку, що дані гри не пошкоджені. | Увімк. |
 | [[Skip RSA header verify]] | Пропускає перевірку підпису Nintendo на заголовках даних. Потрібно для конвертованих NSP/XCI. | Увімк. |
-| [[Skip RSA NPDM verify]] | Не реалізовано, ні на що не впливає. | Увімк. |
 | [[Ignore origin flag]] | Ігнорує позначку, звідки вміст: з картриджа чи з eShop. Встановлений вміст із позначкою картриджа зазвичай не запускається. | Вимк. |
 | [[Convert ticket on install]] | Перетворює персональні тікети на загальні. Потрібні ключі консолі. | Увімк. |
 | [[Convert to standard crypto]] | Встановлює гру так, щоб їй не був потрібен тікет. Потрібні ключі консолі. | Вимк. |

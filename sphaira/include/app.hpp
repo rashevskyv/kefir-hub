@@ -231,8 +231,6 @@ public:
     static void SetSaveShowDeleted(bool enable);
     static auto GetSaveShowBackups() -> bool;
     static void SetSaveShowBackups(bool enable);
-    static auto GetSaveAutoBackupOnRestore() -> bool;
-    static void SetSaveAutoBackupOnRestore(bool enable);
     static auto GetSaveCompressBackup() -> bool;
     static void SetSaveCompressBackup(bool enable);
     static auto GetSaveAutosync() -> bool;
@@ -591,7 +589,6 @@ public:
     option::OptionBool m_save_show_installed{"saves", "show_installed", true};
     option::OptionBool m_save_show_deleted{"saves", "show_deleted", true};
     option::OptionBool m_save_show_backups{"saves", "show_backups", false};
-    option::OptionBool m_save_auto_backup_on_restore{"saves", "auto_backup_on_restore", true};
     option::OptionBool m_save_compress_backup{"saves", "compress_save_backup", true};
     option::OptionBool m_save_autosync{"saves", "save_autosync", true};
     option::OptionBool m_save_restore_include_remote{"saves", "restore_include_remote", false};
@@ -604,7 +601,6 @@ public:
     option::OptionBool m_skip_ticket{INI_SECTION, "skip_ticket", false};
     option::OptionBool m_skip_nca_hash_verify{INI_SECTION, "skip_nca_hash_verify", true};
     option::OptionBool m_skip_rsa_header_fixed_key_verify{INI_SECTION, "skip_rsa_header_fixed_key_verify", true};
-    option::OptionBool m_skip_rsa_npdm_fixed_key_verify{INI_SECTION, "skip_rsa_npdm_fixed_key_verify", true};
     option::OptionBool m_ignore_distribution_bit{INI_SECTION, "ignore_distribution_bit", false};
     option::OptionBool m_convert_to_common_ticket{INI_SECTION, "convert_to_common_ticket", true};
     option::OptionBool m_convert_to_standard_crypto{INI_SECTION, "convert_to_standard_crypto", false};

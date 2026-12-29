@@ -77,7 +77,7 @@ The web page also lets you download, delete and view files. See [Share files wit
 Copy game files to the console with an FTP program. Each file is installed while it is copied and is not stored
 on the microSD card.
 
-**Where:** [[Tools]] → [[Settings]] → [[Network]] → [[FTP]]
+**Where:** [[Tools]] → [[Settings]] → [[PC access]] → [[FTP]]
 
 1. Turn [[FTP]] on. The FTP server now runs in the background while Kefir Hub is open, and starts again with
    Kefir Hub until you turn it off.

@@ -459,7 +459,7 @@ bool Init() {
         });
     }
 
-    // user-configured extra folders (Settings -> Network -> MTP), each exposed
+    // user-configured extra folders (Settings -> PC access -> MTP), each exposed
     // as its own storage rooted at that folder. names must be unique so libhaze
     // can address them; display defaults to the folder's leaf name.
     {

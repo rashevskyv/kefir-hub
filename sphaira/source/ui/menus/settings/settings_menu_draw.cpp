@@ -143,6 +143,11 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
         }
         }
 
+        if (item.lamp && item.kind == SettingsItemKind::Folder) {
+            const float lamp_y = !theme->onyx ? v.y + 22.f : (item.description.empty() ? cy : cy - 11.f);
+            DrawLabelLamp(vg, item, text_x, lamp_y, v.w - 242.f - text_offset);
+        }
+
         const auto value = item.value ? item.value() : std::string{};
         if (!DrawSettingsIndicator(vg, theme, v, item, selected, value) && item.value) {
             gfx::drawText(

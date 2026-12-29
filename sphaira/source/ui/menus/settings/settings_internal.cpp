@@ -270,6 +270,16 @@ auto DrawSettingsIndicator(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsI
 }
 
 
+void DrawLabelLamp(NVGcontext* vg, const SettingsItem& item, float text_x, float cy, float label_w) {
+    float bounds[4];
+    gfx::fontSize(vg, 20.f);
+    gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
+    nvgBeginPath(vg);
+    nvgCircle(vg, text_x + std::min(bounds[2] - bounds[0], label_w) + 16.f, cy, 7.f);
+    nvgFillColor(vg, IndicatorColour(item.lamp()));
+    nvgFill(vg);
+}
+
 // Row height that fits the longest description of the list (same font and width as DrawActionListItem), at least 66.
 auto ActionListRowHeight(NVGcontext* vg, const std::vector<SettingsItem>& items, float row_w) -> float {
     float h = 66.f;
@@ -347,13 +357,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
         theme->GetColour(label_id), item.label.c_str()
     );
     if (label_lamp) {
-        float bounds[4];
-        gfx::fontSize(vg, 20.f);
-        gfx::textBounds(vg, 0, 0, bounds, item.label.c_str());
-        nvgBeginPath(vg);
-        nvgCircle(vg, text_x + (bounds[2] - bounds[0]) + 16.f, top + 12.f, 7.f);
-        nvgFillColor(vg, IndicatorColour(item.lamp()));
-        nvgFill(vg);
+        DrawLabelLamp(vg, item, text_x, top + 12.f, v.w - 18.f - value_width - text_offset);
     }
     if (!item.description.empty()) {
         gfx::drawTextBox(

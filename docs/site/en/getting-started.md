@@ -138,7 +138,7 @@ transfers, manual save backups, and the download of a Kefir Hub update.
 ### Turn the screen off during an install
 While an install queue runs, press **−** to turn the screen off or dim it, or to show a screensaver with the
 progress. Any button turns the screen back on. What **−** does, and whether the screen turns off by itself, is set
-in [[Settings]] → [[Install]] → [[Screen off (Minus)]]. See [Installing games](install/index.md).
+in [[Settings]] → [[Appearance]] → [[Screen during long work]]. See [Installing games](install/index.md).
 
 ## First-run hints
 Each hint shows once. Close a hint with **A** or **B**.

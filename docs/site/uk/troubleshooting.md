@@ -6,7 +6,7 @@
 
 Журнал записує, що робив Kefir Hub. Типово він вимкнений, бо запис сповільнює програму.
 
-1. Відкрийте [[Tools]] → [[Settings]] → [[General]] і увімкніть [[Logging]].
+1. Відкрийте [[Tools]] → [[Settings]] → [[About Hub]] → [[For developers]] і увімкніть [[Logging]].
 2. Повторіть дію, яка не вдається.
 3. Скопіюйте `/config/kefir/log.txt` на комп'ютер **до наступного запуску Kefir Hub**.
 4. Вимкніть [[Logging]].
@@ -47,7 +47,7 @@
 екран може оновлюватися лише кілька разів на секунду. Передача триває і завершується; кнопка HOME працює.
 
 - Дочекайтеся кінця передачі.
-- Якщо потрібен плавний екран, вимкніть [[Tools]] → [[Settings]] → [[Install]] → [[Boost CPU during transfer]].
+- Якщо потрібен плавний екран, вимкніть [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Boost CPU during transfer]].
   Встановлення стиснених пакунків (NSZ, XCZ) може стати повільнішим.
 
 ## Поширені проблеми {#common-problems}
@@ -78,10 +78,10 @@ Kefir Hub запущено з Альбому, і йому бракує пам'я
 *[[Install failed: another installation is in progress.]]* Одночасно виконується лише одне встановлення. Дочекайтеся завершення поточного.
 
 *[[There is not enough free space on the selected storage.]]* Звільніть місце або виберіть інше
-місце встановлення [[Install location]] у меню [[Settings]] → [[Install]].
+місце встановлення [[Install location]] у меню [[Settings]] → [[Games]].
 
 **Консоль не бачить USB-диск, або MTP зникає, коли ви під'єднуєте диск.** MTP та USB-диски використовують USB-порт консолі, тому одночасно працює лише один із них. Kefir Hub повідомляє [[MTP turned off to free the USB port]] або
-[[USB storage turned off to free the USB port]]. Виберіть [[MTP]] у меню [[Settings]] → [[Network]] або [[USB storage]]
+[[USB storage turned off to free the USB port]]. Виберіть [[MTP]] у меню [[Settings]] → [[PC access]] → [[MTP]] або [[USB storage]]
 у меню [[Settings]] → [[Sources]].
 
 **Копіювання папки на карту пам'яті через MTP нічого не робить.** Відома проблема. Відкрийте папку на комп'ютері і натомість скопіюйте файли всередині неї. Див. [Встановлення через MTP](install/mtp.md).
@@ -139,7 +139,7 @@ Kefir Hub запущено з Альбому, і йому бракує пам'я
 
 Перед надсиланням консоль видаляє адреси серверів, логіни й паролі, IP-адреси, адреси електронної пошти, серійний номер та ідентифікатор консолі, ідентифікатори акаунтів і назви профілів.
 
-Щоб вимкнути звіти, увімкніть [[Do not send error reports]] у [[Settings]] → [[General]].
+Щоб вимкнути звіти, увімкніть [[Do not send error reports]] у [[Settings]] → [[About Hub]].
 
 <!-- shot: troubleshooting-report-sent | Error box with the line "Error report sent (KH-XXXXX). It will be fixed in the next update." (console only; needs the receiving server switched on) -->
 
@@ -152,7 +152,7 @@ Kefir Hub запущено з Альбому, і йому бракує пам'я
 Додайте:
 
 1. **Версію Kefir Hub.** Вона у лівому верхньому куті екрана, над назвою екрана, та в
-   [[Settings]] → [[General]] → [[About]].
+   [[Settings]] → [[About Hub]] → [[About]].
 2. **Як ви запустили Kefir Hub:** з Альбому чи з іконки на HOME Menu. Також напишіть, чи запускаєте ви sysMMC або emuMMC.
 3. **Кроки:** що ви робили, чого очікували, що сталося натомість. Точний текст помилки або знімок екрана.
 4. **Файли:** `log.txt` (див. [Як отримати журнал](#get-the-log)), `errors.txt` і звіт про збій, якщо він був.

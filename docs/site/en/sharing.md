@@ -62,7 +62,7 @@ The page is in English only.
 
 ### Game saves on the page
 
-Turn on [[Saves in web server]] in [[Settings]] → [[Network]]. It is off by default and is there only on Switch 1. You do not need to restart the server: reload the page.
+Turn on [[Saves in web server]] in [[Settings]] → [[PC access]] → [[Web server]]. It is off by default and is there only on Switch 1. You do not need to restart the server: reload the page.
 
 The list of sources then has `Saves`. Inside it is a folder for each game, then a folder for each type of save, then the files. You can download, upload, replace and delete files inside a save. Each change is saved on the console at once. You cannot change the folders of the games and of the types.
 
@@ -93,7 +93,7 @@ The server also stops by itself when the console goes offline or gets a new IP a
 
 The FTP server runs in the background while Kefir Hub is open.
 
-**Where:** [[Tools]] → [[Settings]] → [[Network]] → [[FTP]]
+**Where:** [[Tools]] → [[Settings]] → [[PC access]] → [[FTP]]
 
 1. Turn [[FTP]] on. It stays on, and starts with Kefir Hub, until you turn it off.
 2. Note the console's IP address at the top of the screen.
@@ -115,7 +115,7 @@ The top level of the server shows:
 
 ### FTP settings {#ftp-settings}
 
-**Where:** [[Tools]] → [[Settings]] → [[Network]] → [[FTP settings]]
+**Where:** [[Tools]] → [[Settings]] → [[PC access]] → [[FTP]]
 
 | Option | What it does | Default |
 |---|---|---|
@@ -146,7 +146,7 @@ With a USB cable the console appears on the PC like a phone or camera. You copy 
 - **By hand:** open [[Tools]], press **+** and select [[Mount MTP]]. You see [[MTP started]] and the entry changes
   to [[MTP: Active]]. Select it again to stop ([[MTP stopped]]). Connect the cable first; without it you see
   [[Failed to start MTP]].
-- **Always on:** turn on [[Tools]] → [[Settings]] → [[Network]] → [[MTP]].
+- **Always on:** turn on [[Tools]] → [[Settings]] → [[PC access]] → [[MTP]] → [[MTP]].
 
 A phone on a USB-C cable that only gives power is not taken for a PC. The console does not start MTP for it and shows [[A USB device gives power to the console but shows no files. If it is a phone, unlock it and choose "File transfer" in its USB notification.]]. Over a C-to-C cable, the console sometimes does not see the phone at all; the cause is not known yet.
 
@@ -184,7 +184,7 @@ When a copy to the `microSD card` drive ends and the [[Copying via MTP]] dialog 
 
 ### MTP storages {#mtp-storages}
 
-**Where:** [[Tools]] → [[Settings]] → [[Network]] → [[MTP storages]]
+**Where:** [[Tools]] → [[Settings]] → [[PC access]] → [[MTP]]
 
 | Option | What it does | Default |
 |---|---|---|
@@ -260,7 +260,7 @@ The File Browser also has [[Advanced]] → [[StartWebServer]], which starts the 
 
 For homebrew developers: the `nxlink` tool from devkitPro sends a `.nro` from a PC to the console and starts it.
 
-**Where:** [[Tools]] → [[Settings]] → [[Network]] → [[Nxlink]] (on by default)
+**Where:** [[Tools]] → [[Settings]] → [[PC access]] → [[Nxlink]] (on by default)
 
 1. Keep Kefir Hub open on the console.
 2. On the PC, run `nxlink` with the `.nro` file. Use `-a` and the console's IP address if it does not find the
@@ -286,24 +286,24 @@ Mode and try again.
 address. Start [[Web Server]] again and use the new address.
 
 **The FTP program cannot connect.** Check that [[FTP]] is on, that you use the console's current IP address and the
-port from [[FTP settings]] (`5000` by default), and that both devices are on the same network.
+port from [[Settings]] → [[PC access]] → [[FTP]] (`5000` by default), and that both devices are on the same network.
 
 **The FTP port stays closed.** An earlier homebrew app left the console's socket buffers in use, so the port stays closed while the Hub retries. The network log records the first failure in each outage.
 
 **kefir.local is missing.** If the web server is reachable by IP but kefir.local is missing, use the IP shown by the Hub. The name can recover when socket buffers become available.
 
 **The FTP login is refused.** [[Anonymous (no login)]] is off. Use the [[Username]] and [[Password]] from
-[[FTP settings]], or turn [[Anonymous (no login)]] on.
+[[Settings]] → [[PC access]] → [[FTP]], or turn [[Anonymous (no login)]] on.
 
 **The PC does not show the console over MTP.** MTP starts by itself only in handheld mode. Start it with
 [[Mount MTP]] after you connect the cable. Use a cable that carries data, not only power.
 
-**[[No MTP storages enabled]]** Turn on at least one drive in [[MTP storages]].
+**[[No MTP storages enabled]]** Turn on at least one drive in [[Settings]] → [[PC access]] → [[MTP]].
 
 **A USB drive disappeared when MTP started.** MTP and USB drives share the port. Turn MTP off to use the drive
 again.
 
-**The FTP program was disconnected.** Changing [[FTP settings]] or mounting a folder over FTP restarts the server.
+**The FTP program was disconnected.** Changing the [[FTP]] settings or mounting a folder over FTP restarts the server.
 Connect again.
 
 Every web window of the Hub (Web Sharing Server, Console Transfer, typing from a phone or PC, the SteamGridDB API key) shows the IP address that the QR code opens. Under it, a small line [[Or open:]] shows the name `kefir.local`, for example `kefir.local/input`. The IP address always works. The name works on a PC or an iPhone; on many Android phones it does not resolve.

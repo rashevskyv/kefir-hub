@@ -95,7 +95,7 @@ that game yet needs the game installed: Kefir Hub then takes the size from the g
 
 To make Kefir Hub look in another folder too:
 
-1. Open [[Tools]] → [[Settings]] → [[Saves]] → [[Save Backup Search Paths]].
+1. Open [[Tools]] → [[Settings]] → [[Saves]] → [[Backup folders]].
 2. Choose [[Add folder]] and pick a folder on the microSD card. Only microSD folders can be added.
 
 !!! tip
@@ -238,10 +238,10 @@ At each start Kefir Hub copies the saves that changed since their last backup. I
 | Option | What it does | Default |
 |---|---|---|
 | [[Auto backup of changed saves]] | Turns the automatic copies on or off. | On (Switch 2: Off) |
-| [[Auto-sync after backup]] | Uploads every new backup to the save sync location. The same switch is in [[Remote]]. | Off |
-| [[Upload auto backups]] | Uploads each new automatic copy, also when [[Auto-sync after backup]] is off. The older automatic copy on the server is deleted. | Off |
 | [[Size limit]] | Leaves out saves that are bigger than this: 16 MB, 64 MB, 256 MB or 1 GB. | [[Off]] |
 | [[Excluded games]] | Games and save types to leave out. [[Add game]] adds one; **A** on a row removes it. | — |
+
+To send the copies to a server, use [[Settings]] → [[Saves]] → [[Server copies]]. [[Auto-sync after backup]] uploads every new backup. [[Upload auto backups]] also uploads each automatic copy and deletes the older automatic copy on the server.
 
 The copies are normal backups on the [[Backups]] tab. Each save has one automatic copy: the new copy replaces the older one, and the older one does not go to the Trash.
 
@@ -251,7 +251,7 @@ The copies are normal backups on the [[Backups]] tab. Each save has one automati
 - If you open the saves while the auto backup runs, choose [[Wait until it ends]] or [[Stop auto backup]].
 
 ## Sync backups with WebDAV
-You need a WebDAV network location. Add one in [[Tools]] → [[Settings]] → [[Saves]] → [[Save sync location]] → [[+ Add network location]], or in the file browser (see [File browser](file-browser.md)).
+You need a WebDAV network location. Add one in [[Tools]] → [[Settings]] → [[Saves]] → [[Server copies]] → [[Save sync location]] → [[+ Add network location]], or in the file browser (see [File browser](file-browser.md)).
 
 **Two-way sync:**
 
@@ -278,17 +278,17 @@ Press **+**. The title of the menu is the name of the chosen game, or the number
 | [[Data Types]] | Save types that are listed. | `Account` |
 | [[Show saves]] | Which groups are listed when the screen is opened from a game's details. | — |
 | [[Advanced]] → [[Compress backup]] | Compresses the files inside the backup ZIP. Off makes larger, faster backups. | On |
-| [[Advanced]] → [[Auto backup on restore]] | Has no effect: a safety copy is always made before a ZIP restore. | On |
 
 [[Tools]] → [[Settings]] → [[Saves]]:
+
+The list settings are in [[What to show]]. The server settings are in [[Server copies]].
 
 | Option | What it does | Default |
 |---|---|---|
 | [[Installed game saves]], [[Deleted game saves]], [[Backups]] | Same as [[Show saves]]. | On, On, Off |
 | [[Default location]] | The [[Location]] preselected for backup and restore. | `sd://dumps` |
 | [[Compress backup]] | As above. | On |
-| [[Auto backup on restore]] | As above. | On |
-| [[Save Backup Search Paths]] | Extra microSD folders searched for backups. | none |
+| [[Backup folders]] | Extra microSD folders searched for backups. | none |
 | [[Auto-sync after backup]] | Upload each new backup to WebDAV. | On |
 | [[Include remote backups]] | Download server-only backups before restoring. | Off |
 | [[Save sync location]] | The WebDAV location used by auto-sync. | [[None]] |
@@ -296,7 +296,7 @@ Press **+**. The title of the menu is the name of the chosen game, or the number
 ## Problems
 **[[Please select only live saves or only backups.]]** Your selection mixes saves from the console and backups. Select only one kind.
 
-**[[No backups found for selected saves.]]** No backup for that game and user was found in [[Location]] or the other apps' folders. Check [[Location]] in [[Restore Options]], or add the folder to [[Save Backup Search Paths]].
+**[[No backups found for selected saves.]]** No backup for that game and user was found in [[Location]] or the other apps' folders. Check [[Location]] in [[Restore Options]], or add the folder to [[Backup folders]].
 
 **[[Selected backup archive has changed or is no longer available.]]** The file was moved, deleted or does not belong to this save. Reopen [[Saves]] and pick again.
 

@@ -18,19 +18,19 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Feature | UI | Code | Page | Status |
 |---|---|---|---|---|
 | Settings navigation, entry points | Tools → Settings | settings_menu.cpp, tools_menu.cpp:202 | settings | doc |
-| Auto-update (when, update now, skipped version) | General → Auto-update | settings_categories_items.cpp | settings#update-kefir-hub | partial: check timing |
+| Auto-update (when, update now, skipped version) | About Hub → Auto-update | settings_categories_items.cpp | settings#update-kefir-hub | partial: check timing |
 | L button on the main screen (picker of Tools menus and Install & Share actions) | General → L button on the main screen | l_button.cpp, l_button_targets.hpp, main_menu.cpp AddOnLRPress | settings#l-button | draft (v0.14.407) |
-| Language, scroll speed, 12h time, clock sync, logging, restart/exit | General | app_settings.cpp, app_network_settings.cpp, log.cpp | settings#general | doc |
-| About box | General → About | about_box.cpp | settings#update-kefir-hub | doc |
+| Language, 12h time, clock sync, first-run hints; restart/exit, logging | General; About Hub (→ For developers) | app_settings.cpp, app_network_settings.cpp, log.cpp | settings#general, settings#about-hub | doc |
+| About box | About Hub → About | about_box.cpp | settings#update-kefir-hub | doc |
 | Homebrew search paths, replace hbmenu on exit | Homebrew | settings_categories_items.cpp, app_settings.cpp:362 | settings#homebrew | doc |
 | Forwarder defaults | Homebrew → Forwarders | settings_categories_items.cpp | settings#forwarder-defaults | doc |
-| Saves options | Saves | settings_categories.cpp:280 | settings#saves → saves | doc (names + link) |
-| Theme, waves, theme options | Appearance | settings_categories.cpp | settings#appearance → themes | doc |
-| FTP, MTP, MTP storages, Nxlink | Network | app_network_settings.cpp, app_mtp_settings.cpp | settings#network → sharing | doc (link) |
+| Saves options (folders Auto backup, Server copies, What to show, Backup folders) | Saves | settings_category_saves.cpp | settings#saves → saves | doc (names + link) |
+| Theme, waves, cursor, scroll speed | Appearance | settings_categories.cpp | settings#appearance → themes | doc |
+| FTP, Web server, MTP folders (server lamp), PC Install on connect, Nxlink | PC access | settings_category_access.cpp | settings#network → sharing | doc (link) |
 | Network locations, USB storage read-only | Sources | settings_sources.cpp | settings#sources | partial: remount behaviour |
-| Install options (22) | Install | settings_categories.cpp:440 | settings#install → install/index | doc (names + link) |
-| Screen off during installs | Install | settings_categories_items.cpp | settings#screen-off-during-installs | doc |
-| Dump options | Dump | settings_categories.cpp | settings#dump | doc |
+| Install options, reserve space | Games (Switch 1) | settings_category_games.cpp | settings#install → install/index | doc (names + link) |
+| Screensaver; screen during long work | Appearance → Screensaver / Screen during long work | settings_category_screen.cpp | settings#screen-off-during-installs | doc |
+| Dump options | Games → Dump | settings_category_games.cpp | settings#dump | doc |
 | Config location, legacy migration, reset | — | app_paths.hpp, app_startup.cpp:265, app.cpp:333 | settings#where-settings-are-stored | doc |
 | errors.txt, log, crash reports | — | log.cpp, dbi_draw_transfer.cpp:391 | troubleshooting | partial: crash report coverage |
 | Frozen UI during transfer | — | progress_box.cpp:29 | troubleshooting | doc |
@@ -58,10 +58,10 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Feature | UI | Code | Page | Status |
 |---|---|---|---|---|
 | Install enable switch (Enable sysMMC/emuMMC) | Settings → Install | — | — | removed in v0.14.090 |
-| Ban warning on sysMMC (before each install, Don't show again) | Settings → Install; sidebar Menu (Y) → Advanced → Install options | app_settings.cpp (ConfirmInstall), app_display_options.cpp | install/index#ban-warning | doc (TODO verify: network share installs) |
+| Ban warning on sysMMC (before each install, Don't show again) | Settings → Games → Space, speed and queue; sidebar Menu (Y) → Advanced → Install options | app_settings.cpp (ConfirmInstall), app_display_options.cpp | install/index#ban-warning | doc (TODO verify: network share installs) |
 | Methods, formats, Applet Mode NSZ limit | — | filebrowser_assoc.hpp:43, yati.cpp:403 | install/index#methods, #formats | doc |
-| Install location (5 modes), auto balancing, reserve space, per-package target | Settings → Install; queue options | install_plan.hpp, dbi_menu_options.cpp | install/index#location | doc |
-| Install options (3 groups) | Settings → Install | settings_categories.cpp:436-514 | install/index#install-options | doc |
+| Install location (5 modes), auto balancing, reserve space, per-package target | Settings → Games; queue options | install_plan.hpp, dbi_menu_options.cpp | install/index#location | doc |
+| Install options (folders) | Settings → Games | settings_category_games.cpp | install/index#install-options | doc |
 | Automatic launch-required version reset after game updates | All installation sources | yati.cpp, yati_metadata.cpp | install/index#problems | draft; HOME launch and downgrade checks pending on Switch |
 | Keys check at start + "Dump the keys now?" (hekate autokeys runs Lockpick_RCM), result on the next start, MTP Games readme note | Hub start; after a failed install or dump | keys_dump.cpp, app_startup.cpp, title_nsp.cpp, haze_game_proxy_catalog.cpp, yati.cpp | install/index#problems (draft, shot install-keys-dump [USER]) | draft (v0.14.369, start-up check v0.14.399); switch pending |
 | Install one/several files, all from folder (packages, ports, mods, saves) | File Browser | filebrowser_view.cpp, filebrowser_recursive_install.cpp | install/sd-card | doc |
@@ -69,7 +69,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Minimize to badge | R3 | app_frame.cpp:169-230 | install/sd-card#minimize | R3 from any menu since v0.13.962 (was L3); Package target moved to L3 |
 | Screen off during install | − | dbi_menu_options.cpp:249-334, screensaver.cpp | install/sd-card#screen-off | doc |
 | PC Install (USB): DBI Backend/Qt, ns-usbloader, Fluffy; live queue both ways, queue plan to the PC, sort keys | Tools + → PC Install (USB) | dbi_usb.cpp, dbi_plan.cpp, yati/source/usb_dbi.cpp (QueuePlan) | install/usb#live-queue | draft (v0.14.026); backend version for live queue still open |
-| PC Install on connect (USB probe before auto MTP) | cable plug-in, Settings → Network | usb_install_probe.cpp, app_usb.cpp | install/usb#auto-open, settings | draft (v0.14.023) |
+| PC Install on connect (USB probe before auto MTP) | cable plug-in, Settings → PC access | usb_install_probe.cpp, app_usb.cpp | install/usb#auto-open, settings | draft (v0.14.023) |
 | MTP install: auto start, storages, progress, cancel, .nro → /switch | PC Explorer | app_usb.cpp, install_stream*.cpp, haze_helper.cpp | install/mtp | partial: Windows-side behaviour |
 | Dump game card to NSP | Games → Dump | game_menu.cpp:217-244 | install/gamecard#dump | partial: card-only content |
 | Game card install / XCI dump menu | **unreachable** | gc_menu.cpp, gc_menu_ops.cpp | install/gamecard | none: no entry point (says "not available") |
@@ -115,7 +115,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Manual firmware folder deletion: Keep/Delete, default Keep, B keeps source | Updater manual folder install success | kefir_ops.cpp | updater | doc; [USER] updater-firmware-folder-delete capture pending |
 | Downgrade warning, downgrade fix modes, recovery | Updater | kefir_downgrade_box.cpp | updater#downgrade-the-firmware | partial: TegraExplorer step |
 | Theme/translation cleanup after firmware | automatic | kefir_firmware_ops.cpp:94,496 | updater, themes#remove-a-theme | doc |
-| Kefir Hub self-update | Settings → General → Auto-update | auto_update.cpp | updater#update-kefir-hub | doc |
+| Kefir Hub self-update | Settings → About Hub → Auto-update | auto_update.cpp | updater#update-kefir-hub | doc |
 | Overclock, 40MB, USB 3.0, redirect saves, 8GB DRAM | Tools → Kefir Settings | settings_kefir.cpp, settings_tweaks.cpp | kefir-settings#settings | partial: defaults, 40MB meaning |
 | Low-memory mod loading (Kefir with patch core 0039 only) and its result on the Mods tab | Tools → Kefir Settings; Game Details → Mods | settings_kefir.cpp, game_details_mods.cpp, mod_build_info.hpp | kefir-settings#settings, games#mods | draft (v0.14.586) |
 | Several LayeredFS mods of a game on together (Kefir with patch core 0040 only), files overlap count | Game Details → Mods; Tools → Kefir Settings | mod_plan.hpp, mod_store.cpp, game_details_mods.cpp, game_mods_folder.cpp | games#mods, kefir-settings#settings | draft (v0.14.587) |
@@ -175,9 +175,9 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Install & Share panel, Web Server (QR, kefir.local, ports), applet-mode prompt | Tools → + | install_share.cpp, web.cpp | install/network#browser, sharing#web | doc |
 | Web upload install, .nro to /switch | browser | web_upload_routes.cpp | install/network#browser | doc |
 | Web file manager, album page, server stop rules | browser | web_file_routes.cpp, web_screenshots.cpp, web.cpp | sharing#web-page, #album, #web-stop | doc |
-| FTP server + settings, FTP install, progress | Settings → Network | ftpsrv_*.cpp | sharing#ftp, install/network#ftp | partial: top-level names, cancel on console |
+| FTP server + settings, FTP install, progress | Settings → PC access → FTP | ftpsrv_*.cpp | sharing#ftp, install/network#ftp | partial: top-level names, cancel on console |
 | Ownfoil servers, catalog, title install | Install & Share / Software → Ownfoil | ownfoil*.cpp | install/network#ownfoil-add, #ownfoil-install | doc |
 | Install from network shares | Settings → Sources, File Browser | settings_sources.cpp | install/network#network-share | partial (short, links out) |
 | MTP start, drives, storages options | Install & Share, Settings | app_usb.cpp, haze_helper.cpp | sharing#mtp-start, #mtp-drives | doc |
 | Single mounted folder (MTP/FTP/HTTP) | File Browser → + | filebrowser_share.cpp | sharing#mount | doc |
-| NX-Link | Settings → Network | nxlink.cpp | sharing#nxlink | doc |
+| NX-Link | Settings → PC access | nxlink.cpp | sharing#nxlink | doc |

@@ -195,197 +195,197 @@ Start it again; the address may change.
 Now FTP.
 
 50
-00:02:56,667 --> 00:02:59,733
-Open Tools, Settings, Network and turn on FTP.
+00:02:56,667 --> 00:03:01,000
+Open Tools, Settings, PC access, the FTP folder, and turn on FTP.
 
 51
-00:02:59,733 --> 00:03:05,200
+00:03:01,000 --> 00:03:06,467
 The server runs while Kefir Hub is open, and starts with it until you turn it off.
 
 52
-00:03:05,200 --> 00:03:10,600
-To require a login, open "FTP settings", set Username and Password, then turn off
+00:03:06,467 --> 00:03:11,733
+To require a login, set Username and Password in the same folder, then turn off
 
 53
-00:03:10,600 --> 00:03:12,600
+00:03:11,733 --> 00:03:13,733
 "Anonymous (no login)".
 
 54
-00:03:12,600 --> 00:03:17,933
+00:03:13,733 --> 00:03:19,067
 In an FTP program such as FileZilla, connect to the console's IP address on port
 
 55
-00:03:17,933 --> 00:03:19,933
+00:03:19,067 --> 00:03:21,067
 5000.
 
 56
-00:03:19,933 --> 00:03:23,800
+00:03:21,067 --> 00:03:24,933
 With the default settings any user name and password work.
 
 57
-00:03:23,800 --> 00:03:29,333
+00:03:24,933 --> 00:03:30,467
 At the top level of the server you see the microSD card and a folder named install.
 
 58
-00:03:29,333 --> 00:03:31,333
+00:03:30,467 --> 00:03:32,467
 Copy a game file into install.
 
 59
-00:03:31,333 --> 00:03:36,000
+00:03:32,467 --> 00:03:37,133
 The console shows "FTP Install" and installs the file while it copies.
 
 60
-00:03:36,000 --> 00:03:41,333
+00:03:37,133 --> 00:03:42,467
 There is no percentage: the FTP program does not tell the console the file size.
 
 61
-00:03:41,333 --> 00:03:46,733
+00:03:42,467 --> 00:03:47,867
 You see how many files are installed, how much is written, and the average speed.
 
 62
-00:03:46,733 --> 00:03:51,800
+00:03:47,867 --> 00:03:52,933
 To cancel, press X on the console, choose "Cancel installation" and confirm.
 
 63
-00:03:51,800 --> 00:03:53,800
+00:03:52,933 --> 00:03:54,933
 B does nothing here.
 
 64
-00:03:53,800 --> 00:03:59,333
+00:03:54,933 --> 00:04:00,467
 Files still queued in the FTP program keep coming, so stop the queue in the program
 
 65
-00:03:59,333 --> 00:04:01,333
+00:04:00,467 --> 00:04:02,467
 too.
 
 66
-00:04:01,333 --> 00:04:06,733
+00:04:02,467 --> 00:04:07,867
 Careful: a game file copied to the top level of the server is also installed, not
 
 67
-00:04:06,733 --> 00:04:08,733
+00:04:07,867 --> 00:04:09,867
 saved.
 
 68
-00:04:08,733 --> 00:04:12,933
+00:04:09,867 --> 00:04:14,067
 To keep a game on the card as a file, copy it into a subfolder.
 
 69
-00:04:12,933 --> 00:04:17,733
+00:04:14,067 --> 00:04:18,867
 Over FTP you can also copy any other files to and from the microSD card.
 
 70
-00:04:17,733 --> 00:04:21,200
+00:04:18,867 --> 00:04:22,333
 The console's system memory is not visible over FTP.
 
 71
-00:04:21,200 --> 00:04:25,733
+00:04:22,333 --> 00:04:26,867
 Ownfoil is a game library server that you run on your own PC or NAS.
 
 72
-00:04:25,733 --> 00:04:28,867
+00:04:26,867 --> 00:04:30,000
 On the Tools tab press plus and choose Ownfoil.
 
 73
-00:04:28,867 --> 00:04:31,000
+00:04:30,000 --> 00:04:32,133
 Choose "Discover local servers".
 
 74
-00:04:31,000 --> 00:04:34,933
+00:04:32,133 --> 00:04:36,067
 A server that was found but is not saved yet is tagged New.
 
 75
-00:04:34,933 --> 00:04:36,933
+00:04:36,067 --> 00:04:38,067
 Select it.
 
 76
-00:04:36,933 --> 00:04:40,800
+00:04:38,067 --> 00:04:41,933
 Kefir Hub tells you whether the shop is public or private.
 
 77
-00:04:40,800 --> 00:04:43,933
+00:04:41,933 --> 00:04:45,067
 Yes opens the form where you can enter a login.
 
 78
-00:04:43,933 --> 00:04:47,200
+00:04:45,067 --> 00:04:48,333
 No saves the server without a login and connects.
 
 79
-00:04:47,200 --> 00:04:51,200
+00:04:48,333 --> 00:04:52,333
 If the server is not found, press + and choose "Add server".
 
 80
-00:04:51,200 --> 00:04:56,800
+00:04:52,333 --> 00:04:57,933
 Enter a name and the local address with its port, for example 192.168.1.10:8465, and
 
 81
-00:04:56,800 --> 00:04:58,800
+00:04:57,933 --> 00:04:59,933
 choose Save.
 
 82
-00:04:58,800 --> 00:05:03,467
+00:04:59,933 --> 00:05:04,600
 The catalog opens on New games: games that are not on the console yet.
 
 83
-00:05:03,467 --> 00:05:06,667
+00:05:04,600 --> 00:05:07,800
 Y switches to Updates, DLC, All games or Search.
 
 84
-00:05:06,667 --> 00:05:08,667
+00:05:07,800 --> 00:05:09,800
 Pick a game and press A.
 
 85
-00:05:08,667 --> 00:05:14,133
+00:05:09,800 --> 00:05:15,267
 In the panel, choose the version and tick the DLC you want under "Add-on content".
 
 86
-00:05:14,133 --> 00:05:16,400
+00:05:15,267 --> 00:05:17,533
 The last entry starts the install.
 
 87
-00:05:16,400 --> 00:05:21,600
+00:05:17,533 --> 00:05:22,733
 It is called Install, Update or Downgrade, depending on the version you chose.
 
 88
-00:05:21,600 --> 00:05:24,200
+00:05:22,733 --> 00:05:25,333
 On sysMMC, a ban warning appears first.
 
 89
-00:05:24,200 --> 00:05:27,733
+00:05:25,333 --> 00:05:28,867
 A progress window shows the download and the install.
 
 90
-00:05:27,733 --> 00:05:30,333
+00:05:28,867 --> 00:05:31,467
 Finally, you can share a single folder.
 
 91
-00:05:30,333 --> 00:05:34,867
+00:05:31,467 --> 00:05:36,000
 In the File Browser highlight a folder, press plus and choose Mount.
 
 92
-00:05:34,867 --> 00:05:36,867
+00:05:36,000 --> 00:05:38,000
 Then pick MTP, FTP or HTTP.
 
 93
-00:05:36,867 --> 00:05:42,267
+00:05:38,000 --> 00:05:43,400
 Mounting does not hide the rest of the card: the web page and FTP can still reach
 
 94
-00:05:42,267 --> 00:05:44,267
+00:05:43,400 --> 00:05:45,400
 every folder.
 
 95
-00:05:44,267 --> 00:05:47,600
+00:05:45,400 --> 00:05:48,733
 To stop sharing, choose Unmount in the same panel.
 
 96
-00:05:47,600 --> 00:05:52,000
+00:05:48,733 --> 00:05:53,133
 You can also install from a network share over SMB, NFS or WebDAV.
 
 97
-00:05:52,000 --> 00:05:57,600
+00:05:53,133 --> 00:05:58,733
 For that and more, read the Install over the network and Share files with a PC pages
 
 98
-00:05:57,600 --> 00:05:59,600
+00:05:58,733 --> 00:06:00,733
 in the documentation.

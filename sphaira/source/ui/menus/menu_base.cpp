@@ -124,7 +124,7 @@ auto MenuBase::GetPolledData(bool force_refresh) -> PolledData {
         static bool s_cached_usb3_enabled = false;
         static bool s_usb3_loaded = false;
         if (!s_usb3_loaded || force_refresh) {
-#ifdef __SWITCH2__ // no Atmosphère: the same flag as the USB 3.0 row in Settings → Network
+#ifdef __SWITCH2__ // no Atmosphère: the same flag as the USB 3.0 row in Settings → PC access
             s_cached_usb3_enabled = settings::Usb30DeviceEnabled();
 #else
             s_cached_usb3_enabled = !settings::detail::IniValueEquals("/atmosphere/config/system_settings.ini", "usb", "usb30_force_enabled", "u8!0x0");

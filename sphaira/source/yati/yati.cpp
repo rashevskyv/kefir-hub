@@ -63,7 +63,7 @@ void ApplyLanguagePack(const std::optional<forced_language::PackInfo>& pack, std
     log_write("[LANG] pack title %016lX matches no installed meta\n", pack->title_id);
 }
 
-// Settings → Install → game restrictions: patch each installed game's control data afterwards.
+// Settings → Games → Game restrictions: patch each installed game's control data afterwards.
 // A failure here does not fail the install; the game is in, only its restrictions stay.
 void ApplyInstallPatches(std::span<const CnmtCollection> cnmts) {
     const auto patch = control_patch::InstallPatch();
@@ -120,7 +120,6 @@ Result Yati::Setup(const ConfigOverride& override) {
     config.skip_ticket = App::GetApp()->m_skip_ticket.Get();
     config.skip_nca_hash_verify = override.skip_nca_hash_verify.value_or(App::GetApp()->m_skip_nca_hash_verify.Get());
     config.skip_rsa_header_fixed_key_verify = override.skip_rsa_header_fixed_key_verify.value_or(App::GetApp()->m_skip_rsa_header_fixed_key_verify.Get());
-    config.skip_rsa_npdm_fixed_key_verify = override.skip_rsa_npdm_fixed_key_verify.value_or(App::GetApp()->m_skip_rsa_npdm_fixed_key_verify.Get());
     config.ignore_distribution_bit = override.ignore_distribution_bit.value_or(App::GetApp()->m_ignore_distribution_bit.Get());
     config.convert_to_common_ticket = override.convert_to_common_ticket.value_or(App::GetApp()->m_convert_to_common_ticket.Get());
     config.convert_to_standard_crypto = override.convert_to_standard_crypto.value_or(App::GetApp()->m_convert_to_standard_crypto.Get());

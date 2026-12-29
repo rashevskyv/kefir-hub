@@ -44,376 +44,376 @@ The first video shows how to add it.
 
 12
 00:00:39,200 --> 00:00:41,200
-Open Tools, Settings, Install.
+Open Tools, Settings, Games.
 
 13
-00:00:41,200 --> 00:00:43,933
-Here is the option Ban warning on sysMMC.
+00:00:41,200 --> 00:00:46,067
+The option Ban warning on sysMMC is in the folder Space, speed and queue.
 
 14
-00:00:43,933 --> 00:00:47,467
+00:00:46,067 --> 00:00:49,600
 On sysMMC a ban warning appears before every install.
 
 15
-00:00:47,467 --> 00:00:49,467
+00:00:49,600 --> 00:00:51,600
 Choose Install to go on.
 
 16
-00:00:49,467 --> 00:00:52,067
+00:00:51,600 --> 00:00:54,200
 Don't show again turns the warning off.
 
 17
-00:00:52,067 --> 00:00:57,400
+00:00:54,200 --> 00:00:59,533
 "Install location" decides where a game goes: the microSD card or system memory.
 
 18
-00:00:57,400 --> 00:01:02,867
+00:00:59,533 --> 00:01:05,000
 The default, Automatic, picks the storage that keeps free space on both as even as
 
 19
-00:01:02,867 --> 00:01:04,867
+00:01:05,000 --> 00:01:07,000
 possible.
 
 20
-00:01:04,867 --> 00:01:07,133
+00:01:07,000 --> 00:01:09,267
 Let's start with the microSD card.
 
 21
-00:01:07,133 --> 00:01:11,333
+00:01:09,267 --> 00:01:13,467
 Open Tools, File Browser, and go to the folder with your games.
 
 22
-00:01:11,333 --> 00:01:14,400
+00:01:13,467 --> 00:01:16,533
 To install one file, highlight it and press A.
 
 23
-00:01:14,400 --> 00:01:16,400
+00:01:16,533 --> 00:01:18,533
 The Install queue opens.
 
 24
-00:01:16,400 --> 00:01:20,333
+00:01:18,533 --> 00:01:22,467
 It checks the file first and does not install anything yet.
 
 25
-00:01:20,333 --> 00:01:25,200
+00:01:22,467 --> 00:01:27,333
 For several files, select each one with X, press plus and choose Install.
 
 26
-00:01:25,200 --> 00:01:30,400
+00:01:27,333 --> 00:01:32,533
 For a whole folder, the same panel has "Install all from folder": it finds the
 
 27
-00:01:30,400 --> 00:01:33,467
+00:01:32,533 --> 00:01:35,600
 packages in the folder and all its subfolders.
 
 28
-00:01:33,467 --> 00:01:39,067
+00:01:35,600 --> 00:01:41,200
 At the top of the queue you see how much space is needed and how much is free on the
 
 29
-00:01:39,067 --> 00:01:41,067
+00:01:41,200 --> 00:01:43,200
 card and in system memory.
 
 30
-00:01:41,067 --> 00:01:44,933
+00:01:43,200 --> 00:01:47,067
 Each package shows its size and the storage it will go to.
 
 31
-00:01:44,933 --> 00:01:50,267
+00:01:47,067 --> 00:01:52,400
 A red package marked "Analysis failed" could not be read: the file is damaged or
 
 32
-00:01:50,267 --> 00:01:52,267
+00:01:52,400 --> 00:01:54,400
 incomplete.
 
 33
-00:01:52,267 --> 00:01:54,267
+00:01:54,400 --> 00:01:56,400
 You cannot select it.
 
 34
-00:01:54,267 --> 00:01:57,733
+00:01:56,400 --> 00:01:59,867
 L3 switches the storage for the highlighted package.
 
 35
-00:01:57,733 --> 00:02:01,533
+00:01:59,867 --> 00:02:03,667
 When everything looks right, press A, "Install selected".
 
 36
-00:02:01,533 --> 00:02:06,800
+00:02:03,667 --> 00:02:08,933
 During the install you see the package number, overall progress, speed and time
 
 37
-00:02:06,800 --> 00:02:08,800
+00:02:08,933 --> 00:02:10,933
 remaining.
 
 38
-00:02:08,800 --> 00:02:12,733
+00:02:10,933 --> 00:02:14,867
 B skips the current package, and X cancels the whole queue.
 
 39
-00:02:12,733 --> 00:02:14,733
+00:02:14,867 --> 00:02:16,867
 Want to keep using Kefir Hub?
 
 40
-00:02:14,733 --> 00:02:16,733
+00:02:16,867 --> 00:02:18,867
 Press R3.
 
 41
-00:02:16,733 --> 00:02:22,267
+00:02:18,867 --> 00:02:24,400
 The queue keeps working in the background and a progress badge stays in the corner.
 
 42
-00:02:22,267 --> 00:02:24,333
+00:02:24,400 --> 00:02:26,467
 R3 again brings the queue back.
 
 43
-00:02:24,333 --> 00:02:26,333
+00:02:26,467 --> 00:02:28,467
 For a long queue, press minus.
 
 44
-00:02:26,333 --> 00:02:30,267
+00:02:28,467 --> 00:02:32,400
 By default a screensaver with a clock and progress appears.
 
 45
-00:02:30,267 --> 00:02:34,067
+00:02:32,400 --> 00:02:36,200
 Any button wakes the screen, and the install keeps going.
 
 46
-00:02:34,067 --> 00:02:39,600
+00:02:36,200 --> 00:02:41,733
 At the end, the Session summary shows how many packages were installed, skipped and
 
 47
-00:02:39,600 --> 00:02:41,600
+00:02:41,733 --> 00:02:43,733
 failed.
 
 48
-00:02:41,600 --> 00:02:44,800
+00:02:43,733 --> 00:02:46,933
 If something failed, Y shows the list of errors.
 
 49
-00:02:44,800 --> 00:02:50,333
+00:02:46,933 --> 00:02:52,467
 If you cancel the queue, finished packages stay installed and the unfinished one is
 
 50
-00:02:50,333 --> 00:02:52,333
+00:02:52,467 --> 00:02:54,467
 removed.
 
 51
-00:02:52,333 --> 00:02:54,867
+00:02:54,467 --> 00:02:57,000
 No half-installed game is left behind.
 
 52
-00:02:54,867 --> 00:02:57,267
+00:02:57,000 --> 00:02:59,400
 Next, installing from a PC over USB.
 
 53
-00:02:57,267 --> 00:03:01,733
+00:02:59,400 --> 00:03:03,867
 You need a cable and a PC app: DBI Backend, ns-usbloader or Fluffy.
 
 54
-00:03:01,733 --> 00:03:03,733
+00:03:03,867 --> 00:03:05,867
 We will use DBI Backend Qt.
 
 55
-00:03:03,733 --> 00:03:05,733
+00:03:05,867 --> 00:03:07,867
 On the Tools tab press plus.
 
 56
-00:03:05,733 --> 00:03:07,867
+00:03:07,867 --> 00:03:10,000
 The Install & Share panel opens.
 
 57
-00:03:07,867 --> 00:03:09,867
+00:03:10,000 --> 00:03:12,000
 Choose "PC Install (USB)".
 
 58
-00:03:09,867 --> 00:03:13,667
+00:03:12,000 --> 00:03:15,800
 The console shows "Waiting for PC" and a USB speed badge.
 
 59
-00:03:13,667 --> 00:03:16,267
+00:03:15,800 --> 00:03:18,400
 Connect the cable and start the PC app.
 
 60
-00:03:16,267 --> 00:03:21,733
+00:03:18,400 --> 00:03:23,867
 In the PC app, stream mode must be off, or the console shows "USB session failed".
 
 61
-00:03:21,733 --> 00:03:24,200
+00:03:23,867 --> 00:03:26,333
 Add the files and start the transfer.
 
 62
-00:03:24,200 --> 00:03:29,333
+00:03:26,333 --> 00:03:31,467
 The console receives the list, checks every package and opens the same queue.
 
 63
-00:03:29,333 --> 00:03:31,333
+00:03:31,467 --> 00:03:33,467
 Check the storage and press A.
 
 64
-00:03:31,333 --> 00:03:36,800
+00:03:33,467 --> 00:03:38,933
 With DBI Backend Qt, the selection, order and storage you set on the PC show up on
 
 65
-00:03:36,800 --> 00:03:38,800
+00:03:38,933 --> 00:03:40,933
 the console.
 
 66
-00:03:38,800 --> 00:03:42,467
+00:03:40,933 --> 00:03:44,600
 This also works for packages that have not started yet.
 
 67
-00:03:42,467 --> 00:03:44,933
+00:03:44,600 --> 00:03:47,067
 While PC Install is open, MTP is off.
 
 68
-00:03:44,933 --> 00:03:47,933
+00:03:47,067 --> 00:03:50,067
 When you close this screen, it turns back on.
 
 69
-00:03:47,933 --> 00:03:49,933
+00:03:50,067 --> 00:03:52,067
 The third way is MTP.
 
 70
-00:03:49,933 --> 00:03:55,067
+00:03:52,067 --> 00:03:57,200
 Connect the console to the PC with a cable in handheld mode, not in the dock.
 
 71
-00:03:55,067 --> 00:03:59,533
+00:03:57,200 --> 00:04:01,667
 After about two seconds you see "Computer connected — MTP started".
 
 72
-00:03:59,533 --> 00:04:04,867
+00:04:01,667 --> 00:04:07,000
 If the console does not appear on the PC, press plus on the Tools tab and choose
 
 73
-00:04:04,867 --> 00:04:06,867
+00:04:07,000 --> 00:04:09,000
 "Mount MTP".
 
 74
-00:04:06,867 --> 00:04:11,867
+00:04:09,000 --> 00:04:14,000
 MTP does not start by itself while a USB drive is connected to the console.
 
 75
-00:04:11,867 --> 00:04:17,267
+00:04:14,000 --> 00:04:19,400
 Right after MTP starts, "Please launch MTP install menu before trying to install"
 
 76
-00:04:17,267 --> 00:04:19,267
+00:04:19,400 --> 00:04:21,400
 can show for a moment.
 
 77
-00:04:19,267 --> 00:04:23,867
+00:04:21,400 --> 00:04:26,000
 Wait a few seconds, or turn MTP off and on, then copy the file again.
 
 78
-00:04:23,867 --> 00:04:26,533
+00:04:26,000 --> 00:04:28,667
 On the PC, open the console in Explorer.
 
 79
-00:04:26,533 --> 00:04:29,933
+00:04:28,667 --> 00:04:32,067
 There are two drives: the microSD card and "Games".
 
 80
-00:04:29,933 --> 00:04:33,000
+00:04:32,067 --> 00:04:35,133
 Copy the game into its "Install to SD" folder.
 
 81
-00:04:33,000 --> 00:04:35,533
+00:04:35,133 --> 00:04:37,667
 Copy a game file to the Install drive.
 
 82
-00:04:35,533 --> 00:04:41,067
+00:04:37,667 --> 00:04:43,200
 The console installs it while it is being copied, so the file itself is not kept on
 
 83
-00:04:41,067 --> 00:04:43,067
+00:04:43,200 --> 00:04:45,200
 the card.
 
 84
-00:04:43,067 --> 00:04:45,200
+00:04:45,200 --> 00:04:47,333
 The console opens "MTP Install".
 
 85
-00:04:45,200 --> 00:04:50,467
+00:04:47,333 --> 00:04:52,600
 There is no percentage, because the PC does not tell the console the file size.
 
 86
-00:04:50,467 --> 00:04:54,000
+00:04:52,600 --> 00:04:56,133
 Watch the copy window on the PC to see how far it is.
 
 87
-00:04:54,000 --> 00:04:57,267
+00:04:56,133 --> 00:04:59,400
 It closes at about the time the install finishes.
 
 88
-00:04:57,267 --> 00:05:00,800
+00:04:59,400 --> 00:05:02,933
 When the file is done you see "MTP install success!".
 
 89
-00:05:00,800 --> 00:05:03,867
+00:05:02,933 --> 00:05:06,000
 A few seconds later the Session summary opens.
 
 90
-00:05:03,867 --> 00:05:05,867
+00:05:06,000 --> 00:05:08,000
 B closes it.
 
 91
-00:05:05,867 --> 00:05:11,133
+00:05:08,000 --> 00:05:13,267
 Note: if you copy a game to the microSD card drive, it is only saved as a file.
 
 92
-00:05:11,133 --> 00:05:14,267
+00:05:13,267 --> 00:05:16,400
 You can install it later from the File Browser.
 
 93
-00:05:14,267 --> 00:05:18,467
+00:05:16,400 --> 00:05:20,600
 To cancel, press X on the console or cancel the copy on the PC.
 
 94
-00:05:18,467 --> 00:05:23,333
+00:05:20,600 --> 00:05:25,467
 Files that are already installed stay, and the unfinished one is removed.
 
 95
-00:05:23,333 --> 00:05:28,800
+00:05:25,467 --> 00:05:30,933
 If you cancel on the console, Windows shows no error: the copy window just closes.
 
 96
-00:05:28,800 --> 00:05:34,200
+00:05:30,933 --> 00:05:36,333
 If a game installed but the console says it cannot be started yet, the game needs
 
 97
-00:05:34,200 --> 00:05:36,200
+00:05:36,333 --> 00:05:38,333
 newer firmware.
 
 98
-00:05:36,200 --> 00:05:38,200
+00:05:38,333 --> 00:05:40,333
 Update the firmware and Kefir.
 
 99
-00:05:38,200 --> 00:05:40,733
+00:05:40,333 --> 00:05:42,867
 You do not need to reinstall the game.
 
 100
-00:05:40,733 --> 00:05:44,867
+00:05:42,867 --> 00:05:47,000
 For more, read the Installing games page in the documentation.
 
 101
-00:05:44,867 --> 00:05:48,600
+00:05:47,000 --> 00:05:50,733
 It has separate pages for the microSD card, USB and MTP.
 
 102
-00:05:48,600 --> 00:05:53,467
+00:05:50,733 --> 00:05:55,600
 After installing a game update, Kefir Hub automatically resets the stored
 
 103
-00:05:53,467 --> 00:05:55,467
+00:05:55,600 --> 00:05:57,600
 launch-version requirement.
 
 104
-00:05:55,467 --> 00:05:57,867
+00:05:57,600 --> 00:06:00,000
 Skipped packages leave it unchanged.
 
 105
-00:05:57,867 --> 00:06:01,867
+00:06:00,000 --> 00:06:04,000
 This does not block later online version checks by Nintendo.

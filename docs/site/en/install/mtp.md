@@ -28,7 +28,7 @@ MTP starts by itself when you connect the console to a PC in handheld mode (not 
 To start it yourself:
 
 - [[Tools]] → press **+** ([[Install & Share]]) → [[Mount MTP]]. The item changes to [[MTP: Active]]; select it again to stop MTP.
-- Or turn on [[Tools]] → [[Settings]] → [[Network]] → [[MTP]] to keep MTP running all the time.
+- Or turn on [[Tools]] → [[Settings]] → [[PC access]] → [[MTP]] → [[MTP]] to keep MTP running all the time.
 
 MTP and USB storage use the same USB port. Turning MTP on turns USB storage off ([[USB storage turned off to free the USB port]]).
 
@@ -81,7 +81,7 @@ When you cancel on the console, Windows shows no error: the copy window closes.
 
 ## MTP storages {#storages}
 
-**Where:** [[Tools]] → [[Settings]] → [[Network]] → [[MTP storages]]
+**Where:** [[Tools]] → [[Settings]] → [[PC access]] → [[MTP]]
 
 | Option | What it does | Default |
 |---|---|---|

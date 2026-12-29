@@ -41,7 +41,7 @@ The queue reviews every package before it installs any of them, so a host in **s
 
 ### MTP file destinations
 
-MTP can be enabled via the Network menu. You can configure which MTP storages are visible and set custom display names for them under **Settings -> Network -> MTP storages**. This allows you to toggle the visibility of the microSD card or the Install folder, and customize how they appear on your PC (e.g. setting a custom label instead of the default "microSD card"). If all storages are disabled, the MTP server will refuse to start and notify you.
+MTP can be enabled via the PC access menu. You can configure which MTP storages are visible and set custom display names for them under **Settings -> PC access -> MTP**. This allows you to toggle the visibility of the microSD card or the Install folder, and customize how they appear on your PC (e.g. setting a custom label instead of the default "microSD card"). If all storages are disabled, the MTP server will refuse to start and notify you.
 
 - Copy NSP, NSZ, XCI, or XCZ files to the microSD storage to keep the files on the card. This applies to its root and subfolders; ordinary MTP copy progress is shown.
 - Copy a package to the separate virtual **Install** storage to stream it to the installer without storing the package file on the microSD card. The minimized installation badge shows progress for the current package when its size is known.
@@ -97,7 +97,7 @@ During USB PC installations or network streaming transfers:
 
 To conserve battery and prevent OLED burn-in during lengthy installation queues:
 - **Press Minus (-)** during installation to activate the screensaver.
-- Configurable under **Settings -> Install -> Screen off (Minus)**:
+- Configurable under **Settings -> Appearance -> Screen during long work**:
   - **Lower brightness:** Dims the panel.
   - **Cut backlight:** Turns off panel backlighting on LCD models.
   - **Drifting readout:** Displays an animated black-background status monitor (time, package counter, progress percentage, transfer speed graph, ETA, and battery status).
@@ -114,11 +114,11 @@ To conserve battery and prevent OLED burn-in during lengthy installation queues:
 
 ## 6. Storage Destination & Reserve
 
-- **Storage Destination Priority:** Choose where titles are installed in Settings -> Install (defaults to **Automatic** for new installations):
+- **Storage Destination Priority:** Choose where titles are installed in Settings -> Games (defaults to **Automatic** for new installations):
   - **microSD card only:** Always install to microSD storage.
   - **System memory only:** Always install to NAND storage.
   - **System first, then SD:** Install to NAND; if NAND does not have enough free space (taking the reserve threshold into account), automatically fall back to microSD.
   - **SD first, then system:** Install to microSD; if microSD space is below the reserve threshold, fall back to NAND.
   - **Automatic:** Install to whichever storage has the most free space (NAND or microSD) after verifying that both satisfy the reserve threshold.
-- **Customizable Reserve Threshold:** Set the free space reserve threshold in Megabytes (MB) via Settings -> Install -> "Reserve free space" (opens an on-screen numpad). If a target storage doesn't meet the reserve limit during installation, the installer falls back to the secondary storage or warns the user.
+- **Customizable Reserve Threshold:** Set the free space reserve threshold in Megabytes (MB) via Settings -> Games -> Space, speed and queue -> "Reserve free space" (opens an on-screen numpad). If a target storage doesn't meet the reserve limit during installation, the installer falls back to the secondary storage or warns the user.
 - **Dynamic Storage Target Selection:** Automatically determines the target storage (SD Card vs System Memory) for each game installation. It estimates the uncompressed size of the package (`1.6 * compressed_size` for compressed formats like NSZ/XCZ, or the file size for NSP/XCI) and checks the available NAND USER space. If installing to System Memory leaves at least 500 MB of free space, it selects System Memory; otherwise, it defaults to the microSD Card. This applies to network, USB, and local installations.

@@ -114,7 +114,6 @@ This changes Kefir Hub only, not the console's Home menu.
 | [[Animated waves]] | Animated waves in the bottom bar. Onyx does not draw them while [[Animated background (Onyx)]] is on. | On |
 | [[Animated background (Onyx)]] | Slow moving map lines behind the menus. Works only with the Onyx theme. Applet mode and Switch 2 draw a simpler version. | On |
 | [[Switch 2 cursor]] | Draws the selection cursor as a turning four-colour ring with a soft glow, like on Switch 2. The Switch 2 Dark and Switch 2 Light themes always use it. | Off |
-| [[Kefir Hub theme options]] | [[Select Theme]] (the same list as [[Theme]]) and [[12 Hour Time]] for the clock (default: [[Off]]). | — |
 
 A new Kefir Hub starts with Onyx. An update keeps the theme that you had; to get Onyx, choose it in [[Theme]].
 

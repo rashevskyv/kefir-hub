@@ -1,6 +1,6 @@
 #pragma once
 
-// The background check of the Updater's Apps tab: Settings -> General -> Auto-update -> "Apps and folders".
+// The background check of the Updater's Apps tab: Settings -> About Hub -> Auto-update -> "Apps and folders".
 // Off (default): nothing. Silent: every app and folder with an update is updated at the start, no question.
 // Ask: a box lists them: Later (asks again at the next start), Skip this update (until a newer version), Update.
 // The Hub itself has its own "When to install" and is never part of this.

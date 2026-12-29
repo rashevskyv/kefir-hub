@@ -11,7 +11,7 @@ Consoles running sysMMC display a warning before any installation begins to high
 
 This warning precedes installations initiated via the File Browser (such as using Install, Install all from folder, or pressing **A** on an NSP or XCI file), the Install Forwarder within both the File Browser and Homebrew, Ownfoil, Console Transfer when receiving games, and PC Install via USB. By contrast, MTP and network stream methods—including FTP and the web server—bypass this prompt.
 
-To re-enable the warning later, navigate to [[Tools]] → [[Settings]] → [[Install]] → [[Ban warning on sysMMC]], or access the same option through the sidebar menu via Menu (**Y**) → Advanced → Install options. This corresponds to the `install_ban_warning` configuration key, which defaults to on.
+To re-enable the warning later, navigate to [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]] → [[Ban warning on sysMMC]], or access the same option through the sidebar menu via Menu (**Y**) → Advanced → Install options. This corresponds to the `install_ban_warning` configuration key, which defaults to on.
 
 <!-- shot: install-index-ban-warning | Ban warning dialog on sysMMC with Back, Install and Don't show again buttons -->
 
@@ -54,11 +54,11 @@ In the install queue you can also set the target of one package: highlight it an
 
 ## Install options {#install-options}
 
-**Where:** [[Tools]] → [[Settings]] → [[Install]]
+**Where:** [[Tools]] → [[Settings]] → [[Games]]
 
 <!-- shot: install-index-settings-install | Settings, Install page with the three groups visible -->
 
-[[Where and when]]
+On the [[Games]] page, [[Install location]] and [[Skip if already installed]] are at the top. [[Allow downgrade]] and [[Several updates of one game]] are in [[What to install]]. The other settings of this table are in [[Space, speed and queue]].
 
 | Option | What it does | Default |
 |---|---|---|
@@ -69,7 +69,9 @@ In the install queue you can also set the target of one package: highlight it an
 | [[Skip if already installed]] | What to do with content that is already installed: [[Reinstall]], [[Skip]], or [[Prompt]] (ask [[Already installed. Reinstall?]] each time). | [[Skip]] |
 | [[Save options globally]] | On: changes you make in the queue's [[Options]] are saved to Settings. Off: they apply to the current queue only. | On |
 | [[Boost CPU during transfer]] | Runs the CPU faster during transfers. | On |
-| [[Screen off (Minus)]] | What **−** does while a queue runs, see [Turn the screen off](sd-card.md#screen-off). | — |
+| [[Reserve free space (system)]] | Free space to keep on system memory when an install is planned, in MB. | 500 |
+| [[Reserve free space (microSD)]] | Free space to keep on the microSD card when an install is planned, in MB. | 500 |
+| [[Screen during long work]] | What **−** does while a queue runs. It is in [[Settings]] → [[Appearance]]. See [Turn the screen off](sd-card.md#screen-off). | — |
 
 With [[Several updates of one game]] set to [[Newest]], a queue with two or more updates for one game (using the version in the file name, such as `[v196608]`) installs only the highest version and skips the others with "a newer update is in the queue". With [[Ask]], each of those updates asks "The queue has N updates for this game. Install vX?"; pressing **Yes** on the first one picks that update and skips the rest for that game.
 
@@ -96,7 +98,6 @@ MTP, FTP, and web uploads send each file once and cannot defer questions. Their 
 |---|---|---|
 | [[Skip NCA hash verify]] | Skips the check that the game data is not corrupted. | On |
 | [[Skip RSA header verify]] | Skips the check that the data headers are signed by Nintendo. Needed for converted NSP/XCI files. | On |
-| [[Skip RSA NPDM verify]] | Not implemented; has no effect. | On |
 | [[Ignore origin flag]] | Ignores the mark that says content came from a game card or from the eShop. Content marked as game card normally does not start when installed. | Off |
 | [[Convert ticket on install]] | Turns personalised tickets into common ones. Needs the console keys. | On |
 | [[Convert to standard crypto]] | Installs the game so it does not need a ticket. Needs the console keys. | Off |

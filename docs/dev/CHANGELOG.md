@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.858 — Settings menu: new categories and folders
+General, Appearance (Screensaver, Screen during long work), Games, Saves, Homebrew, PC access (FTP, Web server, MTP with a server lamp), Sources, About Hub. 3 duplicate rows and 2 dead toggles removed, reserve free space rows added, the screensaver can be turned off on Switch 2. Docs, video scripts and UI names follow; screenshots are not retaken yet.
+host tests: pass | nro: built (Switch and Switch 2, bc250-2; the tree also had another session's file browser work) | switch: pending (walk every category; lamps on folder rows in Onyx and one other theme)
+
 ## v0.14.857 — Forwarder address space and screen off timeout fixes
 Settings → Homebrew → Forwarders no longer reads past its list when 42-bit is stored; the queue panel knows the 3 min screen off timeout.
 host tests: pass | nro: not built alone (built with the next version) | switch: pending

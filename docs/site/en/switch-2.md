@@ -28,7 +28,7 @@ Most other pages in these docs are written for Switch 1. File management, saves,
 
 ## What is not there
 
-Game installation covers the microSD card, a USB drive, a PC, the network, the web page, FTP, a shop, and a game card, so the category [[Install]] in [[Settings]] is not there.
+Game installation covers the microSD card, a USB drive, a PC, the network, the web page, FTP, a shop, and a game card, so the category [[Games]] in [[Settings]] is not there.
 
 Network shop (Ownfoil), DBI menu and [[Software]] menu, [[Cheats]], [[Emulators]], home menu themes (Themezer), system tools with the [[Users]] menu in them, and [[Kefir Settings]].
 
@@ -61,7 +61,7 @@ You need a Switch 2 that already runs kaiHEN. Kefir Hub does not hack the consol
 3. Copy the file to the microSD card as `/switch/kefir-hub/kefir-hub.nro`.
 4. Open Kefir Hub from the Homebrew Menu.
 
-After setup, Kefir Hub updates itself in the background, as on Switch 1 ([[Settings]] → [[General]] → [[Auto-update]]). It uses only `hub-switch2.nro`, so a release without that file is not offered on Switch 2.
+After setup, Kefir Hub updates itself in the background, as on Switch 1 ([[Settings]] → [[About Hub]] → [[Auto-update]]). It uses only `hub-switch2.nro`, so a release without that file is not offered on Switch 2.
 
 ## Update kaiHEN and apps {#update-kaihen}
 **Where:** [[Tools]] → [[Updater]]
@@ -196,7 +196,7 @@ MTP, FTP and the web server transfer files; see [Sharing](sharing.md). The PC sh
 
 Games copied over MTP, FTP or the web page are not installed. Only a game update `.nsp` copied over MTP is offered for installation.
 
-MTP does not work with some cables or ports. Open `[[Settings]] → [[Network]] → [[USB 3.0]]` and turn it off, then restart the console. The port then works as USB 2.0. This is the console's own setting and is on by default.
+MTP does not work with some cables or ports. Open `[[Settings]] → [[PC access]] → [[USB 3.0]]` and turn it off, then restart the console. The port then works as USB 2.0. This is the console's own setting and is on by default.
 
 ## Problems {#problems}
 **[[Games cannot be installed on Switch 2.]]** This is a base game or DLC. Use "Start games from files", or buy the game.

@@ -12,7 +12,92 @@
 
 namespace sphaira::ui::menu::settings {
 
-auto BuildScreenOffItems() -> std::vector<SettingsItem> {
+auto BuildScreensaverItems() -> std::vector<SettingsItem> {
+    std::vector<SettingsItem> items;
+
+    items.emplace_back(SettingsItem{
+        "Idle screensaver"_i18n,
+        "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer."_i18n,
+        [](){
+            const long timeout = App::GetIdleSaverTimeout();
+            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
+                if (ui::kTimeoutSteps[i] == timeout) {
+                    return i18n::get(ui::kTimeoutLabels[i]);
+                }
+            }
+            return i18n::get("Off");
+        },
+        [](){
+            PopupList::Items list;
+            s64 index = 0;
+            const long timeout = App::GetIdleSaverTimeout();
+            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
+                list.push_back(i18n::get(ui::kTimeoutLabels[i]));
+                if (ui::kTimeoutSteps[i] == timeout) {
+                    index = i;
+                }
+            }
+            App::Push<PopupList>("Idle screensaver"_i18n, std::move(list), [](std::optional<s64> op_index){
+                if (op_index) {
+                    App::SetIdleSaverTimeout(ui::kTimeoutSteps[*op_index]);
+                }
+            }, index);
+        }
+    });
+
+    items.emplace_back(SettingsItem{
+        "Preview"_i18n,
+        "Show the screensaver at the brightness it will actually run at. Any button exits."_i18n,
+        [](){ return std::string{}; },
+        [](){ App::Push<SaverPreview>(); }
+    });
+
+    items.emplace_back(MakeBoolItem("OLED mode"_i18n,
+        "Light only the pixels that carry information: the empty part of the progress bar is left black."_i18n,
+        App::GetSaverOled, App::SetSaverOled));
+
+    items.emplace_back(SettingsItem{
+        "Screen type"_i18n,
+        "Auto knows only the Switch OLED model. Choose OLED for an aftermarket OLED panel: the battery drain then lights the whole screen."_i18n,
+        [](){
+            const long type = App::GetScreenType();
+            return type == 1 ? std::string{"OLED"} : type == 2 ? std::string{"LCD"}
+                : "Auto"_i18n + (App::IsOledModel() ? " (OLED)" : " (LCD)");
+        },
+        [](){
+            App::Push<PopupList>("Screen type"_i18n, PopupList::Items{"Auto"_i18n, "OLED", "LCD"}, [](std::optional<s64> op_index){
+                if (op_index) {
+                    App::SetScreenType(*op_index);
+                }
+            }, App::GetScreenType());
+        }
+    });
+
+    items.emplace_back(MakeHeader("Show on screensaver"_i18n));
+
+    const auto field = [&items](SaverField bit, std::string label, std::string description) {
+        items.emplace_back(MakeBoolItem(std::move(label), std::move(description),
+            [bit](){ return (App::GetSaverFields() & bit) != 0; },
+            [bit](bool enable){ App::SetSaverField(bit, enable); }));
+    };
+
+    field(SaverField_Clock, "Clock"_i18n, "Show the current time."_i18n);
+    field(SaverField_Status, "Status"_i18n, "Show what the queue is doing."_i18n);
+    field(SaverField_Counter, "Package counter"_i18n, "Show which package of how many is being installed."_i18n);
+    field(SaverField_File, "Current file"_i18n, "Show the package and file being written."_i18n);
+    field(SaverField_Bar, "Progress bar"_i18n, "Show the whole-queue progress bar and percentage."_i18n);
+    field(SaverField_Speed, "Average speed"_i18n, "Show the average write speed."_i18n);
+    field(SaverField_Eta, "Time remaining"_i18n, "Show the estimated time left for the whole queue."_i18n);
+    field(SaverField_Elapsed, "Elapsed time"_i18n, "Show how long the queue has been running."_i18n);
+    field(SaverField_Battery, "Battery"_i18n, "Show the battery level and whether it is charging."_i18n);
+    field(SaverField_Errors, "Errors"_i18n, "Show the failure count, once anything has failed."_i18n);
+    field(SaverField_Graph, "Speed graph"_i18n, "Show the live installation read/write speed graph."_i18n);
+
+    return items;
+}
+
+// What the screen does while a long queue or transfer runs.
+auto BuildLongWorkScreenItems() -> std::vector<SettingsItem> {
     static constexpr const char* MODE_LABELS[] = {
         "Lower brightness",
         "Turn off backlight",
@@ -70,36 +155,6 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
     });
 
     items.emplace_back(SettingsItem{
-        "Idle screensaver"_i18n,
-        "Start the screensaver (a drifting clock) by itself when the Hub is idle: nothing running and no button pressed for this long. The console still goes to sleep by its own timer."_i18n,
-        [](){
-            const long timeout = App::GetIdleSaverTimeout();
-            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
-                if (ui::kTimeoutSteps[i] == timeout) {
-                    return i18n::get(ui::kTimeoutLabels[i]);
-                }
-            }
-            return i18n::get("Off");
-        },
-        [](){
-            PopupList::Items list;
-            s64 index = 0;
-            const long timeout = App::GetIdleSaverTimeout();
-            for (size_t i = 0; i < std::size(ui::kTimeoutSteps); i++) {
-                list.push_back(i18n::get(ui::kTimeoutLabels[i]));
-                if (ui::kTimeoutSteps[i] == timeout) {
-                    index = i;
-                }
-            }
-            App::Push<PopupList>("Idle screensaver"_i18n, std::move(list), [](std::optional<s64> op_index){
-                if (op_index) {
-                    App::SetIdleSaverTimeout(ui::kTimeoutSteps[*op_index]);
-                }
-            }, index);
-        }
-    });
-
-    items.emplace_back(SettingsItem{
         "Brightness"_i18n,
         "Panel brightness while the screen is lowered. Ignored when the backlight is turned off."_i18n,
         [](){ return std::to_string(App::GetBlankBrightness()) + "%"; },
@@ -119,84 +174,6 @@ auto BuildScreenOffItems() -> std::vector<SettingsItem> {
             }, index);
         }
     });
-
-    items.emplace_back(SettingsItem{
-        "Screen type"_i18n,
-        "Auto knows only the Switch OLED model. Choose OLED for an aftermarket OLED panel: the battery drain then lights the whole screen."_i18n,
-        [](){
-            const long type = App::GetScreenType();
-            return type == 1 ? std::string{"OLED"} : type == 2 ? std::string{"LCD"}
-                : "Auto"_i18n + (App::IsOledModel() ? " (OLED)" : " (LCD)");
-        },
-        [](){
-            App::Push<PopupList>("Screen type"_i18n, PopupList::Items{"Auto"_i18n, "OLED", "LCD"}, [](std::optional<s64> op_index){
-                if (op_index) {
-                    App::SetScreenType(*op_index);
-                }
-            }, App::GetScreenType());
-        }
-    });
-
-    items.emplace_back(MakeBoolItem("OLED mode"_i18n,
-        "Light only the pixels that carry information: the empty part of the progress bar is left black."_i18n,
-        App::GetSaverOled, App::SetSaverOled));
-
-    items.emplace_back(SettingsItem{
-        "Preview"_i18n,
-        "Show the screensaver at the brightness it will actually run at. Any button exits."_i18n,
-        [](){ return std::string{}; },
-        [](){ App::Push<SaverPreview>(); }
-    });
-
-    items.emplace_back(MakeHeader("Show on screensaver"_i18n));
-
-    const auto field = [&items](SaverField bit, std::string label, std::string description) {
-        items.emplace_back(MakeBoolItem(std::move(label), std::move(description),
-            [bit](){ return (App::GetSaverFields() & bit) != 0; },
-            [bit](bool enable){ App::SetSaverField(bit, enable); }));
-    };
-
-    field(SaverField_Clock, "Clock"_i18n, "Show the current time."_i18n);
-    field(SaverField_Status, "Status"_i18n, "Show what the queue is doing."_i18n);
-    field(SaverField_Counter, "Package counter"_i18n, "Show which package of how many is being installed."_i18n);
-    field(SaverField_File, "Current file"_i18n, "Show the package and file being written."_i18n);
-    field(SaverField_Bar, "Progress bar"_i18n, "Show the whole-queue progress bar and percentage."_i18n);
-    field(SaverField_Speed, "Average speed"_i18n, "Show the average write speed."_i18n);
-    field(SaverField_Eta, "Time remaining"_i18n, "Show the estimated time left for the whole queue."_i18n);
-    field(SaverField_Elapsed, "Elapsed time"_i18n, "Show how long the queue has been running."_i18n);
-    field(SaverField_Battery, "Battery"_i18n, "Show the battery level and whether it is charging."_i18n);
-    field(SaverField_Errors, "Errors"_i18n, "Show the failure count, once anything has failed."_i18n);
-    field(SaverField_Graph, "Speed graph"_i18n, "Show the live installation read/write speed graph."_i18n);
-
-    return items;
-}
-
-auto BuildThemeOptionItems() -> std::vector<SettingsItem> {
-    std::vector<SettingsItem> items;
-
-    items.emplace_back(SettingsItem{
-        "Select Theme"_i18n,
-        "Customise the look of Kefir Hub by changing the theme"_i18n,
-        ThemeValue,
-        [](){
-            const auto themes = App::GetThemeMetaList();
-            if (themes.empty()) {
-                return;
-            }
-
-            PopupList::Items list;
-            for (const auto& theme : themes) {
-                list.push_back(theme.name);
-            }
-            App::Push<PopupList>("Select Theme"_i18n, std::move(list), [](std::optional<s64> op_index){
-                if (op_index) {
-                    App::SetTheme(*op_index);
-                }
-            }, App::GetThemeIndex());
-        }
-    });
-
-    items.emplace_back(MakeBoolItem("12 Hour Time"_i18n, "Changes the clock to 12 hour"_i18n, App::Get12HourTimeEnable, App::Set12HourTimeEnable));
 
     return items;
 }

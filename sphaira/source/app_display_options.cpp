@@ -131,10 +131,6 @@ void App::DisplayInstallOptions(bool left_side) {
         "The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\n"\
         "It is recommended to keep this disabled, unless you need to install nsp/xci converts."_i18n);
 
-    options->Add<ui::SidebarEntryBool>("Skip RSA NPDM verify"_i18n, App::GetApp()->m_skip_rsa_npdm_fixed_key_verify,
-        "Enables the option to skip RSA NPDM fixed key verification.\n\n"\
-        "Currently, this option is stubbed (not implemented)."_i18n);
-
     options->Add<ui::SidebarEntryBool>("Ignore distribution bit"_i18n, App::GetApp()->m_ignore_distribution_bit,
         "If set, it will ignore the distribution bit in the NCA header. "\
         "The distribution bit is used to signify whether a NCA is Eshop or GameCard. "\
@@ -161,7 +157,7 @@ void App::DisplayInstallOptions(bool left_side) {
         "It is recommended to keep this disabled."_i18n);
 }
 
-// the same defaults as Settings -> Install -> Forwarders, reachable from the
+// the same defaults as Settings -> Homebrew -> Forwarders, reachable from the
 // install options sidebar so both surfaces agree.
 void App::DisplayForwarderOptions(bool left_side) {
     auto options = std::make_unique<ui::Sidebar>("Forwarder Options"_i18n, left_side ? ui::Sidebar::Side::LEFT : ui::Sidebar::Side::RIGHT);

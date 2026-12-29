@@ -374,6 +374,18 @@
                 "wait 2"
             ]
         },
+        "settings-about-hub": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Down 2",
+                "Right",
+                "A",
+                "wait 1.5",
+                "Down 7",
+                "wait 1.5"
+            ]
+        },
         "settings-about": {
             "steps": [
                 "R",
@@ -382,8 +394,8 @@
                 "Right",
                 "A",
                 "wait 1.5",
+                "Down 7",
                 "Right",
-                "Down 10",
                 "A",
                 "wait 3"
             ]
@@ -635,7 +647,7 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 5",
+                "Down 6",
                 "wait 1.5"
             ]
         },
@@ -858,10 +870,11 @@
                 "Down 2",
                 "Right",
                 "A",
-                "wait 2",
+                "wait 1.5",
+                "Down 7",
+                "Right",
+                "Down 3",
                 "A",
-                "wait 0.5",
-                "Down 6",
                 "wait 1.5"
             ]
         },
@@ -873,8 +886,10 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 4",
-                "wait 1.5"
+                "Down 5",
+                "Right",
+                "A",
+                "wait 2"
             ]
         },
         "install-index-settings-install": {
@@ -885,7 +900,7 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 6",
+                "Down 2",
                 "wait 1.5"
             ]
         },
@@ -1280,9 +1295,9 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 4",
-                "Right",
                 "Down 5",
+                "Right",
+                "Down 2",
                 "A",
                 "wait 2"
             ]
@@ -1340,7 +1355,7 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 5",
+                "Down 6",
                 "Right",
                 "wait 0.5",
                 "Down",
@@ -1360,7 +1375,7 @@
                 "Right",
                 "A",
                 "wait 1.5",
-                "Down 5",
+                "Down 6",
                 "Right",
                 "wait 0.5",
                 "Down",

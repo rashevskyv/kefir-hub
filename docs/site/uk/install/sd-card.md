@@ -114,15 +114,17 @@ Kefir Hub може шукати в папці та всіх її підпапк�
 [[Minus button]]. Будь-яка кнопка будить екран, і результат встановлення лишається на місці. Нове
 встановлення зупиняє цей відлік.
 
-Ці налаштування є в [[Options]] черги → [[Screen off (Minus)]] і в [[Tools]] → [[Settings]] → [[Install]] → [[Screen off (Minus)]]:
+Ці налаштування є в [[Options]] черги → [[Screen off (Minus)]] і в [[Tools]] → [[Settings]] → [[Appearance]] → [[Screen during long work]]:
 
 | Параметр | Що робить | Типово |
 |---|---|---|
 | [[Minus button]] | Що робить **−**, поки працює черга. | [[Screensaver]] |
-| [[Inactivity timeout]] | Вимикати екран самостійно, якщо стільки часу нічого не натискали: вимк., 30 с, 1, 2, 5 або 10 хв. | Вимк. |
+| [[Inactivity timeout]] | Вимикати екран самостійно, якщо стільки часу нічого не натискали: вимк., 30 с, 1, 2, 3, 5 або 10 хв. | Вимк. |
 | [[Brightness]] | Яскравість для [[Lower brightness]]. | 10% |
 | [[OLED mode]] | Не підсвічує незадіяні ділянки заставки. | Увімк. |
 | [[Show on screensaver]] | Що показує заставка: годинник, стан, лічильник пакетів, поточний файл, смугу ходу, швидкість, залишок часу, витрачений час, батарею, помилки, графік швидкості. | Усе ввімк. |
+
+На екрані [[Settings]] параметри [[OLED mode]] і [[Show on screensaver]] — у [[Appearance]] → [[Screensaver]].
 
 <!-- shot: install-sd-card-screensaver | Screensaver during an install with clock, progress bar and battery -->
 
@@ -165,6 +167,6 @@ Kefir Hub може шукати в папці та всіх її підпапк�
 
 **Черга попереджає про вільне місце.** З'являється [[Selected packages may not fit after the configured reserve. Continue?]]. Зніміть вибір із частини пакетів, перенесіть деякі на інше сховище кнопкою **L3** або зменште резерв в [[Options]].
 
-**Під час довгого встановлення екран ніби зависає.** Встановлення триває. Якщо це заважає, вимкніть [[Boost CPU during transfer]] у [[Tools]] → [[Settings]] → [[Install]].
+**Під час довгого встановлення екран ніби зависає.** Встановлення триває. Якщо це заважає, вимкніть [[Boost CPU during transfer]] у [[Tools]] → [[Settings]] → [[Games]] → [[Space, speed and queue]].
 
 <!-- TODO(verify): does turning off Boost CPU during transfer actually keep the UI responsive during installs? -->

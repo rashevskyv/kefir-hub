@@ -406,17 +406,18 @@ auto BuildExcludedItems() -> std::vector<SettingsItem> {
 
 } // namespace
 
+// on the "Server copies" page, next to the location; here because this file owns the option
+auto MakeUploadAutoBackupsItem() -> SettingsItem {
+    return MakeOptionItem("Upload auto backups"_i18n,
+        "Upload each new automatic copy to the save sync location, also when \"Auto-sync after backup\" is off."_i18n,
+        save::Upload());
+}
+
 auto BuildAutoBackupItems() -> std::vector<SettingsItem> {
     std::vector<SettingsItem> items;
     items.emplace_back(MakeOptionItem("Auto backup of changed saves"_i18n,
         "On each Hub start, copy the saves that changed since their last backup. The new copy replaces the older automatic one."_i18n,
         save::Enabled()));
-    items.emplace_back(MakeBoolItem("Auto-sync after backup"_i18n,
-        "Shared with Backup: upload every new backup, manual or automatic, to the save sync location."_i18n,
-        App::GetSaveAutosync, App::SetSaveAutosync));
-    items.emplace_back(MakeOptionItem("Upload auto backups"_i18n,
-        "Upload each new automatic copy to the save sync location, also when \"Auto-sync after backup\" is off."_i18n,
-        save::Upload()));
     items.emplace_back(SettingsItem{"Size limit"_i18n, "Saves bigger than this are left out of the auto backup."_i18n,
         [](){
             const auto i = ClampIndex(save::SizeLimit().Get(), static_cast<long>(save::autobackup::SIZE_LIMITS.size()));

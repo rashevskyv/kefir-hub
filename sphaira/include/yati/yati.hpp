@@ -43,9 +43,6 @@ struct Config {
     // enables the option to skip rsa nca fixed key verification.
     bool skip_rsa_header_fixed_key_verify{};
 
-    // enables the option to skip rsa npdm fixed key verification.
-    bool skip_rsa_npdm_fixed_key_verify{};
-
     // if set, it will ignore the distribution bit in the nca header.
     bool ignore_distribution_bit{};
 
@@ -75,7 +72,6 @@ struct ConfigOverride {
     std::optional<long> skip_if_already_installed{};
     std::optional<bool> skip_nca_hash_verify{};
     std::optional<bool> skip_rsa_header_fixed_key_verify{};
-    std::optional<bool> skip_rsa_npdm_fixed_key_verify{};
     std::optional<bool> ignore_distribution_bit{};
     std::optional<bool> convert_to_common_ticket{};
     std::optional<bool> convert_to_standard_crypto{};
