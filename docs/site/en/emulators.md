@@ -112,7 +112,8 @@ The right side shows the cover of the game under the cursor and its size, [[Year
 - Put the games in a folder named after the system: `3ds`, `gc` or `wii` (for example `/roms/3ds`).
 - Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
 - Program names: the Hub finds `toronja.nro` and `cachalote.nro` in the homebrew list. Download: github.com/Olmectron/toronja, github.com/Olmectron/cachalote.
-- Encrypted Wii .iso, .ciso, .wbfs, .wad need the user's own key file `/cachalote/common.key`.
+- Wii .iso and .wbfs with encrypted contents need the user's own key file `/cachalote/common.key`; .rvz and .wia do not.
+- Install from the release zip (`switch/toronja.nro`). The separate release files are named `toronja-switch1.nro` / `toronja-switch2.nro`: rename to `toronja.nro`, else the Hub does not see it.
 - Open the Hub with full memory, not from the Album.
 -->
 
