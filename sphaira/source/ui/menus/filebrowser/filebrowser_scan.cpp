@@ -381,8 +381,7 @@ void FsView::SetIndexFromLastFile(const LastFile& last_file) {
         if (index == last_file.index && m_entries_current.size() == last_file.entries_count) {
             m_list->SetYoff(last_file.offset);
         } else {
-            // guesstimate where the position is
-            m_list->SetYoff(index >= 8 ? ((index - 8) + 1) * m_list->GetMaxY() : 0);
+            m_list->SetYoff(0); // SetIndex() finds the place
         }
         SetIndex(index);
     }

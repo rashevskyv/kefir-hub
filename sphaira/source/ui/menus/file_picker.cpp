@@ -233,12 +233,8 @@ void Menu::SetIndexFromLastFile(const LastFile& last_file) {
         } else {
             // file position changed!
             log_write("file position changed\n");
-            // guesstimate where the position is
-            if (index >= 8) {
-                m_list->SetYoff(((index - 8) + 1) * m_list->GetMaxY());
-            } else {
-                m_list->SetYoff(0);
-            }
+            m_list->SetYoff(0);
+            m_list->EnsureVisible(index, m_entries_current.size());
         }
         SetIndex(index);
     }

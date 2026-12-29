@@ -475,14 +475,8 @@ void Menu::SortAndFindLastFile(bool scan) {
     }
 
     if (index >= 0) {
-        const auto row = m_list->GetRow();
-        const auto page = m_list->GetPage();
-        // guesstimate where the position is
-        if (index >= page) {
-            m_list->SetYoff((((index - page) + row) / row) * m_list->GetMaxY());
-        } else {
-            m_list->SetYoff(0);
-        }
+        m_list->SetYoff(0);
+        m_list->EnsureVisible(index, m_entries.size());
         SetIndex(index);
     }
 }

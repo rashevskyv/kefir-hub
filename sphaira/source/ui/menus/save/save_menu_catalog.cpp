@@ -414,16 +414,9 @@ void Menu::SortAndFindLastFile(bool scan) {
 
     if (index >= 0) {
         const auto g = ComputeGridSections();
-        const auto disp = EntryToDisplay(index, g);
-        const auto row = m_list->GetRow();
-        const auto page = m_list->GetPage();
-        // guesstimate where the position is (in display slots, which include
-        // the divider gap between live saves and backups).
-        if (disp >= page) {
-            m_list->SetYoff((((disp - page) + row) / row) * m_list->GetMaxY());
-        } else {
-            m_list->SetYoff(0);
-        }
+        // in display slots, which include the divider gap between live saves and backups.
+        m_list->SetYoff(0);
+        m_list->EnsureVisible(EntryToDisplay(index, g), g.display_count);
         SetIndex(index);
     }
 }

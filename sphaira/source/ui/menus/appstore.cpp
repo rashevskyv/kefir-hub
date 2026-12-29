@@ -56,21 +56,14 @@ Menu::Menu(u32 flags, std::string search_term, bool open_card) : grid::Menu{"App
                 }
 
                 SetIndex(m_entry_author_jump_back);
-                if (m_entry_author_jump_back >= 9) {
-                    m_list->SetYoff((((m_entry_author_jump_back - 9) + 3) / 3) * m_list->GetMaxY());
-                } else {
-                    m_list->SetYoff(0);
-                }
+                m_list->SetYoff(0);
+                m_list->EnsureVisible(m_entry_author_jump_back, m_entries_current.size());
             } else if (m_is_search) {
                 m_is_search = false;
                 SetFilter();
                 SetIndex(m_entry_search_jump_back);
-                if (m_entry_search_jump_back >= 9) {
-                    m_list->SetYoff(0);
-                    m_list->SetYoff((((m_entry_search_jump_back - 9) + 3) / 3) * m_list->GetMaxY());
-                } else {
-                    m_list->SetYoff(0);
-                }
+                m_list->SetYoff(0);
+                m_list->EnsureVisible(m_entry_search_jump_back, m_entries_current.size());
             } else {
                 SetPop();
             }
@@ -441,15 +434,8 @@ void Menu::OnFocusGained() {
 
             for (u32 i = 0; i < m_entries_current.size(); i++) {
                 if (current_entry.name == m_entries[m_entries_current[i]].name) {
-                    const auto index = i;
-                    const auto row = m_list->GetRow();
-                    const auto page = m_list->GetPage();
-                    // guesstimate where the position is
-                    if (index >= page) {
-                        m_list->SetYoff((((index - page) + row) / row) * m_list->GetMaxY());
-                    } else {
-                        m_list->SetYoff(0);
-                    }
+                    m_list->SetYoff(0);
+                    m_list->EnsureVisible(i, m_entries_current.size());
                     SetIndex(i);
                     break;
                 }

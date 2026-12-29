@@ -53,9 +53,7 @@ PopupList::PopupList(std::string title, Items items, std::string& index_ref)
     const auto it = std::find(m_items.cbegin(), m_items.cend(), index_ref);
     if (it != m_items.cend()) {
         m_index = std::distance(m_items.cbegin(), it);
-        if (m_index >= 6) {
-            m_list->SetYoff((m_index - 5) * m_list->GetMaxY());
-        }
+        m_list->EnsureVisible(m_index, m_items.size());
     }
 
     m_callback = [&index_ref, this](auto op_idx) {
@@ -81,9 +79,7 @@ PopupList::PopupList(std::string title, Items items, Callback cb, std::string in
     const auto it = std::find(m_items.cbegin(), m_items.cend(), index);
     if (it != m_items.cend()) {
         SetIndex(std::distance(m_items.cbegin(), it));
-        if (m_index >= 6) {
-            m_list->SetYoff((m_index - 5) * m_list->GetMaxY());
-        }
+        m_list->EnsureVisible(m_index, m_items.size());
     }
 }
 
@@ -131,9 +127,7 @@ PopupList::PopupList(std::string title, Items items, Callback cb, s64 index)
     m_list = std::make_unique<List>(1, 6, pos, v);
     m_list->SetScrollBarPos(1250, m_line_top + 20, m_line_bottom - m_line_top - 40);
 
-    if (m_index >= 6) {
-        m_list->SetYoff((m_index - 5) * m_list->GetMaxY());
-    }
+    m_list->EnsureVisible(m_index, m_items.size());
 }
 
 auto PopupList::Update(Controller* controller, TouchInfo* touch) -> void {

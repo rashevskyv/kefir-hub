@@ -1,5 +1,6 @@
 #include "ui/list.hpp"
 #include "ui/list_draw_order.hpp"
+#include "ui/list_scroll.hpp"
 #include "ui/widget.hpp"
 #include "ui/layout.hpp"
 #include "ui/nvg_util.hpp"
@@ -75,12 +76,14 @@ auto List::ClampY(float y, s64 count) const -> float {
 
 void List::OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback _callback, const Widget* widget) {
     Relayout();
+    m_from_touch = false;
     const auto old_yoff = m_yoff;
     // the callback may rebuild the menu and this list with it: everything of ours goes before it.
     const TouchCallback callback = [&](bool is_touch, s64 i) {
         if (i != index) {
             m_focus_anim.Moved();
         }
+        m_from_touch = is_touch;
         if (is_touch) {
             m_focus_anim.Pressed();
         } else {
@@ -113,7 +116,6 @@ void List::OnUpdateTouchOnly(TouchInfo* touch, s64 count) {
 
 auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
     const auto old_index = index;
-    const auto max = GetMaxY();
 
     if (!count) {
         return false;
@@ -137,22 +139,7 @@ auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
             m_yoff = 0;
             return true;
         }
-        s64 delta = index - old_index;
-        s64 start = m_yoff / max * m_row;
-
-        while (index < start) {
-            start -= m_row;
-            m_yoff -= max;
-        }
-
-        if (index - start >= m_page) {
-            do {
-                start += m_row;
-                delta -= m_row;
-                m_yoff += max;
-            } while (delta > 0 && start + m_page < count);
-        }
-
+        EnsureVisible(index, count);
         return true;
     }
 
@@ -161,7 +148,6 @@ auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
 
 auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
     const auto old_index = index;
-    const auto max = GetMaxY();
 
     if (!count) {
         return false;
@@ -183,18 +169,7 @@ auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
             m_yoff = ClampY(1e9f, count);
             return true;
         }
-        s64 start = m_yoff / max * m_row;
-
-        while (index < start) {
-            start -= m_row;
-            m_yoff -= max;
-        }
-
-        while (index - start >= m_page && start + m_page < count) {
-            start += m_row;
-            m_yoff += max;
-        }
-
+        EnsureVisible(index, count);
         return true;
     }
 
@@ -202,44 +177,29 @@ auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
 }
 
 auto List::ScrollPageDown(s64& index, s64 count) -> bool {
-    if (count <= m_page) {
-        return false;
-    }
-
-    const auto step = std::max<s64>(m_row, m_page - m_row);
-    const auto max = GetMaxY();
-    const auto old_index = index;
-    const auto old_yoff = m_yoff;
-    auto start = static_cast<s64>(m_yoff / max) * m_row;
-
-    index = std::min<s64>(start + step, count - 1);
-    start = (index / m_row) * m_row;
-    const auto next_yoff = static_cast<float>(start / m_row) * max;
-    m_yoff = ClampY(next_yoff, count);
-
-    if (index != old_index || m_yoff != old_yoff) {
-        App::PlaySoundEffect(SoundEffect_Scroll);
-        return true;
-    }
-
-    return false;
+    return ScrollPage(index, count, 1);
 }
 
 auto List::ScrollPageUp(s64& index, s64 count) -> bool {
+    return ScrollPage(index, count, -1);
+}
+
+// the cursor and the view move by the same number of rows: the cursor stays at its place on screen
+auto List::ScrollPage(s64& index, s64 count, s64 dir) -> bool {
     if (count <= m_page) {
         return false;
     }
 
     const auto step = std::max<s64>(m_row, m_page - m_row);
-    const auto max = GetMaxY();
     const auto old_index = index;
     const auto old_yoff = m_yoff;
-    auto start = static_cast<s64>(m_yoff / max) * m_row;
+    const auto start = TopRow() * m_row;
 
-    start = std::max<s64>(0, start - step);
-    index = std::min<s64>(start, count - 1);
-    const auto next_yoff = static_cast<float>(start / m_row) * max;
-    m_yoff = ClampY(next_yoff, count);
+    // after a finger scroll the cursor may be far away: go on from what is on screen
+    index = std::clamp<s64>(index, start, start + m_page - 1);
+    index = std::clamp<s64>(index + dir * step, 0, count - 1);
+    m_yoff = ClampY(static_cast<float>(TopRow() + dir * step / m_row) * GetMaxY(), count);
+    EnsureVisible(index, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);
@@ -294,44 +254,19 @@ auto List::ScrollToStart(s64& index, s64 count) -> bool {
 }
 
 void List::EnsureVisible(s64 index, s64 count) {
-    if (count <= 0) {
-        return;
-    }
-
-    if (m_gap_after >= 0) {
-        index = std::clamp<s64>(index, 0, count - 1);
-        const float item_top = GetItemY(index);
-        const float item_bottom = item_top + m_v.h;
-
-        if (item_top < m_yoff) {
-            m_yoff = ClampY(item_top, count);
-        } else if (item_bottom > m_yoff + m_pos.h) {
-            m_yoff = ClampY(item_bottom - m_pos.h, count);
-        }
-        return;
-    }
-
-    const auto max = GetMaxY();
-    if (max <= 0.f) {
+    const auto row = GetMaxY();
+    if (count <= 0 || row <= 0.f) {
         return;
     }
 
     index = std::clamp<s64>(index, 0, count - 1);
+    const float view = static_cast<float>(m_page / m_row) * row;
+    const float total = GetItemY(count - 1) + row;
+    m_yoff = list_scroll::Reveal(m_yoff, GetItemY(index), row, view, total, !m_from_touch);
+}
 
-    // index of the first entry currently on screen, and the one just past the
-    // last. both are rounded down to the start of a row.
-    s64 start = static_cast<s64>((m_yoff + max / 2.f) / max) * m_row;
-
-    if (index < start) {
-        start = (index / m_row) * m_row;
-    } else if (index >= start + m_page) {
-        start = std::max<s64>(0, (index / m_row) * m_row - (m_page - m_row));
-    } else {
-        return;
-    }
-
-    const auto next_yoff = static_cast<float>(start / m_row) * max;
-    m_yoff = ClampY(next_yoff, count);
+auto List::TopRow() const -> s64 {
+    return static_cast<s64>(m_yoff / GetMaxY() + 0.5f);
 }
 
 void List::OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget) {
@@ -435,11 +370,10 @@ void List::OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64
 
 auto List::ScrollStepList(s64& index, s64 count, bool forward) -> bool {
     if (count <= 0) return false;
-    const auto max = GetMaxY();
     const auto old_index = index;
     const auto old_yoff = m_yoff;
 
-    s64 start_index = static_cast<s64>(m_yoff / max);
+    s64 start_index = TopRow();
     s64 middle_index = start_index + m_page / 2;
     s64 new_start = start_index;
 
@@ -464,8 +398,8 @@ auto List::ScrollStepList(s64& index, s64 count, bool forward) -> bool {
     s64 max_start = std::max<s64>(0, count - m_page);
     new_start = std::clamp<s64>(new_start, 0, max_start);
 
-    const auto next_yoff = static_cast<float>(new_start) * max;
-    m_yoff = ClampY(next_yoff, count);
+    m_yoff = ClampY(static_cast<float>(new_start) * GetMaxY(), count);
+    EnsureVisible(index, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);

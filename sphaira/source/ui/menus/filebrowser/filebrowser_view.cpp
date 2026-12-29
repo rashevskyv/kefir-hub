@@ -359,14 +359,9 @@ void FsView::SetIndex(s64 index) {
     m_index = index;
     if (!m_index) {
         m_list->SetYoff();
-    } else if (!m_entries_current.empty()) {
-        // keep one row of context past the cursor visible, so scrolling starts
-        // at the second-to-last row rather than when the cursor falls off the
-        // edge. also covers the callers that move the index themselves (X
-        // toggling selection), which otherwise never touched the scroll offset.
-        const s64 count = m_entries_current.size();
-        m_list->EnsureVisible(m_index + 1, count);
-        m_list->EnsureVisible(m_index - 1, count);
+    } else {
+        // also covers the callers that move the index themselves (X toggling selection).
+        m_list->EnsureVisible(m_index, m_entries_current.size());
     }
 
     // let the metadata worker fetch sizes for entries near the cursor first.

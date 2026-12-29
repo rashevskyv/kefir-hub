@@ -1,0 +1,64 @@
+// Host test for the scroll margin of every list (sphaira/include/ui/list_scroll.hpp).
+//
+//     g++ -std=c++20 -Wall -Wextra -Werror -I sphaira/include tests/test_list_scroll.cpp -o /tmp/t && /tmp/t
+
+#include <cmath>
+#include <cstdio>
+#include "ui/list_scroll.hpp"
+
+using sphaira::ui::list_scroll::Reveal;
+
+static int g_fail = 0;
+
+#define CHECK(expr)                                                     \
+    do {                                                                \
+        if (!(expr)) {                                                  \
+            std::printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #expr); \
+            g_fail = 1;                                                 \
+        }                                                               \
+    } while (0)
+
+// walks the cursor from the first row to the last and back; every step must keep it and its neighbours in sight
+static void Walk(int page, int rows, float row_h) {
+    const float view = page * row_h, total = rows * row_h;
+    const int margin = page >= 3 ? 1 : 0;
+    float yoff = 0.f;
+    const auto step = [&](int cur) {
+        const float old = yoff;
+        yoff = Reveal(yoff, cur * row_h, row_h, view, total);
+        const int first = static_cast<int>(std::lround(yoff / row_h));
+        CHECK(std::fabs(yoff - first * row_h) < 0.01f); // a whole row on top
+        CHECK(std::fabs(yoff - old) < row_h * 1.01f);   // one row for one press
+        CHECK(cur - margin >= first || first == 0);
+        CHECK(cur + margin <= first + page - 1 || first == std::max(0, rows - page));
+        CHECK(cur >= first && cur < first + page);
+    };
+    for (int i = 0; i < rows; i++) step(i);
+    for (int i = rows - 1; i >= 0; i--) step(i);
+    CHECK(yoff == 0.f);
+}
+
+int main() {
+    for (const int page : {2, 3, 6, 7}) {
+        for (const int rows : {1, 2, 3, 7, 8, 50}) {
+            Walk(page, rows, 80.f);
+            Walk(page, rows, 83.7f);
+        }
+    }
+
+    // 7 rows on screen: the list still stands on row 5 (index), and moves on the way to the last visible one
+    CHECK(Reveal(0.f, 5 * 80.f, 80.f, 7 * 80.f, 50 * 80.f) == 0.f);
+    CHECK(Reveal(0.f, 6 * 80.f, 80.f, 7 * 80.f, 50 * 80.f) == 80.f);
+    // the same on the way up
+    CHECK(Reveal(800.f, 11 * 80.f, 80.f, 7 * 80.f, 50 * 80.f) == 800.f);
+    CHECK(Reveal(800.f, 10 * 80.f, 80.f, 7 * 80.f, 50 * 80.f) == 720.f);
+    // the ends have no neighbour to show
+    CHECK(Reveal(0.f, 49 * 80.f, 80.f, 7 * 80.f, 50 * 80.f) == 43 * 80.f);
+    // a tap on the last row does not move the rows under the finger
+    CHECK(Reveal(0.f, 6 * 80.f, 80.f, 7 * 80.f, 50 * 80.f, false) == 0.f);
+    // a list between two rows after a finger scroll lands on a whole row again
+    CHECK(Reveal(37.f, 0.f, 80.f, 7 * 80.f, 50 * 80.f) == 0.f);
+
+    std::printf("list_scroll: %s\n", g_fail ? "FAILED" : "ok");
+    return g_fail;
+}

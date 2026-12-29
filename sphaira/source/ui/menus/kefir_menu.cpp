@@ -371,16 +371,8 @@ void Menu::FetchLinks() {
 
 void Menu::SetIndex(s64 index) {
     m_index = ResolveSelectableIndex(m_entries, index, m_index);
-    if (m_list) {
-        if (static_cast<UpdaterViewMode>(m_view_mode.Get()) == UpdaterViewMode::List) {
-            const auto max = UPDATER_LIST_ROW_HEIGHT + UPDATER_LIST_ROW_GAP;
-            const auto start = static_cast<s64>(m_list->GetYoff() / max);
-            if (m_index < start) {
-                m_list->SetYoff(m_index * max);
-            } else if (m_index >= start + UPDATER_LIST_PAGE_ROWS) {
-                m_list->SetYoff((m_index - UPDATER_LIST_PAGE_ROWS + 1) * max);
-            }
-        }
+    if (m_list && static_cast<UpdaterViewMode>(m_view_mode.Get()) == UpdaterViewMode::List) {
+        m_list->EnsureVisible(m_index, m_entries.size());
     }
 
     if (m_index <= 1) {

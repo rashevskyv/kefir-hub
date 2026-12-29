@@ -54,7 +54,7 @@ struct List final : Object {
     auto ScrollToStart(s64& index, s64 count) -> bool;
     auto ScrollStepList(s64& index, s64 count, bool forward) -> bool;
 
-    // scrolls the view the minimum amount needed for index to be on screen.
+    // scrolls the view the minimum amount needed for index to be on screen, with one more row past it (list_scroll.hpp).
     // used when the index is moved by the owner rather than by this list (the
     // cursor stepping over a caption row, wrapping around the ends, ...), which
     // would otherwise leave the cursor drawn outside the visible window.
@@ -144,6 +144,8 @@ struct List final : Object {
 private:
     auto Draw(NVGcontext* vg, Theme* theme) -> void override {}
     auto ClampY(float y, s64 count) const -> float;
+    auto TopRow() const -> s64;
+    auto ScrollPage(s64& index, s64 count, s64 dir) -> bool;
 
     void OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget);
     // drag/flick. returns true if it consumed the touch.
@@ -189,6 +191,7 @@ private:
     float m_y_prog_prev{};
     float m_fling{};
     bool m_was_touching{};
+    bool m_from_touch{}; // the owner is told about a tap now: the rows stay where the finger is
 
     bool m_page_jump{true};
     bool m_wrap{true};
