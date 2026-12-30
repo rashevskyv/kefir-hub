@@ -60,7 +60,7 @@ Kefir Hub має дві вкладки. Натисніть **R**, щоб пер�
 | Плитка | Що відкриває |
 |---|---|
 | [[File Browser]] | Файли на карті пам'яті, USB-накопичувачах і мережевих папках. [Файловий браузер](file-browser.md) |
-| [[Game Tools]] | [[Games]], [[Saves]] і [[Cheats]]. [Ігри](games.md), [Сейви](saves.md), [Чіти](cheats.md) |
+| [[Game Tools]] | [[Games and Saves]] і [[Cheats]]. [Ігри](games.md), [Сейви](saves.md), [Чіти](cheats.md) |
 | [[Themes]] | Пакети тем для HOME Menu. [Теми](themes.md) |
 | [[Updater]] | Оновлення Kefir і прошивки. [Оновлювач](updater.md) |
 | [[Software]] | App Store, DBI та інші програми. [Програми](software.md) |

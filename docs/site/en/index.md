@@ -60,7 +60,7 @@ Kefir Hub has two tabs. Press **R** to go to [[Tools]]. Press **L** or **B** to 
 | Tile | What it opens |
 |---|---|
 | [[File Browser]] | Files on the memory card, USB drives and network shares. [File Browser](file-browser.md) |
-| [[Game Tools]] | [[Games]], [[Saves]] and [[Cheats]]. [Games](games.md), [Saves](saves.md), [Cheats](cheats.md) |
+| [[Game Tools]] | [[Games and Saves]] and [[Cheats]]. [Games](games.md), [Saves](saves.md), [Cheats](cheats.md) |
 | [[Themes]] | Theme packs for the HOME Menu. [Themes](themes.md) |
 | [[Updater]] | Kefir and firmware updates. [Updater](updater.md) |
 | [[Software]] | App Store, DBI and other software. [Software](software.md) |

@@ -2,9 +2,9 @@
 
 Back up game saves to the microSD card (or a USB drive), restore them, delete them, and keep a copy on a WebDAV server. Kefir Hub also finds and restores backups made by DBI, JKSV and Checkpoint.
 
-**Where:** [[Tools]] → [[Game Tools]] → [[Saves]]
+**Where:** [[Tools]] → [[Game Tools]] → [[Games and Saves]]. On Nintendo Switch 2: [[Tools]] → [[Saves]].
 
-<!-- shot: saves-list | Saves screen, Installed Games tab, several game tiles, subheading with user name and "Account" -->
+<!-- shot: saves-list | Games and Saves screen, Installed Games tab, several games, one focused -->
 
 ## Find your way around
 The screen has three tabs. Switch with **L** and **R**, or tap a tab.
@@ -19,10 +19,15 @@ The screen has three tabs. Switch with **L** and **R**, or tap a tab.
 
 The line under the title shows which users and which save types are listed. By default you see only the current user's normal game saves (`Account` type).
 
-<!-- draft v0.14.898
-- [[Installed Games]] tab: **A** on an installed game no longer opens [[Save Action]]. It opens [[Game Details]] on the [[Saves]] tab, the same screen as in Games. There **A** on a row gives the actions for one user's save, **L**/**R** change the tab, **L2**/**R2** the game.
-- With games marked (**X**), **A** opens [[Save Action]] as before. **+** works as before. [[Deleted Games]] and [[Backups]] do not change.
-- Fix the steps on this page that say "point at a game and press **A** -> [[Create backup]] / [[Restore]] / [[Delete]]": use **+**, or **A** on the row in [[Game Details]].
+<!-- draft v0.14.899
+- Nintendo Switch 1: the [[Games]] and [[Saves]] tiles are now one tile, [[Games and Saves]], in [[Tools]] → [[Game Tools]]. The screen has the same three tabs and opens on [[Installed Games]]. Nintendo Switch 2 keeps the two tiles
+- Nintendo Switch 1: the [[Installed Games]] tab is the games list of the [[Games]] page: launch, [[Game Details]], search, sorting, **+**. The line under the title with users and save types, and the save-type badges, are on [[Deleted Games]] and [[Backups]]
+- Nintendo Switch 1, saves of installed games: tick games with **X** (or put the cursor on one), press **+**, select [[Saves]]. The menu has the actions of [[Save Action]]: [[Create backup]], [[Restore]], [[Delete]], WebDAV sync
+- Nintendo Switch 1, saves of one game: **A** on the game opens [[Game Details]]; on its [[Saves]] tab **A** on a row gives the actions for one user's save
+- **L** and **R** change the tab of the screen; on [[Installed Games]] **L** goes to [[Backups]] (the tabs wrap around)
+- Nintendo Switch 2, [[Installed Games]] tab of [[Saves]]: **A** on an installed game opens [[Game Details]] on the [[Saves]] tab. With games ticked (**X**), **A** opens [[Save Action]]
+- Fix the steps on this page for Nintendo Switch 1: where they say **A** or **+** → [[Create backup]] / [[Restore]] / [[Delete]] on [[Installed Games]], use **+** → [[Saves]]. On [[Deleted Games]] **A** works as before
+- On Nintendo Switch 1 the **Buttons** list and "Choose users and save types" are for [[Deleted Games]] and [[Backups]]
 -->
 
 <!-- draft
@@ -133,7 +138,7 @@ To make Kefir Hub look in another folder too:
 4. If the game has several slots, pick one in [[Select restore target slot]]. If there is more than one backup, pick it in [[Select backup]]. The newest is first.
 5. If this user already has a save, confirm with [[Yes]].
 
-<!-- shot: saves-select-backup | Select backup list with three dated backups -->
+<!-- shot: saves-select-backup | Select backup list with dated backups, each with its user -->
 <!-- shot: saves-restore-confirm | Final restore confirmation: game name, safety recovery note, No / Yes -->
 
 Before it overwrites a save, Kefir Hub puts a safety copy of it in `/dumps/recovery/`. At the end you see [[Restore successful!]] and the place of the copy.

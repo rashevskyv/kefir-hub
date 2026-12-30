@@ -65,6 +65,10 @@
 2. Відновіть профіль у [[Users]] → [[Manage Backups]].
 3. Відновіть збереження у [[Saves]].
 
+<!-- draft v0.14.899
+- On Nintendo Switch 1, restore the saves in [[Games and Saves]], tab [[Backups]] (the [[Saves]] tile is now part of it)
+-->
+
 Якщо ви пропустили резервну копію, вікно підтвердження все одно попереджає, що профіль неможливо відновити. Копія в [[Trash]] створюється і в цьому разі.
 
 ### Відв'язати Nintendo Account

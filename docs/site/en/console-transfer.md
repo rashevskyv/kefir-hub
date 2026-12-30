@@ -23,6 +23,10 @@ Before launching TegraExplorer, Kefir Hub compares the memory-card payload with 
 | Homebrew apps (`/switch`) | [[Share switch Folder]] | Download in a browser |
 | The whole memory card | [[Share Entire microSD]] | Download in a browser |
 
+<!-- draft v0.14.899
+- Nintendo Switch 1 has no separate [[Saves]] and [[Games]] tiles now: both are [[Games and Saves]]. Where this page says [[Saves]] or [[Games]], open [[Games and Saves]]. Back up with **+** → [[Saves]] on [[Installed Games]]; restore on the [[Backups]] tab
+-->
+
 What is **not** moved:
 
 - Game saves. Copying them with the profiles would take too long. Back them up in [[Saves]] and move the

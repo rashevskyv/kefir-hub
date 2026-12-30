@@ -9,7 +9,7 @@ Verified: PC simulation only (the late report case fails before, passes now; 18 
 ## v0.14.899 — Games and Saves are one tile; a launch closes the Hub so the game can start
 Switch 1: one tile, Games and Saves, with Installed Games (the whole Games menu), Deleted Games, Backups; + → Saves on the games list has the save actions (`games_saves_menu.cpp`). Switch 2 keeps Games and Saves apart.
 A launch now closes the Hub; the base game row's menu has Launch game. Under Onyx Shell the game starts only with the Shell fix for applet message 50 (onyxshell branch `app-launch-request`); stock HOME not tested.
-Also: the DocsDemo `lang` command closes the open pages before it changes the language (a screenshot run crashed in the page glass).
+Also: the DocsDemo `lang` command closes the open pages before it changes the language (a screenshot run crashed in the page glass); `tools/docs/eden.ps1` waits through a locked input file.
 Verified: host tests: pass; nro: built (Switch 1, Switch 2); switch: menu verified on Switch 1, launch pending the Shell; docs shots: retaken.
 
 ## v0.14.898 — Saves / Installed Games: A opens the game card on its Saves tab

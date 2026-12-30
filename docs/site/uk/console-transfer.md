@@ -21,6 +21,10 @@
 | Homebrew-програми (`/switch`) | [[Share switch Folder]] | Завантажте в браузері |
 | Уся карта пам'яті | [[Share Entire microSD]] | Завантажте в браузері |
 
+<!-- draft v0.14.899
+- Nintendo Switch 1 has no separate [[Saves]] and [[Games]] tiles now: both are [[Games and Saves]]. Where this page says [[Saves]] or [[Games]], open [[Games and Saves]]. Back up with **+** → [[Saves]] on [[Installed Games]]; restore on the [[Backups]] tab
+-->
+
 Що **не** переноситься:
 
 - Ігрові збереження. Копіювати їх разом із профілями було б надто довго. Зробіть їхні копії в [[Saves]] і

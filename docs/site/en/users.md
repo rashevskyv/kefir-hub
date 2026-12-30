@@ -65,6 +65,10 @@ You cannot delete every profile: at least one must stay.
 2. Restore the profile in [[Users]] → [[Manage Backups]].
 3. Restore the saves in [[Saves]].
 
+<!-- draft v0.14.899
+- On Nintendo Switch 1, restore the saves in [[Games and Saves]], tab [[Backups]] (the [[Saves]] tile is now part of it)
+-->
+
 If you skipped a backup, the confirmation box still warns that the profile cannot be restored. The copy in the [[Trash]] is made in this case too.
 
 ### Unlink a Nintendo Account

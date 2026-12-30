@@ -2,9 +2,14 @@
 
 Список ігор, встановлених на консолі. Тут можна запустити гру, подивитися, що саме встановлено (основна гра, оновлення, DLC), перенести її між внутрішньою пам'яттю консолі (NAND) і картою пам'яті, вивантажити як файли NSP і видалити.
 
-**Де:** [[Tools]] → [[Game Tools]] → [[Games]]
+**Де:** [[Tools]] → [[Game Tools]] → [[Games and Saves]], вкладка [[Installed Games]]. На Nintendo Switch 2: [[Tools]] → [[Games]].
 
 <!-- shot: games-list | Games list in the default Icon layout, one game focused, footer with A Details / L3 Launch / START Options -->
+
+<!-- draft v0.14.899
+- Nintendo Switch 1: this list is the [[Installed Games]] tab of [[Games and Saves]]. The other tabs are [[Deleted Games]] and [[Backups]], see [Saves](saves.md). **L** / **R** or a tap change the tab
+- Nintendo Switch 1: **+** has a new entry [[Saves]] under [[Launch]]. It gives the save actions for the focused or ticked games: [[Create backup]], [[Restore]], [[Delete]], WebDAV sync
+-->
 
 ## Як читати список
 
@@ -32,6 +37,11 @@
 Список оновлюється сам, коли ви встановлюєте, оновлюєте, переміщуєте або видаляєте гру, а також коли ви вставляєте чи виймаєте картридж. Якщо чогось усе одно бракує, натисніть [[Refresh]] у **+** → [[Advanced]].
 
 ## Запустити гру
+<!-- draft v0.14.899
+- On the [[Game Details]] screen, the menu of the base game row (**A** on the row, [[Component Actions]]) also has [[Launch game]]
+- A launch closes Kefir Hub and starts the game
+- If installs or transfers still run, Kefir Hub first asks [[Installs are still running. Exit anyway?]]
+-->
 
 1. Наведіть на гру.
 2. Натисніть **L3** (натисніть лівий стік).

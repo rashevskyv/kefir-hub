@@ -67,7 +67,8 @@ function Set-HubLang([string]$lang) { Assert-Lang $lang; Set-HubIni config langu
 # then write a temp file and rename it so the Hub never reads half a file.
 function Send([string[]]$lines, [int]$timeoutSec = 120) {
   $t = [Diagnostics.Stopwatch]::StartNew()
-  while (Test-Path $InputTxt) {
+  # Test-Path fails with "access denied" for the moment the Hub is deleting the file: that is "still there".
+  while ($(try { Test-Path $InputTxt } catch { $true })) {
     if ($t.Elapsed.TotalSeconds -gt $timeoutSec) { throw "the Hub does not read $InputTxt (not a DocsDemo build, or not running)" }
     Start-Sleep -Milliseconds 50
   }

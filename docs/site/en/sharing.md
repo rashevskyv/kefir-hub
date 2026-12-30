@@ -232,6 +232,10 @@ Deleting a game's NSP in the drive root or `Merged`, a forwarder in `Forwarders`
 
 A game on a game card in the slot appears on the `Games` drive like an installed game: on Switch 1 as NSP files in `Merged` and `Separate`, and on Switch 2 as `.nup`. If you insert or remove a game card while MTP is running, open or refresh the drive on the PC to see the change. On Switch 2, the drive root has one `<game>.nup` per game (combining base game, update and DLC) and the [[Mods]] folder, with no `Separate` folder, no `Forwarders` folder and no [[Dump format]] setting. On Switch 2, a game appears once prepared: the [[Preparing games for MTP (NUP)]] corner badge prepares games on a game card (including one inserted while MTP runs) and the game from which Kefir Hub was launched. It does not prepare other digital games on Switch 2 because the system provides their files only with the game's license, and Kefir Hub requests a license only when you copy a game. Dump such a game once as [[NUP]] in [[Games]] so it appears afterward, and dump it again after an update. If the system also refuses the license for a dump, launch Kefir Hub from that game so the badge prepares it; a game the system refused is not retried automatically on every launch.
 
+<!-- draft v0.14.899
+- On Nintendo Switch 1 the [[Games]] tile is now [[Games and Saves]]: dump the game as [[NUP]] from its [[Installed Games]] tab
+-->
+
 <!-- shot: sharing-mtp-storages | Settings, PC access, MTP folder: MTP, the Show toggles, Dump format = Both -->
 
 ## Share one folder {#mount}

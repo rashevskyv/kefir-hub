@@ -20,7 +20,7 @@ The **Updater** stays and offers **Install** for the Kefir pack instead of **Upd
 |                          |                          |
 :-------------------------:|:-------------------------:
 ![Homebrew](docs/site/en/img/homebrew-grid.png) | ![Games](docs/site/en/img/games-list.png)
-![Saves](docs/site/en/img/saves-list.png) | ![Updater](docs/site/en/img/updater-main.png)
+![Saves](docs/site/en/img/saves-backup-group.png) | ![Updater](docs/site/en/img/updater-main.png)
 ![App Store](docs/site/en/img/software-appstore-grid.png) | ![File browser](docs/site/en/img/file-browser-list.png)
 ![Themes](docs/site/en/img/themes-list.png) | ![Web file manager](docs/site/en/img/sharing-web-files.png)
 ![User profiles](docs/site/en/img/users-list.png) | ![Kefir Settings](docs/site/en/img/kefir-settings-list.png)

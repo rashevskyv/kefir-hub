@@ -355,41 +355,41 @@ Games and the saves themselves do not move this way: moving saves would take too
 long.
 
 90
-00:05:22,333 --> 00:05:27,733
-Back up the saves in Saves, move the backups with Share Save Backups, and install
+00:05:22,333 --> 00:05:27,867
+Back up the saves in Games and Saves, move the backups with Share Save Backups, and
 
 91
-00:05:27,733 --> 00:05:30,067
-the games on the new console again.
+00:05:27,867 --> 00:05:30,733
+install the games on the new console again.
 
 92
-00:05:30,067 --> 00:05:32,867
+00:05:30,733 --> 00:05:33,533
 All profile backups are in Manage Backups.
 
 93
-00:05:32,867 --> 00:05:38,333
+00:05:33,533 --> 00:05:39,000
 Without a network, copy the backup file from the config/kefir/nand_transfer folder
 
 94
-00:05:38,333 --> 00:05:43,600
+00:05:39,000 --> 00:05:44,267
 to the same folder on the new console and choose Restore profiles & play hours.
 
 95
-00:05:43,600 --> 00:05:48,600
+00:05:44,267 --> 00:05:49,267
 If the console does not boot after a restore, open Payloads in hekate, then
 
 96
-00:05:48,600 --> 00:05:52,600
+00:05:49,267 --> 00:05:53,267
 TegraExplorer, and run the script Undo_restore_if_wont_boot.
 
 97
-00:05:52,600 --> 00:05:54,600
+00:05:53,267 --> 00:05:55,267
 It puts the old profiles back.
 
 98
-00:05:54,600 --> 00:05:58,533
+00:05:55,267 --> 00:05:59,200
 If that does not help, restore the SYSTEM backup in hekate.
 
 99
-00:05:58,533 --> 00:06:03,333
+00:05:59,200 --> 00:06:04,000
 Read more on the Users and Console Transfer pages of the Kefir Hub docs.
