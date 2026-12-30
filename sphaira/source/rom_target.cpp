@@ -52,9 +52,9 @@ void ChooseTarget(std::function<void()> done) {
 
     ui::PopupList::Items names;
     for (const auto t : targets) {
-        names.push_back(t == Target::Tico ? "Tico  (/tico/roms/<console>/)"
-            : t == Target::RetroArch ? "RetroArch  (/roms/<console>/)"
-            : "Own folder...");
+        names.push_back(t == Target::Tico ? "Tico  (/tico/roms/)"
+            : t == Target::RetroArch ? "RetroArch  (/roms/)"
+            : "Own folder..."_i18n);
     }
     const bool chosen = LoadTarget();
     s64 now = 0;
