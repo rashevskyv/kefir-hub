@@ -23,6 +23,7 @@
 #include "ui/menus/filebrowser.hpp"
 #include "path_util.hpp"
 #include "ui/menus/save/save_long_paths_fs.hpp"
+#include <atomic>
 #include <optional>
 #include <utility>
 #include <cstring>
@@ -35,7 +36,7 @@ namespace {
 
 // UI thread only: set at the start of a manual backup, cleared by its done callback.
 bool g_backup_running{};
-u32 g_backups_done{};
+std::atomic<u32> g_backups_done{}; // counts library changes, see BackupLibraryChanged()
 
 // a save job as the app's transfer box: R3 puts it into the corner badge and back, the menus stay usable.
 // with another transfer running it is a plain modal box. the job and `done` must not use the menu
@@ -55,6 +56,10 @@ void PushSaveBox(const std::string& action, ProgressBoxCallback job, std::functi
 
 } // namespace
 
+void BackupLibraryChanged() {
+    g_backups_done++;
+}
+
 auto BlockedByRunningBackup() -> bool {
     if (g_backup_running) {
         App::Notify("A save backup is still running. Wait until it ends."_i18n);
@@ -63,7 +68,8 @@ auto BlockedByRunningBackup() -> bool {
 }
 
 void Menu::DropStaleBackupCache() const {
-    if (std::exchange(m_backups_seen, g_backups_done) != g_backups_done) m_backup_cache_valid = false;
+    const u32 changes = g_backups_done;
+    if (std::exchange(m_backups_seen, changes) != changes) m_backup_cache_valid = false;
 }
 
 void Menu::BackupSaves(std::vector<std::reference_wrapper<Entry>>& entries) {
@@ -410,6 +416,7 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
     if (e.save_data_id == 0 && !e.sd_save) {
         return 0;
     }
+    ON_SCOPE_EXIT(BackupLibraryChanged()); // every backup the Hub writes goes through here
 
     pbox->SetTitle(e.GetName());
     if (e.image) {

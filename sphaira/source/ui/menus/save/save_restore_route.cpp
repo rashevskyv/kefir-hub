@@ -158,7 +158,7 @@ void Menu::StartRestore(std::vector<Entry> entries, const dump::DumpLocation& lo
             Entry e = entries.front();
             const auto run = [this, e, location, backup_root, source_filter, dests](const location::Entry& loc) {
                 auto downloaded = std::make_shared<std::vector<std::string>>();
-                m_backup_cache_valid = false; // this writes backups
+                BackupLibraryChanged(); // the downloads go into the library
                 App::Push<ProgressBox>(0, "Syncing saves..."_i18n, "",
                     [this, e, loc, location, backup_root, downloaded](auto pbox) mutable -> Result {
                         pbox->SetHideSpeed(true);

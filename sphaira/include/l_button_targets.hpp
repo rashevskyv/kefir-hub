@@ -27,7 +27,8 @@ inline constexpr Target TARGETS[] = {
     {"tile", "Settings"},
     {"tile", "Console Transfer", "transfer"},
 
-    {"game", "Games"},
+    {"game", "Games and Saves"}, // Switch 1: one row for both
+    {"game", "Games"},           // Switch 2 keeps the two
     {"game", "Saves"},
     {"game", "Cheats"},
     {"game", "Emulators"},
@@ -74,6 +75,14 @@ inline constexpr Target TARGETS[] = {
 
 inline auto MakeId(const Target& t) -> std::string {
     return std::string{t.group} + "/" + std::string{t.key};
+}
+
+// a choice saved before Switch 1 merged Games and Saves into one row opens that row.
+inline auto Current(std::string_view id, bool switch2) -> std::string_view {
+    if (!switch2 && (id == "game/Games" || id == "game/Saves")) {
+        return "game/Games and Saves";
+    }
+    return id;
 }
 
 // nullptr: empty (L does nothing) or not a known target

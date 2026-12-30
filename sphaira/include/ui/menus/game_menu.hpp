@@ -12,6 +12,8 @@
 #include <vector>
 #include <span>
 
+namespace sphaira::ui::menu::save { struct Menu; }
+
 namespace sphaira::ui::menu::game {
 
 struct Entry {
@@ -209,6 +211,7 @@ private:
     // applied while scanning, so there is no second copy of the list to keep
     // in sync with selection, sizes and deletes.
     std::string m_search_query{};
+    std::shared_ptr<save::Menu> m_saves{}; // does the work of + menu → Saves
 
     option::OptionLong m_sort{INI_SECTION, "sort", SortType::SortType_Updated};
     option::OptionLong m_order{INI_SECTION, "order", OrderType::OrderType_Descending};

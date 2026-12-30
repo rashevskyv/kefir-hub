@@ -3,6 +3,7 @@
 #include "ui/menus/game/game_edit.hpp"
 #include "ui/menus/console_games_transfer.hpp"
 #include "ui/menus/console_updates_transfer.hpp"
+#include "ui/menus/save_menu.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
@@ -50,6 +51,17 @@ void Menu::DisplayOptions() {
             options->Add<SidebarEntryCallback>("Launch"_i18n, [entry = targets.front()](){ LaunchEntry(entry); },
                 "Launch this game."_i18n)->SetIcon(ActionIcon::Launch);
         }
+
+#ifndef __SWITCH2__ // Switch 2 has these on the Saves tabs of its Games page
+        std::vector<u64> save_ids;
+        for (const auto& e : targets) save_ids.push_back(e.app_id);
+        auto saves_entry = options->Add<SidebarEntryCallback>("Saves"_i18n, [this, save_ids](){
+            if (!m_saves) m_saves = std::make_shared<save::Menu>(MenuFlag_None);
+            save::OpenWhenAutoBackupEnds([saves = m_saves, save_ids](){ saves->ShowGameSaves(save_ids); });
+        }, "Back up, restore, sync or delete the saves of the selected games."_i18n);
+        saves_entry->SetIcon(ActionIcon::Save);
+        saves_entry->SetHasSubmenu(true);
+#endif
 
         if (all_have_content) {
 #ifdef __SWITCH2__

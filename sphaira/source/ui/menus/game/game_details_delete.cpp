@@ -155,6 +155,11 @@ void DbiDetailsMenu::ShowComponentActions(const std::vector<GameComponentRow>& r
         }
     }
 
+    if (one && component.status.meta_type == NcmContentMetaType_Application) {
+        options->Add<SidebarEntryCallback>("Launch game"_i18n, [this](){ LaunchEntry(CurrentEntry()); },
+            "Launch this game."_i18n)->SetIcon(ActionIcon::Launch);
+    }
+
     options->Add<SidebarEntryCallback>(counted("Dump"_i18n, ids.size()), [this, ids](){
         m_dump_callback(CurrentEntry(), ids);
     }, true, "Dump the selected content."_i18n)->SetIcon(ActionIcon::Dump);

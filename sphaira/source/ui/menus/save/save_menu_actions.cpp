@@ -489,6 +489,7 @@ void Menu::DeleteOlderBackups(const std::vector<Entry>& seeds) {
     App::Push<OptionBox>(prompt, "Back"_i18n, "Delete"_i18n, 0, [this, to_prune](auto choice) {
         if (choice && *choice == 1) {
             App::PopToMenu();
+            BackupLibraryChanged();
             auto deleted_count = std::make_shared<size_t>(0);
             auto failed_count = std::make_shared<size_t>(0);
             auto first_error = std::make_shared<Result>(0);
@@ -545,6 +546,7 @@ void Menu::DeleteBackupGroups(const std::vector<Entry>& groups) {
     App::Push<OptionBox>(prompt, "Back"_i18n, "Delete"_i18n, 0, [this, groups](auto choice) {
         if (choice && *choice == 1) {
             App::PopToMenu();
+            BackupLibraryChanged();
             auto deleted_count = std::make_shared<size_t>(0);
             auto failed_count = std::make_shared<size_t>(0);
             auto first_error = std::make_shared<Result>(0);

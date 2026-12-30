@@ -70,7 +70,13 @@ auto Resolve(const Target& t) -> std::optional<Row> {
 }
 
 auto Chosen() -> const Target* {
-    return sphaira::l_button::Find(g_choice.Get());
+#ifdef __SWITCH2__
+    constexpr bool switch2 = true;
+#else
+    constexpr bool switch2 = false;
+#endif
+    const std::string saved = g_choice.Get();
+    return sphaira::l_button::Find(sphaira::l_button::Current(saved, switch2));
 }
 
 auto Choice(std::string label, std::string description, bool done, std::function<void()> action) -> settings::SettingsItem {

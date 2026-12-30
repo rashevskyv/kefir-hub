@@ -5044,5 +5044,10 @@
   "Game from a file": "Гульня з файла",
   "Games from files first": "Спачатку гульні з файлаў",
   "Installed games first": "Спачатку ўстаноўленыя гульні",
-  "View and launch games: installed ones and from files.": "Прагляд і запуск гульняў: устаноўленых і з файлаў."
+  "View and launch games: installed ones and from files.": "Прагляд і запуск гульняў: устаноўленых і з файлаў.",
+  "Games and Saves": "Гульні і захаванні",
+  "Launch and manage games, back up and restore their saves.": "Запуск гульняў і кіраванне імі, рэзервовае капіраванне і аднаўленне іх захаванняў.",
+  "Launch game": "Запусціць гульню",
+  "Failed to launch application": "Не ўдалося запусціць прыкладанне",
+  "Back up, restore, sync or delete the saves of the selected games.": "Рэзервовае капіраванне, аднаўленне, сінхранізацыя або выдаленне захаванняў выбраных гульняў."
 }

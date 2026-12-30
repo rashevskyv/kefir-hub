@@ -39,6 +39,12 @@ int main() {
     assert(Find("game") == nullptr);
     assert(Find("gameXSaves") == nullptr);
     assert(Find("tile/Saves") == nullptr); // Saves lives in Game Tools, not on the tiles
+    // Switch 1 merged Games and Saves: the old choices open the one row; Switch 2 keeps them.
+    assert(Current("game/Games", false) == "game/Games and Saves");
+    assert(Current("game/Saves", false) == "game/Games and Saves");
+    assert(Find(Current("game/Saves", false)) != nullptr);
+    assert(Current("game/Saves", true) == "game/Saves");
+    assert(Current("tile/Themes", false) == "tile/Themes");
 
     std::printf("ok  l_button_targets: all checks passed\n");
     return 0;

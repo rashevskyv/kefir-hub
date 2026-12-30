@@ -5044,5 +5044,10 @@
   "Game from a file": "Game dari file",
   "Games from files first": "Game dari file dulu",
   "Installed games first": "Game terinstal dulu",
-  "View and launch games: installed ones and from files.": "Lihat dan jalankan game: yang terinstal dan dari file."
+  "View and launch games: installed ones and from files.": "Lihat dan jalankan game: yang terinstal dan dari file.",
+  "Games and Saves": "Game & Penyimpanan",
+  "Launch and manage games, back up and restore their saves.": "Jalankan dan kelola game, cadangkan dan pulihkan data penyimpanannya.",
+  "Launch game": "Jalankan game",
+  "Failed to launch application": "Gagal menjalankan aplikasi",
+  "Back up, restore, sync or delete the saves of the selected games.": "Cadangkan, pulihkan, sinkronkan, atau hapus data penyimpanan game yang dipilih."
 }

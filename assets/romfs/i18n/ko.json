@@ -5049,5 +5049,10 @@
   "Game from a file": "파일 게임",
   "Games from files first": "파일 게임 먼저",
   "Installed games first": "설치된 게임 먼저",
-  "View and launch games: installed ones and from files.": "게임 보기 및 실행: 설치된 게임과 파일 게임."
+  "View and launch games: installed ones and from files.": "게임 보기 및 실행: 설치된 게임과 파일 게임.",
+  "Games and Saves": "게임 및 세이브 데이터",
+  "Launch and manage games, back up and restore their saves.": "게임을 실행 및 관리하고 세이브 데이터를 백업 및 복원합니다.",
+  "Launch game": "게임 실행",
+  "Failed to launch application": "애플리케이션 실행 실패",
+  "Back up, restore, sync or delete the saves of the selected games.": "선택한 게임의 세이브 데이터를 백업, 복원, 동기화 또는 삭제합니다."
 }

@@ -5063,5 +5063,10 @@
   "Game from a file": "Faildağy oiyn",
   "Games from files first": "Faildardağy oiyndar aldymen",
   "Installed games first": "Ornatylğan oiyndar aldymen",
-  "View and launch games: installed ones and from files.": "Oiyndardy qarau jäne iske qosu: ornatylğan jäne faildardağy."
+  "View and launch games: installed ones and from files.": "Oiyndardy qarau jäne iske qosu: ornatylğan jäne faildardağy.",
+  "Games and Saves": "Oiyndar men saqtaular",
+  "Launch and manage games, back up and restore their saves.": "Oiyndardy iske qosu jäne basqaru, saqtaularyn köşirmeleu jäne qalpyna keltiru.",
+  "Launch game": "Oiyndy iske qosu",
+  "Failed to launch application": "Qoldanbany iske qosu sätsiz aiaqtaldy",
+  "Back up, restore, sync or delete the saves of the selected games.": "Tañdalğan oiyndardyñ saqtaularyn köşirmeleu, qalpyna keltiru, sinhrondau nemese joiu."
 }

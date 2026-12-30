@@ -635,5 +635,10 @@
   "This package is the original Onyx Shell. It replaces your Kefir Shell. Continue?": "Ez a csomag az eredeti Onyx Shell. Lecseréli a Kefir Shellt. Folytatod?",
   "NAND backup (read-only)": "NAND biztonsági mentése (csak olvasható)",
   "Shows the partitions of the internal memory as files, to make a backup of them. They can only be read. A full backup is BootPartition1Root.bin, BootPartition2Root.bin and UserDataRoot.bin. UserDataRoot.bin is as large as the whole memory. With emuMMC, these are the partitions of the system that runs now.": "Fájlként mutatja a belső memória partícióit, hogy biztonsági mentést készíthess róluk. Csak olvashatók. A teljes mentés: BootPartition1Root.bin, BootPartition2Root.bin és UserDataRoot.bin. A UserDataRoot.bin akkora, mint a teljes memória. emuMMC esetén ezek az éppen futó rendszer partíciói.",
-  "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "A másik konzol megnyitja a Konzolátvitel → Játékok fogadása → Wi-Fi menüt, és beírja ezt a címet."
+  "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address.": "A másik konzol megnyitja a Konzolátvitel → Játékok fogadása → Wi-Fi menüt, és beírja ezt a címet.",
+  "Games and Saves": "Játékok és mentések",
+  "Launch and manage games, back up and restore their saves.": "Játékok indítása és kezelése, mentéseik archiválása és visszaállítása.",
+  "Launch game": "Játék indítása",
+  "Failed to launch application": "Nem sikerült elindítani az alkalmazást",
+  "Back up, restore, sync or delete the saves of the selected games.": "A kiválasztott játékok mentéseinek archiválása, visszaállítása, szinkronizálása vagy törlése."
 }

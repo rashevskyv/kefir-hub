@@ -479,7 +479,7 @@
   "Download and update homebrew apps.": "Download en update homebrew-apps.",
   "File Browser": "Bestandsbrowser",
   "Browse and manage SD card files.": "Blader en beheer SD-kaartbestanden.",
-  "Saves": "Bespaart",
+  "Saves": "Saves",
   "Backup and restore save data.": "Back-up en herstel opgeslagen gegevens.",
   "Software": "Software",
   "Install DBI and mod utilities.": "Installeer DBI- en mod-hulpprogramma's.",
@@ -5049,5 +5049,10 @@
   "Game from a file": "Game uit een bestand",
   "Games from files first": "Games uit bestanden eerst",
   "Installed games first": "Geïnstalleerde games eerst",
-  "View and launch games: installed ones and from files.": "Games bekijken en starten: geïnstalleerd en uit bestanden."
+  "View and launch games: installed ones and from files.": "Games bekijken en starten: geïnstalleerd en uit bestanden.",
+  "Games and Saves": "Games en saves",
+  "Launch and manage games, back up and restore their saves.": "Games starten en beheren, en back-ups van hun saves maken en herstellen.",
+  "Launch game": "Game starten",
+  "Failed to launch application": "Applicatie starten mislukt",
+  "Back up, restore, sync or delete the saves of the selected games.": "Saves van de geselecteerde games back-uppen, herstellen, synchroniseren of verwijderen."
 }

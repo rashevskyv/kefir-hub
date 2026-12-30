@@ -1,9 +1,11 @@
 #include "app.hpp"
 #include "i18n.hpp"
 #include "ui/menus/save_menu.hpp"
+#include "ui/menus/save/save_menu_detail.hpp"
 #include "ui/menus/save/save_paths.hpp"
 #include "save_menu_internal.hpp"
 #include "ui/marks.hpp"
+#include "ui/option_box.hpp"
 #include "ui/sidebar.hpp"
 
 #include <algorithm>
@@ -70,7 +72,22 @@ void Menu::ChangeCategory(s64 delta) {
     SetCategory(categories[next_idx]);
 }
 
+void Menu::ShowTab(Category category) {
+    MenuBase::OnFocusGained();
+    if (m_category != category) {
+        m_category = category;
+        if (m_layout.Get() == grid::LayoutType_Grid) {
+            OnLayoutChange();
+        }
+    }
+    ScanHomebrew(true); // the Installed tab may have deleted games and saves
+}
+
 void Menu::SetCategory(Category category) {
+    if (category == Category::Installed && m_on_installed_tab) {
+        m_on_installed_tab();
+        return;
+    }
     if (m_category == category) {
         return;
     }
@@ -284,6 +301,57 @@ void Menu::DisplayShowSavesOptions() {
         "Show a tile for every game that has a save backup on the SD card, listed below the divider (marked with a yellow border)."_i18n);
 }
 
+void Menu::AddSaveEntries(Sidebar* options) {
+    if (m_category == Category::Backups) {
+        // the same menu as A: Restore, Restore for a specific user, Verify integrity...
+        options->Add<SidebarEntryCallback>("Backup actions"_i18n, [this](){
+            PromptSaveAction();
+        }, "Restore, check or delete the selected backups."_i18n)->SetIcon(ActionIcon::Refresh);
+    } else {
+        options->Add<SidebarEntryCallback>("Create backup"_i18n, [this](){
+            PromptSaveTypeOptions(SaveOp::Backup);
+        }, "Backup selected saves."_i18n)->SetIcon(ActionIcon::Save);
+        options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
+            PromptSaveTypeOptions(SaveOp::Restore);
+        }, "Restore selected saves."_i18n)->SetIcon(ActionIcon::Undo);
+    }
+
+    options->Add<SidebarEntryCallback>("Sync with remote"_i18n, [this](){
+        SyncSavesRemote();
+    }, "Two-way sync of backup ZIPs for the currently selected saves with a WebDAV location. Only the backup library on the microSD card is synced: the standard /dumps folder and the DBI folder /switch/DBI/saves. Backups saved to other folders or storage devices are not covered. Every archive missing on the other side is copied: new local backups are uploaded to WebDAV, new remote backups are downloaded to the SD card. Files with the same name are never overwritten and are not compared by date or content. After downloading from remote, use Restore to apply a backup."_i18n)->SetIcon(ActionIcon::Refresh);
+
+    if (m_category == Category::Backups) {
+        options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
+            const auto groups = ExpandGameGroups(GetSelectedEntries());
+            if (!groups.empty()) DeleteBackupGroups(groups);
+        }, true, "Move the selected backups to the Trash."_i18n)->SetIcon(ActionIcon::Delete);
+    } else {
+        options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
+            PromptSaveTypeOptions(SaveOp::Delete);
+        }, true, "Permanently delete save data for selected games."_i18n)->SetIcon(ActionIcon::Delete);
+    }
+}
+
+void Menu::ShowGameSaves(const std::vector<u64>& app_ids) {
+    m_category = Category::Installed;
+    ScanHomebrew(true); // drops the old marks
+    for (auto& e : m_entries) {
+        e.selected = !e.file_game && std::ranges::find(app_ids, e.application_id) != app_ids.end();
+        if (e.selected) {
+            detail::LoadControlEntry(e); // the confirmations name the games
+            m_selected_count++;
+        }
+    }
+    if (!m_selected_count) { // else GetSelectedEntries takes the tile under the cursor: another game
+        App::Push<OptionBox>("No matching saves found."_i18n, "OK"_i18n);
+        return;
+    }
+
+    auto options = std::make_unique<Sidebar>("Saves"_i18n, Sidebar::Side::RIGHT);
+    ON_SCOPE_EXIT(App::Push(std::move(options)));
+    AddSaveEntries(options.get());
+}
+
 void Menu::DisplaySaveOptions() {
     // the title names what the actions work on
     const auto picked = GetSelectedEntries();
@@ -294,34 +362,7 @@ void Menu::DisplaySaveOptions() {
 
     if (!picked.empty()) {
         options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
-        if (m_category == Category::Backups) {
-            // the same menu as A: Restore, Restore for a specific user, Verify integrity...
-            options->Add<SidebarEntryCallback>("Backup actions"_i18n, [this](){
-                PromptSaveAction();
-            }, "Restore, check or delete the selected backups."_i18n)->SetIcon(ActionIcon::Refresh);
-        } else {
-            options->Add<SidebarEntryCallback>("Create backup"_i18n, [this](){
-                PromptSaveTypeOptions(SaveOp::Backup);
-            }, "Backup selected saves."_i18n)->SetIcon(ActionIcon::Save);
-            options->Add<SidebarEntryCallback>("Restore"_i18n, [this](){
-                PromptSaveTypeOptions(SaveOp::Restore);
-            }, "Restore selected saves."_i18n)->SetIcon(ActionIcon::Undo);
-        }
-
-        options->Add<SidebarEntryCallback>("Sync with remote"_i18n, [this](){
-            SyncSavesRemote();
-        }, "Two-way sync of backup ZIPs for the currently selected saves with a WebDAV location. Only the backup library on the microSD card is synced: the standard /dumps folder and the DBI folder /switch/DBI/saves. Backups saved to other folders or storage devices are not covered. Every archive missing on the other side is copied: new local backups are uploaded to WebDAV, new remote backups are downloaded to the SD card. Files with the same name are never overwritten and are not compared by date or content. After downloading from remote, use Restore to apply a backup."_i18n)->SetIcon(ActionIcon::Refresh);
-
-        if (m_category == Category::Backups) {
-            options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
-                const auto groups = ExpandGameGroups(GetSelectedEntries());
-                if (!groups.empty()) DeleteBackupGroups(groups);
-            }, true, "Move the selected backups to the Trash."_i18n)->SetIcon(ActionIcon::Delete);
-        } else {
-            options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
-                PromptSaveTypeOptions(SaveOp::Delete);
-            }, true, "Permanently delete save data for selected games."_i18n)->SetIcon(ActionIcon::Delete);
-        }
+        AddSaveEntries(options.get());
     }
 
     options->Add<SidebarEntryHeader>("VIEW"_i18n);

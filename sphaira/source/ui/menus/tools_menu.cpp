@@ -28,6 +28,7 @@
 #include "zero_fill.hpp"
 #include "system_cleanup.hpp"
 #include "ui/menus/games_menu.hpp"
+#include "ui/menus/games_saves_menu.hpp"
 #include "ui/menus/system_info_menu.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
@@ -284,14 +285,14 @@ auto GameToolItems() -> std::vector<ToolItem> {
         { "Games"_i18n, "View and launch games: installed ones and from files."_i18n, gfx::VectorIcon::Games, [](){
             ui::menu::games::Open();
         }},
-#else
-        { "Games"_i18n, "View, launch and manage installed games."_i18n, gfx::VectorIcon::Games, [](){
-            App::Push<ui::menu::game::Menu>(MenuFlag_None);
-        }},
-#endif
         { "Saves"_i18n, "Backup and restore save data."_i18n, gfx::VectorIcon::Saves, [](){
             ui::menu::save::OpenWhenAutoBackupEnds([](){ App::Push<ui::menu::save::Menu>(MenuFlag_None, 0ULL, ui::menu::save::Category::Installed); });
         }},
+#else
+        { "Games and Saves"_i18n, "Launch and manage games, back up and restore their saves."_i18n, gfx::VectorIcon::Games, [](){
+            ui::menu::games_saves::Open();
+        }},
+#endif
 #ifndef __SWITCH2__ // Switch 2: no dmnt cheats, Switch 1 emulators do not run, shops only install games
         { "Cheats"_i18n, "Download and manage cheat databases."_i18n, gfx::VectorIcon::Cheats, [](){
             App::Push<ui::menu::hats::CheatsMenu>();

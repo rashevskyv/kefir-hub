@@ -5044,5 +5044,10 @@
   "Game from a file": "Dosyadan oyun",
   "Games from files first": "Önce dosyalardan oyunlar",
   "Installed games first": "Önce yüklü oyunlar",
-  "View and launch games: installed ones and from files.": "Oyunları görüntüle ve başlat: yüklü olanlar ve dosyalardan."
+  "View and launch games: installed ones and from files.": "Oyunları görüntüle ve başlat: yüklü olanlar ve dosyalardan.",
+  "Games and Saves": "Oyunlar ve Kayıtlar",
+  "Launch and manage games, back up and restore their saves.": "Oyunları başlatın ve yönetin, kayıt verilerini yedekleyin ve geri yükleyin.",
+  "Launch game": "Oyunu başlat",
+  "Failed to launch application": "Uygulama başlatılamadı",
+  "Back up, restore, sync or delete the saves of the selected games.": "Seçilen oyunların kayıt verilerini yedekleyin, geri yükleyin, eşitleyin veya silin."
 }

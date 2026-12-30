@@ -5050,5 +5050,10 @@
   "Game from a file": "Juego desde un archivo",
   "Games from files first": "Juegos desde archivos primero",
   "Installed games first": "Juegos instalados primero",
-  "View and launch games: installed ones and from files.": "Ver e iniciar juegos: instalados y desde archivos."
+  "View and launch games: installed ones and from files.": "Ver e iniciar juegos: instalados y desde archivos.",
+  "Games and Saves": "Juegos y partidas",
+  "Launch and manage games, back up and restore their saves.": "Iniciar y gestionar juegos, respaldar y restaurar sus partidas guardadas.",
+  "Launch game": "Iniciar juego",
+  "Failed to launch application": "Error al iniciar la aplicación",
+  "Back up, restore, sync or delete the saves of the selected games.": "Respaldar, restaurar, sincronizar o borrar las partidas guardadas de los juegos seleccionados."
 }

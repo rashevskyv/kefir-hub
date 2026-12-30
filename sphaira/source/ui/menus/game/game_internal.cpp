@@ -10,6 +10,7 @@
 #include "openpak_titles.hpp"
 #include "image.hpp"
 #include "ui/error_box.hpp"
+#include "ui/install_queue.hpp"
 #include "ui/option_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/menus/game_list_info.hpp"
@@ -24,6 +25,8 @@
 #include <ctime>
 #include <ranges>
 #include <strings.h>
+
+extern "C" u32 __nx_applet_exit_mode;
 
 namespace sphaira::ui::menu::game {
 
@@ -169,12 +172,29 @@ void LaunchEntry(const Entry& e) {
         return;
     }
 
-    log_write_error("[LAUNCH] game %016lX", e.app_id); // before the call: the system can close the Hub at once
-    const auto rc = appletRequestLaunchApplication(e.app_id, nullptr);
-    if (R_FAILED(rc)) {
-        log_write_error("[LAUNCH] refused: 0x%X", rc);
+    const auto launch = [app_id = e.app_id]() {
+        log_write_error("[LAUNCH] game %016lX", app_id);
+        const auto rc = appletRequestLaunchApplication(app_id, nullptr);
+        if (R_FAILED(rc)) {
+            log_write_error("[LAUNCH] refused: 0x%X", rc);
+            App::PushErrorBox(rc, "Failed to launch application"_i18n);
+            return;
+        }
+        // the HOME menu gets the request and starts the game once this program has closed. The Hub holds the
+        // exit lock, so it leaves by itself and ends the process: mode 0 would give the process back to hbloader.
+        __nx_applet_exit_mode = 1;
+        App::Exit();
+    };
+
+    if (!ui::InstallQueue::Get().IsBusy() && !App::HasActiveTransfer()) {
+        launch();
+        return;
     }
-    Notify(rc, "Failed to launch application");
+    App::Push<ui::OptionBox>("Installs are still running. Exit anyway?"_i18n, "No"_i18n, "Yes"_i18n, 0, [launch](auto op_index) {
+        if (op_index && *op_index) {
+            launch();
+        }
+    });
 }
 
 Result CreateSave(u64 app_id, AccountUid uid) {

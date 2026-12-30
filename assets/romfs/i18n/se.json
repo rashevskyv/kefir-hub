@@ -479,7 +479,7 @@
   "Download and update homebrew apps.": "Ladda ner och uppdatera homebrew-appar.",
   "File Browser": "Filläsare",
   "Browse and manage SD card files.": "Bläddra och hantera SD-kortfiler.",
-  "Saves": "Sparar",
+  "Saves": "Spardata",
   "Backup and restore save data.": "Säkerhetskopiera och återställa spara data.",
   "Software": "Programvara",
   "Install DBI and mod utilities.": "Installera DBI och mod-verktyg.",
@@ -5049,5 +5049,10 @@
   "Game from a file": "Spel från en fil",
   "Games from files first": "Spel från filer först",
   "Installed games first": "Installerade spel först",
-  "View and launch games: installed ones and from files.": "Visa och starta spel: installerade och från filer."
+  "View and launch games: installed ones and from files.": "Visa och starta spel: installerade och från filer.",
+  "Games and Saves": "Spel och spardata",
+  "Launch and manage games, back up and restore their saves.": "Starta och hantera spel, säkerhetskopiera och återställ deras spardata.",
+  "Launch game": "Starta spel",
+  "Failed to launch application": "Kunde inte starta programmet",
+  "Back up, restore, sync or delete the saves of the selected games.": "Säkerhetskopiera, återställ, synkronisera eller radera spardata för de valda spelen."
 }

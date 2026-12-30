@@ -5049,5 +5049,10 @@
   "Game from a file": "ファイルのゲーム",
   "Games from files first": "ファイルのゲームを先に表示",
   "Installed games first": "インストール済みゲームを先に表示",
-  "View and launch games: installed ones and from files.": "ゲームの表示と起動：インストール済みとファイルのゲーム。"
+  "View and launch games: installed ones and from files.": "ゲームの表示と起動：インストール済みとファイルのゲーム。",
+  "Games and Saves": "ゲームとセーブデータ",
+  "Launch and manage games, back up and restore their saves.": "ゲームの起動と管理、セーブデータのバックアップと復元を行います。",
+  "Launch game": "ゲームを起動",
+  "Failed to launch application": "アプリケーションの起動に失敗しました",
+  "Back up, restore, sync or delete the saves of the selected games.": "選択したゲームのセーブデータをバックアップ、復元、同期、削除します。"
 }

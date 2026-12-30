@@ -5101,5 +5101,10 @@
   "Game from a file": "檔案遊戲",
   "Games from files first": "檔案遊戲優先",
   "Installed games first": "已安裝的遊戲優先",
-  "View and launch games: installed ones and from files.": "檢視和啟動遊戲：已安裝的遊戲和檔案遊戲。"
+  "View and launch games: installed ones and from files.": "檢視和啟動遊戲：已安裝的遊戲和檔案遊戲。",
+  "Games and Saves": "遊戲和存檔",
+  "Launch and manage games, back up and restore their saves.": "啟動和管理遊戲，備份和恢復遊戲存檔。",
+  "Launch game": "啟動遊戲",
+  "Failed to launch application": "啟動應用程式失敗",
+  "Back up, restore, sync or delete the saves of the selected games.": "備份、恢復、同步或刪除所選遊戲的存檔。"
 }

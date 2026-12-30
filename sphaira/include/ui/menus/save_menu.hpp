@@ -18,6 +18,7 @@
 #include "ui/menus/save/save_slot_backend.hpp"
 #include "nup_saves.hpp"
 
+namespace sphaira::ui { class Sidebar; }
 namespace sphaira::ui::menu::nup_games { struct Game; }
 namespace sphaira::ui::menu::game { struct Menu; }
 
@@ -178,8 +179,18 @@ struct Menu final : grid::Menu {
     // Game Details → Saves: the user picks one backup of the game, any user's; it goes to every user in `dests`.
     // dests empty: `type` is a save without a user (device, cache…). The caller keeps this menu alive.
     void RestorePickedBackup(u64 app_id, u8 type, std::vector<AccountUid> dests);
+    // Games and Saves (games_saves_menu.cpp): the Installed tab of that page is the Games menu, so this menu only
+    // asks for it.
+    void SetInstalledTab(std::function<void()> show) { m_on_installed_tab = std::move(show); }
+    // the page shows this menu (again) on `category`: reads the saves anew, keeps the scanned backup library.
+    void ShowTab(Category category);
+    // Games list, + menu: the save actions of this screen for the games chosen there. This menu is not shown: it reads
+    // the saves as its Installed tab does and marks the same games. The caller keeps it alive.
+    void ShowGameSaves(const std::vector<u64>& app_ids);
 
 private:
+    // the + menu entries for the marked tiles; ShowGameSaves offers the same ones.
+    void AddSaveEntries(Sidebar* options);
     void SetIndex(s64 index);
     void ScanHomebrew(bool keep_backup_cache = false); // true only when nothing but the tab changed
     void Sort();
@@ -324,6 +335,7 @@ private:
     auto OpensCard() const -> bool;
     std::shared_ptr<game::Menu> m_games{}; // owns the list the game card works on
     bool m_card_open{}; // the card can change saves or delete the game: rescan when it closes
+    std::function<void()> m_on_installed_tab{};
     void PromptSaveAction();
     void PromptLiveSaveAction(const std::vector<Entry>& seeds);
     void PromptBackupGroupAction(const std::vector<Entry>& seeds);
@@ -432,5 +444,7 @@ void OpenWhenAutoBackupEnds(std::function<void()> open);
 auto StopAutoBackup() -> bool;
 // a manual backup runs (maybe as a corner badge): says so and returns true. Backup, restore and delete wait for it.
 auto BlockedByRunningBackup() -> bool;
+// backups were written or removed: every save menu reads the library again (any thread).
+void BackupLibraryChanged();
 
 } // namespace sphaira::ui::menu::save

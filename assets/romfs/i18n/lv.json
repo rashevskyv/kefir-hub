@@ -5044,5 +5044,10 @@
   "Game from a file": "Spēle no faila",
   "Games from files first": "Vispirms spēles no failiem",
   "Installed games first": "Vispirms instalētās spēles",
-  "View and launch games: installed ones and from files.": "Spēļu skatīšana un palaišana: instalētās un no failiem."
+  "View and launch games: installed ones and from files.": "Spēļu skatīšana un palaišana: instalētās un no failiem.",
+  "Games and Saves": "Spēles un saglabājumi",
+  "Launch and manage games, back up and restore their saves.": "Palaist un pārvaldīt spēles, dublēt un atjaunot to saglabājumus.",
+  "Launch game": "Palaist spēli",
+  "Failed to launch application": "Neizdevās palaist lietotni",
+  "Back up, restore, sync or delete the saves of the selected games.": "Dublēt, atjaunot, sinhronizēt vai dzēst atlasīto spēļu saglabājumus."
 }
