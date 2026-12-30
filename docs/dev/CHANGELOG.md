@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.902 — The header title block is drawn by MenuBase::DrawTitle (menu_base_title.cpp)
+
+- Code move only, no change on screen. Needed before the title can follow the page slide.
+- host tests: not run · nro: not built · switch: pending
+
 ## v0.14.901 — Save-type badges look like the game badges; a shortcut without saves opens its card
 Saves (grid and list) draws Acc, Cache, BCAT and the others as the standard capsules; SD/NAND capsules and the DLC / LayeredFS labels sit 1 px lower. + → Saves on a forwarder shortcut without save data opens its card, which says there are none.
 Tools is drawn once off the screen at start, so the first Homebrew → Tools slide does not jump (that first draw took 27 ms).
