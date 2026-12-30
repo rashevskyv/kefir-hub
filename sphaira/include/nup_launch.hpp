@@ -150,7 +150,9 @@ inline Switch1 Switch1Dump(std::string_view name) {
     if (!v.ends_with(".nsp") && !v.ends_with(".nsz") && !v.ends_with(".xci")) {
         return Switch1::No;
     }
-    return later_part || v.find(".update.") != std::string_view::npos ? Switch1::Other : Switch1::Game;
+    // a dumper's "[DLC]" file is a part of its game, not a game of its own
+    const bool part = v.find(".update.") != std::string_view::npos || v.find("[dlc]") != std::string_view::npos;
+    return later_part || part ? Switch1::Other : Switch1::Game;
 }
 
 // the base, an update or a DLC of the game `app`, by the id in a file name (DLC ids are app + 0x1000 + n)
@@ -222,6 +224,37 @@ inline std::string CfgValue(std::string_view cfg, std::string_view key) {
 // "games=/nx2-flow/games" from N Launcher's menu.cfg: its NUP folder, scanned too
 inline std::string NLauncherGamesFolder(std::string_view cfg) {
     return CfgValue(cfg, "games=");
+}
+
+// where a Switch 1 game from another console goes: a folder that a launcher on this card scans.
+inline std::string GamesFolder(bool brerun, bool flow, std::string_view nlauncher_cfg) {
+    if (!brerun) {
+        if (flow) return "/nx2-flow/games";
+        auto dir = NLauncherGamesFolder(nlauncher_cfg);
+        if (dir.starts_with("sdmc:")) dir.erase(0, 5);
+        if (dir.starts_with('/')) return dir;
+    }
+    return "/Games";
+}
+
+// the path for each file of a received game ("Name [id][v0][BASE].nsp", "...[UPD].nsp", "...[DLC].nsp"):
+// one folder per game, the update as "<base file>.update.nsp" (BreRun wants that name, the Hub hides it).
+inline std::vector<std::string> ReceivedPaths(std::string_view folder, std::span<const std::string> names) {
+    std::vector<std::string> out;
+    if (names.empty()) return out;
+    std::string base;
+    for (const auto& n : names) {
+        if (n.find("[BASE]") != std::string::npos) { base = n; break; }
+    }
+    const auto& first = base.empty() ? names[0] : base;
+    std::string dir{folder};
+    while (dir.ends_with('/')) dir.pop_back();
+    dir += "/" + (first.size() > 4 ? Switch1Name(first) : first) + "/";
+    for (const auto& n : names) {
+        const bool update = !base.empty() && n.find("[UPD]") != std::string::npos;
+        out.push_back(dir + (update ? base + ".update.nsp" : n));
+    }
+    return out;
 }
 
 // NX2 Flow (github.com/Olmectron/nx2-flow, docs/layout.md "Starting a game"): its menu hands a game to its

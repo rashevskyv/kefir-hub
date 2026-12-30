@@ -6,6 +6,10 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 demo build only: with frames longer than ~60 ms the next press of `input.txt` ate the release of the one before, so a quick **A**, **B** became **B** alone and closed the Hub (`demo_input.cpp`). A real pad always reports the release.
 Verified: Eden: 20 quick folder opens and closes; not in the release NROs.
 
+## v0.14.896 — Games: size and Title ID on each installed game, new badges; the header always shows free / total
+Games (Switch 1) and "Installed Games" (Switch 2): the foot of a cover has the SD / NAND / GC badges, the size and (Icon layout) the Title ID; in the list the Title ID is under the badges, and it left the header. The size counts the mods folder, measured in the background; the count stops when another screen opens. The badges have the look of the MTP / FTP capsules of the header (`ui/badge_capsule.hpp`, `game/game_badges.cpp`). On a cover each badge is as wide as its own text and has its own line; only GC and Base share a line. All menus: the header shows free / total; its counter is one row up, except on screens that write a path or a name there. Switch 2 "All games" gets the size and the Title ID in its list only.
+Verified: host tests: quick pass; nro: built (ReleaseWithInstall and Switch 2, on v0.14.895 plus these files); Eden: list, icons and grid in Onyx, default, white and black; switch: pending.
+
 ## v0.14.895 — the glass blurs the wallpaper too and ends with round corners; file browser folders open without it
 ui: the glass now blurs all that is behind it: the wallpaper (a colour, a picture or the lines of the Onyx theme) as well as the level under it. Before, the wallpaper stayed sharp through it. The blurred picture is made once per transition, so moving lines stand still under the glass (`ui/pages.cpp`).
 ui: the glass, its side and its shadow end 4 px short of the header and the footer, with round corners on the left; the bright edge goes around the corners and dies out, the frost and the level beside it fade at both ends. Nothing of it, also in the flight, goes over the header and the footer (the look was chosen with Astra).
@@ -17,6 +21,11 @@ Verified: Eden: the screens at rest in five themes (Onyx, white, Switch 2 light,
 ## v0.14.894 — Cachalote and Toronja are downloaded on demand; Wii U games open too
 A GameCube, Wii, Wii U (`.wua`, `.wux`, `.wud`) or 3DS game whose program is not on the card offers to download it, then starts. Updater → Apps updates both. The forwarder editor offers the download too.
 Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, this commit alone); switch: pending (download of each program, one game per console, an update from the Updater).
+
+## v0.14.893 — Console Transfer: Switch 2 receives Switch 1 games as NSP files; a single file is sent without a copy
+Switch 2 [[Receive games]] downloads base, update and DLC into a launcher's folder (one folder per game); an installed game takes its update. Receive games and Receive files each fall back to what the other console really offers.
+[[Send a folder]] takes a file too; a file is served from its place (no "pack this folder", no SD copy). Received files of 4 GiB and more are created as big files.
+Verified: host tests: quick pass (full run stops at i18n: 13 keys of v0.14.889/891 are not translated); nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions); switch: pending (game from S1 to S2 and start it; NX2 Flow with a per-game folder; a file over 4 GiB; a single file both ways).
 
 ## v0.14.892 — 3DS games open in Toronja, GameCube and Wii games in Cachalote
 When `toronja.nro` or `cachalote.nro` is on the card, the file browser and ROMS start a game from a `3ds`, `gc` or `wii` folder in it (two files in `assets/romfs/assoc`). The Hub does not download the programs yet.
@@ -57,18 +66,18 @@ Verified: host tests: pass on top of v0.14.877 (`tests/test_libusbhsfs.sh` check
 Games has the tabs "Games from files", "Installed Games" and "All games" (both kinds in one list, sorted files first or installed first); every tab bar keeps its place when the tab changes. The card of a game from a file shows no donor saves, and a long save list stays in its frame. Saves / "Installed Games" has one tile per game that runs from a file (badge "File", A opens its card).
 Verified: host tests: quick pass; nro: built (Switch 1 and Switch 2, on the shared tree with unfinished work of other sessions; the committed files compile by themselves); switch: pending.
 
+## v0.14.878 — a screen lies over the one before it, folders open and close, icons are ready before they show
+ui: a screen opened from Tools is a sheet of frosted glass over the screen before it, whose edges stay in sight; the line above the title is the way back ("Tools › Game tools ›") in place of the version. A screen comes forward when it opens and goes back when it closes; a Homebrew folder grows out of its tile and goes back into it (`ui/pages.*`, `ui/page_pose.hpp`, host test). Plain drawing, no blur pass.
+ui: grids (games, saves, cheats, Homebrew and its folders) load the icons of the next rows before you scroll to them, one per frame and never during a movement; an open folder uses the pictures of the top level (`List::Preload`, host test). While a cover loads, a plain tile holds its place, not the default picture.
+homebrew: folders, sort and order that another program (Kefir Shell) changes on the card show within 5 seconds, and the Hub reads the folder file again before each change of its own, so neither program loses what the other wrote.
+Verified: host tests: pass and nro: built, both on the shared tree with unfinished work of other sessions in it (a build of this commit alone was still in the queue); Eden: Homebrew folder, Game tools, Games and a game card in the Onyx, white, black and default themes; switch: pending (smooth movement, a second page of a large game list, folders changed in Kefir Shell). The glass sheet of a page is a first version: the next one takes over the glass of Kefir Shell. Docs drafts EN and UK; the pictures of the docs are to be taken again.
+
 ## unreleased
 i18n: the Kazakh "Install to selected" is in Latin script, as the rest of the file (the host tests failed on it since v0.14.877).
 ui: every list keeps one row in sight past the cursor, at the top and at the bottom: it moves when the cursor goes to the row before the last one (`ui/list_scroll.hpp`, host test). Before, only the file browser and the install queue did this.
 ui: the main screen / Tools page dots are now the Onyx Shell page strip (the accent part moves with the page).
 tooling: the SpannerCG session hook works from Git Bash (`MSYS_NO_PATHCONV=1`; the `/mnt/...` paths were rewritten).
 docs: new settings menu screenshots (EN and UK, v0.14.859 in Eden), fixed picture texts and the FTP and MTP table row order. `file-browser-remote-input` keeps the old picture: the web server did not start in the emulator.
-
-## v0.14.878 — a screen lies over the one before it, folders open and close, icons are ready before they show
-ui: a screen opened from Tools is a sheet of frosted glass over the screen before it, whose edges stay in sight; the line above the title is the way back ("Tools › Game tools ›") in place of the version. A screen comes forward when it opens and goes back when it closes; a Homebrew folder grows out of its tile and goes back into it (`ui/pages.*`, `ui/page_pose.hpp`, host test). Plain drawing, no blur pass.
-ui: grids (games, saves, cheats, Homebrew and its folders) load the icons of the next rows before you scroll to them, one per frame and never during a movement; an open folder uses the pictures of the top level (`List::Preload`, host test). While a cover loads, a plain tile holds its place, not the default picture.
-homebrew: folders, sort and order that another program (Kefir Shell) changes on the card show within 5 seconds, and the Hub reads the folder file again before each change of its own, so neither program loses what the other wrote.
-Verified: host tests: pass and nro: built, both on the shared tree with unfinished work of other sessions in it (a build of this commit alone was still in the queue); Eden: Homebrew folder, Game tools, Games and a game card in the Onyx, white, black and default themes; switch: pending (smooth movement, a second page of a large game list, folders changed in Kefir Shell). The glass sheet of a page is a first version: the next one takes over the glass of Kefir Shell. Docs drafts EN and UK; the pictures of the docs are to be taken again.
 
 ## v0.14.877 — Switch 2 mods: the row under the tick list is "Install to selected"
 It was "Install" and did not read as the button that applies the ticks.

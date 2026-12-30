@@ -432,8 +432,8 @@ void Menu::Sort() {
             } break;
 
             case SortType_Size: {
-                const auto size_lhs = lhs.sd_size + lhs.nand_size + lhs.gc_size;
-                const auto size_rhs = rhs.sd_size + rhs.nand_size + rhs.gc_size;
+                const auto size_lhs = lhs.sd_size + lhs.nand_size + lhs.gc_size + lhs.ModsBytes();
+                const auto size_rhs = rhs.sd_size + rhs.nand_size + rhs.gc_size + rhs.ModsBytes();
                 if (size_lhs == size_rhs) {
                     return name_cmp(lhs, rhs);
                 }

@@ -18,6 +18,15 @@ Each game shows small badges:
 | LayeredFS | The game has a mod. The badge is grey when every mod is off. |
 | - | No base game is installed (only an update or DLC is left). |
 
+<!-- draft
+- Each game also shows its size. In the [[Icon]] and [[Grid]] layouts it is at the foot of the cover, with the SD, NAND and GC badges of the storages it uses. In the [[List]] layout it is in the right column.
+- The size includes the game's mods folder on the microSD card. A game on a card with a mod shows SD and GC.
+- The mods folder is measured in the background, so its size is added a moment after the list opens.
+- The [[Title ID]] is under the badges in the [[List]] layout, at the foot of the cover in the [[Icon]] layout, and in the text of the [[Grid]] layout. The header no longer shows it.
+- The header shows free / total space of NAND and microSD. The storage bar shows how much the focused game takes; with several games ticked it shows their combined size.
+- Switch 2, the [[All games]] tab: only its [[List]] layout shows the size and the [[Title ID]] this way. Its other layouts look as before, with the [[Title ID]] in the header.
+-->
+
 Games with no installed content or unreadable data also appear, unless you turn off [[Show unavailable games]] (see [Options](#options)).
 
 The list updates itself when you install, update, move or delete a game, and when you put a game card in or take it out. If something is still missing, use [[Refresh]] in **+** → [[Advanced]].

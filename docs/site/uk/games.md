@@ -18,6 +18,15 @@
 | LayeredFS | Гра має мод. Позначка сіра, коли всі моди вимкнено. |
 | - | Основну гру не встановлено (лишилися тільки оновлення чи DLC). |
 
+<!-- draft
+- Each game also shows its size. In the [[Icon]] and [[Grid]] layouts it is at the foot of the cover, with the SD, NAND and GC badges of the storages it uses. In the [[List]] layout it is in the right column.
+- The size includes the game's mods folder on the microSD card. A game on a card with a mod shows SD and GC.
+- The mods folder is measured in the background, so its size is added a moment after the list opens.
+- The [[Title ID]] is under the badges in the [[List]] layout, at the foot of the cover in the [[Icon]] layout, and in the text of the [[Grid]] layout. The header no longer shows it.
+- The header shows free / total space of NAND and microSD. The storage bar shows how much the focused game takes; with several games ticked it shows their combined size.
+- Switch 2, the [[All games]] tab: only its [[List]] layout shows the size and the [[Title ID]] this way. Its other layouts look as before, with the [[Title ID]] in the header.
+-->
+
 Ігри без встановленого вмісту або з даними, які не вдалося прочитати, теж з'являються, якщо ви не вимкнете [[Show unavailable games]] (див. [Параметри](#options)).
 
 Список оновлюється сам, коли ви встановлюєте, оновлюєте, переміщуєте або видаляєте гру, а також коли ви вставляєте чи виймаєте картридж. Якщо чогось усе одно бракує, натисніть [[Refresh]] у **+** → [[Advanced]].

@@ -148,4 +148,15 @@ inline auto TargetPath(const Item& item, std::string_view chosen, bool unpack) -
     return folder + SaveName(item, unpack);
 }
 
+// a file is not copied into the package: the sender serves "<N>.bin" from where the file lies.
+// Empty when the manifest has no such file.
+inline auto SourceOf(std::string_view manifest, std::string_view payload) -> std::string {
+    for (const auto& i : ParseManifest(manifest)) {
+        if (!i.dir && i.payload == payload) {
+            return TargetPath(i, "", true);
+        }
+    }
+    return {};
+}
+
 } // namespace sphaira::files_transfer

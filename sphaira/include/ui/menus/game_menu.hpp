@@ -6,6 +6,8 @@
 #include "fs.hpp"
 #include "option.hpp"
 #include "gamecard_watch.hpp"
+#include "utils/thread.hpp"
+#include <atomic>
 #include <memory>
 #include <vector>
 #include <span>
@@ -40,6 +42,9 @@ struct Entry {
     u64 nand_size{};
     u64 sd_size{};
     u64 gc_size{};
+    // what its mods take on the SD card, counted in the background: see Menu::CountMods()
+    u64 mods_size{};
+    bool mods_counted{};
     // posix seconds, from pdm. 0 when never played (or pdm is unavailable).
     u64 last_played{};
     // nanoseconds, summed over every user profile. filled by LoadPlaytime().
@@ -60,6 +65,10 @@ struct Entry {
     // a game card game whose card is not in the slot
     auto CardMissing() const -> bool {
         return card_title && !on_gamecard;
+    }
+
+    auto ModsBytes() const -> u64 {
+        return layeredfs ? mods_size : 0;
     }
 
     auto GetAuthor() const -> const char* {
@@ -93,6 +102,7 @@ struct Menu final : grid::Menu {
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;
     void OnFocusGained() override;
+    void OnFocusLost() override;
 
     // Switch 2, the "All games" tab (games_menu.cpp) shows and opens the games of this list:
     auto Entries() -> std::vector<Entry>& { return m_entries; }
@@ -100,6 +110,10 @@ struct Menu final : grid::Menu {
     void Reload(bool drop_search);
     // a game or a card came or went: rescans. true when it did.
     auto Poll() -> bool;
+    // counts one mods folder at a time in the background, into Entry::mods_size.
+    void CountMods();
+    // ends the walk at once, so that B and the details screen never wait for it
+    void StopModsCount();
     // what `button` does on that entry: A opens its details, L3 starts it.
     void Act(s64 index, Button button) {
         ClearSelection();
@@ -108,6 +122,16 @@ struct Menu final : grid::Menu {
     }
 
 private:
+    // walking a big mods folder takes seconds: one game at a time, on its own thread
+    struct ModsJob {
+        u64 app_id{};
+        u64 bytes{};
+        std::atomic_bool done{};
+        std::atomic_bool stop{};
+        std::unique_ptr<utils::Async> thread{}; // last: joined before the fields it writes go away
+    };
+    std::unique_ptr<ModsJob> m_mods_job{};
+
     void SetIndex(s64 index);
     void ScanHomebrew();
     void AppendGameCardEntries();

@@ -1,5 +1,6 @@
 #include "ui/menus/console_files_transfer.hpp"
 
+#include "ui/menus/console_games_transfer.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/install_share.hpp"
@@ -21,7 +22,10 @@
 #include "log.hpp"
 #include "minizip_helper.hpp"
 #include "net.hpp"
+#include "threaded_file_transfer.hpp"
 #include "web.hpp"
+#include "web_games.hpp"
+#include "yati/source/http.hpp"
 
 #include <algorithm>
 #include <ctime>
@@ -36,15 +40,6 @@ namespace ft = ::sphaira::files_transfer;
 
 auto SendDir() -> fs::FsPath { return fs::FsPath{paths::DATA_ROOT + "/console_send"}; }
 auto RecvDir() -> fs::FsPath { return fs::FsPath{paths::DATA_ROOT + "/console_recv"}; }
-
-auto FileSize(fs::Fs& sd, const fs::FsPath& path) -> s64 {
-    fs::File file;
-    s64 size{};
-    if (R_SUCCEEDED(sd.OpenFile(path, FsOpenMode_Read, &file))) {
-        file.GetSize(&size);
-    }
-    return size;
-}
 
 auto FormatSize(s64 bytes) -> std::string {
     char buf[32];
@@ -168,8 +163,6 @@ Result BuildPackage(ProgressBox* pbox, const std::vector<std::string>& sources) 
         Job job{src, sd.DirExists(fs::FsPath{src}), {}};
         if (job.dir) {
             Collect(sd, src, job.entries, total);
-        } else {
-            total += FileSize(sd, fs::FsPath{src});
         }
         jobs.push_back(std::move(job));
     }
@@ -187,16 +180,17 @@ Result BuildPackage(ProgressBox* pbox, const std::vector<std::string>& sources) 
         item.parent = parent;
         item.name = name;
 
-        const auto out = fs::AppendPath(dir, item.payload);
+        // a file is served from where it lies (files_transfer::SourceOf); only a folder is packed.
+        const auto out = job.dir ? fs::AppendPath(dir, item.payload) : fs::FsPath{job.src};
         if (job.dir) {
             R_TRY(ZipFolder(pbox, sd, job.src, out, job.entries, done, total));
-        } else {
-            pbox->NewTransfer(name);
-            R_TRY(sd.copy_entire_file(out, fs::FsPath{job.src}));
-            done += FileSize(sd, out);
-            pbox->UpdateTransfer(done, total);
         }
-        item.size = FileSize(sd, out);
+        // not FileSize: a file that cannot be read must stop here, not arrive empty over the other console's copy.
+        {
+            fs::File file;
+            R_TRY(sd.OpenFile(out, FsOpenMode_Read, &file));
+            R_TRY(file.GetSize(&item.size));
+        }
         items.push_back(std::move(item));
     }
 
@@ -206,6 +200,7 @@ Result BuildPackage(ProgressBox* pbox, const std::vector<std::string>& sources) 
 }
 
 void StartServer() {
+    WebGamesClear(); // a server that already offers games must not keep them
     App::SetMountedFolders({SendDir()});
 
     WebShareResult result;
@@ -289,13 +284,7 @@ Result ReceiveItems(ProgressBox* pbox, const ReceiveChoice& choice, const std::v
         pbox->NewTransfer(item.name);
 
         const auto tmp = fs::AppendPath(tmp_dir, std::to_string(i) + ".part");
-        const auto res = curl::Api().ToFile(
-            curl::Url{DownloadUrl(choice.base_url, choice.remote.root, item.payload)},
-            curl::Path{tmp},
-            curl::OnProgress{pbox->OnDownloadProgressCallback()}
-        );
-        R_UNLESS(!pbox->ShouldExit(), Result_TransferCancelled);
-        R_UNLESS(res.success, Result_CurlFailedEasyInit);
+        R_TRY(DownloadSized(pbox, sd, DownloadUrl(choice.base_url, choice.remote.root, item.payload), tmp, item.size));
 
         const auto folder = ft::TargetFolder(item, choice.folder);
         sd.CreateDirectoryRecursively(fs::FsPath{folder});
@@ -412,6 +401,19 @@ void ShowReceivePicker(std::shared_ptr<ReceiveChoice> choice) {
 
 } // namespace
 
+Result DownloadSized(ProgressBox* pbox, fs::Fs& sd, const std::string& url, const fs::FsPath& path, s64 size) {
+    R_TRY(sd.CreateFile(path, size, 0));
+    if (!size) {
+        R_SUCCEED();
+    }
+    fs::File file;
+    R_TRY(sd.OpenFile(path, FsOpenMode_Write, &file));
+    yati::source::Http source{url, "", ""};
+    return thread::Transfer(pbox, size,
+        [&source](void* data, s64 off, s64 n, u64* read) { return source.Read(data, off, n, read); },
+        [&file](const void* data, s64 off, s64 n) { return file.Write(off, data, n, FsWriteOption_None); });
+}
+
 void Send(std::vector<std::string> paths) {
     std::erase_if(paths, [](const std::string& p) {
         return !ft::IsSafeName(ft::SplitPath(p).second) || !ft::IsSafeFolder(ft::SplitPath(p).first);
@@ -439,29 +441,34 @@ void Send(std::vector<std::string> paths) {
 
 void PickFolderAndSend() {
     auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
-    browser->SetFolderPicker([](const fs::FsPath& folder){
-        Send({folder.toString()});
-    }, "Select folder to send"_i18n, "Pack this folder and send it to another console?"_i18n);
+    browser->SetFolderPicker([](const fs::FsPath& path){
+        Send({path.toString()});
+    }, "Choose files"_i18n, "Pack this folder and send it to another console?"_i18n, {}, "Send to another console"_i18n);
     App::Push(std::move(browser));
 }
 
-void Receive() {
-    ConnectConsoleTransfer([](const std::string& base_url) {
-        auto choice = std::make_shared<ReceiveChoice>();
-        choice->base_url = base_url;
-        App::Push<ProgressBox>(0, "Fetching file list..."_i18n, base_url, [choice](ProgressBox* pbox) -> Result {
-            return FetchRemote(pbox, choice->base_url, choice->remote);
-        }, [choice](Result rc) {
-            if (rc == Result_TransferCancelled) {
-                return;
-            }
-            if (R_FAILED(rc)) {
-                App::Push<OptionBox>("The other console offers no files.\n\nOn it, open Console Transfer and choose Send files first."_i18n, "OK"_i18n);
-                return;
-            }
+// one connection, then the receiver sees what the other console offers: files, else games.
+void ReceiveFrom(const std::string& base_url, bool games_tried) {
+    auto choice = std::make_shared<ReceiveChoice>();
+    choice->base_url = base_url;
+    App::Push<ProgressBox>(0, "Fetching file list..."_i18n, base_url, [choice](ProgressBox* pbox) -> Result {
+        return FetchRemote(pbox, choice->base_url, choice->remote);
+    }, [choice, games_tried](Result rc) {
+        if (rc == Result_TransferCancelled) {
+            return;
+        }
+        if (R_SUCCEEDED(rc)) {
             ShowReceivePicker(choice);
-        });
+        } else if (!games_tried) {
+            games_transfer::ReceiveFrom(choice->base_url, true);
+        } else {
+            App::Push<OptionBox>("The other console offers no games.\n\nOn it, open Console Transfer → Send installed games first."_i18n, "OK"_i18n);
+        }
     });
+}
+
+void Receive() {
+    ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); });
 }
 
 } // namespace sphaira::ui::menu::console_files

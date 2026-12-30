@@ -126,7 +126,7 @@ On the receiving console:
 You can send installed games from one console to another over Wi-Fi or with a USB-C cable. Each game goes with its updates and DLC. Nothing is written to the memory card of the sending console. The saves do not go with the games.
 
 !!! note
-    On sysMMC the receiving console shows the ban warning first. See [Ban warning on sysMMC](install/index.md#ban-warning). A Nintendo Switch 2 cannot receive games.
+    On sysMMC the receiving console shows the ban warning first. See [Ban warning on sysMMC](install/index.md#ban-warning). These steps are for a Switch 1 receiver. For Switch 2, see [Receive games on Switch 2](#receive-games-on-switch-2).
 
 ### Over Wi-Fi
 
@@ -168,8 +168,8 @@ Use this to move a homebrew folder, a mod, a save backup or any file from one co
 A folder is packed into one `.zip` first, with the fastest compression, and the other console unpacks it where you say.
 
 1. On the sending console, open [[Files]] and go to the files or folders. Select them, or stand on one.
-   Press **+** → [[Send to another console]]. The Hub packs the folders and copies the files. A window shows the console's address.
-   To send one folder from [[Console Transfer]] instead, choose [[Send a folder]], go into the folder and select [[Select current folder]].
+   Press **+** → [[Send to another console]]. The Hub packs the folders; it serves single files from where they are, without a copy. A window shows the console's address.
+   To start from [[Console Transfer]] instead, choose [[Send a folder]]: press **A** on a file, or go into a folder and select [[Select current folder]].
 2. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive files]] and enter the address. The consoles must be on the same Wi-Fi network.
 3. Tick what to take in [[Choose files]]. All items are ticked at first.
 4. In [[Save to]], choose [[Same place as on the other console]] to put each item back where it was, for example a homebrew app into `/switch`.
@@ -177,7 +177,16 @@ A folder is packed into one `.zip` first, with the fastest compression, and the 
 5. In [[Folders]], choose [[Unpack]] to get the folder as it was, or [[Keep packed]] to get one `.zip` file per folder.
 6. Choose [[Receive]]. The Hub asks once, then downloads. Items with the same name on the card are replaced.
 
-The sending console keeps the packed copies in `/config/kefir/console_send` until the next send.
+The sending console keeps the packed folders in `/config/kefir/console_send` until the next send.
+[[Receive files]] and [[Receive games]] find out on their own what the other console offers: files or games.
+
+## Receive games on Switch 2 {#receive-games-on-switch-2}
+Switch 2 cannot install Switch 1 games. The Hub downloads their NSP files into a launcher's folder.
+
+1. On the Switch 1, open [[Console Transfer]] → [[Send installed games]] → [[Send over Wi-Fi]].
+2. On the Switch 2, open [[Receive games]] and enter the address.
+3. Check [[Save to]]. The Hub proposes the folder of an installed launcher, usually `/Games`. Each game gets its own folder.
+4. Choose [[Receive]]. If a game is installed on the Switch 2 (card or eShop), the Hub installs only its update.
 
 ## Move screenshots, homebrew and other files
 1. On the sending console, open [[Tools]] → [[Console Transfer]] and choose [[Share Screenshots & Videos]],

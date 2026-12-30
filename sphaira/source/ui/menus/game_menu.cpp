@@ -34,6 +34,87 @@
 #include <ranges>
 
 namespace sphaira::ui::menu::game {
+namespace {
+
+constexpr float BAND_FONT = 13.f;
+
+auto SizeOf(const Entry& e) -> GameSizeLine {
+    return CollectGameSizeLine(e.sd_size + e.ModsBytes(), e.nand_size, e.gc_size);
+}
+
+// the room the badges leave free at the foot of a cover, the same before the size is known
+auto CoverBandHeight(bool with_title_id) -> float {
+    return (gfx::textSize(BAND_FONT) + 4.f) * (with_title_id ? 2.f : 1.f) + 2.f;
+}
+
+// the dark band at the foot of a cover: a pill for each storage of the game and its size, and
+// under them the Title ID where the layout has no text row for it (`title_id`).
+void DrawCoverBand(NVGcontext* vg, const Theme* theme, const Vec4& image, const Entry& e, const char* title_id) {
+    const auto size = SizeOf(e);
+    if (!size.bytes && !title_id) {
+        return;
+    }
+
+    const auto measure = [vg](const char* text, float font) {
+        float bounds[4]{};
+        gfx::fontSize(vg, font);
+        gfx::textBounds(vg, 0, 0, bounds, text);
+        return bounds[2] - bounds[0];
+    };
+    const float line = gfx::textSize(BAND_FONT) + 4.f;
+    const float h = line * ((size.bytes ? 1 : 0) + (title_id ? 1 : 0)) + 2.f;
+    const float y = image.y + image.h - h;
+    const float cx = image.x + image.w / 2.f;
+    const float radius = gfx::cardRadius(theme, 5.f);
+    const auto white = nvgRGB(255, 255, 255);
+    nvgBeginPath(vg);
+    nvgRoundedRectVarying(vg, image.x, y, image.w, h, 0.f, 0.f, radius, radius);
+    nvgFillColor(vg, nvgRGBA(0, 0, 0, 225)); // the lettering of a cover must not show through
+    nvgFill(vg);
+
+    if (size.bytes) {
+        const auto text = grid::FormatBytes(size.bytes);
+        float widths[3]{};
+        float total{};
+        // one font for every cover with one pill, from the widest usual size; two pills shrink it more
+        float font = BAND_FONT;
+        // the storage capsules keep their size; only the size text shrinks to fit
+        const bool small = image.w < 130.f;
+        const float pill_font = gfx::isOnyx() && small ? 10.f : 10.5f;
+        for (;; font -= 0.5f) {
+            total = measure(text.c_str(), font);
+            for (std::size_t i = 0; i < size.count; i++) {
+                widths[i] = gfx::capsuleTextWidth(vg, pill_font, size.storage[i]) + 8.f;
+                total += widths[i] + 4.f;
+            }
+            const float usual = measure("000.00 MB", font) + gfx::capsuleTextWidth(vg, pill_font, "NAND") + 12.f;
+            if (font <= 7.f || std::max(total, usual) <= image.w - 6.f) {
+                break;
+            }
+        }
+
+        const float cy = y + line / 2.f + 1.f;
+        const float pill_h = gfx::isOnyx() ? (small ? 15.f : 16.f) : (small ? 13.f : 14.f);
+        float x = cx - total / 2.f;
+        for (std::size_t i = 0; i < size.count; i++) {
+            gfx::drawCapsule(vg, x - 0.5f, cy - pill_h / 2.f, widths[i] + 1.f, pill_h, pill_font,
+                GameBadgeInk(size.storage[i]), size.storage[i], false);
+            x += widths[i] + 4.f;
+        }
+        // on the same middle line as the capitals of the capsules
+        gfx::drawText(vg, x, cy + gfx::textSize(font) * 0.355f, font, white, text.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE);
+    }
+
+    if (title_id) {
+        float font = BAND_FONT;
+        while (font > 8.f && measure("0100DDDDDDDDD000", font) > image.w - 8.f) {
+            font -= 0.5f;
+        }
+        gfx::drawText(vg, cx, image.y + image.h - line / 2.f - 1.f, font, white, title_id, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+    }
+}
+
+} // namespace
 
 Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
     this->SetActions(
@@ -83,6 +164,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
 }
 
 Menu::~Menu() {
+    StopModsCount();
     title::Exit();
 
     if (m_pdm_initialized) {
@@ -110,8 +192,62 @@ auto Menu::Poll() -> bool {
     return true;
 }
 
+void Menu::CountMods() {
+    if (m_mods_job) {
+        if (!m_mods_job->done) {
+            return;
+        }
+        for (auto& e : m_entries) {
+            if (e.app_id == m_mods_job->app_id) {
+                e.mods_size = m_mods_job->bytes;
+                UpdateStorageHighlight();
+                break;
+            }
+        }
+        m_mods_job.reset();
+    }
+
+    if (App::GetProgressActive()) {
+        return; // a transfer has the card
+    }
+    const auto it = std::ranges::find_if(m_entries, [](const Entry& e) { return e.layeredfs && !e.mods_counted; });
+    if (it == m_entries.end()) {
+        return;
+    }
+    it->mods_counted = true;
+    m_mods_job = std::make_unique<ModsJob>();
+    m_mods_job->app_id = it->app_id;
+    m_mods_job->thread = std::make_unique<utils::Async>([job = m_mods_job.get()]() {
+        job->bytes = ModsFolderSize(job->app_id, &job->stop);
+        job->done = true;
+    });
+    if (!m_mods_job->thread->Started()) {
+        m_mods_job.reset();
+    }
+}
+
+void Menu::StopModsCount() {
+    if (!m_mods_job) {
+        return;
+    }
+    m_mods_job->stop = true;
+    for (auto& e : m_entries) {
+        if (e.app_id == m_mods_job->app_id) {
+            e.mods_counted = false; // counted again when the list is back
+        }
+    }
+    m_mods_job.reset(); // joins: the walk leaves at the next folder
+}
+
+// details or options over the list: they may move or delete the folder that is being walked
+void Menu::OnFocusLost() {
+    MenuBase::OnFocusLost();
+    StopModsCount();
+}
+
 void Menu::Update(Controller* controller, TouchInfo* touch) {
     Poll();
+    CountMods();
 
     MenuBase::Update(controller, touch);
     m_list->OnUpdate(controller, touch, m_index, m_entries.size(), [this](bool touch, auto i) {
@@ -186,7 +322,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             LoadGameSummary(e);
             summary_load_count++;
             if (pos == m_index && !m_selected_count) {
-                SetStorageHighlight(e.nand_size, e.sd_size);
+                UpdateStorageHighlight();
             }
         }
 
@@ -201,13 +337,16 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         float extra_right = 0.f;
         const char* version = title_id;
         if (layout == grid::LayoutType_List) {
-            const auto bytes = e.nand_size + e.sd_size + e.gc_size;
+            const auto bytes = SizeOf(e).bytes;
             list_info = bytes ? grid::FormatBytes(bytes) : std::string{};
             version = list_info.c_str();
             extra_right = MeasureListBadges(vg, e);
         }
         const auto image_v = DrawEntry(vg, theme, layout, v, selected, icon, e.GetName(), e.GetAuthor(), version, e.selected, extra_right);
         const Vec4 cover_v = image_v;
+        // the covers carry the size; the icons also the Title ID, they have no text row for it
+        const char* band_id = layout == grid::LayoutType_Grid ? title_id : nullptr;
+        const float band_h = layout == grid::LayoutType_List ? 0.f : CoverBandHeight(band_id);
         if (e.on_gamecard) {
             DrawGameCardOutline(vg, cover_v);
         }
@@ -215,7 +354,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         if (e.IsArchived()) {
             const auto r = image_v.w * 0.13f;
             const auto cx = image_v.x + image_v.w - r - 6;
-            const auto cy = image_v.y + image_v.h - r - 6;
+            const auto cy = image_v.y + image_v.h - band_h - r - 6;
             nvgBeginPath(vg);
             nvgCircle(vg, cx, cy, r);
             nvgFillColor(vg, nvgRGBA(0, 0, 0, 170));
@@ -223,9 +362,10 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             gfx::drawCloud(vg, cx, cy, r * 1.25f, nvgRGB(255, 255, 255));
         }
         if (layout == grid::LayoutType_List) {
-            DrawListBadges(vg, v, e, !list_info.empty());
+            DrawListBadges(vg, theme, v, e, !list_info.empty());
         } else {
-            DrawGameBadges(vg, theme, cover_v, e);
+            DrawGameBadges(vg, theme, cover_v, e, band_h);
+            DrawCoverBand(vg, theme, cover_v, e, band_id); // after: a missing card dims the cover
         }
 
         DrawSelectionMark(vg, theme, layout, v, v, e.selected, m_selected_count > 0);
@@ -280,7 +420,6 @@ void Menu::Reload(bool drop_search) {
 void Menu::SetIndex(s64 index) {
     if (m_entries.empty()) {
         m_index = 0;
-        SetTitleSubHeading("");
         SetSubHeading("0 / 0");
         ClearStorageHighlight();
         return;
@@ -292,9 +431,6 @@ void Menu::SetIndex(s64 index) {
         m_list->SetYoff(0);
     }
 
-    char title_id[33];
-    std::snprintf(title_id, sizeof(title_id), "%016lX", m_entries[m_index].app_id);
-    SetTitleSubHeading(title_id);
     this->SetSubHeading(std::to_string(m_index + 1) + " / " + std::to_string(m_entries.size()));
 
     auto& entry = m_entries[m_index];
@@ -340,13 +476,13 @@ void Menu::UpdateStorageHighlight() {
             }
             LoadGameSummary(entry);
             nand_size += entry.nand_size;
-            sd_size += entry.sd_size;
+            sd_size += entry.sd_size + entry.ModsBytes();
         }
     } else {
         auto& entry = m_entries[m_index];
         LoadGameSummary(entry);
         nand_size = entry.nand_size;
-        sd_size = entry.sd_size;
+        sd_size = entry.sd_size + entry.ModsBytes();
     }
 
     SetStorageHighlight(nand_size, sd_size);

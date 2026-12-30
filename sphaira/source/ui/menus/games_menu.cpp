@@ -37,10 +37,16 @@ struct AllMenu final : grid::Menu {
         Rebuild();
     }
 
+    void OnFocusLost() override {
+        grid::Menu::OnFocusLost();
+        m_installed.StopModsCount();
+    }
+
     void Update(Controller* controller, TouchInfo* touch) override {
         if (m_installed.Poll()) {
             Rebuild();
         }
+        m_installed.CountMods();
         MenuBase::Update(controller, touch);
         m_list->OnUpdate(controller, touch, m_index, m_rows.size(), [this](bool touch, auto i) {
             if (touch && m_index == i) {
@@ -125,7 +131,7 @@ private:
 
         const auto layout = m_layout.Get();
         const bool list = layout == grid::LayoutType_List;
-        const auto bytes = e.nand_size + e.sd_size + e.gc_size;
+        const auto bytes = e.nand_size + e.sd_size + e.gc_size + e.ModsBytes();
         const auto size = bytes ? grid::FormatBytes(bytes) : std::string{};
         const auto icon = DrawEntry(vg, theme, layout, v, selected, e.image, e.GetName(), e.GetAuthor(), size.c_str(), false,
             list ? game::MeasureListBadges(vg, e) : 0.f);
@@ -142,7 +148,7 @@ private:
             gfx::drawCloud(vg, cx, cy, r * 1.25f, nvgRGB(255, 255, 255));
         }
         if (list) {
-            game::DrawListBadges(vg, v, e, bytes);
+            game::DrawListBadges(vg, theme, v, e, bytes);
         } else {
             game::DrawGameBadges(vg, theme, icon, e);
         }
@@ -161,7 +167,7 @@ private:
             if (sort == SortBy_Size && !App::GetProgressActive()) { // else the drawing reads them one by one
                 game::LoadGameSummary(e);
             }
-            m_rows.push_back({false, e.app_id, {}, e.GetName(), e.nand_size + e.sd_size + e.gc_size});
+            m_rows.push_back({false, e.app_id, {}, e.GetName(), e.nand_size + e.sd_size + e.gc_size + e.ModsBytes()});
         }
         std::ranges::stable_sort(m_rows, [sort, descending = m_order.Get() == 1](const Row& a, const Row& b) {
             return Before(a, b, sort, descending);

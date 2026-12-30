@@ -9,10 +9,12 @@
 #include "title_info.hpp"
 #include "title_nsp.hpp"
 #include "ui/types.hpp"
+#include "ui/badge_capsule.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/menus/game/game_save_manager.hpp"
 
 #include <array>
+#include <atomic>
 #include <functional>
 #include <string>
 #include <vector>
@@ -105,11 +107,14 @@ void AddGameToolEntries(Sidebar* options, std::vector<Entry>* entries, u64 app_i
 
 auto CollectEntryBadgeLabels(const Entry& e, bool include_storage,
     std::array<const char*, kMaxGameBadges>& out) -> std::size_t;
-auto GameBadgeColour(const char* label) -> NVGcolor;
+auto GameBadgeColour(const char* label) -> NVGcolor; // the flat pills of Switch 2
+auto GameBadgeInk(const char* label) -> gfx::CapsuleInk;
 void DrawGameCardOutline(NVGcontext* vg, const Vec4& v);
-void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entry);
+// `foot` is the part at the bottom of the cover that the pills must leave free
+void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entry, float foot = 0.f);
+// the list column of a game: the pills on the name line, the Title ID under them
 auto MeasureListBadges(NVGcontext* vg, const Entry& e) -> float;
-void DrawListBadges(NVGcontext* vg, const Vec4& row, const Entry& e, bool has_size);
+void DrawListBadges(NVGcontext* vg, Theme* theme, const Vec4& row, const Entry& e, bool has_size);
 
 // the summary block above the tab bar is a second focus region: these cells are
 // entered with Up from the first list row and opened with A (or a touch).
@@ -162,7 +167,8 @@ Result DeleteApplicationKeepSave(u64 app_id);
 void LogTitleState(const char* step, u64 app_id, Result rc);
 
 // mods = everything in /atmosphere/contents/<tid> except cheats/, which the cheats menu owns.
-auto ModsFolderSize(u64 app_id) -> s64;
+// `stop`, when set by another thread, ends the walk (the sum is then partial).
+auto ModsFolderSize(u64 app_id, const std::atomic_bool* stop = nullptr) -> s64;
 Result DeleteGameMods(u64 app_id);
 
 } // namespace sphaira::ui::menu::game

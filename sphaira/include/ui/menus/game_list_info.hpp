@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 
 namespace sphaira::ui::menu::game {
 
@@ -43,6 +44,30 @@ inline auto CollectGameBadgeLabels(
         out[n++] = "-";
     }
     return n;
+}
+
+// The size of a game on a cover and in the list: a pill for every storage that holds a part of
+// it, then the total. A part on the game card counts under GC, so an update on the SD card
+// never passes the card's size off as SD. Nothing known yet: no pills, 0 bytes.
+struct GameSizeLine {
+    std::array<const char*, 3> storage{};
+    std::size_t count{};
+    std::uint64_t bytes{};
+};
+
+inline auto CollectGameSizeLine(std::uint64_t sd, std::uint64_t nand, std::uint64_t gc) -> GameSizeLine {
+    GameSizeLine out{};
+    if (sd) {
+        out.storage[out.count++] = "SD";
+    }
+    if (nand) {
+        out.storage[out.count++] = "NAND";
+    }
+    if (gc) {
+        out.storage[out.count++] = "GC";
+    }
+    out.bytes = sd + nand + gc;
+    return out;
 }
 
 } // namespace sphaira::ui::menu::game

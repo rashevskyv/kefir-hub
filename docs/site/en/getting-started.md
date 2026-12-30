@@ -20,7 +20,7 @@ How to move around Kefir Hub: buttons, the screen layout, option panels, dialogs
 
 - the Kefir version, the firmware version and the Atmosphère version (`AMS`); on Switch 2, there is no Atmosphère, so it shows `kaiHEN` and its build date instead of `AMS`, with the build date taken from the version in `/kaihen/system.json` on the microSD card;
 - the Wi-Fi network name and the console's IP address, or [[No Internet]];
-- two storage bars, `NAND` (or `EmuNAND` when you run emuMMC) and `microSD`, with the free space;
+- two storage bars, `NAND` (or `EmuNAND` when you run emuMMC) and `microSD`, with the free and the total space;
 - the clock and the battery level (green while charging);
 - the `MTP` and `FTP` badges. A green dot means that server is running. A `USB 3.0` badge appears when USB 3.0 is on;
 - [[Updating]] with a percentage while Kefir Hub downloads its own update in the background.

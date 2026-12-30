@@ -48,6 +48,12 @@ int main() {
     assert(TargetPath(back[1], "", true) == "/boot.ini");
     assert(TargetPath(back[1], "/downloads/", false) == "/downloads/boot.ini");
 
+    // a sent file is served from where it lies: its "<N>.bin" leads back to it, nothing else does.
+    const auto manifest = FormatManifest(items);
+    assert(SourceOf(manifest, "1.bin") == "/boot.ini");
+    assert(SourceOf(manifest, "0.zip").empty()); // a folder is a real zip in the package
+    assert(SourceOf(manifest, "2.bin").empty());
+
     std::puts("files_transfer_plan: ok");
     return 0;
 }

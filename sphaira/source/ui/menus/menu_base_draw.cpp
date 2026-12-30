@@ -157,22 +157,17 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     const float bar_x   = value_x - 15.f - bar_w;
     const float label_x = bar_x - 8.f - label_col_w;
 
-    // value shown next to a bar: "free / total" normally, "size / free" in
-    // highlight mode (the game's size never hides what is left), "+focus /
-    // total / free" for a projection (planned install usage). An active install
-    // keeps "free / total": the package's own progress is on the install screen.
-    // A bar with no bytes for this title stays free-space grey: only the
-    // storage that actually holds the game (or the planned install) turns blue.
+    // value shown next to a bar: always "free / total", so it never changes its
+    // meaning; a projection (planned install usage) shows "+focus / total / free".
+    // A title's own size is on the list, and its share of the drive is the blue
+    // segment: only the storage that holds it (or the planned install) turns blue.
     auto storage_value_of = [&](s64 free_bytes, s64 total_bytes, u64 highlight_bytes, u64 focus_bytes) -> std::string {
         if (m_storage_projection && m_storage_highlight_active) {
             return "+" + utils::formatSizeStorage(focus_bytes) + " / " +
                    utils::formatSizeStorage(highlight_bytes) + " / " +
                    utils::formatSizeStorage(free_bytes);
         }
-        if (!m_storage_highlight_active || !highlight_bytes || m_storage_install_progress) {
-            return utils::formatSizeStorage(free_bytes) + " / " + utils::formatSizeStorage(total_bytes);
-        }
-        return utils::formatSizeStorage(highlight_bytes) + " / " + utils::formatSizeStorage(free_bytes);
+        return utils::formatSizeStorage(free_bytes) + " / " + utils::formatSizeStorage(total_bytes);
     };
 
     // Determine the exact rightmost boundary of the NAND storage part on Row 1 (y=48).
@@ -314,8 +309,6 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
                     theme->GetColour(ThemeEntryID_HIGHLIGHT_1), bar_round);
             }
 
-            // Normally show free / total. Games replace it with the exact size of the
-            // focused title or the sum of the current multi-selection.
             const auto value = storage_value_of(free_bytes, total_bytes, highlight_bytes, focus_bytes);
             // the destination drive of an active install: label and "free / total" in the yellow of its segment;
             // the free space follows the polled data, so it shrinks as the package is written.
@@ -478,17 +471,12 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
     // the row above the title: the version or the way back, the path of the file browser
     const float top_row_y = start_y - (theme->onyx ? 34.f : 28.f);
 
-    gfx::fontSize(vg, 14.f);
-    const auto path = gfx::fitText(vg, PathText(), m_title_sub_heading_top_row ? 260.f : 420.f);
-    gfx::textBounds(vg, 0, 0, bounds, path.c_str());
-    const float path_w = bounds[2] - bounds[0];
-    gfx::drawText(vg, title_x, top_row_y, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), path.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
-
     constexpr float GAP_MARGIN = 30.f;
     constexpr float GAP_INNER = 20.f;
     const auto text_w = SCREEN_WIDTH / 2 - 30;
     const float gap_right = (draw_status ? m_status_left_x : text_w) - GAP_MARGIN;
 
+    // the counter ends the row above the title, unless the menu writes its sub heading there
     float counter_w = 0.f;
     if (!m_sub_heading.empty() && draw_status && gap_right > title_x + 100.f) {
         // Pin the right edge at gap_right. The slot is as wide as "N / N" for
@@ -511,12 +499,19 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
         counter_w = std::min(slot_w, gap_right - title_x - 100.f);
         nvgSave(vg);
         nvgIntersectScissor(vg, gap_right - counter_w, 0.f, counter_w + 1.f, SCREEN_HEIGHT);
-        gfx::drawText(vg, gap_right, start_y, 18.f, theme->GetColour(ThemeEntryID_TEXT),
+        gfx::drawText(vg, gap_right, m_title_sub_heading_top_row ? start_y : top_row_y, 18.f, theme->GetColour(ThemeEntryID_TEXT),
             m_sub_heading.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM);
         nvgRestore(vg);
     }
 
-    const float sub_right = counter_w ? gap_right - counter_w - GAP_INNER : gap_right;
+    gfx::fontSize(vg, 14.f);
+    const float path_max = m_title_sub_heading_top_row ? 260.f : std::min(420.f, gap_right - counter_w - GAP_INNER - title_x);
+    const auto path = gfx::fitText(vg, PathText(), path_max);
+    gfx::textBounds(vg, 0, 0, bounds, path.c_str());
+    const float path_w = bounds[2] - bounds[0];
+    gfx::drawText(vg, title_x, top_row_y, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), path.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
+
+    const float sub_right = counter_w && m_title_sub_heading_top_row ? gap_right - counter_w - GAP_INNER : gap_right;
 
     // Optional stat block right after the title: two small stacked lines
     float stat_w = 0.f;

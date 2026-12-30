@@ -188,7 +188,7 @@ void DbiDetailsMenu::LoadGame() {
         LoadMods();
         SetTitleSubHeading(entry.GetName(), true);
         SetSubHeading(std::to_string(m_game_index + 1) + " / " + std::to_string(m_entries->size()));
-        SetStorageHighlight(entry.nand_size, entry.sd_size);
+        SetStorageHighlight(entry.nand_size, entry.sd_size + static_cast<u64>(m_mods_size));
     }
 
 void DbiDetailsMenu::OpenComponentInBrowser(const GameComponentRow& component) {

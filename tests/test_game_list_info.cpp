@@ -56,6 +56,16 @@ static int test_game_list_info() {
     CHECK(JoinBadges(true, true, false, true, false, false, false, false)
         == "Base");
 
+    using sphaira::ui::menu::game::CollectGameSizeLine;
+    const auto unknown = CollectGameSizeLine(0, 0, 0);
+    CHECK(unknown.count == 0 && unknown.bytes == 0);
+    // a card game with an update on the SD card: the card's size is not passed off as SD
+    const auto card = CollectGameSizeLine(5, 0, 100);
+    CHECK(card.count == 2 && card.bytes == 105);
+    CHECK(std::string{card.storage[0]} == "SD" && std::string{card.storage[1]} == "GC");
+    const auto split = CollectGameSizeLine(3, 4, 0);
+    CHECK(split.count == 2 && split.bytes == 7 && std::string{split.storage[1]} == "NAND");
+
     return 0;
 }
 

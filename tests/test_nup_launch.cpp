@@ -94,6 +94,26 @@ int main() {
     CHECK(FolderKey(homes[2].dir) == FolderKey(homes[6].dir));
 
     CHECK(Switch1Dump("Zelda.nsp") == Switch1::Game);
+    CHECK(Switch1Dump("Zelda [0100F2C0115B7001][v0][DLC].nsp") == Switch1::Other);
+
+    // a game from another console: a folder that an installed launcher scans.
+    CHECK(GamesFolder(true, true, "games=/x") == "/Games");
+    CHECK(GamesFolder(false, true, "") == "/nx2-flow/games");
+    CHECK(GamesFolder(false, false, "games=sdmc:/roms\n") == "/roms");
+    CHECK(GamesFolder(false, false, "") == "/Games");
+    {
+        const std::vector<std::string> names{
+            "Zelda 1.2 [0100F2C0115B6000][v131072][UPD].nsp",
+            "Zelda [0100F2C0115B6000][v0][BASE].nsp",
+            "Zelda [0100F2C0115B7001][v0][DLC].nsp",
+        };
+        const auto paths = ReceivedPaths("/Games/", names);
+        CHECK(paths.size() == 3);
+        CHECK(paths[0] == "/Games/Zelda/Zelda [0100F2C0115B6000][v0][BASE].nsp.update.nsp");
+        CHECK(paths[1] == "/Games/Zelda/Zelda [0100F2C0115B6000][v0][BASE].nsp");
+        CHECK(paths[2] == "/Games/Zelda/Zelda [0100F2C0115B7001][v0][DLC].nsp");
+        CHECK(Switch1Dump("Zelda [0100F2C0115B6000][v0][BASE].nsp.update.nsp") == Switch1::Other);
+    }
     CHECK(Switch1Dump("Zelda.XCI") == Switch1::Game);
     CHECK(Switch1Dump("Zelda.nsz.001") == Switch1::Game);
     CHECK(Switch1Dump("Zelda.nsz.002") == Switch1::Other);

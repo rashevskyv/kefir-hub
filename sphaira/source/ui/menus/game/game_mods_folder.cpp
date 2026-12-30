@@ -24,14 +24,14 @@ auto ReadEntries(fs::Fs& fs, const fs::FsPath& path, std::vector<FsDirectoryEntr
     return dir.ReadAll(out);
 }
 
-auto TreeSize(fs::Fs& fs, const fs::FsPath& path) -> s64 {
+auto TreeSize(fs::Fs& fs, const fs::FsPath& path, const std::atomic_bool* stop) -> s64 {
     std::vector<FsDirectoryEntry> entries;
-    if (R_FAILED(ReadEntries(fs, path, entries))) {
+    if ((stop && *stop) || R_FAILED(ReadEntries(fs, path, entries))) {
         return 0;
     }
     s64 total{};
     for (const auto& e : entries) {
-        total += e.type == FsDirEntryType_Dir ? TreeSize(fs, fs::AppendPath(path, e.name)) : e.file_size;
+        total += e.type == FsDirEntryType_Dir ? TreeSize(fs, fs::AppendPath(path, e.name), stop) : e.file_size;
     }
     return total;
 }
@@ -47,6 +47,7 @@ void ProbeModsFolder(Entry& entry) {
     entry.mods_folder = sd.DirExists(path);
     entry.layeredfs = false;
     entry.mods_off = false;
+    entry.mods_counted = false; // the folder may have changed: its size is counted again
 
     std::vector<FsDirectoryEntry> list;
     if (!entry.mods_folder || R_FAILED(ReadEntries(sd, path, list))) {
@@ -67,7 +68,7 @@ void ProbeModsFolder(Entry& entry) {
     });
 }
 
-auto ModsFolderSize(u64 app_id) -> s64 {
+auto ModsFolderSize(u64 app_id, const std::atomic_bool* stop) -> s64 {
     fs::FsNativeSd sd;
     const auto root = title::GetContentsPath(app_id);
     std::vector<FsDirectoryEntry> entries;
@@ -77,7 +78,7 @@ auto ModsFolderSize(u64 app_id) -> s64 {
     s64 total{};
     for (const auto& e : entries) {
         if (!IsCheatsDir(e)) {
-            total += e.type == FsDirEntryType_Dir ? TreeSize(sd, fs::AppendPath(root, e.name)) : e.file_size;
+            total += e.type == FsDirEntryType_Dir ? TreeSize(sd, fs::AppendPath(root, e.name), stop) : e.file_size;
         }
     }
     return total;

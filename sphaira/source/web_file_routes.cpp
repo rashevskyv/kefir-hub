@@ -5,7 +5,9 @@
 #include "web_part_range.hpp"
 #include "web_upload.hpp"
 #include "app.hpp"
+#include "app_paths.hpp"
 #include "defines.hpp"
+#include "files_transfer_plan.hpp"
 #include "fs.hpp"
 #include "log.hpp"
 #include "ui/menus/homebrew.hpp"
@@ -296,7 +298,18 @@ void SendFile(Socket sock, const std::string& req, const std::string& rel, bool 
         return;
     }
 
-    const auto path = CanonicalizeAbsolutePath(rel);
+    auto path = CanonicalizeAbsolutePath(rel);
+    // Send files does not copy a file into its package: "<N>.bin" there stands for the file itself.
+    if (const auto dir = paths::DATA_ROOT + "/console_send/"; path.starts_with(dir) && path.ends_with(".bin")) {
+        std::vector<u8> manifest;
+        fs::FsNativeSd sd;
+        if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{dir + files_transfer::MANIFEST_NAME}, manifest))) {
+            const std::string_view text{reinterpret_cast<const char*>(manifest.data()), manifest.size()};
+            if (auto source = files_transfer::SourceOf(text, path.substr(dir.size())); !source.empty()) {
+                path = std::move(source);
+            }
+        }
+    }
     auto name = path;
     if (const auto slash = name.find_last_of('/'); slash != std::string::npos) {
         name = name.substr(slash + 1);

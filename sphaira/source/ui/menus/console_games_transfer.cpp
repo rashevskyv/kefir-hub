@@ -19,6 +19,13 @@
 #include "log.hpp"
 #include "net.hpp"
 #include "title_info.hpp"
+#include "ui/menus/console_files_transfer.hpp"
+#include "app_paths.hpp"
+#include "files_transfer_plan.hpp"
+#ifdef __SWITCH2__
+#include "nup_launch.hpp"
+#include "ui/menus/filebrowser.hpp"
+#endif
 #include "web.hpp"
 #include "web_games.hpp"
 #include "yati/yati.hpp"
@@ -52,6 +59,7 @@ struct RemoteGame {
     std::string id{};
     std::string name{};
     u32 update_version{};
+    bool installed{}; // on this console (Switch 2 only): it takes the update as an update
     std::vector<RemoteFile> files{};
 
     auto Size() const -> s64 {
@@ -73,6 +81,8 @@ auto PickedLabel(size_t ticked, size_t total) -> std::string {
 
 void StartSharing(std::vector<u64> ids) {
     net::RequireConnection([ids = std::move(ids)]() {
+        // an earlier Send files offer would else win over the games on the receiving console.
+        fs::FsNativeSd().DeleteFile(fs::FsPath{paths::DATA_ROOT + "/console_send/" + files_transfer::MANIFEST_NAME});
         WebGamesSetShared(ids);
 
         WebShareResult result;
@@ -316,6 +326,166 @@ void InstallRemote(const std::string& base_url, std::shared_ptr<std::vector<Remo
     }, true, "Base game, updates and DLC are installed one after another."_i18n);
 }
 
+#ifdef __SWITCH2__
+// Switch 2 cannot install a Switch 1 game: its NSP files go to a folder that a launcher on this card
+// scans. A game that is installed here takes the update as an update (console_updates_transfer).
+
+auto DefaultGamesFolder() -> std::string {
+    fs::FsNativeSd sd;
+    const auto any = [&sd](std::span<const char* const> paths) {
+        return std::ranges::any_of(paths, [&sd](const char* p){ return sd.FileExists(p); });
+    };
+    std::vector<u8> cfg;
+    if (any(nup_launch::NLAUNCHER_PATHS)) {
+        sd.read_entire_file(nup_launch::NLAUNCHER_CFG, cfg);
+    }
+    return nup_launch::GamesFolder(any(nup_launch::BRERUN_PATHS), sd.FileExists(nup_launch::FLOW_MENU),
+        {reinterpret_cast<const char*>(cfg.data()), cfg.size()});
+}
+
+void MarkInstalled(std::vector<RemoteGame>& games) {
+    if (R_FAILED(title::Init())) {
+        return;
+    }
+    ON_SCOPE_EXIT(title::Exit());
+    for (auto& g : games) {
+        title::MetaEntries installed;
+        g.installed = R_SUCCEEDED(title::GetMetaEntries(std::strtoull(g.id.c_str(), nullptr, 16), installed)) && !installed.empty();
+    }
+}
+
+Result DownloadFile(ProgressBox* pbox, fs::FsNativeSd& sd, const std::string& url, const std::string& target, s64 size) {
+    const fs::FsPath path{target};
+    // the same file from an earlier run stays: only what is new (an update) is downloaded.
+    if (sd.FileExists(path)) {
+        fs::File file;
+        s64 have{};
+        if (R_SUCCEEDED(sd.OpenFile(path, FsOpenMode_Read, &file)) && R_SUCCEEDED(file.GetSize(&have)) && have == size) {
+            R_SUCCEED();
+        }
+    }
+
+    const fs::FsPath part{target + ".part"};
+    R_TRY(sd.CreateDirectoryRecursivelyWithPath(part));
+    sd.DeleteFile(part);
+    ON_SCOPE_EXIT(sd.DeleteFile(part)); // gone already when the rename worked
+    R_TRY(console_files::DownloadSized(pbox, sd, url, part, size));
+    sd.DeleteFile(path);
+    return sd.RenameFile(part, path);
+}
+
+Result DownloadGames(ProgressBox* pbox, const std::string& base_url, const std::vector<RemoteGame>& games, const std::string& folder) {
+    fs::FsNativeSd sd;
+    for (const auto& game : games) {
+        std::vector<std::string> names;
+        for (const auto& file : game.files) {
+            R_UNLESS(files_transfer::IsSafeName(file.name), Result_FsInvalidType);
+            names.push_back(file.name);
+        }
+        const auto targets = nup_launch::ReceivedPaths(folder, names);
+        pbox->SetTitle(game.name);
+        for (size_t i = 0; i < targets.size(); i++) {
+            const auto& file = game.files[i];
+            pbox->NewTransfer(file.name);
+            R_TRY(DownloadFile(pbox, sd, base_url + "/games/file?id=" + game.id + "&n=" + std::to_string(file.n), targets[i], file.size));
+        }
+    }
+    R_SUCCEED();
+}
+
+// the sender leaves its web share to send an update, so this comes after the files.
+void ReceiveUpdates(const std::string& base_url, std::vector<RemoteGame> games) {
+    if (games.empty()) {
+        return;
+    }
+    if (games.size() == 1) {
+        updates_transfer::ReceiveFromHttpGame(base_url, games[0].id, games[0].name);
+        return;
+    }
+    PopupList::Items items;
+    for (const auto& g : games) {
+        items.push_back(g.name + " v" + std::to_string(g.update_version >> 16));
+    }
+    App::Push<PopupList>("Receive game update"_i18n, items, [base_url, games](auto index){
+        if (index) {
+            updates_transfer::ReceiveFromHttpGame(base_url, games[*index].id, games[*index].name);
+        }
+    });
+}
+
+void StartReceiveFiles(const std::string& base_url, const std::vector<RemoteGame>& games, const std::vector<u8>& ticks, const std::string& folder) {
+    std::vector<RemoteGame> files, updates;
+    for (size_t i = 0; i < games.size(); i++) {
+        if (!ticks[i]) {
+            continue;
+        }
+        if (!games[i].installed) {
+            files.push_back(games[i]);
+        } else if (games[i].update_version) {
+            updates.push_back(games[i]);
+        }
+    }
+    if (files.empty() && updates.empty()) {
+        App::Notify("Nothing chosen"_i18n);
+        return;
+    }
+
+    App::PopToMenu();
+    if (files.empty()) {
+        ReceiveUpdates(base_url, std::move(updates));
+        return;
+    }
+    App::Push<ProgressBox>(0, "Receiving"_i18n, files.front().name, [base_url, files, folder](ProgressBox* pbox) -> Result {
+        return DownloadGames(pbox, base_url, files, folder);
+    }, [base_url, updates, count = files.size()](Result rc) {
+        if (rc == Result_TransferCancelled) {
+            return;
+        }
+        App::PushErrorBox(rc, "Receive failed!"_i18n);
+        if (R_SUCCEEDED(rc)) {
+            App::Notify("Received"_i18n + " " + std::to_string(count) + " " + "games"_i18n);
+            ReceiveUpdates(base_url, updates);
+        }
+    });
+}
+
+void ShowReceiveFilesPicker(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games) {
+    auto ticks = std::make_shared<std::vector<u8>>(games->size(), 1);
+    auto folder = std::make_shared<std::string>(DefaultGamesFolder());
+
+    auto options = std::make_unique<Sidebar>("Receive games"_i18n, Sidebar::Side::RIGHT);
+    ON_SCOPE_EXIT(App::Push(std::move(options)));
+
+    const auto pick = options->Add<SidebarEntryTextBase>("Choose games"_i18n, PickedLabel(games->size(), games->size()), SidebarEntryTextBase::Callback{},
+        "All offered games are ticked. Untick what you do not want."_i18n);
+    pick->SetCallback([games, ticks, pick](){
+        PopupMultiSelect::Items items;
+        for (const auto& g : *games) {
+            items.emplace_back(PopupMultiSelect::Item{g.name, g.installed ? "Receive game update"_i18n
+                : FormatBytes(static_cast<u64>(g.Size())) + " · " + std::to_string(g.files.size()) + " " + "files"_i18n, false});
+        }
+        App::Push<PopupMultiSelect>("Choose games"_i18n, items, *ticks, [games, ticks, pick](){
+            pick->SetValue(PickedLabel(CountTicked(*ticks), games->size()));
+        });
+    });
+
+    const auto place = options->Add<SidebarEntryTextBase>("Save to"_i18n, *folder, SidebarEntryTextBase::Callback{},
+        "Select folder to save to"_i18n);
+    place->SetCallback([folder, place](){
+        auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
+        browser->SetFolderPicker([folder, place](const fs::FsPath& path){
+            *folder = path.toString();
+            place->SetValue(*folder);
+        }, "Select folder to save to"_i18n, "Save the received files to this folder?"_i18n);
+        App::Push(std::move(browser));
+    });
+
+    options->Add<SidebarEntryCallback>("Receive"_i18n, [base_url, games, ticks, folder](){
+        StartReceiveFiles(base_url, *games, *ticks, *folder);
+    }, true, "Download the ticked files and folders."_i18n);
+}
+#endif
+
 } // namespace
 
 void Send(std::vector<u64> preselected) {
@@ -351,6 +521,7 @@ void Send(std::vector<u64> preselected) {
 
 void ReceiveOverWifi();
 
+#ifndef __SWITCH2__
 void ReceiveConfirmed() {
     PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
     App::Push<PopupList>("How is the other console connected?"_i18n, items, [](auto op_index){
@@ -370,58 +541,59 @@ void ReceiveConfirmed() {
 #endif
     });
 }
+#endif
 
 void ReceiveOverWifi() {
-    ConnectConsoleTransfer([](const std::string& base_url) {
-        auto games = std::make_shared<std::vector<RemoteGame>>();
-        App::Push<ProgressBox>(0, "Fetching game list..."_i18n, base_url, [base_url, games](ProgressBox* pbox) -> Result {
-            return FetchRemoteGames(pbox, base_url, *games);
-        }, [base_url, games](Result rc){
-            if (R_FAILED(rc)) {
-                if (rc != Result_TransferCancelled) {
-                    App::Push<OptionBox>("The other console offers no games.\n\nOn it, open Console Transfer → Send installed games first."_i18n, "OK"_i18n);
-                }
-                return;
-            }
-            if (games->empty()) {
-                App::Push<OptionBox>("The other console offers no games.\n\nOn it, open Console Transfer → Send installed games first."_i18n, "OK"_i18n);
-                return;
-            }
+    ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); });
+}
+
+void ReceiveFrom(const std::string& base_url, bool files_tried) {
+    auto games = std::make_shared<std::vector<RemoteGame>>();
+    App::Push<ProgressBox>(0, "Fetching game list..."_i18n, base_url, [base_url, games](ProgressBox* pbox) -> Result {
+        R_TRY(FetchRemoteGames(pbox, base_url, *games));
 #ifdef __SWITCH2__
-            auto with_updates = std::make_shared<std::vector<RemoteGame>>();
-            for (const auto& g : *games) {
-                if (g.update_version != 0) {
-                    with_updates->push_back(g);
-                }
-            }
-            if (with_updates->empty()) {
-                App::Push<OptionBox>("No installed game has an update."_i18n, "OK"_i18n);
-                return;
-            }
-            if (with_updates->size() == 1) {
-                const auto& g = (*with_updates)[0];
-                updates_transfer::ReceiveFromHttpGame(base_url, g.id, g.name);
-                return;
-            }
-            PopupList::Items items;
-            for (const auto& g : *with_updates) {
-                items.push_back(g.name + " v" + std::to_string(g.update_version >> 16));
-            }
-            App::Push<PopupList>("Receive game update"_i18n, items, [base_url, with_updates](auto index){
-                if (index) {
-                    const auto& g = (*with_updates)[*index];
-                    updates_transfer::ReceiveFromHttpGame(base_url, g.id, g.name);
-                }
-            });
-#else
-            ShowReceivePicker(base_url, games);
+        MarkInstalled(*games);
 #endif
-        }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
-    });
+        R_SUCCEED();
+    }, [base_url, games, files_tried](Result rc){
+        if (rc == Result_TransferCancelled) {
+            return;
+        }
+        if (R_FAILED(rc) || games->empty()) {
+            if (!files_tried) {
+                console_files::ReceiveFrom(base_url, true);
+            } else {
+                App::Push<OptionBox>("The other console offers no files.\n\nOn it, open Console Transfer and choose Send files first."_i18n, "OK"_i18n);
+            }
+            return;
+        }
+#ifdef __SWITCH2__
+        // an installed game without an update has nothing to receive.
+        std::erase_if(*games, [](const RemoteGame& g){ return g.installed && !g.update_version; });
+        if (games->empty()) {
+            App::Push<OptionBox>("No installed game has an update."_i18n, "OK"_i18n);
+            return;
+        }
+        ShowReceiveFilesPicker(base_url, games);
+#else
+        // from Receive files nothing has asked about installing yet.
+        if (files_tried) {
+            App::ConfirmInstall([base_url, games]{ ShowReceivePicker(base_url, games); });
+        } else {
+            ShowReceivePicker(base_url, games);
+        }
+#endif
+    }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }
 
 void Receive() {
+#ifdef __SWITCH2__
+    // nothing is installed here: the files are downloaded, and an update asks on its own way.
+    // ConfirmInstall would refuse, and the cable screen only installs.
+    ReceiveOverWifi();
+#else
     App::ConfirmInstall(ReceiveConfirmed);
+#endif
 }
 
 } // namespace sphaira::ui::menu::games_transfer
