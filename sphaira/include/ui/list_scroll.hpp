@@ -38,6 +38,21 @@ inline auto Up(int64_t index, int64_t step, int64_t row, int64_t count, bool wra
     return step == row ? std::min((count - 1) / row * row + index, count - 1) : count - 1;
 }
 
+// A grid with empty cells (the room of a section label, the rest of a short row): where Up or Down (dir -1, 1) goes
+// from the cell it landed on. The filled cell of that row at its column or left of it; a row with none is passed
+// over, round the ends. A filled cell stays. -1: no filled cell at all.
+template <typename F>
+auto SkipGap(int64_t cell, int64_t dir, int64_t row, int64_t count, F&& filled) -> int64_t {
+    const auto rows = (count + row - 1) / row;
+    auto line = cell / row;
+    for (int64_t n = 0; n < rows; n++, line = (line + dir + rows) % rows) {
+        for (auto i = line * row + cell % row; i >= line * row; i--) {
+            if (i < count && filled(i)) return i;
+        }
+    }
+    return -1;
+}
+
 // Calls visit(index) for the rows first..last-1, then for up to `reach` rows past each end, the nearest first.
 // Stops when visit() returns true, and returns that.
 template <typename F>

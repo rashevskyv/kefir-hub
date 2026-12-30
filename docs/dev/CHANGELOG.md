@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.906 — Saves and backups grid: up and down keep the column across sections
+
+- Past the empty row of a section label the cursor went to the first tile, or to the first tile of the next section. It now stays in its column, or takes the last tile of a short row.
+- host tests: pass · nro: built · switch: pending
+
 ## v0.14.905 — Firmware tiles: up and down reach a short row
 
 - Down from the 2nd or 3rd column skipped a shorter row below and went to the first tile. It now takes the last tile of that row, as the other grids do.

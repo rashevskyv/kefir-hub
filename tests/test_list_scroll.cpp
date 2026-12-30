@@ -79,9 +79,22 @@ static void Wrap() {
     CHECK(Up(1, 3, 3, 9, false) == 0);
 }
 
+// three in a row: an empty label row, five entries (3..7, cell 8 empty), an empty label row, one entry (12)
+static void Gaps() {
+    using sphaira::ui::list_scroll::SkipGap;
+    const auto filled = [](std::int64_t i) { return (i >= 3 && i <= 7) || i == 12; };
+    CHECK(SkipGap(4, 1, 3, 13, filled) == 4);    // a filled cell stays
+    CHECK(SkipGap(8, 1, 3, 13, filled) == 7);    // down into a short row: its last entry
+    CHECK(SkipGap(11, 1, 3, 13, filled) == 12);  // down across a label row
+    CHECK(SkipGap(1, 1, 3, 13, filled) == 4);    // down from the bottom, round to the label row: the same column
+    CHECK(SkipGap(2, -1, 3, 13, filled) == 12);  // up from the top, round to the last row
+    CHECK(SkipGap(10, -1, 3, 13, filled) == 7);  // up across a label row into a short row
+}
+
 int main() {
     Near();
     Wrap();
+    Gaps();
 
     for (const int page : {2, 3, 6, 7}) {
         for (const int rows : {1, 2, 3, 7, 8, 50}) {

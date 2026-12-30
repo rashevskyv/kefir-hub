@@ -8,6 +8,7 @@
 #include "save/save_menu_internal.hpp"
 #include "ui/layout.hpp"
 #include "ui/list.hpp"
+#include "ui/list_scroll.hpp"
 #include "yati/nx/ncm.hpp"
 #include "yati/nx/nca.hpp"
 
@@ -167,9 +168,14 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
 
     const auto g = ComputeGridSections();
     const auto start_disp = EntryToDisplay(m_index, g);
-    m_list->OnUpdate(controller, touch, start_disp, g.display_count, [this, g, start_disp](bool touch, s64 disp) {
+    m_list->OnUpdate(controller, touch, start_disp, g.display_count, [this, controller, g, start_disp](bool touch, s64 disp) {
         if (touch && DisplayToEntry(disp, g) < 0) {
             return;
+        }
+        // up and down keep their column across the empty cells between the sections
+        const s64 dir = touch ? 0 : controller->GotDown(Button::DOWN) ? 1 : controller->GotDown(Button::UP) ? -1 : 0;
+        if (dir) {
+            disp = list_scroll::SkipGap(disp, dir, g.row, g.display_count, [this, &g](s64 i) { return DisplayToEntry(i, g) >= 0; });
         }
         const auto entry = ResolveDisplay(disp, start_disp, g);
         if (entry < 0) {
