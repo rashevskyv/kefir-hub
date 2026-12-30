@@ -13,8 +13,11 @@
 #include "owo.hpp"
 #include "homebrew_vfolders.hpp"
 #include "homebrew_autosort.hpp"
+#include "utils/thread.hpp"
 
+#include <atomic>
 #include <functional>
+#include <memory>
 #include <optional>
 
 namespace sphaira::ui {
@@ -58,7 +61,7 @@ auto GetSearchPaths() -> std::vector<std::string>;
 // the nro files the Homebrew menu shows: /switch and the added search paths (no Kefir Updater tile)
 auto ScanInstalledNros() -> std::vector<NroEntry>;
 // hash of the .nro files (path + size) in the folders ScanInstalledNros reads; lists folders, opens no file
-auto FingerprintInstalledNros() -> u64;
+auto FingerprintInstalledNros(const std::vector<std::string>& search_paths) -> u64;
 auto GetShareableHomebrewRoots() -> std::vector<std::string>;
 auto IsSearchPath(const fs::FsPath& path) -> bool;
 auto AddSearchPath(const fs::FsPath& path) -> bool;
@@ -226,6 +229,13 @@ private:
     option::OptionBool m_show_hidden{INI_SECTION, "show_hidden", false};
     option::OptionBool m_updater_stub_hidden{INI_SECTION, "kefir_updater_hidden", false};
     option::OptionBool m_sort_new{INI_SECTION, "sort_new", true}; // new apps go into category folders
+
+    // FingerprintInstalledNros() on its own thread, see CheckFolders
+    void CheckFolders();
+    std::atomic_bool m_fp_done{};
+    u64 m_fp{};      // written by the thread
+    u64 m_fp_base{}; // m_scan_fp when the thread started
+    std::unique_ptr<utils::Async> m_fp_job{}; // last: joined before the fields it writes go away
 };
 
 // deletes a second copy of Kefir Hub (and its star file); the Hub HOME icon is pointed at /hbmenu.nro first.

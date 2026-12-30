@@ -22,6 +22,22 @@ inline auto Reveal(float yoff, float top, float row, float view, float total, bo
     return std::clamp(yoff, 0.f, std::max(0.f, total - view));
 }
 
+// The cursor after one press down or up. `row` = cells in a row; `step` = `row` for Down and Up, 1 for Left and Right.
+// Past the end the cursor comes round; Down and Up stay in their column.
+inline auto Down(int64_t index, int64_t step, int64_t row, int64_t count, bool wrap) -> int64_t {
+    if (index + step < count) return index + step;
+    // only the last row comes round: off a full row above a short one the cursor lands on the last entry
+    if (wrap && index >= (count - 1) / row * row) return step == row ? index % row : 0;
+    return count - 1;
+}
+
+inline auto Up(int64_t index, int64_t step, int64_t row, int64_t count, bool wrap) -> int64_t {
+    if (index >= step) return index - step;
+    if (!wrap) return 0;
+    // the column may have no entry in a short last row: the last entry then
+    return step == row ? std::min((count - 1) / row * row + index, count - 1) : count - 1;
+}
+
 // Calls visit(index) for the rows first..last-1, then for up to `reach` rows past each end, the nearest first.
 // Stops when visit() returns true, and returns that.
 template <typename F>

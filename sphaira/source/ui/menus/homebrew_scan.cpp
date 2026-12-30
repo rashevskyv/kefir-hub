@@ -124,14 +124,44 @@ void FoldNroDir(fs::Fs* fs, const fs::FsPath& path, u32 depth, u64& hash) {
 
 } // namespace
 
-auto FingerprintInstalledNros() -> u64 {
+auto FingerprintInstalledNros(const std::vector<std::string>& search_paths) -> u64 {
     fs::FsNativeSd fs;
     u64 hash = 0xcbf29ce484222325ULL;
     FoldNroDir(&fs, DEFAULT_SEARCH_PATH, 1, hash); // nro_scan reads /switch and one level of folders
-    for (const auto& path : LoadSearchPaths()) {
+    for (const auto& path : search_paths) {
         FoldNroDir(&fs, fs::FsPath{path}, 2, hash); // custom paths: nro_scan_depth(path, 2)
     }
     return hash;
+}
+
+// The file manager, MTP, FTP, HTTP or a launched app may change the folders without a signal: look every 5 s.
+// The listing has its own thread: on this one it stops a page slide or a scroll for tens of ms.
+void Menu::CheckFolders() {
+    if (m_fp_job) {
+        if (!m_fp_done) {
+            return;
+        }
+        m_fp_job.reset();
+        // a scan during the listing made its own fingerprint: this result is old then
+        if (!m_entries.empty() && m_fp_base == m_scan_fp && (m_fp != m_scan_fp || ArrangementChanged())) {
+            m_dirty = true;
+        }
+    }
+
+    if (armGetSystemTick() < m_next_check || m_entries.empty()) {
+        return;
+    }
+    m_next_check = armGetSystemTick() + armNsToTicks(5'000'000'000ULL);
+    m_fp_base = m_scan_fp;
+    m_fp_done = false;
+    // the paths are read from the config file here: the thread must not hold that file
+    m_fp_job = std::make_unique<utils::Async>([this, paths = LoadSearchPaths()]() {
+        m_fp = FingerprintInstalledNros(paths);
+        m_fp_done = true;
+    });
+    if (!m_fp_job->Started()) {
+        m_fp_job.reset();
+    }
 }
 
 auto ShouldSignalChange(std::string_view path, bool is_directory) -> bool {
@@ -305,7 +335,7 @@ void Menu::ScanHomebrew() {
     auto old_entries = std::exchange(m_entries, {});
     auto old_folders = std::exchange(m_folders, {});
     FreeEntries();
-    m_scan_fp = FingerprintInstalledNros(); // before the scan: a change during the scan shows at the next check
+    m_scan_fp = FingerprintInstalledNros(LoadSearchPaths()); // before the scan: a change during the scan shows at the next check
     m_entries = ScanInstalledNros();
 
     // Kefir no longer ships Kefir Updater: keep its tile, A shows the way to the Hub's own updater page.

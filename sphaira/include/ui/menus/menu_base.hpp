@@ -88,6 +88,13 @@ struct MenuBase : Widget {
     }
 
     void SetTitle(std::string title);
+    // two pages slide under one header (MainMenu): `shown` is how much of this page is on screen, `side` where it
+    // stands beside `other` (-1 left, 1 right). No other page: at rest.
+    void SetTitleSlide(MenuBase* other, float shown = 1.f, float side = 0.f) {
+        m_slide_other = other;
+        m_slide_shown = shown;
+        m_slide_side = side;
+    }
     // a folder inside this menu is a level of its own: SetTitle names it, and the path above it ends with this name.
     // Empty at the top level.
     void SetParentTitle(std::string title) { m_parent_title = std::move(title); }
@@ -144,8 +151,12 @@ private:
     // the line above the title: the way back to the main screen ("Tools › Game tools ›"), there the version
     auto PathText() const -> std::string;
     // the left half of the header: the row above the title (version or way back, path, counter), the title, its
-    // stats and sub heading. status_left: where the status block begins.
-    void DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status);
+    // stats and sub heading. status_left: where the status block begins. alpha and dx: all but the row above.
+    void DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status, float alpha, float dx);
+
+    MenuBase* m_slide_other{}; // SetTitleSlide
+    float m_slide_shown{1.f};
+    float m_slide_side{};
 
     std::string m_title{};
     std::string m_parent_title{};

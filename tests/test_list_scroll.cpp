@@ -7,7 +7,9 @@
 #include <vector>
 #include "ui/list_scroll.hpp"
 
+using sphaira::ui::list_scroll::Down;
 using sphaira::ui::list_scroll::Reveal;
+using sphaira::ui::list_scroll::Up;
 using sphaira::ui::list_scroll::VisitNear;
 
 static int g_fail = 0;
@@ -59,8 +61,27 @@ static void Near() {
     CHECK(frames == 8);
 }
 
+// the cursor comes round in its own column; Left and Right (step 1) run through the whole grid as before
+static void Wrap() {
+    CHECK(Down(7, 3, 3, 9, true) == 1); // 3 columns, three full rows
+    CHECK(Up(1, 3, 3, 9, true) == 7);
+    CHECK(Down(5, 3, 3, 8, true) == 7); // a short last row: off a full row above it, the last entry
+    CHECK(Down(7, 3, 3, 8, true) == 1);
+    CHECK(Up(1, 3, 3, 8, true) == 7);
+    CHECK(Up(2, 3, 3, 8, true) == 7); // no entry in this column there
+    CHECK(Down(2, 4, 4, 3, true) == 2); // one row only: nothing to come round to
+    CHECK(Up(2, 4, 4, 3, true) == 2);
+    CHECK(Down(8, 1, 1, 9, true) == 0); // a list
+    CHECK(Up(0, 1, 1, 9, true) == 8);
+    CHECK(Down(8, 1, 3, 9, true) == 0); // Right and Left in a grid
+    CHECK(Up(0, 1, 3, 9, true) == 8);
+    CHECK(Down(7, 3, 3, 9, false) == 8); // no wrap
+    CHECK(Up(1, 3, 3, 9, false) == 0);
+}
+
 int main() {
     Near();
+    Wrap();
 
     for (const int page : {2, 3, 6, 7}) {
         for (const int rows : {1, 2, 3, 7, 8, 50}) {

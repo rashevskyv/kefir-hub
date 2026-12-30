@@ -467,7 +467,13 @@ void MenuBase::DrawChrome(NVGcontext* vg, Theme* theme) {
 
     // the title block starts as far from the left edge as the status block ends from the right one.
     const float status_left = draw_status ? m_status_left_x : SCREEN_WIDTH / 2 - 30;
-    DrawTitle(vg, theme, SCREEN_WIDTH - bar_right, start_y, status_left, draw_status);
+    // two pages slide under one header: the title of the one mostly on screen, faded through zero at the middle,
+    // and a little to its side
+    const bool far = m_slide_other && m_slide_shown < 0.5f;
+    auto& page = far ? *m_slide_other : *this;
+    const float alpha = m_slide_other ? std::abs(2.f * m_slide_shown - 1.f) : 1.f;
+    const float dx = (far ? -m_slide_side : m_slide_side) * (1.f - alpha) * 24.f;
+    page.DrawTitle(vg, theme, SCREEN_WIDTH - bar_right, start_y, status_left, draw_status, alpha, dx);
 }
 
 } // namespace sphaira::ui::menu

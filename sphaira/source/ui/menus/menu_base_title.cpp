@@ -8,7 +8,7 @@
 
 namespace sphaira::ui::menu {
 
-void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status) {
+void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status, float alpha, float dx) {
     float bounds[4];
 
     // the row above the title: the version or the way back, the path of the file browser
@@ -39,11 +39,6 @@ void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float star
             }
         }
         counter_w = std::min(slot_w, gap_right - title_x - 100.f);
-        nvgSave(vg);
-        nvgIntersectScissor(vg, gap_right - counter_w, 0.f, counter_w + 1.f, SCREEN_HEIGHT);
-        gfx::drawText(vg, gap_right, m_title_sub_heading_top_row ? start_y : top_row_y, 18.f, theme->GetColour(ThemeEntryID_TEXT),
-            m_sub_heading.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM);
-        nvgRestore(vg);
     }
 
     gfx::fontSize(vg, 14.f);
@@ -52,6 +47,18 @@ void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float star
     gfx::textBounds(vg, 0, 0, bounds, path.c_str());
     const float path_w = bounds[2] - bounds[0];
     gfx::drawText(vg, title_x, top_row_y, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), path.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
+
+    // all the rest follows the page slide; the version row above stays: both pages write the same there
+    const motion::Fade fade{vg, alpha};
+    nvgTranslate(vg, dx, 0.f); // Fade saves the state and restores it
+
+    if (counter_w > 0.f) {
+        nvgSave(vg);
+        nvgIntersectScissor(vg, gap_right - counter_w, 0.f, counter_w + 1.f, SCREEN_HEIGHT);
+        gfx::drawText(vg, gap_right, m_title_sub_heading_top_row ? start_y : top_row_y, 18.f, theme->GetColour(ThemeEntryID_TEXT),
+            m_sub_heading.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM);
+        nvgRestore(vg);
+    }
 
     const float sub_right = counter_w && m_title_sub_heading_top_row ? gap_right - counter_w - GAP_INNER : gap_right;
 

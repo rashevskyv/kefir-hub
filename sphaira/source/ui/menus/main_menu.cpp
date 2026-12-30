@@ -395,8 +395,14 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
         if (m_slide != rest) {
             frame_pacing::MarkActive();
         }
-        m_slide = motion::Approach(m_slide, rest, motion::FrameDelta(), 17.f, 0.5f); // a quarter of the way in 1/60 s
+        // a quarter of the way in 1/60 s. After a long frame the page goes on from where it was, it does not jump.
+        m_slide = motion::Approach(m_slide, rest, std::min(motion::FrameDelta(), 1.f / 30.f), 17.f, 0.5f);
     }
+    // the header title goes with the pages, see MenuBase::SetTitleSlide
+    const bool in_tools = m_current_menu == m_tools_menu.get();
+    const float tools_shown = std::clamp(m_slide / float(SCREEN_WIDTH), 0.f, 1.f);
+    auto* other = tools_shown > 0.f && tools_shown < 1.f ? (in_tools ? m_centre_menu.get() : m_tools_menu.get()) : nullptr;
+    m_current_menu->SetTitleSlide(other, in_tools ? tools_shown : 1.f - tools_shown, in_tools ? 1.f : -1.f);
     if (m_peek_frame >= 0) {
         frame_pacing::MarkActive(); // the Tools peek counts frames in Update
     }

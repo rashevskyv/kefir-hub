@@ -122,21 +122,11 @@ auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
         return false;
     }
 
-    // only the last row wraps. in a grid whose last row is short, stepping down
-    // off a full row still lands on the last entry, the way it always did.
-    const auto last_row_start = ((count - 1) / m_row) * m_row;
-
-    if (index + step < count) {
-        index += step;
-    } else if (m_wrap && index >= last_row_start) {
-        index = 0;
-    } else {
-        index = count - 1;
-    }
+    index = list_scroll::Down(index, step, m_row, count, m_wrap);
 
     if (index != old_index) {
         App::PlaySoundEffect(SoundEffect_Scroll);
-        if (m_wrap && index == 0) {
+        if (index < old_index) { // came round to the top
             m_yoff = 0;
             return true;
         }
@@ -154,19 +144,11 @@ auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
         return false;
     }
 
-    if (index >= step) {
-        index -= step;
-    } else {
-        if (m_wrap) {
-            index = count - 1;
-        } else {
-            index = 0;
-        }
-    }
+    index = list_scroll::Up(index, step, m_row, count, m_wrap);
 
     if (index != old_index) {
         App::PlaySoundEffect(SoundEffect_Scroll);
-        if (m_wrap && index == count - 1) {
+        if (index > old_index) { // came round to the bottom
             m_yoff = ClampY(1e9f, count);
             return true;
         }
