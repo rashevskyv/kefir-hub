@@ -332,7 +332,7 @@ void Menu::AddSaveEntries(Sidebar* options) {
     }
 }
 
-void Menu::ShowGameSaves(const std::vector<u64>& app_ids) {
+auto Menu::ShowGameSaves(const std::vector<u64>& app_ids) -> bool {
     m_category = Category::Installed;
     ScanHomebrew(true); // drops the old marks
     for (auto& e : m_entries) {
@@ -343,13 +343,13 @@ void Menu::ShowGameSaves(const std::vector<u64>& app_ids) {
         }
     }
     if (!m_selected_count) { // else GetSelectedEntries takes the tile under the cursor: another game
-        App::Push<OptionBox>("No matching saves found."_i18n, "OK"_i18n);
-        return;
+        return false;
     }
 
     auto options = std::make_unique<Sidebar>("Saves"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
     AddSaveEntries(options.get());
+    return true;
 }
 
 void Menu::DisplaySaveOptions() {

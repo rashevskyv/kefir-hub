@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.901 — Save-type badges look like the game badges; a shortcut without saves opens its card
+Saves (grid and list) draws Acc, Cache, BCAT and the others as the standard capsules; SD/NAND capsules and the DLC / LayeredFS labels sit 1 px lower. + → Saves on a game without save data opens its card, which says there are none.
+Tools is drawn once off the screen at start, so the first Homebrew → Tools slide does not jump (that first draw took 27 ms).
+Verified: host tests (quick): pass; nro: built (Switch 1); switch: badges and the shortcut card checked on Switch 1 in Onyx; slide: a probe build drew Tools in 2.1 ms from the first frame, the owner's eye is pending.
+
 ## v0.14.900 — Switch 2 USB: a late control report no longer costs a drive
 A halt clear without a report in time left the interface refusing every later request, so a live drive was closed until replug. The leftover report is now read before the next request (`usbhs_sw2.cpp`); it helps only when the report comes before the drive is released.
 Verified: PC simulation only (the late report case fails before, passes now; 18 scenarios pass plain/asan/tsan); host tests: not run; nro: not built for this version; switch: pending.

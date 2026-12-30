@@ -186,7 +186,8 @@ struct Menu final : grid::Menu {
     void ShowTab(Category category);
     // Games list, + menu: the save actions of this screen for the games chosen there. This menu is not shown: it reads
     // the saves as its Installed tab does and marks the same games. The caller keeps it alive.
-    void ShowGameSaves(const std::vector<u64>& app_ids);
+    // false: not one of these games has a tile here (a shortcut without saves), nothing was shown.
+    auto ShowGameSaves(const std::vector<u64>& app_ids) -> bool;
 
 private:
     // the + menu entries for the marked tiles; ShowGameSaves offers the same ones.

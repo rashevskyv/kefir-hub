@@ -57,7 +57,17 @@ void Menu::DisplayOptions() {
         for (const auto& e : targets) save_ids.push_back(e.app_id);
         auto saves_entry = options->Add<SidebarEntryCallback>("Saves"_i18n, [this, save_ids](){
             if (!m_saves) m_saves = std::make_shared<save::Menu>(MenuFlag_None);
-            save::OpenWhenAutoBackupEnds([saves = m_saves, save_ids](){ saves->ShowGameSaves(save_ids); });
+            save::OpenWhenAutoBackupEnds([this, saves = m_saves, save_ids](){
+                if (saves->ShowGameSaves(save_ids)) {
+                    return;
+                }
+                if (save_ids.size() == 1) { // a shortcut without saves: its card says there are none
+                    App::PopToMenu(); // the + menu closes under the card
+                    ShowSaves(save_ids.front());
+                } else {
+                    App::Push<OptionBox>("No matching saves found."_i18n, "OK"_i18n);
+                }
+            });
         }, "Back up, restore, sync or delete the saves of the selected games."_i18n);
         saves_entry->SetIcon(ActionIcon::Save);
         saves_entry->SetHasSubmenu(true);

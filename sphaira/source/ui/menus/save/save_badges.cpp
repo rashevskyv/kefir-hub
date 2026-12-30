@@ -1,7 +1,9 @@
+// The save-type badges of a save tile and of its list row, as the capsules of the games.
+
 #include "ui/menus/save/save_badges.hpp"
+#include "ui/badge_capsule.hpp"
 #include "ui/menus/save_list_info.hpp"
 #include "ui/menus/grid_menu_base.hpp"
-#include "ui/nvg_onyx.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -18,35 +20,50 @@ auto CollectLabels(const Entry& entry, std::array<const char*, kMaxSaveBadges>& 
     return CollectSaveBadgeLabels(entry.save_types_mask, labels);
 }
 
-} // namespace
-
-auto SaveBadgeColour(const char* label) -> NVGcolor {
+auto SaveBadgeInk(const char* label) -> gfx::CapsuleInk {
+    const auto rgb = [](int r, int g, int b) { return nvgRGB(r, g, b); };
     if (!std::strcmp(label, "File")) {
-        return nvgRGBA(24, 120, 62, 255);
+        return {rgb(24, 92, 52), rgb(94, 232, 146), rgb(230, 255, 240)};
     }
     if (!std::strcmp(label, "Acc")) {
-        return nvgRGBA(0, 78, 190, 255);
+        return {rgb(46, 60, 152), rgb(163, 180, 255), rgb(238, 241, 255)};
     }
     if (!std::strcmp(label, "Device")) {
-        return nvgRGBA(0, 128, 160, 255);
+        return {rgb(8, 92, 106), rgb(62, 230, 255), rgb(228, 253, 255)};
     }
     if (!std::strcmp(label, "BCAT")) {
-        return nvgRGBA(112, 35, 175, 255);
+        return {rgb(96, 44, 144), rgb(216, 166, 255), rgb(248, 239, 255)};
     }
     if (!std::strcmp(label, "Cache")) {
-        return nvgRGBA(190, 76, 0, 255);
+        return {rgb(142, 72, 10), rgb(255, 174, 87), rgb(255, 243, 226)};
     }
     if (!std::strcmp(label, "Temp")) {
-        return nvgRGBA(90, 100, 130, 255);
+        return {rgb(74, 82, 108), rgb(196, 208, 238), rgb(242, 244, 251)};
     }
     if (!std::strcmp(label, "Sys")) {
-        return nvgRGBA(180, 24, 24, 255);
+        return {rgb(146, 34, 40), rgb(255, 144, 144), rgb(255, 236, 236)};
     }
     if (!std::strcmp(label, "SysBCAT")) {
-        return nvgRGBA(135, 28, 92, 255);
+        return {rgb(120, 32, 84), rgb(255, 140, 200), rgb(255, 232, 244)};
     }
-    return nvgRGBA(100, 100, 100, 255);
+    return {rgb(70, 70, 74), rgb(150, 150, 155), rgb(205, 205, 210)};
 }
+
+constexpr float LIST_BADGE_GAP = 4.f;
+
+// the widths of the capsules of a row; returns the width of the whole line
+auto ListBadgeWidths(NVGcontext* vg, const std::array<const char*, kMaxSaveBadges>& labels, size_t count,
+    float (&widths)[kMaxSaveBadges]) -> float
+{
+    float total = 0.f;
+    for (size_t i = 0; i < count; i++) {
+        widths[i] = gfx::capsuleTextWidth(vg, gfx::listCapsuleFont(), labels[i]) + gfx::CAPSULE_DOT_W;
+        total += widths[i] + (i ? LIST_BADGE_GAP : 0.f);
+    }
+    return total;
+}
+
+} // namespace
 
 void DrawSaveBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entry) {
     std::array<const char*, kMaxSaveBadges> labels{};
@@ -55,68 +72,21 @@ void DrawSaveBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
         return;
     }
 
-    const bool compact = image.w < 80.f;
-    const float margin = compact ? 2.f : 5.f;
-    const float gap = compact ? 1.f : 3.f;
-    const float padding = compact ? 5.f : 7.f;
-    const float room = (image.h - margin * 2.f - gap * (count - 1)) / count - padding;
-    float font = std::min(compact ? 8.f : (image.w < 130.f ? 11.f : 13.f), room);
-    while (gfx::isOnyx() && font > 5.f && gfx::textSize(font) > room) {
-        font -= 0.5f;
-    }
-    float bounds[4]{};
-    float width = compact ? 20.f : 26.f;
-    gfx::fontSize(vg, font);
-    gfx::textBounds(vg, 0, 0, bounds, "Acc");
-    width = std::max(width, bounds[2] - bounds[0] + (compact ? 6.f : 12.f));
-    for (size_t i = 0; i < count; i++) {
-        gfx::textBounds(vg, 0, 0, bounds, labels[i]);
-        width = std::max(width, bounds[2] - bounds[0] + (compact ? 6.f : 12.f));
-    }
-    const float max_width = image.w - margin * 2.f;
-    if (width > max_width) {
-        const float text_padding = compact ? 6.f : 12.f;
-        font *= (max_width - text_padding) / (width - text_padding);
-        gfx::fontSize(vg, font);
-        width = max_width;
-    }
-    const float height = gfx::textSize(font) + padding;
-
-    const float x = image.x + margin;
+    const auto [h, font, margin, gap, compact] = gfx::coverCapsules(image.w, image.h, count);
     float y = image.y + margin;
     for (size_t i = 0; i < count; i++) {
-        gfx::drawRect(vg, x - 1.f, y - 1.f, width + 2.f, height + 2.f, nvgRGBA(0, 0, 0, 255), 5.f);
-        gfx::drawRect(vg, x, y, width, height, SaveBadgeColour(labels[i]), 4.f);
-        nvgSave(vg);
-        nvgIntersectScissor(vg, x, y, width, height);
-        gfx::drawText(vg, x + width * 0.5f, y + height * 0.5f, font,
-            nvgRGBA(255, 255, 255, 255), labels[i], NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-        nvgRestore(vg);
-        y += height + gap;
+        const float width = std::min(gfx::capsuleTextWidth(vg, font, labels[i]) + (compact ? 8.f : gfx::CAPSULE_DOT_W),
+            image.w - margin * 2.f);
+        gfx::drawCapsule(vg, image.x + margin, y, width, h, font, SaveBadgeInk(labels[i]), labels[i], !compact);
+        y += h + gap;
     }
 }
-
-constexpr float LIST_BADGE_FONT = 12.f;
-constexpr float LIST_BADGE_PAD_X = 7.f;
-constexpr float LIST_BADGE_GAP = 4.f;
 
 auto MeasureSaveListBadges(NVGcontext* vg, const Entry& entry) -> float {
     std::array<const char*, kMaxSaveBadges> labels{};
     const auto count = CollectLabels(entry, labels);
-    if (!count) {
-        return 0.f;
-    }
-    gfx::fontSize(vg, LIST_BADGE_FONT);
-    float bounds[4]{};
-    float total = 0.f;
-    for (size_t i = 0; i < count; i++) {
-        gfx::textBounds(vg, 0, 0, bounds, labels[i]);
-        total += bounds[2] - bounds[0] + LIST_BADGE_PAD_X * 2.f;
-        if (i) {
-            total += LIST_BADGE_GAP;
-        }
-    }
-    return total;
+    float widths[kMaxSaveBadges]{};
+    return ListBadgeWidths(vg, labels, count, widths);
 }
 
 void DrawSaveListBadges(NVGcontext* vg, const Vec4& row, const Entry& entry, bool has_size) {
@@ -125,36 +95,22 @@ void DrawSaveListBadges(NVGcontext* vg, const Vec4& row, const Entry& entry, boo
     if (!count) {
         return;
     }
-
-    gfx::fontSize(vg, LIST_BADGE_FONT);
     float widths[kMaxSaveBadges]{};
-    float bounds[4]{};
-    float total = 0.f;
-    for (size_t i = 0; i < count; i++) {
-        gfx::textBounds(vg, 0, 0, bounds, labels[i]);
-        widths[i] = bounds[2] - bounds[0] + LIST_BADGE_PAD_X * 2.f;
-        total += widths[i];
-        if (i) {
-            total += LIST_BADGE_GAP;
-        }
-    }
+    const float total = ListBadgeWidths(vg, labels, count, widths);
 
     float x_right = row.x + row.w - 15.f;
     if (has_size) {
+        float bounds[4]{};
         gfx::fontSize(vg, 18.f);
         gfx::textBounds(vg, 0, 0, bounds, grid::LIST_INFO_VALUE_SAMPLE);
         x_right -= (bounds[2] - bounds[0]) + grid::LIST_INFO_COL_GAP;
-        gfx::fontSize(vg, LIST_BADGE_FONT);
     }
 
-    const float h = gfx::textSize(LIST_BADGE_FONT) + 8.f;
+    const float h = gfx::listCapsuleHeight();
     const float y = row.y + (row.h - h) / 2.f;
     float x = x_right - total;
     for (size_t i = 0; i < count; i++) {
-        gfx::drawRect(vg, x - 1.f, y - 1.f, widths[i] + 2.f, h + 2.f, nvgRGBA(0, 0, 0, 255), 4.f);
-        gfx::drawRect(vg, x, y, widths[i], h, SaveBadgeColour(labels[i]), 3.f);
-        gfx::drawText(vg, x + widths[i] * 0.5f, y + h * 0.5f, LIST_BADGE_FONT,
-            nvgRGBA(255, 255, 255, 255), labels[i], NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        gfx::drawCapsule(vg, x, y, widths[i], h, gfx::listCapsuleFont(), SaveBadgeInk(labels[i]), labels[i], true);
         x += widths[i] + LIST_BADGE_GAP;
     }
 }

@@ -406,6 +406,14 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
 
     if (p < 0.5f) {
         m_centre_menu->Draw(vg, theme);
+        if (m_warm_tools) {
+            // The first draw of Tools takes 27 ms (glyphs, icons). Pay it at rest, off the screen, not in the first slide.
+            m_warm_tools = false;
+            nvgSave(vg);
+            nvgTranslate(vg, SCREEN_WIDTH, 0.f);
+            m_tools_menu->Draw(vg, theme);
+            nvgRestore(vg);
+        }
     } else if (p > SCREEN_WIDTH - 0.5f) {
         m_tools_menu->Draw(vg, theme);
     } else {

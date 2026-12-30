@@ -92,7 +92,7 @@ auto GameBadgeInk(const char* label) -> gfx::CapsuleInk {
         return {rgb(78, 52, 110), rgb(196, 160, 240), rgb(245, 238, 255)};
     }
     if (label == LAYEREDFS_OFF) {
-        return {rgb(70, 70, 74), rgb(150, 150, 155), rgb(205, 205, 210)};
+        return {rgb(70, 70, 74), rgb(150, 150, 155), rgb(205, 205, 210), 1.f};
     }
     if (!std::strcmp(label, "SD")) {
         return {rgb(8, 92, 106), rgb(62, 230, 255), rgb(228, 253, 255)};
@@ -107,13 +107,13 @@ auto GameBadgeInk(const char* label) -> gfx::CapsuleInk {
         return {rgb(46, 60, 152), rgb(163, 180, 255), rgb(238, 241, 255)};
     }
     if (!std::strcmp(label, "DLC")) {
-        return {rgb(96, 44, 144), rgb(216, 166, 255), rgb(248, 239, 255)};
+        return {rgb(96, 44, 144), rgb(216, 166, 255), rgb(248, 239, 255), 1.f};
     }
     if (!std::strcmp(label, "Update")) {
         return {rgb(142, 72, 10), rgb(255, 174, 87), rgb(255, 243, 226)};
     }
     if (!std::strcmp(label, "LayeredFS")) {
-        return {rgb(24, 92, 52), rgb(94, 232, 146), rgb(230, 255, 240)};
+        return {rgb(24, 92, 52), rgb(94, 232, 146), rgb(230, 255, 240), 1.f};
     }
     return {rgb(146, 34, 40), rgb(255, 144, 144), rgb(255, 236, 236)};
 }
@@ -144,13 +144,6 @@ void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
         return;
     }
 
-    const bool compact = image.w < 80.f;
-    const bool small = image.w < 130.f;
-    const bool onyx = gfx::isOnyx();
-    float h = compact ? 12.f : onyx ? (small ? 17.f : 19.f) : (small ? 15.f : 16.f);
-    float font = compact ? 8.f : onyx ? (small ? 11.5f : 12.5f) : (small ? 10.5f : 11.5f);
-    const float margin = compact ? 2.f : 5.f;
-    const float gap = compact ? 1.f : 3.f;
     // each badge has its own line and the width of its own text; only GC and Base share a line
     const auto pairs = [&labels](size_t i) { // Base follows GC in the list of labels
         return i && !std::strcmp(labels[i], "Base") && !std::strcmp(labels[i - 1], "GC");
@@ -159,11 +152,8 @@ void DrawGameBadges(NVGcontext* vg, Theme*, const Vec4& image, const Entry& entr
     for (size_t i = 0; i < count; i++) {
         lines -= pairs(i);
     }
-    // many badges and the band at the foot: they still fit on the cover
-    while (h > 9.f && (h + gap) * lines > image.h - foot - margin * 2.f) {
-        h -= 1.f;
-        font -= 0.5f;
-    }
+    // the band at the foot takes its part of the cover
+    const auto [h, font, margin, gap, compact] = gfx::coverCapsules(image.w, image.h - foot, lines);
 
     float x = image.x + margin;
     float y = image.y + margin - h - gap;
@@ -186,10 +176,6 @@ constexpr float LIST_TITLE_ID_FONT = 12.f;
 
 namespace {
 
-auto ListBadgeFont() -> float {
-    return gfx::isOnyx() ? 12.f : 11.f;
-}
-
 // the widths of the capsules of a row; returns the width of the whole line
 auto ListBadgeWidths(NVGcontext* vg, const std::array<const char*, kMaxGameBadges>& labels, std::size_t count,
     float (&widths)[kMaxGameBadges]) -> float
@@ -197,7 +183,7 @@ auto ListBadgeWidths(NVGcontext* vg, const std::array<const char*, kMaxGameBadge
     float total = 0.f;
     for (size_t i = 0; i < count; i++) {
         widths[i] = IsMinus(labels[i]) ? 22.f
-            : gfx::capsuleTextWidth(vg, ListBadgeFont(), labels[i]) + gfx::CAPSULE_DOT_W;
+            : gfx::capsuleTextWidth(vg, gfx::listCapsuleFont(), labels[i]) + gfx::CAPSULE_DOT_W;
         total += widths[i] + (i ? LIST_BADGE_GAP : 0.f);
     }
     return total;
@@ -238,11 +224,11 @@ void DrawListBadges(NVGcontext* vg, Theme* theme, const Vec4& row, const Entry& 
     std::snprintf(title_id, sizeof(title_id), "%016lX", e.app_id);
     gfx::drawText(vg, x_right, row.y + row.h / 2.f + 12.f, LIST_TITLE_ID_FONT, theme->GetColour(ThemeEntryID_TEXT_INFO), title_id, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
 
-    const float h = gfx::isOnyx() ? 18.f : 15.f;
+    const float h = gfx::listCapsuleHeight();
     const float y = row.y + row.h / 2.f - 11.f - h / 2.f;
     float x = x_right - total;
     for (size_t i = 0; i < count; i++) {
-        gfx::drawCapsule(vg, x, y, widths[i], h, ListBadgeFont(), GameBadgeInk(labels[i]), labels[i], !IsMinus(labels[i]));
+        gfx::drawCapsule(vg, x, y, widths[i], h, gfx::listCapsuleFont(), GameBadgeInk(labels[i]), labels[i], !IsMinus(labels[i]));
         x += widths[i] + LIST_BADGE_GAP;
     }
 }

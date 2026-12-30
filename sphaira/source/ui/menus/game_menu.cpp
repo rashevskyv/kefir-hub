@@ -97,7 +97,7 @@ void DrawCoverBand(NVGcontext* vg, const Theme* theme, const Vec4& image, const 
         const float pill_h = gfx::isOnyx() ? (small ? 15.f : 16.f) : (small ? 13.f : 14.f);
         float x = cx - total / 2.f;
         for (std::size_t i = 0; i < size.count; i++) {
-            gfx::drawCapsule(vg, x - 0.5f, cy - pill_h / 2.f, widths[i] + 1.f, pill_h, pill_font,
+            gfx::drawCapsule(vg, x - 0.5f, cy - pill_h / 2.f + 1.f, widths[i] + 1.f, pill_h, pill_font,
                 GameBadgeInk(size.storage[i]), size.storage[i], false);
             x += widths[i] + 4.f;
         }
