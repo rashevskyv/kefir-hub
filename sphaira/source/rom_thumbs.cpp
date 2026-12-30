@@ -9,6 +9,8 @@
 #include "defines.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
+#include <map>
+#include <mutex>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -16,7 +18,19 @@
 namespace sphaira::rom {
 namespace {
 
+// GitHub answers a limited number of lists an hour: one that did not come is asked again after a minute, not for each game
+bool MayAskAgain(const std::string& url, bool failed) {
+    static std::mutex mutex;
+    static std::map<std::string, u64> tried;
+    const auto now = armTicksToNs(armGetSystemTick());
+    std::scoped_lock lock{mutex};
+    if (failed) tried[url] = now;
+    const auto it = tried.find(url);
+    return it == tried.end() || now - it->second > 60'000'000'000ull;
+}
+
 // the names of a system's folder on the server: from the card when kept there, else read from the server and kept
+// ponytail: the list is read again for each game (a few hundred KB on a worker thread); keep the last one when it is slow
 auto LoadIndex(const std::string& folder, std::string_view kind, std::stop_token token) -> std::vector<std::string> {
     const auto url = ThumbTreeUrl(folder, kind);
     if (url.empty()) return {};
@@ -25,8 +39,10 @@ auto LoadIndex(const std::string& folder, std::string_view kind, std::stop_token
     fs::FsNativeSd sd;
     std::vector<u8> text;
     if (R_FAILED(sd.read_entire_file(path, text)) || text.empty()) {
+        if (!MayAskAgain(url, false)) return {};
         const auto result = curl::Api().ToMemory(curl::Url{url}, curl::StopToken{token});
         if (!result.success || result.data.empty()) {
+            if (!token.stop_requested()) MayAskAgain(url, true);
             log_write("[roms] no picture list at %s (%ld)\n", url.c_str(), result.code);
             return {};
         }
@@ -96,13 +112,16 @@ auto ResolveThumbUrl(const std::string& folder, const std::string& file, std::st
     return {};
 }
 
+auto ThumbKey(const std::string& console, const std::string& file) -> std::string {
+    return !*ThumbRepo(console) ? std::string{} : console + "/" + ThumbName(file) + ".png";
+}
+
 auto GamePreview(const std::string& console, const std::string& file, std::uint64_t size) -> ui::menu::tools::PreviewInfo {
     ui::menu::tools::PreviewInfo info;
-    const auto slash = file.rfind('/');
-    info.title = ThumbName(slash == std::string::npos ? file : file.substr(slash + 1));
+    info.title = ThumbName(file);
+    info.key = ThumbKey(console, file);
     const auto labels = MakeLabels();
-    if (!ThumbDirUrl(console, "Named_Boxarts").empty()) {
-        info.key = console + "/" + info.title + ".png";
+    if (!info.key.empty()) {
         // the worker runs when the cursor rests on the row: the picture, then (once per system) the game facts for the next draw
         info.resolve = [console, file](std::stop_token token) { return ResolveThumbUrl(console, file, token); };
         // the facts (once per system), then the lines again; empty when nothing changed, so the pane keeps its text

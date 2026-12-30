@@ -307,7 +307,11 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
         image.h = 150;
 
         const float padding = 40;
-        gfx::drawImage(vg, image, m_image, 5);
+        // a picture that is not square, a game's box for one, keeps its shape
+        int w = 1, h = 1;
+        nvgImageSize(vg, m_image, &w, &h);
+        const float scale = 150.f / std::max({w, h, 1});
+        gfx::drawImage(vg, image.x + (150.f - w * scale) / 2.f, image.y + (150.f - h * scale) / 2.f, w * scale, h * scale, m_image, 5);
 
         // Measure text height to vertically center it next to the image
         float bounds[4];

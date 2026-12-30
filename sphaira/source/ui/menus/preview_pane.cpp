@@ -19,11 +19,40 @@ namespace {
 
 constexpr float PAD = 20.f;
 
-// Keeps the picture cache (thumbs/<console>/<title>.png; not thumbs/index/) within thumb_cache::CAP_BYTES by
-// deleting the oldest files. `keep` is the picture just saved. Runs on the loader thread after a download.
+// the cached picture of a key, fetched on a miss; runs on the loader thread
+auto LoadPicture(const PreviewInfo& info, std::stop_token token) -> ImageResult {
+    if (auto cached = LoadKeptPicture(info.key); !cached.data.empty()) return cached;
+    if (!FetchPicture(info.key, info.resolve ? info.resolve(token) : info.url, token)) return {};
+    auto picture = LoadKeptPicture(info.key);
+    TrimPictures(info.key, token);
+    return picture;
+}
+
+} // namespace
+
+auto PicturePath(const std::string& key) -> std::string {
+    return paths::DATA_ROOT + "/cache/thumbs/" + key;
+}
+
+auto LoadKeptPicture(const std::string& key) -> ImageResult {
+    const auto path = PicturePath(key);
+    if (!fs::FsNativeSd().FileExists(path)) return {};
+    return ImageLoadFromFile(path, ImageFlag_None); // stb decode, as FetchImage does
+}
+
+bool FetchPicture(const std::string& key, const std::string& url, std::stop_token token) {
+    if (url.empty()) return false;
+    const auto path = PicturePath(key);
+    fs::CreateDirectoryRecursively(fs::FsPath{path.substr(0, path.rfind('/'))});
+    const auto result = curl::Api().ToFile(curl::Url{url}, curl::Path{path}, curl::StopToken{token});
+    if (!result.success) fs::FsNativeSd().DeleteFile(path); // a failed download must not stay as a "cached" file
+    return result.success;
+}
+
 // The common case costs one directory listing per console folder and no stat; the timestamps are read only
 // when the cache is over the cap.
-void TrimPictureCache(fs::Fs& sd, const std::string& keep, std::stop_token token) {
+void TrimPictures(const std::string& keep, std::stop_token token) {
+    fs::FsNativeSd sd;
     const std::string root = paths::DATA_ROOT + "/cache/thumbs";
     std::vector<FsDirectoryEntry> folders;
     {
@@ -58,34 +87,11 @@ void TrimPictureCache(fs::Fs& sd, const std::string& keep, std::stop_token token
             file.mtime = ts.modified;
         }
     }
-    for (const auto& path : thumb_cache::PlanTrim(std::move(files), thumb_cache::CAP_BYTES, keep)) {
+    for (const auto& path : thumb_cache::PlanTrim(std::move(files), thumb_cache::CAP_BYTES, PicturePath(keep))) {
         if (token.stop_requested()) return;
         sd.DeleteFile(fs::FsPath{path});
     }
 }
-
-// the cached picture of a key, fetched on a miss; runs on the loader thread (stb decode, as FetchImage does)
-auto LoadPicture(const PreviewInfo& info, std::stop_token token) -> ImageResult {
-    const auto path = paths::DATA_ROOT + "/cache/thumbs/" + info.key;
-    fs::FsNativeSd sd;
-    if (sd.FileExists(path)) {
-        auto cached = ImageLoadFromFile(path, ImageFlag_None);
-        if (!cached.data.empty()) return cached;
-    }
-    fs::CreateDirectoryRecursively(fs::FsPath{path.substr(0, path.rfind('/'))});
-    const auto url = info.resolve ? info.resolve(token) : info.url;
-    if (url.empty()) return {};
-    const auto result = curl::Api().ToFile(curl::Url{url}, curl::Path{path}, curl::StopToken{token});
-    if (!result.success) {
-        sd.DeleteFile(path); // a failed download must not stay as a "cached" file
-        return {};
-    }
-    auto picture = ImageLoadFromFile(path, ImageFlag_None);
-    TrimPictureCache(sd, path, token);
-    return picture;
-}
-
-} // namespace
 
 PreviewPane::~PreviewPane() {
     Cancel();

@@ -5,6 +5,7 @@
 App Store: http/switch.cdn.fortheusers.org/packages/<name>/icon.png (256x256) and screen.png (1280x720)
 for every package in repo.json. Themezer: http/img.themezer.net/demo/<id>@jpg (16:9 previews; the Hub asks for "@jpg" URLs) for THEMES,
 the same list http/api.themezer.net/graphql.* returns.
+Emulators: /roms/<console>/ and the covers of ROMS.
 """
 import colorsys
 import json
@@ -178,7 +179,32 @@ def pictures():
     screen("borshch-shot", "Borshch Royale", "Victory bowl!").save(out / "2026093020470900-borshch-royale.jpg", quality=88)
 
 
+# The Emulators screen: fictional homebrew, (console, cover size, [(name, extension, KB)]). A name with "-" has no cover.
+ROMS = [
+    ("nes", (184, 256), [("Borshch Bros.", "nes", 40), ("Cat vs Vacuum", "nes", 128), ("Dumpling Quest", "nes", 256), ("Goose Patrol", "nes", 64),
+                         ("Laser Hedgehog", "nes", 128), ("-Shooterv1.11", "nes", 24), ("Super Varenyk 3", "nes", 384), ("Tractor Rally", "nes", 40)]),
+    ("snes", (256, 184), [("Hedgehog Kart", "sfc", 512), ("Moonlight Bakery", "sfc", 1024), ("Pixel Paladin", "sfc", 768)]),
+    ("gb", (256, 256), [("Pocket Snail", "gb", 32), ("Tiny Tram", "gb", 64)]),
+    ("gba", (256, 256), [("Advance Beekeeper", "gba", 512), ("Garden Tactics", "gba", 1024), ("Metro Mole", "gba", 256), ("Star Mop", "gba", 512)]),
+    ("genesis", (184, 256), [("Blast Beetle", "md", 512), ("Turbo Samovar", "md", 1024)]),
+]
+
+
+def roms():
+    """/roms/<console>/ (zeros of the right size) and the kept covers of the Emulators screen."""
+    sdmc = REPO / "docs/site/fixtures/sdmc"
+    for console, size, games in ROMS:
+        folder, covers = sdmc / "roms" / console, sdmc / "config/kefir/cache/thumbs" / console
+        folder.mkdir(parents=True, exist_ok=True)
+        covers.mkdir(parents=True, exist_ok=True)
+        for name, ext, kb in games:
+            (folder / f"{name.lstrip('-')}.{ext}").write_bytes(bytes(kb * 1024))
+            if not name.startswith("-"):
+                tile(size, console + name, name, "homebrew").save(covers / f"{name}.jpg", quality=88)
+
+
 if __name__ == "__main__":
+    roms()
     pictures()
     appstore()
     themezer()

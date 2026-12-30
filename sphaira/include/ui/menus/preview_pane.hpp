@@ -2,6 +2,7 @@
 
 #include "ui/widget.hpp"
 #include "utils/thread.hpp"
+#include "image.hpp"
 #include <chrono>
 #include <functional>
 #include <memory>
@@ -22,6 +23,13 @@ struct PreviewInfo {
     std::string title;
     std::vector<std::string> lines;
 };
+
+// The pictures kept on the card, by the `key` of a PreviewInfo. Blocking: for a worker thread.
+auto PicturePath(const std::string& key) -> std::string;
+auto LoadKeptPicture(const std::string& key) -> ImageResult; // empty: not on the card
+bool FetchPicture(const std::string& key, const std::string& url, std::stop_token token);
+// after a download: the oldest pictures go when all of them take more than thumb_cache::CAP_BYTES, never the one of `keep`
+void TrimPictures(const std::string& keep, std::stop_token token);
 
 // The right side of a file list. The text shows at once; the picture is fetched only when the cursor
 // has stayed on a row for DWELL_MS, so scrolling through a list asks for nothing.

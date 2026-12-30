@@ -1,10 +1,20 @@
 # [[Emulators]]
 
-Файли BIOS для емуляторів на карті пам'яті: Kefir Hub знаходить встановлені емулятори й завантажує системні файли, які потрібні кожному з них, у його власну папку.
+Ігри для ваших емуляторів: кожна платформа — це папка з іграми. Kefir Hub запускає їх, завантажує з колекцій archive.org, які ви обираєте, і завантажує файли BIOS, потрібні встановленим емуляторам.
 
 **Де:** [[Tools]] → [[Game Tools]] → [[Emulators]]
 
-<!-- shot: emulators-page | Emulators page with a Download BIOS for RetroArch row, its file count and folder -->
+<!-- draft
+- The page has two tabs, **L** / **R**: [[On the card]] and [[Collections]]. It looks like [[Games and Saves]].
+- [[On the card]]: one folder for each system that has games in the folder for games. A folder shows the icon of the system, the number of games and their size. Systems without games are not shown.
+- **A** opens a folder: the games of the system with their covers.
+- [[Collections]]: one folder for each system that has archive.org collections, with their number, and the tile [[Add a collection]]. **A** on a folder shows the collections of that system.
+- No games on the card: the page says [[No games yet]] and shows the tiles [[Get RetroArch]] and [[Get Tico]] (only the ones that are not installed; they open the Homebrew App Store) and [[Add a collection]].
+- **+** ([[Options]]): [[Layout]] ([[List]], [[Icon]], [[Grid]]), [[Add a collection]], [[Folder for games]], and one row [[BIOS for ]] + name for each emulator on the card. On a collection also [[Remove the collection]].
+-->
+<!-- shot: emulators-page | Emulators page, tab On the card: folders of the systems with the number of games -->
+<!-- shot: emulators-collections | Emulators page, tab Collections: folders of the systems and the tile Add a collection -->
+<!-- shot: emulators-options | START panel of the Emulators page: layout, folder for games, BIOS for RetroArch -->
 
 ## Завантажити BIOS
 <!-- draft
@@ -13,9 +23,9 @@
 -->
 <!-- shot: emulators-sgb-conflict | Existing SGB folders and the backup paths offered before downloading -->
 <!-- shot: emulators-ask-retroarch | The question for RetroArch: only for the installed cores, or all, each with the file count and size -->
-На сторінці по одному рядку для кожного емулятора на карті пам'яті з кількістю файлів, розміром і папкою. Якщо емуляторів немає, ви бачите [[No emulator found on the SD card]] і список емуляторів, які знає Kefir Hub.
+У параметрах (**+**) є рядок [[BIOS for ]] для кожного емулятора на карті пам'яті з розміром файлів. Текст нижче показує кількість файлів і папку.
 
-1. Виділіть емулятор і натисніть **A**.
+1. Натисніть **+**, виділіть емулятор і натисніть **A**.
 2. Оберіть, що завантажити. Кожен варіант показує кількість файлів і розмір.
     * RetroArch: [[Only for the installed cores]] або [[All]].
     * Tico: [[Only for the systems it has]] або [[All]].
@@ -39,9 +49,9 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 
 ## ROM-и з archive.org
 <!-- shot: emulators-rom-item | A collection's file list: names, sizes, "on the card" on a downloaded one -->
-Нижче розділу BIOS розташований розділ [[ROMS]]. У ньому відображається по одному рядку на кожну додану колекцію (назва, консоль, елемент archive.org, папка) та пункт [[Add a collection]]. Колекцію ви обираєте самостійно: це елемент archive.org, а Kefir Hub не містить власного переліку джерел і не постачає список елементів чи власні джерела — каталог формується пошуком самого archive.org. Завантажені файли потрапляють у `/roms/<console>/` — ті самі назви тек, які використовують Tico, HaulNX і сканер RetroArch (наприклад, `/roms/snes`, `/roms/psx`). Завантажені архіви не розпаковуються: RetroArch і Tico читають zip-файли, тому щоб уникнути розпакування, відкрийте великий набір і візьміть окремі файли (див. нижче). Список колекцій зберігається у файлі `/config/kefir/roms.txt` — по одній на рядок: консоль, ідентифікатор елемента та назва, розділені табуляцією.
+Вкладка [[Collections]] має папку для кожної платформи з колекціями та плитку [[Add a collection]]. У папці кожна плитка — це одна колекція. Колекцію ви обираєте самостійно: це елемент archive.org, а Kefir Hub не містить власного переліку джерел і не постачає список елементів чи власні джерела — каталог формується пошуком самого archive.org. Завантажені файли потрапляють у `/roms/<console>/` — ті самі назви тек, які використовують Tico, HaulNX і сканер RetroArch (наприклад, `/roms/snes`, `/roms/psx`). Завантажені архіви не розпаковуються: RetroArch і Tico читають zip-файли, тому щоб уникнути розпакування, відкрийте великий набір і візьміть окремі файли (див. нижче). Список колекцій зберігається у файлі `/config/kefir/roms.txt` — по одній на рядок: консоль, ідентифікатор елемента та назва, розділені табуляцією.
 
-Щоб додати колекцію, виберіть [[Add a collection]] і вкажіть консоль зі списку (назва та папка). Далі доступні три способи: [[Popular on archive.org]] (набори для цієї системи, спочатку найзавантажуваніші, 50 рядків; у назві вказано систему та слова на кшталт набору, колекції або пака; елементи, що потребують входу в archive.org, емулятори, паки BIOS і набори для інших систем відфільтровані), [[Search archive.org]] (той самий список, звужений словами, які ви введете на консолі або надішлете з телефону чи комп'ютера) або [[Enter an item id]] (ідентифікатор або адреса виду `archive.org/details/...`). У списку результатів для кожного рядка показано назву, розмір, кількість завантажень та ідентифікатор. Натискання **A** на результаті зчитує елемент і одразу відкриває його файли без збереження (набір відкривається до окремих ігор). Пункт [[Keep the collection]] у параметрах зберігає колекцію. Списки не показують позначок, а [[Back]] у меню вибору способу повертає до списку консолей. Якщо елемент має лише метадані archive.org без вмісту, він відхиляється з повідомленням [[The item has no files to download]].
+Щоб додати колекцію, виберіть [[Add a collection]] і вкажіть консоль зі списку (назва та папка; у папці платформи цього кроку немає). Далі доступні три способи: [[Popular on archive.org]] (набори для цієї системи, спочатку найзавантажуваніші, 50 рядків; у назві вказано систему та слова на кшталт набору, колекції або пака; елементи, що потребують входу в archive.org, емулятори, паки BIOS і набори для інших систем відфільтровані), [[Search archive.org]] (той самий список, звужений словами, які ви введете на консолі або надішлете з телефону чи комп'ютера) або [[Enter an item id]] (ідентифікатор або адреса виду `archive.org/details/...`). У списку результатів для кожного рядка показано назву, розмір, кількість завантажень та ідентифікатор. Натискання **A** на результаті зчитує елемент і одразу відкриває його файли без збереження (набір відкривається до окремих ігор). Пункт [[Keep the collection]] у параметрах зберігає колекцію. Списки не показують позначок, а [[Back]] у меню вибору способу повертає до списку консолей. Якщо елемент має лише метадані archive.org без вмісту, він відхиляється з повідомленням [[The item has no files to download]].
 
 Деякі елементи archive.org дозволяє завантажувати лише авторизованим користувачам (елементи з вимогою входу, у метаданих яких зазначено `access-restricted-item`). Kefir Hub не вміє входити в обліковий запис, тому такі елементи не пропонуються: під час додавання [[Add a collection]] показує [[This item is restricted: archive.org lets only signed-in users download it, and the Hub cannot sign in. Its files are not offered.]] разом з ідентифікатором елемента і не зберігає його. Колекція, додана до того, як елемент став обмеженим, показує це ж повідомлення та порожній список файлів. Окремі файли, позначені archive.org як приватні, не потрапляють до списку.
 
@@ -63,7 +73,7 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 
 ### Куди потрапляють ігри
 
-Коли ви відкриваєте колекцію, Kefir Hub запитує [[Where should the games go?]]: Tico (`/tico/roms/<system>/`), RetroArch (`/roms/<system>/`) або вашу власну папку. Рядок [[Games go to]] на сторінці ROMS показує поточний вибір.
+Коли ви відкриваєте колекцію, Kefir Hub запитує [[Where should the games go?]]: Tico (`/tico/roms/<system>/`), RetroArch (`/roms/<system>/`) або вашу власну папку. [[Folder for games]] у параметрах (**+**) сторінки «Емулятори» показує поточний вибір і змінює його.
 
 Після завантаження Kefir Hub розпаковує архіви rar, 7z і tar, зокрема архіви з кількох частин. Він залишає всі файли, крім текстових файлів, картинок та інших додаткових матеріалів. Потім видаляє архів. Архів zip залишається запакованим, оскільки емулятори вміють його читати. Якщо бракує місця або архів пошкоджено, архів залишається, і Kefir Hub повідомляє вас про це.
 
@@ -71,17 +81,22 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 
 ### Ігри на карті пам'яті
 
-Розділ ROMS має групу для кожної системи. Рядок [[On the card]] у групі показує ігри, які у вас є.
-
-- **A** на грі запускає її або запитує, який емулятор використати. **A** на папці запитує про її видалення.
-- **X** позначає гру, **Y** інвертує позначки. Коли ігри позначено, **A** позначає та знімає позначки.
-- **+** містить [[Delete the marked files]], [[Delete all shown]], [[Add to RetroArch]] та [[Add to Tico]].
+<!-- draft
+- Open the folder of a system on the tab [[On the card]]. The page shows the games with their covers: [[List]], [[Icon]] or [[Grid]] ([[Layout]] in **+**; this page keeps its own choice).
+- **A** starts the game, or asks which emulator to use. **A** on a folder opens it in the file browser; a folder of an unpacked Wii U game starts.
+- A disc of several files (`.cue` + `.bin`, `.gdi`, `.m3u` with its discs) is one game here.
+- **X** marks a game and moves to the next one, **Y** inverts the marks. **B** clears the marks first, then closes the page.
+- **+**: [[About the game]] (cover, size, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]]), [[Delete]] (the marked games, or the one under the cursor, with all of its files; saves stay), [[Add to RetroArch]], [[Add to Tico]], [[Layout]], [[Search]].
+- The covers come from the libretro server by themselves when the console is online. Until then the tile shows the icon of the system. They are kept on the card: up to 1 GB, the oldest are removed first.
+-->
+<!-- shot: emulators-games | Games of one system with their covers -->
+<!-- shot: emulators-game-about | About the game: cover and facts -->
 
 [[Add to RetroArch]] додає гру до плейліста RetroArch її системи разом з обкладинкою. [[Add to Tico]] копіює лише обкладинку: спочатку додайте `/roms` як папку ігор у Tico. Файловий браузер також має обидва варіанти в папці `/roms/<console>`.
 
 ### Обкладинки та факти
 
-Права сторона показує обкладинку гри під курсором та її розмір, [[Year]], [[Publisher]], [[Developer]], [[Players]] і [[Genre]]. Kefir Hub завантажує обкладинки та факти самостійно, коли консоль підключена до мережі. Натисніть **R**, щоб перейти до обкладинки, і **A**, щоб відкрити її на весь екран. Обкладинки займають до 1 ГБ на карті пам'яті; найстаріші видаляються першими.
+У колекції права сторона показує обкладинку гри під курсором та її розмір, [[Year]], [[Publisher]], [[Developer]], [[Players]] і [[Genre]]. Kefir Hub завантажує обкладинки та факти самостійно, коли консоль підключена до мережі. Натисніть **R**, щоб перейти до обкладинки, і **A**, щоб відкрити її на весь екран. Обкладинки займають до 1 ГБ на карті пам'яті; найстаріші видаляються першими.
 
 ### Сортування списків
 

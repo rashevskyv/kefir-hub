@@ -1,2 +1,4 @@
 nes	shooter_nes	SHOOTER (nes homebrew)
 nes	nes_set_demo	Best NES games (demo set)
+snes	snes_homebrew_demo	SNES homebrew (demo set)
+gba	gba_jam_demo	GBA game jam (demo set)

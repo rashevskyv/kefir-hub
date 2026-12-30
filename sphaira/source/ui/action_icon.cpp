@@ -79,6 +79,15 @@ void drawActionIcon(NVGcontext* vg, const Theme* theme, float x, float y, float 
             nvgBeginPath(vg); nvgMoveTo(vg, x + 5.f * s, y + 18.f * s); nvgLineTo(vg, x + 5.f * s, y + 20.f * s); nvgLineTo(vg, x + 19.f * s, y + 20.f * s); nvgLineTo(vg, x + 19.f * s, y + 18.f * s); nvgStrokeColor(vg, colour); nvgStrokeWidth(vg, 2.f * s); nvgLineCap(vg, NVG_ROUND); nvgStroke(vg);
             line(12.f, 5.f, 12.f, 16.f); line(12.f, 5.f, 8.f, 9.f); line(12.f, 5.f, 16.f, 9.f);
             break;
+        case ActionIcon::Download:
+            line(5.f, 20.f, 19.f, 20.f);
+            line(12.f, 4.f, 12.f, 15.f); line(12.f, 15.f, 8.f, 11.f); line(12.f, 15.f, 16.f, 11.f);
+            break;
+        case ActionIcon::Info:
+            nvgBeginPath(vg); nvgCircle(vg, x + 12.f * s, y + 12.f * s, 8.f * s); nvgStrokeColor(vg, colour); nvgStrokeWidth(vg, 2.f * s); nvgStroke(vg);
+            line(12.f, 11.5f, 12.f, 15.5f);
+            nvgBeginPath(vg); nvgCircle(vg, x + 12.f * s, y + 8.f * s, 1.2f * s); nvgFillColor(vg, colour); nvgFill(vg);
+            break;
         case ActionIcon::Move:
             line(4.f, 9.f, 20.f, 9.f); line(4.f, 9.f, 8.f, 6.f); line(4.f, 9.f, 8.f, 12.f);
             line(4.f, 16.f, 20.f, 16.f); line(20.f, 16.f, 16.f, 13.f); line(20.f, 16.f, 16.f, 19.f);

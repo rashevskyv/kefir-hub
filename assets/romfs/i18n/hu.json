@@ -642,5 +642,21 @@
   "Launch game": "Játék indítása",
   "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "A kicsomagolt Wii U-játék (code, content és meta mappák) indítása a Cachalote-ban.",
   "Failed to launch application": "Nem sikerült elindítani az alkalmazást",
-  "Back up, restore, sync or delete the saves of the selected games.": "A kiválasztott játékok mentéseinek archiválása, visszaállítása, szinkronizálása vagy törlése."
+  "Back up, restore, sync or delete the saves of the selected games.": "A kiválasztott játékok mentéseinek archiválása, visszaállítása, szinkronizálása vagy törlése.",
+  "Popular, search, address": "Népszerűek, keresés, cím",
+  "Games: ": "Játékok: ",
+  "Collections: ": "Gyűjtemények: ",
+  "Collections": "Gyűjtemények",
+  "No games yet": "Még nincsenek játékok",
+  "Install an emulator or add a collection. Your own games can go to ": "Telepíts egy emulátort, vagy adj hozzá egy gyűjteményt. A saját játékaid helye: ",
+  "Add a collection. Your own games can go to ": "Adj hozzá egy gyűjteményt. A saját játékaid helye: ",
+  "Add": "Hozzáadás",
+  "THIS SCREEN": "EZ A KÉPERNYŐ",
+  "EMULATORS": "EMULÁTOROK",
+  "Folder for games": "Játékok mappája",
+  "The Hub puts the downloaded games here. Every system has a folder of its own in it.": "A Hub ide teszi a letöltött játékokat. Minden rendszernek saját mappája van benne.",
+  "About the game": "A játékról",
+  "Deletes the game with all of its files. The saves stay.": "Törli a játékot az összes fájljával együtt. A mentések megmaradnak.",
+  "BIOS for ": "BIOS ehhez: ",
+  "The Hub asks first: all the files, or only those for what is installed.": "A Hub előbb megkérdezi: minden fájl, vagy csak a telepítettekhez valók."
 }

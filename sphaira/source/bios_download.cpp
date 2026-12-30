@@ -1,7 +1,6 @@
 #include "bios_download.hpp"
 #include "bios_plan.hpp"
 #include "download_jobs.hpp"
-#include "rom_download.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
@@ -9,13 +8,12 @@
 #include "log.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
+#include "ui/sidebar.hpp"
 #include "ui/menus/appstore.hpp"
-#include "ui/menus/tools_menu.hpp"
-#include "ui/menus/settings/settings_internal.hpp"
+#include "ui/menus/grid_menu_base.hpp"
 
 #include <yyjson.h>
 #include <algorithm>
-#include <functional>
 #include <memory>
 
 namespace sphaira::bios {
@@ -210,65 +208,45 @@ void Ask(std::shared_ptr<Manifest> m, Target target) {
         });
 }
 
-void AddBiosRows(std::vector<ui::menu::settings::SettingsItem>& rows) {
-    using ui::menu::settings::SettingsItem;
+} // namespace
+
+void AddEmulatorOptions(ui::Sidebar& options) {
+    // ponytail: the list (96 KB) is read each time the panel opens; keep it when that is slow
     auto m = std::make_shared<Manifest>();
-    rows.push_back(ui::menu::settings::MakeHeader("BIOS"_i18n));
-
-    if (!LoadManifest(*m)) {
-        SettingsItem row{"The BIOS list is missing from this build"_i18n, ""};
-        row.disabled = true;
-        rows.push_back(std::move(row));
-        return;
+    const bool listed = LoadManifest(*m);
+    if (!listed) {
+        options.Add<ui::SidebarEntryHeader>("The BIOS list is missing from this build"_i18n);
     }
-
     fs::FsNativeSd fs;
-    std::string known;
-    bool any = false;
     for (const auto& info : Targets()) {
-        known += known.empty() ? "" : ", ";
-        known += info.name;
-        if (!fs.DirExists(info.detect)) {
-            if (info.target == Target::RetroArch || info.target == Target::Tico) {
-                // not installed: the Hub store has it, and its card opens at once. B pops the card, the list, then this page.
-                const std::string app = info.target == Target::RetroArch ? "RetroArch" : "Tico";
-                SettingsItem get{info.target == Target::RetroArch ? "Get RetroArch"_i18n : "Get Tico"_i18n,
-                                 "Install it from the Homebrew App Store."_i18n};
-                get.action = [app]() { App::Push<ui::menu::appstore::Menu>(ui::menu::MenuFlag_None, app, true); };
-                rows.push_back(std::move(get));
-            }
-            continue;
-        }
-        any = true;
+        if (!listed || !fs.DirExists(info.detect)) continue;
         const auto plan = ToJobs(Plan(*m, info.target, {}));
-        SettingsItem row{"Download BIOS for "_i18n + info.name, jobs::Describe(plan) + " → " + info.bios_root};
-        row.action = [m, target = info.target]() { Ask(m, target); };
-        rows.push_back(std::move(row));
+        s64 bytes{};
+        for (const auto& job : plan) bytes += job.size;
+        options.Add<ui::SidebarEntryTextBase>("BIOS for "_i18n + info.name, ui::menu::grid::FormatBytes(bytes), [m, target = info.target]() { Ask(m, target); },
+            jobs::Describe(plan) + "\n" + "Folder: "_i18n + info.bios_root + "\n\n" + "The Hub asks first: all the files, or only those for what is installed."_i18n)->SetIcon(ActionIcon::Download);
     }
-    if (!any) {
-        SettingsItem row{"No emulator found on the SD card"_i18n, "Known: "_i18n + known};
-        row.disabled = true;
-        rows.push_back(std::move(row));
+    for (const auto& app : NotInstalled()) {
+        options.Add<ui::SidebarEntryCallback>(StoreLabel(app), [app]() { OpenInStore(app); }, true, "Install it from the Homebrew App Store."_i18n)->SetIcon(ActionIcon::Insert);
     }
 }
 
-} // namespace
+auto NotInstalled() -> std::vector<std::string> {
+    fs::FsNativeSd fs;
+    std::vector<std::string> out;
+    for (const auto target : {Target::RetroArch, Target::Tico}) {
+        if (!fs.DirExists(Info(target).detect)) out.emplace_back(target == Target::RetroArch ? "RetroArch" : "Tico");
+    }
+    return out;
+}
 
-void OpenEmulatorsPage() {
-    // the page is rebuilt after a collection is added or removed: the old one leaves, a new one is pushed
-    auto self = std::make_shared<ui::menu::tools::SystemToolsMenu*>(nullptr);
-    const std::function<void()> reopen = [self]() {
-        if (*self) {
-            (*self)->SetPop();
-        }
-        OpenEmulatorsPage();
-    };
-    std::vector<ui::menu::settings::SettingsItem> rows;
-    AddBiosRows(rows);
-    rom::AddRows(rows, reopen);
-    auto menu = std::make_unique<ui::menu::tools::SystemToolsMenu>("Emulators"_i18n, std::move(rows));
-    *self = menu.get();
-    App::Push(std::move(menu));
+auto StoreLabel(const std::string& app) -> std::string {
+    return app == "Tico" ? "Get Tico"_i18n : "Get RetroArch"_i18n;
+}
+
+// its card opens at once. B pops the card, then the store's list.
+void OpenInStore(const std::string& app) {
+    App::Push<ui::menu::appstore::Menu>(ui::menu::MenuFlag_None, app, true);
 }
 
 } // namespace sphaira::bios

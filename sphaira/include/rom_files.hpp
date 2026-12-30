@@ -1,21 +1,23 @@
 #pragma once
 
-#include <cstdint>
+#include "rom_games.hpp"
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace sphaira::rom {
 
-struct FolderStat {
-    size_t entries{};       // files and folders at the top of /roms/<folder>/
-    std::uint64_t bytes{};  // the files among them
-};
+// the games in the folder of a system on the card, by name
+auto ListGames(const std::string& folder) -> std::vector<Game>;
 
-// what lies in /roms/<folder>/ now
-auto Stat(const std::string& folder) -> FolderStat;
+// "Games: 3, 1.20 MB"
+auto Describe(const std::vector<Game>& games) -> std::string;
 
-// the files the Hub downloaded into /roms/<folder>/: a filter row, A or START open the context menu (delete),
-// X/Y mark several. `refreshed` is called after something was deleted, so the page behind can show new counts.
-void OpenFiles(const std::string& folder, std::function<void()> refreshed);
+// asks, then deletes every file of these games. `done` runs after the delete, a cancelled or a failed one too.
+void ConfirmDelete(const std::string& folder, const std::vector<Game>& targets, std::function<void()> done);
+
+// the emulators that open the game (the same list as the file browser), then it starts in the one picked.
+// A folder is an unpacked Wii U game for Cachalote; any other one opens in the file browser.
+void Launch(const std::string& folder, const Game& game);
 
 } // namespace sphaira::rom

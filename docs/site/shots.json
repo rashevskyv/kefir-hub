@@ -785,6 +785,69 @@
                 "wait 2"
             ]
         },
+        "emulators-collections": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right 2",
+                "A",
+                "wait 2",
+                "R",
+                "wait 0.7"
+            ]
+        },
+        "emulators-options": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right 2",
+                "A",
+                "wait 2",
+                "Plus",
+                "wait 0.5",
+                "Down 3",
+                "wait 0.8"
+            ]
+        },
+        "emulators-games": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right 2",
+                "A",
+                "wait 2",
+                "A",
+                "wait 1.5"
+            ]
+        },
+        "emulators-game-about": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right 2",
+                "A",
+                "wait 2",
+                "A",
+                "wait 1.5",
+                "Right 2",
+                "Plus",
+                "wait 0.5",
+                "A",
+                "wait 0.6"
+            ]
+        },
         "emulators-rom-item": {
             "steps": [
                 "R",
@@ -795,7 +858,10 @@
                 "Right 2",
                 "A",
                 "wait 2",
-                "Down 3",
+                "R",
+                "wait 0.7",
+                "A",
+                "wait 1",
                 "A",
                 "wait 1.5",
                 "A",
@@ -812,7 +878,11 @@
                 "Right 2",
                 "A",
                 "wait 2",
-                "Down 4",
+                "R",
+                "wait 0.7",
+                "A",
+                "wait 1",
+                "Right",
                 "A",
                 "wait 1.5",
                 "A",
@@ -832,8 +902,11 @@
                 "Right 2",
                 "A",
                 "wait 2",
+                "Plus",
+                "wait 0.5",
+                "Down 3",
                 "A",
-                "wait 2"
+                "wait 1.5"
             ]
         },
         "kefir-settings-list": {

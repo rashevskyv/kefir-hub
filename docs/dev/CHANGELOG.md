@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.912 — Emulators: every system is a folder with its games
+- Game Tools → Emulators has two tabs, "On the card" and "Collections". Each shows one folder per system (icon, number of games, size); a folder opens the games with their covers, in List, Icon or Grid. A disc of several files (cue + bin, gdi, m3u) is one game.
+- The BIOS downloads and the folder for games moved from the page to its options (+). Covers load in the background and are ready when a folder opens; "About the game" shows the cover and the facts.
+- New icons for a download and for information. "Delete the marked files" and "Delete all shown" are gone: mark with X / Y, then Delete.
+- host tests: pass · nro: built (Switch 1, Switch 2), Eden: checked in the Onyx, white and default themes · switch: pending (start of a game, covers from the network, a card with many games)
+
 ## v0.14.911 — the unpacked Wii U game help text is translated
 - "Start this unpacked Wii U game (folders code, content and meta) in Cachalote." was translated only to Ukrainian; the other 25 languages have it now.
 - host tests: i18n contract pass · nro: not built · switch: pending

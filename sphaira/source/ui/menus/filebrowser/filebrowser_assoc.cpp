@@ -4,6 +4,8 @@
 #include "ui/menus/kefir/kefir_apps_state.hpp"
 #include "path_util.hpp"
 #include "app_paths.hpp"
+#include "app.hpp"
+#include "i18n.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #include "nro.hpp"
@@ -373,6 +375,21 @@ auto LoadAssocList() -> std::vector<FileAssocEntry> {
     // then load custom entries
     LoadAssocEntriesPath(paths::ASSOC, out);
     return out;
+}
+
+auto IsWiiUFolder(const fs::FsPath& folder) -> bool {
+    fs::FsNativeSd sd;
+    return sd.FileExists(fs::AppendPath(folder, "code/cos.xml")) && sd.DirExists(fs::AppendPath(folder, "content"));
+}
+
+void LaunchWiiUFolder(const std::vector<FileAssocEntry>& all, const fs::FsPath& folder) {
+    for (const auto& assoc : FindAssocFor(all, "wiiu", "wua", "wua")) {
+        if (assoc.name == "Cachalote") {
+            nro_launch(assoc.path, assoc.GetRomArgs(folder));
+            return;
+        }
+    }
+    App::Notify("No emulator found for this file"_i18n);
 }
 
 auto Menu::FindFileAssocFor() -> std::vector<FileAssocEntry> {

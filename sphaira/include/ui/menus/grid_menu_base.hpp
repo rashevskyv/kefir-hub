@@ -37,7 +37,8 @@ struct Menu : MenuBase {
     using MenuBase::MenuBase;
 
 protected:
-    void OnLayoutChange(std::unique_ptr<List>& list, int layout);
+    // room: how much lower the list starts, for a text above it
+    void OnLayoutChange(std::unique_ptr<List>& list, int layout, float room = 0.f);
     // how far the layouts move down under a tab row (MenuFlag_TabBar)
     auto HeaderShift() const -> float {
         return HasTabBar() ? tab_bar::BOTTOM - 92.f : 0.f;

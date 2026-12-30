@@ -211,7 +211,7 @@ Vec4 Menu::DrawEntry(NVGcontext* vg, Theme* theme, bool draw_image, int layout, 
     return image_v;
 }
 
-void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
+void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout, float room) {
     m_scroll_name.Reset();
     m_scroll_author.Reset();
     m_scroll_version.Reset();
@@ -219,7 +219,7 @@ void Menu::OnLayoutChange(std::unique_ptr<List>& list, int layout) {
     // Keep list touch and clipping bounds between the persistent header/footer.
     // SELECTION_OUTLINE_PAD expands this to exactly x=30..1250, y=87..646.
     // a tab row (MenuFlag_TabBar) takes the top of the content band: everything moves down by `dy`
-    const float dy = HeaderShift();
+    const float dy = HeaderShift() + room;
     const Vec4 content_pos{40, 97 + dy, 1200, 539 - dy};
 
     switch (layout) {

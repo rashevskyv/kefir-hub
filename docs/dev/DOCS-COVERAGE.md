@@ -102,8 +102,9 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | SaveHubMenu | **unreachable** | save_hub_menu.cpp | — | none: dead code |
 | Cheat packs, exact cheats, import, view, Fix BID, delete, cache | Game Tools → Cheats | cheats/*.cpp | cheats | doc |
 | In-game cheat toggling | overlay | — | cheats#how-cheats-work | partial: which overlay |
-| Download BIOS for the installed emulators (RetroArch, Tico, Flycast, melonDS, DraStic, NetherSX2, DuckStation) | Game Tools → Emulators | bios_download.cpp, bios_plan.hpp | emulators | draft (v0.14.245) |
-| 3DS (Toronja), GameCube, Wii and Wii U (Cachalote) games start from a file; the Hub downloads the program (v0.14.894) | File browser, ROMS on the card | assets/romfs/assoc | emulators | draft |
+| Emulators: folders of the systems, covers of the games, collections (v0.14.912) | Game Tools → Emulators | emulators_menu.cpp, emulators_games.cpp, rom_games.hpp | emulators | draft |
+| Download BIOS for the installed emulators (RetroArch, Tico, Flycast, melonDS, DraStic, NetherSX2, DuckStation) | Game Tools → Emulators → + | bios_download.cpp, bios_plan.hpp | emulators | draft (v0.14.245) |
+| 3DS (Toronja), GameCube, Wii and Wii U (Cachalote) games start from a file; the Hub downloads the program (v0.14.894) | File browser, Emulators → On the card | assets/romfs/assoc | emulators | draft |
 | CheatSlips | **unreachable** | cheat_download_menu.cpp:84 | — | none: dead code |
 
 ## Updater, Kefir settings, system tools, themes, software

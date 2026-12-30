@@ -1,10 +1,20 @@
 # [[Emulators]]
 
-BIOS files for the emulators on your microSD card: Kefir Hub finds the installed emulators and downloads the system files each of them needs into its own folder.
+The games for your emulators: every system is a folder with its games. Kefir Hub starts them, downloads them from archive.org collections that you choose, and downloads the BIOS files that the installed emulators need.
 
 **Where:** [[Tools]] → [[Game Tools]] → [[Emulators]]
 
-<!-- shot: emulators-page | Emulators page with a Download BIOS for RetroArch row, its file count and folder -->
+<!-- draft
+- The page has two tabs, **L** / **R**: [[On the card]] and [[Collections]]. It looks like [[Games and Saves]].
+- [[On the card]]: one folder for each system that has games in the folder for games. A folder shows the icon of the system, the number of games and their size. Systems without games are not shown.
+- **A** opens a folder: the games of the system with their covers.
+- [[Collections]]: one folder for each system that has archive.org collections, with their number, and the tile [[Add a collection]]. **A** on a folder shows the collections of that system.
+- No games on the card: the page says [[No games yet]] and shows the tiles [[Get RetroArch]] and [[Get Tico]] (only the ones that are not installed; they open the Homebrew App Store) and [[Add a collection]].
+- **+** ([[Options]]): [[Layout]] ([[List]], [[Icon]], [[Grid]]), [[Add a collection]], [[Folder for games]], and one row [[BIOS for ]] + name for each emulator on the card. On a collection also [[Remove the collection]].
+-->
+<!-- shot: emulators-page | Emulators page, tab On the card: folders of the systems with the number of games -->
+<!-- shot: emulators-collections | Emulators page, tab Collections: folders of the systems and the tile Add a collection -->
+<!-- shot: emulators-options | START panel of the Emulators page: layout, folder for games, BIOS for RetroArch -->
 
 ## Download BIOS
 <!-- draft
@@ -13,9 +23,9 @@ BIOS files for the emulators on your microSD card: Kefir Hub finds the installed
 -->
 <!-- shot: emulators-sgb-conflict | Existing SGB folders and the backup paths offered before downloading -->
 <!-- shot: emulators-ask-retroarch | The question for RetroArch: only for the installed cores, or all, each with the file count and size -->
-The page has one row for each emulator on the card, with the number of files, the size and the folder. If there is no emulator, you see [[No emulator found on the SD card]] and a list of the emulators that Kefir Hub knows.
+The options (**+**) have one row [[BIOS for ]] for each emulator on the card, with the size. The text below shows the number of files and the folder.
 
-1. Highlight an emulator and press **A**.
+1. Press **+**, highlight the emulator and press **A**.
 2. Choose what to download. Each answer shows the number of files and the size.
     * RetroArch: [[Only for the installed cores]] or [[All]].
     * Tico: [[Only for the systems it has]] or [[All]].
@@ -40,11 +50,11 @@ Kefir Hub contains no BIOS files. It downloads them from [github.com/Abdess/retr
 ## ROMs from archive.org
 <!-- shot: emulators-rom-item | A collection's file list: names, sizes, "on the card" on a downloaded one -->
 
-Below BIOS, the page has the [[ROMS]] section. It shows one row per added collection (with its title, console, archive.org item, and folder) and [[Add a collection]].
+The tab [[Collections]] has a folder for each system with collections, and the tile [[Add a collection]]. Inside a folder, each tile is one collection.
 
 A collection is an archive.org item that you choose yourself. The Hub ships no list of items or sources of its own; results come from archive.org's own search. Downloaded files go to `/roms/<console>/` (for example, `/roms/snes` or `/roms/psx`), using the folder names shared by Tico, HaulNX, and RetroArch's scanner. Added collections are stored in `/config/kefir/roms.txt`, one per line, with the console, item id, and title separated by tabs.
 
-Select [[Add a collection]] to pick a console from the list (showing name and folder), then choose one of three methods:
+Select [[Add a collection]] to pick a console from the list (showing name and folder; inside the folder of a system this step is skipped), then choose one of three methods:
 
 1. [[Popular on archive.org]] lists up to 50 sets for that system, ordered from most downloaded first. Titles name the system and call it a set, collection, or pack. Items requiring an archive.org login, emulators, BIOS packs, and sets for other systems are left out.
 2. [[Search archive.org]] narrows that list by words you type on the console or send from a phone or computer.
@@ -77,7 +87,7 @@ In the file list of a collection, a big zip, 7z or rar has the mark [[a set: A p
 
 ### Where the games go
 
-When you open a collection, Kefir Hub asks [[Where should the games go?]]: Tico (`/tico/roms/<system>/`), RetroArch (`/roms/<system>/`) or your own folder. The row [[Games go to]] on the ROMS page shows the current choice.
+When you open a collection, Kefir Hub asks [[Where should the games go?]]: Tico (`/tico/roms/<system>/`), RetroArch (`/roms/<system>/`) or your own folder. [[Folder for games]] in the options (**+**) of the Emulators page shows the current choice and changes it.
 
 After the download Kefir Hub unpacks rar, 7z and tar archives, also archives in several parts. It keeps all files except text files, pictures and other extras. Then it deletes the archive. A zip stays packed, because the emulators can read it. If there is not enough space or the archive is damaged, the archive stays and Kefir Hub tells you.
 
@@ -85,17 +95,22 @@ If the console switches off during a download, Kefir Hub shows [[The download wa
 
 ### The games on the card
 
-The ROMS section has a group for each system. The row [[On the card]] in a group shows the games that you have.
-
-- **A** on a game starts it, or asks which emulator to use. **A** on a folder asks to delete it.
-- **X** marks a game, **Y** inverts the marks. While games are marked, **A** marks and unmarks.
-- **+** has [[Delete the marked files]], [[Delete all shown]], [[Add to RetroArch]] and [[Add to Tico]].
+<!-- draft
+- Open the folder of a system on the tab [[On the card]]. The page shows the games with their covers: [[List]], [[Icon]] or [[Grid]] ([[Layout]] in **+**; this page keeps its own choice).
+- **A** starts the game, or asks which emulator to use. **A** on a folder opens it in the file browser; a folder of an unpacked Wii U game starts.
+- A disc of several files (`.cue` + `.bin`, `.gdi`, `.m3u` with its discs) is one game here.
+- **X** marks a game and moves to the next one, **Y** inverts the marks. **B** clears the marks first, then closes the page.
+- **+**: [[About the game]] (cover, size, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]]), [[Delete]] (the marked games, or the one under the cursor, with all of its files; saves stay), [[Add to RetroArch]], [[Add to Tico]], [[Layout]], [[Search]].
+- The covers come from the libretro server by themselves when the console is online. Until then the tile shows the icon of the system. They are kept on the card: up to 1 GB, the oldest are removed first.
+-->
+<!-- shot: emulators-games | Games of one system with their covers -->
+<!-- shot: emulators-game-about | About the game: cover and facts -->
 
 [[Add to RetroArch]] puts the game into the RetroArch playlist of its system, with the cover. [[Add to Tico]] copies only the cover: add `/roms` as a game folder in Tico first. The file browser has both options too, in the folder `/roms/<console>`.
 
 ### Covers and facts
 
-The right side shows the cover of the game under the cursor and its size, [[Year]], [[Publisher]], [[Developer]], [[Players]] and [[Genre]]. Kefir Hub downloads the covers and the facts by itself when the console is online. Press **R** to go to the cover and **A** to open it full screen. The covers take up to 1 GB on the card; the oldest are removed first.
+In a collection, the right side shows the cover of the game under the cursor and its size, [[Year]], [[Publisher]], [[Developer]], [[Players]] and [[Genre]]. Kefir Hub downloads the covers and the facts by itself when the console is online. Press **R** to go to the cover and **A** to open it full screen. The covers take up to 1 GB on the card; the oldest are removed first.
 
 ### Sort the lists
 

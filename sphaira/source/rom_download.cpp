@@ -1,7 +1,6 @@
 #include "rom_download.hpp"
 #include "rom_library.hpp"
 #include "rom_thumbs.hpp"
-#include "rom_files.hpp"
 #include "rom_target.hpp"
 #include "download_jobs.hpp"
 #include "app.hpp"
@@ -111,17 +110,6 @@ auto ToJobs(const Collection& c, const std::vector<RemoteFile>& files) -> std::v
     return out;
 }
 
-void Remove(const Collection& c, std::function<void()> reopen) {
-    App::Push<ui::OptionBox>("Remove the collection "_i18n + c.label + "?\n" + "The downloaded files stay in "_i18n + RomsDir(c.console),
-        "Back"_i18n, "Remove"_i18n, 0, [c, reopen](auto op) {
-            if (!op || *op != 1) return;
-            auto list = Load();
-            std::erase_if(list, [&](const Collection& e) { return e.console == c.console && e.item == c.item; });
-            Save(list);
-            reopen();
-        });
-}
-
 // ---- inside a whole-set archive: archive.org lists and serves its files one by one ----
 
 constexpr size_t ARCHIVE_PAGE_ROWS = 1000;
@@ -176,16 +164,16 @@ auto MarkedHits(const std::vector<Hit>& hits, size_t shown, size_t first, const 
 }
 
 // START: keep the item in the ROMS list, or remove it from there
-void AddKeepEntry(ui::Sidebar& options, const Collection& c, std::function<void()> reopen) {
+void AddKeepEntry(ui::Sidebar& options, const Collection& c, std::function<void()> changed) {
     const auto saved = Load();
     if (std::any_of(saved.begin(), saved.end(), [&](const Collection& e) { return e.console == c.console && e.item == c.item; })) {
-        options.Add<ui::SidebarEntryCallback>("Remove the collection"_i18n, [c, reopen]() { Remove(c, reopen); }, true)->SetIcon(ActionIcon::Delete);
+        options.Add<ui::SidebarEntryCallback>("Remove the collection"_i18n, [c, changed]() { RemoveCollection(c, changed); }, true)->SetIcon(ActionIcon::Delete);
     } else {
-        options.Add<ui::SidebarEntryCallback>("Keep the collection"_i18n, [c, reopen]() {
+        options.Add<ui::SidebarEntryCallback>("Keep the collection"_i18n, [c, changed]() {
             auto list = Load();
             list.push_back(c);
             Save(list);
-            reopen();
+            changed();
         }, true, "Adds this item to your ROMS list so you can open it again. Downloads nothing."_i18n)->SetIcon(ActionIcon::Save);
     }
 }
@@ -204,7 +192,7 @@ void AddSortEntries(ui::Sidebar& options, SortMode now, bool dated, const std::f
 }
 
 // the files of the archive that match `words`: A downloads one, X/Y mark several, START downloads the marked ones or all
-void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr<const std::vector<ArchiveEntry>> all, const std::string& words, std::function<void()> reopen, SortMode sort = SortMode::Listed) {
+void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr<const std::vector<ArchiveEntry>> all, const std::string& words, std::function<void()> changed, SortMode sort = SortMode::Listed) {
     std::vector<ArchiveEntry> hits;
     for (const auto& e : *all) {
         if (MatchesWords(e.name, words)) hits.push_back(e);
@@ -214,14 +202,17 @@ void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr
     const size_t first = FirstFileRow(all->size(), words);
 
     auto self = std::make_shared<SystemToolsMenu*>(nullptr);
-    const std::function<void(std::string)> redraw = [self, c, archive, all, reopen, sort](std::string w) {
+    const std::function<void(std::string)> redraw = [self, c, archive, all, changed, sort](std::string w) {
         if (*self) (*self)->SetPop();
-        ShowArchive(c, archive, all, w, reopen, sort);
+        ShowArchive(c, archive, all, w, changed, sort);
     };
-    const std::function<void()> refresh = [redraw, words]() { redraw(words); };
-    const std::function<void(SortMode)> resort = [self, c, archive, all, words, reopen](SortMode m) {
+    const std::function<void()> refresh = [redraw, words, changed]() {
+        changed();
+        redraw(words);
+    };
+    const std::function<void(SortMode)> resort = [self, c, archive, all, words, changed](SortMode m) {
         if (*self) (*self)->SetPop();
-        ShowArchive(c, archive, all, words, reopen, m);
+        ShowArchive(c, archive, all, words, changed, m);
     };
 
     const std::string folder = RomsDir(c.console);
@@ -254,24 +245,24 @@ void ShowArchive(const Collection& c, const RemoteFile& archive, std::shared_ptr
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
     menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    menu->SetOptions([c, archive, hits, shown, first, refresh, reopen, resort, sort](const std::vector<size_t>& marked) {
+    menu->SetOptions([c, archive, hits, shown, first, refresh, changed, resort, sort](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         const auto picked_entries = MarkedHits(hits, shown, first, marked);
         if (!picked_entries.empty()) {
             const auto picked = InnerJobs(c, picked_entries);
             options->Add<ui::SidebarEntryCallback>("Download the marked files"_i18n,
-                [c, archive, picked, refresh]() { jobs::Run(archive.name, picked, refresh); }, true, jobs::Describe(picked))->SetIcon(ActionIcon::Dump);
+                [c, archive, picked, refresh]() { jobs::Run(archive.name, picked, refresh); }, true, jobs::Describe(picked))->SetIcon(ActionIcon::Download);
         }
         // the files of the list come one by one, ready to run; the archive comes as one packed file, as it lies on archive.org
         const auto all_hits = InnerJobs(c, hits);
         options->Add<ui::SidebarEntryCallback>("Download the listed files one by one"_i18n,
-            [c, archive, all_hits, refresh]() { jobs::Run(archive.name, all_hits, refresh); }, true, jobs::Describe(all_hits))->SetIcon(ActionIcon::Dump);
+            [c, archive, all_hits, refresh]() { jobs::Run(archive.name, all_hits, refresh); }, true, jobs::Describe(all_hits))->SetIcon(ActionIcon::Download);
         const std::vector<jobs::Job> whole{{DownloadUrl(c.item, archive.name), DestPath(c.console, archive.name), "", hash::Type::Md5, archive.size}};
         options->Add<ui::SidebarEntryCallback>("Download the archive as one packed file"_i18n,
-            [archive, whole, refresh]() { jobs::Run(archive.name, whole, refresh); }, true, archive.name + ", " + ui::menu::grid::FormatBytes(archive.size))->SetIcon(ActionIcon::Dump);
+            [archive, whole, refresh]() { jobs::Run(archive.name, whole, refresh); }, true, archive.name + ", " + ui::menu::grid::FormatBytes(archive.size))->SetIcon(ActionIcon::Download);
         AddSortEntries(*options, sort, false, resort);
-        AddKeepEntry(*options, c, reopen);
+        AddKeepEntry(*options, c, changed);
     });
     App::Push(std::move(menu));
 }
@@ -296,11 +287,11 @@ auto FetchListing(ui::ProgressBox* pbox, const std::string& url, Listing& out) -
     R_SUCCEED();
 }
 
-void OpenArchive(const Collection& c, const RemoteFile& archive, std::function<void()> reopen) {
+void OpenArchive(const Collection& c, const RemoteFile& archive, std::function<void()> changed) {
     auto listing = std::make_shared<Listing>();
     App::Push<ui::ProgressBox>(0, archive.name, "", [listing, c, archive](auto pbox) -> Result {
         return FetchListing(pbox, ArchiveListUrl(c.item, archive.name), *listing);
-    }, [listing, c, archive, reopen](Result rc) {
+    }, [listing, c, archive, changed](Result rc) {
         if (rc == Result_TransferCancelled) return;
         if (R_FAILED(rc)) {
             if (listing->code == 401 || listing->code == 403) {
@@ -310,13 +301,13 @@ void OpenArchive(const Collection& c, const RemoteFile& archive, std::function<v
             }
             return;
         }
-        ShowArchive(c, archive, std::make_shared<const std::vector<ArchiveEntry>>(std::move(listing->entries)), "", reopen);
+        ShowArchive(c, archive, std::make_shared<const std::vector<ArchiveEntry>>(std::move(listing->entries)), "", changed);
     });
 }
 
 // the item's files that match `words` as a page: the first row filters by words, A downloads a file (a zip, 7z or rar set opens
 // instead: its games are picked inside), X/Y mark several, START downloads the marked ones or all
-void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const std::string& words, std::function<void()> reopen, SortMode sort = SortMode::Listed) {
+void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const std::string& words, std::function<void()> changed, SortMode sort = SortMode::Listed) {
     std::vector<RemoteFile> hits;
     size_t archives = 0;
     for (const auto& f : item->files) {
@@ -326,7 +317,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
     SortFiles(hits, sort);
     // the item is one set and nothing more: its files open at once (B goes back past the item)
     if (item->files.size() == 1 && words.empty() && LookInside(item->files[0].name, item->files[0].size, archives)) {
-        OpenArchive(c, item->files[0], reopen);
+        OpenArchive(c, item->files[0], changed);
         return;
     }
     const size_t shown = std::min(hits.size(), ARCHIVE_PAGE_ROWS);
@@ -334,14 +325,17 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
 
     // after a download or a new filter the page is rebuilt, so "on the card" is current and no second read of the item is needed
     auto self = std::make_shared<SystemToolsMenu*>(nullptr);
-    const std::function<void(std::string)> redraw = [self, c, item, reopen, sort](std::string w) {
+    const std::function<void(std::string)> redraw = [self, c, item, changed, sort](std::string w) {
         if (*self) (*self)->SetPop();
-        ShowCollection(c, item, w, reopen, sort);
+        ShowCollection(c, item, w, changed, sort);
     };
-    const std::function<void()> refresh = [redraw, words]() { redraw(words); };
-    const std::function<void(SortMode)> resort = [self, c, item, words, reopen](SortMode m) {
+    const std::function<void()> refresh = [redraw, words, changed]() {
+        changed();
+        redraw(words);
+    };
+    const std::function<void(SortMode)> resort = [self, c, item, words, changed](SortMode m) {
         if (*self) (*self)->SetPop();
-        ShowCollection(c, item, words, reopen, m);
+        ShowCollection(c, item, words, changed, m);
     };
 
     const std::string folder = RomsDir(c.console);
@@ -360,7 +354,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
         SettingsItem row{f.name, ui::menu::grid::FormatBytes(f.size) + (inside ? " · " + "a set: A picks files inside"_i18n : fs.FileExists(DestPath(c.console, f.name)) ? " · " + "on the card"_i18n : "")};
         row.selectable = true;
         if (inside) {
-            row.action = [c, f, reopen]() { OpenArchive(c, f, reopen); };
+            row.action = [c, f, changed]() { OpenArchive(c, f, changed); };
         } else {
             row.action = [c, f, refresh]() { jobs::Run(c.label, ToJobs(c, {f}), refresh); };
         }
@@ -376,43 +370,43 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
     menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    menu->SetOptions([c, hits, shown, first, reopen, refresh, resort, sort](const std::vector<size_t>& marked) {
+    menu->SetOptions([c, hits, shown, first, changed, refresh, resort, sort](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         const auto files = MarkedHits(hits, shown, first, marked);
         if (!files.empty()) {
             const auto picked = ToJobs(c, files);
             options->Add<ui::SidebarEntryCallback>("Download the marked files"_i18n,
-                [c, picked, refresh]() { jobs::Run(c.label, picked, refresh); }, true, jobs::Describe(picked))->SetIcon(ActionIcon::Dump);
+                [c, picked, refresh]() { jobs::Run(c.label, picked, refresh); }, true, jobs::Describe(picked))->SetIcon(ActionIcon::Download);
         }
         const auto all = ToJobs(c, hits);
         options->Add<ui::SidebarEntryCallback>("Download all"_i18n,
-            [c, all, refresh]() { jobs::Run(c.label, all, refresh); }, true, jobs::Describe(all))->SetIcon(ActionIcon::Dump);
+            [c, all, refresh]() { jobs::Run(c.label, all, refresh); }, true, jobs::Describe(all))->SetIcon(ActionIcon::Download);
         AddSortEntries(*options, sort, true, resort);
-        AddKeepEntry(*options, c, reopen);
+        AddKeepEntry(*options, c, changed);
     });
     App::Push(std::move(menu));
 }
 
-void OpenCollectionNow(const Collection& c, std::function<void()> reopen) {
+void OpenCollectionNow(const Collection& c, std::function<void()> changed) {
     auto item = std::make_shared<Item>();
     App::Push<ui::ProgressBox>(0, c.label, "", [item, c](auto pbox) -> Result {
         return FetchItem(pbox, c.item, *item);
-    }, [item, c, reopen](Result rc) {
+    }, [item, c, changed](Result rc) {
         if (rc == Result_TransferCancelled) return;
         App::PushErrorBox(rc, "Could not read the item on archive.org"_i18n);
         if (R_FAILED(rc)) return;
         if (item->restricted) WarnRestricted(c.item);
-        ShowCollection(c, item, "", reopen);
+        ShowCollection(c, item, "", changed);
     });
 }
 
 // the item is read; its title, file count and size are shown; "Keep and open" saves it as a collection and opens its files
-void ConfirmItemNow(const std::string& console, const std::string& id, std::function<void()> reopen) {
+void ConfirmItemNow(const std::string& console, const std::string& id, std::function<void()> changed) {
     auto item = std::make_shared<Item>();
     App::Push<ui::ProgressBox>(0, id, "", [item, id](auto pbox) -> Result {
         return FetchItem(pbox, id, *item);
-    }, [item, id, console, reopen](Result rc) {
+    }, [item, id, console, changed](Result rc) {
         if (rc == Result_TransferCancelled) return;
         App::PushErrorBox(rc, "Could not read the item on archive.org"_i18n);
         if (R_FAILED(rc)) return;
@@ -425,16 +419,16 @@ void ConfirmItemNow(const std::string& console, const std::string& id, std::func
             return;
         }
         // the files open at once and nothing is saved: "Keep the collection" in the options does that
-        ShowCollection(Collection{console, id, item->title.empty() ? id : item->title}, item, "", reopen);
+        ShowCollection(Collection{console, id, item->title.empty() ? id : item->title}, item, "", changed);
     });
 }
 
-// the games go to the folder of an emulator: asked once, before the first collection opens
-void OpenCollection(const Collection& c, std::function<void()> reopen) {
-    EnsureTarget([c, reopen]() { OpenCollectionNow(c, reopen); });
-}
-void ConfirmItem(const std::string& console, const std::string& id, std::function<void()> reopen) {
-    EnsureTarget([console, id, reopen]() { ConfirmItemNow(console, id, reopen); });
+// the games go to the folder of an emulator, asked each time. The answer can be another folder: other games lie there.
+void ConfirmItem(const std::string& console, const std::string& id, std::function<void()> changed) {
+    EnsureTarget([console, id, changed]() {
+        changed();
+        ConfirmItemNow(console, id, changed);
+    });
 }
 
 // GET archive.org/advancedsearch.php: the items, most downloaded first
@@ -464,7 +458,7 @@ auto FetchSearch(ui::ProgressBox* pbox, const std::string& query, std::vector<Se
 }
 
 // the search results as a page in the order chosen; A on a row reads that item, Options sorts the page
-void ShowHits(const std::string& console, const std::string& title, std::shared_ptr<std::vector<SearchHit>> hits, std::function<void()> reopen, SortMode sort) {
+void ShowHits(const std::string& console, const std::string& title, std::shared_ptr<std::vector<SearchHit>> hits, std::function<void()> changed, SortMode sort) {
     auto sorted = *hits;
     SortHits(sorted, sort);
     std::vector<SettingsItem> rows;
@@ -476,120 +470,106 @@ void ShowHits(const std::string& console, const std::string& title, std::shared_
     }
     for (const auto& h : sorted) {
         SettingsItem row{h.title, ui::menu::grid::FormatBytes(h.size) + " \u00b7 " + std::to_string(h.downloads) + " " + "downloads"_i18n + " \u00b7 " + h.identifier};
-        row.action = [console, id = h.identifier, reopen]() { ConfirmItem(console, id, reopen); };
+        row.action = [console, id = h.identifier, changed]() { ConfirmItem(console, id, changed); };
         rows.push_back(std::move(row));
     }
     auto self = std::make_shared<SystemToolsMenu*>(nullptr);
     auto menu = std::make_unique<SystemToolsMenu>(title, std::move(rows));
     *self = menu.get();
-    menu->SetOptions([console, title, hits, reopen, self, sort](const std::vector<size_t>&) {
+    menu->SetOptions([console, title, hits, changed, self, sort](const std::vector<size_t>&) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         AddSortEntries(*options, sort, true, [=](SortMode m) {
             if (*self) (*self)->SetPop();
-            ShowHits(console, title, hits, reopen, m);
+            ShowHits(console, title, hits, changed, m);
         }, "Most downloaded first"_i18n);
     });
     App::Push(std::move(menu));
 }
 
 // the search for `words` (the popular items when empty), shown as a page
-void OpenSearch(const std::string& console, const std::string& words, std::function<void()> reopen) {
+void OpenSearch(const std::string& console, const std::string& words, std::function<void()> changed) {
     auto hits = std::make_shared<std::vector<SearchHit>>();
     const auto query = SearchQuery(console, words);
     const std::string title = words.empty() ? "Popular for "_i18n + ConsoleName(console) : words;
     App::Push<ui::ProgressBox>(0, title, "", [hits, query](auto pbox) -> Result {
         return FetchSearch(pbox, query, *hits);
-    }, [hits, title, console, reopen](Result rc) {
+    }, [hits, title, console, changed](Result rc) {
         if (rc == Result_TransferCancelled) return;
         App::PushErrorBox(rc, "Could not search archive.org"_i18n);
         if (R_FAILED(rc)) return;
-        ShowHits(console, title, hits, reopen, SortMode::Listed);
+        ShowHits(console, title, hits, changed, SortMode::Listed);
     });
 }
 
-// console folder -> popular items, a search, or an item id -> the item is read and kept
-void Add(std::function<void()> reopen) {
-    ui::PopupList::Items names;
-    for (const auto& c : Consoles()) {
-        names.push_back(std::string{c.name} + "  (" + RomsDir(c.folder) + ")");
-    }
-    auto consoles = std::make_unique<ui::PopupList>("Which console is the collection for?"_i18n, names, [reopen](auto op) {
-        if (!op || *op < 0 || static_cast<size_t>(*op) >= Consoles().size()) return;
-        const std::string console = Consoles()[*op].folder;
-        ui::PopupList::Items ways{"Popular on archive.org"_i18n, "Search archive.org"_i18n, "Enter an item id"_i18n};
-        auto menu = std::make_unique<ui::PopupList>(std::string{ConsoleName(console)} + " → " + RomsDir(console), ways, [console, reopen](auto way) {
-            if (!way) return;
-            if (*way == 0) {
-                OpenSearch(console, "", reopen);
+// popular items, a search, or an item id -> the item is read and its files open. on_cancel: B
+void AskWay(const std::string& console, std::function<void()> changed, std::function<void()> on_cancel) {
+    ui::PopupList::Items ways{"Popular on archive.org"_i18n, "Search archive.org"_i18n, "Enter an item id"_i18n};
+    auto menu = std::make_unique<ui::PopupList>(std::string{ConsoleName(console)} + " → " + RomsDir(console), ways, [console, changed](auto way) {
+        if (!way) return;
+        if (*way == 0) {
+            OpenSearch(console, "", changed);
+            return;
+        }
+        ui::remote_input::Options opts;
+        opts.title = *way == 1 ? "Search archive.org"_i18n : "archive.org item"_i18n;
+        opts.guide = *way == 1 ? "Words from the title, for example a game or a set name"_i18n : "The item id, or its archive.org/details/... address"_i18n;
+        opts.placeholder = *way == 1 ? "" : "archive.org/details/...";
+        ui::remote_input::PromptTextInput(opts, [console, changed, search = *way == 1](const std::string& text) {
+            if (search) {
+                if (!text.empty()) OpenSearch(console, text, changed);
                 return;
             }
-            ui::remote_input::Options opts;
-            opts.title = *way == 1 ? "Search archive.org"_i18n : "archive.org item"_i18n;
-            opts.guide = *way == 1 ? "Words from the title, for example a game or a set name"_i18n : "The item id, or its archive.org/details/... address"_i18n;
-            opts.placeholder = *way == 1 ? "" : "archive.org/details/...";
-            ui::remote_input::PromptTextInput(opts, [console, reopen, search = *way == 1](const std::string& text) {
-                if (search) {
-                    if (!text.empty()) OpenSearch(console, text, reopen);
-                    return;
-                }
-                const auto id = ItemFromInput(text);
-                if (!id.empty()) ConfirmItem(console, id, reopen);
-            });
+            const auto id = ItemFromInput(text);
+            if (!id.empty()) ConfirmItem(console, id, changed);
         });
-        // B returns to the console list; nothing is chosen yet, so no row carries a tick
-        menu->SetMenuStyle(true).SetOnCancel([reopen]() { Add(reopen); });
-        App::Push(std::move(menu));
     });
-    consoles->SetMenuStyle(true);
-    App::Push(std::move(consoles));
+    // nothing is chosen yet, so no row carries a tick
+    menu->SetMenuStyle(true);
+    if (on_cancel) menu->SetOnCancel(std::move(on_cancel));
+    App::Push(std::move(menu));
 }
 
 } // namespace
 
-void AddRows(std::vector<SettingsItem>& rows, std::function<void()> reopen) {
-    rows.push_back(ui::menu::settings::MakeHeader("ROMS"_i18n));
-    LoadTarget();
-    SettingsItem target{"Games go to"_i18n, CurrentTarget() == Target::Tico ? "Tico · /tico/roms/" : CurrentTarget() == Target::Custom ? CustomBase() + "/" : "RetroArch · /roms/"};
-    target.action = [reopen]() { ChooseTarget(reopen); };
-    rows.push_back(std::move(target));
+auto Collections() -> std::vector<Collection> {
+    return Load();
+}
 
-    // by system, in the order of the console table: its collections, then what lies on the card
-    const auto list = Load();
-    const auto add_system = [&](const std::string& folder, const std::string& title) {
-        std::vector<Collection> mine;
-        for (const auto& c : list) {
-            if (c.console == folder) mine.push_back(c);
-        }
-        const auto stat = Stat(folder);
-        if (mine.empty() && !stat.entries) return;
+void RemoveCollection(const Collection& c, std::function<void()> changed) {
+    App::Push<ui::OptionBox>("Remove the collection "_i18n + c.label + "?\n" + "The downloaded files stay in "_i18n + RomsDir(c.console),
+        "Back"_i18n, "Remove"_i18n, 0, [c, changed](auto op) {
+            if (!op || *op != 1) return;
+            auto list = Load();
+            std::erase_if(list, [&](const Collection& e) { return e.console == c.console && e.item == c.item; });
+            Save(list);
+            changed();
+        });
+}
 
-        rows.push_back(ui::menu::settings::MakeHeader(title));
-        for (const auto& c : mine) {
-            SettingsItem row{c.label, "archive.org/details/" + c.item + " → " + RomsDir(c.console)};
-            row.action = [c, reopen]() { OpenCollection(c, reopen); };
-            rows.push_back(std::move(row));
-        }
-        if (stat.entries) {
-            SettingsItem row{"On the card"_i18n, std::to_string(stat.entries) + " " + "files"_i18n + (stat.bytes ? ", " + ui::menu::grid::FormatBytes(stat.bytes) : std::string{})
-                + " · " + RomsDir(folder) + " · " + "A or START: delete"_i18n};
-            row.action = [folder, reopen]() { OpenFiles(folder, reopen); };
-            rows.push_back(std::move(row));
-        }
-    };
-    for (const auto& console : Consoles()) {
-        add_system(console.folder, console.name);
+void OpenCollection(const Collection& c, std::function<void()> changed) {
+    EnsureTarget([c, changed]() {
+        changed();
+        OpenCollectionNow(c, changed);
+    });
+}
+
+void AddCollection(const std::string& console, std::function<void()> changed) {
+    if (!console.empty()) {
+        AskWay(console, changed, nullptr);
+        return;
     }
-    // a collection of a system the table does not know
-    for (const auto& c : list) {
-        if (FindConsole(c.console)) continue;
-        SettingsItem row{c.label, c.console + " · archive.org/details/" + c.item + " → " + RomsDir(c.console)};
-        row.action = [c, reopen]() { OpenCollection(c, reopen); };
-        rows.push_back(std::move(row));
+    ui::PopupList::Items names;
+    for (const auto& c : Consoles()) {
+        names.push_back(std::string{c.name} + "  (" + RomsDir(c.folder) + ")");
     }
-    SettingsItem add{"Add a collection"_i18n, "An archive.org item you choose; its games go to the folder of your emulator. The Hub lists no sources."_i18n};
-    add.action = [reopen]() { Add(reopen); };
-    rows.push_back(std::move(add));
+    auto consoles = std::make_unique<ui::PopupList>("Which console is the collection for?"_i18n, names, [changed](auto op) {
+        if (!op || *op < 0 || static_cast<size_t>(*op) >= Consoles().size()) return;
+        // B returns to the console list
+        AskWay(Consoles()[*op].folder, changed, [changed]() { AddCollection({}, changed); });
+    });
+    consoles->SetMenuStyle(true);
+    App::Push(std::move(consoles));
 }
 
 } // namespace sphaira::rom

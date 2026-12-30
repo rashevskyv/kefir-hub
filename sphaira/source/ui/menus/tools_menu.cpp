@@ -1,6 +1,5 @@
 #include "ui/menus/tools_menu.hpp"
 #include "ui/first_run_hint.hpp"
-#include "bios_download.hpp"
 
 #include "ui/menus/appstore.hpp"
 #include "ui/menus/cheats_menu.hpp"
@@ -29,6 +28,7 @@
 #include "system_cleanup.hpp"
 #include "ui/menus/games_menu.hpp"
 #include "ui/menus/games_saves_menu.hpp"
+#include "ui/menus/emulators_menu.hpp"
 #include "ui/menus/system_info_menu.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
@@ -298,7 +298,7 @@ auto GameToolItems() -> std::vector<ToolItem> {
             App::Push<ui::menu::hats::CheatsMenu>();
         }},
         { "Emulators"_i18n, "BIOS and ROM files for the installed emulators."_i18n, gfx::VectorIcon::Emulators, [](){
-            bios::OpenEmulatorsPage();
+            emulators::Open();
         }},
         { "Shops"_i18n, "Browse and install titles from Ownfoil-compatible shop servers."_i18n, gfx::VectorIcon::Shops, [](){
             App::Push<ui::menu::ownfoil::Menu>(MenuFlag_None);

@@ -12,6 +12,9 @@ namespace sphaira::rom {
 // the names on the card. Blocking: call it from a worker thread.
 auto ResolveThumbUrl(const std::string& folder, const std::string& file, std::stop_token token) -> std::string;
 
+// names the picture of the game in `file` on the card, "nes/Contra (USA).png"; empty for a system without pictures
+auto ThumbKey(const std::string& console, const std::string& file) -> std::string;
+
 // Fetches the facts of a system (year, publisher, developer, players, genre) once and keeps them on the card, see FetchMeta.
 // Blocking: call it from a worker thread. The pane of a ROM row shows them from the next GamePreview on.
 bool PrefetchMeta(const std::string& console, std::stop_token token);

@@ -77,6 +77,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 **System** — [Firmware & Downgrades](docs/wiki/Firmware-and-Downgrades.md), [System Utilities](docs/wiki/System-and-Tools.md)
 - Firmware install from ZIP or folder, automated post-downgrade fix, theme and translation cleanup.
 - Module Manager with RAM telemetry, fan curves with live preview, system interface translations.
+- [Emulators](docs/site/en/emulators.md): one folder per system with the games on the card and their covers, archive.org collections you add, BIOS files for RetroArch, Tico and other emulators.
 - Forwarder Editor with SteamGridDB, themes (install and uninstall) and Theme Creator, DBI management, AppStore, auto-update, file association.
 
 **Interface** — [Interface & Navigation](docs/wiki/Interface-and-Navigation.md)

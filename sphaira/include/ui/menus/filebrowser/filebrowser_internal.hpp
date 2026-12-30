@@ -54,5 +54,8 @@ auto MakeLauncherLabel(const FileAssocEntry& assoc) -> std::string;
 // the emulators and players that can open a file of this extension in this folder, best first (the rom lists use them too)
 auto LoadAssocList() -> std::vector<FileAssocEntry>;
 auto FindAssocFor(const std::vector<FileAssocEntry>& all, std::string_view folder_path, std::string_view extension, std::string_view internal_extension) -> std::vector<FileAssocEntry>;
+// an unpacked Wii U game is a folder, so it has no file to open: Cachalote takes the folder itself
+auto IsWiiUFolder(const fs::FsPath& folder) -> bool; // on the SD card
+void LaunchWiiUFolder(const std::vector<FileAssocEntry>& all, const fs::FsPath& folder);
 
 } // namespace sphaira::ui::menu::filebrowser

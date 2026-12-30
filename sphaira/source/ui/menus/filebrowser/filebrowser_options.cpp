@@ -144,17 +144,11 @@ void FsView::AddOpenOptions(Sidebar* options) {
             RestoreSaveFile(GetEntry());
         }, "Restore this save backup directory to the console."_i18n)->SetIcon(ActionIcon::Undo);
 
-        // an unpacked Wii U game is a folder, so it has no file to open: Cachalote takes the folder itself
         const auto folder = GetNewPathCurrent();
-        if (m_fs->FileExists(fs::AppendPath(folder, "code/cos.xml")) && m_fs->DirExists(fs::AppendPath(folder, "content"))) {
+        if (IsWiiUFolder(folder)) {
             options->Add<SidebarEntryCallback>("Launch game"_i18n, [this, folder](){
-                for (const auto& assoc : FindAssocFor(m_menu->m_assoc_entries, "wiiu", "wua", "wua")) {
-                    if (assoc.name == "Cachalote") {
-                        nro_launch(assoc.path, assoc.GetRomArgs(folder));
-                        return;
-                    }
-                }
-            }, "Start this unpacked Wii U game (folders code, content and meta) in Cachalote."_i18n)->SetIcon(ActionIcon::Launch);
+                LaunchWiiUFolder(m_menu->m_assoc_entries, folder);
+            },"Start this unpacked Wii U game (folders code, content and meta) in Cachalote."_i18n)->SetIcon(ActionIcon::Launch);
         }
     }
     AddExtractOptions(options);
