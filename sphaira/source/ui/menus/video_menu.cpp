@@ -41,13 +41,28 @@ auto Format(const char* fmt, double value) -> std::string {
 
 } // namespace
 
-Menu::Menu(const fs::FsPath& path) : MenuBase{"Video"_i18n, MenuFlag_None}, m_path{path} {
+auto Menu::Repeat::Fire(int held, double dt, double next) -> bool {
+    if (held != dir) {
+        dir = held;
+        wait = REPEAT_FIRST;
+        return held != 0;
+    }
+    if (!held || (wait -= dt) > 0) {
+        return false;
+    }
+    wait = next;
+    return true;
+}
+
+Menu::Menu(const fs::FsPath& path, std::function<void(double)> pick) : MenuBase{"Video"_i18n, MenuFlag_None}, m_path{path}, m_pick{std::move(pick)} {
     App::SetAutoSleepDisabled(true);
     // "-" belongs to the player (it hides the bar): not the Hub's "go to the main menu".
     RemoveAction(Button::SELECT);
     // continue where it stopped
     double start = 0.0;
-    if (const auto stored = video_resume::Lookup(m_path.s)) {
+    if (m_pick) {
+        m_engine.SetPaused(true);
+    } else if (const auto stored = video_resume::Lookup(m_path.s)) {
         start = video_resume::StartPosition(*stored);
     }
     m_engine.Start(m_path.s, start);
@@ -63,7 +78,7 @@ void Menu::SavePosition(bool ended) {
 }
 
 Menu::~Menu() {
-    if (!m_ended) {
+    if (!m_ended && !m_pick) {
         SavePosition(false);
     }
     m_brightness.Restore();
@@ -81,7 +96,7 @@ void Menu::ShowBar() {
 }
 
 auto Menu::BarVisible() const -> bool {
-    return !m_bar_hidden && (m_panel != PanelKind::None || m_engine.Paused() || m_scrub >= 0 || armGetSystemTick() < m_bar_until);
+    return m_pick || (!m_bar_hidden && (m_panel != PanelKind::None || m_engine.Paused() || m_scrub >= 0 || armGetSystemTick() < m_bar_until));
 }
 
 void Menu::ChangeVolume(int delta) {
@@ -280,18 +295,6 @@ void Menu::Buttons(Controller* c, double dt) {
     if (c->GotDown(Button::A)) {
         m_engine.SetPaused(!m_engine.Paused());
     }
-    // L / R: 1 min at the press, then again while it is held.
-    const int big = c->GotHeld(Button::R) - c->GotHeld(Button::L);
-    if (big == 0) {
-        m_big_dir = 0;
-    } else if (big != m_big_dir) {
-        m_big_dir = big;
-        m_big_wait = REPEAT_FIRST;
-        m_engine.Seek(m_engine.Clock() + big * SEEK_BIG, false);
-    } else if ((m_big_wait -= dt) <= 0) {
-        m_big_wait = REPEAT_BIG;
-        m_engine.Seek(m_engine.Clock() + big * SEEK_BIG, false);
-    }
     if (c->GotDown(Button::L2)) {
         m_engine.Seek(0.0);
     }
@@ -301,17 +304,14 @@ void Menu::Buttons(Controller* c, double dt) {
     if (c->GotDown(Button::DPAD_DOWN)) {
         ChangeVolume(-5);
     }
+    Jumps(c, dt);
+}
 
-    // D-pad left / right: 5 s at the press, then again while it is held. The pad's own repeat is not used.
-    const int dir = c->GotHeld(Button::DPAD_RIGHT) - c->GotHeld(Button::DPAD_LEFT);
-    if (dir == 0) {
-        m_repeat_dir = 0;
-    } else if (dir != m_repeat_dir) {
-        m_repeat_dir = dir;
-        m_repeat_wait = REPEAT_FIRST;
-        m_engine.Seek(m_engine.Clock() + dir * SEEK_STEP);
-    } else if ((m_repeat_wait -= dt) <= 0) {
-        m_repeat_wait = REPEAT_NEXT;
+void Menu::Jumps(Controller* c, double dt) {
+    if (const int dir = c->GotHeld(Button::R) - c->GotHeld(Button::L); m_big.Fire(dir, dt, REPEAT_BIG)) {
+        m_engine.Seek(m_engine.Clock() + dir * SEEK_BIG, false);
+    }
+    if (const int dir = c->GotHeld(Button::DPAD_RIGHT) - c->GotHeld(Button::DPAD_LEFT); m_repeat.Fire(dir, dt, REPEAT_NEXT)) {
         m_engine.Seek(m_engine.Clock() + dir * SEEK_STEP);
     }
 }
@@ -330,7 +330,7 @@ void Menu::Sticks(Controller* c, double dt) {
         m_scrub = -1;
     }
 
-    if (const auto y = Tilt(c->m_stick_r.y); y > 0) {
+    if (const auto y = Tilt(c->m_stick_r.y); y > 0 && !m_pick) {
         m_brightness.Change(static_cast<float>((c->m_stick_r.y > 0 ? 1 : -1) * y * dt * 0.6));
         m_brightness_until = armGetSystemTick() + Ticks(1.2);
     }
@@ -381,6 +381,7 @@ void Menu::Touch(TouchInfo* touch) {
 void Menu::Fill() {
     const auto now = armGetSystemTick();
     auto& o = m_osd;
+    o.pick = static_cast<bool>(m_pick);
     o.bar = BarVisible() && m_engine.Error().empty();
     o.paused = m_engine.Paused();
     o.title = std::string_view{m_path.s}.substr(std::string_view{m_path.s}.find_last_of('/') + 1);
@@ -430,6 +431,11 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
     const auto dt = std::min(armTicksToNs(now - m_last_tick) / 1e9, 0.1);
     m_last_tick = now;
 
+    if (m_pick) {
+        Pick(controller, touch, dt);
+        Fill();
+        return;
+    }
     if (m_engine.Ended()) {
         m_ended = true;
         SavePosition(true);
@@ -460,6 +466,9 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
     float image_w{}, image_h{};
     sphaira::video::Frame frame;
     const bool got = m_engine.TakeFrame(frame);
+    if (got) {
+        m_shown = frame.time;
+    }
 
 #ifdef __SWITCH2__
     if (got && frame.nv12) {

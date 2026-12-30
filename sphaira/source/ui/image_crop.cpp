@@ -4,6 +4,7 @@
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "ui/scrolling_text.hpp"
 #include "ui/widget.hpp"
 
@@ -67,7 +68,7 @@ public:
         const auto img_rect = m_viewport.GetImageRect(m_image_w, m_image_h, crop_viewport, gfx::ImageFit::Cover);
         gfx::drawImage(vg, img_rect.x, img_rect.y, img_rect.w, img_rect.h, m_image, 0.f);
 
-        const auto overlay_colour = nvgRGBA(0, 0, 0, 175);
+        const auto overlay_colour = pages::IsLight(theme) ? nvgRGBA(255, 255, 255, 190) : nvgRGBA(0, 0, 0, 175);
         gfx::drawRect(vg, 0.f, 0.f, SCREEN_WIDTH, CROP_Y, overlay_colour);
         gfx::drawRect(vg, 0.f, CROP_Y + CROP_SIZE, SCREEN_WIDTH, SCREEN_HEIGHT - (CROP_Y + CROP_SIZE), overlay_colour);
         gfx::drawRect(vg, 0.f, CROP_Y, CROP_X, CROP_SIZE, overlay_colour);

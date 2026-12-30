@@ -1,9 +1,11 @@
 #include "ui/menus/file_picker.hpp"
+#include "ui/menus/filebrowser/filebrowser_internal.hpp"
 #include "path_util.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/file_icon.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/menus/file_viewer.hpp"
 
 #include "app.hpp"
@@ -14,6 +16,7 @@
 #include "i18n.hpp"
 #include "location.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <ctime>
 #include <vector>
@@ -26,27 +29,18 @@ constexpr FsEntry FS_ENTRY_DEFAULT{
     "microSD card", "/", FsType::Sd, FsEntryFlag_Assoc,
 };
 
-constexpr FsEntry FS_ENTRIES[]{
-    FS_ENTRY_DEFAULT,
-};
-
-constexpr std::string_view AUDIO_EXTENSIONS[] = {
-    "mp3", "ogg", "flac", "wav", "aac" "ac3", "aif", "asf", "bfwav",
-    "bfsar", "bfstm",
-};
-constexpr std::string_view VIDEO_EXTENSIONS[] = {
-    "mp4", "mkv", "m3u", "m3u8", "hls", "vob", "avi", "dv", "flv", "m2ts",
-    "m2v", "m4a", "mov", "mpeg", "mpg", "mts", "swf", "ts", "vob", "wma", "wmv",
-};
 constexpr std::string_view IMAGE_EXTENSIONS[] = {
     "png", "jpg", "jpeg", "bmp", "gif",
 };
-constexpr std::string_view INSTALL_EXTENSIONS[] = {
-    "nsp", "xci", "nsz", "xcz",
-};
-constexpr std::string_view ZIP_EXTENSIONS[] = {
-    "zip",
-};
+
+auto LoadStorages() -> std::vector<FsEntry> {
+    std::vector<FsEntry> out;
+    for (const auto& e : location::GetStdio(false)) {
+        out.emplace_back(e.name, e.mount, FsType::Stdio, e.flags & FsEntryFlag_ReadOnly);
+    }
+    out.emplace_back(FS_ENTRY_DEFAULT);
+    return out;
+}
 
 } // namespace
 
@@ -78,24 +72,26 @@ void Menu::FreeThumbs() {
 }
 
 auto Menu::IsImagePicker() const -> bool {
-    for (const auto& filter : m_filter) {
-        const char* ext = (!filter.empty() && filter[0] == '.') ? filter.c_str() + 1 : filter.c_str();
-        if (path::EqualsIC(ext, "jpg") || path::EqualsIC(ext, "jpeg") ||
-            path::EqualsIC(ext, "png") || path::EqualsIC(ext, "bmp") ||
-            path::EqualsIC(ext, "gif")) {
-            return true;
-        }
-    }
-    return false;
+    return !m_filter.empty() && std::ranges::all_of(m_filter, [](std::string_view ext) {
+        return path::IsAnyOfIC(ext.substr(ext.starts_with('.') ? 1 : 0), IMAGE_EXTENSIONS);
+    });
+}
+
+auto Menu::OwnIcon(const FileEntry& e) -> int {
+    return folder_icon::Any() ? folder_icon::Get(folder_icon::KeyOf(m_fs_entry, GetNewPath(e))) : 0;
 }
 
 auto Menu::TryLoadThumb(u32 entry_index) -> bool {
-    if (entry_index >= m_entries.size()) {
+    if (entry_index >= m_entries.size() || IsNetwork()) { // there every picture would hold the screen
         return false;
     }
     auto& e = m_entries[entry_index];
+    const auto pictures = m_fs_entry.type == FsType::Sd || !m_fs_entry.NoStatFile() ? &m_pictures : nullptr; // a phone has no plain files
     if (e.IsDir()) {
         if (entry_index >= m_mosaics.size()) {
+            return false;
+        }
+        if (OwnIcon(e)) {
             return false;
         }
         auto& mosaic = m_mosaics[entry_index];
@@ -104,7 +100,7 @@ auto Menu::TryLoadThumb(u32 entry_index) -> bool {
             return true;
         }
         for (auto& cell : mosaic.cells) {
-            if (file_icon::TryLoadCell(cell)) {
+            if (file_icon::TryLoadCell(cell, pictures)) {
                 return true;
             }
         }
@@ -116,12 +112,9 @@ auto Menu::TryLoadThumb(u32 entry_index) -> bool {
     file_icon::Cell cell;
     cell.path = GetNewPath(e);
     cell.ext = e.GetExtension();
-    if (!file_icon::TryLoadCell(cell)) {
-        m_thumbs[entry_index] = cell.image ? cell.image : -1;
-        return false;
-    }
+    const bool loaded = file_icon::TryLoadCell(cell, pictures);
     m_thumbs[entry_index] = cell.image;
-    return m_thumbs[entry_index] > 0;
+    return loaded;
 }
 
 auto Menu::CollectFolderImages() const -> std::pair<std::vector<fs::FsPath>, s64> {
@@ -191,28 +184,15 @@ void Menu::DisplayOptions() {
         ApplyLayout();
     }, m_image_layout.Get(), "Icon shows file thumbnails and folder previews."_i18n)->SetIcon(ActionIcon::Layout);
 
+    const auto fs_entries = m_every_source ? filebrowser::LoadSources(true, false) : LoadStorages();
     SidebarEntryArray::Items mount_items;
-    std::vector<FsEntry> fs_entries;
-
-    const auto stdio_locations = location::GetStdio(false);
-    for (const auto& e: stdio_locations) {
-        u32 flags{};
-        if (e.flags & FsEntryFlag_ReadOnly) {
-            flags |= FsEntryFlag_ReadOnly;
-        }
-
-        fs_entries.emplace_back(e.name, e.mount, FsType::Stdio, flags);
-        mount_items.push_back(e.name);
-    }
-
-    for (const auto& e: FS_ENTRIES) {
-        fs_entries.emplace_back(e);
-        mount_items.push_back(i18n::get(e.name));
+    for (const auto& e : fs_entries) {
+        mount_items.push_back(e.type == FsType::Sd ? i18n::get(e.name) : e.name.toString());
     }
 
     options->Add<SidebarEntryArray>("Mount"_i18n, mount_items, [this, fs_entries](s64& index_out){
         App::PopToMenu();
-        SetFs(fs_entries[index_out].root, fs_entries[index_out]);
+        OpenSource(fs_entries[index_out]);
     }, i18n::get(m_fs_entry.name), "Switch the file source to a different storage or mount point."_i18n)->SetIcon(ActionIcon::Folder);
 }
 
@@ -256,7 +236,9 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         if (icon_grid) {
             const Vec4 preview{x + 4.f, y + 4.f, w - 8.f, h - 32.f};
             if (e.IsDir()) {
-                if (entry_i < m_mosaics.size()) {
+                if (const auto own = OwnIcon(e); own > 0) {
+                    folder_icon::Draw(vg, theme, preview, own, false);
+                } else if (!own && entry_i < m_mosaics.size()) {
                     file_icon::DrawMosaic(vg, theme, preview, m_mosaics[entry_i]);
                 } else {
                     file_icon::DrawFolderShape(vg, theme, preview);
@@ -273,27 +255,13 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         if (e.IsDir()) {
-            DrawElement(x + text_xoffset, y + 5, 50, 50, ThemeEntryID_ICON_FOLDER);
-        } else if (thumb > 0) {
-            file_icon::DrawContain(vg, Vec4{x + text_xoffset, y + 5, 50, 50}, thumb, 4);
-        } else {
-            auto icon = ThemeEntryID_ICON_FILE;
-            const auto ext = e.GetExtension();
-            if (path::IsAnyOfIC(ext, AUDIO_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_AUDIO;
-            } else if (path::IsAnyOfIC(ext, VIDEO_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_VIDEO;
-            } else if (path::IsAnyOfIC(ext, IMAGE_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_IMAGE;
-            } else if (path::IsAnyOfIC(ext, INSTALL_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_NRO;
-            } else if (path::IsAnyOfIC(ext, ZIP_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_ZIP;
-            } else if (path::EqualsIC(ext, "nro")) {
-                icon = ThemeEntryID_ICON_NRO;
+            if (const auto own = OwnIcon(e); own > 0) {
+                folder_icon::Draw(vg, theme, Vec4{x + text_xoffset, y + 5, 50, 50}, own, true);
+            } else if (!own) {
+                DrawElement(x + text_xoffset, y + 5, 50, 50, ThemeEntryID_ICON_FOLDER);
             }
-
-            DrawElement(x + text_xoffset, y + 5, 50, 50, icon);
+        } else {
+            file_icon::DrawFileRowIcon(vg, Vec4{x + text_xoffset, y + 5, 50, 50}, thumb, e.GetExtension());
         }
 
         m_scroll_name.Draw(vg, selected, x + text_xoffset+65, y + (h / 2.f), w-(75+text_xoffset+65+50), 20, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(text_id), e.name);
@@ -302,7 +270,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
         if (e.IsDir()) {
             // NOTE: this takes longer than 16ms when opening a new folder due to it
             // checking all 9 folders at once.
-            if (!got_dir_count && e.file_count == -1 && e.dir_count == -1) {
+            if (!got_dir_count && !IsNetwork() && e.file_count == -1 && e.dir_count == -1) {
                 got_dir_count = true;
                 m_fs->DirGetEntryCount(GetNewPath(e), &e.file_count, &e.dir_count);
             }
@@ -314,7 +282,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) + 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(text_id), "%zd dirs"_i18n.c_str(), e.dir_count);
             }
         } else if (e.IsFile()) {
-            if (!e.time_stamp.is_valid) {
+            if (!e.time_stamp.is_valid && !IsNetwork()) {
                 const auto path = GetNewPath(e);
                 if (m_fs->IsNative()) {
                     m_fs->GetFileTimeStampRaw(path, &e.time_stamp);
@@ -323,10 +291,11 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
                 }
             }
 
-            const auto t = (time_t)(e.time_stamp.modified);
-            struct tm tm{};
-            localtime_r(&t, &tm);
-            gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) + 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(text_id), "%02u/%02u/%u", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900);
+            if (const auto t = (time_t)(e.time_stamp.modified); t) {
+                struct tm tm{};
+                localtime_r(&t, &tm);
+                gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) + 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(text_id), "%02u/%02u/%u", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900);
+            }
             if ((double)e.file_size / 1024.0 / 1024.0 <= 0.009) {
                 gfx::drawTextArgs(vg, x + w - text_xoffset, y + (h / 2.f) - 3, 16.f, NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM, theme->GetColour(text_id), "%.2f KiB", (double)e.file_size / 1024.0);
             } else {

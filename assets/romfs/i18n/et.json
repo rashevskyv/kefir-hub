@@ -5061,5 +5061,18 @@
   "About the game": "Teave mängu kohta",
   "Deletes the game with all of its files. The saves stay.": "Kustutab mängu koos kõigi failidega. Salvestused jäävad alles.",
   "BIOS for ": "BIOS: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub küsib enne: kas kõik failid või ainult need, mida installitu vajab."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub küsib enne: kas kõik failid või ainult need, mida installitu vajab.",
+  "Change icon": "Muuda ikooni",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Pilt, NRO, video kaader, loo kaanepilt või SteamGridDB.",
+  "Show the usual picture of the folder again.": "Näita jälle kausta tavalist pilti.",
+  "Folder icon changed": "Kausta ikoon muudetud",
+  "Icon removed": "Ikoon eemaldatud",
+  "Choose a file": "Vali fail",
+  "This file has no cover": "Sellel failil pole kaanepilti",
+  "Give the folder another name. Its icon stays.": "Anna kaustale teine nimi. Ikoon jääb alles.",
+  "Choose a frame for the icon": "Vali ikooni jaoks kaader",
+  "Take the frame": "Kasuta kaadrit",
+  "One frame": "Üks kaader",
+  "Scrub": "Keri",
+  "The file manager has another SMB folder open. Close it there first.": "Failihalduris on avatud teine SMB-kaust. Sulge see kõigepealt seal."
 }

@@ -7,6 +7,7 @@
 #include "zip_extract_plan.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser_forwarder.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
@@ -282,6 +283,8 @@ void FsView::AddDeleteOption(Sidebar* options) {
 
 void FsView::AddRenameOption(Sidebar* options) {
     if (m_entries_current.size() && !m_selected_count && !IsParentEntry(m_index)) {
+        const auto icon_key = GetEntry().IsDir() ? folder_icon::KeyOf(m_fs_entry, GetNewPathCurrent()) : std::string{};
+        const bool own_icon = folder_icon::Has(icon_key);
         auto rename_entry = options->Add<SidebarEntryCallback>("Rename"_i18n, [this](){
             std::string out;
             const auto& entry = GetEntry();
@@ -301,6 +304,9 @@ void FsView::AddRenameOption(Sidebar* options) {
 
                 if (R_SUCCEEDED(rc)) {
                     fs_diag::AppChanged(src_path.s, dst_path.s);
+                    if (entry.IsDir()) {
+                        folder_icon::Moved(folder_icon::KeyOf(m_fs_entry, src_path), folder_icon::KeyOf(m_fs_entry, dst_path));
+                    }
                     SortAndFindLastFile(true);
                 } else {
                     fs_diag::LogFailure("rename", dst_path, m_fs.get(), src_path, rc);
@@ -308,9 +314,10 @@ void FsView::AddRenameOption(Sidebar* options) {
                     App::PushErrorBox(rc, msg);
                 }
             }
-        }, "Rename the selected file or folder."_i18n);
+        }, own_icon ? "Give the folder another name. Its icon stays."_i18n : "Rename the selected file or folder."_i18n);
         rename_entry->SetIcon(ActionIcon::Edit);
         rename_entry->Depends([this](){ return !AnySelectedReadOnly(); }, "Cannot rename read-only files"_i18n);
+        folder_icon::AddOptions(options, icon_key, GetEntry().name);
     }
 }
 

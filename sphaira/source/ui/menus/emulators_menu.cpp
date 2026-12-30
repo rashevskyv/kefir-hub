@@ -1,6 +1,8 @@
 #include "ui/menus/emulators_menu.hpp"
 #include "ui/menus/emulators_internal.hpp"
 #include "ui/menus/grid_menu_base.hpp"
+#include "ui/file_icon.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/list.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/platform_icon.hpp"
@@ -199,12 +201,16 @@ private:
             first = row.name;
         }
         if (layout != grid::LayoutType_Grid) first.clear();
-        if (row.IsAction()) {
+        const auto own = row.kind == Row::Kind::Folder ? folder_icon::Get(folder_icon::PlatformKey(row.platform.console)) : 0;
+        if (own) {
+            gfx::drawRect(vg, rect, nvgRGB(0x0d, 0x1a, 0x22), radius);
+            file_icon::DrawCover(vg, rect, own, radius);
+        } else if (row.IsAction()) {
             gfx::drawActionTile(vg, rect, radius, theme->GetColour(ThemeEntryID_TEXT_SELECTED), row.kind == Row::Kind::Install);
         } else {
             gfx::drawPlatformTile(vg, rect, row.platform.look, radius, first.empty() ? 0.f : gfx::tileStripHeight(!second.empty()));
         }
-        if (!first.empty()) gfx::drawTileStrip(vg, rect, radius, first.c_str(), second.c_str());
+        if (!first.empty()) gfx::drawTileStrip(vg, rect, radius, first.c_str(), second.c_str(), own);
     }
 
     auto Current() const -> const Row& { return m_views[m_tab].rows[m_views[m_tab].index]; }
@@ -296,7 +302,10 @@ private:
     void Options() {
         auto options = std::make_unique<Sidebar>("Emulators"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
-        if (const auto& row = Current(); row.kind == Row::Kind::Set) {
+        if (const auto& row = Current(); row.kind == Row::Kind::Folder) {
+            options->Add<SidebarEntryHeader>("THIS FOLDER"_i18n);
+            folder_icon::AddOptions(options.get(), folder_icon::PlatformKey(row.platform.console), row.platform.name);
+        } else if (row.kind == Row::Kind::Set) {
             options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
             options->Add<SidebarEntryCallback>("Remove the collection"_i18n, [this, set = row.set]() { rom::RemoveCollection(set, Changed()); }, true)->SetIcon(ActionIcon::Delete);
         }

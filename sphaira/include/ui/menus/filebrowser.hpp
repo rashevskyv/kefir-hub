@@ -285,6 +285,8 @@ private:
     auto HasTargets() const -> bool;
     void FreeThumbs();
     auto TryLoadThumb(u32 entry_index) -> bool;
+    auto OwnIcon(const FileEntry& folder) -> int; // see folder_icon::Get()
+    auto PictureReader() -> media::Thumbs*; // null: the lists show only the pictures that read fast
     void DisplayPickerOptions();
     void AddTitleIdFolderOption(Sidebar* options);
     void DisplayAdvancedOptions();
@@ -331,6 +333,7 @@ private:
     Vec4 m_side_pos{}; // as SetSide() laid it out, see SetShrink()
     std::vector<int> m_thumbs{};
     std::vector<file_icon::Mosaic> m_mosaics{};
+    media::Thumbs m_pictures{};
 
     // synthetic rows pinned to the top of the listing: ".." and "Install as mod"
     // normally, or "select current folder" in folder-picker mode (where row 0

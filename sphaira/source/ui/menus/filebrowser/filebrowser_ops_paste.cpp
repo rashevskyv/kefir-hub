@@ -1,5 +1,6 @@
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
@@ -9,6 +10,7 @@
 #include "log.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
+#include <memory>
 
 namespace sphaira::ui::menu::filebrowser {
 
@@ -132,13 +134,18 @@ void FsView::OnPasteCallback(bool replace_existing) {
     // check if we only have 1 file / folder and is cut (rename)
     if (m_menu->m_selected.SameFs(this) && m_menu->m_selected.m_files.size() == 1 && m_menu->m_selected.m_type == SelectedType::Cut) {
         const auto& entry = m_menu->m_selected.m_files[0];
-        if (const auto rc = MoveOnSameFs(m_fs.get(), entry, GetNewPath(m_menu->m_selected.m_path, entry.name), GetNewPath(entry), replace_existing); R_FAILED(rc)) {
+        const auto src_path = GetNewPath(m_menu->m_selected.m_path, entry.name);
+        if (const auto rc = MoveOnSameFs(m_fs.get(), entry, src_path, GetNewPath(entry), replace_existing); R_FAILED(rc)) {
             App::PushErrorBox(rc, "Failed to copy or move files"_i18n);
+        } else if (entry.IsDir()) {
+            folder_icon::Moved(folder_icon::KeyOf(m_menu->m_selected.m_source, src_path), folder_icon::KeyOf(m_fs_entry, GetNewPath(entry)));
         }
 
         m_menu->RefreshViews();
     } else {
-        App::Push<ProgressBox>(0, "Pasting"_i18n, "", [this, replace_existing](auto pbox) -> Result {
+        // the folders that have gone to their new place: their icons follow when the thread is done
+        const auto moved = std::make_shared<std::vector<std::string>>();
+        App::Push<ProgressBox>(0, "Pasting"_i18n, "", [this, replace_existing, moved](auto pbox) -> Result {
             auto& selected = m_menu->m_selected;
             auto src_fs = selected.SrcFs();
             const auto is_same_fs = selected.SameFs(this);
@@ -172,6 +179,8 @@ void FsView::OnPasteCallback(bool replace_existing) {
                     if (R_FAILED(rc)) {
                         log_write("[FB] move failed: %s 0x%X\n", src_path.s, rc);
                         first_error = R_FAILED(first_error) ? first_error : rc;
+                    } else if (p.IsDir()) {
+                        moved->emplace_back(p.name);
                     }
                 }
                 return first_error;
@@ -282,13 +291,21 @@ void FsView::OnPasteCallback(bool replace_existing) {
                 // reverse order so that the folder can be deleted (it must be empty).
                 if (selected.m_type == SelectedType::Cut) {
                     R_TRY(DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections, FsDirOpenMode_ReadDirs));
+                    for (const auto& p : selected.m_files) {
+                        if (p.IsDir()) {
+                            moved->emplace_back(p.name);
+                        }
+                    }
                 }
             }
 
             R_SUCCEED();
-        }, [this](Result rc){
+        }, [this, moved, from = m_menu->m_selected.m_source, from_path = m_menu->m_selected.m_path, to_path = m_path](Result rc){
             if (rc != Result_TransferCancelled) {
                 App::PushErrorBox(rc, "Failed to copy or move files"_i18n);
+            }
+            for (const auto& name : *moved) {
+                folder_icon::Moved(folder_icon::KeyOf(from, GetNewPath(from_path, name)), folder_icon::KeyOf(m_fs_entry, GetNewPath(to_path, name)));
             }
 
             m_menu->RefreshViews();

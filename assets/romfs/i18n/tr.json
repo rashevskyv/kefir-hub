@@ -5061,5 +5061,18 @@
   "About the game": "Oyun hakkında",
   "Deletes the game with all of its files. The saves stay.": "Oyunu tüm dosyalarıyla birlikte siler. Kayıtlar kalır.",
   "BIOS for ": "BIOS: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub önce sorar: tüm dosyalar mı, yoksa yalnızca yüklü olanlar için gerekenler mi."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub önce sorar: tüm dosyalar mı, yoksa yalnızca yüklü olanlar için gerekenler mi.",
+  "Change icon": "Simgeyi değiştir",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Bir resim, NRO, videodan bir kare, şarkı kapağı veya SteamGridDB.",
+  "Show the usual picture of the folder again.": "Klasörün normal resmini yeniden göster.",
+  "Folder icon changed": "Klasör simgesi değiştirildi",
+  "Icon removed": "Simge kaldırıldı",
+  "Choose a file": "Bir dosya seçin",
+  "This file has no cover": "Bu dosyanın kapağı yok",
+  "Give the folder another name. Its icon stays.": "Klasöre başka bir ad verin. Simgesi aynı kalır.",
+  "Choose a frame for the icon": "Simge için bir kare seçin",
+  "Take the frame": "Kareyi kullan",
+  "One frame": "Bir kare",
+  "Scrub": "Hızlı sar",
+  "The file manager has another SMB folder open. Close it there first.": "Dosya tarayıcısında başka bir SMB klasörü açık. Önce onu orada kapatın."
 }

@@ -70,6 +70,14 @@ auto OpenFs(const FsEntry& entry, bool ignore_read_only) -> std::unique_ptr<fs::
     std::unreachable();
 }
 
+auto IsOtherSmbShareOpen([[maybe_unused]] const FsEntry& entry) -> bool {
+#ifdef BUILD_SMB2
+    return entry.root == "smb2:/" && g_smb2fs && g_smb2fs->GetConnectUrl() != entry.url.toString();
+#else
+    return false;
+#endif
+}
+
 auto HoldSmbShare([[maybe_unused]] const FsEntry& entry) -> std::shared_ptr<void> {
 #ifdef BUILD_SMB2
     if (entry.type == FsType::Network && entry.root == "smb2:/") {

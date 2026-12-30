@@ -6,6 +6,7 @@
 #include "fs.hpp"
 #include "video/video_engine.hpp"
 
+#include <functional>
 #include <memory>
 
 #ifndef __SWITCH2__
@@ -23,7 +24,8 @@ inline constexpr std::string_view EXTENSIONS[] = {"mp4", "mkv", "avi", "mov", "m
 // Switch 1: the hardware decodes where it can and the GPU draws the picture below nanovg.
 // The controls and the look follow KaiVideo (MIT, github.com/mizuiroame/kaivideo).
 struct Menu final : MenuBase {
-    Menu(const fs::FsPath& path);
+    // pick: the film only gives a picture. It gets the time of the frame in sight at each A (video_pick.cpp).
+    explicit Menu(const fs::FsPath& path, std::function<void(double)> pick = {});
     ~Menu();
 
     auto GetShortTitle() const -> const char* override { return "Video"; }
@@ -32,7 +34,17 @@ struct Menu final : MenuBase {
     void Draw(NVGcontext* vg, Theme* theme) override;
 
 private:
+    // a press counts at once, then again while it is held. The pad's own repeat is not used.
+    struct Repeat {
+        int dir{};
+        double wait{};
+        auto Fire(int held, double dt, double next) -> bool; // held: -1, 0, 1
+    };
+
     void Buttons(Controller* controller, double dt);
+    void Jumps(Controller* controller, double dt); // 5 s and 1 min
+    void Pick(Controller* controller, TouchInfo* touch, double dt);
+    void Step(int dir);                            // one frame
     void Panel(Controller* controller);
     void Touch(TouchInfo* touch);
     void Sticks(Controller* controller, double dt);
@@ -63,15 +75,19 @@ private:
     int m_cursor{};
     int m_picture{};               // 0 fit, 1 fill, 2 original
     double m_scrub{-1};
-    int m_repeat_dir{};
-    double m_repeat_wait{};
-    int m_big_dir{};        // L / R held: 1 min, again while held
-    double m_big_wait{};
+    Repeat m_repeat{};      // the D-pad: 5 s
+    Repeat m_big{};         // L / R: 1 min
     u64 m_volume_until{};
     u64 m_brightness_until{};
     u64 m_dry_since{};
     std::vector<double> m_chapter_times;
     bool m_chapters_loaded{};
+
+    const std::function<void(double)> m_pick;
+    Repeat m_step{};        // ZL / ZR: one frame
+    double m_shown{-1};     // the time of the frame in sight
+    bool m_pick_ready{};
+    bool m_stepped{};       // the sound did not follow the steps
 
 #ifdef __SWITCH2__
     int m_image{};

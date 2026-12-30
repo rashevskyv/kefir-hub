@@ -5066,5 +5066,18 @@
   "About the game": "Over het spel",
   "Deletes the game with all of its files. The saves stay.": "Verwijdert het spel met alle bestanden. De saves blijven.",
   "BIOS for ": "BIOS voor ",
-  "The Hub asks first: all the files, or only those for what is installed.": "De Hub vraagt eerst: alle bestanden, of alleen die voor wat geïnstalleerd is."
+  "The Hub asks first: all the files, or only those for what is installed.": "De Hub vraagt eerst: alle bestanden, of alleen die voor wat geïnstalleerd is.",
+  "Change icon": "Pictogram wijzigen",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Een afbeelding, een NRO, een frame uit een video, de hoes van een nummer of SteamGridDB.",
+  "Show the usual picture of the folder again.": "Toon weer de gewone afbeelding van de map.",
+  "Folder icon changed": "Mappictogram gewijzigd",
+  "Icon removed": "Pictogram verwijderd",
+  "Choose a file": "Kies een bestand",
+  "This file has no cover": "Dit bestand heeft geen hoes",
+  "Give the folder another name. Its icon stays.": "Geef de map een andere naam. Het pictogram blijft.",
+  "Choose a frame for the icon": "Kies een frame voor het pictogram",
+  "Take the frame": "Frame gebruiken",
+  "One frame": "Eén frame",
+  "Scrub": "Spoelen",
+  "The file manager has another SMB folder open. Close it there first.": "In de bestandsbrowser is een andere SMB-map geopend. Sluit die daar eerst."
 }

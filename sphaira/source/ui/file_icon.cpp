@@ -20,7 +20,7 @@ constexpr std::string_view VIDEO_EXT[] = {
     "m2v", "mov", "mpeg", "mpg", "mts", "swf", "ts", "wma", "wmv",
 };
 constexpr std::string_view INSTALL_EXT[] = {"nsp", "xci", "nsz", "xcz"};
-constexpr std::string_view ZIP_EXT[] = {"zip"};
+constexpr std::string_view ZIP_EXT[] = {"zip", "rar", "r00", "7z", "001", "tar", "gz", "tgz", "xz", "txz", "bz2", "tbz2"};
 
 auto ExtOf(const char* name) -> std::string {
     if (const auto ext = std::strrchr(name, '.')) {
@@ -35,14 +35,18 @@ auto IsImageExt(std::string_view ext) -> bool {
     return path::IsAnyOfIC(ext, IMAGE_EXT);
 }
 
+auto HasPicture(std::string_view ext) -> bool {
+    return IsImageExt(ext) || path::EqualsIC(ext, "nro") || media::IsVideo(ext) || media::IsMusic(ext);
+}
+
 auto TypeIcon(std::string_view ext) -> ThemeEntryID {
     if (path::IsAnyOfIC(ext, IMAGE_EXT)) {
         return ThemeEntryID_ICON_IMAGE;
     }
-    if (path::IsAnyOfIC(ext, AUDIO_EXT)) {
+    if (path::IsAnyOfIC(ext, AUDIO_EXT) || media::IsMusic(ext)) {
         return ThemeEntryID_ICON_AUDIO;
     }
-    if (path::IsAnyOfIC(ext, VIDEO_EXT)) {
+    if (path::IsAnyOfIC(ext, VIDEO_EXT) || media::IsVideo(ext)) {
         return ThemeEntryID_ICON_VIDEO;
     }
     if (path::IsAnyOfIC(ext, INSTALL_EXT) || path::EqualsIC(ext, "nro")) {
@@ -77,19 +81,69 @@ auto ChooseGrid(int n) -> std::pair<int, int> {
     return {6, (n + 5) / 6};
 }
 
-void DrawContain(NVGcontext* vg, const Vec4& dest, int image, float rounded) {
-    if (image <= 0 || dest.w <= 0.f || dest.h <= 0.f) {
-        return;
-    }
+namespace {
+
+// the place of the picture around the middle of dest: all of it in sight, or dest full of it
+auto Place(NVGcontext* vg, const Vec4& dest, int image, bool fill) -> Vec4 {
     int iw{}, ih{};
     nvgImageSize(vg, image, &iw, &ih);
     if (iw <= 0 || ih <= 0) {
-        return;
+        return dest;
     }
-    const float scale = std::min(dest.w / static_cast<float>(iw), dest.h / static_cast<float>(ih));
+    const float across = dest.w / static_cast<float>(iw), down = dest.h / static_cast<float>(ih);
+    const float scale = fill ? std::max(across, down) : std::min(across, down);
     const float dw = static_cast<float>(iw) * scale;
     const float dh = static_cast<float>(ih) * scale;
-    gfx::drawImage(vg, dest.x + (dest.w - dw) / 2.f, dest.y + (dest.h - dh) / 2.f, dw, dh, image, rounded);
+    return {dest.x + (dest.w - dw) / 2.f, dest.y + (dest.h - dh) / 2.f, dw, dh};
+}
+
+// a film or a song that shows its picture keeps a small sign of what it is
+void DrawKindMark(NVGcontext* vg, float x, float y, float r, std::string_view ext) {
+    const bool film = media::IsVideo(ext);
+    if (!film && !media::IsMusic(ext)) {
+        return;
+    }
+    const auto white = nvgRGB(255, 255, 255);
+    nvgBeginPath(vg);
+    nvgCircle(vg, x, y, r);
+    nvgFillColor(vg, nvgRGBA(0, 0, 0, 187));
+    nvgFill(vg);
+    if (film) {
+        gfx::drawTriangle(vg, x - r * 0.32f, y - r * 0.48f, x - r * 0.32f, y + r * 0.48f, x + r * 0.52f, y, white);
+        return;
+    }
+    nvgBeginPath(vg);
+    nvgEllipse(vg, x - r * 0.2f, y + r * 0.36f, r * 0.26f, r * 0.2f);
+    nvgRect(vg, x - r * 0.06f, y - r * 0.5f, r * 0.13f, r * 0.86f);
+    nvgFillColor(vg, white);
+    nvgFill(vg);
+    nvgBeginPath(vg);
+    nvgMoveTo(vg, x, y - r * 0.52f);
+    nvgLineTo(vg, x, y - r * 0.24f);
+    nvgLineTo(vg, x + r * 0.48f, y + r * 0.02f);
+    nvgLineTo(vg, x + r * 0.48f, y - r * 0.26f);
+    nvgClosePath(vg);
+    nvgFillColor(vg, white);
+    nvgFill(vg);
+}
+
+} // namespace
+
+void DrawContain(NVGcontext* vg, const Vec4& dest, int image, float rounded) {
+    if (image > 0 && dest.w > 0.f && dest.h > 0.f) {
+        gfx::drawImage(vg, Place(vg, dest, image, false), image, rounded);
+    }
+}
+
+void DrawCover(NVGcontext* vg, const Vec4& dest, int image, float rounded) {
+    if (image <= 0) {
+        return;
+    }
+    const auto from = Place(vg, dest, image, true);
+    nvgBeginPath(vg);
+    nvgRoundedRect(vg, dest.x, dest.y, dest.w, dest.h, rounded);
+    nvgFillPaint(vg, nvgImagePattern(vg, from.x, from.y, from.w, from.h, 0.f, image, 1.f));
+    nvgFill(vg);
 }
 
 void DrawTypeIcon(NVGcontext* vg, const Vec4& dest, std::string_view ext) {
@@ -102,9 +156,20 @@ void DrawFileThumb(NVGcontext* vg, Theme* theme, const Vec4& dest, int image, st
         gfx::drawRect(vg, dest, theme->GetColour(ThemeEntryID_BACKGROUND), 5.f);
     }
     if (image > 0) {
-        DrawContain(vg, dest, image, 4.f);
+        const auto picture = Place(vg, dest, image, false);
+        gfx::drawImage(vg, picture, image, 4.f);
+        DrawKindMark(vg, picture.x + 20.f, picture.y + picture.h - 20.f, 14.f, ext);
     } else {
         DrawTypeIcon(vg, dest, ext);
+    }
+}
+
+void DrawFileRowIcon(NVGcontext* vg, const Vec4& dest, int image, std::string_view ext) {
+    if (image > 0) {
+        DrawCover(vg, dest, image, 5.f);
+        DrawKindMark(vg, dest.x + dest.w - 9.f, dest.y + dest.h - 9.f, 11.f, ext);
+    } else {
+        DrawElement(dest, TypeIcon(ext));
     }
 }
 
@@ -222,7 +287,7 @@ auto ListFolderPreview(fs::Fs* fs, const fs::FsPath& dir) -> Mosaic {
         }
         total_files++;
         const auto ext = ExtOf(e.name);
-        if (IsImageExt(ext)) {
+        if (HasPicture(ext)) {
             images.push_back(&e);
         } else {
             others.push_back(&e);
@@ -250,54 +315,31 @@ auto ListFolderPreview(fs::Fs* fs, const fs::FsPath& dir) -> Mosaic {
     return out;
 }
 
-auto TryLoadCell(Cell& cell) -> bool {
+auto TryLoadCell(Cell& cell, media::Thumbs* thumbs) -> bool {
     if (cell.ellipsis || cell.image != 0) {
         return false;
     }
+    const auto finish = [&cell](const ImageResult& img) {
+        const auto image = img.data.empty() ? 0 : nvgCreateImageRGBA(App::GetVg(), img.w, img.h, 0, img.data.data());
+        cell.image = image > 0 ? image : -1;
+        return image > 0;
+    };
     if (path::EqualsIC(cell.ext, "nro")) {
         const auto icon = nro_get_icon(cell.path);
-        if (icon.empty()) {
-            cell.image = -1;
-            return false;
-        }
-        auto img = ImageLoadFromMemory(icon);
-        if (img.data.empty()) {
-            cell.image = -1;
-            return false;
-        }
-        cell.image = nvgCreateImageRGBA(App::GetVg(), img.w, img.h, 0, img.data.data());
-        return cell.image > 0;
+        return finish(icon.empty() ? ImageResult{} : ImageLoadFromMemory(icon));
+    }
+    if (!HasPicture(cell.ext)) {
+        return finish({});
+    }
+    if (thumbs) {
+        ImageResult img{};
+        return thumbs->Take(cell.path, img) != media::Thumbs::State::Loading && finish(img);
     }
     if (!IsImageExt(cell.ext)) {
-        cell.image = -1;
-        return false;
+        return finish({});
     }
-    fs::FsStdio stdio;
-    FsTimeStampRaw ts{};
-    s64 size{};
-    if (R_SUCCEEDED(stdio.FileGetSizeAndTimestamp(cell.path, &ts, &size)) && size > 8 * 1024 * 1024) {
-        cell.image = -1;
-        return false;
-    }
-    const auto flags = path::EqualsIC(cell.ext, "jpg") || path::EqualsIC(cell.ext, "jpeg")
-        ? ImageFlag_JPEG : ImageFlag_None;
-    auto img = ImageLoadFromFile(cell.path, flags);
-    if (img.data.empty()) {
-        cell.image = -1;
-        return false;
-    }
-    constexpr int kMax = 160;
-    if (img.w > kMax || img.h > kMax) {
-        const float scale = std::min(kMax / static_cast<float>(img.w), kMax / static_cast<float>(img.h));
-        const int nw = std::max(1, static_cast<int>(img.w * scale));
-        const int nh = std::max(1, static_cast<int>(img.h * scale));
-        auto resized = ImageResize(img.data, img.w, img.h, nw, nh);
-        if (!resized.data.empty()) {
-            img = std::move(resized);
-        }
-    }
-    cell.image = nvgCreateImageRGBA(App::GetVg(), img.w, img.h, 0, img.data.data());
-    return cell.image > 0;
+    const bool jpeg = path::EqualsIC(cell.ext, "jpg") || path::EqualsIC(cell.ext, "jpeg");
+    return finish(media::LoadPicture(cell.path, 160, jpeg ? ImageFlag_JPEG : ImageFlag_None));
 }
 
 } // namespace sphaira::ui::file_icon

@@ -11,6 +11,7 @@
 - [[Collections]]: one folder for each system that has archive.org collections, with their number, and the tile [[Add a collection]]. **A** on a folder shows the collections of that system.
 - No games on the card: the page says [[No games yet]] and shows the tiles [[Get RetroArch]] and [[Get Tico]] (only the ones that are not installed; they open the Homebrew App Store) and [[Add a collection]].
 - **+** ([[Options]]): [[Layout]] ([[List]], [[Icon]], [[Grid]]), [[Add a collection]], [[Folder for games]], and one row [[BIOS for ]] + name for each emulator on the card. On a collection also [[Remove the collection]].
+- v0.14.914: на платформі **+** має [[Change icon]] і, коли є власна іконка, [[Remove icon]]. Іконка належить платформі, а не одному емулятору: її видно на обох вкладках. Малий знак платформи лишається на плитці. Підпапка з іграми має ті самі два пункти. Джерела такі самі, як для [папки у файловому браузері](file-browser.md#folder-icon).
 -->
 <!-- shot: emulators-page | Emulators page, tab On the card: folders of the systems with the number of games -->
 <!-- shot: emulators-collections | Emulators page, tab Collections: folders of the systems and the tile Add a collection -->

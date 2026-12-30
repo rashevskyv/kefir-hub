@@ -70,6 +70,15 @@ Press **A** on a `.nro` to launch it. Press **+** → [[Install Forwarder]] to m
 A folder with a firmware update (150 to 300 `.nca` files) asks [[Install firmware from this folder?]].
 "Yes" opens the [Updater](updater.md), which validates and installs the firmware from that folder.
 
+<!-- draft v0.14.914
+- video files show a picture instead of the usual icon: the cover stored in the file, or a frame near 10 % of the length. Music files show their cover. A small mark in the corner says what the file is: play for video, a note for music. Files without a picture keep the usual icon.
+- it works in [[List]] and [[Icon]], and in the window [[Choose a file]]. In the [[Icon]] layout the preview of a folder shows these pictures too.
+- on network shares there are no such pictures: the Hub would have to read a part of every file.
+- the music player shows the cover of the song.
+-->
+<!-- shot: file-browser-media | A folder with films: every file shows its picture and the play mark -->
+<!-- shot: file-browser-music-player | The music player with the cover of the song -->
+
 ## Select several items
 1. Press **X** on each item. The cursor moves to the next item.
 2. Press **Y** to invert the selection.
@@ -122,6 +131,22 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 1. Put the cursor on the item. Do not select anything.
 2. Press **+** and choose [[Rename]].
 3. Type the new name and confirm.
+
+## Change the icon of a folder {#folder-icon}
+<!-- draft v0.14.914
+- cursor on a folder, **+** → [[Change icon]]. [[Remove icon]] shows the usual picture again (the option is there only when the folder has its own icon).
+- the question [[Choose Icon Source]]: [[Local File]] or [[SteamGridDB]]. **B** goes back without a change.
+- [[Local File]] opens [[Choose a file]]. A file can be: a picture (PNG, JPEG, BMP, GIF), an `.nro` (its icon), a video (a frame of it), a song (its cover). **+** there: [[Layout]], and [[Mount]] to take the file from a USB drive or a network share.
+- a video opens paused near 10 % of its length, with [[Choose a frame for the icon]] at the top. **A** [[Take the frame]], **Y** [[Play]], **Left** / **Right** 5 seconds, **L** / **R** 1 minute, **ZL** / **ZR** [[One frame]], the left stick [[Scrub]].
+- then the crop screen: move and zoom the picture, **A** [[Apply]]. SteamGridDB pictures go through it too.
+- in the files the icon has a small mark of a folder in the corner, so that the folder does not look like a photo.
+- icons lie in `/config/kefir/folder_icons/`. The Hub writes nothing into your folder, so a folder on a USB drive or on a network share can have an icon too.
+- rename or move the folder in Kefir Hub: the icon goes with it. Do it on a PC: choose the icon again. Delete the folder: its icon goes too.
+- the same option is in [Emulators](emulators.md) for a system and for a subfolder of games, and in [Homebrew](homebrew.md#folders) for its folders.
+-->
+<!-- shot: file-browser-folder-icon | The panel of a folder with Change icon and Remove icon; the folder has its own icon -->
+<!-- shot: file-browser-icon-source | The question: Local File or SteamGridDB -->
+<!-- shot: file-browser-icon-frame | A paused film with the line Choose a frame for the icon and the buttons -->
 
 ## Create a folder or file
 1. Go to the folder where you want it.

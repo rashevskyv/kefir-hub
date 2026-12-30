@@ -280,14 +280,14 @@ auto nro_get_icon(const fs::FsPath& path, u64 size, u64 offset) -> std::vector<u
     return nro_get_icon_internal(&f, size, offset);
 }
 
-auto nro_get_icon(const fs::FsPath& path) -> std::vector<u8> {
-    fs::FsNativeSd fs;
+auto nro_get_icon(const fs::FsPath& path, fs::Fs* fs) -> std::vector<u8> {
+    fs::FsNativeSd sd;
     NroData data;
     NroAssetHeader asset;
     u64 bytes_read;
 
     fs::File f;
-    R_TRY_RESULT(fs.OpenFile(path, FsOpenMode_Read, &f), {});
+    R_TRY_RESULT((fs ? fs : &sd)->OpenFile(path, FsOpenMode_Read, &f), {});
 
     R_TRY_RESULT(f.Read(0, &data, sizeof(data), FsReadOption_None, &bytes_read), {});
     R_UNLESS(data.header.magic == NROHEADER_MAGIC, {});

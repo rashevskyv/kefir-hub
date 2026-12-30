@@ -4,6 +4,7 @@
 #include "ui/menus/filebrowser_delete_tree.hpp"
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
 #include "download.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
@@ -39,6 +40,12 @@ using namespace detail;
 
 void FsView::OnDeleteCallback() {
     bool use_progress_box{true};
+    std::vector<std::string> icons; // of the folders that go
+    for (const auto& p : m_menu->m_selected.m_files) {
+        if (p.IsDir() && folder_icon::Any()) {
+            icons.push_back(folder_icon::KeyOf(m_fs_entry, GetNewPath(m_menu->m_selected.m_path, p.name)));
+        }
+    }
     if (IsSd()) {
         m_fs->SetIgnoreReadOnly(m_menu->m_ignore_read_only.Get());
     }
@@ -55,6 +62,8 @@ void FsView::OnDeleteCallback() {
                 if (empty) {
                     if (auto rc = m_fs->DeleteDirectory(full_path); R_FAILED(rc)) {
                         App::PushErrorBox(rc, "Failed to delete directory"_i18n);
+                    } else {
+                        std::ranges::for_each(icons, folder_icon::Deleted);
                     }
                     use_progress_box = false;
                 }
@@ -124,7 +133,10 @@ void FsView::OnDeleteCallback() {
             }
 
             return DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections);
-        }, [this, failed](Result rc){
+        }, [this, failed, icons](Result rc){
+            if (R_SUCCEEDED(rc)) {
+                std::ranges::for_each(icons, folder_icon::Deleted);
+            }
             if (!failed->empty() && delete_tree::HoldsUnreadableName(m_fs.get(), *failed, rc)) {
                 log_write("[DELETE] %s holds an entry with an unreadable name\n", failed->s);
                 App::Push<OptionBox>(failed->toString() + "\n\n" + delete_tree::UnreadableNameText(), "OK"_i18n);

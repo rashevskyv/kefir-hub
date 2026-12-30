@@ -5080,5 +5080,18 @@
   "About the game": "Oiyn turaly",
   "Deletes the game with all of its files. The saves stay.": "Oiyndy barlyq faildarymen birge joiady. Saqtaular qalady.",
   "BIOS for ": "BIOS: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub aldymen suraidy: barlyq faildar ma, älde tek ornatylghandargha keregi me."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub aldymen suraidy: barlyq faildar ma, älde tek ornatylghandargha keregi me.",
+  "Change icon": "Belgişeni özgertu",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Suret, NRO, beine kadry, än mūqabasy nemese SteamGridDB.",
+  "Show the usual picture of the folder again.": "Qaltanyñ ädettegi suretin qaita körsetu.",
+  "Folder icon changed": "Qalta belgişesi özgertildi",
+  "Icon removed": "Belgişe joiyldy",
+  "Choose a file": "Faildy tañdañyz",
+  "This file has no cover": "Būl failda mūqaba joq",
+  "Give the folder another name. Its icon stays.": "Qaltağa basqa at beru. Belgişesi qalady.",
+  "Choose a frame for the icon": "Belgişe üşin kadr tañdañyz",
+  "Take the frame": "Kadrdy alu",
+  "One frame": "Bir kadr",
+  "Scrub": "Ainaldyru",
+  "The file manager has another SMB folder open. Close it there first.": "Fail şolğyşynda basqa SMB qaltasy aşyq. Aldymen ony sonda jabyñyz."
 }

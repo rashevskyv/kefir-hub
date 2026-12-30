@@ -4984,5 +4984,18 @@
   "About the game": "About the game",
   "Deletes the game with all of its files. The saves stay.": "Deletes the game with all of its files. The saves stay.",
   "BIOS for ": "BIOS for ",
-  "The Hub asks first: all the files, or only those for what is installed.": "The Hub asks first: all the files, or only those for what is installed."
+  "The Hub asks first: all the files, or only those for what is installed.": "The Hub asks first: all the files, or only those for what is installed.",
+  "Change icon": "Change icon",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.",
+  "Show the usual picture of the folder again.": "Show the usual picture of the folder again.",
+  "Folder icon changed": "Folder icon changed",
+  "Icon removed": "Icon removed",
+  "Choose a file": "Choose a file",
+  "This file has no cover": "This file has no cover",
+  "Give the folder another name. Its icon stays.": "Give the folder another name. Its icon stays.",
+  "Choose a frame for the icon": "Choose a frame for the icon",
+  "Take the frame": "Take the frame",
+  "One frame": "One frame",
+  "Scrub": "Scrub",
+  "The file manager has another SMB folder open. Close it there first.": "The file manager has another SMB folder open. Close it there first."
 }

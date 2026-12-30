@@ -145,7 +145,7 @@ auto GpuOut::OpenDecoder(AVStream* stream, AVFormatContext* format) -> AVCodecCo
     m_lost = false;
     m_errors = 0;
 
-    bool hardware = m_allow && HasHardware(decoder);
+    bool hardware = !DOCS_DEMO && m_allow && HasHardware(decoder); // an emulator does not hand the decoded picture over
     if (hardware && !m_device) {
         if (const auto rc = av_hwdevice_ctx_create(&m_device, AV_HWDEVICE_TYPE_NVTEGRA, nullptr, nullptr, 0); rc < 0) {
             log_write("[video] no hardware decoding: %d\n", rc);

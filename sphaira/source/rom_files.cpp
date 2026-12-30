@@ -6,6 +6,7 @@
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
@@ -37,10 +38,15 @@ void Delete(const std::string& folder, const std::vector<Game>& targets, std::fu
             }
         }
         R_SUCCEED();
-    }, [done](Result rc) {
+    }, [folder, targets, done](Result rc) {
         if (rc != Result_TransferCancelled) {
             App::PushErrorBox(rc, "Delete failed!"_i18n);
             if (R_SUCCEEDED(rc)) App::Notify("Deleted"_i18n);
+        }
+        if (R_SUCCEEDED(rc)) {
+            for (const auto& game : targets) {
+                if (game.dir) ui::folder_icon::Deleted(ui::folder_icon::SdKey(RomsDir(folder) + game.name));
+            }
         }
         done();
     });

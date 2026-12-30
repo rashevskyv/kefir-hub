@@ -1,4 +1,5 @@
 #include "video_engine.hpp"
+#include "video_io.hpp"
 #include "video_keyframe.hpp"
 #include "defines.hpp"
 #include "log.hpp"
@@ -43,31 +44,6 @@ auto StreamLabel(const AVStream* st, bool audio, int number) -> std::string {
         label += " " + std::to_string(st->codecpar->ch_layout.nb_channels) + " ch";
     }
     return label;
-}
-
-struct FileIo {
-    FILE* f;
-    int64_t size;
-};
-
-int ReadIo(void* opaque, uint8_t* buf, int size) {
-    const auto io = static_cast<FileIo*>(opaque);
-    const auto got = std::fread(buf, 1, static_cast<size_t>(size), io->f);
-    if (got == 0) {
-        return std::feof(io->f) ? AVERROR_EOF : AVERROR(EIO);
-    }
-    return static_cast<int>(got);
-}
-
-int64_t SeekIo(void* opaque, int64_t offset, int whence) {
-    const auto io = static_cast<FileIo*>(opaque);
-    if (whence & AVSEEK_SIZE) {
-        return io->size;
-    }
-    if (std::fseek(io->f, static_cast<long>(offset), whence & ~AVSEEK_FORCE) != 0) {
-        return AVERROR(EIO);
-    }
-    return std::ftell(io->f);
 }
 
 auto IsTextSub(AVCodecID id) -> bool {
@@ -160,14 +136,7 @@ Engine::~Engine() {
     }
     avcodec_free_context(&m_vcodec);
     avformat_close_input(&m_format); // our own reader is not closed by it
-    if (m_avio) {
-        av_freep(&m_avio->buffer);
-        avio_context_free(&m_avio);
-    }
-    if (const auto io = static_cast<FileIo*>(m_io)) {
-        std::fclose(io->f);
-        delete io;
-    }
+    CloseIo(m_avio);
 }
 
 void Engine::Start(const char* path, double start) {
@@ -334,6 +303,15 @@ bool Engine::Buffering() {
     return m_vq.Size() == 0;
 }
 
+bool Engine::ShowNext() {
+    SCOPED_MUTEX(&m_mutex);
+    if (!m_paused || m_resync || m_frames.empty() || m_frames.front().serial != m_vq.serial) {
+        return false;
+    }
+    SetClock(m_frames.front().time);
+    return true;
+}
+
 bool Engine::Ended() {
     if (m_seek_pending || !m_demux_eof || !m_video_done || !m_audio_done) {
         return false;
@@ -362,19 +340,10 @@ bool Engine::OpenFile() {
         return false;
     }
     format->interrupt_callback = {[](void* p) -> int { return static_cast<Engine*>(p)->m_quit ? 1 : 0; }, this};
-    // A path that does not start with '/' lives on a devoptab mount (smb2:, webdav:, ftp:, nfs:, ums0:): FFmpeg would
-    // read "smb2:/x" as a protocol name, so the file is opened by stdio and handed over with a 1 MB read-ahead buffer.
-    // The packet queues hold more seconds there: they are the buffer against a slow network.
-    if (!m_path.empty() && m_path[0] != '/') {
-        if (const auto f = std::fopen(m_path.c_str(), "rb")) {
-            std::setvbuf(f, nullptr, _IONBF, 0);
-            std::fseek(f, 0, SEEK_END);
-            const auto size = static_cast<int64_t>(std::ftell(f));
-            std::fseek(f, 0, SEEK_SET);
-            m_io = new FileIo{f, size};
-            constexpr int buffer_size = 1 << 20;
-            m_avio = avio_alloc_context(static_cast<unsigned char*>(av_malloc(buffer_size)), buffer_size, 0, m_io, ReadIo, nullptr, SeekIo);
-        }
+    // A path on a devoptab mount goes through our own reader. The packet queues hold more seconds there: they are the
+    // buffer against a slow network.
+    if (NeedsIo(m_path.c_str())) {
+        m_avio = OpenIo(m_path.c_str());
         if (!m_avio) {
             avformat_free_context(format);
             Fail("cannot open");
@@ -446,6 +415,9 @@ bool Engine::OpenFile() {
             m_vcodec ? m_vcodec->width : vs->codecpar->width, m_vcodec ? m_vcodec->height : vs->codecpar->height,
             vs->avg_frame_rate.den ? av_q2d(vs->avg_frame_rate) : 0.0);
         m_info = info;
+        if (vs->avg_frame_rate.num > 0 && vs->avg_frame_rate.den > 0) {
+            m_frame_rate = av_q2d(vs->avg_frame_rate);
+        }
         for (unsigned i = 0; i < format->nb_streams; i++) {
             const auto st = format->streams[i];
             if (st->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {

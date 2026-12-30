@@ -218,11 +218,15 @@ uiButton::uiButton(Button button, const std::string& action_str)
 }
 
 auto uiButton::Draw(NVGcontext* vg, Theme* theme) -> void {
+    Draw(vg, theme->GetColour(ThemeEntryID_TEXT));
+}
+
+void uiButton::Draw(NVGcontext* vg, const NVGcolor& colour) {
     // enable to see button region
     // gfx::drawRect(vg, m_pos, gfx::Colour::RED);
 
     nvgTextAlign(vg, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
-    nvgFillColor(vg, theme->GetColour(ThemeEntryID_TEXT));
+    nvgFillColor(vg, colour);
     nvgFontSize(vg, m_hint_size);
     nvgText(vg, m_hint_pos.x, m_hint_pos.y, m_action_str.c_str(), nullptr);
     nvgFontSize(vg, m_button_size);

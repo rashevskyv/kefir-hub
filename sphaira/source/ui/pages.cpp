@@ -100,11 +100,6 @@ auto Take(int& image, Picture picture, const DrawFunc& draw) -> bool {
     return ok;
 }
 
-auto IsLight(const Theme* theme) -> bool {
-    const auto text = theme->GetColour(ThemeEntryID_TEXT);
-    return text.r + text.g + text.b < 1.5f;
-}
-
 // a colour that dies out at the top and the bottom of the glass
 auto EndsPaint(NVGcontext* vg, NVGcolor colour, float fade) -> NVGpaint {
     auto none = colour;
@@ -365,6 +360,11 @@ void Paint(NVGcontext* vg, const Theme* theme, const Level& level, float t) {
 }
 
 } // namespace
+
+auto IsLight(const Theme* theme) -> bool {
+    const auto text = theme->GetColour(ThemeEntryID_TEXT);
+    return text.r + text.g + text.b < 1.5f;
+}
 
 void Prepare(std::span<const std::unique_ptr<Widget>> widgets, bool hidden) {
     const bool refresh = std::exchange(s_refresh, false);

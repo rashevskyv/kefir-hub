@@ -19,6 +19,7 @@ struct uiButton final : Object {
     uiButton(Button button, const std::string& action_str);
 
     auto Draw(NVGcontext* vg, Theme* theme) -> void override;
+    void Draw(NVGcontext* vg, const NVGcolor& colour);
 
     Button m_button;
     std::string m_button_str;

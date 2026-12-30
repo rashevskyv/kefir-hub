@@ -1,4 +1,5 @@
 #include "ui/menus/file_picker.hpp"
+#include "ui/menus/filebrowser/filebrowser_internal.hpp"
 #include "path_util.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
@@ -241,12 +242,13 @@ void Menu::SetIndexFromLastFile(const LastFile& last_file) {
 }
 
 void Menu::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
-    if (m_fs && m_fs_entry.root == new_entry.root && m_fs_entry.type == new_entry.type) {
+    if (m_fs && m_fs_entry.root == new_entry.root && m_fs_entry.type == new_entry.type
+        && (!IsNetwork() || filebrowser::IsSameNetworkLocation(m_fs_entry, new_entry))) {
         log_write("same fs, ignoring\n");
         return;
     }
 
-    // m_fs.reset();
+    auto share = filebrowser::HoldSmbShare(new_entry); // before the old one goes
     m_path = new_path;
     m_entries.clear();
     m_entries_index.clear();
@@ -255,22 +257,8 @@ void Menu::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     m_previous_highlighted_file.clear();
     m_fs_entry = new_entry;
 
-    switch (new_entry.type) {
-         case FsType::Sd:
-            m_fs = std::make_unique<fs::FsNativeSd>(m_ignore_read_only.Get());
-            break;
-        case FsType::ImageNand:
-            m_fs = std::make_unique<fs::FsNativeImage>(FsImageDirectoryId_Nand);
-            break;
-        case FsType::ImageSd:
-            m_fs = std::make_unique<fs::FsNativeImage>(FsImageDirectoryId_Sd);
-            break;
-        case FsType::Stdio:
-            m_fs = std::make_unique<fs::FsStdio>(true, new_entry.root);
-            break;
-        default: // the picker only offers the storages above
-            break;
-    }
+    m_fs = filebrowser::OpenFs(new_entry, m_ignore_read_only.Get());
+    m_share = std::move(share);
 
     if (HasFocus()) {
         if (m_path.empty()) {
@@ -281,6 +269,20 @@ void Menu::SetFs(const fs::FsPath& new_path, const FsEntry& new_entry) {
     }
 }
 
+void Menu::OpenSource(const FsEntry& entry) {
+    if (entry.type != FsType::Network) {
+        SetFs(entry.root, entry);
+        return;
+    }
+    if (IsNetwork() && !filebrowser::IsSameNetworkLocation(m_fs_entry, entry)) {
+        SetFs("/", FS_ENTRY_DEFAULT); // lets go of its own share
+    }
+    if (filebrowser::IsOtherSmbShareOpen(entry)) {
+        App::Notify("The file manager has another SMB folder open. Close it there first."_i18n);
+        return;
+    }
+    filebrowser::ConnectToNetwork(entry, [this, entry]() { SetFs(entry.root, entry); });
+}
 
 Menu::Menu(const Callback& cb, const std::vector<std::string>& filter, const fs::FsPath& path)
 : Menu{[cb](const fs::FsPath& selected_path, const FsEntry&) {

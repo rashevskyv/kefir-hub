@@ -65,6 +65,10 @@ echo "== video jumps without a list of key frames =="
 sh ./tests/test_video_keyframe.sh || fail=1
 
 echo
+echo "== frames and covers of films and songs =="
+sh ./tests/test_video_still.sh || fail=1
+
+echo
 echo "== nand restore auto script contract check =="
 ./tests/test_nand_restore_auto_contract.sh || fail=1
 

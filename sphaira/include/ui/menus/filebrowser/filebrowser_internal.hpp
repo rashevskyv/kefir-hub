@@ -2,6 +2,7 @@
 
 #include "ui/menus/filebrowser.hpp"
 
+#include <functional>
 #include <string>
 #include <string_view>
 #include <switch.h>
@@ -37,6 +38,10 @@ auto UrlEncode(const std::string& value, bool keep_slash = false) -> std::string
 #endif
 
 auto IsSameNetworkLocation(const FsEntry& lhs, const FsEntry& rhs) -> bool;
+// opens a network source behind a progress box; a failure is told to the user.
+void ConnectToNetwork(const FsEntry& entry, std::function<void()> on_connected);
+// there is one SMB connection: true while somebody holds another share than this one.
+auto IsOtherSmbShareOpen(const FsEntry& entry) -> bool;
 void metadata_thread_func(void* user);
 auto NetworkFsEntry(const location::Entry& e) -> FsEntry; // for a saved network source
 // everything there is to choose from. take_port: bring the USB host up for drives and phones, which

@@ -5061,5 +5061,18 @@
   "About the game": "Tentang game",
   "Deletes the game with all of its files. The saves stay.": "Menghapus game beserta semua filenya. Data simpanan tetap ada.",
   "BIOS for ": "BIOS untuk ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub bertanya dulu: semua file, atau hanya untuk yang terpasang."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub bertanya dulu: semua file, atau hanya untuk yang terpasang.",
+  "Change icon": "Ubah ikon",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Gambar, NRO, frame video, sampul lagu, atau SteamGridDB.",
+  "Show the usual picture of the folder again.": "Tampilkan lagi gambar folder yang biasa.",
+  "Folder icon changed": "Ikon folder diubah",
+  "Icon removed": "Ikon dihapus",
+  "Choose a file": "Pilih file",
+  "This file has no cover": "File ini tidak memiliki sampul",
+  "Give the folder another name. Its icon stays.": "Beri folder nama lain. Ikonnya tetap.",
+  "Choose a frame for the icon": "Pilih frame untuk ikon",
+  "Take the frame": "Gunakan frame",
+  "One frame": "Satu frame",
+  "Scrub": "Geser",
+  "The file manager has another SMB folder open. Close it there first.": "Peramban file sedang membuka folder SMB lain. Tutup dulu di sana."
 }

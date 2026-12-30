@@ -25,6 +25,7 @@ struct Row {
 
 struct Osd {
     bool bar{};
+    bool pick{};                     // the film gives a picture for an icon: no lists, other buttons
     bool paused{};
     std::string title, info;
     double position{}, duration{};

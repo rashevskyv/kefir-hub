@@ -1,5 +1,7 @@
 #include "ui/menus/emulators_internal.hpp"
 #include "ui/menus/grid_menu_base.hpp"
+#include "ui/file_icon.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/list.hpp"
 #include "ui/marks.hpp"
 #include "ui/nvg_onyx.hpp"
@@ -8,6 +10,7 @@
 #include "ui/platform_icon.hpp"
 #include "ui/remote_input.hpp"
 #include "ui/sidebar.hpp"
+#include "ui/vector_icon.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -33,6 +36,7 @@ private:
         rom::Game game;
         std::string title, size;
         std::string key; // of its cover
+        std::string folder; // folder_icon::SdKey() of a folder
         bool selected{};
     };
 
@@ -97,13 +101,34 @@ public:
             const auto* sub = layout == grid::LayoutType_List ? item.game.name.c_str() : m_platform.name.c_str();
             const auto rect = DrawEntryNoImage(vg, theme, layout, v, pos == m_index, item.title.c_str(), sub, item.size.c_str(), item.selected);
             const bool strip = layout == grid::LayoutType_Grid && !item.size.empty();
-            DrawCover(vg, rect, TileRadius(theme, layout), m_shared->covers.Get(item.key), strip ? gfx::tileStripHeight(false) : 0.f);
-            if (strip) gfx::drawTileStrip(vg, rect, TileRadius(theme, layout), item.size.c_str(), nullptr);
+            const auto own = item.folder.empty() ? 0 : folder_icon::Get(item.folder);
+            const auto* cover = m_shared->covers.Get(item.key);
+            if (own) {
+                gfx::drawRect(vg, rect, TILE, TileRadius(theme, layout));
+                file_icon::DrawCover(vg, rect, own, TileRadius(theme, layout));
+            } else if (item.game.dir && !cover) {
+                DrawFolder(vg, rect, TileRadius(theme, layout));
+            } else {
+                DrawCover(vg, rect, TileRadius(theme, layout), cover, strip ? gfx::tileStripHeight(false) : 0.f);
+            }
+            if (strip) gfx::drawTileStrip(vg, rect, TileRadius(theme, layout), item.size.c_str(), nullptr, own);
             DrawSelectionMark(vg, theme, layout, v, rect, item.selected, any_marked);
         });
     }
 
 private:
+    static constexpr NVGcolor TILE{{{0x0d / 255.f, 0x1a / 255.f, 0x22 / 255.f, 1.f}}};
+
+    // a folder in the colour of the system, its icon inside
+    void DrawFolder(NVGcontext* vg, const Vec4& v, float radius) const {
+        const auto s = std::min(v.w, v.h);
+        const auto x = v.x + (v.w - s) / 2, y = v.y + (v.h - s) / 2;
+        const auto rgb = m_platform.look.rgb;
+        gfx::drawRect(vg, v, nvgRGB(rgb >> 16, (rgb >> 8) & 255, rgb & 255), radius);
+        gfx::drawVectorIcon(vg, x + s * 0.2f, y + s * 0.08f, s * 0.6f, gfx::VectorIcon::Folder, nvgRGB(255, 255, 255));
+        gfx::drawPlatformIcon(vg, x + s * 0.36f, y + s * 0.29f, s * 0.28f, m_platform.look.icon);
+    }
+
     void DrawCover(NVGcontext* vg, const Vec4& v, float radius, const Cover* cover, float strip) const {
         if (!cover) {
             gfx::drawPlatformTile(vg, v, {m_platform.look.icon, 0x33222a}, radius, strip, 0.55f);
@@ -112,14 +137,15 @@ private:
         // the whole cover in its own shape
         const auto scale = std::min(v.w / cover->w, v.h / cover->h);
         const auto w = cover->w * scale, h = cover->h * scale;
-        gfx::drawRect(vg, v, nvgRGB(0x0d, 0x1a, 0x22), radius);
+        gfx::drawRect(vg, v, TILE, radius);
         gfx::drawImage(vg, v.x + (v.w - w) / 2, v.y + (v.h - h) / 2, w, h, cover->image, v.w - w < radius * 2 && v.h - h < radius * 2 ? radius : 0.f);
     }
 
     void SetGames(const std::vector<rom::Game>& games) {
         m_all.clear();
         for (const auto& g : games) {
-            m_all.push_back({g, TitleOf(g), g.dir ? "folder"_i18n : g.bytes ? grid::FormatBytes(g.bytes) : "", rom::ThumbKey(m_platform.console, g.name)});
+            m_all.push_back({g, TitleOf(g), g.dir ? "folder"_i18n : g.bytes ? grid::FormatBytes(g.bytes) : "", rom::ThumbKey(m_platform.console, g.name),
+                g.dir ? folder_icon::SdKey(rom::RomsDir(m_platform.console) + g.name) : ""});
         }
         Refresh(m_index);
     }
@@ -182,7 +208,12 @@ private:
                 if (targets.back().dir) has_dir = true;
                 else files.push_back(targets.back().name);
             }
-            options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
+            const bool folder = has_dir && rows.size() == 1;
+            options->Add<SidebarEntryHeader>(folder ? "THIS FOLDER"_i18n : "ACTIONS"_i18n);
+            if (folder) {
+                const auto& item = m_all[m_view[rows.front()]];
+                folder_icon::AddOptions(options.get(), item.folder, item.title);
+            }
             if (rows.size() == 1) {
                 options->Add<SidebarEntryCallback>("About the game"_i18n, [this, item = m_all[m_view[rows.front()]]]() { About(item); }, true)->SetIcon(ActionIcon::Info);
             }

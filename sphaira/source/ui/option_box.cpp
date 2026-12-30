@@ -2,6 +2,7 @@
 #include "ui/button_row.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
+#include "ui/pages.hpp"
 #include "app.hpp"
 
 #include <algorithm>
@@ -101,6 +102,10 @@ OptionBoxEntry::OptionBoxEntry(const std::string& text, Vec4 pos)
 : m_text{text} {
     m_pos = pos;
     m_text_pos = Vec2{m_pos.x + (m_pos.w / 2.f), m_pos.y + (m_pos.h / 2.f)};
+}
+
+void OptionBoxEntry::DropGlyph() {
+    m_text.erase(0, m_text.find(' ') + 1); // AddGlyphIfMissing() put it there
 }
 
 auto OptionBoxEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
@@ -345,6 +350,13 @@ auto OptionBox::Draw(NVGcontext* vg, Theme* theme) -> void {
     for (auto& p : m_entries) {
         p.Draw(vg, theme);
     }
+
+    // only SetCancel() has hints. They lie on the shade, where the dark text of a light theme would not be seen.
+    if (App::OwnsFooter(this)) {
+        for (auto& e : GetUiButtons()) {
+            e.Draw(vg, pages::IsLight(theme) ? nvgRGB(255, 255, 255) : theme->GetColour(ThemeEntryID_TEXT));
+        }
+    }
 }
 
 auto OptionBox::OnFocusGained() noexcept -> void {
@@ -501,6 +513,22 @@ void OptionBox::SetExtra(const std::string& label, std::function<void()> on_sele
     LayoutButtons();
     SetAction(Button::Y, Action{[this](){
         m_on_extra();
+    }});
+}
+
+void OptionBox::SetCancel() {
+    for (auto& e : m_entries) {
+        e.DropGlyph();
+    }
+    RemoveAction(Button::SELECT);
+    RemoveAction(Button::START);
+    SetAction(Button::A, Action{"OK"_i18n, [this](){
+        m_callback(m_index);
+        SetPop();
+    }});
+    SetAction(Button::B, Action{"Back"_i18n, [this](){
+        m_callback({});
+        SetPop();
     }});
 }
 

@@ -5118,5 +5118,18 @@
   "About the game": "关于游戏",
   "Deletes the game with all of its files. The saves stay.": "删除游戏及其所有文件。存档会保留。",
   "BIOS for ": "BIOS：",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub 会先询问：下载全部文件，还是只下载已安装内容所需的文件。"
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub 会先询问：下载全部文件，还是只下载已安装内容所需的文件。",
+  "Change icon": "更换图标",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "图片、NRO、视频中的一帧、歌曲封面或 SteamGridDB。",
+  "Show the usual picture of the folder again.": "恢复显示文件夹的默认图片。",
+  "Folder icon changed": "已更换文件夹图标",
+  "Icon removed": "已删除图标",
+  "Choose a file": "选择文件",
+  "This file has no cover": "此文件没有封面",
+  "Give the folder another name. Its icon stays.": "给文件夹换个名称，图标保持不变。",
+  "Choose a frame for the icon": "选择一帧作为图标",
+  "Take the frame": "使用此帧",
+  "One frame": "一帧",
+  "Scrub": "拖动进度",
+  "The file manager has another SMB folder open. Close it there first.": "文件浏览器中已打开另一个 SMB 文件夹。请先在那里关闭它。"
 }

@@ -81,7 +81,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 - Forwarder Editor with SteamGridDB, themes (install and uninstall) and Theme Creator, DBI management, AppStore, auto-update, file association.
 
 **Interface** — [Interface & Navigation](docs/wiki/Interface-and-Navigation.md)
-- Tools hub, display layouts (Grid, HB Menu, List), status header, image viewer, two-pane file browser with USB, SMB, NFS, WebDAV, FTP and HTTP sources.
+- Tools hub, display layouts (Grid, HB Menu, List), status header, image viewer, two-pane file browser with USB, SMB, NFS, WebDAV, FTP and HTTP sources, pictures of videos and songs, and your own icons for folders.
 
 Technical references: [Profile & Playtime Migration Deep Dive](docs/account-transfer.md).
 Developers: [Developer Guide](docs/wiki/Developer-Guide.md), [CHANGELOG](docs/dev/CHANGELOG.md), [AGENTS.md](AGENTS.md).

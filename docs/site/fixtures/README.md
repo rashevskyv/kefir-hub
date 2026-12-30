@@ -21,3 +21,7 @@ download.
 `nand/system/save/8000000000000010/su/avators/profiles.dat`): run it again after the Eden profiles change.
 `sdmc/atmosphere/contents/0100DE0000010000/cheats/` holds the demo game's cheat files (Build IDs = `titles.json`
 `build_id`).
+
+`sdmc/films/` and `sdmc/music/` hold short films and songs made by `python tools/docs/make_demo_media.py` (drawn pictures
+and generated tones, nothing of other authors). They are for the shots of the pictures of media files, of the music player
+and of the frame for an icon. `sdmc/config/kefir/folder_icons/` gives `/films` its own icon: a frame of one of these films.

@@ -108,6 +108,7 @@ This rewrites the name and icon stored inside the `.nro` file, so every launcher
    [[Local File]] (an image on the memory card) or [[SteamGridDB]] (search online).
 4. Choose [[Save Changes]].
 
+<!-- draft v0.14.914: [[Local File]] also takes the icon of another `.nro`, a frame of a video and the cover of a song, not only a picture. The same for the icon of a folder. How to pick a frame: [Change the icon of a folder](file-browser.md#folder-icon). -->
 - [[SteamGridDB]] offers every static PNG/JPEG picture of the game: icons first, then covers of any size, heroes and logos; a non-square picture is cropped to its centre square (not stretched).
 - In the list of found games **Y** ([[Search]]) opens the keyboard with the current text ([[Search SteamGridDB]]) and searches again.
 - When no game matches, Kefir Hub says [[No game by this name on SteamGridDB]] and opens the keyboard at once; a game without pictures says [[No pictures for this game on SteamGridDB]].

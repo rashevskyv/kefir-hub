@@ -1,4 +1,5 @@
 #include "ui/menus/music_menu.hpp"
+#include "ui/file_icon.hpp"
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
@@ -52,6 +53,9 @@ Menu::Menu(std::vector<fs::FsPath> paths, s64 index) : MenuBase{"Music"_i18n, Me
 
 Menu::~Menu() {
     Stop();
+    if (m_cover > 0) {
+        nvgDeleteImage(App::GetVg(), m_cover);
+    }
     App::SetAutoSleepDisabled(false);
 }
 
@@ -193,17 +197,37 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
     }
 }
 
+void Menu::TakeCover() {
+    ImageResult image;
+    if (m_cover_of == m_index || m_covers.Take(m_paths[m_index], image) == media::Thumbs::State::Loading) {
+        return;
+    }
+    m_cover_of = m_index;
+    if (m_cover > 0) {
+        nvgDeleteImage(App::GetVg(), m_cover);
+    }
+    m_cover = image.data.empty() ? 0 : nvgCreateImageRGBA(App::GetVg(), image.w, image.h, 0, image.data.data());
+    m_no_cover = m_cover <= 0;
+}
+
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
     const auto full = std::string_view{m_paths[m_index].s};
     const auto name = std::string{full.substr(full.find_last_of('/') + 1)};
-    constexpr float x = 140.f, w = 1000.f, y = 390.f;
+    TakeCover();
+    constexpr float x = 140.f, w = 1000.f;
+    const float y = m_no_cover ? 390.f : 520.f;
     const auto centre = NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE;
+
+    if (m_cover > 0) {
+        gfx::dropShadow(vg, Vec4{490.f, 122.f, 300.f, 300.f}, 14.f);
+        file_icon::DrawCover(vg, Vec4{490.f, 122.f, 300.f, 300.f}, m_cover, 14.f);
+    }
 
     nvgSave(vg);
     nvgIntersectScissor(vg, x, 0.f, w, 720.f);
-    gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, 300.f, 32.f, centre, theme->GetColour(ThemeEntryID_TEXT), "%s", name.c_str());
+    gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, m_no_cover ? 300.f : 478.f, m_no_cover ? 32.f : 30.f, centre, theme->GetColour(ThemeEntryID_TEXT), "%s", name.c_str());
     nvgRestore(vg);
 
     if (!m_decoder || !m_thread_running || m_failed) {

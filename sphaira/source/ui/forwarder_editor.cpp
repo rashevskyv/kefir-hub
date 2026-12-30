@@ -4,16 +4,13 @@
 #include "defines.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
-#include "image.hpp"
-#include "nro.hpp"
 #include "swkbd.hpp"
 #include "ui/list.hpp"
-#include "ui/menus/file_picker.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "ui/option_box.hpp"
 #include "ui/scrolling_text.hpp"
-#include "ui/image_crop.hpp"
+#include "ui/icon_source.hpp"
 #include "ui/steamgriddb_icon.hpp"
 #include "ui/widget.hpp"
 
@@ -368,86 +365,13 @@ private:
     }
 
     void ChooseIconSource() {
-        const auto cb = [weak_alive = std::weak_ptr<bool>(m_alive), this](auto index){
-            const auto alive = weak_alive.lock();
-            if (!alive || !*alive || !index) {
-                return;
-            }
-            if (*index == 0) {
-                SelectLocalIcon();
-            } else if (*index == 1) {
-                SearchSteamGridDb();
-            } else {
-                SetIcon(m_default_icon, "Default icon"_i18n);
-            }
-        };
-        if (m_default_icon.empty()) {
-            App::Push<OptionBox>("Choose Icon Source"_i18n, "Local File"_i18n, "SteamGridDB"_i18n, cb, m_preview);
-        } else {
-            App::Push<OptionBox>("Choose Icon Source"_i18n, "Local File"_i18n, "SteamGridDB"_i18n, "Default icon"_i18n, 0, cb, m_preview);
-        }
-    }
-
-    void SelectLocalIcon() {
-        App::Push<menu::filepicker::Menu>(
-            menu::filepicker::Callback{[weak_alive = std::weak_ptr<bool>(m_alive), this](const fs::FsPath& path){
+        icon_source::Show(m_steam_query.empty() ? m_values.title : m_steam_query,
+            [weak_alive = std::weak_ptr<bool>(m_alive), this](std::vector<u8> icon, std::string source){
                 const auto alive = weak_alive.lock();
-                if (!alive || !*alive) {
-                    return false;
+                if (alive && *alive) {
+                    SetIcon(std::move(icon), std::move(source));
                 }
-                const auto string_path = path.toString();
-                const auto extension = string_path.find_last_of('.');
-                const auto ext_str = extension != std::string::npos ? string_path.substr(extension + 1) : "";
-                const auto is_nro = !strcasecmp(ext_str.c_str(), "nro");
-                const auto is_jpeg = !strcasecmp(ext_str.c_str(), "jpg") || !strcasecmp(ext_str.c_str(), "jpeg");
-
-                ImageResult raw_img;
-                if (is_nro) {
-                    const auto nro_icon_data = nro_get_icon(path);
-                    if (nro_icon_data.empty()) {
-                        App::Notify("The selected file has no icon"_i18n);
-                        return false;
-                    }
-                    raw_img = ImageLoadIcon(nro_icon_data);
-                } else {
-                    raw_img = ImageLoadFromFile(path, is_jpeg ? ImageFlag_JPEG : ImageFlag_None);
-                }
-
-                if (raw_img.data.empty() || raw_img.w <= 0 || raw_img.h <= 0) {
-                    App::Notify("The selected icon is not a valid image"_i18n);
-                    return false;
-                }
-
-                auto source = string_path;
-                if (const auto slash = source.find_last_of('/'); slash != std::string::npos) {
-                    source.erase(0, slash + 1);
-                }
-
-                image_crop::Show(
-                    std::move(raw_img),
-                    std::move(source),
-                    [weak_alive, this](std::vector<u8> icon, std::string icon_source){
-                        const auto alive_inner = weak_alive.lock();
-                        if (!alive_inner || !*alive_inner) {
-                            return;
-                        }
-                        SetIcon(std::move(icon), std::move(icon_source));
-                    }
-                );
-                return true;
-            }}
-        );
-    }
-
-    void SearchSteamGridDb() {
-        const auto query = m_steam_query.empty() ? m_values.title : m_steam_query;
-        steamgriddb::ShowIconPicker(query, [weak_alive = std::weak_ptr<bool>(m_alive), this](auto icon){
-            const auto alive = weak_alive.lock();
-            if (!alive || !*alive) {
-                return;
-            }
-            SetIcon(std::move(icon), "SteamGridDB");
-        });
+            }, m_default_icon, m_preview);
     }
 
     void SetIcon(std::vector<u8> icon, std::string source) {

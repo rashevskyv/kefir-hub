@@ -126,7 +126,10 @@ void DrawSlider(NVGcontext* vg, const Theme* theme, float x, float frac, const s
 void DrawHints(NVGcontext* vg, const Osd& osd) {
     struct Hint { const char* glyph; std::string label; };
     std::vector<Hint> hints;
-    if (osd.panel == PanelKind::None) {
+    if (osd.pick) {
+        hints = {{"", "Take the frame"_i18n}, {"", osd.paused ? "Play"_i18n : "Pause"_i18n}, {"", "5 s"_i18n},
+            {"", "1 min"_i18n}, {"", "One frame"_i18n}, {"", "Scrub"_i18n}, {"", "Back"_i18n}};
+    } else if (osd.panel == PanelKind::None) {
         hints = {{"", osd.paused ? "Play"_i18n : "Pause"_i18n}, {"", "5 s"_i18n}, {"", "1 min"_i18n},
             {"", "Volume"_i18n}, {"", "Audio"_i18n}, {"", "Subtitles"_i18n}, {"", "Hide"_i18n},
             {"", "Back"_i18n}, {"", "Playback"_i18n}};
@@ -157,7 +160,12 @@ void DrawBar(NVGcontext* vg, const Theme* theme, const Osd& osd) {
     nvgStrokeWidth(vg, 3.f);
     nvgLineCap(vg, NVG_ROUND);
     nvgStroke(vg);
-    if (!osd.info.empty()) {
+    if (osd.pick) {
+        const auto text = "Choose a frame for the icon"_i18n;
+        const auto w = std::max(280.f, TextWidth(vg, 20.f, text) + 48.f);
+        gfx::drawRect(vg, (SCREEN_WIDTH - w) / 2.f, 18.f, w, 44.f, nvgRGBA(0, 0, 0, 187), 22.f);
+        gfx::drawText(vg, SCREEN_WIDTH / 2.f, 40.f, 20.f, White(), text.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+    } else if (!osd.info.empty()) {
         gfx::drawText(vg, SCREEN_WIDTH - 32.f, 36.f, 18.f, White(170), osd.info.c_str(), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
     }
 
@@ -177,6 +185,9 @@ void DrawBar(NVGcontext* vg, const Theme* theme, const Osd& osd) {
     const std::string labels[] = {"Playback"_i18n, "Audio"_i18n, "CC"_i18n};
     int label = 0;
     for (const auto& b : BUTTONS) {
+        if (osd.pick) {
+            break;
+        }
         const bool open = osd.panel == b.kind;
         gfx::drawRect(vg, b.x, BTN_Y, b.w, BTN_H, open ? White() : nvgRGBA(60, 60, 66, 235), 6.f);
         // a longer translation shrinks to fit the button
@@ -302,7 +313,7 @@ auto HitTest(const Osd& osd, float x, float y) -> HitResult {
     }
     if (y >= BTN_Y && y < BTN_Y + BTN_H) {
         for (const auto& b : BUTTONS) {
-            if (x >= b.x && x < b.x + b.w) {
+            if (!osd.pick && x >= b.x && x < b.x + b.w) {
                 return {b.kind == PanelKind::Playback ? Hit::Playback : b.kind == PanelKind::Audio ? Hit::Audio : Hit::CC};
             }
         }

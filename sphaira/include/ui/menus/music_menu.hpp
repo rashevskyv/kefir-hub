@@ -2,6 +2,7 @@
 
 #include "ui/menus/menu_base.hpp"
 #include "fs.hpp"
+#include "media_picture.hpp"
 
 #include <atomic>
 #include <vector>
@@ -24,6 +25,7 @@ private:
     void Start(s64 index);
     void Stop();
     void ThreadLoop();
+    void TakeCover();
 
     const std::vector<fs::FsPath> m_paths;
     s64 m_index{};
@@ -31,6 +33,11 @@ private:
     bool m_thread_running{};
     void* m_decoder{}; // Decoder*, owned; the thread alone reads it while it runs.
     double m_duration{};
+
+    media::Thumbs m_covers{640}; // larger than on the screen: a dock has 1080 lines
+    int m_cover{};               // the texture; the one before stays until the next is known
+    s64 m_cover_of{-1};          // the song it was read for
+    bool m_no_cover{};
 
     std::atomic<bool> m_quit{};
     std::atomic<bool> m_paused{};

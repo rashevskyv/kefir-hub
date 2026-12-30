@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.914 — own icons for folders, pictures of videos and songs
+- Any folder can have its own icon: in the file browser (SD, USB, network), a system or a subfolder in Emulators. + → "Change icon" / "Remove icon". It is kept in `/config/kefir/folder_icons/`, goes along with a rename or a move in the Hub and away with a delete.
+- An icon comes from a picture, an NRO, a frame of a video (the player opens paused near 10 %, A takes the frame), the cover of a song or SteamGridDB, always through the crop screen. The forwarder editor and the Homebrew folders use the same choice; its file window also offers USB and network folders. B on "Choose Icon Source" now goes back; it used to open the file window.
+- Videos show their cover or the frame near 10 %, songs their cover: in the file lists, the icon view, the previews of folders and the file window. Not on network folders. The music player shows the cover. The crop screen is readable in light themes.
+- host tests: pass (the frame and cover test ran in WSL: the boards have no FFmpeg for the host) · nro: built (Switch 1 and Switch 2, together with the then uncommitted v0.14.915) · switch: pending (hardware decoding of a frame, a moved folder keeps its icon, a folder on USB and on the network, speed of a folder with many videos)
+
 ## v0.14.913 — Emulators: a delete of a folder says what it deletes
 - A subfolder of a system (`/roms/nes/Hacks/`) looked like one game and its options said "The saves stay", but a delete removes everything in it. The tile now says "folder", that text is gone for folders, and the question shows the path (or the number of folders).
 - "About the game" shows no size for a folder.

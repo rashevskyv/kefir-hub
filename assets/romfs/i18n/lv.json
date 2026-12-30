@@ -5061,5 +5061,18 @@
   "About the game": "Par spēli",
   "Deletes the game with all of its files. The saves stay.": "Izdzēš spēli ar visiem tās failiem. Saglabājumi paliek.",
   "BIOS for ": "BIOS: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub vispirms jautā: visi faili vai tikai tie, kas vajadzīgi instalētajam."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub vispirms jautā: visi faili vai tikai tie, kas vajadzīgi instalētajam.",
+  "Change icon": "Mainīt ikonu",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Attēls, NRO, video kadrs, dziesmas vāciņš vai SteamGridDB.",
+  "Show the usual picture of the folder again.": "Atkal rādīt parasto mapes attēlu.",
+  "Folder icon changed": "Mapes ikona nomainīta",
+  "Icon removed": "Ikona noņemta",
+  "Choose a file": "Izvēlieties failu",
+  "This file has no cover": "Šim failam nav vāciņa",
+  "Give the folder another name. Its icon stays.": "Dot mapei citu nosaukumu. Tās ikona paliks.",
+  "Choose a frame for the icon": "Izvēlieties kadru ikonai",
+  "Take the frame": "Izmantot kadru",
+  "One frame": "Viens kadrs",
+  "Scrub": "Tīt",
+  "The file manager has another SMB folder open. Close it there first.": "Failu pārlūkā ir atvērta cita SMB mape. Vispirms aizveriet to tur."
 }

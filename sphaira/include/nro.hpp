@@ -73,7 +73,7 @@ auto nro_scan(const fs::FsPath& path, std::vector<NroEntry>& nros, bool nested =
 auto nro_scan_depth(const fs::FsPath& path, std::vector<NroEntry>& nros, u32 max_depth) -> Result;
 
 auto nro_get_icon(const fs::FsPath& path, u64 size, u64 offset) -> std::vector<u8>;
-auto nro_get_icon(const fs::FsPath& path) -> std::vector<u8>;
+auto nro_get_icon(const fs::FsPath& path, fs::Fs* fs = nullptr) -> std::vector<u8>; // null: the microSD card
 auto nro_get_nacp(const fs::FsPath& path, NacpStruct& nacp) -> Result;
 
 // rewrites the name and icon embedded in an nro, in place. the old file is kept

@@ -5066,5 +5066,18 @@
   "About the game": "Om spelet",
   "Deletes the game with all of its files. The saves stay.": "Tar bort spelet med alla dess filer. Sparfilerna blir kvar.",
   "BIOS for ": "BIOS för ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub frågar först: alla filer, eller bara de som behövs för det som är installerat."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub frågar först: alla filer, eller bara de som behövs för det som är installerat.",
+  "Change icon": "Byt ikon",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "En bild, en NRO, en bildruta ur en video, omslaget till en låt eller SteamGridDB.",
+  "Show the usual picture of the folder again.": "Visa mappens vanliga bild igen.",
+  "Folder icon changed": "Mappens ikon har ändrats",
+  "Icon removed": "Ikonen har tagits bort",
+  "Choose a file": "Välj en fil",
+  "This file has no cover": "Filen har inget omslag",
+  "Give the folder another name. Its icon stays.": "Ge mappen ett annat namn. Ikonen blir kvar.",
+  "Choose a frame for the icon": "Välj en bildruta till ikonen",
+  "Take the frame": "Använd bildrutan",
+  "One frame": "En bildruta",
+  "Scrub": "Spola",
+  "The file manager has another SMB folder open. Close it there first.": "En annan SMB-mapp är öppen i filhanteraren. Stäng den där först."
 }

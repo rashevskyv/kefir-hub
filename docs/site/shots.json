@@ -1172,6 +1172,93 @@
                 "wait 1"
             ]
         },
+        "file-browser-media": {
+            "ini": {
+                "paths.last_path": "/films"
+            },
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 5",
+                "Down",
+                "wait 1"
+            ]
+        },
+        "file-browser-music-player": {
+            "ini": {
+                "paths.last_path": "/music"
+            },
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 3",
+                "Down 3",
+                "A",
+                "wait 3"
+            ]
+        },
+        "file-browser-folder-icon": {
+            "ini": {
+                "paths.last_path": "/"
+            },
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 3",
+                "Down 5",
+                "wait 1",
+                "Plus",
+                "wait 1.5",
+                "Down 6",
+                "wait 1"
+            ]
+        },
+        "file-browser-icon-source": {
+            "ini": {
+                "paths.last_path": "/"
+            },
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 3",
+                "Down 5",
+                "wait 1",
+                "Plus",
+                "wait 1.5",
+                "Down 6",
+                "A",
+                "wait 1.5"
+            ]
+        },
+        "file-browser-icon-frame": {
+            "ini": {
+                "paths.last_path": "/",
+                "filepicker.last_path": "/films",
+                "filepicker.last_file": "Geese Over the Lake.mp4"
+            },
+            "steps": [
+                "R",
+                "wait 1",
+                "A",
+                "wait 3",
+                "Down 5",
+                "wait 1",
+                "Plus",
+                "wait 1.5",
+                "Down 6",
+                "A",
+                "wait 1.5",
+                "A",
+                "wait 3",
+                "Right 2",
+                "A",
+                "wait 4"
+            ]
+        },
         "file-browser-options": {
             "ini": {
                 "paths.last_path": "/switch"
@@ -1184,7 +1271,7 @@
                 "Down",
                 "Plus",
                 "wait 1.5",
-                "Up 12",
+                "Down 4",
                 "A",
                 "wait 1.5",
                 "Plus",
@@ -1253,7 +1340,7 @@
                 "wait 1",
                 "A",
                 "wait 2.5",
-                "Down 5",
+                "Down 6",
                 "Plus",
                 "wait 1.5",
                 "Up 7",

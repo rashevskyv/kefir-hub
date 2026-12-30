@@ -52,6 +52,9 @@ struct Menu final : MenuBase {
     void Draw(NVGcontext* vg, Theme* theme) override;
     void OnFocusGained() override;
 
+    // the saved network folders and the phones are in the list of storages too
+    void OfferEverySource() { m_every_source = true; }
+
     static auto GetNewPath(const fs::FsPath& root_path, const fs::FsPath& file_path) -> fs::FsPath {
         return fs::AppendPath(root_path, file_path);
     }
@@ -106,6 +109,8 @@ private:
     void SetIndexFromLastFile(const LastFile& last_file);
 
     void SetFs(const fs::FsPath& new_path, const FsEntry& new_entry);
+    void OpenSource(const FsEntry& entry);
+    auto IsNetwork() const -> bool { return m_fs_entry.type == FsType::Network; }
 
     auto GetNative() -> fs::FsNative* {
         return (fs::FsNative*)m_fs.get();
@@ -116,6 +121,7 @@ private:
     void FreeThumbs();
     auto IsImagePicker() const -> bool;
     auto TryLoadThumb(u32 entry_index) -> bool;
+    auto OwnIcon(const FileEntry& folder) -> int; // see folder_icon::Get()
     auto IsIconLayout() -> bool { return m_image_layout.Get() == 1; }
     void OpenPreview();
     void UseCurrentFile();
@@ -130,7 +136,9 @@ private:
     LocationCallback m_callback;
     std::vector<std::string> m_filter;
     bool m_pick_directory{};
+    bool m_every_source{};
 
+    std::shared_ptr<void> m_share{}; // see HoldSmbShare(): goes after the file system
     std::unique_ptr<fs::Fs> m_fs{};
     FsEntry m_fs_entry{};
     fs::FsPath m_path{};
@@ -142,6 +150,7 @@ private:
     std::unique_ptr<List> m_list{};
     std::vector<int> m_thumbs{};
     std::vector<file_icon::Mosaic> m_mosaics{};
+    media::Thumbs m_pictures{};
     option::OptionLong m_image_layout{INI_SECTION, "image_layout", 1, false};
 
     // this keeps track of the highlighted file before opening a folder

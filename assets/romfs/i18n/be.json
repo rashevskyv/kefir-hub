@@ -5061,5 +5061,18 @@
   "About the game": "Пра гульню",
   "Deletes the game with all of its files. The saves stay.": "Выдаляе гульню з усімі яе файламі. Захаванні застаюцца.",
   "BIOS for ": "BIOS для ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub спачатку спытае: усе файлы ці толькі тыя, што патрэбныя для ўсталяванага."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub спачатку спытае: усе файлы ці толькі тыя, што патрэбныя для ўсталяванага.",
+  "Change icon": "Змяніць значок",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Малюнак, NRO, кадр з відэа, вокладка песні або SteamGridDB.",
+  "Show the usual picture of the folder again.": "Зноў паказваць звычайны малюнак папкі.",
+  "Folder icon changed": "Значок папкі зменены",
+  "Icon removed": "Значок выдалены",
+  "Choose a file": "Абярыце файл",
+  "This file has no cover": "У гэтым файле няма вокладкі",
+  "Give the folder another name. Its icon stays.": "Даць папцы іншую назву. Яе значок застанецца.",
+  "Choose a frame for the icon": "Абярыце кадр для значка",
+  "Take the frame": "Узяць кадр",
+  "One frame": "Адзін кадр",
+  "Scrub": "Гартаць",
+  "The file manager has another SMB folder open. Close it there first.": "У файлавым браўзеры адкрыта іншая папка SMB. Спачатку закрыйце яе там."
 }

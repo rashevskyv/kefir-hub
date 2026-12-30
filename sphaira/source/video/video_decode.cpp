@@ -2,6 +2,7 @@
 
 #include "video_engine.hpp"
 #include "video_audio.hpp"
+#include "video_io.hpp"
 #include "defines.hpp"
 #include "log.hpp"
 
@@ -12,7 +13,6 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/channel_layout.h>
-#include <libavutil/display.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 }
@@ -39,14 +39,7 @@ void ApplyVolume(u8* pcm, size_t samples, int percent) {
 } // namespace
 
 auto GetRotation(const AVStream* stream) -> int {
-    const auto parameters = stream->codecpar;
-    const auto data = av_packet_side_data_get(parameters->coded_side_data, parameters->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
-    if (!data || data->size < sizeof(int32_t) * 9) {
-        return 0;
-    }
-    // the matrix turns counterclockwise.
-    const auto angle = -av_display_rotation_get(reinterpret_cast<const int32_t*>(data->data));
-    return std::isnan(angle) ? 0 : ((static_cast<int>(std::lrint(angle / 90.0)) % 4 + 4) % 4) * 90;
+    return RotationOf(stream);
 }
 
 void Engine::AudioLoop() {

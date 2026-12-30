@@ -5092,5 +5092,18 @@
   "About the game": "Acerca do jogo",
   "Deletes the game with all of its files. The saves stay.": "Elimina o jogo com todos os seus ficheiros. Os dados guardados mantêm-se.",
   "BIOS for ": "BIOS para ",
-  "The Hub asks first: all the files, or only those for what is installed.": "O Hub pergunta primeiro: todos os ficheiros ou só os do que está instalado."
+  "The Hub asks first: all the files, or only those for what is installed.": "O Hub pergunta primeiro: todos os ficheiros ou só os do que está instalado.",
+  "Change icon": "Alterar ícone",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Uma imagem, um NRO, um fotograma de um vídeo, a capa de uma música ou o SteamGridDB.",
+  "Show the usual picture of the folder again.": "Voltar a mostrar a imagem normal da pasta.",
+  "Folder icon changed": "Ícone da pasta alterado",
+  "Icon removed": "Ícone removido",
+  "Choose a file": "Escolher um ficheiro",
+  "This file has no cover": "Este ficheiro não tem capa",
+  "Give the folder another name. Its icon stays.": "Dar outro nome à pasta. O ícone mantém-se.",
+  "Choose a frame for the icon": "Escolha um fotograma para o ícone",
+  "Take the frame": "Usar fotograma",
+  "One frame": "Um fotograma",
+  "Scrub": "Percorrer",
+  "The file manager has another SMB folder open. Close it there first.": "O gestor de ficheiros tem outra pasta SMB aberta. Feche-a lá primeiro."
 }

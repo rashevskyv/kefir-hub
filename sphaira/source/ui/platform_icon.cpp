@@ -171,12 +171,12 @@ auto tileStripHeight(bool two_lines) -> float {
     return two_lines ? STRIP_TWO : STRIP_ONE;
 }
 
-void drawTileStrip(NVGcontext* vg, const Vec4& v, float radius, const char* first, const char* second) {
+void drawTileStrip(NVGcontext* vg, const Vec4& v, float radius, const char* first, const char* second, bool picture) {
     const bool two = second && *second;
     const auto h = tileStripHeight(two);
     const auto x = v.x + v.w / 2, y = v.y + v.h;
     constexpr int align = NVG_ALIGN_CENTER | NVG_ALIGN_BASELINE;
-    drawRectVarying(vg, Vec4{v.x, y - h, v.w, h}, nvgRGBA(0, 0, 0, 187), 0, 0, radius, radius);
+    drawRectVarying(vg, Vec4{v.x, y - h, v.w, h}, nvgRGBA(0, 0, 0, picture ? 235 : 187), 0, 0, radius, radius);
     // a text wider than the tile gets smaller, never cut
     const auto line = [&](float baseline, float size, const NVGcolor& colour, const char* text) {
         fontSize(vg, size);

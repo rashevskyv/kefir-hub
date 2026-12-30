@@ -6,6 +6,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "ui/folder_icon.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/menus/video_menu.hpp"
 #include "video/video_resume_store.hpp"
@@ -45,13 +46,16 @@ auto FsView::TryLoadThumb(u32 entry_index) -> bool {
         if (!std::strcmp(e.name, "..")) {
             return false;
         }
+        if (OwnIcon(e)) {
+            return false;
+        }
         auto& mosaic = m_mosaics[entry_index];
         if (!mosaic.listed) {
             mosaic = file_icon::ListFolderPreview(m_fs.get(), GetNewPath(e));
             return true;
         }
         for (auto& cell : mosaic.cells) {
-            if (file_icon::TryLoadCell(cell)) {
+            if (file_icon::TryLoadCell(cell, PictureReader())) {
                 return true;
             }
         }
@@ -63,12 +67,21 @@ auto FsView::TryLoadThumb(u32 entry_index) -> bool {
     file_icon::Cell cell;
     cell.path = GetNewPath(e);
     cell.ext = e.GetExtension();
-    if (!file_icon::TryLoadCell(cell)) {
-        m_thumbs[entry_index] = cell.image ? cell.image : -1;
-        return false;
-    }
+    const bool loaded = file_icon::TryLoadCell(cell, PictureReader());
     m_thumbs[entry_index] = cell.image;
-    return m_thumbs[entry_index] > 0;
+    return loaded;
+}
+
+auto FsView::OwnIcon(const FileEntry& e) -> int {
+    return folder_icon::Any() ? folder_icon::Get(folder_icon::KeyOf(m_fs_entry, GetNewPath(e))) : 0;
+}
+
+// only for the card and the USB drives: a film in a network folder is read for too long, a phone and an archive have no
+// plain files.
+auto FsView::PictureReader() -> media::Thumbs* {
+    const auto type = m_fs_entry.type;
+    const bool plain = !m_fs->IsVirtual() && (type == FsType::Sd || (type == FsType::Stdio && !m_fs_entry.NoStatFile()));
+    return plain ? &m_pictures : nullptr;
 }
 
 void FsView::Draw(NVGcontext* vg, Theme* theme) {
@@ -92,9 +105,10 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
         const auto& [x, y, w, h] = v;
         auto& e = GetEntry(i);
         const auto entry_i = m_entries_current.empty() ? 0u : (i < static_cast<s64>(m_entries_current.size()) ? m_entries_current[i] : 0u);
-        // the list shows an NRO's own icon too; the grid loads every thumbnail. Two loads a frame keep scrolling smooth.
-        const bool nro = e.IsFile() && path::EqualsIC(e.GetExtension(), "nro");
-        if ((icon_grid || nro) && loaded < 2 && TryLoadThumb(entry_i)) {
+        // the list shows the pictures of the files too, but where no thread reads them only the icons of the apps.
+        // Two loads a frame keep scrolling smooth.
+        const bool has_picture = e.IsFile() && (PictureReader() ? file_icon::HasPicture(e.GetExtension()) : path::EqualsIC(e.GetExtension(), "nro"));
+        if ((icon_grid || has_picture) && loaded < 2 && TryLoadThumb(entry_i)) {
             loaded++;
         }
 
@@ -142,7 +156,9 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
                 return;
             }
             if (e.IsDir()) {
-                if (entry_i < m_mosaics.size()) {
+                if (const auto own = OwnIcon(e); own > 0) {
+                    folder_icon::Draw(vg, theme, preview, own, false);
+                } else if (!own && entry_i < m_mosaics.size()) {
                     file_icon::DrawMosaic(vg, theme, preview, m_mosaics[entry_i]);
                 } else {
                     file_icon::DrawFolderShape(vg, theme, preview);
@@ -183,31 +199,14 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
         }
 
         if (e.IsDir()) {
-            DrawElement(x + x_offset, y + 5, 50, 50, ThemeEntryID_ICON_FOLDER);
+            if (const auto own = OwnIcon(e); own > 0) {
+                folder_icon::Draw(vg, theme, Vec4{x + x_offset, y + 5, 50, 50}, own, true);
+            } else if (!own) {
+                DrawElement(x + x_offset, y + 5, 50, 50, ThemeEntryID_ICON_FOLDER);
+            }
         } else {
-            auto icon = ThemeEntryID_ICON_FILE;
-            const auto ext = e.GetExtension();
-            if (path::IsAnyOfIC(ext, AUDIO_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_AUDIO;
-            } else if (path::IsAnyOfIC(ext, VIDEO_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_VIDEO;
-            } else if (path::IsAnyOfIC(ext, IMAGE_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_IMAGE;
-            } else if (path::IsAnyOfIC(ext, INSTALL_EXTENSIONS)) {
-                // todo: maybe replace this icon with something else?
-                icon = ThemeEntryID_ICON_NRO;
-            } else if (path::IsAnyOfIC(ext, ZIP_EXTENSIONS)) {
-                icon = ThemeEntryID_ICON_ZIP;
-            } else if (path::EqualsIC(ext, "nro")) {
-                icon = ThemeEntryID_ICON_NRO;
-            }
-
-            const int thumb = (nro && entry_i < m_thumbs.size()) ? m_thumbs[entry_i] : 0;
-            if (thumb > 0) {
-                gfx::drawImage(vg, x + x_offset, y + 5, 50, 50, thumb, 5.f);
-            } else {
-                DrawElement(x + x_offset, y + 5, 50, 50, icon);
-            }
+            const int thumb = entry_i < m_thumbs.size() ? m_thumbs[entry_i] : 0;
+            file_icon::DrawFileRowIcon(vg, Vec4{x + x_offset, y + 5, 50, 50}, thumb, e.GetExtension());
         }
 
         // read-only marker: a small red "RO" chip on the icon corner for entries

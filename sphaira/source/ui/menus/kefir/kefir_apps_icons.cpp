@@ -21,7 +21,7 @@ void AppsTab::DrawRowIcon(NVGcontext* vg, Theme* theme, const Vec4& dest, const 
     }
     if (may_load && !it->image) { // one icon a frame: reading an nro takes time
         may_load = false;
-        file_icon::TryLoadCell(*it);
+        file_icon::TryLoadCell(*it, nullptr);
     }
     file_icon::DrawFileThumb(vg, theme, dest, it->image, it->ext);
 }

@@ -5066,5 +5066,18 @@
   "About the game": "ゲームについて",
   "Deletes the game with all of its files. The saves stay.": "ゲームをすべてのファイルごと削除します。セーブデータは残ります。",
   "BIOS for ": "BIOS: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "すべてのファイルか、インストール済みのものに必要なファイルだけかを、Hub が先に確認します。"
+  "The Hub asks first: all the files, or only those for what is installed.": "すべてのファイルか、インストール済みのものに必要なファイルだけかを、Hub が先に確認します。",
+  "Change icon": "アイコンを変更",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "画像、NRO、動画の1コマ、曲のジャケット、SteamGridDBから選べます。",
+  "Show the usual picture of the folder again.": "フォルダーを通常の画像に戻します。",
+  "Folder icon changed": "フォルダーのアイコンを変更しました",
+  "Icon removed": "アイコンを削除しました",
+  "Choose a file": "ファイルを選択",
+  "This file has no cover": "このファイルにはジャケットがありません",
+  "Give the folder another name. Its icon stays.": "フォルダーの名前を変更します。アイコンはそのまま残ります。",
+  "Choose a frame for the icon": "アイコンにするコマを選択",
+  "Take the frame": "このコマを使う",
+  "One frame": "1コマ",
+  "Scrub": "早送り・巻き戻し",
+  "The file manager has another SMB folder open. Close it there first.": "ファイルブラウザーで別のSMBフォルダーが開いています。先にそちらを閉じてください。"
 }

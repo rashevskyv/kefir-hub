@@ -127,6 +127,9 @@ public:
     auto SubtitleText() -> std::string;
     bool Buffering();                    // the queues are dry and the file is not over
     bool Ended();                        // everything played
+    auto FrameRate() const -> double { return m_frame_rate; }
+    bool ShowNext();                     // paused: on to the next picture. false: it is not decoded yet
+    bool Seeking() const { return m_seek_pending || (m_resync && !m_video_done); } // no picture of the new place yet
 #ifndef __SWITCH2__
     bool Hardware() const { return m_gpu.Hardware(); } // the pictures come from the hardware decoder
 #else
@@ -181,7 +184,6 @@ private:
 #endif
     bool m_applet{};                       // an applet has little memory: smaller queues
     AVIOContext* m_avio{};                 // network, USB: our own reader (read-ahead of 1 MB)
-    void* m_io{};
     int m_video_index{-1};
     double m_origin{};
     std::map<int, AVCodecContext*> m_sub_decoders;
@@ -190,6 +192,7 @@ private:
     PacketQueue m_vq{24u << 20, 6.0};
 
     std::atomic<double> m_duration{};
+    std::atomic<double> m_frame_rate{25.0};
     std::atomic<double> m_skip_until{};
     std::atomic<bool> m_seek_pending{};
     std::atomic<double> m_seek_target{};

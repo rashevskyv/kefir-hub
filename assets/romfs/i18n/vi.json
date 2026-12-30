@@ -5066,5 +5066,18 @@
   "About the game": "Về trò chơi",
   "Deletes the game with all of its files. The saves stay.": "Xóa trò chơi cùng mọi tệp của nó. Bản lưu vẫn còn.",
   "BIOS for ": "BIOS cho ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub sẽ hỏi trước: tất cả tệp, hay chỉ tệp cho những gì đã cài."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub sẽ hỏi trước: tất cả tệp, hay chỉ tệp cho những gì đã cài.",
+  "Change icon": "Đổi biểu tượng",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Ảnh, NRO, khung hình từ video, ảnh bìa bài hát hoặc SteamGridDB.",
+  "Show the usual picture of the folder again.": "Hiện lại hình ảnh thông thường của thư mục.",
+  "Folder icon changed": "Đã đổi biểu tượng thư mục",
+  "Icon removed": "Đã xóa biểu tượng",
+  "Choose a file": "Chọn tệp",
+  "This file has no cover": "Tệp này không có ảnh bìa",
+  "Give the folder another name. Its icon stays.": "Đặt tên khác cho thư mục. Biểu tượng vẫn giữ nguyên.",
+  "Choose a frame for the icon": "Chọn khung hình cho biểu tượng",
+  "Take the frame": "Lấy khung hình",
+  "One frame": "Một khung hình",
+  "Scrub": "Tua",
+  "The file manager has another SMB folder open. Close it there first.": "Trình duyệt tệp đang mở một thư mục SMB khác. Hãy đóng thư mục đó trước."
 }

@@ -5061,5 +5061,18 @@
   "About the game": "Apie žaidimą",
   "Deletes the game with all of its files. The saves stay.": "Ištrina žaidimą su visais jo failais. Išsaugojimai lieka.",
   "BIOS for ": "BIOS: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "Hub pirmiausia paklausia: visi failai ar tik tie, kurių reikia įdiegtiems."
+  "The Hub asks first: all the files, or only those for what is installed.": "Hub pirmiausia paklausia: visi failai ar tik tie, kurių reikia įdiegtiems.",
+  "Change icon": "Pakeisti piktogramą",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Paveikslėlis, NRO, vaizdo įrašo kadras, dainos viršelis arba SteamGridDB.",
+  "Show the usual picture of the folder again.": "Vėl rodyti įprastą aplanko paveikslėlį.",
+  "Folder icon changed": "Aplanko piktograma pakeista",
+  "Icon removed": "Piktograma pašalinta",
+  "Choose a file": "Pasirinkite failą",
+  "This file has no cover": "Šis failas neturi viršelio",
+  "Give the folder another name. Its icon stays.": "Suteikti aplankui kitą pavadinimą. Piktograma liks.",
+  "Choose a frame for the icon": "Pasirinkite kadrą piktogramai",
+  "Take the frame": "Naudoti kadrą",
+  "One frame": "Vienas kadras",
+  "Scrub": "Persukti",
+  "The file manager has another SMB folder open. Close it there first.": "Failų naršyklėje atidarytas kitas SMB aplankas. Pirmiausia uždarykite jį ten."
 }

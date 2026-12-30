@@ -658,5 +658,18 @@
   "About the game": "A játékról",
   "Deletes the game with all of its files. The saves stay.": "Törli a játékot az összes fájljával együtt. A mentések megmaradnak.",
   "BIOS for ": "BIOS ehhez: ",
-  "The Hub asks first: all the files, or only those for what is installed.": "A Hub előbb megkérdezi: minden fájl, vagy csak a telepítettekhez valók."
+  "The Hub asks first: all the files, or only those for what is installed.": "A Hub előbb megkérdezi: minden fájl, vagy csak a telepítettekhez valók.",
+  "Change icon": "Ikon módosítása",
+  "A picture, an NRO, a frame of a video, the cover of a song or SteamGridDB.": "Kép, NRO, egy videó képkockája, egy dal borítója vagy a SteamGridDB.",
+  "Show the usual picture of the folder again.": "Újra a mappa szokásos képe jelenik meg.",
+  "Folder icon changed": "Mappaikon módosítva",
+  "Icon removed": "Ikon eltávolítva",
+  "Choose a file": "Fájl kiválasztása",
+  "This file has no cover": "Ennek a fájlnak nincs borítója",
+  "Give the folder another name. Its icon stays.": "Új név a mappának. Az ikonja megmarad.",
+  "Choose a frame for the icon": "Válassz képkockát az ikonhoz",
+  "Take the frame": "Kiválasztás",
+  "One frame": "Egy képkocka",
+  "Scrub": "Tekerés",
+  "The file manager has another SMB folder open. Close it there first.": "A fájlkezelőben egy másik SMB-mappa van nyitva. Előbb zárd be ott."
 }

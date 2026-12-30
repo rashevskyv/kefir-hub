@@ -15,6 +15,7 @@ public:
 
     auto Selected(bool enable) -> void;
     void UpdateLayout(const Vec4& pos);
+    void DropGlyph(); // see OptionBox::SetCancel()
     auto GetNeededWidth(NVGcontext* vg) const -> float; // the text and its margins
 
 private:
@@ -43,6 +44,9 @@ public:
     // one more button on Y that does not close the box (it opens a screen on top, B there comes back here).
     // 3 options: it shares the upper row with the middle option; 2 options: it gets the upper row alone.
     void SetExtra(const std::string& label, std::function<void()> on_select);
+
+    // every button is a real choice, so B leaves without one. Only A and touch choose, and the footer says so.
+    void SetCancel();
 
     auto Update(Controller* controller, TouchInfo* touch) -> void override;
     auto Draw(NVGcontext* vg, Theme* theme) -> void override;

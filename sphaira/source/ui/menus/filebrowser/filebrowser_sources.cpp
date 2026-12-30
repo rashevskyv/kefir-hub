@@ -135,7 +135,7 @@ auto GetSourceConnectionStatus(const std::string& url) -> ConnectionStatus {
     return it == g_source_status.end() ? ConnectionStatus::Unknown : it->second;
 }
 
-void FsView::ConnectToLocation(const FsEntry& target_entry) {
+void ConnectToNetwork(const FsEntry& target_entry, std::function<void()> on_connected) {
     const auto target_url_str = target_entry.url.toString();
     const auto target_proto_str = target_entry.protocol.toString();
     std::string proto = (target_url_str.starts_with("smb://") || target_proto_str == "smb") ? "SMB" :
@@ -143,7 +143,7 @@ void FsView::ConnectToLocation(const FsEntry& target_entry) {
     // Generic storage uses the existing translated progress text; protocol names stay visible.
     std::string msg = proto == "Network Storage" ? "Connecting..."_i18n : "Connecting to "_i18n + proto + "...";
 
-    App::Push<ProgressBox>(0, msg, target_entry.name, [this, target_entry](auto pbox) -> Result {
+    App::Push<ProgressBox>(0, msg, target_entry.name, [target_entry](auto pbox) -> Result {
         const auto url_str = target_entry.url.toString();
         const auto proto_str = target_entry.protocol.toString();
         if (url_str.starts_with("smb://") || proto_str == "smb") {
@@ -239,16 +239,22 @@ void FsView::ConnectToLocation(const FsEntry& target_entry) {
             }
         }
         R_SUCCEED();
-    }, [this, target_entry](Result rc) {
+    }, [target_entry, on_connected](Result rc) {
         SetSourceConnectionStatus(target_entry.url.toString(), R_SUCCEEDED(rc));
 
         if (R_FAILED(rc)) {
             App::Push<OptionBox>("Failed to connect to network storage!"_i18n + "\n" +
                 "Check that the server is powered on and reachable on your network."_i18n, "OK"_i18n);
         } else {
-            m_menu->m_sources->MeasureNetworkSpace(target_entry);
-            SetFs(target_entry.root, target_entry);
+            on_connected();
         }
+    });
+}
+
+void FsView::ConnectToLocation(const FsEntry& target_entry) {
+    ConnectToNetwork(target_entry, [this, target_entry]() {
+        m_menu->m_sources->MeasureNetworkSpace(target_entry);
+        SetFs(target_entry.root, target_entry);
     });
 }
 

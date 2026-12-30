@@ -13,8 +13,9 @@ void drawPlatformIcon(NVGcontext* vg, float x, float y, float size, rom::Platfor
 // with the numbers at the bottom, 0: none). alpha: how solid the icon is
 void drawPlatformTile(NVGcontext* vg, const Vec4& v, const rom::PlatformLook& look, float radius, float strip = 0.f, float alpha = 1.f);
 
-// the dark band at the bottom of a tile with one or two centred lines; `second` may be empty
-void drawTileStrip(NVGcontext* vg, const Vec4& v, float radius, const char* first, const char* second);
+// the dark band at the bottom of a tile with one or two centred lines; `second` may be empty. picture: the tile is a
+// picture of the user, the band is darker
+void drawTileStrip(NVGcontext* vg, const Vec4& v, float radius, const char* first, const char* second, bool picture = false);
 auto tileStripHeight(bool two_lines) -> float;
 
 // a tile that is an action, not a thing: a dashed frame with a plus or a download arrow

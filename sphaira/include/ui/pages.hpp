@@ -46,6 +46,9 @@ auto InPicture() -> bool;
 // the glass under the content of the menu, nothing on a top level
 void DrawGlass(NVGcontext* vg, const Theme* theme, const menu::MenuBase& menu);
 
+// dark text, so what lies under it must be light
+auto IsLight(const Theme* theme) -> bool;
+
 // the theme changed: new pictures at the next frame
 void Refresh();
 
