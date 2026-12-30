@@ -5030,5 +5030,19 @@
   "All new backups": "Visas jaunās kopijas",
   "Nothing": "Neko",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Pārbauda RSA fiksētās atslēgas parakstu katrā NCA galvenē. Tā tiek pārbaudīts, vai galvene nav mainīta. Galveni paraksta Nintendo, tāpēc to nevar viltot, un tas ir uzticams veids, kā atklāt mainītas NCA galvenes (piemēram, konvertētos NSP/XCI).\n\nIeteicams atstāt ieslēgtu, ja vien nav jāinstalē konvertēti NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Instalējot pārbauda katra NCA SHA-256. Tas ir visa NCA jaucējkods. Ar to pārbauda, vai NCA ir derīgs un nav bojāts. Iespējams, esat redzējis opciju \"pārbaudīt, vai nav bojātu datu\", kad ir instalēta bojāta spēle. Tā pārbauda dažādus jaucējkodus, tostarp visa NCA jaucējkodu.\n\nIeteicams atstāt ieslēgtu."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Instalējot pārbauda katra NCA SHA-256. Tas ir visa NCA jaucējkods. Ar to pārbauda, vai NCA ir derīgs un nav bojāts. Iespējams, esat redzējis opciju \"pārbaudīt, vai nav bojātu datu\", kad ir instalēta bojāta spēle. Tā pārbauda dažādus jaucējkodus, tostarp visa NCA jaucējkodu.\n\nIeteicams atstāt ieslēgtu.",
+  "This game needs a separate program. Download it?": "Šai spēlei nepieciešama atsevišķa programma. Vai lejupielādēt to?",
+  "Which save?": "Kurš saglabājums?",
+  "Whose save is it?": "Kam pieder šis saglabājums?",
+  "Where to restore?": "Kur atjaunot?",
+  "Slot": "Vieta",
+  "old folder": "vecā mape",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Pirms saglabājuma aizstāšanas tiek izveidota tā rezerves kopija. Lai atsauktu, atjaunojiet šo kopiju.",
+  "The folder goes to the Trash for 30 days.": "Mape uz 30 dienām nonāks Atkritnē.",
+  "No launcher on this console keeps such a save for this game.": "Nevienam šīs konsoles palaidējam nav šāda šīs spēles saglabājuma.",
+  "Could not read the contents. Check /switch/prod.keys.": "Neizdevās nolasīt saturu. Pārbaudiet /switch/prod.keys.",
+  "Game from a file": "Spēle no faila",
+  "Games from files first": "Vispirms spēles no failiem",
+  "Installed games first": "Vispirms instalētās spēles",
+  "View and launch games: installed ones and from files.": "Spēļu skatīšana un palaišana: instalētās un no failiem."
 }

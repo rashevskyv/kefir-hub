@@ -5035,5 +5035,19 @@
   "All new backups": "모든 새 백업",
   "Nothing": "없음",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "모든 NCA 헤더의 RSA 고정 키 서명을 확인합니다. 헤더가 수정되지 않았는지 검증하는 데 사용됩니다. 헤더는 Nintendo가 서명하므로 위조할 수 없으며, 수정된 NCA 헤더(예: NSP/XCI 변환 파일)를 확실하게 감지할 수 있습니다.\n\nNSP/XCI 변환 파일을 설치해야 하는 경우가 아니라면 켜 두는 것이 좋습니다.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "설치 중 모든 NCA의 SHA-256을 확인합니다. 이는 NCA 전체에 대한 해시이며, NCA가 유효하고 손상되지 않았는지 검증하는 데 사용됩니다. 손상된 게임이 설치되어 있을 때 \"손상된 데이터 확인\" 옵션을 본 적이 있을 것입니다. 그 확인 과정에서는 NCA 전체 해시를 포함한 여러 해시 검사를 수행합니다.\n\n켜 두는 것이 좋습니다."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "설치 중 모든 NCA의 SHA-256을 확인합니다. 이는 NCA 전체에 대한 해시이며, NCA가 유효하고 손상되지 않았는지 검증하는 데 사용됩니다. 손상된 게임이 설치되어 있을 때 \"손상된 데이터 확인\" 옵션을 본 적이 있을 것입니다. 그 확인 과정에서는 NCA 전체 해시를 포함한 여러 해시 검사를 수행합니다.\n\n켜 두는 것이 좋습니다.",
+  "This game needs a separate program. Download it?": "이 게임에는 별도의 프로그램이 필요합니다. 다운로드할까요?",
+  "Which save?": "어떤 세이브인가요?",
+  "Whose save is it?": "누구의 세이브인가요?",
+  "Where to restore?": "어디에 복원할까요?",
+  "Slot": "슬롯",
+  "old folder": "이전 폴더",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "세이브를 교체하기 전에 백업을 만듭니다. 되돌리려면 그 백업을 복원하세요.",
+  "The folder goes to the Trash for 30 days.": "폴더는 휴지통으로 이동해 30일 동안 보관됩니다.",
+  "No launcher on this console keeps such a save for this game.": "이 콘솔의 런처에는 이 게임의 해당 세이브가 없습니다.",
+  "Could not read the contents. Check /switch/prod.keys.": "내용을 읽을 수 없습니다. /switch/prod.keys를 확인하세요.",
+  "Game from a file": "파일 게임",
+  "Games from files first": "파일 게임 먼저",
+  "Installed games first": "설치된 게임 먼저",
+  "View and launch games: installed ones and from files.": "게임 보기 및 실행: 설치된 게임과 파일 게임."
 }

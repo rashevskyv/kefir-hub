@@ -5035,5 +5035,19 @@
   "All new backups": "すべての新規バックアップ",
   "Nothing": "なし",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "すべてのNCAヘッダーのRSA固定キー署名を確認します。ヘッダーが改変されていないことを検証するためのものです。ヘッダーは任天堂によって署名されているため偽造できず、改変されたNCAヘッダー(NSP/XCI変換ファイルなど)を確実に検出できます。\n\nNSP/XCI変換ファイルをインストールする必要がない限り、有効のままにすることをお勧めします。",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "インストール中にすべてのNCAのSHA-256を確認します。これはNCA全体のハッシュで、NCAが有効で破損していないことを検証するために使用されます。破損したゲームがインストールされているときに「破損データの確認」という項目を見たことがあるかもしれません。その確認では、NCA全体のハッシュを含むさまざまなハッシュチェックが行われます。\n\n有効のままにすることをお勧めします。"
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "インストール中にすべてのNCAのSHA-256を確認します。これはNCA全体のハッシュで、NCAが有効で破損していないことを検証するために使用されます。破損したゲームがインストールされているときに「破損データの確認」という項目を見たことがあるかもしれません。その確認では、NCA全体のハッシュを含むさまざまなハッシュチェックが行われます。\n\n有効のままにすることをお勧めします。",
+  "This game needs a separate program. Download it?": "このゲームには別のプログラムが必要です。ダウンロードしますか？",
+  "Which save?": "どのセーブデータ？",
+  "Whose save is it?": "誰のセーブデータ？",
+  "Where to restore?": "どこに復元？",
+  "Slot": "スロット",
+  "old folder": "旧フォルダ",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "セーブデータを置き換える前に、バックアップを作成します。元に戻すには、そのバックアップを復元してください。",
+  "The folder goes to the Trash for 30 days.": "フォルダはゴミ箱に移動し、30日間保存されます。",
+  "No launcher on this console keeps such a save for this game.": "この本体のランチャーには、このゲームの該当するセーブデータがありません。",
+  "Could not read the contents. Check /switch/prod.keys.": "内容を読み込めませんでした。/switch/prod.keys を確認してください。",
+  "Game from a file": "ファイルのゲーム",
+  "Games from files first": "ファイルのゲームを先に表示",
+  "Installed games first": "インストール済みゲームを先に表示",
+  "View and launch games: installed ones and from files.": "ゲームの表示と起動：インストール済みとファイルのゲーム。"
 }

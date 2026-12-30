@@ -5030,5 +5030,19 @@
   "All new backups": "Усе новыя копіі",
   "Nothing": "Нічога",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Правярае подпіс RSA з фіксаваным ключом у кожным загалоўку NCA. Ён патрэбны, каб пераканацца, што загаловак не зменены. Загаловак падпісаны Nintendo, таму яго немагчыма падрабіць, і гэта надзейны спосаб выявіць змененыя загалоўкі NCA (напрыклад, пасля канвертавання NSP/XCI).\n\nРэкамендуецца пакінуць гэта ўключаным, калі вам не трэба ўсталёўваць канвертаваныя NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Правярае SHA-256 кожнага NCA падчас усталёўкі. Гэта хеш усяго NCA. Ён патрэбны, каб пераканацца, што NCA сапраўдны і не пашкоджаны. Магчыма, вы бачылі параметр «праверка на пашкоджаныя даныя», калі ўсталявана пашкоджаная гульня. Тая праверка параўноўвае розныя хешы, у тым ліку хеш усяго NCA.\n\nРэкамендуецца пакінуць гэта ўключаным."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Правярае SHA-256 кожнага NCA падчас усталёўкі. Гэта хеш усяго NCA. Ён патрэбны, каб пераканацца, што NCA сапраўдны і не пашкоджаны. Магчыма, вы бачылі параметр «праверка на пашкоджаныя даныя», калі ўсталявана пашкоджаная гульня. Тая праверка параўноўвае розныя хешы, у тым ліку хеш усяго NCA.\n\nРэкамендуецца пакінуць гэта ўключаным.",
+  "This game needs a separate program. Download it?": "Для гэтай гульні патрэбна асобная праграма. Спампаваць яе?",
+  "Which save?": "Якое захаванне?",
+  "Whose save is it?": "Чыё гэта захаванне?",
+  "Where to restore?": "Куды аднавіць?",
+  "Slot": "Слот",
+  "old folder": "старая тэка",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Перад заменай захавання ствараецца яго рэзервовая копія. Каб вярнуць усё назад, аднавіце гэту копію.",
+  "The folder goes to the Trash for 30 days.": "Тэка трапіць у Сметніцу на 30 дзён.",
+  "No launcher on this console keeps such a save for this game.": "Ніводная праграма запуску на гэтай кансолі не мае такога захавання для гэтай гульні.",
+  "Could not read the contents. Check /switch/prod.keys.": "Не ўдалося прачытаць змесціва. Праверце /switch/prod.keys.",
+  "Game from a file": "Гульня з файла",
+  "Games from files first": "Спачатку гульні з файлаў",
+  "Installed games first": "Спачатку ўстаноўленыя гульні",
+  "View and launch games: installed ones and from files.": "Прагляд і запуск гульняў: устаноўленых і з файлаў."
 }

@@ -5035,5 +5035,19 @@
   "All new backups": "Alla nya säkerhetskopior",
   "Nothing": "Inget",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Kontrollerar RSA-signaturen med fast nyckel för varje NCA-huvud. Den används för att verifiera att huvudet inte har ändrats. Huvudet är signerat av Nintendo och kan därför inte förfalskas, vilket gör det tillförlitligt för att upptäcka ändrade NCA-huvuden (till exempel NSP/XCI-konverteringar).\n\nVi rekommenderar att du har detta aktiverat, om du inte behöver installera NSP/XCI-konverteringar.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Kontrollerar SHA-256 för varje NCA under installationen. Det är en hash över hela NCA-filen. Den används för att verifiera att NCA-filen är giltig och inte skadad. Du kanske har sett alternativet att \"söka efter skadade data\" när ett skadat spel är installerat. Den kontrollen gör flera hashkontroller, bland annat av hashen över NCA-filen.\n\nVi rekommenderar att du har detta aktiverat."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Kontrollerar SHA-256 för varje NCA under installationen. Det är en hash över hela NCA-filen. Den används för att verifiera att NCA-filen är giltig och inte skadad. Du kanske har sett alternativet att \"söka efter skadade data\" när ett skadat spel är installerat. Den kontrollen gör flera hashkontroller, bland annat av hashen över NCA-filen.\n\nVi rekommenderar att du har detta aktiverat.",
+  "This game needs a separate program. Download it?": "Det här spelet kräver ett separat program. Ladda ner det?",
+  "Which save?": "Vilken sparfil?",
+  "Whose save is it?": "Vems sparfil är det?",
+  "Where to restore?": "Vart ska den återställas?",
+  "Slot": "Fack",
+  "old folder": "gammal mapp",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Innan sparfilen ersätts görs en säkerhetskopia av den. Återställ säkerhetskopian om du vill ångra.",
+  "The folder goes to the Trash for 30 days.": "Mappen läggs i Papperskorgen i 30 dagar.",
+  "No launcher on this console keeps such a save for this game.": "Ingen startare på den här konsolen har en sådan sparfil för det här spelet.",
+  "Could not read the contents. Check /switch/prod.keys.": "Det gick inte att läsa innehållet. Kontrollera /switch/prod.keys.",
+  "Game from a file": "Spel från en fil",
+  "Games from files first": "Spel från filer först",
+  "Installed games first": "Installerade spel först",
+  "View and launch games: installed ones and from files.": "Visa och starta spel: installerade och från filer."
 }

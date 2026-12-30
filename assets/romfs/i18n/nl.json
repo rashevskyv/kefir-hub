@@ -5035,5 +5035,19 @@
   "All new backups": "Alle nieuwe back-ups",
   "Nothing": "Niets",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Controleert de RSA-handtekening met vaste sleutel van elke NCA-header. Zo wordt nagegaan of de header niet is gewijzigd. De header is ondertekend door Nintendo en kan dus niet worden vervalst. Daardoor zijn gewijzigde NCA-headers (zoals NSP/XCI-conversies) betrouwbaar te herkennen.\n\nHet is aan te raden dit ingeschakeld te laten, tenzij je NSP/XCI-conversies moet installeren.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Controleert tijdens het installeren de SHA-256 van elke NCA. Dit is een hash over de hele NCA. Zo wordt nagegaan of de NCA geldig en niet beschadigd is. Misschien ken je de optie \"controleren op beschadigde gegevens\" die verschijnt als er een beschadigde game is geïnstalleerd. Die controle voert verschillende hashcontroles uit, waaronder de hash over de NCA.\n\nHet is aan te raden dit ingeschakeld te laten."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Controleert tijdens het installeren de SHA-256 van elke NCA. Dit is een hash over de hele NCA. Zo wordt nagegaan of de NCA geldig en niet beschadigd is. Misschien ken je de optie \"controleren op beschadigde gegevens\" die verschijnt als er een beschadigde game is geïnstalleerd. Die controle voert verschillende hashcontroles uit, waaronder de hash over de NCA.\n\nHet is aan te raden dit ingeschakeld te laten.",
+  "This game needs a separate program. Download it?": "Deze game heeft een apart programma nodig. Downloaden?",
+  "Which save?": "Welke save?",
+  "Whose save is it?": "Van wie is deze save?",
+  "Where to restore?": "Waar herstellen?",
+  "Slot": "Slot",
+  "old folder": "oude map",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Voordat de save wordt vervangen, wordt er een back-up van gemaakt. Herstel die back-up om dit ongedaan te maken.",
+  "The folder goes to the Trash for 30 days.": "De map gaat 30 dagen naar de Prullenbak.",
+  "No launcher on this console keeps such a save for this game.": "Geen enkele launcher op deze console heeft zo'n save voor deze game.",
+  "Could not read the contents. Check /switch/prod.keys.": "Kan de inhoud niet lezen. Controleer /switch/prod.keys.",
+  "Game from a file": "Game uit een bestand",
+  "Games from files first": "Games uit bestanden eerst",
+  "Installed games first": "Geïnstalleerde games eerst",
+  "View and launch games: installed ones and from files.": "Games bekijken en starten: geïnstalleerd en uit bestanden."
 }

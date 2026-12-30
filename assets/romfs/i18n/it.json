@@ -5035,5 +5035,19 @@
   "All new backups": "Tutti i nuovi backup",
   "Nothing": "Niente",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Controlla la firma RSA a chiave fissa dell'header di ogni NCA. Serve a verificare che l'header non sia stato modificato. L'header è firmato da Nintendo, quindi non può essere falsificato, ed è un modo affidabile per rilevare header NCA modificati (come le conversioni NSP/XCI).\n\nSi consiglia di lasciare attiva questa opzione, a meno che non si debbano installare conversioni NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Controlla lo SHA-256 di ogni NCA durante l'installazione. È un hash calcolato sull'intero NCA. Serve a verificare che l'NCA sia valido e non corrotto. Forse hai già visto l'opzione per \"verificare la presenza di dati corrotti\" quando è installato un gioco corrotto. Quel controllo esegue varie verifiche degli hash, compreso quello dell'NCA.\n\nSi consiglia di lasciare attiva questa opzione."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Controlla lo SHA-256 di ogni NCA durante l'installazione. È un hash calcolato sull'intero NCA. Serve a verificare che l'NCA sia valido e non corrotto. Forse hai già visto l'opzione per \"verificare la presenza di dati corrotti\" quando è installato un gioco corrotto. Quel controllo esegue varie verifiche degli hash, compreso quello dell'NCA.\n\nSi consiglia di lasciare attiva questa opzione.",
+  "This game needs a separate program. Download it?": "Questo gioco richiede un programma separato. Scaricarlo?",
+  "Which save?": "Quale salvataggio?",
+  "Whose save is it?": "Di chi è il salvataggio?",
+  "Where to restore?": "Dove ripristinare?",
+  "Slot": "Slot",
+  "old folder": "vecchia cartella",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Prima di sostituire il salvataggio, ne viene creato un backup. Per annullare, ripristina quel backup.",
+  "The folder goes to the Trash for 30 days.": "La cartella va nel Cestino per 30 giorni.",
+  "No launcher on this console keeps such a save for this game.": "Nessun launcher su questa console ha un salvataggio di questo tipo per questo gioco.",
+  "Could not read the contents. Check /switch/prod.keys.": "Impossibile leggere il contenuto. Controlla /switch/prod.keys.",
+  "Game from a file": "Gioco da file",
+  "Games from files first": "Prima i giochi da file",
+  "Installed games first": "Prima i giochi installati",
+  "View and launch games: installed ones and from files.": "Visualizza e avvia i giochi: installati e da file."
 }

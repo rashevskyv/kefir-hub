@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.897 — translations for the new save and game strings
+i18n: 14 keys of v0.14.889/891 in 24 languages, 13 in Ukrainian. The full host tests stopped on them since v0.14.889.
+Verified: i18n deployment contract: pass; nro: built with v0.14.898; switch: not needed.
+
 ## unreleased — demo input: a button is released before the next press
 demo build only: with frames longer than ~60 ms the next press of `input.txt` ate the release of the one before, so a quick **A**, **B** became **B** alone and closed the Hub (`demo_input.cpp`). A real pad always reports the release.
 Verified: Eden: 20 quick folder opens and closes; not in the release NROs.

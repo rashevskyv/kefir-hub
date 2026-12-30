@@ -5036,5 +5036,19 @@
   "All new backups": "Alle neuen Sicherungen",
   "Nothing": "Nichts",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Prüft die RSA-Fixed-Key-Signatur jedes NCA-Headers. Damit wird sichergestellt, dass der Header nicht verändert wurde. Der Header ist von Nintendo signiert, kann also nicht gefälscht werden. So lassen sich veränderte NCA-Header (z. B. bei NSP/XCI-Konvertierungen) zuverlässig erkennen.\n\nEs wird empfohlen, diese Option aktiviert zu lassen, außer wenn NSP/XCI-Konvertierungen installiert werden sollen.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Prüft beim Installieren die SHA-256 jeder NCA. Das ist ein Hash über die gesamte NCA. Damit wird sichergestellt, dass die NCA gültig und nicht beschädigt ist. Vielleicht kennst du die Option „Auf beschädigte Daten prüfen“, die bei einem beschädigten Spiel erscheint. Diese Prüfung führt verschiedene Hash-Prüfungen durch, auch die des Hashs über die NCA.\n\nEs wird empfohlen, diese Option aktiviert zu lassen."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Prüft beim Installieren die SHA-256 jeder NCA. Das ist ein Hash über die gesamte NCA. Damit wird sichergestellt, dass die NCA gültig und nicht beschädigt ist. Vielleicht kennst du die Option „Auf beschädigte Daten prüfen“, die bei einem beschädigten Spiel erscheint. Diese Prüfung führt verschiedene Hash-Prüfungen durch, auch die des Hashs über die NCA.\n\nEs wird empfohlen, diese Option aktiviert zu lassen.",
+  "This game needs a separate program. Download it?": "Dieses Spiel benötigt ein separates Programm. Herunterladen?",
+  "Which save?": "Welcher Spielstand?",
+  "Whose save is it?": "Wem gehört der Spielstand?",
+  "Where to restore?": "Wohin wiederherstellen?",
+  "Slot": "Steckplatz",
+  "old folder": "alter Ordner",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Bevor der Spielstand ersetzt wird, wird er gesichert. Zum Rückgängigmachen diese Sicherung wiederherstellen.",
+  "The folder goes to the Trash for 30 days.": "Der Ordner kommt für 30 Tage in den Papierkorb.",
+  "No launcher on this console keeps such a save for this game.": "Kein Launcher auf dieser Konsole hat einen solchen Spielstand für dieses Spiel.",
+  "Could not read the contents. Check /switch/prod.keys.": "Der Inhalt konnte nicht gelesen werden. Prüfe /switch/prod.keys.",
+  "Game from a file": "Spiel aus einer Datei",
+  "Games from files first": "Spiele aus Dateien zuerst",
+  "Installed games first": "Installierte Spiele zuerst",
+  "View and launch games: installed ones and from files.": "Spiele ansehen und starten: installierte und aus Dateien."
 }

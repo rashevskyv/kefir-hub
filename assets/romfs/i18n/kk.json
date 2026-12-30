@@ -5049,5 +5049,19 @@
   "All new backups": "Barlyq jaña köşirmeler",
   "Nothing": "Eşteñe",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Ärbir NCA taqyrybynyñ bekitilgen kiltpen jasalğan RSA qoltañbasyn tekseredi. Ol taqyryptyñ özgertilmegenin rastau üşin qoldanylady. Taqyrypqa Nintendo qol qoiğan, sondyqtan ony qoldan jasau mümkin emes jäne būl özgertilgen NCA taqyryptaryn (mysaly, türlendirilgen NSP/XCI) anyqtaudyñ senimdi joly.\n\nTürlendirilgen NSP/XCI ornatu qajet bolmasa, mūny qosuly qaldyru ūsynylady.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Ornatu kezinde ärbir NCA-nyñ SHA-256 mänin tekseredi. Būl — bükil NCA-nyñ heşi. Ol NCA-nyñ jaramdy ekenin jäne büldirilmegenin rastau üşin qoldanylady. Büldirilgen oiyn ornatylğanda \"büldirilgen derekterdi tekseru\" opsiasyn körgen bolarsyz. Ol tekseru ärtürli heşterdi, sonyñ işinde bükil NCA heşin tekseredi.\n\nMūny qosuly qaldyru ūsynylady."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Ornatu kezinde ärbir NCA-nyñ SHA-256 mänin tekseredi. Būl — bükil NCA-nyñ heşi. Ol NCA-nyñ jaramdy ekenin jäne büldirilmegenin rastau üşin qoldanylady. Büldirilgen oiyn ornatylğanda \"büldirilgen derekterdi tekseru\" opsiasyn körgen bolarsyz. Ol tekseru ärtürli heşterdi, sonyñ işinde bükil NCA heşin tekseredi.\n\nMūny qosuly qaldyru ūsynylady.",
+  "This game needs a separate program. Download it?": "Būl oiynğa bölek bağdarlama kerek. Jüktep alu kerek pe?",
+  "Which save?": "Qai saqtau?",
+  "Whose save is it?": "Būl kimniñ saqtauy?",
+  "Where to restore?": "Qaida qalpyna keltiru kerek?",
+  "Slot": "Slot",
+  "old folder": "eski qalta",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Saqtau auystyrylmas būryn onyñ rezervtik köşirmesi jasalady. Keri qaitaru üşin sol köşirmeni qalpyna keltiriñiz.",
+  "The folder goes to the Trash for 30 days.": "Qalta 30 künge Qoqys jäşigine jiberiledi.",
+  "No launcher on this console keeps such a save for this game.": "Būl konsoldegi eşbir iske qosu qūralynda osy oiynnyñ mūndai saqtauy joq.",
+  "Could not read the contents. Check /switch/prod.keys.": "Mazmūnyn oqu mümkin bolmady. /switch/prod.keys failyn tekseriñiz.",
+  "Game from a file": "Faildağy oiyn",
+  "Games from files first": "Faildardağy oiyndar aldymen",
+  "Installed games first": "Ornatylğan oiyndar aldymen",
+  "View and launch games: installed ones and from files.": "Oiyndardy qarau jäne iske qosu: ornatylğan jäne faildardağy."
 }

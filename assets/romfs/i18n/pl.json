@@ -5030,5 +5030,19 @@
   "All new backups": "Wszystkie nowe kopie",
   "Nothing": "Nic",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Sprawdza podpis RSA z kluczem stałym w każdym nagłówku NCA. Służy to do sprawdzenia, czy nagłówek nie został zmodyfikowany. Nagłówek jest podpisany przez Nintendo, więc nie można go podrobić, co pozwala niezawodnie wykryć zmodyfikowane nagłówki NCA (np. po konwersji NSP/XCI).\n\nZaleca się pozostawienie tej opcji włączonej, chyba że musisz zainstalować przekonwertowane pliki NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Sprawdza SHA-256 każdego NCA podczas instalacji. Jest to suma kontrolna całego NCA. Służy do sprawdzenia, czy NCA jest prawidłowy i nieuszkodzony. Być może znasz opcję „sprawdzania uszkodzonych danych”, która pojawia się, gdy zainstalowana gra jest uszkodzona. Tamto sprawdzanie obejmuje różne sumy kontrolne, w tym sumę całego NCA.\n\nZaleca się pozostawienie tej opcji włączonej."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Sprawdza SHA-256 każdego NCA podczas instalacji. Jest to suma kontrolna całego NCA. Służy do sprawdzenia, czy NCA jest prawidłowy i nieuszkodzony. Być może znasz opcję „sprawdzania uszkodzonych danych”, która pojawia się, gdy zainstalowana gra jest uszkodzona. Tamto sprawdzanie obejmuje różne sumy kontrolne, w tym sumę całego NCA.\n\nZaleca się pozostawienie tej opcji włączonej.",
+  "This game needs a separate program. Download it?": "Ta gra wymaga osobnego programu. Pobrać go?",
+  "Which save?": "Który zapis?",
+  "Whose save is it?": "Czyj to zapis?",
+  "Where to restore?": "Gdzie przywrócić?",
+  "Slot": "Slot",
+  "old folder": "stary folder",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Przed zastąpieniem zapisu tworzona jest jego kopia zapasowa. Aby cofnąć zmianę, przywróć tę kopię.",
+  "The folder goes to the Trash for 30 days.": "Folder trafi do Kosza na 30 dni.",
+  "No launcher on this console keeps such a save for this game.": "Żaden launcher na tej konsoli nie ma takiego zapisu dla tej gry.",
+  "Could not read the contents. Check /switch/prod.keys.": "Nie udało się odczytać zawartości. Sprawdź /switch/prod.keys.",
+  "Game from a file": "Gra z pliku",
+  "Games from files first": "Najpierw gry z plików",
+  "Installed games first": "Najpierw zainstalowane gry",
+  "View and launch games: installed ones and from files.": "Przeglądaj i uruchamiaj gry: zainstalowane i z plików."
 }

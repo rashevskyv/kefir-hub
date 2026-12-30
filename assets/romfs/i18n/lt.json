@@ -5030,5 +5030,19 @@
   "All new backups": "Visos naujos kopijos",
   "Nothing": "Nieko",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Tikrina kiekvienos NCA antraštės RSA fiksuoto rakto parašą. Taip patikrinama, ar antraštė nebuvo pakeista. Antraštę pasirašo „Nintendo“, todėl jos negalima suklastoti, ir tai patikimas būdas aptikti pakeistas NCA antraštes (pvz., konvertuotų NSP/XCI).\n\nRekomenduojama palikti įjungta, nebent reikia įdiegti konvertuotus NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Diegiant tikrina kiekvieno NCA SHA-256. Tai viso NCA maiša (hash). Ja patikrinama, ar NCA yra tinkamas ir nesugadintas. Galbūt matėte parinktį „tikrinti, ar nėra sugadintų duomenų“, kai įdiegtas sugadintas žaidimas. Ta patikra tikrina įvairias maišas, įskaitant viso NCA maišą.\n\nRekomenduojama palikti įjungta."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Diegiant tikrina kiekvieno NCA SHA-256. Tai viso NCA maiša (hash). Ja patikrinama, ar NCA yra tinkamas ir nesugadintas. Galbūt matėte parinktį „tikrinti, ar nėra sugadintų duomenų“, kai įdiegtas sugadintas žaidimas. Ta patikra tikrina įvairias maišas, įskaitant viso NCA maišą.\n\nRekomenduojama palikti įjungta.",
+  "This game needs a separate program. Download it?": "Šiam žaidimui reikia atskiros programos. Atsisiųsti ją?",
+  "Which save?": "Kuris išsaugojimas?",
+  "Whose save is it?": "Kieno tai išsaugojimas?",
+  "Where to restore?": "Kur atkurti?",
+  "Slot": "Lizdas",
+  "old folder": "senas aplankas",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Prieš pakeičiant išsaugojimą sukuriama jo atsarginė kopija. Norėdami atšaukti, atkurkite tą kopiją.",
+  "The folder goes to the Trash for 30 days.": "Aplankas 30 dienų bus Šiukšlinėje.",
+  "No launcher on this console keeps such a save for this game.": "Jokia šios konsolės paleidyklė neturi tokio šio žaidimo išsaugojimo.",
+  "Could not read the contents. Check /switch/prod.keys.": "Nepavyko perskaityti turinio. Patikrinkite /switch/prod.keys.",
+  "Game from a file": "Žaidimas iš failo",
+  "Games from files first": "Pirmiausia žaidimai iš failų",
+  "Installed games first": "Pirmiausia įdiegti žaidimai",
+  "View and launch games: installed ones and from files.": "Žaidimų peržiūra ir paleidimas: įdiegtų ir iš failų."
 }

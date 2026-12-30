@@ -4954,5 +4954,18 @@
   "All new backups": "Усі нові",
   "Nothing": "Нічого",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Перевіряє RSA-підпис (фіксований ключ) заголовка кожного NCA: чи не змінювали заголовок. Його підписує Nintendo, тому підробити підпис неможливо. Так надійно виявляються змінені заголовки NCA (наприклад, конверти NSP/XCI).\n\nРекомендується залишити увімкненим, якщо вам не потрібно встановлювати конверти NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Перевіряє SHA-256 кожного NCA під час встановлення. Це хеш усього NCA: він показує, чи файл цілий і не пошкоджений. Ви могли бачити пункт перевірки пошкоджених даних, коли встановлена гра зіпсована. Та перевірка рахує різні хеші, зокрема й хеш NCA.\n\nРекомендується залишити увімкненим."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Перевіряє SHA-256 кожного NCA під час встановлення. Це хеш усього NCA: він показує, чи файл цілий і не пошкоджений. Ви могли бачити пункт перевірки пошкоджених даних, коли встановлена гра зіпсована. Та перевірка рахує різні хеші, зокрема й хеш NCA.\n\nРекомендується залишити увімкненим.",
+  "Which save?": "Яке збереження?",
+  "Whose save is it?": "Чиє це збереження?",
+  "Where to restore?": "Куди відновити?",
+  "Slot": "Слот",
+  "old folder": "стара папка",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Перед заміною збереження створюється його бекап. Щоб повернути все як було, відновіть цей бекап.",
+  "The folder goes to the Trash for 30 days.": "Папка потрапить у Кошик на 30 днів.",
+  "No launcher on this console keeps such a save for this game.": "Жоден лаунчер на цій консолі не має такого збереження для цієї гри.",
+  "Could not read the contents. Check /switch/prod.keys.": "Не вдалося прочитати вміст. Перевірте /switch/prod.keys.",
+  "Game from a file": "Гра з файлу",
+  "Games from files first": "Спершу ігри з файлів",
+  "Installed games first": "Спершу встановлені ігри",
+  "View and launch games: installed ones and from files.": "Перегляд і запуск ігор: встановлених і з файлів."
 }

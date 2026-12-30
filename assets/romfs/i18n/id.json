@@ -5030,5 +5030,19 @@
   "All new backups": "Semua cadangan baru",
   "Nothing": "Tidak ada",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Memeriksa tanda tangan RSA fixed-key pada setiap header NCA. Ini digunakan untuk memastikan header belum dimodifikasi. Header ditandatangani oleh Nintendo sehingga tidak dapat dipalsukan, dan dapat diandalkan untuk mendeteksi header NCA yang dimodifikasi (seperti hasil konversi NSP/XCI).\n\nSebaiknya biarkan opsi ini aktif, kecuali Anda perlu menginstal hasil konversi NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Memeriksa SHA-256 setiap NCA saat menginstal. Ini adalah hash dari seluruh NCA. Ini digunakan untuk memastikan NCA valid dan tidak rusak. Anda mungkin pernah melihat opsi \"memeriksa data yang rusak\" saat ada game rusak yang terinstal. Pemeriksaan itu melakukan berbagai pemeriksaan hash, termasuk hash NCA.\n\nSebaiknya biarkan opsi ini aktif."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Memeriksa SHA-256 setiap NCA saat menginstal. Ini adalah hash dari seluruh NCA. Ini digunakan untuk memastikan NCA valid dan tidak rusak. Anda mungkin pernah melihat opsi \"memeriksa data yang rusak\" saat ada game rusak yang terinstal. Pemeriksaan itu melakukan berbagai pemeriksaan hash, termasuk hash NCA.\n\nSebaiknya biarkan opsi ini aktif.",
+  "This game needs a separate program. Download it?": "Game ini memerlukan program terpisah. Unduh?",
+  "Which save?": "Data simpanan yang mana?",
+  "Whose save is it?": "Data simpanan milik siapa?",
+  "Where to restore?": "Pulihkan ke mana?",
+  "Slot": "Slot",
+  "old folder": "folder lama",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Sebelum data simpanan diganti, cadangannya dibuat dulu. Untuk membatalkan, pulihkan cadangan itu.",
+  "The folder goes to the Trash for 30 days.": "Folder dipindahkan ke Tempat Sampah selama 30 hari.",
+  "No launcher on this console keeps such a save for this game.": "Tidak ada peluncur di konsol ini yang memiliki data simpanan seperti itu untuk game ini.",
+  "Could not read the contents. Check /switch/prod.keys.": "Isi tidak dapat dibaca. Periksa /switch/prod.keys.",
+  "Game from a file": "Game dari file",
+  "Games from files first": "Game dari file dulu",
+  "Installed games first": "Game terinstal dulu",
+  "View and launch games: installed ones and from files.": "Lihat dan jalankan game: yang terinstal dan dari file."
 }

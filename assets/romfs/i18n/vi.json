@@ -5035,5 +5035,19 @@
   "All new backups": "Mọi bản sao lưu mới",
   "Nothing": "Không gửi",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "Kiểm tra chữ ký khóa cố định RSA của mọi tiêu đề NCA. Việc này dùng để xác minh rằng tiêu đề chưa bị sửa đổi. Tiêu đề được Nintendo ký nên không thể giả mạo, và đây là cách đáng tin cậy để phát hiện tiêu đề NCA đã bị sửa đổi (chẳng hạn như bản chuyển đổi NSP/XCI).\n\nBạn nên bật tùy chọn này, trừ khi cần cài đặt bản chuyển đổi NSP/XCI.",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Kiểm tra SHA-256 của mọi NCA trong khi cài đặt. Đây là mã băm của toàn bộ NCA, dùng để xác minh rằng NCA hợp lệ và không bị hỏng. Có thể bạn đã thấy tùy chọn \"kiểm tra dữ liệu bị hỏng\" khi có game bị hỏng được cài đặt. Quá trình đó thực hiện nhiều phép kiểm tra mã băm, bao gồm cả mã băm của toàn bộ NCA.\n\nBạn nên bật tùy chọn này."
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "Kiểm tra SHA-256 của mọi NCA trong khi cài đặt. Đây là mã băm của toàn bộ NCA, dùng để xác minh rằng NCA hợp lệ và không bị hỏng. Có thể bạn đã thấy tùy chọn \"kiểm tra dữ liệu bị hỏng\" khi có game bị hỏng được cài đặt. Quá trình đó thực hiện nhiều phép kiểm tra mã băm, bao gồm cả mã băm của toàn bộ NCA.\n\nBạn nên bật tùy chọn này.",
+  "This game needs a separate program. Download it?": "Trò chơi này cần một chương trình riêng. Tải xuống?",
+  "Which save?": "Dữ liệu lưu nào?",
+  "Whose save is it?": "Dữ liệu lưu của ai?",
+  "Where to restore?": "Khôi phục vào đâu?",
+  "Slot": "Ô",
+  "old folder": "thư mục cũ",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Trước khi dữ liệu lưu bị thay thế, một bản sao lưu sẽ được tạo. Để hoàn tác, hãy khôi phục bản sao lưu đó.",
+  "The folder goes to the Trash for 30 days.": "Thư mục sẽ vào Thùng rác trong 30 ngày.",
+  "No launcher on this console keeps such a save for this game.": "Không trình khởi chạy nào trên máy này có dữ liệu lưu như vậy cho trò chơi này.",
+  "Could not read the contents. Check /switch/prod.keys.": "Không thể đọc nội dung. Hãy kiểm tra /switch/prod.keys.",
+  "Game from a file": "Game từ tệp",
+  "Games from files first": "Game từ tệp trước",
+  "Installed games first": "Trò chơi đã cài đặt trước",
+  "View and launch games: installed ones and from files.": "Xem và chạy trò chơi: đã cài đặt và từ tệp."
 }

@@ -5087,5 +5087,19 @@
   "All new backups": "所有新备份",
   "Nothing": "无",
   "Checks the RSA fixed key signature of every NCA header. It is used to verify that the header has not been modified. The header is signed by nintendo, thus it cannot be forged, and is reliable to detect modified NCA headers (such as NSP/XCI converts).\n\nIt is recommended to keep this enabled, unless you need to install nsp/xci converts.": "检查每个 NCA 标头的 RSA 固定密钥签名，用于验证标头未被修改。标头由任天堂签名，因此无法伪造，能够可靠地检测被修改的 NCA 标头（例如 NSP/XCI 转换文件）。\n\n建议保持启用，除非您需要安装 NSP/XCI 转换文件。",
-  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "安装时检查每个 NCA 的 SHA-256。这是对整个 NCA 计算的哈希，用于验证 NCA 有效且未损坏。当安装了损坏的游戏时，您可能见过“检查损坏数据”选项。该检查会执行多种哈希校验，其中包括对整个 NCA 的哈希校验。\n\n建议保持启用。"
+  "Checks the SHA-256 of every NCA while installing. This is a hash over the entire NCA. It is used to verify that the NCA is valid / not corrupted. You may have seen the option for \"checking for corrupted data\" when a corrupted game is installed. That check performs various hash checks, including the hash over the NCA.\n\nIt is recommended to keep this enabled.": "安装时检查每个 NCA 的 SHA-256。这是对整个 NCA 计算的哈希，用于验证 NCA 有效且未损坏。当安装了损坏的游戏时，您可能见过“检查损坏数据”选项。该检查会执行多种哈希校验，其中包括对整个 NCA 的哈希校验。\n\n建议保持启用。",
+  "This game needs a separate program. Download it?": "此游戏需要单独的程序。是否下载？",
+  "Which save?": "哪个存档？",
+  "Whose save is it?": "这是谁的存档？",
+  "Where to restore?": "恢复到哪里？",
+  "Slot": "槽位",
+  "old folder": "旧文件夹",
+  "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "替换存档前会先备份。如需撤销，请恢复该备份。",
+  "The folder goes to the Trash for 30 days.": "文件夹将移至回收站，保留 30 天。",
+  "No launcher on this console keeps such a save for this game.": "此主机上没有启动器保存着此游戏的这类存档。",
+  "Could not read the contents. Check /switch/prod.keys.": "无法读取内容。请检查 /switch/prod.keys。",
+  "Game from a file": "文件游戏",
+  "Games from files first": "文件游戏优先",
+  "Installed games first": "已安装的游戏优先",
+  "View and launch games: installed ones and from files.": "查看和启动游戏：已安装的游戏和文件游戏。"
 }
