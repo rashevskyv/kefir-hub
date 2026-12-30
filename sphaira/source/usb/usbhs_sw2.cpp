@@ -49,6 +49,7 @@ struct Drive {
     UsbHsInterface info;
     Service interface;
     Handle ctrl_done;
+    bool ctrl_left;                  // a control transfer was given up without its report
     Endpoint in, out;
     u32 status_errors;               // failed status reads in a row
     bool attached;                  // written with g_mutex and mutex, read with either
@@ -92,6 +93,12 @@ Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length) 
         d.ctrl_done = wire::ReplyHandle();
         R_UNLESS(d.ctrl_done != INVALID_HANDLE, NotAvailable);
     }
+    struct { u32 id, result; u64 address, moved; } report{};
+    // A given up transfer can end later, and the service refuses a new one (0x57D25) while that report is unread.
+    // No report: the new transfer is tried all the same, one may never come.
+    if (d.ctrl_left && R_SUCCEEDED(serviceDispatchOut(&d.interface, GetCtrlReport, report))) {
+        d.ctrl_left = false;
+    }
     if (!g_ctrl_page) {
         g_ctrl_page = static_cast<u8*>(aligned_alloc(wire::WIRE_PAGE, wire::WIRE_PAGE));
         R_UNLESS(g_ctrl_page, MAKERESULT(Module_Libnx, LibnxError_OutOfMemory));
@@ -105,7 +112,6 @@ Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length) 
     svcResetSignal(d.ctrl_done);
     R_TRY(serviceDispatchIn(&d.interface, StartCtrl, in));
 
-    struct { u32 id, result; u64 address, moved; } report{};
     const auto wait = [&](u64 timeout) -> Result {
         const auto start = armGetSystemTick();
         for (;;) {
@@ -124,6 +130,7 @@ Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length) 
         serviceDispatch(&d.interface, CancelCtrl);
         if (wait(CtrlCancelTimeout) == CtrlTimedOut) {
             g_ctrl_page = nullptr; // the device can still write to it: it is lost
+            d.ctrl_left = true;
         }
         return rc;
     }
@@ -302,6 +309,7 @@ Result Attach(Drive& d) {
         d.info = g_offer;
         d.status_errors = 0;
         d.ctrl_done = INVALID_HANDLE;
+        d.ctrl_left = false;
         d.in = d.out = {};
         d.in.done = d.out.done = INVALID_HANDLE;
         d.dead = false;

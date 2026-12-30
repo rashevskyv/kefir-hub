@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.900 — Switch 2 USB: a late control report no longer costs a drive
+A halt clear without a report in time left the interface refusing every later request, so a live drive was closed until replug. The leftover report is now read before the next request (`usbhs_sw2.cpp`); it helps only when the report comes before the drive is released.
+Verified: PC simulation only (the late report case fails before, passes now; 18 scenarios pass plain/asan/tsan); host tests: not run; nro: not built for this version; switch: pending.
+
 ## v0.14.899 — Games and Saves are one tile; a launch closes the Hub so the game can start
 Switch 1: one tile, Games and Saves, with Installed Games (the whole Games menu), Deleted Games, Backups; + → Saves on the games list has the save actions (`games_saves_menu.cpp`). Switch 2 keeps Games and Saves apart.
 A launch now closes the Hub; the base game row's menu has Launch game. Under Onyx Shell the game starts only with the Shell fix for applet message 50 (onyxshell branch `app-launch-request`); stock HOME not tested.
