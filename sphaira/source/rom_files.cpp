@@ -12,6 +12,8 @@
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
 
+#include <algorithm>
+
 namespace sphaira::rom {
 namespace {
 
@@ -68,9 +70,12 @@ auto Describe(const std::vector<Game>& games) -> std::string {
     return "Games: "_i18n + std::to_string(games.size()) + (bytes ? ", " + ui::menu::grid::FormatBytes(bytes) : std::string{});
 }
 
-// the question before a delete: one game is named, several are counted
+// the question before a delete: one game is named, several are counted. A folder can hold many games and their saves: it is named as one
 void ConfirmDelete(const std::string& folder, const std::vector<Game>& targets, std::function<void()> done) {
-    const auto question = targets.size() == 1 ? "Delete "_i18n + targets.front().name + "?" : "Delete the selected games?"_i18n + "\n" + Describe(targets);
+    auto question = targets.size() == 1 ? "Delete "_i18n + targets.front().name + "?" : "Delete the selected games?"_i18n + "\n" + Describe(targets);
+    if (const auto dirs = std::ranges::count_if(targets, &Game::dir)) {
+        question += "\n" + (targets.size() == 1 ? "Folder: "_i18n + RomsDir(folder) + targets.front().name + "/" : "Folders"_i18n + ": " + std::to_string(dirs));
+    }
     App::Push<ui::OptionBox>(question + "\n" + "This cannot be undone."_i18n, "Back"_i18n, "Delete"_i18n, 0,
         [folder, targets, done](auto op) {
             if (op && *op == 1) Delete(folder, targets, done);

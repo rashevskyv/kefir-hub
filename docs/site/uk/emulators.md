@@ -6,7 +6,7 @@
 
 <!-- draft
 - The page has two tabs, **L** / **R**: [[On the card]] and [[Collections]]. It looks like [[Games and Saves]].
-- [[On the card]]: one folder for each system that has games in the folder for games. A folder shows the icon of the system, the number of games and their size. Systems without games are not shown.
+- [[On the card]]: one folder for each system that has games in the folder for games. A folder shows the icon of the system, the number of games and their size. Systems without games are not shown. The page reads only the chosen [[Folder for games]]: with Tico chosen, games in `/roms/` are not here until you choose RetroArch again (and the other way round).
 - **A** opens a folder: the games of the system with their covers.
 - [[Collections]]: one folder for each system that has archive.org collections, with their number, and the tile [[Add a collection]]. **A** on a folder shows the collections of that system.
 - No games on the card: the page says [[No games yet]] and shows the tiles [[Get RetroArch]] and [[Get Tico]] (only the ones that are not installed; they open the Homebrew App Store) and [[Add a collection]].
@@ -86,7 +86,7 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 - **A** starts the game, or asks which emulator to use. **A** on a folder opens it in the file browser; a folder of an unpacked Wii U game starts.
 - A disc of several files (`.cue` + `.bin`, `.gdi`, `.m3u` with its discs) is one game here.
 - **X** marks a game and moves to the next one, **Y** inverts the marks. **B** clears the marks first, then closes the page.
-- **+**: [[About the game]] (cover, size, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]]), [[Delete]] (the marked games, or the one under the cursor, with all of its files; saves stay), [[Add to RetroArch]], [[Add to Tico]], [[Layout]], [[Search]].
+- **+**: [[About the game]] (cover, size, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]]), [[Delete]] (the marked games, or the one under the cursor, with all of its files; saves stay. A subfolder goes with everything in it, saves too; the question shows its path), [[Add to RetroArch]], [[Add to Tico]], [[Layout]], [[Search]].
 - The covers come from the libretro server by themselves when the console is online. Until then the tile shows the icon of the system. They are kept on the card: up to 1 GB, the oldest are removed first.
 -->
 <!-- shot: emulators-games | Games of one system with their covers -->

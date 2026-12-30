@@ -86,7 +86,9 @@ auto MakeLabels() -> Labels {
 }
 
 auto BuildLines(const std::string& console, const std::string& file, std::uint64_t size, const Labels& labels) -> std::vector<std::string> {
-    std::vector<std::string> lines{ui::menu::grid::FormatBytes(size), std::string{ConsoleName(console)}};
+    std::vector<std::string> lines;
+    if (size) lines.push_back(ui::menu::grid::FormatBytes(size)); // a folder has none
+    lines.emplace_back(ConsoleName(console));
     if (const auto table = LoadMeta(console)) {
         if (const auto* rec = FindMeta(*table, file)) {
             for (const auto& [label, value] : MetaLines(*rec)) {

@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.913 — Emulators: a delete of a folder says what it deletes
+- A subfolder of a system (`/roms/nes/Hacks/`) looked like one game and its options said "The saves stay", but a delete removes everything in it. The tile now says "folder", that text is gone for folders, and the question shows the path (or the number of folders).
+- "About the game" shows no size for a folder.
+- host tests: pass · nro: built (Switch 1, Switch 2), Eden: the tile and both questions checked · switch: pending
+
 ## v0.14.912 — Emulators: every system is a folder with its games
 - Game Tools → Emulators has two tabs, "On the card" and "Collections". Each shows one folder per system (icon, number of games, size); a folder opens the games with their covers, in List, Icon or Grid. A disc of several files (cue + bin, gdi, m3u) is one game.
 - The BIOS downloads and the folder for games moved from the page to its options (+). Covers load in the background and are ready when a folder opens; "About the game" shows the cover and the facts.

@@ -119,7 +119,7 @@ private:
     void SetGames(const std::vector<rom::Game>& games) {
         m_all.clear();
         for (const auto& g : games) {
-            m_all.push_back({g, TitleOf(g), g.bytes ? grid::FormatBytes(g.bytes) : "", rom::ThumbKey(m_platform.console, g.name)});
+            m_all.push_back({g, TitleOf(g), g.dir ? "folder"_i18n : g.bytes ? grid::FormatBytes(g.bytes) : "", rom::ThumbKey(m_platform.console, g.name)});
         }
         Refresh(m_index);
     }
@@ -176,9 +176,11 @@ private:
             const auto rows = marks::Targets(m_view.size(), m_index, Mark());
             std::vector<rom::Game> targets;
             std::vector<std::string> files;
+            bool has_dir = false; // goes with everything in it, saves too
             for (const auto i : rows) {
                 targets.push_back(m_all[m_view[i]].game);
-                if (!targets.back().dir) files.push_back(targets.back().name);
+                if (targets.back().dir) has_dir = true;
+                else files.push_back(targets.back().name);
             }
             options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
             if (rows.size() == 1) {
@@ -187,7 +189,7 @@ private:
             const auto count = targets.size() > 1 ? " (" + std::to_string(targets.size()) + ")" : std::string{};
             options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets]() {
                 rom::ConfirmDelete(m_platform.console, targets, [this]() { Reload(); });
-            }, true, "Deletes the game with all of its files. The saves stay."_i18n)->SetIcon(ActionIcon::Delete);
+            }, true, has_dir ? std::string{} : "Deletes the game with all of its files. The saves stay."_i18n)->SetIcon(ActionIcon::Delete);
             rom::AddFrontendOptions(options.get(), m_platform.console, files, rom::RomsFolder(m_platform.console));
         }
         options->Add<SidebarEntryHeader>("THIS SCREEN"_i18n);
