@@ -40,7 +40,7 @@ Let's make a backup.
 
 11
 00:00:35,467 --> 00:00:38,333
-Highlight a game, or select several with X.
+Mark one game or several with X.
 
 12
 00:00:38,333 --> 00:00:40,667
@@ -108,7 +108,7 @@ If MTP is running, turn it off, or the restore will not start.
 
 28
 00:01:31,400 --> 00:01:34,533
-Highlight the game, press A and choose Restore.
+Mark the game with X, press A and choose Restore.
 
 29
 00:01:34,533 --> 00:01:37,667
