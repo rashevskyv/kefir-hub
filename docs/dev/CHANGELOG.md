@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.904 — Both titles cross-fade in the slide; firmware tiles keep the column too
+
+- The header showed almost nothing for two frames mid-slide: both titles now fade into each other. Up and Down in the firmware tile grid come round in the same column.
+- host tests: pass · nro: built · switch: pending
+
 ## v0.14.903 — Smooth slide back to Homebrew; the title fades with the page; D-pad wrap keeps the column
 
 - The 5 s check of the homebrew folders runs on its own thread and waits for the slide to end; a long frame no longer makes the page jump.

@@ -151,8 +151,9 @@ private:
     // the line above the title: the way back to the main screen ("Tools › Game tools ›"), there the version
     auto PathText() const -> std::string;
     // the left half of the header: the row above the title (version or way back, path, counter), the title, its
-    // stats and sub heading. status_left: where the status block begins. alpha and dx: all but the row above.
-    void DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status, float alpha, float dx);
+    // stats and sub heading. status_left: where the status block begins. alpha and dx: all but the path, which
+    // path_row draws or leaves out.
+    void DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status, float alpha, float dx, bool path_row);
 
     MenuBase* m_slide_other{}; // SetTitleSlide
     float m_slide_shown{1.f};

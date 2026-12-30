@@ -6,6 +6,7 @@
 #include "ui/menus/kefir/kefir_apps.hpp"
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
+#include "ui/list_scroll.hpp"
 #include "app.hpp"
 #include "net.hpp"
 #include "fs.hpp"
@@ -281,8 +282,10 @@ bool Menu::MoveTileSelection(s64 step) {
     const auto old_index = m_tile_index;
     const auto size = static_cast<s64>(m_tile_entries.size());
     // wraps rather than clamps, so the tile grid scrolls round the same way
-    // every other list in the app does.
-    const auto target = ((m_tile_index + step) % size + size) % size;
+    // every other list in the app does: up and down stay in their column.
+    const auto target = step == TILE_COLUMNS ? list_scroll::Down(m_tile_index, step, step, size, true)
+        : step == -TILE_COLUMNS ? list_scroll::Up(m_tile_index, -step, -step, size, true)
+        : ((m_tile_index + step) % size + size) % size;
     const auto next_index = ResolveTileSlotIndex(m_tile_entries, target, m_tile_index);
     if (next_index == old_index || m_tile_entries[next_index] == TILE_EMPTY) {
         return false;

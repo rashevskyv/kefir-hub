@@ -8,7 +8,7 @@
 
 namespace sphaira::ui::menu {
 
-void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status, float alpha, float dx) {
+void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float start_y, float status_left, bool draw_status, float alpha, float dx, bool path_row) {
     float bounds[4];
 
     // the row above the title: the version or the way back, the path of the file browser
@@ -46,9 +46,11 @@ void MenuBase::DrawTitle(NVGcontext* vg, Theme* theme, float title_x, float star
     const auto path = gfx::fitText(vg, PathText(), path_max);
     gfx::textBounds(vg, 0, 0, bounds, path.c_str());
     const float path_w = bounds[2] - bounds[0];
-    gfx::drawText(vg, title_x, top_row_y, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), path.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
+    if (path_row) {
+        gfx::drawText(vg, title_x, top_row_y, 14.f, theme->GetColour(ThemeEntryID_TEXT_INFO), path.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_BOTTOM);
+    }
 
-    // all the rest follows the page slide; the version row above stays: both pages write the same there
+    // all the rest follows the page slide
     const motion::Fade fade{vg, alpha};
     nvgTranslate(vg, dx, 0.f); // Fade saves the state and restores it
 
