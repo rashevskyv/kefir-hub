@@ -114,6 +114,8 @@ struct Menu final : grid::Menu {
     void CountMods();
     // ends the walk at once, so that B and the details screen never wait for it
     void StopModsCount();
+    // the Saves screen: the card of that game, on its Saves tab. false when the list has no such game.
+    auto ShowSaves(u64 app_id) -> bool;
     // what `button` does on that entry: A opens its details, L3 starts it.
     void Act(s64 index, Button button) {
         ClearSelection();
@@ -133,6 +135,7 @@ private:
     std::unique_ptr<ModsJob> m_mods_job{};
 
     void SetIndex(s64 index);
+    void OpenDetails(bool on_saves);
     void ScanHomebrew();
     void AppendGameCardEntries();
     // a card went in or out: drop the names that came from (or failed on) a card, then rescan

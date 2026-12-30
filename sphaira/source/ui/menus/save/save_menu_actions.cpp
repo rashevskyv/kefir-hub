@@ -7,6 +7,7 @@
 
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/filebrowser.hpp"
+#include "ui/menus/game_menu.hpp"
 #include "path_util.hpp"
 
 #include "ui/error_box.hpp"
@@ -29,6 +30,27 @@
 #include <vector>
 
 namespace sphaira::ui::menu::save {
+
+auto Menu::OpensCard() const -> bool {
+    if (m_category != Category::Installed || m_app_id_filter || m_selected_count || m_entries.empty()) {
+        return false;
+    }
+    const auto& e = m_entries[m_index];
+    return !e.file_game && !e.is_backup && !IsSystemLikeSave(e.save_data_type) && e.application_id;
+}
+
+void Menu::Accept() {
+    if (OpensCard()) {
+        if (!m_games) {
+            m_games = std::make_shared<game::Menu>(MenuFlag_None);
+        }
+        if (m_games->ShowSaves(m_entries[m_index].application_id)) {
+            m_card_open = true;
+            return;
+        }
+    }
+    PromptSaveAction();
+}
 
 void Menu::PromptSaveAction() {
     if (m_entries.empty()) {

@@ -5039,7 +5039,7 @@
   "old folder": "senas aplankas",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Prieš pakeičiant išsaugojimą sukuriama jo atsarginė kopija. Norėdami atšaukti, atkurkite tą kopiją.",
   "The folder goes to the Trash for 30 days.": "Aplankas 30 dienų bus Šiukšlinėje.",
-  "No launcher on this console keeps such a save for this game.": "Jokia šios konsolės paleidyklė neturi tokio šio žaidimo išsaugojimo.",
+  "No launcher on this console keeps such a save for this game.": "Jokia šios konsolės paleidyklė nesaugo tokio tipo išsaugojimų šiam žaidimui.",
   "Could not read the contents. Check /switch/prod.keys.": "Nepavyko perskaityti turinio. Patikrinkite /switch/prod.keys.",
   "Game from a file": "Žaidimas iš failo",
   "Games from files first": "Pirmiausia žaidimai iš failų",

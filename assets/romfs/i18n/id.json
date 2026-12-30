@@ -5039,7 +5039,7 @@
   "old folder": "folder lama",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Sebelum data simpanan diganti, cadangannya dibuat dulu. Untuk membatalkan, pulihkan cadangan itu.",
   "The folder goes to the Trash for 30 days.": "Folder dipindahkan ke Tempat Sampah selama 30 hari.",
-  "No launcher on this console keeps such a save for this game.": "Tidak ada peluncur di konsol ini yang memiliki data simpanan seperti itu untuk game ini.",
+  "No launcher on this console keeps such a save for this game.": "Tidak ada peluncur di konsol ini yang menyimpan jenis data simpanan ini untuk game ini.",
   "Could not read the contents. Check /switch/prod.keys.": "Isi tidak dapat dibaca. Periksa /switch/prod.keys.",
   "Game from a file": "Game dari file",
   "Games from files first": "Game dari file dulu",

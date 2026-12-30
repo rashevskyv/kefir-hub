@@ -5044,7 +5044,7 @@
   "old folder": "gammal mapp",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Innan sparfilen ersätts görs en säkerhetskopia av den. Återställ säkerhetskopian om du vill ångra.",
   "The folder goes to the Trash for 30 days.": "Mappen läggs i Papperskorgen i 30 dagar.",
-  "No launcher on this console keeps such a save for this game.": "Ingen startare på den här konsolen har en sådan sparfil för det här spelet.",
+  "No launcher on this console keeps such a save for this game.": "Ingen startare på den här konsolen lagrar sparfiler av den här typen för det här spelet.",
   "Could not read the contents. Check /switch/prod.keys.": "Det gick inte att läsa innehållet. Kontrollera /switch/prod.keys.",
   "Game from a file": "Spel från en fil",
   "Games from files first": "Spel från filer först",

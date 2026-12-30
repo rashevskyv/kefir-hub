@@ -5039,7 +5039,7 @@
   "old folder": "vana kaust",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Enne salvestuse asendamist tehakse sellest varukoopia. Tagasivõtmiseks taasta see varukoopia.",
   "The folder goes to the Trash for 30 days.": "Kaust läheb 30 päevaks Prügikasti.",
-  "No launcher on this console keeps such a save for this game.": "Ühelgi selle konsooli käivitajal pole selle mängu jaoks sellist salvestust.",
+  "No launcher on this console keeps such a save for this game.": "Ükski selle konsooli käivitaja ei hoia selle mängu jaoks sellist tüüpi salvestusi.",
   "Could not read the contents. Check /switch/prod.keys.": "Sisu ei õnnestunud lugeda. Kontrolli faili /switch/prod.keys.",
   "Game from a file": "Mäng failist",
   "Games from files first": "Failidest mängud eespool",

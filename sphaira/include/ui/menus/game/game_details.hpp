@@ -14,6 +14,7 @@ void OpenGameDetails(
     s64 index,
     std::function<void(Entry, std::vector<u64>)> dump_callback,
     std::function<void(Entry, u32)> repack_callback,
-    std::function<void(s64)> selection_callback);
+    std::function<void(s64)> selection_callback,
+    bool on_saves = false); // opened from the Saves screen
 
 } // namespace sphaira::ui::menu::game

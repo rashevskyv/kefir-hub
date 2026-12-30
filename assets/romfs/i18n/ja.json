@@ -5044,7 +5044,7 @@
   "old folder": "旧フォルダ",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "セーブデータを置き換える前に、バックアップを作成します。元に戻すには、そのバックアップを復元してください。",
   "The folder goes to the Trash for 30 days.": "フォルダはゴミ箱に移動し、30日間保存されます。",
-  "No launcher on this console keeps such a save for this game.": "この本体のランチャーには、このゲームの該当するセーブデータがありません。",
+  "No launcher on this console keeps such a save for this game.": "この本体には、このゲームでこの種類のセーブデータを保存するランチャーがありません。",
   "Could not read the contents. Check /switch/prod.keys.": "内容を読み込めませんでした。/switch/prod.keys を確認してください。",
   "Game from a file": "ファイルのゲーム",
   "Games from files first": "ファイルのゲームを先に表示",

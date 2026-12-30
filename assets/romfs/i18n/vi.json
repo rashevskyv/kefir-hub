@@ -5044,7 +5044,7 @@
   "old folder": "thư mục cũ",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Trước khi dữ liệu lưu bị thay thế, một bản sao lưu sẽ được tạo. Để hoàn tác, hãy khôi phục bản sao lưu đó.",
   "The folder goes to the Trash for 30 days.": "Thư mục sẽ vào Thùng rác trong 30 ngày.",
-  "No launcher on this console keeps such a save for this game.": "Không trình khởi chạy nào trên máy này có dữ liệu lưu như vậy cho trò chơi này.",
+  "No launcher on this console keeps such a save for this game.": "Không trình khởi chạy nào trên máy này lưu loại dữ liệu lưu này cho trò chơi này.",
   "Could not read the contents. Check /switch/prod.keys.": "Không thể đọc nội dung. Hãy kiểm tra /switch/prod.keys.",
   "Game from a file": "Game từ tệp",
   "Games from files first": "Game từ tệp trước",

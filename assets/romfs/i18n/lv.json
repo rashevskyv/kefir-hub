@@ -5039,7 +5039,7 @@
   "old folder": "vecā mape",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Pirms saglabājuma aizstāšanas tiek izveidota tā rezerves kopija. Lai atsauktu, atjaunojiet šo kopiju.",
   "The folder goes to the Trash for 30 days.": "Mape uz 30 dienām nonāks Atkritnē.",
-  "No launcher on this console keeps such a save for this game.": "Nevienam šīs konsoles palaidējam nav šāda šīs spēles saglabājuma.",
+  "No launcher on this console keeps such a save for this game.": "Neviens šīs konsoles palaidējs neglabā šāda veida saglabājumus šai spēlei.",
   "Could not read the contents. Check /switch/prod.keys.": "Neizdevās nolasīt saturu. Pārbaudiet /switch/prod.keys.",
   "Game from a file": "Spēle no faila",
   "Games from files first": "Vispirms spēles no failiem",

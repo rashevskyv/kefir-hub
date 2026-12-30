@@ -5039,7 +5039,7 @@
   "old folder": "старая тэка",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Перад заменай захавання ствараецца яго рэзервовая копія. Каб вярнуць усё назад, аднавіце гэту копію.",
   "The folder goes to the Trash for 30 days.": "Тэка трапіць у Сметніцу на 30 дзён.",
-  "No launcher on this console keeps such a save for this game.": "Ніводная праграма запуску на гэтай кансолі не мае такога захавання для гэтай гульні.",
+  "No launcher on this console keeps such a save for this game.": "Ніводная праграма запуску на гэтай кансолі не захоўвае такіх захаванняў для гэтай гульні.",
   "Could not read the contents. Check /switch/prod.keys.": "Не ўдалося прачытаць змесціва. Праверце /switch/prod.keys.",
   "Game from a file": "Гульня з файла",
   "Games from files first": "Спачатку гульні з файлаў",

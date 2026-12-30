@@ -127,22 +127,7 @@ Menu::Menu(u32 flags) : grid::Menu{"Games"_i18n, flags} {
                 SetPop();
             }
         }}),
-        std::make_pair(Button::A, Action{"Details"_i18n, [this](){
-            if (m_entries.empty()) {
-                return;
-            }
-            auto& entry = m_entries[m_index];
-            LoadControlEntry(entry, true);
-            OpenGameDetails(&m_entries, m_index, [this](Entry entry, std::vector<u64> ids) mutable {
-                std::vector<Entry> targets;
-                targets.emplace_back(entry);
-                DumpEntries(std::move(targets), title::ContentFlag_All, std::move(ids), false);
-            }, [this](Entry entry, u32 flags) {
-                CreateRepack(entry, flags);
-            }, [this](s64 index) {
-                SetIndex(index);
-            });
-        }}),
+        std::make_pair(Button::A, Action{"Details"_i18n, [this](){ OpenDetails(false); }}),
         std::make_pair(Button::L3, Action{"Launch"_i18n, [this](){
             if (m_entries.empty()) {
                 return;
@@ -392,6 +377,34 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             return false;
         });
     }
+}
+
+void Menu::OpenDetails(bool on_saves) {
+    if (m_entries.empty()) {
+        return;
+    }
+    LoadControlEntry(m_entries[m_index], true);
+    OpenGameDetails(&m_entries, m_index, [this](Entry entry, std::vector<u64> ids) mutable {
+        std::vector<Entry> targets;
+        targets.emplace_back(entry);
+        DumpEntries(std::move(targets), title::ContentFlag_All, std::move(ids), false);
+    }, [this](Entry entry, u32 flags) {
+        CreateRepack(entry, flags);
+    }, [this](s64 index) {
+        SetIndex(index);
+    }, on_saves);
+}
+
+auto Menu::ShowSaves(u64 app_id) -> bool {
+    Reload(false);
+    Poll(); // this list is not on the screen: nothing else rescans it after a delete or an install
+    const auto it = std::ranges::find(m_entries, app_id, &Entry::app_id);
+    if (it == m_entries.end()) {
+        return false;
+    }
+    SetIndex(it - m_entries.begin());
+    OpenDetails(true);
+    return true;
 }
 
 void Menu::OnFocusGained() {

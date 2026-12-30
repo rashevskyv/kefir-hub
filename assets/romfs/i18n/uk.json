@@ -4962,7 +4962,7 @@
   "old folder": "стара папка",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Перед заміною збереження створюється його бекап. Щоб повернути все як було, відновіть цей бекап.",
   "The folder goes to the Trash for 30 days.": "Папка потрапить у Кошик на 30 днів.",
-  "No launcher on this console keeps such a save for this game.": "Жоден лаунчер на цій консолі не має такого збереження для цієї гри.",
+  "No launcher on this console keeps such a save for this game.": "Жоден лаунчер на цій консолі не зберігає таких сейвів для цієї гри.",
   "Could not read the contents. Check /switch/prod.keys.": "Не вдалося прочитати вміст. Перевірте /switch/prod.keys.",
   "Game from a file": "Гра з файлу",
   "Games from files first": "Спершу ігри з файлів",

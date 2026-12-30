@@ -5039,7 +5039,7 @@
   "old folder": "stary folder",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Przed zastąpieniem zapisu tworzona jest jego kopia zapasowa. Aby cofnąć zmianę, przywróć tę kopię.",
   "The folder goes to the Trash for 30 days.": "Folder trafi do Kosza na 30 dni.",
-  "No launcher on this console keeps such a save for this game.": "Żaden launcher na tej konsoli nie ma takiego zapisu dla tej gry.",
+  "No launcher on this console keeps such a save for this game.": "Żaden launcher na tej konsoli nie przechowuje zapisów tego typu dla tej gry.",
   "Could not read the contents. Check /switch/prod.keys.": "Nie udało się odczytać zawartości. Sprawdź /switch/prod.keys.",
   "Game from a file": "Gra z pliku",
   "Games from files first": "Najpierw gry z plików",

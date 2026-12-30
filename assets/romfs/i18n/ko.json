@@ -5044,7 +5044,7 @@
   "old folder": "이전 폴더",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "세이브를 교체하기 전에 백업을 만듭니다. 되돌리려면 그 백업을 복원하세요.",
   "The folder goes to the Trash for 30 days.": "폴더는 휴지통으로 이동해 30일 동안 보관됩니다.",
-  "No launcher on this console keeps such a save for this game.": "이 콘솔의 런처에는 이 게임의 해당 세이브가 없습니다.",
+  "No launcher on this console keeps such a save for this game.": "이 콘솔에는 이 게임에 대해 이런 종류의 세이브를 저장하는 런처가 없습니다.",
   "Could not read the contents. Check /switch/prod.keys.": "내용을 읽을 수 없습니다. /switch/prod.keys를 확인하세요.",
   "Game from a file": "파일 게임",
   "Games from files first": "파일 게임 먼저",

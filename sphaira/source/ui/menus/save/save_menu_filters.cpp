@@ -18,8 +18,9 @@ namespace sphaira::ui::menu::save {
 void Menu::ToggleCurrentSelection() {
     const auto next = marks::Toggle(m_entries.size(), m_index, marks::Selected(m_entries), [this](size_t i) { return !m_entries[i].file_game; });
     m_selected_count = marks::Count(m_entries.size(), marks::Selected(m_entries));
-    if (next != m_index) {
-        SetIndex(next);
+    const bool moved = next != m_index;
+    SetIndex(next); // the A hint follows the marks
+    if (moved) {
         const auto g = ComputeGridSections();
         m_list->EnsureVisible(EntryToDisplay(m_index, g), g.display_count);
     }
@@ -36,6 +37,7 @@ void Menu::InvertSelection() {
         return;
     }
     m_selected_count = marks::OnY(m_entries.size(), marks::Selected(m_entries), [this](size_t i) { return !m_entries[i].file_game; });
+    SetIndex(m_index);
 }
 
 void Menu::ChangeCategory(s64 delta) {

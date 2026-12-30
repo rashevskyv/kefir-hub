@@ -5039,7 +5039,7 @@
   "old folder": "eski klasör",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Kayıt değiştirilmeden önce yedeği alınır. Geri almak için o yedeği geri yükleyin.",
   "The folder goes to the Trash for 30 days.": "Klasör 30 günlüğüne Çöp Kutusu'na taşınır.",
-  "No launcher on this console keeps such a save for this game.": "Bu konsoldaki hiçbir başlatıcıda bu oyun için böyle bir kayıt yok.",
+  "No launcher on this console keeps such a save for this game.": "Bu konsoldaki hiçbir başlatıcı bu oyun için bu tür kayıtları saklamıyor.",
   "Could not read the contents. Check /switch/prod.keys.": "İçerik okunamadı. /switch/prod.keys dosyasını kontrol edin.",
   "Game from a file": "Dosyadan oyun",
   "Games from files first": "Önce dosyalardan oyunlar",

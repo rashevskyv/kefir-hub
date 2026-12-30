@@ -19,6 +19,12 @@ The screen has three tabs. Switch with **L** and **R**, or tap a tab.
 
 The line under the title shows which users and which save types are listed. By default you see only the current user's normal game saves (`Account` type).
 
+<!-- draft v0.14.898
+- [[Installed Games]] tab: **A** on an installed game no longer opens [[Save Action]]. It opens [[Game Details]] on the [[Saves]] tab, the same screen as in Games. There **A** on a row gives the actions for one user's save, **L**/**R** change the tab, **L2**/**R2** the game.
+- With games marked (**X**), **A** opens [[Save Action]] as before. **+** works as before. [[Deleted Games]] and [[Backups]] do not change.
+- Fix the steps on this page that say "point at a game and press **A** -> [[Create backup]] / [[Restore]] / [[Delete]]": use **+**, or **A** on the row in [[Game Details]].
+-->
+
 <!-- draft
 - Nintendo Switch 2: [[Installed Games]] also shows every game that runs from a file, each as its own tile with the green badge `File`; in the default sort order they come first
 - a game that is installed and also runs from a file has two tiles: the installed one with the console saves, the `File` one with the saves that the loaders keep on the memory card

@@ -5096,7 +5096,7 @@
   "old folder": "舊資料夾",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "取代存檔前會先備份。如需復原，請還原該備份。",
   "The folder goes to the Trash for 30 days.": "資料夾將移至資源回收筒，保留 30 天。",
-  "No launcher on this console keeps such a save for this game.": "此主機上沒有啟動器保存著此遊戲的這類存檔。",
+  "No launcher on this console keeps such a save for this game.": "此主機上沒有啟動器會為此遊戲儲存這類存檔。",
   "Could not read the contents. Check /switch/prod.keys.": "無法讀取內容。請檢查 /switch/prod.keys。",
   "Game from a file": "檔案遊戲",
   "Games from files first": "檔案遊戲優先",

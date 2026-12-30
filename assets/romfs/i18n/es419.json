@@ -5045,7 +5045,7 @@
   "old folder": "carpeta anterior",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Antes de reemplazar la partida guardada, se hace un respaldo de ella. Para deshacer el cambio, restaura ese respaldo.",
   "The folder goes to the Trash for 30 days.": "La carpeta irá a la Papelera por 30 días.",
-  "No launcher on this console keeps such a save for this game.": "Ningún cargador de esta consola tiene una partida guardada así para este juego.",
+  "No launcher on this console keeps such a save for this game.": "Ningún cargador de esta consola guarda partidas de este tipo para este juego.",
   "Could not read the contents. Check /switch/prod.keys.": "No se pudo leer el contenido. Verifica /switch/prod.keys.",
   "Game from a file": "Juego desde un archivo",
   "Games from files first": "Juegos desde archivos primero",

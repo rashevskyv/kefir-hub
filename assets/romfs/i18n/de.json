@@ -5045,7 +5045,7 @@
   "old folder": "alter Ordner",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Bevor der Spielstand ersetzt wird, wird er gesichert. Zum Rückgängigmachen diese Sicherung wiederherstellen.",
   "The folder goes to the Trash for 30 days.": "Der Ordner kommt für 30 Tage in den Papierkorb.",
-  "No launcher on this console keeps such a save for this game.": "Kein Launcher auf dieser Konsole hat einen solchen Spielstand für dieses Spiel.",
+  "No launcher on this console keeps such a save for this game.": "Kein Launcher auf dieser Konsole speichert Spielstände dieser Art für dieses Spiel.",
   "Could not read the contents. Check /switch/prod.keys.": "Der Inhalt konnte nicht gelesen werden. Prüfe /switch/prod.keys.",
   "Game from a file": "Spiel aus einer Datei",
   "Games from files first": "Spiele aus Dateien zuerst",

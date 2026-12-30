@@ -19,6 +19,7 @@
 #include "nup_saves.hpp"
 
 namespace sphaira::ui::menu::nup_games { struct Game; }
+namespace sphaira::ui::menu::game { struct Menu; }
 
 namespace sphaira::ui::menu::save {
 
@@ -318,6 +319,11 @@ private:
     void ShowRestorePickerPopup(Entry e, const Entry& group, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::vector<std::string> remote_names, std::vector<BackupCandidate> candidates);
     void RestoreSavesPicked(Entry e, const Entry& group, const dump::DumpLocation& location, const fs::FsPath& backup_root, fs::FsPath chosen);
     Result DownloadRemoteBackupsForEntry(ProgressBox* pbox, const location::Entry& loc, const dump::DumpLocation& location, Entry e, const fs::FsPath& backup_root, std::vector<std::string>* out_downloaded) const;
+    // A on a tile: an installed game opens its card, all else the save actions.
+    void Accept();
+    auto OpensCard() const -> bool;
+    std::shared_ptr<game::Menu> m_games{}; // owns the list the game card works on
+    bool m_card_open{}; // the card can change saves or delete the game: rescan when it closes
     void PromptSaveAction();
     void PromptLiveSaveAction(const std::vector<Entry>& seeds);
     void PromptBackupGroupAction(const std::vector<Entry>& seeds);

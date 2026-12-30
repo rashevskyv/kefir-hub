@@ -47,12 +47,13 @@ Menu::Menu(u32 flags, u64 app_id_filter, Category category)
         std::make_pair(Button::B, Action{"Back"_i18n, [this](){
             if (m_selected_count) {
                 ClearSelection();
+                SetIndex(m_index);
             } else {
                 SetPop();
             }
         }}),
         std::make_pair(Button::A, Action{"Actions"_i18n, [this](){
-            PromptSaveAction();
+            Accept();
         }}),
         std::make_pair(Button::X, Action{"Select"_i18n, [this](){
             ToggleCurrentSelection();
@@ -196,7 +197,10 @@ void Menu::OnFocusGained() {
     MenuBase::OnFocusGained();
     if (m_entries.empty()) {
         ScanHomebrew();
+    } else if (m_card_open) {
+        SortAndFindLastFile(true); // keeps the cursor on its game
     }
+    m_card_open = false;
 }
 
 void Menu::SetIndex(s64 index) {
@@ -231,8 +235,8 @@ void Menu::SetIndex(s64 index) {
         this->SetSubHeading("0 / 0");
     }
 
-    this->SetAction(Button::A, Action{"Actions"_i18n, [this](){
-        PromptSaveAction();
+    this->SetAction(Button::A, Action{OpensCard() ? "Details"_i18n : "Actions"_i18n, [this](){
+        Accept();
     }});
 
     char title[0x100];

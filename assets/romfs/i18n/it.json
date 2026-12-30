@@ -5044,7 +5044,7 @@
   "old folder": "vecchia cartella",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Prima di sostituire il salvataggio, ne viene creato un backup. Per annullare, ripristina quel backup.",
   "The folder goes to the Trash for 30 days.": "La cartella va nel Cestino per 30 giorni.",
-  "No launcher on this console keeps such a save for this game.": "Nessun launcher su questa console ha un salvataggio di questo tipo per questo gioco.",
+  "No launcher on this console keeps such a save for this game.": "Nessun launcher su questa console conserva salvataggi di questo tipo per questo gioco.",
   "Could not read the contents. Check /switch/prod.keys.": "Impossibile leggere il contenuto. Controlla /switch/prod.keys.",
   "Game from a file": "Gioco da file",
   "Games from files first": "Prima i giochi da file",

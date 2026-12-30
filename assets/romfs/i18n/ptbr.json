@@ -5070,7 +5070,7 @@
   "old folder": "pasta antiga",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Antes de o save ser substituído, é feito um backup dele. Para desfazer, restaure esse backup.",
   "The folder goes to the Trash for 30 days.": "A pasta vai para a Lixeira por 30 dias.",
-  "No launcher on this console keeps such a save for this game.": "Nenhum inicializador neste console tem um save desse tipo para este jogo.",
+  "No launcher on this console keeps such a save for this game.": "Nenhum inicializador neste console armazena saves desse tipo para este jogo.",
   "Could not read the contents. Check /switch/prod.keys.": "Não foi possível ler o conteúdo. Verifique /switch/prod.keys.",
   "Game from a file": "Jogo de um arquivo",
   "Games from files first": "Jogos de arquivos primeiro",

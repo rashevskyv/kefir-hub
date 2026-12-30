@@ -5045,7 +5045,7 @@
   "old folder": "ancien dossier",
   "Before the save is replaced, a backup of it is made. To undo, restore that backup.": "Avant d'être remplacée, la sauvegarde est copiée. Pour annuler, restaurez cette copie.",
   "The folder goes to the Trash for 30 days.": "Le dossier ira dans la Corbeille pendant 30 jours.",
-  "No launcher on this console keeps such a save for this game.": "Aucun lanceur de cette console n'a de sauvegarde de ce type pour ce jeu.",
+  "No launcher on this console keeps such a save for this game.": "Aucun lanceur de cette console ne conserve ce type de sauvegarde pour ce jeu.",
   "Could not read the contents. Check /switch/prod.keys.": "Impossible de lire le contenu. Vérifiez /switch/prod.keys.",
   "Game from a file": "Jeu depuis un fichier",
   "Games from files first": "Jeux depuis des fichiers d'abord",

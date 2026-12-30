@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.898 — Saves / Installed Games: A opens the game card on its Saves tab
+One screen for a game, from Games and from Saves. With games marked, A still opens the save actions; Deleted Games and Backups do not change (`save_menu_actions.cpp`, `game_menu.cpp`).
+Also: the A hint follows the marks; "No launcher on this console keeps such a save for this game." retranslated (it means the launchers do not store this kind of save).
+Verified: host tests: pass (full run); nro: built (both); switch: pending.
+
 ## v0.14.897 — translations for the new save and game strings
 i18n: 14 keys of v0.14.889/891 in 24 languages, 13 in Ukrainian. The full host tests stopped on them since v0.14.889.
 Verified: i18n deployment contract: pass; nro: built with v0.14.898; switch: not needed.
