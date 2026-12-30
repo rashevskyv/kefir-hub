@@ -15,13 +15,13 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## v0.14.904 — Both titles cross-fade in the slide; firmware tiles keep the column too
 
 - The header showed almost nothing for two frames mid-slide: both titles now fade into each other. Up and Down in the firmware tile grid come round in the same column.
-- host tests: pass · nro: built · switch: pending
+- host tests: pass · nro: built · switch: slide and titles verified by the owner on 0.14.906; firmware tiles pending
 
 ## v0.14.903 — Smooth slide back to Homebrew; the title fades with the page; D-pad wrap keeps the column
 
 - The 5 s check of the homebrew folders runs on its own thread and waits for the slide to end; a long frame no longer makes the page jump.
 - The header title fades between Homebrew and Tools with the slide. In a grid, Down on the bottom row goes to the top of the same column, Up to the bottom.
-- host tests: pass · nro: built · switch: pending
+- host tests: pass · nro: built · switch: slide verified by the owner on 0.14.906; grid wrap pending
 
 ## v0.14.902 — The header title block is drawn by MenuBase::DrawTitle (menu_base_title.cpp)
 
