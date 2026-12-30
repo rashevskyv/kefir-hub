@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.905 — Firmware tiles: up and down reach a short row
+
+- Down from the 2nd or 3rd column skipped a shorter row below and went to the first tile. It now takes the last tile of that row, as the other grids do.
+- host tests: pass · nro: built · switch: pending
+
 ## v0.14.904 — Both titles cross-fade in the slide; firmware tiles keep the column too
 
 - The header showed almost nothing for two frames mid-slide: both titles now fade into each other. Up and Down in the firmware tile grid come round in the same column.

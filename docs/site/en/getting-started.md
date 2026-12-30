@@ -44,8 +44,8 @@ How to move around Kefir Hub: buttons, the screen layout, option panels, dialogs
 | **ZL** / **ZR** | Jump to the first / last item of a list |
 | **R3** | Minimize or expand a running background task |
 
-<!-- draft v0.14.902
-- Past the last row of a list the cursor comes round to the start. In a grid it stays in the same column: **D-pad** down on the bottom row goes to the top item of that column, **D-pad** up on the top row goes to the bottom row
+<!-- draft v0.14.905
+- Past the last row of a list the cursor comes round to the start. In a grid it stays in the same column: **D-pad** down on the bottom row goes to the top item of that column, **D-pad** up on the top row goes to the bottom row. If the row below or above is shorter, the cursor goes to its last item.
 -->
 
 On the [[Homebrew]] tab, **L** follows [[L button on the main screen]] in [[Settings]] → [[General]] (see [Settings](settings.md#l-button)); when set to [[Off]] (the default), it moves one page up.
