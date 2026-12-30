@@ -5106,6 +5106,7 @@
   "Games and Saves": "游戏和存档",
   "Launch and manage games, back up and restore their saves.": "启动和管理游戏，备份和恢复游戏存档。",
   "Launch game": "启动游戏",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "在 Cachalote 中启动这个已解压的 Wii U 游戏（code、content 和 meta 文件夹）。",
   "Failed to launch application": "启动应用程序失败",
   "Back up, restore, sync or delete the saves of the selected games.": "备份、恢复、同步或删除所选游戏的存档。"
 }

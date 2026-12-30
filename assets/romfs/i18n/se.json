@@ -5054,6 +5054,7 @@
   "Games and Saves": "Spel och spardata",
   "Launch and manage games, back up and restore their saves.": "Starta och hantera spel, säkerhetskopiera och återställ deras spardata.",
   "Launch game": "Starta spel",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "Starta det här uppackade Wii U-spelet (mapparna code, content och meta) i Cachalote.",
   "Failed to launch application": "Kunde inte starta programmet",
   "Back up, restore, sync or delete the saves of the selected games.": "Säkerhetskopiera, återställ, synkronisera eller radera spardata för de valda spelen."
 }

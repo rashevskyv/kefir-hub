@@ -640,6 +640,7 @@
   "Games and Saves": "Játékok és mentések",
   "Launch and manage games, back up and restore their saves.": "Játékok indítása és kezelése, mentéseik archiválása és visszaállítása.",
   "Launch game": "Játék indítása",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "A kicsomagolt Wii U-játék (code, content és meta mappák) indítása a Cachalote-ban.",
   "Failed to launch application": "Nem sikerült elindítani az alkalmazást",
   "Back up, restore, sync or delete the saves of the selected games.": "A kiválasztott játékok mentéseinek archiválása, visszaállítása, szinkronizálása vagy törlése."
 }

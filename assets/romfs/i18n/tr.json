@@ -5049,6 +5049,7 @@
   "Games and Saves": "Oyunlar ve Kayıtlar",
   "Launch and manage games, back up and restore their saves.": "Oyunları başlatın ve yönetin, kayıt verilerini yedekleyin ve geri yükleyin.",
   "Launch game": "Oyunu başlat",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "Paketten çıkarılmış bu Wii U oyununu (code, content ve meta klasörleri) Cachalote'ta başlat.",
   "Failed to launch application": "Uygulama başlatılamadı",
   "Back up, restore, sync or delete the saves of the selected games.": "Seçilen oyunların kayıt verilerini yedekleyin, geri yükleyin, eşitleyin veya silin."
 }

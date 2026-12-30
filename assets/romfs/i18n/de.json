@@ -5055,6 +5055,7 @@
   "Games and Saves": "Spiele & Spielstände",
   "Launch and manage games, back up and restore their saves.": "Spiele starten und verwalten, Spielstände sichern und wiederherstellen.",
   "Launch game": "Spiel starten",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "Dieses entpackte Wii U-Spiel (Ordner code, content und meta) in Cachalote starten.",
   "Failed to launch application": "Anwendung konnte nicht gestartet werden",
   "Back up, restore, sync or delete the saves of the selected games.": "Spielstände der ausgewählten Spiele sichern, wiederherstellen, synchronisieren oder löschen."
 }

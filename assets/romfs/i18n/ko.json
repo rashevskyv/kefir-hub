@@ -5054,6 +5054,7 @@
   "Games and Saves": "게임 및 세이브 데이터",
   "Launch and manage games, back up and restore their saves.": "게임을 실행 및 관리하고 세이브 데이터를 백업 및 복원합니다.",
   "Launch game": "게임 실행",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "압축 해제된 이 Wii U 게임(code, content, meta 폴더)을 Cachalote에서 실행합니다.",
   "Failed to launch application": "애플리케이션 실행 실패",
   "Back up, restore, sync or delete the saves of the selected games.": "선택한 게임의 세이브 데이터를 백업, 복원, 동기화 또는 삭제합니다."
 }

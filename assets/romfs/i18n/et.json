@@ -5049,6 +5049,7 @@
   "Games and Saves": "Mängud ja salvestused",
   "Launch and manage games, back up and restore their saves.": "Käivita ja halda mänge, varunda ja taasta nende salvestusi.",
   "Launch game": "Käivita mäng",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "Käivita see lahtipakitud Wii U mäng (kaustad code, content ja meta) Cachalote'is.",
   "Failed to launch application": "Rakenduse käivitamine ebaõnnestus",
   "Back up, restore, sync or delete the saves of the selected games.": "Varunda, taasta, sünkrooni või kustuta valitud mängude salvestused."
 }

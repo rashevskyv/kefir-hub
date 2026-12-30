@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.911 — the unpacked Wii U game help text is translated
+- "Start this unpacked Wii U game (folders code, content and meta) in Cachalote." was translated only to Ukrainian; the other 25 languages have it now.
+- host tests: i18n contract pass · nro: not built · switch: pending
+
 ## v0.14.910 — fixes and logs for the error reports
 - Upload DNS/refused-connection errors have their own messages and a broken TLS handshake is retried. A removed USB drive, a zip that does not open, a missing share folder and the sysMMC icon refusal no longer show a wrong error; a damaged firmware folder says what to do.
 - Where a report did not name the cause (delete, copy, save, firmware, save size, sign-in, package action, sync, translations), errors.txt now does.

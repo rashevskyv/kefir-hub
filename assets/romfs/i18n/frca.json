@@ -5055,6 +5055,7 @@
   "Games and Saves": "Jeux et sauvegardes",
   "Launch and manage games, back up and restore their saves.": "Lancer et gérer les jeux, copier et restaurer leurs sauvegardes.",
   "Launch game": "Lancer le jeu",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "Lancer ce jeu Wii U décompressé (dossiers code, content et meta) dans Cachalote.",
   "Failed to launch application": "Échec du lancement de l'application",
   "Back up, restore, sync or delete the saves of the selected games.": "Copier, restaurer, synchroniser ou supprimer les sauvegardes des jeux sélectionnés."
 }
