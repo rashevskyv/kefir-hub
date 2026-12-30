@@ -4971,6 +4971,7 @@
   "Games and Saves": "Ігри і збереження",
   "Launch and manage games, back up and restore their saves.": "Запускайте ігри й керуйте ними, створюйте бекапи збережень і відновлюйте їх.",
   "Launch game": "Запустити гру",
+  "Start this unpacked Wii U game (folders code, content and meta) in Cachalote.": "Запустити цю розпаковану гру Wii U (теки code, content і meta) у Cachalote.",
   "Failed to launch application": "Не вдалося запустити застосунок",
   "Back up, restore, sync or delete the saves of the selected games.": "Створити бекап, відновити, синхронізувати або видалити збереження вибраних ігор."
 }

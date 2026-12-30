@@ -111,6 +111,7 @@ The right side shows the cover of the game under the cursor and its size, [[Year
 - A on a game file opens it in its program: Toronja for Nintendo 3DS, Cachalote for GameCube, Wii and Wii U.
 - If the program is not on the card, the Hub asks, downloads it from its GitHub release and starts the game. Updater → Apps updates it.
 - Put the games in a folder named after the system: `3ds`, `gc`, `wii` or `wiiu` (for example `/roms/3ds`). Wii U files: .wua .wux .wud.
+- An unpacked Wii U game (a folder with code, content and meta): put the cursor on the folder, press + ([[Options]]) and choose [[Launch game]].
 - Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
 - Wii .iso and .wbfs with encrypted contents need the user's own key file `/cachalote/common.key`; .rvz and .wia do not.
 - Open the Hub with full memory, not from the Album.

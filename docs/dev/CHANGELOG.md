@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.907 — an unpacked Wii U game starts from the folder's menu
+A folder with `code/cos.xml` and `content` has [[Launch game]] in its file browser menu: it starts in Cachalote (downloaded first if absent).
+Verified: host tests: quick pass; nro: built (Switch 1); switch: pending (one unpacked game).
+
 ## v0.14.906 — Saves and backups grid: up and down keep the column across sections
 
 - Past the empty row of a section label the cursor went to the first tile, or to the first tile of the next section. It now stays in its column, or takes the last tile of a short row.
