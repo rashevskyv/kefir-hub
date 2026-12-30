@@ -9,6 +9,7 @@
 <!-- draft v0.14.899
 - Nintendo Switch 1: this list is the [[Installed Games]] tab of [[Games and Saves]]. The other tabs are [[Deleted Games]] and [[Backups]], see [Saves](saves.md). **L** / **R** or a tap change the tab
 - Nintendo Switch 1: **+** has a new entry [[Saves]] under [[Launch]]. It gives the save actions for the focused or ticked games: [[Create backup]], [[Restore]], [[Delete]], WebDAV sync
+- Nintendo Switch 1: **+** → [[Saves]] on a forwarder shortcut that has no save data opens its [[Game Details]] on the [[Saves]] tab, which says [[No save data found for this title]]. With several forwarder shortcuts ticked and no save data in any of them, the console says [[No matching saves found.]]
 -->
 
 ## Як читати список

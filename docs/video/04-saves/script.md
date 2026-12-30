@@ -51,4 +51,5 @@
 - Scenes 3, 5, 6, 9, 12, 21, and 22: game bundles, source selection, and account options changed.
 - Scene 29: "Send to server" with three values replaced the switch "Auto-sync after backup".
 - Scene 3 & saves-list: save-type badges (Acc, Device, BCAT, Cache) on game tiles and list rows.
+- v0.14.901: the save-type badges are drawn as the game badges (saves-backup-group, Deleted Games and Backups).
 - [USER] Retake `saves-list`, `saves-backup-options`, and `saves-backup-group` in EN and UK. Capture the Restore Options source/account controls too. Eden capture returned black frames in this environment; existing images remain reference captures.
