@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.908 — Switch 2: a USB drive answers a control transfer before it is used
+- After a cancelled control transfer, bulk transfers can stand still until another one completes, also after a new acquire. The driver now sends GET_STATUS after opening the endpoints, and never cancels it.
+- host tests: not run · nro: not built · switch: pending. Simulation of the driver: 22 scenarios in 3 builds pass; 2 timing-dependent ones failed once under load and pass alone.
+
 ## v0.14.907 — an unpacked Wii U game starts from the folder's menu
 A folder with `code/cos.xml` and `content` has [[Launch game]] in its file browser menu: it starts in Cachalote (downloaded first if absent).
 Verified: host tests: quick pass; nro: built (Switch 1); switch: pending (one unpacked game).

@@ -86,7 +86,8 @@ bool Used(u32 id) {
 }
 
 // A control transfer: its result is all that is used, what an IN request returns stays in the page.
-Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length) {
+// cancel false: a transfer without a result is left running, it is not cancelled.
+Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length, bool cancel = true) {
     SCOPED_MUTEX(&g_ctrl_mutex);
     if (d.ctrl_done == INVALID_HANDLE) {
         R_TRY(serviceDispatch(&d.interface, GetCtrlEvent));
@@ -127,8 +128,10 @@ Result Control(Drive& d, u8 type, u8 request, u16 value, u16 index, u16 length) 
 
     const auto rc = wait(CtrlTimeout);
     if (R_FAILED(rc)) {
-        serviceDispatch(&d.interface, CancelCtrl);
-        if (wait(CtrlCancelTimeout) == CtrlTimedOut) {
+        if (cancel) {
+            serviceDispatch(&d.interface, CancelCtrl);
+        }
+        if (!cancel || wait(CtrlCancelTimeout) == CtrlTimedOut) {
             g_ctrl_page = nullptr; // the device can still write to it: it is lost
             d.ctrl_left = true;
         }
@@ -320,6 +323,15 @@ Result Attach(Drive& d) {
         if (R_SUCCEEDED(rc)) rc = wire::BindEndpoint(d.in, g_bind_failed);
         d.in_id = d.in.s.object_id;
         d.out_id = d.out.s.object_id;
+        // After a cancelled control transfer (ours, or of another program) the bulk transfers can stand still until
+        // a control transfer completes, also after a new acquire (console, 2026-12-30). GET_STATUS changes nothing.
+        // Not cancelled: a cancel would make that state on a drive that only does not answer this.
+        if (R_SUCCEEDED(rc)) {
+            const auto status = Control(d, 0x80 /* in, standard, device */, USB_REQUEST_GET_STATUS, 0, 0, 2, false);
+            if (R_FAILED(status)) {
+                log_write("[USBHS2] drive %u: GET_STATUS 0x%X\n", id, status);
+            }
+        }
     }
     if (R_FAILED(rc)) {
         log_write("[USBHS2] drive %u: the endpoints did not open: 0x%X\n", id, rc);
