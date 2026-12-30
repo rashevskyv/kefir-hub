@@ -8,6 +8,7 @@
 #include "mod_loader_store.hpp"
 #include "ui/progress_box.hpp"
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -38,6 +39,8 @@ struct Job {
     ui::ProgressBox::Stats stats{};
     std::vector<std::string> turned_off;
     std::optional<LoaderMod> loader; // Switch 2: the game loader chosen instead of kaiHEN
+    // the files do not come from the card: this gets them (Console Transfer). Source entry -> where it goes.
+    std::function<Result(ui::ProgressBox*, const std::map<std::string, std::string>&)> fetch;
 };
 using JobPtr = std::shared_ptr<Job>;
 

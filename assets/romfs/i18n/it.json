@@ -5079,5 +5079,11 @@
   "Take the frame": "Usa fotogramma",
   "One frame": "Un fotogramma",
   "Scrub": "Scorri",
-  "The file manager has another SMB folder open. Close it there first.": "Nel gestore file è aperta un'altra cartella SMB. Chiudila prima lì."
+  "The file manager has another SMB folder open. Close it there first.": "Nel gestore file è aperta un'altra cartella SMB. Chiudila prima lì.",
+  "Choose contents": "Scegli contenuti",
+  "Mark": "Segna",
+  "Chosen": "Scelti",
+  "mods": "mod",
+  "USB cable: without mods, Switch 1 receives": "Cavo USB: senza mod, riceve Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Un gioco segnato viene inviato intero. Premi A per scegliere le parti."
 }

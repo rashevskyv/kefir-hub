@@ -5074,5 +5074,11 @@
   "Take the frame": "Kareyi kullan",
   "One frame": "Bir kare",
   "Scrub": "Hızlı sar",
-  "The file manager has another SMB folder open. Close it there first.": "Dosya tarayıcısında başka bir SMB klasörü açık. Önce onu orada kapatın."
+  "The file manager has another SMB folder open. Close it there first.": "Dosya tarayıcısında başka bir SMB klasörü açık. Önce onu orada kapatın.",
+  "Choose contents": "İçerik seç",
+  "Mark": "İşaretle",
+  "Chosen": "Seçildi",
+  "mods": "mod",
+  "USB cable: without mods, Switch 1 receives": "USB kablosu: modsuz, Switch 1 alır",
+  "A marked game goes complete. Press A to choose parts.": "İşaretli oyun tümüyle gider. Parça seçmek için A'ya basın."
 }

@@ -239,10 +239,11 @@ inline std::string GamesFolder(bool brerun, bool flow, std::string_view nlaunche
 
 // the path for each file of a received game ("Name [id][v0][BASE].nsp", "...[UPD].nsp", "...[DLC].nsp"):
 // one folder per game, the update as "<base file>.update.nsp" (BreRun wants that name, the Hub hides it).
-inline std::vector<std::string> ReceivedPaths(std::string_view folder, std::span<const std::string> names) {
+// base_hint: the game's base file, when only an update or DLC of it comes.
+inline std::vector<std::string> ReceivedPaths(std::string_view folder, std::span<const std::string> names, std::string_view base_hint = {}) {
     std::vector<std::string> out;
     if (names.empty()) return out;
-    std::string base;
+    std::string base{base_hint};
     for (const auto& n : names) {
         if (n.find("[BASE]") != std::string::npos) { base = n; break; }
     }

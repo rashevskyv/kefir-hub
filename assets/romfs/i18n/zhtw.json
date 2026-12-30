@@ -5131,5 +5131,11 @@
   "Take the frame": "使用此畫面",
   "One frame": "一格",
   "Scrub": "拖曳進度",
-  "The file manager has another SMB folder open. Close it there first.": "檔案瀏覽器已開啟另一個 SMB 資料夾。請先在那裡關閉它。"
+  "The file manager has another SMB folder open. Close it there first.": "檔案瀏覽器已開啟另一個 SMB 資料夾。請先在那裡關閉它。",
+  "Choose contents": "選擇內容",
+  "Mark": "標記",
+  "Chosen": "已選",
+  "mods": "個模組",
+  "USB cable: without mods, Switch 1 receives": "USB 傳輸線：不含模組，由 Switch 1 接收",
+  "A marked game goes complete. Press A to choose parts.": "標記的遊戲會完整傳送。按 A 選擇部分內容。"
 }

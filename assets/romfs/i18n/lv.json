@@ -5074,5 +5074,11 @@
   "Take the frame": "Izmantot kadru",
   "One frame": "Viens kadrs",
   "Scrub": "Tīt",
-  "The file manager has another SMB folder open. Close it there first.": "Failu pārlūkā ir atvērta cita SMB mape. Vispirms aizveriet to tur."
+  "The file manager has another SMB folder open. Close it there first.": "Failu pārlūkā ir atvērta cita SMB mape. Vispirms aizveriet to tur.",
+  "Choose contents": "Izvēlēties saturu",
+  "Mark": "Atzīmēt",
+  "Chosen": "Izvēlēts",
+  "mods": "modi",
+  "USB cable: without mods, Switch 1 receives": "USB kabelis: bez modiem, saņem Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Atzīmēta spēle tiek sūtīta pilnībā. Spiediet A, lai izvēlētos daļas."
 }

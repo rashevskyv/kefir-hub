@@ -112,6 +112,14 @@
 
 ## Перенести встановлені ігри
 
+<!-- draft v0.14.915
+- [[Send installed games]] відкриває сітку ігор з іконками й значками, а не бічну панель. Кроку [[Choose games]] і пунктів [[Send over Wi-Fi]] / [[Send by USB cable]] більше немає
+- **X** позначає гру: вона йде повністю (основа, оновлення, всі DLC, її моди). **Y** інвертує позначки. **B** знімає їх
+- **A** відкриває частини однієї гри: основа, оновлення, кожне DLC, кожен layered-мод; позначайте будь-які. Частково вибрана гра показує «3/6» на плитці
+- **+** ([[Send]]) питає [[Wi-Fi (same network)]] або [[USB cable: without mods, Switch 1 receives]]
+- Моди йдуть лише через Wi-Fi, в обидва боки між Switch 1 і Switch 2. Вимкнений мод лишається вимкненим. На Switch 2 мод іде в кожен встановлений завантажувач або в папку contents kaiHEN
+-->
+
 <!-- shot: console-transfer-send-games | Send installed games sidebar: Choose games "0 / 6", Start sharing -->
 <!-- shot: console-transfer-receive-games | Receive games sidebar on the other console: Choose games with all ticked, Install -->
 

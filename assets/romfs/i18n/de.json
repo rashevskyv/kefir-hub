@@ -5080,5 +5080,11 @@
   "Take the frame": "Bild übernehmen",
   "One frame": "Ein Bild",
   "Scrub": "Spulen",
-  "The file manager has another SMB folder open. Close it there first.": "Im Dateimanager ist ein anderer SMB-Ordner geöffnet. Schließe ihn dort zuerst."
+  "The file manager has another SMB folder open. Close it there first.": "Im Dateimanager ist ein anderer SMB-Ordner geöffnet. Schließe ihn dort zuerst.",
+  "Choose contents": "Inhalte wählen",
+  "Mark": "Markieren",
+  "Chosen": "Gewählt",
+  "mods": "Mods",
+  "USB cable: without mods, Switch 1 receives": "USB-Kabel: ohne Mods, Switch 1 empfängt",
+  "A marked game goes complete. Press A to choose parts.": "Ein markiertes Spiel wird komplett gesendet. A wählt einzelne Teile."
 }

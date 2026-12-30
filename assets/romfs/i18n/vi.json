@@ -5079,5 +5079,11 @@
   "Take the frame": "Lấy khung hình",
   "One frame": "Một khung hình",
   "Scrub": "Tua",
-  "The file manager has another SMB folder open. Close it there first.": "Trình duyệt tệp đang mở một thư mục SMB khác. Hãy đóng thư mục đó trước."
+  "The file manager has another SMB folder open. Close it there first.": "Trình duyệt tệp đang mở một thư mục SMB khác. Hãy đóng thư mục đó trước.",
+  "Choose contents": "Chọn nội dung",
+  "Mark": "Đánh dấu",
+  "Chosen": "Đã chọn",
+  "mods": "mod",
+  "USB cable: without mods, Switch 1 receives": "Cáp USB: không kèm mod, Switch 1 nhận",
+  "A marked game goes complete. Press A to choose parts.": "Trò chơi được đánh dấu sẽ gửi đầy đủ. Nhấn A để chọn từng phần."
 }

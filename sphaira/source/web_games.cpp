@@ -9,6 +9,7 @@
 #include "defines.hpp"
 #include "evman.hpp"
 #include "log.hpp"
+#include "mod_share.hpp"
 #include "ui/menus/console_updates_transfer.hpp"
 #include "ui/progress_box.hpp"
 #include "update_share.hpp"
@@ -27,10 +28,12 @@ namespace {
 using namespace web::detail;
 
 struct SharedGame {
-    u64 app_id{};
+    games_transfer::Pick pick{};
     std::string name{};
     // built on first request, kept for the life of the share.
     std::shared_ptr<std::vector<title::NspEntry>> entries{};
+    std::string base{}; // the base NSP name, also when the base is not sent
+    std::shared_ptr<std::vector<mods::ShareMod>> mods{}; // the chosen mods
 };
 
 std::mutex g_mutex;
@@ -65,34 +68,73 @@ auto GameName(u64 app_id) -> std::string {
     return buf;
 }
 
-// the entries of one shared game, built under the lock on first use.
+// g_mutex held.
+auto Find(u64 app_id) -> SharedGame* {
+    const auto it = std::ranges::find_if(g_shared, [app_id](const SharedGame& g){ return g.pick.app_id == app_id; });
+    return it == g_shared.end() ? nullptr : &*it;
+}
+
+// the chosen entries of one shared game, built under the lock on first use.
 auto GetEntries(u64 app_id) -> std::shared_ptr<std::vector<title::NspEntry>> {
     std::scoped_lock lock{g_mutex};
-    const auto it = std::find_if(g_shared.begin(), g_shared.end(), [app_id](const SharedGame& g){ return g.app_id == app_id; });
-    if (it == g_shared.end()) {
+    auto* game = Find(app_id);
+    if (!game) {
         return nullptr;
     }
-    if (!it->entries) {
+    if (!game->entries) {
         auto entries = std::make_shared<std::vector<title::NspEntry>>();
-        if (const auto rc = title::BuildNspEntries(app_id, it->name.c_str(), title::ContentFlag_All, false, *entries); R_FAILED(rc)) {
+        if (const auto rc = title::BuildNspEntries(app_id, game->name.c_str(), title::ContentFlag_All, false, *entries); R_FAILED(rc)) {
             log_write("[WEB-GAMES] BuildNspEntries %016lX failed 0x%X\n", app_id, rc);
             return nullptr;
         }
-        it->entries = std::move(entries);
+        for (const auto& e : *entries) {
+            if (e.status.meta_type == NcmContentMetaType_Application) {
+                game->base = e.path.s;
+            }
+        }
+        std::erase_if(*entries, [game](const title::NspEntry& e) { return !game->pick.HasPart(e.status.application_id); });
+        game->entries = std::move(entries);
     }
-    return it->entries;
+    return game->entries;
+}
+
+auto GetMods(u64 app_id) -> std::shared_ptr<std::vector<mods::ShareMod>> {
+    std::scoped_lock lock{g_mutex};
+    auto* game = Find(app_id);
+    if (!game) {
+        return nullptr;
+    }
+    if (!game->mods) {
+        auto list = mods::ListShared(app_id);
+        std::erase_if(list, [game](const mods::ShareMod& m) { return !game->pick.HasMod(m.name); });
+        game->mods = std::make_shared<std::vector<mods::ShareMod>>(std::move(list));
+    }
+    return game->mods;
+}
+
+// the update goes only when it is chosen, on every road (files and ShareBridge).
+auto SharedPatchVersion(u64 app_id) -> u32 {
+    {
+        std::scoped_lock lock{g_mutex};
+        const auto* game = Find(app_id);
+        if (!game || !game->pick.HasPart(app_id | 0x800)) {
+            return 0;
+        }
+    }
+    return InstalledPatchVersion(app_id);
 }
 
 } // namespace
 
-void WebGamesSetShared(std::vector<u64> app_ids) {
+void WebGamesSetShared(std::vector<games_transfer::Pick> picks) {
     std::scoped_lock lock{g_mutex};
     if (!g_title_init) {
         g_title_init = R_SUCCEEDED(title::Init());
     }
     g_shared.clear();
-    for (const auto id : app_ids) {
-        g_shared.push_back({id, GameName(id), nullptr});
+    for (auto& pick : picks) {
+        auto name = GameName(pick.app_id);
+        g_shared.push_back({std::move(pick), std::move(name)});
     }
 }
 
@@ -115,7 +157,7 @@ void HandleGamesList(Socket sock) {
     {
         std::scoped_lock lock{g_mutex};
         for (const auto& g : g_shared) {
-            ids.push_back(g.app_id);
+            ids.push_back(g.pick.app_id);
         }
     }
 
@@ -123,27 +165,55 @@ void HandleGamesList(Socket sock) {
     bool first_game = true;
     for (const auto id : ids) {
         const auto entries = GetEntries(id);
-        if (!entries || entries->empty()) {
+        const auto mods = GetMods(id);
+        if (!entries || !mods || (entries->empty() && mods->empty())) {
             continue;
         }
-        std::string name;
+        std::string name, base;
         {
             std::scoped_lock lock{g_mutex};
-            const auto it = std::find_if(g_shared.begin(), g_shared.end(), [id](const SharedGame& g){ return g.app_id == id; });
-            name = it == g_shared.end() ? std::string{} : it->name;
+            if (const auto* game = Find(id)) {
+                name = game->name;
+                base = game->base;
+            }
         }
         char hex[17];
         std::snprintf(hex, sizeof(hex), "%016lX", id);
         json += first_game ? "" : ",";
         first_game = false;
-        json += "{\"id\":\"" + std::string{hex} + "\",\"name\":\"" + JsonEscape(name)
-            + "\",\"update_version\":" + std::to_string(InstalledPatchVersion(id)) + ",\"files\":[";
+        json += "{\"id\":\"" + std::string{hex} + "\",\"name\":\"" + JsonEscape(name) + "\",\"base\":\"" + JsonEscape(base)
+            + "\",\"update_version\":" + std::to_string(SharedPatchVersion(id)) + ",\"files\":[";
         for (size_t n = 0; n < entries->size(); n++) {
             const auto& e = (*entries)[n];
             json += n ? "," : "";
             json += "{\"n\":" + std::to_string(n) + ",\"name\":\"" + JsonEscape(e.path.s) + "\",\"size\":" + std::to_string(e.nsp_size) + "}";
         }
+        json += "],\"mods\":[";
+        for (size_t m = 0; m < mods->size(); m++) {
+            json += m ? "," : "";
+            json += "{\"name\":\"" + JsonEscape((*mods)[m].name) + "\",\"on\":" + ((*mods)[m].on ? "true}" : "false}");
+        }
         json += "]}";
+    }
+    json += "]}";
+    SendResponse(sock, "200 OK", "application/json", json);
+}
+
+void HandleGameMod(Socket sock, const std::string& query) {
+    const auto app_id = std::strtoull(GetQueryValue(query, "id").c_str(), nullptr, 16);
+    const auto m = std::strtoul(GetQueryValue(query, "m").c_str(), nullptr, 10);
+    const auto mods = GetMods(app_id);
+    if (!mods || m >= mods->size()) {
+        SendResponse(sock, "404 Not Found", "text/plain", "No such mod");
+        return;
+    }
+
+    std::string json = "{\"files\":[";
+    bool first = true;
+    for (const auto& f : mods::SharedFiles(app_id, (*mods)[m].name)) {
+        json += first ? "" : ",";
+        first = false;
+        json += "{\"path\":\"" + JsonEscape(f.path) + "\",\"rel\":\"" + JsonEscape(f.rel) + "\",\"size\":" + std::to_string(f.size) + "}";
     }
     json += "]}";
     SendResponse(sock, "200 OK", "application/json", json);
@@ -241,15 +311,15 @@ void HandleShareUpdate(Socket sock, const std::string& query) {
     std::string name;
     {
         std::scoped_lock lock{g_mutex};
-        const auto it = std::find_if(g_shared.begin(), g_shared.end(), [app_id](const SharedGame& g){ return g.app_id == app_id; });
-        if (it == g_shared.end()) {
+        const auto* game = Find(app_id);
+        if (!game) {
             SendResponse(sock, "404 Not Found", "text/plain", "Game not shared");
             return;
         }
-        name = it->name;
+        name = game->name;
     }
 
-    const auto version = InstalledPatchVersion(app_id);
+    const auto version = SharedPatchVersion(app_id);
     if (!version) {
         SendResponse(sock, "404 Not Found", "text/plain", "No installed update");
         return;

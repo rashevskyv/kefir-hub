@@ -114,6 +114,13 @@ int main() {
         CHECK(paths[2] == "/Games/Zelda/Zelda [0100F2C0115B7001][v0][DLC].nsp");
         CHECK(Switch1Dump("Zelda [0100F2C0115B6000][v0][BASE].nsp.update.nsp") == Switch1::Other);
     }
+    {
+        // only the update comes: it still lands next to its base, under the launcher's name
+        const std::vector<std::string> names{"Zelda 1.2 [0100F2C0115B6000][v131072][UPD].nsp"};
+        const auto paths = ReceivedPaths("/Games", names, "Zelda [0100F2C0115B6000][v0][BASE].nsp");
+        CHECK(paths.size() == 1);
+        CHECK(paths[0] == "/Games/Zelda/Zelda [0100F2C0115B6000][v0][BASE].nsp.update.nsp");
+    }
     CHECK(Switch1Dump("Zelda.XCI") == Switch1::Game);
     CHECK(Switch1Dump("Zelda.nsz.001") == Switch1::Game);
     CHECK(Switch1Dump("Zelda.nsz.002") == Switch1::Other);

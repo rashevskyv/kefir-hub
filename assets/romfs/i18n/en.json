@@ -4997,5 +4997,11 @@
   "Take the frame": "Take the frame",
   "One frame": "One frame",
   "Scrub": "Scrub",
-  "The file manager has another SMB folder open. Close it there first.": "The file manager has another SMB folder open. Close it there first."
+  "The file manager has another SMB folder open. Close it there first.": "The file manager has another SMB folder open. Close it there first.",
+  "Choose contents": "Choose contents",
+  "Mark": "Mark",
+  "Chosen": "Chosen",
+  "mods": "mods",
+  "USB cable: without mods, Switch 1 receives": "USB cable: without mods, Switch 1 receives",
+  "A marked game goes complete. Press A to choose parts.": "A marked game goes complete. Press A to choose parts."
 }

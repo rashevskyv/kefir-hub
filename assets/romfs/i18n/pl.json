@@ -5074,5 +5074,11 @@
   "Take the frame": "Użyj klatki",
   "One frame": "Jedna klatka",
   "Scrub": "Przewijaj",
-  "The file manager has another SMB folder open. Close it there first.": "W menedżerze plików jest otwarty inny folder SMB. Najpierw zamknij go tam."
+  "The file manager has another SMB folder open. Close it there first.": "W menedżerze plików jest otwarty inny folder SMB. Najpierw zamknij go tam.",
+  "Choose contents": "Wybierz zawartość",
+  "Mark": "Zaznacz",
+  "Chosen": "Wybrano",
+  "mods": "modów",
+  "USB cable: without mods, Switch 1 receives": "Kabel USB: bez modów, odbiera Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Zaznaczona gra idzie w całości. Naciśnij A, aby wybrać części."
 }

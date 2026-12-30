@@ -1,0 +1,56 @@
+#pragma once
+
+// Console Transfer, installed games: what the sender offers and the receiver's steps,
+// shared by console_games_transfer.cpp, console_games_mods.cpp and console_games_pick.cpp.
+
+#include "games_transfer_plan.hpp"
+#include "ui/progress_box.hpp"
+
+#include <switch.h>
+
+#include <string>
+#include <vector>
+
+namespace sphaira::ui::menu::games_transfer {
+
+using Pick = sphaira::games_transfer::Pick;
+
+struct RemoteFile {
+    u32 n{};
+    std::string name{};
+    s64 size{};
+};
+
+struct RemoteMod {
+    u32 m{};
+    std::string name{};
+    bool on{};
+};
+
+struct RemoteGame {
+    std::string id{};
+    std::string name{};
+    std::string base{}; // the base NSP name, also when the base is not sent
+    u32 update_version{};
+    bool installed{}; // on this console (Switch 2 only): it takes the update as an update
+    std::vector<RemoteFile> files{};
+    std::vector<RemoteMod> mods{};
+
+    auto Size() const -> s64 {
+        s64 total{};
+        for (const auto& f : files) {
+            total += f.size;
+        }
+        return total;
+    }
+};
+
+// installs the offered mods of one game. A mod that fails is named in `report`, the others still come.
+Result ReceiveMods(ui::ProgressBox* pbox, const std::string& base_url, const RemoteGame& game, std::vector<std::string>& report);
+
+// the grid of installed games with marks; calls SendPicks with the choice.
+void ShowSendGrid();
+// how to send (Wi-Fi or USB cable), then does it.
+void SendPicks(std::vector<Pick> picks, const std::string& title);
+
+} // namespace sphaira::ui::menu::games_transfer

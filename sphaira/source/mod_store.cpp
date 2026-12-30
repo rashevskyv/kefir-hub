@@ -1,5 +1,6 @@
 #include "mod_store.hpp"
 
+#include "games_transfer_plan.hpp"
 #include "mod_build_info.hpp"
 #include "mod_install_plan.hpp"
 #include "mod_merge_store.hpp"
@@ -355,6 +356,38 @@ auto StackedRoots(u64 app_id) -> std::vector<std::string> {
     fs::FsNativeSd fs;
     const auto card = Scan(fs, app_id);
     return Locked(fs, card) ? std::vector<std::string>{} : merge::Roots(card.titles[0].title);
+}
+
+auto Roots(u64 app_id, const std::string& name) -> std::vector<ModRoot> {
+    fs::FsNativeSd fs;
+    const auto card = Scan(fs, app_id);
+    std::vector<ModRoot> out;
+    if (Locked(fs, card)) {
+        return out;
+    }
+    for (const auto& t : card.titles) {
+        if (!(name.empty() ? HasUnnamed(t.title) : Occupies(t.title, name))) {
+            continue;
+        }
+        const auto targets = DeleteTargets(t.title, name); // the mod's folders and its parts at the top
+        if (!targets) {
+            continue;
+        }
+        const auto tid = release::detail::ParseHex(release::detail::Basename(t.path.s));
+        for (const auto& target : *targets) {
+            const bool folder = ParseFolderName(target).has_value();
+            out.push_back({fs::AppendPath(t.path, target), folder ? std::string{} : target, tid, folder});
+        }
+    }
+    for (const auto& p : card.patches) {
+        if (Same(p.name, name)) {
+            const auto dir = release::detail::Basename(p.path.s);
+            for (const auto& file : p.files) {
+                out.push_back({fs::AppendPath(p.path, file.c_str()), games_transfer::PatchRel(dir, file), 0, false});
+            }
+        }
+    }
+    return out;
 }
 
 auto CountCheatFiles(u64 app_id) -> size_t {

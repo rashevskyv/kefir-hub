@@ -5105,5 +5105,11 @@
   "Take the frame": "Usar quadro",
   "One frame": "Um quadro",
   "Scrub": "Percorrer",
-  "The file manager has another SMB folder open. Close it there first.": "O gerenciador de arquivos está com outra pasta SMB aberta. Feche-a lá primeiro."
+  "The file manager has another SMB folder open. Close it there first.": "O gerenciador de arquivos está com outra pasta SMB aberta. Feche-a lá primeiro.",
+  "Choose contents": "Escolher conteúdo",
+  "Mark": "Marcar",
+  "Chosen": "Escolhidos",
+  "mods": "mods",
+  "USB cable: without mods, Switch 1 receives": "Cabo USB: sem mods, o Switch 1 recebe",
+  "A marked game goes complete. Press A to choose parts.": "Um jogo marcado é enviado completo. Pressione A para escolher partes."
 }

@@ -5074,5 +5074,11 @@
   "Take the frame": "Naudoti kadrą",
   "One frame": "Vienas kadras",
   "Scrub": "Persukti",
-  "The file manager has another SMB folder open. Close it there first.": "Failų naršyklėje atidarytas kitas SMB aplankas. Pirmiausia uždarykite jį ten."
+  "The file manager has another SMB folder open. Close it there first.": "Failų naršyklėje atidarytas kitas SMB aplankas. Pirmiausia uždarykite jį ten.",
+  "Choose contents": "Pasirinkti turinį",
+  "Mark": "Pažymėti",
+  "Chosen": "Pasirinkta",
+  "mods": "modų",
+  "USB cable: without mods, Switch 1 receives": "USB laidas: be modų, priima Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Pažymėtas žaidimas siunčiamas visas. Dalims pasirinkti spauskite A."
 }

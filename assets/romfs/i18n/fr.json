@@ -5080,5 +5080,11 @@
   "Take the frame": "Utiliser l'image",
   "One frame": "Une image",
   "Scrub": "Défiler",
-  "The file manager has another SMB folder open. Close it there first.": "Un autre dossier SMB est ouvert dans le gestionnaire de fichiers. Fermez-le d'abord."
+  "The file manager has another SMB folder open. Close it there first.": "Un autre dossier SMB est ouvert dans le gestionnaire de fichiers. Fermez-le d'abord.",
+  "Choose contents": "Choisir le contenu",
+  "Mark": "Marquer",
+  "Chosen": "Choisis",
+  "mods": "mods",
+  "USB cable: without mods, Switch 1 receives": "Câble USB : sans mods, réception par Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Un jeu marqué est envoyé en entier. Appuyez sur A pour choisir."
 }

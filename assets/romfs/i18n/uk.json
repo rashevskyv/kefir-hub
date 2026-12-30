@@ -4997,5 +4997,11 @@
   "Take the frame": "Взяти кадр",
   "One frame": "Один кадр",
   "Scrub": "Гортати",
-  "The file manager has another SMB folder open. Close it there first.": "У файловому менеджері відкрита інша папка SMB. Спершу закрийте її там."
+  "The file manager has another SMB folder open. Close it there first.": "У файловому менеджері відкрита інша папка SMB. Спершу закрийте її там.",
+  "Choose contents": "Вибрати вміст",
+  "Mark": "Позначити",
+  "Chosen": "Обрано",
+  "mods": "модів",
+  "USB cable: without mods, Switch 1 receives": "USB-кабель: без модів, приймає Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Позначена гра йде повністю. Щоб обрати частини, натисніть A."
 }

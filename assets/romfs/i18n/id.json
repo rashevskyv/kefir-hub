@@ -5074,5 +5074,11 @@
   "Take the frame": "Gunakan frame",
   "One frame": "Satu frame",
   "Scrub": "Geser",
-  "The file manager has another SMB folder open. Close it there first.": "Peramban file sedang membuka folder SMB lain. Tutup dulu di sana."
+  "The file manager has another SMB folder open. Close it there first.": "Peramban file sedang membuka folder SMB lain. Tutup dulu di sana.",
+  "Choose contents": "Pilih konten",
+  "Mark": "Tandai",
+  "Chosen": "Dipilih",
+  "mods": "mod",
+  "USB cable: without mods, Switch 1 receives": "Kabel USB: tanpa mod, diterima Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Game bertanda dikirim lengkap. Tekan A untuk memilih bagian."
 }

@@ -5093,5 +5093,11 @@
   "Take the frame": "Kadrdy alu",
   "One frame": "Bir kadr",
   "Scrub": "Ainaldyru",
-  "The file manager has another SMB folder open. Close it there first.": "Fail şolğyşynda basqa SMB qaltasy aşyq. Aldymen ony sonda jabyñyz."
+  "The file manager has another SMB folder open. Close it there first.": "Fail şolğyşynda basqa SMB qaltasy aşyq. Aldymen ony sonda jabyñyz.",
+  "Choose contents": "Mazmūndy tañdau",
+  "Mark": "Belgıleu",
+  "Chosen": "Tañdaldy",
+  "mods": "mod",
+  "USB cable: without mods, Switch 1 receives": "USB kabelı: modsyz, Switch 1 qabyldaidy",
+  "A marked game goes complete. Press A to choose parts.": "Belgılengen oiyn tolyq jıberıledı. Bölıkterın tañdau üşın A basyñyz."
 }

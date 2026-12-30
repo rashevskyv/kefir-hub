@@ -414,6 +414,11 @@ void HandleRequest(Socket sock) {
         return;
     }
 
+    if (path == "/games/mods") {
+        HandleGameMod(sock, query);
+        return;
+    }
+
     if (path == "/games/file") {
         SendGameFile(sock, req, query);
         return;

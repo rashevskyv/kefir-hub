@@ -5079,5 +5079,11 @@
   "Take the frame": "Frame gebruiken",
   "One frame": "Eén frame",
   "Scrub": "Spoelen",
-  "The file manager has another SMB folder open. Close it there first.": "In de bestandsbrowser is een andere SMB-map geopend. Sluit die daar eerst."
+  "The file manager has another SMB folder open. Close it there first.": "In de bestandsbrowser is een andere SMB-map geopend. Sluit die daar eerst.",
+  "Choose contents": "Inhoud kiezen",
+  "Mark": "Markeren",
+  "Chosen": "Gekozen",
+  "mods": "mods",
+  "USB cable: without mods, Switch 1 receives": "USB-kabel: zonder mods, Switch 1 ontvangt",
+  "A marked game goes complete. Press A to choose parts.": "Een gemarkeerd spel gaat compleet mee. Druk op A om delen te kiezen."
 }

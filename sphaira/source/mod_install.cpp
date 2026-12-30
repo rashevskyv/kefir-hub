@@ -79,6 +79,9 @@ Result Scan(ui::ProgressBox* pbox, Job& job) {
 
 // `places`: source entry -> where it goes
 Result CopyFiles(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const Job& job, const std::map<std::string, std::string>& places) {
+    if (job.fetch) {
+        return job.fetch(pbox, places);
+    }
     if (job.archive) {
         // the speed plot of the install view, and the file that is being unpacked under the title
         pbox->SetShowGraph(true).NewTransfer("");

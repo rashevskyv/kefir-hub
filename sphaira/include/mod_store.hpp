@@ -40,6 +40,16 @@ auto StackedRoots(u64 app_id) -> std::vector<std::string>;
 auto Load(u64 app_id) -> std::vector<Mod>;
 auto CountCheatFiles(u64 app_id) -> size_t;
 
+// where one mod is on the card, for sending it to another console. `rel` is what a mod source
+// calls it (mod_install_plan.hpp): "contents/<id>/romfs" or "exefs_patches/<name>/<id>.ips".
+struct ModRoot {
+    fs::FsPath path;
+    std::string rel; // empty for a mod's folder: its content goes under "contents/<id>"
+    u64 tid{};
+    bool folder{};   // an enabled_/disabled_ folder
+};
+auto Roots(u64 app_id, const std::string& name) -> std::vector<ModRoot>;
+
 // FsError_PathAlreadyExists: it cannot be done without overwriting something.
 // Switching a mod on switches off the active ones it collides with; their names are
 // added to `turned_off` ("" is the unnamed mod).

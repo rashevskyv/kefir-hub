@@ -5074,5 +5074,11 @@
   "Take the frame": "Kasuta kaadrit",
   "One frame": "Üks kaader",
   "Scrub": "Keri",
-  "The file manager has another SMB folder open. Close it there first.": "Failihalduris on avatud teine SMB-kaust. Sulge see kõigepealt seal."
+  "The file manager has another SMB folder open. Close it there first.": "Failihalduris on avatud teine SMB-kaust. Sulge see kõigepealt seal.",
+  "Choose contents": "Vali sisu",
+  "Mark": "Märgi",
+  "Chosen": "Valitud",
+  "mods": "modi",
+  "USB cable: without mods, Switch 1 receives": "USB-kaabel: ilma modideta, vastu võtab Switch 1",
+  "A marked game goes complete. Press A to choose parts.": "Märgitud mäng saadetakse tervikuna. Osade valimiseks vajuta A."
 }

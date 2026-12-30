@@ -124,6 +124,14 @@ On the receiving console:
 
 ## Move installed games
 
+<!-- draft v0.14.915
+- [[Send installed games]] opens a grid of games with icons and badges, not a sidebar. There is no [[Choose games]] step and no [[Send over Wi-Fi]] / [[Send by USB cable]] entries any more
+- **X** marks a game: it goes complete (base, update, all DLC, its mods). **Y** inverts the marks. **B** clears them
+- **A** opens the parts of one game: base, update, each DLC, each layered mod; tick any of them. A partly chosen game shows "3/6" on its tile
+- **+** ([[Send]]) asks [[Wi-Fi (same network)]] or [[USB cable: without mods, Switch 1 receives]]
+- Mods go only over Wi-Fi, in both directions between Switch 1 and Switch 2. A disabled mod stays disabled. On Switch 2 a mod goes to every installed loader, or to the kaiHEN contents folder
+-->
+
 <!-- shot: console-transfer-send-games | Send installed games sidebar: Choose games "0 / 6", Start sharing -->
 <!-- shot: console-transfer-receive-games | Receive games sidebar on the other console: Choose games with all ticked, Install -->
 

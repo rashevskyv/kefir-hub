@@ -5079,5 +5079,11 @@
   "Take the frame": "このコマを使う",
   "One frame": "1コマ",
   "Scrub": "早送り・巻き戻し",
-  "The file manager has another SMB folder open. Close it there first.": "ファイルブラウザーで別のSMBフォルダーが開いています。先にそちらを閉じてください。"
+  "The file manager has another SMB folder open. Close it there first.": "ファイルブラウザーで別のSMBフォルダーが開いています。先にそちらを閉じてください。",
+  "Choose contents": "内容を選ぶ",
+  "Mark": "マーク",
+  "Chosen": "選択中",
+  "mods": "Mod",
+  "USB cable: without mods, Switch 1 receives": "USBケーブル：Modなし、受信はSwitch 1",
+  "A marked game goes complete. Press A to choose parts.": "マークしたゲームはすべて送ります。一部を選ぶにはAを押します。"
 }

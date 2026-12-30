@@ -91,13 +91,14 @@ auto PopupMultiSelect::Draw(NVGcontext* vg, Theme* theme) -> void {
         const auto ticked = IsSelected(i);
         const auto mid = y + (h / 2.f);
 
-        if (ticked) {
-            gfx::drawMarkedRow(vg, theme, v);
-        }
         if (focused) {
             gfx::drawRectOutline(vg, theme, 4.f, v);
         } else if (i != m_items.size() - 1) {
             gfx::drawRect(vg, x, y + h, w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
+        }
+        // after the cursor: its fill covers the whole row
+        if (ticked) {
+            gfx::drawMarkedRow(vg, theme, v);
         }
 
         auto right = x + w - m_text_xoffset;

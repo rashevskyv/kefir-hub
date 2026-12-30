@@ -5079,5 +5079,11 @@
   "Take the frame": "Använd bildrutan",
   "One frame": "En bildruta",
   "Scrub": "Spola",
-  "The file manager has another SMB folder open. Close it there first.": "En annan SMB-mapp är öppen i filhanteraren. Stäng den där först."
+  "The file manager has another SMB folder open. Close it there first.": "En annan SMB-mapp är öppen i filhanteraren. Stäng den där först.",
+  "Choose contents": "Välj innehåll",
+  "Mark": "Markera",
+  "Chosen": "Valda",
+  "mods": "moddar",
+  "USB cable: without mods, Switch 1 receives": "USB-kabel: utan moddar, Switch 1 tar emot",
+  "A marked game goes complete. Press A to choose parts.": "Ett markerat spel skickas komplett. Tryck A för att välja delar."
 }

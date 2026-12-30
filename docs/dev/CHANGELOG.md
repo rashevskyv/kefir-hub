@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.915 — Console Transfer: games grid, single parts and layered mods
+- "Send installed games" is a grid with icons and badges. X marks a whole game, A chooses base, update, DLC and mods, + sends. Installed mods now travel over Wi-Fi between Switch 1 and Switch 2 in both directions; USB cable sends no mods. A mark no longer hides under the cursor in choice lists.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (the grid, the parts panel, a transfer with DLC and mods between two consoles, a disabled mod stays disabled)
+
 ## v0.14.914 — own icons for folders, pictures of videos and songs
 - Any folder can have its own icon: in the file browser (SD, USB, network), a system or a subfolder in Emulators. + → "Change icon" / "Remove icon". It is kept in `/config/kefir/folder_icons/`, goes along with a rename or a move in the Hub and away with a delete.
 - An icon comes from a picture, an NRO, a frame of a video (the player opens paused near 10 %, A takes the frame), the cover of a song or SteamGridDB, always through the crop screen. The forwarder editor and the Homebrew folders use the same choice; its file window also offers USB and network folders. B on "Choose Icon Source" now goes back; it used to open the file window.
