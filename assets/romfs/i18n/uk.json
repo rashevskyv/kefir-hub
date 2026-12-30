@@ -2307,6 +2307,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Після того як Kefir буде завантажено й розпаковано, консоль автоматично перезавантажиться.",
   "Validating firmware contents...": "Перевірка вмісту прошивки...",
   "Firmware validation failed": "Помилка перевірки прошивки",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "У цій папці немає придатного пакета прошивки Nintendo Switch. Виберіть папку, у якій лежать файли .nca, або завантажте прошивку ще раз.",
   "Firmware update failed": "Помилка оновлення прошивки",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "Фікс даунгрейду підготовлено: консоль перезавантажиться в TegraExplorer для видалення системного сейву 8000000000000073, тем і перекладів.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "Фікс даунгрейду застосовано: системний сейв 8000000000000073, теми та переклади видалено.",

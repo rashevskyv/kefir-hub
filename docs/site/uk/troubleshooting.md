@@ -65,6 +65,11 @@
 - If deleting homebrew fails, the error shows the file or folder path that failed, including a non-empty app folder.
 - If the file system reports too many open files, the error suggests closing other apps or restarting the console.
 - If a file and folder need the same path during a download queue, the queue skips the conflict, continues the remaining downloads and shows the conflicting path.
+- A USB drive pulled out while its folder is open: the File Browser says [[USB drive removed]], it does not blame the microSD card.
+- A zip file that exists but cannot be opened is reported as a damaged archive, not as a missing path.
+- Firmware validation on damaged files says [[This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.]]
+- Sharing a folder that does not exist yet (no backup, no screenshot) shows a notification, not an error box.
+- On sysMMC, turning on [[Replace hbmenu on exit]] shows no error about the Kefir Hub icon: the Hub writes the icon only on emuMMC.
 -->
 
 **Kefir Hub загалом працює повільно.** Перевірте, що [[Logging]] вимкнено.

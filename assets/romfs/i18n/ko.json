@@ -2334,6 +2334,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir 다운로드와 압축 해제가 끝나면 본체가 자동으로 재부팅됩니다.",
   "Validating firmware contents...": "펌웨어 콘텐츠를 검증하는 중...",
   "Firmware validation failed": "펌웨어 검증 실패",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "이 폴더에는 올바른 Nintendo Switch 펌웨어 패키지가 없습니다. .nca 파일이 들어 있는 폴더를 선택하거나 펌웨어를 다시 다운로드하세요.",
   "Firmware update failed": "펌웨어 업데이트 실패",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "다운그레이드 수정 준비 완료: 시스템 세이브 8000000000000073, 테마 및 번역을 삭제하기 위해 콘솔이 TegraExplorer로 재부팅됩니다.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "다운그레이드 수정 적용됨: 시스템 세이브 8000000000000073, 테마 및 번역이 삭제되었습니다.",

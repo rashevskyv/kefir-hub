@@ -229,6 +229,12 @@ auto ValidateFirmware(FirmwareValidation* out, const fs::FsPath& path) -> Result
     const auto service_path = BuildFirmwareServicePath(path);
     R_TRY(amssuGetUpdateInformation(&out->info, service_path.c_str()));
     R_TRY(amssuValidateUpdate(&out->validation, service_path.c_str()));
+    if (R_FAILED(out->validation.result)) {
+        // which file of the folder is bad: the error box has only the code
+        log_write_error("[firmware] validation failed 0x%X (exfat 0x%X) in %s: title %016lX, content %s",
+            out->validation.result, out->validation.exfat_result, path.s, out->validation.invalid_key.id,
+            utils::hexIdToStr(out->validation.invalid_content_id).str);
+    }
     return out->validation.result;
 }
 
@@ -270,6 +276,21 @@ auto TypeLabel(UpdaterEntryType type) -> const char* {
     return "";
 }
 
+auto ResetFirmwareFolder(fs::FsNativeSd& sd) -> Result {
+    if (sd.DirExists(FIRMWARE_DEST)) {
+        if (const auto rc = sd.DeleteDirectoryRecursively(FIRMWARE_DEST); R_FAILED(rc)) {
+            log_write_error("[firmware] cannot delete %s: 0x%X", FIRMWARE_DEST, rc);
+            App::Notify("Failed to delete firmware folder"_i18n);
+            return rc;
+        }
+    }
+    const auto rc = sd.CreateDirectoryRecursively(FIRMWARE_DEST);
+    if (R_FAILED(rc)) {
+        log_write_error("[firmware] cannot create %s: 0x%X", FIRMWARE_DEST, rc);
+    }
+    return rc;
+}
+
 auto DownloadAndExtractFirmware(ProgressBox* pbox, const UpdaterEntry& entry) -> Result {
     // the firmware store first: only the NCAs the console does not have already are downloaded
     if (const auto version = StoreVersionOf(entry); !version.empty()) {
@@ -302,10 +323,7 @@ auto DownloadAndExtractFirmware(ProgressBox* pbox, const UpdaterEntry& entry) ->
         R_THROW(Result_AppstoreFailedZipDownload);
     }
 
-    if (fs.DirExists(FIRMWARE_DEST)) {
-        R_TRY(fs.DeleteDirectoryRecursively(FIRMWARE_DEST));
-    }
-    R_TRY(fs.CreateDirectoryRecursively(FIRMWARE_DEST));
+    R_TRY(ResetFirmwareFolder(fs));
 
     pbox->NewTransfer("Extracting to /firmware..."_i18n);
     R_TRY(thread::TransferUnzipAll(pbox, FIRMWARE_ZIP, &fs, FIRMWARE_DEST));

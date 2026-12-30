@@ -240,10 +240,16 @@ void FsView::ScanSource() {
     }
 
     log_write("[FILEBROWSER] listing failed: 0x%X\n", rc);
+    // a usb drive that was pulled out: nothing is wrong with the card
+    const auto root = std::string_view{m_fs_entry.root};
     if (m_fs_entry.type == FsType::Network) {
         App::Push<OptionBox>("Failed to list network storage!"_i18n + "\n" +
             "The server is reachable but the listing failed. Check the credentials and the shared folder path."_i18n, "OK"_i18n);
+    } else if (root.starts_with("ums") && std::ranges::none_of(location::GetStdio(false),
+            [root](const auto& d){ return root.starts_with(d.mount); })) {
+        App::Notify("USB drive removed"_i18n);
     } else {
+        log_write_error("[FILEBROWSER] listing of %s failed: 0x%X", m_path.s, rc);
         App::PushErrorBox(rc, "Failed to list storage!"_i18n);
     }
     SetFs("/", FS_ENTRY_DEFAULT);

@@ -127,7 +127,8 @@ auto PlanAccountSaveCreation(
     SaveBackendStatus* out_status,
     u8 save_data_type,
     u16 save_data_index,
-    FsSaveDataSpaceId space_id
+    FsSaveDataSpaceId space_id,
+    bool probe
 ) -> Result {
     if (!IsCreatableSaveType(save_data_type)) {
         if (out_status) *out_status = SaveBackendStatus::UnsupportedSaveType;
@@ -185,6 +186,19 @@ auto PlanAccountSaveCreation(
 
     u64 base_data_u64 = 0;
     u64 base_journal_u64 = 0;
+    // the report otherwise says only "invalid size": these are the numbers the check saw
+    const auto invalid_size = [&](SaveBackendStatus status) -> Result {
+        const bool has_backup = archive_sizing && archive_sizing->has_sizing;
+        if (!probe) {
+            log_write_error("[SAVE] size check of %016llX type %u failed (status %u): game %llu/%llu, backup %lld/%lld, request %lld/%lld",
+                (unsigned long long)application_id, save_data_type, static_cast<unsigned>(status),
+                (unsigned long long)base_data_u64, (unsigned long long)base_journal_u64,
+                has_backup ? (long long)archive_sizing->data_size : -1LL, has_backup ? (long long)archive_sizing->journal_size : -1LL,
+                (long long)final_data, (long long)final_journal);
+        }
+        if (out_status) *out_status = status;
+        return FsError_InvalidSize;
+    };
     if (R_SUCCEEDED(rc) && actual_size >= sizeof(NacpStruct)) {
         const auto& nacp = control_data->nacp;
         owner_id = nacp.save_data_owner_id;
@@ -219,8 +233,7 @@ auto PlanAccountSaveCreation(
         // a game may declare an unaligned size (Resident Evil 6: 0x472bf) and the console keeps it so:
         // the new slot gets it rounded up to the 16 KiB block.
         if (base_data_u64 == 0 || base_data_u64 > kMaxSaveSize || base_journal_u64 > kMaxSaveSize) {
-            if (out_status) *out_status = SaveBackendStatus::InvalidSizes;
-            return FsError_InvalidSize;
+            return invalid_size(SaveBackendStatus::InvalidSizes);
         }
 
         final_data = AlignSaveSize(static_cast<s64>(base_data_u64));
@@ -231,8 +244,7 @@ auto PlanAccountSaveCreation(
             const s64 arch_journal = archive_sizing->journal_size;
             if (arch_data <= 0 || static_cast<u64>(arch_data) > kMaxSaveSize ||
                 arch_journal < 0 || static_cast<u64>(arch_journal) > kMaxSaveSize) {
-                if (out_status) *out_status = SaveBackendStatus::InvalidSizes;
-                return FsError_InvalidSize;
+                return invalid_size(SaveBackendStatus::InvalidSizes);
             }
             final_data = std::max(final_data, AlignSaveSize(arch_data));
             final_journal = std::max(final_journal, AlignSaveSize(arch_journal));
@@ -268,8 +280,7 @@ auto PlanAccountSaveCreation(
         const s64 arch_journal = archive_sizing->journal_size;
         if (arch_data <= 0 || static_cast<u64>(arch_data) > kMaxSaveSize ||
             arch_journal < 0 || static_cast<u64>(arch_journal) > kMaxSaveSize) {
-            if (out_status) *out_status = SaveBackendStatus::InvalidSizes;
-            return FsError_InvalidSize;
+            return invalid_size(SaveBackendStatus::InvalidSizes);
         }
 
         final_data = AlignSaveSize(arch_data);
@@ -296,8 +307,7 @@ auto PlanAccountSaveCreation(
 
     const auto v_status = ValidateCreationRequest(out_request);
     if (v_status != SaveBackendStatus::Success) {
-        if (out_status) *out_status = v_status;
-        return FsError_InvalidSize;
+        return invalid_size(v_status);
     }
 
     if (out_status) *out_status = SaveBackendStatus::Success;

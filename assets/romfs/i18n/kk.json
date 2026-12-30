@@ -2029,6 +2029,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir jüktelip, arhivten şyğarylğannan keiin konsol avtomatty türde qaita jükteledi.",
   "Validating firmware contents...": "Proşivka mazmūny tekserilude...",
   "Firmware validation failed": "Proşivkany tekseru sätsiz aiaqtaldy",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "Būl qaltada jaramdy Nintendo Switch proşivkasy joq. Işinde .nca faildary bar qaltany tañdañyz nemese proşivkany qaitadan jüktep alyñyz.",
   "Firmware update failed": "Proşivkany jañartu sätsiz aiaqtaldy",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "Tömendetu tüzeui daiyndaldy: jüielik 8000000000000073 seivi, taqyryptar jäne audarmalar joiu üşin konsol TegraExplorer rejimine qaita jükteledi.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "Tömendetu tüzeui qoldanyldy: jüielik 8000000000000073 seivi, taqyryptar jäne audarmalar joiyldy.",

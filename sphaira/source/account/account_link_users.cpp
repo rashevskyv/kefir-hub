@@ -9,6 +9,7 @@
 #include "utils/utils.hpp"
 #include <switch/services/pm.h>
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -291,6 +292,13 @@ auto ListUsers() -> std::vector<User> {
             } else {
                 u.kind = LinkKind::Offline;
             }
+        }
+    } else {
+        // the reason: the account service may still be closed by an earlier export.
+        // ListUsers runs often, so each code is written once.
+        static std::atomic<Result> logged{};
+        if (const auto rc = save.GetFsOpenResult(); logged.exchange(rc) != rc) {
+            log_write_error("[ACC] ListUsers: account save not opened: 0x%X", rc);
         }
     }
 

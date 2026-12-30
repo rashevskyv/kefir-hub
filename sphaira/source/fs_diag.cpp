@@ -33,6 +33,8 @@ auto OpenInHub() -> std::string {
     return out.empty() ? "none" : out;
 }
 
+} // namespace
+
 // the ids of the running programs that are not part of the system: sysmodules, a game, an applet
 auto RunningPrograms() -> std::string {
     std::string out;
@@ -55,6 +57,8 @@ auto RunningPrograms() -> std::string {
 #endif
     return out;
 }
+
+namespace {
 
 auto Describe(fs::Fs* fs, const fs::FsPath& path) -> std::string {
     char text[96];

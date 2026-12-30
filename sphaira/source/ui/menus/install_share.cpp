@@ -22,6 +22,7 @@
 #include "forwarder_auto_plan.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 #include "net.hpp"
 #include "nro.hpp"
 #include "nacp_util.hpp"
@@ -97,7 +98,13 @@ void StartConsoleTransferShare(const std::vector<fs::FsPath>& targets) {
         }
 
         if (valid_targets.empty()) {
-            App::PushErrorBox(Result_FsInvalidType, "Failed to start folder server"_i18n);
+            // not an error of the Hub: the folder was never made (no backup, no screenshot yet)
+            std::string paths;
+            for (const auto& target : targets) {
+                paths += std::string{" "} + target.s;
+            }
+            log_write_error("[SHARE] no folder to share:%s", paths.c_str());
+            App::Notify("Failed to start folder server"_i18n + ": " + "The specified file or directory path was not found."_i18n + paths);
             return;
         }
 

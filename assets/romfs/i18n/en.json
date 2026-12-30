@@ -2283,6 +2283,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "After Kefir is downloaded and unpacked, the console reboots automatically.",
   "Validating firmware contents...": "Validating firmware contents...",
   "Firmware validation failed": "Firmware validation failed",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.",
   "Firmware update failed": "Firmware update failed",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.",

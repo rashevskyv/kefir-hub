@@ -10,6 +10,11 @@
 
 namespace sphaira::curl {
 namespace {
+// the server never answered: the same message for a refused or a silent one
+auto IsNoAnswer(CURLcode res) -> bool {
+    return res == CURLE_COULDNT_CONNECT || res == CURLE_OPERATION_TIMEDOUT;
+}
+
 struct ResumeProgress {
     const Api* api;
     const DataStruct* chunk;
@@ -342,7 +347,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     }
     log_write("Downloaded %s code: %ld %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res));
     return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error,
-        res == CURLE_COULDNT_RESOLVE_HOST, res == CURLE_OPERATION_TIMEDOUT};
+        res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res)};
 }
 
 auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
@@ -352,9 +357,11 @@ auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
     }
 
     if (e.GetUrl().starts_with("webdav://") || e.GetUrl().starts_with("webdavs://")) {
-        if (!WebdavCreateFolder(curl, e)) {
+        ApiResult folder{};
+        if (!WebdavCreateFolder(curl, e, &folder)) {
             log_write("[CURL] failed to create webdav folder, aborting\n");
-            return {};
+            folder.success = false;
+            return folder;
         }
     }
 
@@ -477,10 +484,11 @@ auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
     }
 
     log_write("Uploaded %s code: %ld %s %s\n", url.c_str(), http_code, curl_easy_strerror(res), why);
-    return {success, http_code, header_out, chunk_out.data};
+    return {success, http_code, header_out, chunk_out.data, {}, {},
+        res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res)};
 }
 
-auto WebdavCreateFolder(CURL* curl, const Api& e) -> bool {
+auto WebdavCreateFolder(CURL* curl, const Api& e, ApiResult* failed) -> bool {
     // if using webdav, extract the file path and create the directories.
     // https://github.com/WebDAVDevs/webdav-request-samples/blob/master/webdav_curl.md
     if (e.GetUrl().starts_with("webdav://") || e.GetUrl().starts_with("webdavs://")) {
@@ -541,6 +549,9 @@ auto WebdavCreateFolder(CURL* curl, const Api& e) -> bool {
                 log_write("[CURL] webdav directory already exists: %ld\n", result.code);
             } else {
                 log_write("[CURL] failed to create webdav directory: %ld\n", result.code);
+                if (failed) {
+                    *failed = result; // the upload reports why: an unknown or silent server
+                }
                 return false;
             }
         }

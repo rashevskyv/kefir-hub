@@ -2388,6 +2388,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kefir 下载并解压完成后，主机将自动重启。",
   "Validating firmware contents...": "正在验证固件内容...",
   "Firmware validation failed": "固件验证失败",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "此文件夹中没有有效的 Nintendo Switch 固件包。请选择包含 .nca 文件的文件夹，或重新下载固件。",
   "Firmware update failed": "固件更新失败",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "降级修复已暂存：主机将重启至 TegraExplorer 以删除系统存档 8000000000000073、主题和翻译。",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "降级修复已应用：系统存档 8000000000000073、主题和翻译已删除。",

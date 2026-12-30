@@ -106,7 +106,8 @@ auto PlanAccountSaveCreation(
     SaveBackendStatus* out_status = nullptr,
     u8 save_data_type = FsSaveDataType_Account,
     u16 save_data_index = 0,
-    FsSaveDataSpaceId space_id = FsSaveDataSpaceId_User
+    FsSaveDataSpaceId space_id = FsSaveDataSpaceId_User,
+    bool probe = false // only asks "can this game have such a save": a "no" is not logged
 ) -> Result;
 
 auto InspectSaveArchiveAdmission(

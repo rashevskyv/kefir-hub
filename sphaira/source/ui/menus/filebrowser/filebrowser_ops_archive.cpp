@@ -61,6 +61,7 @@ void FsView::OnDeleteCallback() {
             }
         } else {
             if (auto rc = delete_tree::DeleteOne(m_fs.get(), full_path); R_FAILED(rc)) {
+                log_write_error("[FB] delete failed 0x%X: %s", rc, full_path.s);
                 App::PushErrorBox(rc, "Failed to delete file"_i18n);
             }
             use_progress_box = false;

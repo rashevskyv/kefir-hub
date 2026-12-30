@@ -76,6 +76,8 @@ auto CleanThemesAndTranslations() -> bool;
 // one sentence describing what the fix actually did, empty if not attempted.
 auto DescribeDowngradeFix(const DowngradeFixResult& fix) -> std::string;
 auto DownloadAndExtractFirmware(ProgressBox* pbox, const UpdaterEntry& entry) -> Result;
+// empties /firmware; a failure is logged with its step (a damaged folder on the card ends here)
+auto ResetFirmwareFolder(fs::FsNativeSd& sd) -> Result;
 // the firmware store (kefir_firmware_store.cpp): "22.5.0" for a plain version entry, empty otherwise; the download
 // fills /firmware NCA by NCA (Result_FsEmpty: not in the store, use the zip)
 auto StoreVersionOf(const UpdaterEntry& entry) -> std::string;

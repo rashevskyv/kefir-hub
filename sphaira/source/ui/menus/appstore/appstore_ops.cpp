@@ -133,7 +133,8 @@ static auto InstallZipApp(ProgressBox* pbox, const Entry& entry) -> Result {
         }
 
         if (strncasecmp(hash_out.data(), entry.md5.data(), entry.md5.length())) {
-            log_write("bad md5: %.*s vs %.*s\n", 32, hash_out.data(), 32, entry.md5.c_str());
+            // both hashes reach the report: a stale catalog and a broken file look the same otherwise
+            log_write_error("bad md5: %.*s vs %.*s", 32, hash_out.data(), 32, entry.md5.c_str());
             R_THROW(Result_AppstoreFailedMd5);
         }
     }

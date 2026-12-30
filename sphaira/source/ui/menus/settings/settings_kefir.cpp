@@ -110,11 +110,12 @@ void RunPackageAction(const PackageAction& action) {
             [action](auto pbox) -> Result {
                 return action.run(pbox);
             },
-            [](Result rc){
+            [label = action.label](Result rc){
                 if (rc == Result_TransferCancelled) {
                     return; // the user cancelled: no error box
                 }
                 if (R_FAILED(rc)) {
+                    log_write_error("[PACKAGE] action \"%s\" failed: 0x%X", label.c_str(), rc);
                     App::PushErrorBox(rc, "Failed to run package action"_i18n);
                 } else {
                     App::Notify("Done"_i18n);

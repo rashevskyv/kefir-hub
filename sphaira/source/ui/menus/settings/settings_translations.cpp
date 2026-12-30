@@ -160,7 +160,10 @@ auto FetchAndCacheTranslations(ProgressBox* pbox, const std::string& target_tag,
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
     R_TRY(pbox->ShouldExitResult());
-    R_UNLESS(api_res.success, Result_CurlFailedEasyInit);
+    if (!api_res.success) {
+        log_write_error("[TRANSLATE] %s failed, http %ld", api_url.c_str(), static_cast<long>(api_res.code));
+        R_THROW(Result_CurlFailedEasyInit);
+    }
 
     auto api_doc = yyjson_read(reinterpret_cast<const char*>(api_res.data.data()), api_res.data.size(), 0);
     R_UNLESS(api_doc, Result_FsEmpty);

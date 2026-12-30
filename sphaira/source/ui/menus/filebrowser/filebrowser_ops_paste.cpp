@@ -195,6 +195,16 @@ void FsView::OnPasteCallback(bool replace_existing) {
                     R_SUCCEED();
                 };
 
+                // a failed copy names its files: the error box only has the code
+                const auto copy_file = [&](const fs::FsPath& src_path, const fs::FsPath& dst_path) -> Result {
+                    const auto rc = pbox->CopyFile(src_fs, m_fs.get(), src_path, dst_path, is_same_fs);
+                    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+                        // the code first: two long paths may be cut off
+                        log_write_error("[FB] copy failed 0x%X: %s -> %s", rc, src_path.s, dst_path.s);
+                    }
+                    return rc;
+                };
+
                 // build list of dirs / files
                 for (const auto&p : selected.m_files) {
                     pbox->Yield();
@@ -225,7 +235,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
                         if (replace_existing && m_fs->FileExists(dst_path)) {
                             R_TRY(m_fs->DeleteFile(dst_path));
                         }
-                        R_TRY(pbox->CopyFile(src_fs, m_fs.get(), src_path, dst_path, is_same_fs));
+                        R_TRY(copy_file(src_path, dst_path));
                         R_TRY(on_paste_file(src_path, dst_path));
                     }
                 }
@@ -259,7 +269,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
                         if (replace_existing && m_fs->FileExists(dst_path)) {
                             R_TRY(m_fs->DeleteFile(dst_path));
                         }
-                        R_TRY(pbox->CopyFile(src_fs, m_fs.get(), src_path, dst_path, is_same_fs));
+                        R_TRY(copy_file(src_path, dst_path));
                         R_TRY(on_paste_file(src_path, dst_path));
                     }
                 }

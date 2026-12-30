@@ -2177,6 +2177,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Po pobraniu i rozpakowaniu Kefir konsola automatycznie uruchomi się ponownie.",
   "Validating firmware contents...": "Trwa sprawdzanie poprawności zawartości oprogramowania układowego...",
   "Firmware validation failed": "Sprawdzanie poprawności oprogramowania układowego nie powiodło się",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "Ten folder nie zawiera prawidłowego pakietu oprogramowania układowego Nintendo Switch. Wybierz folder z plikami .nca lub pobierz oprogramowanie układowe ponownie.",
   "Firmware update failed": "Aktualizacja oprogramowania układowego nie powiodła się",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "Przygotowano poprawkę powrotu do starszej wersji: konsola uruchomi się ponownie w programie TegraExplorer, aby usunąć zapis systemowy 8000000000000073, motywy i tłumaczenia.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "Zastosowano poprawkę powrotu do starszej wersji: usunięto zapis systemowy 8000000000000073, motywy i tłumaczenia.",

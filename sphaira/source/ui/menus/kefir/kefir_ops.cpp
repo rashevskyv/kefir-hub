@@ -296,7 +296,12 @@ void Menu::PromptInstallFirmware(const std::string& display_name, const fs::FsPa
                 if (origin_zip) {
                     detail::CleanupManualFirmwareStaging();
                 }
-                App::PushErrorBox(rc, "Firmware validation failed"_i18n);
+                auto message = "Firmware validation failed"_i18n;
+                // FS "data corrupted" (2002-4000..4999): a file in the folder is damaged, say what to do
+                if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 4000 && R_DESCRIPTION(rc) <= 4999) {
+                    message += "\n" + "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again."_i18n;
+                }
+                App::PushErrorBox(rc, message);
                 return;
             }
 

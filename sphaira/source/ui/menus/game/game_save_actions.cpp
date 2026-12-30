@@ -21,7 +21,8 @@ void AddMissingUserRows(u64 app_id, std::vector<GameSaveRow>& rows) {
     if (!per_user && !accounts.empty()) {
         save::SaveCreationRequest request{};
         auto status = save::SaveBackendStatus::Success;
-        per_user = R_SUCCEEDED(save::PlanAccountSaveCreation(app_id, accounts.front().uid, nullptr, request, &status))
+        per_user = R_SUCCEEDED(save::PlanAccountSaveCreation(app_id, accounts.front().uid, nullptr, request, &status,
+                FsSaveDataType_Account, 0, FsSaveDataSpaceId_User, true))
             && status == save::SaveBackendStatus::Success;
     }
     if (!per_user) {

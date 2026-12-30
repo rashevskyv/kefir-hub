@@ -117,6 +117,6 @@ auto IsRetryableDownloadError(CURLcode result) -> bool;
 void SetCommonCurlOptions(CURL* curl, const Api& e);
 auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult;
 auto UploadInternal(CURL* curl, const Api& e) -> ApiResult;
-auto WebdavCreateFolder(CURL* curl, const Api& e) -> bool;
+auto WebdavCreateFolder(CURL* curl, const Api& e, ApiResult* failed = nullptr) -> bool;
 
 } // namespace sphaira::curl

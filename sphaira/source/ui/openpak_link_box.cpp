@@ -239,7 +239,9 @@ Result LinkExistingProfile(AccountUid uid, bool& signed_in) {
                 std::memcpy(&ui.settings.invalid_uid_list[0], session_id, sizeof(session_id));
                 rc = pselUiShow(&ui, nullptr);
             }
-            log_write("[acclink] psel mode 8: 0x%X\n", rc); // "Later"/cancel arrives here as a failure: nothing is registered
+            if (R_FAILED(rc)) { // "Later"/cancel arrives here as a failure: nothing is registered
+                log_write_error("[acclink] psel mode 8: 0x%X", rc);
+            }
         }
 
         if (R_SUCCEEDED(rc)) {

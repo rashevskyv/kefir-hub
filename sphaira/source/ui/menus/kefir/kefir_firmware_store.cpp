@@ -273,10 +273,7 @@ auto DownloadFirmwareFromStore(ProgressBox* pbox, const std::string& version) ->
         R_THROW(Result_GameMoveNotEnoughSpace);
     }
 
-    if (sd.DirExists(DEST)) {
-        R_TRY(sd.DeleteDirectoryRecursively(DEST));
-    }
-    R_TRY(sd.CreateDirectoryRecursively(DEST));
+    R_TRY(ResetFirmwareFolder(sd));
 
     s64 done = 0;
     std::vector<size_t> to_download = plan.download;

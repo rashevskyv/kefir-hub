@@ -3,7 +3,9 @@
 #include "log.hpp"
 
 #include <minizip/unzip.h>
+#include <sys/stat.h>
 #include <algorithm>
+#include <cerrno>
 #include <cstring>
 #include <ctime>
 #include <memory>
@@ -121,8 +123,13 @@ FsZip::FsZip(const FsPath& zip_path)
 
     m_zip = OpenZip(m_zip_path);
     if (!m_zip) {
-        log_write("[FS-ZIP] failed to open %s\n", m_zip_path.c_str());
-        m_open_result = FsError_PathNotFound;
+        const int open_errno = errno; // tells a read error from a broken file
+        // "path not found" only when it is: a cut-off or broken zip is a damaged archive
+        struct stat st{};
+        const bool exists = !stat(m_zip_path.c_str(), &st);
+        log_write_error("[FS-ZIP] failed to open %s, size %lld, errno %d",
+            m_zip_path.c_str(), exists ? (long long)st.st_size : -1LL, open_errno);
+        m_open_result = exists ? static_cast<Result>(Result_ArchiveDamaged) : static_cast<Result>(FsError_PathNotFound);
         return;
     }
 

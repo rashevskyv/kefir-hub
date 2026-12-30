@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "haze_helper.hpp"
 #include "evman.hpp"
 #include "download.hpp"
@@ -464,7 +465,12 @@ Result Menu::BackupSaveInternal(ProgressBox* pbox, const dump::DumpLocation& loc
     // try and open the save file system
     std::optional<fs::FsNativeSave> save;
     save.emplace((FsSaveDataType)e.save_data_type, save_data_space_id, &attr, true);
-    R_TRY(save->GetFsOpenResult());
+    if (const auto rc = save->GetFsOpenResult(); R_FAILED(rc)) {
+        // 0xE02: another program holds this save, and only the list of programs can name it
+        log_write_error("[SAVE] open of save %016lX of %016lX failed 0x%X, running: %s", e.save_data_id, e.application_id, rc,
+            fs_diag::RunningPrograms().c_str());
+        R_THROW(rc);
+    }
 
     // get a list of collections.
     filebrowser::FsDirCollections collections;

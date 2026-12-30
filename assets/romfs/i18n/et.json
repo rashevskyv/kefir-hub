@@ -2102,6 +2102,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kui Kefir on alla laaditud ja lahti pakitud, taaskäivitub konsool automaatselt.",
   "Validating firmware contents...": "Püsivara sisu valideerimine...",
   "Firmware validation failed": "Püsivara valideerimine ebaõnnestus",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "Selles kaustas pole sobivat Nintendo Switchi püsivara paketti. Vali kaust, kus on .nca-failid, või laadi püsivara uuesti alla.",
   "Firmware update failed": "Püsivara värskendamine ebaõnnestus",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "Versiooni alandamise parandus on ette valmistatud: konsool taaskäivitub TegraExplorer'isse, et kustutada süsteemi salvestis 8000000000000073, teemad ja tõlked.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "Versiooni alandamise parandus on rakendatud: süsteemi salvestis 8000000000000073, teemad ja tõlked on kustutatud.",

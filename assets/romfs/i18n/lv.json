@@ -2051,6 +2051,7 @@
   "After Kefir is downloaded and unpacked, the console reboots automatically.": "Kad Kefir būs lejupielādēts un izpakots, konsole automātiski restartēsies.",
   "Validating firmware contents...": "Notiek programmaparatūras satura pārbaude...",
   "Firmware validation failed": "Programmaparatūras pārbaude neizdevās",
+  "This folder does not contain a valid Nintendo Switch firmware package. Select the folder with the .nca files inside, or download the firmware again.": "Šajā mapē nav derīgas Nintendo Switch programmaparatūras pakotnes. Atlasiet mapi, kurā ir .nca faili, vai lejupielādējiet programmaparatūru vēlreiz.",
   "Firmware update failed": "Programmaparatūras atjaunināšana neizdevās",
   "Downgrade fix staged: console will reboot to TegraExplorer to delete system save 8000000000000073, themes, and translations.": "Novecojušās versijas labojums sagatavots: konsole restartēsies uz TegraExplorer, lai izdzēstu sistēmas saglabāšanas datus 8000000000000073, tēmas un tulkojumus.",
   "Downgrade fix applied: system save 8000000000000073, themes, and translations deleted.": "Novecojušās versijas labojums lietots: sistēmas saglabāšanas dati 8000000000000073, tēmas un tulkojumi dzēsti.",

@@ -412,7 +412,7 @@ void FsView::UploadFiles() {
                                 }
                             );
 
-                            R_UNLESS(result.success, Result_FileBrowserFailedUpload);
+                            R_UNLESS(result.success, curl::FailureResult(result, Result_FileBrowserFailedUpload));
                             R_SUCCEED();
                         }
                     );

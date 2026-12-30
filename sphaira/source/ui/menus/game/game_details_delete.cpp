@@ -1,5 +1,7 @@
 // Game Details: tick rows with X / Y, the menu of the rows (+, or A on one row), and deleting components.
 #include "ui/menus/game/game_details_internal.hpp"
+#include "ui/menus/game/game_internal.hpp"
+#include "log.hpp"
 
 #include "ui/marks.hpp"
 #include "ui/menus/save_menu.hpp"
@@ -225,11 +227,16 @@ void DbiDetailsMenu::ConfirmDeleteComponents(std::vector<GameComponentRow> rows)
             if (!op_index || *op_index != 1) {
                 return;
             }
-            App::Push<ProgressBox>(0, "Deleting"_i18n, "", [rows](ProgressBox* pbox) -> Result {
+            App::Push<ProgressBox>(0, "Deleting"_i18n, "", [rows, app_id = CurrentEntry().app_id](ProgressBox* pbox) -> Result {
                 for (const auto& r : rows) {
                     R_UNLESS(!pbox->ShouldExit(), pbox->ShouldExitResult());
                     pbox->NewTransfer(ncm::GetMetaTypeStr(r.status.meta_type));
-                    R_TRY(title::DeleteComponent(r.status));
+                    if (const auto rc = title::DeleteComponent(r.status); R_FAILED(rc)) {
+                        log_write_error("[TITLE] delete of %s %016lX v%u on storage %u failed", ncm::GetMetaTypeStr(r.status.meta_type),
+                            r.status.application_id, r.status.version, r.status.storageID);
+                        LogTitleState("delete a component", app_id, rc);
+                        R_THROW(rc);
+                    }
                 }
                 R_SUCCEED();
             }, [this](Result rc){

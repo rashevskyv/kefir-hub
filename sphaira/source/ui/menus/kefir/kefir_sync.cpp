@@ -193,7 +193,11 @@ auto SyncRun(ProgressBox* pbox, const Entry& e, const std::string& commit) -> Re
     pbox->NewTransfer(e.name);
     const auto answer = curl::Api().ToMemory(curl::Url{folder_sync::TreeUrl(e, commit)},
         curl::Header{{"Accept", "application/vnd.github+json"}}, curl::OnProgress{pbox->OnDownloadProgressCallback()});
-    R_UNLESS(answer.success && !answer.data.empty(), Result_CurlFailedEasyInit);
+    R_TRY(pbox->ShouldExitResult()); // a cancel is not a failed download
+    if (!answer.success || answer.data.empty()) {
+        log_write_error("[SYNC] file list of %s failed, http %ld", e.name.c_str(), static_cast<long>(answer.code));
+        R_THROW(Result_CurlFailedEasyInit);
+    }
 
     auto doc = yyjson_read(reinterpret_cast<const char*>(answer.data.data()), answer.data.size(), YYJSON_READ_NOFLAG);
     R_UNLESS(doc, Result_CurlFailedEasyInit);

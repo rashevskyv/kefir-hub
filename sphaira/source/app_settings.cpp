@@ -417,7 +417,8 @@ void App::SetReplaceHbmenuEnable(bool enable) {
             App::Push<ui::ProgressBox>(0, "Replace hbmenu on exit"_i18n, "", [](auto pbox) -> Result {
                 return forwarder_auto::PointHubForwarderAtHbmenu();
             }, [](Result rc){
-                if (R_FAILED(rc)) {
+                // refused on purpose (the icon is written only on emuMMC, and logged): nothing failed
+                if (R_FAILED(rc) && rc != Result_FsNotActive) {
                     App::PushErrorBox(rc, "Failed to update the Kefir Hub icon"_i18n);
                 }
             });

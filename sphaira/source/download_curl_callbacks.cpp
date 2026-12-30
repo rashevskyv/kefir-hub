@@ -220,6 +220,7 @@ auto download_header_callback(char* b, size_t size, size_t nitems, void* userdat
 auto IsRetryableDownloadError(CURLcode result) -> bool {
     switch (result) {
         case CURLE_COULDNT_CONNECT:
+        case CURLE_SSL_CONNECT_ERROR: // a broken TLS handshake: the next one usually works
         case CURLE_PARTIAL_FILE:
         case CURLE_OPERATION_TIMEDOUT:
         case CURLE_RECV_ERROR:
