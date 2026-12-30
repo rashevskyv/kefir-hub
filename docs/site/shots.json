@@ -1235,6 +1235,7 @@
             ]
         },
         "file-browser-icon-frame": {
+            "fresh": true,
             "ini": {
                 "paths.last_path": "/",
                 "filepicker.last_path": "/films",
@@ -1340,7 +1341,7 @@
                 "wait 1",
                 "A",
                 "wait 2.5",
-                "Down 6",
+                "Down 7",
                 "Plus",
                 "wait 1.5",
                 "Up 7",
