@@ -2417,6 +2417,7 @@
   "Verifying restored save...": "Tikrinamas atkurtas išsaugojimas...",
   "Restore stopped: target save may have changed and restored contents are unverified.\nSafety recovery archive retained:\n": "Atkūrimas sustabdytas: tikslinis išsaugojimas galbūt pasikeitė, o atkuriamas turinys nepatvirtintas.\nSaugos atkūrimo archyvas išsaugotas:\n",
   "Application control data not found for installed title.": "Programos valdymo duomenų nerasta įdiegtam pavadinimui.",
+  "This game does not use user saves.": "Šis žaidimas nenaudoja naudotojų išsaugojimų.",
   "Save slot sizing is invalid or unaligned.": "Išsaugojimo lizdo dydis neteisingas arba nesulygiuotas.",
   "Application control data is missing save data owner.": "Programos valdymo duomenyse trūksta išsaugojimo duomenų savininko.",
   "No valid local user selected for save slot creation.": "Nepasirinktas tinkamas vietinis vartotojas išsaugojimo lizdo kūrimui.",

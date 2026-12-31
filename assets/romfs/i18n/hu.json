@@ -705,6 +705,7 @@
   "ALWAYS SEARCHED": "MINDIG ÁTVIZSGÁLT",
   "Kefir Hub always searches this folder. Select it to open it.": "A Kefir Hub ebben a mappában mindig keres. Válaszd ki a megnyitáshoz.",
   "Change folder": "Mappa módosítása",
+  "This game does not use user saves.": "Ez a játék nem használ felhasználói mentéseket.",
   "Remove from the list": "Eltávolítás a listából",
   "Choose a folder, not the whole microSD card.": "Mappát válassz, ne a teljes microSD-kártyát.",
   "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again.": "Nem sikerült olvasni vagy írni egy fájlt. Ellenőrizd a microSD-kártyát, az USB-meghajtót, a telefont vagy a hálózati megosztást, majd próbáld újra.",

@@ -2542,6 +2542,7 @@
   "Save slot creation is only supported for slot index 0.": "La creación de espacios de guardado solo es compatible con el índice de espacio 0.",
   "Save slot creation is only supported for installed titles.": "La creación de espacios de guardado solo es compatible con títulos instalados.",
   "Application control data not found for installed title.": "Datos de control de aplicación no encontrados para el título instalado.",
+  "This game does not use user saves.": "Este juego no usa partidas guardadas por usuario.",
   "Save slot sizing is invalid or unaligned.": "El tamaño del espacio de guardado no es válido o está desalineado.",
   "Application control data is missing save data owner.": "Los datos de control de aplicación no tienen el propietario de los datos de guardado.",
   "No valid local user selected for save slot creation.": "Ningún usuario local válido seleccionado para la creación del espacio de guardado.",

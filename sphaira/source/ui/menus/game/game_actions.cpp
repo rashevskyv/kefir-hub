@@ -218,16 +218,17 @@ void ShowCreateSave(u64 app_id, std::function<void()> on_done) {
         if (!op_index) {
             return;
         }
-        App::Push<ProgressBox>(0, "Creating"_i18n, "", [app_id, uid = accounts[*op_index].uid](auto) -> Result {
-            const auto rc = CreateSave(app_id, uid);
+        const auto none = std::make_shared<bool>(false);
+        App::Push<ProgressBox>(0, "Creating"_i18n, "", [app_id, uid = accounts[*op_index].uid, none](auto) -> Result {
+            const auto rc = CreateSave(app_id, uid, *none);
             // an existing save is not an error.
             return rc == FsError_PathAlreadyExists ? 0 : rc;
-        }, [on_done](Result rc){
+        }, [on_done, none](Result rc){
             App::PushErrorBox(rc, "Save create failed!"_i18n);
             save::SignalChange();
             on_done();
             if (R_SUCCEEDED(rc)) {
-                App::Notify("Save create successful!"_i18n);
+                App::Notify(*none ? save::GetBackendStatusMessage(save::SaveBackendStatus::NoUserSaves) : "Save create successful!"_i18n);
             }
         });
     });

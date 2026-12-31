@@ -2595,6 +2595,7 @@
   "Save slot creation is only supported for slot index 0.": "仅支持为索引 0 的槽位创建存档槽位。",
   "Save slot creation is only supported for installed titles.": "仅支持为已安装的游戏创建存档槽位。",
   "Application control data not found for installed title.": "未找到已安装游戏的应用程序控制数据。",
+  "This game does not use user saves.": "此游戏不使用用户存档。",
   "Save slot sizing is invalid or unaligned.": "存档槽位大小无效或未对齐。",
   "Application control data is missing save data owner.": "应用程序控制数据缺少存档所有者。",
   "No valid local user selected for save slot creation.": "未选择用于创建存档槽位的有效本地用户。",

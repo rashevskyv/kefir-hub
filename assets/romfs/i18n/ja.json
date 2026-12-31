@@ -2467,6 +2467,7 @@
   "Save slot creation is only supported for slot index 0.": "セーブスロットの作成は、スロットインデックス 0 でのみサポートされています。",
   "Save slot creation is only supported for installed titles.": "セーブスロットの作成は、インストール済みのタイトルでのみサポートされています。",
   "Application control data not found for installed title.": "インストール済みタイトルのアプリケーションコントロールデータが見つかりませんでした。",
+  "This game does not use user saves.": "このゲームはユーザーごとのセーブを使いません。",
   "Save slot sizing is invalid or unaligned.": "セーブスロットのサイズが無効であるか、アライメントされていません。",
   "Application control data is missing save data owner.": "アプリケーションコントロールデータにセーブデータオーナーがありません。",
   "No valid local user selected for save slot creation.": "セーブスロット作成用に有効なローカルユーザーが選択されていません。",

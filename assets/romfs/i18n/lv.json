@@ -2360,6 +2360,7 @@
   "Primary": "Primārais",
   "Secondary": "Sekundārais",
   "Application control data not found for installed title.": "Instalētajam nosaukumam nav atrasti lietojumprogrammas vadības dati.",
+  "This game does not use user saves.": "Šī spēle neizmanto lietotāju saglabājumus.",
   "Save slot sizing is invalid or unaligned.": "Saglabāšanas vietas izmērs ir nederīgs vai nav salāgots.",
   "Application control data is missing save data owner.": "Lietojumprogrammas vadības datiem trūkst saglabāšanas datu īpašnieka.",
   "No valid local user selected for save slot creation.": "Saglabāšanas vietas izveidei nav atlasīts neviens derīgs vietējais lietotājs.",

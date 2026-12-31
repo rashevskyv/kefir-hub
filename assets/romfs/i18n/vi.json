@@ -2591,6 +2591,7 @@
   "Save slot creation is only supported for slot index 0.": "Việc tạo khe lưu chỉ được hỗ trợ cho chỉ mục khe 0.",
   "Save slot creation is only supported for installed titles.": "Việc tạo khe lưu chỉ được hỗ trợ cho các tựa game đã cài đặt.",
   "Application control data not found for installed title.": "Không tìm thấy dữ liệu điều khiển ứng dụng cho tựa game đã cài đặt.",
+  "This game does not use user saves.": "Trò chơi này không dùng dữ liệu lưu theo người dùng.",
   "Save slot sizing is invalid or unaligned.": "Kích thước khe lưu không hợp lệ hoặc chưa được căn chỉnh.",
   "Application control data is missing save data owner.": "Dữ liệu điều khiển ứng dụng bị thiếu chủ sở hữu dữ liệu lưu.",
   "No valid local user selected for save slot creation.": "Không có người dùng cục bộ hợp lệ nào được chọn để tạo khe lưu.",

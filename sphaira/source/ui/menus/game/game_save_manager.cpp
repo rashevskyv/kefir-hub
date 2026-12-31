@@ -137,6 +137,10 @@ void PromptCreateSaveSlot(
         save::SaveCreationRequest planned_req{};
         save::SaveBackendStatus plan_status = save::SaveBackendStatus::Success;
         const auto plan_rc = save::PlanAccountSaveCreation(app_id, selected_uid, nullptr, planned_req, &plan_status);
+        if (plan_status == save::SaveBackendStatus::NoUserSaves) {
+            App::Notify(save::GetBackendStatusMessage(plan_status)); // no error box, so no report
+            return;
+        }
         if (R_FAILED(plan_rc) || plan_status != save::SaveBackendStatus::Success) {
             App::PushErrorBox(plan_rc, save::GetBackendStatusMessage(plan_status));
             return;

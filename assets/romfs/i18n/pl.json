@@ -2385,6 +2385,7 @@
   " - play hours": " - czasy gry",
   " - no play hours": " - brak czasów gry",
   "Application control data not found for installed title.": "Nie znaleziono danych sterowania aplikacji dla zainstalowanego tytułu.",
+  "This game does not use user saves.": "Ta gra nie używa zapisów użytkowników.",
   "Save slot sizing is invalid or unaligned.": "Rozmiar gniazda zapisu jest nieprawidłowy lub niewyrównany.",
   "Application control data is missing save data owner.": "Dane sterowania aplikacji nie zawierają właściciela danych zapisu.",
   "No valid local user selected for save slot creation.": "Nie wybrano prawidłowego użytkownika lokalnego do utworzenia gniazda zapisu.",

@@ -2644,6 +2644,7 @@
   "Save slot creation is only supported for slot index 0.": "Створення слота збереження підтримується лише для індексу слота 0.",
   "Save slot creation is only supported for installed titles.": "Створення слота збереження підтримується лише для встановлених ігор.",
   "Application control data not found for installed title.": "Дані керування застосунком не знайдено для встановленої гри.",
+  "This game does not use user saves.": "Ця гра не використовує збереження користувачів.",
   "Save slot sizing is invalid or unaligned.": "Розмір слота збереження недійсний або не вирівняний.",
   "Application control data is missing save data owner.": "У даних керування застосунком відсутній власник даних збереження.",
   "No valid local user selected for save slot creation.": "Не вибрано дійсного локального користувача для створення слота збереження.",

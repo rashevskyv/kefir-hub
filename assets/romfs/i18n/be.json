@@ -2385,6 +2385,7 @@
   " archive(s) are valid.": " архіва(-ў) правільныя.",
   "Integrity check failed: ": "Праверка цэласнасці не ўдалася: ",
   "Application control data not found for installed title.": "Дадзеныя кіравання прыкладаннем не знойдзены для ўсталяванага загалоўка.",
+  "This game does not use user saves.": "Гэтая гульня не выкарыстоўвае захаванні карыстальнікаў.",
   "Save slot sizing is invalid or unaligned.": "Памер слота захавання няправільны альбо не выраўнаваны.",
   "Application control data is missing save data owner.": "У дадзеных кіравання прыкладаннем адсутнічае ўладальнік даных захавання.",
   "No valid local user selected for save slot creation.": "Не выбраны сапраўдны лакальны карыстальнік для стварэння слота захавання.",

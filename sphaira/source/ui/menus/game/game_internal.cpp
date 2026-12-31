@@ -197,10 +197,16 @@ void LaunchEntry(const Entry& e) {
     });
 }
 
-Result CreateSave(u64 app_id, AccountUid uid) {
+Result CreateSave(u64 app_id, AccountUid uid, bool& none) {
     save::SaveCreationRequest req{};
     save::SaveBackendStatus status = save::SaveBackendStatus::Success;
-    R_TRY(save::PlanAccountSaveCreation(app_id, uid, nullptr, req, &status));
+    const auto plan_rc = save::PlanAccountSaveCreation(app_id, uid, nullptr, req, &status);
+    // skipped, not failed: one such title must not stop a batch.
+    none = status == save::SaveBackendStatus::NoUserSaves;
+    if (none) {
+        R_SUCCEED();
+    }
+    R_TRY(plan_rc);
 
     const auto res = save::CreateSaveDataChecked(req);
     if (!res.verified) {

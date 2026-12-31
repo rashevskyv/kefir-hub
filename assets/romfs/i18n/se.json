@@ -2565,6 +2565,7 @@
   "Save slot creation is only supported for slot index 0.": "Skapande av sparplatser stöder endast spårindex 0.",
   "Save slot creation is only supported for installed titles.": "Skapande av sparplatser stöder endast installerade titlar.",
   "Application control data not found for installed title.": "Programstyrningsdata hittades inte för installerad titel.",
+  "This game does not use user saves.": "Det här spelet använder inte sparfiler per användare.",
   "Save slot sizing is invalid or unaligned.": "Sparplatsstorleken är ogiltig eller feljusterad.",
   "Application control data is missing save data owner.": "Programstyrningsdata saknar ägare till sparad data.",
   "No valid local user selected for save slot creation.": "Ingen giltig lokal användare vald för att skapa sparplats.",

@@ -222,7 +222,8 @@ void Menu::CreateRepack(Entry entry, u32 flags) {
 }
 
 void Menu::CreateSaves(AccountUid uid) {
-    App::Push<ProgressBox>(0, "Creating"_i18n, "", [this, uid](auto pbox) -> Result {
+    const auto made = std::make_shared<bool>(false); // false at the end: no chosen title uses user saves
+    App::Push<ProgressBox>(0, "Creating"_i18n, "", [this, uid, made](auto pbox) -> Result {
         auto targets = GetSelectedEntries();
 
         for (s64 i = 0; i < std::size(targets); i++) {
@@ -231,7 +232,9 @@ void Menu::CreateSaves(AccountUid uid) {
             LoadControlEntry(e);
             pbox->SetTitle(e.GetName());
             pbox->UpdateTransfer(i + 1, std::size(targets));
-            const auto rc = CreateSave(e.app_id, uid);
+            bool none{};
+            const auto rc = CreateSave(e.app_id, uid, none);
+            *made |= !none;
 
             // don't error if the save already exists.
             if (R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
@@ -240,14 +243,14 @@ void Menu::CreateSaves(AccountUid uid) {
         }
 
         R_SUCCEED();
-    }, [this](Result rc){
+    }, [this, made](Result rc){
         App::PushErrorBox(rc, "Save create failed!"_i18n);
 
         ClearSelection();
         save::SignalChange();
 
         if (R_SUCCEEDED(rc)) {
-            App::Notify("Save create successful!"_i18n);
+            App::Notify(*made ? "Save create successful!"_i18n : save::GetBackendStatusMessage(save::SaveBackendStatus::NoUserSaves));
         }
     });
 }

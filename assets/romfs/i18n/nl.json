@@ -2566,6 +2566,7 @@
   "Save slot creation is only supported for slot index 0.": "Aanmaken van save-slots wordt alleen ondersteund voor slotindex 0.",
   "Save slot creation is only supported for installed titles.": "Aanmaken van save-slots wordt alleen ondersteund voor geïnstalleerde titels.",
   "Application control data not found for installed title.": "Applicatiebesturingsgegevens niet gevonden voor geïnstalleerde titel.",
+  "This game does not use user saves.": "Dit spel gebruikt geen opslagbestanden per gebruiker.",
   "Save slot sizing is invalid or unaligned.": "Grootte van save-slot is ongeldig of niet uitgelijnd.",
   "Application control data is missing save data owner.": "Applicatiebesturingsgegevens missen eigenaar van save-data.",
   "No valid local user selected for save slot creation.": "Geen geldige lokale gebruiker geselecteerd voor het aanmaken van een save-slot.",

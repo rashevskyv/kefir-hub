@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.933 — a game without user saves says so
+- "Create save slot" for a title that declares no user save (a homebrew icon) showed "sizing is invalid or unaligned" and sent a report. It is a plain notice now, and one such title no longer stops the creation for several games.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (create a save for a homebrew icon: a notice, no error box)
+
 ## v0.14.932 — the App Store no longer starts a deleted app; a failed copy names its step
 - The app card decided "installed" from the store's record even when the .nro was gone, and offered Launch (reports: 0x202 on start). errors.txt now names the failed step of a copy and of an MTP (phone) read; the "Failed to read or write" message no longer blames the console's storage for a phone or a network share.
 - host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (delete a store app on the Apps page, open its App Store card: Install, not Launch)
@@ -13,7 +17,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## v0.14.930 — a 3DS .cia of a game starts from the list
 - **A** on a .cia takes the game out into a .cxi beside it and starts it in Toronja: no "Install Titles" by hand. The list then shows one entry. An update or add-on still goes through Toronja's menu.
 - Fixed: the message of 0.14.927 said that an encrypted .cia needs `aes_keys.txt`. Toronja does not decrypt, so the message now asks for a decrypted copy.
-- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: verified on Switch 1 with 0.14.931 (a decrypted game .cia: Toronja download, game starts, second start without unpacking, one entry in the list)
 
 ## v0.14.929 — a dump no longer fails with 0xF601 on a game with an eShop ticket (reports #76–#78)
 - The dump asked `es` for a personalized ticket with commands 15 and 17, gone since firmware 5.0.0: `es` closed the session and every later ticket failed. Those calls are removed. A base game without a common ticket is refused with a message; an update or DLC without one is left out. A damaged save is not reported any more, and its backup error names the save.

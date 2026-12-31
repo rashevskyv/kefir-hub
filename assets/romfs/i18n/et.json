@@ -2441,6 +2441,7 @@
   "Verifying restored save...": "Kontrollitakse taastatud salvestust...",
   "Restore stopped: target save may have changed and restored contents are unverified.\nSafety recovery archive retained:\n": "Taastamine peatatud: sihtsalvestus võib olla muutunud ja taastatud sisu on kontrollimata.\nOhutuse taastearhiiv säilitatud:\n",
   "Application control data not found for installed title.": "Paigaldatud pealkirja jaoks ei leitud rakenduse juhtandmeid.",
+  "This game does not use user saves.": "See mäng ei kasuta kasutajate salvestusi.",
   "Save slot sizing is invalid or unaligned.": "Salvestuskoha suurus on vigane või joondamata.",
   "Application control data is missing save data owner.": "Rakenduse juhtandmetest puudub salvestusandmete omanik.",
   "No valid local user selected for save slot creation.": "Salvestuskoha loomiseks pole valitud kehtivat kohalikku kasutajat.",

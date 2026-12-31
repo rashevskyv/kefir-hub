@@ -225,6 +225,11 @@ auto PlanAccountSaveCreation(
     // A game whose control data declares no Device/BCAT storage is sized from the archive metadata below.
     if (R_SUCCEEDED(rc) && actual_size >= sizeof(NacpStruct) && (is_account || base_data_u64 != 0)) {
 
+        // only a user save gets here with 0: the title declares none (a homebrew icon, for example).
+        if (base_data_u64 == 0) {
+            return invalid_size(SaveBackendStatus::NoUserSaves);
+        }
+
         if (owner_id == 0) {
             if (out_status) *out_status = SaveBackendStatus::MissingOwnerId;
             return FsError_PathNotFound;
@@ -232,7 +237,7 @@ auto PlanAccountSaveCreation(
 
         // a game may declare an unaligned size (Resident Evil 6: 0x472bf) and the console keeps it so:
         // the new slot gets it rounded up to the 16 KiB block.
-        if (base_data_u64 == 0 || base_data_u64 > kMaxSaveSize || base_journal_u64 > kMaxSaveSize) {
+        if (base_data_u64 > kMaxSaveSize || base_journal_u64 > kMaxSaveSize) {
             return invalid_size(SaveBackendStatus::InvalidSizes);
         }
 
@@ -542,6 +547,7 @@ auto GetBackendStatusMessage(SaveBackendStatus status, const char* game_name) ->
         case SaveBackendStatus::UnsupportedIndex: return "Save slot creation is only supported for slot index 0."_i18n;
         case SaveBackendStatus::MissingControlData: return "Application control data not found for installed title."_i18n;
         case SaveBackendStatus::InvalidSizes: return "Save slot sizing is invalid or unaligned."_i18n;
+        case SaveBackendStatus::NoUserSaves: return "This game does not use user saves."_i18n;
         case SaveBackendStatus::MissingOwnerId: return "Application control data is missing save data owner."_i18n;
         case SaveBackendStatus::InvalidAccountUid: return "No valid local user selected for save slot creation."_i18n;
         case SaveBackendStatus::InvalidApplicationId: return "Invalid application ID for save slot creation."_i18n;

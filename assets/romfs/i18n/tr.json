@@ -2334,6 +2334,7 @@
   "Remove all selected Wi-Fi networks from the console.": "Seçilen tüm Wi-Fi ağlarını konsoldan kaldır.",
   "Select all saved Wi-Fi networks.": "Kayıtlı tüm Wi-Fi ağlarını seç.",
   "Application control data not found for installed title.": "Yüklü başlık için uygulama kontrol verisi bulunamadı.",
+  "This game does not use user saves.": "Bu oyun kullanıcı kaydı kullanmıyor.",
   "Save slot sizing is invalid or unaligned.": "Kayıt yuvası boyutu geçersiz veya hizalanmamış.",
   "Application control data is missing save data owner.": "Uygulama kontrol verisinde kayıt verisi sahibi eksik.",
   "No valid local user selected for save slot creation.": "Kayıt yuvası oluşturulması için geçerli bir yerel kullanıcı seçilmedi.",

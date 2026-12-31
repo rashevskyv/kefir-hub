@@ -2518,6 +2518,7 @@
   "Save slot creation is only supported for slot index 0.": "La création d'emplacements de sauvegarde est seulement prise en charge pour l'index d'emplacement 0.",
   "Save slot creation is only supported for installed titles.": "La création d'emplacements de sauvegarde est seulement prise en charge pour les titres installés.",
   "Application control data not found for installed title.": "Données de contrôle de l'application introuvables pour le titre installé.",
+  "This game does not use user saves.": "Ce jeu n'utilise pas de sauvegardes par utilisateur.",
   "Save slot sizing is invalid or unaligned.": "La taille de l'emplacement de sauvegarde est invalide ou non alignée.",
   "Application control data is missing save data owner.": "Le propriétaire des données de sauvegarde est absent des données de contrôle de l'application.",
   "No valid local user selected for save slot creation.": "Aucun utilisateur local valide n'a été sélectionné pour la création de l'emplacement de sauvegarde.",

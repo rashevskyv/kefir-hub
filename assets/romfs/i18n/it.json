@@ -2467,6 +2467,7 @@
   "Save slot creation is only supported for slot index 0.": "La creazione di slot di salvataggio è supportata solo per l'indice di slot 0.",
   "Save slot creation is only supported for installed titles.": "La creazione di slot di salvataggio è supportata solo per i titoli installati.",
   "Application control data not found for installed title.": "Dati di controllo dell'applicazione non trovati per il titolo installato.",
+  "This game does not use user saves.": "Questo gioco non usa salvataggi per utente.",
   "Save slot sizing is invalid or unaligned.": "Le dimensioni dello slot di salvataggio non sono valide o non sono allineate.",
   "Application control data is missing save data owner.": "I dati di controllo dell'applicazione non contengono il proprietario dei dati di salvataggio.",
   "No valid local user selected for save slot creation.": "Nessun utente locale valido selezionato per la creazione dello slot di salvataggio.",

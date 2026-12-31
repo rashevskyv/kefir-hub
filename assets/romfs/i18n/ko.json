@@ -2568,6 +2568,7 @@
   "Save slot creation is only supported for slot index 0.": "세이브 슬롯 생성은 슬롯 인덱스 0에서만 지원됩니다.",
   "Save slot creation is only supported for installed titles.": "세이브 슬롯 생성은 설치된 타이틀에 대해서만 지원됩니다.",
   "Application control data not found for installed title.": "설치된 타이틀의 애플리케이션 제어 데이터를 찾을 수 없습니다.",
+  "This game does not use user saves.": "이 게임은 사용자 세이브를 사용하지 않습니다.",
   "Save slot sizing is invalid or unaligned.": "세이브 슬롯 크기가 유효하지 않거나 정렬되지 않았습니다.",
   "Application control data is missing save data owner.": "애플리케이션 제어 데이터에 세이브 데이터 소유자가 누락되었습니다.",
   "No valid local user selected for save slot creation.": "세이브 슬롯 생성에 유효한 로컬 사용자가 선택되지 않았습니다.",

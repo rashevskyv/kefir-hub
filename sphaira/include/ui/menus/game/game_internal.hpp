@@ -46,7 +46,8 @@ void LoadContentState(Entry& e);
 Result BuildNspEntries(Entry& e, u32 flags, std::vector<NspEntry>& out);
 void FreeEntry(NVGcontext* vg, Entry& e);
 void LaunchEntry(const Entry& e);
-Result CreateSave(u64 app_id, AccountUid uid);
+// `none`: the title declares no user save, so nothing was made.
+Result CreateSave(u64 app_id, AccountUid uid, bool& none);
 
 struct GameComponentRow {
     NsApplicationContentMetaStatus status{};

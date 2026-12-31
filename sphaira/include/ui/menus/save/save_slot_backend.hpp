@@ -33,6 +33,7 @@ enum class SaveBackendStatus {
     IpcFailed,
     VerificationFailed,
     GameNotInstalled, // no control data on the console and the archive cannot stand in for it
+    NoUserSaves, // the title declares no save for users: nothing to create, not a failure of the Hub
 };
 
 struct SaveCreationRequest {

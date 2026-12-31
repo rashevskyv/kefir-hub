@@ -2518,6 +2518,7 @@
   "Save slot creation is only supported for slot index 0.": "Das Erstellen von Speicherstand-Slots wird nur für den Slot-Index 0 unterstützt.",
   "Save slot creation is only supported for installed titles.": "Das Erstellen von Speicherstand-Slots wird nur für installierte Titel unterstützt.",
   "Application control data not found for installed title.": "Anwendungs-Steuerungsdaten für den installierten Titel nicht gefunden.",
+  "This game does not use user saves.": "Dieses Spiel verwendet keine Benutzer-Speicherstände.",
   "Save slot sizing is invalid or unaligned.": "Die Größe des Speicherstand-Slots ist ungültig oder nicht ausgerichtet.",
   "Application control data is missing save data owner.": "In den Anwendungs-Steuerungsdaten fehlt der Eigentümer der Speicherdaten.",
   "No valid local user selected for save slot creation.": "Kein gültiger lokaler Benutzer für die Erstellung des Speicherstand-Slots ausgewählt.",
