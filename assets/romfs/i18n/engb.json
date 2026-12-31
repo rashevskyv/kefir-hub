@@ -5117,7 +5117,7 @@
   "This title has no dumpable content on the console.": "This title has no dumpable content on the console.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.",
   "the save data is damaged": "the save data is damaged",
-  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:",
-  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.",
+  "This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:": "This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:",
+  "This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game.": "This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game.",
   "Open Toronja": "Open Toronja"
 }

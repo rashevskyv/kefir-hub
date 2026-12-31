@@ -5117,7 +5117,7 @@
   "This title has no dumpable content on the console.": "На кансолі няма змесціва гэтага тытула, якое можна вывесці.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Гэтыя захаваныя даныя пашкоджаны: кансоль не можа іх адкрыць, таму іх нельга скапіраваць або аднавіць. Іх можна выдаліць у Наладах сістэмы > Кіраванне данымі.",
   "the save data is damaged": "захаваныя даныя пашкоджаны",
-  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "Файл .cia усталёўвае гульню, сам ён не запускаецца. У Toronja выберыце Install Titles і пакажыце файл у тэчцы:",
-  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "Для зашыфраванага .cia патрэбны яшчэ і aes_keys.txt. Расшыфраваны файл .3ds або .cci запускаецца проста з гэтага спіса.",
+  "This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:": "Гэты файл .cia — абнаўленне або дапаўненне. У Toronja выберыце Install Titles і пакажыце файл у тэчцы:",
+  "This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game.": "Гэты файл .cia зашыфраваны, таму Toronja не можа яго адкрыць. Знайдзіце расшыфраваную копію гульні.",
   "Open Toronja": "Адкрыць Toronja"
 }

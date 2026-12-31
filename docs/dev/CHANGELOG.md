@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.930 — a 3DS .cia of a game starts from the list
+- **A** on a .cia takes the game out into a .cxi beside it and starts it in Toronja: no "Install Titles" by hand. The list then shows one entry. An update or add-on still goes through Toronja's menu.
+- Fixed: the message of 0.14.927 said that an encrypted .cia needs `aes_keys.txt`. Toronja does not decrypt, so the message now asks for a decrypted copy.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending
+
 ## v0.14.929 — a dump no longer fails with 0xF601 on a game with an eShop ticket (reports #76–#78)
 - The dump asked `es` for a personalized ticket with commands 15 and 17, gone since firmware 5.0.0: `es` closed the session and every later ticket failed. Those calls are removed. A base game without a common ticket is refused with a message; an update or DLC without one is left out. A damaged save is not reported any more, and its backup error names the save.
 - host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending (dump an eShop game: the message; dump its update alone)

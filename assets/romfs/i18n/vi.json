@@ -5122,7 +5122,7 @@
   "This title has no dumpable content on the console.": "Tựa này không có nội dung nào trên máy để trích xuất.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Dữ liệu lưu này bị hỏng: máy không mở được nên không thể sao chép hay khôi phục. Bạn có thể xóa nó trong Cài đặt hệ thống > Quản lý dữ liệu.",
   "the save data is damaged": "dữ liệu lưu bị hỏng",
-  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "Tệp .cia dùng để cài đặt trò chơi, không tự chạy được. Trong Toronja, chọn Install Titles rồi chọn tệp trong:",
-  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "Tệp .cia đã mã hóa còn cần aes_keys.txt. Tệp .3ds hoặc .cci đã giải mã có thể chạy từ danh sách này.",
+  "This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:": "Tệp .cia này là bản cập nhật hoặc nội dung bổ sung. Trong Toronja, chọn Install Titles rồi chọn tệp trong:",
+  "This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game.": "Tệp .cia này đã bị mã hóa nên Toronja không mở được. Hãy tìm bản đã giải mã của trò chơi.",
   "Open Toronja": "Mở Toronja"
 }

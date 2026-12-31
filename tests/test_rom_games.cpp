@@ -65,6 +65,11 @@ int main() {
         assert(Group({"Riven (Rev 1).m3u", "Riven (Disc 1 of 5) (Rev 1).chd"}).size() == 1);
         assert(Group({"Game.m3u", "Game.cue", "Game.bin"}).size() == 1);
     }
+    // the .cxi the Hub took out of a .cia is the game, and the .cia goes with it
+    {
+        const auto g = Group({"Zelda.cia", "Zelda.cxi", "Other.cia"});
+        assert(g.size() == 2 && Is(g[0], "Other.cia", {"Other.cia"}) && Is(g[1], "Zelda.cxi", {"Zelda.cia", "Zelda.cxi"}));
+    }
     // folders stay entries of their own
     {
         const auto g = GroupGames({{"Mario Kart 8", true, 0}, {".hidden", true, 0}, {"a.wua", false, 5}});

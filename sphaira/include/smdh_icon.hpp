@@ -1,6 +1,7 @@
 #pragma once
 
-// The icon that a 3DS game carries in its own file (SMDH, 48x48). Layouts: 3dbrew "SMDH", "CIA", "NCSD", "NCCH", "3DSX".
+// The icon that a 3DS game carries in its own file (SMDH, 48x48), and what a .cia holds.
+// Layouts: 3dbrew "SMDH", "CIA", "Title metadata", "NCSD", "NCCH", "3DSX".
 // An encrypted game gives no icon, but a .cia keeps a plain copy in its meta section.
 // Pure logic, no libnx: host test in tests/test_smdh_icon.cpp.
 
@@ -21,6 +22,17 @@ constexpr std::size_t LARGE_ICON = 0x24C0; // SIDE*SIDE RGB565, in tiles of 8x8
 
 inline auto Le32(const std::uint8_t* p) -> std::uint32_t {
     return std::uint32_t{p[0]} | std::uint32_t{p[1]} << 8 | std::uint32_t{p[2]} << 16 | std::uint32_t{p[3]} << 24;
+}
+
+inline auto Be(const std::uint8_t* p, int bytes) -> std::uint64_t {
+    std::uint64_t v{};
+    for (int i = 0; i < bytes; i++) v = v << 8 | p[i];
+    return v;
+}
+
+// every part of a CIA starts at a multiple of 64
+inline auto Align(std::uint64_t v) -> std::uint64_t {
+    return (v + 63) & ~std::uint64_t{63};
 }
 
 // SIDE*SIDE RGBA out of the SMDH at offset, empty when there is none
@@ -79,15 +91,45 @@ auto Icon(const Read& read) -> std::vector<std::uint8_t> {
         return extended && Le32(head + 0x24) >= SMDH_SIZE ? FromSmdh(read, Le32(head + 0x20)) : std::vector<std::uint8_t>{};
     }
 
-    // CIA: header, certificates, ticket, TMD, content, meta; each starts at a multiple of 64
+    // CIA: header, certificates, ticket, TMD, content, meta
     if (Le32(head) != 0x2020) return {};
-    const auto align = [](std::uint64_t v) { return (v + 63) & ~std::uint64_t{63}; };
-    const auto content = align(0x2020) + align(Le32(head + 0x8)) + align(Le32(head + 0xC)) + align(Le32(head + 0x10));
+    const auto content = Align(0x2020) + Align(Le32(head + 0x8)) + Align(Le32(head + 0xC)) + Align(Le32(head + 0x10));
     const auto content_size = Le32(head + 0x18) | std::uint64_t{Le32(head + 0x1C)} << 32;
     if (Le32(head + 0x14) >= 0x400 + SMDH_SIZE) {
-        if (auto icon = FromSmdh(read, content + align(content_size) + 0x400); !icon.empty()) return icon;
+        if (auto icon = FromSmdh(read, content + Align(content_size) + 0x400); !icon.empty()) return icon;
     }
     return FromNcch(read, content);
+}
+
+// What a .cia holds. Game: an application or a demo with plain content, so its content 0 is byte for byte a .cxi.
+// Other: an update, an add-on or a system title. Bad: not a .cia that can be read.
+enum class CiaKind { Bad, Game, Encrypted, Other };
+
+struct Cia {
+    CiaKind kind{CiaKind::Bad};
+    std::uint64_t offset{}, size{}; // of content 0, set for a Game
+};
+
+template <typename Read>
+auto ReadCia(const Read& read) -> Cia {
+    using namespace detail;
+    std::uint8_t head[0x20], sig[4], info[8], chunk[16], ncch[0x200];
+    if (!read(0, head, sizeof(head)) || Le32(head) != 0x2020) return {};
+    const auto tmd = Align(0x2020) + Align(Le32(head + 0x8)) + Align(Le32(head + 0xC));
+    const auto content = tmd + Align(Le32(head + 0x10));
+
+    // TMD: a signature (its type tells its size), the header, 64 info records, then one chunk record a content
+    if (!read(tmd, sig, sizeof(sig))) return {};
+    const auto type = Be(sig, 4);
+    const std::uint64_t body = tmd + (type == 0x10003 ? 0x240 : type == 0x10004 ? 0x140 : type == 0x10005 ? 0x80 : 0);
+    if (body == tmd || !read(body + 0x4C, info, sizeof(info)) || !read(body + 0x9C4, chunk, sizeof(chunk))) return {};
+
+    const auto title_high = Be(info, 4);
+    if ((title_high != 0x00040000 && title_high != 0x00040002) || Be(chunk + 4, 2) != 0) return {CiaKind::Other};
+    if (Be(chunk + 6, 2) & 1) return {CiaKind::Encrypted};
+    if (!read(content, ncch, sizeof(ncch)) || std::memcmp(ncch + 0x100, "NCCH", 4)) return {};
+    if (!(ncch[0x188 + 7] & 4)) return {CiaKind::Encrypted}; // the NoCrypto flag of the NCCH
+    return {CiaKind::Game, content, Be(chunk + 8, 8)};
 }
 
 } // namespace sphaira::smdh

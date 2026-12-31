@@ -122,8 +122,10 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 - If the program is not on the card, the Hub asks, downloads it from its GitHub release and starts the game. Updater → Apps updates it.
 - Put the games in a folder named after the system: `3ds`, `gc`, `wii` or `wiiu` (for example `/roms/3ds`). Wii U files: .wua .wux .wud.
 - An unpacked Wii U game (a folder with code, content and meta): put the cursor on the folder, press + ([[Options]]) and choose [[Launch game]].
-- Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
-- v0.14.927: **A** on a .cia says that it must be installed first, shows its folder and offers [[Open Toronja]]. In Toronja, the tab Install Titles installs it. An encrypted .cia also needs `aes_keys.txt`.
+- Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx .cia. GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
+- v0.14.930: **A** on a .cia of a game takes the game out of it ([[Unpacking]]) into a .cxi beside the file and starts it in Toronja. No installation in Toronja is necessary. The list then shows one entry, and [[Delete]] removes both files. The copy needs as much free space as the game.
+- v0.14.930: a .cia that is an update or an add-on is installed inside Toronja: **A** shows its folder and offers [[Open Toronja]]; the tab Install Titles installs it.
+- Toronja runs only decrypted games. An encrypted .cia does not open, with or without `aes_keys.txt`.
 - Wii .iso and .wbfs with encrypted contents need the user's own key file `/cachalote/common.key`; .rvz and .wia do not.
 - Open the Hub with full memory, not from the Album.
 -->

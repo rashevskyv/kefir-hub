@@ -715,7 +715,7 @@
   "This title has no dumpable content on the console.": "Ehhez a címhez nincs menthető tartalom a konzolon.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Ez a mentés sérült: a konzol nem tudja megnyitni, ezért nem másolható és nem állítható vissza. Törölheted itt: Rendszerbeállítások > Adatkezelés.",
   "the save data is damaged": "a mentés sérült",
-  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "A .cia fájl egy játékot telepít, magától nem indul el. A Toronja menüjében válaszd az Install Titles pontot, majd a fájlt ebben a mappában:",
-  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "A titkosított .cia fájlhoz aes_keys.txt is kell. A visszafejtett .3ds vagy .cci fájl ebből a listából indítható.",
+  "This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:": "Ez a .cia fájl frissítés vagy kiegészítő. A Toronja menüjében válaszd az Install Titles pontot, majd a fájlt ebben a mappában:",
+  "This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game.": "Ez a .cia fájl titkosított, ezért a Toronja nem tudja megnyitni. Szerezd be a játék visszafejtett másolatát.",
   "Open Toronja": "Toronja megnyitása"
 }

@@ -133,6 +133,10 @@ inline std::vector<Game> GroupGames(const std::vector<DiskFile>& entries) {
             if (it == discs.end()) it = discs.find(detail::TrackBase(p.stem));
             if (it != discs.end()) p.owner = it->second;
             else if (gdis == 1 && detail::IsBareTrack(p.stem)) p.owner = gdi;
+        } else if (p.ext == ".cia") {
+            // "game.cxi" is what the Hub took out of "game.cia": one game, and a delete removes both
+            const auto it = std::ranges::find_if(parts, [&p](const Part& o) { return o.ext == ".cxi" && o.stem == p.stem; });
+            if (it != parts.end()) p.owner = it->owner;
         }
     }
     // the discs of a set: "Game.m3u" owns "Game (Disc 1).chd" and "Game.cue"

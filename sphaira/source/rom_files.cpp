@@ -6,6 +6,8 @@
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "smdh_icon.hpp"
+#include "threaded_file_transfer.hpp"
 #include "ui/folder_icon.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
@@ -51,6 +53,70 @@ void Delete(const std::string& folder, const std::vector<Game>& targets, std::fu
         }
         done();
     });
+}
+
+// copies [offset, offset + size) of `from` into the file `to`, which exists only when the copy is whole
+auto CopyPart(ui::ProgressBox* pbox, const fs::FsPath& from, u64 offset, u64 size, const fs::FsPath& temp, const fs::FsPath& to) -> Result {
+    fs::FsNativeSd sd;
+    fs::File in;
+    R_TRY(sd.OpenFile(from, FsOpenMode_Read, &in));
+    sd.DeleteFile(temp); // a copy that a power-off cut
+    // ponytail: one plain file, so at most 4 GiB on FAT32; no 3DS game in a .cia is known to be larger
+    R_TRY(sd.CreateFile(temp, size));
+    ON_SCOPE_EXIT(sd.DeleteFile(temp)); // after the rename there is nothing to delete
+    {
+        fs::File out;
+        R_TRY(sd.OpenFile(temp, FsOpenMode_Write, &out));
+        R_TRY(thread::Transfer(pbox, size,
+            [&](void* data, s64 off, s64 n, u64* got) { return in.Read(offset + off, data, n, FsReadOption_None, got); },
+            [&](const void* data, s64 off, s64 n) { return out.Write(off, data, n, FsWriteOption_None); }));
+    }
+    return sd.RenameFile(temp, to);
+}
+
+// a .cia is the install file of the 3DS. A game in it is a .cxi as it stands: the Hub takes that part out and starts it.
+void LaunchCia(const std::string& folder, const std::string& name) {
+    const auto cia = fs::AppendPath(FolderPath(folder), name.c_str());
+    fs::FsNativeSd sd;
+    smdh::Cia info;
+    {
+        fs::File file;
+        if (R_SUCCEEDED(sd.OpenFile(cia, FsOpenMode_Read, &file))) {
+            info = smdh::ReadCia([&file](u64 off, void* out, u64 size) {
+                u64 got{};
+                return R_SUCCEEDED(file.Read(off, out, size, FsReadOption_None, &got)) && got == size;
+            });
+        }
+    }
+    if (info.kind == smdh::CiaKind::Bad) {
+        App::Notify("No emulator found for this file"_i18n);
+    } else if (info.kind == smdh::CiaKind::Encrypted) {
+        App::Push<ui::OptionBox>("This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game."_i18n, "OK"_i18n);
+    } else if (info.kind == smdh::CiaKind::Other) {
+        // an update or an add-on goes into Toronja's own storage: only its menu does that
+        App::Push<ui::OptionBox>("This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:"_i18n + "\n" + RomsDir(folder),
+            "Back"_i18n, "Open Toronja"_i18n, 1, [](auto op) {
+                if (op && *op == 1) nro_launch("/switch/toronja.nro", "");
+            });
+    } else {
+        const auto cxi = name.substr(0, name.rfind('.')) + ".cxi";
+        const Game game{cxi, false, info.size, {cxi}};
+        const auto target = fs::AppendPath(FolderPath(folder), cxi.c_str());
+        if (sd.FileExists(target)) {
+            Launch(folder, game);
+            return;
+        }
+        const auto temp = fs::AppendPath(FolderPath(folder), ("." + cxi + ".part").c_str());
+        App::Push<ui::ProgressBox>(0, "Unpacking"_i18n, name, [cia, temp, target, info](auto pbox) -> Result {
+            return CopyPart(pbox, cia, info.offset, info.size, temp, target);
+        }, [folder, game](Result rc) {
+            if (R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Failed to extract"_i18n);
+            } else {
+                Launch(folder, game);
+            }
+        });
+    }
 }
 
 } // namespace
@@ -104,13 +170,8 @@ void Launch(const std::string& folder, const Game& game) {
     const auto dot = game.name.rfind('.');
     const std::string ext = dot == std::string::npos ? "" : game.name.substr(dot + 1);
     const auto list = FindAssocFor(LoadAssocList(), RomsFolder(folder), ext, ext);
-    // a .cia is an install file of the 3DS: Toronja installs it from its own menu, nothing starts it from here
     if (list.empty() && !strcasecmp(ext.c_str(), "cia")) {
-        App::Push<ui::OptionBox>("A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:"_i18n + "\n" + RomsDir(folder)
-                + "\n" + "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list."_i18n,
-            "Back"_i18n, "Open Toronja"_i18n, 1, [](auto op) {
-                if (op && *op == 1) nro_launch("/switch/toronja.nro", "");
-            });
+        LaunchCia(folder, game.name);
         return;
     }
     if (list.empty()) {

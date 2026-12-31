@@ -111,6 +111,40 @@ int main() {
     assert(Icon(Bytes(0x400, 0xAB)).empty());
     assert(Icon(Bytes{}).empty());
 
+    // what a .cia holds: TMD at 0x2040 (signature 0x10004, so its body is at +0x140), content after it
+    const auto kind = [](const Bytes& file) {
+        return sphaira::smdh::ReadCia([&file](std::uint64_t off, void* out, std::size_t size) {
+            if (off > file.size() || size > file.size() - off) return false;
+            std::memcpy(out, file.data() + off, size);
+            return true;
+        });
+    };
+    using sphaira::smdh::CiaKind;
+    constexpr std::size_t TMD = 0x2040, BODY = TMD + 0x140, CHUNK = BODY + 0x9C4, CONTENT = TMD + 0xC00;
+    Bytes game(CONTENT + 0x400);
+    Put32(game, 0, 0x2020);
+    Put32(game, 0x10, 0xC00);                                          // TMD size
+    Put(game, TMD, std::string("\x00\x01\x00\x04", 4));
+    Put(game, BODY + 0x4C, std::string("\x00\x04\x00\x00\x00\x03\x35\x00", 8));
+    Put(game, CHUNK + 8, std::string("\x00\x00\x00\x00\x00\x00\x04\x00", 8)); // content 0: 0x400 bytes
+    Put(game, CONTENT + 0x100, "NCCH");
+    game[CONTENT + 0x188 + 7] = 4;                                     // NoCrypto
+    const auto found = kind(game);
+    assert(found.kind == CiaKind::Game && found.offset == CONTENT && found.size == 0x400);
+
+    auto update = game;
+    update[BODY + 0x4F] = 0x0E; // 0004000E: an update
+    assert(kind(update).kind == CiaKind::Other);
+    auto sealed = game;
+    sealed[CHUNK + 7] = 1; // the TMD says the content is encrypted
+    assert(kind(sealed).kind == CiaKind::Encrypted);
+    auto scrambled = game;
+    scrambled[CONTENT + 0x188 + 7] = 0; // the NCCH itself is encrypted
+    assert(kind(scrambled).kind == CiaKind::Encrypted);
+    assert(kind(Bytes(0x3000, 0xAB)).kind == CiaKind::Bad);
+    game.resize(CONTENT);
+    assert(kind(game).kind == CiaKind::Bad);
+
     std::puts("smdh_icon: ok");
     return 0;
 }
