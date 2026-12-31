@@ -58,6 +58,12 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 
 Натисніть **A** на колекції, щоб відкрити список її файлів із розмірами. Перший рядок [[Filter by words]] запитує слова з назви та залишає лише файли, що містять їх усі (у будь-якому регістрі; порожній запит показує всі; малюється щонайбільше 1000 рядків, до решти веде фільтрація), завдяки чому потрібну гру можна знайти серед тисяч. Файл, який уже є в папці, має позначку [[on the card]]. Натискання **A** на файлі завантажує його. Кнопка **X** позначає файл і переміщує курсор на наступний рядок, а **Y** інвертує позначки. Натискання **A** на файлі, коли вже є позначені файли, позначає або знімає позначку з нього (як **X**). Кнопка **START** відкриває меню з пунктами [[Download the marked files]], [[Download all]] та [[Remove the collection]] (завантажені файли залишаються). Рядок [[Filter by words]] з'являється лише тоді, коли в списку більше одного файлу.
 
+<!-- draft
+- v0.14.927: a collection with folders inside shows the folders first, with their total size. **A** opens a folder, **B** goes back. Inside, a row shows the file name without the folder.
+- [[Filter by words]] searches the current folder and every folder below it, and shows one flat list.
+- [[Download all]] in a folder takes the files of that folder and below only.
+-->
+
 Кожне завантаження проходить через те саме вікно, що й BIOS: номер і назва файлу, друга шкала для всього списку (за байтами), перевірка md5; файл, який уже є на місці з правильним розміром, пропускається; наприкінці виводяться підсумкові кількості.
 
 ## Один ROM із цілого набору
@@ -89,6 +95,8 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 - **X** marks a game and moves to the next one, **Y** inverts the marks. **B** clears the marks first, then closes the page.
 - **+**: [[About the game]] (cover, size, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]]), [[Delete]] (the marked games, or the one under the cursor, with all of its files; saves stay. A subfolder goes with everything in it, saves too; the question shows its path), [[Add to RetroArch]], [[Add to Tico]], [[Layout]], [[Search]].
 - The covers come from the libretro server by themselves when the console is online. Until then the tile shows the icon of the system. They are kept on the card: up to 1 GB, the oldest are removed first.
+- v0.14.927: a Nintendo 3DS game shows its own icon, read from the game file (.3ds, .cci, .cxi, .3dsx, .cia). This icon comes before a cover from the server. An encrypted file without an open icon shows the cover or the system icon.
+- v0.14.927: in the Onyx theme, a long name of the tile under the cursor takes two lines.
 -->
 <!-- shot: emulators-games | Games of one system with their covers -->
 <!-- shot: emulators-game-about | About the game: cover and facts -->
@@ -115,6 +123,7 @@ Kefir Hub не містить жодних файлів BIOS. Він заван�
 - Put the games in a folder named after the system: `3ds`, `gc`, `wii` or `wiiu` (for example `/roms/3ds`). Wii U files: .wua .wux .wud.
 - An unpacked Wii U game (a folder with code, content and meta): put the cursor on the folder, press + ([[Options]]) and choose [[Launch game]].
 - Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
+- v0.14.927: **A** on a .cia says that it must be installed first, shows its folder and offers [[Open Toronja]]. In Toronja, the tab Install Titles installs it. An encrypted .cia also needs `aes_keys.txt`.
 - Wii .iso and .wbfs with encrypted contents need the user's own key file `/cachalote/common.key`; .rvz and .wia do not.
 - Open the Hub with full memory, not from the Album.
 -->

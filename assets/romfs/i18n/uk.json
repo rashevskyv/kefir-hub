@@ -5038,5 +5038,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Не вдалося відкрити завантажений архів. Файл може бути неповним або пошкодженим. Завантажте його ще раз.",
   "This title has no dumpable content on the console.": "На консолі немає вмісту цього тайтлу, який можна здампити.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Ці дані збереження пошкоджені: консоль не може їх відкрити, тому їх не можна ні скопіювати, ні відновити. Видалити їх можна в Системних налаштуваннях > Керування даними.",
-  "the save data is damaged": "дані збереження пошкоджені"
+  "the save data is damaged": "дані збереження пошкоджені",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "Файл .cia встановлює гру, сам він не запускається. У Toronja виберіть Install Titles і вкажіть файл у папці:",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "Для зашифрованого .cia потрібен ще й aes_keys.txt. Розшифрований файл .3ds або .cci запускається прямо з цього списку.",
+  "Open Toronja": "Відкрити Toronja"
 }

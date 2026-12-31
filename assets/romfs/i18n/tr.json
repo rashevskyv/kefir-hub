@@ -5115,5 +5115,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "İndirilen arşiv açılamadı. Dosya eksik veya bozuk olabilir. Yeniden indirin.",
   "This title has no dumpable content on the console.": "Bu başlığın konsolda dökümü alınabilecek içeriği yok.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Bu kayıt verisi hasarlı: konsol onu açamıyor, bu yüzden kopyalanamaz veya geri yüklenemez. Sistem Ayarları > Veri Yönetimi bölümünden silebilirsiniz.",
-  "the save data is damaged": "kayıt verisi hasarlı"
+  "the save data is damaged": "kayıt verisi hasarlı",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": ".cia dosyası bir oyun yükler, kendi başına çalışmaz. Toronja'da Install Titles seçeneğini seçin, ardından şu klasördeki dosyayı seçin:",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "Şifreli bir .cia için aes_keys.txt de gerekir. Şifresi çözülmüş .3ds veya .cci dosyası bu listeden başlatılır.",
+  "Open Toronja": "Toronja'yı aç"
 }

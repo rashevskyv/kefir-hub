@@ -1,4 +1,5 @@
 #include "rom_download.hpp"
+#include "rom_folders.hpp"
 #include "rom_library.hpp"
 #include "rom_thumbs.hpp"
 #include "rom_target.hpp"
@@ -305,44 +306,56 @@ void OpenArchive(const Collection& c, const RemoteFile& archive, std::function<v
     });
 }
 
-// the item's files that match `words` as a page: the first row filters by words, A downloads a file (a zip, 7z or rar set opens
-// instead: its games are picked inside), X/Y mark several, START downloads the marked ones or all
-void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const std::string& words, std::function<void()> changed, SortMode sort = SortMode::Listed) {
-    std::vector<RemoteFile> hits;
+// one folder of the item as a page (`dir` is "" or ends with '/'): the first row filters by words, A opens a folder or downloads
+// a file (a zip, 7z or rar set opens instead: its games are picked inside), X/Y mark several, START downloads the marked or all
+void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const std::string& words, std::function<void()> changed, SortMode sort = SortMode::Listed, const std::string& dir = {}) {
+    std::vector<RemoteFile> below; // every match under this folder
     size_t archives = 0;
     for (const auto& f : item->files) {
         archives += IsArchiveName(f.name) ? 1 : 0;
-        if (MatchesWords(f.name, words)) hits.push_back(f);
+        if (f.name.starts_with(dir) && MatchesWords(f.name, words)) below.push_back(f);
     }
-    SortFiles(hits, sort);
+    SortFiles(below, sort);
     // the item is one set and nothing more: its files open at once (B goes back past the item)
     if (item->files.size() == 1 && words.empty() && LookInside(item->files[0].name, item->files[0].size, archives)) {
         OpenArchive(c, item->files[0], changed);
         return;
     }
+    // without words: the folders, then the files that lie here. With words: every match, wherever it lies
+    const auto level = words.empty() ? SplitFolder(below, dir) : FolderLevel<RemoteFile>{{}, below};
+    const auto& hits = level.files;
     const size_t shown = std::min(hits.size(), ARCHIVE_PAGE_ROWS);
-    const size_t first = FirstFileRow(item->files.size(), words);
+    const size_t first = FirstFileRow(item->files.size(), words) + level.folders.size();
 
     // after a download or a new filter the page is rebuilt, so "on the card" is current and no second read of the item is needed
     auto self = std::make_shared<SystemToolsMenu*>(nullptr);
-    const std::function<void(std::string)> redraw = [self, c, item, changed, sort](std::string w) {
+    const std::function<void(std::string)> redraw = [self, c, item, changed, sort, dir](std::string w) {
         if (*self) (*self)->SetPop();
-        ShowCollection(c, item, w, changed, sort);
+        ShowCollection(c, item, w, changed, sort, dir);
     };
     const std::function<void()> refresh = [redraw, words, changed]() {
         changed();
         redraw(words);
     };
-    const std::function<void(SortMode)> resort = [self, c, item, words, changed](SortMode m) {
+    const std::function<void(SortMode)> resort = [self, c, item, words, changed, dir](SortMode m) {
         if (*self) (*self)->SetPop();
-        ShowCollection(c, item, words, changed, m);
+        ShowCollection(c, item, words, changed, m, dir);
     };
 
+    const std::string title = dir.empty() ? c.label : BaseName(std::string_view{dir}.substr(0, dir.size() - 1));
     const std::string folder = RomsDir(c.console);
     std::vector<SettingsItem> rows;
-    rows.push_back(ui::menu::settings::MakeHeader(c.label + (words.empty() ? "" : " · " + words) + " → " + folder + " (" + jobs::Describe(ToJobs(c, hits)) + ")"));
-    if (first == 2) rows.push_back(SearchRow(words, redraw));
-    if (hits.empty()) {
+    rows.push_back(ui::menu::settings::MakeHeader(title + (words.empty() ? "" : " · " + words) + " → " + folder + " (" + jobs::Describe(ToJobs(c, below)) + ")"));
+    if (first > level.folders.size() + 1) rows.push_back(SearchRow(words, redraw));
+    for (const auto& [name, files] : level.folders) {
+        std::uint64_t bytes = 0;
+        for (const auto& f : files) bytes += f.size;
+        SettingsItem row{name, ui::menu::grid::FormatBytes(bytes)};
+        row.kind = ui::menu::settings::SettingsItemKind::Folder;
+        row.action = [c, item, changed, sort, sub = dir + name + "/"]() { ShowCollection(c, item, "", changed, sort, sub); };
+        rows.push_back(std::move(row));
+    }
+    if (below.empty()) {
         SettingsItem row{item->files.empty() ? "The item has no files to download"_i18n : "Nothing found"_i18n, ""};
         row.disabled = true;
         rows.push_back(std::move(row));
@@ -351,7 +364,12 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
     for (size_t i = 0; i < shown; i++) {
         const auto& f = hits[i];
         const bool inside = LookInside(f.name, f.size, archives);
-        SettingsItem row{f.name, ui::menu::grid::FormatBytes(f.size) + (inside ? " · " + "a set: A picks files inside"_i18n : fs.FileExists(DestPath(c.console, f.name)) ? " · " + "on the card"_i18n : "")};
+        // a search lists the files of every folder below: the folder, after the name, tells two copies of a game apart
+        std::string label = BaseName(f.name);
+        if (const auto slash = f.name.rfind('/'); !words.empty() && slash != std::string::npos && slash >= dir.size()) {
+            label += " · " + f.name.substr(dir.size(), slash - dir.size());
+        }
+        SettingsItem row{label, ui::menu::grid::FormatBytes(f.size) + (inside ? " · " + "a set: A picks files inside"_i18n : fs.FileExists(DestPath(c.console, f.name)) ? " · " + "on the card"_i18n : "")};
         row.selectable = true;
         if (inside) {
             row.action = [c, f, changed]() { OpenArchive(c, f, changed); };
@@ -366,11 +384,11 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
         rows.push_back(std::move(row));
     }
 
-    auto menu = std::make_unique<SystemToolsMenu>(c.label, std::move(rows));
+    auto menu = std::make_unique<SystemToolsMenu>(title, std::move(rows));
     *self = menu.get();
     menu->SetNameShare(FILE_NAME_SHARE);
-    menu->SetPreview([c, hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
-    menu->SetOptions([c, hits, shown, first, changed, refresh, resort, sort](const std::vector<size_t>& marked) {
+    menu->SetPreview([c, hits = hits, shown, first](size_t row) { return RowPreview(c, hits, shown, first, row); });
+    menu->SetOptions([c, hits = hits, below, shown, first, changed, refresh, resort, sort](const std::vector<size_t>& marked) {
         auto options = std::make_unique<ui::Sidebar>("Options"_i18n, ui::Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
         const auto files = MarkedHits(hits, shown, first, marked);
@@ -379,7 +397,7 @@ void ShowCollection(const Collection& c, std::shared_ptr<const Item> item, const
             options->Add<ui::SidebarEntryCallback>("Download the marked files"_i18n,
                 [c, picked, refresh]() { jobs::Run(c.label, picked, refresh); }, true, jobs::Describe(picked))->SetIcon(ActionIcon::Download);
         }
-        const auto all = ToJobs(c, hits);
+        const auto all = ToJobs(c, below);
         options->Add<ui::SidebarEntryCallback>("Download all"_i18n,
             [c, all, refresh]() { jobs::Run(c.label, all, refresh); }, true, jobs::Describe(all))->SetIcon(ActionIcon::Download);
         AddSortEntries(*options, sort, true, resort);

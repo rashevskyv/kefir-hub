@@ -5172,5 +5172,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "無法開啟下載的壓縮檔。檔案可能不完整或已損毀。請重新下載。",
   "This title has no dumpable content on the console.": "主機上沒有此遊戲可傾印的內容。",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "此存檔資料已損毀：主機無法開啟它，因此無法複製或還原。可以在 主機設定 > 資料管理 中刪除它。",
-  "the save data is damaged": "存檔資料已損毀"
+  "the save data is damaged": "存檔資料已損毀",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": ".cia 檔案用於安裝遊戲，無法直接啟動。請在 Toronja 中選擇 Install Titles，然後選取以下位置的檔案：",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "加密的 .cia 還需要 aes_keys.txt。已解密的 .3ds 或 .cci 檔案可以從此列表啟動。",
+  "Open Toronja": "開啟 Toronja"
 }

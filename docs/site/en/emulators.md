@@ -72,6 +72,12 @@ Press **A** on a collection to view its files and their sizes. When the list has
 * Press **Y** to invert the marks.
 * Press **+** (START) to open options for [[Download the marked files]], [[Download all]], and [[Remove the collection]] (removing a collection keeps already downloaded files).
 
+<!-- draft
+- v0.14.927: a collection with folders inside shows the folders first, with their total size. **A** opens a folder, **B** goes back. Inside, a row shows the file name without the folder.
+- [[Filter by words]] searches the current folder and every folder below it, and shows one flat list.
+- [[Download all]] in a folder takes the files of that folder and below only.
+-->
+
 Downloads use the same window as BIOS, showing the file number and name, a second progress bar for the whole list by bytes, an MD5 check, skipping files already present with the matching size, and final counts. Downloaded archives are not extracted because RetroArch and Tico read zip files directly; to avoid extracting large archives, open a set and download individual files.
 
 ## One ROM out of a whole set
@@ -103,6 +109,8 @@ If the console switches off during a download, Kefir Hub shows [[The download wa
 - **X** marks a game and moves to the next one, **Y** inverts the marks. **B** clears the marks first, then closes the page.
 - **+**: [[About the game]] (cover, size, [[Year]], [[Publisher]], [[Developer]], [[Players]], [[Genre]]), [[Delete]] (the marked games, or the one under the cursor, with all of its files; saves stay. A subfolder goes with everything in it, saves too; the question shows its path), [[Add to RetroArch]], [[Add to Tico]], [[Layout]], [[Search]].
 - The covers come from the libretro server by themselves when the console is online. Until then the tile shows the icon of the system. They are kept on the card: up to 1 GB, the oldest are removed first.
+- v0.14.927: a Nintendo 3DS game shows its own icon, read from the game file (.3ds, .cci, .cxi, .3dsx, .cia). This icon comes before a cover from the server. An encrypted file without an open icon shows the cover or the system icon.
+- v0.14.927: in the Onyx theme, a long name of the tile under the cursor takes two lines.
 -->
 <!-- shot: emulators-games | Games of one system with their covers -->
 <!-- shot: emulators-game-about | About the game: cover and facts -->
@@ -129,6 +137,7 @@ In a collection, the right side shows the cover of the game under the cursor and
 - Put the games in a folder named after the system: `3ds`, `gc`, `wii` or `wiiu` (for example `/roms/3ds`). Wii U files: .wua .wux .wud.
 - An unpacked Wii U game (a folder with code, content and meta): put the cursor on the folder, press + ([[Options]]) and choose [[Launch game]].
 - Files: 3DS = .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx (a .cia is installed inside Toronja, not started). GameCube and Wii = .rvz .wia .iso .gcm .ciso .wbfs .wad .dol .elf.
+- v0.14.927: **A** on a .cia says that it must be installed first, shows its folder and offers [[Open Toronja]]. In Toronja, the tab Install Titles installs it. An encrypted .cia also needs `aes_keys.txt`.
 - Wii .iso and .wbfs with encrypted contents need the user's own key file `/cachalote/common.key`; .rvz and .wia do not.
 - Open the Hub with full memory, not from the Album.
 -->

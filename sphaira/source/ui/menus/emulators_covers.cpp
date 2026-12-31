@@ -4,6 +4,7 @@
 #include "fs.hpp"
 #include "net.hpp"
 #include "rom_thumbs.hpp"
+#include "smdh_icon.hpp"
 #include "utils/thread.hpp"
 
 #include <algorithm>
@@ -34,6 +35,20 @@ auto LoadSmall(const std::string& key) -> ImageResult {
         sd.write_entire_file(small, jpg.data);
     }
     return image;
+}
+
+// a 3DS game carries its own icon: that one, not a box picture from the network
+auto LoadGameIcon(const Covers::Item& item) -> ImageResult {
+    if (item.console != "3ds") return {};
+    fs::FsNativeSd sd;
+    fs::File file;
+    if (R_FAILED(sd.OpenFile(item.rom, FsOpenMode_Read, &file))) return {};
+    auto rgba = smdh::Icon([&file](u64 off, void* out, u64 size) {
+        u64 got{};
+        return R_SUCCEEDED(file.Read(off, out, size, FsReadOption_None, &got)) && got == size;
+    });
+    if (rgba.empty()) return {};
+    return {std::move(rgba), smdh::SIDE, smdh::SIDE};
 }
 
 } // namespace
@@ -70,7 +85,8 @@ struct Covers::Work {
             card.pop_front();
             card_key = item.key;
             lock.unlock();
-            auto image = LoadSmall(item.key);
+            auto image = LoadGameIcon(item);
+            if (image.data.empty()) image = LoadSmall(item.key);
             lock.lock();
             card_key.clear();
             done.push_back({item.key, std::move(image), false});

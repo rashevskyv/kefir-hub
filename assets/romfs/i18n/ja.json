@@ -5120,5 +5120,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "ダウンロードしたアーカイブを開けません。ファイルが不完全か破損している可能性があります。もう一度ダウンロードしてください。",
   "This title has no dumpable content on the console.": "このタイトルには、本体上にダンプできるコンテンツがありません。",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "このセーブデータは壊れています。本体で開けないため、コピーも復元もできません。本体設定 > データ管理 で削除できます。",
-  "the save data is damaged": "セーブデータが壊れています"
+  "the save data is damaged": "セーブデータが壊れています",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": ".ciaファイルはゲームをインストールするためのもので、そのままでは起動しません。ToronjaでInstall Titlesを選び、次の場所にあるファイルを選択してください:",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "暗号化された.ciaにはaes_keys.txtも必要です。復号済みの.3dsまたは.cciファイルは、このリストから起動できます。",
+  "Open Toronja": "Toronjaを開く"
 }

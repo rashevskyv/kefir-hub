@@ -21,6 +21,7 @@ public:
     struct Item {
         std::string key; // rom::ThumbKey(console, file)
         std::string console, file;
+        std::string rom; // the game on the card: a 3DS file carries its own icon
     };
 
     Covers();

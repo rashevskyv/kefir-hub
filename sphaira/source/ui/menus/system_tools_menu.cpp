@@ -13,6 +13,8 @@
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/nvg_util.hpp"
+#include "ui/file_icon.hpp"
+#include "ui/vector_icon.hpp"
 #include "game_updates.hpp"
 #include "speed_test.hpp"
 #include "zero_fill.hpp"
@@ -452,7 +454,9 @@ void SystemToolsMenu::DrawRow(NVGcontext* vg, Theme* theme, const Vec4& v, const
     const float split = v.x + v.w * m_name_share;
     nvgSave(vg);
     nvgIntersectScissor(vg, v.x, v.y, split - v.x - 10.f, v.h);
-    gfx::drawText(vg, v.x + 24.f, mid_y, 19.f, theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT), item.label.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+    const bool folder = item.kind == settings::SettingsItemKind::Folder;
+    if (folder) gfx::drawVectorIcon(vg, v.x + 24.f, mid_y - 11.f, 22.f, gfx::VectorIcon::Folder, file_icon::TypeColour(theme, ThemeEntryID_ICON_FOLDER));
+    gfx::drawText(vg, v.x + (folder ? 56.f : 24.f), mid_y, 19.f, theme->GetColour(selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT), item.label.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     nvgRestore(vg);
     nvgSave(vg);
     nvgIntersectScissor(vg, split, v.y, v.x + v.w - 20.f - split, v.h);

@@ -187,7 +187,7 @@ private:
         const auto add = [&](s64 from, s64 to) {
             for (auto i = std::max<s64>(from, 0); i < std::min(to, count); i++) {
                 const auto& item = m_all[m_view[i]];
-                items.push_back({item.key, m_platform.console, item.game.name});
+                items.push_back({item.key, m_platform.console, item.game.name, rom::RomsDir(m_platform.console) + item.game.name});
             }
         };
         add(first, first + page * 2);
@@ -279,7 +279,7 @@ auto FirstCovers(const std::string& console, const std::vector<rom::Game>& games
     std::vector<Covers::Item> out;
     for (const auto& g : games) {
         if (out.size() == PAGE) break;
-        out.push_back({rom::ThumbKey(console, g.name), console, g.name});
+        out.push_back({rom::ThumbKey(console, g.name), console, g.name, rom::RomsDir(console) + g.name});
     }
     return out;
 }

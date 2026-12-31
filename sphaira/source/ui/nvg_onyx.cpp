@@ -296,13 +296,26 @@ void drawTileName(NVGcontext* vg, const Theme* theme, ScrollingText& scroll, con
     fontSize(vg, SIZE);
     const bool fits = nvgTextBounds(vg, 0.f, 0.f, name, nullptr, nullptr) <= room;
     const auto shown = fits || selected ? std::string{name} : fitText(vg, name, room);
+    // the tile under the cursor has two lines for a long name; the second one scrolls what is still left
+    NVGtextRow row{};
+    nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE);
+    const bool two = selected && !fits && nvgTextBreakLines(vg, name, nullptr, room, &row, 1) == 1 && row.next && *row.next;
+    const bool rest_fits = two && nvgTextBounds(vg, 0.f, 0.f, row.next, nullptr, nullptr) <= room;
     useBoldFont(vg, false);
 
     const motion::Fade fade{vg, selected ? s_focus_lift : 1.f};
+    constexpr auto MID = NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE;
+    if (two) {
+        drawTextBold(vg, cx, y - 8.f, SIZE, colour, std::string{row.start, row.end}.c_str(), MID);
+    }
+    const char* last = two ? row.next : name;
+    const float last_y = two ? y + 11.f : y;
     if (fits || !selected) {
-        drawTextBold(vg, cx, y, SIZE, colour, shown.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        drawTextBold(vg, cx, y, SIZE, colour, shown.c_str(), MID);
+    } else if (rest_fits) {
+        drawTextBold(vg, cx, last_y, SIZE, colour, last, MID);
     } else {
-        scroll.Draw(vg, true, cx - room / 2.f, y, room, SIZE, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, name, true);
+        scroll.Draw(vg, true, cx - room / 2.f, last_y, room, SIZE, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, colour, last, true);
     }
 }
 

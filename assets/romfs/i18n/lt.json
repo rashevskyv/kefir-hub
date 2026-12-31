@@ -5115,5 +5115,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Nepavyko atverti atsisiųsto archyvo. Failas gali būti nepilnas arba sugadintas. Atsisiųskite jį dar kartą.",
   "This title has no dumpable content on the console.": "Konsolėje nėra šio pavadinimo turinio, kurį būtų galima išgauti.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Šie išsaugoti duomenys sugadinti: konsolė negali jų atverti, todėl jų negalima nei nukopijuoti, nei atkurti. Juos galite ištrinti: Sistemos nustatymai > Duomenų tvarkymas.",
-  "the save data is damaged": "išsaugoti duomenys sugadinti"
+  "the save data is damaged": "išsaugoti duomenys sugadinti",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": ".cia failas įdiegia žaidimą, pats jis nepasileidžia. Programoje Toronja pasirinkite Install Titles ir nurodykite failą aplanke:",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "Užšifruotam .cia dar reikia aes_keys.txt. Iššifruotas .3ds arba .cci failas paleidžiamas iš šio sąrašo.",
+  "Open Toronja": "Atidaryti Toronja"
 }

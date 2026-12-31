@@ -5146,5 +5146,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Não foi possível abrir o arquivo transferido. O ficheiro pode estar incompleto ou danificado. Transfere-o novamente.",
   "This title has no dumpable content on the console.": "Este título não tem conteúdo na consola que possa ser extraído.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Estes dados de gravação estão danificados: a consola não os consegue abrir, por isso não podem ser copiados nem restaurados. Pode apagá-los em Definições da consola > Gestão de dados.",
-  "the save data is damaged": "os dados de gravação estão danificados"
+  "the save data is damaged": "os dados de gravação estão danificados",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "Um ficheiro .cia instala um jogo, não se inicia sozinho. No Toronja, escolha Install Titles e selecione o ficheiro em:",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "Um .cia encriptado também precisa de aes_keys.txt. Um ficheiro .3ds ou .cci desencriptado inicia-se a partir desta lista.",
+  "Open Toronja": "Abrir Toronja"
 }

@@ -14,6 +14,7 @@
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
 
 #include <algorithm>
+#include <strings.h>
 
 namespace sphaira::rom {
 namespace {
@@ -103,6 +104,15 @@ void Launch(const std::string& folder, const Game& game) {
     const auto dot = game.name.rfind('.');
     const std::string ext = dot == std::string::npos ? "" : game.name.substr(dot + 1);
     const auto list = FindAssocFor(LoadAssocList(), RomsFolder(folder), ext, ext);
+    // a .cia is an install file of the 3DS: Toronja installs it from its own menu, nothing starts it from here
+    if (list.empty() && !strcasecmp(ext.c_str(), "cia")) {
+        App::Push<ui::OptionBox>("A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:"_i18n + "\n" + RomsDir(folder)
+                + "\n" + "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list."_i18n,
+            "Back"_i18n, "Open Toronja"_i18n, 1, [](auto op) {
+                if (op && *op == 1) nro_launch("/switch/toronja.nro", "");
+            });
+        return;
+    }
     if (list.empty()) {
         App::Notify("No emulator found for this file"_i18n);
         return;

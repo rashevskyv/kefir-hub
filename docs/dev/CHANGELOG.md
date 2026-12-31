@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.927 — 3DS game icons, collection folders, long names, .cia message
+- A 3DS game tile shows the icon from the game file (before a cover). A collection shows its folders as folders; inside, only file names. A long name under the cursor takes two lines (Onyx), and the preview title wraps.
+- **A** on a .cia now says that Toronja must install it and offers to open Toronja, instead of "No emulator found".
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (3DS grid icon, a collection with folders, a long name, A on a .cia)
+
 ## v0.14.926 — a store program with a broken path installs where it shows
 - A store package built from a Windows zip (`switch/x/switch\y\y.nro`) now installs as `switch/x/y.nro`. 0.14.925 put it in a nested folder the Homebrew list does not read (#71). No store change is needed.
 - host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (install rechan-switch from the store, find it in Homebrew)

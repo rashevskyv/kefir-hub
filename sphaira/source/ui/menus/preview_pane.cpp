@@ -179,8 +179,13 @@ void PreviewPane::Draw(NVGcontext* vg, Theme* theme, const Vec4& area) {
         gfx::drawText(vg, area.x, y + 8.f, 16.f, theme->GetColour(ThemeEntryID_TEXT_INFO), state.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
         y += 32.f;
     }
-    gfx::drawText(vg, area.x, y, 20.f, theme->GetColour(ThemeEntryID_TEXT), m_info.title.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
-    y += 32.f;
+    // a long game name takes as many lines as it needs, inside the pane
+    float bounds[4]{};
+    gfx::fontSize(vg, 20.f);
+    nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+    nvgTextBoxBounds(vg, area.x, y, w, m_info.title.c_str(), nullptr, bounds);
+    gfx::drawTextBox(vg, area.x, y, 20.f, w, theme->GetColour(ThemeEntryID_TEXT), m_info.title.c_str());
+    y = bounds[3] + 12.f;
     for (const auto& line : m_info.lines) {
         gfx::drawText(vg, area.x, y, 16.f, theme->GetColour(ThemeEntryID_TEXT_INFO), line.c_str(), NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
         y += 24.f;

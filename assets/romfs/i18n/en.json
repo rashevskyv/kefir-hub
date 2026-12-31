@@ -5038,5 +5038,8 @@
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.",
   "This title has no dumpable content on the console.": "This title has no dumpable content on the console.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.",
-  "the save data is damaged": "the save data is damaged"
+  "the save data is damaged": "the save data is damaged",
+  "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:": "A .cia file installs a game, it does not start by itself. In Toronja, choose Install Titles and pick the file in:",
+  "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.": "An encrypted .cia also needs aes_keys.txt. A decrypted .3ds or .cci file starts from this list.",
+  "Open Toronja": "Open Toronja"
 }
