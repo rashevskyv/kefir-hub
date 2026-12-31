@@ -41,6 +41,8 @@ void DrawSettingsItemKindIcon(NVGcontext* vg, Theme* theme, const SettingsItem& 
 void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem& item, bool selected);
 // row height for DrawActionListItem rows so that every description fits (a long one makes all rows taller)
 auto ActionListRowHeight(NVGcontext* vg, const std::vector<SettingsItem>& items, float row_w) -> float;
+// call before Draw() of a full-width page list: a row height that does not fit the descriptions means a new list
+void FitActionList(NVGcontext* vg, std::unique_ptr<List>& list, const std::vector<SettingsItem>& items, s64 index);
 
 auto ThemeValue() -> std::string;
 auto BuildAutoUpdateItems() -> std::vector<SettingsItem>;

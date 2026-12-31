@@ -61,6 +61,15 @@ int main() {
     cursor.Step(0.f, 0.f, 50.f, 50.f, 0.f);
     assert(cursor.Settled(0.f, 0.f, 50.f, 50.f));
 
+    // At 60 Hz a ring that jumps far between two frames is seen twice: no frame may take a fifth of the way.
+    float from = 0.f, longest = 0.f;
+    for (int i = 0; i < 60; i++) {
+        cursor.Step(270.f, 0.f, 50.f, 50.f, 1.f / 60.f);
+        longest = std::max(longest, cursor.x.x - from);
+        from = cursor.x.x;
+    }
+    assert(longest < 270.f / 5.f && std::fabs(cursor.x.x - 270.f) < 1.f); // and it is there within a second
+
     // a longest allowed stall must not blow a spring up
     focus.Moved();
     for (int i = 0; i < 40; i++) focus.Step(MAX_DT);

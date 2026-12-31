@@ -32,6 +32,11 @@ int main() {
     // no answer from the time service: the value is kept
     assert(LocalToUtc(local, nullptr, 0) == local);
 
+    // a directory (no time, 0) must not end up before 1970 when the zone is taken off it
+    const std::int64_t before_1970[] = {-2 * 3600};
+    assert(LocalToUtc(0, before_1970, 1) == NO_TIME_UTC);
+    assert(LocalToUtc(0, nullptr, 0) == NO_TIME_UTC);
+
     std::puts("ok  fs_time");
     return 0;
 }

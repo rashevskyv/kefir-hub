@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.924 — Rows fit two lines, the cursor is not seen twice, FTP folders show in Arke
+- Settings pages: a two-line description no longer spills out of its row. The rows grow to it, as the OpenPak pages already did (an Onyx card is lower than its row).
+- Cursor: it reaches the next item in about 9 frames instead of 5 and barely overshoots. The Hub already drew 60 frames a second.
+- FTP: a folder has no time on the Switch, and the zone shift made it 31.12.1969, which Arke drops. It is 01.01.1980 now.
+- host tests: pass · nro: built (Switch 2 and Switch 1) · switch: pending
+
 ## v0.14.923 — Switch 2: receiving games asks where to save
 - After "Receive" a list asks for the folder: the launcher's, your own game folders, or "Choose folder...". It replaces the prefilled "Save to" row, which was easy to miss.
 - host tests: not run · nro: built (Switch 2) · switch: pending

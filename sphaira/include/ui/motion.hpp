@@ -52,7 +52,8 @@ struct Spring {
     }
 };
 
-// Position and size of the outline: use the same spring as Onyx's focus ring.
+// Position and size of the outline. Slower than Onyx Shell's: the screen shows 60 frames a second, and a ring
+// that crosses its way in four of them is seen twice. No frame moves it more than a sixth of the way.
 // The first item appears in place; later targets keep their velocity when input is rapid.
 struct Cursor {
     Spring x{}, y{}, w{}, h{};
@@ -66,7 +67,7 @@ struct Cursor {
             return;
         }
         const auto advance = [dt](Spring& value, float target) {
-            value.Step(target, dt, 5.5f, 0.62f);
+            value.Step(target, dt, 3.5f, 0.8f);
             // Screen-space floats have less precision than a unit-scale spring.
             if (std::fabs(value.x - target) < 0.001f && std::fabs(value.v) < 0.01f) value = {target, 0.f};
         };

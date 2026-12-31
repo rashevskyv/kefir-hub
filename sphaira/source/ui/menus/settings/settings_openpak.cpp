@@ -221,14 +221,9 @@ OpenPakMenu::OpenPakMenu(const std::string& title, Builder build) : MenuBase{tit
         }})
     );
 
-    MakeList();
-    SetIndex(0);
-}
-
-void OpenPakMenu::MakeList() {
-    const auto rows = std::max<s64>(1, static_cast<s64>(462.f / m_row_h));
-    m_list = std::make_unique<List>(1, rows, Vec4{75.f, 132.f, 1145.f, 462.f}, Vec4{75.f, 132.f, 1130.f, m_row_h});
+    m_list = std::make_unique<List>(1, 7, Vec4{75.f, 132.f, 1145.f, 462.f}, Vec4{75.f, 132.f, 1130.f, 66.f});
     m_list->SetCaption([this](s64 i){ return m_items[i].kind == SettingsItemKind::Header; });
+    SetIndex(0);
 }
 
 OpenPakMenu::~OpenPakMenu() = default;
@@ -264,10 +259,7 @@ void OpenPakMenu::Update(Controller* controller, TouchInfo* touch) {
 
 void OpenPakMenu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
-    if (const auto h = ActionListRowHeight(vg, m_items, 1130.f); h != m_row_h) {
-        m_row_h = h;
-        MakeList();
-    }
+    FitActionList(vg, m_list, m_items, m_index);
     m_list->Draw(vg, theme, m_items.size(), m_index, [this](auto* vg, auto* theme, Vec4 v, auto i) {
         DrawActionListItem(vg, theme, v, m_items[i], m_index == i);
     });

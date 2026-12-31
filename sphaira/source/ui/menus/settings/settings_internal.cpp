@@ -280,26 +280,45 @@ void DrawLabelLamp(NVGcontext* vg, const SettingsItem& item, float text_x, float
     nvgFill(vg);
 }
 
-// Row height that fits the longest description of the list (same font and width as DrawActionListItem), at least 66.
+// Row height that fits the longest description of the list (same font and width as DrawActionListItem).
+// One line fits the normal row of 66. Only a wrapped description makes the rows taller.
 auto ActionListRowHeight(NVGcontext* vg, const std::vector<SettingsItem>& items, float row_w) -> float {
     float h = 66.f;
     nvgSave(vg);
     gfx::fontSize(vg, 14.f);
     nvgTextLineHeight(vg, 1.f);
     nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+    float line_h{};
+    nvgTextMetrics(vg, nullptr, nullptr, &line_h);
     for (const auto& item : items) {
         if (item.description.empty() || item.kind == SettingsItemKind::Header) {
             continue;
         }
         const auto value = item.value ? item.value() : std::string{};
-        const auto value_width = !value.empty() ? 224.f : ((item.tri || item.lamp) ? 90.f : 0.f);
+        const bool right_lamp = item.lamp && item.kind != SettingsItemKind::Folder;
+        const auto value_width = !value.empty() ? 224.f : ((item.tri || right_lamp) ? 90.f : 0.f);
         const float text_offset = SettingsItemTextX(item, 0.f);
         float b[4]{};
         nvgTextBoxBounds(vg, 0.f, 0.f, row_w - 18.f - value_width - text_offset, item.description.c_str(), nullptr, b);
-        h = std::max(h, 39.f + (b[3] - b[1]) + 10.f);
+        if (const float text_h = b[3] - b[1]; text_h > line_h * 1.5f) {
+            h = std::max(h, 39.f + text_h + 10.f);
+        }
     }
     nvgRestore(vg);
     return std::ceil(h);
+}
+
+void FitActionList(NVGcontext* vg, std::unique_ptr<List>& list, const std::vector<SettingsItem>& items, s64 index) {
+    const auto h = ActionListRowHeight(vg, items, 1130.f);
+    if (h == list->GetMaxY()) { // the step of a row, in every theme (Onyx makes the card itself lower)
+        return;
+    }
+    const auto rows = std::max<s64>(1, static_cast<s64>(462.f / h));
+    list = std::make_unique<List>(1, rows, Vec4{75.f, 132.f, 1145.f, 462.f}, Vec4{75.f, 132.f, 1130.f, h});
+    list->SetCaption([&items](s64 i){ return items[i].kind == SettingsItemKind::Header; });
+    if (index > 0) {
+        list->EnsureVisible(index, items.size());
+    }
 }
 
 void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem& item, bool selected) {

@@ -212,14 +212,12 @@ struct OpenPakMenu final : MenuBase {
 private:
     void SetIndex(s64 index);
     void OnSelect();
-    void MakeList();
 
 private:
     const Builder m_build;
     std::vector<SettingsItem> m_items;
     s64 m_index{};
     std::unique_ptr<List> m_list;
-    float m_row_h{66.f}; // grows so that the longest description fits its row
 };
 
 // Check OpenPak: repairs, checks, shows the result page.
