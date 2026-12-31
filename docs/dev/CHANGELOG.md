@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.931 — games bought in the eShop can be dumped, sent and repacked
+- Hub reads the personalized ticket from the `es` save on the SYSTEM partition (read only) and converts it to a common one; this needs prod.keys of the same console. Any ticket failure of the base game now stops the copy of that game.
+- host tests: pass (quick; the readers on a synthetic FAT32 image and save) · nro: built (Switch 1 and Switch 2) · switch: pending (dump an eShop game, install the NSP; never run on a real save)
+
 ## v0.14.930 — a 3DS .cia of a game starts from the list
 - **A** on a .cia takes the game out into a .cxi beside it and starts it in Toronja: no "Install Titles" by hand. The list then shows one entry. An update or add-on still goes through Toronja's menu.
 - Fixed: the message of 0.14.927 said that an encrypted .cia needs `aes_keys.txt`. Toronja does not decrypt, so the message now asks for a decrypted copy.

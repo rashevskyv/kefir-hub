@@ -711,7 +711,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "A rendszerszolgáltatás foglalt, vagy nincs szabad munkamenete. Indítsd újra a konzolt, és próbáld újra.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "A letöltött fájl ellenőrzőösszege nem egyezik. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Nem sikerült megnyitni a letöltött archívumot. A fájl hiányos vagy sérült lehet. Töltsd le újra.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Ez a játék nem másolható: a konzolon nincs hozzá olyan jegy, amelyet az alkalmazások olvasni tudnak. Az eShopban vásárolt játékok ilyenek.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Ez a játék nem másolható: a konzolon nincs hozzá olyan jegy, amelyet az alkalmazások olvasni tudnak.",
   "This title has no dumpable content on the console.": "Ehhez a címhez nincs menthető tartalom a konzolon.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Ez a mentés sérült: a konzol nem tudja megnyitni, ezért nem másolható és nem állítható vissza. Törölheted itt: Rendszerbeállítások > Adatkezelés.",
   "the save data is damaged": "a mentés sérült",

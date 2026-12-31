@@ -5118,7 +5118,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Systemtjänsten är upptagen eller har inga lediga sessioner. Starta om konsolen och försök igen.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Den nedladdade filens kontrollsumma stämmer inte. Kontrollera internetanslutningen och försök igen.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Det gick inte att öppna det nedladdade arkivet. Filen kan vara ofullständig eller skadad. Ladda ned den igen.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Det här spelet kan inte kopieras: konsolen har ingen biljett för det som appar kan läsa. Så är det med spel som köpts i eShop.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Det här spelet kan inte kopieras: konsolen har ingen biljett för det som appar kan läsa.",
   "This title has no dumpable content on the console.": "Den här titeln har inget innehåll på konsolen som kan dumpas.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Den här sparade datan är skadad: konsolen kan inte öppna den, så den kan varken kopieras eller återställas. Du kan radera den i Systeminställningar > Datahantering.",
   "the save data is damaged": "den sparade datan är skadad",

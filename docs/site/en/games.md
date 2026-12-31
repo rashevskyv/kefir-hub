@@ -445,7 +445,7 @@ If something else goes wrong, you see [[Compress failed!]] with the reason.
 
 **[[No matching installed content to dump]].** The selected games do not have the part you chose (for example no DLC).
 
-<!-- draft v0.14.929: Problems entry. A dump, a send or a repack shows [[This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.]]: the console gives apps only common tickets; a game bought in the eShop keeps a personalized one. When the base game has such a ticket, Hub refuses the whole copy (an update or DLC can still be exported alone). When only the update or a DLC has it, Hub leaves that part out and copies the rest. -->
+<!-- draft v0.14.931: a fact for the dump section and a Problems entry. Games bought in the eShop can now be dumped, sent and repacked: Hub reads their personalized ticket from the console and converts it to a common one (setting [[Convert ticket on dump]], on by default). This needs /switch/prod.keys made on the same console. When Hub cannot read the ticket it shows [[This game cannot be copied: the console has no ticket for it that apps can read.]]. When the ticket of the base game fails, Hub copies nothing of that game (an update or DLC can still be exported alone). When only an update or a DLC fails, Hub leaves that part out and copies the rest. -->
 
 **[[Play statistics are unavailable]].** The console's play log could not be read; [[Play time]] and [[Last played]] stay empty.
 

@@ -5113,7 +5113,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Layanan sistem sedang sibuk atau tidak punya sesi kosong. Mulai ulang konsol dan coba lagi.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Berkas yang diunduh tidak cocok dengan checksum-nya. Periksa koneksi internet Anda dan coba lagi.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Tidak dapat membuka arsip yang diunduh. Berkas mungkin tidak lengkap atau rusak. Coba unduh lagi.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Game ini tidak dapat disalin: konsol tidak memiliki tiket untuknya yang dapat dibaca aplikasi. Game yang dibeli di eShop seperti ini.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Game ini tidak dapat disalin: konsol tidak memiliki tiket untuknya yang dapat dibaca aplikasi.",
   "This title has no dumpable content on the console.": "Judul ini tidak memiliki konten di konsol yang dapat di-dump.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Data simpanan ini rusak: konsol tidak dapat membukanya, sehingga tidak bisa disalin atau dipulihkan. Anda dapat menghapusnya di Pengaturan Sistem > Manajemen Data.",
   "the save data is damaged": "data simpanan rusak",

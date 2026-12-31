@@ -5118,7 +5118,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Dịch vụ hệ thống đang bận hoặc không còn phiên trống. Hãy khởi động lại máy và thử lại.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Tệp đã tải không khớp mã kiểm tra. Hãy kiểm tra kết nối Internet và thử lại.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Không thể mở tệp nén đã tải. Tệp có thể chưa đầy đủ hoặc bị hỏng. Hãy tải lại.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Không thể sao chép game này: máy không có ticket nào cho game mà ứng dụng đọc được. Game mua trên eShop là như vậy.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Không thể sao chép game này: máy không có ticket nào cho game mà ứng dụng đọc được.",
   "This title has no dumpable content on the console.": "Tựa này không có nội dung nào trên máy để trích xuất.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Dữ liệu lưu này bị hỏng: máy không mở được nên không thể sao chép hay khôi phục. Bạn có thể xóa nó trong Cài đặt hệ thống > Quản lý dữ liệu.",
   "the save data is damaged": "dữ liệu lưu bị hỏng",

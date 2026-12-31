@@ -99,15 +99,18 @@ auto BuildNspPath(const char* name, const ContentInfoEntry& info, bool app_folde
     return path;
 }
 
-// es gives apps a common ticket only. A game bought in the eShop keeps a personalized one, and the command
-// that read it is gone since 5.0.0: es closed the session on it (reports 77, 78).
+// es gives apps a common ticket only. A game bought in the eShop keeps a personalized one, which
+// is read from the save of es.
 Result GetTicketAndCert(const FsRightsId& rights_id, TikEntry& entry) {
     u64 tik_size{}, cert_size{};
     if (const auto rc = es::GetCommonTicketAndCertificateSize(&tik_size, &cert_size, &rights_id); R_FAILED(rc)) {
-        log_write_error("[NSP] no common ticket for %s: 0x%X", utils::hexIdToStr(rights_id).str, rc);
         // only an es result says "no such ticket". A closed handle and the like stay as they are and get reported.
         R_UNLESS(R_MODULE(rc) == R_MODULE(EsError_TicketRejected), rc);
-        R_THROW(Result_EsNoCommonTicket);
+        if (R_FAILED(es::GetSavedTicket(rights_id, entry.tik_data, &entry.cert_data, App::GetApp()->m_dump_convert_to_common_ticket.Get()))) {
+            log_write_error("[NSP] no ticket for %s: 0x%X", utils::hexIdToStr(rights_id).str, rc);
+            R_THROW(Result_EsNoCommonTicket);
+        }
+        R_SUCCEED();
     }
     entry.tik_data.resize(tik_size);
     entry.cert_data.resize(cert_size);
@@ -169,10 +172,12 @@ Result BuildNspEntryFromInfoEntries(const char* name, const fs::FsPath& path, st
                 log_write("[NSP sw2] ticket %s gen %u: ok (%zu bytes)\n", utils::hexIdToStr(rights_id).str, key_gen, entry.tik_data.size());
             }
 #else
+            out.ticket_failed = true; // until both steps pass
             R_TRY(GetTicketAndCert(rights_id, entry));
 
             // patch fake ticket / convert personalised to common if needed.
             R_TRY(es::PatchTicket(entry.tik_data, entry.cert_data, key_gen, keys, App::GetApp()->m_dump_convert_to_common_ticket.Get()));
+            out.ticket_failed = false;
 #endif
 
             char tik_name[0x200];
@@ -357,7 +362,7 @@ Result BuildNspEntries(u64 app_id, const char* name, u32 flags, bool app_folder,
         if (R_FAILED(rc)) {
             log_write("[NSP] %016lX type %u skipped: 0x%X\n", status.application_id, status.meta_type, rc);
             // update and DLC alone would pass for a copy of the game: without the base ticket, say so instead.
-            R_UNLESS(rc != Result_EsNoCommonTicket || status.meta_type != NcmContentMetaType_Application, rc);
+            R_UNLESS(!nsp.ticket_failed || status.meta_type != NcmContentMetaType_Application, rc);
             first_rc = first_rc ? first_rc : rc;
             continue;
         }
@@ -437,7 +442,7 @@ Result BuildMergedNspEntry(u64 app_id, const char* name, u32 flags, NspEntry& ou
         }
         if (R_FAILED(rc)) {
             log_write("[NSP] merged %016lX type %u skipped: 0x%X\n", status.application_id, status.meta_type, rc);
-            R_UNLESS(rc != Result_EsNoCommonTicket || status.meta_type != NcmContentMetaType_Application, rc);
+            R_UNLESS(!probe.ticket_failed || status.meta_type != NcmContentMetaType_Application, rc);
             first_rc = first_rc ? first_rc : rc;
             continue;
         }

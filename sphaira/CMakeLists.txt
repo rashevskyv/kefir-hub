@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.930)
+set(sphaira_VERSION 0.14.931)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -535,6 +535,9 @@ add_executable(sphaira
     source/yati/source/stream.cpp
 
     source/yati/nx/es.cpp
+    source/yati/nx/es_save.cpp
+    source/raw_save.cpp
+    source/fat_file.cpp
     source/yati/nx/keys.cpp
     source/yati/nx/nca.cpp
     source/game_file.cpp

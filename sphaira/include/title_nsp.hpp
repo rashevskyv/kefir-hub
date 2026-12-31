@@ -47,6 +47,8 @@ struct NspEntry {
     fs::FsPath path{};
     // tickets and cert data, will be empty if title key crypto isn't used.
     std::vector<TikEntry> tickets{};
+    // the build stopped at a ticket: without it the base game cannot be copied.
+    bool ticket_failed{};
     // all the collections for this nsp, such as nca's and tickets.
     std::vector<yati::container::CollectionEntry> collections{};
     // raw nsp data (header, file table and string table).

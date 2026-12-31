@@ -173,10 +173,13 @@ static_assert(sizeof(EticketRsaDeviceKey) == 0x240);
 Result Initialize();
 void Exit();
 
-// commands 15 and 17 (get a personalised ticket) are gone since 5.0.0: es closes the session on them.
-// todo: to dump those games, read the ticket from the es system save, as nxdumptool does (34/35 give it encrypted).
-// todo: add personalised -> common ticket conversion.
-// todo: make the above an option for both dump and install.
+// commands 15 and 17 (get a personalised ticket) are gone since 5.0.0: es closes the session on them,
+// and 34/35 give it encrypted. So it is read from the save of es (es_save.cpp).
+// cert, when asked for, is the chain of the ticket as it will be written: the common one with as_common.
+Result GetSavedTicket(const FsRightsId& id, std::vector<u8>& tik, std::vector<u8>* cert = nullptr, bool as_common = true);
+
+// the issuer of a ticket made common, as PatchTicket writes it.
+inline constexpr char COMMON_ISSUER[] = "Root-CA00000003-XS00000020";
 
 Result ImportTicket(const void* tik_buf, u64 tik_size, const void* cert_buf, u64 cert_size);
 Result DeleteTicket(const FsRightsId* rights_ids, s32 count);

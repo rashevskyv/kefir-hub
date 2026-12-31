@@ -317,7 +317,7 @@ auto GetResultDescription(Result rc) -> std::string {
         case Result_GameNoNspEntriesBuilt:
             return "This title has no dumpable content on the console."_i18n;
         case Result_EsNoCommonTicket:
-            return "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this."_i18n;
+            return "This game cannot be copied: the console has no ticket for it that apps can read."_i18n;
         case Result_AppFailedMusicDownload:
             return "Failed to download background music. Please check your internet connection."_i18n;
         case Result_GameMoveNotEnoughSpace:

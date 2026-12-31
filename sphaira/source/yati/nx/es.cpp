@@ -191,6 +191,8 @@ Result GetTitleKey(keys::KeyEntry& out, const TicketData& data, const keys::Keys
         auto rsa_key = (const es::EticketRsaDeviceKey*)keys.eticket_device_key.key;
         log_write("personalised ticket\n");
         R_TRY(keys.eticket_rc);
+        // without it the device key stays encrypted and the ticket looks like another console's.
+        R_UNLESS(keys.eticket_rsa_kek.IsValid(), Result_KeyFailedDecyptETicketDeviceKey);
         log_write("master_key_revision: %u\n", data.master_key_revision);
         log_write("license_type: %u\n", data.license_type);
         log_write("properties_bitfield: 0x%X\n", data.properties_bitfield);
@@ -316,12 +318,12 @@ Result PatchTicket(std::vector<u8>& ticket, std::span<const u8> cert_chain, u8 k
     TicketRsa2048 out{};
     out.signature_block.sig_type = SigType_Rsa2048Sha256;
     std::memset(out.signature_block.sign, 0xFF, sizeof(out.signature_block.sign));
-    std::strcpy(out.data.issuer, "Root-CA00000003-XS00000020"); // literal, bounded
+    std::memcpy(out.data.issuer, COMMON_ISSUER, sizeof(COMMON_ISSUER));
     std::memcpy(out.data.title_key_block, title_key.key, sizeof(title_key.key));
     out.data.format_version = 0x2;
     out.data.master_key_revision = key_gen;
     out.data.rights_id = rights_id;
-    out.data.sect_hdr_offset = ticket.size();
+    out.data.sect_hdr_offset = sizeof(out); // of the new ticket, not of the one it came from
 
     // overwrite old ticket with new fake ticket data.
     ticket.resize(sizeof(out));
@@ -337,9 +339,13 @@ bool IsRightsIdValid(const FsRightsId& id) {
 
 Result GetTitleKeyDecrypted(const FsRightsId& rights_id, u8 key_gen, const keys::Keys& keys, keys::KeyEntry& out) {
     u64 out_size{};
-    std::array<u8, 0x400> ticket{};
-    R_TRY(es::GetCommonTicketData(&out_size, ticket.data(), ticket.size(), &rights_id));
-    return GetTitleKeyDecrypted(std::span<const u8>{ticket.data(), static_cast<size_t>(out_size)}, rights_id, key_gen, keys, out);
+    std::vector<u8> ticket(0x400);
+    if (const auto rc = es::GetCommonTicketData(&out_size, ticket.data(), ticket.size(), &rights_id); R_FAILED(rc)) {
+        R_UNLESS(R_SUCCEEDED(GetSavedTicket(rights_id, ticket)), rc); // a game bought in the eShop
+    } else {
+        ticket.resize(out_size);
+    }
+    return GetTitleKeyDecrypted(std::span<const u8>{ticket}, rights_id, key_gen, keys, out);
 }
 
 Result GetTitleKeyDecrypted(std::span<const u8> ticket, const FsRightsId& rights_id, u8 key_gen, const keys::Keys& keys, keys::KeyEntry& out) {

@@ -5144,7 +5144,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "O serviço do sistema está ocupado ou não tem sessões livres. Reinicia a consola e tenta novamente.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "A soma de verificação do ficheiro transferido não coincide. Verifica a ligação à Internet e tenta novamente.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Não foi possível abrir o arquivo transferido. O ficheiro pode estar incompleto ou danificado. Transfere-o novamente.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Não é possível copiar este jogo: a consola não tem um ticket dele que as aplicações possam ler. É o caso dos jogos comprados na eShop.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Não é possível copiar este jogo: a consola não tem um ticket dele que as aplicações possam ler.",
   "This title has no dumpable content on the console.": "Este título não tem conteúdo na consola que possa ser extraído.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Estes dados de gravação estão danificados: a consola não os consegue abrir, por isso não podem ser copiados nem restaurados. Pode apagá-los em Definições da consola > Gestão de dados.",
   "the save data is damaged": "os dados de gravação estão danificados",

@@ -5113,7 +5113,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Сістэмная служба занятая або не мае вольных сесій. Перазагрузіце кансоль і паспрабуйце яшчэ раз.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Спампаваны файл не супадае з кантрольнай сумай. Праверце інтэрнэт-злучэнне і паспрабуйце яшчэ раз.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Не ўдалося адкрыць спампаваны архіў. Файл можа быць няпоўным або пашкоджаным. Спампуйце яго яшчэ раз.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Гэту гульню нельга скапіяваць: на кансолі няма білета для яе, які могуць прачытаць праграмы. Так бывае з гульнямі, купленымі ў eShop.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Гэту гульню нельга скапіяваць: на кансолі няма білета для яе, які могуць прачытаць праграмы.",
   "This title has no dumpable content on the console.": "На кансолі няма змесціва гэтага тытула, якое можна вывесці.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Гэтыя захаваныя даныя пашкоджаны: кансоль не можа іх адкрыць, таму іх нельга скапіраваць або аднавіць. Іх можна выдаліць у Наладах сістэмы > Кіраванне данымі.",
   "the save data is damaged": "захаваныя даныя пашкоджаны",

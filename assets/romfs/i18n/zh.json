@@ -5170,7 +5170,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "系统服务正忙或没有空闲会话。请重启主机后重试。",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "下载的文件校验和不匹配。请检查网络连接后重试。",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "无法打开下载的压缩包。文件可能不完整或已损坏。请重新下载。",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "无法复制此游戏：主机上没有应用可以读取的该游戏 Ticket。在 eShop 购买的游戏就是这样。",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "无法复制此游戏：主机上没有应用可以读取的该游戏 Ticket。",
   "This title has no dumpable content on the console.": "主机上没有该游戏可转储的内容。",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "此存档数据已损坏：主机无法打开它，因此无法复制或还原。可以在 主机设置 > 数据管理 中删除它。",
   "the save data is damaged": "存档数据已损坏",

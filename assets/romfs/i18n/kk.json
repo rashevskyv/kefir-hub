@@ -5132,7 +5132,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Jüielik qyzmet bos emes nemese bos seans qalmağan. Konsoldı qaita iske qosyp, qaita körińiz.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Jüktelgen faildyñ baqylau somasy säikes kelmeidi. Internet bailanysyn tekserip, qaita körińiz.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Jüktelgen mūrağatty aşu mümkin bolmady. Fail tolyq emes nemese büzılğan boluy mümkin. Ony qaita jüktep körińiz.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Būl oiyndy köşiru mümkin emes: konsolde oğan arnalğan, qoldanbalar oqi alatyn bilet joq. eShop-tan satyp alynğan oiyndar osyndai.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Būl oiyndy köşiru mümkin emes: konsolde oğan arnalğan, qoldanbalar oqi alatyn bilet joq.",
   "This title has no dumpable content on the console.": "Būl ataudyñ konsolde damp jasauğa bolatyn mazmūny joq.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Būl saqtalğan derekter būzylğan: konsol olardy aşa almaidy, sondyqtan köşiru nemese qalpyna keltiru mümkin emes. Olardy Jüielik parametrler > Derekterdi basqaru bölimınen joiuğa bolady.",
   "the save data is damaged": "saqtalğan derekter būzylğan",

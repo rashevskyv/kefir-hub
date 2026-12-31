@@ -5113,7 +5113,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Usługa systemowa jest zajęta lub nie ma wolnych sesji. Uruchom konsolę ponownie i spróbuj jeszcze raz.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Suma kontrolna pobranego pliku się nie zgadza. Sprawdź połączenie z internetem i spróbuj ponownie.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Nie można otworzyć pobranego archiwum. Plik może być niekompletny lub uszkodzony. Pobierz go ponownie.",
-  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Tej gry nie można skopiować: na konsoli nie ma dla niej biletu, który aplikacje mogłyby odczytać. Tak jest z grami kupionymi w eShopie.",
+  "This game cannot be copied: the console has no ticket for it that apps can read.": "Tej gry nie można skopiować: na konsoli nie ma dla niej biletu, który aplikacje mogłyby odczytać.",
   "This title has no dumpable content on the console.": "Ten tytuł nie ma na konsoli zawartości, którą można zrzucić.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Te dane zapisu są uszkodzone: konsola nie może ich otworzyć, więc nie da się ich skopiować ani przywrócić. Możesz je usunąć w Ustawieniach systemu > Zarządzanie danymi.",
   "the save data is damaged": "dane zapisu są uszkodzone",
