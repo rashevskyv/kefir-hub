@@ -37,6 +37,7 @@
 #include "ftpsrv_helper.hpp"
 #include "nacp_util.hpp"
 #include "nro.hpp"
+#include "nup_launch.hpp"
 #include "defines.hpp"
 #include "image.hpp"
 #include "download.hpp"
@@ -161,9 +162,13 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                                 nro_launch(GetNewPathCurrent());
                             }
                         });
+#ifdef __SWITCH2__
+                } else if (path::IsAnyOfIC(entry.GetExtension(), INSTALL_EXTENSIONS) || nup_launch::Switch1Dump(entry.name) != nup_launch::Switch1::No) {
+                    SendSwitch1Files();
+#else
                 } else if (path::IsAnyOfIC(entry.GetExtension(), INSTALL_EXTENSIONS)) {
-                    // a network share is read too slowly out of order for the system's own transfer (Switch 2)
-                    App::ConfirmInstall([this](){ InstallFiles(); }, m_fs_entry.type != FsType::Network);
+                    App::ConfirmInstall([this](){ InstallFiles(); });
+#endif
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), IMAGE_EXTENSIONS)) {
                     OpenImageViewer();
                 } else if (IsSd() && path::IsAnyOfIC(entry.GetExtension(), music::EXTENSIONS)) {

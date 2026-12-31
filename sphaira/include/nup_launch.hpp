@@ -171,6 +171,55 @@ inline std::string Switch1Name(std::string_view path) {
     return DisplayName(p);
 }
 
+// `path` is inside `folder`, as the case-insensitive SD sees it
+inline bool IsUnder(std::string_view path, std::string_view folder) {
+    while (folder.ends_with('/')) folder.remove_suffix(1);
+    return path.size() > folder.size() && path[folder.size()] == '/' && FolderKey(path.substr(0, folder.size())) == FolderKey(folder);
+}
+
+// BreRun itself sees the file: it scans these roots with their subfolders (README "Add games").
+// NX2 Flow's folder and the Hub's dumps are in SCAN_ROOTS for the Hub only.
+inline bool BreRunSees(std::string_view path) {
+    for (const std::string_view root : SCAN_ROOTS) {
+        if (root != "/nx2-flow/games" && root != "/dumps" && IsUnder(path, root)) return true;
+    }
+    return false;
+}
+
+// the name says it is an update: "Game.nsp.update.nsp", "[UPD]" or a title id that ends in 800
+inline bool Switch1IsUpdate(std::string_view name) {
+    const auto n = FolderKey(name);
+    if (n.find(".update.") != std::string::npos || n.find("[upd]") != std::string::npos) return true;
+    for (auto at = n.find('['); at != std::string::npos; at = n.find('[', at + 1)) {
+        if (n.size() > at + 17 && n[at + 17] == ']' && !n.compare(at + 14, 3, "800") &&
+            n.find_first_not_of("0123456789abcdef", at + 1) == at + 17) return true;
+    }
+    return false;
+}
+
+// the files of one game in a folder listing: the picked file, its split parts and "<it>.update.nsp"
+inline std::vector<std::string> Switch1Set(std::span<const std::string> listing, std::string_view picked) {
+    const auto whole = Switch1Whole(picked);
+    std::vector<std::string> out;
+    for (const auto& name : listing) {
+        const auto w = Switch1Whole(name);
+        if (w == whole || w.starts_with(whole + ".update.")) out.push_back(name);
+    }
+    return out;
+}
+
+// where one file of a game goes in a launcher's folder: "<folder>/<game>/<file>"
+inline std::string SendPath(std::string_view folder, std::string_view name) {
+    const auto stem = name.substr(0, FolderKey(name).find(".update."));
+    std::string out{folder};
+    while (out.ends_with('/')) out.pop_back();
+    auto game = Switch1Dump(stem) != Switch1::No ? Switch1Name(stem) : DisplayName(stem);
+    while (game.ends_with(' ') || game.ends_with('.')) game.pop_back(); // FAT takes no such folder name
+    out += "/" + game + "/";
+    out += name;
+    return out;
+}
+
 // BreRun's launch argument: "--nup=" and the "sdmc:/..." path as lowercase hex (boot.c iz_decode_path)
 inline std::string LaunchArg(std::string_view sd_path) {
     static constexpr char HEX[] = "0123456789abcdef";
@@ -226,15 +275,17 @@ inline std::string NLauncherGamesFolder(std::string_view cfg) {
     return CfgValue(cfg, "games=");
 }
 
+// the folder a "games=" line of a launcher's menu.cfg names, else `fallback`
+inline std::string CfgFolder(std::string_view cfg, std::string_view fallback) {
+    auto dir = CfgValue(cfg, "games=");
+    if (dir.starts_with("sdmc:")) dir.erase(0, 5);
+    return dir.starts_with('/') ? dir : std::string{fallback};
+}
+
 // where a Switch 1 game from another console goes: a folder that a launcher on this card scans.
-inline std::string GamesFolder(bool brerun, bool flow, std::string_view nlauncher_cfg) {
-    if (!brerun) {
-        if (flow) return "/nx2-flow/games";
-        auto dir = NLauncherGamesFolder(nlauncher_cfg);
-        if (dir.starts_with("sdmc:")) dir.erase(0, 5);
-        if (dir.starts_with('/')) return dir;
-    }
-    return "/Games";
+inline std::string GamesFolder(bool brerun, bool flow, std::string_view flow_cfg, std::string_view nlauncher_cfg) {
+    if (brerun) return "/Games";
+    return flow ? CfgFolder(flow_cfg, "/nx2-flow/games") : CfgFolder(nlauncher_cfg, "/Games");
 }
 
 // the path for each file of a received game ("Name [id][v0][BASE].nsp", "...[UPD].nsp", "...[DLC].nsp"):

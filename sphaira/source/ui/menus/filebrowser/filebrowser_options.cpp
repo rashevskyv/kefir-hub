@@ -106,11 +106,10 @@ void FsView::AddOpenOptions(Sidebar* options) {
     }
 #endif
 
-#ifdef __SWITCH2__ // installing games needs Switch 1 keys; the system takes an update without them
-    if (m_entries_current.size() && m_fs_entry.type != FsType::Network && AllSelectedHaveExt(INSTALL_EXTENSIONS)) {
-        options->Add<SidebarEntryCallback>("Install"_i18n, [this](){
-            App::ConfirmInstall([this](){ InstallFiles(); }, true);
-        }, "Game updates only (NSP). The console installs them itself and must be connected to a network."_i18n)->SetIcon(ActionIcon::Insert);
+#ifdef __SWITCH2__ // installing games needs Switch 1 keys: a launcher runs them, the system takes only an update
+    if (m_entries_current.size() && AllSelectedHaveExt(INSTALL_EXTENSIONS)) {
+        options->Add<SidebarEntryCallback>("Copy to a launcher"_i18n, [this](){ SendSwitch1Files(); },
+            "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too."_i18n)->SetIcon(ActionIcon::Insert);
     }
 #else
     if (m_entries_current.size()) {

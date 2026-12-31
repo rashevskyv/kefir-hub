@@ -4959,7 +4959,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Güncelleme dosyasında konsolun istediği hiçbir parça yok. Dosyayı yeniden kopyalayın veya indirin.",
   "Send update to another console": "Güncellemeyi başka bir konsola gönder",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Bir güncelleme dosyası (NSP) için. Diğer konsol Konsol Aktarımı → Oyun güncellemesi al bölümünü açar. Oyun yüklü olmalıdır.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Yalnızca oyun güncellemeleri (NSP). Konsol bunları kendisi yükler ve bir ağa bağlı olmalıdır.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Bu, kaynak klasör veya onun içindeki bir klasör. Başka bir klasör seçin.",
   "Copy to the other panel": "Diğer panele kopyala",
   "Copy the selected files into the folder that the other panel shows.": "Seçili dosyaları diğer panelin gösterdiği klasöre kopyalar.",
@@ -5080,5 +5079,15 @@
   "Chosen": "Seçildi",
   "mods": "mod",
   "USB cable: without mods, Switch 1 receives": "USB kablosu: modsuz, Switch 1 alır",
-  "A marked game goes complete. Press A to choose parts.": "İşaretli oyun tümüyle gider. Parça seçmek için A'ya basın."
+  "A marked game goes complete. Press A to choose parts.": "İşaretli oyun tümüyle gider. Parça seçmek için A'ya basın.",
+  "Copy to a launcher": "Başlatıcıya kopyala",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2, Switch 1 oyunlarını kuramaz. Dosya, onları çalıştıran bir başlatıcının klasörüne kopyalanır. Bir NSP güncellemesi burada da kurulabilir.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Başlatıcıya kopyala (NX2 Flow NSZ okumaz)",
+  "The game is in the launcher's folder. Start it now?": "Oyun başlatıcının klasöründe. Şimdi başlatılsın mı?",
+  "The game is in the launcher's folder. Choose it there.": "Oyun başlatıcının klasöründe. Oradan seçin.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow henüz Switch 1 oyunlarını başlatamıyor. Bunu bir kez yapın: R tuşunu basılı tutarak bir Switch 1 oyunu başlatın, NX2 Flow'u açın ve orada bir Switch 1 oyunu başlatın.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Başlatıcı klasöründe bu adda başka bir dosya zaten var. Dosyaya dokunulmadı.",
+  "Copy failed!": "Kopyalama başarısız!",
+  "Install as a game update": "Oyun güncellemesi olarak kur",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Bu konsoldaki hiçbir başlatıcı bu dosyayı kabul etmiyor. NX2 Flow NSP ve XCI okur. NX2 BreRun ve N Launcher NSZ de okur."
 }

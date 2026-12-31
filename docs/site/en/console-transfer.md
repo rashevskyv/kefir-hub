@@ -76,7 +76,7 @@ To send from an update file instead of picking an installed game:
 
 To move a PC update to a Switch 2 via a Switch 1, install the update on the Switch 1 over MTP or with DBI Backend, then use [[Send game update]].
 
-To send from a PC to a Switch 2 directly (experimental), copy the update NSP over MTP to the microSD card and select [[Install the game update copied over MTP?]] when the Hub asks, use [[PC Install (USB)]] with DBI Backend, or press **A** on the `.nsp` file in [[Files]]. The console needs a network connection because it takes the file from its own address. Transfer speed can be low (some consoles limit this to 40 KiB/s); if it is too slow, use the Switch 1 method instead.
+To send from a PC to a Switch 2 directly (experimental), copy the update NSP over MTP to the microSD card and select [[Install the game update copied over MTP?]] when the Hub asks, use [[PC Install (USB)]] with DBI Backend, or press **A** on the `.nsp` file in [[Files]] and choose [[Install as a game update]]. The console needs a network connection because it takes the file from its own address. Transfer speed can be low (some consoles limit this to 40 KiB/s); if it is too slow, use the Switch 1 method instead.
 
 This feature uses ShareBridge by Cristonimus (MIT) and has not been verified on consoles yet.
 

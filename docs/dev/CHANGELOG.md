@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.917 — Switch 2: a Switch 1 game file goes to a launcher, not to the installer
+- File Browser: A (or Options → "Copy to a launcher") on NSP/NSZ/XCI/XCZ or a split `.xci.001` asks for NX2 Flow, NX2 BreRun or N Launcher and copies the game (split parts and `.update.nsp` too) into that launcher's folder. An NSP update can still be installed from the same list. Games from files also offers "Open N Launcher" for a Switch 1 game. Console Transfer reads NX2 Flow's `games=` folder.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (the launcher list, a copy, a start through NX2 Flow after its one-time module setup, whether `.nxbrerun` folders show in NX2 Flow)
+
 ## v0.14.916 — error reports #63–#68: a stuck web upload, zips with backslashes, logs that name the file
 - An unfinished browser upload no longer keeps its file open (and FTP off) after the server stops or 2 minutes without requests. A zip with `\` between folders extracts. Extract opens `.001` (7z) and `.r00` (rar) sets; a split file of another kind gives an error, not a partial copy. Cancelling shows no error box.
 - The log now names the file or the failed check: save restore, game edit (NCA), archive extraction, NRO launch, download and move "put in place".

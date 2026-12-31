@@ -4964,7 +4964,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "업데이트 파일에 본체가 요청한 부분이 없습니다. 파일을 다시 복사하거나 다운로드하세요.",
   "Send update to another console": "다른 본체에 업데이트 보내기",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "업데이트 파일（NSP）용입니다. 상대 본체에서 콘솔 전송 → 게임 업데이트 받기를 엽니다. 상대 본체에 게임이 있어야 합니다.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "게임 업데이트만 해당（NSP）. 본체가 직접 설치하며 네트워크에 연결되어 있어야 합니다.",
   "This is the source folder, or a folder inside it. Choose another folder.": "원본 폴더이거나 그 안의 폴더입니다. 다른 폴더를 선택하세요.",
   "Copy to the other panel": "다른 패널로 복사",
   "Copy the selected files into the folder that the other panel shows.": "선택한 파일을 다른 패널에 표시된 폴더로 복사합니다.",
@@ -5085,5 +5084,15 @@
   "Chosen": "선택됨",
   "mods": "모드",
   "USB cable: without mods, Switch 1 receives": "USB 케이블: 모드 제외, Switch 1이 수신",
-  "A marked game goes complete. Press A to choose parts.": "표시한 게임은 전부 보냅니다. 일부를 고르려면 A를 누르세요."
+  "A marked game goes complete. Press A to choose parts.": "표시한 게임은 전부 보냅니다. 일부를 고르려면 A를 누르세요.",
+  "Copy to a launcher": "런처로 복사",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2는 Switch 1 게임을 설치할 수 없습니다. 파일은 게임을 실행하는 런처의 폴더로 복사됩니다. NSP 업데이트는 여기에서 설치할 수도 있습니다.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "런처로 복사 (NX2 Flow는 NSZ를 읽지 못함)",
+  "The game is in the launcher's folder. Start it now?": "게임이 런처 폴더에 있습니다. 지금 시작할까요?",
+  "The game is in the launcher's folder. Choose it there.": "게임이 런처 폴더에 있습니다. 거기에서 선택하세요.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow는 아직 Switch 1 게임을 시작할 수 없습니다. 한 번만 하세요. R을 누른 채 Switch 1 게임을 시작하고 NX2 Flow를 연 다음, 거기에서 Switch 1 게임을 시작하세요.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "런처 폴더에 같은 이름의 다른 파일이 있습니다. 그 파일은 그대로 두었습니다.",
+  "Copy failed!": "복사 실패!",
+  "Install as a game update": "게임 업데이트로 설치",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "이 콘솔에는 이 파일을 처리할 런처가 없습니다. NX2 Flow는 NSP와 XCI를 읽습니다. NX2 BreRun과 N Launcher는 NSZ도 읽습니다."
 }

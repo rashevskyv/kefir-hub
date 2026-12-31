@@ -4959,7 +4959,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "У файле абнаўлення няма часткі, якую запытала кансоль. Скапіруйце або пампуйце файл зноў.",
   "Send update to another console": "Адправіць абнаўленне іншай кансолі",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Для файла абнаўлення (NSP). Другая кансоль адкрывае Перанос кансолі → Атрымаць абнаўленне гульні. У ёй павінна быць гульня.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Толькі абнаўленні гульняў (NSP). Кансоль усталёўвае іх сама і павінна быць падключана да сеткі.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Гэта тая самая папка або папка ўнутры яе. Выберыце іншую папку.",
   "Copy to the other panel": "Капіяваць на іншую панэль",
   "Copy the selected files into the folder that the other panel shows.": "Скапіяваць выбраныя файлы ў папку, адкрытую на іншай панэлі.",
@@ -5080,5 +5079,15 @@
   "Chosen": "Выбрана",
   "mods": "модаў",
   "USB cable: without mods, Switch 1 receives": "USB-кабель: без модаў, прымае Switch 1",
-  "A marked game goes complete. Press A to choose parts.": "Пазначаная гульня ідзе цалкам. Каб выбраць часткі, націсніце A."
+  "A marked game goes complete. Press A to choose parts.": "Пазначаная гульня ідзе цалкам. Каб выбраць часткі, націсніце A.",
+  "Copy to a launcher": "Скапіяваць у лаўнчар",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 не можа ўсталяваць гульні Switch 1. Файл капіюецца ў тэчку лаўнчара, які іх запускае. Абнаўленне NSP тут таксама можна ўсталяваць.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Скапіяваць у лаўнчар (NX2 Flow не чытае NSZ)",
+  "The game is in the launcher's folder. Start it now?": "Гульня ў тэчцы лаўнчара. Запусціць зараз?",
+  "The game is in the launcher's folder. Choose it there.": "Гульня ў тэчцы лаўнчара. Выберыце яе там.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow пакуль не можа запускаць гульні Switch 1. Зрабіце адзін раз: запусціце гульню Switch 1, утрымліваючы R, адкрыйце NX2 Flow і запусціце там гульню Switch 1.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "У тэчцы лаўнчара ўжо ёсць іншы файл з такой назвай. Ён пакінуты без змен.",
+  "Copy failed!": "Не ўдалося скапіяваць!",
+  "Install as a game update": "Усталяваць як абнаўленне гульні",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Ніводзін лаўнчар на гэтай кансолі не прымае гэты файл. NX2 Flow чытае NSP і XCI. NX2 BreRun і N Launcher чытаюць таксама NSZ."
 }

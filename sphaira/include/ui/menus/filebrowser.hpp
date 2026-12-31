@@ -86,6 +86,9 @@ private:
     void ShowNoLauncherHint();
 
     void InstallFiles();
+#ifdef __SWITCH2__
+    void SendSwitch1Files(); // the picked Switch 1 game files go to a launcher on the card
+#endif
     void InstallFolderRecursively();
     void RestoreSaveFile(const FileEntry& entry);
     // own_folder: each archive into folder/<archive name without extension>. Files already there are

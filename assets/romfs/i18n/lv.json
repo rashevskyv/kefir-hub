@@ -4959,7 +4959,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Atjauninājuma failā nav daļas, ko pieprasīja konsole. Nokopējiet vai lejupielādējiet failu vēlreiz.",
   "Send update to another console": "Sūtīt atjauninājumu citai konsolei",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Atjauninājuma failam (NSP). Otra konsole atver Konsoles pārsūtīšana → Saņemt spēles atjauninājumu. Tai jābūt spēlei.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Tikai spēļu atjauninājumi (NSP). Konsole tos instalē pati un tai jābūt pievienotai tīklam.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Šī ir avota mape vai mape tās iekšpusē. Izvēlieties citu mapi.",
   "Copy to the other panel": "Kopēt uz otru paneli",
   "Copy the selected files into the folder that the other panel shows.": "Kopēt atlasītos failus mapē, ko rāda otrs panelis.",
@@ -5080,5 +5079,15 @@
   "Chosen": "Izvēlēts",
   "mods": "modi",
   "USB cable: without mods, Switch 1 receives": "USB kabelis: bez modiem, saņem Switch 1",
-  "A marked game goes complete. Press A to choose parts.": "Atzīmēta spēle tiek sūtīta pilnībā. Spiediet A, lai izvēlētos daļas."
+  "A marked game goes complete. Press A to choose parts.": "Atzīmēta spēle tiek sūtīta pilnībā. Spiediet A, lai izvēlētos daļas.",
+  "Copy to a launcher": "Kopēt palaidējā",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 nevar instalēt Switch 1 spēles. Fails tiek kopēts tā palaidēja mapē, kas tās palaiž. NSP atjauninājumu šeit var arī instalēt.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Kopēt palaidējā (NX2 Flow nelasa NSZ)",
+  "The game is in the launcher's folder. Start it now?": "Spēle ir palaidēja mapē. Vai palaist tagad?",
+  "The game is in the launcher's folder. Choose it there.": "Spēle ir palaidēja mapē. Izvēlieties to tur.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow vēl nevar palaist Switch 1 spēles. Izdariet to vienreiz: palaidiet Switch 1 spēli, turot R, atveriet NX2 Flow un tur palaidiet Switch 1 spēli.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Palaidēja mapē jau ir cits fails ar šādu nosaukumu. Tas nav mainīts.",
+  "Copy failed!": "Neizdevās nokopēt!",
+  "Install as a game update": "Instalēt kā spēles atjauninājumu",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Neviens šīs konsoles palaidējs nepieņem šo failu. NX2 Flow lasa NSP un XCI. NX2 BreRun un N Launcher lasa arī NSZ."
 }

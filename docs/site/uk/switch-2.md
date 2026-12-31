@@ -117,7 +117,7 @@
 Потрібна встановлена базова гра на консолі та підключення до мережі, бо консоль завантажує файл зі своєї мережевої адреси.
 
 1. Оберіть один із чотирьох способів встановлення:
-    - **З карти пам'яті:** відкрийте [[File Browser]], наведіть курсор на файл `.nsp` і натисніть **A** → [[Install]]. Не встановлюйте з мережевої папки — спершу скопіюйте файл на карту пам'яті.
+    - **З карти пам'яті:** відкрийте [[File Browser]], наведіть курсор на файл `.nsp`, натисніть **A** і виберіть [[Install as a game update]]. Не встановлюйте з мережевої папки — спершу скопіюйте файл на карту пам'яті.
     - **З ПК через MTP:** скопіюйте файл `.nsp` на диск microSD. Hub запитає [[Install the game update copied over MTP?]].
     - **З ПК через USB:** скористайтеся [[PC Install (USB)]] із DBI Backend (див. [install/usb.md](install/usb.md)).
     - **З іншої консолі:** також зі Switch 1 відкрийте [[Tools]] → [[Console Transfer]] → [[Receive game update]] на цій консолі та [[Send game update]] на іншій (див. [console-transfer.md#send-a-game-update](console-transfer.md#send-a-game-update)).
@@ -171,12 +171,31 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 | Завантажувач | Файл на карті | Що ви обираєте | Які ігри |
 |---|---|---|---|
 | NX2 Flow | `/switch/nx2-flow/nx2-flow.nro` | [[NX2 Flow: start this game]] або [[Open NX2 Flow]] | `.nup`, `.nsp`, `.xci`. Не `.nsz`. |
-| N Launcher | `/switch/n-launcher.nro` або `/switch/n-launcher/n-launcher.nro` | [[N Launcher: start this game]] або [[Open N Launcher]] | `.nup` |
+| N Launcher | `/switch/n-launcher.nro` або `/switch/n-launcher/n-launcher.nro` | [[N Launcher: start this game]] або [[Open N Launcher]] | `.nup`. Для файлів Switch 1 є лише [[Open N Launcher]]. |
 | NX2 BreRun | `/switch/nx2-brerun/nx2-brerun.nro` | [[NX2 BreRun]] для файлу `.nup`. Для файлу Switch 1 виберіть [[NX2 BreRun: game library]] і оберіть гру всередині BreRun. | `.nup` та файли Switch 1 |
 
 Якщо NX2 BreRun немає на карті, у списку замість нього є [[NX2 BreRun (download)]].
 
-Для файлу Switch 1 NX2 Flow також потрібні `/switch/prod.keys` і папка `/nx2-flow/compat/`. NX2 Flow створює цю папку, коли ви відкриваєте його вперше.
+Для файлу Switch 1 NX2 Flow також потрібні `/switch/prod.keys` і модулі Switch 1 у `/nx2-flow/compat/`.
+
+<!-- draft v0.14.917: the one-time NX2 Flow setup for Switch 1 games (from the NX2 Flow wiki, not yet checked on the console)
+- close the running game, start any Switch 1 game while you hold **R**, open NX2 Flow from the homebrew menu
+- in NX2 Flow start a Switch 1 game with "Start with" = "Game loader"; wait for "Switch modules ready"; start that game again
+- after this Kefir Hub offers [[Start]] right after the copy
+-->
+
+### Скопіювати гру Switch 1 у лаунчер {#copy-to-launcher}
+
+<!-- draft v0.14.917: File Browser on Switch 2 and a Switch 1 game file
+- press **A** on a `.nsp`, `.nsz`, `.xci` or split `.xci.001` file in [[File Browser]], or choose [[Copy to a launcher]] in the options: the Hub does not try to install it. It asks for a launcher and copies the file there, with its split parts and its `.update.nsp`
+- destinations: NX2 Flow = `games=` in `/nx2-flow/menu.cfg`, else `/nx2-flow/games`; NX2 BreRun = `/Games/Switch1`; N Launcher = `games=` in its `menu.cfg`, else `/Games`. Only launchers on the card are in the list
+- NX2 Flow does not read `.nsz`; NX2 BreRun and N Launcher read it. No launcher takes `.xcz`
+- a file already in the launcher's folder is not copied. A file with the same name and another size is never overwritten
+- after the copy the Hub offers to start the game (NX2 Flow) or to open the launcher
+- an update `.nsp` can still be installed: the same list has [[Install as a game update]]
+-->
+
+Файл лишається на місці. Лаунчер отримує копію у своїй папці ігор.
 
 [[Details]] у тому самому меню відкриває картку гри зі вмістом, модами та збереженнями. Натисніть **+**, щоб відсортувати список, змінити вигляд, відкрити папку файлу або вибрати [[Delete]]. [[Delete]] видаляє файл і всі частини розділеного файлу. Докладніше про список читайте у розділі [Ігри](games.md#games-from-files).
 

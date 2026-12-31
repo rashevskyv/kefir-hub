@@ -677,5 +677,15 @@
   "Chosen": "Kiválasztva",
   "mods": "mod",
   "USB cable: without mods, Switch 1 receives": "USB-kábel: modok nélkül, Switch 1 fogadja",
-  "A marked game goes complete. Press A to choose parts.": "A megjelölt játék teljesen megy. Részek választásához nyomj A-t."
+  "A marked game goes complete. Press A to choose parts.": "A megjelölt játék teljesen megy. Részek választásához nyomj A-t.",
+  "Copy to a launcher": "Másolás indítóba",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "A Switch 2 nem tud Switch 1 játékokat telepíteni. A fájl annak az indítónak a mappájába kerül, amelyik futtatja. NSP-frissítés itt is telepíthető.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Másolás indítóba (az NX2 Flow nem olvas NSZ-t)",
+  "The game is in the launcher's folder. Start it now?": "A játék az indító mappájában van. Elindítsuk most?",
+  "The game is in the launcher's folder. Choose it there.": "A játék az indító mappájában van. Ott válaszd ki.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "Az NX2 Flow még nem tud Switch 1 játékot indítani. Tedd meg egyszer: indíts egy Switch 1 játékot R nyomva tartásával, nyisd meg az NX2 Flow-t, és indíts ott egy Switch 1 játékot.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Az indító mappájában már van egy másik, ilyen nevű fájl. Változatlan maradt.",
+  "Copy failed!": "A másolás nem sikerült!",
+  "Install as a game update": "Telepítés játékfrissítésként",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "A konzolon egyik indító sem fogadja ezt a fájlt. Az NX2 Flow NSP és XCI fájlokat olvas. Az NX2 BreRun és az N Launcher NSZ-t is."
 }

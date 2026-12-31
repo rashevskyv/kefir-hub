@@ -4964,7 +4964,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Het updatebestand bevat geen onderdeel dat de console vroeg. Kopieer of download het bestand opnieuw.",
   "Send update to another console": "Update naar een andere console sturen",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Voor een updatebestand (NSP). De andere console opent Console-overdracht → Gameupdate ontvangen. Die moet de game hebben.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Alleen gameupdates (NSP). De console installeert ze zelf en moet met een netwerk verbonden zijn.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Dit is de bronmap of een map daarin. Kies een andere map.",
   "Copy to the other panel": "Kopiëren naar het andere paneel",
   "Copy the selected files into the folder that the other panel shows.": "Kopieer de geselecteerde bestanden naar de map die het andere paneel toont.",
@@ -5085,5 +5084,15 @@
   "Chosen": "Gekozen",
   "mods": "mods",
   "USB cable: without mods, Switch 1 receives": "USB-kabel: zonder mods, Switch 1 ontvangt",
-  "A marked game goes complete. Press A to choose parts.": "Een gemarkeerd spel gaat compleet mee. Druk op A om delen te kiezen."
+  "A marked game goes complete. Press A to choose parts.": "Een gemarkeerd spel gaat compleet mee. Druk op A om delen te kiezen.",
+  "Copy to a launcher": "Naar een launcher kopiëren",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 kan geen Switch 1-games installeren. Het bestand wordt gekopieerd naar de map van een launcher die ze uitvoert. Een NSP-update kan hier ook worden geïnstalleerd.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Naar een launcher kopiëren (NX2 Flow leest geen NSZ)",
+  "The game is in the launcher's folder. Start it now?": "De game staat in de map van de launcher. Nu starten?",
+  "The game is in the launcher's folder. Choose it there.": "De game staat in de map van de launcher. Kies hem daar.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow kan nog geen Switch 1-games starten. Doe dit één keer: start een Switch 1-game terwijl je R ingedrukt houdt, open NX2 Flow en start daar een Switch 1-game.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "In de launchermap staat al een ander bestand met deze naam. Dat is niet gewijzigd.",
+  "Copy failed!": "Kopiëren mislukt!",
+  "Install as a game update": "Installeren als game-update",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Geen launcher op deze console kan dit bestand gebruiken. NX2 Flow leest NSP en XCI. NX2 BreRun en N Launcher lezen ook NSZ."
 }

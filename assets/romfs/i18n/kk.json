@@ -4978,7 +4978,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Jañartu faylynda konsol súragan bölik joq. Faildi qaitadan köşiriñiz nemese jüktep alyñyz.",
   "Send update to another console": "Jañartudy basqa konsolge jiberu",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Jañartu faylyna (NSP). Basqa konsol Konsoldi tasymaldau → Oiyn jañartuyn qabyldau ašady. Onda oiyn boluy kerek.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Tek oiyn jañartulary (NSP). Konsol olardy özi ornatady jäne jelige qosylğan boluy kerek.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Būl — bastapqy qalta nemese onyñ işindegi qalta. Basqa qaltany tañdañyz.",
   "Copy to the other panel": "Ekinşi panelge köşiru",
   "Copy the selected files into the folder that the other panel shows.": "Tañdalğan faildardy ekinşi panelde aşyq tūrğan qaltağa köşiru.",
@@ -5099,5 +5098,15 @@
   "Chosen": "Tañdaldy",
   "mods": "mod",
   "USB cable: without mods, Switch 1 receives": "USB kabelı: modsyz, Switch 1 qabyldaidy",
-  "A marked game goes complete. Press A to choose parts.": "Belgılengen oiyn tolyq jıberıledı. Bölıkterın tañdau üşın A basyñyz."
+  "A marked game goes complete. Press A to choose parts.": "Belgılengen oiyn tolyq jıberıledı. Bölıkterın tañdau üşın A basyñyz.",
+  "Copy to a launcher": "Launcherge köşiru",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 Switch 1 oiyndaryn ornata almaidy. Fail olardy ıske qosatyn launcherdıñ qaltasyna köşırıledı. NSP jañartuyn mūnda da ornatuğa bolady.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Launcherge köşiru (NX2 Flow NSZ oqymaidy)",
+  "The game is in the launcher's folder. Start it now?": "Oiyn launcher qaltasynda. Qazır ıske qosylsyn ba?",
+  "The game is in the launcher's folder. Choose it there.": "Oiyn launcher qaltasynda. Ony sol jerden tañdañyz.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow äzırge Switch 1 oiyndaryn ıske qosa almaidy. Bır ret oryndañyz: R tüimesın basyp tūryp Switch 1 oiynyn ıske qosyñyz, NX2 Flow aşyñyz da, sol jerde Switch 1 oiynyn ıske qosyñyz.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Launcher qaltasynda osy ataumen basqa fail bar. Ol özgertılmedı.",
+  "Copy failed!": "Köşiru sätsız aiaqtaldy!",
+  "Install as a game update": "Oiyn jañartuy retınde ornatu",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Būl konsoldegı eşbır launcher būl faildy qabyldamaidy. NX2 Flow NSP jäne XCI oqidy. NX2 BreRun men N Launcher NSZ de oqidy."
 }

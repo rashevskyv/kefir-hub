@@ -4964,7 +4964,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Tệp cập nhật không có phần mà máy yêu cầu. Hãy sao chép hoặc tải lại tệp.",
   "Send update to another console": "Gửi bản cập nhật cho máy khác",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Dành cho tệp cập nhật (NSP). Máy kia mở Chuyển dữ liệu máy → Nhận bản cập nhật trò chơi. Máy đó phải có trò chơi.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Chỉ bản cập nhật trò chơi (NSP). Máy tự cài đặt và phải kết nối mạng.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Đây là thư mục nguồn hoặc thư mục nằm trong đó. Hãy chọn thư mục khác.",
   "Copy to the other panel": "Sao chép sang bảng kia",
   "Copy the selected files into the folder that the other panel shows.": "Sao chép các tệp đã chọn vào thư mục mà bảng kia đang hiển thị.",
@@ -5085,5 +5084,15 @@
   "Chosen": "Đã chọn",
   "mods": "mod",
   "USB cable: without mods, Switch 1 receives": "Cáp USB: không kèm mod, Switch 1 nhận",
-  "A marked game goes complete. Press A to choose parts.": "Trò chơi được đánh dấu sẽ gửi đầy đủ. Nhấn A để chọn từng phần."
+  "A marked game goes complete. Press A to choose parts.": "Trò chơi được đánh dấu sẽ gửi đầy đủ. Nhấn A để chọn từng phần.",
+  "Copy to a launcher": "Sao chép vào trình khởi chạy",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 không thể cài đặt trò chơi Switch 1. Tệp được sao chép vào thư mục của trình khởi chạy có thể chạy nó. Bản cập nhật NSP cũng có thể cài đặt tại đây.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Sao chép vào trình khởi chạy (NX2 Flow không đọc NSZ)",
+  "The game is in the launcher's folder. Start it now?": "Trò chơi đang ở trong thư mục của trình khởi chạy. Chạy ngay?",
+  "The game is in the launcher's folder. Choose it there.": "Trò chơi đang ở trong thư mục của trình khởi chạy. Hãy chọn nó ở đó.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow chưa thể chạy trò chơi Switch 1. Làm một lần: chạy một trò chơi Switch 1 trong khi giữ R, mở NX2 Flow rồi chạy một trò chơi Switch 1 ở đó.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Thư mục trình khởi chạy đã có một tệp khác cùng tên. Tệp đó được giữ nguyên.",
+  "Copy failed!": "Sao chép thất bại!",
+  "Install as a game update": "Cài đặt dưới dạng bản cập nhật",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Không trình khởi chạy nào trên máy này nhận tệp này. NX2 Flow đọc NSP và XCI. NX2 BreRun và N Launcher còn đọc NSZ."
 }

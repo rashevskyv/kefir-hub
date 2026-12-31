@@ -25,6 +25,10 @@
 #include "yati/yati.hpp"
 #include "ui/menus/homebrew.hpp"
 #include "title_info.hpp"
+#ifdef __SWITCH2__
+#include "nup_launch.hpp"
+#include "ui/menus/nup_games.hpp"
+#endif
 #include <cstring>
 #include <cstdio>
 #include <ctime>
@@ -149,6 +153,40 @@ void FsView::OnDeleteCallback() {
         });
     }
 }
+
+#ifdef __SWITCH2__
+void FsView::SendSwitch1Files() {
+    std::vector<std::string> listing;
+    for (const auto& e : m_entries) {
+        if (e.IsFile()) {
+            listing.emplace_back(e.name);
+        }
+    }
+
+    // with each picked file go its split parts and "<it>.update.nsp"
+    std::vector<fs::FsPath> files;
+    bool all_nsp = m_fs_entry.type != FsType::Network; // the system reads a share too slowly for an update
+    for (const auto& entry : GetSelectedEntries()) {
+        all_nsp &= path::EqualsIC(entry.GetExtension(), "nsp");
+        for (const auto& name : nup_launch::Switch1Set(listing, entry.name)) {
+            const auto file = GetNewPath(m_path, name);
+            if (std::ranges::none_of(files, [&file](const auto& f) { return !std::strcmp(f, file); })) {
+                files.emplace_back(file);
+            }
+        }
+    }
+    if (files.empty()) {
+        return;
+    }
+
+    PauseRemoteMetadata();
+    std::function<void()> update;
+    if (all_nsp) {
+        update = [this] { App::ConfirmInstall([this] { InstallFiles(); }, true); };
+    }
+    nup_games::SendSwitch1(m_fs.get(), std::move(files), IsSd(), std::move(update));
+}
+#endif
 
 void FsView::InstallFiles() {
     const auto targets = GetSelectedEntries();

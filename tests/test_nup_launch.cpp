@@ -97,10 +97,40 @@ int main() {
     CHECK(Switch1Dump("Zelda [0100F2C0115B7001][v0][DLC].nsp") == Switch1::Other);
 
     // a game from another console: a folder that an installed launcher scans.
-    CHECK(GamesFolder(true, true, "games=/x") == "/Games");
-    CHECK(GamesFolder(false, true, "") == "/nx2-flow/games");
-    CHECK(GamesFolder(false, false, "games=sdmc:/roms\n") == "/roms");
-    CHECK(GamesFolder(false, false, "") == "/Games");
+    CHECK(GamesFolder(true, true, "games=/x", "games=/y") == "/Games");
+    CHECK(GamesFolder(false, true, "", "games=/y") == "/nx2-flow/games");
+    CHECK(GamesFolder(false, true, "start=layered\r\ngames=/Games/Switch1\r\n", "") == "/Games/Switch1");
+    CHECK(GamesFolder(false, false, "games=/x", "games=sdmc:/roms\n") == "/roms");
+    CHECK(GamesFolder(false, false, "", "") == "/Games");
+
+    // a file of the file manager that goes to a launcher
+    CHECK(IsUnder("/Games/Switch1/a/Zelda.nsp", "/games/switch1") && IsUnder("/Games/a.nsp", "/Games/"));
+    CHECK(!IsUnder("/Games2/a.nsp", "/Games") && !IsUnder("/Games", "/Games"));
+    CHECK(Switch1IsUpdate("Baba [01002CD00A51C000][v0].nsp.update.nsp"));
+    CHECK(Switch1IsUpdate("Zelda [0100F2C0115B6800][v131072].nsp") && Switch1IsUpdate("Zelda [UPD].nsp"));
+    CHECK(!Switch1IsUpdate("Zelda [0100F2C0115B6000][v0].nsp") && !Switch1IsUpdate("Zelda [800].nsp"));
+    {
+        const std::vector<std::string> listing{"Baba.nsp", "Baba.nsp.update.nsp", "Balatro.nsz", "Big.xci.001", "Big.xci.002", "Big.txt"};
+        CHECK((Switch1Set(listing, "Baba.nsp") == std::vector<std::string>{"Baba.nsp", "Baba.nsp.update.nsp"}));
+        CHECK((Switch1Set(listing, "Big.xci.002") == std::vector<std::string>{"Big.xci.001", "Big.xci.002"}));
+        CHECK((Switch1Set(listing, "Balatro.nsz") == std::vector<std::string>{"Balatro.nsz"}));
+        // what the set holds is still a Switch 1 file for the launcher list, and only one of them is a game
+        for (const char* picked : {"Baba.nsp", "Big.xci.001"}) {
+            int games = 0;
+            for (const auto& name : Switch1Set(listing, picked)) {
+                CHECK(Switch1Dump(name) != Switch1::No);
+                games += Switch1Dump(name) == Switch1::Game;
+            }
+            CHECK(games == 1);
+        }
+    }
+    CHECK(SendPath("/g", "A Short Hike .nsz.update.nsz") == "/g/A Short Hike/A Short Hike .nsz.update.nsz");
+    CHECK(BreRunSees("/games/Switch1/a/b.nsp") && BreRunSees("/nx2/b.nsp"));
+    CHECK(!BreRunSees("/nx2-flow/games/b.nsp") && !BreRunSees("/dumps/b.nsp") && !BreRunSees("/roms/b.nsp"));
+    CHECK(SendPath("/Games/Switch1/", "Baba [01002CD00A51C000][v0].nsp") == "/Games/Switch1/Baba/Baba [01002CD00A51C000][v0].nsp");
+    CHECK(SendPath("/g", "Baba.nsp.update.nsp") == "/g/Baba/Baba.nsp.update.nsp");
+    CHECK(SendPath("/g", "Big.xci.002") == "/g/Big/Big.xci.002");
+    CHECK(SendPath("/g", "Zelda.update.nsp") == "/g/Zelda/Zelda.update.nsp");
     {
         const std::vector<std::string> names{
             "Zelda 1.2 [0100F2C0115B6000][v131072][UPD].nsp",

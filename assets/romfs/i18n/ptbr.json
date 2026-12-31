@@ -4990,7 +4990,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "O arquivo de atualização não tem nenhuma parte que o console pediu. Copie ou baixe o arquivo novamente.",
   "Send update to another console": "Enviar atualização para outro console",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Para um arquivo de atualização (NSP). O outro console abre Transferência de Console → Receber atualização de jogo. Ele precisa ter o jogo.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Somente atualizações de jogos (NSP). O console as instala sozinho e precisa estar conectado a uma rede.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Esta é a pasta de origem ou uma pasta dentro dela. Escolha outra pasta.",
   "Copy to the other panel": "Copiar para o outro painel",
   "Copy the selected files into the folder that the other panel shows.": "Copia os arquivos selecionados para a pasta mostrada no outro painel.",
@@ -5111,5 +5110,15 @@
   "Chosen": "Escolhidos",
   "mods": "mods",
   "USB cable: without mods, Switch 1 receives": "Cabo USB: sem mods, o Switch 1 recebe",
-  "A marked game goes complete. Press A to choose parts.": "Um jogo marcado é enviado completo. Pressione A para escolher partes."
+  "A marked game goes complete. Press A to choose parts.": "Um jogo marcado é enviado completo. Pressione A para escolher partes.",
+  "Copy to a launcher": "Copiar para um launcher",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "O Switch 2 não consegue instalar jogos do Switch 1. O arquivo é copiado para a pasta de um launcher que os executa. Uma atualização NSP também pode ser instalada aqui.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Copiar para um launcher (o NX2 Flow não lê NSZ)",
+  "The game is in the launcher's folder. Start it now?": "O jogo está na pasta do launcher. Iniciar agora?",
+  "The game is in the launcher's folder. Choose it there.": "O jogo está na pasta do launcher. Escolha-o lá.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "O NX2 Flow ainda não consegue iniciar jogos do Switch 1. Faça isto uma vez: inicie um jogo do Switch 1 segurando R, abra o NX2 Flow e inicie um jogo do Switch 1 por lá.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "A pasta do launcher já tem outro arquivo com este nome. Ele não foi alterado.",
+  "Copy failed!": "Falha na cópia!",
+  "Install as a game update": "Instalar como atualização",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Nenhum launcher deste console aceita este arquivo. O NX2 Flow lê NSP e XCI. O NX2 BreRun e o N Launcher também leem NSZ."
 }

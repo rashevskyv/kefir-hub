@@ -4959,7 +4959,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "File pembaruan tidak memiliki bagian yang diminta konsol. Salin atau unduh ulang file.",
   "Send update to another console": "Kirim pembaruan ke konsol lain",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Untuk file pembaruan (NSP). Konsol lain membuka Transfer Konsol → Terima pembaruan game. Konsol itu harus memiliki game.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Hanya pembaruan game (NSP). Konsol memasangnya sendiri dan harus terhubung ke jaringan.",
   "This is the source folder, or a folder inside it. Choose another folder.": "Ini adalah folder sumber, atau folder di dalamnya. Pilih folder lain.",
   "Copy to the other panel": "Salin ke panel lain",
   "Copy the selected files into the folder that the other panel shows.": "Salin file yang dipilih ke folder yang ditampilkan panel lain.",
@@ -5080,5 +5079,15 @@
   "Chosen": "Dipilih",
   "mods": "mod",
   "USB cable: without mods, Switch 1 receives": "Kabel USB: tanpa mod, diterima Switch 1",
-  "A marked game goes complete. Press A to choose parts.": "Game bertanda dikirim lengkap. Tekan A untuk memilih bagian."
+  "A marked game goes complete. Press A to choose parts.": "Game bertanda dikirim lengkap. Tekan A untuk memilih bagian.",
+  "Copy to a launcher": "Salin ke peluncur",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 tidak bisa memasang game Switch 1. Berkas disalin ke folder peluncur yang menjalankannya. Pembaruan NSP juga bisa dipasang di sini.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Salin ke peluncur (NX2 Flow tidak membaca NSZ)",
+  "The game is in the launcher's folder. Start it now?": "Game ada di folder peluncur. Mulai sekarang?",
+  "The game is in the launcher's folder. Choose it there.": "Game ada di folder peluncur. Pilih di sana.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow belum bisa memulai game Switch 1. Lakukan sekali: mulai game Switch 1 sambil menahan R, buka NX2 Flow, lalu mulai game Switch 1 di sana.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Sudah ada berkas lain dengan nama ini di folder peluncur. Berkas itu tidak diubah.",
+  "Copy failed!": "Gagal menyalin!",
+  "Install as a game update": "Pasang sebagai pembaruan game",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Tidak ada peluncur di konsol ini yang bisa memakai berkas ini. NX2 Flow membaca NSP dan XCI. NX2 BreRun dan N Launcher juga membaca NSZ."
 }

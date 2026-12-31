@@ -4959,7 +4959,6 @@
   "The update file has no part that the console asked for. Copy or download the file again.": "Uuenduse failis puudub osa, mida konsool küsis. Kopeerige või laadige fail uuesti alla.",
   "Send update to another console": "Saada uuendus teisele konsoolile",
   "For an update file (NSP). The other console opens Console Transfer → Receive game update. It must have the game.": "Uuenduse failile (NSP). Teine konsool avab Konsooli üleviimine → Võta vastu mängu uuendus. Seal peab olema mäng.",
-  "Game updates only (NSP). The console installs them itself and must be connected to a network.": "Ainult mängu uuendused (NSP). Konsool installib need ise ja peab olema võrku ühendatud.",
   "This is the source folder, or a folder inside it. Choose another folder.": "See on lähtekaust või selle sees olev kaust. Vali teine kaust.",
   "Copy to the other panel": "Kopeeri teisele paneelile",
   "Copy the selected files into the folder that the other panel shows.": "Kopeeri valitud failid kausta, mida teine paneel näitab.",
@@ -5080,5 +5079,15 @@
   "Chosen": "Valitud",
   "mods": "modi",
   "USB cable: without mods, Switch 1 receives": "USB-kaabel: ilma modideta, vastu võtab Switch 1",
-  "A marked game goes complete. Press A to choose parts.": "Märgitud mäng saadetakse tervikuna. Osade valimiseks vajuta A."
+  "A marked game goes complete. Press A to choose parts.": "Märgitud mäng saadetakse tervikuna. Osade valimiseks vajuta A.",
+  "Copy to a launcher": "Kopeeri käivitajasse",
+  "Switch 2 cannot install Switch 1 games. The file is copied to the folder of a launcher that runs it. An NSP update can be installed here too.": "Switch 2 ei saa Switch 1 mänge paigaldada. Fail kopeeritakse seda käitava käivitaja kausta. NSP-uuenduse saab siin ka paigaldada.",
+  "Copy to a launcher (NX2 Flow does not read NSZ)": "Kopeeri käivitajasse (NX2 Flow ei loe NSZ-faile)",
+  "The game is in the launcher's folder. Start it now?": "Mäng on käivitaja kaustas. Kas käivitada kohe?",
+  "The game is in the launcher's folder. Choose it there.": "Mäng on käivitaja kaustas. Vali see seal.",
+  "NX2 Flow cannot start Switch 1 games yet. Do this once: start a Switch 1 game while you hold R, open NX2 Flow and start a Switch 1 game there.": "NX2 Flow ei saa veel Switch 1 mänge käivitada. Tee üks kord nii: käivita Switch 1 mäng R-nuppu all hoides, ava NX2 Flow ja käivita seal Switch 1 mäng.",
+  "A different file with this name is already in the launcher folder. It was left as it is.": "Käivitaja kaustas on juba teine sama nimega fail. Seda ei muudetud.",
+  "Copy failed!": "Kopeerimine nurjus!",
+  "Install as a game update": "Paigalda mängu uuendusena",
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Ükski selle konsooli käivitaja ei võta seda faili vastu. NX2 Flow loeb NSP- ja XCI-faile. NX2 BreRun ja N Launcher loevad ka NSZ-faile."
 }

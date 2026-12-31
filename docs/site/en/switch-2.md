@@ -117,7 +117,7 @@ The console checks and installs the update itself, so no keys are needed. A chan
 
 You need the base game on the console and a network connection, because the console pulls the file from its own network address. This feature is experimental, and speed can be low, with some consoles limited to 40 KiB/s. If installing from a PC is slow or fails, install the update on a Switch 1 and send it to this console.
 
-1. **From the microSD card:** Open [[File Browser]], move the cursor to the `.nsp` file, and press **A** → [[Install]]. Do not install from a network folder; copy the file to the microSD card first.
+1. **From the microSD card:** Open [[File Browser]], move the cursor to the `.nsp` file, press **A** and choose [[Install as a game update]]. Do not install from a network folder; copy the file to the microSD card first.
 2. **From a PC over MTP:** Copy the `.nsp` file to the microSD drive. The Hub asks [[Install the game update copied over MTP?]].
 3. **From a PC over USB:** Use [[PC Install (USB)]] with DBI Backend. See [PC Install (USB)](install/usb.md).
 4. **From another console (including a Switch 1):** Open [[Tools]] → [[Console Transfer]] → [[Receive game update]] on this console and [[Send game update]] on the other console. See [Send game update](console-transfer.md#send-a-game-update).
@@ -172,12 +172,31 @@ The game from which you started Kefir Hub is the donor: the game from the file u
 | Loader | File on the card | What you choose | Which games |
 |---|---|---|---|
 | NX2 Flow | `/switch/nx2-flow/nx2-flow.nro` | [[NX2 Flow: start this game]] or [[Open NX2 Flow]] | `.nup`, `.nsp`, `.xci`. Not `.nsz`. |
-| N Launcher | `/switch/n-launcher.nro` or `/switch/n-launcher/n-launcher.nro` | [[N Launcher: start this game]] or [[Open N Launcher]] | `.nup` |
+| N Launcher | `/switch/n-launcher.nro` or `/switch/n-launcher/n-launcher.nro` | [[N Launcher: start this game]] or [[Open N Launcher]] | `.nup`. For Switch 1 files there is only [[Open N Launcher]]. |
 | NX2 BreRun | `/switch/nx2-brerun/nx2-brerun.nro` | [[NX2 BreRun]] for a `.nup` file. For a Switch 1 file choose [[NX2 BreRun: game library]] and pick the game inside BreRun. | `.nup` and Switch 1 files |
 
 If NX2 BreRun is not on the card, the list has [[NX2 BreRun (download)]] instead.
 
-For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the folder `/nx2-flow/compat/`. NX2 Flow makes this folder when you open it for the first time.
+For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the Switch 1 modules in `/nx2-flow/compat/`.
+
+<!-- draft v0.14.917: the one-time NX2 Flow setup for Switch 1 games (from the NX2 Flow wiki, not yet checked on the console)
+- close the running game, start any Switch 1 game while you hold **R**, open NX2 Flow from the homebrew menu
+- in NX2 Flow start a Switch 1 game with "Start with" = "Game loader"; wait for "Switch modules ready"; start that game again
+- after this Kefir Hub offers [[Start]] right after the copy
+-->
+
+### Copy a Switch 1 game to a launcher {#copy-to-launcher}
+
+<!-- draft v0.14.917: File Browser on Switch 2 and a Switch 1 game file
+- press **A** on a `.nsp`, `.nsz`, `.xci` or split `.xci.001` file in [[File Browser]], or choose [[Copy to a launcher]] in the options: the Hub does not try to install it. It asks for a launcher and copies the file there, with its split parts and its `.update.nsp`
+- destinations: NX2 Flow = `games=` in `/nx2-flow/menu.cfg`, else `/nx2-flow/games`; NX2 BreRun = `/Games/Switch1`; N Launcher = `games=` in its `menu.cfg`, else `/Games`. Only launchers on the card are in the list
+- NX2 Flow does not read `.nsz`; NX2 BreRun and N Launcher read it. No launcher takes `.xcz`
+- a file already in the launcher's folder is not copied. A file with the same name and another size is never overwritten
+- after the copy the Hub offers to start the game (NX2 Flow) or to open the launcher
+- an update `.nsp` can still be installed: the same list has [[Install as a game update]]
+-->
+
+The file stays where it was. The launcher gets a copy in its games folder.
 
 [[Details]] in the same menu opens the card of the game with its content, mods and saves. Press **+** to sort the list, change the layout, open the folder of the file, or select [[Delete]]. [[Delete]] removes the file and all parts of a split file. For more about the list, see [Games](games.md#games-from-files).
 

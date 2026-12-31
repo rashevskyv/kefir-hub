@@ -269,12 +269,13 @@ auto DefaultGamesFolder() -> std::string {
     const auto any = [&sd](std::span<const char* const> paths) {
         return std::ranges::any_of(paths, [&sd](const char* p){ return sd.FileExists(p); });
     };
-    std::vector<u8> cfg;
-    if (any(nup_launch::NLAUNCHER_PATHS)) {
-        sd.read_entire_file(nup_launch::NLAUNCHER_CFG, cfg);
-    }
+    const auto text = [&sd](const char* path) {
+        std::vector<u8> data;
+        return R_SUCCEEDED(sd.read_entire_file(path, data))
+            ? std::string{reinterpret_cast<const char*>(data.data()), data.size()} : std::string{};
+    };
     return nup_launch::GamesFolder(any(nup_launch::BRERUN_PATHS), sd.FileExists(nup_launch::FLOW_MENU),
-        {reinterpret_cast<const char*>(cfg.data()), cfg.size()});
+        text("/nx2-flow/menu.cfg"), any(nup_launch::NLAUNCHER_PATHS) ? text(nup_launch::NLAUNCHER_CFG) : std::string{});
 }
 
 void MarkInstalled(std::vector<RemoteGame>& games) {
