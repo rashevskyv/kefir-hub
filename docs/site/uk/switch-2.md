@@ -163,7 +163,7 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 
 Підтримуються файли `.nup` (гра для Switch 2, цілий файл або частинами) і `.nsp`, `.nsz` та `.xci` (гра для Switch 1, цілий файл або частинами `.001`). Кладіть файли ігор у `/Games`. Kefir Hub також перевіряє `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` і `/iz2s/modules/nx2-brerun`.
 
-<!-- draft v0.14.920, v0.14.921: your own folders of games (not yet checked on the console)
+<!-- draft v0.14.920, v0.14.921: your own folders of games (the Game folders page works on the console)
 - [[Games from files]] → **+** → [[Game folders]] opens a page with every folder that is searched for games
 - [[Add folder]] opens the folder picker: open the folder with the games and press **Y**. Games of that folder and of its subfolders (four levels down) are listed. microSD card only
 - select your folder: [[Open in file browser]], [[Change folder]] or [[Remove from the list]]. The files stay on the card. A folder that is gone from the card shows [[Not found]]

@@ -164,7 +164,7 @@ Kefir Hub lists game files from the microSD card and starts them through a game 
 
 Supported files are `.nup` (a Switch 2 game, whole or split) and `.nsp`, `.nsz` and `.xci` (a Switch 1 game, whole or split as `.001`). Put game files in `/Games`. Kefir Hub also checks `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` and `/iz2s/modules/nx2-brerun`.
 
-<!-- draft v0.14.920, v0.14.921: your own folders of games (not yet checked on the console)
+<!-- draft v0.14.920, v0.14.921: your own folders of games (the Game folders page works on the console)
 - [[Games from files]] → **+** → [[Game folders]] opens a page with every folder that is searched for games
 - [[Add folder]] opens the folder picker: open the folder with the games and press **Y**. Games of that folder and of its subfolders (four levels down) are listed. microSD card only
 - select your folder: [[Open in file browser]], [[Change folder]] or [[Remove from the list]]. The files stay on the card. A folder that is gone from the card shows [[Not found]]
