@@ -184,7 +184,7 @@ void FsView::SendSwitch1Files(bool start) {
     if (all_nsp) {
         update = [this] { App::ConfirmInstall([this] { InstallFiles(); }, true); };
     }
-    nup_games::SendSwitch1(m_fs.get(), std::move(files), IsSd(), std::move(update), start);
+    nup_games::SendSwitch1(m_fs.get(), std::move(files), IsSd(), std::move(update), start, [this] { m_menu->RefreshViews(); });
 }
 #endif
 

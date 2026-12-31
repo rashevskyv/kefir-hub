@@ -10,9 +10,12 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
+#include "game_file.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "nro.hpp"
+#include "nsp_dump.hpp"
+#include "nsz_unpack.hpp"
 #include "nup_launch.hpp"
 
 #include <algorithm>
@@ -34,9 +37,35 @@ auto FindFirst(std::span<const char* const> paths) -> std::string {
     return {};
 }
 
+// leaving the Hub ends a copy or an install that runs in it
+auto Busy() -> bool {
+    if (!App::HasActiveTransfer()) {
+        return false;
+    }
+    App::Push<OptionBox>("A copy or an install is still running. Wait until it finishes."_i18n, "OK"_i18n);
+    return true;
+}
+
+// an NSP copied only in part starts and then fails: its own table says how long it is
+auto Complete(const std::string& path) -> bool {
+    fs::FsNativeSd sd;
+    fs::File file;
+    s64 size{};
+    if (R_FAILED(sd.OpenFile(fs::FsPath{path}, FsOpenMode_Read, &file)) || R_FAILED(file.GetSize(&size))) {
+        return false;
+    }
+    file.Close();
+    auto dump = game_file::SplitReader(sd, path, size);
+    nsp_dump::Table table;
+    return nsp_dump::ReadTable([&dump](void* out, uint64_t off, size_t n) { return dump.Read(off, out, n); }, table) && table.end <= dump.Size();
+}
+
 // a NUP starts at once. A Switch 1 dump opens BreRun's library: only its card there (A) starts
 // the LayeredFS runtime; no argument does, and --switch1-menu opens Compatibility mode (r129).
 void LaunchBreRun(const std::string& brerun, const Game& game) {
+    if (Busy()) {
+        return;
+    }
     const auto args = game.switch1 ? std::string{} : LaunchArg(game.path);
     log_write("[NUP] %s via %s %s\n", game.path.c_str(), brerun.c_str(), args.c_str());
     if (R_FAILED(nro_launch(brerun, args))) {
@@ -68,6 +97,9 @@ void DownloadBreRun(Game game) {
 // N Launcher prepares the game (its code into a cache) before its loader runs, so the loader is started
 // directly only once N Launcher has put it on the card; otherwise N Launcher itself opens.
 void LaunchNLauncher(const std::string& nlauncher, const Game& game, bool direct) {
+    if (Busy()) {
+        return;
+    }
     Result rc;
     if (direct) {
         const auto args = NLauncherArgs(game.path, nlauncher);
@@ -118,6 +150,9 @@ void DownloadFlow(Game game) {
 
 // direct: NX2 Flow's loader runs the file, and closing the game comes back to the Hub; else the NX2 Flow menu opens.
 void LaunchFlow(const Game& game, bool direct) {
+    if (Busy()) {
+        return;
+    }
     std::string args;
     if (direct) {
         std::vector<u8> cfg;
@@ -258,7 +293,7 @@ void CopyToLauncher(fs::Fs* src, const std::vector<fs::FsPath>& files, bool on_s
 
 } // namespace
 
-void SendSwitch1(fs::Fs* src, std::vector<fs::FsPath> files, bool on_sd, std::function<void()> install_update, bool start) {
+void SendSwitch1(fs::Fs* src, std::vector<fs::FsPath> files, bool on_sd, std::function<void()> install_update, bool start, std::function<void()> changed) {
     const auto base = [](const fs::FsPath& f) { return Switch1Dump(FileName(f)) == Switch1::Game && !Switch1IsUpdate(FileName(f)); };
     if (start && std::ranges::count_if(files, base) == 1) {
         const auto game = Switch1GameAt(std::ranges::find_if(files, base)->s);
@@ -296,6 +331,20 @@ void SendSwitch1(fs::Fs* src, std::vector<fs::FsPath> files, bool on_sd, std::fu
     for (const auto& target : targets) {
         items.push_back(target.name);
         runs.push_back([src, files, on_sd, target] { CopyToLauncher(src, files, on_sd, target); });
+    }
+    // NX2 Flow does not read NSZ: on the card it can be unpacked where it lies
+    std::vector<std::string> packed;
+    for (const auto& f : files) {
+        const auto whole = Switch1Whole(f.s);
+        const auto name = FolderKey(f.s);
+        const bool later_part = name != whole && !name.ends_with(".001");
+        if (on_sd && whole.ends_with(".nsz") && !later_part && !fs::FsNativeSd{}.FileExists(fs::FsPath{nsz::NspPath(f.s)})) {
+            packed.emplace_back(f.s);
+        }
+    }
+    if (!packed.empty()) {
+        items.push_back("Unpack NSZ to NSP"_i18n);
+        runs.push_back([packed, changed] { UnpackNsz(packed, changed); });
     }
     if (install_update) {
         const auto at = update ? 0 : items.size(); // first when the name says the file is an update
@@ -372,9 +421,30 @@ void StartGame(const Game& game, std::function<void()> details) {
             App::Push<OptionBox>("Switch 1 games need the console's keys: /switch/prod.keys."_i18n, "OK"_i18n);
             return;
         }
+        if (path == game.path && !Switch1IsXci(path)) {
+            auto files = game.extras;
+            std::erase_if(files, [](const std::string& file) { return !FlowReads(file); }); // an NSZ is not read, whole or not
+            files.push_back(path);
+            for (const auto& file : files) {
+                if (!Switch1IsXci(file) && !Complete(file)) {
+                    App::Push<OptionBox>("This file is not complete. Copy it again."_i18n + "\n" + file.substr(file.find_last_of('/') + 1), "OK"_i18n);
+                    return;
+                }
+            }
+        }
     }
     auto run = game;
     run.path = path;
+    // the game is an NSP, its update or a DLC still is not: the list's badges would promise them
+    if (const auto nsz = NszFiles(game); path == game.path && !nsz.empty()) {
+        App::Push<OptionBox>("NX2 Flow does not read NSZ: the game starts without these files."_i18n, "Unpack"_i18n, "Start"_i18n, 1, [run, nsz](auto op) {
+            if (!op) {
+                return;
+            }
+            *op ? LaunchFlow(run, true) : UnpackNsz(nsz);
+        });
+        return;
+    }
     LaunchFlow(run, true);
 }
 
@@ -409,6 +479,9 @@ void ChooseLauncher(const Game& game, std::function<void()> details) {
     };
     std::vector<Choice> choices;
     const auto there = [](const char* p) { return fs::FsNativeSd{}.FileExists(fs::FsPath{p}); };
+    if (const auto nsz = NszFiles(game); !nsz.empty()) { // NX2 Flow does not read NSZ
+        choices.push_back({"Unpack NSZ to NSP"_i18n, [nsz] { UnpackNsz(nsz); }});
+    }
     if (!FlowPath(game).empty()) {
         choices.push_back({"NX2 Flow: start this game"_i18n, [=] { StartGame(game); }});
         if (there(FLOW_MENU)) {

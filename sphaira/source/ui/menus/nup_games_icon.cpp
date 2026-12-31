@@ -7,6 +7,7 @@
 #include "game_file.hpp"
 #include "log.hpp"
 #include "nacp_util.hpp"
+#include "nsz_unpack.hpp"
 #include "nup_launch.hpp"
 #include "remote_shop.hpp"
 #include "utils/utils.hpp"
@@ -102,6 +103,7 @@ Result ReadPackages(fs::FsNativeSd& sd, const std::string& path, const keys::Key
 // the game's file and the other dumps of the same game beside it (an update, DLC)
 auto DumpsOfGame(fs::FsNativeSd& sd, const Game& game) -> std::vector<std::string> {
     std::vector<std::string> out{game.path};
+    std::ranges::copy(game.extras, std::back_inserter(out)); // the list's: some are known by their ticket only
     const auto slash = game.path.find_last_of('/');
     fs::Dir d;
     std::vector<FsDirectoryEntry> entries;
@@ -114,7 +116,7 @@ auto DumpsOfGame(fs::FsNativeSd& sd, const Game& game) -> std::vector<std::strin
         // the later parts of a split dump are read with its first one
         const bool later_part = name.size() > 4 && name[name.size() - 4] == '.'
             && std::all_of(name.end() - 3, name.end(), [](char c) { return c >= '0' && c <= '9'; }) && !name.ends_with(".001");
-        if (other == game.path || later_part || nup_launch::Switch1Dump(name) == nup_launch::Switch1::No) {
+        if (std::ranges::find(out, other) != out.end() || later_part || nup_launch::Switch1Dump(name) == nup_launch::Switch1::No) {
             continue;
         }
         u64 id{};
@@ -125,10 +127,26 @@ auto DumpsOfGame(fs::FsNativeSd& sd, const Game& game) -> std::vector<std::strin
             out.push_back(other);
         }
     }
+    // an NSZ kept beside the NSP made of it holds the same: read once
+    const auto all = out;
+    std::erase_if(out, [&all](const std::string& path) {
+        return nup_launch::Switch1Whole(path).ends_with(".nsz") && std::ranges::find(all, nsz::NspPath(path)) != all.end();
+    });
     return out;
 }
 
 } // namespace
+
+auto ReadDumpId(const std::string& path) -> u64 {
+    keys::Keys keys;
+    fs::FsNativeSd sd;
+    Game game;
+    if (R_FAILED(LoadKeys(keys)) || R_FAILED(ReadPackages(sd, path, keys, game)) || game.info.parts.empty()) {
+        return 0;
+    }
+    const auto base = std::ranges::find(game.info.parts, 0, &nup_preview::Preview::Part::kind);
+    return base != game.info.parts.end() ? base->id : game.info.parts.front().id;
+}
 
 auto ReadNacp(const Game& game) -> std::vector<u8> {
     static constexpr const char* NAMES[]{"/control.nacp"};
@@ -156,6 +174,9 @@ void ReadSwitch1Content(Game& game) {
     if (R_FAILED(LoadKeys(keys))) {
         return;
     }
+    // the badges the list set from the files' names: counted again here from what the files hold
+    game.info.has_base = game.info.has_update = false;
+    game.info.dlc_count = 0;
     fs::FsNativeSd sd;
     game.info.parts.clear();
     // the game's own file first: it gives the game's id. The id in a name can be a DLC's, not the game's

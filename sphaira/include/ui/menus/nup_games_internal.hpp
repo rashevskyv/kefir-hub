@@ -5,6 +5,8 @@
 
 #include "ui/menus/menu_base.hpp"
 #include "ui/scrolling_text.hpp"
+#include "ui/sidebar.hpp"
+#include "fs.hpp"
 #include "nup_preview.hpp"
 #include "nup_saves.hpp"
 #include "nup_split_reader.hpp"
@@ -30,6 +32,9 @@ struct Game {
     u32 parts{1};                       // the file and the later parts of a split dump
     bool switch1{};                     // a Switch 1 NSP / NSZ / XCI (info holds only the title id): NX2 Flow or BreRun's library runs it
     bool selected{};                    // ticked in the list (X / Y)
+    u64 dump_id{};                      // Switch 1: the title id of what the file holds (0: unknown)
+    bool part{};                        // Switch 1: the file's name says it is no game of its own
+    std::vector<std::string> extras;    // Switch 1: the update and DLC files of the game beside its own
 };
 
 // a list row is taller than the other lists: a bigger icon and room for the pills
@@ -68,6 +73,22 @@ auto LoadGames(const Donor& donor) -> std::vector<Game>;
 
 // the icon as an image (0: none). Reads the card: one per frame
 auto LoadIcon(NVGcontext* vg, const Game& g) -> int;
+
+// the file of a dump and the later parts of a split one (a NUP: the files of its name that are no NUP)
+auto DumpFiles(fs::FsNativeSd& sd, const std::string& path) -> std::vector<std::string>;
+// the row of a Switch 1 dump. `part`: its name says it is no game of its own
+auto Switch1Row(fs::FsNativeSd& sd, const std::string& path, s64 size, bool part) -> Game;
+// update and DLC files go under their game in the same folder
+void GroupSwitch1(std::vector<Game>& games);
+// a file of the list is not on the card any more: unpacked, moved or deleted
+auto ListStale(const std::vector<Game>& games) -> bool;
+// the NSZ files of a game, and their unpacking to NSP
+auto NszFiles(const Game& game) -> std::vector<std::string>;
+void UnpackNsz(std::vector<std::string> files, std::function<void()> changed = {});
+// the file actions on the ticked games, for the Options sidebar
+void AddFileOptions(Sidebar& options, const std::vector<Game>& rows);
+// the title id in a dump's meta, read with the console keys (0: unreadable)
+auto ReadDumpId(const std::string& path) -> u64;
 
 // a folder with a save of a game from a file (nup_saves.hpp)
 struct SaveFolder {

@@ -16,6 +16,7 @@
 #include "game_file.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "nsz_unpack.hpp"
 #include "nup_launch.hpp"
 #include "nup_preview.hpp"
 #include "nup_split_reader.hpp"
@@ -36,6 +37,11 @@ using namespace sphaira::nup_launch;
 using nup_preview::Fit;
 
 constexpr int MAX_DEPTH = 4; // Games/<series>/<game>/<parts>
+
+// whether a delete of `path` takes `extra` too. Its own NSZ stays: it can be the only good copy of the game.
+auto GoesWith(const std::string& path, const std::string& extra) -> bool {
+    return FolderKey(nsz::NspPath(extra)) != FolderKey(path);
+}
 
 auto Preview(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_preview::Preview {
     if (size < 0) return {};
@@ -72,13 +78,9 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
             continue;
         }
         if (const auto sw1 = Switch1Dump(name); sw1 != Switch1::No) {
-            if (sw1 == Switch1::Game) {
-                Game g{path, Switch1Name(path), e.file_size};
-                g.switch1 = true;
-                if (u64 id{}; shop::ParseTitleId(path, id)) { // all that is known without unpacking it
-                    g.info.title_id = id & ~u64{0xFFF};
-                }
-                out.push_back(std::move(g));
+            // the later parts of a split dump go with its first
+            if (Switch1Whole(name) == FolderKey(name) || name.ends_with(".001")) {
+                out.push_back(Switch1Row(sd, path, e.file_size, sw1 == Switch1::Other));
             }
             continue;
         }
@@ -102,39 +104,12 @@ auto ScanAll(fs::FsNativeSd& sd) -> std::vector<Game> {
     for (const auto& folder : GameFolders()) {
         Scan(sd, folder, 0, out);
     }
+    GroupSwitch1(out);
     std::ranges::sort(out, [](const auto& a, const auto& b) { return a.name < b.name; });
     return out;
 }
 
 enum SortBy { SortBy_Name, SortBy_Size, SortBy_Fit, SortBy_Console };
-
-// the game file and the later parts of a split one beside it
-auto DumpFiles(fs::FsNativeSd& sd, const std::string& path) -> std::vector<std::string> {
-    std::vector<std::string> out{path};
-    const auto slash = path.find_last_of('/');
-    const auto prefix = path.substr(0, slash + 1);
-    fs::Dir d;
-    std::vector<FsDirectoryEntry> entries;
-    if (R_FAILED(sd.OpenDirectory(fs::FsPath{slash ? path.substr(0, slash) : "/"}, FsDirOpenMode_ReadFiles, &d)) || R_FAILED(d.ReadAll(entries))) {
-        return out;
-    }
-    d.Close();
-    for (const auto& e : entries) {
-        const auto other = prefix + e.name;
-        if (!SameDump(path, other)) {
-            continue;
-        }
-        fs::File f;
-        u8 head[4]{};
-        u64 got{};
-        if (R_SUCCEEDED(sd.OpenFile(fs::FsPath{other}, FsOpenMode_Read, &f)) &&
-            R_SUCCEEDED(f.Read(0, head, sizeof(head), FsReadOption_None, &got)) && IsNupHeader({head, got})) {
-            continue; // a NUP of its own
-        }
-        out.push_back(other);
-    }
-    return out;
-}
 
 struct Menu final : grid::Menu {
     // the tick of a shown row (ui/marks.hpp). Above its users: the type is deduced.
@@ -180,7 +155,8 @@ struct Menu final : grid::Menu {
     // the game's card may have switched or deleted a mod
     void OnFocusGained() override {
         grid::Menu::OnFocusGained();
-        if (GameFolders() != g_listed_folders) { // changed on their page, or in the file browser
+        // folders changed on their page or in the file browser, or a game's file was unpacked, moved or deleted
+        if (GameFolders() != g_listed_folders || ListStale(m_all)) {
             Reload();
         }
         if (!m_view.empty() && Current().info.title_id) {
@@ -286,8 +262,10 @@ private:
         if (!m_view.empty()) {
             // what is done with the ticked games, or with the one under the cursor
             std::vector<std::string> targets;
+            std::vector<Game> rows;
             for (const auto i : marks::Targets(m_view.size(), m_index, Mark())) {
                 targets.push_back(m_all[m_view[i]].path);
+                rows.push_back(m_all[m_view[i]]);
             }
             options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
             if (targets.size() == 1) {
@@ -303,6 +281,7 @@ private:
                     App::Push<filebrowser::Menu>(MenuFlag_None, sd, fs::FsPath{folder.empty() ? "/" : folder});
                 }, true)->SetIcon(ActionIcon::Folder);
             }
+            AddFileOptions(*options, rows);
             const auto count = targets.size() > 1 ? " (" + std::to_string(targets.size()) + ")" : std::string{};
             options->Add<SidebarEntryCallback>("Delete"_i18n + count, [this, targets]() { Delete(targets); }, true,
                 "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
@@ -373,6 +352,15 @@ private:
         return std::ranges::find_if(m_all, [&path](const Game& e) { return e.path == path; });
     }
 
+    // another copy of the game in its folder that is not deleted still needs the update and DLC
+    bool SharesExtras(const Game& game, const std::vector<std::string>& deleted) {
+        return std::ranges::any_of(m_all, [&](const Game& o) {
+            return o.switch1 && o.path != game.path && o.info.title_id == game.info.title_id
+                && o.path.substr(0, o.path.find_last_of('/')) == game.path.substr(0, game.path.find_last_of('/'))
+                && std::ranges::find(deleted, o.path) == deleted.end();
+        });
+    }
+
     // `paths`: games of the list, at least one
     void Delete(const std::vector<std::string>& paths) {
         std::string question;
@@ -395,15 +383,37 @@ private:
                 question += "\n...";
             }
         }
+        if (std::ranges::any_of(paths, [this, &paths](const auto& path) {
+                const auto it = Find(path);
+                return it != m_all.end() && !SharesExtras(*it, paths)
+                    && std::ranges::any_of(it->extras, [&path](const auto& extra) { return GoesWith(path, extra); });
+            })) {
+            question += "\n" + "Its update and DLC files are deleted too."_i18n;
+        }
         App::Push<OptionBox>(question, "Back"_i18n, "Delete"_i18n, 0, [this, paths](auto op) {
             if (!op || !*op) {
                 return;
             }
             fs::FsNativeSd sd;
             Result rc{};
+            bool kept{};
             for (const auto& path : paths) {
                 Result failed{};
-                for (const auto& file : DumpFiles(sd, path)) {
+                auto files = DumpFiles(sd, path);
+                if (const auto it = Find(path); it != m_all.end() && !it->extras.empty()) {
+                    if (SharesExtras(*it, paths)) {
+                        kept = true;
+                    } else {
+                        for (const auto& extra : it->extras) {
+                            if (!GoesWith(path, extra)) {
+                                kept = true; // it gets a row of its own
+                                continue;
+                            }
+                            std::ranges::copy(DumpFiles(sd, extra), std::back_inserter(files));
+                        }
+                    }
+                }
+                for (const auto& file : files) {
                     log_write("[NUP] delete %s\n", file.c_str());
                     if (const auto r = sd.DeleteFile(fs::FsPath{file}); R_FAILED(r)) {
                         failed = r;
@@ -423,7 +433,7 @@ private:
             if (R_FAILED(rc)) {
                 App::PushErrorBox(rc, "Could not delete the game."_i18n);
             }
-            Refresh();
+            kept ? Reload() : Refresh();
         }, image);
     }
 
@@ -479,8 +489,9 @@ auto LoadGames(const Donor& donor) -> std::vector<Game> {
     auto games = ScanAll(sd);
     // an update NUP beside its base marks the base too; mods and split parts for the pills and details
     for (auto& g : games) {
+        // (a Switch 1 update counts only in its game's folder: GroupSwitch1)
         g.update_beside = std::ranges::any_of(games, [&g](const Game& o) {
-            return &o != &g && o.info.title_id == g.info.title_id && o.info.has_update && !o.info.has_base;
+            return &o != &g && !o.switch1 && !g.switch1 && o.info.title_id == g.info.title_id && o.info.has_update && !o.info.has_base;
         });
         const auto files = DumpFiles(sd, g.path);
         g.parts = static_cast<u32>(files.size());

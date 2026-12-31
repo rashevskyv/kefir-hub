@@ -17,7 +17,8 @@ auto Titles() -> std::vector<std::pair<u64, std::string>>;
 // Switch 2 cannot install a Switch 1 game, so its files are copied to the folder of a launcher that runs it.
 // `files` are paths on `src` (on_sd: `src` is the card). install_update: the system's own update install,
 // empty when it cannot take these files. start: A on a file — one game is started at once.
-void SendSwitch1(fs::Fs* src, std::vector<fs::FsPath> files, bool on_sd, std::function<void()> install_update, bool start = false);
+// changed: files of the card were made or deleted, the caller reads its list again.
+void SendSwitch1(fs::Fs* src, std::vector<fs::FsPath> files, bool on_sd, std::function<void()> install_update, bool start = false, std::function<void()> changed = {});
 
 // A on a .nup file of the card: starts it. False when the file is no NUP
 bool StartNupFile(const std::string& path);

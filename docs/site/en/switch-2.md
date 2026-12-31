@@ -207,6 +207,19 @@ For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the Switch 1 mo
 - it needs `/switch/prod.keys`; without them the tab shows [[Could not read the contents. Check /switch/prod.keys.]]
 -->
 
+<!-- draft: a Switch 1 game with its update and DLC, NSZ unpacking (not yet checked on the console)
+- [[Games from files]] shows a Switch 1 game, its update and its DLC that lie in the same folder as one row with badges; the update and the DLC have no rows of their own
+- Kefir Hub knows which file is which by the ticket inside it, else by the Title ID in the file name
+- if the files are in different folders, or Kefir Hub cannot tell them: mark the game, the update and the DLC, press **+**, choose [[Combine into one game]]; the files move into the folder of the game
+- [[Delete]] on such a game also deletes its update and DLC files
+- **+** → [[Unpack NSZ to NSP]] (also in the loader list of the game) makes an NSP beside the NSZ; the NSZ is deleted after every checksum matches
+- if the checksums do not match (a converted or damaged file), the NSP is made too and Kefir Hub asks [[Keep]] or [[Delete]] for the NSZ
+- NX2 Flow does not read NSZ: if the update or a DLC of a game is NSZ, Kefir Hub asks [[Unpack]] or [[Start]] before the start
+- [[File Browser]]: the list of a `.nsz` on the card (**A** or [[Copy to a launcher]]) has [[Unpack NSZ to NSP]] as well
+- a game file that is not copied completely does not start: [[This file is not complete. Copy it again.]]
+- while a copy or an install runs, the loaders do not start
+-->
+
 ### Copy a Switch 1 game to a launcher {#copy-to-launcher}
 
 <!-- draft v0.14.917: File Browser on Switch 2 and a Switch 1 game file
