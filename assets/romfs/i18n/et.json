@@ -5085,7 +5085,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Kopeeri käivitajasse (NX2 Flow ei loe NSZ-faile)",
   "The game is in the launcher's folder. Start it now?": "Mäng on käivitaja kaustas. Kas käivitada kohe?",
   "The game is in the launcher's folder. Choose it there.": "Mäng on käivitaja kaustas. Vali see seal.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Switch 1 mänge ei saa veel käivitada. Tee üks kord nii: käivita installitud Switch 1 mäng R-nuppu all hoides ja ava seejärel Kefir Hub.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Switch 1 mängud vajavad konsooli võtmeid: /switch/prod.keys.",
   "Switch 1 games can now be started.": "Nüüd saab Switch 1 mänge käivitada.",
   "The games are on the card. Start them from Games.": "Mängud on kaardil. Käivita need jaotisest „Mängud“.",
@@ -5093,5 +5092,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Käivitaja kaustas on juba teine sama nimega fail. Seda ei muudetud.",
   "Copy failed!": "Kopeerimine nurjus!",
   "Install as a game update": "Paigalda mängu uuendusena",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Ükski selle konsooli käivitaja ei võta seda faili vastu. NX2 Flow loeb NSP- ja XCI-faile. NX2 BreRun ja N Launcher loevad ka NSZ-faile."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Ükski selle konsooli käivitaja ei võta seda faili vastu. NX2 Flow loeb NSP- ja XCI-faile. NX2 BreRun ja N Launcher loevad ka NSZ-faile.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Või lisa oma kaust: ava failihalduris Valikud ja vali „Otsi mänge siit“.",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 mängud ei saa veel käivituda. Taaskäivita Kefir Hub üks kord Switch 1 mängust: sulge see mäng (HOME, siis X) ja käivita Switch 1 mäng, hoides all nuppu R. Kui see teade tuleb uuesti, võta mõni teine Switch 1 mäng.",
+  "Search for games here": "Otsi mänge siit",
+  "Stop searching for games here": "Lõpeta siit mängude otsimine",
+  "Games are no longer searched in: ": "Mänge enam ei otsita kaustast: ",
+  "Games are now searched in: ": "Nüüd otsitakse mänge kaustast: ",
+  "Games are already searched here.": "Siit juba otsitakse mänge.",
+  "GAME FOLDERS": "MÄNGUKAUSTAD",
+  "Your games folder. Select it to remove it from the list.": "Sinu mängukaust. Vali see, et see loendist eemaldada."
 }

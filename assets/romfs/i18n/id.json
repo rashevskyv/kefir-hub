@@ -5085,7 +5085,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Salin ke peluncur (NX2 Flow tidak membaca NSZ)",
   "The game is in the launcher's folder. Start it now?": "Game ada di folder peluncur. Mulai sekarang?",
   "The game is in the launcher's folder. Choose it there.": "Game ada di folder peluncur. Pilih di sana.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Game Switch 1 belum bisa dimulai. Lakukan sekali: mulai game Switch 1 yang terpasang sambil menahan R, lalu buka Kefir Hub.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Game Switch 1 memerlukan kunci konsol: /switch/prod.keys.",
   "Switch 1 games can now be started.": "Game Switch 1 sekarang bisa dimulai.",
   "The games are on the card. Start them from Games.": "Game sudah ada di kartu. Mulai dari Game.",
@@ -5093,5 +5092,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Sudah ada berkas lain dengan nama ini di folder peluncur. Berkas itu tidak diubah.",
   "Copy failed!": "Gagal menyalin!",
   "Install as a game update": "Pasang sebagai pembaruan game",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Tidak ada peluncur di konsol ini yang bisa memakai berkas ini. NX2 Flow membaca NSP dan XCI. NX2 BreRun dan N Launcher juga membaca NSZ."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Tidak ada peluncur di konsol ini yang bisa memakai berkas ini. NX2 Flow membaca NSP dan XCI. NX2 BreRun dan N Launcher juga membaca NSZ.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Atau tambahkan folder Anda sendiri: di peramban file, buka Opsi lalu pilih \"Cari game di sini\".",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Game Switch 1 belum bisa dijalankan. Mulai ulang Kefir Hub dari game Switch 1, cukup sekali: tutup game ini (HOME, lalu X) dan jalankan game Switch 1 sambil menahan R. Jika pesan ini muncul lagi, pakai game Switch 1 lain.",
+  "Search for games here": "Cari game di sini",
+  "Stop searching for games here": "Berhenti mencari game di sini",
+  "Games are no longer searched in: ": "Game tidak lagi dicari di: ",
+  "Games are now searched in: ": "Game sekarang dicari di: ",
+  "Games are already searched here.": "Game sudah dicari di sini.",
+  "GAME FOLDERS": "FOLDER GAME",
+  "Your games folder. Select it to remove it from the list.": "Folder game Anda. Pilih untuk menghapusnya dari daftar."
 }

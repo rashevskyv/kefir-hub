@@ -5104,7 +5104,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Launcherge köşiru (NX2 Flow NSZ oqymaidy)",
   "The game is in the launcher's folder. Start it now?": "Oiyn launcher qaltasynda. Qazır ıske qosylsyn ba?",
   "The game is in the launcher's folder. Choose it there.": "Oiyn launcher qaltasynda. Ony sol jerden tañdañyz.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Switch 1 oiyndaryn äzırge ıske qosu mümkın emes. Bır ret oryndañyz: R tüimesın basyp tūryp ornatylğan Switch 1 oiynyn ıske qosyñyz, sodan keiın Kefir Hub aşyñyz.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Switch 1 oiyndaryna konsol kılttery kerek: /switch/prod.keys.",
   "Switch 1 games can now be started.": "Endı Switch 1 oiyndaryn ıske qosuğa bolady.",
   "The games are on the card. Start them from Games.": "Oiyndar kartada. Olardy «Oiyndar» bölımınen ıske qosyñyz.",
@@ -5112,5 +5111,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Launcher qaltasynda osy ataumen basqa fail bar. Ol özgertılmedı.",
   "Copy failed!": "Köşiru sätsız aiaqtaldy!",
   "Install as a game update": "Oiyn jañartuy retınde ornatu",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Būl konsoldegı eşbır launcher būl faildy qabyldamaidy. NX2 Flow NSP jäne XCI oqidy. NX2 BreRun men N Launcher NSZ de oqidy."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Būl konsoldegı eşbır launcher būl faildy qabyldamaidy. NX2 Flow NSP jäne XCI oqidy. NX2 BreRun men N Launcher NSZ de oqidy.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Nemese öz qaltañyzdy qosyñyz: fail şolğyşynda Parametrler aşyp, «Oiyndardy osy jerden izdeu» tañdañyz.",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 oiyndary äzırge ıske qosylmaidy. Kefir Hub-ty Switch 1 oiynynan bır ret qaita ıske qosyñyz: osy oiyndy jabyñyz (HOME, sosyn X) jäne R basyp tūryp Switch 1 oiynyn ıske qosyñyz. Būl habarlama qaita şyqsa, basqa Switch 1 oiynyn alyñyz.",
+  "Search for games here": "Oiyndardy osy jerden izdeu",
+  "Stop searching for games here": "Osy jerden oiyn izdeudı toqtatu",
+  "Games are no longer searched in: ": "Oiyndar endı mynadan izdelmeidı: ",
+  "Games are now searched in: ": "Oiyndar endı mynadan izdeledı: ",
+  "Games are already searched here.": "Oiyndar osy jerden äldeqaşan izdeledı.",
+  "GAME FOLDERS": "OIYN QALTALARY",
+  "Your games folder. Select it to remove it from the list.": "Sızdıñ oiyn qaltañyz. Tızımnen alyp tastau üşın ony tañdañyz."
 }

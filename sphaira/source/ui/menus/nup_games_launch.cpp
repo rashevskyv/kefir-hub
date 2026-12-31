@@ -364,9 +364,7 @@ void StartGame(const Game& game, std::function<void()> details) {
     }
     if (game.switch1) {
         if (!HasSwitch1Modules()) {
-            if (!TakeSwitch1Modules([game] { StartGame(game); })) {
-                App::Push<OptionBox>("Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub."_i18n, "OK"_i18n);
-            }
+            TakeSwitch1Modules([game] { StartGame(game); });
             return;
         }
         // an unpacked copy is read as it is; a dump is opened with the console's keys

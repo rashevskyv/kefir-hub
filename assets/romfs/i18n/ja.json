@@ -5090,7 +5090,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "ランチャーにコピー（NX2 FlowはNSZを読めません）",
   "The game is in the launcher's folder. Start it now?": "ゲームはランチャーのフォルダーにあります。今すぐ起動しますか？",
   "The game is in the launcher's folder. Choose it there.": "ゲームはランチャーのフォルダーにあります。そこで選んでください。",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Switch 1のゲームはまだ起動できません。一度だけ行ってください。Rを押しながらインストール済みのSwitch 1のゲームを起動し、そのあとKefir Hubを開きます。",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Switch 1のゲームには本体の鍵（/switch/prod.keys）が必要です。",
   "Switch 1 games can now be started.": "Switch 1のゲームを起動できるようになりました。",
   "The games are on the card. Start them from Games.": "ゲームはカードにあります。「ゲーム」から起動してください。",
@@ -5098,5 +5097,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "ランチャーのフォルダーには同じ名前の別のファイルがあります。そのファイルは変更していません。",
   "Copy failed!": "コピーに失敗しました！",
   "Install as a game update": "ゲームの更新としてインストール",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "この本体にはこのファイルを扱えるランチャーがありません。NX2 FlowはNSPとXCIを読みます。NX2 BreRunとN LauncherはNSZも読みます。"
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "この本体にはこのファイルを扱えるランチャーがありません。NX2 FlowはNSPとXCIを読みます。NX2 BreRunとN LauncherはNSZも読みます。",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "自分のフォルダーも追加できます。ファイルブラウザーで「設定」を開き、「ここでゲームを検索」を選んでください。",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1のゲームはまだ起動できません。一度だけ、Switch 1のゲームからKefir Hubを起動し直してください。このゲームを終了し（HOME、次にX）、Rを押しながらSwitch 1のゲームを起動します。このメッセージがまた出る場合は、別のSwitch 1のゲームを使ってください。",
+  "Search for games here": "ここでゲームを検索",
+  "Stop searching for games here": "ここでの検索をやめる",
+  "Games are no longer searched in: ": "次の場所ではゲームを検索しなくなりました：",
+  "Games are now searched in: ": "次の場所でゲームを検索します：",
+  "Games are already searched here.": "ここはすでに検索対象です。",
+  "GAME FOLDERS": "ゲームフォルダー",
+  "Your games folder. Select it to remove it from the list.": "追加したゲームフォルダーです。選ぶとリストから外します。"
 }

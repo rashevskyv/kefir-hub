@@ -24,8 +24,12 @@ bool StartNupFile(const std::string& path);
 
 // NX2 Flow needs three modules of the console to start a Switch 1 game. While the Hub is open over a
 // Switch 1 game they are in its memory: then they are written to the card, once, and `done` runs.
-// False when there is nothing to take.
+// False when there is nothing to take; with `done` (the user waits for a game) a box then says what to do.
 bool TakeSwitch1Modules(std::function<void()> done = {});
 bool HasSwitch1Modules();
+
+// the folders the user added to the ones "Games from files" always searches
+auto GameFolders() -> std::vector<std::string>;
+bool SetGameFolder(const std::string& folder, bool add); // false: the list did not change
 
 } // namespace sphaira::ui::menu::nup_games

@@ -583,6 +583,10 @@ void FsView::DisplayOptions() {
         }, "Stop sharing the mounted folder over MTP, FTP and HTTP."_i18n)->SetIcon(ActionIcon::FolderOut);
     }
 
+#ifdef __SWITCH2__
+    AddGameFolderOption(options.get());
+#endif
+
     auto adv_entry = options->Add<SidebarEntryCallback>("Advanced"_i18n, [this](){
         DisplayAdvancedOptions();
     }, "Access file browser advanced tools."_i18n);

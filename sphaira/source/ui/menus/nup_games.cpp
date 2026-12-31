@@ -68,7 +68,7 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
             continue;
         }
         // the same folder can be reached from two roots (N Launcher's folder is one of ours)
-        if (std::ranges::any_of(out, [&path](const Game& g) { return g.path == path; })) {
+        if (std::ranges::any_of(out, [&path](const Game& g) { return sphaira::path::EqualsIC(g.path, path); })) {
             continue;
         }
         if (const auto sw1 = Switch1Dump(name); sw1 != Switch1::No) {
@@ -90,11 +90,14 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
     }
 }
 
-// every game of the scan folders and N Launcher's own, by name
+// every game of the scan folders, the user's own and N Launcher's, by name
 auto ScanAll(fs::FsNativeSd& sd) -> std::vector<Game> {
     std::vector<Game> out;
     for (const auto* root : SCAN_ROOTS) {
         Scan(sd, root, 0, out);
+    }
+    for (const auto& folder : GameFolders()) {
+        Scan(sd, folder, 0, out);
     }
     std::vector<u8> cfg;
     if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{NLAUNCHER_CFG}, cfg))) {
@@ -208,6 +211,7 @@ struct Menu final : grid::Menu {
             const float cx = SCREEN_WIDTH / 2.f, cy = (tab_bar::BOTTOM + 646.f) / 2.f;
             gfx::drawTextArgs(vg, cx, cy - 20.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%s", "No games found."_i18n.c_str());
             gfx::drawTextArgs(vg, cx, cy + 20.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Put .nup / .nsp / .nsz / .xci files (or all parts of a split one) in /Games on the card."_i18n.c_str());
+            gfx::drawTextArgs(vg, cx, cy + 50.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Or add your own folder: in the file browser, open Options and choose Search for games here."_i18n.c_str());
             return;
         }
 
@@ -333,6 +337,32 @@ private:
             m_order.Set(i);
             Refresh();
         }, m_order.Get())->SetIcon(ActionIcon::Sort);
+        // added in the file browser; removed here, also when the folder is gone from the card
+        if (const auto folders = GameFolders(); !folders.empty()) {
+            options->Add<SidebarEntryHeader>("GAME FOLDERS"_i18n);
+            for (const auto& folder : folders) {
+                options->Add<SidebarEntryCallback>(folder, [this, folder]() { ForgetFolder(folder); }, true,
+                    "Your games folder. Select it to remove it from the list."_i18n)->SetIcon(ActionIcon::FolderOut);
+            }
+        }
+    }
+
+    // the folder's files stay; its games leave the list unless another folder has them too
+    void ForgetFolder(const std::string& folder) {
+        if (!SetGameFolder(folder, false)) {
+            return;
+        }
+        fs::FsNativeSd sd;
+        const auto now = ScanAll(sd);
+        std::erase_if(m_all, [&now](const Game& g) {
+            const bool gone = std::ranges::none_of(now, [&g](const Game& n) { return n.path == g.path; });
+            if (gone && g.image) {
+                nvgDeleteImage(App::GetVg(), g.image);
+            }
+            return gone;
+        });
+        Refresh();
+        App::Notify("Games are no longer searched in: "_i18n + folder);
     }
 
     void Details() {

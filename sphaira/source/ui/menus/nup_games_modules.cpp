@@ -2,6 +2,7 @@
 // Ported from NX2 Flow (GPL-2.0-or-later): menu/source/compat_extract.cpp.
 
 #include "ui/menus/nup_games.hpp"
+#include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "app.hpp"
 #include "defines.hpp"
@@ -62,16 +63,21 @@ bool TakeSwitch1Modules(std::function<void()> done) {
     u64 program{};
     svcGetInfo(&program, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0);
     log_write("[NUP] running over %016lx\n", program);
-
-    // the console maps the modules only into a Switch 1 title's process
-    if ((program >> 56) != 0x01 || HasSwitch1Modules()) {
+    if (HasSwitch1Modules()) {
         return false;
     }
 
+    // the console maps the modules only into a Switch 1 title's process
+    const bool over_switch1 = (program >> 56) == 0x01;
     auto modules = std::make_shared<std::array<nx2_compat::Module, 3>>();
     std::string why;
-    if (!nx2_compat::FindModules(CodePieces(), *modules, why)) {
-        log_write("[NUP] no Switch 1 modules: %s\n", why.c_str());
+    if (!over_switch1 || !nx2_compat::FindModules(CodePieces(), *modules, why)) {
+        if (over_switch1 || done) { // errors.txt: log.txt keeps only the last three starts
+            log_write_error("[NUP] no Switch 1 modules over %016lx: %s", program, over_switch1 ? why.c_str() : "not a Switch 1 title");
+        }
+        if (done) {
+            App::Push<OptionBox>("Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game."_i18n, "OK"_i18n);
+        }
         return false;
     }
 

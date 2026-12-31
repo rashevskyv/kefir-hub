@@ -5008,7 +5008,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Скопіювати в лаунчер (NX2 Flow не читає NSZ)",
   "The game is in the launcher's folder. Start it now?": "Гра в папці лаунчера. Запустити зараз?",
   "The game is in the launcher's folder. Choose it there.": "Гра в папці лаунчера. Виберіть її там.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Ігри Switch 1 поки не запускаються. Зробіть один раз: запустіть встановлену гру Switch 1, тримаючи R, а потім відкрийте Kefir Hub.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Іграм Switch 1 потрібні ключі консолі: /switch/prod.keys.",
   "Switch 1 games can now be started.": "Тепер ігри Switch 1 можна запускати.",
   "The games are on the card. Start them from Games.": "Ігри вже на картці. Запускайте їх із розділу «Ігри».",
@@ -5016,5 +5015,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "У папці лаунчера вже є інший файл із такою назвою. Його залишено без змін.",
   "Copy failed!": "Не вдалося скопіювати!",
   "Install as a game update": "Встановити як оновлення гри",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Жоден лаунчер на цій консолі не приймає цей файл. NX2 Flow читає NSP та XCI. NX2 BreRun і N Launcher читають також NSZ."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Жоден лаунчер на цій консолі не приймає цей файл. NX2 Flow читає NSP та XCI. NX2 BreRun і N Launcher читають також NSZ.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Або додайте свою папку: у файловому браузері відкрийте «Параметри» та виберіть «Шукати ігри тут».",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Ігри Switch 1 поки не запускаються. Один раз перезапустіть Kefir Hub із гри Switch 1: закрийте цю гру (HOME, потім X) і запустіть гру Switch 1, тримаючи R. Якщо це повідомлення з’явиться знову, візьміть іншу гру Switch 1.",
+  "Search for games here": "Шукати ігри тут",
+  "Stop searching for games here": "Більше не шукати ігри тут",
+  "Games are no longer searched in: ": "Ігри більше не шукаються в: ",
+  "Games are now searched in: ": "Тепер ігри шукаються в: ",
+  "Games are already searched here.": "Тут ігри вже шукаються.",
+  "GAME FOLDERS": "ПАПКИ З ІГРАМИ",
+  "Your games folder. Select it to remove it from the list.": "Ваша папка з іграми. Виберіть її, щоб прибрати зі списку."
 }

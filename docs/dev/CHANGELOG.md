@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.920 — Switch 2: your own folders of games; a clearer message about Switch 1 games
+- File Browser → + → "Search for games here": "Games from files" also lists that folder and its subfolders. The list of added folders is in Games from files → +, where one can be removed.
+- The message for missing Switch 1 modules now says to restart the Hub from a Switch 1 game. The reason is also written to errors.txt. Folders that differ only in case no longer list a game twice.
+- v0.14.919 on the console: the Hub took the modules over a Switch 1 title and started a Switch 1 game. Return to the Hub, icons and the NX2 Flow download are pending.
+- host tests: pass · nro: built (Switch 2 and Switch 1) · switch: pending
+
 ## v0.14.919 — Switch 2: one press starts a game; game icons in the file manager
 - A on a game starts it with NX2 Flow at once: the Hub downloads NX2 Flow when it is missing and takes the Switch 1 modules itself when it runs over a Switch 1 game. "Details" and "Start with" moved to Options.
 - The file manager shows the icon of NSP / NSZ / XCI / XCZ / NUP files (both consoles, needs /switch/prod.keys). Reading game files moved to source/game_file.cpp.

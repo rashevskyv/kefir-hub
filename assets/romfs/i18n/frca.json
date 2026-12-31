@@ -5091,7 +5091,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Copier vers un lanceur (NX2 Flow ne lit pas les NSZ)",
   "The game is in the launcher's folder. Start it now?": "Le jeu est dans le dossier du lanceur. Le démarrer maintenant ?",
   "The game is in the launcher's folder. Choose it there.": "Le jeu est dans le dossier du lanceur. Choisissez-le là.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Les jeux Switch 1 ne peuvent pas encore démarrer. À faire une seule fois : lancez un jeu Switch 1 installé en tenant R, puis ouvrez Kefir Hub.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Les jeux Switch 1 ont besoin des clés de la console : /switch/prod.keys.",
   "Switch 1 games can now be started.": "Les jeux Switch 1 peuvent maintenant être lancés.",
   "The games are on the card. Start them from Games.": "Les jeux sont sur la carte. Lancez-les à partir de Jeux.",
@@ -5099,5 +5098,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Le dossier du lanceur contient déjà un autre fichier portant ce nom. Il n'a pas été modifié.",
   "Copy failed!": "La copie a échoué !",
   "Install as a game update": "Installer comme mise à jour",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Aucun lanceur de cette console ne prend ce fichier. NX2 Flow lit les NSP et XCI. NX2 BreRun et N Launcher lisent aussi les NSZ."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Aucun lanceur de cette console ne prend ce fichier. NX2 Flow lit les NSP et XCI. NX2 BreRun et N Launcher lisent aussi les NSZ.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Ou ajoute ton propre dossier : dans le navigateur de fichiers, ouvre Options et choisis « Rechercher des jeux ici ».",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Les jeux Switch 1 ne peuvent pas encore démarrer. Relance Kefir Hub à partir d'un jeu Switch 1, une seule fois : ferme ce jeu (HOME, puis X) et démarre un jeu Switch 1 en maintenant R. Si ce message revient, utilise un autre jeu Switch 1.",
+  "Search for games here": "Rechercher des jeux ici",
+  "Stop searching for games here": "Ne plus rechercher de jeux ici",
+  "Games are no longer searched in: ": "Les jeux ne sont plus recherchés dans : ",
+  "Games are now searched in: ": "Les jeux sont maintenant recherchés dans : ",
+  "Games are already searched here.": "Les jeux sont déjà recherchés ici.",
+  "GAME FOLDERS": "DOSSIERS DE JEUX",
+  "Your games folder. Select it to remove it from the list.": "Ton dossier de jeux. Sélectionne-le pour le retirer de la liste."
 }

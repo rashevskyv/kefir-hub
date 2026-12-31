@@ -5142,7 +5142,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "複製到啟動器（NX2 Flow 無法讀取 NSZ）",
   "The game is in the launcher's folder. Start it now?": "遊戲已在啟動器資料夾中。要現在啟動嗎？",
   "The game is in the launcher's folder. Choose it there.": "遊戲已在啟動器資料夾中。請在那裡選取它。",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "暫時無法啟動 Switch 1 遊戲。請操作一次：按住 R 啟動一款已安裝的 Switch 1 遊戲，然後開啟 Kefir Hub。",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Switch 1 遊戲需要主機的金鑰：/switch/prod.keys。",
   "Switch 1 games can now be started.": "現在可以啟動 Switch 1 遊戲了。",
   "The games are on the card. Start them from Games.": "遊戲已在記憶卡上。請從「遊戲」中啟動。",
@@ -5150,5 +5149,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "啟動器資料夾中已有同名的另一個檔案。它保持原樣未變更。",
   "Copy failed!": "複製失敗！",
   "Install as a game update": "以遊戲更新安裝",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "本機沒有可使用此檔案的啟動器。NX2 Flow 可讀取 NSP 與 XCI。NX2 BreRun 和 N Launcher 也能讀取 NSZ。"
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "本機沒有可使用此檔案的啟動器。NX2 Flow 可讀取 NSP 與 XCI。NX2 BreRun 和 N Launcher 也能讀取 NSZ。",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "也可以加入自己的資料夾：在檔案管理器中開啟「選項」，選擇「在此搜尋遊戲」。",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 遊戲暫時無法啟動。請從一款 Switch 1 遊戲中重新啟動一次 Kefir Hub：關閉目前的遊戲（HOME，然後 X），按住 R 啟動一款 Switch 1 遊戲。如果此訊息再次出現，請換一款 Switch 1 遊戲。",
+  "Search for games here": "在此搜尋遊戲",
+  "Stop searching for games here": "不再於此搜尋遊戲",
+  "Games are no longer searched in: ": "不再於此處搜尋遊戲：",
+  "Games are now searched in: ": "現在會於此處搜尋遊戲：",
+  "Games are already searched here.": "此處已在搜尋範圍內。",
+  "GAME FOLDERS": "遊戲資料夾",
+  "Your games folder. Select it to remove it from the list.": "您加入的遊戲資料夾。選取即可從清單中移除。"
 }

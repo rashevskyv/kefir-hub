@@ -5090,7 +5090,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Sao chép vào trình khởi chạy (NX2 Flow không đọc NSZ)",
   "The game is in the launcher's folder. Start it now?": "Trò chơi đang ở trong thư mục của trình khởi chạy. Chạy ngay?",
   "The game is in the launcher's folder. Choose it there.": "Trò chơi đang ở trong thư mục của trình khởi chạy. Hãy chọn nó ở đó.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Chưa thể chạy trò chơi Switch 1. Làm một lần: chạy một trò chơi Switch 1 đã cài đặt trong khi giữ R, rồi mở Kefir Hub.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Trò chơi Switch 1 cần khóa của máy: /switch/prod.keys.",
   "Switch 1 games can now be started.": "Giờ đã có thể chạy trò chơi Switch 1.",
   "The games are on the card. Start them from Games.": "Trò chơi đã ở trên thẻ. Chạy chúng từ mục Trò chơi.",
@@ -5098,5 +5097,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Thư mục trình khởi chạy đã có một tệp khác cùng tên. Tệp đó được giữ nguyên.",
   "Copy failed!": "Sao chép thất bại!",
   "Install as a game update": "Cài đặt dưới dạng bản cập nhật",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Không trình khởi chạy nào trên máy này nhận tệp này. NX2 Flow đọc NSP và XCI. NX2 BreRun và N Launcher còn đọc NSZ."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Không trình khởi chạy nào trên máy này nhận tệp này. NX2 Flow đọc NSP và XCI. NX2 BreRun và N Launcher còn đọc NSZ.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Hoặc thêm thư mục của bạn: trong trình duyệt tập tin, mở Tuỳ chọn rồi chọn \"Tìm trò chơi ở đây\".",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Chưa thể chạy trò chơi Switch 1. Hãy khởi động lại Kefir Hub từ một trò chơi Switch 1, chỉ một lần: đóng trò chơi này (HOME, rồi X) và mở một trò chơi Switch 1 trong khi giữ R. Nếu thông báo này lại hiện, hãy dùng trò chơi Switch 1 khác.",
+  "Search for games here": "Tìm trò chơi ở đây",
+  "Stop searching for games here": "Ngừng tìm trò chơi ở đây",
+  "Games are no longer searched in: ": "Không còn tìm trò chơi trong: ",
+  "Games are now searched in: ": "Giờ sẽ tìm trò chơi trong: ",
+  "Games are already searched here.": "Nơi này đã được tìm trò chơi.",
+  "GAME FOLDERS": "THƯ MỤC TRÒ CHƠI",
+  "Your games folder. Select it to remove it from the list.": "Thư mục trò chơi của bạn. Chọn để xoá khỏi danh sách."
 }

@@ -4,6 +4,9 @@
 // games and starts BreRun with the path; BreRun reads the NUP and its split parts itself.
 // libnx-free so it has a host test (tests/test_nup_launch.cpp).
 
+#include "path_util.hpp"
+
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <span>
@@ -19,6 +22,26 @@ inline constexpr const char* SCAN_ROOTS[]{
     "/Games", "/nx2-relink", "/iz2s/modules/nx2-brerun", "/nx2-flow/games", "/nx2-brerun/games",
     "/nx2", "/switch/nx2-brerun", "/switch/nx2-relink", "/dumps",
 };
+
+// the folder is one of those above, or is inside one
+inline bool AlwaysSearched(std::string_view dir) {
+    return std::ranges::any_of(SCAN_ROOTS, [dir](const char* root) { return path::IsSubpathOf(dir, root); });
+}
+
+// adds a games folder of the user to the list, or takes it off. False: nothing changed (the card ignores
+// case, so does the list; the card's root is no games folder)
+inline bool SetFolder(std::vector<std::string>& list, std::string_view folder, bool add) {
+    const auto dir = path::SdFolderFromConfigValue(folder);
+    if (!dir) return false;
+    const auto at = std::ranges::find_if(list, [&dir](const std::string& f) { return path::EqualsIC(f, *dir); });
+    if (add != (at == list.end())) return false;
+    if (add) {
+        list.push_back(*dir);
+    } else {
+        list.erase(at);
+    }
+    return true;
+}
 
 // where BreRun can already be. Its saves live beside the NRO that runs, so an installed copy wins.
 inline constexpr const char* BRERUN_PATHS[]{

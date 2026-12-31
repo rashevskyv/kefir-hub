@@ -5085,7 +5085,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Başlatıcıya kopyala (NX2 Flow NSZ okumaz)",
   "The game is in the launcher's folder. Start it now?": "Oyun başlatıcının klasöründe. Şimdi başlatılsın mı?",
   "The game is in the launcher's folder. Choose it there.": "Oyun başlatıcının klasöründe. Oradan seçin.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "Switch 1 oyunları henüz başlatılamıyor. Bunu bir kez yapın: R tuşunu basılı tutarak yüklü bir Switch 1 oyunu başlatın, sonra Kefir Hub'ı açın.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "Switch 1 oyunları için konsolun anahtarları gerekir: /switch/prod.keys.",
   "Switch 1 games can now be started.": "Artık Switch 1 oyunları başlatılabilir.",
   "The games are on the card. Start them from Games.": "Oyunlar kartta. Onları Oyunlar bölümünden başlatın.",
@@ -5093,5 +5092,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Başlatıcı klasöründe bu adda başka bir dosya zaten var. Dosyaya dokunulmadı.",
   "Copy failed!": "Kopyalama başarısız!",
   "Install as a game update": "Oyun güncellemesi olarak kur",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Bu konsoldaki hiçbir başlatıcı bu dosyayı kabul etmiyor. NX2 Flow NSP ve XCI okur. NX2 BreRun ve N Launcher NSZ de okur."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Bu konsoldaki hiçbir başlatıcı bu dosyayı kabul etmiyor. NX2 Flow NSP ve XCI okur. NX2 BreRun ve N Launcher NSZ de okur.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Ya da kendi klasörünüzü ekleyin: dosya yöneticisinde Seçenekler'i açıp \"Oyunları burada ara\"yı seçin.",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 oyunları henüz başlatılamıyor. Kefir Hub'ı bir kez Switch 1 oyunundan yeniden başlatın: bu oyunu kapatın (HOME, ardından X) ve R'yi basılı tutarak bir Switch 1 oyunu başlatın. Bu ileti yine çıkarsa başka bir Switch 1 oyunu kullanın.",
+  "Search for games here": "Oyunları burada ara",
+  "Stop searching for games here": "Burada oyun aramayı bırak",
+  "Games are no longer searched in: ": "Oyunlar artık şurada aranmıyor: ",
+  "Games are now searched in: ": "Oyunlar artık şurada aranıyor: ",
+  "Games are already searched here.": "Oyunlar burada zaten aranıyor.",
+  "GAME FOLDERS": "OYUN KLASÖRLERİ",
+  "Your games folder. Select it to remove it from the list.": "Oyun klasörünüz. Listeden kaldırmak için seçin."
 }

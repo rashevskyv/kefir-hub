@@ -4,6 +4,10 @@
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser_forwarder.hpp"
 #include "ui/menus/homebrew.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/nup_games.hpp"
+#include "nup_launch.hpp"
+#endif
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
@@ -200,6 +204,30 @@ void FsView::DisplayPickerOptions() {
     })->SetIcon(ActionIcon::Undo);
 }
 
+
+#ifdef __SWITCH2__
+// "Games from files" also looks into the folders the user picks: the one under the cursor, else the open one
+void FsView::AddGameFolderOption(Sidebar* options) {
+    const bool on_folder = !m_selected_count && !m_entries_current.empty() && !IsParentEntry(m_index) && GetEntry().IsDir();
+    const auto path = on_folder ? std::string{GetNewPathCurrent().s} : std::string{m_path.s};
+    if (!IsSd() || path == "/") {
+        return;
+    }
+
+    const auto folders = nup_games::GameFolders();
+    const bool added = std::ranges::any_of(folders, [&path](const std::string& f) { return path::EqualsIC(f, path); });
+    auto entry = options->Add<SidebarEntryCallback>(added ? "Stop searching for games here"_i18n : "Search for games here"_i18n, [path, added](){
+        if (nup_games::SetGameFolder(path, !added)) {
+            App::PopToMenu();
+            App::Notify((added ? "Games are no longer searched in: "_i18n : "Games are now searched in: "_i18n) + path);
+        }
+    }, path);
+    entry->SetIcon(added ? ActionIcon::FolderOut : ActionIcon::Search);
+    if (!added) {
+        entry->Depends([path](){ return !nup_launch::AlwaysSearched(path); }, "Games are already searched here."_i18n);
+    }
+}
+#endif
 
 void FsView::DisplayAdvancedOptions() {
     auto options = std::make_unique<Sidebar>("Advanced Options"_i18n, Sidebar::Side::RIGHT);

@@ -178,6 +178,15 @@ int main() {
     CHECK(Switch1Name("/Games/Switch1/Zelda [0100F2C0115B6000][v0].nsz.001") == "Zelda");
     CHECK(Switch1Name("/Games/Switch1/Mario Kart 8.xci") == "Mario Kart 8");
 
+    // the user's own game folders: no card root, no second copy in another case, only real changes
+    std::vector<std::string> folders;
+    CHECK(SetFolder(folders, "sdmc:/My Games/", true) && folders == std::vector<std::string>{"/My Games"});
+    CHECK(!SetFolder(folders, "/my games", true) && folders.size() == 1);
+    CHECK(!SetFolder(folders, "/", true) && !SetFolder(folders, "", true));
+    CHECK(!SetFolder(folders, "/Other", false));
+    CHECK(SetFolder(folders, "/MY GAMES", false) && folders.empty());
+    CHECK(AlwaysSearched("/games/Switch1") && AlwaysSearched("/Games") && !AlwaysSearched("/GamesOld"));
+
     std::printf("test_nup_launch: %d checks passed\n", g_checks);
     return 0;
 }

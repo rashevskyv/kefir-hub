@@ -293,6 +293,9 @@ private:
     void DisplayPickerOptions();
     void AddTitleIdFolderOption(Sidebar* options);
     void DisplayAdvancedOptions();
+#ifdef __SWITCH2__
+    void AddGameFolderOption(Sidebar* options);
+#endif
     // brings up usb host storage on demand and opens the drive it finds.
     void MountUsbStorage();
     void QueueRemoteMetadata();

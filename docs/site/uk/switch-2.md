@@ -163,6 +163,13 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 
 Підтримуються файли `.nup` (гра для Switch 2, цілий файл або частинами) і `.nsp`, `.nsz` та `.xci` (гра для Switch 1, цілий файл або частинами `.001`). Кладіть файли ігор у `/Games`. Kefir Hub також перевіряє `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` і `/iz2s/modules/nx2-brerun`.
 
+<!-- draft v0.14.920: your own folders of games (not yet checked on the console)
+- [[Tools]] → [[File Browser]], highlight a folder (or open it), press **+**, choose [[Search for games here]]: [[Games from files]] then lists the games of that folder and of its subfolders (four levels down). microSD card only
+- [[Stop searching for games here]] in the same menu removes the folder
+- [[Games from files]] → **+** lists your folders under [[GAME FOLDERS]]; select one to remove it, also when the folder is gone from the card
+- the folders listed above stay searched; NSP, NSZ, XCI and NUP files can be together in one folder
+-->
+
 Гра, з якої ви запустили Kefir Hub, — це донор: гра з файлу використовує пам'ять донора. [[Fits]] означає, що пам'яті вистачає. [[Too big]] означає, що її бракує: запустіть Kefir Hub із більшої встановленої гри.
 
 1. Виберіть гру та натисніть **A**.
@@ -183,7 +190,7 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 - [[Details]] and [[Start with]] (the launcher list) are in the **+** menu
 - if NX2 Flow is not on the card, Kefir Hub downloads its latest stable release, then starts the game
 - Switch 1 games need `/switch/prod.keys`. Kefir Hub takes the Switch 1 modules (`/nx2-flow/compat/`) itself; the user does nothing in NX2 Flow
-- Kefir Hub can take them only while it runs over an installed Switch 1 game: do once: start an installed Switch 1 game while you hold **R**, then open Kefir Hub
+- Kefir Hub can take them only while it runs over a Switch 1 game, because the console loads these modules only into a Switch 1 game (a Switch 2 game does not have them). One time only: close the game (HOME, then X) and start a Switch 1 game while you hold **R**, which opens Kefir Hub. If the message comes again, use another Switch 1 game
 - kaiHEN can start the game itself the first time (NX2 Flow wiki): close it and start it again with **R**
 - a `.nsz` starts when its unpacked folder `<file>.nxbrerun` (made by NX2 BreRun) is beside it; without it A shows the launcher list
 - a 32-bit Switch 1 game does not start this way (NX2 Flow wiki): choose [[Start with]], then [[Open NX2 Flow]]

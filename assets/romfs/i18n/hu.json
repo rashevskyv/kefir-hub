@@ -683,7 +683,6 @@
   "Copy to a launcher (NX2 Flow does not read NSZ)": "Másolás indítóba (az NX2 Flow nem olvas NSZ-t)",
   "The game is in the launcher's folder. Start it now?": "A játék az indító mappájában van. Elindítsuk most?",
   "The game is in the launcher's folder. Choose it there.": "A játék az indító mappájában van. Ott válaszd ki.",
-  "Switch 1 games cannot start yet. Do this once: start an installed Switch 1 game while you hold R, then open Kefir Hub.": "A Switch 1 játékok még nem indíthatók. Tedd meg egyszer: indíts egy telepített Switch 1 játékot R nyomva tartásával, majd nyisd meg a Kefir Hubot.",
   "Switch 1 games need the console's keys: /switch/prod.keys.": "A Switch 1 játékokhoz a konzol kulcsai kellenek: /switch/prod.keys.",
   "Switch 1 games can now be started.": "A Switch 1 játékok már indíthatók.",
   "The games are on the card. Start them from Games.": "A játékok a kártyán vannak. Indítsd őket a Játékok közül.",
@@ -691,5 +690,14 @@
   "A different file with this name is already in the launcher folder. It was left as it is.": "Az indító mappájában már van egy másik, ilyen nevű fájl. Változatlan maradt.",
   "Copy failed!": "A másolás nem sikerült!",
   "Install as a game update": "Telepítés játékfrissítésként",
-  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "A konzolon egyik indító sem fogadja ezt a fájlt. Az NX2 Flow NSP és XCI fájlokat olvas. Az NX2 BreRun és az N Launcher NSZ-t is."
+  "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "A konzolon egyik indító sem fogadja ezt a fájlt. Az NX2 Flow NSP és XCI fájlokat olvas. Az NX2 BreRun és az N Launcher NSZ-t is.",
+  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Vagy add hozzá a saját mappádat: a fájlkezelőben nyisd meg a Beállításokat, és válaszd a „Játékok keresése itt” pontot.",
+  "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "A Switch 1 játékok még nem indíthatók. Indítsd újra egyszer a Kefir Hubot egy Switch 1 játékból: zárd be ezt a játékot (HOME, majd X), és indíts el egy Switch 1 játékot az R gombot nyomva tartva. Ha ez az üzenet újra megjelenik, használj másik Switch 1 játékot.",
+  "Search for games here": "Játékok keresése itt",
+  "Stop searching for games here": "Ne keressen itt játékokat",
+  "Games are no longer searched in: ": "Itt már nem keresünk játékokat: ",
+  "Games are now searched in: ": "Mostantól itt is keresünk játékokat: ",
+  "Games are already searched here.": "Itt már keresünk játékokat.",
+  "GAME FOLDERS": "JÁTÉKMAPPÁK",
+  "Your games folder. Select it to remove it from the list.": "A játékmappád. Válaszd ki, hogy eltávolítsd a listából."
 }
