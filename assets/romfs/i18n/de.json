@@ -460,7 +460,7 @@
   "Delete selected images?": "Ausgewählte Bilder löschen?",
   "Failed to delete image": "Das Bild konnte nicht gelöscht werden",
   "Create Switch Theme": "Erstellen Sie ein Switch-Thema",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Die Datei ist vom System oder einer anderen App gesperrt. Wenn Sie gerade einen Screenshot gemacht haben, warten Sie einen Moment und versuchen Sie es erneut.",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Die Datei ist vom System oder einer anderen App gesperrt. Wenn Sie gerade einen Screenshot gemacht haben, warten Sie einen Moment und versuchen Sie es erneut. Bleibt sie gesperrt, starten Sie die Konsole neu.",
   "The specified file or directory path was not found.": "Der angegebene Datei- oder Verzeichnispfad wurde nicht gefunden.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Dieser Ordner konnte nicht gelöscht werden. Er sieht leer aus, enthält aber eine Datei oder einen Ordner mit einem Namen, den die Konsole nicht lesen kann (zum Beispiel mit kyrillischen Buchstaben).\n\nVerbinde die microSD-Karte mit einem PC und lösche den Ordner dort.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Der Ordner ist nicht leer: Einige Dateien darin konnten nicht gelöscht werden. Lösche sie am PC und versuche es erneut.",

@@ -460,7 +460,7 @@
   "Delete selected images?": "選択した画像を削除しますか?",
   "Failed to delete image": "画像の削除に失敗しました",
   "Create Switch Theme": "スイッチテーマの作成",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "ファイルはシステムまたは別のアプリによってロックされています。スクリーンショットを撮ったばかりの場合は、少し待ってからもう一度試してください。",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "ファイルはシステムまたは別のアプリによってロックされています。スクリーンショットを撮ったばかりの場合は、少し待ってからもう一度試してください。ロックが解除されない場合は、本体を再起動してください。",
   "The specified file or directory path was not found.": "指定されたファイルまたはディレクトリのパスが見つかりませんでした。",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "このフォルダーを削除できませんでした。空に見えますが、本体が読み取れない名前（キリル文字など）のファイルまたはフォルダーが入っています。\n\nmicroSDカードをPCに接続し、PCでフォルダーを削除してください。",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "フォルダーが空ではありません。一部のファイルを削除できませんでした。PCで削除してから、もう一度お試しください。",

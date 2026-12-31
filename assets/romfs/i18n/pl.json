@@ -559,7 +559,7 @@
   "Delete selected images?": "Usunąć wybrane obrazy?",
   "Failed to delete image": "Nie udało się usunąć obrazu",
   "Create Switch Theme": "Utwórz motyw Switch",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Plik jest zablokowany przez system lub inną aplikację. Jeśli dopiero co zrobiono zrzut ekranu, odczekaj chwilę i spróbuj ponownie.",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Plik jest zablokowany przez system lub inną aplikację. Jeśli dopiero co zrobiono zrzut ekranu, odczekaj chwilę i spróbuj ponownie. Jeśli plik nadal jest zablokowany, uruchom konsolę ponownie.",
   "The specified file or directory path was not found.": "Nie znaleziono określonej ścieżki pliku lub katalogu.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Nie udało się usunąć tego folderu. Wygląda na pusty, ale zawiera plik lub folder o nazwie, której konsola nie może odczytać (na przykład zapisanej cyrylicą).\n\nPodłącz kartę microSD do komputera i usuń folder tam.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Folder nie jest pusty: niektórych plików w nim nie udało się usunąć. Usuń je na komputerze i spróbuj ponownie.",

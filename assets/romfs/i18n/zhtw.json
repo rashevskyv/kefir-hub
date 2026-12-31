@@ -525,7 +525,7 @@
   "Delete selected images?": "刪除選定的影象？",
   "Failed to delete image": "刪除圖片失敗",
   "Create Switch Theme": "建立 Switch 主題",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "檔案被系統或其他應用程式鎖定。如果您只是擷取了螢幕截圖，請稍等片刻，然後重試。",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "檔案被系統或其他應用程式鎖定。如果您只是擷取了螢幕截圖，請稍等片刻，然後重試。如果仍被鎖定，請重新啟動主機。",
   "The specified file or directory path was not found.": "未找到指定的檔案或目錄路徑。",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "無法刪除此資料夾。它看起來是空的，但其中有一個檔案或資料夾的名稱主機無法讀取（例如西里爾字母）。\n\n請將 microSD 卡連接到電腦，然後在電腦上刪除該資料夾。",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "資料夾不是空的：其中部分檔案無法刪除。請在電腦上刪除後再試一次。",

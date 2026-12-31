@@ -534,7 +534,7 @@
   "Delete selected images?": "Tañdalğan suretterdi joiu kerek pe?",
   "Failed to delete image": "Suretti joiu sätsiz aiaqtaldy",
   "Create Switch Theme": "Switch taqyrybyn jasau",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Fail jüiemen nemese basqa qoldanbamen qūlyptalğan. Eger siz jaña ğana skrinşot jasağan bolsañyz, biraz kütip, qaitalap köriñiz.",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Fail jüiemen nemese basqa qoldanbamen qūlyptalğan. Eger siz jaña ğana skrinşot jasağan bolsañyz, biraz kütip, qaitalap köriñiz. Qūlyp alynbasa, konsoldi qaita iske qosyñyz.",
   "The specified file or directory path was not found.": "Körsetilgen fail nemese katalog joly tabylmady.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Bul qaltany joiu mümkin bolmady. Ol bos bolyp körinedi, biraq işinde konsol atauyn oqi almaityn fail nemese qalta bar (mysaly, kirill äripterimen).\n\nmicroSD kartasyn kompüterge qosyp, qaltany sol jerde joiyñyz.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Qalta bos emes: ishindegi keıbir faıldardy joıý múmkin bolmady. Olardy DK arqyly joıyp, qaıtalap kórińiz.",

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.935 — a file that stays locked: the error says to restart the console
+- A delete failed with "locked" and the advice to wait for a screenshot (report 34). The log shows a reader outside the Hub: the lock outlived a restart of the Hub. The message now adds "If it stays locked, restart the console." in 26 languages.
+- host tests: i18n contract pass, full suite not run · nro: not built (text only) · switch: pending
+
 ## v0.14.934 — opening an SMB source no longer removes the SD card; /input keeps a space
 - Opening an SMB source crashed the Hub. The share was looked up without the colon (`smb2`), newlib answered with the SD card, so the share was never registered and closing it removed the card. The test of an SMB source always failed: it looked for the login inside the address; now it uses the saved login, and a failure is written to the log. The SMB listing code is corrected, not yet run against a real share. The /input page removed a space typed at the end of a line.
 - host tests: pass · nro: built (Switch 1 and Switch 2) · switch: verified (SMB works, user report). A wrong password still shows "Could not reach the server".

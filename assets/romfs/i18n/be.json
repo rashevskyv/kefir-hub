@@ -438,7 +438,7 @@
   "Delete selected images?": "Выдаліць выбраныя малюнкі?",
   "Failed to delete image": "Не ўдалося выдаліць малюнак",
   "Create Switch Theme": "Стварыць тэму Switch",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "Файл заблакаваны сістэмай ці іншым прыкладаннем. Калі вы толькі што зрабілі скрыншот, пачакайце хвіліну і паспрабуйце зноў.",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Файл заблакаваны сістэмай ці іншым прыкладаннем. Калі вы толькі што зрабілі скрыншот, пачакайце хвіліну і паспрабуйце зноў. Калі блакаванне не знікае, перазапусціце кансоль.",
   "The specified file or directory path was not found.": "Паказаны шлях да файла ці дырэкторыі не знойдзены.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Не ўдалося выдаліць гэтую тэчку. Яна здаецца пустой, але ў ёй ёсць файл або тэчка з назвай, якую кансоль не можа прачытаць (напрыклад, кірыліцай).\n\nПадключыце картку microSD да камп'ютара і выдаліце тэчку там.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Тэчка не пустая: частку файлаў у ёй не ўдалося выдаліць. Выдаліце іх з ПК і паспрабуйце зноў.",

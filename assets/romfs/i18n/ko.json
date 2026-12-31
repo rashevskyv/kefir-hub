@@ -460,7 +460,7 @@
   "Delete selected images?": "선택한 이미지를 삭제하시겠습니까?",
   "Failed to delete image": "이미지를 삭제하지 못했습니다.",
   "Create Switch Theme": "스위치 테마 만들기",
-  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again.": "파일이 시스템이나 다른 앱에 의해 잠겨 있습니다. 방금 스크린샷을 찍었다면 잠시 기다렸다가 다시 시도해 보세요.",
+  "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "파일이 시스템이나 다른 앱에 의해 잠겨 있습니다. 방금 스크린샷을 찍었다면 잠시 기다렸다가 다시 시도해 보세요. 계속 잠겨 있으면 본체를 다시 시작하세요.",
   "The specified file or directory path was not found.": "지정된 파일 또는 디렉터리 경로를 찾을 수 없습니다.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "이 폴더를 삭제할 수 없습니다. 비어 있는 것처럼 보이지만, 본체가 읽을 수 없는 이름(예: 키릴 문자)의 파일이나 폴더가 들어 있습니다.\n\nmicroSD 카드를 PC에 연결하고 PC에서 폴더를 삭제하세요.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "폴더가 비어 있지 않습니다. 일부 파일을 삭제할 수 없습니다. PC에서 삭제한 후 다시 시도하세요.",
