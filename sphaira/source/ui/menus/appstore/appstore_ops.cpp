@@ -253,12 +253,14 @@ static auto InstallZipApp(ProgressBox* pbox, const Entry& entry) -> Result {
         pbox->NewTransfer("Extracting app files"_i18n);
         R_TRY(thread::TransferUnzipAll(pbox, zfile, &fs, "/", [&](const fs::FsPath& name, fs::FsPath& path) -> bool {
             const auto it = std::ranges::find_if(new_manifest, [&name](auto& e){
-                return !strcasecmp(name, e.path);
+                return !strcasecmp(name, e.zip_name);
             });
 
             if (it == new_manifest.end()) [[unlikely]] {
                 return false;
             }
+
+            path = fs::AppendPath("/", it->path);
 
             switch (it->command) {
                 case 'E': // both are the same?
@@ -266,7 +268,7 @@ static auto InstallZipApp(ProgressBox* pbox, const Entry& entry) -> Result {
                     return true;
 
                 case 'G': // checks if file exists, if not, extract
-                    return !fs.FileExists(fs::AppendPath("/", it->path));
+                    return !fs.FileExists(path);
 
                 default:
                     log_write("bad command: %c\n", it->command);

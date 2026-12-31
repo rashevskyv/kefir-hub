@@ -54,6 +54,15 @@ static int test_is_safe_archive_entry() {
     CHECK(!path::IsSafeArchiveEntry(path::WithForwardSlashes("\\atmosphere\\boot2.flag")));
     CHECK(!path::IsSafeArchiveEntry(path::WithForwardSlashes("c:\\windows\\x")));
 
+    // A store package that kept a whole Windows path as the file name goes next to its folder (issue 71)
+    CHECK(path::StorePackagePath("switch/x/switch\\y\\y.nro") == "switch/x/y.nro");
+    CHECK(path::StorePackagePath("/switch/humbug-nx/humbug_nx\\humbug_nx.nro") == "/switch/humbug-nx/humbug_nx.nro");
+    // only a mixed path to a .nro is cut: a plain Windows path keeps its folders (issue 65)
+    CHECK(path::StorePackagePath("switch\\x\\x.nro") == "switch/x/x.nro");
+    CHECK(path::StorePackagePath("/switch\\x.nro") == "/switch/x.nro");
+    CHECK(path::StorePackagePath("switch/x/data\\file.bin") == "switch/x/data/file.bin");
+    CHECK(path::StorePackagePath("switch/x/x.nro") == "switch/x/x.nro");
+
     // Control characters and DEL rejected
     CHECK(!path::IsSafeArchiveEntry("switch/\x01/app.nro"));
     CHECK(!path::IsSafeArchiveEntry("switch/\x1f/app.nro"));

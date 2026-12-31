@@ -12,7 +12,8 @@ namespace sphaira::ui::menu::appstore {
 
 struct ManifestEntry {
     char command;
-    fs::FsPath path;
+    fs::FsPath path;     // where the file goes on the card
+    fs::FsPath zip_name; // how the unzip step reads its name in the package
 };
 
 using ManifestEntries = std::vector<ManifestEntry>;

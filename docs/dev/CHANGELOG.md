@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.926 — a store program with a broken path installs where it shows
+- A store package built from a Windows zip (`switch/x/switch\y\y.nro`) now installs as `switch/x/y.nro`. 0.14.925 put it in a nested folder the Homebrew list does not read (#71). No store change is needed.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (install rechan-switch from the store, find it in Homebrew)
+
 ## unreleased
 - Report relay: an issue keeps the first log of each new Hub version, not only the first 5 logs (#22). `node --test` pass · relay: not deployed.
 

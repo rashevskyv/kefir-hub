@@ -133,6 +133,17 @@ inline auto WithForwardSlashes(std::string_view entry) -> std::string {
     return out;
 }
 
+// a store package holds "switch/<name>/" + the member path in the source zip. A store built from a
+// Windows zip kept that whole path as the file name ("switch/x/switch\y\y.nro"): only y.nro was meant.
+inline auto StorePackagePath(std::string_view entry) -> std::string {
+    const auto first = entry.find('\\');
+    const auto folder = first == entry.npos ? entry.npos : entry.rfind('/', first);
+    if (folder != entry.npos && folder > 0 && entry.ends_with(".nro")) {
+        return std::string{entry.substr(0, folder + 1)} + std::string{entry.substr(entry.find_last_of('\\') + 1)};
+    }
+    return WithForwardSlashes(entry);
+}
+
 // Returns true if the archive entry path is safe for extraction:
 // - Non-empty relative path (not starting with '/')
 // - Does not contain '\\', ':', or control characters (< 0x20, 0x7F)
