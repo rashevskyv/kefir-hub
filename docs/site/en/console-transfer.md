@@ -197,8 +197,12 @@ Switch 2 cannot install Switch 1 games. The Hub downloads their NSP files into a
 
 1. On the Switch 1, open [[Console Transfer]] → [[Send installed games]] → [[Send over Wi-Fi]].
 2. On the Switch 2, open [[Receive games]] and enter the address.
-3. Check [[Save to]]. The Hub proposes the folder of an installed launcher, usually `/Games`. Each game gets its own folder.
-4. Choose [[Receive]]. If a game is installed on the Switch 2 (card or eShop), the Hub installs only its update.
+3. Choose [[Receive]]. If a game is installed on the Switch 2 (card or eShop), the Hub installs only its update.
+4. In [[Save to]], choose the folder. The folder of an installed launcher comes first, usually `/Games`. Each game gets its own folder.
+
+<!-- draft v0.14.923
+- Switch 2, receiving games: after [[Receive]] the Hub asks where to save: the launcher's folder, your own game folders, [[Choose folder...]]; the [[Save to]] row is gone from the side panel
+-->
 
 ## Move screenshots, homebrew and other files
 1. On the sending console, open [[Tools]] → [[Console Transfer]] and choose [[Share Screenshots & Videos]],

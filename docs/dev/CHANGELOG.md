@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.923 — Switch 2: receiving games asks where to save
+- After "Receive" a list asks for the folder: the launcher's, your own game folders, or "Choose folder...". It replaces the prefilled "Save to" row, which was easy to miss.
+- host tests: not run · nro: built (Switch 2) · switch: pending
+
 ## v0.14.922 — Switch 2: the game folders page lists a folder once
 - A folder that N Launcher or the user also names is no longer shown a second time under "ALWAYS SEARCHED".
 - host tests: pass · nro: built (Switch 2 and Switch 1) · switch: verified (Switch 2, owner: the page works)

@@ -26,6 +26,7 @@
 #ifdef __SWITCH2__
 #include "nup_launch.hpp"
 #include "ui/menus/filebrowser.hpp"
+#include "ui/menus/nup_games.hpp"
 #endif
 #include "web.hpp"
 #include "web_games.hpp"
@@ -395,9 +396,44 @@ void StartReceiveFiles(const std::string& base_url, const std::vector<RemoteGame
     });
 }
 
+// a game that is not installed here comes as files: ask where they go before the download.
+void AskFolderAndReceive(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games, std::shared_ptr<std::vector<u8>> ticks) {
+    bool has_files{};
+    for (size_t i = 0; i < games->size(); i++) {
+        has_files |= (*ticks)[i] && !(*games)[i].installed;
+    }
+    if (!has_files) {
+        StartReceiveFiles(base_url, *games, *ticks, {});
+        return;
+    }
+
+    std::vector<std::string> folders{DefaultGamesFolder()};
+    for (const auto& folder : nup_games::GameFolders()) {
+        if (folder != folders.front()) {
+            folders.push_back(folder);
+        }
+    }
+    PopupList::Items items{folders.begin(), folders.end()};
+    items.push_back("Choose folder..."_i18n);
+
+    App::Push<PopupList>("Save to"_i18n, items, [base_url, games, ticks, folders](auto op_index){
+        if (!op_index) {
+            return;
+        }
+        if (static_cast<size_t>(*op_index) < folders.size()) {
+            StartReceiveFiles(base_url, *games, *ticks, folders[*op_index]);
+            return;
+        }
+        auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
+        browser->SetFolderPicker([base_url, games, ticks](const fs::FsPath& path){
+            StartReceiveFiles(base_url, *games, *ticks, path.toString());
+        }, "Select folder to save to"_i18n, "Save the received files to this folder?"_i18n);
+        App::Push(std::move(browser));
+    });
+}
+
 void ShowReceiveFilesPicker(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games) {
     auto ticks = std::make_shared<std::vector<u8>>(games->size(), 1);
-    auto folder = std::make_shared<std::string>(DefaultGamesFolder());
 
     auto options = std::make_unique<Sidebar>("Receive games"_i18n, Sidebar::Side::RIGHT);
     ON_SCOPE_EXIT(App::Push(std::move(options)));
@@ -414,19 +450,8 @@ void ShowReceiveFilesPicker(const std::string& base_url, std::shared_ptr<std::ve
         });
     });
 
-    const auto place = options->Add<SidebarEntryTextBase>("Save to"_i18n, *folder, SidebarEntryTextBase::Callback{},
-        "Select folder to save to"_i18n);
-    place->SetCallback([folder, place](){
-        auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
-        browser->SetFolderPicker([folder, place](const fs::FsPath& path){
-            *folder = path.toString();
-            place->SetValue(*folder);
-        }, "Select folder to save to"_i18n, "Save the received files to this folder?"_i18n);
-        App::Push(std::move(browser));
-    });
-
-    options->Add<SidebarEntryCallback>("Receive"_i18n, [base_url, games, ticks, folder](){
-        StartReceiveFiles(base_url, *games, *ticks, *folder);
+    options->Add<SidebarEntryCallback>("Receive"_i18n, [base_url, games, ticks](){
+        AskFolderAndReceive(base_url, games, ticks);
     }, true, "Download the ticked files and folders."_i18n);
 }
 #endif
