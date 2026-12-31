@@ -79,7 +79,9 @@ async function file(report, ctx, env, gh, now) {
   issue.body ||= "";
   const state = parseState(issue.body);
   if (issue.state === "open") {
-    const line = state.logs < MAX_LOGS ? await upload(ctx, log, gh, repo, now) : "";
+    // a newer Hub may log what the older ones did not, so its first report keeps the log too
+    const wanted = state.logs < MAX_LOGS || !state.versions.includes(h.hub);
+    const line = wanted ? await upload(ctx, log, gh, repo, now) : "";
     // ponytail: every report of an open issue is one GitHub write (secondary limit: a few hundred writes/hour)
     await gh.patchIssue(issue.number, { body: updateBody(issue.body, bumpState(state, h.hub, !!line, ctx.id), line) });
     return { status: "known" };

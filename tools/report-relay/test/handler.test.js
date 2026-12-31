@@ -95,6 +95,12 @@ test("open issue with 5 logs: no upload", async () => {
   assert.deepEqual(gh.writes().map((c) => c.method), ["PATCH"]);
 });
 
+test("open issue with 5 logs: the first report of a new Hub version keeps its log", async () => {
+  const gh = fakeGithub(issue({ body: renderState(st({ logs: 5 })) }));
+  await handle(req(report("0.14.900")), env(), gh.fetchFn);
+  assert.deepEqual(gh.writes().map((c) => c.method), ["PUT", "PATCH"]);
+});
+
 test("closed with fixed-in, older Hub: nothing written, fixed", async () => {
   const gh = fakeGithub(closed("fixed-in:0.14.740"));
   const out = await lines(await handle(req(report("0.14.733")), env(), gh.fetchFn));

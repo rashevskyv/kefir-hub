@@ -82,7 +82,8 @@ it shows a short line, never an error box.
 - No issue: create one (labels `auto-report`, `fp:<fp>`), upload the log to
   `logs/<YYYY-MM>/<id>.txt` in the same repository, answer `new`.
 - Open issue: update the counter in the issue body (no comment: an edit sends no notification), add the
-  Hub version to the list when it is new, upload the log while the issue has fewer than 5 logs. Answer `known`.
+  Hub version to the list when it is new, upload the log while the issue has fewer than 5 logs, and for the first report of each new Hub version.
+  Answer `known`.
 - Closed issue with a label `fixed-in:<version>`: a report from an older Hub writes nothing and gets
   `fixed` + `fixed_in`. A report from that version or a newer one reopens the issue, adds a comment
   (version, id, link to the log) and gets `known`.
