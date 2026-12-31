@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.922 — Switch 2: the game folders page lists a folder once
+- A folder that N Launcher or the user also names is no longer shown a second time under "ALWAYS SEARCHED".
+- host tests: pass · nro: built (Switch 2 and Switch 1) · switch: pending
+
 ## v0.14.921 — Switch 2: a page for the game folders
 - Games from files → + → "Game folders": add a folder with the folder picker, change it, remove it or open it. The standard folders that exist on the card are listed too. The list of games is read again after a change.
 - The cursor on this page and on the OpenPak pages steps over section headings.

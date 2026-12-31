@@ -105,7 +105,8 @@ auto BuildFolderItems() -> std::vector<settings::SettingsItem> {
     std::vector<SettingsItem> items;
 
     items.push_back({"Add folder"_i18n, "Open the folder with your games and press Y."_i18n, {}, [] { PickFolder({}); }, Kind::Folder});
-    for (const auto& folder : GameFolders()) {
+    const auto own = GameFolders();
+    for (const auto& folder : own) {
         const bool found = sd.DirExists(fs::FsPath{folder});
         items.push_back({folder, "Your folder. Select it to change it or remove it from the list. Its files stay on the card."_i18n,
             [found] { return found ? std::string{} : "Not found"_i18n; }, [folder] { FolderActions(folder); }, Kind::Folder});
@@ -113,7 +114,8 @@ auto BuildFolderItems() -> std::vector<settings::SettingsItem> {
 
     bool header{};
     for (const auto& folder : StandardFolders(sd)) {
-        if (!sd.DirExists(fs::FsPath{folder})) {
+        // one the user also added is listed above already
+        if (!sd.DirExists(fs::FsPath{folder}) || std::ranges::any_of(own, [&folder](const std::string& f) { return path::EqualsIC(f, folder); })) {
             continue;
         }
         if (!header) {
@@ -132,7 +134,12 @@ auto StandardFolders(fs::FsNativeSd& sd) -> std::vector<std::string> {
     std::vector<std::string> out(std::begin(nup_launch::SCAN_ROOTS), std::end(nup_launch::SCAN_ROOTS));
     std::vector<u8> cfg;
     if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{nup_launch::NLAUNCHER_CFG}, cfg))) {
-        if (auto folder = nup_launch::NLauncherGamesFolder({reinterpret_cast<const char*>(cfg.data()), cfg.size()}); !folder.empty()) {
+        auto folder = nup_launch::NLauncherGamesFolder({reinterpret_cast<const char*>(cfg.data()), cfg.size()});
+        if (const auto dir = path::SdFolderFromConfigValue(folder)) {
+            folder = *dir;
+        }
+        // often one of the folders above: the page must not show it twice
+        if (!folder.empty() && !nup_launch::AlwaysSearched(folder)) {
             out.push_back(std::move(folder));
         }
     }
