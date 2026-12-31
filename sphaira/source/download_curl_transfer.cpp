@@ -11,9 +11,9 @@
 
 namespace sphaira::curl {
 namespace {
-// the server never answered: the same message for a refused or a silent one
+// the server never answered: the same message for a refused, a silent or a broken handshake one (issue 20)
 auto IsNoAnswer(CURLcode res) -> bool {
-    return res == CURLE_COULDNT_CONNECT || res == CURLE_OPERATION_TIMEDOUT;
+    return res == CURLE_COULDNT_CONNECT || res == CURLE_OPERATION_TIMEDOUT || res == CURLE_SSL_CONNECT_ERROR;
 }
 
 struct ResumeProgress {
@@ -233,6 +233,8 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     const bool can_resume = has_file && can_retry_http && !(e.GetFlags() & Flag_Cache);
     const auto max_attempts = can_retry_http ? DOWNLOAD_MAX_ATTEMPTS : 1;
     CURLcode res = CURLE_OK;
+    char why[CURL_ERROR_SIZE]{}; // curl's own sentence: the error name alone does not say the cause
+    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, why);
 
     for (int attempt = 1; attempt <= max_attempts; ++attempt) {
         header_out.m_map.clear();
@@ -281,6 +283,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
         log_write("[CURL] download attempt %d failed: %s; retrying\n", attempt, curl_easy_strerror(res));
         svcSleepThread(DOWNLOAD_RETRY_DELAY_NS * attempt);
     }
+    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, nullptr);
 
     bool success = res == CURLE_OK;
 
@@ -348,7 +351,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     if (R_FAILED(chunk.file_error)) {
         log_write("[CURL] file error: 0x%X\n", chunk.file_error);
     }
-    log_write("Downloaded %s code: %ld %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res));
+    log_write("Downloaded %s code: %ld %s %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res), res != CURLE_OK ? why : "");
     return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error,
         res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res)};
 }

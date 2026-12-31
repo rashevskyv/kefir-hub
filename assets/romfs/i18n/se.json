@@ -5113,5 +5113,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub söker alltid i den här mappen. Välj den för att öppna den.",
   "Change folder": "Byt mapp",
   "Remove from the list": "Ta bort från listan",
-  "Choose a folder, not the whole microSD card.": "Välj en mapp, inte hela microSD-kortet."
+  "Choose a folder, not the whole microSD card.": "Välj en mapp, inte hela microSD-kortet.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Det gick inte att läsa eller skriva till konsolens lagring (microSD eller eMMC). Kontrollera microSD-kortet eller prova ett annat.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Systemtjänsten är upptagen eller har inga lediga sessioner. Starta om konsolen och försök igen.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Den nedladdade filens kontrollsumma stämmer inte. Kontrollera internetanslutningen och försök igen.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Det gick inte att öppna det nedladdade arkivet. Filen kan vara ofullständig eller skadad. Ladda ned den igen.",
+  "This title has no dumpable content on the console.": "Den här titeln har inget innehåll på konsolen som kan dumpas.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Den här sparade datan är skadad: konsolen kan inte öppna den, så den kan varken kopieras eller återställas. Du kan radera den i Systeminställningar > Datahantering.",
+  "the save data is damaged": "den sparade datan är skadad"
 }

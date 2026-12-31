@@ -64,6 +64,7 @@ void Menu::ArchiveGames() {
             LoadControlEntry(e);
             pbox->SetTitle(e.GetName());
             pbox->UpdateTransfer(i + 1, std::size(targets));
+            R_UNLESS(!title::IsHostGame(e.app_id), Result_UpdateGameRunning);
             if (const auto rc = nsDeleteApplicationEntity(e.app_id); R_FAILED(rc)) {
                 LogTitleState("archive", e.app_id, rc);
                 return rc;

@@ -157,13 +157,16 @@ auto InstallTheme(sphaira::ui::ProgressBox* pbox, const PackListEntry& entry) ->
         R_TRY(pbox->ShouldExitResult());
 
         if (!result.success) {
-            log_write("[THEMEZER] download failed: url=%s path=%s http=%ld\n", theme.download_url.c_str(), out_path.s, result.code);
+            log_write_error("[THEMEZER] download failed: http=%ld url=%s", result.code, theme.download_url.c_str()); // issue 27
         }
         R_UNLESS(result.success, curl::FailureResult(result, Result_ThemezerFailedToDownloadTheme));
         nxtheme_paths.emplace_back(out_path);
     }
 
     // ensure that we actually downloaded the theme.
+    if (nxtheme_paths.empty()) {
+        log_write_error("[THEMEZER] no download link in %s", entry.details.name.c_str());
+    }
     R_UNLESS(!nxtheme_paths.empty(), Result_ThemezerFailedToDownloadTheme);
 
     PromptInstallTheme(nxtheme_paths);
@@ -182,6 +185,9 @@ auto InstallThemePackage(sphaira::ui::ProgressBox* pbox, const std::string& name
         curl::OnProgress{pbox->OnDownloadProgressCallback()}
     );
     R_TRY(pbox->ShouldExitResult());
+    if (!result.success) {
+        log_write_error("[THEMEZER] package download failed: http=%ld url=%s", result.code, url.c_str());
+    }
     R_UNLESS(result.success, curl::FailureResult(result, Result_ThemezerFailedToDownloadTheme));
 
     fs::FsNativeSd fs;

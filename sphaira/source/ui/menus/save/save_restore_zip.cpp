@@ -15,6 +15,7 @@
 #include "ui/menus/save/save_paths.hpp"
 #include "ui/menus/save/save_locations.hpp"
 #include "ui/menus/save/save_slot_backend.hpp"
+#include "ui/menus/save/save_orphans.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/save/save_long_paths_fs.hpp"
 #include <utility>
@@ -179,12 +180,18 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     const auto save_data_space_id = static_cast<FsSaveDataSpaceId>(target_entry.save_data_space_id);
     const u64 target_save_data_id = target_entry.save_data_id;
 
-    step("restore: open the save (is the game running?)");
+    step("restore: open the save");
     // Check if save filesystem already exists
     bool save_exists = false;
     {
         fs::FsNativeSave check_save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
         const auto check_rc = check_save_fs.GetFsOpenResult();
+        if (R_FAILED(check_rc)) { // which save, and whether only its record is left (issue 73)
+            log_write_error("[SAVE] restore: open failed 0x%X: app %016lX type %u rank %u index %u space %u id %016lX%s",
+                check_rc, attr.application_id, attr.save_data_type, attr.save_data_rank, attr.save_data_index,
+                static_cast<unsigned>(save_data_space_id), target_save_data_id,
+                save_data_space_id == FsSaveDataSpaceId_User && IsSaveDataFileMissing(target_save_data_id) ? ", data missing" : "");
+        }
         if (target_entry.save_data_id != 0) {
             R_TRY(check_rc);
             save_exists = true;

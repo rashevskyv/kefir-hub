@@ -176,8 +176,8 @@ Result InstalledUpdate(u64 app_id, u32& version) {
     }
     version = 0;
     for (const auto& e : entries) {
-        if (e.meta_type == NcmContentMetaType_Patch) {
-            version = std::max(version, e.version);
+        if (e.meta_type == NcmContentMetaType_Patch && e.storageID != NcmStorageId_None) {
+            version = std::max(version, e.version); // an archived update is not installed
         }
     }
     R_SUCCEED();

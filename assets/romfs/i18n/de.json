@@ -5114,5 +5114,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub durchsucht diesen Ordner immer. Auswählen, um ihn zu öffnen.",
   "Change folder": "Ordner ändern",
   "Remove from the list": "Aus der Liste entfernen",
-  "Choose a folder, not the whole microSD card.": "Wähle einen Ordner, nicht die ganze microSD-Karte."
+  "Choose a folder, not the whole microSD card.": "Wähle einen Ordner, nicht die ganze microSD-Karte.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Der Speicher der Konsole (microSD oder eMMC) konnte nicht gelesen oder beschrieben werden. Prüfe die microSD-Karte oder verwende eine andere.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Der Systemdienst ist beschäftigt oder hat keine freien Sitzungen mehr. Starte die Konsole neu und versuche es erneut.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Die Prüfsumme der heruntergeladenen Datei stimmt nicht. Prüfe deine Internetverbindung und versuche es erneut.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Das heruntergeladene Archiv konnte nicht geöffnet werden. Die Datei ist möglicherweise unvollständig oder beschädigt. Lade sie erneut herunter.",
+  "This title has no dumpable content on the console.": "Für diesen Titel gibt es auf der Konsole keine Inhalte, die gesichert werden können.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Diese Speicherdaten sind beschädigt: Die Konsole kann sie nicht öffnen, daher lassen sie sich weder kopieren noch wiederherstellen. Du kannst sie unter Systemeinstellungen > Datenverwaltung löschen.",
+  "the save data is damaged": "die Speicherdaten sind beschädigt"
 }

@@ -2,6 +2,7 @@
 
 #include "fs.hpp"
 #include "path_util.hpp"
+#include <algorithm>
 #include <optional>
 #include <span>
 #include <vector>
@@ -54,6 +55,16 @@ struct ThreadResultData {
 };
 
 using MetaEntries = std::vector<NsApplicationContentMetaStatus>;
+
+// an archived game keeps its record and its entries, but no storage holds them: nothing to send or dump.
+inline bool HasContent(const MetaEntries& entries) {
+    return std::ranges::any_of(entries, [](const auto& e) { return e.storageID != NcmStorageId_None; });
+}
+
+// Leaves only what is on a storage: the metas of an archived game go.
+inline void DropArchived(MetaEntries& entries) {
+    std::erase_if(entries, [](const auto& e) { return e.storageID == NcmStorageId_None; });
+}
 
 // starts background thread (ref counted).
 Result Init();

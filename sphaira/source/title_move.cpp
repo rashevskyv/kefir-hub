@@ -356,6 +356,9 @@ Result GetMovePlan(u64 app_id, NcmStorageId target_storage, MovePlan& out) {
 }
 
 Result DeleteComponent(const NsApplicationContentMetaStatus& status) {
+    // the running game's base and update are in use: a delete would stop half way (issue 46)
+    R_UNLESS(status.meta_type == NcmContentMetaType_AddOnContent || !IsHostGame(status.application_id), Result_UpdateGameRunning);
+
     NcmSession session{};
     R_TRY(session.Open(status.storageID));
 

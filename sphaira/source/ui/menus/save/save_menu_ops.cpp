@@ -11,6 +11,7 @@
 #include "ui/menus/save/save_locations.hpp"
 #include "ui/menus/save/save_menu_detail.hpp"
 #include "ui/menus/save/save_folder_discovery.hpp"
+#include "ui/menus/save/save_orphans.hpp"
 #include "save_file_backup.hpp"
 #include "account/account_link.hpp"
 #include "ui/menus/filebrowser.hpp"
@@ -80,6 +81,9 @@ auto RestoreFailureReason(Result rc) -> std::string {
     }
     if (value == FsError_PathNotFound) {
         return "the backup does not match this game or user"_i18n;
+    }
+    if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 4301 && R_DESCRIPTION(rc) <= 4499) {
+        return "the save data is damaged"_i18n;
     }
     char buf[48];
     std::snprintf(buf, sizeof(buf), "%s %04u-%04u", "error"_i18n.c_str(), 2000 + R_MODULE(rc), R_DESCRIPTION(rc));
@@ -249,10 +253,11 @@ void Menu::ExecuteRestore(
     auto stopped = std::make_shared<bool>(false);
     auto created_slot_kept = std::make_shared<bool>(false);
     auto recovery_paths = std::make_shared<std::vector<fs::FsPath>>();
+    auto orphans = std::make_shared<std::vector<FsSaveDataInfo>>(); // only the record is left
 
     // one save that fails is listed and skipped; the others are still restored.
     m_backup_cache_valid = false; // this writes backups
-    App::Push<ProgressBox>(0, "Restore"_i18n, "", [this, sources, targets, restored, failures, stopped, created_slot_kept, recovery_paths](auto pbox) mutable -> Result {
+    App::Push<ProgressBox>(0, "Restore"_i18n, "", [this, sources, targets, restored, failures, stopped, created_slot_kept, recovery_paths, orphans](auto pbox) mutable -> Result {
         fs::FsStdio stdio_fs;
         fs::FsNativeSd sd_fs;
 
@@ -329,6 +334,9 @@ void Menu::ExecuteRestore(
                 }
                 failures->push_back({name, reason});
                 *created_slot_kept = *created_slot_kept || item_created_slot_retained;
+                if (IsRecordWithoutData(dst, restore_rc)) {
+                    orphans->push_back(dst);
+                }
                 continue;
             }
             (*restored)++;
@@ -338,7 +346,7 @@ void Menu::ExecuteRestore(
         }
 
         R_SUCCEED();
-    }, [this, sources, targets, restored, failures, stopped, created_slot_kept, recovery_paths](Result rc) {
+    }, [this, sources, targets, restored, failures, stopped, created_slot_kept, recovery_paths, orphans](Result rc) {
         if (targets->front().sd_save) {
             ScanHomebrew(); // the tile shows the size of the saves on the card
         }
@@ -371,6 +379,9 @@ void Menu::ExecuteRestore(
         }
         if (!recovery_paths->empty()) {
             msg += "\n" + "Copies of the replaced saves are in /dumps/recovery. To undo one: open its recovery.zip in the File Browser, press + and choose Restore save data."_i18n;
+        }
+        if (!orphans->empty()) {
+            PromptRemoveRecordsWithoutData(*orphans); // under the summary: asked after it is read
         }
         App::Push<OptionBox>(msg, "OK"_i18n);
     });
@@ -448,8 +459,13 @@ void Menu::RestoreSavesPicked(Entry e, const Entry& group, const dump::DumpLocat
             pbox->SetActionName("Restore"_i18n);
             R_TRY(RestoreSaveInternal(pbox, e, chosen, recovery_path.get(), mutation_started.get(), created_slot_retained.get()));
             R_SUCCEED();
-        }, [recovery_path, mutation_started, created_slot_retained, is_raw](Result rc){
+        }, [recovery_path, mutation_started, created_slot_retained, is_raw, slot = static_cast<const FsSaveDataInfo&>(e)](Result rc){
             if (R_FAILED(rc)) {
+                // only the record of this save is left: nothing can be restored into it until it is removed.
+                if (IsRecordWithoutData(slot, rc)) {
+                    PromptRemoveRecordsWithoutData({slot});
+                    return;
+                }
                 if (*created_slot_retained) {
                     App::Push<OptionBox>("Save slot was created, but restore did not finish.\nThe save slot remains available for retry or manual management.\nNo safety recovery archive was created because the slot was newly created."_i18n, "OK"_i18n);
                     return;

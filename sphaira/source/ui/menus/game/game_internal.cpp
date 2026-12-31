@@ -337,6 +337,9 @@ auto FormatLastPlayed(u64 posix_seconds) -> std::string {
 // record so the title leaves the games list. The gamecard and saves are never
 // touched.
 Result DeleteApplicationKeepSave(u64 app_id) {
+    // ns refuses to delete the running title: say so instead of its bare code (issue 46)
+    R_UNLESS(!title::IsHostGame(app_id), Result_UpdateGameRunning);
+
     title::MetaEntries entries;
     // best-effort: an empty/failed listing just means there is no installed
     // content to remove (e.g. a leftover gamecard record), we still drop the record.

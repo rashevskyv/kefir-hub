@@ -5113,5 +5113,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub luôn tìm trong thư mục này. Chọn để mở.",
   "Change folder": "Đổi thư mục",
   "Remove from the list": "Xóa khỏi danh sách",
-  "Choose a folder, not the whole microSD card.": "Hãy chọn một thư mục, không phải cả thẻ microSD."
+  "Choose a folder, not the whole microSD card.": "Hãy chọn một thư mục, không phải cả thẻ microSD.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Không thể đọc hoặc ghi bộ nhớ của máy (microSD hoặc eMMC). Hãy kiểm tra thẻ microSD hoặc thử thẻ khác.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Dịch vụ hệ thống đang bận hoặc không còn phiên trống. Hãy khởi động lại máy và thử lại.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Tệp đã tải không khớp mã kiểm tra. Hãy kiểm tra kết nối Internet và thử lại.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Không thể mở tệp nén đã tải. Tệp có thể chưa đầy đủ hoặc bị hỏng. Hãy tải lại.",
+  "This title has no dumpable content on the console.": "Tựa này không có nội dung nào trên máy để trích xuất.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Dữ liệu lưu này bị hỏng: máy không mở được nên không thể sao chép hay khôi phục. Bạn có thể xóa nó trong Cài đặt hệ thống > Quản lý dữ liệu.",
+  "the save data is damaged": "dữ liệu lưu bị hỏng"
 }

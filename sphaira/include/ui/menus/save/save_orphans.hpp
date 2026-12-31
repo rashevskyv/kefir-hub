@@ -22,4 +22,10 @@ auto DeleteRecordWithoutData(u64 save_data_id) -> Result;
 // to remove them.
 void OfferToRemoveRecordsWithoutData(const std::vector<FsSaveDataInfo>& saves);
 
+// True when a restore into this save failed because only its record is left.
+auto IsRecordWithoutData(const FsSaveDataInfo& slot, Result rc) -> bool;
+
+// Explains what such records are and removes them on "Remove". UI thread only.
+void PromptRemoveRecordsWithoutData(std::vector<FsSaveDataInfo> records);
+
 } // namespace sphaira::ui::menu::save

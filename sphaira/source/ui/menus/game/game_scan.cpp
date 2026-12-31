@@ -152,7 +152,7 @@ void Menu::ScanHomebrew() {
 
             if (!show_unavailable) {
                 title::MetaEntries installed_content;
-                if (R_FAILED(title::GetMetaEntries(e.application_id, installed_content)) || installed_content.empty()) {
+                if (R_FAILED(title::GetMetaEntries(e.application_id, installed_content)) || !title::HasContent(installed_content)) {
                     continue;
                 }
             }

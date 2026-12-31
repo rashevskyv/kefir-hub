@@ -158,7 +158,6 @@ private:
     std::mutex m_installed_mutex{};
     sphaira::ownfoil::installed::Inventory m_installed{};
     bool m_installed_scanned{};
-    bool m_installed_content{}; // the scan also walked each title's content.
     std::vector<std::string> m_outdated{};
     // the SignalInstalled count when the console was last scanned (guarded with
     // it) and when the page was last asked for (main thread only). either

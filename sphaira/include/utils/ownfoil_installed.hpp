@@ -19,11 +19,11 @@ struct Inventory {
     std::vector<std::string> dlc_ids{};  // add-on content ids, same spelling.
 };
 
-// `content` also asks ns what is installed under each title, the only thing that
-// fills in `version` and `dlc_ids`, at a query per title. call from a worker.
-auto Scan(bool content) -> Inventory;
+// asks ns what is installed under each title, at a query per title; an archived
+// game is left out. call from a worker.
+auto Scan() -> Inventory;
 
-// 0 when no update is installed, and 0 when the scan didn't look.
+// 0 when no update is installed.
 auto UpdateVersionOf(const Inventory& inv, const std::string& title_id) -> u32;
 
 auto TitleIds(const Inventory& inv) -> std::vector<std::string>;

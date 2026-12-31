@@ -39,6 +39,15 @@ auto CanDeleteWithoutBackup(const Entry& e, Result backup_rc) -> bool {
         && IsSaveDataFileMissing(e.save_data_id);
 }
 
+// no copy, no delete: name the save that stays, so a report says which one (issue 74).
+void LogKeptSave(const Entry& e, Result rc) {
+    if (rc == Result_TransferCancelled) {
+        return; // the user pressed Stop: nothing went wrong
+    }
+    log_write_error("[SAVE] delete: copy failed 0x%X, save kept: app %016lX type %u space %u id %016lX",
+        rc, e.application_id, e.save_data_type, e.save_data_space_id, e.save_data_id);
+}
+
 } // namespace
 
 auto Menu::DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const std::string& trash_item) -> Result {
@@ -57,6 +66,7 @@ auto Menu::DeleteSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const st
             if (CanDeleteWithoutBackup(e, backup_rc)) {
                 log_write("[SAVE] save data missing on USER before delete (0x%016lX), skipping backup\n", e.save_data_id);
             } else {
+                LogKeptSave(e, backup_rc);
                 return backup_rc;
             }
         }
@@ -133,6 +143,7 @@ void Menu::DeleteSaves(std::vector<Entry> entries) {
                     if (CanDeleteWithoutBackup(e, backup_rc)) {
                         log_write("[SAVE] save data missing on USER before delete (0x%016lX), skipping backup\n", e.save_data_id);
                     } else {
+                        LogKeptSave(e, backup_rc);
                         return backup_rc;
                     }
                 }

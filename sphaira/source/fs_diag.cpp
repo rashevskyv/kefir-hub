@@ -78,6 +78,15 @@ auto Describe(fs::Fs* fs, const fs::FsPath& path) -> std::string {
         return out;
     }
     if (!fs->FileExists(path)) {
+        // a name the folder lists but cannot open points at a damaged card (issue 59)
+        const std::string_view full = path.s;
+        const auto slash = full.rfind('/');
+        fs::Dir dir;
+        std::vector<FsDirectoryEntry> entries;
+        if (slash != full.npos && R_SUCCEEDED(fs->OpenDirectory(std::string{full.substr(0, slash ? slash : 1)}, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir)) &&
+            R_SUCCEEDED(dir.ReadAll(entries)) && std::ranges::any_of(entries, [&](const auto& e) { return full.substr(slash + 1) == e.name; })) {
+            return "not there, but its folder lists it";
+        }
         return "not there";
     }
     // read refused: another program writes the file. Only write refused: another program reads it.

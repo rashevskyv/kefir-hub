@@ -286,7 +286,7 @@ void MarkInstalled(std::vector<RemoteGame>& games) {
     ON_SCOPE_EXIT(title::Exit());
     for (auto& g : games) {
         title::MetaEntries installed;
-        g.installed = R_SUCCEEDED(title::GetMetaEntries(std::strtoull(g.id.c_str(), nullptr, 16), installed)) && !installed.empty();
+        g.installed = R_SUCCEEDED(title::GetMetaEntries(std::strtoull(g.id.c_str(), nullptr, 16), installed)) && title::HasContent(installed);
     }
 }
 

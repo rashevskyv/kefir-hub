@@ -240,6 +240,7 @@ void ConfirmArchiveGame(const Entry& entry, std::function<void()> on_done) {
                 return;
             }
             App::Push<ProgressBox>(0, "Archiving"_i18n, "", [app_id](auto) -> Result {
+                R_UNLESS(!title::IsHostGame(app_id), Result_UpdateGameRunning);
                 const auto rc = nsDeleteApplicationEntity(app_id);
                 if (R_FAILED(rc)) {
                     LogTitleState("archive", app_id, rc);

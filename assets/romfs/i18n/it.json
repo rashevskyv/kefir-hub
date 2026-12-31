@@ -5113,5 +5113,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub cerca sempre in questa cartella. Selezionala per aprirla.",
   "Change folder": "Cambia cartella",
   "Remove from the list": "Rimuovi dall'elenco",
-  "Choose a folder, not the whole microSD card.": "Scegli una cartella, non l'intera scheda microSD."
+  "Choose a folder, not the whole microSD card.": "Scegli una cartella, non l'intera scheda microSD.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Impossibile leggere o scrivere nella memoria della console (microSD o eMMC). Controlla la scheda microSD o provane un'altra.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Il servizio di sistema è occupato o non ha più sessioni libere. Riavvia la console e riprova.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Il checksum del file scaricato non corrisponde. Controlla la connessione a Internet e riprova.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Impossibile aprire l'archivio scaricato. Il file potrebbe essere incompleto o danneggiato. Scaricalo di nuovo.",
+  "This title has no dumpable content on the console.": "Questo titolo non ha contenuti estraibili sulla console.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Questi dati di salvataggio sono danneggiati: la console non riesce ad aprirli, quindi non si possono copiare né ripristinare. Puoi eliminarli in Impostazioni di sistema > Gestione dati.",
+  "the save data is damaged": "i dati di salvataggio sono danneggiati"
 }

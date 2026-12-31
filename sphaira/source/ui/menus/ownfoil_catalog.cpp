@@ -40,16 +40,12 @@ auto Menu::PrepareQuery(sphaira::ownfoil::api::CatalogQuery& query, const std::s
     std::scoped_lock lock{m_installed_mutex};
 
     // the scan describes the console, so it outlives any one page: done once, and
-    // again only when a category needs more of it, or an install changed it.
-    // walking each title's content costs an ns query per title. All and Search
-    // ask the shop nothing about the console: the plain scan only tags the cards.
-    const auto content = query.category != Category::NewGames && query.category != Category::All && query.category != Category::Search;
+    // again only when an install changed it.
     const auto installs = g_installs.load();
     const auto rescan = installs != m_installs_scanned;
-    if (!m_installed_scanned || rescan || (content && !m_installed_content)) {
-        m_installed = sphaira::ownfoil::installed::Scan(content);
+    if (!m_installed_scanned || rescan) {
+        m_installed = sphaira::ownfoil::installed::Scan();
         m_installed_scanned = true;
-        m_installed_content = content;
         m_installs_scanned = installs;
     }
 

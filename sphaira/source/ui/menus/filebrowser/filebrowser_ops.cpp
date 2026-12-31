@@ -26,6 +26,7 @@
 #include "yati/yati.hpp"
 #include "ui/menus/save_menu.hpp"
 #include "ui/menus/save/save_paths.hpp"
+#include "ui/menus/save/save_orphans.hpp"
 #include "title_info.hpp"
 #include "haze_helper.hpp"
 #include <minizip/zip.h>
@@ -141,9 +142,12 @@ void FsView::RestoreSaveFile(const FileEntry& entry) {
                 } else {
                     return save::RestoreSaveZip(pbox, se, file_path, recovery_path.get(), mutation_started.get());
                 }
-            }, [recovery_path, mutation_started, is_disa](Result rc) {
+            }, [recovery_path, mutation_started, is_disa, se](Result rc) {
                 if (rc == Result_TransferCancelled) {
                     App::Notify("Restore cancelled."_i18n); // the user stopped it: not an error
+                } else if (save::IsRecordWithoutData(se, rc)) {
+                    save::PromptRemoveRecordsWithoutData({se});
+                    return;
                 } else if (R_FAILED(rc)) {
                     App::PushErrorBox(rc, "Save restore failed!"_i18n);
                 } else {

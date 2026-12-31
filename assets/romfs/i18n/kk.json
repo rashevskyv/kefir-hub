@@ -5127,5 +5127,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub bul qaltadan ärqaşan izdeidi. Aşu üşin tañdañyz.",
   "Change folder": "Qaltany özgertu",
   "Remove from the list": "Tizimnen alyp tastau",
-  "Choose a folder, not the whole microSD card.": "Bütin microSD kartasyn emes, qaltany tañdañyz."
+  "Choose a folder, not the whole microSD card.": "Bütin microSD kartasyn emes, qaltany tañdañyz.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Konsol jadyn (microSD nemese eMMC) oqu ne jazu mümkin bolmady. microSD kartasyn tekserińiz nemese basqa karta qoldanyp körińiz.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Jüielik qyzmet bos emes nemese bos seans qalmağan. Konsoldı qaita iske qosyp, qaita körińiz.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Jüktelgen faildyñ baqylau somasy säikes kelmeidi. Internet bailanysyn tekserip, qaita körińiz.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Jüktelgen mūrağatty aşu mümkin bolmady. Fail tolyq emes nemese büzılğan boluy mümkin. Ony qaita jüktep körińiz.",
+  "This title has no dumpable content on the console.": "Būl ataudyñ konsolde damp jasauğa bolatyn mazmūny joq.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Būl saqtalğan derekter būzylğan: konsol olardy aşa almaidy, sondyqtan köşiru nemese qalpyna keltiru mümkin emes. Olardy Jüielik parametrler > Derekterdi basqaru bölimınen joiuğa bolady.",
+  "the save data is damaged": "saqtalğan derekter būzylğan"
 }

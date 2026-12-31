@@ -310,7 +310,7 @@ Result ScanInstalled(ProgressBox* pbox, std::vector<game::Entry>& out) {
                 return;
             }
             title::MetaEntries installed;
-            if (R_FAILED(title::GetMetaEntries(rec.application_id, installed)) || installed.empty()) {
+            if (R_FAILED(title::GetMetaEntries(rec.application_id, installed)) || !title::HasContent(installed)) {
                 continue;
             }
             game::Entry e{rec.application_id};

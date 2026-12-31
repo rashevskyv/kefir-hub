@@ -50,6 +50,11 @@ auto IsSaveDataFileMissing(u64 save_data_id) -> bool {
     return R_SUCCEEDED(bis.GetFsOpenResult()) && IsMissing(bis, save_data_id);
 }
 
+auto IsRecordWithoutData(const FsSaveDataInfo& slot, Result rc) -> bool {
+    return R_VALUE(rc) == FsError_TargetNotFound && slot.save_data_space_id == FsSaveDataSpaceId_User &&
+        slot.save_data_id && IsSaveDataFileMissing(slot.save_data_id);
+}
+
 auto DeleteRecordWithoutData(u64 save_data_id) -> Result {
     fs::FsNativeBis bis(FsBisPartitionId_User);
     R_TRY(bis.GetFsOpenResult());
@@ -68,37 +73,42 @@ void OfferToRemoveRecordsWithoutData(const std::vector<FsSaveDataInfo>& saves) {
     if (s_checked.exchange(true)) {
         return;
     }
-    auto records = std::make_shared<std::vector<FsSaveDataInfo>>(FindRecordsWithoutData(saves));
-    log_write("[SAVE] records without data: %zu\n", records->size());
-    if (records->empty()) {
+    auto records = FindRecordsWithoutData(saves);
+    log_write("[SAVE] records without data: %zu\n", records.size());
+    if (records.empty()) {
         return;
     }
 
     // after the scan that found them: the menu is drawn by then.
     evman::push(evman::FunctionalEventData{[records]() {
-        App::Push<OptionBox>(
-            std::string{"Saves without data: "_i18n} + std::to_string(records->size()) + "\n\n" +
-            "Only their records are left: the data is gone from the console. This happens after the user partition is formatted, for example when a compressed emuMMC is made. Such saves cannot be backed up or restored. Remove the records?"_i18n,
-            "Keep"_i18n, "Remove"_i18n, 1, [records](auto op_index) {
-            if (!op_index || *op_index != 1) {
-                return;
-            }
-            auto removed = std::make_shared<size_t>(0);
-            App::Push<ProgressBox>(0, "Removing saves without data"_i18n, "", [records, removed](auto pbox) -> Result {
-                for (size_t i = 0; i < records->size(); i++) {
-                    R_TRY(pbox->ShouldExitResult());
-                    pbox->UpdateTransfer(i + 1, records->size());
-                    if (R_SUCCEEDED(DeleteRecordWithoutData((*records)[i].save_data_id))) {
-                        (*removed)++;
-                    }
-                }
-                R_SUCCEED();
-            }, [records, removed](Result) {
-                SignalChange();
-                App::Notify("Removed: "_i18n + std::to_string(*removed) + " / " + std::to_string(records->size()));
-            });
-        });
+        PromptRemoveRecordsWithoutData(records);
     }}, false);
+}
+
+void PromptRemoveRecordsWithoutData(std::vector<FsSaveDataInfo> list) {
+    auto records = std::make_shared<std::vector<FsSaveDataInfo>>(std::move(list));
+    App::Push<OptionBox>(
+        std::string{"Saves without data: "_i18n} + std::to_string(records->size()) + "\n\n" +
+        "Only their records are left: the data is gone from the console. This happens after the user partition is formatted, for example when a compressed emuMMC is made. Such saves cannot be backed up or restored. Remove the records?"_i18n,
+        "Keep"_i18n, "Remove"_i18n, 1, [records](auto op_index) {
+        if (!op_index || *op_index != 1) {
+            return;
+        }
+        auto removed = std::make_shared<size_t>(0);
+        App::Push<ProgressBox>(0, "Removing saves without data"_i18n, "", [records, removed](auto pbox) -> Result {
+            for (size_t i = 0; i < records->size(); i++) {
+                R_TRY(pbox->ShouldExitResult());
+                pbox->UpdateTransfer(i + 1, records->size());
+                if (R_SUCCEEDED(DeleteRecordWithoutData((*records)[i].save_data_id))) {
+                    (*removed)++;
+                }
+            }
+            R_SUCCEED();
+        }, [records, removed](Result) {
+            SignalChange();
+            App::Notify("Removed: "_i18n + std::to_string(*removed) + " / " + std::to_string(records->size()));
+        });
+    });
 }
 
 } // namespace sphaira::ui::menu::save

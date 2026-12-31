@@ -20,7 +20,7 @@ void FsGameProxy::ScanGames() {
             const auto app_id = records[i].application_id;
 
             title::MetaEntries installed;
-            if (R_FAILED(title::GetMetaEntries(app_id, installed)) || installed.empty()) {
+            if (R_FAILED(title::GetMetaEntries(app_id, installed)) || !title::HasContent(installed)) {
                 continue;
             }
 
@@ -331,7 +331,7 @@ Result FsGameProxy::DeleteComponent(const std::string& game, const std::shared_p
 
     const auto app_id = nsp->app_id;
     title::MetaEntries left;
-    const bool gone = R_FAILED(title::GetMetaEntries(app_id, left)) || left.empty();
+    const bool gone = R_FAILED(title::GetMetaEntries(app_id, left)) || !title::HasContent(left);
     const auto is_game = [app_id](const auto& kv) { return kv.second.app_id == app_id; };
     const auto is_nsp = [app_id](const auto& kv) { return kv.second->app_id == app_id; };
 

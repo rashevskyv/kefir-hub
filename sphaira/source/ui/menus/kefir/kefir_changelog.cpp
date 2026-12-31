@@ -207,7 +207,7 @@ auto DownloadAndInstallKefir(ProgressBox* pbox, const UpdaterEntry& entry) -> Re
         if (pbox->ShouldExit()) {
             R_THROW(Result_TransferCancelled);
         }
-        R_THROW(Result_AppstoreFailedZipDownload);
+        R_THROW(curl::FailureResult(result, Result_AppstoreFailedZipDownload));
     }
 
     // the Kefir payload installs from /kefir at the next boot: a broken archive or a Stop half-way

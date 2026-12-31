@@ -5108,5 +5108,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub šiame aplanke ieško visada. Pasirinkite, kad atvertumėte.",
   "Change folder": "Keisti aplanką",
   "Remove from the list": "Pašalinti iš sąrašo",
-  "Choose a folder, not the whole microSD card.": "Pasirinkite aplanką, o ne visą microSD kortelę."
+  "Choose a folder, not the whole microSD card.": "Pasirinkite aplanką, o ne visą microSD kortelę.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Nepavyko nuskaityti ar įrašyti konsolės atminties (microSD ar eMMC). Patikrinkite microSD kortelę arba išbandykite kitą.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Sistemos paslauga užimta arba nebeturi laisvų seansų. Paleiskite konsolę iš naujo ir bandykite dar kartą.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Atsisiųsto failo kontrolinė suma nesutampa. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Nepavyko atverti atsisiųsto archyvo. Failas gali būti nepilnas arba sugadintas. Atsisiųskite jį dar kartą.",
+  "This title has no dumpable content on the console.": "Konsolėje nėra šio pavadinimo turinio, kurį būtų galima išgauti.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Šie išsaugoti duomenys sugadinti: konsolė negali jų atverti, todėl jų negalima nei nukopijuoti, nei atkurti. Juos galite ištrinti: Sistemos nustatymai > Duomenų tvarkymas.",
+  "the save data is damaged": "išsaugoti duomenys sugadinti"
 }

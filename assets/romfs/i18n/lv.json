@@ -5108,5 +5108,12 @@
   "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub šajā mapē meklē vienmēr. Izvēlieties, lai to atvērtu.",
   "Change folder": "Mainīt mapi",
   "Remove from the list": "Noņemt no saraksta",
-  "Choose a folder, not the whole microSD card.": "Izvēlieties mapi, nevis visu microSD karti."
+  "Choose a folder, not the whole microSD card.": "Izvēlieties mapi, nevis visu microSD karti.",
+  "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Neizdevās nolasīt vai ierakstīt konsoles krātuvē (microSD vai eMMC). Pārbaudiet microSD karti vai izmēģiniet citu.",
+  "The system service is busy or has no free sessions left. Restart the console and try again.": "Sistēmas pakalpojums ir aizņemts vai tam nav brīvu sesiju. Restartējiet konsoli un mēģiniet vēlreiz.",
+  "The downloaded file did not match its checksum. Check your internet connection and try again.": "Lejupielādētā faila kontrolsumma nesakrīt. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+  "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Neizdevās atvērt lejupielādēto arhīvu. Fails var būt nepilnīgs vai bojāts. Lejupielādējiet to vēlreiz.",
+  "This title has no dumpable content on the console.": "Konsolē nav šī nosaukuma satura, ko varētu izgūt.",
+  "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Šie saglabātie dati ir bojāti: konsole nevar tos atvērt, tāpēc tos nevar ne nokopēt, ne atjaunot. Tos var dzēst: Sistēmas iestatījumi > Datu pārvaldība.",
+  "the save data is damaged": "saglabātie dati ir bojāti"
 }

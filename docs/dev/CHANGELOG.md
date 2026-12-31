@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.925 — fixes from error reports #20, #27, #46, #59 and #70–#75
+- Saves: offer to remove a record without data (#73); a damaged save says so (#74, #75). Deleting the game the Hub runs in is refused (#46). Forwarder install: sigpatch message and step log (#72). Store zips with backslash paths unpack (#71). Archived games are not "installed" (#70). Download errors name the cause (#20, #27). SD folder log (#59).
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (restore of a record without data, delete of the host game, a damaged save, shop lists with an archived game)
+
 ## v0.14.924 — Rows fit two lines, the cursor is not seen twice, FTP folders show in Arke
 - Settings pages: a two-line description no longer spills out of its row. The rows grow to it, as the OpenPak pages already did (an Onyx card is lower than its row).
 - Cursor: it reaches the next item in about 9 frames instead of 5 and barely overshoots. The Hub already drew 60 frames a second.

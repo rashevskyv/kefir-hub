@@ -1,6 +1,7 @@
 #if ENABLE_NETWORK_INSTALL
 
 #include "ui/menus/dbi/dbi_internal.hpp"
+#include "fs_diag.hpp"
 #include "ui/menus/install_plan.hpp"
 #include "path_util.hpp"
 #include "save_bundle_rules.hpp"
@@ -78,6 +79,9 @@ void Menu::LocalThreadFunction() {
             s64 source_size{};
             if (R_SUCCEEDED(source.GetOpenResult()) && R_SUCCEEDED(source.GetSize(&source_size))) {
                 entry.analysis.source_size = source_size;
+            }
+            if (R_VALUE(entry.analysis_result) == FsError_PathNotFound) { // listed a moment ago (issue 59)
+                fs_diag::LogFailure("install queue", "open", m_local_fs, path, entry.analysis_result);
             }
         }
         entry.selected = R_SUCCEEDED(entry.analysis_result);

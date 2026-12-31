@@ -66,7 +66,7 @@ auto Load(ui::ProgressBox* pbox, bool all, std::vector<Game>& out) -> Result {
     for (const auto id : ids) {
         R_TRY(pbox->ShouldExitResult());
         title::MetaEntries content;
-        if (R_SUCCEEDED(title::GetMetaEntries(id, content)) && !content.empty()) {
+        if (R_SUCCEEDED(title::GetMetaEntries(id, content)) && title::HasContent(content)) {
             installed.insert(id);
         }
     }

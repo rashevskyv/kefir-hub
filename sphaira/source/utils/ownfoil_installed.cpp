@@ -27,7 +27,7 @@ auto ParseId(const std::string& id) -> u64 {
 
 } // namespace
 
-auto Scan(bool content) -> Inventory {
+auto Scan() -> Inventory {
     Inventory out{};
 
     // ns is only open while the games or saves menu exists, and nothing in the
@@ -40,21 +40,21 @@ auto Scan(bool content) -> Inventory {
 
     title::ForEachApplicationRecord([&](std::span<const NsApplicationRecord> records) {
         for (const auto& record : records) {
+            // an archived game keeps its record with nothing installed: not ours to report.
+            title::MetaEntries metas;
+            if (R_SUCCEEDED(title::GetMetaEntries(record.application_id, metas)) && !metas.empty() && !title::HasContent(metas)) {
+                continue;
+            }
+            title::DropArchived(metas);
+
             Title title{};
             title.id = FormatId(record.application_id);
-
-            if (content) {
-                // a title can carry several updates; the newest is the one the
-                // shop has to beat.
-                title::MetaEntries metas;
-                if (R_SUCCEEDED(title::GetMetaEntries(record.application_id, metas, title::ContentFlag_Patch | title::ContentFlag_AddOnContent))) {
-                    for (const auto& meta : metas) {
-                        if (meta.meta_type == NcmContentMetaType_AddOnContent) {
-                            out.dlc_ids.emplace_back(FormatId(meta.application_id));
-                        } else {
-                            title.version = std::max(title.version, meta.version);
-                        }
-                    }
+            // a title can carry several updates; the newest is the one the shop has to beat.
+            for (const auto& meta : metas) {
+                if (meta.meta_type == NcmContentMetaType_AddOnContent) {
+                    out.dlc_ids.emplace_back(FormatId(meta.application_id));
+                } else if (meta.meta_type == NcmContentMetaType_Patch) {
+                    title.version = std::max(title.version, meta.version);
                 }
             }
 
@@ -62,7 +62,7 @@ auto Scan(bool content) -> Inventory {
         }
     });
 
-    log_write("[OWNFOIL] scanned %zu installed titles, %zu dlc (content: %d)\n", out.titles.size(), out.dlc_ids.size(), content);
+    log_write("[OWNFOIL] scanned %zu installed titles, %zu dlc\n", out.titles.size(), out.dlc_ids.size());
     return out;
 }
 
@@ -92,7 +92,11 @@ auto InstalledVersionOf(const std::string& title_id) -> InstalledVersion {
     ON_SCOPE_EXIT(nsExit());
 
     title::MetaEntries metas;
-    if (R_FAILED(title::GetMetaEntries(ParseId(title_id), metas, title::ContentFlag_Nacp)) || metas.empty()) {
+    if (R_FAILED(title::GetMetaEntries(ParseId(title_id), metas, title::ContentFlag_Nacp))) {
+        return out;
+    }
+    title::DropArchived(metas);
+    if (metas.empty()) {
         return out;
     }
 
@@ -141,6 +145,7 @@ auto HasDlc(const std::string& title_id, const std::string& dlc_id) -> bool {
     if (R_FAILED(title::GetMetaEntries(ParseId(title_id), metas, title::ContentFlag_AddOnContent))) {
         return false;
     }
+    title::DropArchived(metas);
 
     const auto id = ParseId(dlc_id);
     return std::any_of(metas.begin(), metas.end(), [id](const auto& meta) {
@@ -159,6 +164,7 @@ auto InstalledDlcIds(const std::string& title_id) -> std::vector<std::string> {
 
     title::MetaEntries metas;
     if (R_SUCCEEDED(title::GetMetaEntries(ParseId(title_id), metas, title::ContentFlag_AddOnContent))) {
+        title::DropArchived(metas);
         for (const auto& meta : metas) {
             out.emplace_back(FormatId(meta.application_id));
         }

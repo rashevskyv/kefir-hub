@@ -31,7 +31,11 @@ auto GetResultCodeName(Result rc) -> const char* {
     if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 3500 && R_DESCRIPTION(rc) <= 3999) {
         return "FsError_MmcAccessFailed";
     }
-    switch (rc) {
+    if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 4301 && R_DESCRIPTION(rc) <= 4499) {
+        return "FsError_SaveDataCorrupted";
+    }
+    // a code from fs can carry extra bits above the module and description (issue 72)
+    switch (R_VALUE(rc)) {
         case SvcError_TimedOut: return "SvcError_TimedOut";
         case SvcError_Cancelled: return "SvcError_Cancelled";
 
@@ -216,7 +220,11 @@ auto GetResultDescription(Result rc) -> std::string {
     if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 3500 && R_DESCRIPTION(rc) <= 3999) {
         return "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card."_i18n;
     }
-    switch (rc) {
+    // 2002-4301..4499: the save itself is damaged (issues 74, 75)
+    if (R_MODULE(rc) == Module_Fs && R_DESCRIPTION(rc) >= 4301 && R_DESCRIPTION(rc) <= 4499) {
+        return "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management."_i18n;
+    }
+    switch (R_VALUE(rc)) {
         case Result_Nro32NeedsForwarder:
             return "Hold R while starting a game, or open Kefir Hub from its HOME Menu icon. The icon must start /hbmenu.nro."_i18n;
         case Result_Nro32OverrideExists:
@@ -368,7 +376,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         return false;
     }
 
-    const auto code = rc.value();
+    const auto code = R_VALUE(rc.value());
 
     if (R_MODULE(code) == Module_Nifm) {
         return false;

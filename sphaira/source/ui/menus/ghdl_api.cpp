@@ -139,7 +139,7 @@ auto DownloadApp(ProgressBox* pbox, const GhApiAsset& gh_asset, const AssetEntry
     if (pbox->ShouldExit()) {
         return Result_TransferCancelled;
     }
-    R_UNLESS(result.success, Result_GhdlFailedToDownloadAsset);
+    R_UNLESS(result.success, curl::FailureResult(result, Result_GhdlFailedToDownloadAsset));
 
     // Gate 2: Check cancellation after download before touching destination files
     if (pbox->ShouldExit()) {
@@ -218,7 +218,7 @@ auto DownloadReleaseJsonJson(ProgressBox* pbox, const std::string& url, std::vec
     if (pbox->ShouldExit()) {
         return Result_TransferCancelled;
     }
-    R_UNLESS(result.success, Result_GhdlFailedToDownloadAssetJson);
+    R_UNLESS(result.success, curl::FailureResult(result, Result_GhdlFailedToDownloadAssetJson));
     from_json(result.path, out);
 
     R_UNLESS(!out.empty(), Result_GhdlEmptyAsset);
@@ -444,7 +444,7 @@ void DoDirectLinkDownload(const std::string& url_in) {
         if (pbox->ShouldExit()) {
             return Result_TransferCancelled;
         }
-        R_UNLESS(result.success, Result_GhdlFailedToDownloadAsset);
+        R_UNLESS(result.success, curl::FailureResult(result, Result_GhdlFailedToDownloadAsset));
         R_SUCCEED();
     }, [is_nro, dest_file, filename, url](Result rc){
         if (rc == Result_TransferCancelled) {

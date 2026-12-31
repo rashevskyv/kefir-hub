@@ -155,7 +155,7 @@ void Menu::StartKefirInstall(const UpdaterEntry& entry, std::function<void()> on
                     if (rc == Result_TransferCancelled) {
                         return;
                     }
-                    if (rc == Result_AppstoreFailedZipDownload) {
+                    if (rc == Result_AppstoreFailedZipDownload || rc == Result_CurlTimeout || rc == Result_CurlResolveHost) {
                         App::PushErrorBox(rc, "Failed to download"_i18n + " " + entry.name);
                     } else {
                         App::PushErrorBox(rc, "Failed to install"_i18n + " " + entry.name);

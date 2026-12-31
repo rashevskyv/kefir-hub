@@ -7,6 +7,7 @@
 #include "image.hpp"
 #include "i18n.hpp"
 #include "yyjson_helper.hpp"
+#include "path_util.hpp"
 #include <switch.h>
 #include <yyjson.h>
 #include <stb_image.h>
@@ -221,6 +222,8 @@ void from_json(const fs::FsPath& path, std::vector<appstore::Entry>& e) {
     }
     // Switch 2 catalogs (brewstore, Cheese) have only "description"; the entry page shows "details".
     for (auto& entry : e) {
+        // a catalog built from a Windows zip can write '\' between folders (issue 71)
+        entry.binary = path::WithForwardSlashes(entry.binary);
         if (entry.details.empty()) {
             entry.details = entry.description;
         }
@@ -255,6 +258,8 @@ auto ParseManifest(std::span<const char> view) -> ManifestEntries {
         ManifestEntry entry{};
         entry.command = line[0];
         std::memcpy(entry.path, line.data() + 3, line.size() - 3);
+        // the unzip step matches these with zip names, which it reads with '/' (issues 65, 71)
+        std::ranges::replace(entry.path.s, '\\', '/');
         entries.emplace_back(entry);
     }
 

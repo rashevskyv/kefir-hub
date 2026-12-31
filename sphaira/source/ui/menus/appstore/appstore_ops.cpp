@@ -276,6 +276,13 @@ static auto InstallZipApp(ProgressBox* pbox, const Entry& entry) -> Result {
 
         log_write("\n\t[APPSTORE] finished extract new, time taken: %.2fs %zums\n\n", ts.GetSecondsD(), ts.GetMs());
 
+        // a listed file that is not on the card now: the package does not match its own list
+        for (const auto& listed : new_manifest) {
+            if (!fs.FileExists(fs::AppendPath("/", listed.path))) {
+                log_write("[APPSTORE] %s lists a file that was not installed: %s\n", entry.name.c_str(), listed.path.s);
+            }
+        }
+
         // finally finally, remove files no longer in the manifest
         for (auto& old_entry : old_manifest) {
             bool found = false;

@@ -124,6 +124,9 @@ On the receiving console:
 
 ## Move installed games
 
+<!-- draft v0.14.925
+- An archived game is not in the list of games to send, in the web page or on the MTP drive: the console has only its icon and record, not its content
+-->
 <!-- draft v0.14.915
 - [[Send installed games]] opens a grid of games with icons and badges, not a sidebar. There is no [[Choose games]] step and no [[Send over Wi-Fi]] / [[Send by USB cable]] entries any more
 - **X** marks a game: it goes complete (base, update, all DLC, its mods). **Y** inverts the marks. **B** clears them

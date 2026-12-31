@@ -320,7 +320,7 @@ auto DownloadAndExtractFirmware(ProgressBox* pbox, const UpdaterEntry& entry) ->
         if (pbox->ShouldExit()) {
             R_THROW(Result_TransferCancelled);
         }
-        R_THROW(Result_AppstoreFailedZipDownload);
+        R_THROW(curl::FailureResult(result, Result_AppstoreFailedZipDownload));
     }
 
     R_TRY(ResetFirmwareFolder(fs));

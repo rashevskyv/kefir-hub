@@ -143,6 +143,11 @@ To make Kefir Hub look in another folder too:
 
 Before it overwrites a save, Kefir Hub puts a safety copy of it in `/dumps/recovery/`. At the end you see [[Restore successful!]] and the place of the copy.
 
+<!-- draft v0.14.925
+- If the console keeps the record of a save but the data is gone (for example after a format of the emuMMC), a restore cannot open the save. Kefir Hub then asks to remove the record ([[Saves without data: ]] + number, buttons [[Keep]] / [[Remove]]). After [[Remove]], restore again
+- A damaged save (the console cannot open it) cannot be backed up, restored or deleted in Kefir Hub: a delete needs a copy first. The error box now says so and points to System Settings > Data Management
+-->
+
 **Which user gets the save.** With [[Same as backup]], Kefir Hub picks the same user, or the one console user with the same name as in the backup. It asks you only when no user fits, or when two users have that name. To choose the user yourself, press **A** on a backup and choose [[Restore for a specific user]].
 
 ## Restore from the Backups tab

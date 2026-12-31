@@ -29,6 +29,7 @@
 #include "ui/progress_box.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "fs_diag.hpp"
 
 namespace sphaira {
 namespace {
@@ -82,6 +83,9 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
     R_UNLESS(!config.nro_path.empty(), Result_OwoBadArgs);
     R_UNLESS(!config.icon.empty(), Result_OwoBadArgs);
 
+    fs_diag::JobStep step{"OWO"}; // one code covers many steps: errors.txt names the one that failed (issue 72)
+    step("start services and read keys");
+
     R_TRY(splCryptoInitialize());
     ON_SCOPE_EXIT(splCryptoExit());
 
@@ -111,6 +115,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
     // the editor sets these per-forwarder, everyone else takes the global defaults.
     const auto options = config.options.value_or(App::GetForwarderOptions());
 
+    step("build the NCAs");
     // create program
     if (config.program_nca.empty()) {
         if (pbox) {
@@ -218,6 +223,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         content_meta_data = meta_entry.content_meta_data;
     }
 
+    step("write the NCAs");
     // Build every replacement in memory before removing the existing Hub title.
     if (recreate_hub) {
         R_UNLESS(tid == forwarder_auto::KEFIR_HUB_FORWARDER_TID && App::IsApplet() && App::IsEmummc(), Result_OwoBadArgs);
@@ -246,6 +252,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         }
     }
 
+    step("update the ncm database");
     // setup database
     {
         if (pbox) {
@@ -259,6 +266,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         R_TRY(ncmContentMetaDatabaseCommit(&db));
     }
 
+    step("push the application record");
     // push record
     {
         if (pbox) {
@@ -300,6 +308,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
         }
     }
 
+    step("read back the control data");
     // ns must read the new control data, else HOME shows a grey tile that never loads.
     auto control = std::make_unique<NsApplicationControlData>();
     u64 control_size{};
@@ -307,6 +316,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
     log_write("[OWO] %016lX control read back: 0x%X, %lu bytes\n", tid, read_rc, control_size);
     R_TRY(read_rc);
 
+    step.Done();
     R_SUCCEED();
 }
 
