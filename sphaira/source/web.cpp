@@ -3,6 +3,7 @@
 #include "web_http.hpp"
 #include "web_qr.hpp"
 #include "web_upload.hpp"
+#include "web_upload_routes.hpp"
 #include "web_mdns.hpp"
 #include "web_router.hpp"
 #include "web_games.hpp"
@@ -146,6 +147,7 @@ auto TickShareNetwork() -> bool {
         return true;
     }
     g_share_net_ts.Update();
+    DropPartUpload(true);
 
     // the poller's copy, not nifm: this runs on the main thread each second, and nifm stalled it for
     // minutes after a wake (unzip freeze with the web server on, 2026-12-04).
@@ -550,6 +552,7 @@ void WebShareStop() {
             threadClose(&g_share_threads[i]);
         }
         g_share_thread_count = 0;
+        DropPartUpload(false);
         g_share_port = 0;
         g_share_self_test = false;
         g_share_probe_failed = false;

@@ -1,5 +1,6 @@
 #include "safe_swap.hpp"
 
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
@@ -38,8 +39,10 @@ auto Swap(const std::string& dest, const std::string& next, const Discard& disca
         }
     }
 
-    const bool had = Exists(dest);
-    if (had && std::rename(dest.c_str(), old.c_str()) != 0) {
+    // no stat() here: fsdev stat() opens a file for its size, so a file that someone writes "does not
+    // exist" for it, and the move then failed with "already exists" (issue 63). The rename tells both.
+    const bool had = std::rename(dest.c_str(), old.c_str()) == 0;
+    if (!had && errno != ENOENT) {
         return false;
     }
     if (std::rename(next.c_str(), dest.c_str()) != 0) {

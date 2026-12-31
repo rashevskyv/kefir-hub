@@ -42,7 +42,10 @@ void CryptSection(u8* data, u64 size, const u8* key, u64 section_ctr, u64 nca_of
 Result ReadContent(NcmContentStorage* cs, const NcmContentId& id, std::vector<u8>& out) {
     s64 size{};
     R_TRY(ncmContentStorageGetSizeFromContentId(cs, &size, &id));
-    R_UNLESS(size > 0 && size <= MAX_CONTROL_SIZE, Result_NcaBadMagic);
+    if (size <= 0 || size > MAX_CONTROL_SIZE) {
+        log_write_error("[CONTROL] not supported: the Control NCA is %lld bytes", static_cast<long long>(size));
+        R_THROW(Result_NcaBadMagic);
+    }
     out.resize(size);
     for (s64 off = 0; off < size; off += CHUNK) {
         R_TRY(ncmContentStorageReadContentIdFile(cs, out.data() + off, std::min(CHUNK, size - off), &id, off));
@@ -69,12 +72,17 @@ Result WriteContent(NcmContentStorage* cs, const NcmContentId& id, const std::ve
 
 Result PatchNca(std::vector<u8>& nca, const nacp_patch::Patch& patch, bool& changed, std::vector<u8>* icon_out) {
     changed = false;
-    R_UNLESS(nca.size() >= sizeof(nca::Header), Result_NcaBadMagic);
+    // one code for every refusal: errors.txt has to say which check it was.
+    const auto unsupported = [](const char* why) -> Result {
+        log_write_error("[CONTROL] not supported: %s", why);
+        return Result_NcaBadMagic;
+    };
+    R_UNLESS(nca.size() >= sizeof(nca::Header), unsupported("the NCA is smaller than its header"));
     keys::Keys keys;
     R_TRY(keys::parse_keys(keys, true));
     nca::Header hdr;
     R_TRY(nca::DecryptHeader(nca.data(), keys, hdr));
-    R_UNLESS(hdr.content_type == nca::ContentType_Control, Result_NcaBadMagic);
+    R_UNLESS(hdr.content_type == nca::ContentType_Control, unsupported("not a Control NCA"));
 
     int idx = -1;
     for (int i = 0; i < hdr.GetSectionCount(); i++) {
@@ -84,12 +92,21 @@ Result PatchNca(std::vector<u8>& nca, const nacp_patch::Patch& patch, bool& chan
             break;
         }
     }
-    R_UNLESS(idx >= 0, Result_NcaBadMagic);
+    if (idx < 0) {
+        for (int i = 0; i < hdr.GetSectionCount(); i++) {
+            const auto& fsh = hdr.fs_header[i];
+            log_write_error("[CONTROL] section %d: fs %u hash %u encryption %u", i, static_cast<u32>(fsh.fs_type), static_cast<u32>(fsh.hash_type), static_cast<u32>(fsh.encryption_type));
+        }
+        return unsupported("no RomFS section with integrity hashes");
+    }
     auto& fsh = hdr.fs_header[idx];
     const bool encrypted = fsh.encryption_type == nca::EncryptionType_AesCtr;
     // anything else (compressed, sparse, xts, patch sections, extra metadata hashes) is left alone.
-    R_UNLESS(encrypted || fsh.encryption_type == nca::EncryptionType_None, Result_NcaBadMagic);
-    R_UNLESS(fsh.compression_info.table_size == 0 && fsh.metadata_hash_type == 0, Result_NcaBadMagic);
+    if (!(encrypted || fsh.encryption_type == nca::EncryptionType_None) || fsh.compression_info.table_size != 0 || fsh.metadata_hash_type != 0) {
+        log_write_error("[CONTROL] encryption %u, compression table %llu bytes, metadata hash %u", static_cast<u32>(fsh.encryption_type),
+            static_cast<unsigned long long>(fsh.compression_info.table_size), static_cast<u32>(fsh.metadata_hash_type));
+        return unsupported("this kind of section is left alone");
+    }
 
     keys::KeyEntry title_key{};
     if (encrypted) {
@@ -99,7 +116,7 @@ Result PatchNca(std::vector<u8>& nca, const nacp_patch::Patch& patch, bool& chan
 
     const u64 sec_off = hdr.fs_table[idx].GetOffset();
     const u64 sec_size = hdr.fs_table[idx].GetSize();
-    R_UNLESS(sec_off + sec_size <= nca.size(), Result_NcaBadMagic);
+    R_UNLESS(sec_off + sec_size <= nca.size(), unsupported("the section ends after the file"));
     u8* sec = nca.data() + sec_off;
     if (encrypted) {
         CryptSection(sec, sec_size, title_key.key, fsh.section_ctr, sec_off);
@@ -107,26 +124,25 @@ Result PatchNca(std::vector<u8>& nca, const nacp_patch::Patch& patch, bool& chan
 
     auto& ivfc = fsh.hash_data.integrity_meta_info;
     const u32 count = std::min<u32>(ivfc.info_level_hash.max_layers - 1, 6);
-    R_UNLESS(count >= 2, Result_NcaBadMagic);
+    R_UNLESS(count >= 2, unsupported("too few hash layers"));
     std::vector<nacp_patch::IvfcLevel> levels;
     for (u32 i = 0; i < count; i++) {
         const auto& l = ivfc.info_level_hash.levels[i];
         levels.push_back({l.logical_offset, l.hash_data_size, l.block_size});
     }
     const auto& data_level = levels.back();
-    R_UNLESS(data_level.offset + data_level.size <= sec_size, Result_NcaBadMagic);
+    R_UNLESS(data_level.offset + data_level.size <= sec_size, unsupported("the data layer ends after the section"));
 
     const std::span<u8> romfs{sec + data_level.offset, data_level.size};
     const auto file = nacp_patch::FindRomfsFile(romfs, "control.nacp");
-    R_UNLESS(file && file->second >= nacp_patch::NACP_SIZE && file->first + nacp_patch::NACP_SIZE <= data_level.size, Result_NcaBadMagic);
+    R_UNLESS(file && file->second >= nacp_patch::NACP_SIZE && file->first + nacp_patch::NACP_SIZE <= data_level.size, unsupported("no whole control.nacp in the RomFS"));
 
     // the whole image is checked and rehashed: an icon may change anywhere in it, and a control
     // RomFS is small.
     const std::span<u8> section{sec, sec_size};
     bool master_exact = false;
     if (!nacp_patch::Rehash(section, levels, ivfc.master_hash, 0, data_level.size, Sha256, true, master_exact)) {
-        log_write("[CONTROL] ivfc layout not understood, not patching\n");
-        R_THROW(Result_NcaBadMagic);
+        return unsupported("ivfc layout not understood");
     }
 
     if (icon_out) {
@@ -143,7 +159,7 @@ Result PatchNca(std::vector<u8>& nca, const nacp_patch::Patch& patch, bool& chan
     if (patch.icon) {
         auto icons = nacp_patch::ListRomfsFiles(romfs);
         std::erase_if(icons, [](const auto& f){ return !nacp_patch::IsIconFile(f.name); });
-        R_UNLESS(!icons.empty(), Result_NcaBadMagic);
+        R_UNLESS(!icons.empty(), unsupported("no icon file in the RomFS"));
         u64 room = icons.front().capacity;
         for (const auto& f : icons) {
             room = std::min(room, f.capacity);
@@ -221,7 +237,11 @@ Result ForEachControl(u64 app_id, const ControlFn& fn) {
             if (R_FAILED(ncmContentMetaDatabaseGetContentIdByType(&db, &id, &key, NcmContentType_Control))) {
                 continue;
             }
-            R_TRY(fn(&cs, key, id));
+            if (const auto rc = fn(&cs, key, id); R_FAILED(rc)) {
+                log_write_error("[CONTROL] %016lX v%u on %s failed: 0x%X", key.id, key.version,
+                    storage_id == NcmStorageId_SdCard ? "the microSD card" : "system memory", rc);
+                R_THROW(rc);
+            }
             found++;
         }
     }

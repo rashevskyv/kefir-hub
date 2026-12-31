@@ -5,6 +5,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "i18n.hpp"
 #include "haze_helper.hpp"
 #include "threaded_file_transfer.hpp"
@@ -192,9 +193,12 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
     if (out_created_slot_retained) {
         *out_created_slot_retained = false;
     }
+    fs_diag::JobStep step{"SAVE"};
+    step("restore folder: close the save the PC has open over MTP");
     if (!haze::ReleaseSaveMounts()) { // only while the PC has a save open over MTP
         return FsError_TargetLocked;
     }
+    step(std::string{"restore folder: check the path "} + folder_path.s);
     R_UNLESS(!e.is_backup && (e.save_data_id != 0 || e.is_planned_create || e.sd_save), FsError_PathNotFound);
 
     // 1. Length bounds check with strnlen
@@ -294,6 +298,7 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
             R_TRY(CheckedJoinPath(cur_full_dir, canonical_folder_path.s, rel_dir));
         }
 
+        step(std::string{"restore folder: read "} + cur_full_dir.s);
         fs::Dir dir;
         R_TRY(sd_fs.OpenDirectory(cur_full_dir, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir));
 
@@ -326,6 +331,7 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
                 }
 
                 const std::string_view name_view{de.name, name_len};
+                step(std::string{"restore folder: check "} + cur_full_dir.s + "/" + de.name);
                 for (size_t c_idx = 0; c_idx < name_len; c_idx++) {
                     const char c = de.name[c_idx];
                     const auto uc = static_cast<unsigned char>(c);
@@ -406,6 +412,7 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
     R_UNLESS(source_files.size() <= static_cast<size_t>(std::numeric_limits<s64>::max()), FsError_InvalidSize);
     R_UNLESS(source_dirs.size() <= static_cast<size_t>(std::numeric_limits<s64>::max()), FsError_InvalidSize);
 
+    step("restore folder: make a folder in /dumps/save-import");
     // Ensure staging parent directory exists
     const auto stage_parent_rc = sd_fs.CreateDirectoryRecursively("/dumps/save-import");
     if (R_FAILED(stage_parent_rc) && stage_parent_rc != FsError_PathAlreadyExists) {
@@ -461,8 +468,10 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
     // Stage source folder to temporary zip archive
     pbox->NewTransfer("Staging save backup..."_i18n);
     R_TRY(pbox->ShouldExitResult());
+    step(std::string{"restore folder: pack the folder into "} + owned_stage_zip.s);
     R_TRY(StageBackupFolderToZip(pbox, sd_fs, owned_stage_zip, source_files, source_dirs));
 
+    step(std::string{"restore folder: check the packed copy "} + owned_stage_zip.s);
     // Reopen finalized stage with SaveReaderContext for preflight and admission
     SaveReaderContext stage_reader_ctx;
     zlib_filefunc64_def stage_file_func;
@@ -527,6 +536,7 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
         R_TRY(pbox->ShouldExitResult());
     }
 
+    step.Done(); // RestoreSaveZip names its own steps
     // Invoke shared RestoreSaveZip for sole destructive restore ownership
     const auto restore_rc = out_created_slot_retained
         ? RestoreSaveZip(pbox, e, owned_stage_zip, out_recovery_path, out_mutation_started, true, out_created_slot_retained)
@@ -540,11 +550,9 @@ Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& fo
     if (R_FAILED(restore_rc)) {
         return restore_rc;
     }
-    if (R_FAILED(del_file_rc)) {
-        return del_file_rc;
-    }
-    if (R_FAILED(del_dir_rc)) {
-        return del_dir_rc;
+    if (R_FAILED(del_file_rc) || R_FAILED(del_dir_rc)) {
+        step(std::string{"restore folder: delete the temporary copy "} + owned_dir.s);
+        return R_FAILED(del_file_rc) ? del_file_rc : del_dir_rc;
     }
 
     R_SUCCEED();

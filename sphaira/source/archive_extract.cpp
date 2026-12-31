@@ -181,7 +181,7 @@ Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, cons
             R_SUCCEED();
         }
         if (r < ARCHIVE_WARN) {
-            log_write("[ARCHIVE] data: %s\n", archive_error_string(a));
+            log_write_error("[ARCHIVE] data: %s", archive_error_string(a));
             R_THROW(Failure(a, src, Result_ArchiveDamaged));
         }
         R_TRY(out.Write(offset, block, size, FsWriteOption_None));
@@ -203,7 +203,7 @@ Result QueueEntry(struct archive* a, const Source& src, const fs::FsPath& dest, 
         }
         if (status != ARCHIVE_OK) {
             const auto rc = Failure(a, src, Result_ArchiveDamaged);
-            log_write("[ARCHIVE] data: %s\n", archive_error_string(a));
+            log_write_error("[ARCHIVE] data: %s", archive_error_string(a));
             return rc;
         }
         R_TRY(native.Fail(native.WriteData(offset, data, size)));
@@ -290,7 +290,7 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
         const auto rc = e == rar::Error::Stopped ? sink_rc : RarResult(e);
         const auto first = native ? native->Fail(rc) : rc;
         if (e != rar::Error::None) {
-            log_write("[ARCHIVE] rar %s: error %d\n", path.c_str(), static_cast<int>(e));
+            log_write_error("[ARCHIVE] rar %s: error %d", path.c_str(), static_cast<int>(e));
         }
         return first;
     };
@@ -358,7 +358,9 @@ Result ReadArchive(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& arch
     archive_read_support_filter_all(a);
     archive_read_support_format_all(a);
     // last resort: a bare .gz/.xz/.bz2 holds one unnamed stream.
-    archive_read_support_format_raw(a);
+    if (AllowRaw(archive_path.s)) {
+        archive_read_support_format_raw(a);
+    }
     archive_read_set_read_callback(a, OnRead);
     archive_read_set_seek_callback(a, OnSeek);
     archive_read_set_switch_callback(a, OnSwitch);
@@ -371,7 +373,7 @@ Result ReadArchive(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& arch
     }
     if (archive_read_open1(a) != ARCHIVE_OK) {
         const auto rc = Failure(a, src, Result_ArchiveUnsupported);
-        log_write("[ARCHIVE] open %s: %s\n", archive_path.s, archive_error_string(a));
+        log_write_error("[ARCHIVE] open %s: %s", archive_path.s, archive_error_string(a));
         R_THROW(rc);
     }
 
@@ -387,7 +389,7 @@ Result ReadArchive(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& arch
         }
         if (r < ARCHIVE_WARN || (native && r == ARCHIVE_RETRY)) {
             const auto rc = Failure(a, src, Result_ArchiveDamaged);
-            log_write("[ARCHIVE] header: %s\n", archive_error_string(a));
+            log_write_error("[ARCHIVE] header: %s", archive_error_string(a));
             R_THROW(rc);
         }
 
@@ -432,11 +434,24 @@ Result ReadArchive(ui::InstallProgress* pbox, fs::Fs* fs, const fs::FsPath& arch
 }
 
 Result Run(ui::InstallProgress* progress, fs::Fs* fs, const fs::FsPath& archive_path, const Place& place, bool pipelined = false) {
+    // one result code covers every entry: an error report has to name the archive and the entry.
+    std::string entry;
+    const Place named = [&](const char* name, bool raw, bool is_dir, s64 mtime, NativeExtract* native) {
+        entry = name;
+        return place(name, raw, is_dir, mtime, native);
+    };
+    Result rc;
     if (pipelined && fs->IsNative()) {
         NativeExtract native{*static_cast<fs::FsNative*>(fs), *progress};
-        return native.Run([&] { return ReadArchive(progress, fs, archive_path, place, &native); });
+        rc = native.Run([&] { return ReadArchive(progress, fs, archive_path, named, &native); });
+    } else {
+        rc = ReadArchive(progress, fs, archive_path, named, nullptr);
     }
-    return ReadArchive(progress, fs, archive_path, place, nullptr);
+    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+        // with several writers the reader is ahead: the writer logs the file it failed on itself.
+        log_write_error("[ARCHIVE] failed 0x%X: %s, last entry read: %s", rc, archive_path.s, entry.c_str());
+    }
+    return rc;
 }
 
 } // namespace

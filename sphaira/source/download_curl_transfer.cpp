@@ -1,4 +1,5 @@
 #include "download_internal.hpp"
+#include "fs_diag.hpp"
 #if DOCS_DEMO
 #include "demo/demo_http.hpp"
 #endif
@@ -325,7 +326,9 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
                 }
                 // the old file goes aside, not away, until the new one is in place
                 if (success && !safe_swap::Swap(e.GetPath().s, tmp_buf.s, [&fs](const std::string& p) { fs.DeleteFile(fs::FsPath{p}); })) {
+                    const auto swap_rc = fsdevGetLastResult();
                     log_write("[CURL] safe_swap failed: %s -> %s (errno %d)\n", tmp_buf.s, e.GetPath().s, errno);
+                    fs_diag::LogFailure("download", "put in place", &fs, e.GetPath(), swap_rc);
                     success = false;
                     chunk.file_error = Result_FsUnknownStdioError;
                 }

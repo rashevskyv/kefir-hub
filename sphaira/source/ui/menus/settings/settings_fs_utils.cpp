@@ -305,6 +305,10 @@ auto MovePath(const std::string& src, const std::string& dst) -> Result {
         const auto rc = fsdevGetLastResult();
         fs::FsNativeSd fs;
         fs_diag::LogFailure("move", "put in place", &fs, dst, rc);
+        // a copy set aside earlier that cannot be deleted blocks the move (issue 64)
+        if (const auto old = dst + safe_swap::OLD_SUFFIX; fs::FileExists(old) || fs::DirExists(old)) {
+            fs_diag::LogFailure("move", "old copy still there, put in place", &fs, old, rc);
+        }
         R_THROW(rc);
     }
     R_TRY(DeletePath(src));

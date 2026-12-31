@@ -47,6 +47,13 @@ static int test_is_safe_archive_entry() {
     CHECK(!path::IsSafeArchiveEntry("\\"));
     CHECK(!path::IsSafeArchiveEntry("switch/app\\nested"));
 
+    // A zip made on Windows: read '\' as '/', the rest of the check stays (issue 65)
+    CHECK(path::WithForwardSlashes("switch\\app\\app.nro") == "switch/app/app.nro");
+    CHECK(path::IsSafeArchiveEntry(path::WithForwardSlashes("switch/app\\app.nro")));
+    CHECK(!path::IsSafeArchiveEntry(path::WithForwardSlashes("..\\..\\evil.nro")));
+    CHECK(!path::IsSafeArchiveEntry(path::WithForwardSlashes("\\atmosphere\\boot2.flag")));
+    CHECK(!path::IsSafeArchiveEntry(path::WithForwardSlashes("c:\\windows\\x")));
+
     // Control characters and DEL rejected
     CHECK(!path::IsSafeArchiveEntry("switch/\x01/app.nro"));
     CHECK(!path::IsSafeArchiveEntry("switch/\x1f/app.nro"));

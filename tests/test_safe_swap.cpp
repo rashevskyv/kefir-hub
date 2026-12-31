@@ -75,6 +75,14 @@ int main() {
     assert(!Swap(sd + "/keep.bin", sd + "/nothing" + NEW_SUFFIX, Rm));
     assert(Read(sd + "/keep.bin") == "keep" && !Exists(sd + "/keep.bin" + OLD_SUFFIX));
 
+    // an old copy that cannot be deleted blocks the move aside: the call fails, nothing moves
+    Put(sd + "/e/x.txt", "keep");
+    Put(sd + "/e" + OLD_SUFFIX + "/stuck.txt", "stuck");
+    Put(sd + "/e_new/y.txt", "new");
+    assert(!Swap(sd + "/e", sd + "/e_new", [](const std::string&) {}));
+    assert(Read(sd + "/e/x.txt") == "keep" && Read(sd + "/e_new/y.txt") == "new");
+    Rm(sd + "/e" + OLD_SUFFIX); // the Sweep checks below start from a clean root
+
     // a cut after "dest -> old": Sweep puts the old file back
     Put(sd + "/bootloader/lost.bin" + OLD_SUFFIX, "was here");
     Put(sd + "/bootloader/lost.bin" + NEW_SUFFIX, "half");

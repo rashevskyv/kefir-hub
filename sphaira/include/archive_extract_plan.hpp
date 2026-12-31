@@ -14,6 +14,16 @@ inline constexpr std::string_view EXTENSIONS[] = {
     "rar", "7z", "tar", "gz", "tgz", "xz", "txz", "bz2", "tbz2",
 };
 
+// whether libarchive may read the file as one bare compressed stream (its "raw" format accepts any bytes).
+// Not a split volume (".001", ".r00"): part 1 alone would be written out as a whole file.
+inline auto AllowRaw(std::string_view archive_path) -> bool {
+    auto ext = path::Extension(archive_path);
+    if (!ext.empty() && (ext.front() == 'r' || ext.front() == 'R')) {
+        ext.remove_prefix(1);
+    }
+    return ext.empty() || ext.find_first_not_of("0123456789") != ext.npos;
+}
+
 // where an archive entry lands, relative to the target folder; nullopt = skip it.
 // `raw` is a bare compressed stream (file.gz, file.xz): its one entry has no name,
 // so it is named after the archive without the compression extension.

@@ -254,7 +254,10 @@ Result TransferUnzipAll(ui::ProgressBox* pbox, const fs::FsPath& zip_out, fs::Fs
     mz::FileFuncStdio(&file_func);
 
     auto zfile = unzOpen2_64(zip_out, &file_func);
-    R_UNLESS(zfile, Result_UnzOpen2_64);
+    if (!zfile) {
+        log_write_error("[UNZIP] could not open %s", zip_out.s);
+        R_THROW(Result_UnzOpen2_64);
+    }
     ON_SCOPE_EXIT(unzClose(zfile));
 
     return TransferUnzipAll(pbox, zfile, fs, base_path, filter, mode, save_dbi_compat, checked_native_save, checked_save_journal_size);

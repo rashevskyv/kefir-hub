@@ -311,7 +311,8 @@ void TickFileActivityAwake() {
 }
 
 Result App::PushErrorBox(Result rc, const std::string& message, std::source_location loc) {
-    if (R_FAILED(rc)) {
+    // the user's own cancel is not an error: no box ("Extract failed!" after B).
+    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
         // a result code tells the user nothing about a console with wi-fi
         // turned off. say what actually happened instead.
         if (net::IsOfflineError(rc)) {

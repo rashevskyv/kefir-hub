@@ -178,6 +178,10 @@ void App::Loop() {
                         if (rc == FsError_PathNotFound || rc == FsError_FileNotFound) {
                             fs_diag::LogMissing(nro_path);
                             message += "\n\n" + "The app file is missing. Restore it at this path or install the app again."_i18n;
+                        } else if (rc == Result_NroBadMagic || rc == Result_NroBadSize) {
+                            // the size tells an empty or cut file from another kind of file (issue 19)
+                            fs::FsNativeSd sd;
+                            fs_diag::LogFailure("launch", "NRO header check", &sd, nro_path, rc);
                         }
                         App::PushErrorBox(rc, message);
                         return;

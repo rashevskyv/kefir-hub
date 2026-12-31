@@ -14,7 +14,6 @@
 #include "ui/popup_list.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/error_box.hpp"
-#include "threaded_file_transfer.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
@@ -96,8 +95,6 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
     // no CPU boost: FastLoad clocks the GPU down to 76.8 MHz and extracting is I/O, not CPU work. With it the
     // box stood still 30 s and more in draw while a 1.9 GB .kefir-sd.tar was written (2026-12-05).
     App::Push<ui::ProgressBox>(0, "Extracting "_i18n, "", [this, base_path, own_folder, targets, created, answer](auto pbox) -> Result {
-        const auto is_hdd_fs = m_fs->Root().starts_with("ums");
-
         for (auto& e : targets) {
             pbox->SetTitle(e.GetName());
             const auto zip_out = GetNewPath(e);
@@ -125,16 +122,10 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
                     }
                 }
             );
-            // zip goes through libarchive too: it reads the archive front to back, names each file and moves
-            // the bar by archive bytes. minizip jumped between the central directory and the data on
-            // every entry (a 512 KiB stdio refill each way: an estimated ~37 GB read for a 37k-file, 2.7 GB mod pack),
-            // and its bar stood still for minutes over thousands of small files (2026-12-04).
-            const auto ext = path::Extension(e.GetName());
-            if (!path::IsAnyOfIC(ext, archive::EXTENSIONS) && !path::EqualsIC(ext, "zip")) {
-                R_TRY(thread::TransferUnzipAll(pbox, zip_out, m_fs.get(), dir_path, nullptr, is_hdd_fs ? thread::Mode::SingleThreaded : thread::Mode::SingleThreadedIfSmaller));
-                continue;
-            }
-
+            // every format goes through libarchive (zip too): it reads the archive front to back, names each
+            // file and moves the bar by archive bytes. minizip jumped between the central directory and the data
+            // on every entry (an estimated ~37 GB read for a 37k-file, 2.7 GB mod pack, 2026-12-04), and it
+            // could not open the ".001" and ".r00" volumes this menu offers (issue 68).
             // first pass: everything that is new, and what is there once the answer allows it.
             std::set<std::string> waiting;
             const auto first = [&](const std::string& rel, const fs::FsPath& dest, s64 mtime) {

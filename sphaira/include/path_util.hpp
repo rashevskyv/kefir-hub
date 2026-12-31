@@ -126,6 +126,13 @@ inline auto ParseTitleIdName(std::string_view name) -> std::uint64_t {
     return r.ec == std::errc{} && r.ptr == end ? id : 0;
 }
 
+// some zips made on Windows use '\' between folders (issue 65). Check the result, not the raw name.
+inline auto WithForwardSlashes(std::string_view entry) -> std::string {
+    std::string out{entry};
+    std::ranges::replace(out, '\\', '/');
+    return out;
+}
+
 // Returns true if the archive entry path is safe for extraction:
 // - Non-empty relative path (not starting with '/')
 // - Does not contain '\\', ':', or control characters (< 0x20, 0x7F)

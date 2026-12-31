@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.916 — error reports #63–#68: a stuck web upload, zips with backslashes, logs that name the file
+- An unfinished browser upload no longer keeps its file open (and FTP off) after the server stops or 2 minutes without requests. A zip with `\` between folders extracts. Extract opens `.001` (7z) and `.r00` (rar) sets; a split file of another kind gives an error, not a partial copy. Cancelling shows no error box.
+- The log now names the file or the failed check: save restore, game edit (NCA), archive extraction, NRO launch, download and move "put in place".
+- host tests: pass · nro: built · switch: pending (abandoned web upload then download of the same file; zip with `\`; .7z.001 extract)
+
 ## v0.14.915 — Console Transfer: games grid, single parts and layered mods
 - "Send installed games" is a grid with icons and badges. X marks a whole game, A chooses base, update, DLC and mods, + sends. Installed mods now travel over Wi-Fi between Switch 1 and Switch 2 in both directions; USB cable sends no mods. A mark no longer hides under the cursor in choice lists.
 - host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (the grid, the parts panel, a transfer with DLC and mods between two consoles, a disabled mod stays disabled)

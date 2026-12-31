@@ -23,6 +23,11 @@ int main() {
     // a bare compressed stream is named after the archive.
     assert(OutputPath("data", true, "/switch/game.log.gz") == "game.log");
     assert(OutputPath("data", true, "/backup.img.xz") == "backup.img");
+
+    // a split volume is not a bare compressed stream: part 1 must not be written out as the whole file
+    using sphaira::archive::AllowRaw;
+    assert(!AllowRaw("/Game.nsp.001") && !AllowRaw("/x.r00") && !AllowRaw("/x.R01"));
+    assert(AllowRaw("/game.log.gz") && AllowRaw("/a.rar") && AllowRaw("/tmp/3.part") && AllowRaw("/noext"));
     assert(OutputPath("data", true, "/noext") == "noext");
     assert(!OutputPath("data", true, "/.gz"));
 

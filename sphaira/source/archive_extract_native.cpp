@@ -208,8 +208,15 @@ Result NativeExtract::Lane::WriteFile(const FileJob& job) {
     FsFile file{};
     const u32 mode = FsOpenMode_Write | FsOpenMode_Append;
     R_TRY(m_state.Error());
-    R_TRY(Create(job));
-    R_TRY(Timed(m_open_ticks, [&] { return fsFsOpenFile(&m_fs.m_fs, job.path, mode, &file); }));
+    // the path goes to errors.txt: a too long or invalid name is only visible here (issue 37).
+    const auto logged = [&](const char* step, Result rc) {
+        if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+            log_write_error("[ARCHIVE] %s failed 0x%X: %s", step, rc, job.path.s);
+        }
+        return rc;
+    };
+    R_TRY(logged("create", Create(job)));
+    R_TRY(logged("open", Timed(m_open_ticks, [&] { return fsFsOpenFile(&m_fs.m_fs, job.path, mode, &file); })));
     ON_SCOPE_EXIT(Timed(m_close_ticks, [&] { fsFileClose(&file); }));
 
     Chunk chunk;
@@ -220,7 +227,7 @@ Result NativeExtract::Lane::WriteFile(const FileJob& job) {
                 return fsFileWrite(&file, chunk.offset, chunk.data.data(), chunk.data.size(), FsWriteOption_None);
             });
             if (R_FAILED(rc)) {
-                return m_owner.Fail(rc);
+                return m_owner.Fail(logged("write", rc));
             }
             m_bytes += chunk.data.size();
         }

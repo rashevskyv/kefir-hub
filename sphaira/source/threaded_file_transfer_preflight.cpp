@@ -60,17 +60,18 @@ Result ResolveArchiveEntryName(const unz_file_info64& info, const char* name_buf
     }
 
     if (info.size_filename == 0) {
-        log_write("archive entry has empty name\n");
+        log_write_error("[UNZIP] archive entry has empty name");
         R_THROW(FsError_InvalidCharacter);
     }
 
     if (info.size_filename >= sizeof(out_name.s)) {
-        log_write("archive entry name too long (%lu bytes)\n", static_cast<unsigned long>(info.size_filename));
+        // every caller's buffer is FsPath sized, and minizip leaves no terminator in it when the name fills it
+        log_write_error("[UNZIP] archive entry name too long (%lu bytes): %.*s", static_cast<unsigned long>(info.size_filename), static_cast<int>(sizeof(out_name.s) - 1), name_buf);
         R_THROW(FsError_TooLongPath);
     }
 
     if (std::strlen(name_buf) != info.size_filename) {
-        log_write("archive entry name length mismatch (%zu != %lu)\n", std::strlen(name_buf), static_cast<unsigned long>(info.size_filename));
+        log_write_error("[UNZIP] archive entry name length mismatch (%zu != %lu): %s", std::strlen(name_buf), static_cast<unsigned long>(info.size_filename), name_buf);
         R_THROW(FsError_TooLongPath);
     }
 
@@ -78,7 +79,7 @@ Result ResolveArchiveEntryName(const unz_file_info64& info, const char* name_buf
     if (save_dbi_compat) {
         if (raw == "//") {
             if (!path::IsDbiRootMarkerEntry(raw, info.uncompressed_size, info.external_fa)) {
-                log_write("invalid DBI root marker: %s (size %llu, fa 0x%08x)\n", name_buf, static_cast<unsigned long long>(info.uncompressed_size), static_cast<unsigned int>(info.external_fa));
+                log_write_error("[UNZIP] invalid DBI root marker: %s (size %llu, fa 0x%08x)", name_buf, static_cast<unsigned long long>(info.uncompressed_size), static_cast<unsigned int>(info.external_fa));
                 R_THROW(FsError_InvalidCharacter);
             }
             if (out_is_dbi_root_marker) {
@@ -90,22 +91,23 @@ Result ResolveArchiveEntryName(const unz_file_info64& info, const char* name_buf
 
         const auto norm = path::NormalizeSaveArchiveEntry(raw);
         if (!norm.has_value()) {
-            log_write("unsafe save archive entry: %s\n", name_buf);
+            log_write_error("[UNZIP] unsafe save archive entry: %s", name_buf);
             R_THROW(FsError_InvalidCharacter);
         }
         if (norm->size() >= sizeof(out_name.s)) {
-            log_write("normalized save archive entry too long (%zu bytes)\n", norm->size());
+            log_write_error("[UNZIP] normalized save archive entry too long (%zu bytes): %s", norm->size(), name_buf);
             R_THROW(FsError_TooLongPath);
         }
         std::memcpy(out_name.s, norm->data(), norm->size());
         out_name.s[norm->size()] = '\0';
     } else {
-        if (!path::IsSafeArchiveEntry(raw)) {
-            log_write("unsafe archive entry path: %s\n", name_buf);
+        const auto norm = path::WithForwardSlashes(raw);
+        if (!path::IsSafeArchiveEntry(norm)) {
+            log_write_error("[UNZIP] unsafe archive entry path: %s", name_buf);
             R_THROW(FsError_InvalidCharacter);
         }
-        std::memcpy(out_name.s, name_buf, info.size_filename);
-        out_name.s[info.size_filename] = '\0';
+        std::memcpy(out_name.s, norm.data(), norm.size());
+        out_name.s[norm.size()] = '\0';
     }
 
     R_SUCCEED();

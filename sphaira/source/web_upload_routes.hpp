@@ -27,6 +27,9 @@ auto RunDirectInstall(const std::string& name, s64 content_length, const std::st
 
 // multi-connection upload (web_part_upload.cpp): /upload?part=...
 void HandlePartUpload(web::detail::Socket sock, const std::string& req, const std::string& method, const std::string& query);
+// closes an unfinished part upload: its open file blocks everything else that writes it (issue 63).
+// only_abandoned: one that a browser left, else whatever is open (the server is stopped, no requests run).
+void DropPartUpload(bool only_abandoned);
 
 // reads one part body (Content-Length len) into buf; nullopt = ok, status null = the server is stopping
 struct PartBodyError {

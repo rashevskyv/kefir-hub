@@ -12,6 +12,7 @@
 #include "web_part_range.hpp"
 #include "web_upload_conns.hpp"
 #include "app.hpp"
+#include "fs_diag.hpp"
 #include "log.hpp"
 #include "path_util.hpp"
 #include "defines.hpp"
@@ -68,6 +69,8 @@ namespace {
 using namespace web::detail;
 
 constexpr u64 STALE_NS = 30'000'000'000ULL; // a browser that went away without "done"
+// with nobody waiting for the slot, a phone gets longer to come back from sleep
+constexpr u64 ABANDONED_NS = 120'000'000'000ULL;
 
 struct PartUpload {
     FtpPause ftp_pause; // made right after the slot is taken, resumes FTP when the last reference drops
@@ -111,7 +114,19 @@ auto Find(const std::string& id) -> std::shared_ptr<PartUpload> {
     return {};
 }
 
-// closes the shared handle (after the last PUT left it) and frees the transfer slot
+// closes an upload that is out of the slot and frees the transfer slot
+void Finish(PartUpload& p, bool keep) {
+    p.file.Close();
+    if (!keep) {
+        p.fs->DeleteFile(p.path);
+        log_write("[WEB] part upload dropped, deleted %s\n", p.path.toString().c_str());
+    } else {
+        log_write("[WEB] part upload done: %s\n", p.path.toString().c_str());
+    }
+    g_upload_state.active.store(false);
+    g_transfer_busy.store(false);
+}
+
 void Release(const std::shared_ptr<PartUpload>& p, bool keep) {
     {
         std::scoped_lock lock{g_mutex};
@@ -120,13 +135,17 @@ void Release(const std::shared_ptr<PartUpload>& p, bool keep) {
         }
         g_part.reset();
     }
-    p->file.Close();
-    if (!keep) {
-        p->fs->DeleteFile(p->path);
-        log_write("[WEB] part upload dropped, deleted %s\n", p->path.toString().c_str());
+    Finish(*p, keep);
+}
+
+// takes the upload out of the slot when no request is inside it and none ended for `idle_ns`.
+// One lock for the check and the take, so no PUT can join in between.
+auto TakeIdle(u64 idle_ns) -> std::shared_ptr<PartUpload> {
+    std::scoped_lock lock{g_mutex};
+    if (!g_part || g_part.use_count() > 1 || Now() - g_part->last_tick.load() < idle_ns) {
+        return {};
     }
-    g_upload_state.active.store(false);
-    g_transfer_busy.store(false);
+    return std::move(g_part); // leaves g_part empty
 }
 
 void HandleCreate(Socket sock, const std::string& query) {
@@ -141,15 +160,8 @@ void HandleCreate(Socket sock, const std::string& query) {
     bool expected = false;
     if (!g_transfer_busy.compare_exchange_strong(expected, true)) {
         // an abandoned upload (tab closed) must not block the server for ever
-        std::shared_ptr<PartUpload> stale;
-        {
-            std::scoped_lock lock{g_mutex};
-            if (g_part && Now() - g_part->last_tick.load() > STALE_NS) {
-                stale = g_part;
-            }
-        }
-        if (stale) {
-            Release(stale, false);
+        if (const auto stale = TakeIdle(STALE_NS)) {
+            Finish(*stale, false);
         }
         expected = false;
         if (!g_transfer_busy.compare_exchange_strong(expected, true)) {
@@ -192,7 +204,9 @@ void HandleCreate(Socket sock, const std::string& query) {
     if (is_nro) {
         fs.CreateDirectoryRecursively(dir);
         p->path = fs::AppendPath(dir, name);
-        fs.DeleteFile(p->path);
+        if (const auto rc = fs.DeleteFile(p->path); R_FAILED(rc) && rc != FsError_PathNotFound) {
+            fs_diag::LogFailure("web upload", "delete the old file", &fs, p->path, rc);
+        }
     } else if (!fs.DirExists(dir)) {
         SendResponse(sock, "404 Not Found", "text/plain", "Upload folder not found");
         return;
@@ -201,10 +215,12 @@ void HandleCreate(Socket sock, const std::string& query) {
     }
 
     if (auto rc = fs.CreateFile(p->path, total, 0); R_FAILED(rc)) {
+        fs_diag::LogFailure("web upload", "create", &fs, p->path, rc);
         SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not create file");
         return;
     }
-    if (R_FAILED(fs.OpenFile(p->path, FsOpenMode_Write, &p->file))) {
+    if (const auto rc = fs.OpenFile(p->path, FsOpenMode_Write, &p->file); R_FAILED(rc)) {
+        fs_diag::LogFailure("web upload", "open for writing", &fs, p->path, rc);
         fs.DeleteFile(p->path);
         SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not open output file");
         return;
@@ -218,6 +234,7 @@ void HandleCreate(Socket sock, const std::string& query) {
         g_part = p;
     }
     armed = true;
+    log_write("[WEB] part upload started: %s, %lld bytes\n", p->path.toString().c_str(), static_cast<long long>(total));
 
     {
         std::scoped_lock lock{g_upload_state.name_mutex};
@@ -241,6 +258,8 @@ void HandlePut(Socket sock, const std::string& req, const std::string& query, co
         SendResponse(sock, "404 Not Found", "text/plain", "Unknown upload");
         return;
     }
+    // failed requests count too: the page retries, and the upload must still be there
+    ON_SCOPE_EXIT(p->last_tick.store(Now()));
 
     const auto len_str = HeaderValue(req, "content-length");
     const auto len = len_str.empty() ? -1 : std::strtoll(len_str.c_str(), nullptr, 10);
@@ -258,12 +277,12 @@ void HandlePut(Socket sock, const std::string& req, const std::string& query, co
         return;
     }
 
-    if (R_FAILED(p->file.Write(offset, buf.data(), len, FsWriteOption_None))) {
+    if (const auto rc = p->file.Write(offset, buf.data(), len, FsWriteOption_None); R_FAILED(rc)) {
+        log_write_error("[WEB] part write failed 0x%X at %lld: %s", rc, static_cast<long long>(offset), p->path.toString().c_str());
         SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not write file");
         return;
     }
 
-    p->last_tick.store(Now());
     {
         std::scoped_lock lock{p->parts_mutex};
         auto& slot = p->parts[offset];
@@ -291,6 +310,19 @@ void HandleDone(Socket sock, const std::string& id, bool ok) {
 }
 
 } // namespace
+
+void DropPartUpload(bool only_abandoned) {
+    std::shared_ptr<PartUpload> p;
+    if (only_abandoned) {
+        p = TakeIdle(ABANDONED_NS);
+    } else {
+        std::scoped_lock lock{g_mutex}; // the workers are joined: no request is inside it
+        p = std::move(g_part);
+    }
+    if (p) {
+        Finish(*p, p->Covered()); // every byte arrived and only "done" is missing: the file is whole
+    }
+}
 
 auto ReadPartBody(Socket sock, const std::string& req, s64 len, std::vector<u8>& buf) -> std::optional<PartBodyError> {
     using namespace web::detail;

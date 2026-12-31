@@ -5,6 +5,7 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "i18n.hpp"
 #include "haze_helper.hpp"
 #include "evman.hpp"
@@ -49,13 +50,20 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     if (out_created_slot_retained) {
         *out_created_slot_retained = false;
     }
+    fs_diag::JobStep step{"SAVE"};
+    step("restore: close the save the PC has open over MTP");
     if (!haze::ReleaseSaveMounts()) { // only while the PC has a save open over MTP
         return FsError_TargetLocked;
     }
     R_UNLESS(!e.is_backup, FsError_PathNotFound);
 #ifdef __SWITCH2__
     if (e.sd_save) {
-        return RestoreSdSave(pbox, e, path, out_mutation_started, allow_empty);
+        step(std::string{"restore a save on the card from "} + path.s);
+        const auto rc = RestoreSdSave(pbox, e, path, out_mutation_started, allow_empty);
+        if (R_SUCCEEDED(rc)) {
+            step.Done();
+        }
+        return rc;
     }
 #endif
     R_UNLESS(e.save_data_id != 0 || e.is_planned_create, FsError_PathNotFound);
@@ -67,6 +75,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     zlib_filefunc64_def file_func;
     source_reader_ctx.InitFileFunc(&file_func);
 
+    step(std::string{"restore: open "} + path.s);
     auto zfile = unzOpen2_64(path, &file_func);
     R_UNLESS(zfile, Result_UnzOpen2_64);
     bool source_reader_open = true;
@@ -94,6 +103,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     thread::UnzipPayloadSummary summary{};
     thread::UnzipPayloadInventory source_inventory{};
     pbox->NewTransfer("Validating save..."_i18n);
+    step(std::string{"restore: check the backup "} + path.s);
     R_TRY(thread::TransferUnzipPreflight(pbox, zfile, "/", source_filter, true, &summary, &source_inventory, allow_empty));
     log_write("save preflight payload: %lld bytes, %lld files, %lld dirs\n",
         static_cast<long long>(summary.file_bytes),
@@ -136,6 +146,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
             return FsError_PathNotFound;
         }
 
+        step("restore: create the save");
         const auto create_res = CreateSaveDataChecked(e.creation_request, [pbox]() {
             return pbox && R_FAILED(pbox->ShouldExitResult());
         });
@@ -168,6 +179,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     const auto save_data_space_id = static_cast<FsSaveDataSpaceId>(target_entry.save_data_space_id);
     const u64 target_save_data_id = target_entry.save_data_id;
 
+    step("restore: open the save (is the game running?)");
     // Check if save filesystem already exists
     bool save_exists = false;
     {
@@ -182,6 +194,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     }
     R_UNLESS(save_exists, FsError_PathNotFound);
 
+    step("restore: read the size of the save");
     FsSaveDataExtraData live{};
     R_TRY(fsReadSaveDataFileSystemExtraDataBySaveDataSpaceId(&live, sizeof(live), save_data_space_id, target_save_data_id));
 
@@ -233,11 +246,13 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         }
     );
 
+    step("restore: open the save for writing");
     // Lexical RW scope: open the save file system for writing
     {
         fs::FsNativeSave save_fs{(FsSaveDataType)attr.save_data_type, save_data_space_id, &attr, false};
         R_TRY(save_fs.GetFsOpenResult());
 
+        step("restore: list the save");
         filebrowser::FsDirCollections collections;
         // a live tree too deep to walk; nothing is committed until the save is cleared.
         bool flattened{};
@@ -320,6 +335,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
                 log_write("[SAVE] restore without a safety copy: 0x%016lX\n", target_entry.save_data_id);
                 R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", collections));
             } else {
+                step("restore: make a folder in /dumps/recovery");
                 // Collision-safe directory reservation on SD
                 fs::FsNativeSd sd_fs;
                 R_TRY(sd_fs.GetFsOpenResult());
@@ -373,6 +389,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
                     }
                 });
 
+                step(std::string{"restore: make the safety copy in "} + owned_dir.s);
                 pbox->NewTransfer("Creating recovery backup..."_i18n);
                 R_TRY(pbox->ShouldExitResult());
                 R_TRY(WriteSaveBackupZip(pbox, &sd_fs, recovery_temp_path, &save_fs, e, live, live_collections, {}, false, true, true));
@@ -414,6 +431,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
                 R_UNLESS(UNZ_OK == unzClose(rec_zfile), Result_UnzOpen2_64);
                 R_UNLESS(!rec_reader_ctx.HasError(), Result_UnzOpen2_64);
 
+                step("restore: compare the save with the safety copy (did it change meanwhile?)");
                 // Re-enumerate live inventory from save_fs immediately before clear
                 filebrowser::FsDirCollections current_collections;
                 R_TRY(filebrowser::FsView::get_collections(&save_fs, "/", "", current_collections, true));
@@ -452,6 +470,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
                     R_UNLESS(it->second == info.size, FsError_TargetLocked);
                 }
 
+                step(std::string{"restore: keep the safety copy "} + recovery_final_path.s);
                 // Publish validated recovery archive using native primitive to separate rename from commit
                 const auto rename_rc = fsFsRenameFile(&sd_fs.m_fs, recovery_temp_path, recovery_final_path);
                 R_TRY(rename_rc);
@@ -492,12 +511,14 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         armed = true;
 
         // ponytail: held mount and byte comparison verify correspondence at check time, but do not provide snapshot isolation against concurrent external mutation; true atomic save transactions require filesystem-level snapshot support.
+        step("restore: clear the save");
         if (!was_newly_created) {
             flattened = false; // everything goes now, the map with it
             R_TRY(filebrowser::FsView::DeleteAllCollections(pbox, &save_fs, collections));
             R_TRY(save_fs.Commit());
         }
 
+        step(std::string{"restore: write the backup into the save from "} + path.s);
         log_write("opened save file\n");
         // restore save data from zip.
         pbox->NewTransfer("Restoring save..."_i18n);
@@ -510,6 +531,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
         log_write("finished save restore commit\n");
     } // End lexical RW scope: save_fs is destroyed here!
 
+    step("restore: check the restored save");
     // Reread live extra data to verify save identity after restore
     if (target_entry.save_data_id != 0) {
         FsSaveDataExtraData post_live{};
@@ -549,6 +571,7 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
     R_UNLESS(!source_reader_ctx.HasError(), Result_UnzOpen2_64);
 
     log_write("finished save restore\n");
+    step.Done();
     R_SUCCEED();
 }
 

@@ -2,6 +2,7 @@
 
 #include "fs.hpp"
 #include "defines.hpp"
+#include "log.hpp"
 #include <string>
 #include <string_view>
 #include <switch.h>
@@ -24,6 +25,24 @@ inline Result RetryLocked(const Op& op) {
 // Writes the failed step to errors.txt: path, code, what is at the path now, and for a locked file
 // the files the Hub itself has open and the other programs that run. Opens files: not for hot paths.
 void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc);
+
+// For a long job where one error code covers many steps and files: name each step as it starts, call
+// Done() when the job ends well. A job that returns early writes its last step to errors.txt.
+class JobStep {
+public:
+    explicit JobStep(const char* job) : m_job{job} {}
+    ~JobStep() {
+        if (!m_step.empty()) {
+            log_write_error("[%s] stopped at: %s", m_job, m_step.c_str());
+        }
+    }
+    void operator()(std::string step) { m_step = std::move(step); }
+    void Done() { m_step.clear(); }
+
+private:
+    const char* m_job;
+    std::string m_step{};
+};
 
 // the ids of the running programs that are not part of the system, for a lock the Hub cannot name otherwise.
 auto RunningPrograms() -> std::string;
