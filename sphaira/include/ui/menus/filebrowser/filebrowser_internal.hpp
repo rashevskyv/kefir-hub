@@ -33,7 +33,6 @@ auto OpenFs(const FsEntry& entry, bool ignore_read_only) -> std::unique_ptr<fs::
 auto HoldSmbShare(const FsEntry& entry) -> std::shared_ptr<void>;
 
 #ifdef BUILD_SMB2
-void ParseSmbUrl(const std::string& url, std::string& server, std::string& share);
 auto UrlEncode(const std::string& value, bool keep_slash = false) -> std::string;
 #endif
 

@@ -97,19 +97,6 @@ auto HoldSmbShare([[maybe_unused]] const FsEntry& entry) -> std::shared_ptr<void
 }
 
 #ifdef BUILD_SMB2
-void ParseSmbUrl(const std::string& url, std::string& server, std::string& share) {
-    if (url.rfind("smb://", 0) != 0) return;
-    size_t host_start = 6;
-    size_t slash_pos = url.find('/', host_start);
-    if (slash_pos == std::string::npos) {
-        server = url.substr(host_start);
-        share = "";
-    } else {
-        server = url.substr(host_start, slash_pos - host_start);
-        share = url.substr(slash_pos + 1);
-    }
-}
-
 std::string UrlEncode(const std::string& value, bool keep_slash) {
     constexpr char HEX[] = "0123456789ABCDEF";
     std::string encoded;

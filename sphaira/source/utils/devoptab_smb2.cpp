@@ -3,61 +3,23 @@
 #include "utils/devoptab_smb2.hpp"
 #ifdef BUILD_SMB2
 
+#include "log.hpp"
+#include "utils/smb_path.hpp"
+
+#include <cstdio>
+
 CSMB2FS* g_smb2fs = nullptr;
 
 void smb2stat_entry(smb2_stat_64  *entry, struct stat *st);
 
-CSMB2FS::CSMB2FS(std::string _server,std::string _username,std::string _password,std::string _path,std::string _name,std::string _mount_name){
-	
+CSMB2FS::CSMB2FS(std::string _url,std::string _username,std::string _password,std::string _name){
+
 	name       = _name;
-    mount_name = _mount_name;
-	
-	server = _server;
+
 	username = _username;
 	password = _password;
-	path = _path;
-	connect_url = "smb://" + _server + "/" + _path;
-
-    devoptab = {
-        .name         = CSMB2FS::name.data(),
-
-        .structSize   = sizeof(CSMB2FSFile),
-        .open_r       = CSMB2FS::smb2fs_open,
-        .close_r      = CSMB2FS::smb2fs_close,
-        .read_r       = CSMB2FS::smb2fs_read,
-        .seek_r       = CSMB2FS::smb2fs_seek,
-        .fstat_r      = CSMB2FS::smb2fs_fstat,
-
-        .stat_r       = CSMB2FS::smb2fs_stat,
-        .chdir_r      = CSMB2FS::smb2fs_chdir,
-
-        .dirStateSize = sizeof(CSMB2FSDir),
-        .diropen_r    = CSMB2FS::smb2fs_diropen,
-        .dirreset_r   = CSMB2FS::smb2fs_dirreset,
-        .dirnext_r    = CSMB2FS::smb2fs_dirnext,
-        .dirclose_r   = CSMB2FS::smb2fs_dirclose,
-
-        .statvfs_r    = CSMB2FS::smb2fs_statvfs,
-
-        .deviceData   = this,
-
-        .lstat_r      = CSMB2FS::smb2fs_lstat,
-    };
-	
-}
-
-
-CSMB2FS::CSMB2FS(std::string _url,std::string _name,std::string _mount_name){
-	
-	
-	
 	connect_url = _url;
-	
-	SMB2_PARSER = new CSMB2_PARSER(connect_url);
-	
-	name       = _name;
-    mount_name = _mount_name;
-	
+	sphaira::smb::SplitUrl(connect_url, server, path);
 
     devoptab = {
         .name         = CSMB2FS::name.data(),
@@ -70,7 +32,6 @@ CSMB2FS::CSMB2FS(std::string _url,std::string _name,std::string _mount_name){
         .fstat_r      = CSMB2FS::smb2fs_fstat,
 
         .stat_r       = CSMB2FS::smb2fs_stat,
-        .chdir_r      = CSMB2FS::smb2fs_chdir,
 
         .dirStateSize = sizeof(CSMB2FSDir),
         .diropen_r    = CSMB2FS::smb2fs_diropen,
@@ -89,18 +50,11 @@ CSMB2FS::CSMB2FS(std::string _url,std::string _name,std::string _mount_name){
 }
 
 bool CSMB2FS::CheckConnection(){
-	if(connect() == 0){
-		
-		return true;
-	}
-	
-	return false;
-	
+	return connect_v2() == 0;
 }
 
 bool CSMB2FS::RegisterFilesystem_v2(){
 	if(connect_v2() == 0){
-		cwd = "/";
 		if (register_fs() == 0) {
 			fs_regisered = true;
 			return true;
@@ -119,8 +73,6 @@ CSMB2FS::~CSMB2FS(){
 		unregister_fs();
 	}
 	this->disconnect();
-	delete SMB2_PARSER;
-	SMB2_PARSER = nullptr;
 }
 
 void CSMB2FS::disconnect(){
@@ -145,16 +97,16 @@ int CSMB2FS::connect_v2(){
 	disconnect();
 	smb2 = smb2_init_context();
 	if (smb2 == NULL) {
-		printf("SMB2 Failed to init context\n");
+		log_write("[SMB] no memory for a context\n");
 		return -1;
 	}
-	smb2_set_user(smb2,username.c_str()); 
-	smb2_set_password(smb2,password.c_str()); 
+	smb2_set_user(smb2,username.c_str());
+	smb2_set_password(smb2,password.c_str());
 	smb2_set_security_mode(smb2, SMB2_NEGOTIATE_SIGNING_ENABLED);
 	smb2_set_timeout(smb2, 15); // seconds; the ui joins this thread on Cancel
-	
+
 	if (smb2_connect_share(smb2, server.c_str(), path.c_str(), username.c_str()) < 0) {
-		printf("smb2_connect_share failed. %s\n", smb2_get_error(smb2));
+		log_write("[SMB] connect to %s failed: %s\n", connect_url.c_str(), smb2_get_error(smb2));
 		disconnect();
 		return -1;
 	}
@@ -166,63 +118,29 @@ int CSMB2FS::connect_v2(){
 	return 0;
 }
 
-int CSMB2FS::connect(){
-	if (SMB2_PARSER == nullptr || !SMB2_PARSER->valid) {
-		return -1;
-	}
-	disconnect();
-	smb2 = smb2_init_context();
-	if (smb2 == NULL) {
-		printf("SMB2 Failed to init context\n");
-		return -1;
-	}
-	
-	smb2_set_user(smb2,SMB2_PARSER->user.c_str()); 
-	smb2_set_password(smb2,SMB2_PARSER->pass.c_str()); 
-	smb2_set_security_mode(smb2, SMB2_NEGOTIATE_SIGNING_ENABLED);
-	smb2_set_timeout(smb2, 15); // seconds; the ui joins this thread on Cancel
-	
-	if (smb2_connect_share(smb2, SMB2_PARSER->server.c_str(), SMB2_PARSER->share.c_str(), SMB2_PARSER->user.c_str()) < 0) {
-		printf("smb2_connect_share failed. %s\n", smb2_get_error(smb2));
-		disconnect();
-		return -1;
-	}
-	
-	maxreadsize = smb2_get_max_read_size(smb2);
-	
-	is_connected = true;
-	
-	return 0;
-}
-
-
-std::string CSMB2FS::translate_path(const char *path){
-   return this->cwd + (path + CSMB2FS::mount_name.length()+1);
-}
 
 
 int       CSMB2FS::smb2fs_open     (struct _reent *r, void *fileStruct, const char *path, int flags, int mode){
 	auto *priv      = static_cast<CSMB2FS     *>(r->deviceData);
     auto *priv_file = static_cast<CSMB2FSFile *>(fileStruct);
 
-	auto internal_path = priv->translate_path(path);
-	if (internal_path.empty()) {
-        __errno_r(r) = EINVAL;
-        return -1;
-    }
+	const auto internal_path = sphaira::smb::RelativePath(path);
 
     auto lk = std::scoped_lock(priv->session_mutex);
-	
-	priv_file->fh = smb2_open(priv->smb2, internal_path.c_str()+1, O_RDONLY);
+
+	priv_file->fh = smb2_open(priv->smb2, internal_path.c_str(), O_RDONLY);
     if (!priv_file->fh) {
+        __errno_r(r) = ENOENT;
         return -1;
     }
 
 
-	auto rc = smb2_stat(priv->smb2,internal_path.c_str()+1,&priv_file->smb2st);
-	
-    
+	auto rc = smb2_stat(priv->smb2,internal_path.c_str(),&priv_file->smb2st);
+
+
     if (rc) {
+        smb2_close(priv->smb2, priv_file->fh);
+        __errno_r(r) = -rc;
         return -1;
     }
 
@@ -300,66 +218,53 @@ int       CSMB2FS::smb2fs_fstat    (struct _reent *r, void *fd, struct stat *st)
 
 int       CSMB2FS::smb2fs_stat     (struct _reent *r, const char *file, struct stat *st){
 	auto *priv     = static_cast<CSMB2FS    *>(r->deviceData);
-	auto internal_path = priv->translate_path(file);
-	if (internal_path.empty()) {
-        __errno_r(r) = EINVAL;
-        return -1;
-    }
-	
+	const auto internal_path = sphaira::smb::RelativePath(file);
+	auto lk = std::scoped_lock(priv->session_mutex);
+
 	for(size_t i=0;i<priv->cachedirlist.size();i++){
 		if(internal_path == priv->cachedirlist[i].fullpathname){
 			memcpy(st,&priv->cachedirlist[i].st,sizeof(struct stat));
 			return 0;
 		}
 	}
-	
+
 	struct smb2_stat_64 smb2st;
-	auto lk = std::scoped_lock(priv->session_mutex);
-	int rc = smb2_stat(priv->smb2, internal_path.c_str()+1, &smb2st);
+	int rc = smb2_stat(priv->smb2, internal_path.c_str(), &smb2st);
 	if(rc < 0) {
-		return rc;
+		__errno_r(r) = -rc;
+		return -1;
 	}
-	
+
 	smb2stat_entry(&smb2st,st);
-	
+
 	return 0;
-}
-int       CSMB2FS::smb2fs_chdir    (struct _reent *r, const char *name){
-	auto *priv = static_cast<CSMB2FS *>(r->deviceData);
-
-    if (!name) {
-        __errno_r(r) = EINVAL;
-        return -1;
-    }
-
-    priv->cwd = name;
-
-    return 0;
 }
 
 DIR_ITER * CSMB2FS::smb2fs_diropen  (struct _reent *r, DIR_ITER *dirState, const char *path){
 	auto *priv = static_cast<CSMB2FS *>(r->deviceData);
 	auto *priv_dir = static_cast<CSMB2FSDir *>(dirState->dirStruct);
 	
-	auto internal_path = priv->translate_path(path);
-	
+	const auto internal_path = sphaira::smb::RelativePath(path);
+
 	auto lk = std::scoped_lock(priv->session_mutex);
-	
+
 	priv->cachedirlist.clear();
-	struct smb2dir *dir = smb2_opendir(priv->smb2, internal_path.c_str()+1);
+	struct smb2dir *dir = smb2_opendir(priv->smb2, internal_path.c_str());
 	if(!dir){
+		__errno_r(r) = ENOENT;
 		return nullptr;
 	}
 	 struct smb2dirent *ent;
 	while ((ent = smb2_readdir(priv->smb2, dir))) {
 		dircache entry;
-		
+
 		entry.name = ent->name;
-		entry.fullpathname =  internal_path + entry.name;
+		entry.fullpathname = internal_path.empty() ? entry.name : internal_path + "/" + entry.name;
 		
 		smb2stat_entry(&ent->st,&entry.st);
 		priv->cachedirlist.push_back(entry);
 	}
+	priv_dir->entries = new std::vector<dircache>(priv->cachedirlist);
 	priv_dir->diridx = 0;
 	smb2_closedir(priv->smb2,dir);
 	
@@ -377,14 +282,14 @@ int       CSMB2FS::smb2fs_dirnext  (struct _reent *r, DIR_ITER *dirState, char *
 
     auto lk = std::scoped_lock(priv->session_mutex);
 	
-	if(priv_dir->diridx >= (int)priv->cachedirlist.size()){
-		priv_dir->diridx = 0;
+	if(priv_dir->diridx >= priv_dir->entries->size()){
+		__errno_r(r) = ENOENT; // the end of the listing
 		return -1;
 	}
-	
-	memset(filename,0,NAME_MAX);
-	memcpy(filename,priv->cachedirlist[priv_dir->diridx].name.c_str(),priv->cachedirlist[priv_dir->diridx].name.length());
-    memcpy(filestat,&priv->cachedirlist[priv_dir->diridx].st,sizeof(struct stat));
+
+	const auto& entry = (*priv_dir->entries)[priv_dir->diridx];
+	std::snprintf(filename, NAME_MAX, "%s", entry.name.c_str());
+    memcpy(filestat,&entry.st,sizeof(struct stat));
 	
 	priv_dir->diridx++;
 	
@@ -392,18 +297,15 @@ int       CSMB2FS::smb2fs_dirnext  (struct _reent *r, DIR_ITER *dirState, char *
 }
 
 int       CSMB2FS::smb2fs_dirclose (struct _reent *r, DIR_ITER *dirState){
+	delete static_cast<CSMB2FSDir *>(dirState->dirStruct)->entries;
 	return 0;
 }
 
 int       CSMB2FS::smb2fs_statvfs  (struct _reent *r, const char *path, struct statvfs *buf){
 	auto *priv     = static_cast<CSMB2FS    *>(r->deviceData);
 	struct smb2_statvfs vfs;
-	auto internal_path = priv->translate_path(path);
-	if (internal_path.empty()) {
-        __errno_r(r) = EINVAL;
-        return -1;
-    }
-	
+	const auto internal_path = sphaira::smb::RelativePath(path);
+
 	auto lk = std::scoped_lock(priv->session_mutex);
 	if (smb2_statvfs(priv->smb2, internal_path.c_str(), &vfs) < 0) {
 		return -1;
@@ -428,14 +330,11 @@ int       CSMB2FS::smb2fs_statvfs  (struct _reent *r, const char *path, struct s
 
 int       CSMB2FS::smb2fs_lstat    (struct _reent *r, const char *file, struct stat *st){
 	auto *priv     = static_cast<CSMB2FS    *>(r->deviceData);
-	auto internal_path = priv->translate_path(file);
-	if (internal_path.empty()) {
-        __errno_r(r) = EINVAL;
-        return -1;
-    }
+	const auto internal_path = sphaira::smb::RelativePath(file);
 	struct smb2_stat_64 smb2st;
 	auto lk = std::scoped_lock(priv->session_mutex);
-	if (smb2_stat(priv->smb2, internal_path.c_str()+1, &smb2st) < 0) {
+	if (const int rc = smb2_stat(priv->smb2, internal_path.c_str(), &smb2st); rc < 0) {
+		__errno_r(r) = -rc;
 		return -1;
 	}
 	

@@ -169,10 +169,11 @@ async function init(){
     bindUrlField();
   }
 }
+// runs on every keystroke: it must not trim, or a space typed at the end is gone at once.
 function collapseSchemes(s){
-  s=(s||'').trim();
-  while(/^(https?:\/\/)(?=https?:\/\/)/i.test(s)){
-    s=s.replace(/^(https?:\/\/)/i,'');
+  s=s||'';
+  while(/^\s*https?:\/\/(?=https?:\/\/)/i.test(s)){
+    s=s.replace(/^\s*https?:\/\//i,'');
   }
   return s;
 }
@@ -199,7 +200,7 @@ let sending=false;
 async function send(){
   if(sending)return;
   const isArea=field.tagName==='TEXTAREA';
-  const val=isArea?field.value:collapseSchemes(field.value);
+  const val=isArea||field.type==='password'?field.value:collapseSchemes(field.value).trim();
   if(!isArea&&val)field.value=val;
   if(!val||(pass&&!pass.value)){msg.className='msg err';msg.textContent=T.empty;return;}
   sending=true;

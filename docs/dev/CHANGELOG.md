@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.934 — opening an SMB source no longer removes the SD card; /input keeps a space
+- Opening an SMB source crashed the Hub. The share was looked up without the colon (`smb2`), newlib answered with the SD card, so the share was never registered and closing it removed the card. The test of an SMB source always failed: it looked for the login inside the address; now it uses the saved login, and a failure is written to the log. The SMB listing code is corrected, not yet run against a real share. The /input page removed a space typed at the end of a line.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (test a new SMB source; open it, walk two folder levels, copy a file from it). A wrong password still shows "Could not reach the server".
+
 ## v0.14.933 — a game without user saves says so
 - "Create save slot" for a title that declares no user save (a homebrew icon) showed "sizing is invalid or unaligned" and sent a report. It is a plain notice now, and one such title no longer stops the creation for several games.
 - host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (create a save for a homebrew icon: a notice, no error box)

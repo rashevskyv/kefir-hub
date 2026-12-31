@@ -19,6 +19,7 @@
 #include "ui/menus/settings_menu.hpp"
 #include "ui/menus/save/save_paths.hpp"
 #include "utils/devoptab_smb2.hpp"
+#include "utils/smb_path.hpp"
 #include "utils/utils.hpp"
 #include "log.hpp"
 #include "app.hpp"
@@ -64,7 +65,7 @@ void FsView::AddOpenOptions(Sidebar* options) {
 #ifdef BUILD_SMB2
                         std::string server;
                         std::string share;
-                        ParseSmbUrl(raw_url, server, share);
+                        sphaira::smb::SplitUrl(raw_url, server, share);
                         raw_url = "smb://";
                         if (!user.empty()) {
                             std::string creds = UrlEncode(user);

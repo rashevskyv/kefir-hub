@@ -102,7 +102,7 @@ constexpr Result RC_LOGIN_REFUSED = -2;
 auto TestLocationConnection(const location::Entry& loc) -> Result {
     if (loc.IsSmb()) {
 #ifdef BUILD_SMB2
-        CSMB2FS test_smb(loc.url, "test_smb", "test_smb");
+        CSMB2FS test_smb(loc.url, loc.user, loc.pass, "test_smb");
         return test_smb.CheckConnection() ? 0 : -1;
 #else
         return -1;

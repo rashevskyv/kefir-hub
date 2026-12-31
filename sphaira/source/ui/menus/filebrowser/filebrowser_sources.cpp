@@ -155,9 +155,7 @@ void ConnectToNetwork(const FsEntry& target_entry, std::function<void()> on_conn
                 delete g_smb2fs;
                 g_smb2fs = nullptr;
             }
-            std::string server, share;
-            ParseSmbUrl(url_str, server, share);
-            g_smb2fs = new CSMB2FS(server, target_entry.user.toString(), target_entry.pass.toString(), share, "smb2", "smb2");
+            g_smb2fs = new CSMB2FS(url_str, target_entry.user.toString(), target_entry.pass.toString(), "smb2");
             if (g_smb2fs->RegisterFilesystem_v2()) {
                 R_SUCCEED();
             } else {
