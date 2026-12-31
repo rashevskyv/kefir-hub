@@ -3,6 +3,7 @@
 #include "app.hpp"
 #include "image.hpp"
 #include "nro.hpp"
+#include "nup_launch.hpp"
 #include "path_util.hpp"
 
 #include <algorithm>
@@ -287,7 +288,7 @@ auto ListFolderPreview(fs::Fs* fs, const fs::FsPath& dir) -> Mosaic {
         }
         total_files++;
         const auto ext = ExtOf(e.name);
-        if (HasPicture(ext)) {
+        if (HasPicture(ext) || nup_launch::HasGameIcon(e.name)) {
             images.push_back(&e);
         } else {
             others.push_back(&e);
@@ -328,7 +329,7 @@ auto TryLoadCell(Cell& cell, media::Thumbs* thumbs) -> bool {
         const auto icon = nro_get_icon(cell.path);
         return finish(icon.empty() ? ImageResult{} : ImageLoadFromMemory(icon));
     }
-    if (!HasPicture(cell.ext)) {
+    if (!HasPicture(cell.ext) && !nup_launch::HasGameIcon(cell.path.s)) {
         return finish({});
     }
     if (thumbs) {

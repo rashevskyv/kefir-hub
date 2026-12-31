@@ -179,10 +179,14 @@ If NX2 BreRun is not on the card, the list has [[NX2 BreRun (download)]] instead
 
 For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the Switch 1 modules in `/nx2-flow/compat/`.
 
-<!-- draft v0.14.917: the one-time NX2 Flow setup for Switch 1 games (from the NX2 Flow wiki, not yet checked on the console)
-- close the running game, start any Switch 1 game while you hold **R**, open NX2 Flow from the homebrew menu
-- in NX2 Flow start a Switch 1 game with "Start with" = "Game loader"; wait for "Switch modules ready"; start that game again
-- after this Kefir Hub offers [[Start]] right after the copy
+<!-- draft v0.14.919: one press starts a game; the steps 1-2 and the table above change (not yet checked on the console)
+- press **A** on a game: NX2 Flow starts it at once, the NX2 Flow screen does not show; when the game closes, Kefir Hub opens again
+- [[Details]] and [[Start with]] (the launcher list) are in the **+** menu
+- if NX2 Flow is not on the card, Kefir Hub downloads its latest stable release, then starts the game
+- Switch 1 games need `/switch/prod.keys`. Kefir Hub takes the Switch 1 modules (`/nx2-flow/compat/`) itself; the user does nothing in NX2 Flow
+- Kefir Hub can take them only while it runs over an installed Switch 1 game: do once: start an installed Switch 1 game while you hold **R**, then open Kefir Hub
+- a `.nsz` starts when its unpacked folder `<file>.nxbrerun` (made by NX2 BreRun) is beside it; without it A shows the launcher list
+- a 32-bit Switch 1 game does not start this way (NX2 Flow wiki): choose [[Start with]], then [[Open NX2 Flow]]
 -->
 
 [[Details]] in the same menu opens the card of the game with its content, mods and saves. Press **+** to sort the list, change the layout, open the folder of the file, or select [[Delete]]. [[Delete]] removes the file and all parts of a split file. For more about the list, see [Games](games.md#games-from-files).
@@ -196,7 +200,8 @@ For a Switch 1 file, NX2 Flow also needs `/switch/prod.keys` and the Switch 1 mo
 ### Copy a Switch 1 game to a launcher {#copy-to-launcher}
 
 <!-- draft v0.14.917: File Browser on Switch 2 and a Switch 1 game file
-- press **A** on a `.nsp`, `.nsz`, `.xci` or split `.xci.001` file in [[File Browser]], or choose [[Copy to a launcher]] in the options: the Hub does not try to install it. It asks for a launcher and copies the file there, with its split parts and its `.update.nsp`
+- press **A** on a `.nsp`, `.nsz`, `.xci` or split `.xci.001` file in [[File Browser]]: the Hub does not try to install it. A base game that NX2 Flow reads starts. From the microSD card it starts where it is; from a USB drive or a network share the Hub copies it to the NX2 Flow folder first. A `.nup` file on the microSD card starts the same way
+- [[Copy to a launcher]] in the options, or **A** on any other game file: the Hub asks for a launcher and copies the file there, with its split parts and its `.update.nsp`
 - destinations: NX2 Flow = `games=` in `/nx2-flow/menu.cfg`, else `/nx2-flow/games`; NX2 BreRun = `/Games/Switch1`; N Launcher = `games=` in its `menu.cfg`, else `/Games`. Only launchers on the card are in the list
 - NX2 Flow does not read `.nsz`; NX2 BreRun and N Launcher read it. No launcher takes `.xcz`
 - a file already in the launcher's folder is not copied. A file with the same name and another size is never overwritten

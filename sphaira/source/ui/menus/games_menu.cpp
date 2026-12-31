@@ -192,7 +192,7 @@ private:
         const auto& row = m_rows[m_index];
         if (row.file) {
             SetTitleSubHeading(row.path);
-            SetAction(Button::A, Action{"Actions"_i18n, [this]() { OpenFile(); }});
+            SetAction(Button::A, Action{"Start"_i18n, [this]() { OpenFile(); }});
             return;
         }
         char id[17];
@@ -207,10 +207,17 @@ private:
         if (!found) {
             return;
         }
-        // a Switch 1 dump has details only if its name has the id
-        nup_games::ChooseLauncher(*found, !found->info.title_id ? std::function<void()>{} : [g = *found, &donor = m_donor]() {
-            nup_games::ShowInfo(g, donor, [g]() { nup_games::ChooseLauncher(g, {}); });
-        });
+        nup_games::StartGame(*found, Details(*found));
+    }
+
+    // the card of a game from a file; a Switch 1 dump has one only if its name has the id
+    auto Details(const FileGame& file) -> std::function<void()> {
+        if (!file.info.title_id) {
+            return {};
+        }
+        return [g = file, &donor = m_donor]() {
+            nup_games::ShowInfo(g, donor, [g]() { nup_games::StartGame(g); });
+        };
     }
 
     void ActInstalled(Button button) {
@@ -222,6 +229,13 @@ private:
     void Options() {
         auto options = std::make_unique<Sidebar>("All games"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
+        if (const auto* found = m_rows.empty() || !m_rows[m_index].file ? nullptr : File(m_rows[m_index])) {
+            options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
+            if (auto details = Details(*found)) {
+                options->Add<SidebarEntryCallback>("Details"_i18n, details, true)->SetIcon(ActionIcon::Info);
+            }
+            options->Add<SidebarEntryCallback>("Start with"_i18n, [g = *found]() { nup_games::ChooseLauncher(g, {}); }, true)->SetIcon(ActionIcon::Launch);
+        }
         options->Add<SidebarEntryHeader>("VIEW"_i18n);
         const SidebarEntryArray::Items layouts{"List"_i18n, "Icon"_i18n, "Grid"_i18n};
         options->Add<SidebarEntryArray>("Layout"_i18n, layouts, [this](s64& i) {

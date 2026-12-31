@@ -77,6 +77,10 @@
 - у мережевих папках таких картинок немає: Hub мусив би читати частину кожного файлу.
 - плеєр музики показує обкладинку пісні.
 -->
+<!-- draft v0.14.919
+- game files (`.nsp`, `.nsz`, `.xci`, `.xcz`, `.nup`, also the `.001` first part of a split one) show the icon of the game, on the microSD card and on USB drives, on both consoles
+- it needs `/switch/prod.keys`; without the keys the usual icon stays. A DLC file has no icon of its own
+-->
 <!-- shot: file-browser-media | Папка з фільмами: кожен файл показує картинку й знак відтворення -->
 <!-- shot: file-browser-music-player | Плеєр музики з обкладинкою пісні -->
 

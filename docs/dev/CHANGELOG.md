@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.919 — Switch 2: one press starts a game; game icons in the file manager
+- A on a game starts it with NX2 Flow at once: the Hub downloads NX2 Flow when it is missing and takes the Switch 1 modules itself when it runs over a Switch 1 game. "Details" and "Start with" moved to Options.
+- The file manager shows the icon of NSP / NSZ / XCI / XCZ / NUP files (both consoles, needs /switch/prod.keys). Reading game files moved to source/game_file.cpp.
+- The module files are a zstd frame without compression: the Hub's zstd has no compressor.
+- host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (the Hub takes the modules over a Switch 1 title; a Switch 1 game starts from the Hub and closing it returns to the Hub; NX2 Flow download on a card without it; icons of game files on the card and on USB)
+
 ## unreleased
 - docs: on the Switch 2 page the "Copy to a launcher" section stands after the paragraph about the list of games, not inside it.
 

@@ -138,6 +138,13 @@ inline std::string Switch1Whole(std::string_view path) {
     return out;
 }
 
+// a file that carries the icon of its game: a dump of any kind or a NUP, whole or the first part of a split one
+inline bool HasGameIcon(std::string_view path) {
+    auto name = FolderKey(path.substr(path.find_last_of('/') + 1));
+    if (name.ends_with(".001")) name.resize(name.size() - 4);
+    return name.ends_with(".nsp") || name.ends_with(".nsz") || name.ends_with(".xci") || name.ends_with(".xcz") || name.ends_with(".nup");
+}
+
 inline Switch1 Switch1Dump(std::string_view name) {
     std::string n;
     for (char c : name) n += detail::Lower(c);
@@ -313,10 +320,15 @@ inline std::vector<std::string> ReceivedPaths(std::string_view folder, std::span
 // loader, and so does the Hub. The loader reads the game's options (language, mods) from /nx2-flow/<id>/game.cfg.
 inline constexpr const char* FLOW_MENU = "/switch/nx2-flow/nx2-flow.nro";
 inline constexpr const char* FLOW_LOADER = "/switch/nx2-flow/nx2-game.nro";
-// what the loader needs for a Switch 1 game: the console's keys, and the modules the NX2 Flow menu takes out once
-inline constexpr const char* FLOW_SWITCH1_FILES[]{
-    "/switch/prod.keys", "/nx2-flow/compat/compat0.nso.zst",
-    "/nx2-flow/compat/compat1.nso.zst", "/nx2-flow/compat/compat2.nso.zst",
+// where the Hub takes NX2 Flow from when the card has none: the latest stable release
+inline constexpr const char* FLOW_RELEASE_API = "https://api.github.com/repos/Olmectron/nx2-flow/releases/latest";
+// what the loader needs for a Switch 1 game: the console's keys, and three modules of the console,
+// taken once from the process of a Switch 1 title (nx2_compat.hpp)
+inline constexpr const char* FLOW_KEYS = "/switch/prod.keys";
+inline constexpr const char* FLOW_MODULES[]{
+    "/nx2-flow/compat/compat0.nso.zst",
+    "/nx2-flow/compat/compat1.nso.zst",
+    "/nx2-flow/compat/compat2.nso.zst",
 };
 
 // it reads .nup, .nsp and .xci, whole or in parts, but no .nsz
@@ -324,10 +336,20 @@ inline bool FlowReads(std::string_view path) {
     return FolderKey(path.substr(path.find_last_of('/') + 1)).find(".nsz") == std::string::npos;
 }
 
+// the unpacked copy NX2 BreRun leaves beside a dump ("<file>.nxbrerun", no part number): a folder with
+// exefs/ and romfs.bin that the loader runs, the only way for an NSZ
+inline std::string Switch1Unpacked(std::string_view path) {
+    if (path.size() > 4 && path[path.size() - 4] == '.' && detail::AllDigits(path.substr(path.size() - 3))) {
+        path.remove_suffix(4);
+    }
+    return std::string{path} + ".nxbrerun";
+}
+
 // the loader's arguments after argv[0]: as N Launcher's, and room=<MB> when the game's game.cfg has it (the
 // loader needs it before it can read a file). A value outside NX2 Flow's own limits is left out, as its menu does.
-inline std::string FlowArgs(std::string_view game, std::string_view game_cfg) {
-    auto out = NLauncherArgs(game, FLOW_MENU);
+// `menu`: what runs when the game is closed — the Hub itself.
+inline std::string FlowArgs(std::string_view game, std::string_view menu, std::string_view game_cfg) {
+    auto out = NLauncherArgs(game, menu);
     const auto room = CfgValue(game_cfg, "room=");
     if (!out.empty() && room.size() <= 4 && detail::AllDigits(room)) {
         int mb = 0;

@@ -30,6 +30,9 @@
 #include "ui/menus/homebrew.hpp"
 #include "ui/menus/install_stream_menu_base.hpp"
 #include "ui/menus/sd_inbox.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/nup_games.hpp"
+#endif
 #include "ui/option_box.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "utils/utils.hpp"
@@ -748,6 +751,8 @@ App::App(const char* argv0) {
                 });
         }
         nextendo::OfferCleanup(); // last: it is drawn over the other offers
+#else
+        ui::menu::nup_games::TakeSwitch1Modules(); // only over a Switch 1 game, and only the first time
 #endif
     }
 #if DOCS_DEMO

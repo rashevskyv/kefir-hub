@@ -1,6 +1,7 @@
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/filebrowser_assoc.hpp"
 #include "ui/menus/filebrowser/filebrowser_internal.hpp"
+#include "nup_launch.hpp"
 #include "path_util.hpp"
 #include "fs_time.hpp"
 #include "app.hpp"
@@ -107,7 +108,8 @@ void FsView::Draw(NVGcontext* vg, Theme* theme) {
         const auto entry_i = m_entries_current.empty() ? 0u : (i < static_cast<s64>(m_entries_current.size()) ? m_entries_current[i] : 0u);
         // the list shows the pictures of the files too, but where no thread reads them only the icons of the apps.
         // Two loads a frame keep scrolling smooth.
-        const bool has_picture = e.IsFile() && (PictureReader() ? file_icon::HasPicture(e.GetExtension()) : path::EqualsIC(e.GetExtension(), "nro"));
+        const bool has_picture = e.IsFile() && (PictureReader() ? file_icon::HasPicture(e.GetExtension()) || nup_launch::HasGameIcon(e.name)
+            : path::EqualsIC(e.GetExtension(), "nro"));
         if ((icon_grid || has_picture) && loaded < 2 && TryLoadThumb(entry_i)) {
             loaded++;
         }

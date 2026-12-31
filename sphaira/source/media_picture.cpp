@@ -1,7 +1,9 @@
 #include "media_picture.hpp"
 
 #include "app.hpp"
+#include "game_file.hpp"
 #include "log.hpp"
+#include "nup_launch.hpp"
 #include "path_util.hpp"
 #include "ui/file_icon.hpp"
 #include "ui/menus/music_menu.hpp"
@@ -173,6 +175,11 @@ void Thumbs::Loop() {
 auto Thumbs::Load(const std::string& path) -> ImageResult {
     const auto ext = path.substr(path.rfind('.') + 1);
     const auto read = [&](bool* failed) -> ImageResult {
+        if (nup_launch::HasGameIcon(path)) {
+            const auto icon = game_file::ReadIcon(path);
+            *failed = icon.empty(); // not remembered: the keys can come later
+            return icon.empty() ? ImageResult{} : ImageLoadFromMemory(icon);
+        }
         if (ui::file_icon::IsImageExt(ext)) {
             return LoadPicture(fs::FsPath{path}, m_side);
         }

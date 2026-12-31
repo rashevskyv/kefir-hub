@@ -15,11 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace fs { struct FsNativeSd; }
-
 namespace sphaira::ui::menu::nup_games {
-
-auto SplitReader(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_split::Reader;
 
 struct Game {
     std::string path;
@@ -87,8 +83,6 @@ auto SaveFolders(u64 title_id, u64* last_run = nullptr) -> std::vector<SaveFolde
 // the "Games from files" tab over `games`, which the caller keeps (with the images) longer than the tab
 auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<MenuBase>;
 
-// the icon (JPEG) of a Switch 1 dump, from inside it; empty when it cannot be read
-auto ReadSwitch1Icon(const std::string& path) -> std::vector<u8>;
 // the game's NACP; empty when it cannot be read
 auto ReadNacp(const Game& game) -> std::vector<u8>;
 // the base game, updates and DLC of a Switch 1 dump, from its own file and those of the same game beside it:
@@ -101,6 +95,10 @@ auto DefaultSaves(const Game& game, bool device) -> std::vector<nup_saves::Place
 
 // the popup with the launchers that can start the game, and "Details" when `details` is set
 void ChooseLauncher(const Game& game, std::function<void()> details);
+
+// A on a game: NX2 Flow starts it at once; what it needs first is downloaded and prepared. A game NX2 Flow
+// cannot read gets the launcher popup instead
+void StartGame(const Game& game, std::function<void()> details = {});
 
 // the full-screen card of a game, laid out like the installed games' Game Details; A runs `start`.
 // `saves`: it opens on the Saves tab

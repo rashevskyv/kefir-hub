@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.918)
+set(sphaira_VERSION 0.14.919)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -537,6 +537,7 @@ add_executable(sphaira
     source/yati/nx/es.cpp
     source/yati/nx/keys.cpp
     source/yati/nx/nca.cpp
+    source/game_file.cpp
     source/yati/nx/ncz.cpp
     source/yati/nx/ncm.cpp
     source/yati/nx/ns.cpp
@@ -708,7 +709,7 @@ if (USE_NVJPG)
 endif()
 
 if (NINTENDO_SWITCH2)
-    target_sources(sphaira PRIVATE source/app_gles.cpp source/kaihen_update.cpp source/kaihen_reload.cpp source/ui/menus/kefir/kefir_sw2.cpp source/ui/menus/games_menu.cpp source/ui/menus/nup_games.cpp source/ui/menus/save/save_file_games.cpp source/ui/menus/save/save_file_backup.cpp source/ui/menus/nup_games_icon.cpp source/ui/menus/nup_games_launch.cpp source/ui/menus/nup_games_view.cpp source/ui/menus/nup_details.cpp source/mod_loader_store.cpp source/ui/menus/loader_mod_actions.cpp)
+    target_sources(sphaira PRIVATE source/app_gles.cpp source/kaihen_update.cpp source/kaihen_reload.cpp source/ui/menus/kefir/kefir_sw2.cpp source/ui/menus/games_menu.cpp source/ui/menus/nup_games.cpp source/ui/menus/save/save_file_games.cpp source/ui/menus/save/save_file_backup.cpp source/ui/menus/nup_games_icon.cpp source/ui/menus/nup_games_launch.cpp source/ui/menus/nup_games_modules.cpp source/ui/menus/nup_games_view.cpp source/ui/menus/nup_details.cpp source/mod_loader_store.cpp source/ui/menus/loader_mod_actions.cpp)
     target_link_libraries(sphaira PRIVATE EGL) # OunceVK: EGL + GLES3, the nanovg renderer
 
     # FFmpeg's decoder threads need more than libounce's 128 KB of stack.

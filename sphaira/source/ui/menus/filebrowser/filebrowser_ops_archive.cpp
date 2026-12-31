@@ -155,7 +155,7 @@ void FsView::OnDeleteCallback() {
 }
 
 #ifdef __SWITCH2__
-void FsView::SendSwitch1Files() {
+void FsView::SendSwitch1Files(bool start) {
     std::vector<std::string> listing;
     for (const auto& e : m_entries) {
         if (e.IsFile()) {
@@ -184,7 +184,7 @@ void FsView::SendSwitch1Files() {
     if (all_nsp) {
         update = [this] { App::ConfirmInstall([this] { InstallFiles(); }, true); };
     }
-    nup_games::SendSwitch1(m_fs.get(), std::move(files), IsSd(), std::move(update));
+    nup_games::SendSwitch1(m_fs.get(), std::move(files), IsSd(), std::move(update), start);
 }
 #endif
 

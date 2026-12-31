@@ -13,6 +13,7 @@
 #include "option.hpp"
 #include "swkbd.hpp"
 #include "fs.hpp"
+#include "game_file.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "nup_launch.hpp"
@@ -28,25 +29,9 @@
 
 namespace sphaira::ui::menu::nup_games {
 
-auto SplitReader(fs::FsNativeSd& sd, const std::string& path, s64 size) -> nup_split::Reader {
-    const auto size_of = [&sd](const std::string& name, uint64_t& size_out) {
-        fs::File f;
-        s64 size{};
-        if (R_FAILED(sd.OpenFile(fs::FsPath{name}, FsOpenMode_Read, &f)) || R_FAILED(f.GetSize(&size)) || size <= 0) return false;
-        size_out = static_cast<uint64_t>(size);
-        return true;
-    };
-    const auto read = [&sd](const std::string& name, uint64_t at, void* out, size_t n) {
-        fs::File f;
-        u64 got{};
-        return R_SUCCEEDED(sd.OpenFile(fs::FsPath{name}, FsOpenMode_Read, &f)) &&
-            R_SUCCEEDED(f.Read(static_cast<s64>(at), out, n, FsReadOption_None, &got)) && got == n;
-    };
-    return {path, static_cast<uint64_t>(size), size_of, read};
-}
-
 namespace {
 
+using game_file::SplitReader;
 using namespace sphaira::nup_launch;
 using nup_preview::Fit;
 
@@ -172,9 +157,9 @@ struct Menu final : grid::Menu {
             }
             SetPop();
         }});
-        SetAction(Button::A, Action{"Actions"_i18n, [this]() {
+        SetAction(Button::A, Action{"Start"_i18n, [this]() {
             if (!m_view.empty()) {
-                ChooseLauncher(Current(), [this] { Details(); });
+                StartGame(Current(), [this] { Details(); });
             }
         }});
         SetAction(Button::X, Action{"Select"_i18n, [this]() {
@@ -302,6 +287,12 @@ private:
             }
             options->Add<SidebarEntryHeader>("ACTIONS"_i18n);
             if (targets.size() == 1) {
+                if (targets.front() == Current().path) { // not some other ticked game
+                    if (Current().info.title_id) {
+                        options->Add<SidebarEntryCallback>("Details"_i18n, [this]() { Details(); }, true)->SetIcon(ActionIcon::Info);
+                    }
+                    options->Add<SidebarEntryCallback>("Start with"_i18n, [g = Current()]() { ChooseLauncher(g, {}); }, true)->SetIcon(ActionIcon::Launch);
+                }
                 const auto folder = targets.front().substr(0, targets.front().find_last_of('/'));
                 options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [folder]() {
                     constexpr filebrowser::FsEntry sd{"microSD card", "/", filebrowser::FsType::Sd};
@@ -346,7 +337,7 @@ private:
 
     void Details() {
         if (!m_view.empty() && Current().info.title_id) { // a Switch 1 dump: only if its name has the id
-            ShowInfo(Current(), m_donor, [g = Current()] { ChooseLauncher(g, {}); });
+            ShowInfo(Current(), m_donor, [g = Current()] { StartGame(g); });
         }
     }
 
@@ -507,7 +498,7 @@ auto ReadDonor() -> Donor {
 
 auto LoadIcon(NVGcontext* vg, const Game& g) -> int {
     if (g.switch1) {
-        auto data = ReadSwitch1Icon(g.path);
+        auto data = game_file::ReadIcon(g.path);
         return data.empty() ? 0 : nvgCreateImageMem(vg, 0, data.data(), data.size());
     }
     if (!g.info.icon_size) {

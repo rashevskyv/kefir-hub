@@ -38,6 +38,9 @@
 #include "nacp_util.hpp"
 #include "nro.hpp"
 #include "nup_launch.hpp"
+#ifdef __SWITCH2__
+#include "ui/menus/nup_games.hpp"
+#endif
 #include "defines.hpp"
 #include "image.hpp"
 #include "download.hpp"
@@ -164,7 +167,9 @@ FsView::FsView(Menu* menu, const fs::FsPath& path, const FsEntry& entry, ViewSid
                         });
 #ifdef __SWITCH2__
                 } else if (path::IsAnyOfIC(entry.GetExtension(), INSTALL_EXTENSIONS) || nup_launch::Switch1Dump(entry.name) != nup_launch::Switch1::No) {
-                    SendSwitch1Files();
+                    SendSwitch1Files(true);
+                } else if (IsSd() && path::EqualsIC(entry.GetExtension(), "nup") && nup_games::StartNupFile(GetNewPathCurrent().s)) {
+                    // a NUP starts at once
 #else
                 } else if (path::IsAnyOfIC(entry.GetExtension(), INSTALL_EXTENSIONS)) {
                     App::ConfirmInstall([this](){ InstallFiles(); });

@@ -86,7 +86,7 @@ void Menu::OpenFileGame(const Entry& e) {
     if (e.file_game) {
         auto game = *e.file_game;
         game.image = e.image; // the tile owns the picture and stays under the card
-        nup_games::ShowInfo(game, m_file_games->donor, [game]() { nup_games::ChooseLauncher(game, {}); }, true);
+        nup_games::ShowInfo(game, m_file_games->donor, [game]() { nup_games::StartGame(game); }, true);
     }
 }
 

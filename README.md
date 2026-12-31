@@ -63,6 +63,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 - PC Install (USB): DBI Backend with live SPHQ queue sync, Awoo/TinFoil and GoldLeaf, one screen for all of them.
 - MTP: install by copying to the console, Games drive for NSP dumping, external MTP devices, storage names and visibility.
 - Game installer: NSP/NSZ/XCI/XCZ from SD, gamecard, USB, MTP, FTP, Web and Ownfoil; storage priority and reserve threshold.
+- File Browser shows the icon of each game file. On a Switch 2, one press starts a game file with [NX2 Flow](docs/site/en/switch-2.md#games-from-files); Kefir Hub downloads and prepares it.
 - Install all from folder (packages, ports, mods, game data, saves), review queue controls, R3 minimize badge, Minus screensaver with drifting readout.
 - Web File Manager at `http://kefir.local`: SPA, transfer queue, direct install, ZIP download, screenshot gallery.
 - Ownfoil client, FTP server, NX-Link, Remote Input from phone or PC, Wi-Fi connection manager.
@@ -131,6 +132,7 @@ Kefir Hub is derived from Sphaira; upstream links and attribution are retained b
 - [oss-nvjpg](https://github.com/averne/oss-nvjpg)
 - [KaiPlayer](https://github.com/mizuiroame/kaiplayer) by Mizuiro, MIT (audio decoders of the built-in player on Switch 2)
 - [FFmpeg](https://ffmpeg.org/), GPL build of devkitPro's switch-ffmpeg (video and audio on Switch 2)
+- [NX2 Flow](https://github.com/Olmectron/nx2-flow) by Olmectron, GPL-2.0-or-later (starts game files on Switch 2; the module reading in `sphaira/include/nx2_compat.hpp` is ported from it)
 - [nsz](https://github.com/nicoboss/nsz)
 - [themezer](https://themezer.net/)
 - Everyone who has contributed to this project!

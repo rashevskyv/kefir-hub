@@ -76,6 +76,10 @@ A folder with a firmware update (150 to 300 `.nca` files) asks [[Install firmwar
 - on network shares there are no such pictures: the Hub would have to read a part of every file.
 - the music player shows the cover of the song.
 -->
+<!-- draft v0.14.919
+- game files (`.nsp`, `.nsz`, `.xci`, `.xcz`, `.nup`, also the `.001` first part of a split one) show the icon of the game, on the microSD card and on USB drives, on both consoles
+- it needs `/switch/prod.keys`; without the keys the usual icon stays. A DLC file has no icon of its own
+-->
 <!-- shot: file-browser-media | A folder with films: every file shows its picture and the play mark -->
 <!-- shot: file-browser-music-player | The music player with the cover of the song -->
 
