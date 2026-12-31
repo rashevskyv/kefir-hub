@@ -505,6 +505,10 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 
 <!-- shot: file-browser-picker | Folder picker with "Select current folder" as the first row -->
 
+<!-- draft v0.14.938:
+- Уся папка /Nintendo на карті пам'яті тепер захищена, як і /switch: [[Delete]] і [[Rename]] для неї сірі, переміщати її теж не можна. Безпосередньо всередині /Nintendo сірі також [[Paste]] і [[Create Folder]]. /Nintendo/Album не захищено. [[Ignore read only]] в [[Advanced Options]] знімає захист. MTP, FTP і вебсторінка цього захисту не використовують.
+-->
+
 ## Проблеми
 **Пункти [[Paste]], [[Delete]] чи [[Rename]] сірі.** Папка чи файл доступні лише для читання. Перевірте джерело:
 мережеві папки NFS, ZIP-архіви й захищені USB-накопичувачі змінювати не можна. Для файлів на карті пам'яті з

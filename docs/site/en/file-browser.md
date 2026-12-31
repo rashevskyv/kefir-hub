@@ -499,6 +499,10 @@ In picker mode, **+** has [[Create Folder]] and [[Close picker]]. Selecting with
 
 <!-- shot: file-browser-picker | Folder picker with "Select current folder" as the first row -->
 
+<!-- draft v0.14.938:
+- The whole /Nintendo folder on the memory card is now protected, like /switch: [[Delete]] and [[Rename]] are grey for it, and so is moving it. Directly inside /Nintendo, [[Paste]] and [[Create Folder]] are grey too. /Nintendo/Album is not protected. [[Ignore read only]] in [[Advanced Options]] removes the protection. MTP, FTP and the web page do not use this protection.
+-->
+
 ## Problems
 **[[Paste]], [[Delete]] or [[Rename]] is grey.** The folder or file is read-only. Check the source: NFS shares, ZIP
 archives and protected USB drives cannot be changed. For files marked read-only on the memory card, turn on

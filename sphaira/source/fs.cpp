@@ -53,6 +53,7 @@ constexpr std::string_view READONLY_FILES[]{
     "/bootloader/hekate_ipl.ini",
 
     "/switch", // don't allow deleting all of /switch
+    "/Nintendo", // nor all of /Nintendo: a delete of it stopped half way at Contents (report 82)
     "/hbmenu.nro", // breaks hbl
     "/payload.bin", // some modchips need this
 

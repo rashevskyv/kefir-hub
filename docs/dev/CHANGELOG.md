@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.938 — "Delete" is no longer offered for the whole /Nintendo folder
+- A delete of /Nintendo started, stopped half way at the protected Contents, and sent a report (report 82). The folder is now read-only like /switch: Delete, Cut and Rename are grey unless "Ignore read only" is on. As in /switch, Paste and Create Folder directly inside it are grey too. MTP, FTP and the web page do not use this protection.
+- host tests: not run (one entry in a list) · nro: not built · switch: pending (file browser, card root: Delete on /Nintendo is grey)
+
 ## v0.14.937 — the words SD and NAND sit 1 px lower in their badges
 - v0.14.901 moved the whole capsule under a cover. The word inside it stayed. Now the word moves down too, in every list and theme.
 - host tests: not run (one drawing value) · nro: not built · switch: pending (Games: the SD / NAND badge of an installed game)
