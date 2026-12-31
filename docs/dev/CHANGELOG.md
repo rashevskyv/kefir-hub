@@ -9,6 +9,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (the Hub takes the modules over a Switch 1 title; a Switch 1 game starts from the Hub and closing it returns to the Hub; NX2 Flow download on a card without it; icons of game files on the card and on USB)
 
 ## unreleased
+- docs: Switch 2 page draft: the first hold of **R** on a game can start the game itself; do it a second time.
 - docs: on the Switch 2 page the "Copy to a launcher" section stands after the paragraph about the list of games, not inside it.
 
 ## v0.14.918 — error report #69: the text editor waits for a locked file

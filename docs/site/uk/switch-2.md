@@ -184,6 +184,7 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 - if NX2 Flow is not on the card, Kefir Hub downloads its latest stable release, then starts the game
 - Switch 1 games need `/switch/prod.keys`. Kefir Hub takes the Switch 1 modules (`/nx2-flow/compat/`) itself; the user does nothing in NX2 Flow
 - Kefir Hub can take them only while it runs over an installed Switch 1 game: do once: start an installed Switch 1 game while you hold **R**, then open Kefir Hub
+- kaiHEN can start the game itself the first time (NX2 Flow wiki): close it and start it again with **R**
 - a `.nsz` starts when its unpacked folder `<file>.nxbrerun` (made by NX2 BreRun) is beside it; without it A shows the launcher list
 - a 32-bit Switch 1 game does not start this way (NX2 Flow wiki): choose [[Start with]], then [[Open NX2 Flow]]
 -->
