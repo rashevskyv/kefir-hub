@@ -157,7 +157,14 @@ EntryMenu::EntryMenu(Entry& entry, const LazyImage& default_icon, Menu& menu)
     SetTitleSubHeading(m_entry.description, true);
     SetSubHeading("");
 
-    ReadFromInfoJson(m_entry);
+    // the list may be older than the card, and the store's record outlives a file deleted on the Apps
+    // page: a missing app is not installed (the rule ScanHomebrew uses), so it offers no Launch.
+    if (IsLaunchableBinary(m_entry.binary) && !fs::FsNativeSd().FileExists(m_entry.binary)) {
+        m_entry.status = EntryStatus::Get;
+        m_entry.installed_version.clear();
+    } else if (!IsProtectedPackage(m_entry)) { // the shell's own version decides, see ClassifyInstalledBinary
+        ReadFromInfoJson(m_entry);
+    }
     if (m_entry.installed_version.empty() && !m_entry.binary.empty()) {
         fs::FsNativeSd fs;
         if (fs.FileExists(m_entry.binary)) {

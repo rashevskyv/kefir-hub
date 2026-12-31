@@ -5109,6 +5109,7 @@
   "Change folder": "Змяніць папку",
   "Remove from the list": "Прыбраць са спісу",
   "Choose a folder, not the whole microSD card.": "Выберыце папку, а не ўсю карту microSD.",
+  "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again.": "Не ўдалося прачытаць ці запісаць файл. Праверце карту microSD, USB-дыск, тэлефон або сеткавую тэчку і паспрабуйце зноў.",
   "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Не ўдалося прачытаць ці запісаць памяць кансолі (microSD або eMMC). Праверце карту microSD або паспрабуйце іншую.",
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Сістэмная служба занятая або не мае вольных сесій. Перазагрузіце кансоль і паспрабуйце яшчэ раз.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Спампаваны файл не супадае з кантрольнай сумай. Праверце інтэрнэт-злучэнне і паспрабуйце яшчэ раз.",

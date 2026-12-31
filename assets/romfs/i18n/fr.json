@@ -5115,6 +5115,7 @@
   "Change folder": "Changer de dossier",
   "Remove from the list": "Retirer de la liste",
   "Choose a folder, not the whole microSD card.": "Choisissez un dossier, pas toute la carte microSD.",
+  "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again.": "Impossible de lire ou d'écrire un fichier. Vérifiez la carte microSD, le lecteur USB, le téléphone ou le partage réseau, puis réessayez.",
   "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Impossible de lire ou d'écrire dans la mémoire de la console (microSD ou eMMC). Vérifiez la carte microSD ou essayez-en une autre.",
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Le service système est occupé ou n'a plus de session libre. Redémarrez la console et réessayez.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "La somme de contrôle du fichier téléchargé ne correspond pas. Vérifiez votre connexion Internet et réessayez.",

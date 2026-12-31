@@ -5109,6 +5109,7 @@
   "Change folder": "Keisti aplanką",
   "Remove from the list": "Pašalinti iš sąrašo",
   "Choose a folder, not the whole microSD card.": "Pasirinkite aplanką, o ne visą microSD kortelę.",
+  "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again.": "Nepavyko nuskaityti ar įrašyti failo. Patikrinkite microSD kortelę, USB diską, telefoną ar tinklo aplanką ir bandykite dar kartą.",
   "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Nepavyko nuskaityti ar įrašyti konsolės atminties (microSD ar eMMC). Patikrinkite microSD kortelę arba išbandykite kitą.",
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Sistemos paslauga užimta arba nebeturi laisvų seansų. Paleiskite konsolę iš naujo ir bandykite dar kartą.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Atsisiųsto failo kontrolinė suma nesutampa. Patikrinkite interneto ryšį ir bandykite dar kartą.",

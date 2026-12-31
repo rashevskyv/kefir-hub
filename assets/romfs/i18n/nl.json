@@ -5114,6 +5114,7 @@
   "Change folder": "Map wijzigen",
   "Remove from the list": "Uit de lijst verwijderen",
   "Choose a folder, not the whole microSD card.": "Kies een map, niet de hele microSD-kaart.",
+  "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again.": "Kan een bestand niet lezen of schrijven. Controleer de microSD-kaart, de USB-schijf, de telefoon of de netwerkshare en probeer het opnieuw.",
   "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "Kan de opslag van de console (microSD of eMMC) niet lezen of beschrijven. Controleer de microSD-kaart of probeer een andere.",
   "The system service is busy or has no free sessions left. Restart the console and try again.": "De systeemservice is bezet of heeft geen vrije sessies meer. Start de console opnieuw op en probeer het nog eens.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "De controlesom van het gedownloade bestand klopt niet. Controleer je internetverbinding en probeer het opnieuw.",

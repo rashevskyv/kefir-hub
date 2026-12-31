@@ -36,6 +36,14 @@ Result EnsureDirectory(fs::Fs* fs, const fs::FsPath& path) {
     return R_FAILED(rc) && fs->DirExists(path) ? Result{} : rc;
 }
 
+// the error box only has the code: errors.txt names the step and the path that failed.
+Result Logged(const char* step, const fs::FsPath& path, Result rc) {
+    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+        log_write_error("[FB] %s failed 0x%X: %s", step, rc, path.s);
+    }
+    return rc;
+}
+
 } // namespace
 
 // The one way to paste: the Paste option and the copy between the two panels.
@@ -198,7 +206,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
                         }
 
                         // delete src file. folders are removed after.
-                        R_TRY(src_fs->DeleteFile(src_path));
+                        R_TRY(Logged("delete the moved file", src_path, src_fs->DeleteFile(src_path)));
                     }
 
                     R_SUCCEED();
@@ -222,7 +230,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
                     const auto full_path = GetNewPath(selected.m_path, p.name);
                     if (p.IsDir()) {
                         pbox->NewTransfer("Scanning "_i18n + full_path);
-                        R_TRY(get_collections(src_fs, full_path, p.name, collections));
+                        R_TRY(Logged("list folder", full_path, get_collections(src_fs, full_path, p.name, collections)));
                     }
                 }
 
@@ -236,13 +244,13 @@ void FsView::OnPasteCallback(bool replace_existing) {
                     if (p.IsDir()) {
                         pbox->SetTitle(p.name);
                         pbox->NewTransfer("Creating "_i18n + dst_path);
-                        R_TRY(EnsureDirectory(m_fs.get(), dst_path));
+                        R_TRY(Logged("create folder", dst_path, EnsureDirectory(m_fs.get(), dst_path)));
                     } else {
                         pbox->SetTitle(p.name);
                         pbox->NewTransfer("Copying "_i18n + src_path);
                         R_TRY(claim(dst_path));
                         if (replace_existing && m_fs->FileExists(dst_path)) {
-                            R_TRY(m_fs->DeleteFile(dst_path));
+                            R_TRY(Logged("delete the old file", dst_path, m_fs->DeleteFile(dst_path)));
                         }
                         R_TRY(copy_file(src_path, dst_path));
                         R_TRY(on_paste_file(src_path, dst_path));
@@ -262,7 +270,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
 
                         pbox->SetTitle(p.name);
                         pbox->NewTransfer("Creating "_i18n + dst_path);
-                        R_TRY(EnsureDirectory(m_fs.get(), dst_path));
+                        R_TRY(Logged("create folder", dst_path, EnsureDirectory(m_fs.get(), dst_path)));
                     }
 
                     for (const auto& p : c.files) {
@@ -276,7 +284,7 @@ void FsView::OnPasteCallback(bool replace_existing) {
                         pbox->NewTransfer("Copying "_i18n + src_path);
                         R_TRY(claim(dst_path));
                         if (replace_existing && m_fs->FileExists(dst_path)) {
-                            R_TRY(m_fs->DeleteFile(dst_path));
+                            R_TRY(Logged("delete the old file", dst_path, m_fs->DeleteFile(dst_path)));
                         }
                         R_TRY(copy_file(src_path, dst_path));
                         R_TRY(on_paste_file(src_path, dst_path));

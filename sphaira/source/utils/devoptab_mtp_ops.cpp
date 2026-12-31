@@ -377,7 +377,9 @@ ssize_t MtpMountDevice::devoptab_read(void *fd, char *ptr, size_t len) {
     }
 
     SCOPED_MUTEX(&g_mutex);
+    // log_write only reaches log.txt when logging is on: a failed read goes to errors.txt.
     if (!EnsureSessionLocked() || !RefreshFileLocked(file)) {
+        log_write_error("[MTP_HOST] read: %s", g_session.connected ? "the file is gone after a reconnect" : "no connection to the phone");
         return -EIO;
     }
 
@@ -394,14 +396,15 @@ ssize_t MtpMountDevice::devoptab_read(void *fd, char *ptr, size_t len) {
         if (!file->offset && file->size <= MAX_READ_CHUNK) {
             DataSink sink{ptr, want};
             const u32 params[]{file->object_handle};
-            if (R_FAILED(Transact(OP_GET_OBJECT, params, &sink, nullptr))) {
+            if (const auto rc = Transact(OP_GET_OBJECT, params, &sink, nullptr); R_FAILED(rc)) {
+                log_write_error("[MTP_HOST] whole object read failed: 0x%X", rc);
                 return -EIO;
             }
             const auto got = std::min<u64>(sink.Written(), want);
             file->offset += got;
             return static_cast<ssize_t>(got);
         }
-        log_write("[MTP_HOST] device cannot serve partial reads for a %llu byte object\n",
+        log_write_error("[MTP_HOST] device cannot serve partial reads for a %llu byte object",
             static_cast<unsigned long long>(file->size));
         return -ENOTSUP;
     }
@@ -463,6 +466,9 @@ ssize_t MtpMountDevice::devoptab_read(void *fd, char *ptr, size_t len) {
             if (revived) {
                 continue;
             }
+            log_write_error("[MTP_HOST] read gave up at %llu of %llu: 0x%X, connected %d, partial %d/%d",
+                static_cast<unsigned long long>(offset), static_cast<unsigned long long>(file->size),
+                rc, g_session.connected, g_session.has_partial, g_session.has_partial64);
             file->offset += done;
             return done ? static_cast<ssize_t>(done) : -EIO;
         }

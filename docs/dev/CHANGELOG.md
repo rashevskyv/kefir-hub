@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.932 — the App Store no longer starts a deleted app; a failed copy names its step
+- The app card decided "installed" from the store's record even when the .nro was gone, and offered Launch (reports: 0x202 on start). errors.txt now names the failed step of a copy and of an MTP (phone) read; the "Failed to read or write" message no longer blames the console's storage for a phone or a network share.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (delete a store app on the Apps page, open its App Store card: Install, not Launch)
+
 ## v0.14.931 — games bought in the eShop can be dumped, sent and repacked
 - Hub reads the personalized ticket from the `es` save on the SYSTEM partition (read only) and converts it to a common one; this needs prod.keys of the same console. Any ticket failure of the base game now stops the copy of that game.
 - host tests: pass (quick; the readers on a synthetic FAT32 image and save) · nro: built (Switch 1 and Switch 2) · switch: pending (dump an eShop game, install the NSP; never run on a real save)

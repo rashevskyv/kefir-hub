@@ -250,8 +250,9 @@ auto GetResultDescription(Result rc) -> std::string {
             return "The console has too many files open. Close other apps or restart the console, then try again."_i18n;
         case Result_FsReadOnly:
             return "This directory or file is write-protected."_i18n;
+        // stdio is also usb drives, phones and network shares: do not blame the console's storage.
         case Result_FsUnknownStdioError:
-            return "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card."_i18n;
+            return "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again."_i18n;
         // 2016-0290, ams:su CardUpdateAlreadySetup: ams_mitm keeps one update per boot and
         // never clears it. An earlier install in this boot (failed or stopped) blocks the next one.
         case MAKERESULT(Module_Ns, 290):

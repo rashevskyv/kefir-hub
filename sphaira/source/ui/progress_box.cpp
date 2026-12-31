@@ -7,6 +7,7 @@
 #include "threaded_file_transfer.hpp"
 #include "i18n.hpp"
 #include "version_compare.hpp"
+#include <cerrno>
 #include <cstring>
 #include <cmath>
 #include <algorithm>
@@ -382,11 +383,22 @@ auto ProgressBox::CopyFile(fs::Fs* fs_src, fs::Fs* fs_dst, const fs::FsPath& src
     const auto is_file_based_emummc = App::IsFileBaseEmummc();
     const auto is_both_native = fs_src->IsNative() && fs_dst->IsNative();
 
+    // the error box only has the code: errors.txt names the step that broke, for every caller.
+    // errno says why on stdio mounts (usb drive, phone, network); 0 on the console's own storage
+    // and inside archives, which answer with their own codes.
+    const auto step = [&](const char* name, const fs::Fs* fs, s64 off, Result rc) -> Result {
+        if (R_FAILED(rc)) {
+            log_write_error("[COPY] %s failed 0x%X errno %d at %lld: %s -> %s", name, rc,
+                fs->IsNative() || fs->IsVirtual() ? 0 : errno, static_cast<long long>(off), src_path.s, dst_path.s);
+        }
+        return rc;
+    };
+
     fs::File src_file;
-    R_TRY(fs_src->OpenFile(src_path, FsOpenMode_Read, &src_file));
+    R_TRY(step("open source", fs_src, 0, fs_src->OpenFile(src_path, FsOpenMode_Read, &src_file)));
 
     s64 src_size;
-    R_TRY(src_file.GetSize(&src_size));
+    R_TRY(step("source size", fs_src, 0, src_file.GetSize(&src_size)));
 
     // this can fail if it already exists so we ignore the result.
     // if the file actually failed to be created, the result is implicitly
@@ -394,12 +406,12 @@ auto ProgressBox::CopyFile(fs::Fs* fs_src, fs::Fs* fs_dst, const fs::FsPath& src
     fs_dst->CreateFile(dst_path, src_size, 0);
 
     fs::File dst_file;
-    R_TRY(fs_dst->OpenFile(dst_path, FsOpenMode_Write, &dst_file));
-    R_TRY(dst_file.SetSize(src_size));
+    R_TRY(step("open destination", fs_dst, 0, fs_dst->OpenFile(dst_path, FsOpenMode_Write, &dst_file)));
+    R_TRY(step("set destination size", fs_dst, src_size, dst_file.SetSize(src_size)));
 
     const auto rc = thread::Transfer(this, src_size,
         [&](void* data, s64 off, s64 size, u64* bytes_read) -> Result {
-            const auto rc = src_file.Read(off, data, size, 0, bytes_read);
+            const auto rc = step("read", fs_src, off, src_file.Read(off, data, size, 0, bytes_read));
 
             if (is_both_native && is_file_based_emummc) {
                 svcSleepThread(2e+6); // 2ms
@@ -408,7 +420,7 @@ auto ProgressBox::CopyFile(fs::Fs* fs_src, fs::Fs* fs_dst, const fs::FsPath& src
             return rc;
         },
         [&](const void* data, s64 off, s64 size) -> Result {
-            const auto rc = dst_file.Write(off, data, size, 0);
+            const auto rc = step("write", fs_dst, off, dst_file.Write(off, data, size, 0));
 
             if (is_both_native && is_file_based_emummc) {
                 svcSleepThread(2e+6); // 2ms
@@ -429,7 +441,7 @@ auto ProgressBox::CopyFile(fs::Fs* fs_src, fs::Fs* fs_dst, const fs::FsPath& src
     }
 
     // a move deletes the source next, so the copy must be on the disk now.
-    return dst_file.Close();
+    return step("close destination", fs_dst, src_size, dst_file.Close());
 }
 
 auto ProgressBox::CopyFile(fs::Fs* fs, const fs::FsPath& src_path, const fs::FsPath& dst_path, bool single_threaded) -> Result {

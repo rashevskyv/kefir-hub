@@ -5114,6 +5114,7 @@
   "Change folder": "폴더 변경",
   "Remove from the list": "목록에서 제거",
   "Choose a folder, not the whole microSD card.": "microSD 카드 전체가 아니라 폴더를 선택하세요.",
+  "Failed to read or write a file. Check the microSD card, USB drive, phone or network share, then try again.": "파일을 읽거나 쓸 수 없습니다. microSD 카드, USB 드라이브, 휴대전화 또는 네트워크 공유를 확인한 후 다시 시도하세요.",
   "Failed to read or write the console storage (microSD or eMMC). Check the microSD card or try a different card.": "본체 저장 공간(microSD 또는 eMMC)을 읽거나 쓸 수 없습니다. microSD 카드를 확인하거나 다른 카드를 사용해 보세요.",
   "The system service is busy or has no free sessions left. Restart the console and try again.": "시스템 서비스가 사용 중이거나 남은 세션이 없습니다. 본체를 다시 시작한 후 다시 시도하세요.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "다운로드한 파일의 체크섬이 일치하지 않습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
