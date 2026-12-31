@@ -3,6 +3,7 @@
 #include "path_util.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "fs_diag.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
 #include "minizip_helper.hpp"
@@ -444,9 +445,9 @@ auto Menu::SaveText() -> bool {
 
     bool renamed_orig = false;
     if (m_fs->FileExists(m_path)) {
-        primary_rc = m_fs->RenameFile(m_path, bak_path);
+        primary_rc = fs_diag::RetryLocked([&] { return m_fs->RenameFile(m_path, bak_path); });
         if (R_FAILED(primary_rc)) {
-            log_write("[SaveText] Rename original -> backup failed for %s: 0x%x\n", m_path.s, primary_rc);
+            fs_diag::LogFailure("save text", "rename original to backup", m_fs, m_path, primary_rc);
             if (m_fs->FileExists(tmp_path)) {
                 m_fs->DeleteFile(tmp_path);
             }
@@ -456,13 +457,14 @@ auto Menu::SaveText() -> bool {
         renamed_orig = true;
     }
 
-    primary_rc = m_fs->RenameFile(tmp_path, m_path);
+    primary_rc = fs_diag::RetryLocked([&] { return m_fs->RenameFile(tmp_path, m_path); });
     if (R_FAILED(primary_rc)) {
-        log_write("[SaveText] Rename tmp -> original failed for %s: 0x%x\n", m_path.s, primary_rc);
+        fs_diag::LogFailure("save text", "rename new file to original", m_fs, tmp_path, primary_rc);
 
         if (renamed_orig) {
-            Result rollback_rc = m_fs->RenameFile(bak_path, m_path);
+            Result rollback_rc = fs_diag::RetryLocked([&] { return m_fs->RenameFile(bak_path, m_path); });
             if (R_FAILED(rollback_rc)) {
+                fs_diag::LogFailure("save text", "restore backup", m_fs, bak_path, rollback_rc);
                 log_write("[SaveText] CRITICAL: Rollback backup -> original failed for %s: 0x%x. Preserving %s and %s\n",
                           m_path.s, rollback_rc, tmp_path.s, bak_path.s);
                 App::PushErrorBox(rollback_rc, "Failed to restore original file from backup during save recovery. Preserved temporary and backup files."_i18n);
