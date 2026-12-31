@@ -297,7 +297,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         // a value row is indented under its caption.
         if (selected) {
-            gfx::drawRect(vg, v.x + 14.f, v.y + 2.f, v.w - 14.f, v.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+            gfx::drawRect(vg, v.x + 14.f, v.y + 2.f, v.w - 14.f, v.h - 4.f, gfx::selectedFill(theme), 5.f);
             gfx::drawRectOutline(vg, theme, 4.f, v.x + 14.f, v.y + 2.f, v.w - 14.f, v.h - 4.f);
         } else {
             gfx::drawRect(vg, v.x + 30.f, v.y + v.h - 1.f, v.w - 50.f, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));

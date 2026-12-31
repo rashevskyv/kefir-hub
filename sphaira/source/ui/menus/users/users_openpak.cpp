@@ -217,7 +217,7 @@ void Menu::DrawPairRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64 i) {
     const auto panel = theme->GetColour(ThemeEntryID_GRID);
 
     if (selected) {
-        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+        gfx::drawRect(vg, v, gfx::selectedFill(theme), 5.f);
         gfx::drawRectOutline(vg, theme, 4.f, v);
     } else if (pair) {
         gfx::drawRect(vg, v, panel, 5.f);

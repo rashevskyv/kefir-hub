@@ -7,6 +7,7 @@
 #include "ui/menus/menu_base.hpp"
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "i18n.hpp"
 
 #include <switch.h>
@@ -190,9 +191,9 @@ struct Page final : ui::menu::MenuBase {
         MenuBase::Update(controller, touch);
         if (m_scroll_max > 0.f) { // a page longer than its room: the d-pad or a stick moves it
             if (controller->GotHeld(Button::ANY_DOWN)) {
-                m_scroll = std::min(m_scroll + 12.f, m_scroll_max);
+                m_scroll = std::min(m_scroll + 12.f * frame_pacing::g_ticks, m_scroll_max);
             } else if (controller->GotHeld(Button::ANY_UP)) {
-                m_scroll = std::max(m_scroll - 12.f, 0.f);
+                m_scroll = std::max(m_scroll - 12.f * frame_pacing::g_ticks, 0.f);
             }
         }
         if (m_auto > 0) {

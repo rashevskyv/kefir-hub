@@ -8,6 +8,7 @@
 #include "ui/sidebar.hpp"
 #include "ui/vector_icon.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "download.hpp"
 #include "fs.hpp"
 #include "log.hpp"
@@ -268,7 +269,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
             // the icon is loaded by the list while it draws: wait for it (at most ~4 s), or the card has no icon
             const auto& image = m_entries[m_entries_current[pick]].image;
             const bool icon_ready = (image.state == ImageDownloadState::Done && image.image) || image.state == ImageDownloadState::Failed;
-            if (icon_ready || ++m_open_wait > 240) {
+            if (icon_ready || (m_open_wait += frame_pacing::g_ticks) > 240) {
                 m_open_card.clear();
                 App::Push<EntryMenu>(m_entries[m_entries_current[pick]], m_default_image, *this);
                 return;

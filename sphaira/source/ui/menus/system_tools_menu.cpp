@@ -58,7 +58,7 @@ void DrawCursor(NVGcontext* vg, Theme* theme, const Vec4& v) {
         gfx::drawRectOutline(vg, theme, 4.f, v);
         return;
     }
-    gfx::drawRect(vg, v.x, v.y + 2.f, v.w, v.h - 4.f, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+    gfx::drawRect(vg, v.x, v.y + 2.f, v.w, v.h - 4.f, gfx::selectedFill(theme), 5.f);
     gfx::drawRectOutline(vg, theme, 4.f, v.x, v.y + 2.f, v.w, v.h - 4.f);
 }
 

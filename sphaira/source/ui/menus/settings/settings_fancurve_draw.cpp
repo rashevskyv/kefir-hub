@@ -367,7 +367,7 @@ void DrawFanCurveListItem(NVGcontext* vg, Theme* theme, Vec4 v, const FanCurvePo
     const auto value_id = selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT_INFO;
 
     if (selected) {
-        gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), 5.f);
+        gfx::drawRect(vg, v, gfx::selectedFill(theme), 5.f);
         gfx::drawRectOutline(vg, theme, 4.f, v);
     } else {
         gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));

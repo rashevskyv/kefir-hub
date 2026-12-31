@@ -2,6 +2,7 @@
 #include "ui/menus/settings/settings_switch.hpp"
 
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "i18n.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
@@ -224,7 +225,7 @@ auto KnobPos(const std::string& key, Tri state) -> float {
     if (it == pos.end()) {
         it = pos.emplace(key, target).first; // first sight: no slide
     }
-    return it->second = KnobStep(it->second, target);
+    return it->second = KnobStep(it->second, target, 0.12f * frame_pacing::g_ticks);
 }
 
 } // namespace
@@ -346,7 +347,7 @@ void DrawActionListItem(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem
 
     if (selected) {
         if (!theme->onyx) { // there the cursor has this background already
-            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
+            gfx::drawRect(vg, v, gfx::selectedFill(theme), gfx::cardRadius(theme, 5.f));
         }
         gfx::drawRectOutline(vg, theme, 4.f, v);
     } else {

@@ -357,12 +357,18 @@ auto tabAt(const Vec4& full, s64 count, float x) -> s64 {
     return std::clamp<s64>(s64((x - bar.x) / (TabWidth(bar, count) + TAB_GAP)), 0, count - 1);
 }
 
+auto selectedFill(const Theme* theme) -> NVGcolor {
+    auto colour = theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND);
+    colour.a *= motion::FocusLift(); // 1 outside the item under the cursor of a list
+    return colour;
+}
+
 void drawRectOutline(NVGcontext* vg, const Theme* theme, float size, float x, float y, float w, float h, float rounding) {
-    drawRectOutlineInternal(vg, theme, size, {x,y,w,h}, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), rounding);
+    drawRectOutlineInternal(vg, theme, size, {x,y,w,h}, selectedFill(theme), rounding);
 }
 
 void drawRectOutline(NVGcontext* vg, const Theme* theme, float size, const Vec4& v, float rounding) {
-    drawRectOutlineInternal(vg, theme, size, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), rounding);
+    drawRectOutlineInternal(vg, theme, size, v, selectedFill(theme), rounding);
 }
 
 void drawMarkedRow(NVGcontext* vg, const Theme* theme, const Vec4& row) {

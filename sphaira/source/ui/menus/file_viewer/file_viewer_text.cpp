@@ -3,6 +3,7 @@
 #include "path_util.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "frame_pacing.hpp"
 #include "i18n.hpp"
 #include "image.hpp"
 #include "minizip_helper.hpp"
@@ -392,6 +393,9 @@ void Menu::UpdateText(Controller* controller, TouchInfo* touch) {
         return;
     }
 
+    // a held direction moves one line 60 times a second, also at 120 frames; a new press moves at once
+    const bool repeat = frame_pacing::Step60(m_step_wait_ms, frame_pacing::g_ticks * 1000.0 / 60.0);
+
     if (!m_editable) {
         if (touch->is_touching && touch->is_tap) {
             m_touch_was_pinch = false;
@@ -453,10 +457,10 @@ void Menu::UpdateText(Controller* controller, TouchInfo* touch) {
 
         if (!zl_held) {
             const bool up_pressed = controller->GotDown(Button::UP | Button::DPAD_UP | Button::LS_UP | Button::RS_UP) ||
-                                    controller->GotHeld(Button::UP | Button::DPAD_UP | Button::LS_UP | Button::RS_UP);
+                                    (repeat && controller->GotHeld(Button::UP | Button::DPAD_UP | Button::LS_UP | Button::RS_UP));
 
             const bool down_pressed = controller->GotDown(Button::DOWN | Button::DPAD_DOWN | Button::LS_DOWN | Button::RS_DOWN) ||
-                                      controller->GotHeld(Button::DOWN | Button::DPAD_DOWN | Button::LS_DOWN | Button::RS_DOWN);
+                                      (repeat && controller->GotHeld(Button::DOWN | Button::DPAD_DOWN | Button::LS_DOWN | Button::RS_DOWN));
 
             if (up_pressed) {
                 LineUp();
@@ -477,10 +481,10 @@ void Menu::UpdateText(Controller* controller, TouchInfo* touch) {
     const float step = m_text_list->GetMaxY();
     const float y_max = (count > page) ? static_cast<float>(count - page) * step : 0.f;
 
-    if (controller->GotDown(Button::RS_UP) || controller->GotHeld(Button::RS_UP)) {
+    if (controller->GotDown(Button::RS_UP) || (repeat && controller->GotHeld(Button::RS_UP))) {
         const float next_y = std::clamp(m_text_list->GetYoff() - step, 0.f, y_max);
         m_text_list->SetYoff(next_y);
-    } else if (controller->GotDown(Button::RS_DOWN) || controller->GotHeld(Button::RS_DOWN)) {
+    } else if (controller->GotDown(Button::RS_DOWN) || (repeat && controller->GotHeld(Button::RS_DOWN))) {
         const float next_y = std::clamp(m_text_list->GetYoff() + step, 0.f, y_max);
         m_text_list->SetYoff(next_y);
     }

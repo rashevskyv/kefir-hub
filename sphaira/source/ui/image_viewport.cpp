@@ -1,4 +1,5 @@
 #include "ui/nvg_util.hpp"
+#include "frame_pacing.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -126,13 +127,14 @@ void ImageViewport::Update(Controller* controller, TouchInfo* touch, int image_w
             const auto zoom_out = controller->GotDown(Button::DPAD_DOWN | Button::LS_DOWN | Button::RS_DOWN) ||
                 controller->GotHeld(Button::DPAD_DOWN | Button::LS_DOWN | Button::RS_DOWN);
 
+            const float zoom = std::pow(1.05f, frame_pacing::g_ticks); // 5% each 1/60 s
             if (zoom_in) {
-                Zoom(1.05f, image_w, image_h, viewport, fit);
+                Zoom(zoom, image_w, image_h, viewport, fit);
             } else if (zoom_out) {
-                Zoom(1.f / 1.05f, image_w, image_h, viewport, fit);
+                Zoom(1.f / zoom, image_w, image_h, viewport, fit);
             }
         } else {
-            constexpr float PAN_SPEED = 12.f;
+            const float PAN_SPEED = 12.f * frame_pacing::g_ticks;
             if (controller->GotDown(Button::DPAD_UP | Button::LS_UP | Button::RS_UP) ||
                 controller->GotHeld(Button::DPAD_UP | Button::LS_UP | Button::RS_UP)) {
                 Pan(0.f, PAN_SPEED, image_w, image_h, viewport, fit);

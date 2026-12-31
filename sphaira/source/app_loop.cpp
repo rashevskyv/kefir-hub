@@ -281,6 +281,7 @@ void App::Loop() {
         const double delta = (double)(now - start) / 1e+6;
         // clamp and normalise to 1.0 as the target, higher values if we took too long.
         m_delta_time = std::clamp(delta, min_delta, max_delta) / target_delta;
+        frame_pacing::g_ticks = static_cast<float>(m_delta_time);
         // save timestamp for next frame.
         start = now;
 

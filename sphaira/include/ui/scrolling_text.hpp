@@ -12,8 +12,8 @@ public:
 
 private:
     std::string m_str;
-    s64 m_tick;
-    float m_text_xoff;
+    float m_tick{}; // wait before the text starts, in 1/60 s
+    float m_text_xoff{};
 };
 
 } // namespace sphaira::ui

@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.928 — 120 frames a second on Switch 2, the row under the cursor darkens smoothly
+- Switch 2 asks the display for 120 Hz (handheld screen). Animations that counted frames (long text, notifications, peek, tiles, switches, image and text viewers, held scroll) keep their speed.
+- The darker fill of the item under the cursor now fades in (all themes, list items) instead of appearing in one frame.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (120 fps in the `[frame]` log line on Switch 2 handheld, fade in each theme)
+
 ## v0.14.927 — 3DS game icons, collection folders, long names, .cia message
 - A 3DS game tile shows the icon from the game file (before a cover). A collection shows its folders as folders; inside, only file names. A long name under the cursor takes two lines (Onyx), and the preview title wraps.
 - **A** on a .cia now says that Toronja must install it and offers to open Toronja, instead of "No emulator found".

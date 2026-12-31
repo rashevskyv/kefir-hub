@@ -192,6 +192,7 @@ private:
     s64 m_buffer_rows{34};
     float m_font_size{18.f};
     bool m_zl_modifier_used{false};
+    double m_step_wait_ms{}; // towards the next line of a held direction, 60 a second
     bool m_touch_was_pinch{false};
     bool m_held_down_at_bottom{false};
     bool m_held_up_at_top{false};

@@ -252,7 +252,7 @@ void TitleMenu::DrawPage(NVGcontext* vg, Theme* theme) {
 
             // the highlight goes down before what is drawn on it.
             if (selected) {
-                gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND));
+                gfx::drawRect(vg, v, gfx::selectedFill(theme));
                 const motion::CursorScope cursor{m_row_cursor};
                 gfx::drawRectOutline(vg, theme, 4.f, v);
             } else {

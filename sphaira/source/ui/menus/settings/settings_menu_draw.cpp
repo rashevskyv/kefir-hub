@@ -29,7 +29,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 
         // Onyx: the cursor has this background already, a second glass on it would be darker
         if (selected && !(focused && theme->onyx)) {
-            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
+            gfx::drawRect(vg, v, gfx::selectedFill(theme), gfx::cardRadius(theme, 5.f));
         }
         if (focused) {
             gfx::drawRectOutline(vg, theme, 4.f, v);
@@ -107,7 +107,7 @@ void Menu::DrawItemRow(NVGcontext* vg, Theme* theme, Vec4 v, const SettingsItem&
         if (theme->onyx) {
             // each row is a card already, only the cursor marks one
         } else if (selected) {
-            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND), gfx::cardRadius(theme, 5.f));
+            gfx::drawRect(vg, v, gfx::selectedFill(theme), gfx::cardRadius(theme, 5.f));
         } else {
             gfx::drawRect(vg, v.x, v.y + v.h, v.w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
         }

@@ -27,12 +27,13 @@ inline auto TileProgress(std::int64_t now, std::int64_t total) -> float {
     return std::min(0.99f, static_cast<float>(static_cast<double>(now) / static_cast<double>(total)));
 }
 
-// one frame of the shown progress towards the real one; reaches the target, never passes it
-inline auto TileEase(float shown, float target) -> float {
+// one frame of the shown progress towards the real one; reaches the target, never passes it.
+// ticks: the length of the frame in 1/60 s
+inline auto TileEase(float shown, float target, float ticks = 1.f) -> float {
     if (target <= shown) {
         return target;
     }
-    return std::min(target, shown + std::max(0.01f, (target - shown) * 0.2f));
+    return std::min(target, shown + std::max(0.01f, (target - shown) * 0.2f) * ticks);
 }
 
 // the menu ran a frame in the last half second: the user still looks at it

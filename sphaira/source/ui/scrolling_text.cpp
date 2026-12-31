@@ -59,18 +59,19 @@ void ScrollingText::Draw(NVGcontext* vg, bool focus, float x, float y, float w, 
     if (focus) {
         const auto scroll_amount = GetTextScrollSpeed();
         if (bounds[2] > w) {
-            frame_pacing::MarkActive(); // scrolls per frame
+            frame_pacing::MarkActive(); // scrolls on each frame
+            const auto ticks = frame_pacing::g_ticks;
             value_str += "        ";
             nvgTextBounds(vg, 0, 0, value_str.c_str(), nullptr, bounds);
 
             if (!m_text_xoff) {
-                m_tick++;
+                m_tick += ticks;
                 if (m_tick >= 60) {
                     m_tick = 0;
-                    m_text_xoff += scroll_amount;
+                    m_text_xoff += scroll_amount * ticks;
                 }
             } else if (bounds[2] > m_text_xoff) {
-                m_text_xoff += std::min(scroll_amount, bounds[2] - m_text_xoff);
+                m_text_xoff += std::min(scroll_amount * ticks, bounds[2] - m_text_xoff);
             } else {
                 m_text_xoff = 0;
             }

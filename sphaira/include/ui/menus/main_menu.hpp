@@ -78,7 +78,7 @@ private:
     bool m_in_folder{};     // InFolder() seen last frame
     bool m_safe_mode_checked{}; // the Kefir safe-mode notice is looked at once per start
     bool m_peek_pending{}; // the first-run hint is up; when it closes, the page peeks at Tools
-    int m_peek_frame{-1};  // frame of the peek animation, -1 = not running
+    float m_peek_frame{-1}; // time into the peek animation in 1/60 s, -1 = not running
 };
 
 } // namespace sphaira::ui::menu::main

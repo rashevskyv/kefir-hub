@@ -44,6 +44,18 @@ int main() {
     assert(TakeRequest());
     assert(!TakeRequest());
 
+    // frame counted animations keep the speed they have at 60 frames a second
+    const auto steps = [](double frame_ms, int frames) {
+        double waited = 0.0;
+        int n = 0;
+        for (int i = 0; i < frames; i++) n += Step60(waited, frame_ms);
+        return n;
+    };
+    assert(steps(1000.0 / 60.0, 600) == 600);      // every frame at 60
+    assert(steps(1000.0 / 120.0, 600) == 300);     // every second frame at 120
+    assert(steps(1000.0 / 30.0, 600) == 600);      // a slow frame is one step, as before
+    assert(steps(1000.0 / 90.0, 900) == 600);      // and a rate between them (VRR)
+
     std::puts("frame_pacing: ok");
     return 0;
 }

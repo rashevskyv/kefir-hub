@@ -92,6 +92,9 @@ void UpdaterGuide::Update(Controller* controller, TouchInfo*) {
         Finish();
         return;
     }
+    if (!frame_pacing::Step60(m_waited_ms, frame_pacing::g_ticks * 1000.0 / 60.0)) {
+        return; // the timeline is in 60 Hz frames
+    }
     m_frame++;
     if (m_frame == PRESS_AT || m_frame == TAP_AT) {
         App::PlaySoundEffect(SoundEffect_Focus);

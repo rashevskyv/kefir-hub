@@ -18,7 +18,7 @@ public:
 
     auto Draw(NVGcontext* vg, Theme* theme, float y) -> bool;
     auto GetSide() const noexcept { return m_side; }
-    auto IsDone() const noexcept { return m_count == 0; }
+    auto IsDone() const noexcept { return m_count <= 0.f; }
 
 private:
     void Draw(NVGcontext* vg, Theme* theme) override;
@@ -26,8 +26,8 @@ private:
 private:
     std::string m_text{};
     std::vector<std::string> m_lines{}; // the text broken to fit MAX_WIDTH
-    static constexpr std::size_t LIFE = 180;
-    std::size_t m_count{LIFE}; // count down to zero
+    static constexpr float LIFE = 180.f; // in 1/60 s
+    float m_count{LIFE}; // count down to zero
     Side m_side{};
     bool m_bounds_measured{};
 };

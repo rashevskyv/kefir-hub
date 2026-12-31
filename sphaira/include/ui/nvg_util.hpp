@@ -38,6 +38,8 @@ constexpr float SELECTION_OUTLINE_PAD = 10.f;
 // A list row in the X/Y selection: the row fill plus an accent bar at its left edge.
 // Every list that supports X/Y select draws it after the row fill and before the content.
 void drawMarkedRow(NVGcontext*, const Theme*, const Vec4& row);
+// the fill of the row under the cursor: it darkens as the cursor lands, not in one frame
+auto selectedFill(const Theme*) -> NVGcolor;
 
 // A checkbox for tiles and option trees; list rows use drawMarkedRow.
 constexpr float CHECKBOX_SIZE = 20.f;

@@ -341,7 +341,7 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
             const auto selected = !m_focus_discover && index == m_index;
 
             if (selected) {
-                gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_SELECTED_BACKGROUND));
+                gfx::drawRect(vg, v, gfx::selectedFill(theme));
             }
 
             const auto text_id = selected ? ThemeEntryID_TEXT_SELECTED : ThemeEntryID_TEXT;

@@ -78,6 +78,7 @@ private:
     std::function<Vec4()> m_open_tools;
     std::function<void()> m_done;
     int m_frame{};
+    double m_waited_ms{}; // towards the next 60 Hz frame of the timeline
 };
 
 } // namespace sphaira::ui

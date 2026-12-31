@@ -25,8 +25,8 @@ NotifEntry::NotifEntry(std::string text, Side side)
 auto NotifEntry::Draw(NVGcontext* vg, Theme* theme, float y) -> bool {
     m_pos.y = y;
     Draw(vg, theme);
-    m_count--;
-    return m_count == 0;
+    m_count -= frame_pacing::g_ticks;
+    return IsDone();
 }
 
 auto NotifEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
@@ -73,7 +73,7 @@ auto NotifEntry::Draw(NVGcontext* vg, Theme* theme) -> void {
         m_pos.y -= m_pos.h - 44.f; // more lines grow upwards
     }
     // comes in and goes away in 12 frames
-    const float shown = std::min({1.f, static_cast<float>(LIFE - m_count + 1) / 12.f, static_cast<float>(m_count) / 12.f});
+    const float shown = std::min({1.f, (LIFE - m_count + 1) / 12.f, m_count / 12.f});
     const motion::Fade fade{vg, theme->onyx ? shown : 1.f};
     if (theme->onyx) { // the ring means focus, a message has none
         gfx::drawRect(vg, m_pos, nvgRGB(0x3d, 0x3d, 0x3d), 22.f);

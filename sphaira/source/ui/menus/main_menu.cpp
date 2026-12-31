@@ -281,7 +281,7 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
     if (m_peek_pending) {
         m_peek_pending = false;
         m_peek_frame = 0;
-    } else if (m_peek_frame >= 0 && ++m_peek_frame > PEEK_FRAMES) {
+    } else if (m_peek_frame >= 0 && (m_peek_frame += frame_pacing::g_ticks) > PEEK_FRAMES) {
         m_peek_frame = -1;
     }
 
@@ -404,7 +404,7 @@ void MainMenu::Draw(NVGcontext* vg, Theme* theme) {
     auto* other = tools_shown > 0.f && tools_shown < 1.f ? (in_tools ? m_centre_menu.get() : m_tools_menu.get()) : nullptr;
     m_current_menu->SetTitleSlide(other, in_tools ? tools_shown : 1.f - tools_shown, in_tools ? 1.f : -1.f);
     if (m_peek_frame >= 0) {
-        frame_pacing::MarkActive(); // the Tools peek counts frames in Update
+        frame_pacing::MarkActive(); // the Tools peek advances in Update
     }
     const float peek = m_peek_frame >= 0 && m_current_menu == m_centre_menu.get() && !m_dragging
         ? PEEK_DIST * std::sin(3.14159265f * m_peek_frame / PEEK_FRAMES) : 0.f;

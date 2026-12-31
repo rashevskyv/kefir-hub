@@ -6,6 +6,7 @@
 #include "ui/option_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "app.hpp"
+#include "frame_pacing.hpp"
 #include "download.hpp"
 #include "fs.hpp"
 #include "image.hpp"
@@ -256,7 +257,7 @@ auto Tiles::Tick() -> const kefir::GithubApp* {
         App::Notify(name + ": " + "ready to start"_i18n);
         return nullptr;
     }
-    m_shown = TileEase(m_shown, m_finishing ? 1.f : TileProgress(m_progress->now, m_progress->total));
+    m_shown = TileEase(m_shown, m_finishing ? 1.f : TileProgress(m_progress->now, m_progress->total), frame_pacing::g_ticks);
     if (!m_finishing || m_shown < 1.f) {
         return nullptr;
     }

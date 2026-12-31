@@ -60,6 +60,10 @@ void App::createFramebufferResources() {
         return;
     }
     eglMakeCurrent(egl_display, egl_surface, egl_surface, egl_context);
+    // 120 frames a second where the display allows it (the handheld screen); without this the window stays at 60
+    if (const auto rc = nwindowSetFrameRates(nwindowGetDefault(), 120, 60, true); R_FAILED(rc)) {
+        log_write("[GLES] nwindowSetFrameRates failed 0x%x\n", rc);
+    }
 }
 
 void App::destroyFramebufferResources() {

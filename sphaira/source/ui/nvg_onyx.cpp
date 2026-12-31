@@ -509,8 +509,11 @@ ItemScope::ItemScope(NVGcontext* vg, Theme* theme, const Vec4& v, const Vec4& vi
         m_colours.Set(ThemeEntryID_LINE_SEPARATOR, NVGcolor{});
     }
     if (kind == Card) {
-        if (!focused) {
-            gfx::drawRect(vg, v, theme->GetColour(ThemeEntryID_GRID), RADIUS_CARD);
+        // under the cursor the card gives way to the cursor's fill as that one darkens in
+        if (!focused || s_focus_lift < 1.f) {
+            auto card = theme->GetColour(ThemeEntryID_GRID);
+            card.a *= focused ? 1.f - s_focus_lift : 1.f;
+            gfx::drawRect(vg, v, card, RADIUS_CARD);
         }
         m_colours.Set(ThemeEntryID_GRID, NVGcolor{}); // some menus draw this card themselves
     }
