@@ -691,13 +691,20 @@
   "Copy failed!": "A másolás nem sikerült!",
   "Install as a game update": "Telepítés játékfrissítésként",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "A konzolon egyik indító sem fogadja ezt a fájlt. Az NX2 Flow NSP és XCI fájlokat olvas. Az NX2 BreRun és az N Launcher NSZ-t is.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Vagy add hozzá a saját mappádat: a fájlkezelőben nyisd meg a Beállításokat, és válaszd a „Játékok keresése itt” pontot.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "A Switch 1 játékok még nem indíthatók. Indítsd újra egyszer a Kefir Hubot egy Switch 1 játékból: zárd be ezt a játékot (HOME, majd X), és indíts el egy Switch 1 játékot az R gombot nyomva tartva. Ha ez az üzenet újra megjelenik, használj másik Switch 1 játékot.",
   "Search for games here": "Játékok keresése itt",
   "Stop searching for games here": "Ne keressen itt játékokat",
   "Games are no longer searched in: ": "Itt már nem keresünk játékokat: ",
   "Games are now searched in: ": "Mostantól itt is keresünk játékokat: ",
   "Games are already searched here.": "Itt már keresünk játékokat.",
-  "GAME FOLDERS": "JÁTÉKMAPPÁK",
-  "Your games folder. Select it to remove it from the list.": "A játékmappád. Válaszd ki, hogy eltávolítsd a listából."
+  "Or add your own folder: open Options and choose Game folders.": "Vagy adj hozzá saját mappát: nyisd meg a Beállításokat, és válaszd a Játékmappák pontot.",
+  "Game folders": "Játékmappák",
+  "See where games are searched. Add, change or remove your own folders.": "Itt látod, hol keresünk játékokat. Saját mappát adhatsz hozzá, módosíthatsz vagy törölhetsz.",
+  "Open the folder with your games and press Y.": "Nyisd meg a játékaid mappáját, és nyomd meg az Y gombot.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "A saját mappád. Válaszd ki a módosításhoz vagy a listából való eltávolításhoz. A fájlok a kártyán maradnak.",
+  "ALWAYS SEARCHED": "MINDIG ÁTVIZSGÁLT",
+  "Kefir Hub always searches this folder. Select it to open it.": "A Kefir Hub ebben a mappában mindig keres. Válaszd ki a megnyitáshoz.",
+  "Change folder": "Mappa módosítása",
+  "Remove from the list": "Eltávolítás a listából",
+  "Choose a folder, not the whole microSD card.": "Mappát válassz, ne a teljes microSD-kártyát."
 }

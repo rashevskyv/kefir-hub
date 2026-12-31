@@ -5093,13 +5093,20 @@
   "Copy failed!": "Nukopijuoti nepavyko!",
   "Install as a game update": "Įdiegti kaip žaidimo naujinį",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Nė vienas šios konsolės paleidiklis nepriima šio failo. NX2 Flow skaito NSP ir XCI. NX2 BreRun ir N Launcher skaito ir NSZ.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Arba pridėkite savo aplanką: failų naršyklėje atverkite „Parinktys“ ir pasirinkite „Ieškoti žaidimų čia“.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 žaidimų kol kas paleisti negalima. Vieną kartą iš naujo paleiskite Kefir Hub iš Switch 1 žaidimo: uždarykite šį žaidimą (HOME, tada X) ir paleiskite Switch 1 žaidimą laikydami R. Jei šis pranešimas pasirodys vėl, naudokite kitą Switch 1 žaidimą.",
   "Search for games here": "Ieškoti žaidimų čia",
   "Stop searching for games here": "Nebeieškoti žaidimų čia",
   "Games are no longer searched in: ": "Žaidimų nebeieškoma aplanke: ",
   "Games are now searched in: ": "Dabar žaidimų ieškoma aplanke: ",
   "Games are already searched here.": "Čia žaidimų jau ieškoma.",
-  "GAME FOLDERS": "ŽAIDIMŲ APLANKAI",
-  "Your games folder. Select it to remove it from the list.": "Jūsų žaidimų aplankas. Pasirinkite, kad pašalintumėte iš sąrašo."
+  "Or add your own folder: open Options and choose Game folders.": "Arba pridėkite savo katalogą: atverkite Parinktys ir pasirinkite Žaidimų aplankai.",
+  "Game folders": "Žaidimų aplankai",
+  "See where games are searched. Add, change or remove your own folders.": "Kur ieškoma žaidimų. Pridėkite, pakeiskite arba pašalinkite savo aplankus.",
+  "Open the folder with your games and press Y.": "Atverkite aplanką su žaidimais ir paspauskite Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Jūsų aplankas. Pasirinkite, kad pakeistumėte arba pašalintumėte iš sąrašo. Failai lieka kortelėje.",
+  "ALWAYS SEARCHED": "IEŠKOMA VISADA",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub šiame aplanke ieško visada. Pasirinkite, kad atvertumėte.",
+  "Change folder": "Keisti aplanką",
+  "Remove from the list": "Pašalinti iš sąrašo",
+  "Choose a folder, not the whole microSD card.": "Pasirinkite aplanką, o ne visą microSD kortelę."
 }

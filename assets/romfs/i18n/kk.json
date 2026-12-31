@@ -5112,13 +5112,20 @@
   "Copy failed!": "Köşiru sätsız aiaqtaldy!",
   "Install as a game update": "Oiyn jañartuy retınde ornatu",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Būl konsoldegı eşbır launcher būl faildy qabyldamaidy. NX2 Flow NSP jäne XCI oqidy. NX2 BreRun men N Launcher NSZ de oqidy.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Nemese öz qaltañyzdy qosyñyz: fail şolğyşynda Parametrler aşyp, «Oiyndardy osy jerden izdeu» tañdañyz.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 oiyndary äzırge ıske qosylmaidy. Kefir Hub-ty Switch 1 oiynynan bır ret qaita ıske qosyñyz: osy oiyndy jabyñyz (HOME, sosyn X) jäne R basyp tūryp Switch 1 oiynyn ıske qosyñyz. Būl habarlama qaita şyqsa, basqa Switch 1 oiynyn alyñyz.",
   "Search for games here": "Oiyndardy osy jerden izdeu",
   "Stop searching for games here": "Osy jerden oiyn izdeudı toqtatu",
   "Games are no longer searched in: ": "Oiyndar endı mynadan izdelmeidı: ",
   "Games are now searched in: ": "Oiyndar endı mynadan izdeledı: ",
   "Games are already searched here.": "Oiyndar osy jerden äldeqaşan izdeledı.",
-  "GAME FOLDERS": "OIYN QALTALARY",
-  "Your games folder. Select it to remove it from the list.": "Sızdıñ oiyn qaltañyz. Tızımnen alyp tastau üşın ony tañdañyz."
+  "Or add your own folder: open Options and choose Game folders.": "Nemese öz qaltañyzdy qosyñyz: Parametrlerdi aşyp, Oiyn qaltalaryn tañdañyz.",
+  "Game folders": "Oiyn qaltalary",
+  "See where games are searched. Add, change or remove your own folders.": "Oiyndar qaida izdeletinin köriñiz. Öz qaltalaryñyzdy qosyñyz, özgertiñiz nemese alyp tastañyz.",
+  "Open the folder with your games and press Y.": "Oiyndaryñyz bar qaltany aşyp, Y basyñyz.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Sizdiñ qaltañyz. Özgertu nemese tizimnen alyp tastau üşin tañdañyz. Faildary kartada qalady.",
+  "ALWAYS SEARCHED": "ÄRQAŞAN IZDELEDI",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub bul qaltadan ärqaşan izdeidi. Aşu üşin tañdañyz.",
+  "Change folder": "Qaltany özgertu",
+  "Remove from the list": "Tizimnen alyp tastau",
+  "Choose a folder, not the whole microSD card.": "Bütin microSD kartasyn emes, qaltany tañdañyz."
 }

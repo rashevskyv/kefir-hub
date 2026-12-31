@@ -185,6 +185,12 @@ int main() {
     CHECK(!SetFolder(folders, "/", true) && !SetFolder(folders, "", true));
     CHECK(!SetFolder(folders, "/Other", false));
     CHECK(SetFolder(folders, "/MY GAMES", false) && folders.empty());
+    // another folder takes the place of one; a refused one leaves the list as it was
+    folders = {"/A", "/B"};
+    const std::vector<std::string> replaced{"/C", "/B"};
+    CHECK(ReplaceFolder(folders, "/a", "/C") && folders == replaced);
+    CHECK(!ReplaceFolder(folders, "/C", "/b") && !ReplaceFolder(folders, "/C", "/") && !ReplaceFolder(folders, "/gone", "/D"));
+    CHECK(folders == replaced);
     CHECK(AlwaysSearched("/games/Switch1") && AlwaysSearched("/Games") && !AlwaysSearched("/GamesOld"));
 
     std::printf("test_nup_launch: %d checks passed\n", g_checks);

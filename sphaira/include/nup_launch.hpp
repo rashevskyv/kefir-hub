@@ -43,6 +43,16 @@ inline bool SetFolder(std::vector<std::string>& list, std::string_view folder, b
     return true;
 }
 
+// `to` takes the place of `from` in the list. False, and nothing changes: `to` cannot be added
+inline bool ReplaceFolder(std::vector<std::string>& list, std::string_view from, std::string_view to) {
+    const auto at = static_cast<std::size_t>(
+        std::ranges::find_if(list, [from](const std::string& f) { return path::EqualsIC(f, from); }) - list.begin());
+    if (at == list.size() || !SetFolder(list, to, true)) return false;
+    list[at] = std::move(list.back());
+    list.pop_back();
+    return true;
+}
+
 // where BreRun can already be. Its saves live beside the NRO that runs, so an installed copy wins.
 inline constexpr const char* BRERUN_PATHS[]{
     "/switch/nx2-brerun/nx2-brerun.nro", "/iz2s/modules/nx2-brerun/nx2-brerun.nro",

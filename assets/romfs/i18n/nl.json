@@ -5098,13 +5098,20 @@
   "Copy failed!": "Kopiëren mislukt!",
   "Install as a game update": "Installeren als game-update",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Geen launcher op deze console kan dit bestand gebruiken. NX2 Flow leest NSP en XCI. NX2 BreRun en N Launcher lezen ook NSZ.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Of voeg je eigen map toe: open in bestandsbeheer de Opties en kies ‘Hier naar games zoeken’.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1-games kunnen nog niet starten. Start Kefir Hub één keer opnieuw vanuit een Switch 1-game: sluit deze game (HOME, dan X) en start een Switch 1-game terwijl je R ingedrukt houdt. Komt dit bericht weer, gebruik dan een andere Switch 1-game.",
   "Search for games here": "Hier naar games zoeken",
   "Stop searching for games here": "Hier niet meer naar games zoeken",
   "Games are no longer searched in: ": "Er wordt niet meer naar games gezocht in: ",
   "Games are now searched in: ": "Er wordt nu naar games gezocht in: ",
   "Games are already searched here.": "Hier wordt al naar games gezocht.",
-  "GAME FOLDERS": "GAMEMAPPEN",
-  "Your games folder. Select it to remove it from the list.": "Je gamemap. Selecteer hem om hem uit de lijst te verwijderen."
+  "Or add your own folder: open Options and choose Game folders.": "Of voeg je eigen map toe: open Opties en kies Gamemappen.",
+  "Game folders": "Gamemappen",
+  "See where games are searched. Add, change or remove your own folders.": "Bekijk waar games worden gezocht. Voeg eigen mappen toe, wijzig of verwijder ze.",
+  "Open the folder with your games and press Y.": "Open de map met je games en druk op Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Jouw map. Selecteer om deze te wijzigen of uit de lijst te verwijderen. De bestanden blijven op de kaart.",
+  "ALWAYS SEARCHED": "ALTIJD DOORZOCHT",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub doorzoekt deze map altijd. Selecteer om de map te openen.",
+  "Change folder": "Map wijzigen",
+  "Remove from the list": "Uit de lijst verwijderen",
+  "Choose a folder, not the whole microSD card.": "Kies een map, niet de hele microSD-kaart."
 }

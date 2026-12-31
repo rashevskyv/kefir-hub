@@ -172,7 +172,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Pictures of video and music files, cover in the music player (v0.14.914) | File Browser | media_picture.cpp, music_menu.cpp | file-browser#open-a-file | draft |
 | Icons of game files (v0.14.919) | File Browser, Choose a file | game_file.cpp, media_picture.cpp, ui/file_icon.cpp | file-browser#open-a-file | draft; switch: pending |
 | One press starts a game file, NX2 Flow downloaded and prepared by the Hub (v0.14.919) | Switch 2: Games from files, File Browser | nup_games_launch.cpp, nup_games_modules.cpp, nx2_compat.hpp | switch-2#games-from-files | draft; switch: pending |
-| The user's own folders of games; the message when Switch 1 modules are missing (v0.14.920) | Switch 2: File Browser +, Games from files + | nup_games_folders.cpp, filebrowser_options_advanced.cpp, nup_games_modules.cpp | switch-2#games-from-files | draft; switch: pending |
+| The user's own folders of games, their page (add, change, remove; v0.14.920–921); the message when Switch 1 modules are missing | Switch 2: Games from files + → Game folders, File Browser + | nup_games_folders.cpp, filebrowser_options_advanced.cpp, nup_games_modules.cpp | switch-2#games-from-files | draft; switch: pending |
 | Image System memory / microSD sources | god mode | filebrowser_internal.hpp:17 | — | none: debug |
 | File picker sub-dialog | icon/avatar pickers | file_picker*.cpp | — | none: covered by caller pages |
 

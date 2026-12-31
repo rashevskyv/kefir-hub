@@ -5016,13 +5016,20 @@
   "Copy failed!": "Copy failed!",
   "Install as a game update": "Install as a game update",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Or add your own folder: in the file browser, open Options and choose Search for games here.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.",
   "Search for games here": "Search for games here",
   "Stop searching for games here": "Stop searching for games here",
   "Games are no longer searched in: ": "Games are no longer searched in: ",
   "Games are now searched in: ": "Games are now searched in: ",
   "Games are already searched here.": "Games are already searched here.",
-  "GAME FOLDERS": "GAME FOLDERS",
-  "Your games folder. Select it to remove it from the list.": "Your games folder. Select it to remove it from the list."
+  "Or add your own folder: open Options and choose Game folders.": "Or add your own folder: open Options and choose Game folders.",
+  "Game folders": "Game folders",
+  "See where games are searched. Add, change or remove your own folders.": "See where games are searched. Add, change or remove your own folders.",
+  "Open the folder with your games and press Y.": "Open the folder with your games and press Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Your folder. Select it to change it or remove it from the list. Its files stay on the card.",
+  "ALWAYS SEARCHED": "ALWAYS SEARCHED",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub always searches this folder. Select it to open it.",
+  "Change folder": "Change folder",
+  "Remove from the list": "Remove from the list",
+  "Choose a folder, not the whole microSD card.": "Choose a folder, not the whole microSD card."
 }

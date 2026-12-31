@@ -5093,13 +5093,20 @@
   "Copy failed!": "Kopeerimine nurjus!",
   "Install as a game update": "Paigalda mängu uuendusena",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Ükski selle konsooli käivitaja ei võta seda faili vastu. NX2 Flow loeb NSP- ja XCI-faile. NX2 BreRun ja N Launcher loevad ka NSZ-faile.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Või lisa oma kaust: ava failihalduris Valikud ja vali „Otsi mänge siit“.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 mängud ei saa veel käivituda. Taaskäivita Kefir Hub üks kord Switch 1 mängust: sulge see mäng (HOME, siis X) ja käivita Switch 1 mäng, hoides all nuppu R. Kui see teade tuleb uuesti, võta mõni teine Switch 1 mäng.",
   "Search for games here": "Otsi mänge siit",
   "Stop searching for games here": "Lõpeta siit mängude otsimine",
   "Games are no longer searched in: ": "Mänge enam ei otsita kaustast: ",
   "Games are now searched in: ": "Nüüd otsitakse mänge kaustast: ",
   "Games are already searched here.": "Siit juba otsitakse mänge.",
-  "GAME FOLDERS": "MÄNGUKAUSTAD",
-  "Your games folder. Select it to remove it from the list.": "Sinu mängukaust. Vali see, et see loendist eemaldada."
+  "Or add your own folder: open Options and choose Game folders.": "Või lisa oma kaust: ava Valikud ja vali Mängukaustad.",
+  "Game folders": "Mängukaustad",
+  "See where games are searched. Add, change or remove your own folders.": "Vaata, kust mänge otsitakse. Lisa, muuda või eemalda oma kaustu.",
+  "Open the folder with your games and press Y.": "Ava mängudega kaust ja vajuta Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Sinu kaust. Vali see, et seda muuta või loendist eemaldada. Failid jäävad kaardile.",
+  "ALWAYS SEARCHED": "OTSITAKSE ALATI",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub otsib sellest kaustast alati. Vali, et see avada.",
+  "Change folder": "Muuda kausta",
+  "Remove from the list": "Eemalda loendist",
+  "Choose a folder, not the whole microSD card.": "Vali kaust, mitte kogu microSD-kaart."
 }

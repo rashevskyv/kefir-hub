@@ -5093,13 +5093,20 @@
   "Copy failed!": "Neizdevās nokopēt!",
   "Install as a game update": "Instalēt kā spēles atjauninājumu",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Neviens šīs konsoles palaidējs nepieņem šo failu. NX2 Flow lasa NSP un XCI. NX2 BreRun un N Launcher lasa arī NSZ.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Vai pievienojiet savu mapi: failu pārlūkā atveriet “Iespējas” un izvēlieties “Meklēt spēles šeit”.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 spēles vēl nevar palaist. Vienreiz no jauna palaidiet Kefir Hub no Switch 1 spēles: aizveriet šo spēli (HOME, tad X) un palaidiet Switch 1 spēli, turot nospiestu R. Ja šis ziņojums parādās vēlreiz, izmantojiet citu Switch 1 spēli.",
   "Search for games here": "Meklēt spēles šeit",
   "Stop searching for games here": "Vairs nemeklēt spēles šeit",
   "Games are no longer searched in: ": "Spēles vairs nemeklē mapē: ",
   "Games are now searched in: ": "Tagad spēles meklē mapē: ",
   "Games are already searched here.": "Šeit spēles jau tiek meklētas.",
-  "GAME FOLDERS": "SPĒĻU MAPES",
-  "Your games folder. Select it to remove it from the list.": "Jūsu spēļu mape. Izvēlieties to, lai noņemtu no saraksta."
+  "Or add your own folder: open Options and choose Game folders.": "Vai pievienojiet savu mapi: atveriet Iespējas un izvēlieties Spēļu mapes.",
+  "Game folders": "Spēļu mapes",
+  "See where games are searched. Add, change or remove your own folders.": "Skatiet, kur meklē spēles. Pievienojiet, mainiet vai noņemiet savas mapes.",
+  "Open the folder with your games and press Y.": "Atveriet mapi ar spēlēm un nospiediet Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Jūsu mape. Izvēlieties, lai to mainītu vai noņemtu no saraksta. Faili paliek kartē.",
+  "ALWAYS SEARCHED": "MEKLĒ VIENMĒR",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub šajā mapē meklē vienmēr. Izvēlieties, lai to atvērtu.",
+  "Change folder": "Mainīt mapi",
+  "Remove from the list": "Noņemt no saraksta",
+  "Choose a folder, not the whole microSD card.": "Izvēlieties mapi, nevis visu microSD karti."
 }

@@ -31,5 +31,7 @@ bool HasSwitch1Modules();
 // the folders the user added to the ones "Games from files" always searches
 auto GameFolders() -> std::vector<std::string>;
 bool SetGameFolder(const std::string& folder, bool add); // false: the list did not change
+auto StandardFolders(fs::FsNativeSd& sd) -> std::vector<std::string>; // the ones it always searches
+void OpenGameFolders(); // the page that shows both lists and changes the user's
 
 } // namespace sphaira::ui::menu::nup_games

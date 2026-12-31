@@ -5150,13 +5150,20 @@
   "Copy failed!": "复制失败！",
   "Install as a game update": "作为游戏更新安装",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "本机没有可以使用此文件的启动器。NX2 Flow 可读取 NSP 和 XCI。NX2 BreRun 和 N Launcher 还可读取 NSZ。",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "也可以添加自己的文件夹：在文件管理器中打开“选项”，选择“在此搜索游戏”。",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 游戏暂时无法启动。请从一款 Switch 1 游戏中重新启动一次 Kefir Hub：关闭当前游戏（HOME，然后 X），按住 R 启动一款 Switch 1 游戏。如果此消息再次出现，请换一款 Switch 1 游戏。",
   "Search for games here": "在此搜索游戏",
   "Stop searching for games here": "不再在此搜索游戏",
   "Games are no longer searched in: ": "不再在此处搜索游戏：",
   "Games are now searched in: ": "现在会在此处搜索游戏：",
   "Games are already searched here.": "此处已在搜索范围内。",
-  "GAME FOLDERS": "游戏文件夹",
-  "Your games folder. Select it to remove it from the list.": "您添加的游戏文件夹。选择它即可从列表中移除。"
+  "Or add your own folder: open Options and choose Game folders.": "或添加你自己的文件夹：打开“选项”，选择“游戏文件夹”。",
+  "Game folders": "游戏文件夹",
+  "See where games are searched. Add, change or remove your own folders.": "查看搜索游戏的位置。添加、更换或移除你自己的文件夹。",
+  "Open the folder with your games and press Y.": "打开存放游戏的文件夹，然后按 Y。",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "你添加的文件夹。选择它可更换或从列表中移除。文件仍保留在卡上。",
+  "ALWAYS SEARCHED": "始终搜索",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub 始终搜索此文件夹。选择即可打开。",
+  "Change folder": "更换文件夹",
+  "Remove from the list": "从列表中移除",
+  "Choose a folder, not the whole microSD card.": "请选择一个文件夹，而不是整张 microSD 卡。"
 }

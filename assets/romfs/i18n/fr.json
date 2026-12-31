@@ -5099,13 +5099,20 @@
   "Copy failed!": "Échec de la copie !",
   "Install as a game update": "Installer comme mise à jour",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Aucun lanceur de cette console ne prend ce fichier. NX2 Flow lit les NSP et XCI. NX2 BreRun et N Launcher lisent aussi les NSZ.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Ou ajoutez votre propre dossier : dans le navigateur de fichiers, ouvrez Options et choisissez « Rechercher des jeux ici ».",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Les jeux Switch 1 ne peuvent pas encore démarrer. Relancez Kefir Hub depuis un jeu Switch 1, une seule fois : fermez ce jeu (HOME, puis X) et démarrez un jeu Switch 1 en maintenant R. Si ce message revient, utilisez un autre jeu Switch 1.",
   "Search for games here": "Rechercher des jeux ici",
   "Stop searching for games here": "Ne plus rechercher de jeux ici",
   "Games are no longer searched in: ": "Les jeux ne sont plus recherchés dans : ",
   "Games are now searched in: ": "Les jeux sont maintenant recherchés dans : ",
   "Games are already searched here.": "Les jeux sont déjà recherchés ici.",
-  "GAME FOLDERS": "DOSSIERS DE JEUX",
-  "Your games folder. Select it to remove it from the list.": "Votre dossier de jeux. Sélectionnez-le pour le retirer de la liste."
+  "Or add your own folder: open Options and choose Game folders.": "Ou ajoutez votre dossier : ouvrez Options et choisissez Dossiers de jeux.",
+  "Game folders": "Dossiers de jeux",
+  "See where games are searched. Add, change or remove your own folders.": "Voir où les jeux sont recherchés. Ajoutez, changez ou retirez vos dossiers.",
+  "Open the folder with your games and press Y.": "Ouvrez le dossier de vos jeux et appuyez sur Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Votre dossier. Sélectionnez-le pour le changer ou le retirer de la liste. Ses fichiers restent sur la carte.",
+  "ALWAYS SEARCHED": "TOUJOURS PARCOURUS",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub cherche toujours dans ce dossier. Sélectionnez-le pour l'ouvrir.",
+  "Change folder": "Changer de dossier",
+  "Remove from the list": "Retirer de la liste",
+  "Choose a folder, not the whole microSD card.": "Choisissez un dossier, pas toute la carte microSD."
 }

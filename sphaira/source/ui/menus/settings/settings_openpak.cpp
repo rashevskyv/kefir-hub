@@ -228,6 +228,7 @@ OpenPakMenu::OpenPakMenu(const std::string& title, Builder build) : MenuBase{tit
 void OpenPakMenu::MakeList() {
     const auto rows = std::max<s64>(1, static_cast<s64>(462.f / m_row_h));
     m_list = std::make_unique<List>(1, rows, Vec4{75.f, 132.f, 1145.f, 462.f}, Vec4{75.f, 132.f, 1130.f, m_row_h});
+    m_list->SetCaption([this](s64 i){ return m_items[i].kind == SettingsItemKind::Header; });
 }
 
 OpenPakMenu::~OpenPakMenu() = default;
@@ -249,6 +250,9 @@ void OpenPakMenu::OnFocusGained() {
 void OpenPakMenu::Update(Controller* controller, TouchInfo* touch) {
     MenuBase::Update(controller, touch);
     m_list->OnUpdate(controller, touch, m_index, m_items.size(), [this](bool touch, auto i) {
+        if (touch && i < static_cast<s64>(m_items.size()) && m_items[i].kind == SettingsItemKind::Header) {
+            return;
+        }
         if (touch && m_index == i) {
             FireAction(Button::A);
         } else {
@@ -274,9 +278,11 @@ void OpenPakMenu::SetIndex(s64 index) {
         m_index = 0;
         return;
     }
-    m_index = std::clamp<s64>(index, 0, static_cast<s64>(m_items.size() - 1));
+    m_index = ResolveItemIndex(m_items, index, m_index);
     if (!m_index) {
         m_list->SetYoff(0);
+    } else {
+        m_list->EnsureVisible(m_index, m_items.size());
     }
     SetTitleSubHeading(m_items[m_index].description, true);
     SetSubHeading("");

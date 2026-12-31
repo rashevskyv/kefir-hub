@@ -5098,13 +5098,20 @@
   "Copy failed!": "복사 실패!",
   "Install as a game update": "게임 업데이트로 설치",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "이 콘솔에는 이 파일을 처리할 런처가 없습니다. NX2 Flow는 NSP와 XCI를 읽습니다. NX2 BreRun과 N Launcher는 NSZ도 읽습니다.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "직접 만든 폴더를 추가할 수도 있습니다. 파일 탐색기에서 설정을 열고 \"여기에서 게임 검색\"을 선택하세요.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 게임을 아직 실행할 수 없습니다. 한 번만 Switch 1 게임에서 Kefir Hub를 다시 실행하세요. 이 게임을 종료하고(HOME, 그다음 X) R을 누른 채 Switch 1 게임을 실행하세요. 이 메시지가 다시 나오면 다른 Switch 1 게임을 사용하세요.",
   "Search for games here": "여기에서 게임 검색",
   "Stop searching for games here": "여기에서 게임 검색 중지",
   "Games are no longer searched in: ": "더 이상 게임을 검색하지 않는 위치: ",
   "Games are now searched in: ": "이제 게임을 검색하는 위치: ",
   "Games are already searched here.": "이미 게임을 검색하는 위치입니다.",
-  "GAME FOLDERS": "게임 폴더",
-  "Your games folder. Select it to remove it from the list.": "추가한 게임 폴더입니다. 선택하면 목록에서 제거합니다."
+  "Or add your own folder: open Options and choose Game folders.": "또는 내 폴더를 추가하세요: 설정을 열고 게임 폴더를 선택하세요.",
+  "Game folders": "게임 폴더",
+  "See where games are searched. Add, change or remove your own folders.": "게임을 검색하는 위치를 봅니다. 내 폴더를 추가, 변경, 제거할 수 있습니다.",
+  "Open the folder with your games and press Y.": "게임이 있는 폴더를 열고 Y를 누르세요.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "내 폴더입니다. 선택하여 변경하거나 목록에서 제거하세요. 파일은 카드에 남습니다.",
+  "ALWAYS SEARCHED": "항상 검색",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub는 이 폴더를 항상 검색합니다. 선택하여 여세요.",
+  "Change folder": "폴더 변경",
+  "Remove from the list": "목록에서 제거",
+  "Choose a folder, not the whole microSD card.": "microSD 카드 전체가 아니라 폴더를 선택하세요."
 }

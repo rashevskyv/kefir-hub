@@ -5093,13 +5093,20 @@
   "Copy failed!": "Kopyalama başarısız!",
   "Install as a game update": "Oyun güncellemesi olarak kur",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Bu konsoldaki hiçbir başlatıcı bu dosyayı kabul etmiyor. NX2 Flow NSP ve XCI okur. NX2 BreRun ve N Launcher NSZ de okur.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Ya da kendi klasörünüzü ekleyin: dosya yöneticisinde Seçenekler'i açıp \"Oyunları burada ara\"yı seçin.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1 oyunları henüz başlatılamıyor. Kefir Hub'ı bir kez Switch 1 oyunundan yeniden başlatın: bu oyunu kapatın (HOME, ardından X) ve R'yi basılı tutarak bir Switch 1 oyunu başlatın. Bu ileti yine çıkarsa başka bir Switch 1 oyunu kullanın.",
   "Search for games here": "Oyunları burada ara",
   "Stop searching for games here": "Burada oyun aramayı bırak",
   "Games are no longer searched in: ": "Oyunlar artık şurada aranmıyor: ",
   "Games are now searched in: ": "Oyunlar artık şurada aranıyor: ",
   "Games are already searched here.": "Oyunlar burada zaten aranıyor.",
-  "GAME FOLDERS": "OYUN KLASÖRLERİ",
-  "Your games folder. Select it to remove it from the list.": "Oyun klasörünüz. Listeden kaldırmak için seçin."
+  "Or add your own folder: open Options and choose Game folders.": "Veya kendi klasörünüzü ekleyin: Seçenekler'i açın ve Oyun klasörleri'ni seçin.",
+  "Game folders": "Oyun klasörleri",
+  "See where games are searched. Add, change or remove your own folders.": "Oyunların nerede arandığını görün. Kendi klasörlerinizi ekleyin, değiştirin veya kaldırın.",
+  "Open the folder with your games and press Y.": "Oyunlarınızın olduğu klasörü açın ve Y'ye basın.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Sizin klasörünüz. Değiştirmek veya listeden kaldırmak için seçin. Dosyalar kartta kalır.",
+  "ALWAYS SEARCHED": "HER ZAMAN ARANAN",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub bu klasörü her zaman arar. Açmak için seçin.",
+  "Change folder": "Klasörü değiştir",
+  "Remove from the list": "Listeden kaldır",
+  "Choose a folder, not the whole microSD card.": "Tüm microSD kartı değil, bir klasör seçin."
 }

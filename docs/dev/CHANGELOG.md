@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.921 — Switch 2: a page for the game folders
+- Games from files → + → "Game folders": add a folder with the folder picker, change it, remove it or open it. The standard folders that exist on the card are listed too. The list of games is read again after a change.
+- The cursor on this page and on the OpenPak pages steps over section headings.
+- host tests: pass · nro: built (Switch 2 and Switch 1) · switch: pending
+
 ## v0.14.920 — Switch 2: your own folders of games; a clearer message about Switch 1 games
 - File Browser → + → "Search for games here": "Games from files" also lists that folder and its subfolders. The list of added folders is in Games from files → +, where one can be removed.
 - The message for missing Switch 1 modules now says to restart the Hub from a Switch 1 game. The reason is also written to errors.txt. Folders that differ only in case no longer list a game twice.

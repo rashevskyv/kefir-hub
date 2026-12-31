@@ -5098,13 +5098,20 @@
   "Copy failed!": "Sao chép thất bại!",
   "Install as a game update": "Cài đặt dưới dạng bản cập nhật",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Không trình khởi chạy nào trên máy này nhận tệp này. NX2 Flow đọc NSP và XCI. NX2 BreRun và N Launcher còn đọc NSZ.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Hoặc thêm thư mục của bạn: trong trình duyệt tập tin, mở Tuỳ chọn rồi chọn \"Tìm trò chơi ở đây\".",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Chưa thể chạy trò chơi Switch 1. Hãy khởi động lại Kefir Hub từ một trò chơi Switch 1, chỉ một lần: đóng trò chơi này (HOME, rồi X) và mở một trò chơi Switch 1 trong khi giữ R. Nếu thông báo này lại hiện, hãy dùng trò chơi Switch 1 khác.",
   "Search for games here": "Tìm trò chơi ở đây",
   "Stop searching for games here": "Ngừng tìm trò chơi ở đây",
   "Games are no longer searched in: ": "Không còn tìm trò chơi trong: ",
   "Games are now searched in: ": "Giờ sẽ tìm trò chơi trong: ",
   "Games are already searched here.": "Nơi này đã được tìm trò chơi.",
-  "GAME FOLDERS": "THƯ MỤC TRÒ CHƠI",
-  "Your games folder. Select it to remove it from the list.": "Thư mục trò chơi của bạn. Chọn để xoá khỏi danh sách."
+  "Or add your own folder: open Options and choose Game folders.": "Hoặc thêm thư mục của bạn: mở Tuỳ chọn và chọn Thư mục trò chơi.",
+  "Game folders": "Thư mục trò chơi",
+  "See where games are searched. Add, change or remove your own folders.": "Xem nơi tìm trò chơi. Thêm, đổi hoặc xóa thư mục của bạn.",
+  "Open the folder with your games and press Y.": "Mở thư mục chứa trò chơi rồi nhấn Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Thư mục của bạn. Chọn để đổi hoặc xóa khỏi danh sách. Tệp vẫn còn trên thẻ.",
+  "ALWAYS SEARCHED": "LUÔN ĐƯỢC TÌM",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub luôn tìm trong thư mục này. Chọn để mở.",
+  "Change folder": "Đổi thư mục",
+  "Remove from the list": "Xóa khỏi danh sách",
+  "Choose a folder, not the whole microSD card.": "Hãy chọn một thư mục, không phải cả thẻ microSD."
 }

@@ -5098,13 +5098,20 @@
   "Copy failed!": "Kopieringen misslyckades!",
   "Install as a game update": "Installera som speluppdatering",
   "No launcher on this console can take this file. NX2 Flow reads NSP and XCI. NX2 BreRun and N Launcher read NSZ too.": "Ingen launcher på den här konsolen kan använda filen. NX2 Flow läser NSP och XCI. NX2 BreRun och N Launcher läser även NSZ.",
-  "Or add your own folder: in the file browser, open Options and choose Search for games here.": "Eller lägg till en egen mapp: öppna Alternativ i filhanteraren och välj ”Sök spel här”.",
   "Switch 1 games cannot start yet. Restart Kefir Hub from a Switch 1 game, once: close this game (HOME, then X) and start a Switch 1 game while you hold R. If this message comes again, use another Switch 1 game.": "Switch 1-spel kan inte starta än. Starta om Kefir Hub en gång från ett Switch 1-spel: stäng det här spelet (HOME, sedan X) och starta ett Switch 1-spel medan du håller R. Om meddelandet kommer igen, använd ett annat Switch 1-spel.",
   "Search for games here": "Sök spel här",
   "Stop searching for games here": "Sluta söka spel här",
   "Games are no longer searched in: ": "Spel söks inte längre i: ",
   "Games are now searched in: ": "Spel söks nu i: ",
   "Games are already searched here.": "Spel söks redan här.",
-  "GAME FOLDERS": "SPELMAPPAR",
-  "Your games folder. Select it to remove it from the list.": "Din spelmapp. Välj den för att ta bort den från listan."
+  "Or add your own folder: open Options and choose Game folders.": "Eller lägg till en egen mapp: öppna Alternativ och välj Spelmappar.",
+  "Game folders": "Spelmappar",
+  "See where games are searched. Add, change or remove your own folders.": "Se var spel söks. Lägg till, byt eller ta bort egna mappar.",
+  "Open the folder with your games and press Y.": "Öppna mappen med dina spel och tryck på Y.",
+  "Your folder. Select it to change it or remove it from the list. Its files stay on the card.": "Din mapp. Välj den för att byta eller ta bort den från listan. Filerna ligger kvar på kortet.",
+  "ALWAYS SEARCHED": "SÖKS ALLTID",
+  "Kefir Hub always searches this folder. Select it to open it.": "Kefir Hub söker alltid i den här mappen. Välj den för att öppna den.",
+  "Change folder": "Byt mapp",
+  "Remove from the list": "Ta bort från listan",
+  "Choose a folder, not the whole microSD card.": "Välj en mapp, inte hela microSD-kortet."
 }

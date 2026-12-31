@@ -90,20 +90,17 @@ void Scan(fs::FsNativeSd& sd, const std::string& dir, int depth, std::vector<Gam
     }
 }
 
-// every game of the scan folders, the user's own and N Launcher's, by name
+// the user's folders of the last LoadGames: others mean that the list is stale
+std::vector<std::string> g_listed_folders;
+
+// every game of the standard folders and the user's own, by name
 auto ScanAll(fs::FsNativeSd& sd) -> std::vector<Game> {
     std::vector<Game> out;
-    for (const auto* root : SCAN_ROOTS) {
-        Scan(sd, root, 0, out);
+    for (const auto& folder : StandardFolders(sd)) {
+        Scan(sd, folder, 0, out);
     }
     for (const auto& folder : GameFolders()) {
         Scan(sd, folder, 0, out);
-    }
-    std::vector<u8> cfg;
-    if (R_SUCCEEDED(sd.read_entire_file(fs::FsPath{NLAUNCHER_CFG}, cfg))) {
-        if (const auto folder = NLauncherGamesFolder({reinterpret_cast<const char*>(cfg.data()), cfg.size()}); !folder.empty()) {
-            Scan(sd, folder, 0, out);
-        }
     }
     std::ranges::sort(out, [](const auto& a, const auto& b) { return a.name < b.name; });
     return out;
@@ -183,6 +180,9 @@ struct Menu final : grid::Menu {
     // the game's card may have switched or deleted a mod
     void OnFocusGained() override {
         grid::Menu::OnFocusGained();
+        if (GameFolders() != g_listed_folders) { // changed on their page, or in the file browser
+            Reload();
+        }
         if (!m_view.empty() && Current().info.title_id) {
             auto& g = m_all[m_view[m_index]];
             g.mods = mods::LoadLoaderMods(g.info.title_id);
@@ -211,7 +211,7 @@ struct Menu final : grid::Menu {
             const float cx = SCREEN_WIDTH / 2.f, cy = (tab_bar::BOTTOM + 646.f) / 2.f;
             gfx::drawTextArgs(vg, cx, cy - 20.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT), "%s", "No games found."_i18n.c_str());
             gfx::drawTextArgs(vg, cx, cy + 20.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Put .nup / .nsp / .nsz / .xci files (or all parts of a split one) in /Games on the card."_i18n.c_str());
-            gfx::drawTextArgs(vg, cx, cy + 50.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Or add your own folder: in the file browser, open Options and choose Search for games here."_i18n.c_str());
+            gfx::drawTextArgs(vg, cx, cy + 50.f, 20.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Or add your own folder: open Options and choose Game folders."_i18n.c_str());
             return;
         }
 
@@ -308,6 +308,8 @@ private:
                 "Delete the NUP file, and every part of a split one."_i18n)->SetIcon(ActionIcon::Delete);
         }
         options->Add<SidebarEntryHeader>("VIEW"_i18n);
+        options->Add<SidebarEntryCallback>("Game folders"_i18n, []() { OpenGameFolders(); }, true,
+            "See where games are searched. Add, change or remove your own folders."_i18n)->SetIcon(ActionIcon::Folder);
         options->Add<SidebarEntryCallback>("Search"_i18n, [this]() {
             std::string out;
             if (R_SUCCEEDED(swkbd::ShowText(out, "Search games"_i18n.c_str(), m_query.c_str(), 0, 128))) {
@@ -337,32 +339,17 @@ private:
             m_order.Set(i);
             Refresh();
         }, m_order.Get())->SetIcon(ActionIcon::Sort);
-        // added in the file browser; removed here, also when the folder is gone from the card
-        if (const auto folders = GameFolders(); !folders.empty()) {
-            options->Add<SidebarEntryHeader>("GAME FOLDERS"_i18n);
-            for (const auto& folder : folders) {
-                options->Add<SidebarEntryCallback>(folder, [this, folder]() { ForgetFolder(folder); }, true,
-                    "Your games folder. Select it to remove it from the list."_i18n)->SetIcon(ActionIcon::FolderOut);
-            }
-        }
     }
 
-    // the folder's files stay; its games leave the list unless another folder has them too
-    void ForgetFolder(const std::string& folder) {
-        if (!SetGameFolder(folder, false)) {
-            return;
-        }
-        fs::FsNativeSd sd;
-        const auto now = ScanAll(sd);
-        std::erase_if(m_all, [&now](const Game& g) {
-            const bool gone = std::ranges::none_of(now, [&g](const Game& n) { return n.path == g.path; });
-            if (gone && g.image) {
+    // the list from the card again, in the same vector: the other tabs hold it
+    void Reload() {
+        for (const auto& g : m_all) {
+            if (g.image) {
                 nvgDeleteImage(App::GetVg(), g.image);
             }
-            return gone;
-        });
+        }
+        m_all = LoadGames(m_donor);
         Refresh();
-        App::Notify("Games are no longer searched in: "_i18n + folder);
     }
 
     void Details() {
@@ -488,6 +475,7 @@ auto Titles() -> std::vector<std::pair<u64, std::string>> {
 auto LoadGames(const Donor& donor) -> std::vector<Game> {
     TimeStamp ts;
     fs::FsNativeSd sd;
+    g_listed_folders = GameFolders();
     auto games = ScanAll(sd);
     // an update NUP beside its base marks the base too; mods and split parts for the pills and details
     for (auto& g : games) {

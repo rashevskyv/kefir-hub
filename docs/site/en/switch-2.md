@@ -164,11 +164,13 @@ Kefir Hub lists game files from the microSD card and starts them through a game 
 
 Supported files are `.nup` (a Switch 2 game, whole or split) and `.nsp`, `.nsz` and `.xci` (a Switch 1 game, whole or split as `.001`). Put game files in `/Games`. Kefir Hub also checks `/dumps`, `/nx2`, `/nx2-relink`, `/nx2-flow/games`, `/nx2-brerun/games`, `/switch/nx2-brerun`, `/switch/nx2-relink` and `/iz2s/modules/nx2-brerun`.
 
-<!-- draft v0.14.920: your own folders of games (not yet checked on the console)
-- [[Tools]] → [[File Browser]], highlight a folder (or open it), press **+**, choose [[Search for games here]]: [[Games from files]] then lists the games of that folder and of its subfolders (four levels down). microSD card only
-- [[Stop searching for games here]] in the same menu removes the folder
-- [[Games from files]] → **+** lists your folders under [[GAME FOLDERS]]; select one to remove it, also when the folder is gone from the card
-- the folders listed above stay searched; NSP, NSZ, XCI and NUP files can be together in one folder
+<!-- draft v0.14.920, v0.14.921: your own folders of games (not yet checked on the console)
+- [[Games from files]] → **+** → [[Game folders]] opens a page with every folder that is searched for games
+- [[Add folder]] opens the folder picker: open the folder with the games and press **Y**. Games of that folder and of its subfolders (four levels down) are listed. microSD card only
+- select your folder: [[Open in file browser]], [[Change folder]] or [[Remove from the list]]. The files stay on the card. A folder that is gone from the card shows [[Not found]]
+- under [[ALWAYS SEARCHED]] are the standard folders that exist on the card; they cannot be removed, selecting one opens it
+- also from [[Tools]] → [[File Browser]]: highlight a folder (or open it), press **+**, choose [[Search for games here]]; [[Stop searching for games here]] removes it
+- NSP, NSZ, XCI and NUP files can be together in one folder
 -->
 
 The game from which you started Kefir Hub is the donor: the game from the file uses the memory of the donor. [[Fits]] means that the memory is enough. [[Too big]] means that it is not: start Kefir Hub from a larger installed game.
