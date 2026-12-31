@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.937 — the words SD and NAND sit 1 px lower in their badges
+- v0.14.901 moved the whole capsule under a cover. The word inside it stayed. Now the word moves down too, in every list and theme.
+- host tests: not run (one drawing value) · nro: not built · switch: pending (Games: the SD / NAND badge of an installed game)
+
 ## v0.14.936 — Switch 2, games from files: one row per game, NSZ unpacked to NSP
 - A Switch 1 game, its update and DLC in one folder are one row; "Combine into one game" moves ticked files together. "Unpack NSZ to NSP" (+ menu, loader list, file browser) deletes the NSZ only when every checksum matches. A delete of an NSP never takes its own NSZ or a split copy beside it. An incomplete game file does not start.
 - host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending (nothing of this ran on a console; try an NSZ you have a copy of first)

@@ -95,10 +95,10 @@ auto GameBadgeInk(const char* label) -> gfx::CapsuleInk {
         return {rgb(70, 70, 74), rgb(150, 150, 155), rgb(205, 205, 210), 1.f};
     }
     if (!std::strcmp(label, "SD")) {
-        return {rgb(8, 92, 106), rgb(62, 230, 255), rgb(228, 253, 255)};
+        return {rgb(8, 92, 106), rgb(62, 230, 255), rgb(228, 253, 255), 1.f};
     }
     if (!std::strcmp(label, "NAND")) {
-        return {rgb(74, 82, 108), rgb(196, 208, 238), rgb(242, 244, 251)};
+        return {rgb(74, 82, 108), rgb(196, 208, 238), rgb(242, 244, 251), 1.f};
     }
     if (!std::strcmp(label, "GC")) {
         return {rgb(20, 88, 156), rgb(102, 194, 255), rgb(230, 244, 255)};
