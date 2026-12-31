@@ -184,6 +184,14 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 - after this Kefir Hub offers [[Start]] right after the copy
 -->
 
+[[Details]] у тому самому меню відкриває картку гри зі вмістом, модами та збереженнями. Натисніть **+**, щоб відсортувати список, змінити вигляд, відкрити папку файлу або вибрати [[Delete]]. [[Delete]] видаляє файл і всі частини розділеного файлу. Докладніше про список читайте у розділі [Ігри](games.md#games-from-files).
+
+<!-- draft
+- the content tab of the card of a Switch 1 file now lists the base game, updates and DLC: type of file (NSP / NSZ / XCI), version, Title ID, size and file name
+- it reads the game's own file and the other files of the same game in the same folder (an update `.update.nsp`, separate update or DLC files with the game's Title ID or name)
+- it needs `/switch/prod.keys`; without them the tab shows [[Could not read the contents. Check /switch/prod.keys.]]
+-->
+
 ### Скопіювати гру Switch 1 у лаунчер {#copy-to-launcher}
 
 <!-- draft v0.14.917: File Browser on Switch 2 and a Switch 1 game file
@@ -196,14 +204,6 @@ Kefir Hub показує файли ігор на карті пам'яті та 
 -->
 
 Файл лишається на місці. Лаунчер отримує копію у своїй папці ігор.
-
-[[Details]] у тому самому меню відкриває картку гри зі вмістом, модами та збереженнями. Натисніть **+**, щоб відсортувати список, змінити вигляд, відкрити папку файлу або вибрати [[Delete]]. [[Delete]] видаляє файл і всі частини розділеного файлу. Докладніше про список читайте у розділі [Ігри](games.md#games-from-files).
-
-<!-- draft
-- the content tab of the card of a Switch 1 file now lists the base game, updates and DLC: type of file (NSP / NSZ / XCI), version, Title ID, size and file name
-- it reads the game's own file and the other files of the same game in the same folder (an update `.update.nsp`, separate update or DLC files with the game's Title ID or name)
-- it needs `/switch/prod.keys`; without them the tab shows [[Could not read the contents. Check /switch/prod.keys.]]
--->
 
 ## Моди {#mods}
 
