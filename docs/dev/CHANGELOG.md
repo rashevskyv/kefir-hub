@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.929 — a dump no longer fails with 0xF601 on a game with an eShop ticket (reports #76–#78)
+- The dump asked `es` for a personalized ticket with commands 15 and 17, gone since firmware 5.0.0: `es` closed the session and every later ticket failed. Those calls are removed. A base game without a common ticket is refused with a message; an update or DLC without one is left out. A damaged save is not reported any more, and its backup error names the save.
+- host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending (dump an eShop game: the message; dump its update alone)
+
 ## v0.14.928 — 120 frames a second on Switch 2, the row under the cursor darkens smoothly
 - Switch 2 asks the display for 120 Hz (handheld screen). Animations that counted frames (long text, notifications, peek, tiles, switches, image and text viewers, held scroll) keep their speed.
 - The darker fill of the item under the cursor now fades in (all themes, list items) instead of appearing in one frame.

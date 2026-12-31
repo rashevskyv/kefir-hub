@@ -173,8 +173,8 @@ static_assert(sizeof(EticketRsaDeviceKey) == 0x240);
 Result Initialize();
 void Exit();
 
-// todo: find the ipc that gets personalised tickets.
-// todo: if ipc doesn't exist, manually parse es personalised save.
+// commands 15 and 17 (get a personalised ticket) are gone since 5.0.0: es closes the session on them.
+// todo: to dump those games, read the ticket from the es system save, as nxdumptool does (34/35 give it encrypted).
 // todo: add personalised -> common ticket conversion.
 // todo: make the above an option for both dump and install.
 
@@ -187,11 +187,6 @@ Result ListPersonalizedTicket(s32 *out_entries_written, FsRightsId* out_ids, s32
 Result ListMissingPersonalizedTicket(s32 *out_entries_written, FsRightsId* out_ids, s32 count); // untested
 Result GetCommonTicketSize(u64 *size_out, const FsRightsId* rightsId);
 Result GetCommonTicketData(u64 *size_out, void *tik_data, u64 tik_size, const FsRightsId* rightsId);
-Result GetPersonalizedTicketSize(u64 *size_out, const FsRightsId* rightsId);
-Result GetPersonalizedTicketData(u64 *size_out, void *tik_data, u64 tik_size, const FsRightsId* rightsId);
-// the common XS00000020 certificate chain, taken from any common ticket on the console; a personalized
-// ticket converted to a common one needs it.
-Result GetAnyCommonCertificate(std::vector<u8>& out);
 Result GetCommonTicketAndCertificateSize(u64 *tik_size_out, u64 *cert_size_out, const FsRightsId* rightsId); // [4.0.0+]
 Result GetCommonTicketAndCertificateData(u64 *tik_size_out, u64 *cert_size_out, void* tik_buf, u64 tik_size, void* cert_buf, u64 cert_size, const FsRightsId* rightsId); // [4.0.0+]
 

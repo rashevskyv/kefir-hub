@@ -5113,6 +5113,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Süsteemiteenus on hõivatud või vabu seansse pole. Taaskäivita konsool ja proovi uuesti.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Allalaaditud faili kontrollsumma ei klapi. Kontrolli internetiühendust ja proovi uuesti.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Allalaaditud arhiivi ei õnnestunud avada. Fail võib olla poolik või rikutud. Laadi see uuesti alla.",
+  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Seda mängu ei saa kopeerida: konsoolis pole selle jaoks piletit, mida rakendused saaksid lugeda. Nii on eShopist ostetud mängudega.",
   "This title has no dumpable content on the console.": "Sellel nimetusel pole konsoolis sisu, mida saaks välja tõmmata.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Need salvestusandmed on rikutud: konsool ei saa neid avada, seega ei saa neid kopeerida ega taastada. Saad need kustutada: Süsteemisätted > Andmehaldus.",
   "the save data is damaged": "salvestusandmed on rikutud",

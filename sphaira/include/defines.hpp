@@ -325,6 +325,8 @@ enum class SphairaResult : Result {
     CurlTimeout,
     // the backup holds more data than the save on the console can take.
     SaveTooSmall,
+    // the game has a personalized ticket (eShop): es gives apps none.
+    EsNoCommonTicket,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -497,6 +499,7 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(CurlResolveHost),
     MAKE_SPHAIRA_RESULT_ENUM(CurlTimeout),
     MAKE_SPHAIRA_RESULT_ENUM(SaveTooSmall),
+    MAKE_SPHAIRA_RESULT_ENUM(EsNoCommonTicket),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

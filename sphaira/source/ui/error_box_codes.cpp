@@ -211,6 +211,7 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_CurlResolveHost: return "SphairaError_CurlResolveHost";
         case Result_CurlTimeout: return "SphairaError_CurlTimeout";
         case Result_SaveTooSmall: return "SphairaError_SaveTooSmall";
+        case Result_EsNoCommonTicket: return "SphairaError_EsNoCommonTicket";
     }
 
     return "";
@@ -315,6 +316,8 @@ auto GetResultDescription(Result rc) -> std::string {
             return "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again."_i18n;
         case Result_GameNoNspEntriesBuilt:
             return "This title has no dumpable content on the console."_i18n;
+        case Result_EsNoCommonTicket:
+            return "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this."_i18n;
         case Result_AppFailedMusicDownload:
             return "Failed to download background music. Please check your internet connection."_i18n;
         case Result_GameMoveNotEnoughSpace:
@@ -384,6 +387,10 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
     if (R_MODULE(code) == Module_Fs && R_DESCRIPTION(code) >= 3500 && R_DESCRIPTION(code) <= 3999) {
         return false;
     }
+    // a damaged save (see the description above): no Hub change can open it (report 76)
+    if (R_MODULE(code) == Module_Fs && R_DESCRIPTION(code) >= 4301 && R_DESCRIPTION(code) <= 4499) {
+        return false;
+    }
 
     switch (code) {
         case Result_NetNoConnection:
@@ -433,6 +440,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_UpdateFileCompressed:
         case Result_UpdateFileNoIdentity:
         case Result_SaveTooSmall:
+        case Result_EsNoCommonTicket:
         case FsError_TooLongPath:
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:

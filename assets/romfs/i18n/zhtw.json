@@ -5170,6 +5170,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "系統服務忙碌中或沒有可用的工作階段。請重新啟動主機後再試一次。",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "下載的檔案校驗碼不符。請檢查網路連線後再試一次。",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "無法開啟下載的壓縮檔。檔案可能不完整或已損毀。請重新下載。",
+  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "無法複製此遊戲：主機上沒有應用程式可讀取的該遊戲 Ticket。在 eShop 購買的遊戲就是如此。",
   "This title has no dumpable content on the console.": "主機上沒有此遊戲可傾印的內容。",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "此存檔資料已損毀：主機無法開啟它，因此無法複製或還原。可以在 主機設定 > 資料管理 中刪除它。",
   "the save data is damaged": "存檔資料已損毀",

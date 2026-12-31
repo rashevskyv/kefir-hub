@@ -157,7 +157,10 @@ void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& loc
                 continue;
             }
             if (const auto rc = helper->BackupSaveInternal(pbox, location, e, App::GetSaveCompressBackup(), false, backup_root, &(*created_paths)[i]); R_FAILED(rc)) {
-                log_write("[SAVE] backup failed for save 0x%016lX: 0x%X\n", e.save_data_id, rc);
+                // errors.txt names the save, not only the code (report 76)
+                if (rc != Result_TransferCancelled) {
+                    log_write_error("[SAVE] backup failed for save %016lX of %016lX: 0x%X", e.save_data_id, e.application_id, rc);
+                }
                 R_THROW(rc);
             }
         }

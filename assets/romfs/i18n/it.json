@@ -5118,6 +5118,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "Il servizio di sistema è occupato o non ha più sessioni libere. Riavvia la console e riprova.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "Il checksum del file scaricato non corrisponde. Controlla la connessione a Internet e riprova.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Impossibile aprire l'archivio scaricato. Il file potrebbe essere incompleto o danneggiato. Scaricalo di nuovo.",
+  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Impossibile copiare questo gioco: la console non ha un ticket leggibile dalle app. Succede con i giochi acquistati sull'eShop.",
   "This title has no dumpable content on the console.": "Questo titolo non ha contenuti estraibili sulla console.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Questi dati di salvataggio sono danneggiati: la console non riesce ad aprirli, quindi non si possono copiare né ripristinare. Puoi eliminarli in Impostazioni di sistema > Gestione dati.",
   "the save data is damaged": "i dati di salvataggio sono danneggiati",

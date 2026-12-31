@@ -99,22 +99,19 @@ auto BuildNspPath(const char* name, const ContentInfoEntry& info, bool app_folde
     return path;
 }
 
-// eShop games and DBI installs keep a personalized ticket: there is no common one to read. Fall back to
-// the personalized ticket (PatchTicket turns it into a common one) with the common certificate chain.
+// es gives apps a common ticket only. A game bought in the eShop keeps a personalized one, and the command
+// that read it is gone since 5.0.0: es closed the session on it (reports 77, 78).
 Result GetTicketAndCert(const FsRightsId& rights_id, TikEntry& entry) {
     u64 tik_size{}, cert_size{};
-    if (R_SUCCEEDED(es::GetCommonTicketAndCertificateSize(&tik_size, &cert_size, &rights_id))) {
-        entry.tik_data.resize(tik_size);
-        entry.cert_data.resize(cert_size);
-        R_TRY(es::GetCommonTicketAndCertificateData(&tik_size, &cert_size, entry.tik_data.data(), entry.tik_data.size(), entry.cert_data.data(), entry.cert_data.size(), &rights_id));
-        R_SUCCEED();
+    if (const auto rc = es::GetCommonTicketAndCertificateSize(&tik_size, &cert_size, &rights_id); R_FAILED(rc)) {
+        log_write_error("[NSP] no common ticket for %s: 0x%X", utils::hexIdToStr(rights_id).str, rc);
+        // only an es result says "no such ticket". A closed handle and the like stay as they are and get reported.
+        R_UNLESS(R_MODULE(rc) == R_MODULE(EsError_TicketRejected), rc);
+        R_THROW(Result_EsNoCommonTicket);
     }
-    log_write("[NSP] no common ticket for %s, trying the personalized one\n", utils::hexIdToStr(rights_id).str);
-    R_TRY(es::GetPersonalizedTicketSize(&tik_size, &rights_id));
     entry.tik_data.resize(tik_size);
-    R_TRY(es::GetPersonalizedTicketData(&tik_size, entry.tik_data.data(), entry.tik_data.size(), &rights_id));
-    entry.tik_data.resize(tik_size);
-    return es::GetAnyCommonCertificate(entry.cert_data);
+    entry.cert_data.resize(cert_size);
+    return es::GetCommonTicketAndCertificateData(&tik_size, &cert_size, entry.tik_data.data(), entry.tik_data.size(), entry.cert_data.data(), entry.cert_data.size(), &rights_id);
 }
 
 Result BuildNspEntryFromInfoEntries(const char* name, const fs::FsPath& path, std::span<const ContentInfoEntry> content_entries, const keys::Keys& keys, NspEntry& out) {
@@ -359,6 +356,8 @@ Result BuildNspEntries(u64 app_id, const char* name, u32 flags, bool app_folder,
         }
         if (R_FAILED(rc)) {
             log_write("[NSP] %016lX type %u skipped: 0x%X\n", status.application_id, status.meta_type, rc);
+            // update and DLC alone would pass for a copy of the game: without the base ticket, say so instead.
+            R_UNLESS(rc != Result_EsNoCommonTicket || status.meta_type != NcmContentMetaType_Application, rc);
             first_rc = first_rc ? first_rc : rc;
             continue;
         }
@@ -438,6 +437,7 @@ Result BuildMergedNspEntry(u64 app_id, const char* name, u32 flags, NspEntry& ou
         }
         if (R_FAILED(rc)) {
             log_write("[NSP] merged %016lX type %u skipped: 0x%X\n", status.application_id, status.meta_type, rc);
+            R_UNLESS(rc != Result_EsNoCommonTicket || status.meta_type != NcmContentMetaType_Application, rc);
             first_rc = first_rc ? first_rc : rc;
             continue;
         }

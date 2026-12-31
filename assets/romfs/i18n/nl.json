@@ -5118,6 +5118,7 @@
   "The system service is busy or has no free sessions left. Restart the console and try again.": "De systeemservice is bezet of heeft geen vrije sessies meer. Start de console opnieuw op en probeer het nog eens.",
   "The downloaded file did not match its checksum. Check your internet connection and try again.": "De controlesom van het gedownloade bestand klopt niet. Controleer je internetverbinding en probeer het opnieuw.",
   "Could not open the downloaded archive. The file may be incomplete or corrupted. Try downloading it again.": "Kan het gedownloade archief niet openen. Het bestand is mogelijk onvolledig of beschadigd. Download het opnieuw.",
+  "This game cannot be copied: the console has no ticket for it that apps can read. Games bought in the eShop are like this.": "Dit spel kan niet worden gekopieerd: de console heeft er geen ticket voor dat apps kunnen lezen. Dat geldt voor games die in de eShop zijn gekocht.",
   "This title has no dumpable content on the console.": "Deze titel heeft geen inhoud op de console die gedumpt kan worden.",
   "This save data is damaged: the console cannot open it, so it cannot be copied or restored. You can delete it in System Settings > Data Management.": "Deze opslagdata is beschadigd: de console kan ze niet openen, dus kopiëren of herstellen lukt niet. Je kunt ze wissen via Systeeminstellingen > Gegevensbeheer.",
   "the save data is damaged": "de opslagdata is beschadigd",
