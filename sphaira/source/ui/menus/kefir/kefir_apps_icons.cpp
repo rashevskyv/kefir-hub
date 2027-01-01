@@ -1,5 +1,6 @@
 // The picture of a row of the Apps tab: the icon of the app's nro on the card, or a folder for a folder sync.
 #include "ui/menus/kefir/kefir_apps.hpp"
+#include "ui/vector_icon.hpp"
 #include "app.hpp"
 
 #include <algorithm>
@@ -13,6 +14,10 @@ AppsTab::~AppsTab() {
 void AppsTab::DrawRowIcon(NVGcontext* vg, Theme* theme, const Vec4& dest, const AppRow& row, bool& may_load) {
     if (row.source == AppSource::Sync) {
         DrawElement(dest, ThemeEntryID_ICON_FOLDER);
+        return;
+    }
+    if (row.source == AppSource::Translation) { // not an app: no nro to read
+        gfx::drawVectorIcon(vg, dest.x, dest.y, dest.w, gfx::VectorIcon::Translations, theme->GetColour(ThemeEntryID_TEXT));
         return;
     }
     auto it = std::ranges::find_if(m_icons.cells, [&row](const auto& c) { return row.path == c.path.s; });

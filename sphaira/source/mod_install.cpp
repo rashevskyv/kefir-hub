@@ -304,6 +304,7 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
             clean();
             return rc;
         }
+        job.switched_off = !job.keep_off; // a cancel or a failure below leaves the old mod off: say so
         job.stats = pbox->GetStats(); // Delete starts a new transfer counted in files
         pbox->SetShowGraph(false);
         R_TRY(Delete(job.game, job.name, pbox)); // the new copy stays in the staging folder

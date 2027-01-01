@@ -429,7 +429,8 @@ void FsView::UploadFiles() {
                         R_TRY(file_add(e.file_size, file_path, e.GetName().c_str()));
                     } else {
                         FsDirCollections collections;
-                        get_collections(GetNewPath(e), e.name, collections, true);
+                        // a folder that cannot be listed must not be left out of an upload that says it worked
+                        R_TRY(get_collections(GetNewPath(e), e.name, collections, true));
 
                         for (const auto& collection : collections) {
                             for (const auto& file : collection.files) {

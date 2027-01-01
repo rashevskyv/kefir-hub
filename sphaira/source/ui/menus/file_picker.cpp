@@ -78,23 +78,31 @@ auto Menu::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
 
     m_path = new_path;
     FreeThumbs();
+    // all of these before the listing: a failed one must leave no index into the old entries
     m_entries.clear();
+    m_entries_index.clear();
+    m_entries_index_hidden.clear();
+    m_entries_current = {};
     m_index = 0;
     m_list->SetYoff(0);
     SetTitleSubHeading(m_path, true);
 
     fs::Dir d;
-    R_TRY(m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d));
-
     // we won't run out of memory here (tm)
     std::vector<FsDirectoryEntry> dir_entries;
-    R_TRY(d.ReadAll(dir_entries));
+    auto rc = m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d);
+    if (R_SUCCEEDED(rc)) {
+        rc = d.ReadAll(dir_entries);
+    }
+    if (R_FAILED(rc)) {
+        log_write_error("[PICKER] listing of %s failed: 0x%X", new_path.s, rc);
+        App::Notify("Failed to list storage!"_i18n);
+        UpdateSubheading();
+        return rc;
+    }
 
     const auto count = dir_entries.size();
     m_entries.reserve(count);
-
-    m_entries_index.clear();
-    m_entries_index_hidden.clear();
 
     m_entries_index.reserve(count);
     m_entries_index_hidden.reserve(count);

@@ -7,6 +7,7 @@
 #include "ui/menus/kefir/kefir_firmware.hpp"
 #include "ui/menus/kefir/kefir_fw_watch.hpp"
 #include "ui/menus/kefir/kefir_apps_auto.hpp"
+#include "ui/menus/translations_menu.hpp"
 #include "ui/first_run_hint.hpp"
 #include "ui/menus/users_menu.hpp"
 #include "ui/menus/trash_menu.hpp"
@@ -272,7 +273,7 @@ MainMenu::MainMenu() {
 }
 
 MainMenu::~MainMenu() {
-
+    translations::StopCheck(); // its worker ends before the Hub takes its services down
 }
 
 void MainMenu::Update(Controller* controller, TouchInfo* touch) {
@@ -383,6 +384,7 @@ void MainMenu::Update(Controller* controller, TouchInfo* touch) {
     }
     if (net_up) {
         kefir::CheckAppsInBackground(); // once per run, and only when "Apps and folders" is not Off
+        translations::CheckInBackground(); // once per run, Ukrainian only
     }
     m_net_up = net_up;
 }

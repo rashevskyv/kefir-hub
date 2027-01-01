@@ -331,7 +331,14 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 <!-- draft v0.14.955: the page [[Game translations]] in [[Game Tools]] (Switch 2: a tile of the Tools tab). It is there only when the language of Kefir Hub is Ukrainian. Needs the internet.
 - It shows the installed games that have a Ukrainian translation in one of two catalogs, with the size of the download: EmuRadar (it also holds the translations of GameShelf) and SWUK. Games without one are not shown. When one catalog does not answer, the other one is still shown, and the title says [[No answer from]] and its name.
 - Marks on the cover: [[Updates]] = a newer version of the installed translation; [[Installed]] = the newest version is installed; [[Other version]] = the translation is made for another version of the game. No mark: it fits and is not installed.
-- The same mark [[Updates]] is on the row of the translation in the [[Mods]] tab of the game. Kefir Hub looks for updates only when this page is opened or with [[Check for a new version]], never in the background.
+- The same mark [[Updates]] is on the row of the translation in the [[Mods]] tab of the game. Kefir Hub looks for updates when this page is opened, with [[Check for a new version]], and with the Ukrainian interface also once at the start and in the [[Apps]] tab of the Updater.
+-->
+<!-- draft v0.14.987: news about translations and updating all of them. Only with the Ukrainian interface.
+- Once per start, with the internet connected, Kefir Hub reads the catalogs in the background. If there is news, one window appears with the buttons [[Later]] and [[Open]] ([[Open]] opens [[Game translations]]):
+  - [[The translation you asked for is updated:]] and the games: after [[Request an update]], a catalog now has the translation for the game version of the request.
+  - [[New translations for the installed games:]] and the games: a catalog has a translation for an installed game that it did not have before.
+- Each piece of news is told once.
+- [[Game translations]]: the button **Y** ([[Update all]]) is there only when an installed translation has a newer version. It asks [[Updates are available:]] with the games, then downloads and installs them one after the other, and says which were updated and which failed.
 -->
 <!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
 

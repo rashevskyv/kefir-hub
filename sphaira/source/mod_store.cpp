@@ -189,7 +189,8 @@ Result Run(fs::Fs& fs, const fs::FsPath& root, const std::vector<Step>& steps) {
             continue;
         }
         const auto from = fs::AppendPath(root, step.from);
-        R_TRY(fs.DirExists(from) ? fs.RenameDirectory(from, to) : fs.RenameFile(from, to));
+        // "locked" for a moment: the scan of the translations can have a file of the mod open
+        R_TRY(fs_diag::RetryLocked([&] { return fs.DirExists(from) ? fs.RenameDirectory(from, to) : fs.RenameFile(from, to); }));
     }
     R_SUCCEED();
 }

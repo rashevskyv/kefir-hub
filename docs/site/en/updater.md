@@ -170,6 +170,12 @@ When finished, the result is `<app>: [[updated]]`. Pressing **A** on an app with
 
 Wind Waker HD (SwitchWakerHD, `/switch/wwhd/wwhd.nro`) shows [[New version]], not [[UPDATE]]. Each user builds the game on a computer from their own copy, so the Hub only compares the version with the GitHub release. Pressing **A** shows how to update and the address of the release; **Y** and the check at the start leave it out.
 
+<!-- draft v0.14.987: game translations in the Updater. Only with the Ukrainian interface.
+- The [[Apps]] tab also has a row for each installed game translation that has a newer version: the name of the game, the name of the translation, [[Installed:]] and [[Newest:]] (the versions of the translation), and [[UPDATE]]. The icon of the row is the icon of the translations.
+- **A** downloads the new version and installs it in place of the old one. **Y** ([[Update all]]) updates it together with the apps.
+- The check at the start ([[Apps and folders]]) leaves translations out: the translation news (page Games) tells about them.
+-->
+
 <!-- draft v0.14.872: Kefir Shell (our version of the home screen Onyx Shell; before: also named Onyx Shell):
 - it has its own row "Kefir Shell" in the [[Apps]] tab; the newest version comes from the releases of Kefir Shell, not from the original Onyx Shell
 - it installs its updates itself: on the HOME screen open the Kefir Shell settings, Shell → Check for updates. **A** on the row says this; **Y** leaves it out

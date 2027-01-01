@@ -179,8 +179,8 @@ auto GetStdio(bool write) -> StdioEntries {
             flags |= ui::menu::filebrowser::FsEntryFlag_ReadOnly;
         }
         out.emplace_back(e.name, display_name, flags);
-        log_write("\t[USBHSFS] %s vid:%04x pid:%04x name: %s serial: %s man: %s\n",
-            e.name, e.vid, e.pid, e.product_name, e.serial_number, e.manufacturer);
+        log_write("\t[USBHSFS] %s fs: %s flags: 0x%X vid:%04x pid:%04x name: %s serial: %s man: %s\n",
+            e.name, LIBUSBHSFS_FS_TYPE_STR(e.fs_type), e.flags, e.vid, e.pid, e.product_name, e.serial_number, e.manufacturer);
     }
 #if DOCS_DEMO
     // docs screenshots: a read-only folder on the SD plays a USB drive (Eden has no USB host).

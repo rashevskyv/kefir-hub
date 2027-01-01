@@ -111,7 +111,8 @@ private:
     void PinRows(); // puts the synthetic rows above the sorted listing
     void InstallCurrentFolderAsMod();
 
-    auto Scan(const fs::FsPath& new_path, bool is_walk_up = false) -> Result;
+    // report: false when the caller shows its own message for a listing that failed
+    auto Scan(const fs::FsPath& new_path, bool is_walk_up = false, bool report = true) -> Result;
     // Scan of a source just opened; when it cannot be listed: says why and goes back to the card.
     void ScanSource();
     // the folder that the other panel shows.

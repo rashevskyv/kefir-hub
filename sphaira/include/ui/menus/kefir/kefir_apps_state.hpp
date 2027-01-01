@@ -25,6 +25,7 @@ enum class AppSource {
     Store, // every other app: the App Store sources, matched by the nro path
     Github, // an app of GITHUB_APPS: its own GitHub release
     Sync,   // a GitHub folder the user added (Options -> Add folder sync): copied to a folder on the card
+    Translation, // an installed game translation with a newer build in its catalog (Ukrainian interface only)
 };
 
 constexpr std::string_view DBI_NRO_PATH = "/switch/DBI/DBI.nro";

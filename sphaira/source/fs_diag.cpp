@@ -91,6 +91,18 @@ auto RunningPrograms() -> std::string {
     return out;
 }
 
+auto ListedButMissing(fs::Fs* fs, const fs::FsPath& path) -> bool {
+    const std::string_view full = path.s;
+    const auto slash = full.rfind('/');
+    if (slash == full.npos || fs->FileExists(path) || fs->DirExists(path)) {
+        return false;
+    }
+    fs::Dir dir;
+    std::vector<FsDirectoryEntry> entries;
+    return R_SUCCEEDED(fs->OpenDirectory(std::string{full.substr(0, slash ? slash : 1)}, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir)) &&
+        R_SUCCEEDED(dir.ReadAll(entries)) && std::ranges::any_of(entries, [&](const auto& e) { return full.substr(slash + 1) == e.name; });
+}
+
 namespace {
 
 auto Describe(fs::Fs* fs, const fs::FsPath& path) -> std::string {
@@ -112,15 +124,7 @@ auto Describe(fs::Fs* fs, const fs::FsPath& path) -> std::string {
     }
     if (!fs->FileExists(path)) {
         // a name the folder lists but cannot open points at a damaged card (issue 59)
-        const std::string_view full = path.s;
-        const auto slash = full.rfind('/');
-        fs::Dir dir;
-        std::vector<FsDirectoryEntry> entries;
-        if (slash != full.npos && R_SUCCEEDED(fs->OpenDirectory(std::string{full.substr(0, slash ? slash : 1)}, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir)) &&
-            R_SUCCEEDED(dir.ReadAll(entries)) && std::ranges::any_of(entries, [&](const auto& e) { return full.substr(slash + 1) == e.name; })) {
-            return "not there, but its folder lists it";
-        }
-        return "not there";
+        return ListedButMissing(fs, path) ? "not there, but its folder lists it" : "not there";
     }
     // read refused: another program writes the file. Only write refused: another program reads it.
     s64 size = -1;
@@ -241,7 +245,8 @@ void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath&
     if (rc == FsError_TargetLocked) {
         log_write_error("[FS] open in the Hub: %s", open.c_str());
         log_write_error("[FS] this Hub: %s, other programs: %s", App::GetExePath().s, RunningPrograms().c_str());
-        if (std::string_view{job} == "delete") { // the user wants the file gone: a short rename is harmless
+        // the user wants the file gone or replaced: a short rename is harmless (reports 43 and 57)
+        if (const std::string_view name{job}; name == "delete" || name == "unzip") {
             LogRenameTest(fs, path);
         }
         LogRecentPrograms();

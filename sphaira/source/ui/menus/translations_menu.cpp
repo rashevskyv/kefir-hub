@@ -13,22 +13,29 @@
 
 #include "app.hpp"
 #include "defines.hpp"
+#include "fs.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 #include "mod_install_job.hpp"
 #include "mod_store.hpp"
 #include "mod_update.hpp"
 #include "net.hpp"
 #include "title_info.hpp"
+#include "utils/thread.hpp"
 #include "utils/utils.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <memory>
 #include <set>
+#include <span>
+#include <sstream>
 
 namespace sphaira::ui::menu::translations {
 namespace {
 
 using mods::Mark;
+using mods::Passports;
 
 struct Row {
     game::Entry game{};
@@ -51,14 +58,6 @@ auto MarkName(Mark mark) -> std::string {
 // the colours of the badges of a game
 auto MarkInk(Mark mark) -> gfx::CapsuleInk {
     return game::GameBadgeInk(mark == Mark::Update ? "Update" : mark == Mark::Installed ? "LayeredFS" : "");
-}
-
-auto Passports(u64 game) -> std::vector<mods::Passport> {
-    std::vector<mods::Passport> out;
-    for (const auto& m : mods::Load(game)) {
-        out.push_back(m.passport);
-    }
-    return out;
 }
 
 // compares the translations with the mods of the game. `updates`: the installed ones that have a newer build.
@@ -84,6 +83,7 @@ struct ListPage final : grid::Menu {
             std::make_pair(Button::B, Action{"Back"_i18n, [this]() { SetPop(); }}),
             std::make_pair(Button::A, Action{"Open"_i18n, [this]() { Choose(); }})
         );
+        SetUpdateAll();
         OnLayoutChange(m_list, grid::LayoutType_Grid);
         SetTitleSubHeading(silent.empty() ? "Ukrainian translations for the installed games"_i18n : "No answer from"_i18n + " " + silent);
         SetIndex(0);
@@ -98,10 +98,11 @@ struct ListPage final : grid::Menu {
 
     auto GetShortTitle() const -> const char* override { return "Translations"; }
 
-    // back from an install: the mark of its game can be another one
+    // back from the page of a game: after an install its marks are other ones
     void OnFocusGained() override {
         grid::Menu::OnFocusGained();
         ReadMarks(m_rows[m_index], Passports(m_rows[m_index].game.app_id));
+        SetUpdateAll();
     }
 
     void Update(Controller* controller, TouchInfo* touch) override {
@@ -157,6 +158,44 @@ private:
         App::Push<Page>(row.game.app_id, row.game.GetName(), row.version, row.tabs);
     }
 
+    // the button is there only when an installed translation has a newer build
+    void SetUpdateAll() {
+        if (std::ranges::any_of(m_rows, [](const auto& r) { return mods::MarkOfGame(r.marks) == Mark::Update; })) {
+            SetAction(Button::Y, Action{"Update all"_i18n, [this]() { UpdateAll(); }});
+        } else {
+            RemoveAction(Button::Y);
+        }
+    }
+
+    void ReadAllMarks() {
+        for (auto& row : m_rows) {
+            ReadMarks(row, Passports(row.game.app_id));
+        }
+        SetUpdateAll();
+    }
+
+    void UpdateAll() {
+        std::vector<mods::PendingUpdate> list;
+        std::string names;
+        for (const auto& row : m_rows) {
+            const auto pending = mods::PendingUpdates({.id = row.game.app_id, .version = row.version, .mods = Passports(row.game.app_id), .tabs = row.tabs});
+            if (!pending.empty()) {
+                names += "\n" + std::string{row.game.GetName()};
+                list.insert(list.end(), pending.begin(), pending.end());
+            }
+        }
+        App::Push<OptionBox>("Updates are available:"_i18n + names, "Back"_i18n, "Update"_i18n, 1, [this, list](auto op) {
+            if (op && *op == 1) {
+                // the box of the updates can be minimized, so this page may be gone when it closes
+                mods::UpdateTranslations(list, [this, token = this->GetToken()]() {
+                    if (!token.stop_requested()) {
+                        ReadAllMarks();
+                    }
+                });
+            }
+        });
+    }
+
     std::vector<Row> m_rows;
     s64 m_index{};
     std::unique_ptr<List> m_list{};
@@ -187,7 +226,150 @@ Result Read(ProgressBox* pbox, Found& found) {
     R_SUCCEED();
 }
 
+// the check of one run: the catalogs, then (on a worker) the installed games, then the news
+struct Check {
+    mods::Catalogs catalogs{};
+    std::vector<mods::InstalledGame> games{};
+    bool ok{}; // the list of the installed games was read
+    std::atomic_bool done{};
+    std::stop_source stop{};
+    std::unique_ptr<utils::Async> worker{}; // last: joined before the fields it writes go away
+    ~Check() { stop.request_stop(); }       // the join then waits for one game at most
+};
+
+std::unique_ptr<Check> g_check; // from the moment the catalogs are here until the news is told
+
+// each game reads its mods and its version: on the ui thread this stops the menu
+void ReadGames(Check& check) {
+    if (R_FAILED(title::Init())) {
+        return;
+    }
+    ON_SCOPE_EXIT(title::Exit());
+    const auto stop = check.stop.get_token();
+    std::vector<u64> ids;
+    if (R_FAILED(mods::InstalledGames(check.catalogs, ids, stop))) {
+        return;
+    }
+    for (const auto id : ids) {
+        if (stop.stop_requested()) {
+            return;
+        }
+        check.games.push_back({.id = id, .version = mods::InstalledVersion(id), .mods = Passports(id),
+            .tabs = mods::Group(std::move(check.catalogs.games[id]))});
+    }
+    check.ok = true;
+}
+
+auto ReadText(const char* path) -> std::string {
+    std::vector<u8> data;
+    fs::FsNativeSd().read_entire_file(path, data);
+    return {data.begin(), data.end()};
+}
+
+void WriteText(const char* path, const std::string& text) {
+    fs::FsNativeSd fs;
+    fs.CreateDirectoryRecursivelyWithPath(path);
+    if (const auto rc = fs.write_entire_file(path, {text.begin(), text.end()}); R_FAILED(rc)) {
+        log_write("[MODS] cannot write %s: 0x%X\n", path, rc); // then the same news comes again
+    }
+}
+
+// "\nName" for each game, for a message
+auto GameNames(const std::vector<u64>& games) -> std::string {
+    constexpr size_t MAX_NAMES = 6;
+    title::Init();
+    ON_SCOPE_EXIT(title::Exit());
+    std::string out;
+    for (size_t i = 0; i < games.size() && i < MAX_NAMES; i++) {
+        const auto* data = title::Get(games[i]);
+        out += "\n" + std::string{data && data->lang.name[0] ? data->lang.name : "?"};
+    }
+    if (games.size() > MAX_NAMES) {
+        out += "\n...";
+    }
+    return out;
+}
+
+void Tell(const Check& check) {
+    std::set<std::string> told;
+    std::istringstream lines{ReadText(mods::TRANSLATION_TOLD)};
+    for (std::string line; std::getline(lines, line);) {
+        told.insert(line);
+    }
+    const auto known = told.size();
+    const auto requests = ReadText(mods::TRANSLATION_REQUESTS);
+    const auto news = mods::FindNews(check.games, requests, std::move(told));
+    if (news.told.size() != known) {
+        std::string text;
+        for (const auto& line : news.told) {
+            text += line + "\n";
+        }
+        WriteText(mods::TRANSLATION_TOLD, text);
+    }
+    if (news.requests != requests) {
+        WriteText(mods::TRANSLATION_REQUESTS, news.requests);
+    }
+
+    // the "Updates" mark on the game card, as the list of the translations keeps it
+    std::set<std::string> updates;
+    for (const auto& game : check.games) {
+        for (const auto& copies : game.tabs) {
+            if (const auto offer = mods::MakeOffer(copies, game.mods, game.version); offer.mark == Mark::Update) {
+                updates.insert(offer.mod->sha256);
+            }
+        }
+    }
+    mods::RememberUpdates(std::move(updates), !check.catalogs.silent.empty());
+
+    std::string message;
+    if (!news.updated.empty()) {
+        message = "The translation you asked for is updated:"_i18n + GameNames(news.updated);
+    }
+    if (!news.added.empty()) {
+        message += (message.empty() ? "" : "\n\n") + "New translations for the installed games:"_i18n + GameNames(news.added);
+    }
+    if (!message.empty()) {
+        App::Push<OptionBox>(message, "Later"_i18n, "Open"_i18n, 1, [](auto op) {
+            if (op && *op == 1) {
+                Open();
+            }
+        });
+    }
+}
+
 } // namespace
+
+void CheckInBackground() {
+    static bool started = false;
+    if (!started) {
+        if (!i18n::IsUkrainian() || !net::IsConnectedCached()) {
+            return;
+        }
+        started = true;
+        mods::ReadCatalogsInBackground({}, [](const mods::Catalogs& catalogs) {
+            g_check = std::make_unique<Check>();
+            g_check->catalogs = catalogs;
+            g_check->worker = std::make_unique<utils::Async>([check = g_check.get()]() {
+                ReadGames(*check);
+                check->done = true;
+            });
+            if (!g_check->worker->Started()) {
+                g_check.reset();
+            }
+        });
+        return;
+    }
+    if (g_check && g_check->done) {
+        const auto check = std::move(g_check);
+        if (check->ok) { // a list that failed would clear the "Updates" marks
+            Tell(*check);
+        }
+    }
+}
+
+void StopCheck() {
+    g_check.reset();
+}
 
 void Open() {
     net::RequireConnection([] {

@@ -103,7 +103,7 @@ void FsView::OpenArchive() {
     SetFs("/", archive_entry);
 }
 
-auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
+auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up, bool report) -> Result {
     SCOPED_MUTEX(&m_metadata_io_mutex);
     App::SetBoostMode(true);
     ON_SCOPE_EXIT(App::SetBoostMode(false));
@@ -122,6 +122,7 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
     m_metadata_updates.clear();
     mutexUnlock(&m_metadata_mutex);
     m_entries.clear();
+    m_entries_current = {};
     m_index = 0;
     m_list->SetYoff(0);
 #if DOCS_DEMO
@@ -139,10 +140,19 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
 
     const TimeStamp ts;
     fs::Dir d;
-    R_TRY(m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d));
-
     std::vector<FsDirectoryEntry> dir_entries;
-    R_TRY(d.ReadAll(dir_entries));
+    auto rc = m_fs->OpenDirectory(new_path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &d);
+    if (R_SUCCEEDED(rc)) {
+        rc = d.ReadAll(dir_entries);
+    }
+    // on a failure the view is still built, with no entries: ".." stays, so the user is not stuck in it
+    if (R_FAILED(rc)) {
+        dir_entries.clear();
+        log_write_error("[FILEBROWSER] listing of %s failed: 0x%X", new_path.s, rc);
+        if (report) {
+            App::Notify("Failed to list storage!"_i18n);
+        }
+    }
 
     const auto count = dir_entries.size();
     log_write("scan: %zu entries, %zu ms\n", count, (size_t)ts.GetMs());
@@ -223,15 +233,15 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up) -> Result {
         ON_SCOPE_EXIT(m_previous_highlighted_file.pop_back());
         SetIndexFromLastFile(m_previous_highlighted_file.back());
     }
-    if (!is_walk_up) {
+    if (!is_walk_up && R_SUCCEEDED(rc)) {
         RememberDevicePath(m_fs_entry, m_path); // walking up (B to leave) keeps the folder last entered
     }
 
-    R_SUCCEED();
+    return rc;
 }
 
 void FsView::ScanSource() {
-    const auto rc = Scan(m_path);
+    const auto rc = Scan(m_path, false, false); // the message is here, with its reason
     // a mounted network share or usb/mtp device can still fail to list
     // (server rejected the request, phone dropped the link). Without this,
     // the user is left staring at a green "Empty..." screen.

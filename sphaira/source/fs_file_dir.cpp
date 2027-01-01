@@ -198,6 +198,22 @@ u8 ClassifyStdioEntry(const fs::FsPath& dir_path, const struct dirent* d, s64* o
     return DT_REG;
 }
 
+// readdir() gives null at the end of a folder and on a failure: only errno tells them apart. Without
+// this a folder that cannot be read looks empty, and a copy leaves files out (reports 79 and 91).
+dirent* NextEntry(DIR* dir) {
+    errno = 0;
+    return readdir(dir);
+}
+
+Result ListingEnd(const fs::FsPath& path) {
+    const int err = errno;
+    if (!err || err == ENOENT) {
+        R_SUCCEED();
+    }
+    log_write_error("[FS] list folder: errno %d (%s): %s", err, std::strerror(err), path.s);
+    return Result_FsUnknownStdioError;
+}
+
 } // namespace
 
 Result OpenDirectory(fs::Fs* fs, const fs::FsPath& path, u32 mode, Dir* d) {
@@ -243,7 +259,8 @@ Result DirGetEntryCount(fs::Fs* m_fs, const fs::FsPath& path, s64* file_count, s
         fs::Dir dir;
         R_TRY(m_fs->OpenDirectory(path, mode, &dir));
 
-        while (auto d = readdir(dir.m_stdio)) {
+        dirent* d{};
+        while ((d = NextEntry(dir.m_stdio))) {
             if (!std::strcmp(d->d_name, ".") || !std::strcmp(d->d_name, "..")) {
                 continue;
             }
@@ -262,6 +279,7 @@ Result DirGetEntryCount(fs::Fs* m_fs, const fs::FsPath& path, s64* file_count, s
                 (*file_count)++;
             }
         }
+        R_TRY(ListingEnd(path));
     }
 
     R_SUCCEED();
@@ -280,15 +298,17 @@ Result Dir::GetEntryCount(s64* out) {
     } else if (m_fs->IsVirtual()) {
         R_TRY(m_fs->vReadDirCount(this, out));
     } else {
-        while (auto d = readdir(m_stdio)) {
+        while (auto d = NextEntry(m_stdio)) {
             if (!std::strcmp(d->d_name, ".") || !std::strcmp(d->d_name, "..")) {
                 continue;
             }
             (*out)++;
         }
+        const auto rc = ListingEnd(m_path);
 
         // NOTE: this will *not* work for native mounted folders!!!
         rewinddir(m_stdio);
+        R_TRY(rc);
     }
 
     R_SUCCEED();
@@ -303,7 +323,8 @@ Result Dir::Read(s64 *total_entries, size_t max_entries, FsDirectoryEntry *buf) 
     } else if (m_fs->IsVirtual()) {
         R_TRY(m_fs->vReadDir(this, total_entries, max_entries, buf));
     } else {
-        while (auto d = readdir(m_stdio)) {
+        dirent* d{};
+        while ((d = NextEntry(m_stdio))) {
             if (!std::strcmp(d->d_name, ".") || !std::strcmp(d->d_name, "..")) {
                 continue;
             }
@@ -335,6 +356,10 @@ Result Dir::Read(s64 *total_entries, size_t max_entries, FsDirectoryEntry *buf) 
                 break;
             }
         }
+        // stopped on a full buffer, not at the end: errno says nothing yet
+        if (!d) {
+            R_TRY(ListingEnd(m_path));
+        }
     }
 
     R_SUCCEED();
@@ -363,7 +388,7 @@ Result Dir::ReadAll(std::vector<FsDirectoryEntry>& buf) {
     } else {
         buf.reserve(1000);
 
-        while (auto d = readdir(m_stdio)) {
+        while (auto d = NextEntry(m_stdio)) {
             if (!std::strcmp(d->d_name, ".") || !std::strcmp(d->d_name, "..")) {
                 continue;
             }
@@ -391,6 +416,7 @@ Result Dir::ReadAll(std::vector<FsDirectoryEntry>& buf) {
             std::snprintf(entry.name, sizeof(entry.name), "%s", d->d_name);
             buf.emplace_back(entry);
         }
+        R_TRY(ListingEnd(m_path));
     }
 
     R_SUCCEED();

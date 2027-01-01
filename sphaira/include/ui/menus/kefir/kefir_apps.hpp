@@ -19,7 +19,14 @@ namespace sphaira::ui::menu::appstore {
 struct Entry;
 }
 
+namespace sphaira::mods {
+struct Catalogs;
+struct PendingUpdate;
+}
+
 namespace sphaira::ui::menu::kefir {
+
+struct TranslationScan; // kefir_apps_translations.cpp
 
 struct AppRow {
     std::string name;
@@ -32,12 +39,14 @@ struct AppRow {
     std::shared_ptr<appstore::Entry> store; // Store: the matched entry
     std::shared_ptr<folder_sync::Entry> sync; // Sync: the folder
     std::string commit;    // Sync: the newest commit of the folder (latest is its short form)
+    std::shared_ptr<const mods::PendingUpdate> translation; // Translation: the new build of it
     bool add{};            // the top row: "Add folder sync", not an app
 };
 
 class AppsTab final : public Widget {
 public:
-    explicit AppsTab(const Vec4& pos);
+    // translations: the rows of the installed game translations too (not for the background check)
+    explicit AppsTab(const Vec4& pos, bool translations = true);
     ~AppsTab();
 
     void Update(Controller* controller, TouchInfo* touch) override;
@@ -63,9 +72,18 @@ private:
     void UpdateGithubApp(const AppRow& row);
     void Installed(Result rc, const std::string& name); // after an update: tell, then read the card again
     auto StatusText(const AppRow& row) const -> std::string;
+    // kefir_apps_translations.cpp: the installed game translations, Ukrainian interface only
+    void ReadTranslations();      // the catalogs, then the scan
+    void ScanTranslations();      // the installed translations with a newer build, on a worker
+    void ShowTranslations();      // each frame: the rows of a finished scan join the list
+    void ReadTranslationsAgain(); // after an update
+    void UpdateGameTranslation(const AppRow& row);
 
     std::vector<AppRow> m_rows;
     std::vector<folder_sync::Entry> m_syncs; // the folders of the last Refresh; their answers are apps_sync_<index>.json
+    std::shared_ptr<const mods::Catalogs> m_catalogs; // of translations, as the last Refresh read them
+    std::vector<AppRow> m_translations; // the rows of the last scan
+    bool m_translate{};
     std::unique_ptr<List> m_list;
     file_icon::Mosaic m_icons; // the nro icons read so far, by path
     s64 m_index{1}; // the first app: row 0 is "Add folder sync"
@@ -74,6 +92,7 @@ private:
     u32 m_pending{}; // answers still running (the callbacks run on the ui thread)
     bool m_loading{};
     bool m_offline{}; // Refresh found no network: no request is sent; the tab waits and offers the Wi-Fi menu
+    std::shared_ptr<TranslationScan> m_scan; // its end stops the worker and waits for it
 };
 
 } // namespace sphaira::ui::menu::kefir

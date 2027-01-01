@@ -574,7 +574,7 @@ int MountCurlDevice::devoptab_diropen(void* fd, const char *path) {
 int MountCurlDevice::devoptab_dirnext(void* fd, char *filename, struct stat *filestat) {
     auto* state = static_cast<CurlDirState*>(fd);
     if (state->index >= state->entries.size()) {
-        return -1;
+        return -ENOENT; // the end of the listing; any other errno is a failure
     }
 
     const auto& entry = state->entries[state->index++];

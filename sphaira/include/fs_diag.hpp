@@ -26,6 +26,9 @@ inline Result RetryLocked(const Op& op) {
 // the files the Hub itself has open, the other programs that run and what ran before. Opens files: not for hot paths.
 void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc);
 
+// The folder lists this name but nothing opens by it: the console cannot read the name (reports 59 and 90).
+auto ListedButMissing(fs::Fs* fs, const fs::FsPath& path) -> bool;
+
 // For a long job where one error code covers many steps and files: name each step as it starts, call
 // Done() when the job ends well. A job that returns early writes its last step to errors.txt.
 class JobStep {

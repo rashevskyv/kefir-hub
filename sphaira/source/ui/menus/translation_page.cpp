@@ -13,6 +13,7 @@
 #include "mod_store.hpp"
 #include "net.hpp"
 #include "report/report.hpp"
+#include "translation_news.hpp"
 #include "utils/utils.hpp"
 #include "web.hpp"
 #include "web_favorites.hpp"
@@ -33,8 +34,6 @@ constexpr size_t MAX_PICTURES = 12;
 constexpr size_t MAX_CODES = 3;
 // a picture is 720 wide on the page, 1080 pixels on a TV
 constexpr int PICTURE_W = 1080, PICTURE_H = 608;
-
-constexpr const char* REQUESTS = "/config/kefir/translation_requests.txt"; // one line for each update asked for
 
 auto Translator(const std::string& kind) -> std::string {
     return kind == "manual" ? "Person"_i18n : kind == "ai" ? "AI"_i18n : kind == "manual_ai" ? "Person and AI"_i18n : std::string{};
@@ -76,13 +75,13 @@ auto RequestKey(u64 game, const mods::CatalogTranslation& copy, const std::strin
 
 auto ReadRequests() -> std::string {
     std::vector<u8> data;
-    fs::FsNativeSd().read_entire_file(REQUESTS, data);
+    fs::FsNativeSd().read_entire_file(mods::TRANSLATION_REQUESTS, data);
     return {data.begin(), data.end()};
 }
 
 void SaveRequest(const std::string& key) {
     const auto text = ReadRequests() + key;
-    fs::FsNativeSd().write_entire_file(REQUESTS, {text.begin(), text.end()});
+    fs::FsNativeSd().write_entire_file(mods::TRANSLATION_REQUESTS, {text.begin(), text.end()});
 }
 
 } // namespace

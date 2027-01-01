@@ -15,6 +15,7 @@
 #include "ui/progress_box.hpp"
 #include "auto_update.hpp"
 #include "launcher_apps.hpp"
+#include "mod_update.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
@@ -131,8 +132,9 @@ auto OfflineButton(const Vec4& pos) -> Vec4 {
 
 } // namespace
 
-AppsTab::AppsTab(const Vec4& pos) {
+AppsTab::AppsTab(const Vec4& pos, bool translations) {
     m_pos = pos;
+    m_translate = translations && i18n::IsUkrainian(); // the catalogs have Ukrainian translations only
     const Vec4 v{pos.x + 35.f, pos.y, pos.w - 70.f, ROW_H};
     const auto rows = std::max<s64>(1, static_cast<s64>((pos.h + ROW_GAP) / (ROW_H + ROW_GAP)));
     m_list = std::make_unique<List>(1, rows, pos, v, Vec2{0.f, ROW_GAP});
@@ -168,6 +170,9 @@ void AppsTab::Refresh() {
         }
         return true;
     };
+    if (m_translate) {
+        ReadTranslations(); // not counted: a slow translation site must not hold up the apps
+    }
     for (u32 i = 0; i < sources.size(); i++) {
         curl::Api().ToFileAsync(curl::Url{appstore::RepoUrl(sources[i])}, curl::Path{appstore::BuildRepoCachePath(i)},
             curl::Flags{curl::Flag_Cache}, curl::StopToken{this->GetToken()}, curl::OnComplete{done});
@@ -282,6 +287,8 @@ void AppsTab::Build() {
         m_rows.push_back(std::move(row));
     }
 
+    m_rows.insert(m_rows.end(), m_translations.begin(), m_translations.end());
+
     std::stable_sort(m_rows.begin(), m_rows.end(), RowOrder);
     m_rows.insert(m_rows.begin(), AppRow{.name = "Add folder sync"_i18n, .add = true});
     m_index = std::clamp<s64>(m_index, 0, std::max<s64>(0, static_cast<s64>(m_rows.size()) - 1));
@@ -319,6 +326,8 @@ void AppsTab::Activate() {
         UpdateGithubApp(row);
     } else if (row.source == AppSource::Sync) {
         UpdateSync(row);
+    } else if (row.source == AppSource::Translation) {
+        UpdateGameTranslation(row);
     } else {
         UpdateStoreApp(row);
     }
@@ -467,6 +476,9 @@ auto AppsTab::UpdatableRows(bool honour_skips) const -> std::vector<AppRow> {
         if (row.state != AppState::Update || row.source == AppSource::Hub) {
             continue;
         }
+        if (honour_skips && row.source == AppSource::Translation) {
+            continue; // the background check does not install them: the start message tells about translations
+        }
         if (row.store && appstore::IsProtectedPackage(*row.store)) {
             continue; // Onyx Shell updates itself
         }
@@ -505,6 +517,12 @@ void AppsTab::UpdateAll(bool honour_skips) {
         App::Notify("Already the newest version."_i18n);
         return;
     }
+    const bool translations = std::ranges::any_of(*rows, [](const auto& r) { return r.translation != nullptr; });
+    // a translation update has one download file: a minimized box with another one must end first
+    if (translations && (App::HasActiveTransfer() || App::GetProgressActive())) {
+        App::Notify("Another transfer is in progress."_i18n);
+        return;
+    }
     auto failed = std::make_shared<std::string>();
     App::Push<ProgressBox>(0, "Updating"_i18n, "", [rows, failed](auto pbox) -> Result {
         using settings::DbiTranslationEntry;
@@ -528,6 +546,12 @@ void AppsTab::UpdateAll(bool honour_skips) {
                 }
             } else if (row.source == AppSource::Sync && row.sync) {
                 rc = SyncRun(pbox, *row.sync, row.commit);
+            } else if (row.translation) {
+                std::string note;
+                rc = mods::UpdateTranslation(pbox, *row.translation, note);
+                if (!note.empty()) { // "the mod is off", "it may be half updated"
+                    App::Notify(row.name + ": " + note);
+                }
             } else if (row.store) {
                 rc = appstore::InstallApp(pbox, *row.store);
             }
@@ -541,7 +565,10 @@ void AppsTab::UpdateAll(bool honour_skips) {
             }
         }
         return first_error;
-    }, [this, failed](Result rc) {
+    }, [this, failed, translations](Result rc) {
+        if (translations) {
+            ReadTranslationsAgain();
+        }
         Installed(rc, failed->empty() ? "Updating"_i18n : *failed);
         if (R_FAILED(rc)) { // the other apps are new on the card
             homebrew::SignalChange();
@@ -565,6 +592,7 @@ void AppsTab::Installed(Result rc, const std::string& name) {
 }
 
 void AppsTab::Update(Controller* controller, TouchInfo* touch) {
+    ShowTranslations();
     if (m_offline) {
         if (net::IsConnectedCached()) {
             Refresh(); // the network is back: the button goes, the check starts
@@ -653,6 +681,9 @@ void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
         auto versions = "Installed:"_i18n + " " + (row.installed.empty() ? std::string{"?"} : row.installed);
         if (!row.latest.empty()) {
             versions += "   " + "Newest:"_i18n + " " + row.latest;
+        }
+        if (row.translation) { // the row is named after the game: say which translation
+            versions = row.translation->passport.name + "   " + versions;
         }
         gfx::drawTextBox(vg, v.x + 80.f, v.y + 44.f, 16.f, v.w - 420.f, theme->GetColour(ThemeEntryID_TEXT_INFO), versions.c_str());
 

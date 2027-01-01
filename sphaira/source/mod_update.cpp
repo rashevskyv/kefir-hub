@@ -8,6 +8,7 @@
 #include "hasher.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "title_info.hpp"
 #include "web_favorites.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
@@ -18,6 +19,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <memory>
+#include <span>
 #include <sstream>
 #include <vector>
 
@@ -138,20 +140,16 @@ auto HasUpdate(const Passport& passport) -> bool {
 
 namespace {
 
-// `site`: the one a translation comes from when its entry does not say
-Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& site, Catalogs& out) {
-    curl::Api api;
-    api.SetOption(curl::Url{url});
-    api.SetOption(curl::Timeout{10, 40}); // seconds: a site that is down must not hold up the other ones
-    api.SetOption(curl::OnProgress{[pbox](s64, s64, s64, s64) { return !pbox->ShouldExit(); }});
-    const auto res = curl::ToMemory(api);
-    R_TRY(pbox->ShouldExitResult());
-    if (!res.success || res.code != 200) {
-        log_write("[MODS] %s: HTTP %ld\n", url.c_str(), res.code);
-        return curl::FailureResult(res, Result_FsInvalidType);
-    }
+auto Sites() -> std::vector<std::pair<std::string, Source>> {
+    return {
+        {EMURADAR_URL, {.id = "emuradar", .name = "EmuRadar"}},
+        {SWUK_URL, {.id = "swuk", .name = "SWUK"}},
+    };
+}
 
-    auto* doc = yyjson_read(reinterpret_cast<const char*>(res.data.data()), res.data.size(), 0);
+// `site`: the one a translation comes from when its entry does not say
+Result ParseCatalog(const std::vector<u8>& data, const std::string& url, const Source& site, Catalogs& out) {
+    auto* doc = yyjson_read(reinterpret_cast<const char*>(data.data()), data.size(), 0);
     R_UNLESS(doc, Result_FsInvalidType);
     ON_SCOPE_EXIT(yyjson_doc_free(doc));
     auto* const root = yyjson_doc_get_root(doc);
@@ -201,13 +199,46 @@ Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& 
     R_SUCCEED();
 }
 
+Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& site, Catalogs& out) {
+    curl::Api api;
+    api.SetOption(curl::Url{url});
+    api.SetOption(curl::Timeout{10, 40}); // seconds: a site that is down must not hold up the other ones
+    api.SetOption(curl::OnProgress{[pbox](s64, s64, s64, s64) { return !pbox->ShouldExit(); }});
+    const auto res = curl::ToMemory(api);
+    R_TRY(pbox->ShouldExitResult());
+    if (!res.success || res.code != 200) {
+        log_write("[MODS] %s: HTTP %ld\n", url.c_str(), res.code);
+        return curl::FailureResult(res, Result_FsInvalidType);
+    }
+    return ParseCatalog(res.data, url, site, out);
+}
+
+// one site after the other; `done` gets what the sites that answered have
+void ReadSitesInBackground(size_t i, std::shared_ptr<Catalogs> out, std::stop_token token, std::function<void(const Catalogs&)> done) {
+    const auto sites = Sites();
+    if (i >= sites.size()) {
+        done(*out);
+        return;
+    }
+    const auto& [url, site] = sites[i];
+    curl::Api().ToMemoryAsync(curl::Url{url}, curl::Timeout{10, 40}, curl::StopToken{token},
+        curl::OnComplete{[i, out, token, done, url, site](auto& res) {
+            if (!res.success || res.code != 200 || R_FAILED(ParseCatalog(res.data, url, site, *out))) {
+                log_write("[MODS] %s: HTTP %ld, no catalog\n", url.c_str(), res.code);
+                out->silent += (out->silent.empty() ? "" : ", ") + site.name;
+            }
+            ReadSitesInBackground(i + 1, out, token, done);
+        }});
+}
+
 } // namespace
 
+void ReadCatalogsInBackground(std::stop_token token, std::function<void(const Catalogs&)> done) {
+    ReadSitesInBackground(0, std::make_shared<Catalogs>(), std::move(token), std::move(done));
+}
+
 Result ReadCatalogs(ui::ProgressBox* pbox, Catalogs& out, const std::string& also) {
-    std::vector<std::pair<std::string, Source>> sites{
-        {EMURADAR_URL, {.id = "emuradar", .name = "EmuRadar"}},
-        {SWUK_URL, {.id = "swuk", .name = "SWUK"}},
-    };
+    auto sites = Sites();
     if (!also.empty() && std::ranges::find(sites, also, [](const auto& s) { return s.first; }) == sites.end()) {
         const auto host = web::HostOf(also);
         sites.emplace_back(also, Source{.id = host, .name = host});
@@ -286,6 +317,125 @@ void InstallTranslation(u64 game, const Copies& copies, const Passport& passport
     }
     job->prepare = [=](ui::ProgressBox* pbox, Job& j) { return Fetch(pbox, j, copies, passport, build, installed); };
     Install(job);
+}
+
+auto Passports(u64 game) -> std::vector<Passport> {
+    std::vector<Passport> out;
+    for (const auto& m : Load(game)) {
+        out.push_back(m.passport);
+    }
+    return out;
+}
+
+Result InstalledGames(const Catalogs& catalogs, std::vector<u64>& out, std::stop_token stop) {
+    R_TRY(title::Init());
+    ON_SCOPE_EXIT(title::Exit());
+    return title::ForEachApplicationRecord([&](std::span<const NsApplicationRecord> records) {
+        for (const auto& r : records) {
+            title::MetaEntries content;
+            // an archived game has a record and no content
+            if (!stop.stop_requested() && catalogs.games.contains(r.application_id) &&
+                R_SUCCEEDED(title::GetMetaEntries(r.application_id, content)) && title::HasContent(content)) {
+                out.push_back(r.application_id);
+            }
+        }
+    });
+}
+
+auto FindUpdates(const Catalogs& catalogs, std::stop_token stop) -> std::vector<PendingUpdate> {
+    std::vector<PendingUpdate> out;
+    std::vector<u64> ids;
+    if (R_FAILED(InstalledGames(catalogs, ids, stop))) {
+        return out;
+    }
+    for (const auto id : ids) {
+        if (stop.stop_requested()) {
+            break;
+        }
+        const auto mods = Passports(id);
+        if (mods.empty()) {
+            continue; // nothing to update: do not even read the game
+        }
+        const auto pending = PendingUpdates({.id = id, .version = InstalledVersion(id), .mods = mods, .tabs = Group(catalogs.games.at(id))});
+        out.insert(out.end(), pending.begin(), pending.end());
+    }
+    return out;
+}
+
+Result UpdateTranslation(ui::ProgressBox* pbox, const PendingUpdate& u, std::string& note) {
+    Job job;
+    job.source = ARCHIVE;
+    job.archive = true;
+    job.game = u.game;
+    ON_SCOPE_EXIT(fs::FsNativeSd().DeleteFile(job.source));
+    const auto write = [&]() -> Result {
+        R_UNLESS(!IsLocked(u.game), FsError_TargetLocked);
+        R_TRY(SetPlace(job, FindTranslation(u.game, u.copies), u.passport));
+        R_TRY(Fetch(pbox, job, u.copies, u.passport, u.build, u.installed));
+        return WriteMod(pbox, job);
+    };
+    const auto rc = write();
+    if (R_FAILED(rc)) {
+        log_write("[MODS] update of %s for %016lX failed: 0x%X\n", u.passport.id.c_str(), u.game, rc);
+        if (job.switched_off) {
+            note = "The mod was turned off: it may be half updated."_i18n;
+        }
+        return rc;
+    }
+    if (job.left_off) {
+        note = "The mod is off. Turn it on in the game's Mods tab."_i18n;
+    }
+    if (!job.note.empty()) {
+        note += (note.empty() ? "" : " ") + job.note;
+    }
+    R_SUCCEED();
+}
+
+void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> done) {
+    if (App::HasActiveTransfer() || App::GetProgressActive()) {
+        App::Notify("Another transfer is in progress."_i18n);
+        return;
+    }
+    struct Outcome {
+        std::string updated, failed; // one line for each translation
+    };
+    auto out = std::make_shared<Outcome>();
+    auto box = std::make_unique<ui::ProgressBox>(0, "Updating"_i18n, "Game translations"_i18n, [list, out](auto pbox) -> Result {
+        for (const auto& u : list) {
+            R_TRY(pbox->ShouldExitResult());
+            pbox->SetTitle(u.passport.name);
+            std::string note;
+            const auto rc = UpdateTranslation(pbox, u, note);
+            const auto line = "\n" + u.passport.name + (note.empty() ? "" : " (" + note + ")");
+            if (R_SUCCEEDED(rc)) {
+                out->updated += line;
+            } else if (!note.empty() || !pbox->ShouldExit()) { // a cancel that left the mod off is told too
+                out->failed += line;
+            }
+            R_TRY(pbox->ShouldExitResult());
+        }
+        R_SUCCEED();
+    }, [out, done](Result rc) {
+        if (done) {
+            done();
+        }
+        if (rc == Result_TransferCancelled && out->updated.empty() && out->failed.empty()) {
+            return;
+        }
+        std::string message;
+        if (!out->updated.empty()) {
+            message = "Updated"_i18n + ":" + out->updated + "\n" + "Applies at the next start of the game"_i18n;
+        }
+        if (!out->failed.empty()) {
+            message += (message.empty() ? "" : "\n\n") + "Install failed!"_i18n + out->failed;
+        }
+        if (message.empty()) { // the worker did not start
+            App::PushErrorBox(rc, "Install failed!"_i18n);
+            return;
+        }
+        App::Push<ui::OptionBox>(message, "OK"_i18n);
+    });
+    App::PushTransfer(std::move(box));
 }
 
 } // namespace sphaira::mods

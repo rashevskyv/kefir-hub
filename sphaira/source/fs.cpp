@@ -24,6 +24,17 @@
 namespace fs {
 namespace {
 
+// a drive or a network mount gives its reason only in errno: log it before it is lost (reports 79 and 91).
+Result StdioError(const char* what, const FsPath& path) {
+    const int err = errno;
+    const Result last = fsdevGetLastResult(); // before the log: a log write can replace it
+    if (err != ENOENT) {
+        log_write_error("[FS] %s: errno %d (%s): %s", what, err, std::strerror(err), path.s);
+    }
+    R_TRY(last);
+    return Result_FsUnknownStdioError;
+}
+
 // these folders and internals cannot be modified
 constexpr std::string_view READONLY_ROOT_FOLDERS[]{
     "/atmosphere/automatic_backups",
@@ -185,7 +196,8 @@ Result CreateDirectoryRecursivelyWithPath(FsFileSystem* fs, const FsPath& _path,
 
     // strip file name form path.
     const auto last_slash = std::strrchr(_path, '/');
-    if (!last_slash) {
+    // "ums0:/file": the folder is the mount itself, there is nothing to make
+    if (!last_slash || (last_slash > _path.s && last_slash[-1] == ':')) {
         R_SUCCEED();
     }
 
@@ -309,14 +321,20 @@ Result CreateFile(const FsPath& path, u64 size, u32 option, bool ignore_read_onl
             return FsError_PathAlreadyExists;
         }
 
-        R_TRY(fsdevGetLastResult());
-        return Result_FsUnknownStdioError;
+        return StdioError("create file", path);
     }
 
-    const bool sized = !size || !ftruncate(fd, size);
+    // errno is kept at once: close() replaces it
+    int err = size && ftruncate(fd, size) ? errno : 0;
     // a network mount creates the file when it is closed.
-    const bool closed = !close(fd);
-    R_UNLESS(sized && closed, Result_FsUnknownStdioError);
+    if (close(fd) && !err) {
+        err = errno;
+    }
+    // not StdioError: the last fsdev result can be old here, from another call on the SD card
+    if (err) {
+        log_write_error("[FS] create file: errno %d (%s): %s", err, std::strerror(err), path.s);
+        return Result_FsUnknownStdioError;
+    }
     R_SUCCEED();
 }
 
@@ -328,8 +346,7 @@ Result CreateDirectory(const FsPath& path, bool ignore_read_only) {
             return FsError_PathAlreadyExists;
         }
 
-        R_TRY(fsdevGetLastResult());
-        return Result_FsUnknownStdioError;
+        return StdioError("create folder", path);
     }
     R_SUCCEED();
 }
@@ -350,8 +367,7 @@ Result DeleteFile(const FsPath& path, bool ignore_read_only) {
     R_UNLESS(ignore_read_only || !is_read_only(path), Result_FsReadOnly);
 
     if (unlink(path)) {
-        R_TRY(fsdevGetLastResult());
-        return Result_FsUnknownStdioError;
+        return StdioError("delete file", path);
     }
     R_SUCCEED();
 }
@@ -360,8 +376,10 @@ Result DeleteDirectory(const FsPath& path, bool ignore_read_only) {
     R_UNLESS(ignore_read_only || !is_read_only(path), Result_FsReadOnly);
 
     if (rmdir(path)) {
-        R_TRY(fsdevGetLastResult());
-        return Result_FsUnknownStdioError;
+        const bool not_empty = errno == ENOTEMPTY;
+        const auto rc = StdioError("delete folder", path);
+        // this code has a message that tells the user what to do
+        return not_empty ? static_cast<Result>(FsError_DirectoryNotEmpty) : rc;
     }
     R_SUCCEED();
 }
@@ -396,8 +414,7 @@ Result RenameFile(const FsPath& src, const FsPath& dst, bool ignore_read_only) {
     R_UNLESS(ignore_read_only || !is_read_only(dst), Result_FsReadOnly);
 
     if (rename(src, dst)) {
-        R_TRY(fsdevGetLastResult());
-        return Result_FsUnknownStdioError;
+        return StdioError("rename", src);
     }
     R_SUCCEED();
 }

@@ -407,7 +407,11 @@ struct Device final : common::MountDevice {
 
         FsDirectoryEntry e{};
         s64 n{};
-        if (R_FAILED(d->dir.Read(&n, 1, &e)) || n <= 0) {
+        // a save that cannot be read is an error, not the end of the folder
+        if (const auto rc = d->dir.Read(&n, 1, &e); R_FAILED(rc)) {
+            return -ToErrno(rc);
+        }
+        if (n <= 0) {
             return -ENOENT;
         }
         std::snprintf(filename, NAME_MAX + 1, "%s", e.name);

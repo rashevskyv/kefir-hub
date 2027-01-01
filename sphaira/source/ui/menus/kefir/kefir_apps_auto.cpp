@@ -38,7 +38,8 @@ void CheckAppsInBackground() {
     }
     started = true;
 
-    tab = new AppsTab(Vec4{0.f, 0.f, 1280.f, 720.f}); // starts asking its sources
+    // starts asking its sources; translations are not installed in the background (translations::CheckInBackground tells)
+    tab = new AppsTab(Vec4{0.f, 0.f, 1280.f, 720.f}, false);
     tab->OnChecked([mode]() {
         const auto rows = tab->UpdatableRows(true);
         if (rows.empty()) {

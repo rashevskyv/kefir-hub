@@ -1,10 +1,12 @@
 #pragma once
 
 #include "mod_translation.hpp"
+#include "translation_news.hpp"
 #include "ui/progress_box.hpp"
 
 #include <switch.h>
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -25,6 +27,26 @@ struct Catalogs {
 
 // `also`: one more catalog, the one a passport names. Fails only when no catalog can be read.
 Result ReadCatalogs(ui::ProgressBox* pbox, Catalogs& out, const std::string& also = {});
+
+// the same without a progress box; `done` runs on the main thread, with what the sites that answered have.
+// Not called after `token` is stopped.
+void ReadCatalogsInBackground(std::stop_token token, std::function<void(const Catalogs&)> done);
+
+// one after the other, in one progress box; the end says which were updated and which failed.
+// `done` runs when the box closes, also after a cancel.
+void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> done = {});
+
+// one of them, inside a progress box. `note`: what the user has to know about it.
+Result UpdateTranslation(ui::ProgressBox* pbox, const PendingUpdate& u, std::string& note);
+
+// the passports of the mods of a game
+auto Passports(u64 game) -> std::vector<Passport>;
+
+// the games of the catalogs that are on the console (an archived game is not)
+Result InstalledGames(const Catalogs& catalogs, std::vector<u64>& out, std::stop_token stop = {});
+
+// the installed translations of the installed games that have a newer build
+auto FindUpdates(const Catalogs& catalogs, std::stop_token stop = {}) -> std::vector<PendingUpdate>;
 
 // What SWUK tells about a game besides its catalog, for the page of a translation.
 struct Details {

@@ -310,7 +310,9 @@ void FsView::AddRenameOption(Sidebar* options) {
                     SortAndFindLastFile(true);
                 } else {
                     fs_diag::LogFailure("rename", dst_path, m_fs.get(), src_path, rc);
-                    const auto msg = std::string("Failed to rename file: ") + entry.name;
+                    const auto msg = fs_diag::ListedButMissing(m_fs.get(), src_path)
+                        ? "The console lists this name but cannot open it. Rename it on a computer."_i18n
+                        : std::string("Failed to rename file: ") + entry.name;
                     App::PushErrorBox(rc, msg);
                 }
             }

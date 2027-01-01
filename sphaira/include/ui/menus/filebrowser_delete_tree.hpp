@@ -157,9 +157,10 @@ inline Result Delete(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64&
 
 // true when a folder that the console calls "not empty" lists nothing: what is inside has a name that the
 // console cannot read (its card driver reads names as Shift-JIS), and only a PC can delete it.
+// The card only: a USB drive or a network mount has another driver, and the message below names the card.
 inline bool HoldsUnreadableName(fs::Fs* fs, const fs::FsPath& path, Result rc) {
     std::vector<FsDirectoryEntry> entries;
-    return rc == FsError_DirectoryNotEmpty && R_SUCCEEDED(List(fs, path, entries)) && entries.empty();
+    return rc == FsError_DirectoryNotEmpty && fs->IsNative() && R_SUCCEEDED(List(fs, path, entries)) && entries.empty();
 }
 
 inline auto UnreadableNameText() -> std::string {
