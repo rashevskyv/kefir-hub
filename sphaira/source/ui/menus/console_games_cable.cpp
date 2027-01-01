@@ -82,12 +82,12 @@ Result ReceiveByCable(ProgressBox* pbox, const std::string& folder, size_t& coun
     // `other` is the hint for a sender that this screen cannot take.
     if (names.front() == files_transfer::MANIFEST_NAME) {
         other = "The other console sends files. Open Console Transfer → Receive files.";
-        R_SUCCEED();
+        return usb->Finished(3e+9); // the sender closes its window, no error there
     }
     // a stream (Dump's default) cannot be read twice, and the size comes from a first read.
     if (usb->IsStream()) {
         other = "On the other console, send with Console Transfer → Send installed games.";
-        R_SUCCEED();
+        return usb->Finished(3e+9);
     }
 
     // one folder per game, the layout of the Wi-Fi receive.

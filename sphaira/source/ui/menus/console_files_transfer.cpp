@@ -453,6 +453,8 @@ void Send(std::vector<std::string> paths) {
                 SendByCable();
             } else if (op_index) {
                 net::RequireConnection([](){ StartServer(); });
+            } else {
+                fs::FsNativeSd().DeleteDirectoryRecursively(SendDir());
             }
         });
 #else

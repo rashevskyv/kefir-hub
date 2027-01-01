@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.962 — cable transfer: a cancel is not shown as a failure
+A wrong-screen or stream sender now gets the exit command; cancel of the send popup removes the packed files. Host tests: pass; nro: built; switch: pending.
+
 ## v0.14.961 — files over a USB cable; fix the cable send that waited forever
 Send files / Receive files offer Wi-Fi or USB cable (Switch 1 sends). The USB host dropped the other console on a stale state-change event, never retried, kept a timed-out write queued, and sent the list header in one transfer that the console receiver cannot read. Host tests: pass; nro: built; switch: pending.
 

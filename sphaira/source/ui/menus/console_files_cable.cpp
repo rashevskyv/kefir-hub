@@ -129,7 +129,7 @@ Result ReceivePackage(ProgressBox* pbox, size_t& count, bool& games) {
         svcSleepThread(1e+8); // a failed round returns at once when no cable is in
     }
     if ((games = names.front() != ft::MANIFEST_NAME)) {
-        R_SUCCEED();
+        return usb->Finished(3e+9); // the sender closes its window, no error there
     }
 
     std::vector<u8> text(MANIFEST_READ);
@@ -185,7 +185,11 @@ void RunWithUsbDevice(std::function<Result(ProgressBox*)> work, std::function<vo
         usbHsFsExit();
     }
 
-    App::Push<ProgressBox>(0, "Receiving"_i18n, "USB cable"_i18n, std::move(work), [done = std::move(done), mtp, hdd](Result rc) {
+    // a cancel can end a transfer with a usb error: it is still a cancel.
+    App::Push<ProgressBox>(0, "Receiving"_i18n, "USB cable"_i18n, [work = std::move(work)](ProgressBox* pbox) -> Result {
+        const auto rc = work(pbox);
+        return R_FAILED(rc) && pbox->ShouldExit() ? Result_TransferCancelled : rc;
+    }, [done = std::move(done), mtp, hdd](Result rc) {
         if (hdd) {
             location::InitUsbDrives();
         }
@@ -200,7 +204,8 @@ void RunWithUsbDevice(std::function<Result(ProgressBox*)> work, std::function<vo
 
 void SendByCable() {
     App::Push<ProgressBox>(0, "Send files"_i18n, "USB cable"_i18n, [](ProgressBox* pbox) -> Result {
-        return SendPackage(pbox);
+        const auto rc = SendPackage(pbox);
+        return R_FAILED(rc) && pbox->ShouldExit() ? Result_TransferCancelled : rc;
     }, [](Result rc) {
         fs::FsNativeSd().DeleteDirectoryRecursively(SendDir());
         if (rc != Result_TransferCancelled) {
