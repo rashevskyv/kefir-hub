@@ -33,6 +33,7 @@ inline constexpr Target TARGETS[] = {
     {"game", "Cheats"},
     {"game", "Emulators"},
     {"game", "Shops"},
+    {"game", "Game translations"}, // only with the Ukrainian interface
 
     {"software", "Homebrew App Store"},
     {"software", "DBI"},

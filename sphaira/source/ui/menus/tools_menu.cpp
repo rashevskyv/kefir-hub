@@ -29,6 +29,7 @@
 #include "ui/menus/games_menu.hpp"
 #include "ui/menus/games_saves_menu.hpp"
 #include "ui/menus/emulators_menu.hpp"
+#include "ui/menus/translations_menu.hpp"
 #include "ui/menus/system_info_menu.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 
@@ -106,10 +107,16 @@ void DrawToolsGrid(NVGcontext* vg, Theme* theme, List& list, s64 selected, const
     });
 }
 
+// shown only with the Ukrainian interface: the catalog has nothing else
+auto TranslationsItem() -> ToolItem {
+    return { "Game translations"_i18n, "Ukrainian translations from SWUK for the installed games"_i18n,
+        gfx::VectorIcon::Translations, [](){ translations::Open(); } };
+}
+
 } // namespace
 
 auto TileItems() -> std::vector<ToolItem> {
-    return {
+    std::vector<ToolItem> items{
         { "File Browser"_i18n, "Browse and manage SD card files."_i18n, gfx::VectorIcon::FileBrowser, [](){
             App::Push<ui::menu::filebrowser::Menu>(MenuFlag_None);
         }},
@@ -162,6 +169,12 @@ auto TileItems() -> std::vector<ToolItem> {
             App::Push<ConsoleTransferMenu>();
         }},
     };
+#ifdef __SWITCH2__
+    if (i18n::IsUkrainian()) {
+        items.insert(items.begin() + 3, TranslationsItem()); // after Games and Saves
+    }
+#endif
+    return items;
 }
 
 Menu::Menu() : MenuBase{"Tools"_i18n, MenuFlag_Tab} {
@@ -305,6 +318,9 @@ auto GameToolItems() -> std::vector<ToolItem> {
         }},
 #endif
     };
+    if (i18n::IsUkrainian()) {
+        items.push_back(TranslationsItem());
+    }
     return items;
 }
 

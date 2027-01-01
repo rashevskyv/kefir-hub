@@ -37,6 +37,7 @@ struct Entry {
 struct Variant {
     std::string root;
     std::vector<Entry> entries;
+    Passport passport{}; // of a translation: read from its file by the installer, before anything is written
 };
 
 struct Write {
@@ -58,6 +59,14 @@ inline auto PartAt(const std::vector<std::string_view>& parts, size_t from) -> b
         return false;
     }
     return IsFilePart(parts[from]) ? from + 1 == parts.size() : from + 1 < parts.size();
+}
+
+// parts[from] is the passport of a translation, in the title folder or in the enabled_ folder older releases pack.
+inline auto PassportAt(const std::vector<std::string_view>& parts, size_t from) -> std::string_view {
+    if (from + 2 == parts.size() && ParseFolderName(parts[from])) {
+        from++;
+    }
+    return from + 1 == parts.size() ? TranslationFileName(parts[from]) : std::string_view{};
 }
 
 } // namespace detail
@@ -100,7 +109,8 @@ inline auto Classify(std::string_view path) -> Entry {
             out.tid = text::ParseHex(parts[id]);
             out.root = text::Join(parts, 0, i);
             out.kind = Kind::Payload;
-            out.rest = Same(file, TRANSLATION_FILE) ? std::string{TRANSLATION_FILE} : "romfs/" + file;
+            // the old name only: a game's RomFS may have a translation.json of its own
+            out.rest = Same(file, OLD_TRANSLATION_FILE) ? std::string{OLD_TRANSLATION_FILE} : "romfs/" + file;
             out.loader_mods = true;
             return out;
         }
@@ -110,7 +120,7 @@ inline auto Classify(std::string_view path) -> Entry {
         if ((low(j) == "contents" || low(j) == "titles") && hex16(j + 1)) {
             out.tid = text::ParseHex(parts[j + 1]);
             rest = j + 2;
-        } else if (hex16(j) && (detail::PartAt(parts, j + 1) || low(j + 1) == "cheats")) {
+        } else if (hex16(j) && (detail::PartAt(parts, j + 1) || low(j + 1) == "cheats" || !detail::PassportAt(parts, j + 1).empty())) {
             out.tid = text::ParseHex(parts[j]);
             rest = j + 1;
         } else if (low(j) == "exefs_patches" && (j + 2 == n || j + 3 == n) && low(n - 1).ends_with(".ips")) {
@@ -118,7 +128,7 @@ inline auto Classify(std::string_view path) -> Entry {
             out.kind = Kind::Patch;
             out.rest = parts[n - 1];
             return out;
-        } else if (detail::PartAt(parts, j)) {
+        } else if (detail::PartAt(parts, j) || !detail::PassportAt(parts, j).empty()) {
             rest = j;
         } else {
             continue;
@@ -131,6 +141,9 @@ inline auto Classify(std::string_view path) -> Entry {
             if (rest + 1 < n) {
                 out.rest += "/" + text::Join(parts, rest + 1, n);
             }
+        } else if (const auto passport = detail::PassportAt(parts, rest); !passport.empty()) {
+            out.kind = Kind::Payload;
+            out.rest = passport;
         } else if (low(rest) == "cheats" && rest + 2 == n && low(n - 1).ends_with(".txt") && low(n - 1) != "toggles.txt") {
             out.kind = Kind::Cheat;
             out.rest = parts[n - 1];
@@ -140,7 +153,27 @@ inline auto Classify(std::string_view path) -> Entry {
     return out;
 }
 
-// sorted by root. A root with nothing but cheats is not a mod.
+inline auto IsPassport(const Entry& e) -> bool {
+    return e.kind == Kind::Payload && !TranslationFileName(e.rest).empty();
+}
+
+// the file to read the variant's passport from: the new name first. nullptr: it is no translation.
+inline auto PassportEntry(const Variant& v) -> const Entry* {
+    const Entry* out = nullptr;
+    for (const auto& e : v.entries) {
+        if (IsPassport(e) && (!out || (out->rest != TRANSLATION_FILE && e.rest == TRANSLATION_FILE))) {
+            out = &e;
+        }
+    }
+    return out;
+}
+
+// the files replace parts of the game's program, which fits one version of the game only.
+inline auto ChangesProgram(const Variant& v) -> bool {
+    return std::ranges::any_of(v.entries, [](auto& e) { return e.kind == Kind::Patch || e.rest.starts_with("exefs"); });
+}
+
+// sorted by root. A root with nothing but cheats or a passport is not a mod.
 inline auto Variants(const std::vector<std::string>& paths) -> std::vector<Variant> {
     std::vector<Variant> out;
     std::set<std::pair<uint64_t, std::string>> copies; // a release holds the same files once per loader
@@ -156,7 +189,7 @@ inline auto Variants(const std::vector<std::string>& paths) -> std::vector<Varia
         it->entries.push_back(std::move(e));
     }
     std::erase_if(out, [](const Variant& v) {
-        return std::none_of(v.entries.begin(), v.entries.end(), [](auto& e) { return e.kind != Kind::Cheat; });
+        return std::none_of(v.entries.begin(), v.entries.end(), [](auto& e) { return e.kind != Kind::Cheat && !IsPassport(e); });
     });
     std::sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.root < b.root; });
     return out;
@@ -200,6 +233,20 @@ inline auto Resolve(const Variant& v, uint64_t game) -> std::vector<Write> {
         }
         out.push_back(std::move(w));
     }
+
+    // the passport lies in a folder of the mod. A translation of the DLC only has none in the game's own title: an
+    // enabled_ folder with no parts would claim the parts of another mod there. So it goes where the first parts go,
+    // and nowhere when the mod is only patches.
+    const auto passport = [](const Write& w) { return w.kind == Kind::Payload && !TranslationFileName(w.dest).empty(); };
+    const auto part = [&](const Write& w) { return w.kind == Kind::Payload && !passport(w); };
+    const auto first = std::ranges::find_if(out, part);
+    const auto home = first == out.end() ? 0 : first->tid;
+    for (auto& w : out) {
+        if (passport(w) && std::ranges::none_of(out, [&](auto& o) { return part(o) && o.tid == w.tid; })) {
+            w.tid = home;
+        }
+    }
+    std::erase_if(out, [&](auto& w) { return passport(w) && !w.tid; });
     return out;
 }
 

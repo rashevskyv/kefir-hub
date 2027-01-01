@@ -13,6 +13,7 @@
 // must match: the folder name is at most MAX_FOLDER bytes, at most MAX_STACKED folders, the
 // top romfs wins over the folders, and of two folders the first by name wins a shared file.
 
+#include "mod_translation.hpp"
 #include "release_text.hpp"
 #include "sd_name.hpp"
 
@@ -50,12 +51,15 @@ struct Folder {
     std::string name;
     bool enabled{};
     std::vector<std::string> parts{};
-    std::string translation{}; // "v9" from its kefir_translation.json (mod_translation.hpp)
-    std::string translation_name{};
+    Passport passport{}; // of a translation (mod_translation.hpp)
 };
 
 struct Title {
     std::vector<std::string> top{}; // parts at the top of the title folder
+    // a translation unpacked by hand leaves its passport next to the parts at the top. It belongs to the unnamed mod.
+    // ponytail: with an enabled_ folder that owns those parts nobody reads it
+    std::string top_passport_file{}; // its name on the card; empty: none
+    Passport top_passport{};
     std::vector<Folder> folders{};
     bool stack{}; // the loader also reads the romfs of every enabled_ folder
 };
@@ -68,8 +72,7 @@ struct Mod {
     bool patch{};   // has IPS patches
     bool loose{};   // a patch folder put there by hand; `name` is the folder
     bool generated{}; // not a mod: the merged files Kefir Hub makes from the mods (mod_merge_plan.hpp)
-    std::string translation{};
-    std::string translation_name{}; // the title shown instead of `name`
+    Passport passport{}; // of a translation: its title is shown instead of `name`
 };
 
 // one step, paths relative to the title folder (or to the patch folder).
@@ -250,6 +253,13 @@ inline auto Names(const Title& t) -> std::vector<std::string> {
     return out;
 }
 
+// the unnamed mod gets a folder: its passport goes in.
+inline void MovePassport(const Title& t, const std::string& dir, std::vector<Step>& steps) {
+    if (!t.top_passport_file.empty()) {
+        steps.push_back({false, t.top_passport_file, dir + "/" + t.top_passport_file});
+    }
+}
+
 } // namespace detail
 
 inline auto ReadTitle(const Title& t) -> std::vector<Mod> {
@@ -265,10 +275,10 @@ inline auto ReadTitle(const Title& t) -> std::vector<Mod> {
                 state = clash ? State::Blocked : f.parts.empty() ? State::On : State::Fix;
             }
         }
-        out.push_back({f.name, state, stacks});
+        out.push_back({.name = f.name, .state = state, .stacks = stacks, .passport = f.passport});
     }
     if (!owner && !t.top.empty()) {
-        out.push_back({"", State::On});
+        out.push_back({.name = "", .state = State::On, .passport = t.top_passport});
     }
     return out;
 }
@@ -294,6 +304,7 @@ inline auto PlanDisable(const Title& t, std::string_view name) -> Plan {
         const auto fresh = UniqueName(detail::Names(t), "Mod");
         const auto dir = FolderName(fresh, true);
         steps.push_back({true, "", dir});
+        detail::MovePassport(t, dir, steps);
         for (const auto& p : detail::Ordered(t.top, false)) {
             steps.push_back({false, p, dir + "/" + p});
         }
@@ -431,6 +442,7 @@ inline auto PlanRename(const Title& t, std::string_view name, std::string_view t
             return std::nullopt;
         }
         steps.push_back({true, "", FolderName(to, true)});
+        detail::MovePassport(t, FolderName(to, true), steps);
         return steps;
     }
     const auto on = detail::Find(t, name, true);
@@ -452,7 +464,9 @@ inline auto DeleteTargets(const Title& t, std::string_view name) -> std::optiona
         if (owner || t.top.empty()) {
             return std::nullopt;
         }
-        return t.top;
+        out = t.top;
+        if (!t.top_passport_file.empty()) out.push_back(t.top_passport_file);
+        return out;
     }
     const auto on = detail::Find(t, name, true);
     const auto off = detail::Find(t, name, false);

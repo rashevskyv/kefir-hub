@@ -4,12 +4,29 @@ Status: research only. No source changed. Labels: **VERIFIED** (read in code or 
 
 ## Published contract (supersedes the on-card record of section 1)
 
-The translation repos publish `kefir_translation.json` inside the mod's `enabled_<name>` / `disabled_<name>` folder
-(Switch 2: `/kaihen/contents/<TID>/...`). Extend it only additively.
+From v0.14.952 (agreed with the SWUK author, 2026-12): the file is `translation.json` in the title folder, next to `romfs/`:
+`atmosphere/contents/<TID>/translation.json`. The Hub still reads the old name `kefir_translation.json` and the old place,
+inside the mod's `enabled_<name>` / `disabled_<name>` folder (Switch 2: `/kaihen/contents/<TID>/...`). When it installs or
+moves a mod, it keeps the file inside the mod's folder. Extend it only additively.
 
 ```json
-{"format": 1, "title_id": "0400486024DEC000", "translation": {"name": "Українізація", "lang": "uk", "version": "9"}}
+{"format": 1, "title_id": "01006F8002326000",
+ "translation": {"name": "Українізація", "lang": "uk", "game_language": "en-US", "version": "1.0.0"},
+ "update": {"type": "catalog_index", "index_url": "https://files.swuk.com.ua/catalog/index.json",
+            "translation_id": "tr_be48928b", "game_version": "3.0.3", "content_sha256": "<64 hex>"}}
 ```
+
+- `lang`: marks a translation. Only one is on per game; another mod without it is left alone.
+- `game_language`: the game language the translation replaces. The Hub forces it with the mod (Atmosphere only).
+- `update.game_version`: compared with the installed game. Different: a warning, never a refusal. `*` or empty: no check.
+- `update.translation_id`: says that two mods are the same translation, whatever their folders are called.
+- `update.index_url` (https only): "Check for a new version" reads it. Index: `{"schema": 1, "titles": {"<TID>": {"translations":
+  [{"translation_id", "builds": [{"game_version", "translation_version", "content_sha256", "archive_sha256", "size",
+  "updated_at", "url"}]}]}}}`. The build for the installed game version wins, then the one for the version the mod was made for, then the
+  newest. A different `content_sha256` is a new version. The archive is checked against `archive_sha256`.
+- Agreed but not read yet: `extra_title_ids`, `compatible_versions`, `update.fallback` (`{"type": "github"|"zip", "url"}`).
+
+Code: `mod_translation.hpp` (format, versions, choice of the build), `mod_install_translation.cpp` (install dialog), `mod_update.cpp` (catalog).
 
 Publisher limits: the file is at most 4 KiB; `version` is at most 16 printable ASCII characters. Else the Hub
 shows nothing. The Hub shows `translation.version` (a string, new on every publish) in Game Details → Mods (`mod_translation.hpp`).

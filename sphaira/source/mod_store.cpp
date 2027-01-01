@@ -48,10 +48,27 @@ auto IsPartEntry(const FsDirectoryEntry& e) -> bool {
     return mods::IsPartEntry(e.name, e.type == FsDirEntryType_Dir);
 }
 
+// a translation's passport, when `e` is one. The file with the new name wins over one with the old name.
+void TakePassport(fs::Fs& fs, const fs::FsPath& dir, const FsDirectoryEntry& e, Passport& out, std::string* file = nullptr) {
+    const auto name = TranslationFileName(e.name);
+    if (name.empty() || e.type != FsDirEntryType_File || e.file_size > static_cast<s64>(MAX_TRANSLATION_FILE) ||
+        (out && name != TRANSLATION_FILE)) {
+        return;
+    }
+    std::vector<u8> data;
+    if (R_SUCCEEDED(fs.read_entire_file(fs::AppendPath(dir, e.name), data))) {
+        if (auto read = ReadPassport({reinterpret_cast<const char*>(data.data()), data.size()})) {
+            out = std::move(read);
+            if (file) *file = e.name;
+        }
+    }
+}
+
 auto ReadFolder(fs::Fs& fs, const fs::FsPath& root, bool stack) -> Title {
     Title out;
     out.stack = stack;
     for (const auto& e : List(fs, root)) {
+        TakePassport(fs, root, e, out.top_passport, &out.top_passport_file);
         if (IsPartEntry(e)) {
             out.top.emplace_back(e.name);
         } else if (e.type == FsDirEntryType_Dir) {
@@ -62,15 +79,8 @@ auto ReadFolder(fs::Fs& fs, const fs::FsPath& root, bool stack) -> Title {
                 for (const auto& inner : List(fs, fs::AppendPath(root, e.name))) {
                     if (IsPartEntry(inner)) {
                         folder->parts.emplace_back(inner.name);
-                    } else if (inner.type == FsDirEntryType_File && Same(inner.name, TRANSLATION_FILE) &&
-                        inner.file_size <= static_cast<s64>(MAX_TRANSLATION_FILE)) {
-                        std::vector<u8> data;
-                        const auto path = fs::AppendPath(fs::AppendPath(root, e.name), inner.name);
-                        if (R_SUCCEEDED(fs.read_entire_file(path, data))) {
-                            const std::string_view json{reinterpret_cast<const char*>(data.data()), data.size()};
-                            folder->translation = TranslationVersion(json);
-                            folder->translation_name = TranslationName(json);
-                        }
+                    } else {
+                        TakePassport(fs, fs::AppendPath(root, e.name), inner, folder->passport);
                     }
                 }
                 out.folders.push_back(std::move(*folder));
@@ -211,13 +221,8 @@ auto Mods(const Card& card) -> std::vector<Mod> {
             auto& mod = add(m.name, m.state);
             mod.stacks = m.stacks && (mod.stacks || !mod.layered); // in every folder it has
             mod.layered = true;
-        }
-        for (const auto& f : t.title.folders) { // the game's folder is first and wins
-            for (auto& [mod, states] : found) {
-                if (mod.translation.empty() && Same(mod.name, f.name)) {
-                    mod.translation = f.translation;
-                    mod.translation_name = f.translation_name;
-                }
+            if (!mod.passport) { // the game's folder is first and wins
+                mod.passport = m.passport;
             }
         }
     }
@@ -242,10 +247,14 @@ auto Mods(const Card& card) -> std::vector<Mod> {
 // the unnamed mod gets one name in every folder it is in, before it can be switched off.
 Result NameUnnamed(fs::Fs& fs, const Card& card, std::string& out) {
     std::vector<std::string> taken;
+    std::string title = "Mod";
     for (const auto& m : Mods(card)) {
         taken.push_back(m.name);
+        if (m.name.empty() && !m.passport.name.empty()) {
+            title = m.passport.name;
+        }
     }
-    out = UniqueName(taken, "Mod");
+    out = UniqueName(taken, title);
     for (const auto& t : card.titles) {
         if (HasUnnamed(t.title)) {
             const auto plan = PlanRename(t.title, "", out);

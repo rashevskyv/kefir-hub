@@ -98,7 +98,10 @@ auto ReadRelinkPorts() -> std::vector<RelinkPort> {
     std::map<std::string, std::string> places; // source entry -> where it goes
     std::set<std::string> taken;
     for (const auto& w : Resolve(job.variant, job.game)) {
-        const bool info = w.dest == TRANSLATION_FILE;
+        if (w.dest == TRANSLATION_FILE) {
+            continue; // here it would be a file of the game
+        }
+        const bool info = w.dest == OLD_TRANSLATION_FILE;
         if (w.kind != Kind::Payload || w.tid != job.game || (!info && !w.dest.starts_with("romfs/"))) {
             job.skipped++;
             continue;

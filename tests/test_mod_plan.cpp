@@ -1,5 +1,4 @@
 #include "mod_plan.hpp"
-#include "mod_translation.hpp"
 #include "mod_staged.hpp"
 
 #include <cassert>
@@ -35,6 +34,9 @@ auto Read(const Tree& tree) -> Title {
     for (const auto& name : children("")) {
         if (IsPart(name)) {
             t.top.push_back(name);
+        } else if (!TranslationFileName(name).empty()) {
+            t.top_passport_file = name;
+            t.top_passport.name = "Translation";
         } else if (auto f = ParseFolderName(name)) {
             for (const auto& inner : children(name + "/")) {
                 if (IsPart(inner)) f->parts.push_back(inner);
@@ -374,22 +376,6 @@ void Patches() {
 }
 
 void Translation() {
-    // the contract's file; Cyrillic raw or \u-escaped, unknown keys are ignored
-    assert(TranslationVersion(R"({"format": 1, "title_id": "0400486024DEC000",
-        "translation": {"name": "Українізація", "lang": "uk", "version": "9"}})") == "v9");
-    assert(TranslationVersion(R"({"new": [1, {"version": "x"}], "translation": {"name": "\u0423 \"a\"", "version": "9"}})") == "v9");
-    for (const auto* bad : {"", "{", "[]", R"({"version": "9"})", R"({"translation": {"version": 9}})",
-             R"({"translation": {"version": "9"}} x)", R"({"translation": {"version": "9"})"}) {
-        assert(TranslationVersion(bad).empty());
-    }
-    assert(TranslationName(R"({"translation": {"name": "Українізація", "version": "9"}})") == "Українізація");
-    assert(TranslationName(R"({"translation": {"name": "\u0423", "version": "9"}})").empty());
-    assert(TranslationName("{}").empty());
-    // over the publisher limit of 16 characters
-    for (const auto* bad : {R"({"translation": {"version": "12345678901234567"}})"}) {
-        assert(TranslationVersion(bad).empty());
-    }
-
     // the file is not a part: it changes no state and only travels with its folder
     assert(!IsPartEntry(TRANSLATION_FILE, false) && !IsModEntry(TRANSLATION_FILE, false));
     Tree tree{"romfs/", "romfs/a", "enabled_U/", "enabled_U/kefir_translation.json"};
@@ -398,6 +384,18 @@ void Translation() {
     assert(tree.count("disabled_U/kefir_translation.json") && tree.count("disabled_U/romfs/a"));
     Run(tree, PlanEnable(Read(tree), "U"));
     assert(tree.count("enabled_U/kefir_translation.json") && tree.count("romfs/a"));
+
+    // unpacked by hand: the passport lies at the top and goes with the unnamed mod, never with an owner's files
+    const Tree hand{"romfs/", "romfs/a", "Translation.json"};
+    assert(ReadTitle(Read(hand))[0].passport.name == "Translation");
+    tree = hand;
+    Run(tree, PlanRename(Read(tree), "", "Mine"));
+    assert(tree.count("enabled_Mine/Translation.json") && StateOf(tree, "Mine") == State::On);
+    tree = hand;
+    Run(tree, PlanDisable(Read(tree), ""));
+    assert(tree.count("disabled_Mod/Translation.json") && tree.count("disabled_Mod/romfs/a"));
+    assert((*DeleteTargets(Read(hand), "") == std::vector<std::string>{"romfs", "Translation.json"}));
+    assert((*DeleteTargets(Read({"romfs/", "enabled_X/", "translation.json"}), "X") == std::vector<std::string>{"romfs", "enabled_X"}));
 }
 
 } // namespace

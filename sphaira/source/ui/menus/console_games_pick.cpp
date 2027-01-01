@@ -299,7 +299,8 @@ private:
     std::unique_ptr<List> m_list{};
 };
 
-// every application with installed content, by name.
+} // namespace
+
 Result ScanInstalled(ProgressBox* pbox, std::vector<game::Entry>& out) {
     R_TRY(title::Init());
     ON_SCOPE_EXIT(title::Exit());
@@ -327,8 +328,6 @@ Result ScanInstalled(ProgressBox* pbox, std::vector<game::Entry>& out) {
     std::ranges::sort(out, [](const game::Entry& a, const game::Entry& b) { return strcasecmp(a.GetName(), b.GetName()) < 0; });
     return pbox->ShouldExit() ? pbox->ShouldExitResult() : Result{0};
 }
-
-} // namespace
 
 void ShowSendGrid() {
     auto games = std::make_shared<std::vector<game::Entry>>();

@@ -286,6 +286,13 @@ void Draw(Pen p, VectorIcon icon) {
             p.Fill();
             break;
 
+        case VectorIcon::Translations: // a globe
+            p.Begin(); p.Circle(50, 50, 42); p.Fill(BACK);
+            p.Begin(); p.Circle(50, 50, 38.5f); p.Stroke(7);
+            p.Begin(); nvgEllipse(vg, 50, 50, 17, 38.5f); p.Stroke(6);
+            p.Line(6, {{14, 37}, {86, 37}}); p.Line(6, {{14, 63}, {86, 63}});
+            break;
+
         case VectorIcon::MarkGet:
             p.Mark(nvgRGB(152, 152, 152));
             p.Line(10, {{50, 24}, {50, 72}}); p.Line(10, {{30, 54}, {50, 74}, {70, 54}});

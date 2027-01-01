@@ -36,6 +36,13 @@ void Paths() {
     Is("nx2-flow/0100ABCD12340000/mods/Font/a.bfarc", Kind::Payload, "", GAME, "romfs/Font/a.bfarc");
     Is("Pack/switch/n-launcher/0100abcd12340000/mods/Mals/b", Kind::Payload, "Pack", GAME, "romfs/Mals/b");
     Is("nx2-flow/0100ABCD12340000/mods/kefir_translation.json", Kind::Payload, "", GAME, "kefir_translation.json");
+    Is("nx2-flow/0100ABCD12340000/mods/translation.json", Kind::Payload, "", GAME, "romfs/translation.json"); // the game's own file
+    // the passport of a translation: next to the parts, or in the enabled_ folder older releases pack
+    Is("atmosphere/contents/0100ABCD12340000/Translation.json", Kind::Payload, "", GAME, "translation.json");
+    Is("contents/0100ABCD12340000/enabled_UA/kefir_translation.json", Kind::Payload, "", GAME, "kefir_translation.json");
+    Is("pack/0100ABCD12340000/translation.json", Kind::Payload, "pack", GAME, "translation.json");
+    Is("Mod/translation.json", Kind::Payload, "Mod", 0, "translation.json");
+    Is("Mod/romfs/translation.json", Kind::Payload, "Mod", 0, "romfs/translation.json");
     for (const auto* skip : {"nx2-flow/0100ABCD12340000/mods", "nx2-flow/0100ABCD12340000/game.cfg", "switch/n-launcher/menu.cfg",
             "config/kefir/folder_sync.d/x.json"}) {
         assert(Classify(skip).kind == Kind::Skip);
@@ -57,7 +64,7 @@ void Grouping() {
         "cheats only/atmosphere/contents/0100ABCD12340000/cheats/AA.txt",
     });
     assert(v.size() == 2 && v[0].root == "30fps" && v[0].entries.size() == 2 && v[1].root == "60fps");
-    assert(Variants({"readme.txt"}).empty());
+    assert(Variants({"readme.txt"}).empty() && Variants({"data/translation.json"}).empty());
     // game files, DLC files, a patch and a cheat that share a root are one mod
     const auto one = Variants({
         "atmosphere/contents/0100ABCD12340000/romfs/a",
@@ -103,6 +110,20 @@ void Resolving() {
     const auto two = Variants({"contents/0100ABCD12340000/romfs/a", "contents/0100FFFF00000000/romfs/b"})[0];
     w = Resolve(two, OTHER);
     assert(w.size() == 1 && w[0].dest == "romfs/b");
+
+    // the passport goes into a folder with parts
+    const auto passport = Variants({"contents/0100ABCD12340000/enabled_U/kefir_translation.json", "contents/0100ABCD12340000/translation.json",
+        "contents/0100ABCD12341001/romfs/b"})[0];
+    assert(PassportEntry(passport)->rest == TRANSLATION_FILE && !PassportEntry(v) && ChangesProgram(v) && !ChangesProgram(passport));
+    w = Resolve(passport, OTHER);
+    assert(w.size() == 3 && w[0].tid == OTHER + (DLC - GAME) && w[1].tid == w[0].tid && w[2].tid == w[0].tid);
+    const auto both = Variants({"contents/0100ABCD12340000/translation.json", "contents/0100ABCD12341001/romfs/b",
+        "contents/0100ABCD12340000/romfs/a"})[0];
+    w = Resolve(both, GAME);
+    assert(w.size() == 3 && w[0].tid == GAME);
+    // only patches: there is no folder for it
+    w = Resolve(Variants({"contents/0100ABCD12340000/translation.json", "exefs_patches/x/AA.ips"})[0], GAME);
+    assert(w.size() == 1 && w[0].kind == Kind::Patch);
 }
 
 void Offering() {

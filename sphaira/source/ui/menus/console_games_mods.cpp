@@ -84,24 +84,6 @@ Result InstallOne(ProgressBox* pbox, const std::string& base_url, const std::map
     return mods::WriteMod(pbox, job);
 }
 
-// the title shown in the Mods tab travels next to the mod's files: the installer does not read it.
-void KeepTitle(ProgressBox* pbox, const std::string& base_url, const std::map<std::string, File>& files, u64 game, const std::string& name) {
-    fs::FsNativeSd fs;
-    for (const auto& [rel, file] : files) {
-        if (!rel.ends_with("/" + std::string{mods::TRANSLATION_FILE})) {
-            continue;
-        }
-        for (const bool on : {true, false}) {
-            const auto dir = fs::AppendPath(title::GetContentsPath(game), mods::FolderName(name, on));
-            if (fs.DirExists(dir)) {
-                const auto to = fs::AppendPath(dir, std::string{mods::TRANSLATION_FILE});
-                Download(pbox, fs, base_url, file, to.s);
-                return;
-            }
-        }
-    }
-}
-
 // the places the mod goes: the game's title folder; on Switch 2 the folder of every game loader on the card,
 // which is where a Switch 1 game that runs from files reads its mods.
 auto Targets(u64 game) -> std::vector<mods::Job> {
@@ -140,9 +122,6 @@ Result ReceiveMods(ProgressBox* pbox, const std::string& base_url, const RemoteG
             job.keep_off = !mod.on;
             rc = InstallOne(pbox, base_url, files, job);
             skipped = job.skipped;
-            if (R_SUCCEEDED(rc) && !job.loader) {
-                KeepTitle(pbox, base_url, files, id, name);
-            }
         }
         R_TRY(pbox->ShouldExitResult()); // a cancel stops everything
         if (R_FAILED(rc)) {

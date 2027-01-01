@@ -9,12 +9,14 @@
 #ifdef __SWITCH2__
 #include "ui/menus/loader_mod_actions.hpp"
 #endif
+#include "ui/badge_capsule.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "mod_update.hpp"
 #include "swkbd.hpp"
 #include "utils/utils.hpp"
 #include "yati/nx/ncm.hpp"
@@ -151,8 +153,14 @@ void DbiDetailsMenu::DrawModRow(NVGcontext* vg, Theme* theme, const Vec4& v, s64
             on ? "[ON]" : "[FIX]", NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
     }
     draw(105, 20.f, primary, mod.generated ? "Merged files of mods"_i18n
-        : !mod.translation_name.empty() ? mod.translation_name : ModLabel(mod.name));
-    const auto version = mod.translation.empty() ? std::string{} : " · " + mod.translation;
+        : !mod.passport.name.empty() ? mod.passport.name : ModLabel(mod.name));
+    if (mods::HasUpdate(mod.passport)) { // found on the "Game translations" page
+        const auto label = "Updates"_i18n;
+        const auto h = gfx::listCapsuleHeight(), font = gfx::listCapsuleFont();
+        const auto w = gfx::capsuleTextWidth(vg, font, label.c_str()) + gfx::CAPSULE_DOT_W;
+        gfx::drawCapsule(vg, v.x + 745 - w, mid - h / 2, w, h, font, GameBadgeInk("Update"), label.c_str(), true);
+    }
+    const auto version = mod.passport.version.empty() ? std::string{} : " · " + mod.passport.version;
 #ifdef __SWITCH2__ // who reads the mod: kaiHEN itself or a game loader
     const auto* loader = LoaderModAt(index);
     const auto kind = std::string{loader ? mods::LoaderName(loader->loader) : "kaiHEN"} + version;
@@ -498,6 +506,11 @@ void DbiDetailsMenu::ShowModActions() {
         add_switch("Finish disabling"_i18n, false);
     } else {
         add_switch(mod.state == mods::State::On ? "Disable"_i18n : "Enable"_i18n, mod.state == mods::State::Off);
+    }
+    if (!mod.passport.id.empty() && !mod.passport.index_url.empty() && mod.state != mods::State::Fix) {
+        options->Add<SidebarEntryCallback>("Check for a new version"_i18n, [app_id = CurrentEntry().app_id, passport = mod.passport](){
+            mods::CheckForUpdate(app_id, passport);
+        }, true)->SetIcon(ActionIcon::Refresh);
     }
     if (!mod.loose) { // somebody else's folder: switched, never renamed or deleted
         if (mod.state != mods::State::Fix) {

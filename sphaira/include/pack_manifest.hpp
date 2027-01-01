@@ -136,7 +136,7 @@ inline bool ParseManifest(std::string_view json, Manifest& out) {
     return true;
 }
 
-// kefir_translation.json for the installed mod (mod_translation.hpp): its title and version in the Mods tab.
+// translation.json for an installed mod whose archive has none (mod_translation.hpp): its title and version in the Mods tab.
 inline auto TranslationJson(std::uint64_t title_id, const ModItem& item) -> std::string {
     std::string hex;
     for (int shift = 60; shift >= 0; shift -= 4) hex += "0123456789ABCDEF"[(title_id >> shift) & 0xF];

@@ -314,6 +314,26 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 - Other installers (DBI and others) install only the clean game and say nothing about the mod.
 -->
 
+<!-- draft v0.14.952: a translation archive that holds `translation.json` (the SWUK catalog) is installed as a mod without questions about its name.
+- [[Install as mod]] on such an archive shows one dialog: [[Install this translation?]], the name of the translation, the game, [[Made for game version]] and [[Installed game version]].
+- If the two versions differ, the dialog says whether the game is older or newer and that the translation may not work. The user can still install it.
+- The same translation that is already in the game is replaced, whatever its folder is called; one that was off stays off.
+- Only one translation of a game is on: another one is listed under [[Will be turned off]] and is turned off, not deleted.
+- If the translation names the game language it replaces, Kefir Hub turns on [[Force language]] with it (Switch 1).
+- [[Mod Actions]] of such a translation has [[Check for a new version]]: Kefir Hub reads the catalog, shows the new version and its size, and after a yes downloads it, checks it and puts it in place of the old one. Needs the internet.
+- If the new version changes the program of the game and is made for another game version, it is installed turned off.
+-->
+
+<!-- draft v0.14.952: the page [[Game translations]] in [[Game Tools]] (Switch 2: a tile of the Tools tab). It is there only when the language of Kefir Hub is Ukrainian. Needs the internet.
+- It shows the installed games that have a Ukrainian translation in the SWUK catalog, with the size of the download. Games without one are not shown.
+- Marks on the cover: [[Updates]] = a newer version of the installed translation; [[Installed]] = the newest version is installed; [[Other version]] = the translation is made for another version of the game. No mark: it fits and is not installed.
+- **A** opens the dialog of the translation: the author, who translated it (a person, AI or both), the game versions, what will be turned off, the download size. After [[Install]] Kefir Hub downloads the archive, checks it and installs it as a mod of the game.
+- A game with several translations first asks [[Choose a translation]].
+- When the newest version is installed, the dialog says [[Up to date]] and offers [[Reinstall]].
+- The same mark [[Updates]] is on the row of the translation in the [[Mods]] tab of the game. Kefir Hub looks for updates only when this page is opened or with [[Check for a new version]], never in the background.
+-->
+<!-- shot: games-translations | Game translations: covers with the marks Updates, Installed and Other version, sizes at the bottom -->
+
 If a mod with this name exists, choose one of these:
 
 - [[Update: new files over the old ones, nothing is deleted]]

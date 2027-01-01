@@ -12,6 +12,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "evman.hpp"
+#include "forced_language.hpp"
 #include "i18n.hpp"
 #include "swkbd.hpp"
 #include "ui/option_box.hpp"
@@ -69,6 +70,7 @@ Result Scan(ui::ProgressBox* pbox, Job& job) {
             job.sync_files.push_back(f);
         }
     }
+    R_TRY(ReadPassports(pbox, job));
 
     return title::ForEachApplicationRecord([&job](std::span<const NsApplicationRecord> records) {
         for (const auto& r : records) {
@@ -121,6 +123,9 @@ Result WriteLoaderMod(ui::ProgressBox* pbox, Job& job) {
     std::map<std::string, std::string> places;
     std::set<std::string> taken;
     for (const auto& w : Resolve(job.variant, job.game)) {
+        if (w.kind == Kind::Payload && !TranslationFileName(w.dest).empty()) {
+            continue; // a loader has no place for it
+        }
         if (w.kind != Kind::Payload || w.tid != job.game || !w.dest.starts_with("romfs/")) {
             job.skipped++;
             continue;
@@ -163,6 +168,24 @@ Result WriteLoaderMod(ui::ProgressBox* pbox, Job& job) {
     R_SUCCEED();
 }
 #endif
+
+// at the end of an install. A game shows one translation: the other ones are switched off, not deleted, and the game
+// starts in the language this one replaces.
+Result SwitchOn(Job& job) {
+    const auto& passport = job.variant.passport;
+    if (!passport.lang.empty()) {
+        for (const auto& m : Load(job.game)) {
+            if (!m.passport.lang.empty() && m.state == State::On && !Same(m.name, job.name) && R_SUCCEEDED(SetEnabled(job.game, m.name, false))) {
+                job.turned_off.push_back(m.name.empty() ? m.passport.name : m.name);
+            }
+        }
+    }
+    R_TRY(SetEnabled(job.game, job.name, true, &job.turned_off));
+    if (forced_language::IndexOf(passport.language) >= 0) {
+        forced_language::Set(job.game, passport.language);
+    }
+    R_SUCCEED();
+}
 
 } // namespace
 
@@ -261,10 +284,7 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     }
     if (job.update) {
         // the mod is updated whatever happens now: failing to switch it on again is not a failed update
-        job.left_off = job.keep_off;
-        if (!job.keep_off) {
-            job.left_off = R_FAILED(SetEnabled(job.game, job.name, true, &job.turned_off));
-        }
+        job.left_off = job.keep_off || R_FAILED(SwitchOn(job));
         R_SUCCEED();
     }
 
@@ -286,13 +306,9 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
         R_TRY(fs.RenameDirectory(patch_staging, PatchFolderPath(job.game, job.name)));
     }
     // the mod is installed whatever happens now: failing to switch it on is not a failed install.
-    if (!job.keep_off) {
-        job.left_off = R_FAILED(SetEnabled(job.game, job.name, true, &job.turned_off));
-    }
+    job.left_off = job.keep_off || R_FAILED(SwitchOn(job));
     R_SUCCEED();
 }
-
-namespace {
 
 void Install(JobPtr job) {
     if (App::HasActiveTransfer() || App::GetProgressActive()) {
@@ -301,6 +317,10 @@ void Install(JobPtr job) {
     }
     auto box = std::make_unique<ui::ProgressBox>(0, "Installing"_i18n, job->name, [job](auto pbox) -> Result {
         const TimeStamp start;
+        ON_SCOPE_EXIT(if (job->prepare) fs::FsNativeSd().DeleteFile(job->source));
+        if (job->prepare) {
+            R_TRY(job->prepare(pbox, *job));
+        }
         const auto rc = WriteMod(pbox, *job);
         job->wall_seconds = start.GetSecondsD();
         if (!job->stats.seconds) job->stats = pbox->GetStats();
@@ -332,12 +352,13 @@ void Install(JobPtr job) {
             message += "\n" + "Turned off: "_i18n + (other.empty() ? "Unnamed mod"_i18n : other);
         }
         message += "\n" + (job->left_off ? "The mod is off. Turn it on in the game's Mods tab."_i18n : "Applies at the next start of the game"_i18n);
+        if (!job->note.empty()) {
+            message += "\n" + job->note;
+        }
         App::Push<ui::OptionBox>(message, "OK"_i18n);
     });
     App::PushTransfer(std::move(box));
 }
-
-} // namespace
 
 auto Existing(const Job& job) -> std::optional<bool> {
 #ifdef __SWITCH2__
@@ -358,8 +379,6 @@ auto Existing(const Job& job) -> std::optional<bool> {
     return std::nullopt;
 }
 
-namespace {
-
 // the names of the mods already in the game: a new name is chosen next to them
 auto TakenNames(u64 game) -> std::vector<std::string> {
     std::vector<std::string> names;
@@ -368,6 +387,8 @@ auto TakenNames(u64 game) -> std::vector<std::string> {
     }
     return names;
 }
+
+namespace {
 
 auto TargetLocked(const Job& job) -> bool {
 #ifdef __SWITCH2__
@@ -383,6 +404,10 @@ auto TargetLocked(const Job& job) -> bool {
 void AskName(JobPtr job, const std::string& again) {
     if (TargetLocked(*job)) {
         App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
+        return;
+    }
+    if (again.empty() && job->variant.passport && !job->loader) {
+        AskTranslation(job);
         return;
     }
     const bool several = job->variants.size() > 1 && !job->variant.root.empty();

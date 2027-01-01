@@ -11,6 +11,10 @@
 #include <string>
 #include <vector>
 
+namespace sphaira::ui::menu::game {
+struct Entry;
+}
+
 namespace sphaira::ui::menu::games_transfer {
 
 using Pick = sphaira::games_transfer::Pick;
@@ -48,6 +52,8 @@ struct RemoteGame {
 // installs the offered mods of one game. A mod that fails is named in `report`, the others still come.
 Result ReceiveMods(ui::ProgressBox* pbox, const std::string& base_url, const RemoteGame& game, std::vector<std::string>& report);
 
+// every application with installed content, by name.
+Result ScanInstalled(ui::ProgressBox* pbox, std::vector<game::Entry>& out);
 // the grid of installed games with marks; calls SendPicks with the choice.
 void ShowSendGrid();
 // how to send (Wi-Fi or USB cable), then does it.

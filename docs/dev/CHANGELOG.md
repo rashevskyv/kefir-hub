@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.952 — translations with `translation.json` (the SWUK catalog)
+- Install as mod: a translation archive with a passport shows one dialog with the game version it is made for and the installed one, and warns when they differ. The same translation is replaced, another one of the game is turned off, the game language is forced with it.
+- Game Details, Mods, Mod Actions: "Check for a new version" finds the translation in its catalog, downloads the new archive, checks SHA-256 and replaces the mod. The old name `kefir_translation.json` still works.
+- New page Game Tools, Game translations (only with the Ukrainian interface): installed games with a translation in the SWUK catalog, marks Update / Installed / Other version, install from the catalog, choice between several translations. The Mods tab marks a translation with a newer version.
+- host tests: pass · nro: built (Switch 1, Switch 2, demo build, on 0.14.949 with this change) · Eden: list, marks, dialogs and a fresh install checked · switch: pending.
+
 ## v0.14.951 — a locked file: the log now says what ran before it
 - errors.txt, and so the error report, gets the last starts and exits of games, HOME Menu icons and the Album, and the last sleeps, once per run (report 43: something outside the Hub held a file). The report now names which titles ran and when.
 - host tests: pass (quick) · nro: built (Switch 1 and 2, on 0.14.947 with this change) · switch: pending (the lines appear only when a file is locked).

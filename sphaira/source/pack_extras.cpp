@@ -86,6 +86,19 @@ Result InstallMod(ui::ProgressBox* pbox, const Pending& p, mods::Job& job) {
     R_TRY(mods::Scan(pbox, job));
     R_UNLESS(!job.variants.empty(), FsError_PathNotFound);
     job.variant = job.variants.front();
+    // the passport of the translation comes in the archive. Older packages have only the manifest's words.
+    auto& passport = job.variant.passport;
+    const bool own = static_cast<bool>(passport);
+    const auto json = TranslationJson(p.game, p.item);
+    if (!own) {
+        passport = mods::ReadPassport(json);
+    }
+    if (passport.language.empty()) {
+        passport.language = p.item.game_language;
+    }
+    if (const auto old = mods::FindTranslation(p.game, passport); old && !old->name.empty()) {
+        job.name = old->name;
+    }
     if (const auto off = mods::Existing(job)) {
         job.replace = true;
         job.keep_off = *off;
@@ -93,16 +106,12 @@ Result InstallMod(ui::ProgressBox* pbox, const Pending& p, mods::Job& job) {
     R_TRY(mods::WriteMod(pbox, job));
 
     // the title and the version for the Mods tab. A mod of patches only has no folder here.
-    const auto json = TranslationJson(p.game, p.item);
     fs::FsNativeSd fs;
     for (const bool on : {true, false}) {
         const auto dir = fs::AppendPath(title::GetContentsPath(p.game), mods::FolderName(job.name, on));
-        if (fs.DirExists(dir)) {
+        if (!own && fs.DirExists(dir)) {
             fs.write_entire_file(fs::AppendPath(dir, std::string{mods::TRANSLATION_FILE}), {json.begin(), json.end()});
         }
-    }
-    if (!p.item.game_language.empty() && !job.keep_off && !job.left_off) {
-        forced_language::Set(p.game, p.item.game_language);
     }
     R_SUCCEED();
 }
@@ -162,11 +171,12 @@ void Ask(std::vector<Pending> items, const std::string& newer, bool lost) {
     const bool named = R_SUCCEEDED(title::Init());
     ON_SCOPE_EXIT(if (named) title::Exit());
     std::string message = "This package also holds a mod. Install it?"_i18n + "\n";
+    bool warning{};
     for (const auto& p : items) {
         message += "\n" + TitleName(p.game) + "\n" + p.item.name + (p.item.version.empty() ? "" : " " + p.item.version) + "\n";
-        if (!p.item.game_version.empty()) {
-            message += "Made for game version"_i18n + " " + p.item.game_version + "\n";
-        }
+        const auto version = mods::DescribeVersion(p.item.game_version, mods::InstalledVersion(p.game));
+        message += version.text;
+        warning |= version.warning;
         mods::Job job;
         job.game = p.game;
         job.name = mods::SafeName(p.item.name);
@@ -176,7 +186,7 @@ void Ask(std::vector<Pending> items, const std::string& newer, bool lost) {
     }
     message += notes + "\n" + "The game files stay clean: you can turn the mod off in the game's Mods tab."_i18n;
 
-    App::Push<ui::OptionBox>(message, "Skip"_i18n, "Install"_i18n, 1, [items](auto op) {
+    App::Push<ui::OptionBox>(message, "Skip"_i18n, "Install"_i18n, warning ? 0 : 1, [items](auto op) {
         if (op && *op) {
             Install(items);
         } else {

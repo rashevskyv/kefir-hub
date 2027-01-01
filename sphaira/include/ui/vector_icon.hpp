@@ -29,6 +29,7 @@ enum class VectorIcon : unsigned char {
     Cheats,
     Emulators,
     Shops,
+    Translations,
 
     // marks of the App Store; they have their own colours
     MarkGet,
