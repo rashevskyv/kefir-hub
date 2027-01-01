@@ -83,6 +83,7 @@
 
 1. Наведіть курсор на збірку та натисніть **A**.
 2. Виберіть [[Install]]. Hub завантажить найновіший реліз цієї збірки та запише його на карту пам'яті microSD.
+<!-- draft v0.14.965: when the card has a newer kaiHEN than the chosen build, the question says so ([[The kaiHEN on the card is newer than this one. Replace it with the older one?]]) and [[Back]] is the default button -->
 3. Запустіть новий kaiHEN. Дії залежать від збірки:
     - Якщо Hub запитає, чи перезавантажити kaiHEN зараз, виберіть [[Reload]]. Hub закриється, і ви побачите HOME Menu. Відкрийте Hub знову.
     - Якщо Hub попросить перезавантажити консоль, перезавантажте її. Збірка Olmectron/nx2-flow завжди потребує перезапуску.

@@ -87,6 +87,7 @@ To install or change a build:
 
 1. Move the cursor to the build and press **A**.
 2. Choose [[Install]]. The Hub downloads the newest release of that build and puts it on the microSD card.
+<!-- draft v0.14.965: when the card has a newer kaiHEN than the chosen build, the question says so ([[The kaiHEN on the card is newer than this one. Replace it with the older one?]]) and [[Back]] is the default button -->
 3. Start the new kaiHEN. What you do depends on the build:
     - If the Hub asks whether to reload kaiHEN now, choose [[Reload]]. The Hub closes to the HOME Menu. Open it again.
     - If the Hub tells you to restart the console, restart it. The Olmectron/nx2-flow build always needs a restart.

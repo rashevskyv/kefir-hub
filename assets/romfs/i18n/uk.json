@@ -4666,6 +4666,7 @@
   "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip.": "Додайте власний форк kaiHEN: репозиторій GitHub, у релізах якого є архів kaiHEN.",
   "On the card:": "На картці:",
   "Put this kaiHEN build on the microSD card?": "Помістити цю збірку kaiHEN на microSD?",
+  "The kaiHEN on the card is newer than this one. Replace it with the older one?": "kaiHEN на microSD новіший за цей. Замінити його старішим?",
   "Remove a fork link": "Видалити посилання на форк",
   "Remove a link you added. The files on the card stay.": "Видалити додане вами посилання. Файли на картці залишаються.",
   "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart.": "Офіційний kaiHEN плюс моди для системних програм та аплетів, комбінація примусового виходу (утримувати L+R+ZL+ZR+Plus) і перезавантаження без перезапуску.",

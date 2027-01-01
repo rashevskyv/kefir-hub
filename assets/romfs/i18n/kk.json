@@ -4583,6 +4583,7 @@
   "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip.": "Öz kaiHEN forkyñyzdy qosyñyz: relizderinde kaiHEN zip arhivi bar GitHub repozitorii.",
   "On the card:": "Kartada:",
   "Put this kaiHEN build on the microSD card?": "Būl kaiHEN qūrastyrylymyn microSD kartasyna salu kerek pe?",
+  "The kaiHEN on the card is newer than this one. Replace it with the older one?": "microSD kartasyndağy kaiHEN būdan jañaraq. Ony eskisimen almastyru kerek pe?",
   "Remove a fork link": "Fork siltemesin joiu",
   "Remove a link you added. The files on the card stay.": "Qosqan siltemeni öşiru. Kartadağy faildar qalady.",
   "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart.": "Resmi kaiHEN jäne jüielik bağdarlamalar men apletterge arnalğan modtar, mäjbürli şyğu kombinasiiasy (L+R+ZL+ZR+Plus basyp tūru) jäne qaita jükteusiz qaita aşu.",

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.965 — Updater warns before it puts an older kaiHEN
+Choosing a build that is older than the card's kaiHEN (the user's own 20261219.1 over the fork's 20261208.1) now says so, and Back is the default.
+host tests: not run · nro: not built · switch: pending
+
 ## v0.14.964 — cable transfer strings in all languages
 Nine new keys translated into 24 languages. Host tests: i18n parity pass; nro: not built; switch: pending.
 

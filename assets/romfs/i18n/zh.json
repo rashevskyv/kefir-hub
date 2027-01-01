@@ -4640,6 +4640,7 @@
   "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip.": "添加你自己的 kaiHEN 分支：其发布版本中包含 kaiHEN zip 包的 GitHub 仓库。",
   "On the card:": "卡内：",
   "Put this kaiHEN build on the microSD card?": "将此 kaiHEN 构建放入 microSD 卡？",
+  "The kaiHEN on the card is newer than this one. Replace it with the older one?": "microSD 卡上的 kaiHEN 比所选版本新。要替换为较旧的版本吗？",
   "Remove a fork link": "移除分支链接",
   "Remove a link you added. The files on the card stay.": "移除你添加的链接。卡中的文件保持不变。",
   "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart.": "官方kaiHEN以及系统程序和小程序的模组，支持强制退出组合键（按住L+R+ZL+ZR+Plus）和无需重启即可重载。",

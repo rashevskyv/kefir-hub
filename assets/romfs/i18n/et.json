@@ -4583,6 +4583,7 @@
   "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip.": "Lisa oma kaiHEN-i haru: GitHubi hoidla, mille väljalasetes on kaiHEN-i zip-fail.",
   "On the card:": "Kaardil:",
   "Put this kaiHEN build on the microSD card?": "Kas panna see kaiHEN-i järk microSD-kaardile?",
+  "The kaiHEN on the card is newer than this one. Replace it with the older one?": "microSD-kaardil olev kaiHEN on sellest uuem. Kas asendada see vanemaga?",
   "Remove a fork link": "Eemalda hargnemislink",
   "Remove a link you added. The files on the card stay.": "Eemalda lisatud link. Kaardil olevad failid jäävad alles.",
   "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart.": "Ametlik kaiHEN pluss modifikatsioonid süsteemiprogrammidele ja aplettidele, sundsulgemise kombinatsioon (hoia all L+R+ZL+ZR+Plus) ja taaskäivitamine ilma taaskäivitamata.",

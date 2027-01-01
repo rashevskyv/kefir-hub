@@ -194,9 +194,12 @@ void Offer(bool manual, const std::string& repo, const std::string& tag, const s
     const auto tail = "\n\n" + "If your exploit tool copies kaiHEN to the card by itself, update the tool instead."_i18n;
     std::unique_ptr<ui::OptionBox> box;
     if (manual) {
+        const bool older = version::IsNewerRelease(tag, installed); // a downgrade: say so, and Back is the default
+        const auto question = older ? "The kaiHEN on the card is newer than this one. Replace it with the older one?"_i18n
+                                    : "Put this kaiHEN build on the microSD card?"_i18n;
         box = std::make_unique<ui::OptionBox>(
-            "Put this kaiHEN build on the microSD card?"_i18n + "\n" + repo + "\n" + installed + " -> " + shown + tail,
-            "Back"_i18n, "Install"_i18n, 1,
+            question + "\n" + repo + "\n" + installed + " -> " + shown + tail,
+            "Back"_i18n, "Install"_i18n, older ? 0 : 1,
             [repo, tag, url, sha256](auto op) {
                 if (op && *op == 1) {
                     Run(repo, tag, url, sha256);

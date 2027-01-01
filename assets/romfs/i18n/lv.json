@@ -4583,6 +4583,7 @@
   "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip.": "Pievienojiet savu kaiHEN atzarojumu: GitHub repozitoriju, kura laidienos ir kaiHEN zip fails.",
   "On the card:": "Kartē:",
   "Put this kaiHEN build on the microSD card?": "Vai ievietot šo kaiHEN laidienu microSD kartē?",
+  "The kaiHEN on the card is newer than this one. Replace it with the older one?": "microSD kartē esošais kaiHEN ir jaunāks par šo. Vai aizstāt to ar vecāko?",
   "Remove a fork link": "Noņemt atzarojuma saiti",
   "Remove a link you added. The files on the card stay.": "Noņemt pievienoto saiti. Faili kartē paliek.",
   "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart.": "Oficiālais kaiHEN plus modi sistēmas programmām un sīklietotnēm, piespiedu iziešanas kombinācija (turēt L+R+ZL+ZR+Plus) un pārlāde bez restartēšanas.",

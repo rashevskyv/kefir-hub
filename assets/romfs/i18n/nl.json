@@ -4588,6 +4588,7 @@
   "Add your own kaiHEN fork: a GitHub repository whose releases have a kaiHEN zip.": "Voeg je eigen kaiHEN-fork toe: een GitHub-repository waarvan de releases een kaiHEN-zip bevatten.",
   "On the card:": "Op de kaart:",
   "Put this kaiHEN build on the microSD card?": "Deze kaiHEN-build op de microSD-kaart zetten?",
+  "The kaiHEN on the card is newer than this one. Replace it with the older one?": "De kaiHEN op de microSD-kaart is nieuwer dan deze. Vervangen door de oudere versie?",
   "Remove a fork link": "Forklink verwijderen",
   "Remove a link you added. The files on the card stay.": "Verwijder een toegevoegde link. De bestanden op de kaart blijven staan.",
   "Official kaiHEN plus mods for system programs and applets, a force-quit combo (hold L+R+ZL+ZR+Plus) and reload without a restart.": "Officiële kaiHEN plus mods voor systeemprogramma's en applets, een force-quit-combo (houd L+R+ZL+ZR+Plus ingedrukt) en herladen zonder opnieuw op te starten.",
