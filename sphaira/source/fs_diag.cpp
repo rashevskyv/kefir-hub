@@ -196,12 +196,13 @@ void LogRecentPrograms() {
     }
 }
 
-// A locked .nro that no program seems to hold: a PC copy can be marked Read-only, and no console call reads
-// that attribute (report 57). A rename that works proves that no program holds the file; a rename that fails
-// proves nothing. Only .nro files: no file that the system manages is touched.
+// A locked homebrew file that no program seems to hold: a PC copy can be marked Read-only, and no console
+// call reads that attribute (reports 57 and 34). A rename that works proves that no program holds the file; a
+// rename that fails proves nothing. Only .nro files and /switch: no file that the system manages is touched.
 void LogRenameTest(fs::Fs* fs, const fs::FsPath& path) {
     const auto name = path.toString() + ".kh-probe";
-    if (!path::IsNroPath(path.s) || name.size() >= FS_MAX_PATH || !fs->FileExists(path)) {
+    const auto homebrew = path::IsNroPath(path.s) || path::StartsWithIC(path.s, "/switch/");
+    if (!homebrew || name.size() >= FS_MAX_PATH || !fs->FileExists(path)) {
         return;
     }
     const fs::FsPath probe{name};

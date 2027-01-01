@@ -48,7 +48,7 @@ auto NetworkFsEntry(const location::Entry& e) -> FsEntry; // for a saved network
 // ui thread only.
 auto LoadSources(bool take_port, bool images) -> std::vector<FsEntry>;
 // the scanned folders, then the selected files and folders themselves.
-Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode = FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles);
+Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode = FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles, fs::FsPath* failed = nullptr);
 // USB drives and phones (FsType::Stdio): the folder last entered on this device, kept by its
 // name in config.ini. Last returns the root when nothing is saved or the folder is gone.
 void RememberDevicePath(const FsEntry& entry, const fs::FsPath& path);

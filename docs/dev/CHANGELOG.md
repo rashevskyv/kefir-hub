@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.966 — a delete that cannot open a folder names it; the rename test covers /switch
+Report 59: a folder that the console could not list ended the delete before it started ("path not found", no path, no log line). The count now skips it, and the delete logs and names it (items before it are deleted); delete errors on USB and network sources are logged and named too. Report 34: a file under /switch stays locked after a reboot, so the rename test now covers /switch files. host tests: pass (quick) · nro: built · switch: pending
+
 ## v0.14.965 — Updater warns before it puts an older kaiHEN
 Choosing a build that is older than the card's kaiHEN (the user's own 20261219.1 over the fork's 20261208.1) now says so, and Back is the default.
 host tests: not run · nro: not built · switch: pending

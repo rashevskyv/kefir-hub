@@ -132,11 +132,13 @@ void FsView::OnDeleteCallback() {
                 const auto full_path = GetNewPath(selected.m_path, p.name);
                 if (p.IsDir()) {
                     pbox->NewTransfer("Scanning "_i18n + full_path);
-                    R_TRY(get_collections(src_fs, full_path, p.name, collections));
+                    if (const auto rc = get_collections(src_fs, full_path, p.name, collections); R_FAILED(rc)) {
+                        return delete_tree::Failed("list folder", src_fs, full_path, rc, failed.get());
+                    }
                 }
             }
 
-            return DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections);
+            return DeleteAllCollectionsWithSelected(pbox, src_fs, selected, collections, FsDirOpenMode_ReadDirs|FsDirOpenMode_ReadFiles, failed.get());
         }, [this, failed, icons](Result rc){
             if (R_SUCCEEDED(rc)) {
                 std::ranges::for_each(icons, folder_icon::Deleted);
@@ -361,7 +363,7 @@ auto FsView::get_collections(const fs::FsPath& path, const fs::FsPath& parent_na
     return get_collections(m_fs.get(), path, parent_name, out, inc_size);
 }
 
-Result FsView::DeleteAllCollections(ProgressBox* pbox, fs::Fs* fs, const FsDirCollections& collections, u32 mode) {
+Result FsView::DeleteAllCollections(ProgressBox* pbox, fs::Fs* fs, const FsDirCollections& collections, u32 mode, fs::FsPath* failed) {
     // delete everything in collections, reversed
     for (const auto& c : std::views::reverse(collections)) {
         const auto delete_func = [&](auto& array) -> Result {
@@ -374,11 +376,15 @@ Result FsView::DeleteAllCollections(ProgressBox* pbox, fs::Fs* fs, const FsDirCo
                 pbox->NewTransfer("Deleting "_i18n + full_path.toString());
                 if ((mode & FsDirOpenMode_ReadDirs) && p.type == FsDirEntryType_Dir) {
                     log_write("deleting dir: %s\n", full_path.s);
-                    R_TRY(fs->DeleteDirectory(full_path));
+                    if (const auto rc = fs->DeleteDirectory(full_path); R_FAILED(rc)) {
+                        return delete_tree::Failed("delete folder", fs, full_path, rc, failed);
+                    }
                     svcSleepThread(1e+5);
                 } else if ((mode & FsDirOpenMode_ReadFiles) && p.type == FsDirEntryType_File) {
                     log_write("deleting file: %s\n", full_path.s);
-                    R_TRY(fs->DeleteFile(full_path));
+                    if (const auto rc = fs->DeleteFile(full_path); R_FAILED(rc)) {
+                        return delete_tree::Failed("delete file", fs, full_path, rc, failed);
+                    }
                     svcSleepThread(1e+5);
                 }
             }
@@ -393,8 +399,8 @@ Result FsView::DeleteAllCollections(ProgressBox* pbox, fs::Fs* fs, const FsDirCo
     R_SUCCEED();
 }
 
-Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode) {
-    R_TRY(FsView::DeleteAllCollections(pbox, fs, collections, mode));
+Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const SelectedStash& selected, const FsDirCollections& collections, u32 mode, fs::FsPath* failed) {
+    R_TRY(FsView::DeleteAllCollections(pbox, fs, collections, mode, failed));
 
     for (const auto& p : selected.m_files) {
         pbox->Yield();
@@ -406,10 +412,14 @@ Result DeleteAllCollectionsWithSelected(ProgressBox* pbox, fs::Fs* fs, const Sel
 
         if ((mode & FsDirOpenMode_ReadDirs) && p.type == FsDirEntryType_Dir) {
             log_write("deleting dir: %s\n", full_path.s);
-            R_TRY(fs->DeleteDirectory(full_path));
+            if (const auto rc = fs->DeleteDirectory(full_path); R_FAILED(rc)) {
+                return delete_tree::Failed("delete folder", fs, full_path, rc, failed);
+            }
         } else if ((mode & FsDirOpenMode_ReadFiles) && p.type == FsDirEntryType_File) {
             log_write("deleting file: %s\n", full_path.s);
-            R_TRY(fs->DeleteFile(full_path));
+            if (const auto rc = fs->DeleteFile(full_path); R_FAILED(rc)) {
+                return delete_tree::Failed("delete file", fs, full_path, rc, failed);
+            }
         }
     }
 

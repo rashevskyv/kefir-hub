@@ -32,10 +32,10 @@ inline Result List(fs::Fs* fs, const fs::FsPath& path, std::vector<FsDirectoryEn
 // adds the number of files and folders under `path` (not `path` itself) to `count`.
 inline Result Count(ProgressBox* pbox, fs::Fs* fs, const fs::FsPath& path, s64& count) {
     std::vector<FsDirectoryEntry> entries;
-    if (const auto rc = List(fs, path, entries); rc == FsError_TooLongPath) {
-        R_SUCCEED(); // Delete gets there by a shorter path; the bar only counts less
-    } else {
-        R_TRY(rc);
+    if (R_FAILED(List(fs, path, entries))) {
+        // only the bar counts less. Delete meets this folder again: it gets there by a shorter path, or it
+        // logs the folder and names it (report 59: a failed count said only "path not found").
+        R_SUCCEED();
     }
     for (const auto& e : entries) {
         R_TRY(pbox->ShouldExitResult());
@@ -61,8 +61,12 @@ inline void Progress(ProgressBox* pbox, const char* name, s64 done, s64 total) {
 
 using fs_diag::RetryLocked;
 
-// errors.txt gets the entry that stopped the job. A path that is too long is not the end: Delete tries again.
-inline Result Failed(const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc) {
+// errors.txt gets the entry that stopped the job, and `failed` gets it for the error box.
+// A path that is too long is not the end: Delete tries again.
+inline Result Failed(const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc, fs::FsPath* failed = nullptr) {
+    if (failed) {
+        *failed = path;
+    }
     if (rc != FsError_TooLongPath) {
         fs_diag::LogFailure("delete", step, fs, path, rc);
     }
