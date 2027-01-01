@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.961 — files over a USB cable; fix the cable send that waited forever
+Send files / Receive files offer Wi-Fi or USB cable (Switch 1 sends). The USB host dropped the other console on a stale state-change event, never retried, kept a timed-out write queued, and sent the list header in one transfer that the console receiver cannot read. Host tests: pass; nro: built; switch: pending.
+
 ## v0.14.960 — receive games over a USB cable on Switch 2
 
 Switch 2 'Receive games' offered only Wi-Fi while Switch 1 offered to send by cable. It now asks Wi-Fi or USB cable and saves the NSPs into the chosen games folder (nothing is installed). A stream-mode sender gets a message instead of a failed file; a pending auto-MTP no longer starts while usb:ds is open. Host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.

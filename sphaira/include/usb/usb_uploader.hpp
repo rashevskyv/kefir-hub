@@ -19,6 +19,11 @@ struct Usb {
         return m_usb->IsUsbConnected(timeout);
     }
 
+    // signalled by the progress box on cancel: ends a wait inside a transfer.
+    auto GetCancelEvent() {
+        return m_usb->GetCancelEvent();
+    }
+
     // waits for connection and then sends file list.
     Result WaitForConnection(u64 timeout, u8 flags, std::span<const std::string> names);
 

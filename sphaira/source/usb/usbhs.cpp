@@ -74,8 +74,13 @@ Result UsbHs::IsUsbConnected(u64 timeout) {
         waiterForUEvent(GetCancelEvent()),
     };
 
-    s32 idx;
-    R_TRY(waitObjects(&idx, waiters.data(), waiters.size(), timeout));
+    // a wait that ends with no new event still tries: the event does not fire again
+    // for a device that we closed after a failed transfer.
+    s32 idx{-1};
+    const auto rc = waitObjects(&idx, waiters.data(), waiters.size(), timeout);
+    if (R_FAILED(rc) && rc != KERNELRESULT(TimedOut)) {
+        return rc;
+    }
 
     if (idx == waiters.size() - 1) {
         return Result_UsbCancelled;
@@ -87,9 +92,12 @@ Result UsbHs::IsUsbConnected(u64 timeout) {
 Result UsbHs::Connect() {
     Close();
 
-    s32 total;
+    s32 total{};
     R_TRY(usbHsQueryAvailableInterfaces(&m_filter, &m_interface, sizeof(m_interface), &total));
+    R_UNLESS(total > 0, KERNELRESULT(TimedOut));
     R_TRY(usbHsAcquireUsbIf(&m_s, &m_interface));
+    // the event may still hold a signal from an earlier device (the other console's MTP leaving).
+    eventClear(usbHsGetInterfaceStateChangeEvent());
 
     const auto bcdUSB = Bcd{m_interface.device_desc.bcdUSB};
     const auto bcdDevice = Bcd{m_interface.device_desc.bcdDevice};
@@ -179,6 +187,7 @@ Result UsbHs::WaitTransferCompletion(UsbSessionEndpoint ep, u64 timeout) {
 
     if (R_FAILED(rc)) {
         log_write("failed to wait for event\n");
+        Close(); // drops what is still queued, so the next try starts clean.
         eventClear(GetCompletionEvent(ep));
         eventClear(usbHsGetInterfaceStateChangeEvent());
     }

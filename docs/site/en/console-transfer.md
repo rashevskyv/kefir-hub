@@ -254,3 +254,10 @@ clean up temporary staging and scripts.
 
 **The server stops during the transfer.** The sending console lost its network or got a new IP address.
 Reconnect, start sharing again, and use the new address.
+
+<!-- draft v0.14.961
+- [[Send files]] and [[Receive files]] now ask: [[Wi-Fi (same network)]] or [[USB cable]].
+- Over the cable the sender is Switch 1. Start it there, choose [[USB cable]] after [[Preparing files...]].
+- On the other console: [[Receive files]] → [[USB cable]] → confirm. All items arrive, folders are unpacked, each goes to the same place as on the sender. No choice of items and no other folder (Wi-Fi has both).
+- Fix: a cable send (games too) no longer stays on "waiting for USB" when the other console was connected as a USB drive before.
+-->

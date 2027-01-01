@@ -1,5 +1,6 @@
 #include "ui/menus/console_files_transfer.hpp"
 
+#include "ui/menus/console_files_cable.hpp"
 #include "ui/menus/console_games_transfer.hpp"
 #include "ui/menus/filebrowser.hpp"
 #include "ui/menus/homebrew.hpp"
@@ -34,12 +35,33 @@
 #include <yyjson.h>
 
 namespace sphaira::ui::menu::console_files {
-namespace {
-
-namespace ft = ::sphaira::files_transfer;
 
 auto SendDir() -> fs::FsPath { return fs::FsPath{paths::DATA_ROOT + "/console_send"}; }
 auto RecvDir() -> fs::FsPath { return fs::FsPath{paths::DATA_ROOT + "/console_recv"}; }
+
+Result PlaceReceived(ProgressBox* pbox, fs::Fs& sd, const files_transfer::Item& item, const fs::FsPath& tmp, const std::string& chosen, bool unpack) {
+    const auto folder = files_transfer::TargetFolder(item, chosen);
+    sd.CreateDirectoryRecursively(fs::FsPath{folder});
+    const fs::FsPath target{files_transfer::TargetPath(item, chosen, unpack)};
+
+    if (item.dir && unpack) {
+        R_TRY(sd.CreateDirectoryRecursively(target));
+        pbox->NewTransfer("Unpacking"_i18n + " " + item.name);
+        R_TRY(archive::Extract(pbox, &sd, tmp, target, {}, true));
+        sd.DeleteFile(tmp);
+    } else {
+        sd.DeleteFile(target);
+        R_TRY(sd.RenameFile(tmp, target));
+    }
+
+    // the Homebrew list (and any other view of the card) learns of the new item without a restart.
+    homebrew::NotifyPathChanged(target.toString(), item.dir && unpack);
+    R_SUCCEED();
+}
+
+namespace {
+
+namespace ft = ::sphaira::files_transfer;
 
 auto FormatSize(s64 bytes) -> std::string {
     char buf[32];
@@ -287,22 +309,7 @@ Result ReceiveItems(ProgressBox* pbox, const ReceiveChoice& choice, const std::v
         const auto tmp = fs::AppendPath(tmp_dir, std::to_string(i) + ".part");
         R_TRY(DownloadSized(pbox, sd, DownloadUrl(choice.base_url, choice.remote.root, item.payload), tmp, item.size));
 
-        const auto folder = ft::TargetFolder(item, choice.folder);
-        sd.CreateDirectoryRecursively(fs::FsPath{folder});
-        const fs::FsPath target{ft::TargetPath(item, choice.folder, choice.unpack)};
-
-        if (item.dir && choice.unpack) {
-            R_TRY(sd.CreateDirectoryRecursively(target));
-            pbox->NewTransfer("Unpacking"_i18n + " " + item.name);
-            R_TRY(archive::Extract(pbox, &sd, tmp, target, {}, true));
-            sd.DeleteFile(tmp);
-        } else {
-            sd.DeleteFile(target);
-            R_TRY(sd.RenameFile(tmp, target));
-        }
-
-        // the Homebrew list (and any other view of the card) learns of the new item without a restart.
-        homebrew::NotifyPathChanged(target.toString(), item.dir && choice.unpack);
+        R_TRY(PlaceReceived(pbox, sd, item, tmp, choice.folder, choice.unpack));
     }
     TellSenderReceived(choice.base_url);
     R_SUCCEED();
@@ -429,19 +436,28 @@ void Send(std::vector<std::string> paths) {
         return;
     }
 
-    net::RequireConnection([paths = std::move(paths)]() {
-        App::Push<ProgressBox>(0, "Preparing files..."_i18n, "", [paths](ProgressBox* pbox) -> Result {
-            return BuildPackage(pbox, paths);
-        }, [](Result rc) {
-            if (rc == Result_TransferCancelled) {
-                return;
+    App::Push<ProgressBox>(0, "Preparing files..."_i18n, "", [paths = std::move(paths)](ProgressBox* pbox) -> Result {
+        return BuildPackage(pbox, paths);
+    }, [](Result rc) {
+        if (rc == Result_TransferCancelled) {
+            return;
+        }
+        if (R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Failed to prepare files"_i18n);
+            return;
+        }
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
+        PopupList::Items ways{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
+        App::Push<PopupList>("Send files"_i18n, ways, [](auto op_index){
+            if (op_index && *op_index == 1) {
+                SendByCable();
+            } else if (op_index) {
+                net::RequireConnection([](){ StartServer(); });
             }
-            if (R_FAILED(rc)) {
-                App::PushErrorBox(rc, "Failed to prepare files"_i18n);
-                return;
-            }
-            StartServer();
         });
+#else
+        net::RequireConnection([](){ StartServer(); });
+#endif
     });
 }
 
@@ -481,7 +497,19 @@ void ReceiveFrom(const std::string& base_url, bool games_tried) {
 }
 
 void Receive() {
-    ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); });
+    const auto wifi = [](){ ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); }); };
+#if ENABLE_NETWORK_INSTALL
+    PopupList::Items ways{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
+    App::Push<PopupList>("Receive files"_i18n, ways, [wifi](auto op_index){
+        if (op_index && *op_index == 1) {
+            ReceiveByCable();
+        } else if (op_index) {
+            wifi();
+        }
+    });
+#else
+    wifi();
+#endif
 }
 
 } // namespace sphaira::ui::menu::console_files

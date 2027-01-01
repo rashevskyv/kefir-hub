@@ -59,7 +59,10 @@ Result Usb::WaitForConnection(u64 timeout, u8 flags, std::span<const std::string
     header.nspListSize = names_list.length();
     header.flags = flags;
 
-    R_TRY(m_usb->TransferAll(false, &header, sizeof(header), timeout));
+    // the magic goes as its own transfer, as PC hosts send it: a console that waits reads
+    // exactly 4 bytes first, and one 16-byte transfer does not fit that read.
+    R_TRY(m_usb->TransferAll(false, &header.magic, sizeof(header.magic), timeout));
+    R_TRY(m_usb->TransferAll(false, &header.nspListSize, sizeof(header) - sizeof(header.magic), timeout));
     R_TRY(m_usb->TransferAll(false, names_list.data(), names_list.length(), timeout));
 
     R_SUCCEED();

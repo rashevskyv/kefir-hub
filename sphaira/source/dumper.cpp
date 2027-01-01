@@ -215,7 +215,7 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
                 flags |= usb::tinfoil::USBFlag_STREAM;
             }
 
-            if (R_SUCCEEDED(usb->WaitForConnection(timeout, flags, file_list))) {
+            if (R_SUCCEEDED(usb->WaitForConnection(timeout * 3, flags, file_list))) {
                 pbox->NewTransfer("Sent file list, waiting for command..."_i18n);
 
                 Result rc;
