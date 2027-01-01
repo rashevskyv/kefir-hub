@@ -1,5 +1,5 @@
 // Folder sync: see kefir_sync.hpp. The check is one commits request per entry (the newest commit of the folder);
-// the copy asks for the tree of that commit and downloads what the last sync did not write.
+// the copy asks for the tree of that commit and downloads what the last sync did not write and the card does not have.
 #include "ui/menus/kefir/kefir_sync.hpp"
 #include "ui/menus/appstore/appstore_internal.hpp"
 #include "ui/menus/settings/settings_translations.hpp"
@@ -10,6 +10,7 @@
 #include "ui/remote_input.hpp"
 #include "app.hpp"
 #include "download.hpp"
+#include "hasher.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 
@@ -189,6 +190,13 @@ auto SyncLatestCommit(const std::string& cache_path) -> std::string {
     return sha;
 }
 
+// -1: no such file, or it cannot be read
+static auto CardSize(fs::Fs& sd, const fs::FsPath& path) -> s64 {
+    fs::File file;
+    s64 size = -1;
+    return R_SUCCEEDED(sd.OpenFile(path, FsOpenMode_Read, &file)) && R_SUCCEEDED(file.GetSize(&size)) ? size : -1;
+}
+
 auto SyncRun(ProgressBox* pbox, const Entry& e, const std::string& commit) -> Result {
     pbox->NewTransfer(e.name);
     const auto answer = curl::Api().ToMemory(curl::Url{folder_sync::TreeUrl(e, commit)},
@@ -209,7 +217,8 @@ auto SyncRun(ProgressBox* pbox, const Entry& e, const std::string& commit) -> Re
     yyjson_val* item;
     yyjson_arr_foreach(yyjson_obj_get(root, "tree"), idx, max, item) {
         if (Str(item, "type") == "blob") {
-            tree.push_back({Str(item, "path"), Str(item, "sha")});
+            const auto size = yyjson_obj_get(item, "size");
+            tree.push_back({Str(item, "path"), Str(item, "sha"), yyjson_is_int(size) ? yyjson_get_sint(size) : -1});
         }
     }
     yyjson_doc_free(doc);
@@ -221,15 +230,37 @@ auto SyncRun(ProgressBox* pbox, const Entry& e, const std::string& commit) -> Re
     const auto local = [&e](const std::string& rel) { return fs::FsPath{e.local_dir + "/" + rel}; };
     const auto plan = folder_sync::MakePlan(tree, e.remote_dir, old, [&](const std::string& rel) { return sd.FileExists(local(rel)); });
 
-    for (const auto& f : plan.fetch) {
-        R_TRY(pbox->ShouldExitResult());
-        const auto repo_path = e.remote_dir.empty() ? f.path : e.remote_dir + "/" + f.path;
-        R_TRY(settings::detail::DownloadFile(pbox, f.path, folder_sync::RawUrl(e, commit, repo_path), local(f.path)));
+    size_t done = 0;
+    const auto fetch = [&]() -> Result {
+        for (; done < plan.fetch.size(); done++) {
+            R_TRY(pbox->ShouldExitResult());
+            const auto& f = plan.fetch[done];
+            // the user may have unpacked the same files from an archive: they are only read
+            const bool same = folder_sync::SameBlob(f, CardSize(sd, local(f.path)), [&] {
+                std::string sha;
+                pbox->NewTransfer("Checking..."_i18n + " " + f.path);
+                const auto rc = hash::Hash(pbox, hash::Type::Sha1, &sd, local(f.path), sha, folder_sync::BlobHeader(f.size));
+                return R_SUCCEEDED(rc) ? sha : std::string{};
+            });
+            R_TRY(pbox->ShouldExitResult()); // a cancel while hashing
+            if (!same) {
+                const auto repo_path = e.remote_dir.empty() ? f.path : e.remote_dir + "/" + f.path;
+                R_TRY(settings::detail::DownloadFile(pbox, f.path, folder_sync::RawUrl(e, commit, repo_path), local(f.path)));
+            }
+        }
+        R_SUCCEED();
+    };
+    if (const auto rc = fetch(); R_FAILED(rc)) {
+        // Without the commit the row still offers the update, and the next run fetches only the rest. After a crash or a
+        // power loss this is not written: then the next run finds the finished files by their hash.
+        if (done && R_FAILED(WriteText(StatePath(e), folder_sync::ManifestToJson("", folder_sync::StoppedManifest(old, plan, done))))) {
+            log_write_error("[SYNC] the finished files of %s were not saved", e.name.c_str());
+        }
+        return rc;
     }
-    for (const auto& rel : plan.remove) { // only what the last sync wrote
+    for (const auto& rel : plan.remove) { // only what an earlier sync wrote or found equal
         sd.DeleteFile(local(rel));
     }
-    // the manifest is written last: a cancelled sync is redone from the old one
     return WriteText(StatePath(e), folder_sync::ManifestToJson(commit, plan.next));
 }
 

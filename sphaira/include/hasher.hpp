@@ -24,9 +24,9 @@ struct BaseSource {
 
 auto GetTypeStr(Type type) -> const char*;
 
-// returns the hash string.
+// returns the hash string. prefix: bytes hashed before the file (a git blob has a header).
 Result Hash(ui::ProgressBox* pbox, Type type, BaseSource* source, std::string& out);
-Result Hash(ui::ProgressBox* pbox, Type type, fs::Fs* fs, const fs::FsPath& path, std::string& out);
+Result Hash(ui::ProgressBox* pbox, Type type, fs::Fs* fs, const fs::FsPath& path, std::string& out, const std::string& prefix = {});
 Result Hash(ui::ProgressBox* pbox, Type type, std::span<const u8> data, std::string& out);
 
 } // namespace sphaira::hash

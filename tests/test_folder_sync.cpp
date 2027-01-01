@@ -45,6 +45,33 @@ int main() {
     // nothing changed: nothing to do; a user's own file (not in the manifest) is never listed
     const auto same = MakePlan(tree, "files/content", plan.next, [](const std::string&) { return true; });
     assert(same.fetch.empty() && same.remove.empty());
+
+    // git's header of a blob: the size in decimal and a zero byte
+    assert(BlobHeader(59) == std::string("blob 59\0", 8) && BlobHeader(0) == std::string("blob 0\0", 7));
+    // the size is compared first: a file of another size, no file or an answer without a size is never hashed
+    int hashed = 0;
+    const auto hash_s1 = [&hashed] { hashed++; return std::string("s1"); };
+    assert(!SameBlob({"a", "s1", 10}, 11, hash_s1) && !SameBlob({"a", "s1", 10}, -1, hash_s1) && !SameBlob({"a", "s1"}, -1, hash_s1));
+    assert(hashed == 0);
+    assert(SameBlob({"a", "s1", 10}, 10, hash_s1) && !SameBlob({"a", "s2", 10}, 10, hash_s1) && hashed == 2);
+    assert(!SameBlob({"a", "s1", 10}, 10, [] { return std::string{}; })); // it could not be read
+
+    // an unpacked archive and no manifest: every file is in the plan with its size, so it can be compared with the card
+    const std::vector<TreeFile> sized{{"m/1", "s1", 10}, {"m/2", "s2", 20}, {"m/3", "s3", 30}};
+    const auto on_card = [](const std::string&) { return true; };
+    const auto first = MakePlan(sized, "m", {}, on_card);
+    assert(first.fetch.size() == 3 && first.fetch[0].size == 10 && first.fetch[2].size == 30);
+
+    // a sync that stopped after one file: that file is not fetched again. The old files it did not reach stay known:
+    // a changed one is fetched, one that the repo dropped is still removed
+    const Manifest before{{"2", "OLD"}, {"gone", "s0"}};
+    const auto stopped = StoppedManifest(before, MakePlan(sized, "m", before, on_card), 1);
+    assert((stopped == Manifest{{"1", "s1"}, {"2", "OLD"}, {"gone", "s0"}}));
+    const auto rest = MakePlan(sized, "m", stopped, on_card);
+    assert(rest.fetch.size() == 2 && rest.fetch[0].path == "2" && rest.fetch[1].path == "3");
+    assert(rest.remove == std::vector<std::string>{"gone"});
+    assert(StoppedManifest(before, rest, 0) == before && StoppedManifest(stopped, rest, 2).at("3") == "s3");
+
     // the whole repo
     const auto root = MakePlan({{"x", "1"}}, "", {}, [](const std::string&) { return false; });
     assert(root.fetch.size() == 1);

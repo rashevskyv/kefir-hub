@@ -12,17 +12,25 @@ consteval auto CalculateHashStrLen(s64 buf_size) {
 }
 
 struct FileSource final : BaseSource {
-    FileSource(fs::Fs* fs, const fs::FsPath& path) : m_fs{fs} {
+    FileSource(fs::Fs* fs, const fs::FsPath& path, const std::string& prefix) : m_fs{fs}, m_prefix{prefix} {
         m_open_result = m_fs->OpenFile(path, FsOpenMode_Read, std::addressof(m_file));
         m_is_file_based_emummc = App::IsFileBaseEmummc();
     }
 
     Result Size(s64* out) override {
-        return m_file.GetSize(out);
+        R_TRY(m_file.GetSize(out));
+        *out += m_prefix.size();
+        R_SUCCEED();
     }
 
     Result Read(void* buf, s64 off, s64 size, u64* bytes_read) override {
-        const auto rc = m_file.Read(off, buf, size, 0, bytes_read);
+        const s64 prefix_size = m_prefix.size();
+        if (off < prefix_size) { // a read of its own, so the reads of the file start at 0 and stay aligned
+            *bytes_read = std::min<s64>(size, prefix_size - off);
+            std::memcpy(buf, m_prefix.data() + off, *bytes_read);
+            R_SUCCEED();
+        }
+        const auto rc = m_file.Read(off - prefix_size, buf, size, 0, bytes_read);
         if (m_fs->IsNative() && m_is_file_based_emummc) {
             svcSleepThread(2e+6); // 2ms
         }
@@ -31,6 +39,7 @@ struct FileSource final : BaseSource {
 
 private:
     fs::Fs* m_fs{};
+    const std::string m_prefix;
     fs::File m_file{};
     Result m_open_result{};
     bool m_is_file_based_emummc{};
@@ -196,8 +205,8 @@ Result Hash(ui::ProgressBox* pbox, Type type, BaseSource* source, std::string& o
     std::unreachable();
 }
 
-Result Hash(ui::ProgressBox* pbox, Type type, fs::Fs* fs, const fs::FsPath& path, std::string& out) {
-    auto source = std::make_unique<FileSource>(fs, path);
+Result Hash(ui::ProgressBox* pbox, Type type, fs::Fs* fs, const fs::FsPath& path, std::string& out, const std::string& prefix) {
+    auto source = std::make_unique<FileSource>(fs, path, prefix);
     return Hash(pbox, type, source.get(), out);
 }
 

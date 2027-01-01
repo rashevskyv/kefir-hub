@@ -174,6 +174,12 @@
 
 Синхронізована папка відображається як рядок вкладки: [[Installed:]] і [[Newest:]] — це короткі ідентифікатори її останнього коміту, а мітка [[UPDATE]] з'являється, коли папка змінилася. Натискання **A** (або **Y**) копіює лише нові та змінені файли й видаляє ті, що прибрали з папки і які записала попередня синхронізація; інші файли в папці на карті залишаються. Натисніть **+**, щоб відкрити меню лише для вибраного рядка: там є [[Update]], а для синхронізації папки також [[Rename]], [[Edit]] (посилання GitHub або папка на карті; нова папка отримує всі файли, старі лишаються) і [[Delete]] (запитує підтвердження; файли лишаються на карті).
 
+<!-- draft v0.14.949
+- Before a download the Hub compares the file on the card with the repository (size, then SHA-1; the progress box says [[Checking...]]). An equal file is not downloaded. So the first sync after the translation's ZIP was unpacked by hand downloads only what differs
+- A sync that was cancelled or failed keeps the files it finished. The row still shows [[UPDATE]], [[Installed:]] shows "-", and the next **A** fetches only the rest
+- A file found equal counts as written by the sync: it is removed when the folder drops it
+-->
+
 Список зберігається у файлі `/config/kefir/folder_sync.json` у вигляді масиву JSON з полями `name`, `repo`, `branch`, `remote_dir`, `local_dir`; його можна редагувати на комп'ютері. Мод може додати себе сам: файл `.json` у `/config/kefir/folder_sync.d/` (один запис або масив) переноситься у список, коли завантажується вкладка [[Apps]]; наявні записи лишаються, а видалений не повертається.
 
 ## Оновіть Kefir Hub

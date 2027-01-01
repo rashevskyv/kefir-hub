@@ -180,6 +180,12 @@ The top row of the [[Apps]] tab, [[Add folder sync]], adds a folder sync with **
 
 A synced folder appears as a row in the tab. [[Installed:]] and [[Newest:]] are the short ids of its last commit, and it shows [[UPDATE]] when the folder changed. Pressing **A** (or **Y**) copies only the new and changed files, and removes files that the folder dropped and an earlier sync wrote; other files in the card folder stay. The list is `/config/kefir/folder_sync.json`, a JSON array of `name`, `repo`, `branch`, `remote_dir`, `local_dir`, and can be edited on a PC. A mod can add itself: a `.json` file in `/config/kefir/folder_sync.d/` (one entry or an array) is moved into the list when the [[Apps]] tab loads; existing entries stay, and a deleted one does not come back.
 
+<!-- draft v0.14.949
+- Before a download the Hub compares the file on the card with the repository (size, then SHA-1; the progress box says [[Checking...]]). An equal file is not downloaded. So the first sync after the translation's ZIP was unpacked by hand downloads only what differs
+- A sync that was cancelled or failed keeps the files it finished. The row still shows [[UPDATE]], [[Installed:]] shows "-", and the next **A** fetches only the rest
+- A file found equal counts as written by the sync: it is removed when the folder drops it
+-->
+
 Press **+** to open the menu of the selected row only: [[Update]]. A folder sync row also has [[Rename]], [[Edit]] (the GitHub link or the card folder; a new folder gets all files, and the old files stay) and [[Delete]] (asks; the files stay on the card).
 
 <!-- shot: updater-apps | Updater Apps tab: Kefir Hub, DBI and homebrew apps with Installed/Newest versions and UPDATE tags -->

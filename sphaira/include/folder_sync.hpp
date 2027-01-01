@@ -222,12 +222,24 @@ inline auto ShortSha(const std::string& sha) -> std::string {
 struct TreeFile {
     std::string path; // in the repo
     std::string sha;  // the blob
+    std::int64_t size = -1; // bytes; -1: the answer did not say
 };
+
+// git names a blob by the SHA-1 of this text and the content after it
+inline auto BlobHeader(std::int64_t size) -> std::string {
+    return "blob " + std::to_string(size) + '\0';
+}
+
+// is the file on the card that blob. card_size: -1 when there is no file. hash: the SHA-1 of BlobHeader and the card file,
+// empty when it could not be read; it is asked only for a file of the right size.
+inline auto SameBlob(const TreeFile& f, std::int64_t card_size, const std::function<std::string()>& hash) -> bool {
+    return f.size >= 0 && card_size == f.size && hash() == f.sha;
+}
 
 using Manifest = std::map<std::string, std::string>; // path below remote_dir -> blob sha
 
 struct Plan {
-    std::vector<TreeFile> fetch;      // path below remote_dir (the sha is the blob's)
+    std::vector<TreeFile> fetch;      // path below remote_dir; not downloaded when the card has the same blob (SameBlob)
     std::vector<std::string> remove;  // in the old manifest, gone from the repo
     Manifest next;                    // the manifest when every fetch is done
 };
@@ -249,7 +261,7 @@ inline auto MakePlan(const std::vector<TreeFile>& tree, const std::string& remot
         plan.next[rel] = f.sha;
         const auto it = old.find(rel);
         if (it == old.end() || it->second != f.sha || !exists(rel)) {
-            plan.fetch.push_back({rel, f.sha});
+            plan.fetch.push_back({rel, f.sha, f.size});
         }
     }
     for (const auto& [rel, sha] : old) {
@@ -258,6 +270,15 @@ inline auto MakePlan(const std::vector<TreeFile>& tree, const std::string& remot
         }
     }
     return plan;
+}
+
+// the manifest of a sync that stopped after the first `done` files of plan.fetch: the next run goes on from it.
+// A file that was not reached keeps its old line, because only a file of a manifest is ever removed.
+inline auto StoppedManifest(Manifest old, const Plan& plan, size_t done) -> Manifest {
+    for (size_t i = 0; i < done && i < plan.fetch.size(); i++) {
+        old[plan.fetch[i].path] = plan.fetch[i].sha;
+    }
+    return old;
 }
 
 inline auto JsonEscape(std::string_view s) -> std::string {
