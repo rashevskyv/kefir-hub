@@ -5231,5 +5231,8 @@
   "Send failed!": "Sūtīšana neizdevās!",
   "Sent": "Nosūtīts",
   "USB cable: without mods": "USB kabelis: bez modifikācijām",
-  "Waiting for the other console": "Gaida otru konsoli"
+  "Waiting for the other console": "Gaida otru konsoli",
+  "Wi-Fi is turned off.": "Wi-Fi ir izslēgts.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi bija izslēgts. Hub to ieslēdza.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsolē ir izslēgts Wi-Fi.\n\nIeslēdziet to (vai pievienojiet LAN adapteri) un mēģiniet vēlreiz."
 }

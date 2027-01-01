@@ -5236,5 +5236,8 @@
   "Send failed!": "送信失敗!",
   "Sent": "送信しました",
   "USB cable: without mods": "USBケーブル：MODなし",
-  "Waiting for the other console": "もう一方の本体を待っています"
+  "Waiting for the other console": "もう一方の本体を待っています",
+  "Wi-Fi is turned off.": "Wi-Fiがオフです。",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fiがオフだったため、Hubがオンにしました。",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "本体のWi-Fiがオフです。\n\nオンにする（またはLANアダプターを接続する）と、もう一度お試しください。"
 }

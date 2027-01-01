@@ -41,6 +41,7 @@
 #include "i18n.hpp"
 #include "hasher.hpp"
 #include "location.hpp"
+#include "net.hpp"
 #include "evman.hpp"
 #include "threaded_file_transfer.hpp"
 #include "minizip_helper.hpp"
@@ -151,6 +152,9 @@ auto FsView::Scan(const fs::FsPath& new_path, bool is_walk_up, bool report) -> R
         log_write_error("[FILEBROWSER] listing of %s failed: 0x%X", new_path.s, rc);
         if (report) {
             App::Notify("Failed to list storage!"_i18n);
+            if (m_fs_entry.type == FsType::Network) {
+                net::NotifyIfWifiOff();
+            }
         }
     }
 
@@ -252,7 +256,9 @@ void FsView::ScanSource() {
     log_write("[FILEBROWSER] listing failed: 0x%X\n", rc);
     // a usb drive that was pulled out: nothing is wrong with the card
     const auto root = std::string_view{m_fs_entry.root};
-    if (m_fs_entry.type == FsType::Network) {
+    if (m_fs_entry.type == FsType::Network && net::IsWifiOff()) {
+        net::ShowNoConnectionPopup(); // "the server is reachable" would be false
+    } else if (m_fs_entry.type == FsType::Network) {
         App::Push<OptionBox>("Failed to list network storage!"_i18n + "\n" +
             "The server is reachable but the listing failed. Check the credentials and the shared folder path."_i18n, "OK"_i18n);
     } else if (root.starts_with("ums") && std::ranges::none_of(location::GetStdio(false),

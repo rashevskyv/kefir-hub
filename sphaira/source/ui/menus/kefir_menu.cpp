@@ -329,7 +329,7 @@ void Menu::FetchLinks() {
             std::string latest_kefir;
             if (!result.success || !ParseUpdaterLinks(result.path, entries, latest_kefir)) {
                 m_retry_on_connect = !net::IsConnectedCached();
-                m_error_message = m_retry_on_connect ? "No internet connection. The list loads when the console connects."_i18n
+                m_error_message = m_retry_on_connect ? net::OfflineLine("No internet connection. The list loads when the console connects."_i18n)
                                                      : "Failed to load updater lists."_i18n;
                 if (m_retry_on_connect) {
                     m_latest_kefir = "Connect to the internet"_i18n;

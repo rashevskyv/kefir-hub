@@ -1,6 +1,7 @@
 #include "utils/devoptab_curl_thread.hpp"
 #include "utils/thread.hpp"
 #include "log.hpp"
+#include "net.hpp"
 #include <cstring>
 #include <algorithm>
 #include <atomic>
@@ -367,6 +368,9 @@ void PushPullThreadData::thread_func(void* arg) {
     const auto res = curl_easy_perform(data->curl);
 
     log_write("[PUSH:PULL] curl_easy_perform() returned: %s\n", curl_easy_strerror(res));
+    if (res != CURLE_OK && res != CURLE_ABORTED_BY_CALLBACK) {
+        net::NotifyIfWifiOff();
+    }
 
     // when finished, lock mutex and signal for anything waiting.
     SCOPED_MUTEX(&data->mutex);

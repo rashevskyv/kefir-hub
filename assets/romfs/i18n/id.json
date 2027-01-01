@@ -5231,5 +5231,8 @@
   "Send failed!": "Pengiriman gagal!",
   "Sent": "Terkirim",
   "USB cable: without mods": "Kabel USB: tanpa mod",
-  "Waiting for the other console": "Menunggu konsol lain"
+  "Waiting for the other console": "Menunggu konsol lain",
+  "Wi-Fi is turned off.": "Wi-Fi dimatikan.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi tadi mati. Hub telah menyalakannya.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Wi-Fi di konsol dimatikan.\n\nNyalakan (atau pasang adaptor LAN), lalu coba lagi."
 }

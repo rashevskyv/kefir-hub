@@ -5250,5 +5250,8 @@
   "Send failed!": "Jiberu sätsiz aiaqtaldy!",
   "Sent": "Jiberildi",
   "USB cable: without mods": "USB kabeli: modtarsyz",
-  "Waiting for the other console": "Ekinşi konsol kütilude"
+  "Waiting for the other console": "Ekinşi konsol kütilude",
+  "Wi-Fi is turned off.": "Wi-Fi öşıruli.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi öşıruli bolğan. Hub ony qosty.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsolde Wi-Fi öşıruli.\n\nOny qosyñyz (nemese LAN adapterin jalğañyz), sodan keiin qaitalap köriñiz."
 }

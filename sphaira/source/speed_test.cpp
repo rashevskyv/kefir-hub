@@ -7,6 +7,7 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
+#include "net.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 
@@ -153,6 +154,7 @@ auto Measure(ui::ProgressBox* pbox, const Run& run) -> Line {
     Line r;
     const auto ms = started ? Ms(first_byte, end) : 0;
     if (total == 0) {
+        net::NotifyIfWifiOff();
         r.failed = true;
         r.line = std::string{run.name} + ": " + "no data"_i18n + (err != CURLE_OK ? std::string{" ("} + curl_easy_strerror(err) + ")" : "");
     } else {

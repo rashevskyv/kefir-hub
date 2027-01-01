@@ -476,6 +476,9 @@ auto ToFileParallel(const std::string& url, const Path& path, s64 size, const On
         idle = finished > before ? 0 : idle + 1;
         before = finished;
         if (!retry || idle >= MAX_IDLE_ROUNDS) {
+            if (result.status == ParallelStatus::Failed) {
+                net::NotifyIfWifiOff();
+            }
             return result;
         }
         // a run that failed or stalled starts again; the finished segments are on the card, so it goes on from them

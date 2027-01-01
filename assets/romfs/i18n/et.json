@@ -5231,5 +5231,8 @@
   "Send failed!": "Saatmine ebaõnnestus!",
   "Sent": "Saadetud",
   "USB cable: without mods": "USB-kaabel: ilma modideta",
-  "Waiting for the other console": "Ootan teist konsooli"
+  "Waiting for the other console": "Ootan teist konsooli",
+  "Wi-Fi is turned off.": "Wi-Fi on välja lülitatud.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi oli välja lülitatud. Hub lülitas selle sisse.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsoolis on Wi-Fi välja lülitatud.\n\nLülitage see sisse (või ühendage LAN-adapter) ja proovige uuesti."
 }

@@ -1,5 +1,6 @@
 #include "download_internal.hpp"
 #include "fs_diag.hpp"
+#include "net.hpp"
 #if DOCS_DEMO
 #include "demo/demo_http.hpp"
 #endif
@@ -362,6 +363,9 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
         log_write("[CURL] file error: 0x%X\n", chunk.file_error);
     }
     log_write("Downloaded %s code: %ld %s %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res), res != CURLE_OK ? why : "");
+    if (res != CURLE_OK && res != CURLE_ABORTED_BY_CALLBACK) {
+        net::NotifyIfWifiOff();
+    }
     return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error,
         res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res), FailedText(e, res)};
 }
@@ -500,6 +504,9 @@ auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
     }
 
     log_write("Uploaded %s code: %ld %s %s\n", url.c_str(), http_code, curl_easy_strerror(res), why);
+    if (res != CURLE_OK && res != CURLE_ABORTED_BY_CALLBACK) {
+        net::NotifyIfWifiOff();
+    }
     return {success, http_code, header_out, chunk_out.data, {}, {},
         res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res), FailedText(e, res)};
 }

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.988 — the Hub says when Wi-Fi is off
+A failed download, upload or network location now shows "Wi-Fi is turned off." when that is the reason (flight mode or Wi-Fi off, no LAN adapter). The offline lines and the "no connection" box say it too. When the Hub turns Wi-Fi on by itself, it says so. At exit the network threads stop before the translations are freed.
+host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending (Wi-Fi off: start the Hub, open the Updater, a network location, the web server)
+
 ## v0.14.987 — game translations tell their news and update together; a USB folder that cannot be read is an error
 Translations (Ukrainian interface): once per start, the Hub says when a translation the user asked to update is ready, and when an installed game got a translation. "Game translations" has **Y** "Update all"; the Updater's Apps tab has a row for each installed translation with a newer build. The check at the start does not install translations. host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending
 

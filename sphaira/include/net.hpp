@@ -36,6 +36,7 @@ struct LinkStatus {
     u32 strength{};
     NifmInternetConnectionStatus status{};
     std::string ssid{}; // empty for ethernet / no connection
+    bool wifi_off{}; // no address, and wireless comms are off (flight mode, or Wi-Fi switched off)
 };
 void StartStatusPoller();
 void StopStatusPoller(); // before nifmExit
@@ -60,6 +61,13 @@ void ShowNoConnectionPopup(std::function<void()> on_retry = {});
 // the text used by that popup. also used to rewrite network errors that would
 // otherwise reach the user as a result code.
 auto NoConnectionMessage() -> std::string;
+
+// the console is offline because Wi-Fi is off. no ipc while the status poller runs.
+auto IsWifiOff() -> bool;
+// for a line that says "offline": "Wi-Fi is turned off." when that is why, else `other`.
+auto OfflineLine(std::string other) -> std::string;
+// call it after a transfer or a connection failed: tells the user that Wi-Fi is off.
+void NotifyIfWifiOff();
 
 // true when rc is a failure that "the console is offline" fully explains.
 auto IsOfflineError(Result rc) -> bool;

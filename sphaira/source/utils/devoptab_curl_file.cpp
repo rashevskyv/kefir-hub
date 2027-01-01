@@ -1,6 +1,7 @@
 #include "utils/devoptab_curl_device.hpp"
 #include "direct_link.hpp"
 #include "log.hpp"
+#include "net.hpp"
 #include "net_address.hpp"
 #include "defines.hpp"
 #include <yyjson.h>
@@ -82,6 +83,9 @@ CURLcode MountCurlDevice::curl_perform_cancellable(CURL* curl_handle) {
     curl_easy_setopt(curl_handle, CURLOPT_XFERINFODATA, &generation);
     curl_easy_setopt(curl_handle, CURLOPT_XFERINFOFUNCTION, CurlOpCancelProgressCallback);
     const auto res = curl_easy_perform(curl_handle);
+    if (res != CURLE_OK && res != CURLE_ABORTED_BY_CALLBACK) {
+        net::NotifyIfWifiOff();
+    }
 
     // keep the login that the server took: with "any" each request is refused once first, and an
     // upload cannot send its data a second time.

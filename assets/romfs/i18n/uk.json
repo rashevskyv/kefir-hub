@@ -5153,5 +5153,8 @@
   "Your game version": "Ваша версія гри",
   "you have": "у вас",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Архів записує файли в захищену папку. Щоб усе одно розпакувати його, увімкніть «Ігнорувати лише читання» в меню Параметри → Додатково.",
-  "This game has no icon of its own, so its icon cannot be changed": "Ця гра не має власної іконки, тому змінити її не можна"
+  "This game has no icon of its own, so its icon cannot be changed": "Ця гра не має власної іконки, тому змінити її не можна",
+  "Wi-Fi is turned off.": "Wi-Fi вимкнено.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi був вимкнений. Hub увімкнув його.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "На консолі вимкнено Wi-Fi.\n\nУвімкніть його (або підключіть LAN-адаптер) і спробуйте знову."
 }

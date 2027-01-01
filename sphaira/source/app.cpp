@@ -383,8 +383,8 @@ App::~App() {
 
     mark("widgets + framebuffer");
 
+    curl::Exit(); // joins its workers first: they read the translations
     i18n::exit();
-    curl::Exit();
 
     ini_puts("config", "theme", m_theme.meta.ini_path, CONFIG_PATH);
     CloseTheme();

@@ -65,7 +65,7 @@ auto BuildDbiItems(bool online) -> std::vector<SettingsItem> {
         // no saved list yet: say so, the list comes in by itself when the network is back
         items.emplace_back(MakeHeader("Languages"_i18n));
         items.emplace_back(MakeHeader(online ? "Loading the list of languages..."_i18n
-                                             : "No internet. The list of languages loads when the network is back."_i18n));
+                                             : net::OfflineLine("No internet. The list of languages loads when the network is back."_i18n)));
     }
 
     return items;

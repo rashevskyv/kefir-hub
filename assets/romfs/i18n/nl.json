@@ -5236,5 +5236,8 @@
   "Send failed!": "Verzenden mislukt!",
   "Sent": "Verzonden",
   "USB cable: without mods": "USB-kabel: zonder mods",
-  "Waiting for the other console": "Wachten op de andere console"
+  "Waiting for the other console": "Wachten op de andere console",
+  "Wi-Fi is turned off.": "Wi-Fi staat uit.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi stond uit. De Hub heeft het aangezet.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Wi-Fi staat uit op de console.\n\nZet het aan (of sluit een LAN-adapter aan) en probeer het opnieuw."
 }

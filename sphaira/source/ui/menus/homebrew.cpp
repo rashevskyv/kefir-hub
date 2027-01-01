@@ -557,6 +557,7 @@ void Menu::PressTile(const kefir::GithubApp& app) {
     } else if (m_tiles.Busy()) {
         App::Notify("Another transfer is in progress."_i18n);
     } else if (!net::IsConnectedCached()) {
+        net::NotifyIfWifiOff();
         App::Push<wifi::Menu>(); // the Hub's own Wi-Fi list, as in the Updater's Apps tab
     } else {
         m_tiles.Start(app);

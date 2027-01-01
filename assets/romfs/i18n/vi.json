@@ -5236,5 +5236,8 @@
   "Send failed!": "Gửi thất bại!",
   "Sent": "Đã gửi",
   "USB cable: without mods": "Cáp USB: không kèm mod",
-  "Waiting for the other console": "Đang chờ máy kia"
+  "Waiting for the other console": "Đang chờ máy kia",
+  "Wi-Fi is turned off.": "Wi-Fi đang tắt.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi đã tắt. Hub đã bật lại.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Wi-Fi trên máy đang tắt.\n\nHãy bật Wi-Fi (hoặc cắm bộ chuyển đổi LAN) rồi thử lại."
 }

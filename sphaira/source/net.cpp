@@ -39,6 +39,12 @@ std::atomic<bool> g_cache_valid{};
 // see NotifyResume() in the header.
 std::atomic<u32> g_resume_generation{};
 
+// an address from a lan adapter beats the switch: only a console with none counts.
+auto ReadWifiOff(u32 ip) -> bool {
+    bool on{true};
+    return !ip && R_SUCCEEDED(nifmIsWirelessCommunicationEnabled(&on)) && !on;
+}
+
 // status poller, see LinkStatus in the header.
 constexpr u64 STATUS_INTERVAL_NS = 1'000'000'000;
 constexpr u64 SSID_INTERVAL_S = 5; // the profile fetch is a heavier ipc than the rest
@@ -75,6 +81,7 @@ void StatusThreadFunc(void*) {
             first = false;
         }
         s.ssid = ssid;
+        s.wifi_off = ReadWifiOff(s.ip);
 
         // before the new state is visible: a server that sees the address must see that its socket is dead.
         if (s.ip && s.ip != last_ip) {
@@ -107,6 +114,9 @@ void TryEnableWireless() {
 
     const auto rc = nifmSetWirelessCommunicationEnabled(true);
     log_write("[NET] airplane mode was on, enabling wireless: 0x%X\n", R_VALUE(rc));
+    if (R_SUCCEEDED(rc)) {
+        App::Notify("Wi-Fi was off. The Hub turned it on."_i18n);
+    }
 }
 
 } // namespace
@@ -191,7 +201,41 @@ auto TryConnect(u64 timeout_ms, const std::function<bool()>& cancelled) -> bool 
     return IsConnected();
 }
 
+auto IsWifiOff() -> bool {
+    if (g_status_running) {
+        return GetLinkStatus().wifi_off;
+    }
+    u32 ip{};
+    nifmGetCurrentIpAddress(&ip);
+    return ReadWifiOff(ip);
+}
+
+auto OfflineLine(std::string other) -> std::string {
+    return IsWifiOff() ? "Wi-Fi is turned off."_i18n : std::move(other);
+}
+
+void NotifyIfWifiOff() {
+    // a screen asks for many files at a time: one message in 10 seconds.
+    static std::atomic<u64> last_ns{};
+    if (!IsWifiOff()) {
+        return;
+    }
+
+    const auto now = armTicksToNs(armGetSystemTick());
+    auto last = last_ns.load();
+    if ((last && now - last < 10'000'000'000ULL) || !last_ns.compare_exchange_strong(last, now)) {
+        return;
+    }
+
+    App::Notify("Wi-Fi is turned off."_i18n);
+}
+
 auto NoConnectionMessage() -> std::string {
+    if (IsWifiOff()) {
+        return "Wi-Fi is turned off on the console.\n\n"
+            "Turn it on (or plug in a LAN adapter), then try again."_i18n;
+    }
+
     return "There is no internet connection.\n\n"
         "Turn on Wi-Fi (or plug in a LAN adapter) in the console's System Settings, then try again."_i18n;
 }

@@ -42,6 +42,7 @@
 #include "i18n.hpp"
 #include "hasher.hpp"
 #include "location.hpp"
+#include "net.hpp"
 #include "evman.hpp"
 #include "threaded_file_transfer.hpp"
 #include "minizip_helper.hpp"
@@ -128,6 +129,10 @@ void SetSourceConnectionStatus(const std::string& url, bool connected) {
         return;
     }
     g_source_status[url] = connected ? ConnectionStatus::Connected : ConnectionStatus::Failed;
+    // every test and every open of a network location ends here.
+    if (!connected) {
+        net::NotifyIfWifiOff();
+    }
 }
 
 auto GetSourceConnectionStatus(const std::string& url) -> ConnectionStatus {

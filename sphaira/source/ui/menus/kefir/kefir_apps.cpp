@@ -642,7 +642,7 @@ void AppsTab::Draw(NVGcontext* vg, Theme* theme) {
     if (m_offline) {
         const auto b = OfflineButton(m_pos);
         gfx::drawText(vg, m_pos.x + m_pos.w / 2.f, b.y - 40.f, 22.f, theme->GetColour(ThemeEntryID_TEXT_INFO),
-            "No internet. Waiting for a connection..."_i18n.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+            net::OfflineLine("No internet. Waiting for a connection..."_i18n).c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         gfx::drawRectOutline(vg, theme, 4.f, b);
         gfx::drawText(vg, b.x + b.w / 2.f, b.y + b.h / 2.f, 22.f, theme->GetColour(ThemeEntryID_TEXT),
             "Internet settings"_i18n.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);

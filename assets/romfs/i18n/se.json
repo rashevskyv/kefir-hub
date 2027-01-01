@@ -5236,5 +5236,8 @@
   "Send failed!": "Det gick inte att skicka!",
   "Sent": "Skickat",
   "USB cable: without mods": "USB-kabel: utan moddar",
-  "Waiting for the other console": "Väntar på den andra konsolen"
+  "Waiting for the other console": "Väntar på den andra konsolen",
+  "Wi-Fi is turned off.": "Wi-Fi är avstängt.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi var avstängt. Hub slog på det.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Wi-Fi är avstängt på konsolen.\n\nSlå på det (eller anslut en LAN-adapter) och försök igen."
 }

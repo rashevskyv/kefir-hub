@@ -409,7 +409,7 @@ void AddInstallShareOptions(Sidebar* options) {
     // server that no browser could reach.
     web_entry->Depends(
         [](){ return net::IsConnectedCached(); },
-        "The console has no internet connection."_i18n,
+        net::OfflineLine("The console has no internet connection."_i18n),
         [](){ net::RequireConnection([](){ StartShareServerFromTools(); }); }
     );
 

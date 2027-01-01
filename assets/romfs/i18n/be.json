@@ -5231,5 +5231,8 @@
   "Send failed!": "Памылка адпраўкі!",
   "Sent": "Адпраўлена",
   "USB cable: without mods": "USB-кабель: без модаў",
-  "Waiting for the other console": "Чаканне іншай кансолі"
+  "Waiting for the other console": "Чаканне іншай кансолі",
+  "Wi-Fi is turned off.": "Wi-Fi выключаны.",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi быў выключаны. Hub уключыў яго.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "На кансолі выключаны Wi-Fi.\n\nУключыце яго (або падключыце LAN-адаптар) і паспрабуйце зноў."
 }

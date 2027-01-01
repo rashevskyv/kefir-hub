@@ -5288,5 +5288,8 @@
   "Send failed!": "傳送失敗！",
   "Sent": "已傳送",
   "USB cable: without mods": "USB 連接線：不含模組",
-  "Waiting for the other console": "正在等待另一台主機"
+  "Waiting for the other console": "正在等待另一台主機",
+  "Wi-Fi is turned off.": "Wi-Fi 已關閉。",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi 原本已關閉，Hub 已將其開啟。",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "主機的 Wi-Fi 已關閉。\n\n請開啟 Wi-Fi（或接上 LAN 轉接器），然後重試。"
 }

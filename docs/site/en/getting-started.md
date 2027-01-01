@@ -160,6 +160,10 @@ The first time the main screen opens, a hint frames the **R** button in the foot
 To show the hints again, go to [[Settings]] > [[General]] > [[Show first-run hints again]]. The main-screen hint returns when you go back to the main screen.
 
 ## Problems
+<!-- draft v0.14.988: Wi-Fi off.
+- When the Hub needs the internet and Wi-Fi is off (flight mode or Wi-Fi switched off) and no LAN adapter is connected, it says so: [[Wi-Fi is turned off.]]
+- When you start an action yourself (a download, the web server, receiving games), the Hub first turns Wi-Fi on and says [[Wi-Fi was off. The Hub turned it on.]]
+-->
 **A button does nothing.** Look at the footer: the button may have no job on this screen, or another one.
 
 **The text keyboard does not open, or the console crashes when it opens.** The console keyboard is part of the

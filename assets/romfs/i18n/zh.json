@@ -5288,5 +5288,8 @@
   "Send failed!": "发送失败！",
   "Sent": "已发送",
   "USB cable: without mods": "USB 数据线：不含模组",
-  "Waiting for the other console": "正在等待另一台主机"
+  "Waiting for the other console": "正在等待另一台主机",
+  "Wi-Fi is turned off.": "Wi-Fi 已关闭。",
+  "Wi-Fi was off. The Hub turned it on.": "Wi-Fi 原本已关闭，Hub 已将其开启。",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "主机的 Wi-Fi 已关闭。\n\n请开启 Wi-Fi（或接入 LAN 适配器），然后重试。"
 }

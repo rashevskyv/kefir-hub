@@ -5237,5 +5237,8 @@
   "Send failed!": "Échec de l'envoi !",
   "Sent": "Envoyé",
   "USB cable: without mods": "Câble USB : sans mods",
-  "Waiting for the other console": "En attente de l'autre console"
+  "Waiting for the other console": "En attente de l'autre console",
+  "Wi-Fi is turned off.": "Le Wi-Fi est désactivé.",
+  "Wi-Fi was off. The Hub turned it on.": "Le Wi-Fi était désactivé. Le Hub l'a activé.",
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Le Wi-Fi est désactivé sur la console.\n\nActivez-le (ou branchez un adaptateur LAN), puis réessayez."
 }
