@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.956 — the game language a translation names is set also when it is switched on
+- Mods tab: switching a translation on sets Force language from its `translation.json`; the "Forced:" label updates at once (Switch 1).
+- An update from a catalog that names no game language keeps the one of the archive; a package without its own `translation.json` writes it.
+- host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending
+
 ## v0.14.955 — game translations: a full translation page, two catalogs, a button to ask for an update
 - Game tools → Game translations reads the EmuRadar and the SWUK catalog, joins the copies of one translation and shows a full page: pictures, facts, the source (X), links with QR codes. Mods tab → Check for a new version opens the same page.
 - [Request an update] (+) sends a note through the error-report relay when the game is newer than every copy. Hub decodes lossy WebP (new build dependency `switch-libwebp`).

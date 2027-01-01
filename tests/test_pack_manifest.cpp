@@ -41,7 +41,7 @@ int main() {
     // what the Mods tab reads back
     const auto json = TranslationJson(m.title_id, mod);
     const auto passport = mods::ReadPassport(json);
-    assert(passport.name == "Українізація" && passport.version == "v2026-10-07");
+    assert(passport.name == "Українізація" && passport.version == "v2026-10-07" && passport.language == "en-US");
     assert(json.find("\"title_id\":\"0100AAAA00000000\"") != json.npos);
 
     // a later Hub's item is reported, the known one still installs; unknown keys do not matter

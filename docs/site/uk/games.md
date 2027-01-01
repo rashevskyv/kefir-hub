@@ -316,6 +316,7 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 - The same translation that is already in the game is replaced, whatever its folder is called; one that was off stays off.
 - Only one translation of a game is on: another one is listed under [[Will be turned off]] and is turned off, not deleted.
 - If the translation names the game language it replaces, Kefir Hub turns on [[Force language]] with it (Switch 1).
+- v0.14.956: switching such a translation on in the Mods tab turns it on too. Switching the translation off does not change the language back.
 - [[Mod Actions]] of such a translation has [[Check for a new version]]: Kefir Hub reads the catalogs and opens the page of the translation (below); **A** there downloads the new version, checks it and puts it in place of the old one. Needs the internet.
 - If the new version changes the program of the game and is made for another game version, it is installed turned off.
 -->

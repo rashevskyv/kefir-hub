@@ -143,6 +143,7 @@ inline auto TranslationJson(std::uint64_t title_id, const ModItem& item) -> std:
     std::string out = "{\"format\":1,\"title_id\":\"" + hex + "\",\"translation\":{\"name\":\"" + item.name + "\"";
     if (!item.lang.empty()) out += ",\"lang\":\"" + item.lang + "\"";
     if (!item.version.empty()) out += ",\"version\":\"" + item.version + "\"";
+    if (!item.game_language.empty()) out += ",\"game_language\":\"" + item.game_language + "\""; // a known code
     return out + "}}\n";
 }
 

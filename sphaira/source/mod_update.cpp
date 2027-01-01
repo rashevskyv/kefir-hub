@@ -83,10 +83,14 @@ Result Fetch(ui::ProgressBox* pbox, Job& job, const Copies& copies, const Passpo
         R_THROW(FsError_PathNotFound);
     }
     job.variant = *it;
-    job.variant.passport = passport;
+    auto stamp = passport;
+    if (stamp.language.empty()) { // the catalog does not say, the archive's own translation.json may
+        stamp.language = job.variant.passport.language;
+    }
+    job.variant.passport = stamp;
     char title_id[17];
     std::snprintf(title_id, sizeof(title_id), "%016lX", job.game);
-    job.passport_file = WritePassport(passport, title_id);
+    job.passport_file = WritePassport(stamp, title_id);
     // only now it is known. A program file made for another version can stop the game from starting.
     if (!job.keep_off && ChangesProgram(job.variant) && Misfit(installed, build.game_version) == 2) {
         job.keep_off = true;

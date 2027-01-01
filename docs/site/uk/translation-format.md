@@ -71,7 +71,7 @@ atmosphere/exefs_patches/<назва>/<BUILD_ID>.ips     патчі IPS, якщ�
 | `translation.name` | 64 байти | назва мода |
 | `translation.version` | 16 байтів | показує після назви; міняйте з кожним випуском |
 | `translation.lang` | 16 байтів | позначає мод як переклад; у гри увімкнений один переклад |
-| `translation.game_language` | 8 байтів | [мова гри](#game-language-codes), яку замінює переклад; Kefir Hub вмикає її під час встановлення (лише Switch 1) |
+| `translation.game_language` | 8 байтів | [мова гри](#game-language-codes), яку замінює переклад; Kefir Hub вмикає її, коли встановлює або вмикає переклад (лише Switch 1) |
 | `update.game_version` | 32 байти | порівнює зі встановленою грою; інша версія дає попередження; `*` або порожньо: без перевірки |
 | `update.translation_id` | 64 байти | каже, що два моди — той самий переклад, хоч як названі теки |
 | `update.index_url` | 256 байтів, лише `https` | каталог, який читає [[Check for a new version]] |
@@ -120,7 +120,7 @@ atmosphere/exefs_patches/<назва>/<BUILD_ID>.ips     патчі IPS, якщ�
 
 Після встановлення Kefir Hub питає [[This package also holds a mod. Install it?]] Якщо `game_version` відрізняється від встановленої гри, він попереджає й виділяє [[Skip]]. У файловому менеджері є також [[Install the mod from this package]].
 
-Кладіть `translation.json` і в архів. Без нього Kefir Hub бере з маніфесту лише `name`, `lang` і `version`: пізніше не буде ні попередження про версію, ні перевірки оновлень.
+Кладіть `translation.json` і в архів. Без нього Kefir Hub бере з маніфесту лише `name`, `lang`, `version` і `game_language`: пізніше не буде ні попередження про версію, ні перевірки оновлень.
 
 ## kefir_lang.json
 

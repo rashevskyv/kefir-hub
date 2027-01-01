@@ -1,4 +1,5 @@
 #include "mod_store.hpp"
+#include "forced_language.hpp"
 
 #include "games_transfer_plan.hpp"
 #include "mod_build_info.hpp"
@@ -464,7 +465,15 @@ Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<
             work.emplace_back(p.path, *plan);
         }
     }
-    return RunAll(fs, work);
+    R_TRY(RunAll(fs, work));
+    if (enable) { // a translation names the language of the game it replaces
+        for (const auto& m : Load(app_id)) {
+            if (Same(m.name, name) && forced_language::IndexOf(m.passport.language) >= 0) {
+                forced_language::Set(app_id, m.passport.language);
+            }
+        }
+    }
+    R_SUCCEED();
 }
 
 Result Rename(u64 app_id, const std::string& name, const std::string& new_name) {

@@ -16,6 +16,7 @@
 #include "ui/progress_box.hpp"
 #include "app.hpp"
 #include "defines.hpp"
+#include "forced_language.hpp"
 #include "i18n.hpp"
 #include "mod_update.hpp"
 #include "swkbd.hpp"
@@ -89,6 +90,7 @@ void DbiDetailsMenu::LoadMods() {
     const auto app_id = CurrentEntry().app_id;
     m_mods_locked = mods::IsLocked(app_id);
     m_mods = mods::Load(app_id);
+    m_forced_language = forced_language::Get(app_id); // a translation switched on sets it
 #ifdef __SWITCH2__
     m_loader_mods = mods::LoadLoaderMods(app_id);
     for (const auto& mod : m_loader_mods) {

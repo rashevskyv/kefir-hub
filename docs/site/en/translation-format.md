@@ -71,7 +71,7 @@ Put this file into every translation. Without it the [[Mods]] tab shows only the
 | `translation.name` | 64 bytes | the title of the mod |
 | `translation.version` | 16 bytes | shown after the title; change it with every release |
 | `translation.lang` | 16 bytes | marks the mod as a translation; a game keeps one translation on |
-| `translation.game_language` | 8 bytes | the [game language](#game-language-codes) that the translation replaces; Kefir Hub sets it when it installs (Switch 1 only) |
+| `translation.game_language` | 8 bytes | the [game language](#game-language-codes) that the translation replaces; Kefir Hub sets it when it installs or switches on the translation (Switch 1 only) |
 | `update.game_version` | 32 bytes | compared with the installed game; another version gives a warning; `*` or empty: no check |
 | `update.translation_id` | 64 bytes | says that two mods are the same translation, whatever their folders are called |
 | `update.index_url` | 256 bytes, `https` only | the catalog that [[Check for a new version]] reads |
@@ -120,7 +120,7 @@ The manifest is up to 64 KiB. The mod archive is up to 4 GiB. The memory card ne
 
 After the installation Kefir Hub asks [[This package also holds a mod. Install it?]] If `game_version` differs from the installed game, it warns and selects [[Skip]]. The file browser also has [[Install the mod from this package]].
 
-Put `translation.json` into the archive too. Without it Kefir Hub keeps only `name`, `lang` and `version` from the manifest: no version warning later and no update check.
+Put `translation.json` into the archive too. Without it Kefir Hub keeps only `name`, `lang`, `version` and `game_language` from the manifest: no version warning later and no update check.
 
 ## kefir_lang.json
 
