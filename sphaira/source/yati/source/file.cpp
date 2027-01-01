@@ -1,8 +1,10 @@
 #include "yati/source/file.hpp"
 
+#include <cstring>
+
 namespace sphaira::yati::source {
 
-File::File(fs::Fs* fs, const fs::FsPath& path) : m_fs{fs} {
+File::File(fs::Fs* fs, const fs::FsPath& path) : m_fs{fs}, m_network{!std::strncmp(path, "net_", 4)} {
     m_open_result = m_fs->OpenFile(path, FsOpenMode_Read, std::addressof(m_file));
 }
 

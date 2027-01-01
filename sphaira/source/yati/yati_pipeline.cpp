@@ -1,4 +1,5 @@
 #include "yati_internal.hpp"
+#include "background_writer.hpp"
 #include "yati/nx/nca.hpp"
 #include "yati/nx/ncz.hpp"
 #include "yati/nx/es.hpp"
@@ -532,6 +533,7 @@ Result Yati::writeFuncInternal(ThreadData* t) {
 
     std::vector<u8> buf;
     const auto is_file_based_emummc = App::IsFileBaseEmummc();
+    BackgroundWriter writer;
 
     while (t->write_offset < t->write_size && R_SUCCEEDED(t->GetResults())) {
         s64 dummy_off;
@@ -540,10 +542,20 @@ Result Yati::writeFuncInternal(ThreadData* t) {
             break;
         }
 
+        // not earlier: the placeholder gets its final size before the first buffer comes here.
+        if (!t->write_offset && is_file_based_emummc && source->IsNetwork()) {
+            const auto rc = writer.Open(std::addressof(cs), storage_id, t->nca->placeholder_id);
+            log_write("background writer: 0x%X\n", R_VALUE(rc));
+        }
+
         s64 off{};
         while (off < buf.size() && t->write_offset < t->write_size && R_SUCCEEDED(t->GetResults())) {
             const auto wsize = std::min<s64>(t->read_buffer_size, buf.size() - off);
-            R_TRY(ncmContentStorageWritePlaceHolder(std::addressof(cs), std::addressof(t->nca->placeholder_id), t->write_offset, buf.data() + off, wsize));
+            if (writer) {
+                R_TRY(writer.Write(t->write_offset, buf.data() + off, wsize));
+            } else {
+                R_TRY(ncmContentStorageWritePlaceHolder(std::addressof(cs), std::addressof(t->nca->placeholder_id), t->write_offset, buf.data() + off, wsize));
+            }
 
             off += wsize;
             t->write_offset += wsize;
@@ -552,12 +564,13 @@ Result Yati::writeFuncInternal(ThreadData* t) {
             // todo: check how much time elapsed and sleep the diff
             // rather than always sleeping a fixed amount.
             // ie, writing a small buffer (nca header) should not sleep the full 2 ms.
-            if (is_file_based_emummc) {
+            if (is_file_based_emummc && !writer) {
                 svcSleepThread(2e+6); // 2ms
             }
         }
     }
 
+    R_TRY(writer.Close());
     log_write("finished write thread!\n");
     R_SUCCEED();
 }

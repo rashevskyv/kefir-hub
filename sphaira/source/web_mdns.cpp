@@ -127,6 +127,12 @@ void MdnsThreadFunc(void*) {
         sockaddr_in remote{};
         socklen_t remote_len = sizeof(remote);
         const auto n = recvfrom(sock, buf, sizeof(buf), 0, reinterpret_cast<sockaddr*>(&remote), &remote_len);
+        if (n < 0) {
+            // the network is gone: poll() answers at once from now on. Without a pause this loop takes the whole system
+            // core, and the card writes of an install and nifm stand still until the server stops, 30 s later.
+            svcSleepThread(250'000'000);
+            continue;
+        }
         if (n < 12) {
             continue;
         }

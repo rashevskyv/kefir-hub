@@ -206,6 +206,11 @@ Kefir Hub може відкривати папки на сервері SMB, NFS,
 3. Виберіть файли ігор, натисніть **+** і виберіть [[Install]] (або [[Install all from folder]] для цілої папки).
 4. Відкриється черга встановлення. Далі — як у розділі [Перегляньте чергу](sd-card.md#queue).
 
+<!-- draft v0.14.953
+- From an HTTP or WebDAV server in the home network the Hub takes one game file through several connections at once: the install is 2-3 times faster than before over the same router.
+- Direct network: when the server offers its own Wi-Fi network (GET /.hub/direct), the Hub joins it by itself for files of 512 MB and more, installs over it and goes back to the home Wi-Fi about 15 s after the last file. Measured with one game of 2.6 GB on a file-based emuMMC: 16 MB/s over the direct network, 10.6 MB/s over the router (5 GHz both). Nothing is typed, nothing is saved in the console's network list. When the join fails the install goes on over the router. NOTE for the finisher: no released PC program offers this network yet (DBI Backend Qt is planned). Leave this point out of the prose until it does.
+-->
+
 ## Проблеми {#problems}
 
 **Пункт [[Web Server]] сірий.** Консоль не підключено до мережі. Натисніть його все одно: Kefir Hub повідомить

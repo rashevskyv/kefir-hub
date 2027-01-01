@@ -40,6 +40,14 @@ int main() {
     r = SplitHostPort("");
     assert(r.host.empty() && !r.port);
 
+    using sphaira::net::IsLanAddress;
+    for (const char* ip : {"10.0.0.2", "192.168.137.1", "169.254.3.4", "172.16.0.1", "172.20.1.1", "172.31.255.1"}) {
+        assert(IsLanAddress(ip));
+    }
+    for (const char* ip : {"", "8.8.8.8", "172.15.0.1", "172.32.0.1", "172.1.16.1", "192.169.0.1", "100.1.1.1", "172.16", "fe80::1"}) {
+        assert(!IsLanAddress(ip));
+    }
+
     std::puts("test_net_address: ok");
     return 0;
 }

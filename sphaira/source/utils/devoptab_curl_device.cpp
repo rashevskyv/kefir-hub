@@ -540,7 +540,7 @@ void MountCurlDevice::curl_set_common_options(CURL* curl_handle, const std::stri
     curl_easy_reset(curl_handle);
     curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, APP_USER_AGENT);
     curl_easy_setopt(curl_handle, CURLOPT_SOCKOPTFUNCTION, curl_sockopt_callback);
-    curl_easy_setopt(curl_handle, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl_handle, CURLOPT_URL, direct_link::Map(url).c_str());
     curl_easy_setopt(curl_handle, CURLOPT_AUTOREFERER, 1L);
     curl_easy_setopt(curl_handle, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl_handle, CURLOPT_MAXREDIRS, 15L);

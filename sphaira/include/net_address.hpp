@@ -72,4 +72,14 @@ inline auto SplitHostPort(std::string_view in) -> HostPort {
     return {std::string{host}, static_cast<std::uint16_t>(value)};
 }
 
+// an IPv4 address of a home network: 10.x, 172.16-31.x, 192.168.x, 169.254.x.
+inline auto IsLanAddress(std::string_view ip) -> bool {
+    if (ip.starts_with("10.") || ip.starts_with("192.168.") || ip.starts_with("169.254.")) {
+        return true;
+    }
+    return ip.size() > 7 && ip.starts_with("172.") && ip[6] == '.'
+        && ((ip[4] == '1' && ip[5] >= '6' && ip[5] <= '9') || (ip[4] == '2' && ip[5] >= '0' && ip[5] <= '9')
+            || (ip[4] == '3' && ip[5] >= '0' && ip[5] <= '1'));
+}
+
 } // namespace sphaira::net

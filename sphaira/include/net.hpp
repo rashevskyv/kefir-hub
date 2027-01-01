@@ -68,8 +68,9 @@ auto IsOfflineError(Result rc) -> bool;
 // the sleep survives the wake as a valid fd that no longer receives anything:
 // the server looks healthy from here and is unreachable from the network. This
 // counter is bumped from the applet hooks whenever that may have happened (wake
-// from sleep, switch back from another applet). Servers keep their own copy of
-// it and re-listen when it moves.
+// from sleep, switch back from another applet), and by the status poller when the
+// network comes back or changes. Servers keep their own copy of it and re-listen
+// when it moves.
 void NotifyResume();
 auto ResumeGeneration() -> u32;
 

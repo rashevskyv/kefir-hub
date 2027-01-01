@@ -74,6 +74,7 @@ private:
 public:
     CURL* const curl{};
     bool upload{}; // set before the thread starts
+    bool ranged{}; // set before the thread starts: only a 206 answer is taken
     std::vector<char> buffer{};
     Mutex mutex{};
     CondVar can_push{};

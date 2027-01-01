@@ -2,6 +2,7 @@
 
 #include "utils/devoptab_common.hpp"
 #include "utils/devoptab_curl_thread.hpp"
+#include "direct_link.hpp"
 #include <curl/curl.h>
 #include <switch.h>
 #include <string>
@@ -49,6 +50,8 @@ inline const char* curl_url_strerror_wrap(CURLUcode code) {
     }
 }
 
+struct CurlParts;
+
 struct CurlFileState {
     CURL* curl{};
     PushThreadData* push_data{};
@@ -60,6 +63,12 @@ struct CurlFileState {
     bool append{};
     bool make_empty{}; // no write before the close: the server gets an empty file
     bool sized{};      // size is the final size of the upload (ftruncate)
+
+    CurlParts* parts{};    // the download over several connections (devoptab_curl_parts.cpp)
+    size_t streak{};       // bytes read in order since the last seek
+    bool lan{};            // the http server is in the local network
+    bool one_connection{}; // a part failed: this file goes on over one connection
+    bool direct{};         // holds the direct network of the server until the close: a card write can take long
 };
 
 struct dircache {
@@ -95,6 +104,14 @@ struct MountCurlDevice : MountDevice {
     // the path as the server sees it, with the base path of the mount url; build_url() makes a full url of it.
     std::string build_path(const std::string& path, bool is_dir) const;
     std::string build_url(const std::string& path, bool is_dir);
+
+    bool CanReadParts(const CurlFileState* state, size_t len) const;
+    // less than len: the end of the file, or the caller goes on with one connection.
+    ssize_t ReadParts(CurlFileState* state, char* ptr, size_t len);
+    bool AddPart(CurlFileState* state);
+    static void DropParts(CurlFileState* state);
+    static void DropStream(CurlFileState* state); // the one-connection download
+    auto GetText(const std::string& url) -> std::string; // a small answer, empty on an error
 
     int devoptab_open(void *fileStruct, const char *path, int flags, int mode) override;
     int devoptab_close(void *fd) override;

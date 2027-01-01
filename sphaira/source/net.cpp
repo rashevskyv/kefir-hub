@@ -2,6 +2,7 @@
 
 #include "app.hpp"
 #include "defines.hpp"
+#include "direct_link.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "ui/option_box.hpp"
@@ -52,6 +53,8 @@ void StatusThreadFunc(void*) {
     std::string ssid{};
     TimeStamp ssid_ts{};
     bool first = true;
+    u32 last_ip{};
+    nifmGetCurrentIpAddress(&last_ip);
 
     while (!g_status_stop) {
         LinkStatus s{};
@@ -73,11 +76,18 @@ void StatusThreadFunc(void*) {
         }
         s.ssid = ssid;
 
+        // before the new state is visible: a server that sees the address must see that its socket is dead.
+        if (s.ip && s.ip != last_ip) {
+            NotifyResume();
+        }
+        last_ip = s.ip;
+
         {
             std::scoped_lock lock{g_status_mutex};
             g_status = std::move(s);
         }
 
+        direct_link::Tick();
         waitSingle(waiterForUEvent(&g_status_wake), STATUS_INTERVAL_NS);
     }
 }
@@ -315,6 +325,7 @@ auto GetLinkStatus() -> LinkStatus {
 }
 
 void Exit() {
+    direct_link::Exit();
     std::scoped_lock lock{g_mutex};
 
     if (g_request_open) {

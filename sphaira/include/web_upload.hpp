@@ -26,6 +26,7 @@ struct SocketStream final : yati::source::Stream {
     SocketStream(Socket sock, const std::string& initial_data, s64 content_length);
 
     Result ReadChunk(void* buf, s64 size, u64* bytes_read) override;
+    bool IsNetwork() const override { return true; }
 
 private:
     Socket m_sock;

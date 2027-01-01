@@ -12,10 +12,12 @@ struct File final : Base {
     File(fs::Fs* fs, const fs::FsPath& path);
     Result Read(void* buf, s64 off, s64 size, u64* bytes_read) override;
     Result GetSize(s64* out) override;
+    bool IsNetwork() const override { return m_network; }
 
 private:
     fs::Fs* m_fs{};
     fs::File m_file{};
+    const bool m_network; // a file of a mounted network source
 };
 
 // a file that can only be read forwards at a sensible speed (a file inside a rar / 7z):

@@ -68,6 +68,8 @@ struct PartStream final : yati::source::Stream {
         return 0;
     }
 
+    bool IsNetwork() const override { return true; }
+
 private:
     std::shared_ptr<PartBuffer> m_buf;
 };

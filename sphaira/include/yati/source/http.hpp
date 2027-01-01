@@ -22,6 +22,7 @@ struct Http final : Base {
 
     Result Read(void* buf, s64 off, s64 size, u64* bytes_read) override;
     void SignalCancel() override { m_cancelled = true; }
+    bool IsNetwork() const override { return true; }
 
 private:
     Result Start(s64 off);

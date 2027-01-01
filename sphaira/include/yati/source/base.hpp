@@ -25,6 +25,11 @@ struct Base {
         return false;
     }
 
+    // the data comes over Wi-Fi or a cable network: the card writes must leave time for it.
+    virtual bool IsNetwork() const {
+        return false;
+    }
+
     virtual void SignalCancel() {
 
     }

@@ -1,5 +1,7 @@
 #include "utils/devoptab_curl_device.hpp"
+#include "direct_link.hpp"
 #include "log.hpp"
+#include "net_address.hpp"
 #include "defines.hpp"
 #include <yyjson.h>
 #include <cstring>
@@ -325,8 +327,14 @@ int MountCurlDevice::devoptab_open(void *fileStruct, const char *path, int flags
         log_write("[CURL] devoptab_open: performing HEAD request for %s\n", state->url.c_str());
         curl_set_common_options(state->curl, state->url);
         curl_easy_setopt(state->curl, CURLOPT_NOBODY, 1L);
-        const auto res = curl_perform_cancellable(state->curl);
+        auto res = curl_perform_cancellable(state->curl);
         log_write("[CURL] devoptab_open: HEAD returned %d\n", res);
+        if ((res == CURLE_COULDNT_CONNECT || res == CURLE_OPERATION_TIMEDOUT) && direct_link::GiveUp(state->url)) {
+            curl_set_common_options(state->curl, state->url);
+            curl_easy_setopt(state->curl, CURLOPT_NOBODY, 1L);
+            res = curl_perform_cancellable(state->curl);
+            log_write("[CURL] devoptab_open: HEAD over the router returned %d\n", res);
+        }
         if (res == CURLE_OK) {
             double cl{};
             curl_easy_getinfo(state->curl, CURLINFO_CONTENT_LENGTH_DOWNLOAD, &cl);
@@ -351,6 +359,10 @@ int MountCurlDevice::devoptab_open(void *fileStruct, const char *path, int flags
             }
         }
 
+        const char* ip{};
+        curl_easy_getinfo(state->curl, CURLINFO_PRIMARY_IP, &ip);
+        state->lan = ip && net::IsLanAddress(ip);
+
         // the download transfer is created lazily on the first read: callers
         // often seek right after opening (container parsing), and starting a
         // full-file stream here would only be torn down again immediately.
@@ -362,9 +374,14 @@ int MountCurlDevice::devoptab_open(void *fileStruct, const char *path, int flags
 int MountCurlDevice::devoptab_close(void *fd) {
     auto* state = static_cast<CurlFileState*>(fd);
     bool curl_leaked{};
+    DropParts(state);
     if (state->push_data) {
         curl_leaked |= !DestroyTransfer(state->push_data);
         state->push_data = nullptr;
+    }
+    if (state->direct) {
+        direct_link::Leave();
+        state->direct = false;
     }
     bool failed{};
     if (state->write_mode && !state->pull_data && state->make_empty) {
@@ -425,9 +442,20 @@ ssize_t MountCurlDevice::devoptab_read(void *fd, char *ptr, size_t len) {
         return -EBADF;
     }
 
+    size_t done{};
+    if (CanReadParts(state, len)) {
+        const auto n = ReadParts(state, ptr, len);
+        if (n < 0 || (size_t)n == len || state->offset >= state->size) {
+            return n;
+        }
+        done = n;
+        ptr += done;
+        len -= done;
+    }
+
     if (!state->push_data) {
         log_write("[CURL] devoptab_read: creating push data for %s at offset %zu\n", state->url.c_str(), state->offset);
-        state->push_data = CreatePushData(state->curl, state->url, state->offset);
+        state->push_data = state->curl ? CreatePushData(state->curl, state->url, state->offset) : nullptr;
         if (!state->push_data) {
             log_write("[CURL] devoptab_read: failed to create push data\n");
             return -EIO;
@@ -446,7 +474,8 @@ ssize_t MountCurlDevice::devoptab_read(void *fd, char *ptr, size_t len) {
     }
 
     state->offset += read;
-    return read;
+    state->streak += read;
+    return done + read;
 }
 
 ssize_t MountCurlDevice::devoptab_write(void *fd, const char *ptr, size_t len) {
@@ -496,18 +525,14 @@ ssize_t MountCurlDevice::devoptab_seek(void *fd, off_t pos, int dir) {
             return -ENOSYS;
         }
 
+        DropParts(state);
+        state->streak = 0;
+
         // only tear down here: the transfer at the new offset is created
         // lazily by the next read, so back-to-back seeks cost nothing.
-        if (state->push_data) {
-            if (!DestroyTransfer(state->push_data)) {
-                // the leaked zombie thread still owns the old curl handle:
-                // continue with a fresh one.
-                state->curl = curl_easy_init();
-            }
-            state->push_data = nullptr;
-            if (!state->curl) {
-                return -EIO;
-            }
+        DropStream(state);
+        if (!state->curl) {
+            return -EIO;
         }
         state->offset = target_offset;
     }

@@ -297,6 +297,12 @@ size_t PushThreadData::push_thread_callback(const char *ptr, size_t size, size_t
     auto* data = static_cast<PushThreadData*>(userdata);
     if (!data->first_chunk_logged.exchange(true)) {
         log_write("[PUSH:PULL] first %zu bytes received from server\n", size * nmemb);
+        // a server that ignores the range sends the file from its start, without an error.
+        long status{};
+        curl_easy_getinfo(data->curl, CURLINFO_RESPONSE_CODE, &status);
+        if (data->ranged && status != 206) {
+            return 0;
+        }
     }
     return data->PushData(ptr, size * nmemb, true);
 }

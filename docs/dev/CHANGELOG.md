@@ -6,6 +6,14 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - Design: `docs/dev/TRANSLATION-SOURCES.md` — translation sources GameShelf, EmuRadar, SWUK: search order (approved), one translation on several sites, version conflicts, update rules. No Hub code yet.
 - The EmuRadar catalog of translations works: `translations/index.json` in `rashevskyv/emuradar-store`, 7 translations, built every hour. The Hub does not read it yet.
 
+## v0.14.953 — network installs: several connections at once, and the server's own Wi-Fi network
+- HTTP and WebDAV sources in the home network: a big file comes over 4 connections at once, each with its own part. On a file-based emuMMC the card writes of a network install run at a low priority, so they leave time for the Wi-Fi.
+- Direct network (`direct_link.cpp`): for files of 512 MB and more the Hub asks the server `GET /.hub/direct`. When the server offers its own Wi-Fi network, the Hub joins it with a temporary profile, installs over it and goes home 10 s after the last file. A failed join or a lost network goes on over the router. No released PC program offers this yet (prototype: `tools/dev/ldn-probe/direct_net.py`).
+- Fixed: the mDNS thread of the Web Server ran without a pause after the network went away, up to 30 s. It took the whole system core: card writes stood still for up to 16 s.
+- Fixed: the FTP and Web servers open their sockets again when the console's network changed without a sleep.
+- Measured on Switch 1 (23.6.0, 5 GHz, a 2.6 GB game): 16.3 MB/s over the network of a Linux PC, 10.6 MB/s over the router, same build. 9 cold joins of 9 good, 13-18 s each. At 2.4 GHz 5 MB/s.
+- host tests: pass (quick) · nro: built (Switch 1, Switch 2) · switch: Switch 1 verified (join, full install, way home, network cut in the middle of an install); Switch 2 and the offer from a Windows PC pending.
+
 ## v0.14.952 — translations with `translation.json` (the SWUK catalog)
 - Install as mod: a translation archive with a passport shows one dialog with the game version it is made for and the installed one, and warns when they differ. The same translation is replaced, another one of the game is turned off, the game language is forced with it.
 - Game Details, Mods, Mod Actions: "Check for a new version" finds the translation in its catalog, downloads the new archive, checks SHA-256 and replaces the mod. The old name `kefir_translation.json` still works.

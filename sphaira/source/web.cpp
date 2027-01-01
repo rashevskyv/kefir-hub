@@ -167,7 +167,9 @@ auto TickShareNetwork() -> bool {
 
     if (ip != g_share_ip) {
         log_write("[WEB] ip changed %08X -> %08X, stopping server\n", g_share_ip.load(), ip);
-        App::Notify("Web server stopped: the console's IP address changed"_i18n);
+        if (WebGetProgressBox()) { // without its window the server starts again by itself
+            App::Notify("Web server stopped: the console's IP address changed"_i18n);
+        }
         return false;
     }
 
