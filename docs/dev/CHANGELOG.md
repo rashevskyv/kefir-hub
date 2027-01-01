@@ -27,7 +27,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 ## v0.14.949 — folder sync: files already on the card are not downloaded; a stopped sync goes on
 - The first sync after a translation ZIP was unpacked downloaded every file again. A file without a line in the manifest, or with another one, is now compared with the repository first (size, then the git blob SHA-1, with progress). An equal file is only written into the manifest.
 - A cancelled or failed sync keeps its finished files in the manifest, without the commit: the row still offers the update and the next run fetches the rest. After a crash the finished files are found by their hash.
-- host tests: pass · nro: built (Switch 1 and 2) · switch: pending (unpack the BioShock ZIP, first sync of `files-media`: no download; cancel a sync in the middle and start it again: only the rest).
+- host tests: pass · nro: built (Switch 1 and 2) · switch: Switch 1 verified with 0.14.953 and the BioShock folder `files-media` (40 files, 927 MB). All files on the card, no manifest: checked in 16 s, no download. Stopped in the download of file 14: the manifest kept 13 files without the commit, the next run started at file 14, downloaded only that one and checked the rest. CRC32 of all 40 files equals the repository.
 
 ## v0.14.947 — a store server that is down is no longer shown as a problem with your connection
 - A 502, 503 or 504 answer that stays after the retries (report 26: a 504 for JCToolbox.zip) now says that the download server did not respond in time, and sends no error report.
