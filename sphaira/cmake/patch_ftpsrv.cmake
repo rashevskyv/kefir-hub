@@ -592,3 +592,4 @@ static struct tm* unpack_time(const time_t* local_timer, struct tm* buf) {
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/patch_ftpsrv_nand.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/patch_ftpsrv_store.cmake")

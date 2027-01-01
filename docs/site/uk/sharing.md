@@ -115,6 +115,13 @@ FTP-сервер працює у фоні, поки відкрито Kefir Hub.
     Файл гри (`.nsp`, `.nsz`, `.xci`, `.xcz`) або `.nro`, скопійований на верхній рівень сервера, встановлюється, а не
     зберігається. Щоб зберігати такий файл на карті пам'яті, скопіюйте його в папку.
 
+<!-- draft v0.14.970
+- FTP upload over an existing file: the new file is first written next to the old one as `<name>.hubtmp`; when the whole file is on the card, it takes the place of the old one. If the upload is cut (Wi-Fi lost, upload cancelled, Kefir Hub closed), the old file stays as it was and `<name>.hubtmp` is deleted
+- the microSD card needs free space for the old and the new file at the same time; if there is not enough, the upload fails and the old file stays
+- same as before: a new file, a continued upload (resume, append), the `install` folder, the folder of [[Show Saves]]
+- if the console loses power during an upload, `<name>.hubtmp` can stay on the card; you can delete it. `<name>.hubbak` is the old file: if the file itself is missing after a power loss, give `<name>.hubbak` its name back
+-->
+
 ### Налаштування FTP {#ftp-settings}
 
 **Де:** [[Tools]] → [[Settings]] → [[PC access]] → [[FTP]]
