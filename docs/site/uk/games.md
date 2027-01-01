@@ -233,6 +233,7 @@ Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, в�
 3. Мова діятиме з наступного запуску. [[Languages]] на екрані подробиць покаже «[[Forced: ]]…».
 
 Пакети перекладу з файлом `kefir_lang.json` вмикають це самі під час встановлення.
+Авторам перекладів: [що покласти в переклад](translation-format.md).
 Це налаштування Atmosphère `override_language` у `/atmosphere/contents/<Title ID>/config.ini`.
 
 ## Змінити назву та іконку гри
@@ -309,25 +310,33 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 - Other installers (DBI and others) install only the clean game and say nothing about the mod.
 -->
 
-<!-- draft v0.14.952: a translation archive that holds `translation.json` (the SWUK catalog) is installed as a mod without questions about its name.
+<!-- draft v0.14.952: a translation archive that holds `translation.json` (the archives of SWUK and EmuRadar) is installed as a mod without questions about its name.
 - [[Install as mod]] on such an archive shows one dialog: [[Install this translation?]], the name of the translation, the game, [[Made for game version]] and [[Installed game version]].
 - If the two versions differ, the dialog says whether the game is older or newer and that the translation may not work. The user can still install it.
 - The same translation that is already in the game is replaced, whatever its folder is called; one that was off stays off.
 - Only one translation of a game is on: another one is listed under [[Will be turned off]] and is turned off, not deleted.
 - If the translation names the game language it replaces, Kefir Hub turns on [[Force language]] with it (Switch 1).
-- [[Mod Actions]] of such a translation has [[Check for a new version]]: Kefir Hub reads the catalog, shows the new version and its size, and after a yes downloads it, checks it and puts it in place of the old one. Needs the internet.
+- [[Mod Actions]] of such a translation has [[Check for a new version]]: Kefir Hub reads the catalogs and opens the page of the translation (below); **A** there downloads the new version, checks it and puts it in place of the old one. Needs the internet.
 - If the new version changes the program of the game and is made for another game version, it is installed turned off.
 -->
 
-<!-- draft v0.14.952: the page [[Game translations]] in [[Game Tools]] (Switch 2: a tile of the Tools tab). It is there only when the language of Kefir Hub is Ukrainian. Needs the internet.
-- It shows the installed games that have a Ukrainian translation in the SWUK catalog, with the size of the download. Games without one are not shown.
+<!-- draft v0.14.955: the page [[Game translations]] in [[Game Tools]] (Switch 2: a tile of the Tools tab). It is there only when the language of Kefir Hub is Ukrainian. Needs the internet.
+- It shows the installed games that have a Ukrainian translation in one of two catalogs, with the size of the download: EmuRadar (it also holds the translations of GameShelf) and SWUK. Games without one are not shown. When one catalog does not answer, the other one is still shown, and the title says [[No answer from]] and its name.
 - Marks on the cover: [[Updates]] = a newer version of the installed translation; [[Installed]] = the newest version is installed; [[Other version]] = the translation is made for another version of the game. No mark: it fits and is not installed.
-- **A** opens the dialog of the translation: the author, who translated it (a person, AI or both), the game versions, what will be turned off, the download size. After [[Install]] Kefir Hub downloads the archive, checks it and installs it as a mod of the game.
-- A game with several translations first asks [[Choose a translation]].
-- When the newest version is installed, the dialog says [[Up to date]] and offers [[Reinstall]].
 - The same mark [[Updates]] is on the row of the translation in the [[Mods]] tab of the game. Kefir Hub looks for updates only when this page is opened or with [[Check for a new version]], never in the background.
 -->
-<!-- shot: games-translations | Game translations: covers with the marks Updates, Installed and Other version, sizes at the bottom -->
+<!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
+
+<!-- draft v0.14.955: the page of one translation. **A** on a game in [[Game translations]] opens it, and so does [[Check for a new version]] in [[Mod Actions]] of an installed translation (in every language of the interface).
+- Left: pictures of the game, the text about it, what is new in this version, the notes of the author, and links as QR codes for the phone. **Up**, **Down** or the right stick scrolls, **Left** and **Right** change the picture, **Y** ([[Enlarge]]) shows the picture on the whole screen.
+- Right: [[Translated by]] (the author), a person, AI or both, text only or text with voice, [[Required game version]], [[Your game version]] (green = it fits, red = it does not), the source and the size.
+- A game with several translations has one tab for each: **L** and **R**.
+- **A** installs at once. Kefir Hub downloads the archive, checks it and installs it as a mod of the game. It asks first only when the game has another version than the translation needs, or when another translation of this game will be turned off.
+- The same translation can be on two sites: the row [[Also on]] names the other one, and **X** ([[Source]]) chooses the site to take it from. By itself Kefir Hub takes the copy that fits the version of the game.
+- The game is newer than every copy of the translation: [[Request an update]] (button **+**) asks the developer of Kefir Hub for a new version of the translation. Kefir Hub shows what it sends before it sends it: the name and the version of the game, the name of the translation, the versions of Kefir Hub and of the console software, the language, and the emuMMC and applet mode state. One request for one version of the game.
+-->
+<!-- shot: games-translation-page | The page of a translation: picture and text at the left, author, versions, source and the Install button at the right -->
+<!-- shot: games-translation-other-version | The page of a translation that is made for an older version of the game: red warning and the button Request an update -->
 
 Якщо мод із такою назвою вже існує, виберіть один із варіантів:
 

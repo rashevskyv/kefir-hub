@@ -40,6 +40,22 @@ void Reading() {
     assert(TranslationFileName("kefir_translation.json") == OLD_TRANSLATION_FILE && TranslationFileName("x.json").empty());
 }
 
+void Writing() {
+    Passport p{.name = "Переклад \"А\" \\ Б\n", .version = "v1.2.0", .lang = "uk", .language = "en-US", .id = "gs_1", .game_version = "1.0.5",
+        .sha256 = std::string(64, 'a'), .index_url = "https://example.com/index.json"};
+    const auto back = ReadPassport(WritePassport(p, "0100D1801A0F4000"));
+    assert(back.name == "Переклад \"А\" \\ Б" && back.version == p.version && back.lang == p.lang && back.language == p.language);
+    assert(back.id == p.id && back.game_version == p.game_version && back.sha256 == p.sha256 && back.index_url == p.index_url);
+
+    // a long name is cut between two letters, or the whole name would be lost
+    p.name.clear();
+    for (int i = 0; i < 40; i++) p.name += "Ї";
+    p.name = "a" + p.name;
+    p.version = "a long version name";
+    const auto cut = ReadPassport(WritePassport(p, ""));
+    assert(cut.name.size() == 63 && p.name.starts_with(cut.name) && cut.version == "a long version " && cut.id == "gs_1");
+}
+
 void Same() {
     const Passport a{.name = "UA", .id = "1"}, b{.name = "UA", .id = "2"}, renamed{.name = "New", .id = "1"}, old{.name = "UA"};
     assert(SameTranslation(a, renamed) && !SameTranslation(a, b) && !SameTranslation(a, old));
@@ -67,12 +83,45 @@ void Catalog() {
     assert(VersionLabel("1.0.0") == "v1.0.0" && VersionLabel("beta") == "beta" && VersionLabel("").empty());
 }
 
+auto Copy(std::string source, std::string id, std::string game, std::vector<std::string> same = {}) -> CatalogTranslation {
+    return {.passport = {.id = id}, .source = {.id = source}, .same_as = same, .builds = {{.game_version = game}}};
+}
+
+void Sources() {
+    // Tears of the Kingdom and Risk of Rain Returns: one translation on two sites. BioShock: two translations.
+    const auto tabs = Group({Copy("swuk", "tr_6f", "1.5.0"), Copy("swuk", "tr_x", "1.0"), Copy("emuradar", "own", "1.0"),
+        Copy("gameshelf", "gs_345", "1.5.0", {"tr_6f"}), Copy("new site", "n", "1.0", {"tr_x"})});
+    assert(tabs.size() == 3 && tabs[0].size() == 2 && tabs[0][0].passport.id == "gs_345" && tabs[0][1].passport.id == "tr_6f");
+    assert(tabs[1].size() == 1 && tabs[1][0].passport.id == "own" && tabs[2].size() == 2 && tabs[2][0].passport.id == "tr_x");
+    assert(Has(tabs[0], "tr_6f") && Has(tabs[2], "tr_x") && !Has(tabs[0], "tr_x") && !Has(tabs[0], ""));
+    assert(Group({}).empty());
+
+    const Copies two{Copy("gameshelf", "a", "1.0", {"b", "gone"}), Copy("swuk", "b", "1.1")};
+    assert(PickCopy(two, nullptr, "1.0") == 0 && PickCopy(two, nullptr, "1.1") == 1); // the one that fits
+    assert(PickCopy(two, nullptr, "1.2") == 0 && PickCopy(two, nullptr, "") == 0);    // else the first site
+    const Passport mod{.id = "b"}, gone{.id = "gone"};
+    assert(PickCopy(two, &mod, "1.0") == 1 && PickCopy(two, &gone, "1.1") == 1); // where it came from, while that exists
+    const Copies unknown{Copy("gameshelf", "a", "1.0"), Copy("swuk", "b", "")};
+    assert(PickCopy(unknown, nullptr, "1.2") == 1 && PickCopy(unknown, nullptr, "1.0") == 0);
+
+    std::vector<Copies> order{{Copy("gameshelf", "a", "1.0")}, {Copy("emuradar", "b", "1.1")}, {Copy("swuk", "c", "1.1")}, {Copy("swuk", "d", "1.0")}};
+    SortTabs(order, {{.id = "d"}}, "1.1");
+    assert(order[0][0].passport.id == "d" && order[1][0].passport.id == "b" && order[2][0].passport.id == "c" && order[3][0].passport.id == "a");
+
+    assert(IsBehind(two, "1.2") && !IsBehind(two, "1.1") && !IsBehind(two, "0.9") && !IsBehind(two, "") && !IsBehind(unknown, "1.2"));
+}
+
 void Marks() {
-    const Build build{.game_version = "1.3.0", .sha256 = "new"};
+    const Build build{.game_version = "1.3.0", .version = "v2", .sha256 = "new"};
     const Passport current{.id = "1", .sha256 = "new"}, old{.id = "1", .sha256 = "old"};
-    assert(MarkOf(nullptr, build, "1.3") == Mark::None && MarkOf(nullptr, build, "") == Mark::None);
-    assert(MarkOf(nullptr, build, "1.4.1") == Mark::OtherVersion);
-    assert(MarkOf(&current, build, "1.4.1") == Mark::Installed && MarkOf(&old, build, "1.3.0") == Mark::Update);
+    assert(MarkOf(nullptr, "1", build, "1.3") == Mark::None && MarkOf(nullptr, "1", build, "") == Mark::None);
+    assert(MarkOf(nullptr, "1", build, "1.4.1") == Mark::OtherVersion);
+    assert(MarkOf(&current, "1", build, "1.4.1") == Mark::Installed && MarkOf(&old, "1", build, "1.3.0") == Mark::Update);
+    assert(MarkOf(&old, "2", build, "1.3.0") == Mark::Installed); // the copy of another site is no update
+    // a lower version is not offered, except for another version of the game
+    const Passport higher{.version = "v3", .id = "1", .game_version = "1.3.0", .sha256 = "old"}, other{.version = "v3", .id = "1", .game_version = "1.2", .sha256 = "old"};
+    assert(MarkOf(&higher, "1", build, "1.3.0") == Mark::Installed && MarkOf(&other, "1", build, "1.3.0") == Mark::Update);
+    assert(MarkOf(&other, "1", build, "1.2.0") == Mark::Installed); // the new one is for a game that is not here
 
     assert(MarkOfGame({Mark::OtherVersion, Mark::None}) == Mark::None); // one of them fits
     assert(MarkOfGame({Mark::OtherVersion, Mark::OtherVersion}) == Mark::OtherVersion);
@@ -80,13 +129,39 @@ void Marks() {
     assert(MarkOfGame({Mark::Installed, Mark::Update}) == Mark::Update && MarkOfGame({}) == Mark::None);
 }
 
+void Offers() {
+    Copies copies{Copy("emuradar", "a", "1.0", {"gone"}), Copy("swuk", "b", "1.1")};
+    copies[1].builds[0].version = "v2";
+    copies[1].builds[0].sha256 = "new";
+    const auto fresh = MakeOffer(copies, {{.id = "other"}}, "1.1");
+    assert(!fresh.mod && fresh.copy == 1 && fresh.build == &copies[1].builds[0] && fresh.mark == Mark::None);
+    const std::vector<Passport> mods{{.id = "other"}, {.version = "v1", .id = "b", .game_version = "1.1", .sha256 = "old"}};
+    assert(MakeOffer(copies, mods, "1.1").mod == &mods[1] && MakeOffer(copies, mods, "1.1").mark == Mark::Update);
+    assert(MakeOffer(copies, mods, "1.1", 0).copy == 0 && MakeOffer(copies, mods, "1.1", 0).mark == Mark::Installed); // another site: no update
+    const std::vector<Passport> gone{{.id = "gone"}}; // its site dropped it, the other copies name it
+    assert(MakeOffer(copies, gone, "1.1").mod == &gone[0]);
+
+    const auto p = PassportOf(copies[1], copies[1].builds[0]);
+    assert(p.id == "b" && p.version == "v2" && p.game_version == "1.1" && p.sha256 == "new");
+}
+
+void Texts() {
+    assert(PlainText("<p>One &amp; <b>two</b></p>\r\n<p>I &lt;3 &#8217;it&#x27;s&nbsp;5 < 6</p>\n") == "One & two\n\nI <3 \u2019it's 5 < 6");
+    assert(PlainText("a<br/>b") == "a\nb" && PlainText("R&D; &#0; &#zz; & co") == "R&D; &#0; &#zz; & co");
+    assert(PlainText("").empty() && PlainText(" <p> </p> ").empty() && PlainText("cut <a href=") == "cut");
+}
+
 } // namespace
 
 int main() {
     Reading();
+    Writing();
     Same();
     GameVersions();
     Catalog();
+    Sources();
     Marks();
+    Offers();
+    Texts();
     std::puts("test_mod_translation: ok");
 }

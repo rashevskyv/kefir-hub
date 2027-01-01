@@ -77,6 +77,7 @@ function Take($id, $lang) {
   foreach ($s in $data.shots.$id.steps) { Step $s }
   Shot "$Repo\docs\site\$lang\img\$id.png" | Out-Null
   if ($data.shots.$id.crop) { Crop-Png "$Repo\docs\site\$lang\img\$id.png" @($data.shots.$id.crop) }
+  if ($data.shots.$id.lang) { Copy-Item "$Repo\docs\site\$lang\img\$id.png" "$Repo\docs\site\en\img\$id.png" -Force }
   $script:taken++; Write-Host "shot $lang/$id"
 }
 
@@ -84,7 +85,9 @@ try {
 foreach ($id in $ids) {
   $st = Status $id
   if ($st -ne 'recipe') { $skipped += "$id ($st)"; continue }
-  $todo = @($Lang | Where-Object { -not ($Missing -and (Test-Path "$Repo\docs\site\$_\img\$id.png")) })
+  # "lang": a screen that exists only in this language of the Hub; the other pages get a copy of its picture
+  $own = $data.shots.$id.lang
+  $todo = @($Lang | Where-Object { -not $own -or $_ -eq $own } | Where-Object { -not ($Missing -and (Test-Path "$Repo\docs\site\$_\img\$id.png")) })
   if (-not $todo.Count) { continue }
   if ($data.shots.$id.PSObject.Properties['startup'] -or $data.shots.$id.scene -or $data.shots.$id.fresh) {
     # its screen exists only right after a launch (a scene, a startup dialog): `lang` would rebuild it away.

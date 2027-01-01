@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "title_id": "0100DE0000010000",
+  "name": "Stonks Tycoon",
+  "page_url": "https://swuk.com.ua/demo/",
+  "cover_url": "",
+  "developer": "Line Goes Up Ltd.",
+  "publisher": "Line Goes Up Ltd.",
+  "release_date": "1 квітня, 2025",
+  "genres": "Економічна стратегія, Симулятор",
+  "short_description": "Купуйте дешево, продавайте дорого й не дивіться на графік після обіду. У Stonks Tycoon ви починаєте з однієї картонної коробки, а закінчуєте вежею, яку видно з сусідньої області.\n\nБіржа живе сама: новини, чутки та один дуже впевнений голуб щодня змінюють ціни.",
+  "screenshots": [
+    "https://swuk.com.ua/demo/stonks-1.jpg"
+  ],
+  "translations": [
+    {
+      "translation_id": "tr_demo0001",
+      "author": "Вареник",
+      "port_author": "Галушка",
+      "display_name": "Українізація (Вареник)",
+      "game_language": "en-US",
+      "translation_type": "manual_ai",
+      "has_voice": false,
+      "builds": [
+        {
+          "game_version": "1.4.2",
+          "version_label": "1.4.2 (v393216)",
+          "is_primary": true,
+          "translation_version": "2.1.0",
+          "updated_at": 1798300800,
+          "size": 18350080,
+          "content_sha256": "09fbaa633a1f37b791884d1d90d0191c8b97965603a4d668c5eaf55ec6d3a2dd",
+          "archive_sha256": "1b43010f6473d4d684780b678c5b718d6d8657b0d5c2865face25d3c7b3bdae0",
+          "url": "https://files.swuk.com.ua/demo/tr_demo0001_2.1.0.zip",
+          "changelog": "<ul><li>Перекладено біржові новини третього розділу.</li><li>Виправлено переноси рядків у вікні угоди.</li></ul>"
+        }
+      ],
+      "replaces_language": "",
+      "extra_notes": "<b>РАННІЙ ДОСТУП:</b> текст перекладено, але він ще змінюватиметься.\nЗамінює англійську мову. Шрифти перемальовано.",
+      "sources": [
+        {
+          "type": "github",
+          "label": "GitHub",
+          "url": "https://github.com/demo/stonks-uk"
+        },
+        {
+          "type": "telegram",
+          "label": "Telegram",
+          "url": "https://t.me/demo_stonks"
+        }
+      ]
+    }
+  ]
+}

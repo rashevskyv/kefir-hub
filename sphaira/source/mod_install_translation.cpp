@@ -80,6 +80,15 @@ auto FindTranslation(u64 game, const Passport& passport) -> std::optional<Mod> {
     return std::nullopt;
 }
 
+auto FindTranslation(u64 game, const Copies& copies) -> std::optional<Mod> {
+    for (auto& m : Load(game)) {
+        if (Has(copies, m.passport.id)) {
+            return std::move(m);
+        }
+    }
+    return std::nullopt;
+}
+
 Result SetPlace(Job& job, const std::optional<Mod>& old, const Passport& passport) {
     job.update = false;
     job.replace = old.has_value();
@@ -150,9 +159,31 @@ auto TranslationTitle(u64 game, const Passport& passport) -> std::string {
     return out;
 }
 
+auto TurnsOff(u64 game, const Passport& passport, const std::optional<Mod>& old) -> std::vector<std::string> {
+    std::vector<std::string> out;
+    if (passport.lang.empty() || (old && old->state == State::Off)) { // it stays off
+        return out;
+    }
+    for (const auto& m : Load(game)) { // SwitchOn
+        if (!m.passport.lang.empty() && m.state == State::On && !SameTranslation(m.passport, passport) && (!old || m.name != old->name)) {
+            out.push_back(NameAndVersion(m.passport));
+        }
+    }
+    return out;
+}
+
+auto ForcesLanguage(u64 game, const Passport& passport, const std::optional<Mod>& old) -> std::string {
+#ifndef __SWITCH2__ // kaiHEN cannot force a language
+    if (const auto i = forced_language::IndexOf(passport.language); i >= 0 && !(old && old->state == State::Off) &&
+        forced_language::IndexOf(forced_language::Get(game)) != i) {
+        return i18n::get(forced_language::LANGS[i].name);
+    }
+#endif
+    return {};
+}
+
 auto DescribeInstall(u64 game, const Passport& passport, const std::optional<Mod>& old, const std::string& installed,
     bool changes_program) -> VersionText {
-    const bool stays_off = old && old->state == State::Off;
     auto out = DescribeVersion(passport.game_version, installed);
     if (out.warning && changes_program) {
         out.text += "It changes the program of the game: with another game version the game may not start."_i18n + "\n";
@@ -160,18 +191,12 @@ auto DescribeInstall(u64 game, const Passport& passport, const std::optional<Mod
     if (old) {
         out.text += "Replaces the installed translation"_i18n + ": " + NameAndVersion(old->passport) + "\n";
     }
-    for (const auto& m : Load(game)) {
-        if (!passport.lang.empty() && !m.passport.lang.empty() && m.state == State::On && !SameTranslation(m.passport, passport) &&
-            !stays_off) { // SwitchOn
-            out.text += "Will be turned off"_i18n + ": " + NameAndVersion(m.passport) + "\n";
-        }
+    for (const auto& name : TurnsOff(game, passport, old)) {
+        out.text += "Will be turned off"_i18n + ": " + name + "\n";
     }
-#ifndef __SWITCH2__ // kaiHEN cannot force a language
-    if (const auto i = forced_language::IndexOf(passport.language); i >= 0 && !stays_off &&
-        forced_language::IndexOf(forced_language::Get(game)) != i) {
-        out.text += "Force language"_i18n + ": " + i18n::get(forced_language::LANGS[i].name) + "\n";
+    if (const auto language = ForcesLanguage(game, passport, old); !language.empty()) {
+        out.text += "Force language"_i18n + ": " + language + "\n";
     }
-#endif
     return out;
 }
 

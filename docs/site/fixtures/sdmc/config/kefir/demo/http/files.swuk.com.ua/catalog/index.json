@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "titles": {
+    "0100DE0000010000": {
+      "name": "Stonks Tycoon",
+      "platform": "switch1",
+      "page_url": "https://swuk.com.ua/demo/",
+      "cover_url": "",
+      "updated_at": 1798300800,
+      "translations": [
+        {
+          "translation_id": "tr_demo0001",
+          "author": "Вареник",
+          "port_author": "Галушка",
+          "display_name": "Українізація (Вареник)",
+          "game_language": "en-US",
+          "translation_type": "manual_ai",
+          "has_voice": false,
+          "builds": [
+            {
+              "game_version": "1.4.2",
+              "version_label": "1.4.2 (v393216)",
+              "is_primary": true,
+              "translation_version": "2.1.0",
+              "updated_at": 1798300800,
+              "size": 18350080,
+              "content_sha256": "09fbaa633a1f37b791884d1d90d0191c8b97965603a4d668c5eaf55ec6d3a2dd",
+              "archive_sha256": "1b43010f6473d4d684780b678c5b718d6d8657b0d5c2865face25d3c7b3bdae0",
+              "url": "https://files.swuk.com.ua/demo/tr_demo0001_2.1.0.zip"
+            }
+          ]
+        }
+      ]
+    },
+    "0100DE0000020000": {
+      "name": "This Is Fine: Office Edition",
+      "platform": "switch1",
+      "page_url": "https://swuk.com.ua/demo/",
+      "cover_url": "",
+      "updated_at": 1798300800,
+      "translations": [
+        {
+          "translation_id": "tr_demo0002",
+          "author": "Галушка",
+          "display_name": "Українізація (Галушка)",
+          "game_language": "en-US",
+          "translation_type": "manual",
+          "has_voice": false,
+          "builds": [
+            {
+              "game_version": "2.0.0",
+              "version_label": "2.0.0",
+              "is_primary": true,
+              "translation_version": "1.0.0",
+              "updated_at": 1798300800,
+              "size": 5242880,
+              "content_sha256": "63deafabd640209122244ddad7914c705db24c361918d68982952ab301918a27",
+              "archive_sha256": "c11d8e0953491534ee7ac01e107330a405d51328fa46529041c8e3dff1156780",
+              "url": "https://files.swuk.com.ua/demo/tr_demo0002_1.0.0.zip"
+            }
+          ]
+        },
+        {
+          "translation_id": "tr_demo0003",
+          "author": "Пампушка",
+          "display_name": "Українізація з озвучкою (Пампушка)",
+          "game_language": "en-US",
+          "translation_type": "ai",
+          "has_voice": true,
+          "builds": [
+            {
+              "game_version": "2.0.0",
+              "version_label": "2.0.0",
+              "is_primary": true,
+              "translation_version": "1.1.0",
+              "updated_at": 1798300800,
+              "size": 419430400,
+              "content_sha256": "768ed318185083179f2b8444f6544a55359ac3a17143e61d67a520aa0b970c74",
+              "archive_sha256": "6e7580abb093fa998c141a51d79e5e69cabc133485518fa887dfcdf465d7706e",
+              "url": "https://files.swuk.com.ua/demo/tr_demo0003_1.1.0.zip"
+            }
+          ]
+        }
+      ]
+    },
+    "0100DE0000030000": {
+      "name": "Borshch Royale",
+      "platform": "switch1",
+      "page_url": "https://swuk.com.ua/demo/",
+      "cover_url": "",
+      "updated_at": 1798300800,
+      "translations": [
+        {
+          "translation_id": "tr_demo0004",
+          "author": "Сметана",
+          "port_author": "Сметана",
+          "display_name": "Українізація (Сметана)",
+          "game_language": "en-US",
+          "translation_type": "manual",
+          "has_voice": false,
+          "builds": [
+            {
+              "game_version": "1.0.1",
+              "version_label": "1.0.1 (v65536)",
+              "is_primary": true,
+              "translation_version": "1.3.0",
+              "updated_at": 1798300800,
+              "size": 52428800,
+              "content_sha256": "b0f0b82f4948998e48ac29401fc6ad1dfe88014f8b5a78504eebd795a29156f6",
+              "archive_sha256": "711c99add052fdf67f4d5bfce419e90d87c4f2bb2398660ca91d7266ecaa73b4",
+              "url": "https://files.swuk.com.ua/demo/tr_demo0004_1.3.0.zip"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -33,7 +33,7 @@ jobs:
         make install
 
     - name: Install portlibs
-      run: dkp-pacman -S --noconfirm --needed switch-libarchive
+      run: dkp-pacman -S --noconfirm --needed switch-libarchive switch-libwebp
 
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}

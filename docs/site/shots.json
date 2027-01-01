@@ -557,6 +557,53 @@
         "games-mods-merged-row": {
             "user": true
         },
+        "games-translations": {
+            "lang": "uk",
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right",
+                "Down",
+                "A",
+                "wait 3"
+            ]
+        },
+        "games-translation-page": {
+            "lang": "uk",
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right",
+                "Down",
+                "A",
+                "wait 3",
+                "Right 2",
+                "A",
+                "wait 3"
+            ]
+        },
+        "games-translation-other-version": {
+            "lang": "uk",
+            "steps": [
+                "R",
+                "wait 1",
+                "Right",
+                "A",
+                "wait 1",
+                "Right",
+                "Down",
+                "A",
+                "wait 3",
+                "A",
+                "wait 3"
+            ]
+        },
         "install-usb-waiting": {
             "ini": {
                 "config.install_sysmmc": "1",

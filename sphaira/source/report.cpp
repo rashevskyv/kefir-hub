@@ -65,14 +65,7 @@ void Finish(const JobPtr& job, State state, const Reply* reply) {
     }
 }
 
-void Start(const JobPtr& job) {
-    Meta meta;
-    {
-        std::scoped_lock lock{job->mutex};
-        job->state = State::Sending;
-        meta = job->meta;
-    }
-
+void FillVersions(Meta& meta) {
     meta.hub = APP_VERSION;
     meta.hub_hash = APP_VERSION_HASH;
     meta.fw = hats::getSystemFirmware();
@@ -85,6 +78,43 @@ void Start(const JobPtr& job) {
     meta.mode = App::IsApplet() ? "applet" : "app";
     meta.emummc = App::IsEmummc() ? "1" : "0";
     meta.lang = std::string{i18n::GetCurrentLanguageCode()};
+}
+
+// `done` gets the answer on the main thread (the event loop); empty: not sent
+void Post(const std::string& body, std::function<void(const std::optional<Reply>&)> done) {
+    const auto queued = curl::Api().ToMemoryAsync(
+        curl::Url{std::string{ENDPOINT}},
+        curl::StopToken{},
+        curl::Priority::Normal, // behind icons and other downloads
+        curl::Timeout{10, 20},  // seconds: connect, whole request
+        curl::Fields{body},
+        curl::Header{{"Content-Type", "text/plain; charset=utf-8"}, {"User-Agent", std::string{"KefirHub/"} + APP_VERSION}},
+        curl::OnComplete{[done](auto& result) {
+            std::optional<Reply> reply;
+            if (result.success && result.code == 200 && result.data.size() <= 1024) {
+                reply = ParseReply(std::string_view{reinterpret_cast<const char*>(result.data.data()), result.data.size()});
+            }
+            if (!reply) {
+                log_write("[report] not sent (success %d, http %ld)\n", result.success ? 1 : 0, result.code);
+            } else {
+                log_write("[report] sent: %s %s\n", reply->id.c_str(), reply->status.c_str());
+            }
+            done(reply);
+        }}
+    );
+    if (!queued) {
+        done(std::nullopt);
+    }
+}
+
+void Start(const JobPtr& job) {
+    Meta meta;
+    {
+        std::scoped_lock lock{job->mutex};
+        job->state = State::Sending;
+        meta = job->meta;
+    }
+    FillVersions(meta);
 
     // the lines of this error are in the buffer of the log thread: write them to log.txt first
     log_flush();
@@ -94,31 +124,13 @@ void Start(const JobPtr& job) {
     const auto body = BuildPacket(meta, errors, log);
     log_write("[report] sending %zu bytes for %s %s\n", body.size(), meta.code.c_str(), meta.site.c_str());
 
-    // the answer arrives on the main thread (the event loop); `job` keeps the state alive
-    const auto queued = curl::Api().ToMemoryAsync(
-        curl::Url{std::string{ENDPOINT}},
-        curl::StopToken{},
-        curl::Priority::Normal, // behind icons and other downloads
-        curl::Timeout{10, 20},  // seconds: connect, whole request
-        curl::Fields{body},
-        curl::Header{{"Content-Type", "text/plain; charset=utf-8"}, {"User-Agent", "KefirHub/" + meta.hub}},
-        curl::OnComplete{[job](auto& result) {
-            std::optional<Reply> reply;
-            if (result.success && result.code == 200 && result.data.size() <= 1024) {
-                reply = ParseReply(std::string_view{reinterpret_cast<const char*>(result.data.data()), result.data.size()});
-            }
-            if (!reply) {
-                log_write("[report] not sent (success %d, http %ld)\n", result.success ? 1 : 0, result.code);
-                Finish(job, State::Failed, nullptr);
-                return;
-            }
-            log_write("[report] sent: %s %s\n", reply->id.c_str(), reply->status.c_str());
+    Post(body, [job](const std::optional<Reply>& reply) { // `job` keeps the state alive
+        if (reply) {
             Finish(job, reply->status == "fixed" ? State::Fixed : State::Sent, &*reply);
-        }}
-    );
-    if (!queued) {
-        Finish(job, State::Failed, nullptr);
-    }
+        } else {
+            Finish(job, State::Failed, nullptr);
+        }
+    });
 }
 
 } // namespace
@@ -172,6 +184,14 @@ void OnShown(JobPtr& job) {
         }
     }
     Start(job);
+}
+
+void SendNote(const std::string& note, std::function<void(const std::string& id)> done) {
+    Meta meta;
+    meta.kind = "manual";
+    meta.note = note;
+    FillVersions(meta);
+    Post(BuildPacket(meta, {}, {}), [done = std::move(done)](const std::optional<Reply>& reply) { done(reply ? reply->id : std::string{}); });
 }
 
 auto StatusLine(const JobPtr& job) -> std::string {

@@ -12,8 +12,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <iterator>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace sphaira::mods {
@@ -150,6 +153,88 @@ inline auto ReadPassport(std::string_view json) -> Passport {
     return out;
 }
 
+namespace detail {
+
+// a JSON string that Text() reads back: at most `max` bytes, no half of a letter at the end, no control characters
+inline auto Quoted(std::string_view text, size_t max) -> std::string {
+    if (text.size() > max) {
+        while (max && (text[max] & 0xC0) == 0x80) max--;
+        text = text.substr(0, max);
+    }
+    std::string out{"\""};
+    for (const auto c : text) {
+        if (static_cast<unsigned char>(c) < 0x20 || c == 0x7F) continue;
+        if (c == '"' || c == '\\') out += '\\';
+        out += c;
+    }
+    return out + "\"";
+}
+
+} // namespace detail
+
+// the text of a site without its tags: "<p>One &amp; two</p>" -> "One & two". A paragraph and a <br> start a new line.
+inline auto PlainText(std::string_view html) -> std::string {
+    static constexpr std::pair<std::string_view, std::string_view> NAMES[]{
+        {"amp", "&"}, {"lt", "<"}, {"gt", ">"}, {"quot", "\""}, {"apos", "'"}, {"nbsp", " "},
+    };
+    std::string out;
+    for (size_t i = 0; i < html.size(); i++) {
+        const auto c = html[i];
+        const auto next = i + 1 < html.size() ? html[i + 1] : ' ';
+        if (c == '<' && (next == '/' || release::detail::IsAlpha(next))) { // "<3" is no tag
+            const auto end = html.find('>', i);
+            if (end == html.npos) break;
+            const auto tag = release::detail::Lower(html.substr(i + 1, end - i - 1));
+            if (tag.starts_with("br") || tag == "/p" || tag == "/li" || tag == "/div") out += '\n';
+            i = end;
+            continue;
+        }
+        if (const auto end = c == '&' ? html.find(';', i) : html.npos; end != html.npos && end - i < 10) {
+            const auto name = html.substr(i + 1, end - i - 1);
+            const auto known = std::ranges::find(NAMES, name, [](const auto& n) { return n.first; });
+            uint32_t code{};
+            if (known != std::end(NAMES)) {
+                out += known->second;
+                i = end;
+                continue;
+            }
+            const bool hex = name.size() > 2 && (name[1] == 'x' || name[1] == 'X');
+            if (name.size() > 1 && name[0] == '#' &&
+                std::from_chars(name.data() + (hex ? 2 : 1), name.data() + name.size(), code, hex ? 16 : 10).ptr == name.data() + name.size() &&
+                code >= 0x20 && code < 0x10000) {
+                if (code < 0x80) {
+                    out += static_cast<char>(code);
+                } else if (code < 0x800) {
+                    out += static_cast<char>(0xC0 | code >> 6);
+                    out += static_cast<char>(0x80 | (code & 0x3F));
+                } else {
+                    out += static_cast<char>(0xE0 | code >> 12);
+                    out += static_cast<char>(0x80 | (code >> 6 & 0x3F));
+                    out += static_cast<char>(0x80 | (code & 0x3F));
+                }
+                i = end;
+                continue;
+            }
+        }
+        if (c != '\r') out += c;
+    }
+    const auto first = out.find_first_not_of(" \n\t");
+    return first == out.npos ? std::string{} : out.substr(first, out.find_last_not_of(" \n\t") - first + 1);
+}
+
+// the file the Hub puts into a translation from the catalog: most archives have none, and without one the Hub could
+// not tell later which version the game has.
+inline auto WritePassport(const Passport& p, std::string_view title_id) -> std::string {
+    using detail::Quoted;
+    const bool number = p.version.size() > 1 && p.version[0] == 'v' && release::detail::IsDigit(p.version[1]);
+    return "{\n  \"format\": 1,\n  \"title_id\": " + Quoted(title_id, 16) +
+        ",\n  \"translation\": {\n    \"name\": " + Quoted(p.name, 64) + ",\n    \"lang\": " + Quoted(p.lang, 16) +
+        ",\n    \"game_language\": " + Quoted(p.language, 8) + ",\n    \"version\": " + Quoted(p.version.substr(number), 15) +
+        "\n  },\n  \"update\": {\n    \"type\": \"catalog_index\",\n    \"index_url\": " + Quoted(p.index_url, 256) +
+        ",\n    \"translation_id\": " + Quoted(p.id, 64) + ",\n    \"game_version\": " + Quoted(p.game_version, 32) +
+        ",\n    \"content_sha256\": " + Quoted(p.sha256, 64) + "\n  }\n}\n";
+}
+
 // the same translation, maybe in another version. The title is no proof: two translations of a game may share it.
 inline auto SameTranslation(const Passport& a, const Passport& b) -> bool {
     return a.id.empty() && b.id.empty() ? !a.name.empty() && a.name == b.name : a.id == b.id;
@@ -200,7 +285,8 @@ inline auto CompareGame(std::string_view installed, std::string_view made_for) -
 // ---- the catalog (index.json) ----
 
 struct Build { // one archive of a translation: for one version of the game
-    std::string game_version{};
+    std::string game_version{}; // empty: the site does not say it in a form that can be compared
+    std::string game_label{};   // as the site shows it: "1.0.5 (v196608)"
     std::string version{};
     std::string sha256{};
     std::string url{};
@@ -220,21 +306,135 @@ inline auto PickBuild(const std::vector<Build>& builds, std::string_view install
     return newest == builds.end() ? nullptr : &*newest;
 }
 
+struct Source { // the site a translation comes from
+    std::string id{};
+    std::string name{};
+    std::string url{}; // its page there
+};
+
 struct CatalogTranslation {
     Passport passport{}; // id, name, language, index_url; the versions are those of a build
     std::string author{};
-    std::string kind{};  // who translated it: manual, ai, manual_ai
+    std::string port{};   // who ported it, when that is not the author
+    std::string kind{};   // who translated it: manual, ai, manual_ai
+    std::string status{}; // wip, beta, done; empty: the site does not say
+    bool voice{};         // the voices too
+    std::string cover{};  // the picture of the game on the site
+    Source source{};
+    std::vector<std::string> same_as{}; // this translation in the other catalogs
     std::vector<Build> builds{};
 };
+
+// ---- one translation on several sites (docs/dev/TRANSLATION-SOURCES.md, sections 4 and 5) ----
+
+// the copies of one translation, never empty, in the order of the sites. The sites count versions each in its own way,
+// so nothing here compares the versions or dates of two copies.
+using Copies = std::vector<CatalogTranslation>;
+
+inline auto SourceRank(std::string_view id) -> int {
+    return id == "gameshelf" ? 0 : id == "emuradar" ? 1 : id == "swuk" ? 2 : 3;
+}
+
+// `id` is one of the copies, or one that its site no longer has.
+inline auto Has(const Copies& copies, std::string_view id) -> bool {
+    return !id.empty() && std::ranges::any_of(copies, [id](const auto& c) {
+        return c.passport.id == id || std::ranges::find(c.same_as, id) != c.same_as.end();
+    });
+}
+
+inline auto Group(std::vector<CatalogTranslation> all) -> std::vector<Copies> {
+    std::ranges::stable_sort(all, {}, [](const auto& t) { return SourceRank(t.source.id); });
+    std::vector<Copies> out;
+    for (auto& t : all) {
+        auto it = std::ranges::find_if(out, [&t](const Copies& c) { // either side may name the other one
+            return Has(c, t.passport.id) || std::ranges::any_of(t.same_as, [&c](const auto& id) { return Has(c, id); });
+        });
+        if (it == out.end()) it = out.insert(out.end(), Copies{});
+        it->push_back(std::move(t));
+    }
+    return out;
+}
+
+// 0: made for the installed version of the game, 1: nobody says, 2: made for another one
+inline auto Misfit(std::string_view installed, std::string_view made_for) -> int {
+    const auto v = CompareGame(installed, made_for);
+    return v == GameVersion::Same ? 0 : v == GameVersion::Unknown ? 1 : 2;
+}
+
+// the copy to show: where the installed one came from, else one that fits the game, else the first site.
+// `mod`: this translation as the game has it, or null.
+inline auto PickCopy(const Copies& copies, const Passport* mod, std::string_view installed) -> size_t {
+    size_t best{};
+    int misfit{3};
+    for (size_t i = 0; i < copies.size(); i++) {
+        if (mod && copies[i].passport.id == mod->id) return i;
+        if (const auto m = Misfit(installed, PickBuild(copies[i].builds, installed, "")->game_version); m < misfit) {
+            best = i;
+            misfit = m;
+        }
+    }
+    return best;
+}
+
+// the tabs of a game: what it has, then what fits it, then the rest; each in the order of the sites (Group).
+inline void SortTabs(std::vector<Copies>& tabs, const std::vector<Passport>& mods, std::string_view installed) {
+    std::ranges::stable_sort(tabs, {}, [&](const Copies& c) {
+        if (std::ranges::any_of(mods, [&c](const auto& m) { return Has(c, m.id); })) return -1;
+        return Misfit(installed, PickBuild(c[PickCopy(c, nullptr, installed)].builds, installed, "")->game_version);
+    });
+}
+
+// the game is newer than every archive of the translation: its author may want to know.
+inline auto IsBehind(const Copies& copies, std::string_view installed) -> bool {
+    return std::ranges::all_of(copies, [installed](const auto& c) {
+        return std::ranges::all_of(c.builds, [installed](const auto& b) { return CompareGame(installed, b.game_version) == GameVersion::Newer; });
+    });
+}
 
 // the mark of a game on the "Game translations" page
 enum class Mark : uint8_t { None, OtherVersion, Installed, Update };
 
-// `mod`: this translation as the game has it, or null.
-inline auto MarkOf(const Passport* mod, const Build& build, std::string_view installed) -> Mark {
-    if (mod) return mod->sha256 == build.sha256 ? Mark::Installed : Mark::Update;
-    const auto v = CompareGame(installed, build.game_version);
-    return v == GameVersion::Same || v == GameVersion::Unknown ? Mark::None : Mark::OtherVersion;
+// the site offers a lower version of what the game has
+inline auto IsLower(const Build& build, const Passport& mod) -> bool {
+    return build.game_version == mod.game_version && CompareGame(mod.version, build.version) == GameVersion::Newer;
+}
+
+// `mod`: this translation as the game has it, or null; `id`: of the copy the build belongs to.
+inline auto MarkOf(const Passport* mod, std::string_view id, const Build& build, std::string_view installed) -> Mark {
+    const auto misfit = Misfit(installed, build.game_version);
+    if (!mod) return misfit == 2 ? Mark::OtherVersion : Mark::None;
+    if (mod->id != id || mod->sha256 == build.sha256 || IsLower(build, *mod)) return Mark::Installed;
+    return misfit == 2 && Misfit(installed, mod->game_version) == 0 ? Mark::Installed : Mark::Update; // the one in use fits, the new one does not
+}
+
+// one translation against one game: what the game has of it, and what to offer
+struct Offer {
+    const Passport* mod{}; // null: the game does not have it
+    size_t copy{};         // the site to take it from
+    const Build* build{};
+    Mark mark{Mark::None};
+};
+
+// `mods`: the passports of the mods of the game. `copy`: the site the user chose, else the best one.
+// The result points into `copies` and `mods`.
+inline auto MakeOffer(const Copies& copies, const std::vector<Passport>& mods, std::string_view installed, std::optional<size_t> copy = {}) -> Offer {
+    Offer out;
+    const auto mod = std::ranges::find_if(mods, [&copies](const auto& m) { return Has(copies, m.id); });
+    out.mod = mod == mods.end() ? nullptr : &*mod;
+    out.copy = copy ? *copy : PickCopy(copies, out.mod, installed);
+    const auto& from = copies[out.copy];
+    out.build = PickBuild(from.builds, installed, out.mod ? out.mod->game_version : "");
+    out.mark = MarkOf(out.mod, from.passport.id, *out.build, installed);
+    return out;
+}
+
+// the passport of the mod that a build makes
+inline auto PassportOf(const CatalogTranslation& from, const Build& build) -> Passport {
+    auto out = from.passport;
+    out.version = build.version;
+    out.game_version = build.game_version;
+    out.sha256 = build.sha256;
+    return out;
 }
 
 // of a game with several translations: the one it has counts, then one that fits.

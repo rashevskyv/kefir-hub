@@ -282,6 +282,15 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
         clean();
         return rc; // an update that fails leaves the mod off: its files may be half old, half new
     }
+    // ponytail: a translation of patches alone has no folder for it, and the Hub then does not know it again
+    if (!job.passport_file.empty() && !written.empty()) {
+        const auto& text = job.passport_file;
+        const auto home = contents(written.contains(job.game) ? job.game : *written.begin(), STAGING);
+        if (const auto rc = fs.write_entire_file((home + "/" + std::string{TRANSLATION_FILE}).c_str(), {text.begin(), text.end()}); R_FAILED(rc)) {
+            clean();
+            return rc;
+        }
+    }
     if (job.update) {
         // the mod is updated whatever happens now: failing to switch it on again is not a failed update
         job.left_off = job.keep_off || R_FAILED(SwitchOn(job));

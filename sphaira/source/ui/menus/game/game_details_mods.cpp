@@ -6,6 +6,7 @@
 #include "ui/menus/cheats/cheat_files_menu.hpp"
 #include "ui/menus/cheats/cheats_lookup.hpp"
 #include "ui/menus/settings/settings_fs_utils.hpp"
+#include "ui/menus/translation_page.hpp"
 #ifdef __SWITCH2__
 #include "ui/menus/loader_mod_actions.hpp"
 #endif
@@ -508,8 +509,8 @@ void DbiDetailsMenu::ShowModActions() {
         add_switch(mod.state == mods::State::On ? "Disable"_i18n : "Enable"_i18n, mod.state == mods::State::Off);
     }
     if (!mod.passport.id.empty() && !mod.passport.index_url.empty() && mod.state != mods::State::Fix) {
-        options->Add<SidebarEntryCallback>("Check for a new version"_i18n, [app_id = CurrentEntry().app_id, passport = mod.passport](){
-            mods::CheckForUpdate(app_id, passport);
+        options->Add<SidebarEntryCallback>("Check for a new version"_i18n, [this, passport = mod.passport](){
+            translations::OpenFor(CurrentEntry().app_id, CurrentEntry().GetName(), passport);
         }, true)->SetIcon(ActionIcon::Refresh);
     }
     if (!mod.loose) { // somebody else's folder: switched, never renamed or deleted

@@ -8,9 +8,7 @@
 #include "hasher.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
-#include "net.hpp"
 #include "web_favorites.hpp"
-#include "utils/utils.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/menus/console_files_transfer.hpp"
@@ -18,6 +16,7 @@
 #include <yyjson.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <memory>
 #include <sstream>
 #include <vector>
@@ -40,6 +39,7 @@ auto ReadBuilds(yyjson_val* translation) -> std::vector<Build> {
     yyjson_arr_foreach(yyjson_obj_get(translation, "builds"), i, max, build) {
         Build b{
             .game_version = Str(build, "game_version"),
+            .game_label = Str(build, "version_label"),
             .version = VersionLabel(Str(build, "translation_version")),
             .sha256 = Str(build, "content_sha256"),
             .url = Str(build, "url"),
@@ -55,14 +55,14 @@ auto ReadBuilds(yyjson_val* translation) -> std::vector<Build> {
 }
 
 // the archive, checked, and the translation in it.
-Result Fetch(ui::ProgressBox* pbox, Job& job, const Build& build, const std::string& id, const std::string& installed) {
+Result Fetch(ui::ProgressBox* pbox, Job& job, const Copies& copies, const Passport& passport, const Build& build, const std::string& installed) {
     fs::FsNativeSd fs;
     R_TRY(fs.CreateDirectoryRecursivelyWithPath(job.source));
     fs.DeleteFile(job.source); // of a run that was cut off
     s64 free{};
     R_TRY(fs.GetFreeSpace("/", &free));
     R_UNLESS(free / 2 > build.size, FsError_UsableSpaceNotEnoughSdCard); // and about as much again for the files in it
-    pbox->NewTransfer(release::detail::Basename(build.url));
+    pbox->NewTransfer(passport.name);
     R_TRY(ui::menu::console_files::DownloadSized(pbox, fs, build.url, job.source, build.size));
 
     pbox->NewTransfer("Checking the download"_i18n);
@@ -74,31 +74,25 @@ Result Fetch(ui::ProgressBox* pbox, Job& job, const Build& build, const std::str
     }
 
     R_TRY(Scan(pbox, job));
-    const auto it = std::ranges::find(job.variants, id, [](const auto& v) { return v.passport.id; });
-    R_UNLESS(it != job.variants.end(), FsError_PathNotFound);
+    auto it = std::ranges::find_if(job.variants, [&copies](const auto& v) { return Has(copies, v.passport.id); });
+    if (it == job.variants.end() && job.variants.size() == 1) { // most archives have no passport
+        it = job.variants.begin();
+    }
+    if (it == job.variants.end()) {
+        log_write("[MODS] %zu mods in %s, none is %s\n", job.variants.size(), build.url.c_str(), passport.id.c_str());
+        R_THROW(FsError_PathNotFound);
+    }
     job.variant = *it;
+    job.variant.passport = passport;
+    char title_id[17];
+    std::snprintf(title_id, sizeof(title_id), "%016lX", job.game);
+    job.passport_file = WritePassport(passport, title_id);
     // only now it is known. A program file made for another version can stop the game from starting.
-    if (!job.keep_off && ChangesProgram(job.variant) && DescribeVersion(build.game_version, installed).warning) {
+    if (!job.keep_off && ChangesProgram(job.variant) && Misfit(installed, build.game_version) == 2) {
         job.keep_off = true;
         job.note = "It changes the program of the game: with another game version the game may not start."_i18n;
     }
     R_SUCCEED();
-}
-
-// the lines about who made it
-auto Credits(const CatalogTranslation& t) -> std::string {
-    std::string out;
-    if (!t.author.empty()) {
-        out += "Author"_i18n + ": " + t.author + "\n";
-    }
-    if (t.kind == "manual") {
-        out += "Translated by a person"_i18n + "\n";
-    } else if (t.kind == "ai") {
-        out += "Translated by AI"_i18n + "\n";
-    } else if (t.kind == "manual_ai") {
-        out += "Translated by a person and AI"_i18n + "\n";
-    }
-    return out;
 }
 
 auto Updates() -> std::set<std::string>& {
@@ -118,16 +112,19 @@ auto Updates() -> std::set<std::string>& {
 
 } // namespace
 
-void RememberUpdates(const std::set<std::string>& found) {
+void RememberUpdates(std::set<std::string> found, bool keep) {
+    if (keep) {
+        found.insert(Updates().begin(), Updates().end());
+    }
     if (found == Updates()) {
         return;
     }
-    Updates() = found;
     std::vector<u8> data;
     for (const auto& sha : found) {
         data.insert(data.end(), sha.begin(), sha.end());
         data.push_back('\n');
     }
+    Updates() = std::move(found);
     fs::FsNativeSd().write_entire_file(UPDATES, data); // a failed write: the marks last until the Hub closes
 }
 
@@ -135,9 +132,13 @@ auto HasUpdate(const Passport& passport) -> bool {
     return !passport.sha256.empty() && Updates().contains(passport.sha256);
 }
 
-Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, Catalog& out) {
+namespace {
+
+// `site`: the one a translation comes from when its entry does not say
+Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& site, Catalogs& out) {
     curl::Api api;
     api.SetOption(curl::Url{url});
+    api.SetOption(curl::Timeout{10, 40}); // seconds: a site that is down must not hold up the other ones
     api.SetOption(curl::OnProgress{[pbox](s64, s64, s64, s64) { return !pbox->ShouldExit(); }});
     const auto res = curl::ToMemory(api);
     R_TRY(pbox->ShouldExitResult());
@@ -152,8 +153,8 @@ Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, Catalog& out) 
     auto* const root = yyjson_doc_get_root(doc);
     R_UNLESS(yyjson_get_int(yyjson_obj_get(root, "schema")) == 1, Result_FsInvalidType);
 
-    size_t i, j, max, jmax;
-    yyjson_val *key, *title, *translation;
+    size_t i, j, k, max, jmax, kmax;
+    yyjson_val *key, *title, *translation, *other;
     yyjson_obj_foreach(yyjson_obj_get(root, "titles"), i, max, key, title) {
         const auto game = release::detail::ParseHex(yyjson_get_str(key));
         yyjson_arr_foreach(yyjson_obj_get(title, "translations"), j, jmax, translation) {
@@ -166,89 +167,121 @@ Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, Catalog& out) 
                     .index_url = url,
                 },
                 .author = Str(translation, "author"),
+                .port = Str(translation, "port_author"),
                 .kind = Str(translation, "translation_type"),
+                .status = Str(translation, "status"),
+                .voice = yyjson_get_bool(yyjson_obj_get(translation, "has_voice")),
+                .cover = Str(title, "cover_url"),
+                .source = site,
                 .builds = ReadBuilds(translation),
             };
-            if (const auto port = Str(translation, "port_author"); !port.empty() && port != t.author) {
-                t.author += t.author.empty() ? port : ", " + port;
+            if (t.passport.id.empty() || t.passport.id.size() > 64 || t.builds.empty()) { // 64: what a passport keeps
+                continue;
             }
-            if (!t.passport.id.empty() && !t.builds.empty()) {
-                out[game].push_back(std::move(t));
+            if (t.port == t.author) {
+                t.port.clear();
             }
+            if (auto* const source = yyjson_obj_get(translation, "source")) {
+                t.source = {Str(source, "id"), Str(source, "name"), Str(source, "url")};
+            } else {
+                t.source.url = Str(title, "page_url");
+            }
+            yyjson_arr_foreach(yyjson_obj_get(translation, "same_as"), k, kmax, other) {
+                if (const auto* id = yyjson_get_str(other)) {
+                    t.same_as.emplace_back(id);
+                }
+            }
+            out.games[game].push_back(std::move(t));
         }
     }
     R_SUCCEED();
 }
 
-void OfferTranslation(u64 game, const CatalogTranslation& translation, const std::string& installed) {
-    auto passport = translation.passport;
-    const auto old = FindTranslation(game, passport);
-    const auto& build = *PickBuild(translation.builds, installed, old ? old->passport.game_version : "");
-    passport.version = build.version;
-    passport.game_version = build.game_version;
-    const auto mark = MarkOf(old ? &old->passport : nullptr, build, installed);
-    if (mark == Mark::Update) {
-        auto found = Updates();
-        found.insert(old->passport.sha256);
-        RememberUpdates(found);
+} // namespace
+
+Result ReadCatalogs(ui::ProgressBox* pbox, Catalogs& out, const std::string& also) {
+    std::vector<std::pair<std::string, Source>> sites{
+        {EMURADAR_URL, {.id = "emuradar", .name = "EmuRadar"}},
+        {SWUK_URL, {.id = "swuk", .name = "SWUK"}},
+    };
+    if (!also.empty() && std::ranges::find(sites, also, [](const auto& s) { return s.first; }) == sites.end()) {
+        const auto host = web::HostOf(also);
+        sites.emplace_back(also, Source{.id = host, .name = host});
     }
-
-    // whether it changes the program is known only after the download: Fetch
-    const auto about = DescribeInstall(game, passport, old, installed, false);
-    const bool same = mark == Mark::Installed;
-    auto message = (same ? "Up to date"_i18n : old ? "A new version of this translation is available. Install it?"_i18n
-        : "Install this translation?"_i18n) + "\n\n";
-    message += TranslationTitle(game, passport) + Credits(translation) + about.text;
-    message += "Download size"_i18n + ": " + utils::formatSizeStorage(build.size) + "\n" + web::HostOf(build.url);
-
-    App::Push<ui::OptionBox>(message, "Back"_i18n, same ? "Reinstall"_i18n : "Install"_i18n, same || about.warning ? 0 : 1,
-        [=](auto op) {
-        if (!op || !*op) {
-            return;
+    Result last{};
+    size_t read{};
+    for (const auto& [url, site] : sites) {
+        pbox->NewTransfer(site.name);
+        const auto rc = ReadCatalog(pbox, url, site, out);
+        R_TRY(pbox->ShouldExitResult());
+        if (R_SUCCEEDED(rc)) {
+            read++;
+        } else {
+            out.silent += (out.silent.empty() ? "" : ", ") + site.name;
+            last = rc;
         }
-        if (IsLocked(game)) { // say it before the download
-            App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
-            return;
-        }
-        auto job = std::make_shared<Job>();
-        job->source = ARCHIVE;
-        job->archive = true;
-        job->game = game;
-        if (const auto rc = SetPlace(*job, old, passport); R_FAILED(rc)) {
-            App::PushErrorBox(rc, "Install failed!"_i18n);
-            return;
-        }
-        job->prepare = [=](ui::ProgressBox* pbox, Job& j) { return Fetch(pbox, j, build, passport.id, installed); };
-        Install(job);
-    });
+    }
+    return read ? Result{0} : last;
 }
 
-void CheckForUpdate(u64 game, const Passport& passport) {
-    net::RequireConnection([game, passport] {
-        auto catalog = std::make_shared<Catalog>();
-        auto installed = std::make_shared<std::string>();
-        App::Push<ui::ProgressBox>(0, "Checking..."_i18n, passport.name, [=](auto pbox) -> Result {
-            *installed = InstalledVersion(game);
-            return ReadCatalog(pbox, passport.index_url, *catalog);
-        }, [=](Result rc) {
-            if (rc == Result_TransferCancelled) {
-                return;
+auto ReadDetails(u64 game, std::stop_token token) -> std::optional<Details> {
+    char url[96];
+    std::snprintf(url, sizeof(url), "https://files.swuk.com.ua/catalog/titles/%016lX.json", game);
+    const auto res = curl::Api().ToMemory(curl::Url{url}, curl::Timeout{10, 30}, curl::StopToken{token});
+    auto* doc = res.success && res.code == 200 ? yyjson_read(reinterpret_cast<const char*>(res.data.data()), res.data.size(), 0) : nullptr;
+    if (!doc) {
+        log_write("[MODS] %s: HTTP %ld\n", url, res.code);
+        return std::nullopt;
+    }
+    ON_SCOPE_EXIT(yyjson_doc_free(doc));
+    auto* const root = yyjson_doc_get_root(doc);
+
+    Details out{
+        .text = PlainText(Str(root, "short_description")),
+        .developer = Str(root, "developer"),
+        .publisher = Str(root, "publisher"),
+        .released = Str(root, "release_date"),
+        .genres = Str(root, "genres"),
+    };
+    size_t i, j, max, jmax;
+    yyjson_val *translation, *item;
+    yyjson_arr_foreach(yyjson_obj_get(root, "screenshots"), i, max, item) {
+        if (const auto* s = yyjson_get_str(item)) {
+            out.pictures.emplace_back(s);
+        }
+    }
+    yyjson_arr_foreach(yyjson_obj_get(root, "translations"), i, max, translation) {
+        auto& t = out.translations[Str(translation, "translation_id")];
+        t.about = PlainText(Str(translation, "replaces_language") + "\n\n" + Str(translation, "extra_notes"));
+        yyjson_arr_foreach(yyjson_obj_get(translation, "sources"), j, jmax, item) {
+            t.links.push_back({Str(item, "label"), Str(item, "url")});
+        }
+        yyjson_arr_foreach(yyjson_obj_get(translation, "builds"), j, jmax, item) {
+            auto text = PlainText(Str(item, "changelog"));
+            // the site writes this by itself when the author wrote nothing
+            if (!text.empty() && text != "Версія перекладу: " + Str(item, "translation_version")) {
+                t.changes[Str(item, "archive_sha256")] = std::move(text);
             }
-            if (R_FAILED(rc)) {
-                App::PushErrorBox(rc, "The catalog of translations cannot be read."_i18n);
-                return;
-            }
-            for (const auto& [_, translations] : *catalog) {
-                for (const auto& t : translations) {
-                    if (t.passport.id == passport.id) {
-                        OfferTranslation(game, t, *installed);
-                        return;
-                    }
-                }
-            }
-            App::Push<ui::OptionBox>("The catalog does not have this translation any more."_i18n, "OK"_i18n);
-        });
-    });
+        }
+    }
+    return out;
+}
+
+void InstallTranslation(u64 game, const Copies& copies, const Passport& passport, const Build& build, const std::string& installed) {
+    if (IsLocked(game)) { // say it before the download
+        App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
+        return;
+    }
+    auto job = std::make_shared<Job>();
+    job->source = ARCHIVE;
+    job->archive = true;
+    job->game = game;
+    if (const auto rc = SetPlace(*job, FindTranslation(game, copies), passport); R_FAILED(rc)) {
+        App::PushErrorBox(rc, "Install failed!"_i18n);
+        return;
+    }
+    job->prepare = [=](ui::ProgressBox* pbox, Job& j) { return Fetch(pbox, j, copies, passport, build, installed); };
+    Install(job);
 }
 
 } // namespace sphaira::mods

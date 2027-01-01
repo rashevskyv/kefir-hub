@@ -106,7 +106,7 @@ jobs:
         if: steps.sync.outputs.changed == '1'
         run: |
           # pkg.devkitpro.org sometimes answers 403 to a runner: install without a database refresh first, then retry slowly
-          pkgs="switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive"
+          pkgs="switch-curl switch-glm switch-mbedtls switch-zlib switch-libzstd switch-libarchive switch-libwebp"
           if ! dkp-pacman -S --noconfirm --needed $pkgs; then
             ok=0
             for i in 1 2 3 4; do

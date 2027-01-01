@@ -109,7 +109,7 @@ void DrawToolsGrid(NVGcontext* vg, Theme* theme, List& list, s64 selected, const
 
 // shown only with the Ukrainian interface: the catalog has nothing else
 auto TranslationsItem() -> ToolItem {
-    return { "Game translations"_i18n, "Ukrainian translations from SWUK for the installed games"_i18n,
+    return { "Game translations"_i18n, "Ukrainian translations for the installed games"_i18n,
         gfx::VectorIcon::Translations, [](){ translations::Open(); } };
 }
 

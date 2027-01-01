@@ -402,6 +402,10 @@ void ShowReceivePicker(std::shared_ptr<ReceiveChoice> choice) {
 } // namespace
 
 Result DownloadSized(ProgressBox* pbox, fs::Fs& sd, const std::string& url, const fs::FsPath& path, s64 size) {
+#if DOCS_DEMO // the demo answers only requests of curl::Api
+    R_UNLESS(curl::Api().ToFile(curl::Url{url}, curl::Path{path}).success, Result_TransferCancelled);
+    R_SUCCEED();
+#endif
     R_TRY(sd.CreateFile(path, size, 0));
     if (!size) {
         R_SUCCEED();

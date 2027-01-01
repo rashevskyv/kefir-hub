@@ -26,6 +26,7 @@
 #ifdef USE_NVJPG
 #include <nvjpg.hpp>
 #endif
+#include <webp/decode.h>
 #include <cstring>
 #include <limits>
 #include <algorithm>
@@ -199,6 +200,27 @@ auto ImageLoadInternalNvjpg(nj::Image&& image, bool is_icon) -> ImageResult {
 }
 #endif
 
+auto IsWebp(std::span<const u8> data) -> bool {
+    return data.size() > 12 && !std::memcmp(data.data(), "RIFF", 4) && !std::memcmp(data.data() + 8, "WEBP", 4);
+}
+
+// Lossy pictures without transparency only: the lossless half of the libwebp of devkitPro (1.0.2) writes out of
+// bounds for a crafted file (CVE-2023-4863).
+auto ImageLoadWebp(std::span<const u8> data) -> ImageResult {
+    WebPBitstreamFeatures info{};
+    size_t bytes{};
+    if (WebPGetFeatures(data.data(), data.size(), &info) != VP8_STATUS_OK || info.format != 1 || info.has_alpha || info.has_animation ||
+        info.width > 4096 || info.height > 4096 || !GetImageByteSize(info.width, info.height, bytes)) {
+        log_write("failed image load: this kind of WebP is not supported\n");
+        return {};
+    }
+    ImageResult result{};
+    result.w = info.width;
+    result.h = info.height;
+    result.data.resize(bytes);
+    return WebPDecodeRGBAInto(data.data(), data.size(), result.data.data(), bytes, info.width * BPP) ? result : ImageResult{};
+}
+
 struct JpgWriteContext {
     std::vector<u8> out;
     bool overflow{false};
@@ -209,6 +231,9 @@ struct JpgWriteContext {
 auto ImageLoadFromMemory(std::span<const u8> data, u32 flags) -> ImageResult {
     if (data.empty() || data.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
         return {};
+    }
+    if (IsWebp(data)) {
+        return ImageLoadWebp(data);
     }
 
 #ifdef USE_NVJPG
@@ -245,6 +270,9 @@ auto ImageLoadFromFile(const fs::FsPath& file, u32 flags) -> ImageResult {
     {
         int x = 0, y = 0, channels = 0;
         stbi_uc* img_data = stbi_load(file, &x, &y, &channels, BPP);
+        if (std::vector<u8> data; !img_data && R_SUCCEEDED(fs::read_entire_file(file, data)) && IsWebp(data)) {
+            return ImageLoadWebp(data);
+        }
         return ImageLoadInternal(img_data, x, y);
     }
 }

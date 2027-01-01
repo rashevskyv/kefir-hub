@@ -42,6 +42,7 @@ struct Job {
     std::optional<LoaderMod> loader; // Switch 2: the game loader chosen instead of kaiHEN
     // the files do not come from the card: this gets them (Console Transfer). Source entry -> where it goes.
     std::function<Result(ui::ProgressBox*, const std::map<std::string, std::string>&)> fetch;
+    std::string passport_file; // translation.json to put into the mod: an archive of a catalog may have none
     // the source is not on the card yet: this downloads it to `source` and picks the variant. Deleted after the install.
     std::function<Result(ui::ProgressBox*, Job&)> prepare;
 };
@@ -67,6 +68,8 @@ void Install(JobPtr job);
 Result ReadPassports(ui::ProgressBox* pbox, Job& job);
 // the same translation in the game, maybe in another version and under another name.
 auto FindTranslation(u64 game, const Passport& passport) -> std::optional<Mod>;
+// the same, from any of its sites
+auto FindTranslation(u64 game, const Copies& copies) -> std::optional<Mod>;
 // the name of the mod and what it replaces: the new version goes in place of `old`, which gives its name and stays off
 // when it was off. An unnamed mod gets a name first: this changes the card, so call it after the user agreed.
 Result SetPlace(Job& job, const std::optional<Mod>& old, const Passport& passport);
@@ -80,6 +83,9 @@ struct VersionText {
 auto DescribeVersion(const std::string& made_for, const std::string& installed) -> VersionText;
 // "Ukrainian v1.0.0" and the name of the game under it.
 auto TranslationTitle(u64 game, const Passport& passport) -> std::string;
+// the other translations that its install switches off; the language it forces, when that is not forced already.
+auto TurnsOff(u64 game, const Passport& passport, const std::optional<Mod>& old) -> std::vector<std::string>;
+auto ForcesLanguage(u64 game, const Passport& passport, const std::optional<Mod>& old) -> std::string;
 // the versions, what the install replaces and turns off, the language it forces.
 auto DescribeInstall(u64 game, const Passport& passport, const std::optional<Mod>& old, const std::string& installed,
     bool changes_program) -> VersionText;

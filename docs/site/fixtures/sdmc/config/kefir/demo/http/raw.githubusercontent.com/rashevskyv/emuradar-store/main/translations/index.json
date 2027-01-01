@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "titles": {
+    "0100DE0000010000": {
+      "name": "Stonks Tycoon",
+      "platform": "switch1",
+      "page_url": "https://gameshelf.com.ua/switch/demo/",
+      "cover_url": "",
+      "updated_at": 1798300800,
+      "translations": [
+        {
+          "translation_id": "gs_9001",
+          "author": "Вареник",
+          "display_name": "Українізація (Вареник)",
+          "game_language": "en-US",
+          "translation_type": "manual_ai",
+          "has_voice": false,
+          "status": "beta",
+          "source": {
+            "id": "gameshelf",
+            "name": "GameShelf",
+            "url": "https://gameshelf.com.ua/switch/demo/"
+          },
+          "same_as": [
+            "tr_demo0001"
+          ],
+          "builds": [
+            {
+              "game_version": "1.4.2",
+              "version_label": "1.4.2",
+              "is_primary": true,
+              "translation_version": "3",
+              "updated_at": 1798300800,
+              "size": 18874368,
+              "content_sha256": "5fa4c00304bf27c1f2dcfd6397714cf8f52f05941fa49c5152a867cfe44e2c02",
+              "archive_sha256": "db666af69c224ebd053e36edc908e518b6652408f845b9c1074512515537757e",
+              "url": "https://files.swuk.com.ua/demo/gs_9001_3.zip"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

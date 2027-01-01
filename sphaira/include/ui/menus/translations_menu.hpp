@@ -2,7 +2,7 @@
 
 namespace sphaira::ui::menu::translations {
 
-// "Game translations": the installed games that have a translation in the SWUK catalog. A installs it as a mod.
+// "Game translations": the installed games that have a translation in one of the catalogs. A opens its page.
 void Open();
 
 } // namespace sphaira::ui::menu::translations

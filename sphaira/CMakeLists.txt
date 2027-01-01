@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(sphaira_VERSION 0.14.954)
+set(sphaira_VERSION 0.14.955)
 # project(VERSION) normalizes numeric components; keep the release label's padding.
 set(sphaira_RELEASE_LABEL "${sphaira_VERSION}")
 
@@ -185,6 +185,8 @@ add_executable(sphaira
     source/ui/menus/tools_menu.cpp
     source/ui/menus/games_saves_menu.cpp
     source/ui/menus/translations_menu.cpp
+    source/ui/menus/translation_page.cpp
+    source/ui/menus/translation_page_draw.cpp
     source/ui/menus/emulators_menu.cpp
     source/ui/menus/emulators_games.cpp
     source/ui/menus/emulators_covers.cpp
@@ -689,6 +691,10 @@ find_library(lz4_lib lz4 REQUIRED)
 find_library(expat_lib expat REQUIRED)
 find_library(bz2_lib bz2 REQUIRED)
 target_link_libraries(sphaira PRIVATE ${archive_lib} ${lzma_lib} ${lz4_lib} ${expat_lib} ${bz2_lib} ZLIB::ZLIB)
+
+# WebP pictures (switch-libwebp portlib).
+find_library(webp_lib webp REQUIRED)
+target_link_libraries(sphaira PRIVATE ${webp_lib})
 
 # rar (solid RAR4, RAR5, split sets) through UnRAR; see cmake/unrar/unrar.cmake.
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/unrar/unrar.cmake)

@@ -3,6 +3,7 @@
 // Error reports: an error box can send the error, the versions and the Hub log to the developer.
 // The packet format is report_packet.hpp. Main thread only, except where a comment says otherwise.
 
+#include <functional>
 #include <memory>
 #include <source_location>
 #include <string>
@@ -26,5 +27,9 @@ auto MakeJob(Result rc, const std::string& code_name, const std::string& module,
 void OnShown(JobPtr& job);
 // the help line of the box: only the "sent" or "fixed in" notice, "" otherwise (sending, failed, disabled)
 auto StatusLine(const JobPtr& job) -> std::string;
+
+// A message the user agreed to send to the developer, with the versions and without the log. Works with the error
+// reports off. `done` gets the id of the report, or an empty one when it was not sent; main thread.
+void SendNote(const std::string& note, std::function<void(const std::string& id)> done);
 
 } // namespace sphaira::report
