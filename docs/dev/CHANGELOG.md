@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.968 — Games opens at once; the game files are listed in the background
+Games waited for the donor's main.npdm and for every game file to be read before it showed. Both are now read on a thread; the Files tab says "Loading..." meanwhile. The translation cache got a mutex (worker threads translate too). host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending
+
 ## v0.14.966 — a delete that cannot open a folder names it; the rename test covers /switch
 Report 59: a folder that the console could not list ended the delete before it started ("path not found", no path, no log line). The count now skips it, and the delete logs and names it (items before it are deleted); delete errors on USB and network sources are logged and named too. Report 34: a file under /switch stays locked after a reboot, so the rename test now covers /switch files. host tests: pass (quick) · nro: built · switch: pending
 

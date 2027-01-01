@@ -5,12 +5,15 @@
 #include "ui/menus/nup_games_internal.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/sidebar.hpp"
+#include "utils/thread.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "log.hpp"
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <memory>
 
 namespace sphaira::ui::menu::games {
@@ -21,8 +24,8 @@ using FileGame = nup_games::Game;
 
 // The third tab: a view over the two others. A row knows its game by id or path, because both lists change.
 struct AllMenu final : grid::Menu {
-    AllMenu(game::Menu& installed, std::vector<FileGame>& files, const Donor& donor)
-    : grid::Menu{"Games"_i18n, MenuFlag_TabBar}, m_installed{installed}, m_files{files}, m_donor{donor} {
+    AllMenu(game::Menu& installed, std::vector<FileGame>& files, const Donor& donor, const bool& loading)
+    : grid::Menu{"Games"_i18n, MenuFlag_TabBar}, m_installed{installed}, m_files{files}, m_donor{donor}, m_loading{loading} {
         SetAction(Button::B, Action{"Back"_i18n, [this]() { SetPop(); }});
         SetAction(Button::START, Action{"Options"_i18n, [this]() { Options(); }});
         grid::FixStoredLayout(m_layout);
@@ -43,7 +46,9 @@ struct AllMenu final : grid::Menu {
     }
 
     void Update(Controller* controller, TouchInfo* touch) override {
-        if (m_installed.Poll()) {
+        const bool landed = m_was_loading && !m_loading; // the games from files are listed now
+        m_was_loading = m_loading;
+        if (m_installed.Poll() || landed) {
             Rebuild();
         }
         m_installed.CountMods();
@@ -259,6 +264,8 @@ private:
     game::Menu& m_installed;
     std::vector<FileGame>& m_files;
     const Donor& m_donor;
+    const bool& m_loading;
+    bool m_was_loading{true};
     std::vector<Row> m_rows;
     s64 m_index{};
     std::unique_ptr<List> m_list{};
@@ -273,12 +280,16 @@ struct Shell final : Widget {
     enum { Tab_Files, Tab_Installed, Tab_All, Tab_Count };
 
     Shell() {
+        const TimeStamp ts;
         Tab(Tab_Installed); // starts title::, which names the donor; it reads its list when it is shown
-        m_donor = nup_games::ReadDonor();
-        // ponytail: read here, in one go (0.2 s on the owner's console); a thread if big libraries make it slow
-        m_files = nup_games::LoadGames(m_donor);
-        m_tab = m_next = m_files.empty() ? Tab_Installed : Tab_Files;
+        // the donor and the game files take a while to read: on a thread, so that the page opens at once
+        m_scan = std::make_unique<utils::Async>([this]() { Scan(); });
+        if (!m_scan->Started()) {
+            Scan();
+        }
+        m_tab = m_next = Tab_Files;
         m_current = Tab(m_tab);
+        log_write("[Games] page up in %zu ms\n", ts.GetMs());
     }
 
     ~Shell() override {
@@ -290,6 +301,15 @@ struct Shell final : Widget {
     }
 
     void Update(Controller* controller, TouchInfo* touch) override {
+        if (m_loading && m_scanned) {
+            m_scan.reset();
+            m_donor = std::move(m_found_donor);
+            m_files = std::move(m_found_files);
+            m_loading = false;
+            if (m_files.empty() && m_next == Tab_Files) {
+                m_next = Tab_Installed; // no game files: the installed games are what there is to show
+            }
+        }
         m_current->Update(controller, touch);
         if (m_current->ShouldPop()) {
             SetPop();
@@ -319,6 +339,15 @@ struct Shell final : Widget {
     auto GetChromeOwner() -> MenuBase* override { return m_current; }
 
 private:
+    // worker thread: it writes only m_found_*, and Update takes them when m_scanned says so
+    void Scan() {
+        const TimeStamp ts;
+        m_found_donor = nup_games::ReadDonor();
+        log_write("[Games] donor in %zu ms\n", ts.GetMs());
+        m_found_files = nup_games::LoadGames(m_found_donor);
+        m_scanned = true;
+    }
+
     // a tab is made the first time it is shown, and then kept with its cursor
     auto Tab(s64 tab) -> MenuBase* {
         auto& menu = m_tabs[tab];
@@ -326,11 +355,11 @@ private:
             return menu.get();
         }
         if (tab == Tab_Files) {
-            menu = nup_games::MakeTab(m_files, m_donor);
+            menu = nup_games::MakeTab(m_files, m_donor, m_loading);
         } else if (tab == Tab_Installed) {
             menu = std::make_unique<game::Menu>(MenuFlag_TabBar);
         } else {
-            menu = std::make_unique<AllMenu>(static_cast<game::Menu&>(*Tab(Tab_Installed)), m_files, m_donor);
+            menu = std::make_unique<AllMenu>(static_cast<game::Menu&>(*Tab(Tab_Installed)), m_files, m_donor, m_loading);
         }
         menu->SetTabBar({"Games from files"_i18n, "Installed Games"_i18n, "All games"_i18n}, tab, [this](s64 i) { m_next = i; });
         return menu.get();
@@ -338,10 +367,15 @@ private:
 
     Donor m_donor;
     std::vector<FileGame> m_files;
+    bool m_loading{true};
     std::array<std::unique_ptr<MenuBase>, Tab_Count> m_tabs; // after what the tabs refer to
     MenuBase* m_current{};
     s64 m_tab{};
     s64 m_next{};
+    Donor m_found_donor;
+    std::vector<FileGame> m_found_files;
+    std::atomic_bool m_scanned{};
+    std::unique_ptr<utils::Async> m_scan{}; // last: joined before what it writes, and the tabs, go away
 };
 
 } // namespace

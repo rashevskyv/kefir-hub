@@ -119,11 +119,8 @@ struct Menu final : grid::Menu {
 
     auto IsMarkRow() -> bool override { return marks::Count(m_view.size(), Mark()) > 0; }
 
-    Menu(std::vector<Game>& games, const Donor& donor)
-    : grid::Menu{"Games"_i18n, MenuFlag_TabBar}, m_all{games}, m_donor{donor} {
-        if (m_donor.limits.ok) {
-            m_donor_text = "Donor"_i18n + ": " + m_donor.name + " \xC2\xB7 " + m_donor.memory;
-        }
+    Menu(std::vector<Game>& games, const Donor& donor, const bool& loading)
+    : grid::Menu{"Games"_i18n, MenuFlag_TabBar}, m_all{games}, m_donor{donor}, m_loading{loading} {
         // the buttons of the installed games' list: X ticks, Y inverts, B drops the ticks.
         SetAction(Button::B, Action{"Back"_i18n, [this]() {
             if (marks::Count(m_view.size(), Mark())) {
@@ -148,6 +145,7 @@ struct Menu final : grid::Menu {
         grid::FixStoredLayout(m_layout);
         SetLayout(m_layout.Get());
         Refresh();
+        Land();
     }
 
     auto GetShortTitle() const -> const char* override { return "NUP"; }
@@ -155,8 +153,10 @@ struct Menu final : grid::Menu {
     // the game's card may have switched or deleted a mod
     void OnFocusGained() override {
         grid::Menu::OnFocusGained();
-        // folders changed on their page or in the file browser, or a game's file was unpacked, moved or deleted
-        if (GameFolders() != g_listed_folders || ListStale(m_all)) {
+        Land();
+        // folders changed on their page or in the file browser, or a game's file was unpacked, moved or deleted.
+        // Not while the list is being made: a Reload here would read the card on this thread at the same time
+        if (!m_loading && (GameFolders() != g_listed_folders || ListStale(m_all))) {
             Reload();
         }
         if (!m_view.empty() && Current().info.title_id) {
@@ -166,6 +166,7 @@ struct Menu final : grid::Menu {
     }
 
     void Update(Controller* controller, TouchInfo* touch) override {
+        Land();
         MenuBase::Update(controller, touch);
         m_list->OnUpdate(controller, touch, m_index, m_view.size(), [this](bool touch, auto i) {
             if (touch && m_index == i) {
@@ -179,6 +180,10 @@ struct Menu final : grid::Menu {
 
     void Draw(NVGcontext* vg, Theme* theme) override {
         MenuBase::Draw(vg, theme);
+        if (m_loading) {
+            gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, (tab_bar::BOTTOM + 646.f) / 2.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Loading..."_i18n.c_str());
+            return;
+        }
         if (m_view.empty() && !m_all.empty()) { // the search hides every game
             gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, (tab_bar::BOTTOM + 646.f) / 2.f, 28.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), "%s", "Empty..."_i18n.c_str());
             return;
@@ -223,6 +228,21 @@ struct Menu final : grid::Menu {
 
 private:
     auto Current() -> Game& { return m_all[m_view[m_index]]; }
+
+    // once, when the caller has listed the games
+    void Land() {
+        if (!m_waiting || m_loading) {
+            return;
+        }
+        m_waiting = false;
+        if (m_donor.limits.ok) {
+            m_donor_text = "Donor"_i18n + ": " + m_donor.name + " \xC2\xB7 " + m_donor.memory;
+        }
+        Refresh();
+        if (GameFolders() != g_listed_folders) { // changed on their page while the list was being made
+            Reload();
+        }
+    }
 
     // the shown games: the search filter, then the sort
     void Refresh() {
@@ -458,6 +478,8 @@ private:
     std::vector<size_t> m_view; // indexes into m_all
     std::string m_query;
     const Donor& m_donor;
+    const bool& m_loading;
+    bool m_waiting{true}; // Land() has not run yet
     std::string m_donor_text;
     RowText m_row_text{};  // the selected row scrolls its long name and path
     RowText m_idle_text{}; // the other rows only clip
@@ -546,8 +568,8 @@ auto LoadIcon(NVGcontext* vg, const Game& g) -> int {
     return nvgCreateImageMem(vg, 0, data.data(), data.size());
 }
 
-auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<MenuBase> {
-    return std::make_unique<Menu>(games, donor);
+auto MakeTab(std::vector<Game>& games, const Donor& donor, const bool& loading) -> std::unique_ptr<MenuBase> {
+    return std::make_unique<Menu>(games, donor, loading);
 }
 
 } // namespace sphaira::ui::menu::nup_games

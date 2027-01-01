@@ -27,6 +27,7 @@ yyjson_val* romfs_root = nullptr;
 yyjson_doc* en_json = nullptr;
 yyjson_val* en_root = nullptr;
 std::unordered_map<std::string, std::string> g_tr_cache;
+Mutex g_tr_mutex; // worker threads translate too, and a lookup fills the cache
 
 std::vector<LanguageDef> g_available_languages;
 bool g_languages_scanned = false; // main thread only (written by ScanAvailableLanguages at startup; ProgressBox workers only read it later)
@@ -75,6 +76,7 @@ std::string get_internal(std::string_view str) {
 
     const std::string kkey = {str.data(), str.length()};
 
+    SCOPED_MUTEX(&g_tr_mutex);
     if (auto it = g_tr_cache.find(kkey); it != g_tr_cache.end()) {
         return it->second;
     }

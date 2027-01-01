@@ -101,8 +101,9 @@ auto PlaceLabel(const nup_saves::Place& place) -> std::string;
 // `last_run`: the time of the newest launcher log of the game (0: never)
 auto SaveFolders(u64 title_id, u64* last_run = nullptr) -> std::vector<SaveFolder>;
 
-// the "Games from files" tab over `games`, which the caller keeps (with the images) longer than the tab
-auto MakeTab(std::vector<Game>& games, const Donor& donor) -> std::unique_ptr<MenuBase>;
+// the "Games from files" tab over `games`, which the caller keeps (with the images) longer than the tab.
+// `loading`: the caller is still listing them; `games` and `donor` are filled in when it turns false
+auto MakeTab(std::vector<Game>& games, const Donor& donor, const bool& loading) -> std::unique_ptr<MenuBase>;
 
 // the game's NACP; empty when it cannot be read
 auto ReadNacp(const Game& game) -> std::vector<u8>;
