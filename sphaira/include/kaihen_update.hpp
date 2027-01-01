@@ -14,6 +14,7 @@
 #include <stop_token>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace sphaira::kaihen_update {
@@ -79,10 +80,63 @@ inline auto ForkVersion(std::string_view asset) -> std::string {
     return ok ? std::string{v} : std::string{};
 }
 
+// The release's own zip: "kaiHEN-<date>.zip", from 1.0.0 "kaihen_1_0_0.zip". Never the fork's two files.
+inline auto IsReleaseZip(std::string_view name) -> bool {
+    if (name.size() < 7 || name.starts_with(FORK_ASSET_PREFIX) || !name.ends_with(".zip")) {
+        return false;
+    }
+    std::string head{name.substr(0, 7)};
+    std::ranges::transform(head, head.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return head == "kaihen-" || head == "kaihen_";
+}
+
+// GitHub's own "sha256:<hex>" of an asset, lower case; empty for anything else
+inline auto Sha256FromDigest(std::string_view digest) -> std::string {
+    return digest.starts_with("sha256:") ? Sha256FromBody("SHA-256: " + std::string{digest.substr(7)}) : std::string{};
+}
+
+// "hen_reload" (-1 = not written) is the version of the handover between two kaiHENs. The official 1.0.0 can
+// hand over, but its zip does not say so.
+inline auto CardCanReload(const std::string& version, int hen_reload) -> bool {
+    if (hen_reload >= 0) {
+        return hen_reload == 1;
+    }
+    return !version::Parse(version).empty() && !version::IsNewerRelease(version, "1.0.0");
+}
+
 // the release zip of the kaiHEN the fork was made for
 inline auto ForkBaseUrl(std::string_view version) -> std::string {
     const std::string v{version};
-    return std::string{"https://github.com/"} + FORK_BASE_REPO + "/releases/download/" + v + "/kaiHEN-" + v + ".zip";
+    auto file = "kaiHEN-" + v;
+    if (std::ranges::count(v, '.') == 2) { // 1.0.0 and later
+        file = "kaihen_" + v;
+        std::ranges::replace(file, '.', '_');
+    }
+    return std::string{"https://github.com/"} + FORK_BASE_REPO + "/releases/download/" + v + "/" + file + ".zip";
+}
+
+// Every staged file takes its place, or the card stays as it was: each of `targets` moves to `old` + target,
+// then `stage` + target moves in. A failed move undoes all earlier ones, newest first. `move` renames a file
+// and says whether it worked; `exists` says whether a file is there.
+template <typename Exists, typename Move>
+auto SwapIn(const std::vector<std::string>& targets, const std::string& stage, const std::string& old, Exists&& exists, Move&& move) -> bool {
+    std::vector<std::pair<std::string, std::string>> done;
+    const auto step = [&](const std::string& from, const std::string& to) {
+        if (!move(from, to)) {
+            return false;
+        }
+        done.emplace_back(from, to);
+        return true;
+    };
+    for (const auto& t : targets) {
+        if ((exists(t) && !step(t, old + t)) || !step(stage + t, t)) {
+            for (auto it = done.rbegin(); it != done.rend(); ++it) {
+                move(it->second, it->first);
+            }
+            return false;
+        }
+    }
+    return true;
 }
 
 // only the fork's two files go on the card

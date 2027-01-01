@@ -91,6 +91,8 @@ To install or change a build:
     - If the Hub asks whether to reload kaiHEN now, choose [[Reload]]. The Hub closes to the HOME Menu. Open it again.
     - If the Hub tells you to restart the console, restart it. The Olmectron/nx2-flow build always needs a restart.
 
+<!-- draft v0.14.943: the Hub installs kaiHEN 1.0.0 and later (new zip name) and can reload it; an install that fails half way puts the earlier files back; bootstrap.bin on the card is replaced only where the card already has one (/kaihen/ or /kaihen/bin/) -->
+
 Press **+** to open the options:
 
 - [[Reload kaiHEN]]: starts the kaiHEN that is on the card, for example after you copied it from a PC. The option is there only when kaiHEN can reload.

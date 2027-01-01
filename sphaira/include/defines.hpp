@@ -331,6 +331,8 @@ enum class SphairaResult : Result {
     GitHubRateLimit,
     // a folder can not be made: a file has its name.
     FsFileInFolderPath,
+    // /switch/prod.keys is not there, or has no header_key (Switch 2 reads every key from it).
+    KeyMissingProdKeys,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -506,6 +508,7 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(EsNoCommonTicket),
     MAKE_SPHAIRA_RESULT_ENUM(GitHubRateLimit),
     MAKE_SPHAIRA_RESULT_ENUM(FsFileInFolderPath),
+    MAKE_SPHAIRA_RESULT_ENUM(KeyMissingProdKeys),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

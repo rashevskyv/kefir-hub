@@ -215,6 +215,7 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_EsNoCommonTicket: return "SphairaError_EsNoCommonTicket";
         case Result_GitHubRateLimit: return "SphairaError_GitHubRateLimit";
         case Result_FsFileInFolderPath: return "SphairaError_FsFileInFolderPath";
+        case Result_KeyMissingProdKeys: return "SphairaError_KeyMissingProdKeys";
     }
 
     return "";
@@ -341,6 +342,8 @@ auto GetResultDescription(Result rc) -> std::string {
         case Result_KeyMissingMasterKey:
         case Result_KeyFailedDecyptETicketDeviceKey:
             return "Your keys are missing or outdated. Dump prod.keys again with the latest Lockpick_RCM."_i18n;
+        case Result_KeyMissingProdKeys:
+            return "Switch 1 games need the console's keys: /switch/prod.keys."_i18n;
         case Result_YatiInvalidNczZstdError:
             return "Failed to decompress the NCZ. Try installing from the SD card or use the USB install script."_i18n;
         case Result_YatiNczZstdOutOfMemory:
@@ -429,6 +432,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_KeyMissingTitleKek:
         case Result_KeyMissingMasterKey:
         case Result_KeyFailedDecyptETicketDeviceKey:
+        case Result_KeyMissingProdKeys:
         case Result_GcEmptyGamecard:
         case Result_YatiNczZstdOutOfMemory:
         case FsError_RomNcaHeaderSignature1VerificationFailed:

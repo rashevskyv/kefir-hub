@@ -2,6 +2,7 @@
 #include "auto_update.hpp"
 
 #include <cstdio>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -126,8 +127,64 @@ static int test_fork() {
     return 0;
 }
 
+// 1.0.0 renamed the release zip and does not write "hen_reload"; GitHub's asset digest is the hash check
+static int test_release_1_0_0() {
+    using namespace kaihen_update;
+    CHECK(IsReleaseZip("kaiHEN-20261201.1.zip"));
+    CHECK(IsReleaseZip("kaihen_1_0_0.zip"));
+    CHECK(IsReleaseZip("kaiHEN-20261227.chlorine.zip"));
+    CHECK(!IsReleaseZip("kaihen-nx2-fork-20261208.1.zip"));
+    CHECK(!IsReleaseZip("libkaihen-1.0.0.pkg.tar.zst"));
+    CHECK(!IsReleaseZip("kaihen.zip"));
+    CHECK(!IsReleaseZip("sdcard.zip"));
+    CHECK(ForkBaseUrl("1.0.0") == "https://github.com/SeanHeuc/kaihen/releases/download/1.0.0/kaihen_1_0_0.zip");
+
+    const std::string hex(64, 'A');
+    CHECK(Sha256FromDigest("sha256:" + hex) == std::string(64, 'a'));
+    CHECK(Sha256FromDigest("sha512:" + hex).empty());
+    CHECK(Sha256FromDigest("sha256:abc").empty());
+    CHECK(Sha256FromDigest("").empty());
+
+    CHECK(CardCanReload("1.0.0", -1));
+    CHECK(CardCanReload("1.1.0", -1));
+    CHECK(!CardCanReload("20261201.1", -1));
+    CHECK(CardCanReload("20261201.1", 1));
+    CHECK(!CardCanReload("1.0.0", 2));
+    CHECK(!CardCanReload("?", -1));
+    return 0;
+}
+
+// a swap either puts every staged file in place or leaves the card as it was
+static int test_swap() {
+    using Card = std::map<std::string, std::string>;
+    const std::vector<std::string> targets{"/a", "/b", "/c"};
+    const Card before{{"/a", "old a"}, {"/c", "old c"}, {"/s/a", "new a"}, {"/s/b", "new b"}, {"/s/c", "new c"}};
+    for (int fail_at = 0; fail_at <= 5; ++fail_at) { // the swap is 5 moves: a->o, s/a, s/b, c->o, s/c
+        Card card = before;
+        int moves = 0;
+        const bool ok = kaihen_update::SwapIn(targets, "/s", "/o",
+            [&card](const std::string& p) { return card.contains(p); },
+            [&card, &moves, fail_at](const std::string& from, const std::string& to) {
+                if (moves++ == fail_at || !card.contains(from) || card.contains(to)) {
+                    return false;
+                }
+                card[to] = card[from];
+                card.erase(from);
+                return true;
+            });
+        CHECK(ok == (fail_at == 5));
+        if (ok) {
+            CHECK((card == Card{{"/a", "new a"}, {"/b", "new b"}, {"/c", "new c"}, {"/o/a", "old a"}, {"/o/c", "old c"}}));
+        } else {
+            CHECK(card == before);
+        }
+    }
+    return 0;
+}
+
 int main() {
-    if (test_map_entry() || test_sha256_from_body() || test_kaihen_notes() || test_release_order() || test_fork()) {
+    if (test_swap() || test_map_entry() || test_sha256_from_body() || test_kaihen_notes() || test_release_order() || test_fork() ||
+        test_release_1_0_0()) {
         return 1;
     }
     std::printf("test_kaihen_update: %d checks passed\n", g_checks);

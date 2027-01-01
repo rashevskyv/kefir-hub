@@ -31,6 +31,8 @@ namespace sphaira::kaihen_update {
 namespace {
 
 constexpr fs::FsPath ZIP_PATH{"/switch/sphaira/cache/kaihen.zip"};
+constexpr const char* STAGE_DIR = "/config/kefir/kaihen_new"; // unpacked here first, then swapped in
+constexpr const char* OLD_DIR = "/config/kefir/kaihen_old";   // the replaced files, until the swap is done
 
 bool g_offered{}; // main thread only: one offer per Hub run, also when the network comes back
 
@@ -55,6 +57,26 @@ auto HubIsHbmenu() -> bool {
     return R_SUCCEEDED(nro_get_nacp("/hbmenu.nro", nacp)) && IsKefirHubNacp(nacp);
 }
 
+// Puts the files unpacked in STAGE_DIR at their `targets`, all of them or none.
+auto SwapStaged(fs::Fs& fs, const std::vector<std::string>& targets) -> Result {
+    Result failed{};
+    fs.DeleteDirectoryRecursively(OLD_DIR);
+    const bool swapped = SwapIn(targets, STAGE_DIR, OLD_DIR,
+        [&fs](const std::string& path) { return fs.FileExists(path.c_str()); },
+        [&fs, &failed](const std::string& from, const std::string& to) {
+            fs.CreateDirectoryRecursivelyWithPath(to.c_str());
+            const Result rc = fs.RenameFile(from.c_str(), to.c_str());
+            if (R_FAILED(rc)) {
+                log_write("[kaiHEN] %s -> %s: 0x%X\n", from.c_str(), to.c_str(), rc);
+                failed = R_FAILED(failed) ? failed : rc;
+            }
+            return R_SUCCEEDED(rc);
+        });
+    R_UNLESS(swapped, failed); // the card is as it was; a file a failed undo left behind stays in OLD_DIR
+    fs.DeleteDirectoryRecursively(OLD_DIR);
+    R_SUCCEED();
+}
+
 auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& sha256) -> Result {
     fs::FsNativeSd fs;
     ON_SCOPE_EXIT(fs.DeleteFile(ZIP_PATH));
@@ -74,16 +96,37 @@ auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& s
     const bool hub_is_hbmenu = HubIsHbmenu();
     std::vector<std::string> names;
     R_TRY(archive::List(pbox, &fs, ZIP_PATH, names));
-    const bool has_hen = std::ranges::any_of(names, [hub_is_hbmenu](const std::string& name) {
-        const auto out = MapEntry(name, hub_is_hbmenu);
-        return out && *out == HEN_PATH;
-    });
-    R_UNLESS(has_hen, Result_AppstoreFailedParseManifest);
+    std::vector<std::string> targets;
+    for (const auto& name : names) {
+        if (auto out = MapEntry(name, hub_is_hbmenu)) {
+            targets.push_back(std::move(*out));
+        }
+    }
+    std::ranges::sort(targets);
+    targets.erase(std::ranges::unique(targets).begin(), targets.end());
+    R_UNLESS(std::ranges::binary_search(targets, std::string{HEN_PATH}), Result_AppstoreFailedParseManifest);
 
-    // ponytail: files are replaced one by one; a failure half way leaves a mixed kaiHEN, which the next update fixes
-    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [hub_is_hbmenu](std::string_view entry) {
-        return MapEntry(entry, hub_is_hbmenu);
+    // unpack beside the card's kaiHEN: a failed download or a full card changes nothing
+    fs.DeleteDirectoryRecursively(STAGE_DIR);
+    ON_SCOPE_EXIT(fs.DeleteDirectoryRecursively(STAGE_DIR));
+    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [hub_is_hbmenu](std::string_view entry) -> std::optional<std::string> {
+        const auto out = MapEntry(entry, hub_is_hbmenu);
+        return out ? std::optional{STAGE_DIR + *out} : std::nullopt;
     }, true));
+
+    // the zip's own bootstrap.bin: only over a copy the card already has
+    if (std::ranges::find(names, "bootstrap.bin") != names.end()) {
+        for (const std::string path : {"/kaihen/bootstrap.bin", "/kaihen/bin/bootstrap.bin"}) {
+            if (fs.FileExists(path.c_str()) && !std::ranges::binary_search(targets, path)) {
+                R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [&path](std::string_view entry) -> std::optional<std::string> {
+                    return entry == "bootstrap.bin" ? std::optional{STAGE_DIR + path} : std::nullopt;
+                }));
+                targets.insert(std::ranges::upper_bound(targets, path), path);
+            }
+        }
+    }
+
+    R_TRY(SwapStaged(fs, targets));
     fs.DeleteFile("/switch/ounceshell.nro"); // releases before 20261127 had OunceShell here; its tool deletes it too
     R_SUCCEED();
 }
@@ -100,7 +143,13 @@ auto InstallFork(ui::ProgressBox* pbox, const std::string& version, const std::s
     R_TRY(archive::List(pbox, &fs, ZIP_PATH, names));
     const auto has = [&names](std::string_view want) { return std::ranges::find(names, want) != names.end(); };
     R_UNLESS(has("sdcard/kaihen/bin/hen/main") && has("sdcard/kaihen/bin/ro/main"), Result_AppstoreFailedParseManifest);
-    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [](std::string_view entry) { return MapForkEntry(entry); }));
+    fs.DeleteDirectoryRecursively(STAGE_DIR);
+    ON_SCOPE_EXIT(fs.DeleteDirectoryRecursively(STAGE_DIR));
+    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [](std::string_view entry) -> std::optional<std::string> {
+        const auto out = MapForkEntry(entry);
+        return out ? std::optional{STAGE_DIR + *out} : std::nullopt;
+    }));
+    R_TRY(SwapStaged(fs, {"/kaihen/bin/hen/main", "/kaihen/bin/ro/main"}));
     WriteText(FORK_MARKER_PATH, version);
     R_SUCCEED();
 }
@@ -249,10 +298,11 @@ void Fetch(const std::string& repo, bool manual) {
                 }
                 return false;
             }
-            std::string url;
+            std::string url, sha256;
             for (const auto& a : release.assets) {
-                if (a.name.starts_with("kaiHEN-") && a.name.ends_with(".zip")) {
+                if (IsReleaseZip(a.name)) {
                     url = a.browser_download_url;
+                    sha256 = Sha256FromDigest(a.digest);
                 }
             }
             if (url.empty()) {
@@ -270,7 +320,7 @@ void Fetch(const std::string& repo, bool manual) {
                 }
                 g_offered = true;
             }
-            Offer(manual, repo, release.tag, url, Sha256FromBody(release.body));
+            Offer(manual, repo, release.tag, url, sha256.empty() ? Sha256FromBody(release.body) : sha256);
             return true;
         }}
     );
@@ -304,8 +354,8 @@ auto CanReload() -> bool {
         return false;
     }
     ON_SCOPE_EXIT(yyjson_doc_free(doc));
-    // "hen_reload" is the version of the handover between two kaiHENs
-    return yyjson_get_int(yyjson_obj_get(yyjson_doc_get_root(doc), "hen_reload")) == 1 && HenCanReload();
+    const auto handover = yyjson_obj_get(yyjson_doc_get_root(doc), "hen_reload");
+    return CardCanReload(InstalledVersion(), handover ? yyjson_get_int(handover) : -1) && HenCanReload();
 }
 
 auto SelectedRepo() -> std::string {

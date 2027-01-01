@@ -5,6 +5,7 @@
 #include "defines.hpp"
 #include "log.hpp"
 #include <minIni.h>
+#include <algorithm>
 #include <memory>
 #include <bit>
 #include <cstring>
@@ -42,6 +43,10 @@ bool find_key(const char* key, const char* value, const char* search_key, KeySec
 } // namespace
 
 void parse_hex_key(void* key, const char* hex) {
+    if (strnlen(hex, 0x20) < 0x20) {
+        return; // a short value in prod.keys or a short file name: the key stays empty
+    }
+
     char low[0x11]{};
     char upp[0x11]{};
     std::memcpy(low, hex, 0x10);
@@ -62,7 +67,9 @@ Result parse_keys_file(Keys& out) {
         return 1;
     };
 
-    R_UNLESS(ini_browse(cb, std::addressof(out), "/switch/prod.keys"), 0x1);
+    // a file without header_key can open nothing: say so here, not as a decryption error later
+    const bool read = ini_browse(cb, std::addressof(out), "/switch/prod.keys");
+    R_UNLESS(read && std::ranges::any_of(out.header_key, [](u8 b) { return b != 0; }), Result_KeyMissingProdKeys);
     R_SUCCEED();
 }
 

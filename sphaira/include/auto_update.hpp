@@ -45,6 +45,7 @@ struct ReleaseAsset {
     std::string browser_download_url{};
     std::string content_type{};
     uint64_t size{0};
+    std::string digest{}; // "sha256:<hex>", GitHub's own; empty on old releases
 };
 
 // the parts of a GitHub "releases/latest" answer the updaters use

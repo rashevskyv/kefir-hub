@@ -87,6 +87,8 @@
     - Якщо Hub запитає, чи перезавантажити kaiHEN зараз, виберіть [[Reload]]. Hub закриється, і ви побачите HOME Menu. Відкрийте Hub знову.
     - Якщо Hub попросить перезавантажити консоль, перезавантажте її. Збірка Olmectron/nx2-flow завжди потребує перезапуску.
 
+<!-- draft v0.14.943: the Hub installs kaiHEN 1.0.0 and later (new zip name) and can reload it; an install that fails half way puts the earlier files back; bootstrap.bin on the card is replaced only where the card already has one (/kaihen/ or /kaihen/bin/) -->
+
 Натисніть **+**, щоб відкрити параметри:
 
 - [[Reload kaiHEN]]: запускає kaiHEN, який лежить на карті пам'яті, наприклад після копіювання з ПК. Цей пункт з'являється лише тоді, коли kaiHEN уміє перезавантажуватися.

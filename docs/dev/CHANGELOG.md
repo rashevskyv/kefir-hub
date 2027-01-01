@@ -2,6 +2,13 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.943 — Switch 2: kaiHEN 1.0.0 installs and reloads; a failed kaiHEN install changes nothing (Fire 1.1.8)
+- kaiHEN 1.0.0 was never offered: its zip is `kaihen_1_0_0.zip`, not `kaiHEN-<tag>.zip`. The download is now checked against GitHub's own SHA-256 of the file.
+- "Reload kaiHEN" was hidden on the official 1.0.0, whose system.json has no `hen_reload`.
+- The files are unpacked beside kaiHEN first and then swapped in. A failed swap puts the earlier files back. A bootstrap.bin already on the card is updated.
+- A short value in prod.keys was read past its end. On Switch 2 a missing prod.keys now has a clear message instead of code 0x1.
+- host tests: pass (quick) · nro: not built · switch: pending (Switch 2: install 1.0.0 over 20261201.1, reload on 1.0.0, install the nx2-flow fork)
+
 ## v0.14.942 — four error reports: restore from a folder, GitHub limit, file in place of a folder
 - Restore of a save from a JKSV or Checkpoint folder into a new save failed with "path not found" (report 84). The metadata is now needed only when the save is sized from it or the folder is empty. errors.txt names the failed check: identity, size or missing metadata.
 - GitHub allows 60 anonymous requests an hour. The Hub showed it as a connection problem (report 85). It now has its own message and sends no report.

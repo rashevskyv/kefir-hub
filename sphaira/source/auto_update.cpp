@@ -240,6 +240,7 @@ auto ReadRelease(const char* path, Release& out) -> bool {
                 .browser_download_url = str(item, "browser_download_url"),
                 .content_type = str(item, "content_type"),
                 .size = size_val ? yyjson_get_uint(size_val) : 0,
+                .digest = str(item, "digest"),
             });
         }
     }
