@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## unreleased
+- Design only, no code: `docs/dev/TRANSLATION-SOURCES.md` — translation sources GameShelf, EmuRadar, SWUK: search order, one translation on several sites, version conflicts, update rules. Waits for the owner's approval.
+
 ## v0.14.952 — translations with `translation.json` (the SWUK catalog)
 - Install as mod: a translation archive with a passport shows one dialog with the game version it is made for and the installed one, and warns when they differ. The same translation is replaced, another one of the game is turned off, the game language is forced with it.
 - Game Details, Mods, Mod Actions: "Check for a new version" finds the translation in its catalog, downloads the new archive, checks SHA-256 and replaces the mod. The old name `kefir_translation.json` still works.
