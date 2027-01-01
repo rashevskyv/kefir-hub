@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.990 — a cancel cannot break a package mod; a mod failure is not called a lost source
+A cancel now waits while the old mod is replaced (before: half of it was deleted, and a retry said success with the mod off). A cancelled unpack of a package mod cleans its folder. An MTP/FTP package that fails on its mod says "Install failed", not that the source stopped.
+host tests: pass (full) · nro: built (Switch 1 and Switch 2) · switch: pending (package from card and MTP: cancel during the mod; a large mod followed by a second file in one copy)
+
 ## v0.14.989 — the mod of a package installs as part of the package
 A mod inside an NSP/NSZ installs and turns on within the package's own install and progress, with no question; the package succeeds only after it. It asks "turn it on?" only on a conflict (other game version, another mod on). Report links to swuk.com.ua are no longer scrubbed.
 host tests: not run (i18n contract: pass) · nro: not built · switch: pending (package from card, MTP, FTP: progress, mod on; with another mod on: question)

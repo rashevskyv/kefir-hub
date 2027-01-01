@@ -41,6 +41,9 @@ private:
 // Once per frame from the App loop: when the installs are over, asks about the mods left off because of a conflict.
 void Poll();
 
+// true if a package failed on its mod since the last call. The call clears it.
+auto TakeModFailed() -> bool;
+
 // the package on the memory card holds a mod: reads only its header.
 auto HasMods(const fs::FsPath& path) -> bool;
 // "Install the mod from this package": the titles in it are not touched.

@@ -380,7 +380,8 @@ void ProgressBox::ShowCancelConfirmation() {
 }
 
 auto ProgressBox::ShouldExit() -> bool {
-    return m_sink ? R_FAILED(m_sink->CheckCancelled()) : m_stop_source.stop_requested();
+    // a relay asks the box above it, which does not know that the relay defers the cancel.
+    return m_sink ? !m_cancel_deferred && R_FAILED(m_sink->CheckCancelled()) : m_stop_source.stop_requested();
 }
 
 auto ProgressBox::ShouldExitResult() -> Result {

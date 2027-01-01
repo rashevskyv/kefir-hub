@@ -13,6 +13,7 @@
 #include "sd_bundle_rules.hpp"
 #include "forwarder_auto_install.hpp"
 #include "evman.hpp"
+#include "pack_extras.hpp"
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -289,13 +290,15 @@ bool BackgroundInstaller::OnInstallStart(const char* path, ui::menu::dbi::Transp
             Result rc_thread = threadCreate(&s_install_thread, [](void* arg) {
                 auto* c = static_cast<WorkerContext*>(arg);
                 INSTALL_STATE = InstallState_Progress;
+                pack_extras::TakeModFailed(); // an install from the card may have left it set
                 const auto rc = RunInstall(c->session.get(), c->src.get());
+                const bool mod_failed = pack_extras::TakeModFailed(); // the file was whole: not the source
 
                 const auto cur_pkg = c->session->GetCurrentPackageIndex();
                 c->session->MarkPackageComplete(cur_pkg, rc);
 
                 const bool user_cancelled = c->session->IsCancelRequested();
-                const bool source_interrupted = R_FAILED(rc) && !user_cancelled
+                const bool source_interrupted = R_FAILED(rc) && !user_cancelled && !mod_failed
                     && (!c->src->m_active || rc == Result_TransferInterrupted || rc == Result_TransferCancelled);
 
                 if (R_FAILED(rc)) {

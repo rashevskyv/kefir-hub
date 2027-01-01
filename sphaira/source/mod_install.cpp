@@ -279,7 +279,9 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
     R_UNLESS(!written.empty() || patches, FsError_PathNotFound);
 
     if (const auto rc = CopyFiles(pbox, fs, job, places); R_FAILED(rc)) {
+        pbox->SetCancelDeferred(true); // a cancel must not stop the cleanup after itself
         clean();
+        pbox->SetCancelDeferred(false);
         return rc; // an update that fails leaves the mod off: its files may be half old, half new
     }
     // ponytail: a translation of patches alone has no folder for it, and the Hub then does not know it again
@@ -296,6 +298,13 @@ Result WriteMod(ui::ProgressBox* pbox, Job& job) {
         job.left_off = job.keep_off || R_FAILED(SwitchOn(job));
         R_SUCCEED();
     }
+
+    // a cancel halfway through the swap would leave half of the old mod, off: it waits until the new one is in.
+    if (job.replace) {
+        R_TRY(pbox->ShouldExitResult());
+        pbox->SetCancelDeferred(true);
+    }
+    ON_SCOPE_EXIT(if (job.replace) pbox->SetCancelDeferred(false));
 
     if (job.replace) {
         // the old mod is switched off first: renames only, so a failure here changes nothing.

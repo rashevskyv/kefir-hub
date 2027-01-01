@@ -48,6 +48,7 @@ bool g_tmp_cleaned{};
 u32 g_next_file{};
 // tick of the last package with extras; 0 = nothing to ask.
 std::atomic<u64> g_last_tick{};
+std::atomic<bool> g_mod_failed{};
 
 auto TempFile() -> fs::FsPath {
     SCOPED_MUTEX(&g_mutex);
@@ -111,6 +112,7 @@ Result InstallMod(ui::ProgressBox* pbox, u64 game, const ModItem& item, const fs
         fs.write_entire_file(fs::AppendPath(dir, std::string{mods::TRANSLATION_FILE}), {json.begin(), json.end()});
     }
     if (was_off) {
+        log_write("[PACK] the mod %s was off before, it stays off\n", job.name.c_str());
         R_SUCCEED(); // the user had it off
     }
 
@@ -261,6 +263,7 @@ Result Collector::Finish(ui::InstallProgress* progress, std::span<const u64> app
     for (const auto& item : manifest->mods) {
         const auto it = m_files.find(release::detail::Lower(item.file));
         if (it == m_files.end()) {
+            g_mod_failed = true; // a full card or a bad package, not the source
             R_UNLESS(!m_lost, FsError_UsableSpaceNotEnoughSdCard);
             R_THROW(FsError_PathNotFound);
         }
@@ -268,10 +271,15 @@ Result Collector::Finish(ui::InstallProgress* progress, std::span<const u64> app
         ui::ProgressBox relay{*progress};
         if (const auto rc = InstallMod(&relay, manifest->title_id, item, it->second); R_FAILED(rc)) {
             log_write("[PACK] mod %s for %016lX failed: 0x%X\n", item.file.c_str(), manifest->title_id, rc);
+            g_mod_failed = true;
             R_THROW(rc);
         }
     }
     R_SUCCEED();
+}
+
+auto TakeModFailed() -> bool {
+    return g_mod_failed.exchange(false);
 }
 
 void Poll() {
