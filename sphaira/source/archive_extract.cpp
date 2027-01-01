@@ -3,6 +3,7 @@
 #include "archive_extract_plan.hpp"
 #include "archive_volumes.hpp"
 #include "defines.hpp"
+#include "fs_diag.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "rar_reader.hpp"
@@ -164,10 +165,16 @@ Result Failure(struct archive* a, const Source& src, Result otherwise) {
     return src.native ? src.native->Fail(rc) : rc;
 }
 
+// a file where the entry needs a folder one level up: the error names it
+Result CreateEntry(fs::Fs* fs, const fs::FsPath& dest, s64 size) {
+    const Result rc = fs->CreateFile(dest, 0, CreateOption(size));
+    return rc == FsError_PathNotFound ? fs_diag::ExplainMakeFolder(nullptr, dest, rc) : rc;
+}
+
 Result WriteEntry(ui::InstallProgress* pbox, struct archive* a, fs::Fs* fs, const fs::FsPath& dest, const Source& src, s64 file_size) {
     R_TRY(fs->CreateDirectoryRecursivelyWithPath(dest));
     fs->DeleteFile(dest);
-    R_TRY(fs->CreateFile(dest, 0, CreateOption(file_size)));
+    R_TRY(CreateEntry(fs, dest, file_size));
     fs::File out;
     R_TRY(fs->OpenFile(dest, FsOpenMode_Write | FsOpenMode_Append, &out));
 
@@ -331,7 +338,7 @@ Result RunRar(ui::InstallProgress* pbox, fs::Fs* fs, const std::string& path, co
         }
         R_TRY(fs->CreateDirectoryRecursivelyWithPath(*dest));
         fs->DeleteFile(*dest);
-        R_TRY(fs->CreateFile(*dest, 0, CreateOption(static_cast<s64>(e.size))));
+        R_TRY(CreateEntry(fs, *dest, static_cast<s64>(e.size)));
         R_TRY(fs->OpenFile(*dest, FsOpenMode_Write | FsOpenMode_Append, &out));
         off = 0;
         const auto rc = check(r.Read(write));

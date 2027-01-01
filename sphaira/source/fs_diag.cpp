@@ -51,7 +51,7 @@ auto ExplainMakeFolder(FsFileSystem* fs, const fs::FsPath& path, Result rc) -> R
         struct stat st{};
         is_file = !stat(parent, &st) && S_ISREG(st.st_mode);
     }
-    log_write_error("[FS] failed to create folder 0x%X%s: %s", rc, is_file ? " (a file is in its place one level up)" : "", path.s);
+    log_write_error("[FS] failed to create 0x%X%s: %s", rc, is_file ? " (a file is in its place one level up)" : "", path.s);
     if (!is_file) {
         return rc;
     }

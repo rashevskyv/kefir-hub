@@ -139,6 +139,18 @@ auto SwapIn(const std::vector<std::string>& targets, const std::string& stage, c
     return true;
 }
 
+// An earlier swap that was cut short left originals in `old`: each one whose place is empty goes back.
+template <typename Exists, typename Move>
+auto PutBack(const std::vector<std::string>& targets, const std::string& old, Exists&& exists, Move&& move) -> bool {
+    bool ok = true;
+    for (const auto& t : targets) {
+        if (!exists(t) && exists(old + t)) {
+            ok = move(old + t, t) && ok;
+        }
+    }
+    return ok;
+}
+
 // only the fork's two files go on the card
 inline auto MapForkEntry(std::string_view entry) -> std::optional<std::string> {
     if (entry == "sdcard/kaihen/bin/hen/main" || entry == "sdcard/kaihen/bin/ro/main") {

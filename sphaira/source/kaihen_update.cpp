@@ -31,6 +31,7 @@ namespace sphaira::kaihen_update {
 namespace {
 
 constexpr fs::FsPath ZIP_PATH{"/switch/sphaira/cache/kaihen.zip"};
+constexpr fs::FsPath FORK_ZIP_PATH{"/switch/sphaira/cache/kaihen_fork.zip"};
 constexpr const char* STAGE_DIR = "/config/kefir/kaihen_new"; // unpacked here first, then swapped in
 constexpr const char* OLD_DIR = "/config/kefir/kaihen_old";   // the replaced files, until the swap is done
 
@@ -60,19 +61,21 @@ auto HubIsHbmenu() -> bool {
 // Puts the files unpacked in STAGE_DIR at their `targets`, all of them or none.
 auto SwapStaged(fs::Fs& fs, const std::vector<std::string>& targets) -> Result {
     Result failed{};
+    const auto exists = [&fs](const std::string& path) { return fs.FileExists(path.c_str()); };
+    const auto move = [&fs, &failed](const std::string& from, const std::string& to) {
+        fs.CreateDirectoryRecursivelyWithPath(to.c_str());
+        const Result rc = fs.RenameFile(from.c_str(), to.c_str());
+        if (R_FAILED(rc)) {
+            log_write("[kaiHEN] %s -> %s: 0x%X\n", from.c_str(), to.c_str(), rc);
+            failed = R_FAILED(failed) ? failed : rc;
+        }
+        return R_SUCCEEDED(rc);
+    };
+    // ponytail: put back at the next install only; a card without HEN cannot start the Hub anyway
+    R_UNLESS(PutBack(targets, OLD_DIR, exists, move), failed);
     fs.DeleteDirectoryRecursively(OLD_DIR);
-    const bool swapped = SwapIn(targets, STAGE_DIR, OLD_DIR,
-        [&fs](const std::string& path) { return fs.FileExists(path.c_str()); },
-        [&fs, &failed](const std::string& from, const std::string& to) {
-            fs.CreateDirectoryRecursivelyWithPath(to.c_str());
-            const Result rc = fs.RenameFile(from.c_str(), to.c_str());
-            if (R_FAILED(rc)) {
-                log_write("[kaiHEN] %s -> %s: 0x%X\n", from.c_str(), to.c_str(), rc);
-                failed = R_FAILED(failed) ? failed : rc;
-            }
-            return R_SUCCEEDED(rc);
-        });
-    R_UNLESS(swapped, failed); // the card is as it was; a file a failed undo left behind stays in OLD_DIR
+    // on false the card is as it was; a file a failed undo left behind stays in OLD_DIR
+    R_UNLESS(SwapIn(targets, STAGE_DIR, OLD_DIR, exists, move), failed);
     fs.DeleteDirectoryRecursively(OLD_DIR);
     R_SUCCEED();
 }
@@ -115,7 +118,7 @@ auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& s
     }, true));
 
     // the zip's own bootstrap.bin: only over a copy the card already has
-    if (std::ranges::find(names, "bootstrap.bin") != names.end()) {
+    if (std::ranges::find(names, std::string_view{"bootstrap.bin"}) != names.end()) {
         for (const std::string path : {"/kaihen/bootstrap.bin", "/kaihen/bin/bootstrap.bin"}) {
             if (fs.FileExists(path.c_str()) && !std::ranges::binary_search(targets, path)) {
                 R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [&path](std::string_view entry) -> std::optional<std::string> {
@@ -134,18 +137,20 @@ auto Install(ui::ProgressBox* pbox, const std::string& url, const std::string& s
 // The fork's own two files over the release they were made for; `url` is the fork zip, `version` the release.
 // ponytail: the base zip is not checked against a SHA-256 (the fork's release text names none for it)
 auto InstallFork(ui::ProgressBox* pbox, const std::string& version, const std::string& url) -> Result {
-    R_TRY(Install(pbox, ForkBaseUrl(version), {}));
-
+    // the fork's zip first: when it does not arrive, the card stays as it was
     fs::FsNativeSd fs;
-    ON_SCOPE_EXIT(fs.DeleteFile(ZIP_PATH));
-    R_TRY(ui::menu::settings::detail::DownloadFile(pbox, "Downloading the nx2-flow fork"_i18n, url, ZIP_PATH));
+    ON_SCOPE_EXIT(fs.DeleteFile(FORK_ZIP_PATH));
+    R_TRY(ui::menu::settings::detail::DownloadFile(pbox, "Downloading the nx2-flow fork"_i18n, url, FORK_ZIP_PATH));
     std::vector<std::string> names;
-    R_TRY(archive::List(pbox, &fs, ZIP_PATH, names));
+    R_TRY(archive::List(pbox, &fs, FORK_ZIP_PATH, names));
     const auto has = [&names](std::string_view want) { return std::ranges::find(names, want) != names.end(); };
     R_UNLESS(has("sdcard/kaihen/bin/hen/main") && has("sdcard/kaihen/bin/ro/main"), Result_AppstoreFailedParseManifest);
+
+    R_TRY(Install(pbox, ForkBaseUrl(version), {}));
+    fs.DeleteFile(FORK_MARKER_PATH); // the base replaced the fork's files
     fs.DeleteDirectoryRecursively(STAGE_DIR);
     ON_SCOPE_EXIT(fs.DeleteDirectoryRecursively(STAGE_DIR));
-    R_TRY(archive::ExtractMapped(pbox, &fs, ZIP_PATH, [](std::string_view entry) -> std::optional<std::string> {
+    R_TRY(archive::ExtractMapped(pbox, &fs, FORK_ZIP_PATH, [](std::string_view entry) -> std::optional<std::string> {
         const auto out = MapForkEntry(entry);
         return out ? std::optional{STAGE_DIR + *out} : std::nullopt;
     }));

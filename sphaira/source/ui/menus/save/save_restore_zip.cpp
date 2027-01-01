@@ -157,6 +157,13 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
             return FsError_PathNotFound;
         }
 
+        // a game can grow its save past the default size: do not leave a new empty save behind
+        if (summary.file_bytes > e.creation_request.data_size) {
+            log_write_error("[SAVE] restore: the backup has %lld bytes, a new save takes %lld",
+                static_cast<long long>(summary.file_bytes), static_cast<long long>(e.creation_request.data_size));
+            return Result_SaveTooSmall;
+        }
+
         step("restore: create the save");
         const auto create_res = CreateSaveDataChecked(e.creation_request, [pbox]() {
             return pbox && R_FAILED(pbox->ShouldExitResult());

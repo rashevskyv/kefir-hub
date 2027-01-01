@@ -2,6 +2,13 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.945 — review fixes for v0.14.942 and v0.14.943
+- Switch 2 build: `bootstrap.bin` was compared as a char array, which C++26 rejects.
+- A file in place of a folder is now named on the extraction paths too (report 83).
+- A kaiHEN swap cut short puts the only copy back at the next install. The fork zip is downloaded before kaiHEN changes.
+- A folder restore that cannot fit a new save no longer leaves an empty save behind.
+- host tests: pass (quick); nro: not built; switch: pending.
+
 ## v0.14.944 — the Kazakh line about the GitHub request limit is in Latin script
 - v0.14.942 added it in Cyrillic, which the translation contract test rejects.
 - host tests: i18n contract test pass; nro: not built; switch: pending.

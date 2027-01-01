@@ -1,5 +1,6 @@
 #include "archive_extract_native.hpp"
 #include "archive_extract_plan.hpp"
+#include "fs_diag.hpp"
 
 #include <string_view>
 
@@ -183,8 +184,8 @@ Result NativeExtract::Lane::Create(const FileJob& job) {
                 continue;
             }
             const auto rc = Timed(m_mkdir_ticks, [&] { return fsFsCreateDirectory(fs, fs::FsPath{parent}); });
-            if (rc != FsError_PathAlreadyExists) {
-                R_TRY(rc);
+            if (R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
+                return fs_diag::ExplainMakeFolder(fs, fs::FsPath{parent}, rc);
             }
             m_parents.emplace(parent);
         }
@@ -201,7 +202,8 @@ Result NativeExtract::Lane::Create(const FileJob& job) {
         R_TRY(Timed(m_create_ticks, [&] { return fsFsDeleteFile(fs, job.path); }));
         rc = create();
     }
-    return rc;
+    // a file with the folder's name one level up answers "already exists" above, and this here
+    return rc == FsError_PathNotFound ? fs_diag::ExplainMakeFolder(fs, job.path, rc) : rc;
 }
 
 Result NativeExtract::Lane::WriteFile(const FileJob& job) {

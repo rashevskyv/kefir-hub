@@ -308,7 +308,7 @@ Result NspEntry::Read(void* buf, s64 off, s64 size, u64* bytes_read) {
                 return ncmContentStorageReadContentIdFile(&cs, buf, size, &id, off);
 #endif
             } else if (collection.name.ends_with(".tik") || collection.name.ends_with(".cert")) {
-                FsRightsId id;
+                FsRightsId id{};
                 keys::parse_hex_key(&id, collection.name.c_str());
 
                 const auto it = std::ranges::find_if(tickets, [&id](auto& e){

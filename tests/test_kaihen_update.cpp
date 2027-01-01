@@ -179,6 +179,16 @@ static int test_swap() {
             CHECK(card == before);
         }
     }
+    // cut short: /a is only in the old folder, /c has both (the new one stays)
+    Card card{{"/o/a", "only copy"}, {"/c", "new c"}, {"/o/c", "old c"}};
+    CHECK(kaihen_update::PutBack(targets, "/o",
+        [&card](const std::string& p) { return card.contains(p); },
+        [&card](const std::string& from, const std::string& to) {
+            card[to] = card[from];
+            card.erase(from);
+            return true;
+        }));
+    CHECK((card == Card{{"/a", "only copy"}, {"/c", "new c"}, {"/o/c", "old c"}}));
     return 0;
 }
 
