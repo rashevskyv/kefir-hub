@@ -327,6 +327,10 @@ enum class SphairaResult : Result {
     SaveTooSmall,
     // the game has a personalized ticket (eShop): es gives apps none.
     EsNoCommonTicket,
+    // api.github.com answered 403/429 with no requests left for this internet address.
+    GitHubRateLimit,
+    // a folder can not be made: a file has its name.
+    FsFileInFolderPath,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -500,6 +504,8 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(CurlTimeout),
     MAKE_SPHAIRA_RESULT_ENUM(SaveTooSmall),
     MAKE_SPHAIRA_RESULT_ENUM(EsNoCommonTicket),
+    MAKE_SPHAIRA_RESULT_ENUM(GitHubRateLimit),
+    MAKE_SPHAIRA_RESULT_ENUM(FsFileInFolderPath),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

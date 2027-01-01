@@ -1,4 +1,5 @@
 {
+  "GitHub allows only a few requests per hour from one internet address. Try again in about an hour.": "O GitHub permite apenas algumas solicitações por hora a partir de um mesmo endereço de internet. Tente novamente em cerca de uma hora.",
   "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "Mover as pastas existentes para os caminhos de backup abaixo? Os aplicativos podem deixar de encontrá-las nos caminhos antigos.",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "Um arquivo e uma pasta precisam do mesmo caminho. Renomeie ou mova o item existente e tente novamente.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Há muitos arquivos abertos no console. Feche outros aplicativos ou reinicie o console e tente novamente.",

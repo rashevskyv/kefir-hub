@@ -8,6 +8,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <sys/stat.h>
 
 namespace sphaira::fs_diag {
 namespace {
@@ -22,6 +23,7 @@ struct Open {
 constexpr size_t MAX_OPEN = 64;
 std::mutex g_mutex;
 std::vector<Open> g_open;
+std::string g_blocking_file; // under g_mutex
 
 auto OpenInHub() -> std::string {
     std::string out;
@@ -34,6 +36,34 @@ auto OpenInHub() -> std::string {
 }
 
 } // namespace
+
+auto ExplainMakeFolder(FsFileSystem* fs, const fs::FsPath& path, Result rc) -> Result {
+    // "already exists" one level up is also the answer for a FILE with the folder's name
+    fs::FsPath parent{path};
+    if (auto slash = std::strrchr(parent.s, '/')) {
+        *slash = '\0';
+    }
+    bool is_file{};
+    if (fs) {
+        FsDirEntryType type{};
+        is_file = R_SUCCEEDED(fsFsGetEntryType(fs, parent, &type)) && type == FsDirEntryType_File;
+    } else {
+        struct stat st{};
+        is_file = !stat(parent, &st) && S_ISREG(st.st_mode);
+    }
+    log_write_error("[FS] failed to create folder 0x%X%s: %s", rc, is_file ? " (a file is in its place one level up)" : "", path.s);
+    if (!is_file) {
+        return rc;
+    }
+    std::scoped_lock lock{g_mutex};
+    g_blocking_file = parent.s;
+    return Result_FsFileInFolderPath;
+}
+
+auto BlockingFile() -> std::string {
+    std::scoped_lock lock{g_mutex};
+    return g_blocking_file;
+}
 
 // the ids of the running programs that are not part of the system: sysmodules, a game, an applet
 auto RunningPrograms() -> std::string {

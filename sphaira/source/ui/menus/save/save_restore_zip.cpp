@@ -131,7 +131,12 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
                 e.creation_request.attr.save_data_rank != FsSaveDataRank_Primary ||
                 archive_meta.meta.attr.save_data_index != e.creation_request.attr.save_data_index ||
                 archive_meta.meta.owner_id != e.creation_request.owner_id) {
-                log_write("Archive metadata identity mismatch with planned save creation request\n");
+                log_write_error("[SAVE] restore: the backup is not for this save: app %016lX/%016lX type %u/%u rank %u/%u index %u/%u owner %016lX/%016lX",
+                    archive_meta.meta.attr.application_id, e.creation_request.attr.application_id,
+                    archive_meta.meta.attr.save_data_type, e.creation_request.attr.save_data_type,
+                    archive_meta.meta.attr.save_data_rank, e.creation_request.attr.save_data_rank,
+                    archive_meta.meta.attr.save_data_index, e.creation_request.attr.save_data_index,
+                    archive_meta.meta.owner_id, e.creation_request.owner_id);
                 return FsError_PathNotFound;
             }
             // the archive size may be unaligned (the game made it so); the request is it rounded up.
@@ -139,11 +144,16 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
                 archive_meta.meta.data_size > e.creation_request.data_size ||
                 archive_meta.meta.journal_size < 0 ||
                 archive_meta.meta.journal_size > e.creation_request.journal_size) {
-                log_write("Archive metadata sizing mismatch with planned save creation request\n");
+                log_write_error("[SAVE] restore: the backup does not fit the new save: data %lld of %lld, journal %lld of %lld",
+                    static_cast<long long>(archive_meta.meta.data_size), static_cast<long long>(e.creation_request.data_size),
+                    static_cast<long long>(archive_meta.meta.journal_size), static_cast<long long>(e.creation_request.journal_size));
                 return FsError_InvalidSize;
             }
-        } else if (allow_empty || e.creation_request.provenance == SizingProvenance::ArchiveMetadata) {
-            log_write("Planned save creation requires valid archive metadata\n");
+        // a folder without metadata (JKSV, Checkpoint) is fine when the save is sized from the installed game;
+        // an empty one is not a backup. allow_empty here means "restore from a folder".
+        } else if (e.creation_request.provenance == SizingProvenance::ArchiveMetadata || (allow_empty && summary.file_count == 0)) {
+            log_write_error("[SAVE] restore: no metadata in the backup (status %d, files %lld)",
+                static_cast<int>(meta_status), static_cast<long long>(summary.file_count));
             return FsError_PathNotFound;
         }
 

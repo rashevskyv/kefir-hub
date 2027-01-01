@@ -1,4 +1,5 @@
 {
+  "GitHub allows only a few requests per hour from one internet address. Try again in about an hour.": "GitHub chỉ cho phép một số ít yêu cầu mỗi giờ từ một địa chỉ Internet. Hãy thử lại sau khoảng một giờ.",
   "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "Di chuyển các thư mục hiện có đến đường dẫn sao lưu bên dưới? Các ứng dụng có thể không còn tìm thấy chúng ở đường dẫn cũ.",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "Một tệp và một thư mục cần cùng đường dẫn. Hãy đổi tên hoặc di chuyển mục hiện có rồi thử lại.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "Máy đang mở quá nhiều tệp. Hãy đóng các ứng dụng khác hoặc khởi động lại máy rồi thử lại.",

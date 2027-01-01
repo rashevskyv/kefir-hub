@@ -1,6 +1,7 @@
 #include "ui/error_box.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
+#include "fs_diag.hpp"
 #include "hats_version.hpp"
 #include "version_compare.hpp"
 #include <cstdio>
@@ -212,6 +213,8 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_CurlTimeout: return "SphairaError_CurlTimeout";
         case Result_SaveTooSmall: return "SphairaError_SaveTooSmall";
         case Result_EsNoCommonTicket: return "SphairaError_EsNoCommonTicket";
+        case Result_GitHubRateLimit: return "SphairaError_GitHubRateLimit";
+        case Result_FsFileInFolderPath: return "SphairaError_FsFileInFolderPath";
     }
 
     return "";
@@ -312,6 +315,11 @@ auto GetResultDescription(Result rc) -> std::string {
             return "The download server address could not be resolved. Check the console's DNS settings or try again later."_i18n;
         case Result_CurlTimeout:
             return "The download server did not respond in time. Check the connection or try again later."_i18n;
+        case Result_GitHubRateLimit:
+            return "GitHub allows only a few requests per hour from one internet address. Try again in about an hour."_i18n;
+        case Result_FsFileInFolderPath:
+            return "A file and a folder need the same path. Rename or move the existing item, then try again."_i18n
+                + "\n" + fs_diag::BlockingFile();
         case Result_AppstoreFailedMd5:
             return "The downloaded file did not match its checksum. Check your internet connection and try again."_i18n;
         case Result_UnzOpen2_64:
@@ -443,6 +451,8 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_UpdateFileNoIdentity:
         case Result_SaveTooSmall:
         case Result_EsNoCommonTicket:
+        case Result_GitHubRateLimit:
+        case Result_FsFileInFolderPath:
         case FsError_TooLongPath:
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:

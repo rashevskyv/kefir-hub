@@ -1,4 +1,5 @@
 {
+  "GitHub allows only a few requests per hour from one internet address. Try again in about an hour.": "GitHub tillåter bara några få förfrågningar i timmen från en internetadress. Försök igen om ungefär en timme.",
   "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "Flytta de befintliga mapparna till säkerhetskopiorna nedan? Appar kanske inte längre hittar dem på de gamla sökvägarna.",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "En fil och en mapp behöver samma sökväg. Byt namn på eller flytta det befintliga objektet och försök igen.",
   "The console has too many files open. Close other apps or restart the console, then try again.": "För många filer är öppna på konsolen. Stäng andra appar eller starta om konsolen och försök igen.",

@@ -167,6 +167,13 @@ inline auto FailureResult(const ApiResult& result, Result fallback) -> Result {
     if (result.timed_out) {
         return Result_CurlTimeout;
     }
+    // GitHub allows 60 anonymous API requests an hour from one internet address.
+    if (result.code == 403 || result.code == 429) {
+        const auto left = result.header.Find("x-ratelimit-remaining");
+        if (left != result.header.m_map.cend() && left->second == "0") {
+            return Result_GitHubRateLimit;
+        }
+    }
     return fallback;
 }
 

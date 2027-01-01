@@ -47,6 +47,11 @@ private:
 // the ids of the running programs that are not part of the system, for a lock the Hub cannot name otherwise.
 auto RunningPrograms() -> std::string;
 
+// A folder can not be made. When the folder above it is a FILE, remembers the file for the error box and
+// returns Result_FsFileInFolderPath. Else returns rc. Both cases write a line to errors.txt.
+auto ExplainMakeFolder(FsFileSystem* fs, const fs::FsPath& path, Result rc) -> Result;
+auto BlockingFile() -> std::string;
+
 // Writes what is in the folder of a missing file, and where in /switch a file with the same name is.
 void LogMissing(const fs::FsPath& path);
 

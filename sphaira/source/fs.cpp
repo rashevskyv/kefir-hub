@@ -2,6 +2,7 @@
 #include "defines.hpp"
 #include "ui/nvg_util.hpp"
 #include "log.hpp"
+#include "fs_diag.hpp"
 #if DOCS_DEMO
 #include "demo/demo_data.hpp"
 #endif
@@ -170,8 +171,7 @@ Result CreateDirectoryRecursively(FsFileSystem* fs, const FsPath& _path, bool ig
         }
 
         if (R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
-            log_write("failed to create folder: %s\n", path.s);
-            return rc;
+            return sphaira::fs_diag::ExplainMakeFolder(fs, path, rc);
         }
 
         // log_write("created_directory: %s\n", path);

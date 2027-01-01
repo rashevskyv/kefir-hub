@@ -2,6 +2,12 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.942 — four error reports: restore from a folder, GitHub limit, file in place of a folder
+- Restore of a save from a JKSV or Checkpoint folder into a new save failed with "path not found" (report 84). The metadata is now needed only when the save is sized from it or the folder is empty. errors.txt names the failed check: identity, size or missing metadata.
+- GitHub allows 60 anonymous requests an hour. The Hub showed it as a connection problem (report 85). It now has its own message and sends no report.
+- An archive could not make a folder because a file had its name (report 83). The box now names that file, errors.txt too, and no report is sent. The Hub deletes nothing.
+- host tests: pass (quick) · nro: not built · switch: pending (restore a JKSV folder to a user with no save of the game)
+
 ## v0.14.941 — an install or a copy from a PC over the network is about twice as fast
 - The first receive window of every connection is 512 KiB, not 64 KiB. The console did not grow it for a Windows PC, so the PC waited for an answer after every 64 KiB. Measured on Switch 1 through the router, same game, 30 s runs: 3.7 MB/s before, 7.6–7.8 after (earlier the same morning 4.2–4.7 and 9.3–9.5). Full memory mode only; the applet mode keeps 64 KiB. The web page has its own 1 MiB buffer and does not change. 0.14.939 and 0.14.940 were test builds.
 - host tests: pass (quick) · nro: built · switch: speed through the router verified with the test build; pending: a full install with this build, FTP receive, the Hub speed test (the server refused the second run)

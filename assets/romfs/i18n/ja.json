@@ -1,4 +1,5 @@
 {
+  "GitHub allows only a few requests per hour from one internet address. Try again in about an hour.": "GitHubは1つのインターネットアドレスからのリクエストを1時間に少数しか受け付けません。約1時間後にもう一度お試しください。",
   "Move the existing folders to the backup paths below? Apps that use these folders at their old paths may stop finding them.": "既存のフォルダーを以下のバックアップ先へ移動しますか？アプリが元の場所でフォルダーを見つけられなくなる場合があります。",
   "A file and a folder need the same path. Rename or move the existing item, then try again.": "ファイルとフォルダーに同じパスが必要です。既存の項目を名前変更または移動してから、もう一度お試しください。",
   "The console has too many files open. Close other apps or restart the console, then try again.": "本体で開いているファイルが多すぎます。他のアプリを閉じるか本体を再起動してから、もう一度お試しください。",
