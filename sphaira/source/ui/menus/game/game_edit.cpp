@@ -148,7 +148,10 @@ void ShowEditGame(std::vector<Entry>* entries, u64 app_id) {
             if (v.author != before.author) p.author = v.author;
         }
         if (v.version != before.version) p.version = v.version;
-        if (v.icon_changed) {
+        if (v.icon_changed && before.icon.empty()) {
+            // some games made on a PC have no icon file: there is no slot to write into (issue 66).
+            App::Notify("This game has no icon of its own, so its icon cannot be changed"_i18n);
+        } else if (v.icon_changed) {
             // the icon slot of a Control NCA is as big as the icon the game came with.
             p.icon = [jpeg = v.icon](std::size_t max_size){ return ImageFitJpeg(jpeg, max_size); };
         }

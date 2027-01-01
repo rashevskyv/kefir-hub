@@ -472,6 +472,8 @@ int MountCurlDevice::devoptab_rename(const char *oldName, const char *newName) {
     curl_set_common_options(transfer_curl, url);
     curl_easy_setopt(transfer_curl, CURLOPT_CUSTOMREQUEST, "MOVE");
     struct curl_slist* list = curl_slist_append(nullptr, (std::string("Destination: ") + dst_url).c_str());
+    // without it a server takes "T" and deletes what is at the destination, a whole folder too.
+    list = curl_slist_append(list, "Overwrite: F");
     curl_easy_setopt(transfer_curl, CURLOPT_HTTPHEADER, list);
     ON_SCOPE_EXIT(curl_slist_free_all(list));
     if (curl_perform_cancellable(transfer_curl) == CURLE_OK) {

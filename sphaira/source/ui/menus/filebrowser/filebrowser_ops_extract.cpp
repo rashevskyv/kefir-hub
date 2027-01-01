@@ -183,7 +183,10 @@ void FsView::ExtractFiles(fs::FsPath base_path, bool own_folder, std::vector<Fil
             return;
         }
 
-        App::PushErrorBox(rc, "Extract failed!"_i18n);
+        // the plain code does not say why: the box names the switch that allows it (issue 88).
+        App::PushErrorBox(rc, rc == Result_FsReadOnly
+            ? "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced."_i18n
+            : "Extract failed!"_i18n);
 
         if (R_SUCCEEDED(rc)) {
             App::Notify("Extract success!"_i18n);

@@ -4927,7 +4927,7 @@
   "Send error reports": "Адпраўляць справаздачы пра памылкі",
   "Error report sent (%s). It will be fixed in the next update.": "Справаздачу пра памылку адпраўлена (%s). Выправім у наступным абнаўленні.",
   "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this off to send nothing.": "Kefir Hub адпраўляе распрацоўшчыку справаздачу пра нечаканую памылку: памылку, версіі і канец лога. Прыватныя даныя перад гэтым выдаляюцца. Выключыце, каб нічога не адпраўляць.",
-  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Профіль %s яшчэ прывязаны да ўліковага запісу Nintendo, таму яго пакуль нельга прывязаць да OpenPak. Kefir Hub адвяжа яго зараз і перазагрузіць кансоль. Пасля перазагрузкі ён прапануе прывязаць профіль да OpenPak.",
+  "The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Профіль %s ужо мае прывязку ўліковага запісу (да Nintendo або старую, што засталася з мінулага), таму яго пакуль нельга прывязаць да OpenPak. Kefir Hub выдаліць яе зараз і перазагрузіць кансоль. Пасля перазагрузкі ён прапануе прывязаць профіль да OpenPak.",
   "The profile %s is unlinked now. Link it to OpenPak?": "Профіль %s адвязаны. Прывязаць яго да OpenPak?",
   "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Профіль %s адвязаны. Прывязаць яго да вашага ўліковага запісу OpenPak %s?",
   "No internet. Waiting for a connection...": "Няма інтэрнэту. Чакаю падключэння...",
@@ -5186,5 +5186,7 @@
   "Unpack NSZ to NSP": "Распакаваць NSZ у NSP",
   "Tick one game with its update and DLC.": "Адзначце адну гульню з яе абнаўленнем і DLC.",
   "This file does not contain valid Atmosphere cheats.": "Гэты файл не змяшчае правільных чітаў Atmosphere.",
-  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "NSP створаны, але кантрольныя сумы не супадаюць: дамп быў канвертаваны або пашкоджаны. Усё роўна выдаліць NSZ?"
+  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "NSP створаны, але кантрольныя сумы не супадаюць: дамп быў канвертаваны або пашкоджаны. Усё роўна выдаліць NSZ?",
+  "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Архіў запісвае файлы ў абароненую папку. Каб усё роўна распакаваць яго, уключыце «Ігнараваць толькі для чытання» ў меню Налады → Дадаткова.",
+  "This game has no icon of its own, so its icon cannot be changed": "У гэтай гульні няма ўласнага значка, таму змяніць яго нельга"
 }

@@ -4984,7 +4984,7 @@
   "Send error reports": "傳送錯誤報告",
   "Error report sent (%s). It will be fixed in the next update.": "錯誤報告已傳送（%s）。將在下次更新中修正。",
   "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this off to send nothing.": "Kefir Hub會向開發者傳送有關意外錯誤的報告：錯誤、版本和日誌末尾。私人資料會先被移除。關閉後不傳送任何內容。",
-  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "使用者檔案 %s 仍與任天堂帳號連結，因此暫時無法連結到 OpenPak。Kefir Hub 現在會解除連結並重新啟動主機。重新啟動後，它會提示將該檔案連結到 OpenPak。",
+  "The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "使用者檔案 %s 已有帳號連結（任天堂帳號，或先前遺留的連結），因此暫時無法連結到 OpenPak。Kefir Hub 現在會移除該連結並重新啟動主機。重新啟動後，它會提示將該檔案連結到 OpenPak。",
   "The profile %s is unlinked now. Link it to OpenPak?": "使用者檔案 %s 已解除連結。要連結到 OpenPak 嗎？",
   "The profile %s is unlinked now. Link it to your OpenPak account %s?": "使用者檔案 %s 已解除連結。要連結到您的 OpenPak 帳號 %s 嗎？",
   "No internet. Waiting for a connection...": "沒有網路。正在等待連線...",
@@ -5243,5 +5243,7 @@
   "Unpack NSZ to NSP": "將 NSZ 解包為 NSP",
   "Tick one game with its update and DLC.": "勾選一款遊戲及其更新與DLC。",
   "This file does not contain valid Atmosphere cheats.": "此檔案不包含有效的 Atmosphere 作弊碼。",
-  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "已建立NSP，但校驗和不符：dump已轉換或已損毀。仍要刪除NSZ嗎？"
+  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "已建立NSP，但校驗和不符：dump已轉換或已損毀。仍要刪除NSZ嗎？",
+  "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "此壓縮檔會寫入受保護的資料夾。如仍要解壓，請在 選項 → 高階 中開啟「忽略只讀」。",
+  "This game has no icon of its own, so its icon cannot be changed": "此遊戲沒有自己的圖示，因此無法變更圖示"
 }

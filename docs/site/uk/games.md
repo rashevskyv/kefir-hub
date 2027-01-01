@@ -255,6 +255,8 @@ Kefir Hub копіює оновлення у `/config/kefir/update_backup/`, в�
 
 Деякі ігри зберігають назву в новішому форматі (наприклад, Zelda: Breath of the Wild): змінюються лише іконка та версія, а Hub повідомляє «[[This game keeps its name in a newer format: only the icon and version change]]».
 
+<!-- draft v0.14.954: a game that has no icon file of its own (some games made on a PC) cannot get one: the Hub shows [[This game has no icon of its own, so its icon cannot be changed]] and still saves the name and the version -->
+
 Перша зміна зберігає копію вихідних контрольних даних у `/config/kefir/control_original/`. Після цього в меню **+** з'являється [[Restore original name and icon]]: воно повертає назву, видавця, версію та іконку, а обмеження залишає як є.
 
 Повторне встановлення оновлення повертає власні назву та іконку гри, оскільки оновлення має власні контрольні дані.

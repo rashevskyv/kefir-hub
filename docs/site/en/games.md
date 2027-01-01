@@ -260,6 +260,8 @@ If a picture is large, it is saved at lower JPEG quality until it fits the game'
 
 Some games keep their name in a newer format, such as Zelda: Breath of the Wild. For those games, only the icon and version change, and the Hub shows "[[This game keeps its name in a newer format: only the icon and version change]]".
 
+<!-- draft v0.14.954: a game that has no icon file of its own (some games made on a PC) cannot get one: the Hub shows [[This game has no icon of its own, so its icon cannot be changed]] and still saves the name and the version -->
+
 Your first change saves a copy of the original control data in `/config/kefir/control_original/`. After that, pressing **+** shows [[Restore original name and icon]], which restores the name, publisher, version, and icon while leaving restrictions as they are.
 
 Installing the game update again restores the game's own name and icon because the update carries its own control data.

@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.954 — reports 45, 66, 87, 88: folders merge on a move, clearer messages, unlink for a leftover account link
+- Cut and paste of a folder onto a folder of the same name on the microSD card or the console memory merges them by renames (`move_merge.hpp`), it failed with 0x402 before (report 87). A WebDAV move no longer overwrites what is at the destination (`Overwrite: F`). An extract into a protected folder names the "Ignore read only" switch (88). A game without an icon file saves name and version, the icon is skipped with a notice (66).
+- OpenPak link: error 2124-0130 offers [Unlink and reboot] also when the console reports no Nintendo Account on the profile (45). The link state and the unlink result go to `errors.txt`.
+- host tests: pass · nro: built (Switch 1 and Switch 2) · switch: pending
+
 ## unreleased
 - Design: `docs/dev/TRANSLATION-SOURCES.md` — translation sources GameShelf, EmuRadar, SWUK: search order (approved), one translation on several sites, version conflicts, update rules. No Hub code yet.
 - The EmuRadar catalog of translations works: `translations/index.json` in `rashevskyv/emuradar-store`, 7 translations, built every hour. The Hub does not read it yet.

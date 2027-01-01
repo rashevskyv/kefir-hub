@@ -41,9 +41,11 @@ void PushManualSteps(Result rc, bool signed_in = false) {
         "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org."_i18n);
 }
 
-// what the console knows about the profile around a link: 0x1907C = no network service account yet,
-// success with linked=0 = it has one, without a Nintendo Account on it
-void LogLinkState(AccountUid uid, const char* when) {
+constexpr Result kNoServiceAccount = MAKERESULT(124, 200); // 0x1907C
+
+// what the console knows about the profile around a link: kNoServiceAccount = no network service account
+// yet, success with linked=0 = it has one, without a Nintendo Account on it. Returns the query's result.
+Result LogLinkState(AccountUid uid, const char* when) {
     Service accsu{};
     Service admin{};
     bool linked = false;
@@ -58,7 +60,8 @@ void LogLinkState(AccountUid uid, const char* when) {
         }
         serviceClose(&accsu);
     }
-    log_write("[acclink] profile %s: rc=0x%X linked=%d\n", when, rc, linked);
+    log_write_error("[acclink] profile %s: rc=0x%X linked=%d", when, rc, linked);
+    return rc;
 }
 
 // OpenPak is not loaded on this boot. On the emuMMC Kefir Hub switches it on and restarts; after the
@@ -111,16 +114,6 @@ option::OptionBool g_no_reminder{"openpak", "no_account_reminder", false};
 option::OptionString g_pending_link{"openpak", "pending_link", ""};
 
 constexpr Result kAlreadyLinked = MAKERESULT(124, 130); // 0x1047C
-
-// the console says plainly that the profile has no Nintendo link; then a failed link is another problem
-auto KnownUnlinked(const AccountUid& uid) -> bool {
-    for (const auto& u : account_link::ListUsers()) {
-        if (u.uid_hex == account_link::UidHex(uid)) {
-            return u.linked_known && !u.horizon_linked;
-        }
-    }
-    return false;
-}
 
 auto IsLinked(const AccountUid& uid) -> bool {
     for (const auto& u : account_link::ListUsers()) {
@@ -274,7 +267,7 @@ Result LinkExistingProfile(AccountUid uid, bool& signed_in) {
 // restarts the console and offers the OpenPak link on the next start (RemindAccount).
 void OfferUnlink(const AccountUid& uid, const std::string& name, const std::string& handle) {
     App::Push<OptionBox>(
-        Fill("The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak."_i18n, {name}),
+        Fill("The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak."_i18n, {name}),
         "Cancel"_i18n, "Unlink and reboot"_i18n, 1,
         [uid, name, handle](auto op) {
             if (!op || *op != 1) {
@@ -313,11 +306,11 @@ void ConsoleLink(const AccountUid& uid, const std::string& name, const std::stri
         if (IsCancel(rc)) {
             return;
         }
-        if (signed_in) {
-            LogLinkState(uid, "after the failure");
-        }
-        // 2124-0130: the profile still has a Nintendo Account link. Any other error is not solved by an unlink.
-        if (rc == kAlreadyLinked && !KnownUnlinked(uid)) {
+        // 2124-0130: the profile already has a network service account, with or without a Nintendo Account on
+        // it (a link file without one answers linked=0, report 45): the unlink removes it. Any other error is
+        // not solved by an unlink.
+        const auto state = signed_in || rc == kAlreadyLinked ? LogLinkState(uid, "after the failure") : Result{};
+        if (rc == kAlreadyLinked && state != kNoServiceAccount) {
             OfferUnlink(uid, name, handle);
         } else {
             PushManualSteps(rc, signed_in);

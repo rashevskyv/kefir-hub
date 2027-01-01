@@ -107,6 +107,13 @@ Moving one item inside the same storage is instant. Everything else is copied wi
 
 <!-- shot: file-browser-options | File Options panel, titled with the file name, with Paste, Cut, Copy, Rename visible -->
 
+<!-- draft v0.14.954
+- [[Cut]] then [[Paste]] of a folder into a place that already has a folder with that name now merges the two (before: an error). Files move one by one with a progress window; nothing is copied. Only on the microSD card and the console memory: USB and network drives keep the error. **B** cancels; what did not move stays where it was
+- on a WebDAV server a move or rename onto an existing name now fails instead of overwriting what is there
+- when a file of the same name is already there, the Hub asks [[Replace]] first, as for a copy
+- a folder that stays because a file could not be moved keeps that file; the first error is shown
+-->
+
 <!-- draft
 - in the split screen [[File Options]] has [[Copy to the other panel]] and [[Move to the other panel]] in place of [[Copy]] and [[Cut]]: one press, the items go straight into the folder that the other pane shows, no [[Paste]] step
 - it takes the selected items, or the item under the cursor; an existing name asks [[Replace]] as before; [[Move to the other panel]] is grey for read-only files
@@ -316,6 +323,7 @@ ZIP, RAR, 7z, TAR and compressed `.tar.gz`/`.tar.xz`/`.tar.bz2` archives unpack 
 - new choice in step 3, second in the list: [[Extract to ]]<archive name>/ (one archive selected) or [[Extract to folders named after the archives]] (several): each archive goes into a new folder with its name, in the current folder
 - files that are already in the destination: at the first one a list opens, [[Some files are already there]] with [[Replace all]], [[Replace older files only]] (only when the file on the card is older than the one in the archive) and [[Keep the files that are there]]; **B** = keep. The unpack does not stop: new files go on being written while the list is open, the files that are there wait. After the answer they are written as chosen (a second, shorter pass over the archive). When the archive is done before the answer, the box shows [[Waiting for your answer]]
 - a microSD bundle (`.kefir-sd.tar`, from DBI Backend Qt) unpacked here keeps its install rules: nothing goes into `Nintendo/`, `emuMMC/` or `bootloader/`, and a game save that is already on the card is never replaced
+- (v0.14.954) an archive that writes into a protected system folder (for example `/bootloader/res`) stops with [[The archive writes into a protected folder. To extract it anyway, turn on "Ignore read only" in Options → Advanced.]]; the files written before the stop stay
 -->
 
 ## Pack files into a ZIP archive

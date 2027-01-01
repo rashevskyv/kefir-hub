@@ -4927,7 +4927,7 @@
   "Send error reports": "Sūtīt kļūdu ziņojumus",
   "Error report sent (%s). It will be fixed in the next update.": "Kļūdas ziņojums nosūtīts (%s). Kļūda tiks labota nākamajā atjauninājumā.",
   "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this off to send nothing.": "Kefir Hub sūta izstrādātājam ziņojumu par neparedzētu kļūdu: kļūdu, versijas un žurnāla beigas. Privātie dati iepriekš tiek noņemti. Izslēdziet, lai nesūtītu neko.",
-  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Profils %s joprojām ir saistīts ar Nintendo kontu, tāpēc to vēl nevar saistīt ar OpenPak. Kefir Hub to atsaista tagad un restartē konsoli. Pēc restartēšanas tas piedāvās saistīt profilu ar OpenPak.",
+  "The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Profilam %s jau ir konta saistījums (ar Nintendo kontu vai palicis no agrāka laika), tāpēc to vēl nevar saistīt ar OpenPak. Kefir Hub tagad noņems šo saistījumu un restartēs konsoli. Pēc restartēšanas tas piedāvās saistīt profilu ar OpenPak.",
   "The profile %s is unlinked now. Link it to OpenPak?": "Profils %s tagad ir atsaistīts. Vai saistīt to ar OpenPak?",
   "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Profils %s tagad ir atsaistīts. Vai saistīt to ar jūsu OpenPak kontu %s?",
   "No internet. Waiting for a connection...": "Nav interneta. Gaidu savienojumu...",
@@ -5186,5 +5186,7 @@
   "Unpack NSZ to NSP": "Izpakot NSZ uz NSP",
   "Tick one game with its update and DLC.": "Atzīmējiet vienu spēli ar tās atjauninājumu un DLC.",
   "This file does not contain valid Atmosphere cheats.": "Šajā failā nav derīgu Atmosphere čītu.",
-  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "NSP ir izveidots, bet kontrolsummas nesakrīt: dumps ir pārveidots vai bojāts. Vai tomēr dzēst NSZ?"
+  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "NSP ir izveidots, bet kontrolsummas nesakrīt: dumps ir pārveidots vai bojāts. Vai tomēr dzēst NSZ?",
+  "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Arhīvs raksta aizsargātā mapē. Lai to tomēr izvilktu, ieslēdziet “Ignorēt tikai lasīšanai” izvēlnē Iespējas → Papildu.",
+  "This game has no icon of its own, so its icon cannot be changed": "Šai spēlei nav savas ikonas, tāpēc ikonu nevar mainīt"
 }

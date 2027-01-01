@@ -4932,7 +4932,7 @@
   "Send error reports": "エラーレポートを送信する",
   "Error report sent (%s). It will be fixed in the next update.": "エラーレポートを送信しました（%s）。次のアップデートで修正されます。",
   "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this off to send nothing.": "Kefir Hubは、予期しないエラーについて、エラー、バージョン、ログの末尾を開発者に送信します。個人情報は事前に削除されます。何も送信しない場合はオフにしてください。",
-  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "プロフィール %s はまだニンテンドーアカウントに紐づいているため、OpenPak には紐づけられません。Kefir Hub は今すぐ紐づけを解除して本体を再起動します。再起動後、プロフィールを OpenPak に紐づけるか確認します。",
+  "The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "プロフィール %s にはすでにアカウントの紐づけ（ニンテンドーアカウント、または以前の紐づけの残り）があるため、まだ OpenPak に紐づけられません。Kefir Hub は今すぐこの紐づけを削除して本体を再起動します。再起動後、プロフィールを OpenPak に紐づけるか確認します。",
   "The profile %s is unlinked now. Link it to OpenPak?": "プロフィール %s の紐づけを解除しました。OpenPak に紐づけますか？",
   "The profile %s is unlinked now. Link it to your OpenPak account %s?": "プロフィール %s の紐づけを解除しました。あなたの OpenPak アカウント %s に紐づけますか？",
   "No internet. Waiting for a connection...": "インターネットに接続されていません。接続を待っています...",
@@ -5191,5 +5191,7 @@
   "Unpack NSZ to NSP": "NSZをNSPに展開",
   "Tick one game with its update and DLC.": "1つのゲームと、その更新データおよびDLCにチェックを入れてください。",
   "This file does not contain valid Atmosphere cheats.": "このファイルには有効なAtmosphereチートが含まれていません。",
-  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "NSPは作成されましたが、チェックサムが一致しません：ダンプが変換されたか破損しています。NSZを削除しますか？"
+  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "NSPは作成されましたが、チェックサムが一致しません：ダンプが変換されたか破損しています。NSZを削除しますか？",
+  "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "このアーカイブは保護されたフォルダーに書き込みます。それでも解凍するには、設定 → 高度な で「読み取り専用を無視する」をオンにしてください。",
+  "This game has no icon of its own, so its icon cannot be changed": "このゲームには専用のアイコンがないため、アイコンを変更できません"
 }

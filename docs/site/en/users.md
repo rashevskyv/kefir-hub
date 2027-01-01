@@ -80,6 +80,8 @@ If a profile shows [[Link status unavailable]], Kefir Hub cannot read its link a
 If you choose [[Link to OpenPak]] on a profile that still has a Nintendo Account link, Kefir Hub offers [[Unlink and reboot]]. After the restart it asks at once: [[Link to OpenPak]] or [[Later]].
 
 <!-- draft v0.14.885: when the sign-in screen ran to its end and the console then refuses the link, the error box says [[Failed to link Nintendo Account.]] with the error code, not that the sign-in could not be opened -->
+<!-- draft v0.14.954: [[Unlink and reboot]] is offered every time the console refuses the link with error 2124-0130, also for a profile that the console reports as not linked to a Nintendo Account but that still has an account link (for example left by an offline link). The message is [[The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.]] -->
+<!-- draft v0.14.954: error 2124-0130 without a network account on the profile still shows the error box only -->
 
 <!-- shot: users-delete-hold | Hold-to-confirm dialog for deleting one user -->
 

@@ -409,10 +409,11 @@ auto UnlinkLinkedProfiles(const std::vector<AccountUid>& uids, u32& out_unlinked
 
     const auto commit_rc = save.Commit();
     if (R_FAILED(commit_rc)) {
-        log_write("[ACC] Unlink Commit failed 0x%X\n", commit_rc);
+        log_write_error("[ACC] Unlink Commit failed 0x%X", commit_rc);
         return commit_rc;
     }
-    log_write("[ACC] UnlinkLinkedProfiles completed for %u profile(s)\n", out_unlinked_count);
+    // errors.txt: whether the profile had a link file at all is what a later failed link needs (report 45).
+    log_write_error("[ACC] Unlink: %u of %zu profile(s) had a link file, %zu link file(s) were in the save", out_unlinked_count, uids.size(), existing_baas.size());
     R_SUCCEED();
 }
 

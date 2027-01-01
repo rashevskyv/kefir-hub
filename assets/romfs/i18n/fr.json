@@ -4933,7 +4933,7 @@
   "Send error reports": "Envoyer les rapports d'erreur",
   "Error report sent (%s). It will be fixed in the next update.": "Rapport d'erreur envoyé (%s). L'erreur sera corrigée dans la prochaine mise à jour.",
   "Kefir Hub sends the developer a report about an unexpected error: the error, the versions and the end of the log. Private data is removed first. Turn this off to send nothing.": "Kefir Hub envoie au développeur un rapport sur une erreur inattendue : l'erreur, les versions et la fin du log. Les données privées sont supprimées avant. Désactivez cette option pour ne rien envoyer.",
-  "The profile %s is still linked to a Nintendo Account, so it cannot be linked to OpenPak yet. Kefir Hub unlinks it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Le profil %s est encore lié à un compte Nintendo, il ne peut donc pas encore être lié à OpenPak. Kefir Hub le délie maintenant et redémarre la console. Après le redémarrage, il propose de lier le profil à OpenPak.",
+  "The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "Le profil %s a déjà une liaison de compte (à un compte Nintendo, ou une ancienne liaison restante), il ne peut donc pas encore être lié à OpenPak. Kefir Hub la supprime maintenant et redémarre la console. Après le redémarrage, il propose de lier le profil à OpenPak.",
   "The profile %s is unlinked now. Link it to OpenPak?": "Le profil %s est maintenant délié. Le lier à OpenPak ?",
   "The profile %s is unlinked now. Link it to your OpenPak account %s?": "Le profil %s est maintenant délié. Le lier à votre compte OpenPak %s ?",
   "No internet. Waiting for a connection...": "Pas d'internet. En attente d'une connexion...",
@@ -5192,5 +5192,7 @@
   "Unpack NSZ to NSP": "Extraire NSZ en NSP",
   "Tick one game with its update and DLC.": "Cochez un jeu avec sa mise à jour et son DLC.",
   "This file does not contain valid Atmosphere cheats.": "Ce fichier ne contient pas de cheats Atmosphere valides.",
-  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "Le NSP est créé, mais ses sommes de contrôle ne correspondent pas : le dump a été converti ou est corrompu. Supprimer le NSZ quand même ?"
+  "The NSP is made, but its checksums do not match: the dump was converted or is damaged. Delete the NSZ anyway?": "Le NSP est créé, mais ses sommes de contrôle ne correspondent pas : le dump a été converti ou est corrompu. Supprimer le NSZ quand même ?",
+  "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "L'archive écrit dans un dossier protégé. Pour l'extraire quand même, activez « Ignorer lecture seule » dans Options → Menu avancé.",
+  "This game has no icon of its own, so its icon cannot be changed": "Ce jeu n'a pas sa propre icône, il est donc impossible de la changer"
 }

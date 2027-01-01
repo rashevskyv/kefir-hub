@@ -762,5 +762,8 @@
   "the save data is damaged": "a mentés sérült",
   "This .cia is an update or an add-on. In Toronja, choose Install Titles and pick the file in:": "Ez a .cia fájl frissítés vagy kiegészítő. A Toronja menüjében válaszd az Install Titles pontot, majd a fájlt ebben a mappában:",
   "This .cia is encrypted, so Toronja cannot open it. Get a decrypted copy of the game.": "Ez a .cia fájl titkosított, ezért a Toronja nem tudja megnyitni. Szerezd be a játék visszafejtett másolatát.",
-  "Open Toronja": "Toronja megnyitása"
+  "Open Toronja": "Toronja megnyitása",
+  "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Az archívum védett mappába ír. Ha mégis ki szeretnéd csomagolni, kapcsold be az „Írásvédelem figyelmen kívül hagyása” lehetőséget itt: Beállítások → Speciális.",
+  "This game has no icon of its own, so its icon cannot be changed": "Ennek a játéknak nincs saját ikonja, ezért az ikon nem módosítható",
+  "The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.": "A(z) %s profilhoz már tartozik fiókkapcsolat (egy Nintendo-fiókkal, vagy egy korábbról megmaradt), ezért a profil még nem kapcsolható össze az OpenPakkal. A Kefir Hub most eltávolítja ezt a kapcsolatot, és újraindítja a konzolt. Az újraindítás után felajánlja a profil összekapcsolását az OpenPakkal."
 }

@@ -7,6 +7,7 @@
 #include "fs_diag.hpp"
 #include "path_util.hpp"
 #include "sd_name.hpp"
+#include "move_merge.hpp"
 #include "log.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
@@ -16,15 +17,59 @@ namespace sphaira::ui::menu::filebrowser {
 
 namespace {
 
+// the error box only has the code: errors.txt names the step and the path that failed.
+Result Logged(const char* step, const fs::FsPath& path, Result rc) {
+    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
+        log_write_error("[FB] %s failed 0x%X: %s", step, rc, path.s);
+    }
+    return rc;
+}
+
+// what MergeMove (move_merge.hpp) needs from a file system.
+struct MergeOps {
+    fs::Fs* fs;
+    ProgressBox* pbox;
+
+    Result Cancelled() { return pbox ? pbox->ShouldExitResult() : Result{}; }
+    Result List(const std::string& path, std::vector<std::pair<std::string, bool>>& out) {
+        fs::Dir dir;
+        std::vector<FsDirectoryEntry> entries;
+        R_TRY(Logged("list folder", path, fs->OpenDirectory(path, FsDirOpenMode_ReadDirs | FsDirOpenMode_ReadFiles, &dir)));
+        R_TRY(Logged("list folder", path, dir.ReadAll(entries)));
+        for (const auto& e : entries) {
+            out.emplace_back(e.name, e.type == FsDirEntryType_Dir);
+        }
+        R_SUCCEED();
+    }
+    bool DirExists(const std::string& path) { return fs->DirExists(path); }
+    bool FileExists(const std::string& path) { return fs->FileExists(path); }
+    Result RenameDirectory(const std::string& from, const std::string& to) { return Logged("move", from, fs->RenameDirectory(from, to)); }
+    Result RenameFile(const std::string& from, const std::string& to) { return Logged("move", from, fs->RenameFile(from, to)); }
+    Result DeleteFile(const std::string& path) { return Logged("replace", path, fs->DeleteFile(path)); }
+    Result DeleteDirectory(const std::string& path) { return Logged("delete the moved folder", path, fs->DeleteDirectory(path)); }
+};
+
+// a folder that is already at the target: the two are merged, not renamed. Only on the card and the
+// other native file systems (move_merge.hpp says why).
+// ponytail: USB and network drives keep the "already exists" error; add them when someone asks.
+bool NeedsMerge(fs::Fs* fs, const FileEntry& entry, const fs::FsPath& dst_path) {
+    return fs->IsNative() && entry.IsDir() && fs->DirExists(dst_path);
+}
+
 // renames keep going after a failure: the other files still move, the first error is shown.
-Result MoveOnSameFs(fs::Fs* fs, const FileEntry& entry, const fs::FsPath& src_path, const fs::FsPath& dst_path, bool replace_existing) {
-    if (entry.IsDir()) {
-        R_TRY(fs->RenameDirectory(src_path, dst_path));
+Result MoveOnSameFs(fs::Fs* fs, const FileEntry& entry, const fs::FsPath& src_path, const fs::FsPath& dst_path, bool replace_existing, ProgressBox* pbox = nullptr) {
+    if (NeedsMerge(fs, entry, dst_path)) {
+        MergeOps ops{fs, pbox};
+        R_TRY(Logged("merge folders", src_path, MergeMove(ops, src_path.s, dst_path.s, replace_existing)));
+    } else if (entry.IsDir()) {
+        // a network or USB drive answers a rename onto a folder with "read or write failed": say what is wrong.
+        const auto rc = fs->DirExists(dst_path) ? static_cast<Result>(FsError_PathAlreadyExists) : fs->RenameDirectory(src_path, dst_path);
+        R_TRY(Logged("move", src_path, rc));
     } else {
         if (replace_existing && fs->FileExists(dst_path)) {
-            R_TRY(fs->DeleteFile(dst_path));
+            R_TRY(Logged("replace", dst_path, fs->DeleteFile(dst_path)));
         }
-        R_TRY(fs->RenameFile(src_path, dst_path));
+        R_TRY(Logged("move", src_path, fs->RenameFile(src_path, dst_path)));
     }
     fs_diag::AppChanged(src_path.s, dst_path.s);
     R_SUCCEED();
@@ -34,14 +79,6 @@ Result MoveOnSameFs(fs::Fs* fs, const FileEntry& entry, const fs::FsPath& src_pa
 Result EnsureDirectory(fs::Fs* fs, const fs::FsPath& path) {
     const auto rc = fs->CreateDirectory(path);
     return R_FAILED(rc) && fs->DirExists(path) ? Result{} : rc;
-}
-
-// the error box only has the code: errors.txt names the step and the path that failed.
-Result Logged(const char* step, const fs::FsPath& path, Result rc) {
-    if (R_FAILED(rc) && rc != Result_TransferCancelled) {
-        log_write_error("[FB] %s failed 0x%X: %s", step, rc, path.s);
-    }
-    return rc;
 }
 
 } // namespace
@@ -99,18 +136,8 @@ auto FsView::HasPasteConflicts() -> bool {
         return false;
     }
 
-    const auto is_same_fs = selected.SameFs(this);
-    const bool is_cut = (selected.m_type == SelectedType::Cut);
-
-    if (is_same_fs && is_cut) {
-        for (const auto& p : selected.m_files) {
-            const auto dst_path = GetNewPath(m_path, p.name);
-            if (p.IsFile() && m_fs->FileExists(dst_path)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // a move renames a folder whole, unless it is already there: then the two are merged, file by file.
+    const bool rename_only = selected.SameFs(this) && selected.m_type == SelectedType::Cut;
 
     for (const auto& p : selected.m_files) {
         if (p.IsFile()) {
@@ -118,7 +145,7 @@ auto FsView::HasPasteConflicts() -> bool {
             if (m_fs->FileExists(dst_path)) {
                 return true;
             }
-        } else if (p.IsDir()) {
+        } else if (p.IsDir() && (!rename_only || NeedsMerge(m_fs.get(), p, GetNewPath(m_path, p.name)))) {
             const auto full_path = GetNewPath(selected.m_path, p.name);
             FsDirCollections collections;
             if (R_SUCCEEDED(get_collections(src_fs, full_path, p.name, collections, false))) {
@@ -139,8 +166,9 @@ auto FsView::HasPasteConflicts() -> bool {
 }
 
 void FsView::OnPasteCallback(bool replace_existing) {
-    // check if we only have 1 file / folder and is cut (rename)
-    if (m_menu->m_selected.SameFs(this) && m_menu->m_selected.m_files.size() == 1 && m_menu->m_selected.m_type == SelectedType::Cut) {
+    // check if we only have 1 file / folder and is cut (rename). a merge renames many files: off this thread.
+    if (m_menu->m_selected.SameFs(this) && m_menu->m_selected.m_files.size() == 1 && m_menu->m_selected.m_type == SelectedType::Cut
+            && !NeedsMerge(m_fs.get(), m_menu->m_selected.m_files[0], GetNewPath(m_menu->m_selected.m_files[0]))) {
         const auto& entry = m_menu->m_selected.m_files[0];
         const auto src_path = GetNewPath(m_menu->m_selected.m_path, entry.name);
         if (const auto rc = MoveOnSameFs(m_fs.get(), entry, src_path, GetNewPath(entry), replace_existing); R_FAILED(rc)) {
@@ -182,10 +210,9 @@ void FsView::OnPasteCallback(bool replace_existing) {
 
                     auto rc = claim(dst_path);
                     if (R_SUCCEEDED(rc)) {
-                        rc = MoveOnSameFs(m_fs.get(), p, src_path, dst_path, replace_existing);
+                        rc = MoveOnSameFs(m_fs.get(), p, src_path, dst_path, replace_existing, pbox);
                     }
                     if (R_FAILED(rc)) {
-                        log_write("[FB] move failed: %s 0x%X\n", src_path.s, rc);
                         first_error = R_FAILED(first_error) ? first_error : rc;
                     } else if (p.IsDir()) {
                         moved->emplace_back(p.name);

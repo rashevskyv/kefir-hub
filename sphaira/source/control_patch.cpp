@@ -159,21 +159,26 @@ Result PatchNca(std::vector<u8>& nca, const nacp_patch::Patch& patch, bool& chan
     if (patch.icon) {
         auto icons = nacp_patch::ListRomfsFiles(romfs);
         std::erase_if(icons, [](const auto& f){ return !nacp_patch::IsIconFile(f.name); });
-        R_UNLESS(!icons.empty(), unsupported("no icon file in the RomFS"));
-        u64 room = icons.front().capacity;
-        for (const auto& f : icons) {
-            room = std::min(room, f.capacity);
+        // some games made on a PC have no icon file, in the base and not in the update too (issue 66):
+        // this NCA keeps its icon, the name and version still change.
+        if (icons.empty()) {
+            log_write_error("[CONTROL] no icon file in the RomFS: the icon of this NCA is left alone");
+        } else {
+            u64 room = icons.front().capacity;
+            for (const auto& f : icons) {
+                room = std::min(room, f.capacity);
+            }
+            const auto jpeg = patch.icon(room);
+            if (jpeg.empty() || jpeg.size() > room) {
+                log_write("[CONTROL] icon does not fit %lu bytes\n", room);
+                R_THROW(Result_IconTooLarge);
+            }
+            for (const auto& f : icons) {
+                R_UNLESS(nacp_patch::ReplaceRomfsFile(romfs, f, jpeg), Result_IconTooLarge);
+            }
+            log_write("[CONTROL] icon %zu bytes into %zu slots of %lu\n", jpeg.size(), icons.size(), room);
+            changed = true;
         }
-        const auto jpeg = patch.icon(room);
-        if (jpeg.empty() || jpeg.size() > room) {
-            log_write("[CONTROL] icon does not fit %lu bytes\n", room);
-            R_THROW(Result_IconTooLarge);
-        }
-        for (const auto& f : icons) {
-            R_UNLESS(nacp_patch::ReplaceRomfsFile(romfs, f, jpeg), Result_IconTooLarge);
-        }
-        log_write("[CONTROL] icon %zu bytes into %zu slots of %lu\n", jpeg.size(), icons.size(), room);
-        changed = true;
     }
     if (changed) {
         nacp_patch::Rehash(section, levels, ivfc.master_hash, 0, data_level.size, Sha256, false, master_exact);
