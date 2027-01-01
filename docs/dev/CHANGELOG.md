@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.957 — faster card writes on a file-based emuMMC with the sleeping SD driver
+- A network install writes at the normal FS priority when the driver on the card carries `KEFIR:SDSLEEP1` (Kefirosphere patch 0046, still in `patches/archive`); without it nothing changes. Synthetic test: 60 instead of 37 MB/s, network alive.
+- host tests: pass · nro: built (Switch 1) · switch: pending (real install not measured)
+
 ## v0.14.956 — the game language a translation names is set also when it is switched on
 - Mods tab: switching a translation on sets Force language from its `translation.json`; the "Forced:" label updates at once (Switch 1).
 - An update from a catalog that names no game language keeps the one of the archive; a package without its own `translation.json` writes it.
