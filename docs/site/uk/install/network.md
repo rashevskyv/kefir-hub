@@ -61,6 +61,13 @@ Kefir Hub запускає невеликий вебсервер. Ви відк�
 | `.nro` (homebrew) | Зберігає його як `/switch/<назва>/<назва>.nro`, замінюючи старішу копію. Він з'явиться на вкладці [[Homebrew]]. |
 | Будь-який інший файл | Зберігає його в папку, відкриту в браузері. Якщо файл із такою назвою вже є, новий отримає номер: `name (1).ext`. |
 
+<!-- draft v0.14.971
+- sending a `.nro` that is already on the card: the new file is first written next to the old one as `<name>.nro.hubtmp`; when the whole file is on the card, it takes the place of the old one. If the upload is cut (Wi-Fi lost, cancelled, page closed, server stopped, Kefir Hub closed), the old app stays as it was: send the file again
+- `<name>.nro.hubtmp` is deleted after a cut upload; after a lost connection or a closed page this can take two minutes, or until the server stops
+- the microSD card needs free space for the old and the new file at the same time; if there is not enough, the page shows an error and the old app stays
+- if the console loses power during an upload, `<name>.nro.hubtmp` can stay on the card; the next upload of the same file replaces it. `<name>.nro.hubbak` is the old app: if the app itself is missing after a power loss, give `<name>.nro.hubbak` its name back or send the `.nro` again
+-->
+
 !!! tip
     Натисніть **R3**, щоб згорнути вікно сервера до значка в куті й далі користуватися Kefir Hub. Ще раз **R3**
     повертає вікно. У режимі Applet Mode тримайте вікно відкритим: там сервер має менше пам'яті.

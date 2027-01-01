@@ -322,20 +322,21 @@ void ReceiveUpload(Socket sock, const std::string& req, const std::string& query
     auto fsp = OpenFs(dir);
     auto& fs = *fsp;
     fs::FsPath out_path;
+    fs::FsPath write_path;
     if (is_nro) {
         fs.CreateDirectoryRecursively(dir); // ensure /switch/<name>/ exists.
         // replace any previous copy rather than adding a "name (1).nro"
         // sibling, which would show up as a duplicate homebrew entry.
         out_path = fs::AppendPath(dir, name);
-        fs.DeleteFile(out_path);
+        write_path = NroTempPath(fs, out_path);
     } else if (!fs.DirExists(dir)) {
         SendResponse(sock, "404 Not Found", "text/plain", "Upload folder not found");
         return;
     } else {
-        out_path = UniqueUploadPath(fs, dir, name);
+        write_path = out_path = UniqueUploadPath(fs, dir, name);
     }
 
-    if (auto rc = fs.CreateFile(out_path, content_length, 0); R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
+    if (auto rc = fs.CreateFile(write_path, content_length, 0); R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
         SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not create file");
         return;
     }
@@ -351,10 +352,10 @@ void ReceiveUpload(Socket sock, const std::string& req, const std::string& query
                 log_write("Upload aborted or failed. Deleted incomplete file: %s\n", path.toString().c_str());
             }
         }
-    } upload_guard{fs, out_path};
+    } upload_guard{fs, write_path};
 
     fs::File file;
-    if (R_FAILED(fs.OpenFile(out_path, FsOpenMode_Write, &file))) {
+    if (R_FAILED(fs.OpenFile(write_path, FsOpenMode_Write, &file))) {
         SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not open output file");
         return;
     }
@@ -544,7 +545,11 @@ void ReceiveUpload(Socket sock, const std::string& req, const std::string& query
         return;
     }
 
-    upload_guard.success = true;
+    upload_guard.success = true; // StoreNro deletes the temporary file itself
+    if (is_nro && !StoreNro(fs, file, write_path, out_path, offset)) {
+        SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not save the new file");
+        return;
+    }
     fs.Commit();
     ui::menu::homebrew::NotifyFileCreated(out_path.s);
 

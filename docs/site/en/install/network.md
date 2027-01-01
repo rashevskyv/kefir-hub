@@ -62,6 +62,13 @@ What happens to each file:
 | `.nro` (homebrew) | Saves it to `/switch/<name>/<name>.nro`, replacing an older copy. It appears on the [[Homebrew]] tab. |
 | Any other file | Saves it into the folder that is open in the browser. If a file with that name exists, the new one gets a number: `name (1).ext`. |
 
+<!-- draft v0.14.971
+- sending a `.nro` that is already on the card: the new file is first written next to the old one as `<name>.nro.hubtmp`; when the whole file is on the card, it takes the place of the old one. If the upload is cut (Wi-Fi lost, cancelled, page closed, server stopped, Kefir Hub closed), the old app stays as it was: send the file again
+- `<name>.nro.hubtmp` is deleted after a cut upload; after a lost connection or a closed page this can take two minutes, or until the server stops
+- the microSD card needs free space for the old and the new file at the same time; if there is not enough, the page shows an error and the old app stays
+- if the console loses power during an upload, `<name>.nro.hubtmp` can stay on the card; the next upload of the same file replaces it. `<name>.nro.hubbak` is the old app: if the app itself is missing after a power loss, give `<name>.nro.hubbak` its name back or send the `.nro` again
+-->
+
 !!! tip
     Press **R3** to shrink the server window to a badge in the corner and keep using Kefir Hub. Press **R3** again
     to bring it back. In Applet Mode keep the window open: the server has less memory there.

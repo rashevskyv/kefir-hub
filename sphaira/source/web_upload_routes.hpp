@@ -58,4 +58,10 @@ struct FtpPause {
 };
 auto UniqueUploadPath(fs::Fs& sd, const fs::FsPath& dir, const std::string& name) -> fs::FsPath;
 
+// a .nro replaces the file with its name, so it is received next to it under a temporary name: a cut upload leaves the
+// old file. Empty = the path has no room for that name, and creating the file fails.
+auto NroTempPath(fs::Fs& fs, const fs::FsPath& target) -> fs::FsPath;
+// all `received` bytes are written: closes the file and puts it in the place of target. false = it is not there.
+auto StoreNro(fs::Fs& fs, fs::File& file, const fs::FsPath& tmp, const fs::FsPath& target, s64 received) -> bool;
+
 } // namespace sphaira

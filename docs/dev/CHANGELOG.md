@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.971 — a cut web upload of a .nro leaves the old file
+Both web uploads (one request, and in parts, which the page uses by default) deleted the old `.nro` before the new one arrived. The new file now goes to `<name>.nro.hubtmp` and replaces the old one (through `.hubbak`, with a rollback) only after all bytes are written and the file is closed; any other end deletes the temporary file. The page gets an error when the replacement fails (before: "ok"). Other files and the FTP code are as before. Limit: a replacement needs space for both files. host tests: pass (quick, and test_patch_ftpsrv.sh) · nro: built (Switch 1 and Switch 2) · switch: pending
+
 ## v0.14.970 — a cut FTP upload leaves the old file
 STOR over an existing file writes to `<name>.hubtmp` and replaces the old file only after the data connection ended normally, the last write and the close worked and the size is right; every other end (ABOR, lost connection, Hub exit, full card) deletes the temporary file. The FTP server now also answers 451 when the last block does not reach the card (the error was ignored). APPE, REST, new files, the install folder and `saves:` write as before. Limits: an overwrite needs space for both files; FTP sends no length, so a client that closes only the data connection in the middle still looks finished; after a cut overwrite the card has the old file, so the client must overwrite, not resume (REST + STOR still empties the file before it writes at the offset, as before). host tests: pass (quick, and test_patch_ftpsrv.sh: the real library with cut uploads) · nro: built (Switch 1 and Switch 2) · switch: pending
 

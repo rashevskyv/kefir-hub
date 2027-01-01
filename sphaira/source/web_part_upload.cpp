@@ -11,6 +11,7 @@
 #include "web.hpp"
 #include "web_part_range.hpp"
 #include "web_upload_conns.hpp"
+#include "ftp_store.hpp"
 #include "app.hpp"
 #include "fs_diag.hpp"
 #include "log.hpp"
@@ -59,6 +60,36 @@ auto UniqueUploadPath(fs::Fs& sd, const fs::FsPath& dir, const std::string& name
     }
 }
 
+auto NroTempPath(fs::Fs& fs, const fs::FsPath& target) -> fs::FsPath {
+    fs::FsPath tmp{};
+    if (ftp_store::SideName(target.s, ftp_store::TMP, tmp.s, sizeof(tmp.s))) {
+        fs.DeleteFile(tmp); // left by a power loss
+    }
+    return tmp;
+}
+
+auto StoreNro(fs::Fs& fs, fs::File& file, const fs::FsPath& tmp, const fs::FsPath& target, s64 received) -> bool {
+    s64 on_card = -1;
+    file.GetSize(&on_card);
+    const auto closed = file.Close();
+    if (!ftp_store::MayReplace(true, R_SUCCEEDED(closed), on_card, received)) {
+        fs_diag::LogFailure("web upload", "close", &fs, tmp, closed);
+        fs.DeleteFile(tmp);
+        return false;
+    }
+
+    fs::FsPath bak{};
+    ftp_store::SideName(target.s, ftp_store::BAK, bak.s, sizeof(bak.s)); // as long as the temporary name: it fits
+    const auto rc = ftp_store::Replace(target.s, tmp.s, bak.s,
+        [&](const char* path) { return fs.FileExists(path); },
+        [&](const char* from, const char* to) { return fs_diag::RetryLocked([&] { return fs.RenameFile(from, to); }); },
+        [&](const char* path) { fs.DeleteFile(path); });
+    if (R_FAILED(rc)) {
+        fs_diag::LogFailure("web upload", "replace the old file", &fs, target, rc);
+    }
+    return R_SUCCEEDED(rc);
+}
+
 option::OptionLong& WebUploadConnsOption() {
     static option::OptionLong opt{App::INI_SECTION, "web_upload_conns", 7}; // 7 = Auto
     return opt;
@@ -75,7 +106,9 @@ constexpr u64 ABANDONED_NS = 120'000'000'000ULL;
 struct PartUpload {
     FtpPause ftp_pause; // made right after the slot is taken, resumes FTP when the last reference drops
     std::unique_ptr<fs::Fs> fs;
-    fs::FsPath path;
+    fs::FsPath path;   // the parts are written here
+    fs::FsPath target; // the final name, another one for a .nro
+    bool is_nro{};
     fs::File file;
     std::string id;
     s64 total{};
@@ -114,28 +147,31 @@ auto Find(const std::string& id) -> std::shared_ptr<PartUpload> {
     return {};
 }
 
-// closes an upload that is out of the slot and frees the transfer slot
-void Finish(PartUpload& p, bool keep) {
-    p.file.Close();
-    if (!keep) {
-        p.fs->DeleteFile(p.path);
-        log_write("[WEB] part upload dropped, deleted %s\n", p.path.toString().c_str());
+// closes an upload that is out of the slot and frees the transfer slot. true = the file is on the card
+auto Finish(PartUpload& p, bool keep) -> bool {
+    if (keep && p.is_nro) {
+        keep = StoreNro(*p.fs, p.file, p.path, p.target, p.total);
     } else {
-        log_write("[WEB] part upload done: %s\n", p.path.toString().c_str());
+        p.file.Close();
+        if (!keep) {
+            p.fs->DeleteFile(p.path);
+        }
     }
+    log_write("[WEB] part upload %s: %s\n", keep ? "done" : "dropped", p.target.s);
     g_upload_state.active.store(false);
     g_transfer_busy.store(false);
+    return keep;
 }
 
-void Release(const std::shared_ptr<PartUpload>& p, bool keep) {
+auto Release(const std::shared_ptr<PartUpload>& p, bool keep) -> bool {
     {
         std::scoped_lock lock{g_mutex};
         if (g_part != p) {
-            return;
+            return keep;
         }
         g_part.reset();
     }
-    Finish(*p, keep);
+    return Finish(*p, keep);
 }
 
 // takes the upload out of the slot when no request is inside it and none ended for `idle_ns`.
@@ -203,15 +239,14 @@ void HandleCreate(Socket sock, const std::string& query) {
     auto& fs = *p->fs;
     if (is_nro) {
         fs.CreateDirectoryRecursively(dir);
-        p->path = fs::AppendPath(dir, name);
-        if (const auto rc = fs.DeleteFile(p->path); R_FAILED(rc) && rc != FsError_PathNotFound) {
-            fs_diag::LogFailure("web upload", "delete the old file", &fs, p->path, rc);
-        }
+        p->is_nro = true;
+        p->target = fs::AppendPath(dir, name);
+        p->path = NroTempPath(fs, p->target);
     } else if (!fs.DirExists(dir)) {
         SendResponse(sock, "404 Not Found", "text/plain", "Upload folder not found");
         return;
     } else {
-        p->path = UniqueUploadPath(fs, dir, name);
+        p->path = p->target = UniqueUploadPath(fs, dir, name);
     }
 
     if (auto rc = fs.CreateFile(p->path, total, 0); R_FAILED(rc)) {
@@ -245,7 +280,7 @@ void HandleCreate(Socket sock, const std::string& query) {
     g_upload_state.active.store(true);
 
     // 1 in applet mode: it has only 2 workers
-    const auto final_name = p->path.toString();
+    const auto final_name = p->target.toString();
     SendResponse(sock, "200 OK", "application/json",
         "{\"id\":\"" + p->id + "\",\"name\":\"" + JsonEscape(final_name.substr(final_name.find_last_of('/') + 1)) +
         "\",\"conns\":" + (App::IsApplet() ? std::string("1") : std::to_string(conns)) +
@@ -301,9 +336,13 @@ void HandleDone(Socket sock, const std::string& id, bool ok) {
     }
 
     const bool complete = ok && p->Covered();
-    Release(p, complete);
+    const bool stored = Release(p, complete);
     if (!complete) {
         SendResponse(sock, ok ? "409 Conflict" : "200 OK", "text/plain", ok ? "Upload incomplete" : "dropped");
+        return;
+    }
+    if (!stored) {
+        SendResponse(sock, "500 Internal Server Error", "text/plain", "Could not save the new file");
         return;
     }
     SendResponse(sock, "200 OK", "text/plain", "ok");
