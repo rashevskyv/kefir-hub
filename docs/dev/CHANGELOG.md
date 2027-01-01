@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.944 — the Kazakh line about the GitHub request limit is in Latin script
+- v0.14.942 added it in Cyrillic, which the translation contract test rejects.
+- host tests: i18n contract test pass; nro: not built; switch: pending.
+
 ## v0.14.943 — Switch 2: kaiHEN 1.0.0 installs and reloads; a failed kaiHEN install changes nothing (Fire 1.1.8)
 - kaiHEN 1.0.0 was never offered: its zip is `kaihen_1_0_0.zip`, not `kaiHEN-<tag>.zip`. The download is now checked against GitHub's own SHA-256 of the file.
 - "Reload kaiHEN" was hidden on the official 1.0.0, whose system.json has no `hen_reload`.
