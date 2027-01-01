@@ -2,11 +2,14 @@
 // (cmake/patch_ftpsrv_store.cmake). No libnx: tests/test_patch_ftpsrv.sh runs it with the library on Linux.
 // After a cut the temporary file stays, empty. It is the mark that the card has the old file, so that APPE and REST are
 // refused until the whole file is sent. It is there from the start of the upload, so a crash or a power loss leaves it too.
+// Only ENOENT means that a file is not there. Horizon's stat opens the file, so it fails with EBUSY while another session
+// writes to it: a lost client comes back before the server sees that its first connection is dead.
 // ponytail: FTP sends no length, so a client that closes the data connection cleanly in the middle of a file looks
 // finished. A client that is gone closes its control connection too, and that one is read first.
 #include "ftp_store.hpp"
 
 #include <cerrno>
+#include <cstring>
 #include <ftpsrv_vfs.h>
 
 namespace {
@@ -34,6 +37,9 @@ const char* sphaira_ftp_store_begin(const char* target) {
     if (!ftp_vfs_stat(target, &st)) {
         return S_ISREG(st.st_mode) ? g_tmp : target;
     }
+    if (errno != ENOENT) {
+        return g_tmp;
+    }
     ftp_vfs_unlink(g_tmp); // the mark of a file that is gone
     return target;
 }
@@ -43,7 +49,10 @@ const char* sphaira_ftp_store_resume(const char* target, unsigned long long offs
     using namespace sphaira::ftp_store;
     struct stat st{}, mark{};
     const bool exists = !ftp_vfs_stat(target, &st);
-    const bool marked = SideName(target, TMP, g_tmp, PATH_SIZE) && !ftp_vfs_stat(g_tmp, &mark);
+    if (!exists && errno != ENOENT) {
+        return strerror(errno);
+    }
+    const bool marked = SideName(target, TMP, g_tmp, PATH_SIZE) && (!ftp_vfs_stat(g_tmp, &mark) || errno != ENOENT);
     if (marked && !exists) {
         ftp_vfs_unlink(g_tmp);
     }

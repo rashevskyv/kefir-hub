@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.973 — FTP: a file that another session writes is not taken for a missing one
+The mark of v0.14.972 did not work in its most likely case. A client that lost Wi-Fi comes back before the server sees that its first connection is dead; `<name>.hubtmp` is still open then, Horizon refuses to open it for its size (TargetLocked, EBUSY), and the code took that for "no mark" and let the resume go onto the old file. Now only ENOENT means that a file is not there: APPE and REST + STOR get 550, and a new STOR goes to the temporary file. host tests: pass (quick; test_patch_ftpsrv.sh now has the lock of Horizon, on a patched and on a clean source tree) · nro: built (Switch 1 and Switch 2) · switch: pending
+
 ## v0.14.972 — a resumed FTP upload cannot damage the file that a cut overwrite left
 After a cut overwrite the card has the old file, and a client that resumes takes its size for the part that was sent: APPE put the end of the new file onto it, REST + STOR emptied it first. `<name>.hubtmp` now stays, empty, as the mark of the cut (also after a Hub restart or a power loss), and both commands get 550 until the whole file is sent. REST + STOR on other files now appends, and only at the end of the file: before, it emptied the file and then wrote at the offset, so a resume never worked. An upload to the file itself (new file, APPE) also answers 451 when the last block does not reach the card; v0.14.970 did that only for an overwrite. The install folder and `saves:` are unchanged. host tests: pass (quick, and test_patch_ftpsrv.sh on a patched and on a clean source tree) · nro: built (Switch 1 and Switch 2) · switch: pending
 

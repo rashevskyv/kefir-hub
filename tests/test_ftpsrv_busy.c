@@ -60,6 +60,17 @@ int close(int fd) {
     return rc;
 }
 
+// Horizon's stat opens the file to read its size. g_locks: a file that is open for an upload is locked.
+static int g_locks;
+static int open_handles(const char* path);
+int stat(const char* path, struct stat* st) {
+    if (g_locks && open_handles(path)) {
+        errno = EBUSY;
+        return -1;
+    }
+    return syscall(SYS_newfstatat, AT_FDCWD, path, st, 0);
+}
+
 static void pump(void) {
     for (int i = 0; i < 20; i++) {
         assert(ftpsrv_loop(5) == FTP_API_LOOP_ERROR_OK);
@@ -181,6 +192,14 @@ static void check_store(const struct FtpSrvConfig* cfg, const char* big) {
         pump();
         assert(IS(target, "old file") && IS(tmp, "new"));
 
+        if (end == RESET) { // the client lost the network and is back, the server still waits for the first connection
+            g_locks = 1;
+            assert(!strncmp(upload("APPE %s\r\n", target, NULL, "tail", WAIT), "550", 3));
+            assert(!strncmp(upload("STOR %s\r\n", target, "8", "tail", WAIT), "550", 3));
+            g_locks = 0;
+            assert(IS(target, "old file") && IS(tmp, "new"));
+        }
+
         g_stuck = end == STUCK ? target : NULL;
         g_full = end == FULL_CARD;
         if (end == ABOR) {
@@ -235,6 +254,23 @@ static void check_store(const struct FtpSrvConfig* cfg, const char* big) {
     assert(!strncmp(upload("STOR %s\r\n", target, "4", "x", WAIT), "550", 3) && IS(target, "newer"));
     unlink(target);
     assert(!strncmp(upload("STOR %s\r\n", target, "4", "x", WAIT), "550", 3) && IS(target, "-"));
+
+    // the same with a new file: the first connection still holds it, so it is not taken for a file that is gone.
+    const int ctrl = login();
+    const int data = dial_data(ctrl);
+    ask(ctrl, "STOR %s\r\n", target);
+    assert(send(data, "new", 3, 0) == 3);
+    pump();
+    g_locks = 1;
+    assert(!strncmp(upload("APPE %s\r\n", target, NULL, "er", WAIT), "550", 3));
+    assert(!strncmp(upload("STOR %s\r\n", target, NULL, "x", CUT), "426", 3));
+    g_locks = 0;
+    assert(IS(target, "new") && IS(tmp, ""));
+    reset(data);
+    close(ctrl);
+    pump();
+    unlink(tmp);
+    unlink(target);
 
     // the last block of a new file does not fit.
     g_full = 1;
