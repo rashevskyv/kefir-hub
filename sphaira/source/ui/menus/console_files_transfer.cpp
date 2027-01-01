@@ -217,7 +217,8 @@ void StartServer() {
     }
 
     WebPushServerProgressBox(result.ip_url, result.qr_image, "Send files"_i18n,
-        "The other console opens Console Transfer → Receive files and enters this address."_i18n);
+        "The other console opens Console Transfer → Receive files and enters this address."_i18n,
+        [](){ fs::FsNativeSd().DeleteDirectoryRecursively(SendDir()); });
 }
 
 // ---- receive ----
@@ -303,6 +304,7 @@ Result ReceiveItems(ProgressBox* pbox, const ReceiveChoice& choice, const std::v
         // the Homebrew list (and any other view of the card) learns of the new item without a restart.
         homebrew::NotifyPathChanged(target.toString(), item.dir && choice.unpack);
     }
+    TellSenderReceived(choice.base_url);
     R_SUCCEED();
 }
 
@@ -452,6 +454,13 @@ void PickFolderAndSend() {
 }
 
 // one connection, then the receiver sees what the other console offers: files, else games.
+void TellSenderReceived(const std::string& base_url) {
+    // an older sender answers 404 and keeps its window: nothing to handle.
+    curl::Api api;
+    api.SetOption(curl::Url{base_url + "/received"});
+    curl::ToMemory(api);
+}
+
 void ReceiveFrom(const std::string& base_url, bool games_tried) {
     auto choice = std::make_shared<ReceiveChoice>();
     choice->base_url = base_url;

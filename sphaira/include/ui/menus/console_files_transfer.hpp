@@ -21,6 +21,9 @@ namespace sphaira::ui::menu::console_files {
 // from 4 GiB gets the big-file flag.
 Result DownloadSized(ProgressBox* pbox, fs::Fs& sd, const std::string& url, const fs::FsPath& path, s64 size);
 
+// tells the sending console that everything arrived, so its "send" window closes.
+void TellSenderReceived(const std::string& base_url);
+
 // Receive files from a console whose address is known. With `games_tried` it does not go back to games.
 void ReceiveFrom(const std::string& base_url, bool games_tried = false);
 

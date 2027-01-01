@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.958 — console transfer: the send window closes by itself
+- The receiving console reports `GET /received` when it has everything; Send files and Send installed games close their window and show "Sending completed". Send files also deletes its packed copy. Both consoles need this version. Game updates received after game files keep the window open.
+- host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending
+
 ## v0.14.957 — faster card writes on a file-based emuMMC with the sleeping SD driver
 - A network install writes at the normal FS priority when the driver on the card carries `KEFIR:SDSLEEP1` (Kefirosphere patch 0046, still in `patches/archive`); without it nothing changes. Synthetic test: 60 instead of 37 MB/s, network alive.
 - host tests: pass · nro: built (Switch 1) · switch: pending (real install not measured)

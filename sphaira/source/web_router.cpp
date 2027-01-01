@@ -403,6 +403,13 @@ void HandleRequest(Socket sock) {
         return;
     }
 
+    // Console Transfer: the receiving console has everything, the send window closes.
+    if (path == "/received") {
+        SendResponse(sock, "200 OK", "text/plain", "ok");
+        WebShareReceived();
+        return;
+    }
+
     if (path == "/list") {
         HandleList(sock, query);
         return;

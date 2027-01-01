@@ -75,7 +75,8 @@ void StartSharing(std::vector<Pick> picks) {
         }
 
         WebPushServerProgressBox(result.ip_url, result.qr_image, "Send installed games"_i18n,
-            "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address."_i18n);
+            "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address."_i18n,
+            [](){ WebGamesClear(); });
     });
 }
 
@@ -228,6 +229,7 @@ void InstallRemote(const std::string& base_url, std::shared_ptr<std::vector<Remo
             R_TRY(ReceiveMods(pbox, base_url, game, *report));
             (*installed)++;
         }
+        console_files::TellSenderReceived(base_url);
         R_SUCCEED();
     }, [installed, report](Result rc) {
         App::PushErrorBox(rc, "Install failed!"_i18n);
@@ -381,8 +383,12 @@ void StartReceiveFiles(const std::string& base_url, const std::vector<RemoteGame
         return;
     }
     auto report = std::make_shared<std::vector<std::string>>();
-    App::Push<ProgressBox>(0, "Receiving"_i18n, files.front().name, [base_url, files, folder, report](ProgressBox* pbox) -> Result {
-        return DownloadGames(pbox, base_url, files, folder, *report);
+    App::Push<ProgressBox>(0, "Receiving"_i18n, files.front().name, [base_url, files, folder, report, last = updates.empty()](ProgressBox* pbox) -> Result {
+        R_TRY(DownloadGames(pbox, base_url, files, folder, *report));
+        if (last) { // the updates below still need the sender's server
+            console_files::TellSenderReceived(base_url);
+        }
+        R_SUCCEED();
     }, [base_url, updates, report, count = files.size()](Result rc) {
         if (rc == Result_TransferCancelled) {
             return;
