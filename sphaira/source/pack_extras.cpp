@@ -33,16 +33,17 @@ constexpr const char* TMP_DIR = "/config/kefir/tmp/pack";
 constexpr s64 MAX_MOD_FILE = 0xFFFFFFFF; // one FAT32 file
 constexpr s64 CHUNK = 1024 * 1024;
 
+// a mod that is installed but left off: Poll asks whether to switch it on.
 struct Pending {
     u64 game{};
-    ModItem item;
-    fs::FsPath archive;
+    std::string name;
+    mods::Passport passport;
+    std::string why; // what conflicts, one line each
 };
 
 Mutex g_mutex{};
 std::vector<Pending> g_pending{};
 std::string g_newer{};   // the Hub version a package asked for; "?" when it did not say
-bool g_lost_mod{};       // a mod could not be copied to the card
 bool g_tmp_cleaned{};
 u32 g_next_file{};
 // tick of the last package with extras; 0 = nothing to ask.
@@ -61,13 +62,6 @@ auto TempFile() -> fs::FsPath {
     return path;
 }
 
-void DeleteCopies(const std::vector<Pending>& items) {
-    fs::FsNativeSd fs;
-    for (const auto& p : items) {
-        fs.DeleteFile(p.archive);
-    }
-}
-
 auto TitleName(u64 app_id) -> std::string {
     if (const auto* data = title::Get(app_id); data && data->lang.name[0]) {
         return data->lang.name;
@@ -77,122 +71,93 @@ auto TitleName(u64 app_id) -> std::string {
     return id;
 }
 
-// no questions: a mod of that name is replaced, and stays off when it was off.
-Result InstallMod(ui::ProgressBox* pbox, const Pending& p, mods::Job& job) {
-    job.source = p.archive;
+// part of the package's install, no questions: a mod of that name is replaced, and stays off when it was off.
+// On a conflict (another game version, another mod that is on) it stays off and Poll asks.
+Result InstallMod(ui::ProgressBox* pbox, u64 game, const ModItem& item, const fs::FsPath& archive) {
+    mods::Job job;
+    job.source = archive;
     job.archive = true;
-    job.game = p.game;
-    job.name = mods::SafeName(p.item.name);
+    job.game = game;
+    job.name = mods::SafeName(item.name);
     R_TRY(mods::Scan(pbox, job));
     R_UNLESS(!job.variants.empty(), FsError_PathNotFound);
     job.variant = job.variants.front();
     // the passport of the translation comes in the archive. Older packages have only the manifest's words.
     auto& passport = job.variant.passport;
     const bool own = static_cast<bool>(passport);
-    const auto json = TranslationJson(p.game, p.item);
+    const auto json = TranslationJson(game, item);
     if (!own) {
         passport = mods::ReadPassport(json);
     }
     if (passport.language.empty()) {
-        passport.language = p.item.game_language;
+        passport.language = item.game_language;
     }
-    if (const auto old = mods::FindTranslation(p.game, passport); old && !old->name.empty()) {
+    const auto old = mods::FindTranslation(game, passport);
+    if (old && !old->name.empty()) {
         job.name = old->name;
     }
+    bool was_off{};
     if (const auto off = mods::Existing(job)) {
         job.replace = true;
-        job.keep_off = *off;
+        was_off = *off;
     }
+    job.keep_off = true; // written off first: what it collides with is known only when it is on the card
     R_TRY(mods::WriteMod(pbox, job));
 
     // the title and the version for the Mods tab. A mod of patches only has no folder here.
     fs::FsNativeSd fs;
-    for (const bool on : {true, false}) {
-        const auto dir = fs::AppendPath(title::GetContentsPath(p.game), mods::FolderName(job.name, on));
-        if (!own && fs.DirExists(dir)) {
-            fs.write_entire_file(fs::AppendPath(dir, std::string{mods::TRANSLATION_FILE}), {json.begin(), json.end()});
-        }
+    const auto dir = fs::AppendPath(title::GetContentsPath(game), mods::FolderName(job.name, false));
+    if (!own && fs.DirExists(dir)) {
+        fs.write_entire_file(fs::AppendPath(dir, std::string{mods::TRANSLATION_FILE}), {json.begin(), json.end()});
     }
+    if (was_off) {
+        R_SUCCEED(); // the user had it off
+    }
+
+    const auto version = mods::DescribeVersion(
+        passport.game_version.empty() ? item.game_version : passport.game_version, mods::InstalledVersion(game));
+    auto others = mods::TurnsOff(game, passport, old);
+    for (const auto& name : mods::WouldTurnOff(game, job.name)) {
+        others.push_back(name.empty() ? "Unnamed mod"_i18n : name);
+    }
+    if (!version.warning && others.empty()) {
+        return mods::SwitchOn(job);
+    }
+
+    auto why = version.warning ? version.text : std::string{};
+    for (const auto& name : others) {
+        why += "Will be turned off"_i18n + ": " + name + "\n";
+    }
+    SCOPED_MUTEX(&g_mutex);
+    g_pending.push_back({game, job.name, passport, why});
+    g_last_tick = armGetSystemTick();
     R_SUCCEED();
 }
 
-void Install(std::vector<Pending> items) {
-    if (App::HasActiveTransfer() || App::GetProgressActive()) { // a new install began: ask again after it
-        SCOPED_MUTEX(&g_mutex);
-        g_pending.insert(g_pending.end(), items.begin(), items.end());
-        g_last_tick = armGetSystemTick();
-        return;
-    }
-    auto report = std::make_shared<std::string>();
-    auto box = std::make_unique<ui::ProgressBox>(0, "Installing"_i18n, items.front().item.name, [items, report](auto pbox) -> Result {
-        ON_SCOPE_EXIT(DeleteCopies(items));
-        Result failed{};
-        for (const auto& p : items) {
-            mods::Job job;
-            if (const auto rc = InstallMod(pbox, p, job); R_FAILED(rc)) {
-                log_write("[PACK] mod %s for %016lX failed: 0x%X\n", p.item.file.c_str(), p.game, rc);
-                failed = R_SUCCEEDED(failed) ? rc : failed;
-                continue;
-            }
-            *report += "Mod installed"_i18n + ": " + p.item.name + "\n";
-            for (const auto& other : job.turned_off) {
-                *report += "Turned off: "_i18n + (other.empty() ? "Unnamed mod"_i18n : other) + "\n";
-            }
-            *report += (job.keep_off || job.left_off ? "The mod is off. Turn it on in the game's Mods tab."_i18n : "Applies at the next start of the game"_i18n) + "\n";
-        }
-        return failed;
-    }, [report](Result rc) {
-        if (!report->empty()) {
-            App::Push<ui::OptionBox>(*report, "OK"_i18n);
-        }
-        if (R_FAILED(rc)) {
-            App::PushErrorBox(rc, "Install failed!"_i18n);
-        }
-    });
-    App::PushTransfer(std::move(box));
-}
-
-void Ask(std::vector<Pending> items, const std::string& newer, bool lost) {
-    std::string notes;
-    if (lost) {
-        notes += "\n" + "A mod from the package could not be copied to the memory card. Check the free space."_i18n + "\n";
-    }
+void Ask(const std::vector<Pending>& items, const std::string& newer) {
     if (!newer.empty()) {
-        notes += "\n" + "The package also holds data for a newer Kefir Hub."_i18n + (newer == "?" ? "" : " (" + newer + ")") + "\n";
-    }
-    if (items.empty()) {
-        if (!notes.empty()) {
-            App::Push<ui::OptionBox>(notes.substr(1), "OK"_i18n);
-        }
-        return;
+        App::Push<ui::OptionBox>("The package also holds data for a newer Kefir Hub."_i18n + (newer == "?" ? "" : " (" + newer + ")"), "OK"_i18n);
     }
 
     // ns and the title cache, for the names.
     const bool named = R_SUCCEEDED(title::Init());
     ON_SCOPE_EXIT(if (named) title::Exit());
-    std::string message = "This package also holds a mod. Install it?"_i18n + "\n";
-    bool warning{};
     for (const auto& p : items) {
-        message += "\n" + TitleName(p.game) + "\n" + p.item.name + (p.item.version.empty() ? "" : " " + p.item.version) + "\n";
-        const auto version = mods::DescribeVersion(p.item.game_version, mods::InstalledVersion(p.game));
-        message += version.text;
-        warning |= version.warning;
-        mods::Job job;
-        job.game = p.game;
-        job.name = mods::SafeName(p.item.name);
-        if (mods::Existing(job)) {
-            message += "Replaces the installed mod of the same name."_i18n + "\n";
-        }
+        const auto message = "The mod from this package may conflict. Turn it on?"_i18n + "\n\n" +
+            TitleName(p.game) + "\n" + p.name + "\n" + p.why;
+        App::Push<ui::OptionBox>(message, "Leave off"_i18n, "Turn on"_i18n, 0, [p](auto op) {
+            if (!op || !*op) {
+                return;
+            }
+            mods::Job job;
+            job.game = p.game;
+            job.name = p.name;
+            job.variant.passport = p.passport;
+            if (const auto rc = mods::SwitchOn(job); R_FAILED(rc)) {
+                App::PushErrorBox(rc, "Failed to turn the mod on!"_i18n);
+            }
+        });
     }
-    message += notes + "\n" + "The game files stay clean: you can turn the mod off in the game's Mods tab."_i18n;
-
-    App::Push<ui::OptionBox>(message, "Skip"_i18n, "Install"_i18n, warning ? 0 : 1, [items](auto op) {
-        if (op && *op) {
-            Install(items);
-        } else {
-            DeleteCopies(items);
-        }
-    });
 }
 
 } // namespace
@@ -233,6 +198,7 @@ Result Collector::CopyMod(ui::InstallProgress* progress, yati::source::Base* sou
     // the copy, and about as much again for the unpacked mod
     if (entry.size <= 0 || entry.size > MAX_MOD_FILE || R_FAILED(fs.GetFreeSpace("/", &free)) || free < entry.size * 2) {
         log_write("[PACK] no room for %s: %ld bytes, %ld free\n", entry.name.c_str(), entry.size, free);
+        m_lost = true;
         R_SUCCEED();
     }
 
@@ -245,6 +211,7 @@ Result Collector::CopyMod(ui::InstallProgress* progress, yati::source::Base* sou
     );
     if (R_FAILED(fs.CreateFile(path, entry.size)) || R_FAILED(fs.OpenFile(path, FsOpenMode_Write, &file))) {
         log_write("[PACK] cannot create %s\n", path.s);
+        m_lost = true;
         R_SUCCEED();
     }
 
@@ -257,6 +224,7 @@ Result Collector::CopyMod(ui::InstallProgress* progress, yati::source::Base* sou
         R_UNLESS(bytes_read, Result_StreamUnexpectedEof);
         if (const auto rc = file.Write(off, buf.data(), bytes_read, FsWriteOption_None); R_FAILED(rc)) {
             log_write("[PACK] writing %s failed: 0x%X\n", path.s, rc);
+            m_lost = true;
             R_SUCCEED();
         }
         off += bytes_read;
@@ -267,7 +235,7 @@ Result Collector::CopyMod(ui::InstallProgress* progress, yati::source::Base* sou
     R_SUCCEED();
 }
 
-void Collector::Finish(std::span<const u64> app_ids) {
+Result Collector::Finish(ui::InstallProgress* progress, std::span<const u64> app_ids) {
     const auto installed = [app_ids](u64 id) { return std::ranges::find(app_ids, id) != app_ids.end(); };
     if (m_language) {
         if (installed(m_language->title_id)) {
@@ -277,26 +245,33 @@ void Collector::Finish(std::span<const u64> app_ids) {
         }
     }
     if (!manifest) {
-        return;
+        R_SUCCEED();
     }
     if (!installed(manifest->title_id)) {
         log_write("[PACK] manifest title %016lX matches no installed meta\n", manifest->title_id);
-        return;
-    }
-
-    SCOPED_MUTEX(&g_mutex);
-    for (const auto& item : manifest->mods) {
-        if (const auto it = m_files.find(release::detail::Lower(item.file)); it != m_files.end()) {
-            g_pending.push_back({manifest->title_id, item, it->second});
-            m_files.erase(it); // Poll owns the copy now
-        } else {
-            g_lost_mod = true;
-        }
+        R_SUCCEED();
     }
     if (manifest->newer) {
+        SCOPED_MUTEX(&g_mutex);
         g_newer = manifest->min_hub.empty() ? "?" : manifest->min_hub;
+        g_last_tick = armGetSystemTick();
     }
-    g_last_tick = armGetSystemTick();
+
+    // the package is installed only when its mods are: a mod that fails fails the package.
+    for (const auto& item : manifest->mods) {
+        const auto it = m_files.find(release::detail::Lower(item.file));
+        if (it == m_files.end()) {
+            R_UNLESS(!m_lost, FsError_UsableSpaceNotEnoughSdCard);
+            R_THROW(FsError_PathNotFound);
+        }
+        progress->SetInstallTransfer(item.name);
+        ui::ProgressBox relay{*progress};
+        if (const auto rc = InstallMod(&relay, manifest->title_id, item, it->second); R_FAILED(rc)) {
+            log_write("[PACK] mod %s for %016lX failed: 0x%X\n", item.file.c_str(), manifest->title_id, rc);
+            R_THROW(rc);
+        }
+    }
+    R_SUCCEED();
 }
 
 void Poll() {
@@ -319,15 +294,13 @@ void Poll() {
 
     std::vector<Pending> items;
     std::string newer;
-    bool lost{};
     {
         SCOPED_MUTEX(&g_mutex);
         items.swap(g_pending);
         newer.swap(g_newer);
-        std::swap(lost, g_lost_mod);
         g_last_tick = 0;
     }
-    Ask(std::move(items), newer, lost);
+    Ask(items, newer);
 }
 
 auto HasMods(const fs::FsPath& path) -> bool {
@@ -356,8 +329,10 @@ void StartInstall(const fs::FsPath& path) {
         }
         R_UNLESS(extras.manifest.has_value(), FsError_PathNotFound);
         const u64 game = extras.manifest->title_id;
-        extras.Finish({&game, 1});
-        g_last_tick = 1; // the user waits for this question: no quiet time
+        R_TRY(extras.Finish(pbox, {&game, 1}));
+        if (g_last_tick) {
+            g_last_tick = 1; // the user waits for this question: no quiet time
+        }
         R_SUCCEED();
     }, [](Result rc) {
         if (R_FAILED(rc)) {

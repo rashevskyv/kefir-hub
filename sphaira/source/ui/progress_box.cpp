@@ -93,7 +93,15 @@ void ProgressBox::OnCompatibilityWarning(const CompatibilityWarning& warning) {
     m_compat_warnings.push_back(w);
 }
 
+ProgressBox::ProgressBox(InstallProgress& sink) : m_sink{&sink} {
+    ueventCreate(&m_uevent, false);
+    m_cpuid = svcGetCurrentProcessorNumber();
+}
+
 ProgressBox::~ProgressBox() {
+    if (m_sink) { // took nothing from the app, and the cancel event is not its own
+        return;
+    }
     ueventSignal(GetCancelEvent());
     m_stop_source.request_stop();
 
@@ -268,6 +276,9 @@ auto ProgressBox::UpdateTransfer(s64 offset, s64 size)  -> ProgressBox& {
     m_size = size;
     m_offset = offset;
     mutexUnlock(&m_mutex);
+    if (m_sink) {
+        m_sink->UpdateInstallTransfer(offset, size);
+    }
     Yield();
     return *this;
 }
@@ -369,7 +380,7 @@ void ProgressBox::ShowCancelConfirmation() {
 }
 
 auto ProgressBox::ShouldExit() -> bool {
-    return m_stop_source.stop_requested();
+    return m_sink ? R_FAILED(m_sink->CheckCancelled()) : m_stop_source.stop_requested();
 }
 
 auto ProgressBox::ShouldExitResult() -> Result {

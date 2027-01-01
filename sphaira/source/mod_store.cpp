@@ -410,6 +410,21 @@ auto CountCheatFiles(u64 app_id) -> size_t {
     });
 }
 
+auto WouldTurnOff(u64 app_id, const std::string& name) -> std::vector<std::string> {
+    fs::FsNativeSd fs;
+    std::vector<std::string> out;
+    for (const auto& t : Scan(fs, app_id).titles) {
+        if (Occupies(t.title, name)) {
+            for (const auto& other : Displaced(t.title, name)) {
+                if (std::none_of(out.begin(), out.end(), [&](auto& o) { return Same(o, other); })) {
+                    out.push_back(other);
+                }
+            }
+        }
+    }
+    return out;
+}
+
 Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<std::string>* turned_off) {
     fs::FsNativeSd fs;
     auto card = Scan(fs, app_id);

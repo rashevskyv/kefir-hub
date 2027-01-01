@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.989 — the mod of a package installs as part of the package
+A mod inside an NSP/NSZ installs and turns on within the package's own install and progress, with no question; the package succeeds only after it. It asks "turn it on?" only on a conflict (other game version, another mod on). Report links to swuk.com.ua are no longer scrubbed.
+host tests: not run (i18n contract: pass) · nro: not built · switch: pending (package from card, MTP, FTP: progress, mod on; with another mod on: question)
+
 ## v0.14.988 — the Hub says when Wi-Fi is off
 A failed download, upload or network location now shows "Wi-Fi is turned off." when that is the reason (flight mode or Wi-Fi off, no LAN adapter). The offline lines and the "no connection" box say it too. When the Hub turns Wi-Fi on by itself, it says so. At exit the network threads stop before the translations are freed.
 host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending (Wi-Fi off: start the Hub, open the Updater, a network location, the web server)

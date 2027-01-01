@@ -169,6 +169,8 @@ Result WriteLoaderMod(ui::ProgressBox* pbox, Job& job) {
 }
 #endif
 
+} // namespace
+
 // at the end of an install. A game shows one translation: the other ones are switched off, not deleted, and the game
 // starts in the language this one replaces.
 Result SwitchOn(Job& job) {
@@ -186,8 +188,6 @@ Result SwitchOn(Job& job) {
     }
     R_SUCCEED();
 }
-
-} // namespace
 
 Result WriteMod(ui::ProgressBox* pbox, Job& job) {
 #ifdef __SWITCH2__

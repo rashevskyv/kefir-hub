@@ -118,7 +118,7 @@ atmosphere/exefs_patches/<назва>/<BUILD_ID>.ips     патчі IPS, якщ�
 
 Маніфест — до 64 КіБ. Архів мода — до 4 ГіБ. На карті пам'яті має бути вдвічі більше вільного місця, ніж займає архів. Інакше встановиться лише гра, а Kefir Hub скаже, що не зміг скопіювати мод.
 
-Після встановлення Kefir Hub питає [[This package also holds a mod. Install it?]] Якщо `game_version` відрізняється від встановленої гри, він попереджає й виділяє [[Skip]]. У файловому менеджері є також [[Install the mod from this package]].
+Після встановлення Kefir Hub ставить мод і вмикає його без питань. Він питає [[The mod from this package may conflict. Turn it on?]] лише тоді, коли `game_version` відрізняється від встановленої гри або в грі вже увімкнений інший мод. У файловому менеджері є також [[Install the mod from this package]].
 
 Кладіть `translation.json` і в архів. Без нього Kefir Hub бере з маніфесту лише `name`, `lang`, `version` і `game_language`: пізніше не буде ні попередження про версію, ні перевірки оновлень.
 

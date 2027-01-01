@@ -216,7 +216,7 @@ The manifest of a package with a mod.
 
 The manifest is up to 64 KiB. The mod archive is up to 4 GiB. The memory card needs twice the size of the archive free. Otherwise only the game installs, and Kefir Hub says that it could not copy the mod.
 
-After the installation Kefir Hub asks **This package also holds a mod. Install it?** If `game_version` differs from the installed game, it warns and selects **Skip**. The file browser also has **Install the mod from this package**.
+After the installation Kefir Hub installs the mod and turns it on without a question. It asks **The mod from this package may conflict. Turn it on?** only when `game_version` differs from the installed game or another mod of the game is on. The file browser also has **Install the mod from this package**.
 
 Put `translation.json` into the archive too. Without it Kefir Hub keeps only `name`, `lang`, `version` and `game_language` from the manifest: no version warning later and no update check.
 

@@ -12,10 +12,10 @@ namespace sphaira::report {
 
 // Hosts the Hub itself talks to (collected from the sources). A host is public when it is one of
 // these or a subdomain of one. Any other host in a log line is replaced by ***.
-inline constexpr std::array<std::string_view, 18> PUBLIC_HOSTS{{
+inline constexpr std::array<std::string_view, 19> PUBLIC_HOSTS{{
     "github.com", "githubusercontent.com", "gitlab.com", "customfw.xyz", "openpak.org", "archive.org",
     "steamgriddb.com", "cheatslips.com", "switchbru.com", "switchbrew.org", "tinfoil.io", "tinfoil.media",
-    "libretro.com", "fortheusers.org", "themezer.net", "jsdelivr.net", "nlib.cc", "gnu.org",
+    "libretro.com", "fortheusers.org", "themezer.net", "jsdelivr.net", "nlib.cc", "gnu.org", "swuk.com.ua",
 }};
 
 namespace detail {

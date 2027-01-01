@@ -52,6 +52,8 @@ using JobPtr = std::shared_ptr<Job>;
 Result Scan(ui::ProgressBox* pbox, Job& job);
 // writes the chosen variant and turns it into a mod.
 Result WriteMod(ui::ProgressBox* pbox, Job& job);
+// switches an installed mod on: other translations off, the language it replaces forced.
+Result SwitchOn(Job& job);
 // the mod of that name already in the target; the value says whether it is off.
 auto Existing(const Job& job) -> std::optional<bool>;
 // the names of the mods in the game: a new name is chosen next to them.

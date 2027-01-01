@@ -54,6 +54,8 @@ auto Roots(u64 app_id, const std::string& name) -> std::vector<ModRoot>;
 // Switching a mod on switches off the active ones it collides with; their names are
 // added to `turned_off` ("" is the unnamed mod).
 Result SetEnabled(u64 app_id, const std::string& name, bool enable, std::vector<std::string>* turned_off = nullptr);
+// the active mods that switching `name` on would switch off. Changes nothing.
+auto WouldTurnOff(u64 app_id, const std::string& name) -> std::vector<std::string>;
 Result Rename(u64 app_id, const std::string& name, const std::string& new_name);
 // with a progress box the files go one by one with a bar: one recursive delete holds the card for the
 // whole tree, and the console answers nothing meanwhile (2026-12-15).

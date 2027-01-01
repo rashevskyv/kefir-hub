@@ -309,7 +309,7 @@ If the row shows `FIX`, a change was interrupted. Press **A** and choose [[Finis
 The new mod is turned on by itself. You can minimise the window with **R3** while it works. Cheats in the package are added, but they do not replace the cheats that you have.
 
 <!-- draft v0.14.863: a game file (NSP or NSZ) can hold a translation as a mod.
-- The game is installed first and stays clean. When all installs end, Kefir Hub asks once: [[This package also holds a mod. Install it?]]
+- The game is installed first and stays clean. When all installs end, Kefir Hub installs the mod and turns it on. It asks first only on a conflict: [[The mod from this package may conflict. Turn it on?]]
 - The mod then is in the Mods tab: the user can turn it off, delete it, or install a newer package to update it.
 - Works for a file on the card, MTP, FTP and USB.
 - Later, without installing the game again: in the File Browser select the file, press **+** and choose [[Install the mod from this package]].

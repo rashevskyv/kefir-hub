@@ -1,4 +1,8 @@
 {
+  "The mod from this package may conflict. Turn it on?": "A csomag modja ütközést okozhat. Bekapcsolja?",
+  "Leave off": "Maradjon kikapcsolva",
+  "Turn on": "Bekapcsolás",
+  "Failed to turn the mod on!": "Nem sikerült bekapcsolni a modot!",
   "Game translations": "Játékfordítások",
   "The kaiHEN on the card is newer than this one. Replace it with the older one?": "A microSD-kártyán lévő kaiHEN újabb ennél. Lecseréled a régebbire?",
   "Ukrainian translations from SWUK for the installed games": "Ukrán fordítások a SWUK-tól a telepített játékokhoz",

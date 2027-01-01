@@ -37,12 +37,12 @@ namespace detail {
 namespace {
 
 // only after the titles are in: what the package carries must belong to one of them.
-void FinishExtras(pack_extras::Collector& extras, std::span<const CnmtCollection> cnmts) {
+Result FinishExtras(ui::InstallProgress* pbox, pack_extras::Collector& extras, std::span<const CnmtCollection> cnmts) {
     std::vector<u64> app_ids;
     for (const auto& cnmt : cnmts) {
         app_ids.push_back(ncm::GetAppId(cnmt.key));
     }
-    extras.Finish(app_ids);
+    return extras.Finish(pbox, app_ids);
 }
 
 // Settings → Games → Game restrictions: patch each installed game's control data afterwards.
@@ -372,16 +372,15 @@ Result InstallInternal(ui::InstallProgress* pbox, source::Base* source, const co
     patch_resets_finalized = true;
     R_TRY(reset_patch_versions());
 
-    // the game is in: a mod that cannot be read, or a cancel here, does not fail the install.
+    ApplyInstallPatches(cnmts);
+    // the game is in; the package is installed only when what it carries is too.
     pack_extras::Collector extras;
     for (const auto& collection : collections) {
-        if (pack_extras::Collector::IsExtra(collection.name) && R_FAILED(extras.Take(pbox, source, collection))) {
-            extras.manifest.reset();
-            break;
+        if (pack_extras::Collector::IsExtra(collection.name)) {
+            R_TRY(extras.Take(pbox, source, collection));
         }
     }
-    FinishExtras(extras, cnmts);
-    ApplyInstallPatches(cnmts);
+    R_TRY(FinishExtras(pbox, extras, cnmts));
     log_write("success!\n");
     R_SUCCEED();
 }
@@ -502,8 +501,8 @@ Result InstallInternalStream(ui::InstallProgress* pbox, source::Base* source, co
     patch_resets_finalized = true;
     R_TRY(reset_patch_versions());
 
-    FinishExtras(extras, cnmts);
     ApplyInstallPatches(cnmts);
+    R_TRY(FinishExtras(pbox, extras, cnmts));
     log_write("success!\n");
     R_SUCCEED();
 }

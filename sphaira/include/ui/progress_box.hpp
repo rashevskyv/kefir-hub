@@ -26,6 +26,9 @@ struct ProgressBox final : Widget, InstallProgress {
         int cpuid = 1, int prio = PRIO_PREEMPTIVE, int stack_size = 1024*128,
         bool cpu_boost = false
     );
+    // a relay for a job that takes a ProgressBox but runs inside an install (a package's mod): no thread,
+    // never pushed or drawn; progress and cancel go to the install's own view.
+    explicit ProgressBox(InstallProgress& sink);
     ~ProgressBox();
 
     ProgressBox(const ProgressBox&) = delete;
@@ -142,8 +145,8 @@ struct ProgressBox final : Widget, InstallProgress {
     }
 
     // auto-clear = false
-    auto GetCancelEvent() {
-        return &m_uevent;
+    auto GetCancelEvent() -> UEvent* {
+        return m_sink ? m_sink->GetInstallCancelEvent() : &m_uevent;
     }
 
     Result CheckCancelled() override { return ShouldExitResult(); }
@@ -171,6 +174,7 @@ public:
     };
 
 private:
+    InstallProgress* m_sink{};
     UEvent m_uevent{};
     mutable Mutex m_mutex{};
     Thread m_thread{};
