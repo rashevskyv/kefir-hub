@@ -12,7 +12,7 @@ Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md
 - Fixed: the mDNS thread of the Web Server ran without a pause after the network went away, up to 30 s. It took the whole system core: card writes stood still for up to 16 s.
 - Fixed: the FTP and Web servers open their sockets again when the console's network changed without a sleep.
 - Measured on Switch 1 (23.6.0, 5 GHz, a 2.6 GB game): 16.3 MB/s over the network of a Linux PC, 10.6 MB/s over the router, same build. 9 cold joins of 9 good, 13-18 s each. At 2.4 GHz 5 MB/s.
-- host tests: pass (quick) · nro: built (Switch 1, Switch 2) · switch: Switch 1 verified (join, full install, way home, network cut in the middle of an install); Switch 2 and the offer from a Windows PC pending.
+- host tests: pass (quick) · nro: built (Switch 1, Switch 2) · switch: Switch 1 verified (join, full install, way home, network cut in the middle of an install, SHA-256 of every NCA valid after the cut); Switch 2 and the offer from a Windows PC pending.
 
 ## v0.14.952 — translations with `translation.json` (the SWUK catalog)
 - Install as mod: a translation archive with a passport shows one dialog with the game version it is made for and the installed one, and warns when they differ. The same translation is replaced, another one of the game is turned off, the game language is forced with it.
