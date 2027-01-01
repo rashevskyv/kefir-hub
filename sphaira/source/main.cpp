@@ -160,7 +160,9 @@ void userAppInit(void) {
     // https://github.com/mtheall/ftpd/blob/e27898f0c3101522311f330e82a324861e0e3f7e/source/switch/init.c#L31
     const SocketInitConfig socket_config_application = {
         .tcp_tx_buf_size = 1024 * 64,
-        .tcp_rx_buf_size = 1024 * 64,
+        // also the first receive window. The console does not grow it for a Windows PC, so 64K held a LAN receive at
+        // about 4 MB/s. Measured through the router: 512K 7.6-9.5 MB/s, 256K 6.4-10.4, 1M 7.7-9.2 with more lost packets.
+        .tcp_rx_buf_size = 1024 * 512,
         .tcp_tx_buf_max_size = 1024 * 1024 * 4,
         .tcp_rx_buf_max_size = 1024 * 1024 * 4,
         .udp_tx_buf_size = 0x2400, // same as default
