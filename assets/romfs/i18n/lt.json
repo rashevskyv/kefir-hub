@@ -581,6 +581,7 @@
   "All user profiles are already linked.": "Visi vartotojų profiliai jau susieti.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Nepavyko nuskaityti profilio susiejimo būsenos, todėl jis nesusiejamas iš naujo. Pirmiausia atsiekite jį: Įrankiai → Vartotojai → Atsieti Nintendo Account.",
   "Failed to link Nintendo Account.": "Nepavyko susieti Nintendo Account.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Pabandykite taip: sukurkite naują vartotojo profilį (Vartotojai → Sukurti vartotoją) ir susiekite naująjį profilį.",
   "Applying Nintendo Account link": "Taikoma Nintendo Account sąsaja",
   "Linking account...": "Paskyra siejama...",
   "Exported to ": "Eksportuota į ",

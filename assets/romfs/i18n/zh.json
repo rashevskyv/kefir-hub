@@ -2130,6 +2130,7 @@
   "All user profiles are already linked.": "所有用户配置文件均已绑定。",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "无法读取某个用户的关联状态，因此不会重新关联。请先解除关联：工具 → 用户 → 解除 Nintendo Account 关联。",
   "Failed to link Nintendo Account.": "绑定 Nintendo Account 失败。",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "请尝试：创建一个新的用户配置文件（用户 → 创建用户），然后绑定新的用户配置文件。",
   "Applying Nintendo Account link": "正在应用 Nintendo Account 绑定",
   "Linking account...": "正在绑定账户...",
   "Exported to ": "已导出至 ",

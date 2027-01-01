@@ -157,7 +157,7 @@ void PromptCheatPackDownload(const char* title, const char* url, bool tick_insta
                 curl::OnProgress{pbox->OnDownloadProgressCallback()}
             );
             R_TRY(pbox->ShouldExitResult());
-            R_UNLESS(result.success && !result.data.empty(), Result_CurlFailedEasyInit);
+            R_UNLESS(result.success && !result.data.empty(), curl::FailureResult(result, Result_CurlFailedEasyInit));
 
             auto installed = detail::EnumerateInstalledGames();
             std::set<u64> wanted;

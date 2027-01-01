@@ -2130,6 +2130,7 @@
   "All user profiles are already linked.": "所有使用者設定檔均已連結。",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "無法讀取某個使用者的連結狀態，因此不會重新連結。請先解除連結：工具 → 用戶 → 解除 Nintendo Account 關聯。",
   "Failed to link Nintendo Account.": "連結 Nintendo Account 失敗。",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "請嘗試：建立新的使用者設定檔（用戶 → 建立使用者），然後連結新的使用者設定檔。",
   "Applying Nintendo Account link": "正在套用 Nintendo Account 連結",
   "Linking account...": "正在連結帳戶...",
   "Exported to ": "已匯出至 ",

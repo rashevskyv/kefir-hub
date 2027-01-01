@@ -650,6 +650,7 @@
   "All user profiles are already linked.": "All user profiles are already linked.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.",
   "Failed to link Nintendo Account.": "Failed to link Nintendo Account.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Try this: create a new user profile (Users → Create user) and link the new profile.",
   "Applying Nintendo Account link": "Applying Nintendo Account link",
   "Linking account...": "Linking account...",
   "Exported to ": "Exported to ",

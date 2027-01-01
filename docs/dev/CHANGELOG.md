@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.959 — a failed download names its cause; advice when the console refuses a profile link
+- Reports 29, 86: the cheats pack, translation and Hub update downloads show the cause (no server address, no answer) and errors.txt records it (an upload: no address). B during a file upload is no error. A refused OpenPak link also suggests a new console profile.
+- host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending
+
 ## v0.14.958 — console transfer: the send window closes by itself
 - The receiving console reports `GET /received` when it has everything; Send files and Send installed games close their window and show "Sending completed". Send files also deletes its packed copy. Both consoles need this version. Game updates received after game files keep the window open.
 - host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending

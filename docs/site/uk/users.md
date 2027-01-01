@@ -82,6 +82,8 @@
 <!-- draft v0.14.885: when the sign-in screen ran to its end and the console then refuses the link, the error box says [[Failed to link Nintendo Account.]] with the error code, not that the sign-in could not be opened -->
 <!-- draft v0.14.954: [[Unlink and reboot]] is offered every time the console refuses the link with error 2124-0130, also for a profile that the console reports as not linked to a Nintendo Account but that still has an account link (for example left by an offline link). The message is [[The profile %s already has an account link (to a Nintendo Account, or one left from before), so it cannot be linked to OpenPak yet. Kefir Hub removes it now and restarts the console. After the restart it offers to link the profile to OpenPak.]] -->
 <!-- draft v0.14.954: error 2124-0130 without a network account on the profile still shows the error box only -->
+<!-- draft v0.14.959: when the sign-in worked and the console's account service then refuses the link (an error of module 2124, for example 2124-3121), the error box also says [[Try this: create a new user profile (Users → Create user) and link the new profile.]] Tell the reader: create a new profile with [[Create user]] and link the new one. It is a suggestion; it does not always help -->
+<!-- draft v0.14.959: when a download of a cheats pack, a translation or a Kefir Hub update fails, the error box now names the cause where it knows it (no server address found, the server did not answer) -->
 
 <!-- shot: users-delete-hold | Hold-to-confirm dialog for deleting one user -->
 

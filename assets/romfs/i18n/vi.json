@@ -2076,6 +2076,7 @@
   "All user profiles are already linked.": "Tất cả hồ sơ người dùng đã được liên kết.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Không đọc được trạng thái liên kết của hồ sơ, nên hồ sơ không được liên kết lại. Hãy hủy liên kết trước: Công cụ → Người dùng → Hủy liên kết tài khoản Nintendo.",
   "Failed to link Nintendo Account.": "Không thể liên kết Nintendo Account.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Hãy thử cách này: tạo hồ sơ người dùng mới (Người dùng → Tạo người dùng) rồi liên kết hồ sơ mới đó.",
   "Applying Nintendo Account link": "Đang áp dụng liên kết Nintendo Account",
   "Linking account...": "Đang liên kết tài khoản...",
   "Exported to ": "Đã xuất ra ",

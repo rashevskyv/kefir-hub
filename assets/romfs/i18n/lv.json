@@ -674,6 +674,7 @@
   "All user profiles are already linked.": "Visi lietotāja profili jau ir saistīti.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Neizdevās nolasīt profila saistīšanas statusu, tāpēc tas netiek sasaistīts atkārtoti. Vispirms atsaistiet to: Rīki → Lietotāji → Atsaistīt Nintendo Account.",
   "Failed to link Nintendo Account.": "Neizdevās saistīt Nintendo Account.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Pamēģiniet šādi: izveidojiet jaunu lietotāja profilu (Lietotāji → Izveidot lietotāju) un saistiet jauno profilu ar kontu.",
   "Applying Nintendo Account link": "Piemēro Nintendo Account saistību",
   "Linking account...": "Konta saistīšana...",
   "Exported to ": "Eksportēts uz ",

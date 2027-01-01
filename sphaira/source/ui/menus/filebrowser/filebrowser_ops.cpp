@@ -416,6 +416,7 @@ void FsView::UploadFiles() {
                                 }
                             );
 
+                            R_TRY(pbox->ShouldExitResult()); // B during the upload is not a failure
                             R_UNLESS(result.success, curl::FailureResult(result, Result_FileBrowserFailedUpload));
                             R_SUCCEED();
                         }

@@ -145,7 +145,7 @@ void StartTransferDownload(const std::string& url, const std::string& version, c
                 log_write("[AutoUpdate] download failed (code: %ld)\n", result.code);
                 fs::FsNativeSd().DeleteFile(temp_path);
                 SetJobState(JobState::Failed);
-                R_THROW(Result_CurlFailedEasyInit);
+                R_THROW(curl::FailureResult(result, Result_CurlFailedEasyInit));
             }
 
             pbox->NewTransfer("Installing"_i18n);

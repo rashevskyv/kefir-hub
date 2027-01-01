@@ -2,6 +2,7 @@
 
 #include "fs.hpp"
 #include "download_segments.hpp"
+#include "log.hpp"
 #include <vector>
 #include <string>
 #include <functional>
@@ -155,10 +156,13 @@ struct ApiResult {
     Result file_error{}; // filesystem failure; zero for network failures
     bool host_unresolved{}; // the server name could not be resolved
     bool timed_out{};
+    std::string failed{}; // the address and curl's error name, empty when curl succeeded
 };
 
-// The result code of a failed download: the most useful cause first.
+// The result code of a failed request: the most useful cause first. It writes the cause to errors.txt, so a
+// report can say why: call it once per failed request, never for probes or in a hot path.
 inline auto FailureResult(const ApiResult& result, Result fallback) -> Result {
+    log_write_error("[CURL] request failed, http %ld %s", result.code, result.failed.c_str());
     if (R_FAILED(result.file_error)) {
         return result.file_error;
     }
@@ -253,6 +257,7 @@ struct Api {
         static_assert(!std::disjunction_v<std::is_same<Path, Ts>...>, "Path must not valid for memory");
         static_assert(!std::disjunction_v<std::is_same<OnComplete, Ts>...>, "OnComplete must not be specified");
         Api::set_option(std::forward<Ts>(ts)...);
+        SetUpload(true); // errors.txt then leaves the address out
         return curl::FromMemory(*this);
     }
 
@@ -272,6 +277,7 @@ struct Api {
         static_assert(std::disjunction_v<std::is_same<UploadInfo, Ts>...>, "UploadInfo must be specified");
         static_assert(!std::disjunction_v<std::is_same<OnComplete, Ts>...>, "OnComplete must not be specified");
         Api::set_option(std::forward<Ts>(ts)...);
+        SetUpload(true); // errors.txt then leaves the address out
         return curl::FromFile(*this);
     }
 

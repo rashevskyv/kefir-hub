@@ -865,6 +865,7 @@
   "All user profiles are already linked.": "Усі профілі користувачів уже прив’язані.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Не вдалося прочитати статус прив’язки профілю, тому його не прив’язано повторно. Спочатку відв’яжіть його: Інструменти → Користувачі → Відв’язати Nintendo Account.",
   "Failed to link Nintendo Account.": "Не вдалося прив’язати Nintendo Account.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Спробуйте так: створіть новий профіль користувача (Користувачі → Створити користувача) і прив’яжіть його.",
   "Applying Nintendo Account link": "Застосування прив’язки Nintendo Account",
   "Linking account...": "Прив’язка акаунта...",
   "Exported to ": "Експортовано в ",

@@ -37,8 +37,13 @@ auto IsCancel(Result rc) -> bool {
 }
 
 void PushManualSteps(Result rc, bool signed_in = false) {
-    App::PushErrorBox(rc, signed_in ? "Failed to link Nintendo Account."_i18n :
-        "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org."_i18n);
+    std::string message = signed_in ? "Failed to link Nintendo Account."_i18n :
+        "Kefir Hub could not open the sign-in. Sign in from System Settings → Users → the profile → Link Nintendo Account, and follow openpak.org."_i18n;
+    // module 124 = the account service refused this profile after a good sign-in (report 86): another may pass
+    if (signed_in && R_MODULE(rc) == 124) {
+        message += "\n\n" + "Try this: create a new user profile (Users → Create user) and link the new profile."_i18n;
+    }
+    App::PushErrorBox(rc, message);
 }
 
 constexpr Result kNoServiceAccount = MAKERESULT(124, 200); // 0x1907C

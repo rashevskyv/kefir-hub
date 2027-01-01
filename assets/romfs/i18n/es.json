@@ -2102,6 +2102,7 @@
   "All user profiles are already linked.": "Todos los perfiles de usuario ya están vinculados.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "No se pudo leer el estado de vinculación de un perfil, así que no se vuelve a vincular. Desvincúlalo primero: Herramientas → Usuarios → Desvincular cuenta de Nintendo.",
   "Failed to link Nintendo Account.": "No se pudo vincular la cuenta de Nintendo.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Prueba esto: crea un nuevo perfil de usuario (Usuarios → Crear usuario) y vincula el perfil nuevo.",
   "Keep both": "Conservar ambos",
   "X marks backups. Minus deletes. A restores.": "X marca copias de seguridad. Menos borra. A restaura.",
   "Delete this backup from the SD card?": "¿Eliminar esta copia de seguridad de la tarjeta microSD?",

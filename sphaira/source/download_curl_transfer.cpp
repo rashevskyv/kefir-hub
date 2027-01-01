@@ -16,6 +16,16 @@ auto IsNoAnswer(CURLcode res) -> bool {
     return res == CURLE_COULDNT_CONNECT || res == CURLE_OPERATION_TIMEDOUT || res == CURLE_SSL_CONNECT_ERROR;
 }
 
+// for errors.txt: the address without its query (it can hold a token) and curl's error name.
+// No address for an upload: it goes to the user's own server.
+auto FailedText(const Api& e, CURLcode res) -> std::string {
+    if (res == CURLE_OK) {
+        return {};
+    }
+    const auto& url = e.GetUrl();
+    return (e.IsUpload() ? std::string{} : url.substr(0, url.find('?')) + ": ") + curl_easy_strerror(res);
+}
+
 struct ResumeProgress {
     const Api* api;
     const DataStruct* chunk;
@@ -353,7 +363,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
     }
     log_write("Downloaded %s code: %ld %s %s\n", e.GetUrl().c_str(), http_code, curl_easy_strerror(res), res != CURLE_OK ? why : "");
     return {success, http_code, header_out, chunk.data, e.GetPath(), chunk.file_error,
-        res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res)};
+        res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res), FailedText(e, res)};
 }
 
 auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
@@ -491,7 +501,7 @@ auto UploadInternal(CURL* curl, const Api& e) -> ApiResult {
 
     log_write("Uploaded %s code: %ld %s %s\n", url.c_str(), http_code, curl_easy_strerror(res), why);
     return {success, http_code, header_out, chunk_out.data, {}, {},
-        res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res)};
+        res == CURLE_COULDNT_RESOLVE_HOST, IsNoAnswer(res), FailedText(e, res)};
 }
 
 auto WebdavCreateFolder(CURL* curl, const Api& e, ApiResult* failed) -> bool {

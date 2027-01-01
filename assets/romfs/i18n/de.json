@@ -2179,6 +2179,7 @@
   "All user profiles are already linked.": "Alle Benutzerprofile sind bereits verknüpft.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Der Verknüpfungsstatus eines Profils konnte nicht gelesen werden, daher wird es nicht erneut verknüpft. Hebe zuerst die Verknüpfung auf: Werkzeuge → Benutzer → Nintendo Account Verknüpfung aufheben.",
   "Failed to link Nintendo Account.": "Nintendo-Account konnte nicht verknüpft werden.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Versuche Folgendes: Erstelle ein neues Benutzerprofil (Benutzer → Benutzer erstellen) und verknüpfe das neue Profil.",
   "Applying Nintendo Account link": "Nintendo-Account-Verknüpfung wird angewendet",
   "Linking account...": "Konto wird verknüpft...",
   "Exported to ": "Exportiert nach ",

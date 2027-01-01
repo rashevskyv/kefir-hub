@@ -527,6 +527,7 @@
   "All user profiles are already linked.": "Tüm kullanıcı profilleri zaten bağlı.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Bir profilin bağlantı durumu okunamadı, bu yüzden yeniden bağlanmıyor. Önce bağlantısını kaldırın: Araçlar → Kullanıcılar → Nintendo Hesabının Bağlantısını Kes.",
   "Failed to link Nintendo Account.": "Nintendo Hesabı bağlanamadı.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Şunu deneyin: yeni bir kullanıcı profili oluşturun (Kullanıcılar → Kullanıcı oluştur) ve yeni profili bağlayın.",
   "Applying Nintendo Account link": "Nintendo Hesabı bağlantısı uygulanıyor",
   "Linking account...": "Hesap bağlanıyor...",
   "Exported to ": "Şuraya aktarıldı: ",

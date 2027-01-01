@@ -761,6 +761,7 @@
   "All user profiles are already linked.": "Semua profil pengguna sudah tertaut.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Status tautan profil tidak dapat dibaca, jadi profil tidak ditautkan lagi. Lepaskan tautannya terlebih dahulu: Alat → Pengguna → Batal Tautkan Akun Nintendo.",
   "Failed to link Nintendo Account.": "Gagal menautkan Akun Nintendo.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Coba cara ini: buat profil pengguna baru (Pengguna → Buat pengguna), lalu tautkan profil baru tersebut.",
   "Applying Nintendo Account link": "Menerapkan tautan Akun Nintendo",
   "Linking account...": "Menautkan akun...",
   "Exported to ": "Diekspor ke ",

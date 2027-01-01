@@ -2101,6 +2101,7 @@
   "All user profiles are already linked.": "Alle gebruikersprofielen zijn al gekoppeld.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "De koppelstatus van een profiel kon niet worden gelezen, dus het wordt niet opnieuw gekoppeld. Ontkoppel het eerst: Hulpmiddelen → Gebruikers → Nintendo Account ontkoppelen.",
   "Failed to link Nintendo Account.": "Kan Nintendo-account niet koppelen.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Probeer dit: maak een nieuw gebruikersprofiel aan (Gebruikers → Gebruiker aanmaken) en koppel het nieuwe profiel.",
   "Applying Nintendo Account link": "Nintendo-accountkoppeling toepassen",
   "Linking account...": "Account koppelen...",
   "Exported to ": "Geëxporteerd naar ",

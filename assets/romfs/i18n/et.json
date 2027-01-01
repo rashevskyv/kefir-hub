@@ -547,6 +547,7 @@
   "All user profiles are already linked.": "Kõik kasutajaprofiilid on juba seotud.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Profiili linkimise olekut ei õnnestunud lugeda, seega seda uuesti ei lingita. Eemalda esmalt link: Tööriistad → Kasutajad → Eemalda Nintendo Account link.",
   "Failed to link Nintendo Account.": "Nintendo Konto linkimine ebaõnnestus.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Proovi nii: loo uus kasutajaprofiil (Kasutajad → Loo kasutaja) ja lingi uus profiil kontoga.",
   "Applying Nintendo Account link": "Nintendo Konto linkimise rakendamine",
   "Linking account...": "Konto linkimine...",
   "Exported to ": "Eksporditud asukohta ",

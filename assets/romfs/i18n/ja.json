@@ -2102,6 +2102,7 @@
   "All user profiles are already linked.": "すべてのユーザープロファイルはすでにリンクされています。",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "プロフィールの連携状態を読み取れなかったため、再連携しません。先に連携を解除してください: ツール → ユーザー → Nintendo Accountのリンクを解除。",
   "Failed to link Nintendo Account.": "Nintendo Accountのリンクに失敗しました。",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "次の方法をお試しください：新しいユーザープロフィールを作成し（ユーザー → ユーザーを作成）、そのプロフィールをリンクしてください。",
   "Applying Nintendo Account link": "Nintendo Accountのリンクを適用中",
   "Linking account...": "アカウントをリンク中...",
   "Exported to ": "エクスポート先: ",

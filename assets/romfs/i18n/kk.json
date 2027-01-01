@@ -624,6 +624,7 @@
   "All user profiles are already linked.": "Barlyq paidalanuşy profilderi būrynnan bailanystyrylğan.",
   "The link status of a profile could not be read, so it is not linked again. Unlink it first: Tools → Users → Unlink Nintendo Account.": "Profildiñ bailanys küiin oqu mümkin bolmady, sondyqtan ol qaita bailanystyrylmaidy. Aldymen bailanysyn ajyratyñyz: Qūraldar → Qoldanuşylar → Nintendo Account bailanysyn üzu.",
   "Failed to link Nintendo Account.": "Nintendo Account bailanystyru sätsiz aiaqtaldy.",
+  "Try this: create a new user profile (Users → Create user) and link the new profile.": "Mynany qoldanyp köriñiz: jaña paidalanuşy profilin jasañyz (Qoldanuşylar → Paidalanuşy jasau) jäne sol jaña profildi bailanystyryñyz.",
   "Applying Nintendo Account link": "Nintendo Account bailanysy qoldanyluda",
   "Linking account...": "Tirkelgini bailanystyru...",
   "Exported to ": "Eksporttalğan jeri: ",
