@@ -477,6 +477,7 @@
   "Failed to delete image": "Nepavyko ištrinti paveikslėlio",
   "Create Switch Theme": "Sukurti Switch temą",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Failas užrakintas sistemos arba kitos programos. Jei ką tik padarėte ekrano kopiją, palaukite akimirką ir bandykite dar kartą. Jei failas lieka užrakintas, paleiskite konsolę iš naujo.",
+  "If a restart does not help, clear the file's Read-only attribute on a PC.": "Jei paleidimas iš naujo nepadeda, kompiuteryje pašalinkite failo atributą „Tik skaityti“.",
   "The specified file or directory path was not found.": "Nurodyto failo arba katalogo kelio nerasta.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Nepavyko ištrinti šio aplanko. Jis atrodo tuščias, bet jame yra failas arba aplankas, kurio pavadinimo konsolė negali perskaityti (pavyzdžiui, kirilica).\n\nPrijunkite microSD kortelę prie kompiuterio ir ištrinkite aplanką ten.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Aplankas nėra tuščias: kai kurių jame esančių failų nepavyko ištrinti. Ištrinkite juos kompiuteriu ir bandykite dar kartą.",

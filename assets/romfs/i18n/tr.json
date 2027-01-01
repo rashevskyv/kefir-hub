@@ -599,6 +599,7 @@
   "Failed to delete image": "Görsel silinemedi",
   "Create Switch Theme": "Switch Teması Oluştur",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Dosya sistem veya başka bir uygulama tarafından kilitlendi. Az önce bir ekran görüntüsü aldıysanız, biraz bekleyip tekrar deneyin. Kilit açılmazsa konsolu yeniden başlatın.",
+  "If a restart does not help, clear the file's Read-only attribute on a PC.": "Yeniden başlatmak işe yaramazsa bir bilgisayarda dosyanın \"Salt okunur\" özniteliğini kaldırın.",
   "The specified file or directory path was not found.": "Belirtilen dosya veya dizin yolu bulunamadı.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Bu klasör silinemedi. Boş görünüyor, ancak içinde konsolun okuyamadığı bir ada sahip (örneğin Kiril harfli) bir dosya veya klasör var.\n\nmicroSD kartı bir bilgisayara bağlayın ve klasörü oradan silin.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Klasör boş değil: içindeki bazı dosyalar silinemedi. Bunları bir bilgisayardan silip tekrar deneyin.",

@@ -63,6 +63,7 @@ screen can update only a few times per second. The work keeps going and finishes
 - Canceling a theme, Themezer screenshot or cheats-pack download stops it without a network error dialog.
 - A timed-out app download reports the timeout and suggests checking the connection or trying later; interrupted HTTP GETs downloaded into memory are retried.
 - If deleting homebrew fails, the error shows the file or folder path that failed, including a non-empty app folder.
+- v0.14.963: a locked file (for example a file that cannot be deleted): the error also says [[If a restart does not help, clear the file's Read-only attribute on a PC.]] A file copied from a PC can carry this attribute, and the console cannot remove it.
 - If the file system reports too many open files, the error suggests closing other apps or restarting the console.
 - If a file and folder need the same path during a download queue, the queue skips the conflict, continues the remaining downloads and shows the conflicting path.
 - A USB drive pulled out while its folder is open: the File Browser says [[USB drive removed]], it does not blame the microSD card.

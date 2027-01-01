@@ -196,6 +196,23 @@ void LogRecentPrograms() {
     }
 }
 
+// A locked .nro that no program seems to hold: a PC copy can be marked Read-only, and no console call reads
+// that attribute (report 57). A rename that works proves that no program holds the file; a rename that fails
+// proves nothing. Only .nro files: no file that the system manages is touched.
+void LogRenameTest(fs::Fs* fs, const fs::FsPath& path) {
+    const auto name = path.toString() + ".kh-probe";
+    if (!path::IsNroPath(path.s) || name.size() >= FS_MAX_PATH || !fs->FileExists(path)) {
+        return;
+    }
+    const fs::FsPath probe{name};
+    const auto there = fs->RenameFile(path, probe);
+    // the names on the card decide, not the answer: a rename can work and still report a failed commit
+    const auto moved = !fs->FileExists(path) && fs->FileExists(probe);
+    const auto back = moved ? RetryLocked([&] { return fs->RenameFile(probe, path); }) : 0;
+    log_write_error("[FS] rename test: 0x%X, back 0x%X%s", there, back,
+        moved && !fs->FileExists(path) ? ", the file keeps the .kh-probe name" : "");
+}
+
 } // namespace
 
 void Opened(const fs::File* file, const fs::FsPath& path, u32 mode) {
@@ -223,6 +240,9 @@ void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath&
     if (rc == FsError_TargetLocked) {
         log_write_error("[FS] open in the Hub: %s", open.c_str());
         log_write_error("[FS] this Hub: %s, other programs: %s", App::GetExePath().s, RunningPrograms().c_str());
+        if (std::string_view{job} == "delete") { // the user wants the file gone: a short rename is harmless
+            LogRenameTest(fs, path);
+        }
         LogRecentPrograms();
     }
 }

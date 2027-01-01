@@ -238,8 +238,10 @@ auto GetResultDescription(Result rc) -> std::string {
         case Result_NroBadSize:
             return "This NRO file is invalid or incomplete. Download or copy the app again."_i18n;
         case FsError_TargetLocked:
-            // a lock that outlives the Hub belongs to another program: only a restart is sure to clear it (issue 34)
-            return "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console."_i18n;
+            // a lock that outlives the Hub belongs to another program: only a restart is sure to clear it (issue 34).
+            // A restart does not clear the Read-only attribute of a PC copy (report 57).
+            return "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console."_i18n
+                + "\n" + "If a restart does not help, clear the file's Read-only attribute on a PC."_i18n;
         case FsError_PathNotFound:
             return "The specified file or directory path was not found."_i18n;
         case FsError_PathAlreadyExists:

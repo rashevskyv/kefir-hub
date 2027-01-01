@@ -601,6 +601,7 @@
   "Failed to delete image": "Pildi kustutamine ebaõnnestus",
   "Create Switch Theme": "Loo Switchi teema",
   "The file is locked by the system or another app. If you just took a screenshot, wait a moment and try again. If it stays locked, restart the console.": "Fail on süsteemi või mõne teise rakenduse poolt lukustatud. Kui tegid just ekraanipildi, oota hetk ja proovi uuesti. Kui fail jääb lukku, taaskäivita konsool.",
+  "If a restart does not help, clear the file's Read-only attribute on a PC.": "Kui taaskäivitamine ei aita, eemalda arvutis faili atribuut „Kirjutuskaitstud“.",
   "The specified file or directory path was not found.": "Määratud faili- või kataloogitee puudub.",
   "Could not delete this folder. It looks empty, but it holds a file or folder with a name that the console cannot read (for example, with Cyrillic letters).\n\nConnect the microSD card to a PC and delete the folder there.": "Seda kausta ei õnnestunud kustutada. See näib tühi, kuid sisaldab faili või kausta, mille nime konsool ei suuda lugeda (näiteks kirillitsas).\n\nÜhenda microSD-kaart arvutiga ja kustuta kaust seal.",
   "The folder is not empty: some files in it could not be deleted. Delete them from a PC, then try again.": "Kaust ei ole tühi: osa selles olevaid faile ei õnnestunud kustutada. Kustuta need arvutist ja proovi uuesti.",
