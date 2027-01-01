@@ -23,6 +23,11 @@ inline std::int64_t SlowRate(std::uint64_t each_bps) {
     return std::clamp<std::int64_t>(static_cast<std::int64_t>(each_bps / 2), 32 * 1024, 512 * 1024);
 }
 
+// 502, 503, 504: the server in front works, the one behind it does not (a busy or broken CDN). Worth a retry.
+inline constexpr bool IsGatewayError(long http_status) {
+    return http_status >= 502 && http_status <= 504;
+}
+
 struct Plan {
     std::uint64_t size{};
     std::uint64_t seg{SEGMENT_SIZE};

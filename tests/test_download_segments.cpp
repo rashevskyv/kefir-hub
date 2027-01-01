@@ -6,6 +6,10 @@
 int main() {
     using namespace sphaira::segments;
 
+    // only 502-504 are the server's own trouble; 0 is "no answer", 404 and 500 are real answers
+    for (const long s : {502L, 503L, 504L}) assert(IsGatewayError(s));
+    for (const long s : {0L, 200L, 404L, 500L, 501L, 505L}) assert(!IsGatewayError(s));
+
     // the last segment is the short one; the segments tile the file exactly
     {
         const Plan p{10ull * SEGMENT_SIZE + 123};

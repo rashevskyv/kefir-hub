@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.947 — a store server that is down is no longer shown as a problem with your connection
+- A 502, 503 or 504 answer that stays after the retries (report 26: a 504 for JCToolbox.zip) now says that the download server did not respond in time, and sends no error report.
+- host tests: pass (quick) · nro: built (Switch 1) · switch: pending.
+
 ## v0.14.946 — Fire 1.1.8: kaiHEN settings and plugins, game files on Switch 2
 - Switch 2, Updater options (kaiHEN 1.0.0): "kaiHEN settings" and "kaiHEN plugins" (start, stop, restart, start with kaiHEN).
 - Switch 2, game card, Content: "Open in file browser" shows ExeFS and RomFS. The game the Hub runs in the place of also gives its update RomFS (browser and dump).

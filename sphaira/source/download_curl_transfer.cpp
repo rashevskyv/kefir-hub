@@ -274,7 +274,7 @@ auto DownloadInternal(CURL* curl, const Api& e) -> ApiResult {
 
         long status{};
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-        const bool gateway = res == CURLE_HTTP_RETURNED_ERROR && status >= 502 && status <= 504; // a busy CDN
+        const bool gateway = res == CURLE_HTTP_RETURNED_ERROR && segments::IsGatewayError(status);
         const bool retryable = chunk.resume_rejected || gateway || IsRetryableDownloadError(res);
         if (!g_running || e.GetToken().stop_requested() || !retryable || attempt == max_attempts) {
             break;

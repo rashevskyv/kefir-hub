@@ -1,6 +1,7 @@
 #pragma once
 
 #include "fs.hpp"
+#include "download_segments.hpp"
 #include <vector>
 #include <string>
 #include <functional>
@@ -164,7 +165,8 @@ inline auto FailureResult(const ApiResult& result, Result fallback) -> Result {
     if (result.host_unresolved) {
         return Result_CurlResolveHost;
     }
-    if (result.timed_out) {
+    // a gateway error is the server's trouble, not the user's connection (report 26)
+    if (result.timed_out || segments::IsGatewayError(result.code)) {
         return Result_CurlTimeout;
     }
     // GitHub allows 60 anonymous API requests an hour from one internet address.
