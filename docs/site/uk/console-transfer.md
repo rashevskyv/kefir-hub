@@ -119,7 +119,7 @@
 - [[Send installed games]] відкриває сітку ігор з іконками й значками, а не бічну панель. Кроку [[Choose games]] і пунктів [[Send over Wi-Fi]] / [[Send by USB cable]] більше немає
 - **X** позначає гру: вона йде повністю (основа, оновлення, всі DLC, її моди). **Y** інвертує позначки. **B** знімає їх
 - **A** відкриває частини однієї гри: основа, оновлення, кожне DLC, кожен layered-мод; позначайте будь-які. Частково вибрана гра показує «3/6» на плитці
-- **+** ([[Send]]) питає [[Wi-Fi (same network)]] або [[USB cable: without mods, Switch 1 receives]]
+- **+** ([[Send]]) питає [[Wi-Fi (same network)]] або [[USB cable: without mods]]
 - Моди йдуть лише через Wi-Fi, в обидва боки між Switch 1 і Switch 2. Вимкнений мод лишається вимкненим. На Switch 2 мод іде в кожен встановлений завантажувач або в папку contents kaiHEN
 -->
 
@@ -193,6 +193,13 @@ Switch 2 не встановлює ігри Switch 1. Hub завантажує �
 
 <!-- draft v0.14.923
 - Switch 2, отримання ігор: після [[Receive]] Hub питає, куди зберегти: папка лаунчера, свої папки з іграми, [[Choose folder...]]; рядка [[Save to]] у боковій панелі більше немає
+-->
+
+<!-- draft v0.14.960
+- Switch 2, [[Receive games]]: Hub питає [[Wi-Fi (same network)]] або [[USB cable]]
+- Кабель: на Switch 2 [[Receive games]] → [[USB cable]] → папка; на Switch 1 [[Send installed games]] → [[USB cable: without mods]]. Кабель USB-C — USB-C
+- Файли лише зберігаються в папку гри, оновлення теж не встановлюються. Моди кабелем не йдуть
+- MTP на Switch 2 під час прийому вимикається
 -->
 
 ## Перенести знімки екрана, homebrew та інші файли {#move-screenshots-homebrew-and-other-files}

@@ -328,6 +328,21 @@ inline std::string GamesFolder(bool brerun, bool flow, std::string_view flow_cfg
     return flow ? CfgFolder(flow_cfg, "/nx2-flow/games") : CfgFolder(nlauncher_cfg, "/Games");
 }
 
+// the application a dumped NSP belongs to ("Name [0100...800][v1][UPD].nsp"): an update is the
+// application id + 0x800, a DLC is + 0x1000 + n. 0 for a name without an id.
+inline std::uint64_t BaseIdOfNsp(std::string_view name) {
+    const auto v = name.rfind("][v");
+    if (v == std::string_view::npos || v < 17 || name[v - 17] != '[') return 0;
+    std::uint64_t id{};
+    for (const char c : name.substr(v - 16, 16)) {
+        const int d = c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+        if (d < 0) return 0;
+        id = id << 4 | static_cast<std::uint64_t>(d);
+    }
+    id &= ~std::uint64_t{0xFFF};
+    return name.find("[DLC", v) != std::string_view::npos ? id - 0x1000 : id;
+}
+
 // the path for each file of a received game ("Name [id][v0][BASE].nsp", "...[UPD].nsp", "...[DLC].nsp"):
 // one folder per game, the update as "<base file>.update.nsp" (BreRun wants that name, the Hub hides it).
 // base_hint: the game's base file, when only an update or DLC of it comes.

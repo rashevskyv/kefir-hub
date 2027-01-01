@@ -8,6 +8,7 @@
 
 #include <switch.h>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -58,5 +59,12 @@ Result ScanInstalled(ui::ProgressBox* pbox, std::vector<game::Entry>& out);
 void ShowSendGrid();
 // how to send (Wi-Fi or USB cable), then does it.
 void SendPicks(std::vector<Pick> picks, const std::string& title);
+
+#ifdef __SWITCH2__
+// asks for the folder received games go to.
+void AskReceiveFolder(std::function<void(const std::string&)> chosen);
+// console_games_cable.cpp: saves the games the other console sends over the USB cable.
+void ReceiveOverCable();
+#endif
 
 } // namespace sphaira::ui::menu::games_transfer

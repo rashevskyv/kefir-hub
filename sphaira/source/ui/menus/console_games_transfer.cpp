@@ -413,28 +413,8 @@ void AskFolderAndReceive(const std::string& base_url, std::shared_ptr<std::vecto
         return;
     }
 
-    std::vector<std::string> folders{DefaultGamesFolder()};
-    for (const auto& folder : nup_games::GameFolders()) {
-        if (folder != folders.front()) {
-            folders.push_back(folder);
-        }
-    }
-    PopupList::Items items{folders.begin(), folders.end()};
-    items.push_back("Choose folder..."_i18n);
-
-    App::Push<PopupList>("Save to"_i18n, items, [base_url, games, ticks, folders](auto op_index){
-        if (!op_index) {
-            return;
-        }
-        if (static_cast<size_t>(*op_index) < folders.size()) {
-            StartReceiveFiles(base_url, *games, *ticks, folders[*op_index]);
-            return;
-        }
-        auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
-        browser->SetFolderPicker([base_url, games, ticks](const fs::FsPath& path){
-            StartReceiveFiles(base_url, *games, *ticks, path.toString());
-        }, "Select folder to save to"_i18n, "Save the received files to this folder?"_i18n);
-        App::Push(std::move(browser));
+    AskReceiveFolder([base_url, games, ticks](const std::string& folder){
+        StartReceiveFiles(base_url, *games, *ticks, folder);
     });
 }
 
@@ -464,8 +444,36 @@ void ShowReceiveFilesPicker(const std::string& base_url, std::shared_ptr<std::ve
 
 } // namespace
 
+#ifdef __SWITCH2__
+void AskReceiveFolder(std::function<void(const std::string&)> chosen) {
+    std::vector<std::string> folders{DefaultGamesFolder()};
+    for (const auto& folder : nup_games::GameFolders()) {
+        if (folder != folders.front()) {
+            folders.push_back(folder);
+        }
+    }
+    PopupList::Items items{folders.begin(), folders.end()};
+    items.push_back("Choose folder..."_i18n);
+
+    App::Push<PopupList>("Save to"_i18n, items, [chosen, folders](auto op_index){
+        if (!op_index) {
+            return;
+        }
+        if (static_cast<size_t>(*op_index) < folders.size()) {
+            chosen(folders[*op_index]);
+            return;
+        }
+        auto browser = std::make_unique<filebrowser::Menu>(MenuFlag_None);
+        browser->SetFolderPicker([chosen](const fs::FsPath& path){
+            chosen(path.toString());
+        }, "Select folder to save to"_i18n, "Save the received files to this folder?"_i18n);
+        App::Push(std::move(browser));
+    });
+}
+#endif
+
 void SendPicks(std::vector<Pick> picks, const std::string& title) {
-    PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable: without mods, Switch 1 receives"_i18n};
+    PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable: without mods"_i18n};
     App::Push<PopupList>(title, items, [picks = std::move(picks)](auto op_index){
         if (!op_index) {
             return;
@@ -559,9 +567,23 @@ void ReceiveFrom(const std::string& base_url, bool files_tried) {
 
 void Receive() {
 #ifdef __SWITCH2__
-    // nothing is installed here: the files are downloaded, and an update asks on its own way.
-    // ConfirmInstall would refuse, and the cable screen only installs.
+    // nothing is installed here: the files are saved (ConfirmInstall would refuse), over the
+    // network or the cable.
+#if ENABLE_NETWORK_INSTALL
+    PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
+    App::Push<PopupList>("How is the other console connected?"_i18n, items, [](auto op_index){
+        if (!op_index) {
+            return;
+        }
+        if (*op_index == 0) {
+            ReceiveOverWifi();
+        } else {
+            ReceiveOverCable();
+        }
+    });
+#else
     ReceiveOverWifi();
+#endif
 #else
     App::ConfirmInstall(ReceiveConfirmed);
 #endif

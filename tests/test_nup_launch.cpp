@@ -193,6 +193,12 @@ int main() {
     CHECK(folders == replaced);
     CHECK(AlwaysSearched("/games/Switch1") && AlwaysSearched("/Games") && !AlwaysSearched("/GamesOld"));
 
+    // the games of a cable transfer are grouped by application: update and DLC ids lead to the base
+    CHECK(BaseIdOfNsp("Zelda [0100F2C0115B6000][v0][BASE].nsp") == 0x0100F2C0115B6000ULL);
+    CHECK(BaseIdOfNsp("Zelda 1.2 [0100F2C0115B6800][v131072][UPD].nsp") == 0x0100F2C0115B6000ULL);
+    CHECK(BaseIdOfNsp("Zelda [0100F2C0115B7001][v0][DLC].nsp") == 0x0100F2C0115B6000ULL);
+    CHECK(BaseIdOfNsp("no id.nsp") == 0 && BaseIdOfNsp("[v1].nsp") == 0 && BaseIdOfNsp("x [zzzz][v0].nsp") == 0);
+
     std::printf("test_nup_launch: %d checks passed\n", g_checks);
     return 0;
 }

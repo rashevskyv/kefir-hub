@@ -131,7 +131,7 @@ On the receiving console:
 - [[Send installed games]] opens a grid of games with icons and badges, not a sidebar. There is no [[Choose games]] step and no [[Send over Wi-Fi]] / [[Send by USB cable]] entries any more
 - **X** marks a game: it goes complete (base, update, all DLC, its mods). **Y** inverts the marks. **B** clears them
 - **A** opens the parts of one game: base, update, each DLC, each layered mod; tick any of them. A partly chosen game shows "3/6" on its tile
-- **+** ([[Send]]) asks [[Wi-Fi (same network)]] or [[USB cable: without mods, Switch 1 receives]]
+- **+** ([[Send]]) asks [[Wi-Fi (same network)]] or [[USB cable: without mods]]
 - Mods go only over Wi-Fi, in both directions between Switch 1 and Switch 2. A disabled mod stays disabled. On Switch 2 a mod goes to every installed loader, or to the kaiHEN contents folder
 -->
 
@@ -205,6 +205,13 @@ Switch 2 cannot install Switch 1 games. The Hub downloads their NSP files into a
 
 <!-- draft v0.14.923
 - Switch 2, receiving games: after [[Receive]] the Hub asks where to save: the launcher's folder, your own game folders, [[Choose folder...]]; the [[Save to]] row is gone from the side panel
+-->
+
+<!-- draft v0.14.960
+- Switch 2, [[Receive games]]: the Hub asks [[Wi-Fi (same network)]] or [[USB cable]]
+- Cable: on Switch 2 [[Receive games]] → [[USB cable]] → folder; on Switch 1 [[Send installed games]] → [[USB cable: without mods]]. USB-C to USB-C cable
+- The files are only saved into the game's folder, updates are not installed either. Mods do not go over the cable
+- MTP on Switch 2 stops for the receive
 -->
 
 ## Move screenshots, homebrew and other files

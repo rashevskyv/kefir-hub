@@ -388,7 +388,9 @@ void App::PollUsbStorage() {
     }
 
     if (m_usb_pending_mtp) {
-        if (!m_usb_mounts.empty() || haze::IsRunning()) {
+        // usb:ds already open: PC Install or a cable receive is waiting on this port.
+        UsbState owner{};
+        if (!m_usb_mounts.empty() || haze::IsRunning() || R_SUCCEEDED(usbDsGetState(&owner))) {
             m_usb_pending_mtp = false;
         } else if (m_usb_pending_mtp_ts.GetSeconds() >= 2) {
             m_usb_pending_mtp = false;

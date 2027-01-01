@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.960 — receive games over a USB cable on Switch 2
+
+Switch 2 'Receive games' offered only Wi-Fi while Switch 1 offered to send by cable. It now asks Wi-Fi or USB cable and saves the NSPs into the chosen games folder (nothing is installed). A stream-mode sender gets a message instead of a failed file; a pending auto-MTP no longer starts while usb:ds is open. Host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.14.959 — a failed download names its cause; advice when the console refuses a profile link
 - Reports 29, 86: the cheats pack, translation and Hub update downloads show the cause (no server address, no answer) and errors.txt records it (an upload: no address). B during a file upload is no error. A refused OpenPak link also suggests a new console profile.
 - host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending
