@@ -7,6 +7,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "i18n.hpp"
+#include "kaihen_plugins.hpp"
 
 #include <algorithm>
 
@@ -89,6 +90,18 @@ void Sw2Menu::DisplayOptions() {
         options->Add<SidebarEntryCallback>("Reload kaiHEN"_i18n, [](){
             kaihen_update::Reload();
         }, true, "Start the kaiHEN on the microSD card without a console restart. The Hub closes after that."_i18n)->SetIcon(ActionIcon::Refresh);
+    }
+    if (kaihen_plugins::IsSupported()) {
+        auto* settings = options->Add<SidebarEntryCallback>("kaiHEN settings"_i18n, [](){
+            kaihen_plugins::ShowSettings();
+        }, "Turn parts of kaiHEN on or off."_i18n);
+        settings->SetIcon(ActionIcon::Toggle);
+        settings->SetHasSubmenu();
+        auto* plugins = options->Add<SidebarEntryCallback>("kaiHEN plugins"_i18n, [](){
+            kaihen_plugins::ShowPlugins();
+        }, "Start, stop or restart the plugins in /kaihen/plugins."_i18n);
+        plugins->SetIcon(ActionIcon::Launch);
+        plugins->SetHasSubmenu();
     }
     options->Add<SidebarEntryCallback>("Add fork link"_i18n, [this](){
         kaihen_update::AddFork(this->GetToken(), [this](){ Reload(); });

@@ -95,6 +95,8 @@
 - [[Add fork link]]: додає репозиторій GitHub, у релізах якого є архів zip із kaiHEN.
 - [[Remove fork link]]: видаляє такий репозиторій.
 
+<!-- draft v0.14.946: with kaiHEN 1.0.0 or later, the + menu also has [[kaiHEN settings]] and [[kaiHEN plugins]]. Settings: [[Game mods (LayeredFS)]], [[Plugin access to games]] and [[kaiHEN crash reports]] (both need game mods on), [[kaiHEN log file]] (/kaihen/hen-log.txt), [[Homebrew menu button]]; they go to /kaihen/config/kaihen.ini and apply after a kaiHEN reload or a console restart. Plugins: every plugin in /kaihen/plugins with its state; A opens [[Start]] / [[Stop]] / [[Restart]] and [[Start with kaiHEN]] / [[Do not start with kaiHEN]] (the file flags/manual.flag); if a plugin does not close, the Hub asks to stop it at once. -->
+
 <!-- draft v0.14.862: during a kaiHEN reload the HOME button does nothing; if the reload does not end in 2 minutes, Kefir Hub shows an error and asks to restart the console; if the screen does not change at all, hold POWER and restart the console -->
 
 Під час запуску Hub пропонує нову версію збірки, яка стоїть на карті пам'яті. Виберіть [[Skip this update]], щоб пропустити цю версію.
@@ -151,6 +153,8 @@
 Система надає файли цифрової гри лише за наявності її ліцензії. Якщо доступ відхилено, запустіть Kefir Hub із цієї гри — утримуйте **R** під час запуску гри — і повторіть створення дампа.
 
 Отримати файли NUP можна і через MTP. На диску ігор на ПК відображається один файл `.nup` для кожної підготовленої гри: гри на картриджі, гри, з якої запущено Kefir Hub, або гри, вже збереженої як [[NUP]]. Під час підготовки відображається значок [[Preparing games for MTP (NUP)]]. Докладніше дивіться у [sharing.md](sharing.md).
+
+<!-- draft v0.14.946: on the game card, [[Content]] tab, A on a base game, update or DLC has [[Open in file browser]]: a read-only view of its ExeFS and RomFS, decrypted by the system (no keys). A digital game needs an active license, as for a dump. An update's RomFS can be read (in the browser, in a dump and on the MTP Games drive) only for the game Kefir Hub was started from by holding R; a game whose prepared .nup holds an update RomFS is listed on the Games drive only then. -->
 
 ## Запускати ігри з файлів {#games-from-files}
 **Де:** [[Tools]] → [[Games]] → [[Games from files]]

@@ -60,6 +60,9 @@ struct Progress {
 // Needs fsldrInitialize. A part with nothing readable is left out.
 Result OpenParts(u64 app_id, const std::vector<u64>& ids, bool scan, bool license, std::vector<std::unique_ptr<Part>>& parts, Progress& pr);
 
+// the data storage of the game the Hub runs in the place of: its RomFS with the update (sw2_browse.cpp).
+Result OpenRunningStorage(FsStorage& out, u64 app_id);
+
 // reads one file, hashes it into file.sha and, with out, writes it at out_off. pr.pbox may be null.
 Result CopyData(Source src, const std::string& path, nup::Node& file, FsFile* out, s64 out_off, std::vector<u8>& buf, Progress& pr);
 

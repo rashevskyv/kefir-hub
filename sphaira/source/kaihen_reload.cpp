@@ -15,9 +15,28 @@
 extern "C" u32 __nx_applet_exit_mode;
 
 namespace sphaira::kaihen_update {
+
+// hbloader gives every NRO RO's session as the "ldr:ro" override; RO hands out HEN sessions on it (command 65004).
+// Also used by kaihen_plugins.cpp.
+auto OpenHen(Service* out) -> Result {
+    const Handle override = smGetServiceOverride(smEncodeName("ldr:ro"));
+    R_UNLESS(override != INVALID_HANDLE, MAKERESULT(Module_Libnx, LibnxError_NotFound));
+    Service ro;
+    serviceCreate(&ro, override);
+    ro.own_handle = 0;
+
+    Handle session = INVALID_HANDLE;
+    const u64 pid_placeholder = 0;
+    R_TRY(serviceDispatchIn(&ro, 65004, pid_placeholder,
+        .in_send_pid = true,
+        .out_handle_attrs = { SfOutHandleAttr_HipcCopy },
+        .out_handles = &session));
+    serviceCreate(out, session);
+    R_SUCCEED();
+}
+
 namespace {
 
-constexpr u32 RO_GET_HOMEBREW_SESSION = 65004;
 constexpr u32 HEN_GET_LAYEREDFS_STATUS = 24;
 constexpr u32 HEN_GET_RELOAD_STATUS = 105;
 constexpr u32 HEN_CANCEL_RELOAD = 106;
@@ -50,24 +69,6 @@ struct Outcome {
 
 constexpr u64 BEGIN_TIMEOUT_NS = 15'000'000'000ULL; // HEN waits for other applications to close
 constexpr u64 RELOAD_TIMEOUT_NS = 120'000'000'000ULL;
-
-// hbloader gives every NRO RO's session as the "ldr:ro" override; RO hands out HEN sessions on it.
-auto OpenHen(Service* out) -> Result {
-    const Handle override = smGetServiceOverride(smEncodeName("ldr:ro"));
-    R_UNLESS(override != INVALID_HANDLE, MAKERESULT(Module_Libnx, LibnxError_NotFound));
-    Service ro;
-    serviceCreate(&ro, override);
-    ro.own_handle = 0;
-
-    Handle session = INVALID_HANDLE;
-    const u64 pid_placeholder = 0;
-    R_TRY(serviceDispatchIn(&ro, RO_GET_HOMEBREW_SESSION, pid_placeholder,
-        .in_send_pid = true,
-        .out_handle_attrs = { SfOutHandleAttr_HipcCopy },
-        .out_handles = &session));
-    serviceCreate(out, session);
-    R_SUCCEED();
-}
 
 auto GetStatus(Service* s, ReloadStatus& out) -> Result {
     return serviceDispatchOut(s, HEN_GET_RELOAD_STATUS, out);

@@ -86,6 +86,10 @@ bool LoadPackages(u64 app_id, std::vector<nup::Package>& pkgs, title::MetaEntrie
         if (m.meta_type == NcmContentMetaType_Application && (!HasRomfs(pkg.root) || nup::Refused(pkg.root, nup::Kind_Base))) {
             return false; // no game data or no code (older builds cached such a base): not offered as a dump
         }
+        // an update's RomFS opens only in the place of its game: elsewhere a copy would stop halfway.
+        if (m.meta_type == NcmContentMetaType_Patch && HasRomfs(pkg.root) && !title::IsHostGame(app_id)) {
+            return false;
+        }
         if (pkg.root.children.empty() || (m.meta_type == NcmContentMetaType_AddOnContent && !HasRomfs(pkg.root))) {
             continue;
         }

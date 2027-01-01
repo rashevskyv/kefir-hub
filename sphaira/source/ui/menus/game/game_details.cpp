@@ -8,6 +8,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "forced_language.hpp"
+#include "sw2_dump.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
 #include "ui/sidebar.hpp"
@@ -72,6 +73,9 @@ DbiDetailsMenu::DbiDetailsMenu(std::vector<Entry>* entries, s64 index,
 
 void DbiDetailsMenu::OnFocusGained() {
         MenuBase::OnFocusGained();
+#ifdef __SWITCH2__
+        sw2dump::CloseBrowse(); // nothing reads the game files now; a delete or a move needs them closed
+#endif
         // mods may have just been added (or removed) in the file browser this
         // menu pushed, so the folder state is re-read rather than cached.
         LoadMods(); // first: it removes merged files that no mod is left for

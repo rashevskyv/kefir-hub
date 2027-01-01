@@ -277,27 +277,30 @@ Result LoadRomStorage(Part& p) {
 }
 
 Result OpenRomfs(Part& p, u64 app_id) {
-    Result rc;
-    if (p.status.meta_type == NcmContentMetaType_Patch) {
-        // the base RomFS with this update applied: refused on Switch 2 (see the top of the file).
-        rc = fsOpenFileSystemWithPatch(&p.romfs, p.status.application_id & ~u64{0x800}, FsType_Rom);
-        log_write("[sw2dump] romfs %016lX update open 0x%X\n", p.status.application_id, rc);
-        R_TRY(rc);
-        p.has_romfs = true;
-        R_SUCCEED();
-    }
-    const bool dlc = p.status.meta_type == NcmContentMetaType_AddOnContent;
-    NcmContentInfo info;
-    R_TRY(FindContent(p.status, dlc ? NcmContentType_Data : NcmContentType_Program, info));
-    char path[FS_MAX_PATH];
-    R_TRY(ContentPath(p.status, info, path));
     const auto& st = p.status;
-    rc = OpenWithLicense(p, info, app_id, [&]() {
-        return dlc ? fsOpenDataStorageByDataId(&p.rom.storage, st.application_id, static_cast<NcmStorageId>(st.storageID))
-                   : title::OpenDataStorageByPath(&p.rom.storage, path, info.attr & 0x0F, FsType_Rom);
-    });
-    log_write("[sw2dump] romfs %016lX type %u storage 0x%X\n", st.application_id, st.meta_type, rc);
-    R_TRY(rc);
+    if (st.meta_type == NcmContentMetaType_Patch) {
+        // the base RomFS with this update applied: refused on Switch 2 (see the top of the file),
+        // but not for the game the Hub runs in the place of.
+        const Result rc = fsOpenFileSystemWithPatch(&p.romfs, st.application_id & ~u64{0x800}, FsType_Rom);
+        log_write("[sw2dump] romfs %016lX update open 0x%X\n", st.application_id, rc);
+        if (R_SUCCEEDED(rc)) {
+            p.has_romfs = true;
+            R_SUCCEED();
+        }
+        R_TRY(OpenRunningStorage(p.rom.storage, st.application_id));
+    } else {
+        const bool dlc = st.meta_type == NcmContentMetaType_AddOnContent;
+        NcmContentInfo info;
+        R_TRY(FindContent(st, dlc ? NcmContentType_Data : NcmContentType_Program, info));
+        char path[FS_MAX_PATH];
+        R_TRY(ContentPath(st, info, path));
+        const Result rc = OpenWithLicense(p, info, app_id, [&]() {
+            return dlc ? fsOpenDataStorageByDataId(&p.rom.storage, st.application_id, static_cast<NcmStorageId>(st.storageID))
+                       : title::OpenDataStorageByPath(&p.rom.storage, path, info.attr & 0x0F, FsType_Rom);
+        });
+        log_write("[sw2dump] romfs %016lX type %u storage 0x%X\n", st.application_id, st.meta_type, rc);
+        R_TRY(rc);
+    }
     if (const Result lrc = LoadRomStorage(p); R_FAILED(lrc)) {
         log_write("[sw2dump] romfs %016lX tables 0x%X\n", st.application_id, lrc);
         fsStorageClose(&p.rom.storage);

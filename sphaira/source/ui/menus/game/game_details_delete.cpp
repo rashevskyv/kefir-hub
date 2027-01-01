@@ -12,6 +12,7 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "title_info.hpp"
+#include "sw2_dump.hpp"
 #include "yati/nx/ncm.hpp"
 
 #include <algorithm>
@@ -182,6 +183,10 @@ void DbiDetailsMenu::ShowComponentActions(const std::vector<GameComponentRow>& r
         options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
             OpenComponentInBrowser(component);
         }, "Mount this component's NCA files and browse them in the file browser."_i18n)->SetIcon(ActionIcon::Folder);
+#else
+        options->Add<SidebarEntryCallback>("Open in file browser"_i18n, [this, component](){
+            sw2dump::Browse(CurrentEntry().app_id, component.status.application_id, CurrentEntry().GetName());
+        }, true, "Browse the ExeFS and RomFS of this content."_i18n)->SetIcon(ActionIcon::Folder); // closes the sidebar: this page then unmounts
 #endif
         if (component.status.meta_type == NcmContentMetaType_AddOnContent) {
             options->Add<SidebarEntryCallback>("Restore required version"_i18n, [this, component](){

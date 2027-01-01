@@ -28,6 +28,10 @@ void Dump(std::vector<Job> jobs, Format format);
 auto MemoryText(u64 app_id) -> std::string;
 auto Memory(u64 app_id) -> npdm::Memory;
 
+// The ExeFS or RomFS of one installed component in the file browser (sw2_browse.cpp).
+void Browse(u64 app_id, u64 meta_id, const std::string& title);
+void CloseBrowse(); // before the exit of the Hub
+
 // NUP hash cache (sw2_nup.cpp). The collector is a corner badge that hashes every game
 // without a cache that the system opens without a license: on a game card, or the game the Hub
 // runs inside. Another game gets its cache from a NUP dump. It runs only while MTP and its Games drive are on.

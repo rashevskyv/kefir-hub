@@ -44,6 +44,7 @@
 #include "utils/devoptab_curl_thread.hpp"
 #include "utils/devoptab_mtp.hpp"
 #include "usb_install_probe.hpp"
+#include "sw2_dump.hpp"
 #include <sys/statvfs.h>
 
 #ifndef __SWITCH2__
@@ -370,6 +371,9 @@ App::~App() {
     while (!m_widgets.empty()) {
         m_widgets.pop_back();
     }
+#ifdef __SWITCH2__
+    sw2dump::CloseBrowse(); // after the file browser that reads them
+#endif
     nvgDeleteImage(vg, m_default_image);
     ui::topo::Exit();
     ui::pages::Exit();

@@ -99,6 +99,8 @@ Press **+** to open the options:
 - [[Add fork link]]: adds a GitHub repository whose releases have a kaiHEN zip.
 - [[Remove fork link]]: removes such a repository.
 
+<!-- draft v0.14.946: with kaiHEN 1.0.0 or later, the + menu also has [[kaiHEN settings]] and [[kaiHEN plugins]]. Settings: [[Game mods (LayeredFS)]], [[Plugin access to games]] and [[kaiHEN crash reports]] (both need game mods on), [[kaiHEN log file]] (/kaihen/hen-log.txt), [[Homebrew menu button]]; they go to /kaihen/config/kaihen.ini and apply after a kaiHEN reload or a console restart. Plugins: every plugin in /kaihen/plugins with its state; A opens [[Start]] / [[Stop]] / [[Restart]] and [[Start with kaiHEN]] / [[Do not start with kaiHEN]] (the file flags/manual.flag); if a plugin does not close, the Hub asks to stop it at once. -->
+
 <!-- draft v0.14.862: during a kaiHEN reload the HOME button does nothing; if the reload does not end in 2 minutes, Kefir Hub shows an error and asks to restart the console; if the screen does not change at all, hold POWER and restart the console -->
 
 At start, the Hub offers a new version of the build that is on the card. Select [[Skip this update]] to skip that version.
@@ -152,6 +154,8 @@ Dumps are written only to the microSD card, so check free space before you start
 For a digital game, the system provides the files only when the game's license is active. If it refuses, launch Kefir Hub from that game by holding **R** while starting the game, then dump it again.
 
 Over MTP, the Games drive on the PC lists one `.nup` file for each prepared game: a game card, the game Kefir Hub was launched from, or a game already dumped as [[NUP]]. The badge [[Preparing games for MTP (NUP)]] indicates this work in progress. See [sharing.md](sharing.md) for details.
+
+<!-- draft v0.14.946: on the game card, [[Content]] tab, A on a base game, update or DLC has [[Open in file browser]]: a read-only view of its ExeFS and RomFS, decrypted by the system (no keys). A digital game needs an active license, as for a dump. An update's RomFS can be read (in the browser, in a dump and on the MTP Games drive) only for the game Kefir Hub was started from by holding R; a game whose prepared .nup holds an update RomFS is listed on the Games drive only then. -->
 
 ## Start games from files {#games-from-files}
 **Where:** [[Tools]] → [[Games]] → [[Games from files]]

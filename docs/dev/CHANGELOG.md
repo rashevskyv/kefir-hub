@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.946 — Fire 1.1.8: kaiHEN settings and plugins, game files on Switch 2
+- Switch 2, Updater options (kaiHEN 1.0.0): "kaiHEN settings" and "kaiHEN plugins" (start, stop, restart, start with kaiHEN).
+- Switch 2, game card, Content: "Open in file browser" shows ExeFS and RomFS. The game the Hub runs in the place of also gives its update RomFS (browser and dump).
+- host tests: pass · nro: built (Switch 1 and 2) · switch: pending.
+
 ## v0.14.945 — review fixes for v0.14.942 and v0.14.943
 - Switch 2 build: `bootstrap.bin` was compared as a char array, which C++26 rejects.
 - A file in place of a folder is now named on the extraction paths too (report 83).
