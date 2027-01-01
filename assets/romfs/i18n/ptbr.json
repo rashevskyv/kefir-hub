@@ -5249,5 +5249,14 @@
   "Your game version": "Sua versão do jogo",
   "you have": "você tem",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "O arquivo compactado grava em uma pasta protegida. Para extraí-lo mesmo assim, ative “Ignorar \"somente leitura\"” em Opções → Avançado.",
-  "This game has no icon of its own, so its icon cannot be changed": "Este jogo não tem ícone próprio, por isso não é possível alterar o ícone"
+  "This game has no icon of its own, so its icon cannot be changed": "Este jogo não tem ícone próprio, por isso não é possível alterar o ícone",
+  "On the other console, send with Console Transfer → Send installed games.": "No outro console, envie por Transferência de Console → Enviar jogos instalados.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Aguardando USB — abra Receber arquivos → Cabo USB no outro console",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Os itens vão para as mesmas pastas que no outro console.\nItens com o mesmo nome são substituídos.",
+  "The other console sends games. Open Console Transfer → Receive games.": "O outro console está enviando jogos. Abra Transferência de Console → Receber jogos.",
+  "The other console sends files. Open Console Transfer → Receive files.": "O outro console está enviando arquivos. Abra Transferência de Console → Receber arquivos.",
+  "Send failed!": "Falha no envio!",
+  "Sent": "Enviado",
+  "USB cable: without mods": "Cabo USB: sem mods",
+  "Waiting for the other console": "Aguardando o outro console"
 }

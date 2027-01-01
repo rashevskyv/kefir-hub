@@ -5218,5 +5218,14 @@
   "Your game version": "Jūsų žaidimo versija",
   "you have": "turite",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Archyvas rašo į apsaugotą aplanką. Jei vis tiek norite jį išskleisti, įjunkite „Nepaisyti tik skaitymui skirtų“ meniu Parinktys → Išplėstinis.",
-  "This game has no icon of its own, so its icon cannot be changed": "Šis žaidimas neturi savo piktogramos, todėl jos pakeisti negalima"
+  "This game has no icon of its own, so its icon cannot be changed": "Šis žaidimas neturi savo piktogramos, todėl jos pakeisti negalima",
+  "On the other console, send with Console Transfer → Send installed games.": "Kitoje konsolėje siųskite per Konsolės perkėlimas → Siųsti įdiegtus žaidimus.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Laukiama USB ryšio — kitoje konsolėje atidarykite Gauti failus → USB kabelis",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Elementai įrašomi į tuos pačius aplankus kaip kitoje konsolėje.\nElementai tokiu pačiu pavadinimu pakeičiami.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Kita konsolė siunčia žaidimus. Atidarykite Konsolės perkėlimas → Gauti žaidimus.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Kita konsolė siunčia failus. Atidarykite Konsolės perkėlimas → Gauti failus.",
+  "Send failed!": "Išsiųsti nepavyko!",
+  "Sent": "Išsiųsta",
+  "USB cable: without mods": "USB kabelis: be modifikacijų",
+  "Waiting for the other console": "Laukiama kitos konsolės"
 }

@@ -5223,5 +5223,14 @@
   "Your game version": "Jouw spelversie",
   "you have": "je hebt",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Het archief schrijft naar een beveiligde map. Zet ‘Alleen-lezen negeren’ aan in Opties → Geavanceerd om het toch uit te pakken.",
-  "This game has no icon of its own, so its icon cannot be changed": "Deze game heeft geen eigen pictogram, dus het kan niet worden gewijzigd"
+  "This game has no icon of its own, so its icon cannot be changed": "Deze game heeft geen eigen pictogram, dus het kan niet worden gewijzigd",
+  "On the other console, send with Console Transfer → Send installed games.": "Verstuur op de andere console via Console-overdracht → Geïnstalleerde games versturen.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Wachten op USB — open Bestanden ontvangen → USB-kabel op de andere console",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Items komen in dezelfde mappen als op de andere console.\nItems met dezelfde naam worden vervangen.",
+  "The other console sends games. Open Console Transfer → Receive games.": "De andere console verstuurt games. Open Console-overdracht → Games ontvangen.",
+  "The other console sends files. Open Console Transfer → Receive files.": "De andere console verstuurt bestanden. Open Console-overdracht → Bestanden ontvangen.",
+  "Send failed!": "Verzenden mislukt!",
+  "Sent": "Verzonden",
+  "USB cable: without mods": "USB-kabel: zonder mods",
+  "Waiting for the other console": "Wachten op de andere console"
 }

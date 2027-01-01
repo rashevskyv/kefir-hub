@@ -5275,5 +5275,14 @@
   "Your game version": "您的游戏版本",
   "you have": "当前",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "此压缩包会写入受保护的文件夹。如仍要解压，请在 选项 → 高级 中开启“忽略只读”。",
-  "This game has no icon of its own, so its icon cannot be changed": "此游戏没有自己的图标，因此无法更改图标"
+  "This game has no icon of its own, so its icon cannot be changed": "此游戏没有自己的图标，因此无法更改图标",
+  "On the other console, send with Console Transfer → Send installed games.": "请在另一台主机上打开主机传输 → 发送已安装的游戏。",
+  "Waiting for USB — open Receive files → USB cable on the other console": "正在等待 USB — 请在另一台主机上打开接收文件 → USB 数据线",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "项目将保存到与另一台主机相同的文件夹。\n同名项目将被替换。",
+  "The other console sends games. Open Console Transfer → Receive games.": "另一台主机正在发送游戏。请打开主机传输 → 接收游戏。",
+  "The other console sends files. Open Console Transfer → Receive files.": "另一台主机正在发送文件。请打开主机传输 → 接收文件。",
+  "Send failed!": "发送失败！",
+  "Sent": "已发送",
+  "USB cable: without mods": "USB 数据线：不含模组",
+  "Waiting for the other console": "正在等待另一台主机"
 }

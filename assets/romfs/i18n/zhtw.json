@@ -5275,5 +5275,14 @@
   "Your game version": "您的遊戲版本",
   "you have": "目前",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "此壓縮檔會寫入受保護的資料夾。如仍要解壓，請在 選項 → 高階 中開啟「忽略只讀」。",
-  "This game has no icon of its own, so its icon cannot be changed": "此遊戲沒有自己的圖示，因此無法變更圖示"
+  "This game has no icon of its own, so its icon cannot be changed": "此遊戲沒有自己的圖示，因此無法變更圖示",
+  "On the other console, send with Console Transfer → Send installed games.": "請在另一台主機上開啟主機轉移 → 傳送已安裝的遊戲。",
+  "Waiting for USB — open Receive files → USB cable on the other console": "正在等待 USB — 請在另一台主機上開啟接收檔案 → USB 連接線",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "項目會儲存到與另一台主機相同的資料夾。\n同名項目會被取代。",
+  "The other console sends games. Open Console Transfer → Receive games.": "另一台主機正在傳送遊戲。請開啟主機轉移 → 接收遊戲。",
+  "The other console sends files. Open Console Transfer → Receive files.": "另一台主機正在傳送檔案。請開啟主機轉移 → 接收檔案。",
+  "Send failed!": "傳送失敗！",
+  "Sent": "已傳送",
+  "USB cable: without mods": "USB 連接線：不含模組",
+  "Waiting for the other console": "正在等待另一台主機"
 }

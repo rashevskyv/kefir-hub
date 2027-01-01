@@ -5223,5 +5223,14 @@
   "Your game version": "Din spelversion",
   "you have": "du har",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Arkivet skriver till en skyddad mapp. Om du vill extrahera det ändå aktiverar du ”Ignorera skrivskydd” i Alternativ → Avancerat.",
-  "This game has no icon of its own, so its icon cannot be changed": "Spelet har ingen egen ikon, så den kan inte ändras"
+  "This game has no icon of its own, so its icon cannot be changed": "Spelet har ingen egen ikon, så den kan inte ändras",
+  "On the other console, send with Console Transfer → Send installed games.": "Skicka från den andra konsolen med Konsolöverföring → Skicka installerade spel.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Väntar på USB — öppna Ta emot filer → USB-kabel på den andra konsolen",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Objekten hamnar i samma mappar som på den andra konsolen.\nObjekt med samma namn ersätts.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Den andra konsolen skickar spel. Öppna Konsolöverföring → Ta emot spel.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Den andra konsolen skickar filer. Öppna Konsolöverföring → Ta emot filer.",
+  "Send failed!": "Det gick inte att skicka!",
+  "Sent": "Skickat",
+  "USB cable: without mods": "USB-kabel: utan moddar",
+  "Waiting for the other console": "Väntar på den andra konsolen"
 }

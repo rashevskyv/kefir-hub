@@ -5237,5 +5237,14 @@
   "Your game version": "Sizdiñ oiyn nūsqañyz",
   "you have": "sizde",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Mūrağat qorğalğan qaltağa jazady. Ony bäribir şyğaru üşin Parametrler → Qosymşa böliminde «Tek oqu üşin küiin elemeu» parametrin qosyñyz.",
-  "This game has no icon of its own, so its icon cannot be changed": "Būl oiynnyñ öz tañbaşasy joq, sondyqtan ony özgertu mümkin emes"
+  "This game has no icon of its own, so its icon cannot be changed": "Būl oiynnyñ öz tañbaşasy joq, sondyqtan ony özgertu mümkin emes",
+  "On the other console, send with Console Transfer → Send installed games.": "Ekinşi konsolde Konsoldi tasymaldau → Ornatylğan oiyndardy jiberu arqyly jiberiñiz.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "USB kütilude — ekinşi konsolde Faildardy alu → USB kabeli bölimin aşyñyz",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Elementter ekinşi konsoldegimen birdei qaltalarğa saqtalady.\nAty birdei elementter almastyrylady.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Ekinşi konsol oiyndardy jiberedi. Konsoldi tasymaldau → Oiyndardy qabyldau bölimin aşyñyz.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Ekinşi konsol faildardy jiberedi. Konsoldi tasymaldau → Faildardy alu bölimin aşyñyz.",
+  "Send failed!": "Jiberu sätsiz aiaqtaldy!",
+  "Sent": "Jiberildi",
+  "USB cable: without mods": "USB kabeli: modtarsyz",
+  "Waiting for the other console": "Ekinşi konsol kütilude"
 }

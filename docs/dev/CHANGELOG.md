@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.964 — cable transfer strings in all languages
+Nine new keys translated into 24 languages. Host tests: i18n parity pass; nro: not built; switch: pending.
+
 ## v0.14.963 — a file that stays locked: advise the Read-only attribute; log whether anyone holds it
 Report 57: a homebrew app could not be deleted (0xE02) after a reboot, and the Hub held no handle. The error now adds "clear the file's Read-only attribute on a PC"; a failed .nro delete writes `[FS] rename test` to errors.txt. Cause not proven. host tests: pass (quick) · nro: built · switch: pending
 

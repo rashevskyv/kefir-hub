@@ -5223,5 +5223,14 @@
   "Your game version": "お使いのゲームバージョン",
   "you have": "現在",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "このアーカイブは保護されたフォルダーに書き込みます。それでも解凍するには、設定 → 高度な で「読み取り専用を無視する」をオンにしてください。",
-  "This game has no icon of its own, so its icon cannot be changed": "このゲームには専用のアイコンがないため、アイコンを変更できません"
+  "This game has no icon of its own, so its icon cannot be changed": "このゲームには専用のアイコンがないため、アイコンを変更できません",
+  "On the other console, send with Console Transfer → Send installed games.": "もう一方の本体で「本体転送 → インストール済みソフトを送信」から送信してください。",
+  "Waiting for USB — open Receive files → USB cable on the other console": "USB接続を待機中 — もう一方の本体で「ファイルを受信 → USBケーブル」を開いてください",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "項目はもう一方の本体と同じフォルダに保存されます。\n同じ名前の項目は置き換えられます。",
+  "The other console sends games. Open Console Transfer → Receive games.": "もう一方の本体がゲームを送信します。「本体転送 → ゲームを受信」を開いてください。",
+  "The other console sends files. Open Console Transfer → Receive files.": "もう一方の本体がファイルを送信します。「本体転送 → ファイルを受信」を開いてください。",
+  "Send failed!": "送信失敗!",
+  "Sent": "送信しました",
+  "USB cable: without mods": "USBケーブル：MODなし",
+  "Waiting for the other console": "もう一方の本体を待っています"
 }

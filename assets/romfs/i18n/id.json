@@ -5218,5 +5218,14 @@
   "Your game version": "Versi game Anda",
   "you have": "Anda punya",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Arsip ini menulis ke folder yang dilindungi. Untuk tetap mengekstraknya, aktifkan \"Abaikan baca saja\" di Opsi → Lanjutan.",
-  "This game has no icon of its own, so its icon cannot be changed": "Game ini tidak punya ikon sendiri, jadi ikonnya tidak bisa diubah"
+  "This game has no icon of its own, so its icon cannot be changed": "Game ini tidak punya ikon sendiri, jadi ikonnya tidak bisa diubah",
+  "On the other console, send with Console Transfer → Send installed games.": "Di konsol lain, kirim lewat Transfer Konsol → Kirim game yang terinstal.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Menunggu USB — buka Terima file → Kabel USB di konsol lain",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Item disimpan di folder yang sama seperti di konsol lain.\nItem dengan nama yang sama akan diganti.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Konsol lain mengirim game. Buka Transfer Konsol → Terima permainan.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Konsol lain mengirim file. Buka Transfer Konsol → Terima file.",
+  "Send failed!": "Pengiriman gagal!",
+  "Sent": "Terkirim",
+  "USB cable: without mods": "Kabel USB: tanpa mod",
+  "Waiting for the other console": "Menunggu konsol lain"
 }

@@ -5223,5 +5223,14 @@
   "Your game version": "Phiên bản trò chơi của bạn",
   "you have": "bạn có",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Tệp nén này ghi vào một thư mục được bảo vệ. Nếu vẫn muốn giải nén, hãy bật “Bỏ qua chỉ đọc” trong Tuỳ chọn → Mở rộng.",
-  "This game has no icon of its own, so its icon cannot be changed": "Trò chơi này không có biểu tượng riêng nên không thể thay đổi biểu tượng"
+  "This game has no icon of its own, so its icon cannot be changed": "Trò chơi này không có biểu tượng riêng nên không thể thay đổi biểu tượng",
+  "On the other console, send with Console Transfer → Send installed games.": "Trên máy kia, hãy gửi bằng Chuyển dữ liệu máy → Gửi trò chơi đã cài đặt.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Đang chờ USB — mở Nhận tệp → Cáp USB trên máy kia",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Các mục được lưu vào các thư mục giống như trên máy kia.\nCác mục trùng tên sẽ bị thay thế.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Máy kia đang gửi trò chơi. Mở Chuyển dữ liệu máy → Nhận trò chơi.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Máy kia đang gửi tệp. Mở Chuyển dữ liệu máy → Nhận tệp.",
+  "Send failed!": "Gửi thất bại!",
+  "Sent": "Đã gửi",
+  "USB cable: without mods": "Cáp USB: không kèm mod",
+  "Waiting for the other console": "Đang chờ máy kia"
 }

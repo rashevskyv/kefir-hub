@@ -5223,5 +5223,14 @@
   "Your game version": "내 게임 버전",
   "you have": "현재",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "이 압축 파일은 보호된 폴더에 파일을 씁니다. 그래도 압축을 풀려면 설정 → 고급에서 ‘읽기 전용 설정 무시’를 켜세요.",
-  "This game has no icon of its own, so its icon cannot be changed": "이 게임에는 자체 아이콘이 없어 아이콘을 변경할 수 없습니다"
+  "This game has no icon of its own, so its icon cannot be changed": "이 게임에는 자체 아이콘이 없어 아이콘을 변경할 수 없습니다",
+  "On the other console, send with Console Transfer → Send installed games.": "다른 콘솔에서 콘솔 전송 → 설치된 게임 보내기를 선택해 보내세요.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "USB 대기 중 — 다른 콘솔에서 파일 받기 → USB 케이블을 여세요",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "항목은 다른 콘솔과 같은 폴더에 저장됩니다.\n이름이 같은 항목은 교체됩니다.",
+  "The other console sends games. Open Console Transfer → Receive games.": "다른 콘솔에서 게임을 보냅니다. 콘솔 전송 → 게임 받기를 여세요.",
+  "The other console sends files. Open Console Transfer → Receive files.": "다른 콘솔에서 파일을 보냅니다. 콘솔 전송 → 파일 받기를 여세요.",
+  "Send failed!": "전송 실패!",
+  "Sent": "전송 완료",
+  "USB cable: without mods": "USB 케이블: 모드 제외",
+  "Waiting for the other console": "다른 콘솔을 기다리는 중"
 }

@@ -5218,5 +5218,14 @@
   "Your game version": "Oyun sürümünüz",
   "you have": "sizde",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Arşiv korumalı bir klasöre yazıyor. Yine de çıkarmak için Seçenekler → Gelişmiş bölümünde “Salt okunuru yoksay” seçeneğini açın.",
-  "This game has no icon of its own, so its icon cannot be changed": "Bu oyunun kendi simgesi yok, bu yüzden simgesi değiştirilemez"
+  "This game has no icon of its own, so its icon cannot be changed": "Bu oyunun kendi simgesi yok, bu yüzden simgesi değiştirilemez",
+  "On the other console, send with Console Transfer → Send installed games.": "Diğer konsolda Konsol Aktarımı → Yüklü oyunları gönder menüsünden gönderin.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "USB bekleniyor — diğer konsolda Dosya al → USB kablosu menüsünü açın",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Öğeler, diğer konsoldakiyle aynı klasörlere kaydedilir.\nAynı adlı öğelerin üzerine yazılır.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Diğer konsol oyun gönderiyor. Konsol Aktarımı → Oyunları Al menüsünü açın.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Diğer konsol dosya gönderiyor. Konsol Aktarımı → Dosya al menüsünü açın.",
+  "Send failed!": "Gönderilemedi!",
+  "Sent": "Gönderildi",
+  "USB cable: without mods": "USB kablosu: modsuz",
+  "Waiting for the other console": "Diğer konsol bekleniyor"
 }

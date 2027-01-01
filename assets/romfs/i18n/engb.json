@@ -5218,5 +5218,14 @@
   "Your game version": "Your game version",
   "you have": "you have",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.",
-  "This game has no icon of its own, so its icon cannot be changed": "This game has no icon of its own, so its icon cannot be changed"
+  "This game has no icon of its own, so its icon cannot be changed": "This game has no icon of its own, so its icon cannot be changed",
+  "On the other console, send with Console Transfer → Send installed games.": "On the other console, send with Console Transfer → Send installed games.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Waiting for USB — open Receive files → USB cable on the other console",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Items go to the same folders as on the other console.\nItems with the same name are replaced.",
+  "The other console sends games. Open Console Transfer → Receive games.": "The other console sends games. Open Console Transfer → Receive games.",
+  "The other console sends files. Open Console Transfer → Receive files.": "The other console sends files. Open Console Transfer → Receive files.",
+  "Send failed!": "Send failed!",
+  "Sent": "Sent",
+  "USB cable: without mods": "USB cable: without mods",
+  "Waiting for the other console": "Waiting for the other console"
 }

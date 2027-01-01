@@ -5218,5 +5218,14 @@
   "Your game version": "Ваша версія гульні",
   "you have": "у вас",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Архіў запісвае файлы ў абароненую папку. Каб усё роўна распакаваць яго, уключыце «Ігнараваць толькі для чытання» ў меню Налады → Дадаткова.",
-  "This game has no icon of its own, so its icon cannot be changed": "У гэтай гульні няма ўласнага значка, таму змяніць яго нельга"
+  "This game has no icon of its own, so its icon cannot be changed": "У гэтай гульні няма ўласнага значка, таму змяніць яго нельга",
+  "On the other console, send with Console Transfer → Send installed games.": "На іншай кансолі адпраўляйце праз Перанос кансолі → Адправіць устаноўленыя гульні.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "Чаканне USB — адкрыйце Атрымаць файлы → USB-кабель на іншай кансолі",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Элементы трапяць у тыя ж папкі, што і на іншай кансолі.\nЭлементы з такой самай назвай будуць заменены.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Іншая кансоль адпраўляе гульні. Адкрыйце Перанос кансолі → Атрымаць гульні.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Іншая кансоль адпраўляе файлы. Адкрыйце Перанос кансолі → Атрымаць файлы.",
+  "Send failed!": "Памылка адпраўкі!",
+  "Sent": "Адпраўлена",
+  "USB cable: without mods": "USB-кабель: без модаў",
+  "Waiting for the other console": "Чаканне іншай кансолі"
 }

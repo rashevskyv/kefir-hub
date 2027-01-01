@@ -5218,5 +5218,14 @@
   "Your game version": "Sinu mängu versioon",
   "you have": "sul on",
   "The archive writes into a protected folder. To extract it anyway, turn on \"Ignore read only\" in Options → Advanced.": "Arhiiv kirjutab kaitstud kausta. Et see siiski lahti pakkida, lülita sisse „Ignoreeri kirjutuskaitset“ menüüs Valikud → Täpsemalt.",
-  "This game has no icon of its own, so its icon cannot be changed": "Sellel mängul pole oma ikooni, seega ei saa ikooni muuta"
+  "This game has no icon of its own, so its icon cannot be changed": "Sellel mängul pole oma ikooni, seega ei saa ikooni muuta",
+  "On the other console, send with Console Transfer → Send installed games.": "Saatmiseks ava teises konsoolis Konsooli üleviimine → Saada installitud mängud.",
+  "Waiting for USB — open Receive files → USB cable on the other console": "USB ootamine — ava teises konsoolis Võta failid vastu → USB-kaabel",
+  "Items go to the same folders as on the other console.\nItems with the same name are replaced.": "Üksused lähevad samadesse kaustadesse nagu teises konsoolis.\nSama nimega üksused asendatakse.",
+  "The other console sends games. Open Console Transfer → Receive games.": "Teine konsool saadab mänge. Ava Konsooli üleviimine → Võta vastu mänge.",
+  "The other console sends files. Open Console Transfer → Receive files.": "Teine konsool saadab faile. Ava Konsooli üleviimine → Võta failid vastu.",
+  "Send failed!": "Saatmine ebaõnnestus!",
+  "Sent": "Saadetud",
+  "USB cable: without mods": "USB-kaabel: ilma modideta",
+  "Waiting for the other console": "Ootan teist konsooli"
 }
