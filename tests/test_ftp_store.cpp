@@ -96,5 +96,13 @@ int main() {
     assert(!MayReplace(true, true, 40, 41));
     assert(!MayReplace(true, true, -1, 0));
 
+    assert(!WhyNotResume(false, 41, 0));  // APPE
+    assert(!WhyNotResume(false, 41, 41)); // REST at the end of the file
+    assert(!WhyNotResume(false, 0, 0));   // APPE to a new file
+    assert(WhyNotResume(false, 41, 40));
+    assert(WhyNotResume(false, 0, 41)); // the part that was sent is gone
+    assert(WhyNotResume(true, 41, 0));  // the card has the old file: its size says nothing about the new one
+    assert(WhyNotResume(true, 41, 41));
+
     std::puts("ok  ftp_store: temporary name, replace or discard");
 }

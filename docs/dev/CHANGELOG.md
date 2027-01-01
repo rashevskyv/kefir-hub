@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.972 — a resumed FTP upload cannot damage the file that a cut overwrite left
+After a cut overwrite the card has the old file, and a client that resumes takes its size for the part that was sent: APPE put the end of the new file onto it, REST + STOR emptied it first. `<name>.hubtmp` now stays, empty, as the mark of the cut (also after a Hub restart or a power loss), and both commands get 550 until the whole file is sent. REST + STOR on other files now appends, and only at the end of the file: before, it emptied the file and then wrote at the offset, so a resume never worked. An upload to the file itself (new file, APPE) also answers 451 when the last block does not reach the card; v0.14.970 did that only for an overwrite. The install folder and `saves:` are unchanged. host tests: pass (quick, and test_patch_ftpsrv.sh on a patched and on a clean source tree) · nro: built (Switch 1 and Switch 2) · switch: pending
+
 ## v0.14.971 — a cut web upload of a .nro leaves the old file
 Both web uploads (one request, and in parts, which the page uses by default) deleted the old `.nro` before the new one arrived. The new file now goes to `<name>.nro.hubtmp` and replaces the old one (through `.hubbak`, with a rollback) only after all bytes are written and the file is closed; any other end deletes the temporary file. The page gets an error when the replacement fails (before: "ok"). Other files and the FTP code are as before. Limit: a replacement needs space for both files. host tests: pass (quick, and test_patch_ftpsrv.sh) · nro: built (Switch 1 and Switch 2) · switch: pending
 

@@ -47,6 +47,19 @@ int rename(const char* from, const char* to) {
     return syscall(SYS_renameat2, AT_FDCWD, from, AT_FDCWD, to, 1 /* RENAME_NOREPLACE */);
 }
 
+// Horizon writes the last block in close. g_full: it does not fit on the card.
+static int g_full;
+int close(int fd) {
+    struct stat st;
+    const int file = !fstat(fd, &st) && S_ISREG(st.st_mode);
+    const int rc = syscall(SYS_close, fd);
+    if (g_full && file) {
+        errno = ENOSPC;
+        return -1;
+    }
+    return rc;
+}
+
 static void pump(void) {
     for (int i = 0; i < 20; i++) {
         assert(ftpsrv_loop(5) == FTP_API_LOOP_ERROR_OK);
@@ -126,13 +139,38 @@ static void reset(int s) {
     close(s);
 }
 
+// one upload in a session of its own. Returns the refusal of the command, or what the server says at the end.
+enum { WAIT, CUT };
+static const char* upload(const char* command, const char* path, const char* rest, const char* text, int cut) {
+    const int ctrl = login();
+    const int data = dial_data(ctrl);
+    if (rest) {
+        ask(ctrl, "REST %s\r\n", rest);
+    }
+    const char* answer = ask(ctrl, command, path);
+    const int open = !strncmp(answer, "150", 3);
+    if (open) {
+        assert(send(data, text, strlen(text), 0) == (ssize_t)strlen(text));
+        pump();
+    }
+    cut ? reset(data) : (void)close(data);
+    if (open) {
+        pump();
+        answer = ask(ctrl, "NOOP\r\n%s", "");
+    }
+    close(ctrl);
+    pump();
+    return answer;
+}
+
 static void check_store(const struct FtpSrvConfig* cfg, const char* big) {
     char target[400], tmp[420], bak[420];
     snprintf(target, sizeof(target), "%s.nro", big);
     snprintf(tmp, sizeof(tmp), "%s.hubtmp", target);
     snprintf(bak, sizeof(bak), "%s.hubbak", target);
 
-    enum { WHOLE, STUCK, RESET, ABOR, GONE, HUB_EXIT, ENDS };
+    // WHOLE is the last one: it starts with the mark that the cut before it left.
+    enum { STUCK, FULL_CARD, RESET, ABOR, GONE, HUB_EXIT, WHOLE, ENDS };
     for (int end = 0; end < ENDS; end++) {
         put(target, "old file");
         put(bak, "left by a crash");
@@ -144,6 +182,7 @@ static void check_store(const struct FtpSrvConfig* cfg, const char* big) {
         assert(IS(target, "old file") && IS(tmp, "new"));
 
         g_stuck = end == STUCK ? target : NULL;
+        g_full = end == FULL_CARD;
         if (end == ABOR) {
             assert(strstr(ask(ctrl, "ABOR\r\n%s", ""), "426"));
         }
@@ -156,9 +195,10 @@ static void check_store(const struct FtpSrvConfig* cfg, const char* big) {
         }
         end == RESET ? reset(data) : (void)close(data);
         pump();
-        if (end == WHOLE || end == STUCK || end == RESET) {
-            static const char* code[] = {"226", "451", "426"};
-            assert(strstr(ask(ctrl, "NOOP\r\n%s", ""), code[end]));
+        g_full = 0;
+        static const char* code[ENDS] = {[STUCK] = "451", [FULL_CARD] = "451", [RESET] = "426", [WHOLE] = "226"};
+        if (code[end]) {
+            assert(!strncmp(ask(ctrl, "NOOP\r\n%s", ""), code[end], 3));
         }
         if (end != GONE) {
             close(ctrl);
@@ -166,35 +206,53 @@ static void check_store(const struct FtpSrvConfig* cfg, const char* big) {
         }
 
         assert(end == WHOLE ? IS(target, "new") : IS(target, "old file"));
-        assert(IS(tmp, "-") && !open_handles(tmp));
+        assert(end == WHOLE ? IS(tmp, "-") : IS(tmp, "")); // empty: the mark that the old file is here
+        assert(!open_handles(tmp) && !open_handles(target));
         assert(end == WHOLE || end == STUCK ? IS(bak, "-") : IS(bak, "left by a crash"));
         unlink(bak);
+
+        if (end != WHOLE) { // the client takes the size of the old file (8) for the part that it sent
+            assert(!strncmp(upload("APPE %s\r\n", target, NULL, "tail", WAIT), "550", 3));
+            assert(!strncmp(upload("STOR %s\r\n", target, "8", "tail", WAIT), "550", 3));
+            assert(IS(target, "old file") && IS(tmp, ""));
+        }
     }
     g_stuck = NULL;
 
-    // these write to the target itself, as before.
-    enum { APPEND, RESUME, NOT_PLAIN, NEW_FILE, DIRECT };
-    for (int way = 0; way < DIRECT; way++) {
-        way == NEW_FILE ? (void)unlink(target) : put(target, "old");
-        g_plain = way != NOT_PLAIN;
-        const int ctrl = login();
-        const int data = dial_data(ctrl);
-        if (way == RESUME) {
-            ask(ctrl, "REST %s\r\n", "4");
-        }
-        ask(ctrl, way == APPEND ? "APPE %s\r\n" : "STOR %s\r\n", target);
-        assert(send(data, "new", 3, 0) == 3);
-        pump();
-        assert(IS(tmp, "-"));
-        reset(data); // what came stays: the client can go on from there
-        pump();
-        close(ctrl);
-        pump();
-        assert(way == APPEND ? IS(target, "oldnew") : way == RESUME ? IS(target, "\0\0\0\0new") : IS(target, "new"));
+    // no mark: APPE adds to the file.
+    assert(!strncmp(upload("APPE %s\r\n", target, NULL, "er", WAIT), "226", 3) && IS(target, "newer"));
+
+    // a new file is written in its place, and what came before a cut can be resumed. A mark of a deleted file goes.
+    for (int rest = 0; rest < 2; rest++) {
+        unlink(target);
+        put(tmp, "");
+        assert(!strncmp(upload("STOR %s\r\n", target, NULL, "new", CUT), "426", 3));
+        assert(IS(target, "new") && IS(tmp, "-"));
+        const char* answer = upload(rest ? "STOR %s\r\n" : "APPE %s\r\n", target, rest ? "3" : NULL, "er", WAIT);
+        assert(!strncmp(answer, "226", 3) && IS(target, "newer"));
     }
-    g_plain = 1;
+    // an offset that is not the end of the file: refused, the file is not emptied.
+    assert(!strncmp(upload("STOR %s\r\n", target, "4", "x", WAIT), "550", 3) && IS(target, "newer"));
     unlink(target);
-    puts("ok  ftpsrv_store: a cut upload leaves the old file, a whole one replaces it");
+    assert(!strncmp(upload("STOR %s\r\n", target, "4", "x", WAIT), "550", 3) && IS(target, "-"));
+
+    // the last block of a new file does not fit.
+    g_full = 1;
+    assert(!strncmp(upload("STOR %s\r\n", target, NULL, "new", WAIT), "451", 3));
+
+    // a save and the installer: everything goes to the path itself, with the answers of upstream.
+    g_plain = 0;
+    put(tmp, "");
+    put(target, "old");
+    assert(!strncmp(upload("STOR %s\r\n", target, NULL, "new", WAIT), "226", 3) && IS(target, "new"));
+    assert(!strncmp(upload("APPE %s\r\n", target, NULL, "er", WAIT), "226", 3) && IS(target, "newer"));
+    assert(!strncmp(upload("STOR %s\r\n", target, "4", "new", WAIT), "226", 3) && IS(target, "\0\0\0\0new"));
+    assert(IS(tmp, ""));
+    g_full = 0;
+    g_plain = 1;
+    unlink(tmp);
+    unlink(target);
+    puts("ok  ftpsrv_store: a cut upload leaves the old file, a whole one replaces it, a resume does not touch it");
 }
 
 int main(int argc, char** argv) {

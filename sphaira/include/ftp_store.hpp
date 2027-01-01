@@ -40,6 +40,16 @@ constexpr bool MayReplace(bool finished, bool closed, long long on_card, unsigne
     return finished && closed && on_card >= 0 && static_cast<unsigned long long>(on_card) == received;
 }
 
+// FTP APPE, and STOR after REST, go on from what is on the card: the reason to refuse, nullptr = append.
+// cut: an upload over this file did not end, so the card has the old file and not the start of the new one. The client
+// cannot know that: it takes the offset from the size of the old file. size: 0 = no file. offset: 0 = no REST.
+constexpr const char* WhyNotResume(bool cut, unsigned long long size, unsigned long long offset) {
+    if (cut) {
+        return "the last upload was cut and the old file is still here, send the whole file again";
+    }
+    return offset && offset != size ? "the file does not end at the REST offset, send the whole file again" : nullptr;
+}
+
 // Puts the whole file tmp in the place of target. Horizon does not rename over a file: the old one steps aside and comes
 // back if the new one cannot move in. rename(from, to) gives 0 or an error.
 // 0 = replaced. Else the error: the old file is in its place and tmp is deleted. Only when the old file cannot come back

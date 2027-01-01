@@ -25,12 +25,14 @@ if [ -n "$SRC_DIR" ]; then
     for f in ftpsrv.c platform/nx/vfs_nx.c platform/nx/vfs/vfs_nx_fs.c; do
         grep -q "sphaira: safe overwrite" "src/$f"
     done
+    grep -q "sphaira: resume guard" src/ftpsrv.c
 
     # Pass 2: Verify idempotency
     cmake -P "$PATCH_SCRIPT" > "$TMPDIR/out2.log" 2>&1
     grep -q "vfs_nx.h mutation notifications already patched" "$TMPDIR/out2.log"
     grep -q "vfs_nx_fs.c already patched" "$TMPDIR/out2.log"
     [ "$(grep -c "safe overwrite already patched" "$TMPDIR/out2.log")" -eq 3 ]
+    grep -q "resume guard already patched" "$TMPDIR/out2.log"
 
     # The patched library runs here on its Linux platform.
     set -- -O1 -Isrc -Isrc/platform/unistd \

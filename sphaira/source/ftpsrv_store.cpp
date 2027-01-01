@@ -1,5 +1,7 @@
 // FTP STOR over an existing file: a cut upload leaves the old file as it was. Called from the patched ftpsrv
 // (cmake/patch_ftpsrv_store.cmake). No libnx: tests/test_patch_ftpsrv.sh runs it with the library on Linux.
+// After a cut the temporary file stays, empty. It is the mark that the card has the old file, so that APPE and REST are
+// refused until the whole file is sent. It is there from the start of the upload, so a crash or a power loss leaves it too.
 // ponytail: FTP sends no length, so a client that closes the data connection cleanly in the middle of a file looks
 // finished. A client that is gone closes its control connection too, and that one is read first.
 #include "ftp_store.hpp"
@@ -21,17 +23,38 @@ extern "C" {
 // patched vfs_nx.c: a native filesystem (a save has no room for two copies), not a drop that goes to the installer.
 int sphaira_ftp_store_plain(const char* path);
 
-// the path to write to: the temporary file if target exists, else target itself (also if its folder fills the path).
+// a new STOR: the path to write to. The temporary file if target exists, else target itself (also if its folder fills
+// the path).
 const char* sphaira_ftp_store_begin(const char* target) {
     using namespace sphaira::ftp_store;
+    if (!sphaira_ftp_store_plain(target) || !SideName(target, TMP, g_tmp, PATH_SIZE)) {
+        return target;
+    }
     struct stat st{};
-    const bool exists = !ftp_vfs_stat(target, &st) && S_ISREG(st.st_mode);
-    return exists && sphaira_ftp_store_plain(target) && SideName(target, TMP, g_tmp, PATH_SIZE) ? g_tmp : target;
+    if (!ftp_vfs_stat(target, &st)) {
+        return S_ISREG(st.st_mode) ? g_tmp : target;
+    }
+    ftp_vfs_unlink(g_tmp); // the mark of a file that is gone
+    return target;
 }
 
-// the temporary file is closed: put it in place of target (0) or delete it (-1 and errno).
-int sphaira_ftp_store_end(const char* target, int finished, int closed, unsigned long long received) {
+// APPE or REST + STOR on a plain path: the reason to refuse, NULL = append to target.
+const char* sphaira_ftp_store_resume(const char* target, unsigned long long offset) {
     using namespace sphaira::ftp_store;
+    struct stat st{}, mark{};
+    const bool exists = !ftp_vfs_stat(target, &st);
+    const bool marked = SideName(target, TMP, g_tmp, PATH_SIZE) && !ftp_vfs_stat(g_tmp, &mark);
+    if (marked && !exists) {
+        ftp_vfs_unlink(g_tmp);
+    }
+    return WhyNotResume(marked && exists, exists ? st.st_size : 0, offset);
+}
+
+// closes the temporary file and puts it in place of target (0), or keeps target and empties the temporary file (-1 and
+// errno).
+int sphaira_ftp_store_end(const char* target, struct FtpVfsFile* file, int finished, unsigned long long received) {
+    using namespace sphaira::ftp_store;
+    const bool closed = ftp_vfs_close(file) >= 0;
     int error = closed ? EIO : errno;
     SideName(target, TMP, g_tmp, PATH_SIZE);
     SideName(target, BAK, g_bak, PATH_SIZE);
@@ -59,7 +82,9 @@ int sphaira_ftp_store_end(const char* target, int finished, int closed, unsigned
         }
     }
 
-    ftp_vfs_unlink(g_tmp);
+    if (ftp_vfs_open(file, g_tmp, FtpVfsOpenMode_WRITE) >= 0) {
+        ftp_vfs_close(file);
+    }
     errno = error;
     return -1;
 }

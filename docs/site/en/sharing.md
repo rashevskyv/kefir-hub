@@ -113,12 +113,13 @@ The top level of the server shows:
     A game file (`.nsp`, `.nsz`, `.xci`, `.xcz`) or `.nro` copied to the top level of the server is installed, not
     saved. To store such a file on the microSD card, copy it into a folder.
 
-<!-- draft v0.14.970
-- FTP upload over an existing file: the new file is first written next to the old one as `<name>.hubtmp`; when the whole file is on the card, it takes the place of the old one. If the upload is cut (Wi-Fi lost, upload cancelled, Kefir Hub closed), the old file stays as it was and `<name>.hubtmp` is deleted
+<!-- draft v0.14.972
+- FTP upload over an existing file: the new file is first written next to the old one as `<name>.hubtmp`; when the whole file is on the card, it takes the place of the old one. If the upload is cut (Wi-Fi lost, upload cancelled, Kefir Hub closed), the old file stays as it was. An empty `<name>.hubtmp` stays next to it: it tells Kefir Hub that the last upload of this file was cut. It goes away with the next complete upload; you can also delete it
 - the microSD card needs free space for the old and the new file at the same time; if there is not enough, the upload fails and the old file stays
-- after a cut upload over an existing file, send the whole file again: choose Overwrite in the FTP program, not Resume or Continue. The card has the old file, so a continued upload would put the end of the new file onto it, or damage its start
-- written to the file itself, without this protection: a new file, a continued upload (resume, append), the `install` folder, the folder of [[Show Saves]]
-- if the console loses power during an upload, `<name>.hubtmp` can stay on the card; you can delete it. `<name>.hubbak` is the old file: if the file itself is missing after a power loss, give `<name>.hubbak` its name back
+- after a cut upload over an existing file, send the whole file again: choose Overwrite in the FTP program, not Resume or Continue. Kefir Hub refuses to continue such an upload (error 550, "the last upload was cut and the old file is still here, send the whole file again"), because the card has the old file, not the start of the new one. This also works after a restart
+- a cut upload of a new file can be continued, as before. Kefir Hub refuses to continue from a position that is not the end of the file
+- without this protection: the `install` folder and the folder of [[Show Saves]]
+- if the console loses power during an upload, `<name>.hubtmp` can have a part of the new file; the next complete upload replaces it. `<name>.hubbak` is the old file: if the file itself is missing after a power loss, give `<name>.hubbak` its name back
 -->
 
 ### FTP settings {#ftp-settings}
