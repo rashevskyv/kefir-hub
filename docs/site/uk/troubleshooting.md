@@ -123,6 +123,7 @@ Kefir Hub запущено з Альбому, і йому бракує пам'я
 
 <!-- draft
 - a download that fails because of DNS or a timeout counts as a connection problem: Kefir Hub does not offer an error report for it (app store, Kefir apps, themes)
+- when a file is locked, errors.txt (and so the report) also gets the last starts and exits of games, HOME Menu icons and the Album, and the sleeps of the console, with date and time
 -->
 
 Коли стається щось несподіване, з'являється вікно з кодом помилки. Тоді Kefir Hub сам надсилає звіт розробнику. Натискати нічого не потрібно. Закрийте вікно кнопкою **A**, **B** або торкніться [[OK]].

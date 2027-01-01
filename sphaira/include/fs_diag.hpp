@@ -23,7 +23,7 @@ inline Result RetryLocked(const Op& op) {
 }
 
 // Writes the failed step to errors.txt: path, code, what is at the path now, and for a locked file
-// the files the Hub itself has open and the other programs that run. Opens files: not for hot paths.
+// the files the Hub itself has open, the other programs that run and what ran before. Opens files: not for hot paths.
 void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc);
 
 // For a long job where one error code covers many steps and files: name each step as it starts, call

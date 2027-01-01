@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.951 — a locked file: the log now says what ran before it
+- errors.txt, and so the error report, gets the last starts and exits of games, HOME Menu icons and the Album, and the last sleeps, once per run (report 43: something outside the Hub held a file). The report now names which titles ran and when.
+- host tests: pass (quick) · nro: built (Switch 1 and 2, on 0.14.947 with this change) · switch: pending (the lines appear only when a file is locked).
+
 ## v0.14.949 — folder sync: files already on the card are not downloaded; a stopped sync goes on
 - The first sync after a translation ZIP was unpacked downloaded every file again. A file without a line in the manifest, or with another one, is now compared with the repository first (size, then the git blob SHA-1, with progress). An equal file is only written into the manifest.
 - A cancelled or failed sync keeps its finished files in the manifest, without the commit: the row still offers the update and the next run fetches the rest. After a crash the finished files are found by their hash.

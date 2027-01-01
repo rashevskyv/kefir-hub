@@ -2,9 +2,12 @@
 #include "app.hpp"
 #include "log.hpp"
 #include "path_util.hpp"
+#include "play_log.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
+#include <ctime>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -136,6 +139,63 @@ auto Describe(fs::Fs* fs, const fs::FsPath& path) -> std::string {
     return text;
 }
 
+// A lock can outlive the Hub: the last starts, exits and sleeps tell what ran before it (report 43).
+// It names titles and the Album, not an .nro, and never a sysmodule. Once per run is enough for that.
+void LogRecentPrograms() {
+    static std::atomic_flag done;
+    if (done.test_and_set()) {
+        return;
+    }
+    log_write_error("[FS] console up: %llu min", static_cast<unsigned long long>(armTicksToNs(armGetSystemTick()) / 60'000'000'000ULL));
+
+    if (const auto rc = pdmqryInitialize(); R_FAILED(rc)) {
+        log_write_error("[FS] play log: 0x%X", rc);
+        return;
+    }
+    ON_SCOPE_EXIT(pdmqryExit());
+
+    s32 total{}, first{}, last{};
+    if (const auto rc = pdmqryGetAvailablePlayEventRange(&total, &first, &last); R_FAILED(rc)) {
+        log_write_error("[FS] play log: 0x%X", rc);
+        return;
+    }
+
+    std::vector<PdmPlayEvent> batch(64);
+    std::vector<std::pair<bool, std::string>> lines; // power state?, text
+    for (s32 index = std::max(first, last - 511), count = 0; index <= last; index += count) {
+        if (const auto rc = pdmqryQueryPlayEvent(index, batch.data(), batch.size(), &count); R_FAILED(rc) || count <= 0) {
+            log_write_error("[FS] play log: 0x%X at %d of %d", rc, index, last);
+            break;
+        }
+        for (s32 i = 0; i < count; i++) {
+            const auto& e = batch[i];
+            const auto& app = e.event_data.applet;
+            const auto what = play_log::Describe(e.play_event_type, app.applet_id, app.event_type,
+                app.program_id[0], app.program_id[1], e.event_data.power_state_change.value);
+            if (what.empty()) {
+                continue;
+            }
+            const std::time_t at = e.timestamp_user;
+            struct tm tm{};
+            localtime_r(&at, &tm);
+            char when[16];
+            std::strftime(when, sizeof(when), "%m-%d %H:%M", &tm);
+            lines.emplace_back(e.play_event_type == PdmPlayEventType_PowerStateChange, std::string{when} + ' ' + what);
+        }
+    }
+    // two limits: many sleeps must not push the programs out
+    const auto powers = std::ranges::count_if(lines, [](const auto& l) { return l.first; });
+    auto skip_power = std::max<long>(0, powers - 4);
+    auto skip_program = std::max<long>(0, static_cast<long>(lines.size()) - powers - 12);
+    for (const auto& [power, text] : lines) {
+        if (auto& skip = power ? skip_power : skip_program; skip > 0) {
+            skip--;
+            continue;
+        }
+        log_write_error("[FS] before: %s", text.c_str());
+    }
+}
+
 } // namespace
 
 void Opened(const fs::File* file, const fs::FsPath& path, u32 mode) {
@@ -163,6 +223,7 @@ void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath&
     if (rc == FsError_TargetLocked) {
         log_write_error("[FS] open in the Hub: %s", open.c_str());
         log_write_error("[FS] this Hub: %s, other programs: %s", App::GetExePath().s, RunningPrograms().c_str());
+        LogRecentPrograms();
     }
 }
 

@@ -127,6 +127,7 @@ firmware can cause it. The firmware update removes them; if it warned that it co
 
 <!-- draft
 - a download that fails because of DNS or a timeout counts as a connection problem: Kefir Hub does not offer an error report for it (app store, Kefir apps, themes)
+- when a file is locked, errors.txt (and so the report) also gets the last starts and exits of games, HOME Menu icons and the Album, and the sleeps of the console, with date and time
 -->
 
 When something unexpected goes wrong, a window with an error code appears. Kefir Hub then sends a report to the developer by itself. You do not need to press anything. Close the window with **A**, **B** or a tap on [[OK]].
