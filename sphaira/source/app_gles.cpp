@@ -103,3 +103,19 @@ void App::GlesExit() {
 }
 
 } // namespace sphaira
+
+extern "C" {
+
+// Every ioctl of OunceVK comes here (--wrap=nvIoctl). The refused query is the size of the ZCULL context buffer:
+// without it the driver leaves ZCULL off, which a 2D screen does not need.
+// With ZCULL on, about half of the exits ended with a GPU error and the system closed the process, so the program
+// that the Hub had launched did not start (OunceVK 20261123.1, Mesa git-97d70925dc). The likely mechanism: eglTerminate
+// unmaps the buffer while the GPU channel that saves its state there is still open.
+// A driver from 20261117.1 or older has no ZCULL. https://github.com/ouncebrew/ouncevk/issues/7 looks like the same fault.
+Result __real_nvIoctl(u32 fd, u32 request, void* argp);
+__attribute__((used)) Result __wrap_nvIoctl(u32 fd, u32 request, void* argp) {
+    constexpr u32 ZCULL_CONTEXT_SIZE = 0x80044701;
+    return request == ZCULL_CONTEXT_SIZE ? MAKERESULT(Module_Libnx, LibnxError_NotFound) : __real_nvIoctl(fd, request, argp);
+}
+
+} // extern "C"

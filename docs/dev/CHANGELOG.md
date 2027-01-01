@@ -2,6 +2,9 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.986 — Switch 2: a program started from the Hub no longer fails at random
+About half of the exits of the Hub ended with a GPU error inside `eglTerminate`; the system then closed the process, so the launched program (or the Hub after an nxlink send) did not start and the console showed an error without a crash report. Cause: ZCULL, which OunceVK switched on between 20261117.1 and 20261123.1. The Hub now refuses the driver's query for the ZCULL context buffer (`--wrap=nvIoctl`, app_gles.cpp), so ZCULL stays off; a 2D screen does not need it. Test builds with ZCULL on: 6 of 13 exits failed; the same code with ZCULL off: 16 of 16 good. This clean build: 10 of 10 nxlink restarts in one process. Other programs with this driver can still fail at their own exit. Versions 0.14.974–985 were test builds and are not in git. host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: nxlink restarts verified on Switch 2, starts of other programs pending
+
 ## v0.14.973 — FTP: a file that another session writes is not taken for a missing one
 The mark of v0.14.972 did not work in its most likely case. A client that lost Wi-Fi comes back before the server sees that its first connection is dead; `<name>.hubtmp` is still open then, Horizon refuses to open it for its size (TargetLocked, EBUSY), and the code took that for "no mark" and let the resume go onto the old file. Now only ENOENT means that a file is not there: APPE and REST + STOR get 550, and a new STOR goes to the temporary file. host tests: pass (quick; test_patch_ftpsrv.sh now has the lock of Horizon, on a patched and on a clean source tree) · nro: built (Switch 1 and Switch 2) · switch: pending
 
