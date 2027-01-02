@@ -1381,6 +1381,7 @@
   "View network location properties.": "Wyświetl właściwości lokalizacji sieciowej.",
   "Delete this network location.": "Usuń tę lokalizację sieciową.",
   "Destination folder is read-only": "Folder docelowy jest tylko do odczytu",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub nie może zapisywać w lokalizacjach SMB ani NFS. Wybierz lokalizację FTP lub WebDAV.",
   "Cannot cut read-only files": "Nie można wyciąć plików tylko do odczytu",
   "Cannot delete read-only files": "Nie można usunąć plików tylko do odczytu",
   "Cannot open multiple backups": "Nie można otworzyć wielu kopii zapasowych",

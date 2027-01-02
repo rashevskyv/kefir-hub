@@ -445,6 +445,7 @@ void FsView::AddExtractOptions(Sidebar* options) {
                     UnzipFiles("");
                 }, "Extract the archive contents into the current folder."_i18n);
                 here_entry->SetIcon(ThemeEntryID_ICON_ZIP);
+                here_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Destination folder is read-only"_i18n);
 
                 const auto selected = GetSelectedEntries();
                 const auto folder_label = selected.size() == 1
@@ -454,6 +455,7 @@ void FsView::AddExtractOptions(Sidebar* options) {
                     UnzipFiles("", true);
                 }, "Extract the archive into a new folder with its name, in the current folder."_i18n);
                 folder_entry->SetIcon(ThemeEntryID_ICON_ZIP);
+                folder_entry->Depends([this](){ return !IsReadOnly(m_path); }, "Destination folder is read-only"_i18n);
 
                 auto root_entry = options->Add<SidebarEntryCallback>("Extract to root"_i18n, [this](){
                     App::Push<OptionBox>("Are you sure you want to extract to root?"_i18n,
@@ -464,6 +466,7 @@ void FsView::AddExtractOptions(Sidebar* options) {
                     });
                 }, "Extract the archive contents to the root of this storage."_i18n);
                 root_entry->SetIcon(ThemeEntryID_ICON_ZIP);
+                root_entry->Depends([this](){ return !IsReadOnly(m_fs->Root()); }, "Destination folder is read-only"_i18n);
 
                 auto to_entry = options->Add<SidebarEntryCallback>("Extract to..."_i18n, [this](){
                     std::string out;
@@ -492,6 +495,7 @@ void FsView::AddCompressOption(Sidebar* options) {
             ZipFiles("");
         }, "Compress the selected file(s) into a zip in the current folder."_i18n);
         comp_here->SetIcon(ThemeEntryID_ICON_ZIP);
+        comp_here->Depends([this](){ return !IsReadOnly(m_path); }, "Destination folder is read-only"_i18n);
 
         auto comp_to = options->Add<SidebarEntryCallback>("Compress to..."_i18n, [this](){
             std::string out;

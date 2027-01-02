@@ -1528,6 +1528,7 @@
   "View network location properties.": "Jeli ornalasqan jerdiñ qasietterin qarau.",
   "Delete this network location.": "Būl jeli ornalasqan jerdi joiu.",
   "Destination folder is read-only": "Maqsatty qalta tek oquğa arnalğan",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub SMB nemese NFS qoimalaryna jaza almaidy. FTP nemese WebDAV qoimasyn tañdañyz.",
   "Cannot cut read-only files": "Tek oquğa arnalğan faildardy qiyp alu mümkin emes",
   "Cannot delete read-only files": "Tek oquğa arnalğan faildardy joiu mümkin emes",
   "Cannot open multiple backups": "Birneşe saqtyq köşirmeni aşu mümkin emes",

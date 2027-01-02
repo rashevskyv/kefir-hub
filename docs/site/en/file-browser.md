@@ -488,6 +488,10 @@ These appear in **+** or **+** → [[Advanced]] when they fit the item under the
 | [[Add to Homebrew Search Paths]] | List the apps in this folder on the [[Homebrew]] tab | [Homebrew](homebrew.md#add-a-search-folder) |
 | [[Ignore read only]] | Allow changing files that are marked read-only. Default: Off | |
 
+<!-- draft
+- v0.14.991: the Hub only reads SMB and NFS network locations. An SMB folder in the File Browser now shows as read-only, like NFS. [[Upload to network location]] and a dump to a network location answer [[Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.]]
+-->
+
 !!! warning
     [[Launch payload]] reboots the console at once after you confirm [[Reboot]]. Save your game first.
 

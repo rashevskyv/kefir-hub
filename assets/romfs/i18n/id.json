@@ -1552,6 +1552,7 @@
   "View network location properties.": "Lihat properti lokasi jaringan.",
   "Delete this network location.": "Hapus lokasi jaringan ini.",
   "Destination folder is read-only": "Folder tujuan bersifat baca-saja",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub tidak dapat menulis ke lokasi SMB atau NFS. Pilih lokasi FTP atau WebDAV.",
   "Cannot cut read-only files": "Tidak dapat memotong file baca-saja",
   "Cannot delete read-only files": "Tidak dapat menghapus file baca-saja",
   "Cannot open multiple backups": "Tidak dapat membuka beberapa cadangan sekaligus",

@@ -1239,6 +1239,7 @@
   "View network location properties.": "查看网络位置属性。",
   "Cannot delete read-only files": "无法删除只读文件",
   "Destination folder is read-only": "目标文件夹为只读",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub 无法写入 SMB 或 NFS 位置。请选择 FTP 或 WebDAV 位置。",
   "Extracting": "正在解压",
   "Extract selection": "解压选中项",
   "Cannot rename read-only files": "无法重命名只读文件",

@@ -1408,6 +1408,7 @@
   "View network location properties.": "View network location properties.",
   "Delete this network location.": "Delete this network location.",
   "Destination folder is read-only": "Destination folder is read-only",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.",
   "Cannot cut read-only files": "Cannot cut read-only files",
   "Cannot delete read-only files": "Cannot delete read-only files",
   "Cannot open multiple backups": "Cannot open multiple backups",

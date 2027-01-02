@@ -1176,6 +1176,7 @@
   "View network location properties.": "Xem thuộc tính vị trí mạng.",
   "Cannot delete read-only files": "Không thể xóa tập tin chỉ đọc",
   "Destination folder is read-only": "Thư mục đích chỉ có quyền đọc",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub không thể ghi vào vị trí SMB hoặc NFS. Hãy chọn vị trí FTP hoặc WebDAV.",
   "Extracting": "Đang trích xuất",
   "Extract selection": "Giải nén mục đã chọn",
   "Cannot rename read-only files": "Không thể đổi tên tệp chỉ đọc",

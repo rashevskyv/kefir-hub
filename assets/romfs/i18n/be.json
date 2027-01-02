@@ -1310,6 +1310,7 @@
   "View network location properties.": "Прагляд уласцівасцяў сеткавага размяшчэння.",
   "Delete this network location.": "Выдаліць гэта сеткавае размяшчэнне.",
   "Destination folder is read-only": "Мэтавая тэчка толькі для чытання",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub не можа запісваць у сховішчы SMB або NFS. Выберыце сховішча FTP або WebDAV.",
   "Cannot cut read-only files": "Немагчыма выразаць файлы, даступныя толькі для чытання",
   "Cannot delete read-only files": "Немагчыма выдаліць файлы, даступныя толькі для чытання",
   "Cannot open multiple backups": "Немагчыма адкрыць некалькі рэзервовых копій",

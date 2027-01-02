@@ -1214,6 +1214,7 @@
   "View network location properties.": "Ver propriedades do local de rede.",
   "Cannot delete read-only files": "Não é possível apagar ficheiros de leitura apenas",
   "Destination folder is read-only": "A pasta de destino é de apenas leitura",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "O Kefir Hub não consegue gravar em locais SMB ou NFS. Escolha um local FTP ou WebDAV.",
   "Extracting": "Extraindo",
   "Extract selection": "Extrair seleção",
   "Cannot rename read-only files": "Não é possível renomear arquivos somente leitura",

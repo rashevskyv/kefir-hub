@@ -1453,6 +1453,7 @@
   "View network location properties.": "Skatīt tīkla atrašanās vietas rekvizītus.",
   "Delete this network location.": "Dzēst šo tīkla atrašanās vietu.",
   "Destination folder is read-only": "Mērķa mapē ir tikai lasīšanas tiesības",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub nevar rakstīt SMB vai NFS vietās. Izvēlieties FTP vai WebDAV vietu.",
   "Cannot cut read-only files": "Nevar izgriezt failus, kas ir tikai lasāmi",
   "Cannot delete read-only files": "Nevar dzēst failus, kas ir tikai lasāmi",
   "Cannot open multiple backups": "Nevar atvērt vairākas dublējumkopijas",

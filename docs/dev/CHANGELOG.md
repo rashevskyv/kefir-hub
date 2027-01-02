@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.991 — no upload to SMB or NFS (report 51)
+The Hub reads SMB and NFS and cannot write them, but offered both as an upload and dump target: curl answered "Unsupported protocol" and the Hub said only "Failed to upload files". Both now say so; an SMB folder is read-only like NFS. errors.txt names the scheme of a failed upload, and a failed network dump now logs its cause. A read-only folder (SMB, NFS, a locked USB drive) no longer offers extract or compress into itself.
+host tests: pass (quick, i18n contract) · nro: built (Switch 1) · switch: pending (upload and dump to an SMB location)
+
 ## v0.14.990 — a cancel cannot break a package mod; a mod failure is not called a lost source
 A cancel now waits while the old mod is replaced (before: half of it was deleted, and a retry said success with the mod off). A cancelled unpack of a package mod cleans its folder. An MTP/FTP package that fails on its mod says "Install failed", not that the source stopped.
 host tests: pass (full) · nro: built (Switch 1 and Switch 2) · switch: pending (package from card and MTP: cancel during the mod; a large mod followed by a second file in one copy)

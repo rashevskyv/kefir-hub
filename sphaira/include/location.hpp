@@ -28,6 +28,11 @@ struct Entry {
         return url.starts_with("nfs://") || protocol == "nfs";
     }
 
+    // the Hub reads these and cannot write: curl has neither protocol, the devoptabs are read only.
+    bool IsReadOnlyProtocol() const {
+        return IsSmb() || IsNfs();
+    }
+
     bool IsConfigured() const {
         if (url.empty()) return false;
         if (url == "smb://" || url == "smb:///") return false;

@@ -81,7 +81,7 @@ auto NetworkFsEntry(const location::Entry& e) -> FsEntry {
         .name = e.name,
         .root = e.IsSmb() ? "smb2:/" : MakeNetworkRoot(e.url),
         .type = FsType::Network,
-        .flags = e.IsNfs() ? FsEntryFlag_ReadOnly : FsEntryFlag_None,
+        .flags = e.IsReadOnlyProtocol() ? FsEntryFlag_ReadOnly : FsEntryFlag_None,
         .url = e.url,
         .protocol = e.protocol,
         .user = e.user,

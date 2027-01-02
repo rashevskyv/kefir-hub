@@ -1,5 +1,6 @@
 {
   "The mod from this package may conflict. Turn it on?": "A csomag modja ütközést okozhat. Bekapcsolja?",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "A Kefir Hub nem tud SMB vagy NFS helyekre írni. Válassz FTP vagy WebDAV helyet.",
   "Leave off": "Maradjon kikapcsolva",
   "Turn on": "Bekapcsolás",
   "Failed to turn the mod on!": "Nem sikerült bekapcsolni a modot!",

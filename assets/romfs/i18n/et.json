@@ -1355,6 +1355,7 @@
   "View network location properties.": "Vaata võrgukoha omadusi.",
   "Delete this network location.": "Kustuta see võrgukoht.",
   "Destination folder is read-only": "Sihtkaust on kirjutuskaitstud",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub ei saa kirjutada SMB- ega NFS-asukohtadesse. Valige FTP- või WebDAV-asukoht.",
   "Cannot cut read-only files": "Kirjutuskaitstud faile ei saa lõigata",
   "Cannot delete read-only files": "Kirjutuskaitstud faile ei saa kustutada",
   "Cannot open multiple backups": "Mitut varukoopiat ei saa korraga avada",

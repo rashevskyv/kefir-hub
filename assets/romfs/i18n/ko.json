@@ -1176,6 +1176,7 @@
   "View network location properties.": "네트워크 위치 속성을 봅니다.",
   "Cannot delete read-only files": "읽기 전용 파일은 삭제할 수 없습니다",
   "Destination folder is read-only": "대상 폴더가 읽기 전용입니다",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub는 SMB 또는 NFS 위치에 쓸 수 없습니다. FTP 또는 WebDAV 위치를 선택하세요.",
   "Extracting": "추출 중",
   "Extract selection": "선택 항목 압축 해제",
   "Cannot rename read-only files": "읽기 전용 파일의 이름을 변경할 수 없습니다",

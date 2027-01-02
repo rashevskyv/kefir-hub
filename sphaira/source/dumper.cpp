@@ -365,7 +365,8 @@ Result DumpToNetwork(ui::ProgressBox* pbox, const location::Entry& loc, BaseSour
                     }
                 );
 
-                R_UNLESS(result.success, Result_DumpFailedNetworkUpload);
+                R_TRY(pbox->ShouldExitResult()); // B during the upload is not a failure
+                R_UNLESS(result.success, curl::FailureResult(result, Result_DumpFailedNetworkUpload));
                 R_SUCCEED();
             }
         ));
@@ -407,6 +408,10 @@ void DumpGetLocation(const std::string& title, u32 location_flags, const OnLocat
     App::Push<ui::PopupList>(
         title, items, [dump_entries, out, on_loc](auto op_index) mutable {
             out.entry = dump_entries[*op_index];
+            if (out.entry.type == DumpLocationType_Network && out.network[out.entry.index].IsReadOnlyProtocol()) {
+                App::Push<ui::OptionBox>("Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location."_i18n, "OK"_i18n);
+                return;
+            }
             on_loc(out);
         }
     );

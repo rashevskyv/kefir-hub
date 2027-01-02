@@ -1176,6 +1176,7 @@
   "View network location properties.": "Visa nätverksplatsens egenskaper.",
   "Cannot delete read-only files": "Kan inte ta bort skrivskyddade filer",
   "Destination folder is read-only": "Målmappen är skrivskyddad",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub kan inte skriva till SMB- eller NFS-platser. Välj en FTP- eller WebDAV-plats.",
   "Extracting": "Extraherar",
   "Extract selection": "Extrahera markering",
   "Cannot rename read-only files": "Det går inte att döpa om skrivskyddade filer",

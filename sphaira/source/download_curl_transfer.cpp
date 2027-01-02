@@ -18,13 +18,17 @@ auto IsNoAnswer(CURLcode res) -> bool {
 }
 
 // for errors.txt: the address without its query (it can hold a token) and curl's error name.
-// No address for an upload: it goes to the user's own server.
+// No address for an upload: it goes to the user's own server, its scheme is enough.
 auto FailedText(const Api& e, CURLcode res) -> std::string {
     if (res == CURLE_OK) {
         return {};
     }
     const auto& url = e.GetUrl();
-    return (e.IsUpload() ? std::string{} : url.substr(0, url.find('?')) + ": ") + curl_easy_strerror(res);
+    if (!e.IsUpload()) {
+        return url.substr(0, url.find('?')) + ": " + curl_easy_strerror(res);
+    }
+    const auto scheme = url.find("://");
+    return (scheme == std::string::npos ? std::string{"no scheme"} : url.substr(0, scheme)) + ": " + curl_easy_strerror(res);
 }
 
 struct ResumeProgress {

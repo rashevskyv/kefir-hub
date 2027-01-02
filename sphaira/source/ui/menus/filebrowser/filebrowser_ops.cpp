@@ -369,6 +369,11 @@ void FsView::UploadFiles() {
             }
 
             const auto loc = network_locations[*op_index];
+            if (loc.IsReadOnlyProtocol()) {
+                App::Push<OptionBox>("Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location."_i18n, "OK"_i18n);
+                return;
+            }
+
             App::Push<ProgressBox>(0, "Uploading"_i18n, "", [this, loc](auto pbox) -> Result {
                 auto targets = GetSelectedEntries();
                 const auto is_file_based_emummc = App::IsFileBaseEmummc();

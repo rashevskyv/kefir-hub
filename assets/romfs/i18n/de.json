@@ -1177,6 +1177,7 @@
   "View network location properties.": "Netzwerkeigenschaften anzeigen.",
   "Cannot delete read-only files": "Schreibgeschützte Dateien können nicht gelöscht werden",
   "Destination folder is read-only": "Zielordner ist schreibgeschützt",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub kann nicht auf SMB- oder NFS-Speicherorte schreiben. Wähle einen FTP- oder WebDAV-Speicherort.",
   "Extracting": "Entpacken",
   "Extract selection": "Auswahl entpacken",
   "Cannot rename read-only files": "Schreibgeschützte Dateien können nicht umbenannt werden",

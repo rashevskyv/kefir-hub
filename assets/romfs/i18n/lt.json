@@ -1455,6 +1455,7 @@
   "View network location properties.": "Peržiūrėti tinklo vietos savybes.",
   "Delete this network location.": "Ištrinti šią tinklo vietą.",
   "Destination folder is read-only": "Paskirties aplankas yra tik skaitymui",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub negali rašyti į SMB ar NFS vietas. Pasirinkite FTP arba WebDAV vietą.",
   "Cannot cut read-only files": "Negalima iškirpti tik skaitymui skirtų failų",
   "Cannot delete read-only files": "Negalima ištrinti tik skaitymui skirtų failų",
   "Cannot open multiple backups": "Negalima atidaryti kelių atsarginių kopijų",

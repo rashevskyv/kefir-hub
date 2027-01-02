@@ -1454,6 +1454,7 @@
   "View network location properties.": "Ağ konumu özelliklerini görüntüle.",
   "Delete this network location.": "Bu ağ konumunu sil.",
   "Destination folder is read-only": "Hedef klasör salt okunur",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub SMB veya NFS konumlarına yazamaz. Bir FTP veya WebDAV konumu seçin.",
   "Cannot cut read-only files": "Salt okunur dosyalar kesilemez",
   "Cannot delete read-only files": "Salt okunur dosyalar silinemez",
   "Cannot open multiple backups": "Birden fazla yedekleme açılamaz",

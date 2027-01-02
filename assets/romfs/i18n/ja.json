@@ -1176,6 +1176,7 @@
   "View network location properties.": "ネットワーク場所のプロパティを表示します。",
   "Cannot delete read-only files": "読み取り専用ファイルは削除できません",
   "Destination folder is read-only": "宛先フォルダは読み取り専用です",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub は SMB と NFS の場所に書き込めません。FTP または WebDAV の場所を選んでください。",
   "Extracting": "抽出中",
   "Extract selection": "選択項目を解凍",
   "Cannot rename read-only files": "読み取り専用ファイルの名前は変更できません",

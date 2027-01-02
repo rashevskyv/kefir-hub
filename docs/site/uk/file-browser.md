@@ -494,6 +494,10 @@ Launched from the Album (applet mode) the player keeps smaller buffers because a
 | [[Add to Homebrew Search Paths]] | Показувати застосунки з цієї папки на вкладці [[Homebrew]] | [Homebrew](homebrew.md#add-a-search-folder) |
 | [[Ignore read only]] | Дозволити змінювати файли з позначкою «лише читання». Типово: вимкнено | |
 
+<!-- draft
+- v0.14.991: the Hub only reads SMB and NFS network locations. An SMB folder in the File Browser now shows as read-only, like NFS. [[Upload to network location]] and a dump to a network location answer [[Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.]]
+-->
+
 !!! warning
     [[Launch payload]] одразу перезавантажує консоль після того, як ви підтвердите [[Reboot]]. Спершу збережіть гру.
 

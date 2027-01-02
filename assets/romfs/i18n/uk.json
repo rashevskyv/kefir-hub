@@ -1685,6 +1685,7 @@
   "Username: ": "Користувач: ",
   "Port: ": "Порт: ",
   "Destination folder is read-only": "Папка призначення доступна лише для читання",
+  "Kefir Hub cannot write to SMB or NFS locations. Choose an FTP or WebDAV location.": "Kefir Hub не вміє записувати на SMB і NFS. Виберіть локацію FTP або WebDAV.",
   "Cannot cut read-only files": "Неможливо вирізати файли, доступні лише для читання",
   "Cannot delete read-only files": "Неможливо видалити файли, доступні лише для читання",
   "Cannot open multiple backups": "Неможливо відкрити декілька бекапів",
