@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -43,6 +44,29 @@ inline auto PendingUpdates(const InstalledGame& g) -> std::vector<PendingUpdate>
         if (const auto offer = MakeOffer(copies, g.mods, g.version); offer.mark == Mark::Update) {
             out.push_back({g.id, copies, PassportOf(copies[offer.copy], *offer.build), *offer.build, g.version, offer.mod->version});
         }
+    }
+    return out;
+}
+
+// "Download all": the translation for a game that has none: the first tab that fits, as SortTabs left them.
+// `other`: the game gets nothing, because its translations are made for other versions of it.
+inline auto PendingInstall(const InstalledGame& g, bool* other = nullptr) -> std::optional<PendingUpdate> {
+    // one from elsewhere counts too: two translations of one game switch each other off
+    if (std::ranges::any_of(g.mods, [](const auto& m) { return !m.lang.empty(); })) {
+        return std::nullopt;
+    }
+    std::optional<PendingUpdate> out;
+    for (const auto& copies : g.tabs) {
+        const auto offer = MakeOffer(copies, g.mods, g.version);
+        if (offer.mod) {
+            return std::nullopt;
+        }
+        if (!out && offer.mark == Mark::None) {
+            out = PendingUpdate{g.id, copies, PassportOf(copies[offer.copy], *offer.build), *offer.build, g.version, {}};
+        }
+    }
+    if (!out && other) {
+        *other = !g.tabs.empty();
     }
     return out;
 }

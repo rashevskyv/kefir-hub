@@ -16,7 +16,7 @@ auto InstallQueue::Get() -> InstallQueue& {
     return queue;
 }
 
-void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished, const std::vector<std::string>& keys) {
+void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished, const std::vector<std::string>& keys, bool reports) {
     if (m_shutdown) {
         return;
     }
@@ -30,6 +30,7 @@ void InstallQueue::Add(const std::string& name, int image, const ProgressBoxCall
     auto& job = m_jobs.emplace_back(Job{name, image, callback, finished});
     job.id = m_next_id++;
     job.keys = keys;
+    job.reports = reports;
     log_write("[QUEUE] added %s (id %zu), busy: %u\n", name.c_str(), static_cast<size_t>(job.id), busy);
 
     if (busy) {
@@ -94,6 +95,9 @@ void InstallQueue::Start(Job& job) {
 
         if (job->finished) {
             job->finished();
+        }
+        if (job->reports) {
+            return;
         }
 
         if (job->state == State::Done) {
@@ -198,7 +202,7 @@ void InstallQueue::ShowMenu() {
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     if (m_jobs.empty()) {
-        options->Add<SidebarEntryCallback>("Nothing queued"_i18n, [](){}, "Titles you install from Ownfoil appear here."_i18n);
+        options->Add<SidebarEntryCallback>("Nothing queued"_i18n, [](){}, "What you add to the queue appears here."_i18n);
         return;
     }
 

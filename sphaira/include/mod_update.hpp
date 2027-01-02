@@ -36,9 +36,9 @@ void ReadCatalogsInBackground(std::stop_token token, std::function<void(const Ca
 // next one ask the sites again at once.
 void ForgetCatalogs();
 
-// one after the other, in one progress box; the end says which were updated and which failed.
-// `done` runs when the box closes, also after a cancel.
-void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> done = {});
+// one job of the install queue, one translation after the other; the end says which were done and which failed.
+// `done` runs when the job ends, also after a cancel. `fresh`: the games do not have them yet.
+void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> done = {}, bool fresh = false);
 
 // one of them, inside a progress box. `note`: what the user has to know about it.
 Result UpdateTranslation(ui::ProgressBox* pbox, const PendingUpdate& u, std::string& note);
@@ -69,8 +69,10 @@ struct Details {
 auto ReadDetails(u64 game, std::stop_token token) -> std::optional<Details>;
 
 // downloads a build and installs it as a mod in place of the copy the game has. The user agreed already.
-// `passport`: PassportOf(copy, build); `installed`: the version of the game.
-void InstallTranslation(u64 game, const Copies& copies, const Passport& passport, const Build& build, const std::string& installed);
+// `passport`: PassportOf(copy, build); `installed`: the version of the game. While another install runs it waits in
+// the install queue, and `queued` runs when it ends there.
+void InstallTranslation(u64 game, const Copies& copies, const Passport& passport, const Build& build, const std::string& installed,
+    std::function<void()> queued = {});
 
 // The translations with a newer build, as the last look at the catalogs found them: content_sha256 of the installed
 // ones. An update changes that, so a mark goes away by itself. `keep`: add to those known already. Main thread only.

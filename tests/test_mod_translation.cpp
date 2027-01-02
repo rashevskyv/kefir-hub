@@ -153,6 +153,9 @@ void Sources() {
     assert(order[0][0].passport.id == "d" && order[1][0].passport.id == "b" && order[2][0].passport.id == "c" && order[3][0].passport.id == "a");
 
     assert(IsBehind(two, "1.2") && !IsBehind(two, "1.1") && !IsBehind(two, "0.9") && !IsBehind(two, "") && !IsBehind(unknown, "1.2"));
+    // "Your game has another version" offers the request too
+    assert(IsBehind({Copy("swuk", "e", "1.1.5_64113")}, "1.1.5"));
+    assert(IsBehind(two, "1.0.5")); // between the archives: none fits
 }
 
 void Marks() {

@@ -460,11 +460,17 @@ inline void SortTabs(std::vector<Copies>& tabs, const std::vector<Passport>& mod
     });
 }
 
-// the game is newer than every archive of the translation: its author may want to know.
+// no archive fits the game, and it is not just older than all of them: the author may want to know.
 inline auto IsBehind(const Copies& copies, std::string_view installed) -> bool {
-    return std::ranges::all_of(copies, [installed](const auto& c) {
-        return std::ranges::all_of(c.builds, [installed](const auto& b) { return CompareGame(installed, b.game_version) == GameVersion::Newer; });
-    });
+    bool behind{};
+    for (const auto& c : copies) {
+        for (const auto& b : c.builds) {
+            const auto v = CompareGame(installed, b.game_version);
+            if (v == GameVersion::Same || v == GameVersion::Unknown) return false;
+            behind |= v != GameVersion::Older;
+        }
+    }
+    return behind;
 }
 
 // the mark of a game on the "Game translations" page

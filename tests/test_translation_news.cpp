@@ -71,5 +71,29 @@ int main() {
     assert(pending.size() == 1 && pending[0].game == zelda && pending[0].passport.sha256 == "new" && pending[0].installed == "1.0.0");
     assert(pending[0].was == "v0" && pending[0].passport.version == "v1"); // the row of the Updater: installed and newest
 
+
+    // "Download all" takes the first translation that fits, for a game that has none
+    bool other{};
+    games = {{.id = zelda, .version = "1.0.0", .tabs = {{Translation("a", "2.0.0", "x")}, {Translation("b", "1.0.0", "y")}}}};
+    const auto install = PendingInstall(games[0], &other);
+    assert(install && install->passport.sha256 == "y" && install->game == zelda && !other);
+    games[0].mods = {{.name = "b", .id = "b", .sha256 = "y"}};
+    assert(!PendingInstall(games[0], &other) && !other);
+    games[0].mods = {{.name = "own", .lang = "uk", .id = "own"}}; // a translation that no catalog has
+    assert(!PendingInstall(games[0], &other) && !other);
+    games[0] = {.id = zelda, .version = "1.0.0", .tabs = {{Translation("a", "2.0.0", "x")}}};
+    assert(!PendingInstall(games[0], &other) && other);
+
+    // a request made for "another version" is not answered while the site still has that archive only
+    games = {{.id = zelda, .version = "1.1.5", .tabs = {{Translation("a", "1.1.5_64113", "x")}}}};
+    news = FindNews(games, "0100ABCD00000000 a 1.1.5\n", {});
+    assert(news.updated.empty() && !news.requests.empty());
+
+    // nor is one for a game between two archives
+    games[0].tabs = {{Translation("a", "1.0.0", "x")}};
+    games[0].tabs[0][0].builds.push_back({.game_version = "2.0.0", .version = "v2", .sha256 = "y"});
+    news = FindNews(games, "0100ABCD00000000 a 1.1.5\n", {});
+    assert(news.updated.empty() && !news.requests.empty());
+
     std::printf("translation news: ok\n");
 }

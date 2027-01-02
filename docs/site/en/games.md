@@ -342,9 +342,14 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 -->
 <!-- draft v0.14.996: Kefir Hub asks the catalogs of translations once and keeps the answer while it runs. It asks again only after a change: a game, an add-on, a port or an app was installed, or a computer wrote to the card (MTP, FTP, the web page). So a page of translations opened again shows at once.
 - [[Game translations]] → **+** ([[Options]]) → [[Refresh the list]] looks for something new by hand. It installs nothing.
-- **+** ([[Options]]) → [[Update translations]] asks the sites again, then shows [[Updates are available:]] with every installed translation that has a newer version, or [[Everything is up to date.]].
+- **+** ([[Options]]) → [[Update all translations]] asks the sites again, then shows [[Updates are available:]] with every installed translation that has a newer version, or [[Everything is up to date.]].
 - **X** [[Refresh]] in the [[Apps]] tab of the Updater, [[Check for a new version]] and a failed download of a translation also ask the sites again.
 - The lists of games ([[Installed Games]], [[Games from files]] and both together) read the card again on screen, a second after the copy is done and its progress window is closed. A mod or a game file copied over MTP shows up without leaving the screen. While games are ticked, the list stays as it is. -->
+<!-- draft v0.15.002: all translations at once, and the install queue.
+- [[Game translations]] → **+** ([[Options]]) → [[Download all translations]] takes every installed game that has no translation, and for each one the translation that fits the version of the game. It asks [[Translations to download:]] with the number, the size and the names. [[Skipped, made for another game version:]] counts the games it leaves out.
+- [[Download all translations]], [[Update all translations]] and **A** on the page of a translation no longer refuse while another install runs: the translations wait in the [[Install queue]]. **R3** sends the progress window to the corner. [[Game translations]] → **+** → [[Install queue]] shows what runs and what waits.
+- At the end one window lists what was installed or updated and what failed.
+-->
 <!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
 
 <!-- draft v0.14.955: the page of one translation. **A** on a game in [[Game translations]] opens it, and so does [[Check for a new version]] in [[Mod Actions]] of an installed translation (in every language of the interface).
@@ -353,7 +358,7 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 - A game with several translations has one tab for each: **L** and **R**.
 - **A** installs at once. Kefir Hub downloads the archive, checks it and installs it as a mod of the game. It asks first only when the game has another version than the translation needs, or when another translation of this game will be turned off.
 - The same translation can be on two sites: the row [[Also on]] names the other one, and **X** ([[Source]]) chooses the site to take it from. By itself Kefir Hub takes the copy that fits the version of the game.
-- The game is newer than every copy of the translation: [[Request an update]] (button **+**) asks the developer of Kefir Hub for a new version of the translation. Kefir Hub shows what it sends before it sends it: the name and the version of the game, the name of the translation, the versions of Kefir Hub and of the console software, the language, and the emuMMC and applet mode state. One request for one version of the game.
+- No copy of the translation fits the version of the game, and the game is not just older than all of them: [[Request an update]] (button **+**) asks the developer of Kefir Hub for a new version of the translation. Kefir Hub shows what it sends before it sends it: the name and the version of the game, the name of the translation, the versions of Kefir Hub and of the console software, the language, and the emuMMC and applet mode state. One request for one version of the game.
 -->
 <!-- draft v0.14.993: a translation can have one archive for each version of the game.
 - Kefir Hub offers the archive made for the installed version of the game. Example (Sonic Racing: CrossWorlds): the game 1.4.1 gets translation 1.2, the game 2.0 gets 1.3, the game 2.0.1 gets 1.6.

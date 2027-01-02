@@ -324,8 +324,13 @@ void Page::Install() {
     const auto build = *m_offer.build;
     const auto passport = mods::PassportOf(copy, build);
     const auto old = mods::FindTranslation(m_game, Copies());
-    const auto run = [game = m_game, copies = Copies(), passport, build, version = m_version] {
-        mods::InstallTranslation(game, copies, passport, build, version);
+    const auto run = [this, token = GetToken(), game = m_game, copies = Copies(), passport, build, version = m_version] {
+        // from the queue it ends while the user looks at this page, so no focus says that it did
+        mods::InstallTranslation(game, copies, passport, build, version, [this, token] {
+            if (!token.stop_requested()) {
+                Refresh();
+            }
+        });
     };
     const auto misfit = !m_warning.empty();
     if (!misfit && mods::TurnsOff(m_game, passport, old).empty()) {

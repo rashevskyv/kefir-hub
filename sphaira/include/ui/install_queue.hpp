@@ -30,6 +30,8 @@ public:
         u64 id{};
         // what the job puts on the console, one key per file; a key that waits or runs is not queued again.
         std::vector<std::string> keys{};
+        // `finished` tells the result itself: the queue shows no message of its own.
+        bool reports{};
     };
 
     static auto Get() -> InstallQueue&;
@@ -37,7 +39,7 @@ public:
     // queues a job, starting it right away when nothing runs.
     // `keys` name what the job installs, one per file: a job whose keys all wait or run already is refused.
     // callers drop the files that IsPending() reports before they build the job, so a file is not fetched twice.
-    void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {}, const std::vector<std::string>& keys = {});
+    void Add(const std::string& name, int image, const ProgressBoxCallback& callback, const std::function<void()>& finished = {}, const std::vector<std::string>& keys = {}, bool reports = false);
     // true when a waiting or running job installs this key.
     auto IsPending(const std::string& key) const -> bool;
     // Running or Waiting when a job installs this key, else nothing. catalog cards badge from it.

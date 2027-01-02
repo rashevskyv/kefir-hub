@@ -335,9 +335,14 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 -->
 <!-- draft v0.14.996: Kefir Hub питає каталоги перекладів один раз і тримає відповідь, доки працює. Вдруге питає лише після зміни: встановили гру, додаток, порт чи програму або комп’ютер щось записав на картку (MTP, FTP, веб-сторінка). Тож повторно відкрита сторінка перекладів з’являється одразу.
 - [[Game translations]] → **+** ([[Options]]) → [[Refresh the list]] шукає новинки вручну. Нічого не встановлює.
-- **+** ([[Options]]) → [[Update translations]] знову питає сайти, далі показує [[Updates are available:]] з усіма встановленими перекладами, що мають новішу версію, або [[Everything is up to date.]].
+- **+** ([[Options]]) → [[Update all translations]] знову питає сайти, далі показує [[Updates are available:]] з усіма встановленими перекладами, що мають новішу версію, або [[Everything is up to date.]].
 - **X** [[Refresh]] на вкладці [[Apps]] в оновлювачі, [[Check for a new version]] і невдале завантаження перекладу теж питають сайти знову.
 - Списки ігор ([[Installed Games]], [[Games from files]] і спільний) перечитують картку прямо на екрані — через секунду після того, як копіювання закінчилося і його вікно прогресу закрилося. Мод чи файл гри, скопійований через MTP, з’являється без виходу з екрана. Поки ігри позначені, список не змінюється. -->
+<!-- draft v0.15.002: усі переклади одразу й черга встановлення.
+- [[Game translations]] → **+** ([[Options]]) → [[Download all translations]] бере кожну встановлену гру без перекладу й для кожної той переклад, що підходить до версії гри. Питає [[Translations to download:]] з кількістю, розміром і назвами. [[Skipped, made for another game version:]] рахує ігри, які пропущено.
+- [[Download all translations]], [[Update all translations]] і **A** на сторінці перекладу більше не відмовляють, поки йде інше встановлення: переклади чекають у [[Install queue]]. **R3** згортає вікно прогресу в кут. [[Game translations]] → **+** → [[Install queue]] показує, що йде й що чекає.
+- Наприкінці одне вікно перелічує, що встановлено чи оновлено і що не вдалося.
+-->
 <!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
 
 <!-- draft v0.14.955: the page of one translation. **A** on a game in [[Game translations]] opens it, and so does [[Check for a new version]] in [[Mod Actions]] of an installed translation (in every language of the interface).
@@ -346,7 +351,7 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 - A game with several translations has one tab for each: **L** and **R**.
 - **A** installs at once. Kefir Hub downloads the archive, checks it and installs it as a mod of the game. It asks first only when the game has another version than the translation needs, or when another translation of this game will be turned off.
 - The same translation can be on two sites: the row [[Also on]] names the other one, and **X** ([[Source]]) chooses the site to take it from. By itself Kefir Hub takes the copy that fits the version of the game.
-- The game is newer than every copy of the translation: [[Request an update]] (button **+**) asks the developer of Kefir Hub for a new version of the translation. Kefir Hub shows what it sends before it sends it: the name and the version of the game, the name of the translation, the versions of Kefir Hub and of the console software, the language, and the emuMMC and applet mode state. One request for one version of the game.
+- No copy of the translation fits the version of the game, and the game is not just older than all of them: [[Request an update]] (button **+**) asks the developer of Kefir Hub for a new version of the translation. Kefir Hub shows what it sends before it sends it: the name and the version of the game, the name of the translation, the versions of Kefir Hub and of the console software, the language, and the emuMMC and applet mode state. One request for one version of the game.
 -->
 <!-- draft v0.14.993: a translation can have one archive for each version of the game.
 - Kefir Hub offers the archive made for the installed version of the game. Example (Sonic Racing: CrossWorlds): the game 1.4.1 gets translation 1.2, the game 2.0 gets 1.3, the game 2.0.1 gets 1.6.

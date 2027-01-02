@@ -12,6 +12,7 @@
 #include "log.hpp"
 #include "title_info.hpp"
 #include "web_favorites.hpp"
+#include "ui/install_queue.hpp"
 #include "ui/option_box.hpp"
 #include "ui/progress_box.hpp"
 #include "ui/menus/console_files_transfer.hpp"
@@ -329,9 +330,14 @@ auto ReadDetails(u64 game, std::stop_token token) -> std::optional<Details> {
     return out;
 }
 
-void InstallTranslation(u64 game, const Copies& copies, const Passport& passport, const Build& build, const std::string& installed) {
+void InstallTranslation(u64 game, const Copies& copies, const Passport& passport, const Build& build, const std::string& installed,
+    std::function<void()> queued) {
     if (IsLocked(game)) { // say it before the download
         App::Push<ui::OptionBox>(LockedText(), "OK"_i18n);
+        return;
+    }
+    if (App::HasActiveTransfer() || App::GetProgressActive() || ui::InstallQueue::Get().IsBusy()) {
+        UpdateTranslations({{game, copies, passport, build, installed, {}}}, std::move(queued), true);
         return;
     }
     auto job = std::make_shared<Job>();
@@ -418,16 +424,26 @@ Result UpdateTranslation(ui::ProgressBox* pbox, const PendingUpdate& u, std::str
     R_SUCCEED();
 }
 
-void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> done) {
-    if (App::HasActiveTransfer() || App::GetProgressActive()) {
-        App::Notify("Another transfer is in progress."_i18n);
+void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> done, bool fresh) {
+    auto& queue = ui::InstallQueue::Get();
+    // one a game: a second translation of it would switch the first one off
+    const auto key = [](const PendingUpdate& u) { return "translation " + std::to_string(u.game); };
+    std::erase_if(list, [&](const auto& u) { return queue.IsPending(key(u)); });
+    if (list.empty()) {
+        App::Notify("Already in the install queue"_i18n);
         return;
     }
+    std::vector<std::string> keys;
+    for (const auto& u : list) {
+        keys.push_back(key(u));
+    }
     struct Outcome {
-        std::string updated, failed; // one line for each translation
+        std::string ok, failed; // one line for each translation
     };
     auto out = std::make_shared<Outcome>();
-    auto box = std::make_unique<ui::ProgressBox>(0, "Updating"_i18n, "Game translations"_i18n, [list, out](auto pbox) -> Result {
+    const auto name = list.size() == 1 ? list[0].passport.name : "Game translations"_i18n;
+    queue.Add(name, 0, [list, out](auto pbox) -> Result {
+        Result first_error{};
         for (const auto& u : list) {
             R_TRY(pbox->ShouldExitResult());
             pbox->SetTitle(u.passport.name);
@@ -435,34 +451,29 @@ void UpdateTranslations(std::vector<PendingUpdate> list, std::function<void()> d
             const auto rc = UpdateTranslation(pbox, u, note);
             const auto line = "\n" + u.passport.name + (note.empty() ? "" : " (" + note + ")");
             if (R_SUCCEEDED(rc)) {
-                out->updated += line;
+                out->ok += line;
             } else if (!note.empty() || !pbox->ShouldExit()) { // a cancel that left the mod off is told too
                 out->failed += line;
+                first_error = R_FAILED(first_error) ? first_error : rc;
             }
             R_TRY(pbox->ShouldExitResult());
         }
-        R_SUCCEED();
-    }, [out, done](Result rc) {
+        return first_error; // the queue shows the job as failed
+    }, [out, done, fresh]() {
         if (done) {
             done();
         }
-        if (rc == Result_TransferCancelled && out->updated.empty() && out->failed.empty()) {
-            return;
-        }
         std::string message;
-        if (!out->updated.empty()) {
-            message = "Updated"_i18n + ":" + out->updated + "\n" + "Applies at the next start of the game"_i18n;
+        if (!out->ok.empty()) {
+            message = (fresh ? "Installed"_i18n : "Updated"_i18n) + ":" + out->ok + "\n" + "Applies at the next start of the game"_i18n;
         }
         if (!out->failed.empty()) {
             message += (message.empty() ? "" : "\n\n") + "Install failed!"_i18n + out->failed;
         }
-        if (message.empty()) { // the worker did not start
-            App::PushErrorBox(rc, "Install failed!"_i18n);
-            return;
+        if (!message.empty()) {
+            App::Push<ui::OptionBox>(message, "OK"_i18n);
         }
-        App::Push<ui::OptionBox>(message, "OK"_i18n);
-    });
-    App::PushTransfer(std::move(box));
+    }, keys, true);
 }
 
 } // namespace sphaira::mods

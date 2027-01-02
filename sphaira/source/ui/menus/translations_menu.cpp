@@ -6,6 +6,7 @@
 #include "ui/menus/game/game_internal.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/badge_capsule.hpp"
+#include "ui/install_queue.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/option_box.hpp"
 #include "ui/platform_icon.hpp"
@@ -217,8 +218,10 @@ private:
     void Options() {
         auto options = std::make_unique<Sidebar>("Game translations"_i18n, Sidebar::Side::RIGHT);
         ON_SCOPE_EXIT(App::Push(std::move(options)));
-        options->Add<SidebarEntryCallback>("Update translations"_i18n, [this]() { Reread(true); }, true)->SetIcon(ActionIcon::Save);
+        options->Add<SidebarEntryCallback>("Download all translations"_i18n, [this]() { DownloadAll(); }, true)->SetIcon(ActionIcon::Save);
+        options->Add<SidebarEntryCallback>("Update all translations"_i18n, [this]() { Reread(true); }, true)->SetIcon(ActionIcon::Refresh);
         options->Add<SidebarEntryCallback>("Refresh the list"_i18n, [this]() { Reread(false); }, true)->SetIcon(ActionIcon::Refresh);
+        options->Add<SidebarEntryCallback>("Install queue"_i18n, []() { InstallQueue::Get().ShowMenu(); }, true);
     }
 
     // asks the sites again; with `update`, then updates what has a newer build
@@ -261,6 +264,50 @@ private:
         SetUpdateAll();
     }
 
+    // after a job of the queue. The box can be minimized, so this page may be gone when it ends.
+    auto MarksLater() -> std::function<void()> {
+        return [this, token = GetToken()]() {
+            if (!token.stop_requested()) {
+                ReadAllMarks();
+            }
+        };
+    }
+
+    // a translation for every game that has none
+    void DownloadAll() {
+        constexpr size_t MAX_NAMES = 6;
+        std::vector<mods::PendingUpdate> list;
+        std::string names;
+        s64 size{};
+        int other{};
+        for (const auto& row : m_rows) {
+            bool misfit{};
+            if (auto u = mods::PendingInstall({.id = row.game.app_id, .version = row.version, .mods = Passports(row.game.app_id), .tabs = row.tabs}, &misfit)) {
+                if (list.size() < MAX_NAMES) {
+                    names += "\n" + std::string{row.game.GetName()};
+                }
+                size += u->build.size;
+                list.push_back(std::move(*u));
+            }
+            other += misfit;
+        }
+        const auto skipped = other ? "\n\n" + "Skipped, made for another game version:"_i18n + " " + std::to_string(other) : std::string{};
+        if (list.empty()) {
+            App::Push<OptionBox>("There is nothing to download."_i18n + skipped, "OK"_i18n);
+            return;
+        }
+        auto message = "Translations to download:"_i18n + " " + std::to_string(list.size());
+        if (size > 0) {
+            message += " (" + utils::formatSizeStorage(size) + ")";
+        }
+        message += names + (list.size() > MAX_NAMES ? "\n..." : "") + skipped;
+        App::Push<OptionBox>(message, "Back"_i18n, "Download"_i18n, 1, [list, done = MarksLater()](auto op) {
+            if (op && *op == 1) {
+                mods::UpdateTranslations(list, done, true);
+            }
+        });
+    }
+
     void UpdateAll() {
         std::vector<mods::PendingUpdate> list;
         std::string names;
@@ -276,14 +323,9 @@ private:
             App::Notify(m_silent.empty() ? "Everything is up to date."_i18n : m_silent);
             return;
         }
-        App::Push<OptionBox>("Updates are available:"_i18n + names, "Back"_i18n, "Update"_i18n, 1, [this, list](auto op) {
+        App::Push<OptionBox>("Updates are available:"_i18n + names, "Back"_i18n, "Update"_i18n, 1, [list, done = MarksLater()](auto op) {
             if (op && *op == 1) {
-                // the box of the updates can be minimized, so this page may be gone when it closes
-                mods::UpdateTranslations(list, [this, token = this->GetToken()]() {
-                    if (!token.stop_requested()) {
-                        ReadAllMarks();
-                    }
-                });
+                mods::UpdateTranslations(list, done);
             }
         });
     }
