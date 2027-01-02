@@ -1,3 +1,6 @@
+#include "console_files_cable.hpp"
+#include "ui/menus/console_finder.hpp"
+#include "ui/menus/console_games_transfer.hpp"
 #include "ui/menus/console_updates_transfer.hpp"
 #include "ui/option_box.hpp"
 #include "ui/popup_list.hpp"
@@ -6,6 +9,8 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
+#include "dumper.hpp"
+#include "evman.hpp"
 #include "i18n.hpp"
 #include "net.hpp"
 #include "path_util.hpp"
@@ -13,12 +18,16 @@
 #include "title_info.hpp"
 #include "update_share_handoff.hpp"
 #include "update_share_net.hpp"
+#include "yati/container/nsp.hpp"
 #include "yati/source/file.hpp"
+#include "yati/source/usb.hpp"
 #include "yati/yati.hpp"
 
 #include <algorithm>
 #include <arpa/inet.h>
+#include <atomic>
 #include <cstdio>
+#include <map>
 #include <memory>
 #include <span>
 #include <string>
@@ -93,17 +102,21 @@ void SendProgress(std::string name, ProgressBoxCallback run) {
     }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }
 
-void Confirm(std::shared_ptr<update_share::Session> session) {
-    const auto& o = session->offer;
+auto Question(const update_share::Session& s) -> std::string {
+    const auto& o = s.offer;
     auto text = "Install this update?"_i18n + "\n\n" + o.name + " " + VersionText(o.update_version) + "\n"
-        + "Installed: "_i18n + (session->installed ? VersionText(session->installed) : "no update"_i18n);
-    if (session->installed >= o.update_version) {
+        + "Installed: "_i18n + (s.installed ? VersionText(s.installed) : "no update"_i18n);
+    if (s.installed >= o.update_version) {
         text += "\n\n" + "This console already has this update or a newer one."_i18n;
     }
-    if (session->not_advised) {
+    if (s.not_advised) {
         text += "\n\n" + "This game has a separate Switch 2 version. An update from the other kind of console may not start (error 2211-0520)."_i18n;
     }
-    App::Push<OptionBox>(text, "Cancel"_i18n, "Install"_i18n, 1, [session](auto op){
+    return text;
+}
+
+void Confirm(std::shared_ptr<update_share::Session> session) {
+    App::Push<OptionBox>(Question(*session), "Cancel"_i18n, "Install"_i18n, 1, [session](auto op){
         if (!op || !*op) {
             return; // the last reference closes the connection, and the sender stops waiting
         }
@@ -191,7 +204,58 @@ bool ProbeHttpGames(ProgressBox* pbox, const std::string& ip_text, std::string& 
     return false;
 }
 
-void ReceiveOnline() {
+// what one console offers: an update that waits in its "Send game update" window, or the updates of the games
+// it shares ("Send installed games").
+struct Source {
+    std::shared_ptr<update_share::Session> session{std::make_shared<update_share::Session>()};
+    std::string http_base{};
+    std::vector<update_share::handoff::HttpGameUpdate> http_games{};
+    Result rc{}; // why the waiting update does not fit this console
+};
+
+// Result_UpdatePeerLost: the console at `address` offers no update.
+Result Ask(ProgressBox* pbox, const std::string& address, Source& s) {
+    in_addr ip{};
+    R_UNLESS(inet_pton(AF_INET, address.c_str(), &ip) == 1, Result_UpdatePeerLost);
+    s.rc = update_share::Connect(pbox, ntohl(ip.s_addr), *s.session);
+    if (s.rc != Result_UpdatePeerLost) {
+        return s.rc;
+    }
+    s.rc = 0;
+    R_TRY(pbox->ShouldExitResult());
+    R_UNLESS(ProbeHttpGames(pbox, address, s.http_base, s.http_games), Result_UpdatePeerLost);
+    R_SUCCEED();
+}
+
+void Open(std::shared_ptr<Source> s) {
+    if (R_FAILED(s->rc)) {
+        Finished(s->rc, {});
+        return;
+    }
+    if (s->http_games.empty()) {
+        Confirm(s->session);
+        return;
+    }
+    const auto take = [s](size_t i) {
+        const auto& g = s->http_games[i];
+        ReceiveFromHttpGame(s->http_base, g.id, g.name);
+    };
+    if (s->http_games.size() == 1) {
+        take(0);
+        return;
+    }
+    PopupList::Items items;
+    for (const auto& g : s->http_games) {
+        items.push_back(g.name + " " + VersionText(g.update_version));
+    }
+    App::Push<PopupList>("Receive game update"_i18n, items, [take](auto index){
+        if (index) {
+            take(*index);
+        }
+    });
+}
+
+void ReceiveTyped() {
     // the first three numbers are the same on both consoles of a home network.
     std::string prefix;
     if (u32 own{}; R_SUCCEEDED(nifmGetCurrentIpAddress(&own)) && own) {
@@ -210,83 +274,197 @@ void ReceiveOnline() {
         return;
     }
 
-    auto session = std::make_shared<update_share::Session>();
-    auto http_base = std::make_shared<std::string>();
-    auto http_games = std::make_shared<std::vector<update_share::handoff::HttpGameUpdate>>();
-    App::Push<ProgressBox>(0, "Testing Connection..."_i18n, input, [session, input, http_base, http_games, ip = ntohl(address.s_addr)](ProgressBox* pbox) -> Result {
+    auto source = std::make_shared<Source>();
+    App::Push<ProgressBox>(0, "Testing Connection..."_i18n, input, [source, input](ProgressBox* pbox) -> Result {
         pbox->SetCancelWithoutConfirm(true);
-        const auto rc = update_share::Connect(pbox, ip, *session);
-        if (rc != Result_UpdatePeerLost) {
-            return rc;
-        }
-        if (!ProbeHttpGames(pbox, input, *http_base, *http_games)) {
-            return pbox->ShouldExit() ? static_cast<Result>(Result_TransferCancelled) : rc;
-        }
-        if (http_games->size() == 1) {
-            const auto& g = (*http_games)[0];
-            http_games->clear();
-            R_TRY(TriggerHttpShareUpdate(pbox, *http_base, g.id));
-            return ConnectWithRetry(pbox, ip, *session);
-        }
-        R_SUCCEED();
-    }, [session, http_base, http_games](Result rc){
+        return Ask(pbox, input, *source);
+    }, [source](Result rc){
         if (R_SUCCEEDED(rc)) {
-            if (!http_games->empty()) {
-                PopupList::Items items;
-                for (const auto& g : *http_games) {
-                    items.push_back(g.name + " " + VersionText(g.update_version));
-                }
-                App::Push<PopupList>("Receive game update"_i18n, items, [http_base, http_games](auto index){
-                    if (index) {
-                        const auto& g = (*http_games)[*index];
-                        ReceiveFromHttpGame(*http_base, g.id, g.name);
-                    }
-                });
-                return;
-            }
-            Confirm(session);
+            Open(source);
         } else {
             Finished(rc, {});
         }
     }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }
 
+void ReceiveOnline() {
+    // the connection to each console found stays open until the choice: the others go back to waiting after it.
+    auto sources = std::make_shared<std::map<std::string, std::shared_ptr<Source>>>();
+    FindConsole([sources](ProgressBox* pbox, ConsoleOffer& offer) {
+        auto source = std::make_shared<Source>();
+        const auto rc = Ask(pbox, offer.address, *source);
+        if (rc == Result_UpdatePeerLost || rc == Result_TransferCancelled) {
+            return false;
+        }
+        const auto& o = source->session->offer;
+        offer.what = source->http_games.size() > 1 ? "Updates: "_i18n + std::to_string(source->http_games.size())
+            : source->http_games.size() == 1 ? source->http_games[0].name + " " + VersionText(source->http_games[0].update_version)
+            : std::string{o.name} + " " + VersionText(o.update_version);
+        sources->insert_or_assign(offer.address, source);
+        return true;
+    }, [sources](const ConsoleOffer& offer) {
+        const auto source = sources->at(offer.address);
+        sources->clear();
+        Open(source);
+    }, ReceiveTyped);
+}
+
+#if defined(__SWITCH2__) && ENABLE_NETWORK_INSTALL
+// "Install this update?" from the worker: the other console keeps the cable link open meanwhile.
+Result AskInstall(ProgressBox* pbox, const update_share::Session& s, bool& yes) {
+    enum { Waiting, No, Yes };
+    auto answer = std::make_shared<std::atomic<int>>(Waiting);
+    evman::push(evman::FunctionalEventData{[answer, text = Question(s)] {
+        App::Push<OptionBox>(text, "Cancel"_i18n, "Install"_i18n, 1, [answer](auto op) {
+            *answer = op && *op ? Yes : No;
+        });
+    }}, false);
+    pbox->NewTransfer("Waiting for your answer"_i18n);
+    while (*answer == Waiting) {
+        R_TRY(pbox->ShouldExitResult());
+        svcSleepThread(1e+8);
+    }
+    yes = *answer == Yes;
+    R_SUCCEED();
+}
+
+// the updates among the files of the other console go to the system, one after another. `said` is what the
+// user reads at the end.
+Result InstallOffered(ProgressBox* pbox, yati::source::Usb& usb, const std::vector<std::string>& names, std::string& said) {
+    said = "The other console sends games. Open Console Transfer → Receive games."_i18n;
+    for (const auto& name : names) {
+        usb.SetFileNameForTranfser(name);
+        yati::container::Collections files;
+        R_TRY(yati::container::Nsp{&usb}.GetCollections(files));
+        update_share::Package package;
+        const auto rc = update_share::OpenPackage(&usb, files, name, package);
+        if (rc == Result_UpdateFileUnsupported) {
+            continue; // a game or a DLC
+        }
+        R_TRY(rc);
+
+        update_share::Session s;
+        R_TRY(update_share::DescribePackage(package, name.substr(0, name.find(" [")), s));
+        if (s.installed >= s.offer.update_version) {
+            said = "This console already has this update or a newer one."_i18n;
+            continue;
+        }
+        bool yes{};
+        R_TRY(AskInstall(pbox, s, yes));
+        said.clear();
+        if (yes) {
+            pbox->SetTitle(s.offer.name);
+            R_TRY(update_share::InstallHere(pbox, &usb, files, name));
+            said = "Update installed"_i18n;
+        }
+    }
+    R_SUCCEED();
+}
+
+Result ReceiveByCable(ProgressBox* pbox, std::string& said) {
+    auto usb = std::make_unique<yati::source::Usb>(1e+10);
+    std::vector<std::string> names;
+    R_TRY(console_files::WaitForSender(pbox, *usb, names));
+
+    Result rc{};
+    if (names.front() == files_transfer::MANIFEST_NAME) {
+        said = "The other console sends files. Open Console Transfer → Receive files."_i18n;
+    } else if (usb->IsStream()) {
+        said = "On the other console, send with Console Transfer → Send game update."_i18n;
+    } else {
+        rc = InstallOffered(pbox, *usb, names, said);
+    }
+    // the sender closes its window, also when the update does not fit this console.
+    const auto closed = usb->Finished(3e+9);
+    return R_FAILED(rc) ? rc : closed;
+}
+
+void ReceiveOverCable() {
+    auto said = std::make_shared<std::string>();
+    console_files::RunWithUsbDevice([said](ProgressBox* pbox) {
+        return ReceiveByCable(pbox, *said);
+    }, [said](Result rc) {
+        if (R_FAILED(rc)) {
+            Finished(rc, {});
+        } else if (!said->empty()) {
+            App::Push<OptionBox>(*said, "OK"_i18n);
+        }
+    });
+}
+#endif
+
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
+// one file of the card under its own name, for the cable.
+struct FileOnCard final : dump::BaseSource {
+    FileOnCard(fs::Fs* fs, const fs::FsPath& path) : m_file{fs, path} {}
+
+    auto OpenResult() -> Result {
+        R_TRY(m_file.GetOpenResult());
+        return m_file.GetSize(&m_size);
+    }
+    Result Read(const std::string&, void* buf, s64 off, s64 size, u64* bytes_read) override {
+        return m_file.Read(buf, off, size, bytes_read);
+    }
+    auto GetName(const std::string& path) const -> std::string override { return path; }
+    auto GetSize(const std::string&) const -> s64 override { return m_size; }
+
+private:
+    yati::source::File m_file;
+    s64 m_size{};
+};
+
+void SendFileByCable(fs::Fs* fs, const fs::FsPath& path) {
+    auto source = std::make_shared<FileOnCard>(fs, path);
+    if (const auto rc = source->OpenResult(); R_FAILED(rc)) {
+        Finished(rc, {});
+        return;
+    }
+    dump::DumpLocation location{};
+    location.entry = {dump::DumpLocationType_UsbS2S, 0};
+    location.usb_stream = false;
+    location.usb_wait = "Waiting for USB — open Receive game update → USB cable on the other console"_i18n;
+    dump::Dump(source, location, {fs::FsPath{path::ExtractBasename(path.toString())}}, [](Result){});
+}
+#endif
+
 } // namespace
 
 void Send() {
-    net::RequireConnection([](){
-        auto updates = std::make_shared<std::vector<LocalUpdate>>();
-        App::Push<ProgressBox>(0, "Reading"_i18n, "Installed games"_i18n, [updates](ProgressBox* pbox) -> Result {
-            return ScanUpdates(pbox, *updates);
-        }, [updates](Result rc){
-            if (R_FAILED(rc)) {
-                if (rc != Result_TransferCancelled) {
-                    App::PushErrorBox(rc, "Could not read the installed games"_i18n);
-                }
-                return;
+    auto updates = std::make_shared<std::vector<LocalUpdate>>();
+    App::Push<ProgressBox>(0, "Reading"_i18n, "Installed games"_i18n, [updates](ProgressBox* pbox) -> Result {
+        return ScanUpdates(pbox, *updates);
+    }, [updates](Result rc){
+        if (R_FAILED(rc)) {
+            if (rc != Result_TransferCancelled) {
+                App::PushErrorBox(rc, "Could not read the installed games"_i18n);
             }
-            if (updates->empty()) {
-                App::Push<OptionBox>("No installed game has an update."_i18n, "OK"_i18n);
-                return;
+            return;
+        }
+        if (updates->empty()) {
+            App::Push<OptionBox>("No installed game has an update."_i18n, "OK"_i18n);
+            return;
+        }
+        PopupList::Items items;
+        for (const auto& u : *updates) {
+            items.push_back(u.name + " " + VersionText(u.version));
+        }
+        App::Push<PopupList>("Send game update"_i18n, items, [updates](auto index){
+            if (index) {
+                Send((*updates)[*index].app_id, (*updates)[*index].name);
             }
-            PopupList::Items items;
-            for (const auto& u : *updates) {
-                items.push_back(u.name + " " + VersionText(u.version));
-            }
-            App::Push<PopupList>("Send game update"_i18n, items, [updates](auto index){
-                if (!index) {
-                    return;
-                }
-                const auto u = (*updates)[*index];
-                SendProgress(u.name, [u](ProgressBox* pbox) -> Result {
-                    return update_share::SendInstalled(pbox, u.app_id, u.version, u.name);
-                });
-            });
-        }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
-    });
+        });
+    }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }
 
 void Send(u64 app_id, std::string name) {
+    std::function<void()> cable;
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
+    cable = [app_id] { games_transfer::SendUpdateByCable(app_id); };
+#endif
+    AskConsoleLink(name, [app_id, name] { SendOverWifi(app_id, name); }, cable);
+}
+
+void SendOverWifi(u64 app_id, std::string name) {
     net::RequireConnection([app_id, name = std::move(name)]() mutable {
         SendProgress(name, [app_id, name](ProgressBox* pbox) -> Result {
             R_TRY(title::Init());
@@ -308,22 +486,35 @@ void Send(u64 app_id, std::string name) {
 }
 
 void SendFile(fs::Fs* fs, const fs::FsPath& path) {
-    net::RequireConnection([fs, path](){
-        const std::string name{path::ExtractBasename(path.toString())};
-        SendProgress(name, [fs, path, name](ProgressBox* pbox) -> Result {
-            yati::source::File source{fs, path};
-            R_TRY(source.GetOpenResult());
-            yati::InstallAnalysis analysis;
-            R_TRY(yati::AnalyzeSource(&source, path, analysis));
-            update_share::Package package;
-            R_TRY(update_share::OpenPackage(&source, analysis.collections, name, package));
-            return update_share::SendFile(pbox, &source, package, name);
+    const std::string name{path::ExtractBasename(path.toString())};
+    std::function<void()> cable;
+#if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
+    cable = [fs, path] { SendFileByCable(fs, path); };
+#endif
+    AskConsoleLink(name, [fs, path, name] {
+        net::RequireConnection([fs, path, name] {
+            SendProgress(name, [fs, path, name](ProgressBox* pbox) -> Result {
+                yati::source::File source{fs, path};
+                R_TRY(source.GetOpenResult());
+                yati::InstallAnalysis analysis;
+                R_TRY(yati::AnalyzeSource(&source, path, analysis));
+                update_share::Package package;
+                R_TRY(update_share::OpenPackage(&source, analysis.collections, name, package));
+                return update_share::SendFile(pbox, &source, package, name);
+            });
         });
-    });
+    }, cable);
 }
 
 void Receive() {
-    net::RequireConnection(ReceiveOnline);
+    std::function<void()> cable;
+#if ENABLE_NETWORK_INSTALL && defined(__SWITCH2__)
+    // the system of this console takes the update from the Hub over its own network address.
+    cable = [] { net::RequireConnection(ReceiveOverCable); };
+#elif ENABLE_NETWORK_INSTALL
+    cable = [] { App::ConfirmInstall(games_transfer::ReceiveByInstaller); };
+#endif
+    AskConsoleLink({}, [] { net::RequireConnection(ReceiveOnline); }, cable);
 }
 
 void ReceiveFromHttpGame(const std::string& base_url, std::string app_id_hex, std::string name) {

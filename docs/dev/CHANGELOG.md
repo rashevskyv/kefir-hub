@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.998 — Send game update works over a USB cable, also from a Switch 1 to a Switch 2
+Send game update and Receive game update ask for Wi-Fi or USB cable. On Switch 2 the update is read straight from the cable by the system installer: one question, then a progress bar. The game must be installed there and the console must be on a network.
+host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (update of an installed game over the cable: speed, cancel, cable pulled out)
+
 ## v0.14.997 — Console Transfer: a clearer Send menu, no address to type, read-ahead on the USB cable
 Send installed games: A or X marks a game, Y marks all, + opens the menu (send, or choose what to send). In the list of parts A or X marks a part and the Send row at the bottom sends. Receive over Wi-Fi finds the other console by itself (games, files, game update); an address is the last resort.
 The USB sender reads the next 4 MiB from the card while the cable works.

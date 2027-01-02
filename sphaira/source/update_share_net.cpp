@@ -230,7 +230,7 @@ Result Offered(ui::InstallProgress* progress, Session& s, const std::string& nam
     // a refusal, or a device that is not a console, goes back to waiting: only the user ends this.
     for (;;) {
         progress->SetInstallTitle(AddressText(own));
-        progress->SetInstallTransfer("Waiting for the other console: open Console Transfer → Receive game update and enter this address."_i18n);
+        progress->SetInstallTransfer("On the other console open Console Transfer → Receive game update → Wi-Fi. It finds this console by itself; if not, enter this address on it."_i18n);
         while (s.fd < 0) {
             R_TRY(progress->CheckCancelled());
             s.fd = Accept(listener, s.peer);
@@ -247,6 +247,19 @@ Result Offered(ui::InstallProgress* progress, Session& s, const std::string& nam
     }
     log_write("[UPDATE] %s agreed to %016lX v%u\n", AddressText(s.peer).c_str(), s.offer.application_id, s.offer.update_version);
     progress->SetInstallTransfer("Sending the update"_i18n);
+    R_SUCCEED();
+}
+
+// whether the offer fits this console, and what of the game is here.
+Result CheckHere(Session& s) {
+    const auto& o = s.offer;
+    R_TRY(title::Init());
+    ON_SCOPE_EXIT(title::Exit());
+    R_UNLESS(o.platform != 2 || PLATFORM == 2, Result_UpdateWrongConsole);
+    R_UNLESS(!title::IsHostGame(o.application_id), Result_UpdateGameRunning);
+    R_TRY(InstalledUpdate(o.application_id, s.installed));
+    s.not_advised = o.platform != PLATFORM && ((o.flags | Switch2Mark(o.application_id)) & OfferFlag_Marked);
+    log_write("[UPDATE] local %016lX: installed v%u, not_advised %d\n", o.application_id, s.installed, s.not_advised ? 1 : 0);
     R_SUCCEED();
 }
 
@@ -399,13 +412,7 @@ Result Connect(ui::InstallProgress* progress, u32 ip, Session& s) {
     const auto& o = s.offer;
     log_write("[UPDATE] offer from %s: %016lX v%u platform %u flags 0x%X keys %u\n", AddressText(ip).c_str(), o.application_id, o.update_version, o.platform, o.flags, o.key_count);
 
-    R_TRY(title::Init());
-    ON_SCOPE_EXIT(title::Exit());
-    R_UNLESS(o.platform != 2 || PLATFORM == 2, Result_UpdateWrongConsole);
-    R_UNLESS(!title::IsHostGame(o.application_id), Result_UpdateGameRunning);
-    R_TRY(InstalledUpdate(o.application_id, s.installed));
-    s.not_advised = o.platform != PLATFORM && ((o.flags | Switch2Mark(o.application_id)) & OfferFlag_Marked);
-    log_write("[UPDATE] local %016lX: installed v%u, not_advised %d\n", o.application_id, s.installed, s.not_advised ? 1 : 0);
+    R_TRY(CheckHere(s));
     ok = true;
     R_SUCCEED();
 }
@@ -431,6 +438,11 @@ Result Receive(ui::InstallProgress* progress, Session& s) {
     const auto rc = nsCommitReceiveApplication(o.application_id);
     log_write("[UPDATE] commit %016lX: 0x%X\n", o.application_id, rc);
     return rc;
+}
+
+Result DescribePackage(const Package& package, const std::string& name, Session& s) {
+    FillOffer(s.offer, package.platform, OfferFlag_FromFile, package.AppId(), package.key.version, name);
+    return CheckHere(s);
 }
 
 Result InstallHere(ui::InstallProgress* progress, yati::source::Base* source, const yati::container::Collections& collections, const std::string& file_name) {

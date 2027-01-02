@@ -346,7 +346,7 @@ void HandleShareUpdate(Socket sock, const std::string& query) {
                 pb->RequestExit();
             }
         }
-        ui::menu::updates_transfer::Send(app_id, name);
+        ui::menu::updates_transfer::SendOverWifi(app_id, name);
     }}, false);
 }
 

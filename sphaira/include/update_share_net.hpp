@@ -40,6 +40,9 @@ Result Connect(ui::InstallProgress* progress, u32 ip, Session& session);
 // takes the offered update. Only after the user agreed.
 Result Receive(ui::InstallProgress* progress, Session& session);
 
+// what the user is asked about before InstallHere(): fills the offer of `s` from an update file.
+Result DescribePackage(const Package& package, const std::string& name, Session& s);
+
 // installs an update file on this very console: it is both the sender and the receiver.
 Result InstallHere(ui::InstallProgress* progress, yati::source::Base* source, const yati::container::Collections& collections, const std::string& file_name);
 
