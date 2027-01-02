@@ -44,6 +44,7 @@ auto List::GetRect(s64 index, s64 count) const -> Vec4 {
 
 void List::Draw(NVGcontext* vg, Theme* theme, s64 count, s64 focus_index, Callback _callback, const Moving* moving) const {
     StepAnimation();
+    m_on_screen = true;
     if (focus_index < 0 || focus_index >= count) m_cursor_anim.Reset();
 
     const auto clip = layout::PaddedContentClipY(m_pos.y, m_pos.h, SELECTION_PAD);

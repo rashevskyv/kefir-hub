@@ -88,11 +88,7 @@ void List::OnUpdate(Controller* controller, TouchInfo* touch, s64 index, s64 cou
         if (is_touch) {
             m_focus_anim.Pressed();
         } else {
-            const float page = static_cast<float>(m_page) / m_row * GetMaxY();
-            m_shift += old_yoff - m_yoff;
-            if (std::abs(m_shift) > page * 1.5f) {
-                m_shift = 0.f; // from the first row to the last: rows flying by would say nothing
-            }
+            ScrollFrom(old_yoff);
         }
         _callback(is_touch, i);
     };
@@ -130,7 +126,7 @@ auto List::ScrollDown(s64& index, s64 step, s64 count) -> bool {
             m_yoff = 0;
             return true;
         }
-        EnsureVisible(index, count);
+        Reveal(index, count);
         return true;
     }
 
@@ -152,7 +148,7 @@ auto List::ScrollUp(s64& index, s64 step, s64 count) -> bool {
             m_yoff = ClampY(1e9f, count);
             return true;
         }
-        EnsureVisible(index, count);
+        Reveal(index, count);
         return true;
     }
 
@@ -182,7 +178,7 @@ auto List::ScrollPage(s64& index, s64 count, s64 dir) -> bool {
     index = std::clamp<s64>(index, start, start + m_page - 1);
     index = std::clamp<s64>(index + dir * step, 0, count - 1);
     m_yoff = ClampY(static_cast<float>(TopRow() + dir * step / m_row) * GetMaxY(), count);
-    EnsureVisible(index, count);
+    Reveal(index, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);
@@ -237,6 +233,23 @@ auto List::ScrollToStart(s64& index, s64 count) -> bool {
 }
 
 void List::EnsureVisible(s64 index, s64 count) {
+    const auto old_yoff = m_yoff;
+    Reveal(index, count);
+    ScrollFrom(old_yoff);
+}
+
+void List::ScrollFrom(float old_yoff) {
+    if (!m_on_screen || m_from_touch) {
+        return;
+    }
+    const float page = static_cast<float>(m_page) / m_row * GetMaxY();
+    m_shift += old_yoff - m_yoff;
+    if (std::abs(m_shift) > page * 1.5f) {
+        m_shift = 0.f; // from the first row to the last: rows flying by would say nothing
+    }
+}
+
+void List::Reveal(s64 index, s64 count) {
     const auto row = GetMaxY();
     if (count <= 0 || row <= 0.f) {
         return;
@@ -390,7 +403,7 @@ auto List::ScrollStepList(s64& index, s64 count, bool forward) -> bool {
     new_start = std::clamp<s64>(new_start, 0, max_start);
 
     m_yoff = ClampY(static_cast<float>(new_start) * GetMaxY(), count);
-    EnsureVisible(index, count);
+    Reveal(index, count);
 
     if (index != old_index || m_yoff != old_yoff) {
         App::PlaySoundEffect(SoundEffect_Scroll);

@@ -154,6 +154,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
         s64 idx = cats ? CategoryRow() : CurrentItemIndex();
         const s64 cnt = cats ? CategoryRowCount() : static_cast<s64>(CurrentItems().size());
 
+        const auto yoff = list->GetYoff();
         bool moved = false;
         if (controller->GotDown(Button::R2)) {
             moved = list->ScrollToEnd(idx, cnt);
@@ -166,6 +167,7 @@ void Menu::Update(Controller* controller, TouchInfo* touch) {
         }
 
         if (moved) {
+            list->ScrollFrom(yoff);
             App::PlaySoundEffect(SoundEffect_Focus);
             if (cats) {
                 SetCategoryRow(idx);

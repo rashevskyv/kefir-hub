@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.999 — Back returns to the menu you came from; the list scrolls smoothly after X
+Back from anything opened in a + menu (Dump, Tools, a dialog, a page) returns to that menu, on the same row; using it still closes the menus. X at the bottom of a list, a header passed over in a side menu and L/R in Settings now scroll instead of jumping.
+host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (+ menus: Back from Dump, Tools, dialogs; X at the bottom of a list)
+
 ## v0.14.998 — Send game update works over a USB cable, also from a Switch 1 to a Switch 2
 Send game update and Receive game update ask for Wi-Fi or USB cable. On Switch 2 the update is read straight from the cable by the system installer: one question, then a progress bar. The game must be installed there and the console must be on a network.
 host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (update of an installed game over the cable: speed, cancel, cable pulled out)

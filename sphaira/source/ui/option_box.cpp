@@ -483,6 +483,8 @@ auto OptionBox::Setup(s64 index) -> void {
             }
             m_callback(m_index);
             SetPop();
+            // the first of two or more choices is what B picks: "Back", "No", "Cancel"
+            m_left_with_back = m_base >= 2 && m_index == 0;
         }}),
         std::make_pair(Button::B, Action{[this](){
             if (m_base >= 2) {

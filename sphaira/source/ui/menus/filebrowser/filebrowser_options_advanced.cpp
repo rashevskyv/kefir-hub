@@ -152,8 +152,8 @@ void FsView::DisplayHash(hash::Type type) {
 
 void FsView::AddTitleIdFolderOption(Sidebar* options) {
     auto entry = options->Add<SidebarEntryCallback>("Create folder with Title ID"_i18n, [this](){
-        App::PopToMenu();
         title_folder::Pick([this](const std::string& name) {
+            App::PopToMenu(); // picked: the menus go, Back on the lists returns to them
             const auto full_path = fs::AppendPath(m_path, name);
             if (const auto rc = m_fs->CreateDirectoryRecursively(full_path); R_FAILED(rc)) {
                 App::PushErrorBox(rc, "Failed"_i18n);

@@ -270,6 +270,7 @@ void Menu::Buttons(Controller* c, double dt) {
         if (m_panel != PanelKind::None) {
             m_panel = PanelKind::None;
         } else {
+            m_left_with_back = true;
             SetPop();
             return;
         }

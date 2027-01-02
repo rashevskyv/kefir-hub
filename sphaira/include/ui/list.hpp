@@ -63,7 +63,12 @@ struct List final : Object {
     // used when the index is moved by the owner rather than by this list (the
     // cursor stepping over a caption row, wrapping around the ends, ...), which
     // would otherwise leave the cursor drawn outside the visible window.
+    // A list that is on screen scrolls there, as it does for Down.
     void EnsureVisible(s64 index, s64 count);
+
+    // after the owner moved the list with ScrollDown() and the like outside OnUpdate():
+    // what is on screen scrolls from old_yoff to where the list is now
+    void ScrollFrom(float old_yoff);
 
     auto GetYoff() const {
         return m_yoff;
@@ -73,6 +78,7 @@ struct List final : Object {
         if (y != m_yoff) {
             m_shift = 0.f; // the owner put the list somewhere: no scrolling there
         }
+        m_on_screen = false;
         m_yoff = y;
     }
 
@@ -152,6 +158,9 @@ private:
     auto TopRow() const -> s64;
     auto ScrollPage(s64& index, s64 count, s64 dir) -> bool;
 
+    // EnsureVisible() without the scrolling: for a move that OnUpdate() reports
+    void Reveal(s64 index, s64 count);
+
     void OnUpdateGrid(Controller* controller, TouchInfo* touch, s64 index, s64 count, TouchCallback callback, const Widget* widget);
     // drag/flick. returns true if it consumed the touch.
     auto OnTouchScroll(TouchInfo* touch, s64 count) -> bool;
@@ -185,6 +194,7 @@ private:
     // what is on screen minus m_yoff: a jump of the cursor scrolls there instead of flipping the rows. Drawing only,
     // everything that reads the offset sees the place where the list comes to rest.
     mutable float m_shift{};
+    mutable bool m_on_screen{}; // drawn since the owner last placed it
     mutable motion::Focus m_focus_anim{};
     mutable motion::Cursor m_cursor_anim{};
     mutable motion::ScrollFade m_bar_fade{};

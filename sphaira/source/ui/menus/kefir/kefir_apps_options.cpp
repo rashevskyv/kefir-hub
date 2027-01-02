@@ -19,24 +19,20 @@ void AppsTab::DisplayOptions() {
     ON_SCOPE_EXIT(App::Push(std::move(options)));
 
     options->Add<SidebarEntryCallback>("Update"_i18n, [this](){
-        App::PopToMenu();
         Activate();
-    })->SetIcon(ActionIcon::Refresh);
+    }, true)->SetIcon(ActionIcon::Refresh);
     if (!row.sync) {
         return;
     }
     options->Add<SidebarEntryCallback>("Rename"_i18n, [this, entry = *row.sync](){
-        App::PopToMenu();
         SyncRename(entry, [this]() { Refresh(); });
-    })->SetIcon(ActionIcon::Edit);
+    }, true)->SetIcon(ActionIcon::Edit);
     options->Add<SidebarEntryCallback>("Edit"_i18n, [this, entry = *row.sync](){
-        App::PopToMenu();
         SyncEdit(entry, [this]() { Refresh(); });
-    })->SetIcon(ActionIcon::Edit);
+    }, true)->SetIcon(ActionIcon::Edit);
     options->Add<SidebarEntryCallback>("Delete"_i18n, [this, entry = *row.sync](){
-        App::PopToMenu();
         SyncRemove(entry, [this]() { Refresh(); });
-    })->SetIcon(ActionIcon::Delete);
+    }, true)->SetIcon(ActionIcon::Delete);
 }
 
 } // namespace sphaira::ui::menu::kefir

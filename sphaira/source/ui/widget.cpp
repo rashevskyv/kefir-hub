@@ -258,7 +258,9 @@ void Widget::Update(Controller* controller, TouchInfo* touch) {
                 if (static_cast<u64>(button) & static_cast<u64>(Button::ANY_BUTTON)) {
                     App::PlaySoundEffect(SoundEffect_Focus);
                 }
+                const bool open = !m_pop;
                 Resolve(button, action).Invoke(true);
+                m_left_with_back |= button == Button::B && open && m_pop;
                 m_pending_button = Button::NONE;
                 break;
             }
@@ -347,7 +349,9 @@ auto Widget::FireAction(Button b, u8 type) -> bool {
     for (const auto& [button, action] : m_actions) {
         if (button == b && (action.m_type & type)) {
             App::PlaySoundEffect(SoundEffect_Focus);
+            const bool open = !m_pop;
             Resolve(button, action).Invoke(true);
+            m_left_with_back |= button == Button::B && open && m_pop;
             return true;
         }
     }

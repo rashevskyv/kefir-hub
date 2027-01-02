@@ -187,6 +187,8 @@ struct Widget : public Object {
     Vec2 m_button_pos{1220, 675};
     bool m_focus{false};
     bool m_pop{false};
+    bool m_pop_after_child{false}; // a menu that opened something: see CloseWaitingMenus
+    bool m_left_with_back{false};
     Button m_pending_button{Button::NONE};
 };
 

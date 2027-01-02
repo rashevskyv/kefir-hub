@@ -62,7 +62,6 @@ void Menu::DisplayOptions() {
                     return;
                 }
                 if (save_ids.size() == 1) { // a shortcut without saves: its card says there are none
-                    App::PopToMenu(); // the + menu closes under the card
                     ShowSaves(save_ids.front());
                 } else {
                     App::Push<OptionBox>("No matching saves found."_i18n, "OK"_i18n);

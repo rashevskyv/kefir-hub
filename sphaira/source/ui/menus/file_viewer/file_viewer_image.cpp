@@ -214,20 +214,17 @@ void Menu::DisplayImageOptions() {
 
 #ifndef __SWITCH2__ // home menu themes are not patched on Switch 2
     options->Add<SidebarEntryCallback>("Create Switch Theme"_i18n, [this](){
-        App::PopToMenu();
         CreateSwitchTheme();
-    }, "Use the selected image to create a custom Switch theme."_i18n)->SetIcon(ActionIcon::Layout);
+    }, true, "Use the selected image to create a custom Switch theme."_i18n)->SetIcon(ActionIcon::Layout);
 #endif
 
     options->Add<SidebarEntryCallback>("Compress to zip"_i18n, [this](){
-        App::PopToMenu();
         ZipImages("");
-    }, "Compress the selected image(s) into a zip archive."_i18n)->SetIcon(ActionIcon::Compress);
+    }, true, "Compress the selected image(s) into a zip archive."_i18n)->SetIcon(ActionIcon::Compress);
 
     options->Add<SidebarEntryCallback>("Delete"_i18n, [this](){
-        App::PopToMenu();
         DeleteImages();
-    }, "Permanently delete the selected image(s) from the SD card."_i18n)->SetIcon(ActionIcon::Delete);
+    }, true, "Permanently delete the selected image(s) from the SD card."_i18n)->SetIcon(ActionIcon::Delete);
 
     App::Push(std::move(options));
 }

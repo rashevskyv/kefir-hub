@@ -248,7 +248,13 @@ auto Sidebar::Update(Controller* controller, TouchInfo* touch) -> void {
     }
 
     if (m_items[m_index]->ShouldPop()) {
-        SetPop();
+        if (HasFocus()) {
+            SetPop();
+        } else {
+            // the row opened something: this menu closes only if that is used, not left with Back
+            m_items[m_index]->SetPop(false);
+            m_pop_after_child = true;
+        }
     }
 }
 
@@ -285,6 +291,7 @@ auto Sidebar::Draw(NVGcontext* vg, Theme* theme) -> void {
 auto Sidebar::OnFocusGained() noexcept -> void {
     Widget::OnFocusGained();
     SetHidden(false);
+    m_pop_after_child = false;
 }
 
 auto Sidebar::OnFocusLost() noexcept -> void {
@@ -328,6 +335,8 @@ auto Sidebar::IsFocusable(s64 index) const -> bool {
 auto Sidebar::SkipUnfocusable(s64 index, bool forward) -> s64 {
     const s64 count = m_items.size();
 
+    const auto yoff = m_list->GetYoff();
+
     // bounded by count so an all-header sidebar cannot spin forever.
     for (s64 guard = 0; guard < count && !IsFocusable(index); ++guard) {
         const auto moved = forward
@@ -339,6 +348,7 @@ auto Sidebar::SkipUnfocusable(s64 index, bool forward) -> s64 {
         }
     }
 
+    m_list->ScrollFrom(yoff); // the rows passed over scroll too
     return index;
 }
 

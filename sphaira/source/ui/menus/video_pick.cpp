@@ -28,6 +28,7 @@ void Menu::Pick(Controller* c, TouchInfo* touch, double dt) {
     };
 
     if (c->GotDown(Button::B)) {
+        m_left_with_back = true;
         SetPop();
         return;
     }

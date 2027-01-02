@@ -9,6 +9,7 @@
 #include "app_idle_saver.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "ui/pages.hpp"
+#include "ui/pop_chain.hpp"
 #include "ui/topo_background.hpp"
 
 #include <switch.h>
@@ -261,11 +262,19 @@ void App::Update() {
 
         if (m_widgets.back()->ShouldPop()) {
             log_write("popping widget\n");
-            if (!popped_at_least1) {
+            const bool first = !popped_at_least1;
+            const bool back = m_widgets.back()->m_left_with_back;
+            if (first) {
                 ui::motion::Closed(*m_widgets.back());
             }
             ui::pages::Closed(*m_widgets.back());
+            auto gone = std::move(m_widgets.back());
             m_widgets.pop_back();
+            const auto left = m_widgets.size();
+            gone.reset(); // a destructor may push: a finished ProgressBox shows what it loaded
+            if (first && m_widgets.size() == left) {
+                ui::CloseWaitingMenus(m_widgets, back);
+            }
             popped_at_least1 = true;
         } else {
             break;
