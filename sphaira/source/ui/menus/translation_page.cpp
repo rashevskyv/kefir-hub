@@ -199,7 +199,7 @@ void Page::Refresh() {
             return requests.find(RequestKey(m_game, Copies()[0], version)) != std::string::npos;
         };
         // an older Hub wrote the version without the number of its update
-        m_request = !mods::IsBehind(Copies(), m_version) ? Request::None :
+        m_request = !mods::IsBehind(Copies(), m_version) || mods::IsOutdatedGame(Copies(), m_version) ? Request::None :
             asked(m_version) || asked(std::string{mods::SplitUpdate(m_version).first}) ? Request::Sent : Request::Offered;
     }
     Build();

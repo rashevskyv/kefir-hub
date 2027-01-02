@@ -192,6 +192,13 @@ void Offers() {
     assert(p.id == "b" && p.version == "v2" && p.game_version == "1.1" && p.sha256 == "new");
 }
 
+// report #108: v0 and a translation for a later update. The build without a number makes IsBehind true.
+void OutdatedGame() {
+    const Copies copies{{.builds = {{.game_version = "1.0.2"}, {.game_version = "1.0.5 (v327680)"}}}};
+    assert(IsBehind(copies, "HL.A (v0)") && IsOutdatedGame(copies, "HL.A (v0)"));
+    assert(IsBehind(copies, "1.0.7 (v458752)") && !IsOutdatedGame(copies, "1.0.7 (v458752)"));
+}
+
 void Texts() {
     assert(PlainText("<p>One &amp; <b>two</b></p>\r\n<p>I &lt;3 &#8217;it&#x27;s&nbsp;5 < 6</p>\n") == "One & two\n\nI <3 \u2019it's 5 < 6");
     assert(PlainText("a<br/>b") == "a\nb" && PlainText("R&D; &#0; &#zz; & co") == "R&D; &#0; &#zz; & co");
@@ -210,6 +217,7 @@ int main() {
     Sources();
     Marks();
     Offers();
+    OutdatedGame();
     Texts();
     std::puts("test_mod_translation: ok");
 }

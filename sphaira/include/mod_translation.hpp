@@ -473,6 +473,14 @@ inline auto IsBehind(const Copies& copies, std::string_view installed) -> bool {
     return behind;
 }
 
+// a translation exists for a higher version than the game has: old versions are not supported, so no request.
+// Not a part of IsBehind: translation_news reads that as "the request was answered".
+inline auto IsOutdatedGame(const Copies& copies, std::string_view installed) -> bool {
+    return std::ranges::any_of(copies, [installed](const auto& c) {
+        return std::ranges::any_of(c.builds, [installed](const auto& b) { return CompareGame(installed, b.game_version) == GameVersion::Older; });
+    });
+}
+
 // the mark of a game on the "Game translations" page
 enum class Mark : uint8_t { None, OtherVersion, Installed, Update };
 

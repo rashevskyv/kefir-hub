@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.15.004 — Translation page: no update request for an old game
+"Request an update" is gone when the game is older than a version the translation is made for (report #108, Hogwarts v0: the build without an update number made the check pass).
+host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.15.003 — Translation page: "update the game", update number on its own line
 An older game now reads "Update the game to the required version." The "(vN)" number of both game versions is on a second line and no longer cut off.
 host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
