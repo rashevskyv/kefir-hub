@@ -340,6 +340,7 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 - Each piece of news is told once.
 - [[Game translations]]: the button **Y** ([[Update all]]) is there only when an installed translation has a newer version. It asks [[Updates are available:]] with the games, then downloads and installs them one after the other, and says which were updated and which failed.
 -->
+<!-- draft v0.14.995: Kefir Hub asks the catalogs once in 5 minutes, so a page of translations opened again shows at once. A game installed meanwhile still shows. **X** [[Refresh]] in the [[Apps]] tab of the Updater asks again at once; so do [[Check for a new version]], a failed download of a translation and a restart of Kefir Hub. -->
 <!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
 
 <!-- draft v0.14.955: the page of one translation. **A** on a game in [[Game translations]] opens it, and so does [[Check for a new version]] in [[Mod Actions]] of an installed translation (in every language of the interface).

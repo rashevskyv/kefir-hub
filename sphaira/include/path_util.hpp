@@ -90,12 +90,19 @@ inline auto EndsWithIC(std::string_view s, std::string_view suffix) -> bool {
     return !strncasecmp(s.data() + s.size() - suffix.size(), suffix.data(), suffix.size());
 }
 
-// A running system module or game mod keeps files under /atmosphere/contents open, and a restart starts it
-// again, so such a file or the folders above it stay locked (reports 101 and 34).
+// A running system module keeps files under /atmosphere/contents open, and a restart starts it again, so such a
+// file or the folders above it stay locked (reports 101 and 34). The folder of a game (ids from
+// 0100000000010000) is not a module's: closing the game frees its mods.
 inline auto IsHeldByModules(std::string_view path) -> bool {
     constexpr std::string_view CONTENTS = "/atmosphere/contents";
     if (path.size() > CONTENTS.size()) {
-        return path[CONTENTS.size()] == '/' && StartsWithIC(path, CONTENTS);
+        if (path[CONTENTS.size()] != '/' || !StartsWithIC(path, CONTENTS)) {
+            return false;
+        }
+        const auto end = CONTENTS.size() + 17; // past the slash and the 16 digits of an id
+        const auto id = path.substr(CONTENTS.size() + 1, 16);
+        const bool game = id.size() == 16 && (path.size() == end || path[end] == '/') && id.starts_with("01") && id >= "0100000000010000";
+        return !game;
     }
     return path.size() >= std::string_view{"/atmosphere"}.size() && StartsWithIC(CONTENTS, path) &&
         (path.size() == CONTENTS.size() || CONTENTS[path.size()] == '/');

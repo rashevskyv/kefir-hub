@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.995 — the lists of translations are kept for 5 minutes
+Every opening of a translations page asked EmuRadar and SWUK again. One run of the Hub now keeps their lists for 5 minutes; the installed games are still read each time. A site that did not answer is asked again. X Refresh in the Apps tab, Check for a new version and a failed download of a translation ask both at once.
+A game's folder in /atmosphere/contents is no module's: a lock there keeps the old message (0.14.994 named modules).
+host tests: pass (quick) · nro: built (Switch 1 and Switch 2) · switch: pending (open Game translations twice: the second time has no download)
+
 ## v0.14.994 — OpenPak v0.8.2, and reports 98, 101, 34, 14
 OpenPak v0.8.2 is built in (new patch: Grounded multiplayer lobby). The OpenPak robot failed on its host tests: its container had no zlib headers.
 98: the Emulators page listed a ROM that the file browser had deleted; delete showed "Delete failed!". A file that is already gone now counts as deleted (a name the console cannot open still fails), and a system reads its folder again when it opens.

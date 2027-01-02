@@ -93,6 +93,11 @@ static int test_ends_with_ic() {
     CHECK(!path::IsHeldByModules("/atmo"));
     CHECK(!path::IsHeldByModules("/"));
     CHECK(!path::IsHeldByModules("/switch/app.nro"));
+    // the folder of a game is not a module's
+    CHECK(!path::IsHeldByModules("/atmosphere/contents/0100000000010000"));
+    CHECK(!path::IsHeldByModules("/atmosphere/contents/01006A800016E000/romfs/a.szs"));
+    CHECK(path::IsHeldByModules("/atmosphere/contents/010000000000BD00/exefs.nsp"));
+    CHECK(path::IsHeldByModules("/atmosphere/contents/420000000007E51A/exefs.nsp"));
     return 0;
 }
 

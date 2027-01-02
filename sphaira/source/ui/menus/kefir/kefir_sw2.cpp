@@ -8,6 +8,7 @@
 #include "defines.hpp"
 #include "i18n.hpp"
 #include "kaihen_plugins.hpp"
+#include "mod_update.hpp"
 
 #include <algorithm>
 
@@ -69,7 +70,10 @@ void Sw2Menu::SetTab(s64 tab) {
         if (!m_apps) {
             m_apps = std::make_unique<AppsTab>(UPDATER_KEFIR_PAGE);
         }
-        SetAction(Button::X, Action{"Refresh"_i18n, [this](){ m_apps->Refresh(); }});
+        SetAction(Button::X, Action{"Refresh"_i18n, [this](){
+            mods::ForgetCatalogs(); // the user asks for what is new now
+            m_apps->Refresh();
+        }});
         SetAction(Button::Y, Action{"Update all"_i18n, [this](){ m_apps->UpdateAll(); }});
     } else {
         RemoveAction(Button::X);

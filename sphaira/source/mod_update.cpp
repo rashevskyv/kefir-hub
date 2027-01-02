@@ -5,6 +5,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
+#include "fresh_cache.hpp"
 #include "hasher.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
@@ -28,6 +29,11 @@ namespace {
 
 constexpr const char* ARCHIVE = "/config/kefir/tmp/translation.zip";
 constexpr const char* UPDATES = "/config/kefir/translation_updates.txt";
+
+// The lists of the sites, kept for 5 minutes of one run: a page opened again shows them at once. The games on the
+// console are read anew each time, so a game installed meanwhile is matched too. A site that did not answer is
+// not kept: the next look asks it again.
+FreshCache g_catalogs{std::chrono::minutes{5}};
 
 auto Str(yyjson_val* obj, const char* key) -> std::string {
     const auto* s = yyjson_get_str(yyjson_obj_get(obj, key));
@@ -64,6 +70,9 @@ Result Fetch(ui::ProgressBox* pbox, Job& job, const Copies& copies, const Passpo
     s64 free{};
     R_TRY(fs.GetFreeSpace("/", &free));
     R_UNLESS(free / 2 > build.size, FsError_UsableSpaceNotEnoughSdCard); // and about as much again for the files in it
+    // the address and the sum come from a kept list, and the site may have replaced the archive since
+    bool got{};
+    ON_SCOPE_EXIT(if (!got) { g_catalogs.Clear(); });
     pbox->NewTransfer(passport.name);
     R_TRY(ui::menu::console_files::DownloadSized(pbox, fs, build.url, job.source, build.size));
 
@@ -74,6 +83,7 @@ Result Fetch(ui::ProgressBox* pbox, Job& job, const Copies& copies, const Passpo
         log_write("[MODS] SHA-256 %s, the catalog says %s\n", hash.c_str(), build.archive_sha256.c_str());
         R_THROW(Result_AppstoreFailedMd5); // "the download differs"; the log has both hashes
     }
+    got = true;
 
     R_TRY(Scan(pbox, job));
     auto it = std::ranges::find_if(job.variants, [&copies](const auto& v) { return Has(copies, v.passport.id); });
@@ -200,6 +210,9 @@ Result ParseCatalog(const std::vector<u8>& data, const std::string& url, const S
 }
 
 Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& site, Catalogs& out) {
+    if (const auto kept = g_catalogs.Get(url)) {
+        return ParseCatalog(*kept, url, site, out);
+    }
     curl::Api api;
     api.SetOption(curl::Url{url});
     api.SetOption(curl::Timeout{10, 40}); // seconds: a site that is down must not hold up the other ones
@@ -210,7 +223,9 @@ Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& 
         log_write("[MODS] %s: HTTP %ld\n", url.c_str(), res.code);
         return curl::FailureResult(res, Result_FsInvalidType);
     }
-    return ParseCatalog(res.data, url, site, out);
+    R_TRY(ParseCatalog(res.data, url, site, out));
+    g_catalogs.Put(url, res.data);
+    R_SUCCEED();
 }
 
 // one site after the other; `done` gets what the sites that answered have
@@ -221,11 +236,17 @@ void ReadSitesInBackground(size_t i, std::shared_ptr<Catalogs> out, std::stop_to
         return;
     }
     const auto& [url, site] = sites[i];
+    if (const auto kept = g_catalogs.Get(url); kept && R_SUCCEEDED(ParseCatalog(*kept, url, site, *out))) {
+        ReadSitesInBackground(i + 1, out, token, done);
+        return;
+    }
     curl::Api().ToMemoryAsync(curl::Url{url}, curl::Timeout{10, 40}, curl::StopToken{token},
         curl::OnComplete{[i, out, token, done, url, site](auto& res) {
             if (!res.success || res.code != 200 || R_FAILED(ParseCatalog(res.data, url, site, *out))) {
                 log_write("[MODS] %s: HTTP %ld, no catalog\n", url.c_str(), res.code);
                 out->silent += (out->silent.empty() ? "" : ", ") + site.name;
+            } else {
+                g_catalogs.Put(url, res.data);
             }
             ReadSitesInBackground(i + 1, out, token, done);
         }});
@@ -235,6 +256,10 @@ void ReadSitesInBackground(size_t i, std::shared_ptr<Catalogs> out, std::stop_to
 
 void ReadCatalogsInBackground(std::stop_token token, std::function<void(const Catalogs&)> done) {
     ReadSitesInBackground(0, std::make_shared<Catalogs>(), std::move(token), std::move(done));
+}
+
+void ForgetCatalogs() {
+    g_catalogs.Clear();
 }
 
 Result ReadCatalogs(ui::ProgressBox* pbox, Catalogs& out, const std::string& also) {

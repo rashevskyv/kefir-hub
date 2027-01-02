@@ -470,6 +470,7 @@ void Page::Update(Controller* controller, TouchInfo* touch) {
 
 void OpenFor(u64 game, const std::string& name, const mods::Passport& passport) {
     net::RequireConnection([game, name, passport] {
+        mods::ForgetCatalogs(); // "Check for a new version": the user asks for what is new now
         auto catalogs = std::make_shared<mods::Catalogs>();
         auto version = std::make_shared<std::string>();
         App::Push<ProgressBox>(0, "Checking..."_i18n, passport.name, [=](auto pbox) -> Result {

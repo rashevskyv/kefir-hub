@@ -8,6 +8,7 @@
 #include "ui/option_box.hpp"
 #include "ui/list_scroll.hpp"
 #include "app.hpp"
+#include "mod_update.hpp"
 #include "net.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
@@ -52,6 +53,7 @@ Menu::Menu(std::optional<fs::FsPath> manual_firmware, UpdaterTab tab) : MenuBase
         }}),
         std::make_pair(Button::X, Action{"Refresh"_i18n, [this](){
             if (m_tab == UpdaterTab::Apps) {
+                mods::ForgetCatalogs(); // the user asks for what is new now
                 m_apps->Refresh();
                 return;
             }
