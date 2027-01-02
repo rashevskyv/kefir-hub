@@ -40,7 +40,7 @@ auto ReadBuilds(yyjson_val* translation) -> std::vector<Build> {
     yyjson_val* build;
     yyjson_arr_foreach(yyjson_obj_get(translation, "builds"), i, max, build) {
         Build b{
-            .game_version = Str(build, "game_version"),
+            .game_version = WithUpdate(Str(build, "game_version"), Str(build, "version_label")),
             .game_label = Str(build, "version_label"),
             .version = VersionLabel(Str(build, "translation_version")),
             .sha256 = Str(build, "content_sha256"),

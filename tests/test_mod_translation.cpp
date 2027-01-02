@@ -71,6 +71,50 @@ void GameVersions() {
     assert(CompareGame("1.1.5_64113", "1.1.5") == Differs && CompareGame("1.", "1.0") == Differs && CompareGame("1..2", "1.0") == Differs);
     assert(CompareGame("620212731563138", "620212731563139") == Older);
     assert(CompareGame("", "1.0") == Unknown && CompareGame("1.0", "") == Unknown && CompareGame("1.0", "*") == Unknown);
+    // "2.01" of a site is "2.0.1" of the game
+    assert(CompareGame("2.0.1", "2.01") == Same && CompareGame("1.41", "1.4.1") == Same && CompareGame("2.0.0", "2.00") == Same);
+    assert(CompareGame("2.0.1", "2.00") == Newer && CompareGame("1.4.1", "2.00") == Older && CompareGame("2.0.1", "1.14") == Newer);
+    assert(CompareGame("1.1.11", "1.11") == Older && CompareGame("1.10", "1.9") == Newer); // nothing else is split
+    assert(CompareGame("2.1", "2.01") == Newer && CompareGame("2.0.10", "2.01") == Newer); // "2.01" is never 2.1
+    // the version of a translation is not a version of the game
+    assert(CompareVersions("v1.10", "1.9.0") == Newer && CompareVersions("1.2.0", "1.10") == Older);
+
+    // the number of the update decides when both have it
+    assert(CompareGame("2.0.1 (v851968)", "9.9 (v851968)") == Same && CompareGame("1.4.1 (v720896)", "1.4.1 (v655360)") == Newer);
+    assert(CompareGame("1.0.0 (v0)", "1.0.0 (v65536)") == Older && CompareGame("2.0.1 (v851968)", "2.01") == Same);
+    assert(CompareGame("2.0.1", "2.01 (v851968)") == Same && CompareGame("1.4.3 (v131072)", "(v131072)") == Same);
+    assert(WithUpdate("2.01", "2.01 (v851968)") == "2.01 (v851968)" && WithUpdate("2.00", "2.00") == "2.00");
+    assert(WithUpdate("", "v131072") == "(v131072)" && WithUpdate("*", "* (v1)") == "*" && WithUpdate("", "").empty());
+    assert(PassportOf({}, {.game_version = "2.01 (v851968)"}).game_version == "2.01");
+    // an archive that only has the number: its lower version is still lower than the mod made of it
+    assert(IsLower({.game_version = "(v131072)", .version = "v1.1"}, {.version = "v1.2"}));
+}
+
+// Sonic Racing: CrossWorlds as SWUK lists it: one archive for each game version, all imported the same day
+void VersionedBuilds() {
+    const std::vector<Build> builds{{.game_version = "2.00", .updated_at = 128}, {.game_version = "1.41", .updated_at = 138},
+        {.game_version = "2.01", .updated_at = 138}};
+    assert(PickBuild(builds, "1.4.1", "") == &builds[1]);
+    assert(PickBuild(builds, "2.0", "") == &builds[0]);
+    assert(PickBuild(builds, "2.0.1", "") == &builds[2]);
+    assert(PickBuild(builds, "2.0.1", "1.41") == &builds[2]); // the installed game wins over the mod on the card
+    assert(PickBuild(builds, "2.1.0", "") == &builds[2]);     // none fits: the one for the newest game
+
+    // a version with a letter does not get the later date's advantage, and "1.1.0" is found before "1.10"
+    const std::vector<Build> mixed{{.game_version = "2.01", .updated_at = 1}, {.game_version = "1.0.1m", .updated_at = 2},
+        {.game_version = "1.41", .updated_at = 3}};
+    assert(PickBuild(mixed, "3.0.0", "") == &mixed[0]);
+    const std::vector<Build> both{{.game_version = "1.10"}, {.game_version = "1.1.0"}};
+    assert(PickBuild(both, "1.1.0", "") == &both[1]);
+    const std::vector<Build> any{{.game_version = "1.0.0", .updated_at = 2}, {.game_version = "*", .updated_at = 1}};
+    assert(PickBuild(any, "1.5.0", "") == &any[1]);
+
+    // the number of the update wins over a name that is the same for two updates, and over any name
+    const std::vector<Build> numbered{{.game_version = "1.4.1 (v655360)"}, {.game_version = "1.4.1"}, {.game_version = "2.01 (v851968)"},
+        {.game_version = "1.4.1 (v720896)"}};
+    assert(PickBuild(numbered, "1.4.1 (v720896)", "") == &numbered[3]);
+    assert(PickBuild(numbered, "Year Two (v851968)", "") == &numbered[2]);
+    assert(PickBuild(numbered, "1.4.1 (v786432)", "") == &numbered[1]); // another update: only the name can say
 }
 
 void Catalog() {
@@ -78,7 +122,7 @@ void Catalog() {
         {.game_version = "1.0.1m", .updated_at = 1}, {.game_version = "1.1.0", .updated_at = 3}, {.game_version = "1.1.1", .updated_at = 2}};
     assert(PickBuild(builds, "1.1.1", "1.1.0") == &builds[2]); // the installed game first
     assert(PickBuild(builds, "1.2.0", "1.0.1m") == &builds[0]); // then what the mod was made for
-    assert(PickBuild(builds, "1.2.0", "0.9") == &builds[1] && PickBuild(builds, "", "") == &builds[1]); // then the newest
+    assert(PickBuild(builds, "1.2.0", "0.9") == &builds[2] && PickBuild(builds, "", "") == &builds[2]); // then the newest game
     assert(!PickBuild({}, "1.0", ""));
     assert(VersionLabel("1.0.0") == "v1.0.0" && VersionLabel("beta") == "beta" && VersionLabel("").empty());
 }
@@ -158,6 +202,7 @@ int main() {
     Writing();
     Same();
     GameVersions();
+    VersionedBuilds();
     Catalog();
     Sources();
     Marks();

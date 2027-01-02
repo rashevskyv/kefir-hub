@@ -350,6 +350,12 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 - The same translation can be on two sites: the row [[Also on]] names the other one, and **X** ([[Source]]) chooses the site to take it from. By itself Kefir Hub takes the copy that fits the version of the game.
 - The game is newer than every copy of the translation: [[Request an update]] (button **+**) asks the developer of Kefir Hub for a new version of the translation. Kefir Hub shows what it sends before it sends it: the name and the version of the game, the name of the translation, the versions of Kefir Hub and of the console software, the language, and the emuMMC and applet mode state. One request for one version of the game.
 -->
+<!-- draft v0.14.993: a translation can have one archive for each version of the game.
+- Kefir Hub offers the archive made for the installed version of the game. Example (Sonic Racing: CrossWorlds): the game 1.4.1 gets translation 1.2, the game 2.0 gets 1.3, the game 2.0.1 gets 1.6.
+- Where the catalog gives the number of the update (v851968), Kefir Hub compares the numbers; else the names. A catalog that writes 2.01 means the game version 2.0.1.
+- The page shows both with the number: [[Required game version]] 2.01 (v851968), [[Your game version]] 2.0.1 (v851968).
+- No archive for the installed version: Kefir Hub offers the one for the newest version of the game and warns that the version differs.
+-->
 <!-- shot: games-translation-page | The page of a translation: picture and text at the left, author, versions, source and the Install button at the right -->
 <!-- shot: games-translation-other-version | The page of a translation that is made for an older version of the game: red warning and the button Request an update -->
 

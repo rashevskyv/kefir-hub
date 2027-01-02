@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.993 — the translation for the installed game version
+SWUK lists one build per game version and writes "2.01" where the console says "2.0.1". The Hub did not match them and offered the build with the latest date: a game at 2.0.1 got the translation for 1.41. It now compares the number of the update where the catalog labels it ("2.01 (v851968)", 181 of 423 builds), else reads "x.yz" as "x.y.z". Without a matching build it takes the one for the newest game, not the latest date.
+host tests: pass (quick) · nro: built (Switch 1) · switch: pending (Sonic Racing: CrossWorlds at 2.0.1 must offer 1.6, no red warning; the page shows the version with its number)
+
 ## v0.14.992 — an archive sent to the install drive asks nothing
 The Hub saves a .zip/.7z/.rar as a copy in /_install, unpacks it, and asked "Delete the installed file?" about its own copy. It now deletes the copy, also after a failed unpack (before: retried at the next start). A split RAR keeps the old behaviour and still asks, and a .kefir-sd.zip bundle still waits for the next start. Refused files of a plain archive are a notice, as for a tar.
 host tests: pass (quick) · nro: built (Switch 1) · switch: pending (send a translation .zip to the install drive)

@@ -115,7 +115,21 @@ auto InstalledVersion(u64 game) -> std::string {
         return {};
     }
     const auto& version = control->nacp.display_version;
-    return {version, strnlen(version, sizeof(version))};
+    std::string out{version, strnlen(version, sizeof(version))};
+    // with the number of the installed update (0: the game alone): a catalog may name its archive by it
+    title::MetaEntries entries;
+    if (R_SUCCEEDED(title::GetMetaEntries(game, entries, title::ContentFlag_Application | title::ContentFlag_Patch))) {
+        std::optional<u32> number;
+        for (const auto& e : entries) {
+            if (e.storageID != NcmStorageId_None) {
+                number = std::max(number.value_or(0), e.meta_type == NcmContentMetaType_Patch ? e.version : 0);
+            }
+        }
+        if (number) {
+            out += " (v" + std::to_string(*number) + ")";
+        }
+    }
+    return out;
 }
 
 auto DescribeVersion(const std::string& made_for, const std::string& installed) -> VersionText {

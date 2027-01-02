@@ -250,36 +250,95 @@ enum class GameVersion : uint8_t {
     Differs, // not the same, and the names do not say which is older ("1.1.5_64113")
 };
 
-inline auto CompareGame(std::string_view installed, std::string_view made_for) -> GameVersion {
-    const auto trim = [](std::string_view s) {
-        while (!s.empty() && s.back() == ' ') s.remove_suffix(1);
-        while (!s.empty() && s.front() == ' ') s.remove_prefix(1);
-        if (s.size() > 1 && (s[0] == 'v' || s[0] == 'V') && release::detail::IsDigit(s[1])) s.remove_prefix(1);
-        return s;
-    };
-    installed = trim(installed);
-    made_for = trim(made_for);
+namespace detail {
+
+inline auto Trimmed(std::string_view s) -> std::string_view {
+    while (!s.empty() && s.back() == ' ') s.remove_suffix(1);
+    while (!s.empty() && s.front() == ' ') s.remove_prefix(1);
+    if (s.size() > 1 && (s[0] == 'v' || s[0] == 'V') && release::detail::IsDigit(s[1])) s.remove_prefix(1);
+    return s;
+}
+
+// the numbers a version starts with: "1.10.0" -> 1, 10. `whole`: nothing when more than numbers and dots is there
+inline auto Numbers(std::string_view s, bool whole) -> std::vector<uint64_t> {
+    std::vector<uint64_t> out;
+    const auto* const last = s.data() + s.size();
+    for (const auto* p = s.data(); ; p++) {
+        uint64_t n{};
+        const auto [end, error] = std::from_chars(p, last, n);
+        const bool number = error == std::errc{};
+        if (number) out.push_back(n);
+        if (number && end == last) break;
+        if (!number || *end != '.') {
+            if (whole) out.clear();
+            break;
+        }
+        p = end;
+    }
+    while (out.size() > 1 && !out.back()) out.pop_back(); // 1.0 is 1.0.0
+    return out;
+}
+
+// a site writes "2.01" where the game says "2.0.1" (SWUK, Sonic Racing: CrossWorlds). "x.0z" is always those two parts,
+// "x.yz" only against a version of three parts of one digit each.
+// ponytail: a game that had both 1.10 and 1.1.0 would mix them up
+inline auto Spread(std::string_view s, std::string_view other) -> std::string {
+    std::string out{s};
+    const auto dot = s.find('.'), at = other.find('.');
+    const bool three = at != other.npos && other.size() == at + 4 && other[at + 2] == '.';
+    if (dot != s.npos && s.size() == dot + 3 && release::detail::IsDigit(s[dot + 1]) && release::detail::IsDigit(s[dot + 2]) &&
+        (s[dot + 1] == '0' || three)) {
+        out.insert(dot + 2, 1, '.');
+    }
+    return out;
+}
+
+} // namespace detail
+
+// two versions as they are written. A translation's own version is compared this way: 1.10 is the tenth one there.
+inline auto CompareVersions(std::string_view installed, std::string_view made_for) -> GameVersion {
+    installed = detail::Trimmed(installed);
+    made_for = detail::Trimmed(made_for);
     if (installed.empty() || made_for.empty() || made_for == "*") return GameVersion::Unknown;
     if (installed == made_for) return GameVersion::Same;
-
-    // "1.10.0" -> 1, 10, 0; empty when it is not only numbers and dots
-    const auto numbers = [](std::string_view s) {
-        std::vector<uint64_t> out;
-        for (const auto* p = s.data(); ; p++) {
-            uint64_t n{};
-            const auto [end, error] = std::from_chars(p, s.data() + s.size(), n);
-            if (error != std::errc{}) return std::vector<uint64_t>{};
-            out.push_back(n);
-            if (end == s.data() + s.size()) break;
-            if (*end != '.') return std::vector<uint64_t>{};
-            p = end;
-        }
-        while (out.size() > 1 && !out.back()) out.pop_back(); // 1.0 is 1.0.0
-        return out;
-    };
-    const auto a = numbers(installed), b = numbers(made_for);
+    const auto a = detail::Numbers(installed, true), b = detail::Numbers(made_for, true);
     if (a.empty() || b.empty()) return GameVersion::Differs;
     return a == b ? GameVersion::Same : a < b ? GameVersion::Older : GameVersion::Newer;
+}
+
+// "2.0.1 (v851968)" -> "2.0.1" and 851968, the number of the update: SWUK labels an archive this way, and the Hub
+// writes the installed game this way
+inline auto SplitUpdate(std::string_view s) -> std::pair<std::string_view, std::optional<uint64_t>> {
+    s = detail::Trimmed(s);
+    const auto at = s.rfind("(v");
+    if (at != s.npos && s.ends_with(')')) {
+        uint64_t n{};
+        const auto* const last = s.data() + s.size() - 1;
+        if (const auto [end, error] = std::from_chars(s.data() + at + 2, last, n); error == std::errc{} && end == last) {
+            return {detail::Trimmed(s.substr(0, at)), n};
+        }
+    }
+    return {s, std::nullopt};
+}
+
+// the version of a build with the number of its update, when the label of the site has one
+inline auto WithUpdate(const std::string& game_version, std::string_view label) -> std::string {
+    if (game_version == "*") return game_version;
+    // EmuRadar: a label that is only the number, "v131072"
+    const auto only = game_version.empty() && label.starts_with('v');
+    const auto number = SplitUpdate(only ? "(" + std::string{label} + ")" : std::string{label}).second;
+    if (!number) return game_version;
+    return game_version + (game_version.empty() ? "" : " ") + "(v" + std::to_string(*number) + ")";
+}
+
+// two versions of a game
+inline auto CompareGame(std::string_view installed, std::string_view made_for) -> GameVersion {
+    const auto [a, number] = SplitUpdate(installed);
+    const auto [b, wanted] = SplitUpdate(made_for);
+    if (number && wanted) { // the number of the update says it exactly, whatever the names are
+        return *number == *wanted ? GameVersion::Same : *number < *wanted ? GameVersion::Older : GameVersion::Newer;
+    }
+    return CompareVersions(detail::Spread(a, b), detail::Spread(b, a));
 }
 
 // ---- the catalog (index.json) ----
@@ -295,14 +354,31 @@ struct Build { // one archive of a translation: for one version of the game
     int64_t updated_at{};
 };
 
-// the build to offer: for the installed game, else for the version the mod was made for, else the newest one.
+// the build to offer: for the installed game, else for the version the mod was made for, else for any version ("*"),
+// else for the newest game.
 inline auto PickBuild(const std::vector<Build>& builds, std::string_view installed, std::string_view made_for) -> const Build* {
     for (const auto version : {installed, made_for}) {
+        const auto [name, number] = SplitUpdate(version);
+        const Build* best{};
+        int rank{-1};
         for (const auto& b : builds) {
-            if (CompareGame(version, b.game_version) == GameVersion::Same) return &b;
+            if (CompareGame(version, b.game_version) != GameVersion::Same) continue;
+            // by the number of the update, then by the name as written ("1.1.0" before "1.10"), then as a site may write it
+            const auto [there, at] = SplitUpdate(b.game_version);
+            const int r = at && at == number ? 2 : CompareVersions(name, there) == GameVersion::Same;
+            if (r > rank) {
+                best = &b;
+                rank = r;
+            }
         }
+        if (best) return best;
     }
-    const auto newest = std::ranges::max_element(builds, {}, &Build::updated_at);
+    // the date decides only between equals: a site can stamp all its archives with the day it imported them
+    const auto newest = std::ranges::max_element(builds, {}, [](const Build& b) {
+        auto game = b.game_version == "*" ? std::vector<uint64_t>{UINT64_MAX}
+                                          : detail::Numbers(detail::Spread(SplitUpdate(b.game_version).first, {}), false);
+        return std::pair{std::move(game), b.updated_at};
+    });
     return newest == builds.end() ? nullptr : &*newest;
 }
 
@@ -396,7 +472,10 @@ enum class Mark : uint8_t { None, OtherVersion, Installed, Update };
 
 // the site offers a lower version of what the game has
 inline auto IsLower(const Build& build, const Passport& mod) -> bool {
-    return build.game_version == mod.game_version && CompareGame(mod.version, build.version) == GameVersion::Newer;
+    // the mod of an archive with its own passport may say "2.0.1" for the site's "2.01"
+    return (SplitUpdate(build.game_version).first == mod.game_version ||
+               CompareGame(mod.game_version, build.game_version) == GameVersion::Same) &&
+        CompareVersions(mod.version, build.version) == GameVersion::Newer;
 }
 
 // `mod`: this translation as the game has it, or null; `id`: of the copy the build belongs to.
@@ -432,7 +511,7 @@ inline auto MakeOffer(const Copies& copies, const std::vector<Passport>& mods, s
 inline auto PassportOf(const CatalogTranslation& from, const Build& build) -> Passport {
     auto out = from.passport;
     out.version = build.version;
-    out.game_version = build.game_version;
+    out.game_version = SplitUpdate(build.game_version).first; // translation.json holds the name of the version only
     out.sha256 = build.sha256;
     return out;
 }

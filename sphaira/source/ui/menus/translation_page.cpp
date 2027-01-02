@@ -186,8 +186,13 @@ void Page::Refresh() {
     }
     m_offer = mods::MakeOffer(Copies(), m_mods, m_version, m_chosen);
     if (m_request != Request::Sending) {
+        const auto requests = ReadRequests();
+        const auto asked = [this, &requests](const std::string& version) {
+            return requests.find(RequestKey(m_game, Copies()[0], version)) != std::string::npos;
+        };
+        // an older Hub wrote the version without the number of its update
         m_request = !mods::IsBehind(Copies(), m_version) ? Request::None :
-            ReadRequests().find(RequestKey(m_game, Copies()[0], m_version)) != std::string::npos ? Request::Sent : Request::Offered;
+            asked(m_version) || asked(std::string{mods::SplitUpdate(m_version).first}) ? Request::Sent : Request::Offered;
     }
     Build();
 }
@@ -328,7 +333,9 @@ void Page::Install() {
         return;
     }
     auto message = misfit ? "The game version is different. Install anyway?"_i18n : "Install this translation?"_i18n;
-    message += "\n\n" + mods::DescribeInstall(m_game, passport, old, m_version, false).text;
+    auto shown = passport;
+    shown.game_version = build.game_version; // with the number of the update: it may be all that differs
+    message += "\n\n" + mods::DescribeInstall(m_game, shown, old, m_version, false).text;
     message.pop_back();
     App::Push<OptionBox>(message, "Back"_i18n, "Install"_i18n, misfit ? 0 : 1, [run](auto op) {
         if (op && *op) {
