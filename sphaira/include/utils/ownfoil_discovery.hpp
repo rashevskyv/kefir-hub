@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <stop_token>
+#include <switch.h>
 
 namespace sphaira::ownfoil::discovery {
 
@@ -14,6 +15,9 @@ struct DiscoveredServer {
     std::string remote{};
     bool is_public{};
 };
+
+// where a question to the whole home network goes (network byte order). Also used by the console search.
+auto BroadcastTargets() -> std::vector<u32>;
 
 // broadcasts an OWNFOIL_DISCOVER request on the LAN (UDP :8465) and collects
 // replies for a bounded window (~1.5s). blocking: call from a worker thread.

@@ -51,9 +51,11 @@ public:
     // runs after B closes the list, e.g. to reopen the step before it
     auto SetOnCancel(std::function<void()> cb) -> PopupList& { m_on_cancel = std::move(cb); return *this; }
 
-    // check list: the first checks->size() rows get a tick box that A toggles without closing the
-    // list; the rows after them (e.g. "Start") run the callback and close it as usual.
-    auto SetChecks(std::shared_ptr<std::vector<bool>> checks) -> PopupList&;
+    // check list: the first checks->size() rows get a tick box that A or X toggles without closing the
+    // list, Y marks all or inverts; the rows after them (e.g. "Start") run the callback and close it as usual.
+    // `summary` is the small line of those last rows, asked as the list is drawn.
+    auto SetChecks(std::shared_ptr<std::vector<bool>> checks, std::function<std::string()> summary = {}) -> PopupList&;
+    auto IsMarkRow() -> bool override { return m_checks && m_index < static_cast<s64>(m_checks->size()); }
     // a second, smaller line under each row's text. size must match the item count or it is ignored.
     auto SetDescriptions(std::vector<std::string> descriptions) -> PopupList& {
         m_descriptions = std::move(descriptions);
@@ -84,6 +86,7 @@ private:
     std::vector<bool> m_markers{};
     std::vector<std::optional<ActionIcon>> m_icons{};
     std::shared_ptr<std::vector<bool>> m_checks{};
+    std::function<std::string()> m_summary{};
     std::vector<std::string> m_descriptions{};
 
     std::unique_ptr<List> m_list{};

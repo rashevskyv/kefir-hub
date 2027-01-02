@@ -197,7 +197,7 @@ Result DumpToUsbS2SRandom(ui::ProgressBox* pbox, UsbTest* usb) {
     R_THROW(Result_TransferCancelled);
 }
 
-Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const fs::FsPath> paths, bool stream) {
+Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const fs::FsPath> paths, bool stream, const std::string& wait) {
     std::vector<std::string> file_list;
     for (const auto& path : paths) {
         file_list.emplace_back(path);
@@ -242,7 +242,7 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
                 return rc;
             }
         } else {
-            pbox->NewTransfer("Waiting for USB — open Receive games → USB cable on the other console"_i18n);
+            pbox->NewTransfer(wait.empty() ? "Waiting for USB — open Receive games → USB cable on the other console"_i18n : wait);
         }
     }
 
@@ -431,7 +431,7 @@ void Dump(const std::shared_ptr<BaseSource>& source, const DumpLocation& locatio
             #endif
         } else if (location.entry.type == DumpLocationType_UsbS2S) {
             #if ENABLE_NETWORK_INSTALL
-            R_TRY(DumpToUsbS2S(pbox, source.get(), paths, location.usb_stream.value_or(App::GetApp()->m_dump_usb_transfer_stream.Get())));
+            R_TRY(DumpToUsbS2S(pbox, source.get(), paths, location.usb_stream.value_or(App::GetApp()->m_dump_usb_transfer_stream.Get()), location.usb_wait));
             #endif
         } else if (location.entry.type == DumpLocationType_DevNull) {
             R_TRY(DumpToDevNull(pbox, source.get(), paths));

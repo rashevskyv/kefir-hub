@@ -207,35 +207,35 @@ auto ConsoleTransferItems() -> std::vector<ConsoleTransferItem> {
     return {
         {
             "Send installed games"_i18n,
-            "Offer installed games (base, updates, DLC) to another console on the same Wi-Fi."_i18n,
+            "Offer installed games to another console, over Wi-Fi or a USB cable."_i18n,
             [](){
                 games_transfer::Send();
             }
         },
         {
             "Receive games"_i18n,
-            "Install games offered by another console. Enter its address."_i18n,
+            "Install games offered by another console, over Wi-Fi or a USB cable."_i18n,
             [](){
                 games_transfer::Receive();
             }
         },
         {
             "Send game update"_i18n,
-            "Give an installed game update to another console on the same network, also from a Switch 1 to a Switch 2. The other console must have the game."_i18n,
+            "Give an installed game update to another console, over Wi-Fi or a USB cable, also from a Switch 1 to a Switch 2. The other console must have the game."_i18n,
             [](){
                 updates_transfer::Send();
             }
         },
         {
             "Receive game update"_i18n,
-            "Install a game update sent by another console. Enter its address."_i18n,
+            "Install a game update sent by another console, over Wi-Fi or a USB cable."_i18n,
             [](){
                 updates_transfer::Receive();
             }
         },
         {
             "Receive files"_i18n,
-            "Take files and folders sent by another console. Enter its address."_i18n,
+            "Take files and folders sent by another console, over Wi-Fi or a USB cable."_i18n,
             [](){
                 console_files::Receive();
             }
@@ -464,119 +464,6 @@ void StartConsoleTransferShareNandBackups() {
         sd.CreateDirectoryRecursively(root.c_str());
     }
     StartConsoleTransferShare(std::vector<std::string>{ root });
-}
-
-void ConnectConsoleTransfer(std::function<void(const std::string& base_url)> on_connected) {
-#if DOCS_DEMO
-    // docs screenshots: Eden's keyboard opens outside the frame, so the fictional sending console is taken as
-    // typed; its replies are http fixtures (demo_http.cpp).
-    if (on_connected) {
-        on_connected("http://192.168.0.51:8080");
-    }
-    return;
-#endif
-    net::RequireConnection([on_connected](){
-        u32 ip{};
-        std::string initial_prefix;
-        if (R_SUCCEEDED(nifmGetCurrentIpAddress(&ip)) && ip != 0) {
-            char prefix[32]{};
-            std::snprintf(prefix, sizeof(prefix), "%u.%u.%u.",
-                ip & 0xFF, (ip >> 8) & 0xFF, (ip >> 16) & 0xFF);
-            initial_prefix = prefix;
-        }
-
-        std::string input;
-        if (R_FAILED(swkbd::ShowText(input, "Enter sending console IP address"_i18n.c_str(),
-                initial_prefix.empty() ? nullptr : initial_prefix.c_str())) || input.empty()) {
-            return;
-        }
-        while (!input.empty() && (input.front() == ' ' || input.front() == '\t' || input.front() == '\r' || input.front() == '\n')) {
-            input.erase(input.begin());
-        }
-        while (!input.empty() && (input.back() == ' ' || input.back() == '\t' || input.back() == '\r' || input.back() == '\n')) {
-            input.pop_back();
-        }
-        if (input.empty()) {
-            return;
-        }
-
-        auto responding_url = std::make_shared<std::string>();
-        auto probed_ok = std::make_shared<bool>(false);
-
-        App::Push<ProgressBox>(
-            0,
-            "Testing Connection..."_i18n,
-            input,
-            [input, responding_url, probed_ok](auto pbox) -> Result {
-                std::string base_input = input;
-                while (!base_input.empty() && (base_input.back() == '/' || base_input.back() == '\\')) {
-                    base_input.pop_back();
-                }
-
-                std::vector<std::string> candidate_urls;
-                if (base_input.rfind("http://", 0) == 0 || base_input.rfind("https://", 0) == 0) {
-                    candidate_urls.push_back(base_input);
-                } else if (base_input.find(':') != std::string::npos) {
-                    candidate_urls.push_back("http://" + base_input);
-                } else {
-                    candidate_urls.push_back("http://" + base_input);
-                    for (u16 port = 8080; port <= 8090; ++port) {
-                        candidate_urls.push_back("http://" + base_input + ":" + std::to_string(port));
-                    }
-                }
-
-                for (const auto& url : candidate_urls) {
-                    if (pbox->ShouldExit()) {
-                        return pbox->ShouldExitResult();
-                    }
-                    pbox->SetTransfer(url);
-                    curl::Api api;
-                    api.SetOption(curl::Url{url + "/list"});
-                    api.SetOption(curl::OnProgress{[pbox](s64, s64, s64, s64) {
-                        return !pbox->ShouldExit();
-                    }});
-                    const auto res = curl::ToMemory(api);
-                    if (pbox->ShouldExit()) {
-                        return pbox->ShouldExitResult();
-                    }
-                    if (res.success && res.code == 200 && !res.data.empty()) {
-                        yyjson_doc* doc = yyjson_read(reinterpret_cast<const char*>(res.data.data()), res.data.size(), 0);
-                        if (doc) {
-                            yyjson_val* root = yyjson_doc_get_root(doc);
-                            if (yyjson_is_obj(root)) {
-                                yyjson_val* entries = yyjson_obj_get(root, "entries");
-                                if (yyjson_is_arr(entries)) {
-                                    *responding_url = url;
-                                    *probed_ok = true;
-                                    yyjson_doc_free(doc);
-                                    break;
-                                }
-                            }
-                            yyjson_doc_free(doc);
-                        }
-                    }
-                }
-
-                return (*probed_ok && !responding_url->empty()) ? Result{0} : static_cast<Result>(Result_FsEmpty);
-            },
-            [responding_url, probed_ok, on_connected](Result rc) {
-                if (rc == Result_TransferCancelled) {
-                    return;
-                }
-                if (!*probed_ok || responding_url->empty()) {
-                    App::Push<OptionBox>(
-                        "Could not connect to the remote console.\n\n"
-                        "Confirm that both consoles are connected to the same local network and that the source console has Share active."_i18n,
-                        "OK"_i18n
-                    );
-                    return;
-                }
-                if (on_connected) {
-                    on_connected(*responding_url);
-                }
-            }
-        );
-    });
 }
 
 } // namespace sphaira::ui::menu

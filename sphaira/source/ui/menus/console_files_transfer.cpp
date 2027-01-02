@@ -1,4 +1,5 @@
 #include "ui/menus/console_files_transfer.hpp"
+#include "ui/menus/console_finder.hpp"
 
 #include "ui/menus/console_files_cable.hpp"
 #include "ui/menus/console_games_transfer.hpp"
@@ -239,7 +240,7 @@ void StartServer() {
     }
 
     WebPushServerProgressBox(result.ip_url, result.qr_image, "Send files"_i18n,
-        "The other console opens Console Transfer → Receive files and enters this address."_i18n,
+        "On the other console open Console Transfer → Receive files → Wi-Fi. It finds this console by itself; if not, enter this address on it."_i18n,
         [](){ fs::FsNativeSd().DeleteDirectoryRecursively(SendDir()); });
 }
 
@@ -447,15 +448,8 @@ void Send(std::vector<std::string> paths) {
             return;
         }
 #if ENABLE_NETWORK_INSTALL && !defined(__SWITCH2__)
-        PopupList::Items ways{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
-        App::Push<PopupList>("Send files"_i18n, ways, [](auto op_index){
-            if (op_index && *op_index == 1) {
-                SendByCable();
-            } else if (op_index) {
-                net::RequireConnection([](){ StartServer(); });
-            } else {
-                fs::FsNativeSd().DeleteDirectoryRecursively(SendDir());
-            }
+        AskConsoleLink({}, []{ net::RequireConnection([]{ StartServer(); }); }, SendByCable, []{
+            fs::FsNativeSd().DeleteDirectoryRecursively(SendDir());
         });
 #else
         net::RequireConnection([](){ StartServer(); });
@@ -479,6 +473,11 @@ void TellSenderReceived(const std::string& base_url) {
     curl::ToMemory(api);
 }
 
+auto CountOffered(ProgressBox* pbox, const std::string& base_url) -> size_t {
+    Remote remote;
+    return R_SUCCEEDED(FetchRemote(pbox, base_url, remote)) ? remote.items.size() : 0;
+}
+
 void ReceiveFrom(const std::string& base_url, bool games_tried) {
     auto choice = std::make_shared<ReceiveChoice>();
     choice->base_url = base_url;
@@ -499,16 +498,9 @@ void ReceiveFrom(const std::string& base_url, bool games_tried) {
 }
 
 void Receive() {
-    const auto wifi = [](){ ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); }); };
+    const auto wifi = [](){ ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); }, ConsoleShare::Games); };
 #if ENABLE_NETWORK_INSTALL
-    PopupList::Items ways{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
-    App::Push<PopupList>("Receive files"_i18n, ways, [wifi](auto op_index){
-        if (op_index && *op_index == 1) {
-            ReceiveByCable();
-        } else if (op_index) {
-            wifi();
-        }
-    });
+    AskConsoleLink({}, wifi, ReceiveByCable);
 #else
     wifi();
 #endif

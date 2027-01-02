@@ -1,4 +1,5 @@
 #include "ui/popup_list.hpp"
+#include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
 #include "app.hpp"
@@ -91,11 +92,6 @@ PopupList::PopupList(std::string title, Items items, Callback cb, s64 index)
     this->SetActions(
         std::make_pair(Button::A, Action{"Select"_i18n, [this](){
             if (m_disabled && m_disabled(m_index)) {
-                return;
-            }
-            if (m_checks && m_index >= 0 && m_index < static_cast<s64>(m_checks->size())) {
-                (*m_checks)[m_index] = !(*m_checks)[m_index];
-                App::PlaySoundEffect(SoundEffect_Focus);
                 return;
             }
             if (m_callback) {
@@ -222,17 +218,18 @@ auto PopupList::Draw(NVGcontext* vg, Theme* theme) -> void {
 
         const auto text_x = x + m_text_xoffset + gutter;
         const auto text_clip_w = w - 60.f - m_text_xoffset - gutter;
-        const bool has_desc = m_descriptions.size() == m_items.size() && !m_descriptions[i].empty();
+        const auto desc = m_summary && !is_check ? m_summary() : m_descriptions.size() == m_items.size() ? m_descriptions[i] : std::string{};
+        const bool has_desc = !desc.empty();
         const auto title_y = has_desc ? mid_y - 11.f : mid_y;
         m_scroll_text.Draw(vg, selected, text_x, title_y, text_clip_w, 20.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(colour), m_items[i]);
         if (has_desc) {
             // the selected row's description scrolls when it is longer than the row.
             if (selected) {
-                m_scroll_desc.Draw(vg, true, text_x, mid_y + 13.f, text_clip_w, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), m_descriptions[i]);
+                m_scroll_desc.Draw(vg, true, text_x, mid_y + 13.f, text_clip_w, 16.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO), desc);
             } else {
                 nvgSave(vg);
                 nvgIntersectScissor(vg, text_x, y, text_clip_w, h);
-                gfx::drawText(vg, text_x, mid_y + 13.f, 16.f, m_descriptions[i].c_str(), NULL, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO));
+                gfx::drawText(vg, text_x, mid_y + 13.f, 16.f, desc.c_str(), NULL, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, theme->GetColour(ThemeEntryID_TEXT_INFO));
                 nvgRestore(vg);
             }
         }
@@ -256,9 +253,22 @@ void PopupList::SetIndex(s64 index) {
     m_index = index;
 }
 
-auto PopupList::SetChecks(std::shared_ptr<std::vector<bool>> checks) -> PopupList& {
+auto PopupList::SetChecks(std::shared_ptr<std::vector<bool>> checks, std::function<std::string()> summary) -> PopupList& {
     m_checks = std::move(checks);
+    m_summary = std::move(summary);
     UseFullWidth();
+    const auto can = [this](std::size_t i) { return !m_disabled || !m_disabled(i); };
+    SetActions(
+        // on a tick row A does the same (IsMarkRow)
+        std::make_pair(Button::X, Action{"Mark"_i18n, [this, can](){
+            if (IsMarkRow() && can(m_index)) {
+                (*m_checks)[m_index] = !(*m_checks)[m_index];
+            }
+        }}),
+        std::make_pair(Button::Y, Action{"Invert"_i18n, [this, can](){
+            marks::OnY(m_checks->size(), [this](std::size_t i) { return (*m_checks)[i]; }, can);
+        }})
+    );
     return *this;
 }
 

@@ -91,16 +91,18 @@ void ParseReply(const char* data, int len, const sockaddr_in& from, std::vector<
     }
 }
 
+} // namespace
+
 // the console accepts a send to the limited broadcast then drops it, having no route, so the
 // subnet-directed address is the one that carries. both are asked: which works varies by router.
-auto BroadcastTargets() -> std::vector<in_addr_t> {
-    std::vector<in_addr_t> targets{};
+auto BroadcastTargets() -> std::vector<u32> {
+    std::vector<u32> targets{};
 
     u32 addr, mask, gateway, primary_dns, secondary_dns;
     if (R_SUCCEEDED(nifmGetCurrentIpConfigInfo(&addr, &mask, &gateway, &primary_dns, &secondary_dns)) && addr && mask) {
         // nifm hands these out in network byte order already, as sin_addr wants them.
         const auto directed = addr | ~mask;
-        log_write("[OWNFOIL] discovery: directed broadcast %u.%u.%u.%u\n",
+        log_write("[NET] directed broadcast %u.%u.%u.%u\n",
             directed & 0xFF, (directed >> 8) & 0xFF, (directed >> 16) & 0xFF, (directed >> 24) & 0xFF);
         targets.emplace_back(directed);
     }
@@ -108,8 +110,6 @@ auto BroadcastTargets() -> std::vector<in_addr_t> {
     targets.emplace_back(htonl(INADDR_BROADCAST));
     return targets;
 }
-
-} // namespace
 
 auto Discover(std::stop_token token) -> std::vector<DiscoveredServer> {
     std::vector<DiscoveredServer> out{};

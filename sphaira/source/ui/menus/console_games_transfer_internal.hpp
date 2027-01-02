@@ -57,8 +57,14 @@ Result ReceiveMods(ui::ProgressBox* pbox, const std::string& base_url, const Rem
 Result ScanInstalled(ui::ProgressBox* pbox, std::vector<game::Entry>& out);
 // the grid of installed games with marks; calls SendPicks with the choice.
 void ShowSendGrid();
-// how to send (Wi-Fi or USB cable), then does it.
-void SendPicks(std::vector<Pick> picks, const std::string& title);
+// the list of parts of one game with a tick each, then SendPicks.
+void ShowSendParts(u64 app_id);
+// how to send (Wi-Fi or USB cable), then does it. `what` names the choice, `back` runs when B closes the question.
+void SendPicks(std::vector<Pick> picks, const std::string& what, std::function<void()> back = {});
+
+// offers the choice to the console on the USB cable: the tinfoil list of PC Install (USB). `wait` tells the
+// user what to open there.
+void StartSendingByCable(const std::vector<Pick>& picks, const std::string& wait = {});
 
 #ifdef __SWITCH2__
 // asks for the folder received games go to.

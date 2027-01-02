@@ -3,8 +3,12 @@
 
 #include "usb/usb_uploader.hpp"
 #include "usb/tinfoil.hpp"
+#include "utils/thread.hpp"
 #include "log.hpp"
 #include "defines.hpp"
+
+#include <algorithm>
+#include <atomic>
 
 namespace sphaira::usb::upload {
 namespace {
@@ -35,6 +39,11 @@ const UsbHsInterfaceFilter FILTER{
 };
 
 constexpr u8 INDEX = 0;
+
+// how much is read from the card at a time; a multiple of every usb packet size, so that the receiver sees one
+// unbroken transfer.
+constexpr s64 PIECE = 1024 * 1024;
+constexpr s64 SLOTS = 4;
 
 } // namespace
 
@@ -92,21 +101,64 @@ Result Usb::FileRangeCmd(u64 data_size) {
     // send response header.
     R_TRY(m_usb->TransferAll(false, &header, sizeof(header)));
 
-    s64 curr_off = 0x0;
-    s64 end_off = header.size;
-    s64 read_size = header.size;
+    // one thread reads the card while this one sends what is read. Both stop at the end of the request.
+    const s64 size = header.size;
+    const s64 pieces = (size + PIECE - 1) / PIECE;
+    m_buf.resize(std::min(size, PIECE * SLOTS));
 
-    m_buf.resize(header.size);
-
-    while (curr_off < end_off) {
-        if (curr_off + read_size >= end_off) {
-            read_size = end_off - curr_off;
+    const auto read_piece = [&](s64 i) -> Result {
+        const auto want = std::min(PIECE, size - i * PIECE);
+        // a piece goes out whole: a short one would end the transfer for the receiver.
+        for (s64 got = 0; got < want;) {
+            u64 bytes_read{};
+            R_TRY(Read(path, m_buf.data() + i % SLOTS * PIECE + got, header.offset + i * PIECE + got, want - got, &bytes_read));
+            R_UNLESS(bytes_read, Result_UsbEmptyTransferSize);
+            got += bytes_read;
         }
+        R_SUCCEED();
+    };
+    const auto send_piece = [&](s64 i) {
+        return m_usb->TransferAll(false, m_buf.data() + i % SLOTS * PIECE, std::min(PIECE, size - i * PIECE));
+    };
 
-        u64 bytes_read;
-        R_TRY(Read(path, m_buf.data(), header.offset + curr_off, read_size, &bytes_read));
-        R_TRY(m_usb->TransferAll(false, m_buf.data(), bytes_read));
-        curr_off += bytes_read;
+    if (pieces <= 1) {
+        if (pieces) {
+            R_TRY(read_piece(0));
+            R_TRY(send_piece(0));
+        }
+        R_SUCCEED();
+    }
+
+    Semaphore empty, full;
+    semaphoreInit(&empty, SLOTS);
+    semaphoreInit(&full, 0);
+    std::atomic_bool stop{};
+    std::atomic<Result> read_rc{};
+    utils::Async reader{[&] {
+        for (s64 i = 0; i < pieces; i++) {
+            semaphoreWait(&empty);
+            if (stop) {
+                return;
+            }
+            read_rc = read_piece(i);
+            semaphoreSignal(&full);
+            if (R_FAILED(read_rc)) {
+                return;
+            }
+        }
+    }};
+    R_UNLESS(reader.Started(), Result_UsbUploadBadTransferSize);
+    ON_SCOPE_EXIT({
+        stop = true;
+        semaphoreSignal(&empty);
+        reader.WaitForExit();
+    });
+
+    for (s64 i = 0; i < pieces; i++) {
+        semaphoreWait(&full);
+        R_TRY(read_rc.load());
+        R_TRY(send_piece(i));
+        semaphoreSignal(&empty);
     }
 
     R_SUCCEED();

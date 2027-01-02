@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.997 — Console Transfer: a clearer Send menu, no address to type, read-ahead on the USB cable
+Send installed games: A or X marks a game, Y marks all, + opens the menu (send, or choose what to send). In the list of parts A or X marks a part and the Send row at the bottom sends. Receive over Wi-Fi finds the other console by itself (games, files, game update); an address is the last resort.
+The USB sender reads the next 4 MiB from the card while the cable works.
+host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (marks and parts list; receive without an address; speed of a large game over the cable)
+
 ## v0.14.996 — the lists of translations are read again only after a change; the games list sees mods from MTP
 No more 5 minutes: the Hub keeps the lists of EmuRadar and SWUK until something is installed (game, add-on, port, app, mod) or a computer writes to the card (MTP, FTP, web). Tools › Games reads the games, mods and files again on screen, a second after the copy or install box closes (not while games are ticked).
 Game translations has Options (+): Update translations and Refresh the list.

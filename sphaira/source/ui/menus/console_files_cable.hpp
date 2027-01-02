@@ -8,6 +8,11 @@
 
 #include <functional>
 #include <string>
+#include <vector>
+
+namespace sphaira::yati::source {
+struct Usb;
+}
 
 namespace sphaira::ui::menu::console_files {
 
@@ -21,6 +26,9 @@ Result PlaceReceived(ProgressBox* pbox, fs::Fs& sd, const files_transfer::Item& 
 void SendByCable();
 // receive files from the console on the cable (this console is the USB device).
 void ReceiveByCable();
+
+// waits on the cable until the other console sends the list of what it offers.
+Result WaitForSender(ProgressBox* pbox, yati::source::Usb& usb, std::vector<std::string>& names);
 
 // gives usb:ds to `work`: MTP and USB storage release the port and come back after it.
 void RunWithUsbDevice(std::function<Result(ProgressBox*)> work, std::function<void(Result)> done);

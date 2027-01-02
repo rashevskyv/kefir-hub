@@ -117,17 +117,8 @@ Result SendPackage(ProgressBox* pbox) {
 // `games` is set when the other console offers games, not files.
 Result ReceivePackage(ProgressBox* pbox, size_t& count, bool& games) {
     auto usb = std::make_unique<yati::source::Usb>(1e+10);
-    R_TRY(usb->GetOpenResult());
-    pbox->NewTransfer("Waiting for the other console"_i18n);
-
     std::vector<std::string> names;
-    while (true) {
-        R_TRY(pbox->ShouldExitResult());
-        if (R_SUCCEEDED(usb->IsUsbConnected(3e+9)) && R_SUCCEEDED(usb->WaitForConnection(1e+9, names)) && !names.empty()) {
-            break;
-        }
-        svcSleepThread(1e+8); // a failed round returns at once when no cable is in
-    }
+    R_TRY(WaitForSender(pbox, *usb, names));
     if ((games = names.front() != ft::MANIFEST_NAME)) {
         return usb->Finished(3e+9); // the sender closes its window, no error there
     }
@@ -170,6 +161,16 @@ Result ReceivePackage(ProgressBox* pbox, size_t& count, bool& games) {
 }
 
 } // namespace
+
+Result WaitForSender(ProgressBox* pbox, yati::source::Usb& usb, std::vector<std::string>& names) {
+    R_TRY(usb.GetOpenResult());
+    pbox->NewTransfer("Waiting for the other console"_i18n);
+    while (R_FAILED(usb.IsUsbConnected(3e+9)) || R_FAILED(usb.WaitForConnection(1e+9, names)) || names.empty()) {
+        R_TRY(pbox->ShouldExitResult());
+        svcSleepThread(1e+8); // a failed round returns at once when no cable is in
+    }
+    R_SUCCEED();
+}
 
 void RunWithUsbDevice(std::function<Result(ProgressBox*)> work, std::function<void(Result)> done) {
     // usb:ds has one owner, as for PC Install (USB).

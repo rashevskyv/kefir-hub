@@ -67,8 +67,14 @@ void StartConsoleTransferShareUserBackups();
 // Starts the Console Transfer share server for profiles & play hours packs (/config/kefir/nand_transfer).
 void StartConsoleTransferShareNandBackups();
 
-// Prompts for a remote console IP address, tests HTTP connectivity on port 80 and fallback ports (8080..8090),
-// and invokes on_connected with the responding base URL (e.g. "http://192.168.1.50" or "http://192.168.1.50:8080").
-void ConnectConsoleTransfer(std::function<void(const std::string& base_url)> on_connected);
+// what the search for the sending console takes as an offer.
+enum class ConsoleShare {
+    Anything, // a console with its share server on
+    Games,    // one that offers installed games, or files (Receive games takes both)
+};
+
+// Finds the sending console on the network (console_finder.cpp), or asks for its address, and invokes
+// on_connected with its base URL (e.g. "http://192.168.1.50" or "http://192.168.1.50:8080").
+void ConnectConsoleTransfer(std::function<void(const std::string& base_url)> on_connected, ConsoleShare kind = ConsoleShare::Anything);
 
 } // namespace sphaira::ui::menu

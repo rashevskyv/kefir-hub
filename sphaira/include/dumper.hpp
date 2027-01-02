@@ -3,6 +3,7 @@
 #include "fs.hpp"
 #include "location.hpp"
 #include <switch.h>
+#include <string>
 #include <vector>
 #include <memory>
 #include <functional>
@@ -48,6 +49,8 @@ struct DumpLocation {
     // follows the dump option; Console Transfer sets false, because the Hub's
     // own PC Install (USB) on the other console refuses stream hosts.
     std::optional<bool> usb_stream{};
+    // USB (Switch 2 Switch) only: what the window says until the other console connects.
+    std::string usb_wait{};
 };
 
 struct BaseSource {

@@ -68,17 +68,8 @@ Result ReceiveNsp(ProgressBox* pbox, fs::FsNativeSd& sd, yati::source::Usb& usb,
 
 Result ReceiveByCable(ProgressBox* pbox, const std::string& folder, size_t& count, std::string& other) {
     auto usb = std::make_unique<yati::source::Usb>(1e+10);
-    R_TRY(usb->GetOpenResult());
-    pbox->NewTransfer("Waiting for the other console"_i18n);
-
     std::vector<std::string> names;
-    while (true) {
-        R_TRY(pbox->ShouldExitResult());
-        if (R_SUCCEEDED(usb->IsUsbConnected(3e+9)) && R_SUCCEEDED(usb->WaitForConnection(1e+9, names)) && !names.empty()) {
-            break;
-        }
-        svcSleepThread(1e+8); // a failed round returns at once when no cable is in
-    }
+    R_TRY(console_files::WaitForSender(pbox, *usb, names));
     // `other` is the hint for a sender that this screen cannot take.
     if (names.front() == files_transfer::MANIFEST_NAME) {
         other = "The other console sends files. Open Console Transfer → Receive files.";

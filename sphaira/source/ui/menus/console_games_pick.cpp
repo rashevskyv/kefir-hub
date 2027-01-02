@@ -1,5 +1,6 @@
-// Console Transfer → Send installed games: the grid of installed games. X marks a game (it goes with
-// everything installed), A opens the list of its parts (game, update, DLC, mods), + sends.
+// Console Transfer → Send installed games: the grid of installed games. A marks a game (it goes with
+// everything installed), + opens the menu: send, or choose what goes from the list of the game's parts
+// (game, update, DLC, mods).
 #include "console_games_transfer_internal.hpp"
 
 #include "ui/menus/game/game_internal.hpp"
@@ -8,6 +9,7 @@
 #include "ui/marks.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/platform_icon.hpp"
+#include "ui/popup_list.hpp"
 #include "ui/option_box.hpp"
 #include "ui/sidebar.hpp"
 
@@ -34,27 +36,56 @@ struct Part {
     s64 size{};
     u64 id{};        // content meta id
     std::string mod; // id == 0
-    bool on{};
 };
 
-struct Contents {
-    u64 app_id{};
-    std::vector<Part> parts;
-};
-
-// the choice for one game; `bytes` is 0 for a game marked whole.
+// the choice for one game; `total` is 0 for a game marked whole, its parts were not read then.
 struct Chosen {
     Pick pick{};
     u64 bytes{};
     size_t ticked{}, total{};
 };
 
-Result ReadContents(Contents& out, const std::string& name) {
+// the open list of parts.
+struct Contents {
+    u64 app_id{};
+    std::string name;
+    std::vector<Part> parts;
+    std::shared_ptr<std::vector<bool>> on{std::make_shared<std::vector<bool>>()};
+    std::vector<bool> before; // the ticks the list opened with
+    std::function<void(const Chosen&)> changed;
+};
+
+auto Choose(const Contents& c) -> Chosen {
+    Chosen out{{c.app_id, false}};
+    out.total = c.parts.size();
+    for (size_t i = 0; i < c.parts.size(); i++) {
+        const auto& p = c.parts[i];
+        if (!(*c.on)[i]) {
+            continue;
+        }
+        out.ticked++;
+        out.bytes += p.size;
+        if (p.id) {
+            out.pick.parts.push_back(p.id);
+        } else {
+            out.pick.mods.push_back(p.mod);
+        }
+    }
+    out.pick.whole = out.ticked == out.total;
+    return out;
+}
+
+Result ReadContents(Contents& out) {
     R_TRY(title::Init());
     ON_SCOPE_EXIT(title::Exit());
 
+    if (out.name.empty()) {
+        if (const auto data = title::Get(out.app_id); data && data->status == title::NacpLoadStatus::Loaded) {
+            out.name = data->lang.name;
+        }
+    }
     std::vector<title::NspEntry> entries;
-    R_TRY(title::BuildNspEntries(out.app_id, name.c_str(), title::ContentFlag_All, false, entries));
+    R_TRY(title::BuildNspEntries(out.app_id, out.name.c_str(), title::ContentFlag_All, false, entries));
     std::ranges::stable_sort(entries, {}, [](const auto& e) { return e.status.application_id; });
     int dlc{};
     for (const auto& e : entries) {
@@ -63,7 +94,7 @@ Result ReadContents(Contents& out, const std::string& name) {
         if (e.status.meta_type == NcmContentMetaType_Application) {
             label = "Base game"_i18n;
         } else if (e.status.meta_type == NcmContentMetaType_Patch) {
-            label = "Update"_i18n + " v" + std::to_string(e.status.version >> 16);
+            label = "Update v"_i18n + std::to_string(e.status.version >> 16);
         } else {
             char buf[32];
             std::snprintf(buf, sizeof(buf), " %d · %016lX", ++dlc, id);
@@ -80,6 +111,59 @@ Result ReadContents(Contents& out, const std::string& name) {
         out.parts.push_back({"Mod"_i18n + ": " + name_of, size, 0, mod.name});
     }
     R_SUCCEED();
+}
+
+// the parts of one game with a tick each and "Send" below them. "Send" sends this game only; B gives a
+// choice that differs from the one the list opened with to `changed`.
+void ShowPartList(std::shared_ptr<Contents> c) {
+    PopupList::Items items;
+    std::vector<std::string> sizes;
+    for (const auto& p : c->parts) {
+        items.push_back(p.label);
+        sizes.push_back(FormatBytes(p.size));
+    }
+    items.push_back("Send"_i18n);
+    sizes.emplace_back();
+
+    auto list = std::make_unique<PopupList>(c->name + " · " + "What to send"_i18n, std::move(items), [c](auto op_index) {
+        if (op_index) {
+            auto chosen = Choose(*c);
+            SendPicks({std::move(chosen.pick)}, c->name + " · " + FormatBytes(chosen.bytes), [c] { ShowPartList(c); });
+        }
+    });
+    list->SetChecks(c->on, [c]() -> std::string {
+        const auto chosen = Choose(*c);
+        return chosen.ticked ? "Parts: "_i18n + std::to_string(chosen.ticked) + " · " + FormatBytes(chosen.bytes) : "Nothing is marked"_i18n;
+    });
+    list->SetDescriptions(std::move(sizes));
+    list->SetDisabled([c](s64 i) { return i == static_cast<s64>(c->parts.size()) && !Choose(*c).ticked; });
+    list->SetOnCancel([c] {
+        if (c->changed && *c->on != c->before) {
+            c->changed(Choose(*c));
+        }
+    });
+    App::Push(std::move(list));
+}
+
+// reads what the game has, then shows the list. `now` is the choice it opens with.
+void ShowParts(u64 app_id, const std::string& name, Pick now, std::function<void(const Chosen&)> changed = {}) {
+    auto c = std::make_shared<Contents>();
+    c->app_id = app_id;
+    c->name = name;
+    c->changed = std::move(changed);
+    App::Push<ProgressBox>(0, "Reading"_i18n, name, [c](ProgressBox*) -> Result {
+        return ReadContents(*c);
+    }, [c, now = std::move(now)](Result rc) {
+        if (R_FAILED(rc)) {
+            App::PushErrorBox(rc, "Could not read the installed games"_i18n);
+            return;
+        }
+        for (const auto& p : c->parts) {
+            c->on->push_back(p.id ? now.HasPart(p.id) : now.HasMod(p.mod));
+        }
+        c->before = *c->on;
+        ShowPartList(c);
+    }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }
 
 struct SendGrid final : grid::Menu {
@@ -100,23 +184,14 @@ struct SendGrid final : grid::Menu {
                 }
                 SetPop();
             }}),
-            std::make_pair(Button::A, Action{"Choose contents"_i18n, [this]() { OpenContents(); }}),
-            std::make_pair(Button::X, Action{"Mark"_i18n, [this]() {
-                const auto i = m_index;
-                const auto next = marks::Toggle(m_games.size(), m_index, Mark());
-                m_chosen[i] = {}; // X always takes the whole game
-                Total();
-                if (next != m_index) {
-                    SetIndex(next);
-                    m_list->EnsureVisible(m_index, m_games.size());
-                }
-            }}),
+            std::make_pair(Button::A, Action{"Mark"_i18n, [this]() { ToggleMark(); }}),
+            std::make_pair(Button::X, Action{"", [this]() { ToggleMark(); }}), // X marks in every list
             std::make_pair(Button::Y, Action{"Invert"_i18n, [this]() {
                 marks::OnY(m_games.size(), Mark());
                 std::ranges::fill(m_chosen, Chosen{});
                 Total();
             }}),
-            std::make_pair(Button::START, Action{"Send"_i18n, [this]() { Send(); }})
+            std::make_pair(Button::START, Action{"Options"_i18n, [this]() { OpenMenu(); }})
         );
         OnLayoutChange(m_list, grid::LayoutType_Grid);
         SetIndex(0);
@@ -131,12 +206,6 @@ struct SendGrid final : grid::Menu {
     }
 
     auto GetShortTitle() const -> const char* override { return "Games"; }
-    auto IsMarkRow() -> bool override { return marks::Count(m_games.size(), Mark()) > 0; }
-
-    void OnFocusGained() override {
-        grid::Menu::OnFocusGained();
-        Apply();
-    }
 
     void Update(Controller* controller, TouchInfo* touch) override {
         MenuBase::Update(controller, touch);
@@ -172,7 +241,7 @@ struct SendGrid final : grid::Menu {
             }
 
             const auto& chosen = m_chosen[pos];
-            const bool partial = e.selected && chosen.total; // only some parts of this game go
+            const bool partial = e.selected && chosen.ticked < chosen.total; // only some parts of this game go
             const auto icon = DrawEntry(vg, theme, grid::LayoutType_Grid, v, pos == m_index, e.image, e.GetName(), e.GetAuthor(), "", e.selected);
             game::DrawGameBadges(vg, theme, icon, e, partial ? gfx::tileStripHeight(false) : 0.f);
             if (partial) {
@@ -206,95 +275,62 @@ private:
                 bytes += Bytes(i);
             }
         }
-        SetTitleSubHeading(count ? "Chosen"_i18n + " " + std::to_string(count) + " · " + FormatBytes(bytes)
-            : "A marked game goes complete. Press A to choose parts."_i18n);
+        SetTitleSubHeading(count ? "Marked games: "_i18n + std::to_string(count) + " · " + FormatBytes(bytes) + ". " + "Press + to send."_i18n
+            : "A marks a game. + sends it or opens the list of its parts."_i18n);
     }
 
-    void OpenContents() {
+    // the cursor stays: + works on the same game.
+    void ToggleMark() {
         if (m_games.empty()) {
             return;
         }
-        const auto index = m_index;
-        auto contents = std::make_shared<Contents>();
-        contents->app_id = m_games[index].app_id;
-        const std::string name = m_games[index].GetName();
-        App::Push<ProgressBox>(0, "Reading"_i18n, name, [contents, name](ProgressBox*) -> Result {
-            return ReadContents(*contents, name);
-        }, [this, contents, index, name](Result rc) {
-            if (R_FAILED(rc)) {
-                App::PushErrorBox(rc, "Could not read the installed games"_i18n);
-                return;
-            }
-            // what the game has now: nothing, everything or the earlier choice.
-            const auto& chosen = m_chosen[index];
-            for (auto& p : contents->parts) {
-                p.on = m_games[index].selected && (!chosen.total || (p.id ? chosen.pick.HasPart(p.id) : chosen.pick.HasMod(p.mod)));
-            }
-            m_open = contents;
-            m_open_index = index;
-
-            auto side = std::make_unique<Sidebar>(name, Sidebar::Side::RIGHT);
-            for (size_t i = 0; i < contents->parts.size(); i++) {
-                const auto& p = contents->parts[i];
-                side->Add<SidebarEntryCheckbox>(p.label + " · " + FormatBytes(p.size),
-                    [contents, i] { return contents->parts[i].on; }, [contents, i](bool on) { contents->parts[i].on = on; }, "");
-            }
-            App::Push(std::move(side));
-        }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
-    }
-
-    // the panel was closed: its ticks become the choice of that game.
-    void Apply() {
-        if (!m_open) {
-            return;
-        }
-        auto& chosen = m_chosen[m_open_index];
-        chosen = {};
-        chosen.pick.app_id = m_open->app_id;
-        chosen.pick.whole = false;
-        chosen.total = m_open->parts.size();
-        for (const auto& p : m_open->parts) {
-            if (!p.on) {
-                continue;
-            }
-            chosen.ticked++;
-            chosen.bytes += p.size;
-            if (p.id) {
-                chosen.pick.parts.push_back(p.id);
-            } else {
-                chosen.pick.mods.push_back(p.mod);
-            }
-        }
-        m_games[m_open_index].selected = chosen.ticked;
-        if (chosen.ticked == chosen.total) {
-            chosen = {};
-        }
-        m_open.reset();
+        Mark()(m_index) = !Mark()(m_index);
+        m_chosen[m_index] = {}; // a fresh mark takes the whole game
         Total();
     }
 
-    void Send() {
-        std::vector<Pick> picks;
-        u64 bytes{};
-        for (size_t i = 0; i < m_games.size(); i++) {
-            if (!m_games[i].selected) {
-                continue;
-            }
-            picks.push_back(m_chosen[i].total ? m_chosen[i].pick : Pick{m_games[i].app_id});
-            bytes += Bytes(i);
-        }
-        if (picks.empty()) {
-            App::Notify("No games chosen"_i18n);
+    void OpenMenu() {
+        if (m_games.empty()) {
             return;
         }
-        const auto title = "Send"_i18n + " " + std::to_string(picks.size()) + " " + "games"_i18n + " · " + FormatBytes(bytes);
-        SendPicks(std::move(picks), title);
+        // the marked games, or the one under the cursor
+        const auto rows = marks::Targets(m_games.size(), m_index, Mark());
+        const bool any = m_games[rows.front()].selected;
+        u64 bytes{};
+        for (const auto i : rows) {
+            bytes += Bytes(i);
+        }
+        const auto what = (any ? "Marked games: "_i18n + std::to_string(rows.size()) : m_games[m_index].GetName()) + " · " + FormatBytes(bytes);
+
+        auto side = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
+        const auto add = [raw = side.get()](const std::string& title, const std::string& value, std::function<void()> work) {
+            raw->Add<SidebarEntryTextBase>(title, value, [raw, work = std::move(work)] {
+                raw->SetPop();
+                work();
+            });
+        };
+        add(any ? "Send the marked games"_i18n : "Send the game"_i18n, what, [this, rows, what] {
+            std::vector<Pick> picks;
+            for (const auto i : rows) {
+                picks.push_back(m_chosen[i].total ? m_chosen[i].pick : Pick{m_games[i].app_id});
+            }
+            SendPicks(std::move(picks), what, [this] { OpenMenu(); });
+        });
+        add("Choose what to send"_i18n, m_games[m_index].GetName(), [this] { OpenParts(); });
+        App::Push(std::move(side));
+    }
+
+    void OpenParts() {
+        const auto& chosen = m_chosen[m_index];
+        ShowParts(m_games[m_index].app_id, m_games[m_index].GetName(), chosen.total ? chosen.pick : Pick{}, [this, i = m_index](const Chosen& now) {
+            m_games[i].selected = now.ticked > 0;
+            m_chosen[i] = now.ticked ? now : Chosen{};
+            Total();
+        });
     }
 
     std::vector<game::Entry> m_games;
     std::vector<Chosen> m_chosen;
-    std::shared_ptr<Contents> m_open;
-    size_t m_open_index{};
     s64 m_index{};
     std::unique_ptr<List> m_list{};
 };
@@ -327,6 +363,10 @@ Result ScanInstalled(ProgressBox* pbox, std::vector<game::Entry>& out) {
 
     std::ranges::sort(out, [](const game::Entry& a, const game::Entry& b) { return strcasecmp(a.GetName(), b.GetName()) < 0; });
     return pbox->ShouldExit() ? pbox->ShouldExitResult() : Result{0};
+}
+
+void ShowSendParts(u64 app_id) {
+    ShowParts(app_id, "", {});
 }
 
 void ShowSendGrid() {

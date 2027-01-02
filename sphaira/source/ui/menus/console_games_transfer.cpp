@@ -1,3 +1,4 @@
+#include "ui/menus/console_finder.hpp"
 #include "ui/menus/console_games_transfer.hpp"
 #include "ui/menus/console_updates_transfer.hpp"
 #include "ui/menus/install_share.hpp"
@@ -75,15 +76,17 @@ void StartSharing(std::vector<Pick> picks) {
         }
 
         WebPushServerProgressBox(result.ip_url, result.qr_image, "Send installed games"_i18n,
-            "The other console opens Console Transfer → Receive games → Wi-Fi and enters this address."_i18n,
+            "On the other console open Console Transfer → Receive games → Wi-Fi. It finds this console by itself; if not, enter this address on it."_i18n,
             [](){ WebGamesClear(); });
     });
 }
 
+} // namespace
+
 // cable: this console is the USB host (usb:hs) and speaks the tinfoil protocol
 // to the other console's PC Install (USB), exactly like Dump → USB transfer
 // (Switch 2 Switch); one NSP per installed component of every chosen game.
-void StartSendingByCable(const std::vector<Pick>& picks) {
+void StartSendingByCable(const std::vector<Pick>& picks, const std::string& wait) {
     if (R_FAILED(title::Init())) {
         App::Notify("Could not read the installed games"_i18n);
         return;
@@ -118,11 +121,14 @@ void StartSendingByCable(const std::vector<Pick>& picks) {
     dump::DumpLocation location{};
     location.entry = {dump::DumpLocationType_UsbS2S, 0};
     location.usb_stream = false;
+    location.usb_wait = wait;
     auto source = std::make_shared<game::NspSource>(entries);
     dump::Dump(source, location, paths, [](Result){
         title::Exit();
     });
 }
+
+namespace {
 
 auto FetchRemoteGames(ProgressBox* pbox, const std::string& base_url, std::vector<RemoteGame>& out) -> Result {
     curl::Api api;
@@ -472,18 +478,12 @@ void AskReceiveFolder(std::function<void(const std::string&)> chosen) {
 }
 #endif
 
-void SendPicks(std::vector<Pick> picks, const std::string& title) {
-    PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable: without mods"_i18n};
-    App::Push<PopupList>(title, items, [picks = std::move(picks)](auto op_index){
-        if (!op_index) {
-            return;
-        }
-        if (*op_index == 0) {
-            StartSharing(picks);
-        } else {
-            StartSendingByCable(picks);
-        }
-    });
+void SendPicks(std::vector<Pick> picks, const std::string& what, std::function<void()> back) {
+    std::function<void()> cable;
+#ifndef __SWITCH2__
+    cable = [picks]{ StartSendingByCable(picks); };
+#endif
+    AskConsoleLink(what, [picks]{ StartSharing(picks); }, cable, std::move(back));
 }
 
 void Send(std::vector<u64> preselected) {
@@ -491,39 +491,19 @@ void Send(std::vector<u64> preselected) {
         ShowSendGrid();
         return;
     }
+    if (preselected.size() == 1) {
+        ShowSendParts(preselected.front());
+        return;
+    }
     std::vector<Pick> picks;
     for (const auto id : preselected) {
         picks.push_back({id});
     }
-    SendPicks(std::move(picks), "How is the other console connected?"_i18n);
+    SendPicks(std::move(picks), "");
 }
-
-void ReceiveOverWifi();
-
-#ifndef __SWITCH2__
-void ReceiveConfirmed() {
-    PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
-    App::Push<PopupList>("How is the other console connected?"_i18n, items, [](auto op_index){
-        if (!op_index) {
-            return;
-        }
-        if (*op_index == 0) {
-            ReceiveOverWifi();
-            return;
-        }
-#if ENABLE_NETWORK_INSTALL
-        // the other console sends the list the moment it sees this one; the
-        // usual USB install screen takes it from there.
-        App::Push<ui::menu::dbi::Menu>(ui::menu::MenuFlag_None);
-#else
-        App::Notify("USB install is not part of this build"_i18n);
-#endif
-    });
-}
-#endif
 
 void ReceiveOverWifi() {
-    ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); });
+    ConnectConsoleTransfer([](const std::string& base_url) { ReceiveFrom(base_url); }, ConsoleShare::Games);
 }
 
 void ReceiveFrom(const std::string& base_url, bool files_tried) {
@@ -565,27 +545,34 @@ void ReceiveFrom(const std::string& base_url, bool files_tried) {
     }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
 }
 
+#ifndef __SWITCH2__
+void SendUpdateByCable(u64 app_id) {
+    StartSendingByCable({Pick{app_id, false, {app_id | 0x800}}},
+        "Waiting for USB — open Receive game update → USB cable on the other console"_i18n);
+}
+
+void ReceiveByInstaller() {
+#if ENABLE_NETWORK_INSTALL
+    // the other console sends the list the moment it sees this one; the
+    // usual USB install screen takes it from there.
+    App::Push<ui::menu::dbi::Menu>(ui::menu::MenuFlag_None);
+#else
+    App::Notify("USB install is not part of this build"_i18n);
+#endif
+}
+#endif
+
 void Receive() {
-#ifdef __SWITCH2__
+#if defined(__SWITCH2__) && ENABLE_NETWORK_INSTALL
     // nothing is installed here: the files are saved (ConfirmInstall would refuse), over the
     // network or the cable.
-#if ENABLE_NETWORK_INSTALL
-    PopupList::Items items{"Wi-Fi (same network)"_i18n, "USB cable"_i18n};
-    App::Push<PopupList>("How is the other console connected?"_i18n, items, [](auto op_index){
-        if (!op_index) {
-            return;
-        }
-        if (*op_index == 0) {
-            ReceiveOverWifi();
-        } else {
-            ReceiveOverCable();
-        }
-    });
-#else
+    AskConsoleLink({}, ReceiveOverWifi, ReceiveOverCable);
+#elif defined(__SWITCH2__)
     ReceiveOverWifi();
-#endif
 #else
-    App::ConfirmInstall(ReceiveConfirmed);
+    App::ConfirmInstall([]{
+        AskConsoleLink({}, ReceiveOverWifi, ReceiveByInstaller);
+    });
 #endif
 }
 
