@@ -46,6 +46,15 @@ inline auto FormatSaveTypeLabel(u8 data_type) -> std::string {
     return i18n::get(GetSaveTypeLabel(data_type));
 }
 
+// a backup archive or folder as an entry of the backup library.
+auto MakeBackupEntry(const BackupArchiveInfo& info, const fs::FsPath& path, int source_prio, bool is_dir) -> Entry;
+
+// the console user of this backup when it is clear (save_user_match.hpp), else nothing.
+auto MatchedUser(const Entry& backup, const std::vector<AccountProfileBase>& accounts) -> std::optional<AccountUid>;
+
+// checks the archive and plans a new save for it. On a failure `reason` says why, for the user. Worker thread.
+Result PlanRestoreTarget(ProgressBox* pbox, const Entry& group, const AccountUid& dest_uid, const fs::FsPath& archive_path, Entry& target, std::string& reason);
+
 void PlanRestoreCreation(
     const Entry& group,
     const AccountUid& dest_uid,

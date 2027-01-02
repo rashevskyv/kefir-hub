@@ -37,7 +37,8 @@ struct ProbeFilesystem {
     }
 };
 
-// the console user of this backup when it is clear (save_user_match.hpp), else nothing.
+} // namespace
+
 auto MatchedUser(const Entry& backup, const std::vector<AccountProfileBase>& accounts) -> std::optional<AccountUid> {
     std::vector<ConsoleUser> users;
     users.reserve(accounts.size());
@@ -50,8 +51,6 @@ auto MatchedUser(const Entry& backup, const std::vector<AccountProfileBase>& acc
     }
     return std::nullopt;
 }
-
-} // namespace
 
 auto Menu::MakeBackupGroupFromLiveEntry(const Entry& live, const dump::DumpLocation& location, const fs::FsPath& backup_root, std::optional<BackupSource> source_filter) const -> Entry {
     Entry group = live;
@@ -295,104 +294,106 @@ static void ReportBadBackup(const Entry& group, const fs::FsPath& archive_path, 
     });
 }
 
-void PlanRestoreCreation(const Entry& group, const AccountUid& dest_uid, const fs::FsPath& archive_path, std::function<void(std::optional<Entry>)> cb, size_t step, size_t count, std::function<void()> on_skip) {
+// why no new save can be made for this backup; empty: it can.
+static auto MissingDestinationReason(const Entry& group) -> std::string {
+    if (bundle::EvaluateRestoreDestination(false, group.save_data_type, group.save_data_rank, group.save_data_index, group.application_id)
+        != bundle::RestoreDestinationOutcome::UnsupportedMissingDestination) {
+        return {};
+    }
+    if (group.save_data_type != FsSaveDataType_Account && group.save_data_type != FsSaveDataType_Device &&
+        group.save_data_type != FsSaveDataType_Bcat && group.save_data_type != FsSaveDataType_Cache) {
+        return "Save slot creation is only supported for Account, Device, BCAT and Cache saves."_i18n;
+    }
+    return group.application_id == 0 ? "Save slot creation is only supported for installed titles."_i18n
+                                     : "Save slot creation is only supported for primary save slots."_i18n;
+}
 
-    const auto outcome = bundle::EvaluateRestoreDestination(
-        false, group.save_data_type, group.save_data_rank, group.save_data_index, group.application_id);
-    if (outcome == bundle::RestoreDestinationOutcome::UnsupportedMissingDestination) {
-        if (group.save_data_type != FsSaveDataType_Account && group.save_data_type != FsSaveDataType_Device &&
-            group.save_data_type != FsSaveDataType_Bcat && group.save_data_type != FsSaveDataType_Cache) {
-            App::Push<OptionBox>("Save slot creation is only supported for Account, Device, BCAT and Cache saves."_i18n, "OK"_i18n);
-        } else if (group.application_id == 0) {
-            App::Push<OptionBox>("Save slot creation is only supported for installed titles."_i18n, "OK"_i18n);
-        } else {
-            App::Push<OptionBox>("Save slot creation is only supported for primary save slots."_i18n, "OK"_i18n);
-        }
-        cb(std::nullopt); return;
+Result PlanRestoreTarget(ProgressBox* pbox, const Entry& group, const AccountUid& dest_uid, const fs::FsPath& archive_path, Entry& target, std::string& reason) {
+    reason = MissingDestinationReason(group);
+    R_UNLESS(reason.empty(), static_cast<Result>(FsError_PathNotFound));
+
+    ProbeFilesystem pfs;
+    fs::Fs* probe_fs = pfs.Get(archive_path);
+    FsDirEntryType ptype{};
+    const bool is_folder = R_SUCCEEDED(probe_fs->GetEntryType(archive_path, &ptype)) && ptype == FsDirEntryType_Dir;
+
+    // a JKSV / Checkpoint folder has no metadata: the save is then sized from the installed game
+    // (PlanAccountSaveCreation reports "not installed" when it is not).
+    // a save may hold only empty folders (BioShock Remastered: "/BACKUP/"): that is a backup too.
+    const auto admission = is_folder ? InspectSaveFolderAdmission(archive_path, pbox, false) : InspectSaveArchiveAdmission(archive_path, pbox, true);
+    R_TRY(pbox->ShouldExitResult());
+    if (!admission.admitted) {
+        reason = "Invalid or corrupt save backup archive."_i18n;
+        return admission.rc ? admission.rc : static_cast<Result>(FsError_PathNotFound);
     }
 
-    struct PlanContext {
-        SaveArchiveAdmissionResult admission{};
-        SaveCreationRequest req{};
-        SaveBackendStatus status{SaveBackendStatus::Success};
-        Result plan_rc{0};
-        bool reinspect_ok{false};
-        bool is_folder{false};
+    // a Cache storage goes back to its slot, and to the SD card when the backup came from there.
+    const auto space = group.backup_space_known && group.save_data_space_id == FsSaveDataSpaceId_SdUser
+        ? FsSaveDataSpaceId_SdUser : FsSaveDataSpaceId_User;
+    SaveCreationRequest req{};
+    SaveBackendStatus status{SaveBackendStatus::Success};
+    const Result plan_rc = PlanAccountSaveCreation(group.application_id, dest_uid, &admission.sizing,
+        req, &status, group.save_data_type, group.save_data_index, space);
+    if (R_FAILED(plan_rc) || status != SaveBackendStatus::Success) {
+        reason = GetBackendStatusMessage(status, group.GetName());
+        return plan_rc ? plan_rc : static_cast<Result>(FsError_InvalidSize);
+    }
+
+    const char* filename = std::strrchr(archive_path.s, '/');
+    filename = filename ? filename + 1 : archive_path.s;
+    BackupArchiveInfo check_info{};
+    const bool reinspect_ok = is_folder
+        ? InspectBackupFolder(probe_fs, archive_path, filename, group.dbi_game_dir, check_info)
+        : InspectBackupArchive(probe_fs, archive_path, filename, group.dbi_game_dir, check_info);
+    if (!reinspect_ok || !MatchesSelectedBackup(check_info, group)) {
+        reason = "Selected backup archive has changed or is no longer available."_i18n;
+        return static_cast<Result>(FsError_PathNotFound);
+    }
+
+    target = group;
+    target.is_backup = false;
+    target.is_planned_create = true;
+    target.creation_request = req;
+    target.uid = req.attr.uid;
+    target.save_data_id = 0;
+    target.save_data_space_id = req.space_id;
+    target.save_data_type = req.attr.save_data_type;
+    target.save_data_rank = req.attr.save_data_rank;
+    target.save_data_index = req.attr.save_data_index;
+    target.size = req.data_size;
+    R_SUCCEED();
+}
+
+void PlanRestoreCreation(const Entry& group, const AccountUid& dest_uid, const fs::FsPath& archive_path, std::function<void(std::optional<Entry>)> cb, size_t step, size_t count, std::function<void()> on_skip) {
+    if (const auto reason = MissingDestinationReason(group); !reason.empty()) {
+        App::Push<OptionBox>(reason, "OK"_i18n);
+        cb(std::nullopt);
+        return;
+    }
+
+    struct Plan {
+        Entry target{};
+        std::string reason{};
     };
-    auto ctx = std::make_shared<PlanContext>();
+    auto plan = std::make_shared<Plan>();
 
     // in a bulk restore the box comes once per save: say which one of how many.
     const std::string check_title = count > 1 ? "Checking backups..."_i18n : "Checking backup..."_i18n;
     const std::string check_step = count > 1 ? std::to_string(step + 1) + " / " + std::to_string(count) : std::string{};
     App::Push<ProgressBox>(0, check_title, check_step,
-        [archive_path, group, dest_uid, ctx](auto pbox) -> Result {
+        [archive_path, group, dest_uid, plan](auto pbox) -> Result {
             pbox->SetHideSpeed(true);
             pbox->SetTransfer("Verifying archive..."_i18n);
-
-            ProbeFilesystem pfs;
-            fs::Fs* probe_fs = pfs.Get(archive_path);
-
-            FsDirEntryType ptype{};
-            ctx->is_folder = (R_SUCCEEDED(probe_fs->GetEntryType(archive_path, &ptype)) && ptype == FsDirEntryType_Dir);
-
-            if (ctx->is_folder) {
-                ctx->admission = InspectSaveFolderAdmission(archive_path, pbox, false);
-                // a JKSV / Checkpoint folder has no metadata: the save is then sized from the installed game
-                // (PlanAccountSaveCreation reports "not installed" when it is not).
-                if (!ctx->admission.admitted) return ctx->admission.rc ? ctx->admission.rc : static_cast<Result>(FsError_PathNotFound);
-            } else {
-                // a save may hold only empty folders (BioShock Remastered: "/BACKUP/"): that is a backup too.
-                ctx->admission = InspectSaveArchiveAdmission(archive_path, pbox, true);
-                if (!ctx->admission.admitted) return ctx->admission.rc ? ctx->admission.rc : static_cast<Result>(FsError_PathNotFound);
-            }
-            if (pbox->ShouldExit()) return Result_TransferCancelled;
-
-            // a Cache storage goes back to its slot, and to the SD card when the backup came from there.
-            const auto space = group.backup_space_known && group.save_data_space_id == FsSaveDataSpaceId_SdUser
-                ? FsSaveDataSpaceId_SdUser : FsSaveDataSpaceId_User;
-            ctx->plan_rc = PlanAccountSaveCreation(
-                group.application_id, dest_uid,
-                &ctx->admission.sizing,
-                ctx->req, &ctx->status, group.save_data_type, group.save_data_index, space);
-            if (R_FAILED(ctx->plan_rc) || ctx->status != SaveBackendStatus::Success) {
-                return ctx->plan_rc ? ctx->plan_rc : static_cast<Result>(FsError_InvalidSize);
-            }
-
-            const char* filename = std::strrchr(archive_path.s, '/');
-            filename = filename ? filename + 1 : archive_path.s;
-            BackupArchiveInfo check_info{};
-            const bool reinspect_ok = ctx->is_folder
-                ? InspectBackupFolder(probe_fs, archive_path, filename, group.dbi_game_dir, check_info)
-                : InspectBackupArchive(probe_fs, archive_path, filename, group.dbi_game_dir, check_info);
-            if (reinspect_ok && MatchesSelectedBackup(check_info, group)) {
-                ctx->reinspect_ok = true;
-            }
-            return 0;
+            return PlanRestoreTarget(pbox, group, dest_uid, archive_path, plan->target, plan->reason);
         },
-        [group, ctx, cb, archive_path, on_skip](Result rc) mutable {
+        [group, plan, cb, archive_path, on_skip](Result rc) {
             if (rc == Result_TransferCancelled) {
                 cb(std::nullopt);
-                return;
+            } else if (R_FAILED(rc)) {
+                ReportBadBackup(group, archive_path, plan->reason.empty() ? "Invalid or corrupt save backup archive."_i18n : plan->reason, rc, cb, on_skip);
+            } else {
+                cb(std::move(plan->target));
             }
-            const auto reason = !ctx->admission.admitted ? "Invalid or corrupt save backup archive."_i18n
-                : (R_FAILED(ctx->plan_rc) || ctx->status != SaveBackendStatus::Success) ? GetBackendStatusMessage(ctx->status, group.GetName())
-                : !ctx->reinspect_ok ? "Selected backup archive has changed or is no longer available."_i18n : std::string{};
-            if (!reason.empty()) {
-                return ReportBadBackup(group, archive_path, reason, rc, cb, on_skip);
-            }
-
-            Entry target = group;
-            target.is_backup = false;
-            target.is_planned_create = true;
-            target.creation_request = ctx->req;
-            target.uid = ctx->req.attr.uid;
-            target.save_data_id = 0;
-            target.save_data_space_id = ctx->req.space_id;
-            target.save_data_type = ctx->req.attr.save_data_type;
-            target.save_data_rank = ctx->req.attr.save_data_rank;
-            target.save_data_index = ctx->req.attr.save_data_index;
-            target.size = ctx->req.data_size;
-            cb(std::move(target));
         }
     );
 }

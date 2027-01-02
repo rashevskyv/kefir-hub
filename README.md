@@ -73,7 +73,7 @@ Full guides live in the [Documentation Wiki](docs/wiki/Home.md). One line per fe
 - Save Hub: installed, deleted and backup tabs; Kefir Hub, DBI, JKSV and Checkpoint backups, ZIP or folder. A running backup can be minimised (R3).
 - Restore for uninstalled games, Restore All, Game Tools save-slot manager, raw NAND save drives, WebDAV sync.
 - User profiles: creation, avatars, offline Nintendo Account linking from RomFS donors, Official vs Fake status.
-- Console Transfer: profiles, play hours and save packs over Wi-Fi, with automated TegraExplorer dump/restore; game updates to another console, also from a Switch 1 to a Switch 2.
+- Console Transfer: profiles, play hours and save packs over Wi-Fi, with automated TegraExplorer dump/restore; installed games with their updates, DLC, mods and saves over Wi-Fi or a USB-C cable; game updates to another console, also from a Switch 1 to a Switch 2.
 - OpenPak online play on the emuMMC ([guide](docs/site/en/kefir-settings.md#openpak)): one switch, account sign-in, and **Check OpenPak**, which repairs the files, tests the certificate, server addresses, UDP and NAT, and explains error codes. Splatoon 3, other new games and matches between players need Kefir 946 or newer (not verified on a console yet).
 
 **System** — [Firmware & Downgrades](docs/wiki/Firmware-and-Downgrades.md), [System Utilities](docs/wiki/System-and-Tools.md)

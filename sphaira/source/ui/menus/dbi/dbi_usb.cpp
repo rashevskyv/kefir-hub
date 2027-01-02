@@ -4,6 +4,9 @@
 #include "sd_bundle.hpp"
 #include "sd_bundle_rules.hpp"
 #include "save_bundle_rules.hpp"
+#include "ui/menus/console_games_transfer_internal.hpp"
+#include "ui/menus/save_menu.hpp"
+#include "evman.hpp"
 #include "ui/menus/install_plan.hpp"
 #include "path_util.hpp"
 #include "app.hpp"
@@ -217,6 +220,9 @@ void Menu::ThreadFunction() {
             // files whose update question got no answer go once more after the queue.
             DeferQueue order;
             m_group_no_space.clear();
+            // the saves another console sent: restored when the session is over.
+            std::vector<save::ReceivedSave> saves;
+            std::vector<std::string> extras_report;
             while (const auto item = order.Next(m_queue.size(), GroupKeys())) {
                 const size_t i = item->index;
                 const bool final_pass = item->final_pass;
@@ -269,15 +275,22 @@ void Menu::ThreadFunction() {
                 if (m_cancel_requested) break;
 
                 const auto save_kind = save_bundle::KindOf(name);
-                if (save_kind == save_bundle::Kind::None && !CheckGroupFits(i)) {
+                const bool extras = name == sphaira::games_transfer::EXTRAS_NAME; // the mods and saves of another console
+                const bool package = save_kind == save_bundle::Kind::None && !extras;
+                if (package && !CheckGroupFits(i)) {
                     RecordPackageResult(i, 0, false, true, plan_sd, 0, 0);
                     if (m_usb_source && m_usb_source->HasSelectionSync()) {
                         m_usb_source->SendPackageStatus(name, 1, 0); // skipped
                     }
                     continue;
                 }
-                auto go = save_kind != save_bundle::Kind::None ? CheckSaveBundle(name, final_pass) : CheckQueuedUpdate(i, final_pass);
-                if (save_kind == save_bundle::Kind::None && go && *go) go = CheckNoBase(i, final_pass);
+                std::optional<bool> go = true;
+                if (package) {
+                    go = CheckQueuedUpdate(i, final_pass);
+                    if (go && *go) go = CheckNoBase(i, final_pass);
+                } else if (!extras) {
+                    go = CheckSaveBundle(name, final_pass);
+                }
                 if (!go) {
                     order.Defer(i);
                     continue;
@@ -359,7 +372,10 @@ void Menu::ThreadFunction() {
                         });
                     }
                     // a microSD bundle goes through the same retry, live queue and status path.
-                    if (save_kind != save_bundle::Kind::None) {
+                    if (extras) {
+                        ProgressBox relay{*this};
+                        install_rc = games_transfer::ReceiveExtras(&relay, *m_usb_source, saves, extras_report);
+                    } else if (save_kind != save_bundle::Kind::None) {
                         install_rc = sd_bundle::ReceiveSave(this, m_usb_source.get(), m_usb_source->GetFileSize(name),
                             save_kind == save_bundle::Kind::Cache, save_bundle::TitleOf(name), m_save_uid);
                     } else {
@@ -473,6 +489,11 @@ void Menu::ThreadFunction() {
             } else {
                 AddLog("Queue finished."_i18n, LogKind::Event);
                 m_state = State::Summary;
+            }
+            if (!m_cancel_requested && (!saves.empty() || !extras_report.empty())) { // also the ones that came before the cable was lost
+                evman::push(evman::FunctionalEventData{[saves, extras_report] {
+                    games_transfer::FinishReceive({}, saves, extras_report);
+                }}, false);
             }
             m_actions_dirty = true;
 

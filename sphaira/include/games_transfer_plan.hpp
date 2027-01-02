@@ -16,13 +16,33 @@ namespace sphaira::games_transfer {
 
 struct Pick {
     uint64_t app_id{};
-    bool whole{true};              // everything that is installed, mods too
+    bool whole{true};              // everything that is installed, mods and saves too
     std::vector<uint64_t> parts{}; // !whole: content meta ids (base, update, each DLC)
     std::vector<std::string> mods{}; // !whole: mod names; "" is the unnamed mod
+    std::vector<std::string> saves{}; // !whole: keys of the saves (save::SaveEntryKey)
 
     auto HasPart(uint64_t id) const -> bool { return whole || std::ranges::find(parts, id) != parts.end(); }
     auto HasMod(std::string_view name) const -> bool { return whole || std::ranges::find(mods, name) != mods.end(); }
+    auto HasSave(std::string_view key) const -> bool { return whole || std::ranges::find(saves, key) != saves.end(); }
 };
+
+// a save ready to go: a backup zip on the sender's card and its place in a backup folder.
+struct PackedSave {
+    uint64_t app_id{};
+    std::string name{}; // whose save
+    std::string path{};
+    std::string rel{};
+    int64_t size{};
+};
+
+// The list of files on the USB cable has only names. This one stands for the mods and saves of the games:
+// 8 bytes of length, then the JSON of GET /games. Their files are asked for by their path on the sender.
+inline constexpr const char* EXTRAS_NAME = "Mods and saves.json"; // the receiver's queue shows it as it is
+
+// what a receiver accepts as the place of a save: a zip inside the backup folder.
+inline auto IsSaveRel(std::string_view rel) -> bool {
+    return rel.ends_with(".zip") && path::IsSafeArchiveEntry(rel);
+}
 
 // a mod file as "Install as mod" reads it (mod_install_plan.hpp, Classify).
 inline auto PayloadRel(uint64_t tid, std::string_view in_title) -> std::string {

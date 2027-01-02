@@ -14,7 +14,7 @@ Before launching TegraExplorer, Kefir Hub compares the memory-card payload with 
 ## What you can move
 | What | Sending console | Receiving console |
 |---|---|---|
-| Installed games (base, updates, DLC) | [[Send installed games]] | [[Receive games]], see [Move installed games](#move-installed-games) |
+| Installed games (base, updates, DLC, mods, saves) | [[Send installed games]] | [[Receive games]], see [Move installed games](#move-installed-games) |
 | A game update, also from a Switch 1 to a Switch 2 | [[Send game update]] | [[Receive game update]], see [Send a game update](#send-a-game-update) |
 | Files and folders | [[Files]] → **+** → [[Send to another console]], or [[Send a folder]] | [[Receive files]], see [Move files and folders](#move-files-and-folders) |
 | All profiles and their play hours | [[Share Profiles & Play Hours]] | [[Users]] → [[Restore from another console]] or [[Receive from another console]] |
@@ -29,8 +29,10 @@ Before launching TegraExplorer, Kefir Hub compares the memory-card payload with 
 
 What is **not** moved:
 
-- Game saves. Copying them with the profiles would take too long. Back them up in [[Saves]] and move the
-backups with [[Share Save Backups]], see [Move save backups](#move-save-backups).
+- Game saves, when you move the profiles. Copying them would take too long. Send a save with its game, see
+  [Move installed games](#move-installed-games), or move the backups with [[Share Save Backups]], see
+  [Move save backups](#move-save-backups).
+- Cache saves. The game makes them again.
 - [[Share User Backups]] shares the profile backups in `/config/kefir/account_backups/`. Restoring them on the
 receiving console is not available yet.
 
@@ -45,7 +47,7 @@ receiving console is not available yet.
 1. Open [[Tools]] → [[Console Transfer]].
 2. Choose what to share and press **A**. If the console is offline, Kefir Hub asks you to connect first.
 3. The server screen opens with the address (for example `http://192.168.1.20`) and a QR code.
-   Write down the IP address: you type it on the receiving console.
+   The receiving console finds this console by itself. If it does not, type this IP address there.
 4. Keep this screen open until the receiving side has finished. Press **B** to stop sharing.
 
 If a folder that should be shared does not exist (for example, you have no save backups yet), Kefir Hub shows
@@ -59,14 +61,14 @@ The server stops by itself when the console loses its network or its IP address 
 ## Send a game update {#send-a-game-update}
 Use the console's own "match version with nearby users" transfer, driven by the Hub, to send game updates between consoles or from a PC to a Switch 2. The receiving console downloads, checks, and installs the update itself, so no keys and no sigpatches are needed, and a changed or repacked update is refused. The receiving console must already have the game; only updates transfer, not the base game or DLC.
 
-Supported transfer directions are Switch 1 to Switch 1, Switch 1 to Switch 2, and Switch 2 to Switch 2. An update for a Switch 2 game goes only to a Switch 2. Both consoles must stay awake on the same Wi-Fi network.
+Supported transfer directions are Switch 1 to Switch 1, Switch 1 to Switch 2, and Switch 2 to Switch 2. An update for a Switch 2 game goes only to a Switch 2. Both consoles must stay awake. Connect them to the same Wi-Fi network, or to each other with a USB-C to USB-C cable.
 
 !!! warning
     If the game has a separate Switch 2 version and the two consoles are of different kinds, the box shows a warning that the game may not start (error 2211-0520).
 
 1. On the sending console, open [[Tools]] → [[Console Transfer]] → [[Send game update]] and pick the game.
-2. Wait while the screen shows the IP address, then shows the address of the other console. If the other console refuses, the sending console returns to waiting; press **B** to end it.
-3. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive game update]] and enter that address.
+2. Choose [[Wi-Fi (same network)]] or [[USB cable]]. The screen waits for the other console. If the other console refuses, the sending console returns to waiting; press **B** to end it.
+3. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive game update]] and choose the same connection. Over Wi-Fi it finds the sending console by itself. Press **X** ([[Enter an address]]) to type the address instead.
 4. Check the box showing the game, the version, and the installed version, then select [[Install]].
 
 To send from an update file instead of picking an installed game:
@@ -79,6 +81,12 @@ To move a PC update to a Switch 2 via a Switch 1, install the update on the Swit
 To send from a PC to a Switch 2 directly (experimental), copy the update NSP over MTP to the microSD card and select [[Install the game update copied over MTP?]] when the Hub asks, use [[PC Install (USB)]] with DBI Backend, or press **A** on the `.nsp` file in [[Files]] and choose [[Install as a game update]]. The console needs a network connection because it takes the file from its own address. Transfer speed can be low (some consoles limit this to 40 KiB/s); if it is too slow, use the Switch 1 method instead.
 
 This feature uses ShareBridge by Cristonimus (MIT) and has not been verified on consoles yet.
+
+<!-- draft v0.14.998
+- [[Send game update]] and [[Receive game update]] both ask [[How is the other console connected?]]: [[Wi-Fi (same network)]] or [[USB cable]]
+- Cable: the sender is a Switch 1 (Switch 2 cannot send over USB); the receiver is a Switch 1 or a Switch 2. A Switch 2 installs the update through the same system transfer, from its own address, so it still needs Wi-Fi to be on
+- [[Send game update]] lists only installed games that have an update
+-->
 
 **Transfer fails repeatedly.** Restart both consoles because the system has one transfer slot.
 
@@ -104,9 +112,9 @@ On the receiving console:
 
 3. Open [[Users]], press **A**, choose [[Restore from another console]].
    To only download the backup and restore later, choose [[Receive from another console]] instead.
-4. Type the sending console's IP address. The keyboard already holds the first part of your network address.
-   You can add a port (`192.168.1.20:8080`); without one, Kefir Hub tries the usual ports itself.
-5. Kefir Hub tests the connection, then lists the backups on the sending console. Choose one.
+4. Kefir Hub looks for the sending console. If it is not found, press **X** ([[Enter an address]]) and type its IP
+   address. You can add a port (`192.168.1.20:8080`); without one, Kefir Hub tries the usual ports itself.
+5. Kefir Hub lists the backups on the sending console. Choose one.
    With [[Receive from another console]] and several backups, the first line downloads all of them.
 6. The backup is saved to `/config/kefir/nand_transfer/`. With [[Restore from another console]], Kefir Hub then asks
    what to restore: [[Profiles only]] or [[Profiles + play hours]].
@@ -127,18 +135,11 @@ On the receiving console:
 <!-- draft v0.14.925
 - An archived game is not in the list of games to send, in the web page or on the MTP drive: the console has only its icon and record, not its content
 -->
-<!-- draft v0.14.915
-- [[Send installed games]] opens a grid of games with icons and badges, not a sidebar. There is no [[Choose games]] step and no [[Send over Wi-Fi]] / [[Send by USB cable]] entries any more
-- **X** marks a game: it goes complete (base, update, all DLC, its mods). **Y** inverts the marks. **B** clears them
-- **A** opens the parts of one game: base, update, each DLC, each layered mod; tick any of them. A partly chosen game shows "3/6" on its tile
-- **+** ([[Send]]) asks [[Wi-Fi (same network)]] or [[USB cable: without mods]]
-- Mods go only over Wi-Fi, in both directions between Switch 1 and Switch 2. A disabled mod stays disabled. On Switch 2 a mod goes to every installed loader, or to the kaiHEN contents folder
--->
-
-<!-- shot: console-transfer-send-games | Send installed games sidebar: Choose games "0 / 6", Start sharing -->
+<!-- shot: console-transfer-send-games | Send installed games: a grid of games, two marked, the line with the marked games and their size on top -->
+<!-- shot: console-transfer-what-to-send | The list What to send of one game: base game, update, DLC, a mod, two saves, Send at the bottom -->
 <!-- shot: console-transfer-receive-games | Receive games sidebar on the other console: Choose games with all ticked, Install -->
 
-You can send installed games from one console to another over Wi-Fi or with a USB-C cable. Each game goes with its updates and DLC. Nothing is written to the memory card of the sending console. The saves do not go with the games.
+You can send installed games from one console to another over Wi-Fi or with a USB-C cable. A marked game goes with its update, DLC, mods and saves, or you choose the parts. Mods and saves need the new Kefir Hub on both consoles.
 
 !!! note
     On sysMMC the receiving console shows the ban warning first. See [Ban warning on sysMMC](install/index.md#ban-warning). These steps are for a Switch 1 receiver. For Switch 2, see [Receive games on Switch 2](#receive-games-on-switch-2).
@@ -148,25 +149,55 @@ You can send installed games from one console to another over Wi-Fi or with a US
 Both consoles must be in the same network.
 
 1. On the sending console, open [[Tools]] → [[Console Transfer]] → [[Send installed games]].
-2. Select [[Choose games]] and tick the games with **X**. Close the list with **B**.
-3. Select [[Send over Wi-Fi]]. The screen shows the address of the console and a QR code. Leave it open.
-4. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive games]] and choose [[Wi-Fi (same network)]].
-5. Type the address of the sending console.
-6. All games are ticked. Untick what you do not need in [[Choose games]], then select [[Install]].
-7. When the install ends, press **B** on the sending console to stop.
+2. Mark the games with **A**. **Y** inverts the marks.
+3. Press **+** and choose [[Send the marked games]]. Without marks the row is [[Send the game]]: it sends the game under the cursor.
+4. Choose [[Wi-Fi (same network)]]. The screen shows the address of the console and a QR code. Leave it open.
+5. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive games]] and choose [[Wi-Fi (same network)]].
+6. Kefir Hub finds the sending console by itself. If it does not, press **X** ([[Enter an address]]) and type the address.
+7. All games are ticked. Untick what you do not need in [[Choose games]], then select [[Install]].
+8. When the install ends, press **B** on the sending console to stop.
 
 ### With a USB-C cable
 
 1. Connect the two consoles with a USB-C to USB-C cable.
 2. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive games]] and choose [[USB cable]]. The screen [[PC Install (USB)]] opens and waits for the list.
-3. On the sending console, open [[Tools]] → [[Console Transfer]] → [[Send installed games]], tick the games in [[Choose games]] and select [[Send by USB cable]].
-4. The list of games appears on the receiving console. Tick the games and press **A** ([[Install selected]]).
+3. On the sending console, mark the games as above, press **+**, choose [[Send the marked games]] and then [[USB cable]]. The sending console must be a Switch 1.
+4. The list of games appears on the receiving console. Mods and saves are one row at the end, [[Mods and saves]]. Tick the rows and press **A** ([[Install selected]]).
+
+### Choose the parts of a game {#choose-the-parts-of-a-game}
+
+1. In [[Send installed games]], stand on the game, press **+** and choose [[Choose what to send]].
+2. Mark the parts with **A** or **X**. **Y** marks all or inverts. The list has the base game, the update, each DLC, each mod, and the save of each user.
+3. Go to [[Send]] at the bottom and press **A**, or press **B** to go back to the games.
+
+You can mark only the saves: then only the saves go.
+
+### Saves on the receiving console {#saves-on-the-receiving-console}
+
+When the transfer ends, the receiving console asks about the saves:
+
+1. For each user of the sending console: which user here gets the saves. A user with the same nickname comes first. [[Do not restore]] leaves the saves of this user in the backups.
+2. If the game already has a save here: [[Replace]] or [[Keep]]. The old save goes to the backups before it is replaced.
+3. Kefir Hub restores the saves and shows one summary: what was received and what was restored.
+
+A save that has no place here, for example because its game is not installed, stays in `/dumps`. You can restore it later in [[Saves]].
+
+<!-- draft v0.15.001
+- saves are packed on the sender first ([[Preparing saves]]); a save in use (the game runs) or an empty one is listed before the send
+- user, device and BCAT saves go; cache saves do not
+- a game that runs from a file on Switch 2: the save goes into the launcher's save folder; with several launchers the Hub asks where
+- two users of the other console given to one user here: only the first save is restored, the other stays in the backups
+- mods and saves over the cable need the new Hub on both consoles: an older receiver shows one row it cannot install
+-->
 
 ### Start from the list of games
 
 Select the games in [[Games]], press **+** and choose [[Send to another console]]. Kefir Hub asks [[How is the other console connected?]] The receiving console works as above.
 
 ## Move save backups
+To move the save of an installed game, send it with the game: see [Choose the parts of a game](#choose-the-parts-of-a-game).
+Use these steps for backups you already have.
+
 1. On the sending console, back up the saves you need in [[Saves]]. See [Saves](saves.md).
 2. Open [[Tools]] → [[Console Transfer]] → [[Share Save Backups]]. Kefir Hub shares your save backup folders:
    `/dumps`, the DBI save folders and any extra backup folders you added in [[Saves]].
@@ -185,21 +216,21 @@ A folder is packed into one `.zip` first, with the fastest compression, and the 
 1. On the sending console, open [[Files]] and go to the files or folders. Select them, or stand on one.
    Press **+** → [[Send to another console]]. The Hub packs the folders; it serves single files from where they are, without a copy. A window shows the console's address.
    To start from [[Console Transfer]] instead, choose [[Send a folder]]: press **A** on a file, or go into a folder and select [[Select current folder]].
-2. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive files]] and enter the address. The consoles must be on the same Wi-Fi network.
+2. On the receiving console, open [[Tools]] → [[Console Transfer]] → [[Receive files]] and choose [[Wi-Fi (same network)]] or [[USB cable]]. Over Wi-Fi it finds the sending console by itself; press **X** ([[Enter an address]]) to type the address instead.
 3. Tick what to take in [[Choose files]]. All items are ticked at first.
 4. In [[Save to]], choose [[Same place as on the other console]] to put each item back where it was, for example a homebrew app into `/switch`.
    Or choose [[Choose folder...]] to put everything into one folder.
 5. In [[Folders]], choose [[Unpack]] to get the folder as it was, or [[Keep packed]] to get one `.zip` file per folder.
 6. Choose [[Receive]]. The Hub asks once, then downloads. Items with the same name on the card are replaced.
 
-The sending console keeps the packed folders in `/config/kefir/console_send` until the next send.
+The sending console packs the folders into `/config/kefir/console_send` and deletes them when the sending ends.
 [[Receive files]] and [[Receive games]] find out on their own what the other console offers: files or games.
 
 ## Receive games on Switch 2 {#receive-games-on-switch-2}
 Switch 2 cannot install Switch 1 games. The Hub downloads their NSP files into a launcher's folder.
 
-1. On the Switch 1, open [[Console Transfer]] → [[Send installed games]] → [[Send over Wi-Fi]].
-2. On the Switch 2, open [[Receive games]] and enter the address.
+1. On the Switch 1, send the games as above, over Wi-Fi or with a USB-C to USB-C cable.
+2. On the Switch 2, open [[Receive games]] and choose the same connection.
 3. Choose [[Receive]]. If a game is installed on the Switch 2 (card or eShop), the Hub installs only its update.
 4. In [[Save to]], choose the folder. The folder of an installed launcher comes first, usually `/Games`. Each game gets its own folder.
 
@@ -209,8 +240,8 @@ Switch 2 cannot install Switch 1 games. The Hub downloads their NSP files into a
 
 <!-- draft v0.14.960
 - Switch 2, [[Receive games]]: the Hub asks [[Wi-Fi (same network)]] or [[USB cable]]
-- Cable: on Switch 2 [[Receive games]] → [[USB cable]] → folder; on Switch 1 [[Send installed games]] → [[USB cable: without mods]]. USB-C to USB-C cable
-- The files are only saved into the game's folder, updates are not installed either. Mods do not go over the cable
+- Cable: on Switch 2 [[Receive games]] → [[USB cable]] → folder; on Switch 1 [[Send installed games]] → **+** → [[USB cable]]. USB-C to USB-C cable
+- The files are only saved into the game's folder, updates are not installed either. Mods and saves go over the cable too (v0.15.001)
 - MTP on Switch 2 stops for the receive
 -->
 
@@ -235,8 +266,11 @@ the memory card. If the console does not boot after a restore:
 3. If the undo copy is missing or the console still does not boot, restore your SYSTEM backup in hekate.
 
 ## Problems
-**"Could not connect to the remote console".** Check that both consoles are on the same network and that the
+**"The connection to the other console was lost or refused".** Check that both consoles are on the same network and that the
 sending console still shows the server screen. Check the IP address on that screen.
+
+**The other console is not found.** The send window must be open on it. Press **X** ([[Enter an address]]) and type the
+address from that window. Some routers do not let devices on Wi-Fi see each other; then use a USB-C cable.
 
 **"No profiles & play hours backups found on the sending console".** The sending console shares something else,
 or has no backup yet. Make a backup there and start [[Share Profiles & Play Hours]].

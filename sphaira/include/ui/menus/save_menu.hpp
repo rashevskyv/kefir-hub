@@ -147,6 +147,14 @@ Result RestoreSaveZip(ProgressBox* pbox, const Entry& e, const fs::FsPath& path,
 Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& folder_path, fs::FsPath* out_recovery_path = nullptr, bool* out_mutation_started = nullptr);
 Result RestoreSaveFolder(ProgressBox* pbox, const Entry& e, const fs::FsPath& folder_path, fs::FsPath* out_recovery_path, bool* out_mutation_started, bool* out_created_slot_retained);
 
+// a save that Console Transfer has put into the backup folder (save_received.cpp).
+struct ReceivedSave {
+    fs::FsPath path{};
+    std::string game{};
+    std::string user{}; // its user on the other console, or the save type
+    bool was_here{};    // the same backup was on this card before the transfer
+};
+
 struct Menu final : grid::Menu {
     // app_id_filter limits the grid to one game's saves (entered from the game
     // details menu); 0 shows everything, as the standalone menu does.
@@ -188,6 +196,11 @@ struct Menu final : grid::Menu {
     // the saves as its Installed tab does and marks the same games. The caller keeps it alive.
     // false: not one of these games has a tile here (a shortcut without saves), nothing was shown.
     auto ShowGameSaves(const std::vector<u64>& app_ids) -> bool;
+    // one save as a backup zip under `root`. Success with an empty out_path: there is nothing in the save.
+    Result BackupSaveTo(ProgressBox* pbox, Entry e, const fs::FsPath& root, fs::FsPath* out_path) const;
+    // asks whose the received saves are here and what to do with those that exist, restores them and shows one
+    // summary that starts with `summary`. `then` runs when it is closed. UI thread.
+    static void RestoreReceived(std::vector<ReceivedSave> saves, std::string summary, std::function<void()> then = {});
 
 private:
     // the + menu entries for the marked tiles; ShowGameSaves offers the same ones.
@@ -205,6 +218,8 @@ private:
     // The console has no save for this backup, and the game only runs from a file: a new console save would be
     // of no use, so `cb` gets a launcher's folder. False: not such a game. `uid`: the user, when chosen already.
     bool RestoreToFileGame(const Entry& backup, const AccountUid* uid, std::function<void(std::optional<Entry>)> cb);
+    // those folders; `game` gets the game's name. Any thread.
+    auto FileGameTargets(const Entry& backup, const AccountUid* uid, std::string* game = nullptr) -> std::vector<Entry>;
     void OpenFileGame(const Entry& e);
     void PromptFileSaveAction(const Entry& tile);
     void DeleteFileSave(const Entry& e);
@@ -337,6 +352,9 @@ private:
     std::shared_ptr<game::Menu> m_games{}; // owns the list the game card works on
     bool m_card_open{}; // the card can change saves or delete the game: rescan when it closes
     std::function<void()> m_on_installed_tab{};
+    struct ReceivedJob; // save_received.cpp
+    // set: ExecuteRestore shows no result of its own, this gets the text and the indexes of the restored saves
+    std::function<void(const std::string& result, const std::vector<size_t>& restored)> m_on_restored{};
     void PromptSaveAction();
     void PromptLiveSaveAction(const std::vector<Entry>& seeds);
     void PromptBackupGroupAction(const std::vector<Entry>& seeds);

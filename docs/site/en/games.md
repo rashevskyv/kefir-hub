@@ -120,7 +120,7 @@ Moving copies the content to the other storage, switches the game over to the ne
 
 [[Send to another console]] is available in the list menu (select games, press **+**) and in [[Game actions]] of one game (open with **A**, press **+** → [[Game actions]]).
 
-It asks [[How is the other console connected?]]: [[USB cable]] or [[Wi-Fi (same network)]]; the games skip the [[Choose games]] step. Then follow the same flow as [[Console Transfer]] → [[Send installed games]], see [Move installed games](console-transfer.md#move-installed-games). Base game, updates and DLC of each selected game are sent.
+It asks [[How is the other console connected?]]: [[USB cable]] or [[Wi-Fi (same network)]]; the games skip the [[Choose games]] step. Then follow the same flow as [[Console Transfer]] → [[Send installed games]], see [Move installed games](console-transfer.md#move-installed-games). Base game, updates, DLC, mods and saves of each selected game are sent.
 
 ## Export a game as NSP (dump)
 1. Select the games (or focus one), press **+** and choose [[Dump]].

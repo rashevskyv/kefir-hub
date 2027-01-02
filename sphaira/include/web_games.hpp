@@ -6,6 +6,7 @@
 // The receiving console reads /games, then installs each file over HTTP.
 
 #include "games_transfer_plan.hpp"
+#include "mod_share.hpp"
 #include "web_http.hpp"
 #include <switch.h>
 #include <string>
@@ -14,12 +15,17 @@
 namespace sphaira {
 
 // the games the server offers. Holds title::Init() while non-empty.
-void WebGamesSetShared(std::vector<games_transfer::Pick> picks);
+// saves: the chosen saves of all games, packed already.
+void WebGamesSetShared(std::vector<games_transfer::Pick> picks, const std::vector<games_transfer::PackedSave>& saves = {});
 void WebGamesClear();
 auto WebGamesIsSharing() -> bool;
+// "mods":[...],"saves":[...] of one game. mod_files: each mod also has its "files" (the list on the USB cable).
+auto GameExtrasJson(u64 app_id, const std::vector<mods::ShareMod>& mods, const std::vector<games_transfer::PackedSave>& saves, bool mod_files) -> std::string;
 
 // GET /games: {"games":[{"id":"<16 hex>","name":"...","base":"...[BASE].nsp",
-//   "files":[{"n":0,"name":"...nsp","size":N}],"mods":[{"name":"...","on":true}]}]}
+//   "files":[{"n":0,"name":"...nsp","size":N}],"mods":[{"name":"...","on":true}],
+//   "saves":[{"name":"<user>","path":"/...zip","rel":"<place in the backup folder>.zip","size":N}]}]}
+// The bytes of a save come from /download?path=.
 void HandleGamesList(web::detail::Socket sock);
 // GET /games/mods?id=<16 hex>&m=<index in "mods">: {"files":[{"path":"/...","rel":"contents/...","size":N}]}
 // The bytes of a file come from /download?path=.

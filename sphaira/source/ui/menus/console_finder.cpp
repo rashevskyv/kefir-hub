@@ -188,8 +188,8 @@ void ConnectTyped(std::function<void(const std::string& base_url)> on_connected)
             }
             if (!*probed_ok || responding_url->empty()) {
                 App::Push<OptionBox>(
-                    "Could not connect to the remote console.\n\n"
-                    "Confirm that both consoles are connected to the same local network and that the source console has Share active."_i18n,
+                    "The connection to the other console was lost or refused. Check that both consoles are on the same Wi-Fi, keep the Hub open on both, and try again."_i18n
+                        + "\n\n" + "The Send window must be open on the other console."_i18n,
                     "OK"_i18n
                 );
                 return;

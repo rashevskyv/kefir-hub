@@ -267,129 +267,129 @@ Then on the Tools tab open Console Transfer and choose Share Profiles & Play Hou
 A screen with an address and a QR code appears.
 
 68
-00:04:07,000 --> 00:04:10,867
-Write down the IP address: you type it on the new console.
+00:04:07,000 --> 00:04:12,533
+Keep this screen open until the transfer is done: the new console finds the old one
 
 69
-00:04:10,867 --> 00:04:14,133
-Keep this screen open until the transfer is done.
+00:04:12,533 --> 00:04:14,533
+by itself.
 
 70
-00:04:14,133 --> 00:04:16,133
+00:04:14,533 --> 00:04:16,533
 A warning.
 
 71
-00:04:16,133 --> 00:04:21,600
+00:04:16,533 --> 00:04:22,000
 The new console loses all its own profiles: they are replaced by the ones from the
 
 72
-00:04:21,600 --> 00:04:23,600
+00:04:22,000 --> 00:04:24,000
 old console.
 
 73
-00:04:23,600 --> 00:04:26,933
+00:04:24,000 --> 00:04:27,333
 With play hours, its play history is replaced too.
 
 74
-00:04:26,933 --> 00:04:29,400
+00:04:27,333 --> 00:04:29,800
 Make a SYSTEM backup in hekate first.
 
 75
-00:04:29,400 --> 00:04:34,667
+00:04:29,800 --> 00:04:35,067
 On the new console open Users, press A and choose Restore from another console.
 
 76
-00:04:34,667 --> 00:04:36,933
-Type the old console's IP address.
+00:04:35,067 --> 00:04:38,533
+Kefir Hub looks for the old console on your network.
 
 77
-00:04:36,933 --> 00:04:40,933
-The first part of your network address is already filled in.
+00:04:38,533 --> 00:04:42,867
+If it is not found, press X and type the address from its screen.
 
 78
-00:04:40,933 --> 00:04:45,733
+00:04:42,867 --> 00:04:47,667
 Kefir Hub tests the connection and lists the backups on the old console.
 
 79
-00:04:45,733 --> 00:04:47,733
+00:04:47,667 --> 00:04:49,667
 Choose one.
 
 80
-00:04:47,733 --> 00:04:50,733
+00:04:49,667 --> 00:04:52,667
 It is saved to the new console's memory card.
 
 81
-00:04:50,733 --> 00:04:55,267
+00:04:52,667 --> 00:04:57,200
 Now choose what to restore: Profiles only, or Profiles + play hours.
 
 82
-00:04:55,267 --> 00:04:57,267
+00:04:57,200 --> 00:04:59,200
 Press Launch TegraExplorer.
 
 83
-00:04:57,267 --> 00:05:02,667
+00:04:59,200 --> 00:05:04,600
 The console restarts into TegraExplorer, writes the backup and returns to hekate.
 
 84
-00:05:02,667 --> 00:05:05,333
+00:05:04,600 --> 00:05:07,267
 Do not touch the console while it works.
 
 85
-00:05:05,333 --> 00:05:07,400
+00:05:07,267 --> 00:05:09,333
 Start Kefir and open Kefir Hub.
 
 86
-00:05:07,400 --> 00:05:09,933
+00:05:09,333 --> 00:05:11,867
 It shows whether the restore finished.
 
 87
-00:05:09,933 --> 00:05:15,000
+00:05:11,867 --> 00:05:16,933
 The restore goes to the system you started Kefir Hub from, emuMMC or sysMMC.
 
 88
-00:05:15,000 --> 00:05:20,333
+00:05:16,933 --> 00:05:22,267
 Games and the saves themselves do not move this way: moving saves would take too
 
 89
-00:05:20,333 --> 00:05:22,333
+00:05:22,267 --> 00:05:24,267
 long.
 
 90
-00:05:22,333 --> 00:05:27,867
+00:05:24,267 --> 00:05:29,800
 Back up the saves in Games and Saves, move the backups with Share Save Backups, and
 
 91
-00:05:27,867 --> 00:05:30,733
+00:05:29,800 --> 00:05:32,667
 install the games on the new console again.
 
 92
-00:05:30,733 --> 00:05:33,533
+00:05:32,667 --> 00:05:35,467
 All profile backups are in Manage Backups.
 
 93
-00:05:33,533 --> 00:05:39,000
+00:05:35,467 --> 00:05:40,933
 Without a network, copy the backup file from the config/kefir/nand_transfer folder
 
 94
-00:05:39,000 --> 00:05:44,267
+00:05:40,933 --> 00:05:46,200
 to the same folder on the new console and choose Restore profiles & play hours.
 
 95
-00:05:44,267 --> 00:05:49,267
+00:05:46,200 --> 00:05:51,200
 If the console does not boot after a restore, open Payloads in hekate, then
 
 96
-00:05:49,267 --> 00:05:53,267
+00:05:51,200 --> 00:05:55,200
 TegraExplorer, and run the script Undo_restore_if_wont_boot.
 
 97
-00:05:53,267 --> 00:05:55,267
+00:05:55,200 --> 00:05:57,200
 It puts the old profiles back.
 
 98
-00:05:55,267 --> 00:05:59,200
+00:05:57,200 --> 00:06:01,133
 If that does not help, restore the SYSTEM backup in hekate.
 
 99
-00:05:59,200 --> 00:06:04,000
+00:06:01,133 --> 00:06:05,933
 Read more on the Users and Console Transfer pages of the Kefir Hub docs.

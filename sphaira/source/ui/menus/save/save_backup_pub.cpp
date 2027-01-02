@@ -122,6 +122,11 @@ auto Menu::BackupSavesOn(ProgressBox* pbox, std::vector<Entry> entries, const fs
     R_SUCCEED();
 }
 
+Result Menu::BackupSaveTo(ProgressBox* pbox, Entry e, const fs::FsPath& root, fs::FsPath* out_path) const {
+    detail::LoadControlEntry(e);
+    return BackupSaveInternal(pbox, MakeSdCardDumpLocation(), e, false, false, root, out_path);
+}
+
 void Menu::BackupSaves(std::vector<Entry> entries, const dump::DumpLocation& location, const fs::FsPath& backup_root) {
     if (BlockedByRunningBackup()) {
         return;

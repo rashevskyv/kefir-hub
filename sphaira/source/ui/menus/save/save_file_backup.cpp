@@ -253,33 +253,40 @@ void Menu::RestoreFileSave(const Entry& game, const nup_saves::SaveRules& rules,
     });
 }
 
-bool Menu::RestoreToFileGame(const Entry& backup, const AccountUid* uid, std::function<void(std::optional<Entry>)> cb) {
+auto Menu::FileGameTargets(const Entry& backup, const AccountUid* uid, std::string* game) -> std::vector<Entry> {
     const auto type = backup.save_data_type;
     if ((type != FsSaveDataType_Account && type != FsSaveDataType_Device)
         || backup.save_data_rank != FsSaveDataRank_Primary || backup.save_data_index != 0) {
-        return false;
+        return {};
     }
     if (m_installed_app_ids.empty()) {
         BuildInstalledAppIds();
     }
     // an installed game takes a console save, also when a file of it is there
     if (m_installed_app_ids.contains(backup.application_id)) {
-        return false;
+        return {};
     }
     const auto file_game = FindFileGame(backup.application_id);
     if (!file_game || m_installed_app_ids.contains(file_game->info.title_id)) { // an installed edition
-        return false;
+        return {};
     }
     Entry tile = backup;
     tile.application_id = file_game->info.title_id;
     tile.file_game = file_game;
     std::snprintf(tile.lang.name, sizeof(tile.lang.name), "%s", file_game->name.c_str());
     const auto saves = ReadFileSaves(tile);
-    auto targets = FileSaveTargets(saves, backup, uid);
+    if (game) {
+        *game = saves.game.lang.name;
+    }
+    return FileSaveTargets(saves, backup, uid);
+}
+
+bool Menu::RestoreToFileGame(const Entry& backup, const AccountUid* uid, std::function<void(std::optional<Entry>)> cb) {
+    std::string name;
+    auto targets = FileGameTargets(backup, uid, &name);
     if (targets.empty()) {
         return false; // no launcher here keeps such a save: as for any game that is not installed
     }
-    const std::string name = saves.game.lang.name;
     PickOne<Entry>("Where to restore?"_i18n + " " + name, std::move(targets), SdSaveLabel, std::move(cb));
     return true;
 }

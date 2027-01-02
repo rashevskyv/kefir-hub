@@ -11,6 +11,7 @@
 #include "download.hpp"
 #include "dumper.hpp"
 #include "evman.hpp"
+#include "games_transfer_plan.hpp"
 #include "i18n.hpp"
 #include "net.hpp"
 #include "path_util.hpp"
@@ -332,7 +333,11 @@ Result AskInstall(ProgressBox* pbox, const update_share::Session& s, bool& yes) 
 // user reads at the end.
 Result InstallOffered(ProgressBox* pbox, yati::source::Usb& usb, const std::vector<std::string>& names, std::string& said) {
     said = "The other console sends games. Open Console Transfer → Receive games."_i18n;
+    Result missed{}; // an update that does not fit this console does not stop the others
     for (const auto& name : names) {
+        if (name == sphaira::games_transfer::EXTRAS_NAME) {
+            continue;
+        }
         usb.SetFileNameForTranfser(name);
         yati::container::Collections files;
         R_TRY(yati::container::Nsp{&usb}.GetCollections(files));
@@ -344,7 +349,10 @@ Result InstallOffered(ProgressBox* pbox, yati::source::Usb& usb, const std::vect
         R_TRY(rc);
 
         update_share::Session s;
-        R_TRY(update_share::DescribePackage(package, name.substr(0, name.find(" [")), s));
+        if (const auto describe_rc = update_share::DescribePackage(package, name.substr(0, name.find(" [")), s); R_FAILED(describe_rc)) {
+            missed = describe_rc;
+            continue;
+        }
         if (s.installed >= s.offer.update_version) {
             said = "This console already has this update or a newer one."_i18n;
             continue;
@@ -358,7 +366,7 @@ Result InstallOffered(ProgressBox* pbox, yati::source::Usb& usb, const std::vect
             said = "Update installed"_i18n;
         }
     }
-    R_SUCCEED();
+    return missed;
 }
 
 Result ReceiveByCable(ProgressBox* pbox, std::string& said) {

@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.15.001 — Console Transfer: saves go with the game, mods and saves also over the USB cable
+Saves are parts of a game in "What to send": alone or with the game, over Wi-Fi and over the cable; the cable also carries mods now. The receiver asks once per user who gets the saves, asks before it replaces a save (the old one goes to the backups), and shows one summary; a save with no place stays in the backups. Both consoles need this version for mods and saves over the cable.
+host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (send only a save; a game with mods and saves over Wi-Fi and the cable, both receivers; replace and keep; pull the cable in the middle; cable speed with read-ahead; a game update by cable to Switch 2)
+
 ## v0.15.000 — Back: closing the keyboard, "Choose what to send" and "Install to selected" keep their menu
 Closing the keyboard opened from a + menu row leaves the menu open on that row; B on the game's parts list returns to Options; on Switch 2, B on the game list after "Install to selected" returns to the ticks. Lists that are rebuilt (sort, folders) jump to the cursor as before, they do not slide.
 host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (+ → Rename → close the keyboard; Console Transfer → + → Choose what to send → B)

@@ -1555,6 +1555,23 @@
                 "wait 4"
             ]
         },
+        "console-transfer-what-to-send": {
+            "steps": [
+                "R",
+                "wait 1",
+                "Down 2",
+                "Right 2",
+                "A",
+                "wait 2",
+                "A",
+                "wait 4",
+                "Plus",
+                "wait 1",
+                "Down",
+                "A",
+                "wait 3"
+            ]
+        },
         "console-transfer-receive-games": {
             "user": true
         },

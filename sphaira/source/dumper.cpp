@@ -206,6 +206,9 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
     // auto usb = std::make_unique<UsbTest>(pbox, entries);
     auto usb = std::make_unique<UsbTest>(pbox, source);
     constexpr u64 timeout = 1e+9;
+    // B also ends the wait for a receiver that is silent.
+    pbox->AddCancelEvent(usb->GetCancelEvent());
+    ON_SCOPE_EXIT(pbox->RemoveCancelEvent(usb->GetCancelEvent()));
 
     while (!pbox->ShouldExit()) {
         if (R_SUCCEEDED(usb->IsUsbConnected(timeout))) {
@@ -239,7 +242,7 @@ Result DumpToUsbS2S(ui::ProgressBox* pbox, BaseSource* source, std::span<const f
                     R_SUCCEED();
                 }
 
-                return rc;
+                return pbox->ShouldExit() ? Result_TransferCancelled : rc;
             }
         } else {
             pbox->NewTransfer(wait.empty() ? "Waiting for USB — open Receive games → USB cable on the other console"_i18n : wait);

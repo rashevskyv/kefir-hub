@@ -7,6 +7,7 @@
 #include "ui/menus/save/save_folder_discovery.hpp"
 #include "ui/menus/save/save_bundle_util.hpp"
 #include "ui/menus/save_list_info.hpp"
+#include "save_menu_internal.hpp"
 #include "path_util.hpp"
 
 #include <algorithm>
@@ -19,6 +20,41 @@
 #include <vector>
 
 namespace sphaira::ui::menu::save {
+
+auto MakeBackupEntry(const BackupArchiveInfo& info, const fs::FsPath& path, int source_prio, bool is_dir) -> Entry {
+    Entry e{};
+    e.application_id = info.application_id;
+    e.system_save_data_id = info.system_save_data_id;
+    e.save_data_type = info.save_data_type;
+    e.save_types_mask = SaveTypeToMask(info.save_data_type);
+    if (info.source_space.has_value()) {
+        e.save_data_space_id = *info.source_space;
+        e.backup_space_known = true;
+    }
+    e.uid = info.uid;
+    e.save_data_index = info.save_data_index;
+    e.save_data_rank = info.save_data_rank;
+    e.backup_rank_known = info.rank_known;
+    e.is_backup = true;
+    e.backup_source = info.backup_source;
+    e.backup_timestamp = info.timestamp;
+    e.backup_count = 1;
+    e.backup_path = path;
+    e.backup_is_directory = is_dir;
+    e.dbi_game_dir = info.dbi_game_dir;
+    e.backup_owner_name = info.owner_name;
+    e.source_timestamp = info.source_timestamp;
+    e.commit_id = info.commit_id;
+    e.backup_members.emplace_back(BackupCandidate{info.timestamp, path, source_prio, is_dir});
+
+    if (IsSystemLikeSave(e.save_data_type)) {
+        detail::FakeNacpEntryForSystem(e);
+    } else if (!e.dbi_game_dir.empty() && !IsHex16(e.dbi_game_dir)) {
+        std::strncpy(e.lang.name, e.dbi_game_dir.c_str(), sizeof(e.lang.name) - 1);
+        e.lang.name[sizeof(e.lang.name) - 1] = '\0';
+    }
+    return e;
+}
 
 void Menu::ReadBackupEntries(std::vector<Entry>& out, const BackupScanProgress& progress, fs::Fs* custom_fs, const fs::FsPath& custom_root) const {
     fs::FsNativeSd sd_fs;
@@ -55,40 +91,8 @@ void Menu::ReadBackupEntries(std::vector<Entry>& out, const BackupScanProgress& 
         const auto key = std::to_string(static_cast<int>(info.backup_source)) + ":" + BackupGroupKey(info);
         auto it = group_map.find(key);
         if (it == group_map.end()) {
-            Entry e{};
-            e.application_id = info.application_id;
-            e.system_save_data_id = info.system_save_data_id;
-            e.save_data_type = info.save_data_type;
-            e.save_types_mask = SaveTypeToMask(info.save_data_type);
-            if (info.source_space.has_value()) {
-                e.save_data_space_id = *info.source_space;
-                e.backup_space_known = true;
-            }
-            e.uid = info.uid;
-            e.save_data_index = info.save_data_index;
-            e.save_data_rank = info.save_data_rank;
-            e.backup_rank_known = info.rank_known;
-            e.is_backup = true;
-            e.backup_source = info.backup_source;
-            e.backup_timestamp = info.timestamp;
-            e.backup_count = 1;
-            e.backup_path = path;
-            e.backup_is_directory = is_dir;
-            e.dbi_game_dir = info.dbi_game_dir;
-            e.backup_owner_name = info.owner_name;
-            e.source_timestamp = info.source_timestamp;
-            e.commit_id = info.commit_id;
-            e.backup_members.emplace_back(BackupCandidate{info.timestamp, path, source_prio, is_dir});
-
-            if (IsSystemLikeSave(e.save_data_type)) {
-                detail::FakeNacpEntryForSystem(e);
-            } else if (!e.dbi_game_dir.empty() && !IsHex16(e.dbi_game_dir)) {
-                std::strncpy(e.lang.name, e.dbi_game_dir.c_str(), sizeof(e.lang.name) - 1);
-                e.lang.name[sizeof(e.lang.name) - 1] = '\0';
-            }
-
             group_map.emplace(key, GroupScanMeta{groups.size(), source_prio});
-            groups.emplace_back(std::move(e));
+            groups.emplace_back(MakeBackupEntry(info, path, source_prio, is_dir));
         } else {
             auto& meta = it->second;
             auto& existing = groups[meta.index];

@@ -37,5 +37,8 @@
   "Popular, search, address": "The three ways to add an archive.org collection, under the tile 'Add a collection': pick a popular one, search, type its address. Short, nouns.",
   "THIS SCREEN": "Header of a group in the START panel: settings of the page that is open. Capitals.",
   "BIOS for ": "Row of the START panel, the name of an emulator follows ('BIOS for RetroArch'). Keep the trailing space.",
-  "Newest": "Option of the install setting 'Several updates of one game': install only the newest (latest version) update. Adjective, short."
+  "Newest": "Option of the install setting 'Several updates of one game': install only the newest (latest version) update. Adjective, short.",
+  "Update v": "A game update (noun); the version number follows with no space: 'Update v3'. Not a verb.",
+  "Do not restore": "Last row in the list 'Restore for user': do not restore these saves to anyone. Imperative.",
+  "Parts: ": "Label before a number: how many parts of a game (update, DLC, mods, saves) are marked."
 }

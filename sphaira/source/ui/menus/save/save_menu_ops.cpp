@@ -248,7 +248,7 @@ void Menu::ExecuteRestore(
         std::string name;
         std::string reason;
     };
-    auto restored = std::make_shared<size_t>(0);
+    auto restored = std::make_shared<std::vector<size_t>>(); // indexes in sources
     auto failures = std::make_shared<std::vector<Failure>>();
     auto stopped = std::make_shared<bool>(false);
     auto created_slot_kept = std::make_shared<bool>(false);
@@ -339,7 +339,7 @@ void Menu::ExecuteRestore(
                 }
                 continue;
             }
-            (*restored)++;
+            restored->push_back(i);
         }
         if (!*stopped) {
             pbox->SetOverall(static_cast<s64>(order.size()), static_cast<s64>(order.size()));
@@ -347,20 +347,25 @@ void Menu::ExecuteRestore(
 
         R_SUCCEED();
     }, [this, sources, targets, restored, failures, stopped, created_slot_kept, recovery_paths, orphans](Result rc) {
-        if (targets->front().sd_save) {
+        const auto on_restored = std::exchange(m_on_restored, {}); // it may own this menu
+        if (targets->front().sd_save && !on_restored) {
             ScanHomebrew(); // the tile shows the size of the saves on the card
         }
         if (R_FAILED(rc)) {
-            App::PushErrorBox(rc, "Restore failed!"_i18n);
+            if (on_restored) {
+                on_restored("Restore failed!"_i18n, *restored);
+            } else {
+                App::PushErrorBox(rc, "Restore failed!"_i18n);
+            }
             return;
         }
         const auto total = sources->size();
-        if (total == 1 && *restored == 1 && recovery_paths->empty()) {
+        if (!on_restored && total == 1 && restored->size() == 1 && recovery_paths->empty()) {
             App::Notify("Restore successful!"_i18n);
             return;
         }
 
-        std::string msg = "Restored: "_i18n + std::to_string(*restored) + " / " + std::to_string(total) + "\n";
+        std::string msg = "Restored: "_i18n + std::to_string(restored->size()) + " / " + std::to_string(total) + "\n";
         if (*stopped) {
             msg += "Stopped before the end."_i18n + "\n";
         }
@@ -382,6 +387,10 @@ void Menu::ExecuteRestore(
         }
         if (!orphans->empty()) {
             PromptRemoveRecordsWithoutData(*orphans); // under the summary: asked after it is read
+        }
+        if (on_restored) {
+            on_restored(msg, *restored);
+            return;
         }
         App::Push<OptionBox>(msg, "OK"_i18n);
     });

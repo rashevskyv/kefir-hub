@@ -1,24 +1,34 @@
 #pragma once
 
 // Console Transfer, installed games: what the sender offers and the receiver's steps,
-// shared by console_games_transfer.cpp, console_games_mods.cpp and console_games_pick.cpp.
+// shared by the console_games_*.cpp files.
 
+#include "fs.hpp"
 #include "games_transfer_plan.hpp"
 #include "ui/progress_box.hpp"
 
 #include <switch.h>
 
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
+#include <yyjson.h>
 
 namespace sphaira::ui::menu::game {
 struct Entry;
+}
+namespace sphaira::ui::menu::save {
+struct ReceivedSave;
+}
+namespace sphaira::yati::source {
+struct Usb;
 }
 
 namespace sphaira::ui::menu::games_transfer {
 
 using Pick = sphaira::games_transfer::Pick;
+using PackedSave = sphaira::games_transfer::PackedSave;
 
 struct RemoteFile {
     u32 n{};
@@ -26,10 +36,17 @@ struct RemoteFile {
     s64 size{};
 };
 
+// a file of a mod or a save. `path` is on the sender.
+struct WireFile {
+    std::string path{};
+    s64 size{};
+};
+
 struct RemoteMod {
     u32 m{};
     std::string name{};
     bool on{};
+    std::map<std::string, WireFile> files{}; // by place; over Wi-Fi they are asked for with /games/mods
 };
 
 struct RemoteGame {
@@ -40,6 +57,9 @@ struct RemoteGame {
     bool installed{}; // on this console (Switch 2 only): it takes the update as an update
     std::vector<RemoteFile> files{};
     std::vector<RemoteMod> mods{};
+    std::vector<PackedSave> saves{}; // path: on the sender
+
+    auto HasExtras() const -> bool { return !mods.empty() || !saves.empty(); }
 
     auto Size() const -> s64 {
         s64 total{};
@@ -50,8 +70,36 @@ struct RemoteGame {
     }
 };
 
+// the mods and saves of one game in the sender's JSON (GET /games, and the list on the cable).
+void ParseExtras(yyjson_val* json, RemoteGame& game);
+
+// brings one file of the sender to `to`: over HTTP or over the cable.
+using Fetch = std::function<Result(ui::ProgressBox* pbox, fs::FsNativeSd& fs, const WireFile& file, const fs::FsPath& to)>;
+auto HttpFetch(const std::string& base_url) -> Fetch;
+// the cable was lost: everything stops here, the caller may connect again and call the same step once more.
+auto IsCableLost(Result rc) -> bool;
+
 // installs the offered mods of one game. A mod that fails is named in `report`, the others still come.
-Result ReceiveMods(ui::ProgressBox* pbox, const std::string& base_url, const RemoteGame& game, std::vector<std::string>& report);
+// base_url empty: the files of the mods are known already (cable).
+Result ReceiveMods(ui::ProgressBox* pbox, const std::string& base_url, const Fetch& fetch, const RemoteGame& game, std::vector<std::string>& report);
+// puts the offered saves of one game into the backup folder; save::Menu::RestoreReceived takes them from there.
+Result ReceiveSaves(ui::ProgressBox* pbox, const Fetch& fetch, const RemoteGame& game, std::vector<save::ReceivedSave>& out, std::vector<std::string>& report);
+// the mods and saves of all games of a cable session: its last name (EXTRAS_NAME).
+Result ReceiveExtras(ui::ProgressBox* pbox, yati::source::Usb& usb, std::vector<save::ReceivedSave>& out, std::vector<std::string>& report);
+
+// a save of a game that can be sent. Cache storages are left out: the game makes them anew.
+struct SaveItem {
+    std::string key{}; // save::SaveEntryKey
+    std::string nick{}; // the user, or the save type
+    FsSaveDataInfo info{};
+};
+auto ListSaves(u64 app_id) -> std::vector<SaveItem>;
+// backs the chosen saves up into a folder of their own, then calls `then`; without saves at once. UI thread.
+void PackSaves(std::vector<Pick> picks, std::function<void(std::vector<PackedSave> packed)> then);
+void DeletePackedSaves();
+// the end of a receive: restores the saves and shows one summary of `done` and `report`; without saves, a
+// notification and the report. `then` runs last. UI thread.
+void FinishReceive(std::string done, std::vector<save::ReceivedSave> saves, const std::vector<std::string>& report, std::function<void()> then = {});
 
 // every application with installed content, by name.
 Result ScanInstalled(ui::ProgressBox* pbox, std::vector<game::Entry>& out);
@@ -64,7 +112,7 @@ void SendPicks(std::vector<Pick> picks, const std::string& what, std::function<v
 
 // offers the choice to the console on the USB cable: the tinfoil list of PC Install (USB). `wait` tells the
 // user what to open there.
-void StartSendingByCable(const std::vector<Pick>& picks, const std::string& wait = {});
+void StartSendingByCable(const std::vector<Pick>& picks, const std::vector<PackedSave>& saves = {}, const std::string& wait = {});
 
 #ifdef __SWITCH2__
 // asks for the folder received games go to.

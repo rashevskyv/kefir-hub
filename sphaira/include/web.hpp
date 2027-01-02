@@ -49,7 +49,8 @@ ui::ProgressBox* WebGetProgressBox();
 // the second line of a server window: "Or open: kefir.local/input" (the QR and the first line use the IP); empty when there is no other name
 auto WebAltLine(const WebShareResult& share) -> std::string;
 // alt_line: shown under the address (see WebAltLine)
-// on_received: set it for a "send" window. It closes the window when the other console reports that it has everything.
+// on_received: set it for a "send" window. The window closes when the other console reports that it has
+// everything. The function runs then, and after B when the server stops with the window.
 void WebPushServerProgressBox(const std::string& url, int qr_image, const std::string& title, const std::string& alt_line = {}, std::function<void()> on_received = {});
 // GET /received: the other console finished receiving
 void WebShareReceived();

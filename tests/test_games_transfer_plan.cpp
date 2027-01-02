@@ -14,6 +14,15 @@ int main() {
     pick.mods = {""};
     assert(pick.HasPart(0x0100000000010800ULL) && !pick.HasPart(pick.app_id));
     assert(pick.HasMod("") && !pick.HasMod("HD"));
+    assert(!pick.HasSave("a"));
+    pick.saves = {"a"};
+    assert(pick.HasSave("a") && !pick.HasSave("b"));
+    assert(games_transfer::Pick{1}.HasSave("a")); // a whole game goes with its saves
+
+    assert(games_transfer::IsSaveRel("Game [0100000000010000]/20270102/0100000000010000_A_20270102120000_0.zip"));
+    assert(!games_transfer::IsSaveRel("../x.zip") && !games_transfer::IsSaveRel("/dumps/x.zip"));
+    assert(!games_transfer::IsSaveRel("x.nro") && !games_transfer::IsSaveRel(""));
+    assert(files_transfer::IsSafeName(games_transfer::EXTRAS_NAME)); // the receiver checks every name of the list
 
     const auto romfs = games_transfer::PayloadRel(pick.app_id, "romfs/a.bin");
     assert(romfs == "contents/0100000000010000/romfs/a.bin");

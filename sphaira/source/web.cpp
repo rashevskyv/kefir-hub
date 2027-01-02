@@ -654,8 +654,11 @@ void WebPushServerProgressBox(const std::string& url, int qr_image, const std::s
         },
         [qr_image, on_received](Result) {
             nvgDeleteImage(App::GetVg(), qr_image);
-            if (on_received && g_share_received.exchange(false)) {
+            const bool received = on_received && g_share_received.exchange(false);
+            if (received) {
                 App::Notify("Sending completed"_i18n);
+            }
+            if (on_received && (received || !g_share_running)) { // after B too, unless the server goes on in the background
                 on_received();
             }
         }

@@ -118,6 +118,7 @@ static int test_is_newer() {
     CHECK(version::IsNewer("0.13.601", "0.13.786"));
     CHECK(version::IsNewer("0.13.785", "0.13.786"));
     CHECK(version::IsNewer("0.13.785", "0.14.0"));
+    CHECK(version::IsNewer("0.14.999", "0.15.001")); // after .999 comes the next minor, padded
     CHECK(version::IsNewer("0.13.785", "1.0.0"));
 
     // Fail-safe: empty or unparseable candidate or current must NEVER trigger update

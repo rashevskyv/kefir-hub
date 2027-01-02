@@ -138,7 +138,7 @@ around them. When a decision is made, follow the skill: "removed" or drop it fro
 | Remove parental controls | Tools → Tools (Maintenance) | parental_controls.cpp (Remove) | system-tools#parental-controls | draft (v0.14.404) |
 | Manage parental controls (NS Parental Control download) | Tools → Tools (Maintenance) | parental_controls.cpp (OpenManager) | system-tools#parental-controls | draft (v0.14.404) |
 | Clean system junk | Tools → Tools | system_cleanup.cpp | system-tools#clean-system-junk | doc |
-| Game transfer between consoles: Send installed games / Receive games | Console Transfer | web_games.cpp, ui/menus/console_games_transfer.cpp | console-transfer#move-installed-games | draft (v0.14.020) |
+| Game transfer between consoles: Send installed games / Receive games | Console Transfer | web_games.cpp, ui/menus/console_games_transfer.cpp | console-transfer#move-installed-games, #choose-the-parts-of-a-game, #saves-on-the-receiving-console | draft (v0.15.001) |
 | Theme packs, favorites, Themezer, NXThemes Installer | Tools → Themes | settings_themes.cpp, themezer*.cpp | themes | doc |
 | Theme creator | File Browser → + → Create Switch Theme | theme_creator.cpp | themes#make-a-theme-from-a-picture | doc |
 | Remove system theme | Tools → Themes → Uninstall theme | settings_themes.cpp, theme_files.hpp | themes#remove-a-theme | draft (v0.14.840.6); switch: pending |

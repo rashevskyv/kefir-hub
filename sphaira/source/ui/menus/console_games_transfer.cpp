@@ -3,7 +3,6 @@
 #include "ui/menus/console_updates_transfer.hpp"
 #include "ui/menus/install_share.hpp"
 #include "ui/menus/dbi_menu.hpp"
-#include "ui/menus/game/game_internal.hpp"
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/popup_list.hpp"
 #include "ui/popup_multi_select.hpp"
@@ -14,13 +13,12 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
-#include "dumper.hpp"
-#include "title_nsp.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "net.hpp"
 #include "title_info.hpp"
 #include "ui/menus/console_files_transfer.hpp"
+#include "ui/menus/save_menu.hpp"
 #include "console_games_transfer_internal.hpp"
 #include "app_paths.hpp"
 #include "files_transfer_plan.hpp"
@@ -55,16 +53,21 @@ auto PickedLabel(size_t ticked, size_t total) -> std::string {
     return std::to_string(ticked) + " / " + std::to_string(total);
 }
 
-void StartSharing(std::vector<Pick> picks) {
-    net::RequireConnection([picks = std::move(picks)]() {
+void StopSharing() {
+    WebGamesClear();
+    DeletePackedSaves();
+}
+
+void StartSharing(std::vector<Pick> picks, std::vector<PackedSave> saves) {
+    net::RequireConnection([picks = std::move(picks), saves = std::move(saves)]() {
         // an earlier Send files offer would else win over the games on the receiving console.
         fs::FsNativeSd().DeleteFile(fs::FsPath{paths::DATA_ROOT + "/console_send/" + files_transfer::MANIFEST_NAME});
-        WebGamesSetShared(picks);
+        WebGamesSetShared(picks, saves);
 
         WebShareResult result;
         const auto rc = WebStartServer("", result);
         if (R_FAILED(rc)) {
-            WebGamesClear();
+            StopSharing();
             App::PushErrorBox(rc, "Failed to start folder server"_i18n);
             return;
         }
@@ -77,58 +80,9 @@ void StartSharing(std::vector<Pick> picks) {
 
         WebPushServerProgressBox(result.ip_url, result.qr_image, "Send installed games"_i18n,
             "On the other console open Console Transfer → Receive games → Wi-Fi. It finds this console by itself; if not, enter this address on it."_i18n,
-            [](){ WebGamesClear(); });
+            StopSharing);
     });
 }
-
-} // namespace
-
-// cable: this console is the USB host (usb:hs) and speaks the tinfoil protocol
-// to the other console's PC Install (USB), exactly like Dump → USB transfer
-// (Switch 2 Switch); one NSP per installed component of every chosen game.
-void StartSendingByCable(const std::vector<Pick>& picks, const std::string& wait) {
-    if (R_FAILED(title::Init())) {
-        App::Notify("Could not read the installed games"_i18n);
-        return;
-    }
-
-    std::vector<title::NspEntry> entries;
-    for (const auto& pick : picks) {
-        const auto id = pick.app_id;
-        std::string name;
-        if (const auto data = title::Get(id); data && data->status == title::NacpLoadStatus::Loaded && data->lang.name[0]) {
-            name = data->lang.name;
-        }
-        std::vector<title::NspEntry> game;
-        if (const auto rc = title::BuildNspEntries(id, name.c_str(), title::ContentFlag_All, false, game); R_FAILED(rc)) {
-            title::Exit();
-            App::PushErrorBox(rc, "Failed to prepare NSP dump"_i18n);
-            return;
-        }
-        std::ranges::copy_if(game, std::back_inserter(entries), [&pick](const auto& e) { return pick.HasPart(e.status.application_id); });
-    }
-    if (entries.empty()) {
-        title::Exit();
-        App::Notify("No matching installed content to dump"_i18n);
-        return;
-    }
-
-    std::vector<fs::FsPath> paths;
-    for (const auto& e : entries) {
-        paths.emplace_back(e.path);
-    }
-
-    dump::DumpLocation location{};
-    location.entry = {dump::DumpLocationType_UsbS2S, 0};
-    location.usb_stream = false;
-    location.usb_wait = wait;
-    auto source = std::make_shared<game::NspSource>(entries);
-    dump::Dump(source, location, paths, [](Result){
-        title::Exit();
-    });
-}
-
-namespace {
 
 auto FetchRemoteGames(ProgressBox* pbox, const std::string& base_url, std::vector<RemoteGame>& out) -> Result {
     curl::Api api;
@@ -176,36 +130,36 @@ auto FetchRemoteGames(ProgressBox* pbox, const std::string& base_url, std::vecto
                 });
             }
         }
-        yyjson_val* mods = yyjson_obj_get(game, "mods");
-        yyjson_val* mod;
-        yyjson_arr_foreach(mods, fi, fmax, mod) {
-            const char* mname = yyjson_get_str(yyjson_obj_get(mod, "name"));
-            rg.mods.push_back({static_cast<u32>(fi), mname ? mname : "", yyjson_get_bool(yyjson_obj_get(mod, "on"))});
-        }
-        if (!rg.files.empty() || !rg.mods.empty()) {
+        ParseExtras(game, rg);
+        if (!rg.files.empty() || rg.HasExtras()) {
             out.push_back(std::move(rg));
         }
     }
     R_SUCCEED();
 }
 
-// "size · 12 files · 2 mods" under a game of the receive list.
+// "size · 12 files · 2 mods · Save data: 1" under a game of the receive list.
 auto Contents(const RemoteGame& g) -> std::string {
     auto out = FormatBytes(static_cast<u64>(g.Size())) + " · " + std::to_string(g.files.size()) + " " + "files"_i18n;
     if (!g.mods.empty()) {
         out += " · " + std::to_string(g.mods.size()) + " " + "mods"_i18n;
     }
+    if (!g.saves.empty()) {
+        out += " · " + "Save data"_i18n + ": " + std::to_string(g.saves.size());
+    }
     return out;
 }
 
-void ShowReport(const std::vector<std::string>& report) {
-    std::string message;
-    for (const auto& line : report) {
-        message += (message.empty() ? "" : "\n") + line;
-    }
-    if (!message.empty()) {
-        App::Push<OptionBox>(message, "OK"_i18n);
-    }
+// what a receive leaves for its end.
+struct Received {
+    std::vector<save::ReceivedSave> saves{};
+    std::vector<std::string> report{};
+};
+
+Result ReceiveModsAndSaves(ProgressBox* pbox, const std::string& base_url, const RemoteGame& game, Received& out) {
+    const auto fetch = HttpFetch(base_url);
+    R_TRY(ReceiveMods(pbox, base_url, fetch, game, out.report));
+    return ReceiveSaves(pbox, fetch, game, out.saves, out.report);
 }
 
 void InstallRemote(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games, std::shared_ptr<std::vector<u8>> ticks) {
@@ -221,9 +175,9 @@ void InstallRemote(const std::string& base_url, std::shared_ptr<std::vector<Remo
     }
 
     auto installed = std::make_shared<size_t>(0);
-    auto report = std::make_shared<std::vector<std::string>>();
+    auto received = std::make_shared<Received>();
     App::PopToMenu();
-    App::Push<ProgressBox>(0, "Installing "_i18n, chosen.front().name, [base_url, chosen, installed, report](ProgressBox* pbox) -> Result {
+    App::Push<ProgressBox>(0, "Installing "_i18n, chosen.front().name, [base_url, chosen, installed, received](ProgressBox* pbox) -> Result {
         for (const auto& game : chosen) {
             pbox->SetTitle(game.name);
             for (const auto& file : game.files) {
@@ -232,16 +186,17 @@ void InstallRemote(const std::string& base_url, std::shared_ptr<std::vector<Remo
                 // yati picks the container by the path's extension.
                 R_TRY(yati::InstallFromSource(pbox, &source, file.name));
             }
-            R_TRY(ReceiveMods(pbox, base_url, game, *report));
+            R_TRY(ReceiveModsAndSaves(pbox, base_url, game, *received));
             (*installed)++;
         }
         console_files::TellSenderReceived(base_url);
         R_SUCCEED();
-    }, [installed, report](Result rc) {
+    }, [installed, received](Result rc) {
         App::PushErrorBox(rc, "Install failed!"_i18n);
         if (R_SUCCEEDED(rc)) {
-            App::Notify("Installed "_i18n + std::to_string(*installed) + " " + "games"_i18n);
-            ShowReport(*report);
+            FinishReceive("Installed "_i18n + std::to_string(*installed) + " " + "games"_i18n, std::move(received->saves), received->report);
+        } else if (rc != Result_TransferCancelled) {
+            FinishReceive({}, std::move(received->saves), received->report); // of the games before the error
         }
     });
 }
@@ -319,7 +274,7 @@ Result DownloadFile(ProgressBox* pbox, fs::FsNativeSd& sd, const std::string& ur
 }
 
 Result DownloadGames(ProgressBox* pbox, const std::string& base_url, const std::vector<RemoteGame>& games, const std::string& folder,
-        std::vector<std::string>& report) {
+        Received& received) {
     fs::FsNativeSd sd;
     for (const auto& game : games) {
         std::vector<std::string> names;
@@ -335,7 +290,7 @@ Result DownloadGames(ProgressBox* pbox, const std::string& base_url, const std::
             pbox->NewTransfer(file.name);
             R_TRY(DownloadFile(pbox, sd, base_url + "/games/file?id=" + game.id + "&n=" + std::to_string(file.n), targets[i], file.size));
         }
-        R_TRY(ReceiveMods(pbox, base_url, game, report));
+        R_TRY(ReceiveModsAndSaves(pbox, base_url, game, received));
     }
     R_SUCCEED();
 }
@@ -373,7 +328,7 @@ void StartReceiveFiles(const std::string& base_url, const std::vector<RemoteGame
         if (games[i].update_version) {
             updates.push_back(games[i]);
         }
-        if (!games[i].mods.empty()) { // an installed game takes only its mods as files
+        if (games[i].HasExtras()) { // an installed game takes only its mods and saves as files
             files.push_back(games[i]);
             files.back().files.clear();
         }
@@ -388,22 +343,23 @@ void StartReceiveFiles(const std::string& base_url, const std::vector<RemoteGame
         ReceiveUpdates(base_url, std::move(updates));
         return;
     }
-    auto report = std::make_shared<std::vector<std::string>>();
-    App::Push<ProgressBox>(0, "Receiving"_i18n, files.front().name, [base_url, files, folder, report, last = updates.empty()](ProgressBox* pbox) -> Result {
-        R_TRY(DownloadGames(pbox, base_url, files, folder, *report));
+    auto received = std::make_shared<Received>();
+    App::Push<ProgressBox>(0, "Receiving"_i18n, files.front().name, [base_url, files, folder, received, last = updates.empty()](ProgressBox* pbox) -> Result {
+        R_TRY(DownloadGames(pbox, base_url, files, folder, *received));
         if (last) { // the updates below still need the sender's server
             console_files::TellSenderReceived(base_url);
         }
         R_SUCCEED();
-    }, [base_url, updates, report, count = files.size()](Result rc) {
+    }, [base_url, updates, received, count = files.size()](Result rc) {
         if (rc == Result_TransferCancelled) {
             return;
         }
         App::PushErrorBox(rc, "Receive failed!"_i18n);
         if (R_SUCCEEDED(rc)) {
-            App::Notify("Received"_i18n + " " + std::to_string(count) + " " + "games"_i18n);
-            ShowReport(*report);
-            ReceiveUpdates(base_url, updates);
+            FinishReceive("Received"_i18n + " " + std::to_string(count) + " " + "games"_i18n, std::move(received->saves), received->report,
+                [base_url, updates] { ReceiveUpdates(base_url, updates); });
+        } else {
+            FinishReceive({}, std::move(received->saves), received->report); // of the games before the error
         }
     });
 }
@@ -412,7 +368,7 @@ void StartReceiveFiles(const std::string& base_url, const std::vector<RemoteGame
 void AskFolderAndReceive(const std::string& base_url, std::shared_ptr<std::vector<RemoteGame>> games, std::shared_ptr<std::vector<u8>> ticks) {
     bool has_files{};
     for (size_t i = 0; i < games->size(); i++) {
-        has_files |= (*ticks)[i] && !(*games)[i].installed;
+        has_files |= (*ticks)[i] && !(*games)[i].installed && !(*games)[i].files.empty();
     }
     if (!has_files) {
         StartReceiveFiles(base_url, *games, *ticks, {});
@@ -435,7 +391,7 @@ void ShowReceiveFilesPicker(const std::string& base_url, std::shared_ptr<std::ve
     pick->SetCallback([games, ticks, pick](){
         PopupMultiSelect::Items items;
         for (const auto& g : *games) {
-            items.emplace_back(PopupMultiSelect::Item{g.name, g.installed && g.mods.empty() ? "Receive game update"_i18n : Contents(g), false});
+            items.emplace_back(PopupMultiSelect::Item{g.name, g.installed && !g.HasExtras() ? "Receive game update"_i18n : Contents(g), false});
         }
         App::Push<PopupMultiSelect>("Choose games"_i18n, items, *ticks, [games, ticks, pick](){
             pick->SetValue(PickedLabel(CountTicked(*ticks), games->size()));
@@ -481,9 +437,9 @@ void AskReceiveFolder(std::function<void(const std::string&)> chosen) {
 void SendPicks(std::vector<Pick> picks, const std::string& what, std::function<void()> back) {
     std::function<void()> cable;
 #ifndef __SWITCH2__
-    cable = [picks]{ StartSendingByCable(picks); };
+    cable = [picks]{ PackSaves(picks, [picks](auto saves) { StartSendingByCable(picks, saves); }); };
 #endif
-    AskConsoleLink(what, [picks]{ StartSharing(picks); }, cable, std::move(back));
+    AskConsoleLink(what, [picks]{ PackSaves(picks, [picks](auto saves) { StartSharing(picks, std::move(saves)); }); }, cable, std::move(back));
 }
 
 void Send(std::vector<u64> preselected) {
@@ -528,7 +484,7 @@ void ReceiveFrom(const std::string& base_url, bool files_tried) {
         }
 #ifdef __SWITCH2__
         // an installed game without an update has nothing to receive.
-        std::erase_if(*games, [](const RemoteGame& g){ return g.installed && !g.update_version && g.mods.empty(); });
+        std::erase_if(*games, [](const RemoteGame& g){ return g.installed && !g.update_version && !g.HasExtras(); });
         if (games->empty()) {
             App::Push<OptionBox>("No installed game has an update."_i18n, "OK"_i18n);
             return;
@@ -547,7 +503,7 @@ void ReceiveFrom(const std::string& base_url, bool files_tried) {
 
 #ifndef __SWITCH2__
 void SendUpdateByCable(u64 app_id) {
-    StartSendingByCable({Pick{app_id, false, {app_id | 0x800}}},
+    StartSendingByCable({Pick{app_id, false, {app_id | 0x800}}}, {},
         "Waiting for USB — open Receive game update → USB cable on the other console"_i18n);
 }
 

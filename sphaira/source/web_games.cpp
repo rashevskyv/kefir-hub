@@ -34,6 +34,7 @@ struct SharedGame {
     std::shared_ptr<std::vector<title::NspEntry>> entries{};
     std::string base{}; // the base NSP name, also when the base is not sent
     std::shared_ptr<std::vector<mods::ShareMod>> mods{}; // the chosen mods
+    std::vector<games_transfer::PackedSave> saves{};
 };
 
 std::mutex g_mutex;
@@ -124,9 +125,41 @@ auto SharedPatchVersion(u64 app_id) -> u32 {
     return InstalledPatchVersion(app_id);
 }
 
+auto ModFilesJson(u64 app_id, const std::string& mod) -> std::string {
+    std::string json = "\"files\":[";
+    bool first = true;
+    for (const auto& f : mods::SharedFiles(app_id, mod)) {
+        json += first ? "" : ",";
+        first = false;
+        json += "{\"path\":\"" + JsonEscape(f.path) + "\",\"rel\":\"" + JsonEscape(f.rel) + "\",\"size\":" + std::to_string(f.size) + "}";
+    }
+    return json + "]";
+}
+
 } // namespace
 
-void WebGamesSetShared(std::vector<games_transfer::Pick> picks) {
+auto GameExtrasJson(u64 app_id, const std::vector<mods::ShareMod>& mods, const std::vector<games_transfer::PackedSave>& saves, bool mod_files) -> std::string {
+    std::string json = "\"mods\":[";
+    for (size_t m = 0; m < mods.size(); m++) {
+        json += m ? "," : "";
+        json += "{\"name\":\"" + JsonEscape(mods[m].name) + "\",\"on\":" + (mods[m].on ? "true" : "false");
+        json += mod_files ? "," + ModFilesJson(app_id, mods[m].name) + "}" : "}";
+    }
+    json += "],\"saves\":[";
+    bool first = true;
+    for (const auto& s : saves) {
+        if (s.app_id != app_id) {
+            continue;
+        }
+        json += first ? "" : ",";
+        first = false;
+        json += "{\"name\":\"" + JsonEscape(s.name) + "\",\"path\":\"" + JsonEscape(s.path) + "\",\"rel\":\"" + JsonEscape(s.rel)
+            + "\",\"size\":" + std::to_string(s.size) + "}";
+    }
+    return json + "]";
+}
+
+void WebGamesSetShared(std::vector<games_transfer::Pick> picks, const std::vector<games_transfer::PackedSave>& saves) {
     std::scoped_lock lock{g_mutex};
     if (!g_title_init) {
         g_title_init = R_SUCCEEDED(title::Init());
@@ -134,7 +167,10 @@ void WebGamesSetShared(std::vector<games_transfer::Pick> picks) {
     g_shared.clear();
     for (auto& pick : picks) {
         auto name = GameName(pick.app_id);
-        g_shared.push_back({std::move(pick), std::move(name)});
+        auto& game = g_shared.emplace_back();
+        game.pick = std::move(pick);
+        game.name = std::move(name);
+        std::ranges::copy_if(saves, std::back_inserter(game.saves), [&game](const auto& s) { return s.app_id == game.pick.app_id; });
     }
 }
 
@@ -166,16 +202,18 @@ void HandleGamesList(Socket sock) {
     for (const auto id : ids) {
         const auto entries = GetEntries(id);
         const auto mods = GetMods(id);
-        if (!entries || !mods || (entries->empty() && mods->empty())) {
-            continue;
-        }
         std::string name, base;
+        std::vector<games_transfer::PackedSave> saves;
         {
             std::scoped_lock lock{g_mutex};
             if (const auto* game = Find(id)) {
                 name = game->name;
                 base = game->base;
+                saves = game->saves;
             }
+        }
+        if (!entries || !mods || (entries->empty() && mods->empty() && saves.empty())) {
+            continue;
         }
         char hex[17];
         std::snprintf(hex, sizeof(hex), "%016lX", id);
@@ -188,12 +226,7 @@ void HandleGamesList(Socket sock) {
             json += n ? "," : "";
             json += "{\"n\":" + std::to_string(n) + ",\"name\":\"" + JsonEscape(e.path.s) + "\",\"size\":" + std::to_string(e.nsp_size) + "}";
         }
-        json += "],\"mods\":[";
-        for (size_t m = 0; m < mods->size(); m++) {
-            json += m ? "," : "";
-            json += "{\"name\":\"" + JsonEscape((*mods)[m].name) + "\",\"on\":" + ((*mods)[m].on ? "true}" : "false}");
-        }
-        json += "]}";
+        json += "]," + GameExtrasJson(id, *mods, saves, false) + "}";
     }
     json += "]}";
     SendResponse(sock, "200 OK", "application/json", json);
@@ -208,15 +241,7 @@ void HandleGameMod(Socket sock, const std::string& query) {
         return;
     }
 
-    std::string json = "{\"files\":[";
-    bool first = true;
-    for (const auto& f : mods::SharedFiles(app_id, (*mods)[m].name)) {
-        json += first ? "" : ",";
-        first = false;
-        json += "{\"path\":\"" + JsonEscape(f.path) + "\",\"rel\":\"" + JsonEscape(f.rel) + "\",\"size\":" + std::to_string(f.size) + "}";
-    }
-    json += "]}";
-    SendResponse(sock, "200 OK", "application/json", json);
+    SendResponse(sock, "200 OK", "application/json", "{" + ModFilesJson(app_id, (*mods)[m].name) + "}");
 }
 
 void SendGameFile(Socket sock, const std::string& req, const std::string& query) {

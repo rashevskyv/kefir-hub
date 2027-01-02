@@ -4,6 +4,7 @@
 
 #include "ui/menus/console_files_cable.hpp"
 #include "ui/menus/console_games_transfer_internal.hpp"
+#include "ui/menus/save_menu.hpp"
 #include "ui/option_box.hpp"
 
 #include "app.hpp"
@@ -66,20 +67,29 @@ Result ReceiveNsp(ProgressBox* pbox, fs::FsNativeSd& sd, yati::source::Usb& usb,
     return sd.RenameFile(part, path);
 }
 
-Result ReceiveByCable(ProgressBox* pbox, const std::string& folder, size_t& count, std::string& other) {
+// what came; shown when the session is over.
+struct Received {
+    size_t files{};
+    std::string other{}; // a hint for a sender that this screen cannot take
+    std::vector<save::ReceivedSave> saves{};
+    std::vector<std::string> report{};
+};
+
+Result ReceiveByCable(ProgressBox* pbox, const std::string& folder, Received& out) {
     auto usb = std::make_unique<yati::source::Usb>(1e+10);
     std::vector<std::string> names;
     R_TRY(console_files::WaitForSender(pbox, *usb, names));
-    // `other` is the hint for a sender that this screen cannot take.
     if (names.front() == files_transfer::MANIFEST_NAME) {
-        other = "The other console sends files. Open Console Transfer → Receive files.";
+        out.other = "The other console sends files. Open Console Transfer → Receive files.";
         return usb->Finished(3e+9); // the sender closes its window, no error there
     }
     // a stream (Dump's default) cannot be read twice, and the size comes from a first read.
     if (usb->IsStream()) {
-        other = "On the other console, send with Console Transfer → Send installed games.";
+        out.other = "On the other console, send with Console Transfer → Send installed games.";
         return usb->Finished(3e+9);
     }
+
+    const bool extras = std::erase(names, sphaira::games_transfer::EXTRAS_NAME) > 0;
 
     // one folder per game, the layout of the Wi-Fi receive.
     std::map<u64, std::vector<std::string>> games;
@@ -95,8 +105,11 @@ Result ReceiveByCable(ProgressBox* pbox, const std::string& folder, size_t& coun
             pbox->SetTitle(parts[i]);
             pbox->NewTransfer(parts[i]);
             R_TRY(ReceiveNsp(pbox, sd, *usb, parts[i], targets[i]));
-            count++;
+            out.files++;
         }
+    }
+    if (extras) {
+        R_TRY(ReceiveExtras(pbox, *usb, out.saves, out.report));
     }
 
     // lets the sender close its window.
@@ -107,16 +120,17 @@ Result ReceiveByCable(ProgressBox* pbox, const std::string& folder, size_t& coun
 
 void ReceiveOverCable() {
     AskReceiveFolder([](const std::string& folder) {
-        auto count = std::make_shared<size_t>();
-        auto other = std::make_shared<std::string>();
-        console_files::RunWithUsbDevice([folder, count, other](ProgressBox* pbox) -> Result {
-            return ReceiveByCable(pbox, folder, *count, *other);
-        }, [count, other](Result rc) {
+        auto got = std::make_shared<Received>();
+        console_files::RunWithUsbDevice([folder, got](ProgressBox* pbox) -> Result {
+            return ReceiveByCable(pbox, folder, *got);
+        }, [got](Result rc) {
             App::PushErrorBox(rc, "Receive failed!"_i18n);
-            if (R_SUCCEEDED(rc) && !other->empty()) {
-                App::Push<OptionBox>(i18n::get(*other), "OK"_i18n);
+            if (R_SUCCEEDED(rc) && !got->other.empty()) {
+                App::Push<OptionBox>(i18n::get(got->other), "OK"_i18n);
             } else if (R_SUCCEEDED(rc)) {
-                App::Notify("Received"_i18n + " " + std::to_string(*count) + " " + "files"_i18n);
+                FinishReceive("Received"_i18n + " " + std::to_string(got->files) + " " + "files"_i18n, std::move(got->saves), got->report);
+            } else if (rc != Result_TransferCancelled) {
+                FinishReceive({}, std::move(got->saves), got->report); // what came before the cable was lost
             }
         });
     });

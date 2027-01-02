@@ -14,7 +14,7 @@ What Kefir Hub has gained recently and what is planned next. The list can change
 | System information | All console, Atmosphère, SD card, battery and hardware data in grouped tables. See [System tools](system-tools.md#system-information). |
 | Game patches | Remove the linked-account requirement, allow screenshots and video capture, at install time or later on an installed game. |
 | Language bound to a translation pack | A translation pack can force the game language. You can also force the language per installed game. |
-| Game transfer between two consoles | Send games, updates and DLC from one console to another over Wi-Fi or a cable. See [Console transfer](console-transfer.md). |
+| Game transfer between two consoles | Send games with updates, DLC, mods and saves from one console to another over Wi-Fi or a cable. See [Console transfer](console-transfer.md). |
 | Mods | Mod size in the game card, a delete option for mods, and a mods folder per game over MTP. |
 | Saves | Check backups, browse a backup read-only, automatic backup before a save is deleted, restore of folders made by JKSV or Checkpoint. |
 | File browser | Hex view and extraction of RAR, 7z, xz, tar and gz archives. |

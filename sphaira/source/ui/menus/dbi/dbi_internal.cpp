@@ -3,6 +3,7 @@
 #include "ui/menus/dbi/dbi_internal.hpp"
 #include "sd_bundle_rules.hpp"
 #include "save_bundle_rules.hpp"
+#include "games_transfer_plan.hpp"
 #include "app.hpp"
 #include "path_util.hpp"
 #include "defines.hpp"
@@ -88,7 +89,8 @@ s64 QueuePackageSize(const QueueEntry& entry) {
 // (possibly compressed) source size, so they get the same 1.6x factor that
 // yati::ChooseInstallTarget uses, otherwise the plan under-books their space.
 Result AnalyzeQueueName(yati::source::Usb* source, const std::string& name, yati::InstallAnalysis& out) {
-    if (sd_bundle::IsBundleName(name) || save_bundle::KindOf(name) != save_bundle::Kind::None) {
+    if (sd_bundle::IsBundleName(name) || save_bundle::KindOf(name) != save_bundle::Kind::None
+            || name == sphaira::games_transfer::EXTRAS_NAME) {
         out = {};
         out.source_size = out.install_size = std::max<s64>(0, source->GetFileSize(name));
         out.suggested_sd = true;

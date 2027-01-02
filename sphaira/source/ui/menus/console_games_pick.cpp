@@ -1,6 +1,6 @@
 // Console Transfer → Send installed games: the grid of installed games. A marks a game (it goes with
 // everything installed), + opens the menu: send, or choose what goes from the list of the game's parts
-// (game, update, DLC, mods).
+// (game, update, DLC, mods, saves).
 #include "console_games_transfer_internal.hpp"
 
 #include "ui/menus/game/game_internal.hpp"
@@ -35,7 +35,8 @@ struct Part {
     std::string label;
     s64 size{};
     u64 id{};        // content meta id
-    std::string mod; // id == 0
+    std::string mod{};  // id == 0
+    std::string save{}; // id == 0: SaveItem::key, then it is not a mod
 };
 
 // the choice for one game; `total` is 0 for a game marked whole, its parts were not read then.
@@ -68,6 +69,8 @@ auto Choose(const Contents& c) -> Chosen {
         out.bytes += p.size;
         if (p.id) {
             out.pick.parts.push_back(p.id);
+        } else if (!p.save.empty()) {
+            out.pick.saves.push_back(p.save);
         } else {
             out.pick.mods.push_back(p.mod);
         }
@@ -110,6 +113,9 @@ Result ReadContents(Contents& out) {
         }
         const auto name_of = mod.name.empty() ? "Unnamed mod"_i18n : mod.name;
         out.parts.push_back({"Mod"_i18n + ": " + name_of, size, 0, mod.name});
+    }
+    for (const auto& s : ListSaves(out.app_id)) {
+        out.parts.push_back({"Save data"_i18n + ": " + s.nick, static_cast<s64>(s.info.size), 0, {}, s.key});
     }
     R_SUCCEED();
 }
@@ -164,7 +170,7 @@ void ShowParts(u64 app_id, const std::string& name, Pick now, std::function<void
             return;
         }
         for (const auto& p : c->parts) {
-            c->on->push_back(p.id ? now.HasPart(p.id) : now.HasMod(p.mod));
+            c->on->push_back(p.id ? now.HasPart(p.id) : p.save.empty() ? now.HasMod(p.mod) : now.HasSave(p.save));
         }
         c->before = *c->on;
         ShowPartList(c);
