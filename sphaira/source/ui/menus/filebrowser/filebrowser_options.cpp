@@ -313,7 +313,7 @@ void FsView::AddRenameOption(Sidebar* options) {
                     const auto msg = fs_diag::ListedButMissing(m_fs.get(), src_path)
                         ? "The console lists this name but cannot open it. Rename it on a computer."_i18n
                         : std::string("Failed to rename file: ") + entry.name;
-                    App::PushErrorBox(rc, msg);
+                    App::PushErrorBox(fs_diag::ExplainLocked(src_path, rc), msg);
                 }
             }
         }, own_icon ? "Give the folder another name. Its icon stays."_i18n : "Rename the selected file or folder."_i18n);

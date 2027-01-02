@@ -26,6 +26,10 @@ inline Result RetryLocked(const Op& op) {
 // the files the Hub itself has open, the other programs that run and what ran before. Opens files: not for hot paths.
 void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath& path, Result rc);
 
+// Returns Result_FsHeldByModules for a lock that a running system module or mod causes, else rc. That code
+// has its own error box text: "restart the console" does not help there.
+auto ExplainLocked(const fs::FsPath& path, Result rc) -> Result;
+
 // The folder lists this name but nothing opens by it: the console cannot read the name (reports 59 and 90).
 auto ListedButMissing(fs::Fs* fs, const fs::FsPath& path) -> bool;
 

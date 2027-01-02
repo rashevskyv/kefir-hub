@@ -90,6 +90,17 @@ inline auto EndsWithIC(std::string_view s, std::string_view suffix) -> bool {
     return !strncasecmp(s.data() + s.size() - suffix.size(), suffix.data(), suffix.size());
 }
 
+// A running system module or game mod keeps files under /atmosphere/contents open, and a restart starts it
+// again, so such a file or the folders above it stay locked (reports 101 and 34).
+inline auto IsHeldByModules(std::string_view path) -> bool {
+    constexpr std::string_view CONTENTS = "/atmosphere/contents";
+    if (path.size() > CONTENTS.size()) {
+        return path[CONTENTS.size()] == '/' && StartsWithIC(path, CONTENTS);
+    }
+    return path.size() >= std::string_view{"/atmosphere"}.size() && StartsWithIC(CONTENTS, path) &&
+        (path.size() == CONTENTS.size() || CONTENTS[path.size()] == '/');
+}
+
 // The bit after the last '.', without the dot. Empty when there is no
 // extension, and -- importantly -- when the only dot is in a *directory*
 // component ("/a.b/file" has no extension, not "b/file").

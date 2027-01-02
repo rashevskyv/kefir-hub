@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
+#include "fs_diag.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "smdh_icon.hpp"
@@ -37,7 +38,12 @@ void Delete(const std::string& folder, const std::vector<Game>& targets, std::fu
             for (const auto& file : game.files) {
                 const auto path = fs::AppendPath(root, file.c_str());
                 log_write("[roms] delete %s\n", path.s);
-                R_TRY(game.dir ? sd.DeleteDirectoryRecursively(path) : sd.DeleteFile(path));
+                // the list can be older than the card: a file that is gone already is no failure (report 98).
+                // The console also answers "not found" for a name it lists and cannot open: that one still fails.
+                const auto rc = game.dir ? sd.DeleteDirectoryRecursively(path) : sd.DeleteFile(path);
+                const bool gone = rc == FsError_PathNotFound && !sd.FileExists(path) && !sd.DirExists(path) &&
+                    !fs_diag::ListedButMissing(&sd, path);
+                R_UNLESS(R_SUCCEEDED(rc) || gone, rc);
             }
         }
         R_SUCCEED();

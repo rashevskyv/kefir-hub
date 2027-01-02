@@ -2,6 +2,13 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.994 — OpenPak v0.8.2, and reports 98, 101, 34, 14
+OpenPak v0.8.2 is built in (new patch: Grounded multiplayer lobby). The OpenPak robot failed on its host tests: its container had no zlib headers.
+98: the Emulators page listed a ROM that the file browser had deleted; delete showed "Delete failed!". A file that is already gone now counts as deleted (a name the console cannot open still fails), and a system reads its folder again when it opens.
+101, 34: /atmosphere/contents stays locked while modules and mods run. Delete, rename and move now say so (FsHeldByModules, not auto-reported); "restart the console" did not help there.
+14: a bad SHA-256 of a direct download now goes to errors.txt with the size. 101's log also shows a forwarder that ns refuses (Fs 2002-4058): the Hub now logs whether the stored NCAs differ from what it wrote.
+host tests: pass (quick) · nro: built (Switch 1) · switch: pending (delete under /atmosphere/contents; delete a ROM already removed in the file browser)
+
 ## v0.14.993 — the translation for the installed game version
 SWUK lists one build per game version and writes "2.01" where the console says "2.0.1". The Hub did not match them and offered the build with the latest date: a game at 2.0.1 got the translation for 1.41. It now compares the number of the update where the catalog labels it ("2.01 (v851968)", 181 of 423 builds), else reads "x.yz" as "x.y.z". Without a matching build it takes the one for the newest game, not the latest date.
 host tests: pass (quick) · nro: built (Switch 1) · switch: pending (Sonic Racing: CrossWorlds at 2.0.1 must offer 1.6, no red warning; the page shows the version with its number)

@@ -46,7 +46,12 @@ auto InstallDirectApp(ProgressBox* pbox, const Entry& entry) -> Result {
     std::string hash_out;
     R_TRY(hash::Hash(pbox, hash::Type::Sha256, &fs, temp, hash_out));
     if (hash_out.size() != entry.sha256.size() || strncasecmp(hash_out.c_str(), entry.sha256.c_str(), hash_out.size())) {
-        log_write("[APPSTORE] bad sha256: %s vs %s\n", hash_out.c_str(), entry.sha256.c_str());
+        // errors.txt: the size tells a cut or foreign reply from a changed release (report 14)
+        s64 size = -1;
+        if (fs::File file; R_SUCCEEDED(fs.OpenFile(temp, FsOpenMode_Read, &file))) {
+            file.GetSize(&size);
+        }
+        log_write_error("[APPSTORE] bad sha256 of %ld bytes: %s vs %s", size, hash_out.c_str(), entry.sha256.c_str());
         R_THROW(Result_AppstoreFailedMd5);
     }
 

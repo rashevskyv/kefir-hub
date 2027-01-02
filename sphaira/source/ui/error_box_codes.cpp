@@ -215,6 +215,7 @@ auto GetResultCodeName(Result rc) -> const char* {
         case Result_EsNoCommonTicket: return "SphairaError_EsNoCommonTicket";
         case Result_GitHubRateLimit: return "SphairaError_GitHubRateLimit";
         case Result_FsFileInFolderPath: return "SphairaError_FsFileInFolderPath";
+        case Result_FsHeldByModules: return "SphairaError_FsHeldByModules";
         case Result_KeyMissingProdKeys: return "SphairaError_KeyMissingProdKeys";
     }
 
@@ -237,6 +238,8 @@ auto GetResultDescription(Result rc) -> std::string {
         case Result_NroBadMagic:
         case Result_NroBadSize:
             return "This NRO file is invalid or incomplete. Download or copy the app again."_i18n;
+        case Result_FsHeldByModules:
+            return "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode."_i18n;
         case FsError_TargetLocked:
             // a lock that outlives the Hub belongs to another program: only a restart is sure to clear it (issue 34).
             // A restart does not clear the Read-only attribute of a PC copy (report 57).
@@ -459,6 +462,7 @@ auto ShouldShowIssue(std::optional<Result> rc) -> bool {
         case Result_EsNoCommonTicket:
         case Result_GitHubRateLimit:
         case Result_FsFileInFolderPath:
+        case Result_FsHeldByModules:
         case FsError_TooLongPath:
         case UsbError_UrbFailed:
         case UsbError_UrbCancelled:

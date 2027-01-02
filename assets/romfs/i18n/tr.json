@@ -5235,5 +5235,6 @@
   "Waiting for the other console": "Diğer konsol bekleniyor",
   "Wi-Fi is turned off.": "Wi-Fi kapalı.",
   "Wi-Fi was off. The Hub turned it on.": "Wi-Fi kapalıydı. Hub açtı.",
-  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsolda Wi-Fi kapalı.\n\nWi-Fi'yi açın (veya bir LAN adaptörü takın) ve tekrar deneyin."
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsolda Wi-Fi kapalı.\n\nWi-Fi'yi açın (veya bir LAN adaptörü takın) ve tekrar deneyin.",
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Sistem modülleri ve modlar çalışırken konsol, /atmosphere/contents içindeki dosyaları kullanır. Modülü kapatıp konsolu yeniden başlatın veya klasörü PC'de değiştirin: kart okuyucuyla ya da hekate'nin USB moduyla."
 }

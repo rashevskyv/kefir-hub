@@ -70,7 +70,7 @@ inline Result Failed(const char* step, fs::Fs* fs, const fs::FsPath& path, Resul
     if (rc != FsError_TooLongPath) {
         fs_diag::LogFailure("delete", step, fs, path, rc);
     }
-    return rc;
+    return fs_diag::ExplainLocked(path, rc);
 }
 
 inline Result DeleteOne(fs::Fs* fs, const fs::FsPath& file) {

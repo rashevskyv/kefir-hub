@@ -253,6 +253,10 @@ void LogFailure(const char* job, const char* step, fs::Fs* fs, const fs::FsPath&
     }
 }
 
+auto ExplainLocked(const fs::FsPath& path, Result rc) -> Result {
+    return rc == FsError_TargetLocked && path::IsHeldByModules(path.s) ? static_cast<Result>(Result_FsHeldByModules) : rc;
+}
+
 void LogMissing(const fs::FsPath& path) {
     fs::FsNativeSd fs;
     const std::string_view full = path.s;

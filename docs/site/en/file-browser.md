@@ -516,6 +516,9 @@ In picker mode, **+** has [[Create Folder]] and [[Close picker]]. Selecting with
 -->
 
 ## Problems
+<!-- draft v0.14.994: [[Delete]] or [[Rename]] under /atmosphere/contents (or of /atmosphere itself) can fail:
+the console keeps those files open while the system module or mod runs. The message says so. Turn the module off and
+restart, or change the folder on a PC (card reader or the hekate USB mode). A restart alone does not help. -->
 **[[Paste]], [[Delete]] or [[Rename]] is grey.** The folder or file is read-only. Check the source: NFS shares, ZIP
 archives and protected USB drives cannot be changed. For files marked read-only on the memory card, turn on
 [[Ignore read only]] in [[Advanced Options]].

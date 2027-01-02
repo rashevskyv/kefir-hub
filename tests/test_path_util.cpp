@@ -83,6 +83,16 @@ static int test_ends_with_ic() {
     // the real yati use: ticket collections inside a container
     CHECK(path::EndsWithIC("0005000c.tik", ".tik"));
     CHECK(path::EndsWithIC("0005000C.TIK", ".tik"));
+
+    // folders a running module keeps locked: /atmosphere, its contents folder and everything below that
+    CHECK(path::IsHeldByModules("/atmosphere"));
+    CHECK(path::IsHeldByModules("/atmosphere/contents"));
+    CHECK(path::IsHeldByModules("/Atmosphere/Contents/010000000000100C/romfs_metadata.bin"));
+    CHECK(!path::IsHeldByModules("/atmosphere/contents1"));
+    CHECK(!path::IsHeldByModules("/atmosphere/config"));
+    CHECK(!path::IsHeldByModules("/atmo"));
+    CHECK(!path::IsHeldByModules("/"));
+    CHECK(!path::IsHeldByModules("/switch/app.nro"));
     return 0;
 }
 

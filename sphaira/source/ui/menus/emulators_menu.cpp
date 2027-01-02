@@ -288,7 +288,14 @@ private:
         switch (row.kind) {
             case Row::Kind::Folder:
                 if (m_tab == Tab_Card) {
-                    OpenGames(row.platform, row.games, m_shared);
+                    // read again: the card can have changed since this page listed it (report 98)
+                    const auto games = rom::ListGames(row.platform.console);
+                    if (games.size() != row.games.size()) {
+                        m_shared->changes++; // the tile of this system is out of date too
+                    }
+                    if (!games.empty()) {
+                        OpenGames(row.platform, games, m_shared);
+                    }
                 } else {
                     App::Push<Menu>(m_shared, row.platform);
                 }

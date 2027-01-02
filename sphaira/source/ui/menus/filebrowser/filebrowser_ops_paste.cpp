@@ -22,7 +22,7 @@ Result Logged(const char* step, const fs::FsPath& path, Result rc) {
     if (R_FAILED(rc) && rc != Result_TransferCancelled) {
         log_write_error("[FB] %s failed 0x%X: %s", step, rc, path.s);
     }
-    return rc;
+    return fs_diag::ExplainLocked(path, rc);
 }
 
 // what MergeMove (move_merge.hpp) needs from a file system.

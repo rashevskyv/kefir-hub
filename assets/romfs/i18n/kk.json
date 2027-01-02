@@ -5254,5 +5254,6 @@
   "Waiting for the other console": "Ekinşi konsol kütilude",
   "Wi-Fi is turned off.": "Wi-Fi öşıruli.",
   "Wi-Fi was off. The Hub turned it on.": "Wi-Fi öşıruli bolğan. Hub ony qosty.",
-  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsolde Wi-Fi öşıruli.\n\nOny qosyñyz (nemese LAN adapterin jalğañyz), sodan keiin qaitalap köriñiz."
+  "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Konsolde Wi-Fi öşıruli.\n\nOny qosyñyz (nemese LAN adapterin jalğañyz), sodan keiin qaitalap köriñiz.",
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Jüielik modulder men modtar jūmys istep tūrğanda, konsol /atmosphere/contents işindegi faildardy paidalanady. Moduldi öşirip, konsoldi qaita iske qosyñyz nemese qaltany DK-da özgertiñiz: karta oquğyş nemese hekate USB rejimi arqyly."
 }

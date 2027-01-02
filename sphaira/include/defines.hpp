@@ -333,6 +333,8 @@ enum class SphairaResult : Result {
     FsFileInFolderPath,
     // /switch/prod.keys is not there, or has no header_key (Switch 2 reads every key from it).
     KeyMissingProdKeys,
+    // a running system module or mod holds the file or folder (reports 101 and 34).
+    FsHeldByModules,
 };
 
 #define MAKE_SPHAIRA_RESULT_ENUM(x) Result_##x =  MAKERESULT(Module_Sphaira, (Result)SphairaResult::x)
@@ -509,6 +511,7 @@ enum : Result {
     MAKE_SPHAIRA_RESULT_ENUM(GitHubRateLimit),
     MAKE_SPHAIRA_RESULT_ENUM(FsFileInFolderPath),
     MAKE_SPHAIRA_RESULT_ENUM(KeyMissingProdKeys),
+    MAKE_SPHAIRA_RESULT_ENUM(FsHeldByModules),
 };
 
 #undef MAKE_SPHAIRA_RESULT_ENUM

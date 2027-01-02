@@ -74,6 +74,25 @@ auto owo_default_title_id(const std::string& nro_path, const std::string& args) 
 
 namespace {
 
+// ns refused what was just written (report 101: Fs 2002-4058). Did the card change the files, or does the
+// console reject correct ones (signature patches)?
+void LogStoredNcas(NcmStorageId storage_id, const std::vector<NcaEntry>& entries) {
+    NcmContentStorage cs;
+    if (const auto rc = ncmOpenContentStorage(&cs, storage_id); R_FAILED(rc)) {
+        log_write_error("[OWO] stored NCAs not checked: 0x%X", rc);
+        return;
+    }
+    ON_SCOPE_EXIT(ncmContentStorageClose(&cs));
+    for (const auto& nca : entries) {
+        NcmContentId id;
+        std::memcpy(&id, nca.hash, sizeof(id));
+        std::vector<u8> stored(nca.data.size());
+        const auto rc = ncmContentStorageReadContentIdFile(&cs, stored.data(), stored.size(), &id, 0);
+        log_write_error("[OWO] stored NCA type %u, %zu bytes: 0x%X, %s", nca.type, stored.size(), rc,
+            R_FAILED(rc) ? "not read" : stored == nca.data ? "same as written" : "differs");
+    }
+}
+
 auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id, bool recreate_hub) -> Result {
     if (pbox) {
         pbox->SetTitle(config.name);
@@ -314,6 +333,9 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
     u64 control_size{};
     const auto read_rc = nsGetApplicationControlData(NsApplicationControlSource_Storage, tid, control.get(), sizeof(*control), &control_size);
     log_write("[OWO] %016lX control read back: 0x%X, %lu bytes\n", tid, read_rc, control_size);
+    if (R_FAILED(read_rc)) {
+        LogStoredNcas(storage_id, nca_entries);
+    }
     R_TRY(read_rc);
 
     step.Done();
