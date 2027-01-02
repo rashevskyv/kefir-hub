@@ -375,7 +375,7 @@ auto ChooseTargets(JobPtr job) -> bool {
             [rows, i] { return (*rows)[i].on; }, [rows, i](bool on) { (*rows)[i].on = on; }, "");
         entry->Depends([present = row.present] { return present; }, "Not found"_i18n);
     }
-    side->Add<ui::SidebarEntryCallback>("Install to selected"_i18n, [job, rows] {
+    side->Add<ui::SidebarEntryCallback>("Install to selected"_i18n, [job, rows, raw = side.get()] {
         auto choice = std::make_shared<Choice>();
         for (const auto& row : *rows) {
             if (row.on) {
@@ -386,7 +386,7 @@ auto ChooseTargets(JobPtr job) -> bool {
             App::Notify("Tick at least one place"_i18n);
             return;
         }
-        App::PopToMenu();
+        raw->m_pop_after_child = true; // B on the next question returns to these ticks
         if (choice->places == std::vector<std::string>{KAIHEN}) {
             ChooseGame(job); // installed games, with the question when the mod names another one
         } else {

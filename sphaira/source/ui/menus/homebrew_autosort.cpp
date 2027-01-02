@@ -249,6 +249,7 @@ auto Menu::Rearrange(const std::vector<std::string>& paths, hb_folders::Store st
     }
     SetIndex(index);
     if (!m_entries_current.empty()) {
+        m_list->NewRows(); // the apps fly to their rows, the list itself stays still
         m_list->EnsureVisible(m_index, m_entries_current.size());
     }
 

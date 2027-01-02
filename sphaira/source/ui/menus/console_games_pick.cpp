@@ -53,6 +53,7 @@ struct Contents {
     std::shared_ptr<std::vector<bool>> on{std::make_shared<std::vector<bool>>()};
     std::vector<bool> before; // the ticks the list opened with
     std::function<void(const Chosen&)> changed;
+    std::function<void()> back; // B on the list returns to the menu it came from
 };
 
 auto Choose(const Contents& c) -> Chosen {
@@ -141,16 +142,20 @@ void ShowPartList(std::shared_ptr<Contents> c) {
         if (c->changed && *c->on != c->before) {
             c->changed(Choose(*c));
         }
+        if (c->back) {
+            c->back();
+        }
     });
     App::Push(std::move(list));
 }
 
 // reads what the game has, then shows the list. `now` is the choice it opens with.
-void ShowParts(u64 app_id, const std::string& name, Pick now, std::function<void(const Chosen&)> changed = {}) {
+void ShowParts(u64 app_id, const std::string& name, Pick now, std::function<void(const Chosen&)> changed = {}, std::function<void()> back = {}) {
     auto c = std::make_shared<Contents>();
     c->app_id = app_id;
     c->name = name;
     c->changed = std::move(changed);
+    c->back = std::move(back);
     App::Push<ProgressBox>(0, "Reading"_i18n, name, [c](ProgressBox*) -> Result {
         return ReadContents(*c);
     }, [c, now = std::move(now)](Result rc) {
@@ -289,7 +294,8 @@ private:
         Total();
     }
 
-    void OpenMenu() {
+    // on_parts: the cursor is on "Choose what to send", the row the user left with B
+    void OpenMenu(bool on_parts = false) {
         if (m_games.empty()) {
             return;
         }
@@ -304,7 +310,7 @@ private:
 
         auto side = std::make_unique<Sidebar>("Options"_i18n, Sidebar::Side::RIGHT);
         const auto add = [raw = side.get()](const std::string& title, const std::string& value, std::function<void()> work) {
-            raw->Add<SidebarEntryTextBase>(title, value, [raw, work = std::move(work)] {
+            return raw->Add<SidebarEntryTextBase>(title, value, [raw, work = std::move(work)] {
                 raw->SetPop();
                 work();
             });
@@ -316,7 +322,10 @@ private:
             }
             SendPicks(std::move(picks), what, [this] { OpenMenu(); });
         });
-        add("Choose what to send"_i18n, m_games[m_index].GetName(), [this] { OpenParts(); });
+        const auto parts = add("Choose what to send"_i18n, m_games[m_index].GetName(), [this] { OpenParts(); });
+        if (on_parts) {
+            side->SetDefaultEntry(parts);
+        }
         App::Push(std::move(side));
     }
 
@@ -326,7 +335,7 @@ private:
             m_games[i].selected = now.ticked > 0;
             m_chosen[i] = now.ticked ? now : Chosen{};
             Total();
-        });
+        }, [this] { OpenMenu(true); });
     }
 
     std::vector<game::Entry> m_games;

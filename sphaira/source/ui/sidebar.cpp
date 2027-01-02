@@ -200,6 +200,7 @@ Sidebar::Sidebar(const std::string& title, const std::string& sub, Side side)
 
 
 auto Sidebar::Update(Controller* controller, TouchInfo* touch) -> void {
+    swkbd::TakeCancelled(); // only a keyboard that a row opens now counts
     Widget::Update(controller, touch);
 
     // if touched out of bounds, pop the sidebar and all widgets below it.
@@ -248,7 +249,9 @@ auto Sidebar::Update(Controller* controller, TouchInfo* touch) -> void {
     }
 
     if (m_items[m_index]->ShouldPop()) {
-        if (HasFocus()) {
+        if (swkbd::TakeCancelled()) {
+            m_items[m_index]->SetPop(false); // the user backed out of the keyboard: stay on the row
+        } else if (HasFocus()) {
             SetPop();
         } else {
             // the row opened something: this menu closes only if that is used, not left with Back

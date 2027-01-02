@@ -100,6 +100,7 @@ struct AllMenu final : grid::Menu {
         });
         const auto it = std::ranges::find_if(m_rows, [&current](const Row& r) { return r.SameGame(current); });
         SetIndex(it == m_rows.end() ? 0 : it - m_rows.begin());
+        m_list->NewRows();
         m_list->EnsureVisible(m_index, m_rows.size());
     }
 

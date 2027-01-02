@@ -82,6 +82,11 @@ struct List final : Object {
         m_yoff = y;
     }
 
+    // the rows are new or in a new order: the next EnsureVisible() jumps there, it does not slide
+    void NewRows() {
+        m_on_screen = false;
+    }
+
     auto GetMaxY() const {
         return m_v.h + m_pad.y;
     }

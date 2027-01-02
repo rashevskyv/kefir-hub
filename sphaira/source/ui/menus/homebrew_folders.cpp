@@ -211,6 +211,7 @@ void Menu::Enter(u32 folder, u32 focus) {
     } else if (folder == hb_folders::ROOT && m_folder != hb_folders::ROOT && m_root_list) {
         pages::CloseFolder(*this);
         m_list = std::move(m_root_list);
+        m_list->NewRows();
         old_folders = std::exchange(m_behind.folders, {});
         DropBehind();
     }

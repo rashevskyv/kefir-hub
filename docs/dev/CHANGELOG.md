@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.15.000 — Back: closing the keyboard, "Choose what to send" and "Install to selected" keep their menu
+Closing the keyboard opened from a + menu row leaves the menu open on that row; B on the game's parts list returns to Options; on Switch 2, B on the game list after "Install to selected" returns to the ticks. Lists that are rebuilt (sort, folders) jump to the cursor as before, they do not slide.
+host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (+ → Rename → close the keyboard; Console Transfer → + → Choose what to send → B)
+
 ## v0.14.999 — Back returns to the menu you came from; the list scrolls smoothly after X
 Back from anything opened in a + menu (Dump, Tools, a dialog, a page) returns to that menu, on the same row; using it still closes the menus. X at the bottom of a list, a header passed over in a side menu and L/R in Settings now scroll instead of jumping.
 host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (+ menus: Back from Dump, Tools, dialogs; X at the bottom of a list)
