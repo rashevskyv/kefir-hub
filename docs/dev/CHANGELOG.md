@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.15.003 — Translation page: "update the game", update number on its own line
+An older game now reads "Update the game to the required version." The "(vN)" number of both game versions is on a second line and no longer cut off.
+host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.
+
 ## v0.15.002 — Game translations: download all, update all, install queue
 + menu: "Download all translations", "Update all translations", "Install queue". Translations wait in the queue instead of "Another transfer is in progress". "Request an update" also shows for "Your game has another version" and for a game between two archives.
 host tests: pass; nro: built (Switch 1 and Switch 2); switch: pending.

@@ -54,6 +54,14 @@ auto GameVersionText(const mods::Build& build) -> std::string {
     return build.game_version.empty() ? build.game_label : build.game_version == "*" ? std::string{} : build.game_version;
 }
 
+// the number of the update on its own line: on one line with the name the column cuts it off
+auto UpdateBelow(std::string s) -> std::string {
+    if (const auto at = s.rfind(" (v"); at != s.npos) {
+        s[at] = '\n';
+    }
+    return s;
+}
+
 auto HexId(u64 game) -> std::string {
     char id[17];
     std::snprintf(id, sizeof(id), "%016lX", game);
@@ -238,13 +246,13 @@ void Page::Build() {
     m_about.Add("Updated"_i18n, DateText(build.updated_at), Facts::Row::Tone::Plain, 1, true);
 
     const auto fits = mods::CompareGame(m_version, build.game_version);
-    m_warning = fits == GameVersion::Older ? "Your game is older than this translation needs."_i18n :
+    m_warning = fits == GameVersion::Older ? "Your game is older than this translation needs."_i18n + " " + "Update the game to the required version."_i18n :
         fits == GameVersion::Newer ? "Your game is newer than this translation."_i18n :
         fits == GameVersion::Differs ? "Your game has another version."_i18n : std::string{};
     m_versions = {};
-    m_versions.Add("Required game version"_i18n, GameVersionText(build), Facts::Row::Tone::Plain, 1);
-    m_versions.Add("Your game version"_i18n, m_version, fits == GameVersion::Same ? Facts::Row::Tone::Good :
-        m_warning.empty() ? Facts::Row::Tone::Plain : Facts::Row::Tone::Bad, 1);
+    m_versions.Add("Required game version"_i18n, UpdateBelow(GameVersionText(build)), Facts::Row::Tone::Plain, 2);
+    m_versions.Add("Your game version"_i18n, UpdateBelow(m_version), fits == GameVersion::Same ? Facts::Row::Tone::Good :
+        m_warning.empty() ? Facts::Row::Tone::Plain : Facts::Row::Tone::Bad, 2);
 
     m_button = (m_offer.mark == Mark::Update ? "Update"_i18n : same_copy ? "Reinstall"_i18n : "Install"_i18n);
     m_action = m_button;

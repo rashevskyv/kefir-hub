@@ -345,6 +345,11 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 - **+** ([[Options]]) → [[Update all translations]] asks the sites again, then shows [[Updates are available:]] with every installed translation that has a newer version, or [[Everything is up to date.]].
 - **X** [[Refresh]] in the [[Apps]] tab of the Updater, [[Check for a new version]] and a failed download of a translation also ask the sites again.
 - The lists of games ([[Installed Games]], [[Games from files]] and both together) read the card again on screen, a second after the copy is done and its progress window is closed. A mod or a game file copied over MTP shows up without leaving the screen. While games are ticked, the list stays as it is. -->
+<!-- draft v0.15.003
+- Translation page: the update number "(vN)" of "[[Required game version]]" and "[[Your game version]]" is on its own line.
+- If the game is older than the translation needs, the page and the install question also say "[[Update the game to the required version.]]".
+-->
+
 <!-- draft v0.15.002: all translations at once, and the install queue.
 - [[Game translations]] → **+** ([[Options]]) → [[Download all translations]] takes every installed game that has no translation, and for each one the translation that fits the version of the game. It asks [[Translations to download:]] with the number, the size and the names. [[Skipped, made for another game version:]] counts the games it leaves out.
 - [[Download all translations]], [[Update all translations]] and **A** on the page of a translation no longer refuse while another install runs: the translations wait in the [[Install queue]]. **R3** sends the progress window to the corner. [[Game translations]] → **+** → [[Install queue]] shows what runs and what waits.

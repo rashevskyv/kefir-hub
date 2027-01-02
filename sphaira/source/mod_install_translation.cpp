@@ -146,7 +146,7 @@ auto DescribeVersion(const std::string& made_for, const std::string& installed) 
         out.warning = true;
     };
     switch (CompareGame(installed, made_for)) {
-        case GameVersion::Older: warn("Your game is older than this translation needs. The translation may not work."_i18n); break;
+        case GameVersion::Older: warn("Your game is older than this translation needs. The translation may not work."_i18n + " " + "Update the game to the required version."_i18n); break;
         case GameVersion::Newer: warn("Your game is newer than this translation. The translation may not work."_i18n); break;
         case GameVersion::Differs: warn("Your game has another version. The translation may not work."_i18n); break;
         case GameVersion::Same: case GameVersion::Unknown: break;

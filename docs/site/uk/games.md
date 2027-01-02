@@ -338,6 +338,11 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 - **+** ([[Options]]) → [[Update all translations]] знову питає сайти, далі показує [[Updates are available:]] з усіма встановленими перекладами, що мають новішу версію, або [[Everything is up to date.]].
 - **X** [[Refresh]] на вкладці [[Apps]] в оновлювачі, [[Check for a new version]] і невдале завантаження перекладу теж питають сайти знову.
 - Списки ігор ([[Installed Games]], [[Games from files]] і спільний) перечитують картку прямо на екрані — через секунду після того, як копіювання закінчилося і його вікно прогресу закрилося. Мод чи файл гри, скопійований через MTP, з’являється без виходу з екрана. Поки ігри позначені, список не змінюється. -->
+<!-- draft v0.15.003
+- Translation page: the update number "(vN)" of "[[Required game version]]" and "[[Your game version]]" is on its own line.
+- If the game is older than the translation needs, the page and the install question also say "[[Update the game to the required version.]]".
+-->
+
 <!-- draft v0.15.002: усі переклади одразу й черга встановлення.
 - [[Game translations]] → **+** ([[Options]]) → [[Download all translations]] бере кожну встановлену гру без перекладу й для кожної той переклад, що підходить до версії гри. Питає [[Translations to download:]] з кількістю, розміром і назвами. [[Skipped, made for another game version:]] рахує ігри, які пропущено.
 - [[Download all translations]], [[Update all translations]] і **A** на сторінці перекладу більше не відмовляють, поки йде інше встановлення: переклади чекають у [[Install queue]]. **R3** згортає вікно прогресу в кут. [[Game translations]] → **+** → [[Install queue]] показує, що йде й що чекає.
