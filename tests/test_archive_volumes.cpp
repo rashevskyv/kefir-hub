@@ -33,6 +33,9 @@ int main() {
     assert(Volumes("solo.7z", V{"solo.7z"}) == V{"solo.7z"});
     assert(Volumes("Solo.PART1.RAR", V{"Solo.PART1.RAR"}) == V{"Solo.PART1.RAR"});
     assert(Volumes("Game.PART2.RAR", V{"Game.PART1.RAR", "Game.PART2.RAR"}) == (V{"Game.PART1.RAR", "Game.PART2.RAR"}));
+    using sphaira::archive::IsRarPart;
+    assert(IsRarPart("Game.part1.rar") && IsRarPart("Game.PART12.RAR"));
+    assert(!IsRarPart("Game.rar") && !IsRarPart("Game.part.rar") && !IsRarPart("Game.partA.rar") && !IsRarPart("Game.part1.zip"));
 
     // the libarchive text of a solid rar4 archive (seen in a user's log).
     assert(sphaira::archive::IsSolidRar("RAR solid archive support unavailable."));

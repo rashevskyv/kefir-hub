@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.992 — an archive sent to the install drive asks nothing
+The Hub saves a .zip/.7z/.rar as a copy in /_install, unpacks it, and asked "Delete the installed file?" about its own copy. It now deletes the copy, also after a failed unpack (before: retried at the next start). A split RAR keeps the old behaviour and still asks, and a .kefir-sd.zip bundle still waits for the next start. Refused files of a plain archive are a notice, as for a tar.
+host tests: pass (quick) · nro: built (Switch 1) · switch: pending (send a translation .zip to the install drive)
+
 ## v0.14.991 — no upload to SMB or NFS (report 51)
 The Hub reads SMB and NFS and cannot write them, but offered both as an upload and dump target: curl answered "Unsupported protocol" and the Hub said only "Failed to upload files". Both now say so; an SMB folder is read-only like NFS. errors.txt names the scheme of a failed upload, and a failed network dump now logs its cause. A read-only folder (SMB, NFS, a locked USB drive) no longer offers extract or compress into itself.
 host tests: pass (quick, i18n contract) · nro: built (Switch 1) · switch: pending (upload and dump to an SMB location)

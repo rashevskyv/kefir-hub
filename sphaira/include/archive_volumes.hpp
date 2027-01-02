@@ -96,6 +96,18 @@ inline auto Volumes(std::string_view name, const std::vector<std::string>& sibli
     return {std::string{name}};
 }
 
+// name.partN.rar: one part of a split set, useless without the others.
+inline auto IsRarPart(std::string_view name) -> bool {
+    std::string l{name};
+    std::transform(l.begin(), l.end(), l.begin(), [](unsigned char c) { return std::tolower(c); });
+    if (!l.ends_with(".rar")) {
+        return false;
+    }
+    l.resize(l.size() - 4);
+    const auto dot = l.rfind(".part");
+    return dot != l.npos && dot + 5 < l.size() && l.find_first_not_of("0123456789", dot + 5) == l.npos;
+}
+
 // every volume of the archive at the stdio `path` (full paths, first volume first).
 inline auto VolumePaths(const std::string& path) -> std::vector<std::string> {
     const auto slash = path.find_last_of('/');

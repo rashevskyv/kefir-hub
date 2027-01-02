@@ -4,6 +4,7 @@
 #include "yati/yati.hpp"
 #include "sd_bundle.hpp"
 #include "ui/menus/sd_inbox.hpp"
+#include "archive_volumes.hpp"
 #include "evman.hpp"
 #include "app.hpp"
 #include "i18n.hpp"
@@ -161,8 +162,18 @@ Result InstallNroFromStream(ui::InstallProgress* pbox, Stream* source) {
     R_SUCCEED();
 }
 
+// files a plain archive may not write are counted here (and named in the log). A bundle refuses
+// other folders (Nintendo, emuMMC, bootloader), so this text is not for it.
+void NotifyRefused(u32 refused, sd_bundle::Policy policy) {
+    if (refused && policy == sd_bundle::Policy::Plain) {
+        evman::push(evman::FunctionalEventData{[refused]() {
+            App::Notify(sd_inbox::RefusedText() + " " + std::to_string(refused));
+        }}, false);
+    }
+}
+
 // a zip, 7z or rar cannot be read forward. The stream is copied into the microSD inbox, unpacked
-// from there (its .kefir manifest, else to the root), then the user is asked to delete the copy.
+// from there (its .kefir manifest, else to the root), then the copy goes: the sender has the file.
 Result InstallArchiveFromStream(ui::InstallProgress* pbox, Stream* source) {
     const auto path = source->GetPath();
     const char* slash = std::strrchr(path.s, '/');
@@ -178,9 +189,9 @@ Result InstallArchiveFromStream(ui::InstallProgress* pbox, Stream* source) {
     if (const auto rc = sd.CreateFile(full, 0, 0); R_FAILED(rc) && rc != FsError_PathAlreadyExists) {
         R_THROW(rc);
     }
-    // a partial copy goes; a complete one stays for the next start if unpacking fails.
-    bool copied = false;
-    ON_SCOPE_EXIT(if (!copied) { sd.DeleteFile(full); });
+    // the copy is the Hub's own: a partial one and one that fails to unpack go too, unless `keep`.
+    bool keep = false;
+    ON_SCOPE_EXIT(if (!keep) { sd.DeleteFile(full); });
 
     fs::File file;
     // Append: the file starts empty and every write is past its end; without it fs refuses the first chunk.
@@ -204,12 +215,20 @@ Result InstallArchiveFromStream(ui::InstallProgress* pbox, Stream* source) {
     R_UNLESS(offset > 0, Result_TransferInterrupted);
     file.Close();
     R_TRY(sd.Commit());
-    copied = true;
+    // a part of a split rar waits here for the others; a zip bundle is offered again at the next start.
+    const bool part = archive::IsRarPart(name);
+    keep = part || sd_bundle::IsZipBundleName(name);
 
     pbox->SetInstallTitle(name);
     u32 refused{};
     R_TRY(sd_bundle::ReceiveLocal(pbox, full, &refused));
-    evman::push(evman::FunctionalEventData{[path = std::string{full.s}, refused]() { sd_inbox::AskDelete({path}, refused); }}, false);
+    if (part) {
+        // the Hub cannot tell whether every part is here (a last part may unpack alone), so it asks.
+        evman::push(evman::FunctionalEventData{[path = std::string{full.s}, refused]() { sd_inbox::AskDelete({path}, refused); }}, false);
+    } else {
+        sd.DeleteFile(full);
+        NotifyRefused(refused, sd_bundle::PolicyFor(name));
+    }
     R_SUCCEED();
 }
 
@@ -223,17 +242,11 @@ Result RunInstall(ui::InstallProgress* pbox, Stream* source) {
     }
     // a tar is unpacked while it streams, like an NSP is installed.
     if (sd_bundle::IsTarStream(source->GetPath().s)) {
-        // a plain tar (not .kefir-sd.tar) is a mod: it only writes into the mod folders. The refused
-        // files are in the log and a notice; the Delete question of the inbox is not asked for a stream.
+        // a plain tar (not .kefir-sd.tar) is a mod: it only writes into the mod folders.
         u32 refused{};
         const auto policy = sd_bundle::PolicyFor(path::ExtractBasename(source->GetPath().s));
         const auto rc = sd_bundle::Receive(pbox, source, sd_bundle::STREAM_SIZE_UNKNOWN, policy, &refused);
-        // a bundle refuses other things (Nintendo, emuMMC, bootloader): this text is for plain archives
-        if (refused && policy == sd_bundle::Policy::Plain) {
-            evman::push(evman::FunctionalEventData{[refused]() {
-                App::Notify(sd_inbox::RefusedText() + " " + std::to_string(refused));
-            }}, false);
-        }
+        NotifyRefused(refused, policy);
         return rc;
     }
     if (sd_bundle::IsDropArchive(source->GetPath().s)) {

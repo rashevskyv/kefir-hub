@@ -21,6 +21,8 @@ On Nintendo Switch 2 there is no drive `Install`. Copy the files to the folder `
 
 **Archives.** You can also copy a `.zip`, `.7z`, `.rar` or `.tar` archive into the install drive. Kefir Hub unpacks it to the microSD card. For safety it writes only into `switch/`, `atmosphere/contents`, `atmosphere/exefs_patches` and `config/kefir/folder_sync.d`. A bundle made for Kefir Hub (`.kefir-sd.tar`, `.kefir-sd.zip`, or an archive with a folder `.kefir/`) has its own rules. No archive can write to `Nintendo/`, `emuMMC/` or `bootloader/`.
 
+<!-- draft - v0.14.992: a .zip, .7z or .rar sent to the install drive is first saved as a copy in /_install/ on the microSD card, then unpacked. The Hub now deletes this copy itself and no longer asks [[Delete the installed file?]]. The copy goes after a failed unpack too. Exceptions: a part of a split RAR (.part1.rar) waits for the other parts, and after the unpack the Hub still asks; a .kefir-sd.zip bundle stays after a failure and is installed at the next start. Files a plain archive may not write are reported by a notice. The file on the PC is never touched. The question stays for a .kefir-sd bundle that the user copied to the microSD card. -->
+
 ## Start MTP {#start}
 
 MTP starts by itself when you connect the console to a PC in handheld mode (not docked) and no USB drive is mounted. After about two seconds you see [[Computer connected — MTP started]].
