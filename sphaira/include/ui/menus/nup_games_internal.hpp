@@ -104,6 +104,8 @@ auto SaveFolders(u64 title_id, u64* last_run = nullptr) -> std::vector<SaveFolde
 // the "Games from files" tab over `games`, which the caller keeps (with the images) longer than the tab.
 // `loading`: the caller is still listing them; `games` and `donor` are filled in when it turns false
 auto MakeTab(std::vector<Game>& games, const Donor& donor, const bool& loading) -> std::unique_ptr<MenuBase>;
+// `tab` from MakeTab: lists the files again after an install or a transfer; true when it did
+auto PollTab(MenuBase& tab) -> bool;
 
 // the game's NACP; empty when it cannot be read
 auto ReadNacp(const Game& game) -> std::vector<u8>;

@@ -5241,5 +5241,7 @@
   "Wi-Fi is turned off.": "Wi-Fi đang tắt.",
   "Wi-Fi was off. The Hub turned it on.": "Wi-Fi đã tắt. Hub đã bật lại.",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "Wi-Fi trên máy đang tắt.\n\nHãy bật Wi-Fi (hoặc cắm bộ chuyển đổi LAN) rồi thử lại.",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Máy console dùng các tệp trong /atmosphere/contents khi mô-đun hệ thống và mod đang chạy. Hãy tắt mô-đun rồi khởi động lại máy, hoặc thay đổi thư mục trên PC: bằng đầu đọc thẻ hoặc chế độ USB của hekate."
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Máy console dùng các tệp trong /atmosphere/contents khi mô-đun hệ thống và mod đang chạy. Hãy tắt mô-đun rồi khởi động lại máy, hoặc thay đổi thư mục trên PC: bằng đầu đọc thẻ hoặc chế độ USB của hekate.",
+  "Update translations": "Cập nhật bản dịch",
+  "Refresh the list": "Làm mới danh sách"
 }

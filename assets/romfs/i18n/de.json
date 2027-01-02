@@ -5242,5 +5242,7 @@
   "Wi-Fi is turned off.": "WLAN ist ausgeschaltet.",
   "Wi-Fi was off. The Hub turned it on.": "WLAN war ausgeschaltet. Der Hub hat es eingeschaltet.",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "WLAN ist auf der Konsole ausgeschaltet.\n\nSchalte es ein (oder schließe einen LAN-Adapter an) und versuche es erneut.",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Die Konsole verwendet Dateien in /atmosphere/contents, solange Systemmodule und Mods laufen. Schalte das Modul aus und starte die Konsole neu oder ändere den Ordner am PC: mit einem Kartenleser oder dem USB-Modus von hekate."
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Die Konsole verwendet Dateien in /atmosphere/contents, solange Systemmodule und Mods laufen. Schalte das Modul aus und starte die Konsole neu oder ändere den Ordner am PC: mit einem Kartenleser oder dem USB-Modus von hekate.",
+  "Update translations": "Übersetzungen aktualisieren",
+  "Refresh the list": "Liste neu laden"
 }

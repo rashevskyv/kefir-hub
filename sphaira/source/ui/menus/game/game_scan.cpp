@@ -134,6 +134,7 @@ auto Menu::RecordsFingerprint() -> u64 {
 void Menu::ScanHomebrew() {
     constexpr auto ENTRY_CHUNK_COUNT = 1000;
     m_records_fp = RecordsFingerprint();
+    m_content.Looked();
     const auto show_unavailable = m_show_unavailable.Get();
     const auto hide_forwarders = m_hide_forwarders.Get();
     TimeStamp ts;
@@ -183,6 +184,15 @@ void Menu::ScanHomebrew() {
     this->Sort();
     SetIndex(0);
     ClearSelection();
+}
+
+void Menu::ReadModFolders() {
+    StopModsCount();
+    for (auto& e : m_entries) {
+        if (e.summary_attempted) { // the others are read when first drawn
+            ProbeModsFolder(e);
+        }
+    }
 }
 
 // last-played comes straight from pdm and is cheap enough to read on every

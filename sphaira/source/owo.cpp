@@ -24,6 +24,7 @@
 #endif
 #include "defines.hpp"
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "nacp_util.hpp"
 #include "image.hpp"
 #include "ui/progress_box.hpp"
@@ -345,6 +346,7 @@ auto install_forwader_internal(ui::ProgressBox* pbox, OwoConfig& config, NcmStor
 } // namespace
 
 auto install_forwarder(ui::ProgressBox* pbox, OwoConfig& config, NcmStorageId storage_id, bool recreate_hub) -> Result {
+    ON_SCOPE_EXIT(NoteContentChange()); // a forwarder is an installed title too
     return install_forwader_internal(pbox, config, storage_id, recreate_hub);
 }
 

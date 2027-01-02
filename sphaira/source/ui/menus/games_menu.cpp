@@ -80,6 +80,29 @@ struct AllMenu final : grid::Menu {
         });
     }
 
+    // the games of both lists in the chosen order; the cursor stays on its game
+    void Rebuild() {
+        const Row current = m_rows.empty() ? Row{} : m_rows[m_index];
+        const auto sort = m_sort.Get();
+        m_rows.clear();
+        for (const auto& g : m_files) {
+            m_rows.push_back({true, g.info.title_id, g.path, g.name, static_cast<u64>(g.size)});
+        }
+        for (auto& e : m_installed.Entries()) {
+            game::LoadControlEntry(e);
+            if (sort == SortBy_Size && !App::GetProgressActive()) { // else the drawing reads them one by one
+                game::LoadGameSummary(e);
+            }
+            m_rows.push_back({false, e.app_id, {}, e.GetName(), e.nand_size + e.sd_size + e.gc_size + e.ModsBytes()});
+        }
+        std::ranges::stable_sort(m_rows, [sort, descending = m_order.Get() == 1](const Row& a, const Row& b) {
+            return Before(a, b, sort, descending);
+        });
+        const auto it = std::ranges::find_if(m_rows, [&current](const Row& r) { return r.SameGame(current); });
+        SetIndex(it == m_rows.end() ? 0 : it - m_rows.begin());
+        m_list->EnsureVisible(m_index, m_rows.size());
+    }
+
 private:
     // reads per frame, as in the installed games' list
     struct Budget {
@@ -157,29 +180,6 @@ private:
         } else {
             game::DrawGameBadges(vg, theme, icon, e);
         }
-    }
-
-    // the games of both lists in the chosen order; the cursor stays on its game
-    void Rebuild() {
-        const Row current = m_rows.empty() ? Row{} : m_rows[m_index];
-        const auto sort = m_sort.Get();
-        m_rows.clear();
-        for (const auto& g : m_files) {
-            m_rows.push_back({true, g.info.title_id, g.path, g.name, static_cast<u64>(g.size)});
-        }
-        for (auto& e : m_installed.Entries()) {
-            game::LoadControlEntry(e);
-            if (sort == SortBy_Size && !App::GetProgressActive()) { // else the drawing reads them one by one
-                game::LoadGameSummary(e);
-            }
-            m_rows.push_back({false, e.app_id, {}, e.GetName(), e.nand_size + e.sd_size + e.gc_size + e.ModsBytes()});
-        }
-        std::ranges::stable_sort(m_rows, [sort, descending = m_order.Get() == 1](const Row& a, const Row& b) {
-            return Before(a, b, sort, descending);
-        });
-        const auto it = std::ranges::find_if(m_rows, [&current](const Row& r) { return r.SameGame(current); });
-        SetIndex(it == m_rows.end() ? 0 : it - m_rows.begin());
-        m_list->EnsureVisible(m_index, m_rows.size());
     }
 
     void SetIndex(s64 index) {
@@ -309,6 +309,11 @@ struct Shell final : Widget {
             if (m_files.empty() && m_next == Tab_Files) {
                 m_next = Tab_Installed; // no game files: the installed games are what there is to show
             }
+        }
+        // game files copied over MTP, or installed, while "Games from files" or "All games" is on screen.
+        // Before the tab's Update: that one may open a popup over the games as they are now
+        if (m_tab != Tab_Installed && nup_games::PollTab(*m_tabs[Tab_Files]) && m_tab == Tab_All) {
+            static_cast<AllMenu&>(*m_current).Rebuild();
         }
         m_current->Update(controller, touch);
         if (m_current->ShouldPop()) {

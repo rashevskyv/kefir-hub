@@ -2,6 +2,7 @@
 #include "sd_bundle_rules.hpp"
 #include "save_bundle_rules.hpp"
 #include "archive_extract.hpp"
+#include "content_changes.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
@@ -289,6 +290,7 @@ Result ExtractLocal(ui::InstallProgress* p, const fs::FsPath& archive_path, cons
 }
 
 Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Policy policy, u32* refused) {
+    ON_SCOPE_EXIT(NoteContentChange()); // the files are on the card now: over MTP it ran before the unpack
     R_UNLESS(size > 0, Result_ArchiveRead);
     p->SetInstallTransfer("Writing files to the microSD"_i18n); // else the last package's step stays on screen
     fs::FsNativeSd fs;
@@ -367,6 +369,7 @@ Result Receive(ui::InstallProgress* p, yati::source::Base* source, s64 size, Pol
 }
 
 Result ReceiveLocal(ui::InstallProgress* p, const fs::FsPath& path, u32* refused) {
+    ON_SCOPE_EXIT(NoteContentChange());
     fs::FsNativeSd fs;
     const auto policy = PolicyFor(path::ExtractBasename(path.s));
     if (IsTarStream(path.s)) {

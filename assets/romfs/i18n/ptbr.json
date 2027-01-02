@@ -5267,5 +5267,7 @@
   "Wi-Fi is turned off.": "O Wi-Fi está desativado.",
   "Wi-Fi was off. The Hub turned it on.": "O Wi-Fi estava desativado. O Hub o ativou.",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "O Wi-Fi do console está desativado.\n\nAtive-o (ou conecte um adaptador LAN) e tente novamente.",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "O console usa arquivos em /atmosphere/contents enquanto os módulos do sistema e os mods estão em execução. Desative o módulo e reinicie o console, ou altere a pasta em um PC: com um leitor de cartões ou o modo USB do hekate."
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "O console usa arquivos em /atmosphere/contents enquanto os módulos do sistema e os mods estão em execução. Desative o módulo e reinicie o console, ou altere a pasta em um PC: com um leitor de cartões ou o modo USB do hekate.",
+  "Update translations": "Atualizar traduções",
+  "Refresh the list": "Recarregar a lista"
 }

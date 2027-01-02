@@ -5293,5 +5293,7 @@
   "Wi-Fi is turned off.": "Wi-Fi 已关闭。",
   "Wi-Fi was off. The Hub turned it on.": "Wi-Fi 原本已关闭，Hub 已将其开启。",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "主机的 Wi-Fi 已关闭。\n\n请开启 Wi-Fi（或接入 LAN 适配器），然后重试。",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "系统模块和模组运行时，主机会占用 /atmosphere/contents 中的文件。请关闭该模块并重启主机，或在电脑上修改该文件夹：使用读卡器或 hekate 的 USB 模式。"
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "系统模块和模组运行时，主机会占用 /atmosphere/contents 中的文件。请关闭该模块并重启主机，或在电脑上修改该文件夹：使用读卡器或 hekate 的 USB 模式。",
+  "Update translations": "更新翻译",
+  "Refresh the list": "刷新列表"
 }

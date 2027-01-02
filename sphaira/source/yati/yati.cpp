@@ -17,6 +17,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/menus/install_plan.hpp"
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "utils/utils.hpp"
@@ -569,6 +570,7 @@ Result InstallFromCollections(ui::InstallProgress* pbox, source::Base* source, c
                                        : detail::InstallInternal(pbox, source, collections, dynamic_override);
     // every install path (file, queue, USB, game card, MTP, FTP, web) ends here: one keys check for all.
     keys_dump::NoteKeysResult(rc);
+    NoteContentChange(); // also after a failure: a part of the package may be installed
     return rc;
 }
 

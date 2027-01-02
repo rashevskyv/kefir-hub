@@ -2,6 +2,11 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.996 — the lists of translations are read again only after a change; the games list sees mods from MTP
+No more 5 minutes: the Hub keeps the lists of EmuRadar and SWUK until something is installed (game, add-on, port, app, mod) or a computer writes to the card (MTP, FTP, web). Tools › Games reads the games, mods and files again on screen, a second after the copy or install box closes (not while games are ticked).
+Game translations has Options (+): Update translations and Refresh the list.
+host tests: pass · nro: built (Switch 1, Switch 2) · switch: pending (copy a mod over MTP with the games list open; Refresh the list and Update translations)
+
 ## v0.14.995 — the lists of translations are kept for 5 minutes
 Every opening of a translations page asked EmuRadar and SWUK again. One run of the Hub now keeps their lists for 5 minutes; the installed games are still read each time. A site that did not answer is asked again. X Refresh in the Apps tab, Check for a new version and a failed download of a translation ask both at once.
 A game's folder in /atmosphere/contents is no module's: a lock there keeps the old message (0.14.994 named modules).

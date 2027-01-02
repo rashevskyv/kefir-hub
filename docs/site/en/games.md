@@ -340,7 +340,11 @@ The new mod is turned on by itself. You can minimise the window with **R3** whil
 - Each piece of news is told once.
 - [[Game translations]]: the button **Y** ([[Update all]]) is there only when an installed translation has a newer version. It asks [[Updates are available:]] with the games, then downloads and installs them one after the other, and says which were updated and which failed.
 -->
-<!-- draft v0.14.995: Kefir Hub asks the catalogs once in 5 minutes, so a page of translations opened again shows at once. A game installed meanwhile still shows. **X** [[Refresh]] in the [[Apps]] tab of the Updater asks again at once; so do [[Check for a new version]], a failed download of a translation and a restart of Kefir Hub. -->
+<!-- draft v0.14.996: Kefir Hub asks the catalogs of translations once and keeps the answer while it runs. It asks again only after a change: a game, an add-on, a port or an app was installed, or a computer wrote to the card (MTP, FTP, the web page). So a page of translations opened again shows at once.
+- [[Game translations]] → **+** ([[Options]]) → [[Refresh the list]] looks for something new by hand. It installs nothing.
+- **+** ([[Options]]) → [[Update translations]] asks the sites again, then shows [[Updates are available:]] with every installed translation that has a newer version, or [[Everything is up to date.]].
+- **X** [[Refresh]] in the [[Apps]] tab of the Updater, [[Check for a new version]] and a failed download of a translation also ask the sites again.
+- The lists of games ([[Installed Games]], [[Games from files]] and both together) read the card again on screen, a second after the copy is done and its progress window is closed. A mod or a game file copied over MTP shows up without leaving the screen. While games are ticked, the list stays as it is. -->
 <!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
 
 <!-- draft v0.14.955: the page of one translation. **A** on a game in [[Game translations]] opens it, and so does [[Check for a new version]] in [[Mod Actions]] of an installed translation (in every language of the interface).

@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #include "fs_diag.hpp"
@@ -169,13 +170,16 @@ auto ShouldSignalChange(std::string_view path, bool is_directory) -> bool {
     return path::PathAffectsHomebrew(path, search_paths, is_directory);
 }
 
+// The five below are what a computer did to the card (FTP, the web page, MTP), in any folder.
 void NotifyFileCreated(std::string_view path) {
+    NoteContentChange();
     if (ShouldSignalChange(path, false)) {
         SignalChange();
     }
 }
 
 void NotifyFileDeleted(std::string_view path) {
+    NoteContentChange();
     fs_diag::AppChanged(path);
     if (ShouldSignalChange(path, false)) {
         SignalChange();
@@ -183,12 +187,14 @@ void NotifyFileDeleted(std::string_view path) {
 }
 
 void NotifyDirectoryCreated(std::string_view path) {
+    NoteContentChange();
     if (ShouldSignalChange(path, true)) {
         SignalChange();
     }
 }
 
 void NotifyDirectoryDeleted(std::string_view path) {
+    NoteContentChange();
     fs_diag::AppChanged(path);
     if (ShouldSignalChange(path, true)) {
         SignalChange();
@@ -196,6 +202,7 @@ void NotifyDirectoryDeleted(std::string_view path) {
 }
 
 void NotifyRename(std::string_view old_path, std::string_view new_path, bool is_directory) {
+    NoteContentChange();
     fs_diag::AppChanged(old_path, new_path);
     if (ShouldSignalChange(old_path, is_directory) || ShouldSignalChange(new_path, is_directory)) {
         SignalChange();
@@ -203,6 +210,7 @@ void NotifyRename(std::string_view old_path, std::string_view new_path, bool is_
 }
 
 void NotifyPathChanged(std::string_view path, bool is_directory) {
+    NoteContentChange();
     if (ShouldSignalChange(path, is_directory)) {
         SignalChange();
     }

@@ -29,10 +29,11 @@ struct Catalogs {
 Result ReadCatalogs(ui::ProgressBox* pbox, Catalogs& out, const std::string& also = {});
 
 // the same without a progress box; `done` runs on the main thread, with what the sites that answered have.
-// Not called after `token` is stopped. Lists that are still fresh call it at once, before this returns.
+// Not called after `token` is stopped. Lists that are kept call it at once, before this returns.
 void ReadCatalogsInBackground(std::stop_token token, std::function<void(const Catalogs&)> done);
 
-// both reads keep the lists of the sites for a few minutes: this makes the next one ask the sites again.
+// both reads keep the lists of the sites until an install or a transfer (content_changes.hpp): this makes the
+// next one ask the sites again at once.
 void ForgetCatalogs();
 
 // one after the other, in one progress box; the end says which were updated and which failed.

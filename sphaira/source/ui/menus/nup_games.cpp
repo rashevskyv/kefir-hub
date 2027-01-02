@@ -9,6 +9,7 @@
 #include "ui/progress_box.hpp"
 #include "ui/sidebar.hpp"
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "defines.hpp"
 #include "option.hpp"
 #include "swkbd.hpp"
@@ -163,6 +164,24 @@ struct Menu final : grid::Menu {
             auto& g = m_all[m_view[m_index]];
             g.mods = mods::LoadLoaderMods(g.info.title_id);
         }
+    }
+
+    // the same while the list is on screen; the cursor stays on its game. true when it was read again
+    auto Poll() -> bool {
+        const bool ticked = std::ranges::any_of(m_all, [](const Game& g) { return g.selected; });
+        if (m_loading || !m_watch.Due(armTicksToNs(armGetSystemTick()), ticked || App::GetProgressActive())) {
+            return false;
+        }
+        const auto path = m_view.empty() ? std::string{} : Current().path;
+        const auto yoff = m_list->GetYoff();
+        Reload(); // it puts the list at the top
+        const auto it = std::ranges::find_if(m_view, [&](auto i) { return m_all[i].path == path; });
+        if (it != m_view.end()) {
+            m_list->SetYoff(yoff);
+            SetIndex(it - m_view.begin());
+            m_list->EnsureVisible(m_index, m_view.size());
+        }
+        return true;
     }
 
     void Update(Controller* controller, TouchInfo* touch) override {
@@ -347,6 +366,7 @@ private:
                 nvgDeleteImage(App::GetVg(), g.image);
             }
         }
+        m_watch.Looked();
         m_all = LoadGames(m_donor);
         Refresh();
     }
@@ -480,6 +500,7 @@ private:
     const Donor& m_donor;
     const bool& m_loading;
     bool m_waiting{true}; // Land() has not run yet
+    ContentWatch m_watch{}; // installs and transfers since the files were listed
     std::string m_donor_text;
     RowText m_row_text{};  // the selected row scrolls its long name and path
     RowText m_idle_text{}; // the other rows only clip
@@ -570,6 +591,10 @@ auto LoadIcon(NVGcontext* vg, const Game& g) -> int {
 
 auto MakeTab(std::vector<Game>& games, const Donor& donor, const bool& loading) -> std::unique_ptr<MenuBase> {
     return std::make_unique<Menu>(games, donor, loading);
+}
+
+auto PollTab(MenuBase& tab) -> bool {
+    return static_cast<Menu&>(tab).Poll();
 }
 
 } // namespace sphaira::ui::menu::nup_games

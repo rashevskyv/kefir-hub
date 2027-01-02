@@ -777,5 +777,7 @@
   "Wi-Fi is turned off.": "A Wi-Fi ki van kapcsolva.",
   "Wi-Fi was off. The Hub turned it on.": "A Wi-Fi ki volt kapcsolva. A Hub bekapcsolta.",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "A konzolon ki van kapcsolva a Wi-Fi.\n\nKapcsold be (vagy csatlakoztass LAN-adaptert), majd próbáld újra.",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "A konzol használja a /atmosphere/contents mappa fájljait, amíg rendszermodulok és modok futnak. Kapcsold ki a modult, és indítsd újra a konzolt, vagy módosítsd a mappát számítógépen: kártyaolvasóval vagy a hekate USB-módjával."
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "A konzol használja a /atmosphere/contents mappa fájljait, amíg rendszermodulok és modok futnak. Kapcsold ki a modult, és indítsd újra a konzolt, vagy módosítsd a mappát számítógépen: kártyaolvasóval vagy a hekate USB-módjával.",
+  "Update translations": "Fordítások frissítése",
+  "Refresh the list": "Lista újratöltése"
 }

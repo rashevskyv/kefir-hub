@@ -9,6 +9,7 @@
 #include "sd_bundle.hpp"
 #include "sd_inbox_plan.hpp"
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "defines.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
@@ -136,6 +137,7 @@ void Extract(std::string archive, std::string dest, bool replace) {
             [&dest](std::string_view e) { return Destination(dest, e); },
             true, [&fs](std::string_view path) { return !fs.FileExists(fs::FsPath{path}); });
     }, [](Result rc) {
+        NoteContentChange(); // mods may be on the card now
         if (rc == Result_TransferCancelled) {
             App::Notify("Extraction cancelled."_i18n);
             return;

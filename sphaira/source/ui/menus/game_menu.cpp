@@ -169,8 +169,17 @@ auto Menu::Poll() -> bool {
         m_card_recheck_tick = 0;
         OnGameCardChanged();
     }
+    // something was installed or came from a computer: look at the card again, when no copy or install box holds
+    // it. Not over the user's ticks, which a new scan drops.
+    const bool reread = m_content.Due(armTicksToNs(armGetSystemTick()), m_selected_count || App::GetProgressActive());
+    if (reread) {
+        m_dirty |= RecordsFingerprint() != m_records_fp;
+    }
     if (!m_dirty) {
-        return false;
+        if (reread) {
+            ReadModFolders();
+        }
+        return reread;
     }
     App::Notify("Updating application record list"_i18n);
     SortAndFindLastFile(true);

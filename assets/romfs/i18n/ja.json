@@ -5241,5 +5241,7 @@
   "Wi-Fi is turned off.": "Wi-Fiがオフです。",
   "Wi-Fi was off. The Hub turned it on.": "Wi-Fiがオフだったため、Hubがオンにしました。",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "本体のWi-Fiがオフです。\n\nオンにする（またはLANアダプターを接続する）と、もう一度お試しください。",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "システムモジュールやMODの動作中は、本体が/atmosphere/contents内のファイルを使用しています。モジュールをオフにして本体を再起動するか、PCでフォルダを変更してください。PCでは、カードリーダーまたはhekateのUSBモードを使用します。"
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "システムモジュールやMODの動作中は、本体が/atmosphere/contents内のファイルを使用しています。モジュールをオフにして本体を再起動するか、PCでフォルダを変更してください。PCでは、カードリーダーまたはhekateのUSBモードを使用します。",
+  "Update translations": "翻訳をアップデート",
+  "Refresh the list": "リストを再読み込み"
 }

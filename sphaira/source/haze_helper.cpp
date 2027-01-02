@@ -1,6 +1,7 @@
 #include "haze/haze_internal.hpp"
 
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "fs.hpp"
 #include "log.hpp"
 #include "evman.hpp"
@@ -360,6 +361,12 @@ void haze_callback(const ::haze::CallbackData *data) {
             }
             break;
         }
+    }
+
+    // the PC changed the card, on any of the MTP drives
+    if (e.type == ::haze::CallbackType_DeleteFile || e.type == ::haze::CallbackType_RenameFile || e.type == ::haze::CallbackType_RenameFolder
+        || e.type == ::haze::CallbackType_CreateFolder || e.type == ::haze::CallbackType_DeleteFolder || e.type == ::haze::CallbackType_WriteEnd) {
+        NoteContentChange();
     }
 
     NoteFileActivity();

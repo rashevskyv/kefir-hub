@@ -3,6 +3,7 @@
 #include "mod_install_job.hpp"
 #include "mod_store.hpp"
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "defines.hpp"
 #include "download.hpp"
 #include "fresh_cache.hpp"
@@ -30,10 +31,9 @@ namespace {
 constexpr const char* ARCHIVE = "/config/kefir/tmp/translation.zip";
 constexpr const char* UPDATES = "/config/kefir/translation_updates.txt";
 
-// The lists of the sites, kept for 5 minutes of one run: a page opened again shows them at once. The games on the
-// console are read anew each time, so a game installed meanwhile is matched too. A site that did not answer is
-// not kept: the next look asks it again.
-FreshCache g_catalogs{std::chrono::minutes{5}};
+// The lists of the sites, kept while the Hub runs, until something is installed or comes from a computer: a page
+// opened again shows them at once. A site that did not answer is not kept: the next look asks it again.
+FreshCache g_catalogs;
 
 auto Str(yyjson_val* obj, const char* key) -> std::string {
     const auto* s = yyjson_get_str(yyjson_obj_get(obj, key));
@@ -210,7 +210,8 @@ Result ParseCatalog(const std::vector<u8>& data, const std::string& url, const S
 }
 
 Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& site, Catalogs& out) {
-    if (const auto kept = g_catalogs.Get(url)) {
+    const std::uint32_t version = g_content_changes;
+    if (const auto kept = g_catalogs.Get(url, version)) {
         return ParseCatalog(*kept, url, site, out);
     }
     curl::Api api;
@@ -224,7 +225,7 @@ Result ReadCatalog(ui::ProgressBox* pbox, const std::string& url, const Source& 
         return curl::FailureResult(res, Result_FsInvalidType);
     }
     R_TRY(ParseCatalog(res.data, url, site, out));
-    g_catalogs.Put(url, res.data);
+    g_catalogs.Put(url, res.data, version);
     R_SUCCEED();
 }
 
@@ -236,17 +237,18 @@ void ReadSitesInBackground(size_t i, std::shared_ptr<Catalogs> out, std::stop_to
         return;
     }
     const auto& [url, site] = sites[i];
-    if (const auto kept = g_catalogs.Get(url); kept && R_SUCCEEDED(ParseCatalog(*kept, url, site, *out))) {
+    const std::uint32_t version = g_content_changes;
+    if (const auto kept = g_catalogs.Get(url, version); kept && R_SUCCEEDED(ParseCatalog(*kept, url, site, *out))) {
         ReadSitesInBackground(i + 1, out, token, done);
         return;
     }
     curl::Api().ToMemoryAsync(curl::Url{url}, curl::Timeout{10, 40}, curl::StopToken{token},
-        curl::OnComplete{[i, out, token, done, url, site](auto& res) {
+        curl::OnComplete{[i, out, token, done, url, site, version](auto& res) {
             if (!res.success || res.code != 200 || R_FAILED(ParseCatalog(res.data, url, site, *out))) {
                 log_write("[MODS] %s: HTTP %ld, no catalog\n", url.c_str(), res.code);
                 out->silent += (out->silent.empty() ? "" : ", ") + site.name;
             } else {
-                g_catalogs.Put(url, res.data);
+                g_catalogs.Put(url, res.data, version);
             }
             ReadSitesInBackground(i + 1, out, token, done);
         }});

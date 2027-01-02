@@ -1,6 +1,5 @@
 #pragma once
 
-#include <chrono>
 #include <cstdint>
 #include <map>
 #include <mutex>
@@ -11,28 +10,25 @@
 
 namespace sphaira {
 
-// What was downloaded in the last `lifetime`, by its address, so a page opened again does not ask the site
-// again. It lives as long as the Hub runs. Any thread may use it.
-// ponytail: the clock may stop while the console sleeps; then a list from before the sleep is used for the
-// rest of its lifetime after the wake. Take the time of day if that is ever seen.
+// Answers of web sites, by their address, so a page opened again does not ask the site again. It lives as long
+// as the Hub runs, with no time limit. Each answer is kept with the `version` of the console it was asked at
+// (content_changes.hpp): an install or a transfer from a computer moves the version, and the answer is old.
+// Any thread may use it.
 class FreshCache {
 public:
-    using Clock = std::chrono::steady_clock;
-
-    explicit FreshCache(Clock::duration lifetime) : m_lifetime{lifetime} {}
-
-    auto Get(const std::string& url, Clock::time_point now = Clock::now()) -> std::optional<std::vector<std::uint8_t>> {
+    auto Get(const std::string& url, std::uint32_t version) -> std::optional<std::vector<std::uint8_t>> {
         std::scoped_lock lock{m_mutex};
         const auto it = m_entries.find(url);
-        if (it == m_entries.end() || now - it->second.at >= m_lifetime) {
+        if (it == m_entries.end() || it->second.version != version) {
             return std::nullopt;
         }
         return it->second.data;
     }
 
-    void Put(const std::string& url, std::vector<std::uint8_t> data, Clock::time_point now = Clock::now()) {
+    // `version` from before the request: a change while the answer is on its way makes it old
+    void Put(const std::string& url, std::vector<std::uint8_t> data, std::uint32_t version) {
         std::scoped_lock lock{m_mutex};
-        m_entries[url] = {std::move(data), now};
+        m_entries[url] = {std::move(data), version};
     }
 
     void Clear() {
@@ -43,10 +39,9 @@ public:
 private:
     struct Entry {
         std::vector<std::uint8_t> data;
-        Clock::time_point at;
+        std::uint32_t version;
     };
 
-    const Clock::duration m_lifetime;
     std::mutex m_mutex;
     std::map<std::string, Entry> m_entries;
 };

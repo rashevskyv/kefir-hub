@@ -333,7 +333,11 @@ Kefir Hub лише перейменовує папки: вимкнений мо�
 - Each piece of news is told once.
 - [[Game translations]]: the button **Y** ([[Update all]]) is there only when an installed translation has a newer version. It asks [[Updates are available:]] with the games, then downloads and installs them one after the other, and says which were updated and which failed.
 -->
-<!-- draft v0.14.995: Kefir Hub питає каталоги не частіше ніж раз на 5 хвилин, тож повторно відкрита сторінка перекладів з’являється одразу. Гра, встановлена за цей час, теж буде в списку. **X** [[Refresh]] на вкладці [[Apps]] в оновлювачі питає сайти знову одразу; так само роблять [[Check for a new version]], невдале завантаження перекладу і перезапуск Kefir Hub. -->
+<!-- draft v0.14.996: Kefir Hub питає каталоги перекладів один раз і тримає відповідь, доки працює. Вдруге питає лише після зміни: встановили гру, додаток, порт чи програму або комп’ютер щось записав на картку (MTP, FTP, веб-сторінка). Тож повторно відкрита сторінка перекладів з’являється одразу.
+- [[Game translations]] → **+** ([[Options]]) → [[Refresh the list]] шукає новинки вручну. Нічого не встановлює.
+- **+** ([[Options]]) → [[Update translations]] знову питає сайти, далі показує [[Updates are available:]] з усіма встановленими перекладами, що мають новішу версію, або [[Everything is up to date.]].
+- **X** [[Refresh]] на вкладці [[Apps]] в оновлювачі, [[Check for a new version]] і невдале завантаження перекладу теж питають сайти знову.
+- Списки ігор ([[Installed Games]], [[Games from files]] і спільний) перечитують картку прямо на екрані — через секунду після того, як копіювання закінчилося і його вікно прогресу закрилося. Мод чи файл гри, скопійований через MTP, з’являється без виходу з екрана. Поки ігри позначені, список не змінюється. -->
 <!-- shot: games-translations | Game translations: covers of the games, sizes at the bottom, one with the mark Other version -->
 
 <!-- draft v0.14.955: the page of one translation. **A** on a game in [[Game translations]] opens it, and so does [[Check for a new version]] in [[Mod Actions]] of an installed translation (in every language of the interface).

@@ -10,6 +10,7 @@
 #include "ui/option_box.hpp"
 #include "ui/platform_icon.hpp"
 #include "ui/progress_box.hpp"
+#include "ui/sidebar.hpp"
 
 #include "app.hpp"
 #include "defines.hpp"
@@ -75,17 +76,66 @@ void ReadMarks(Row& row, const std::vector<mods::Passport>& installed, std::set<
     }
 }
 
+struct Found {
+    std::vector<Row> rows;
+    std::set<std::string> updates;
+    mods::Catalogs catalogs;
+};
+
+Result Read(ProgressBox* pbox, Found& found) {
+    R_TRY(mods::ReadCatalogs(pbox, found.catalogs));
+    std::vector<game::Entry> games;
+    R_TRY(games_transfer::ScanInstalled(pbox, games));
+    for (auto& e : games) {
+        R_TRY(pbox->ShouldExitResult());
+        const auto it = found.catalogs.games.find(e.app_id);
+        if (it == found.catalogs.games.end()) {
+            continue;
+        }
+        const auto installed = Passports(it->first);
+        Row row{.game = std::move(e), .version = mods::InstalledVersion(it->first), .tabs = mods::Group(std::move(it->second))};
+        mods::SortTabs(row.tabs, installed, row.version);
+        ReadMarks(row, installed, &found.updates);
+        found.rows.push_back(std::move(row));
+    }
+    R_SUCCEED();
+}
+
+// reads the sites and the installed games in a progress box, then hands them to `done`
+void ReadInBox(std::function<void(Found&)> done) {
+    net::RequireConnection([done] {
+        auto found = std::make_shared<Found>();
+        App::Push<ProgressBox>(0, "Reading"_i18n, "Game translations"_i18n, [found](ProgressBox* pbox) -> Result {
+            return Read(pbox, *found);
+        }, [found, done](Result rc) {
+            if (rc == Result_TransferCancelled) {
+                return;
+            }
+            if (R_FAILED(rc)) {
+                App::PushErrorBox(rc, "The catalog of translations cannot be read."_i18n);
+                return;
+            }
+            mods::RememberUpdates(std::move(found->updates), !found->catalogs.silent.empty());
+            if (found->rows.empty()) {
+                App::Push<OptionBox>("There are no translations for the installed games."_i18n, "OK"_i18n);
+            }
+            done(*found); // an empty answer too: an open page must not keep its old rows
+        }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
+    });
+}
+
 struct ListPage final : grid::Menu {
     ListPage(std::vector<Row> rows, const std::string& silent)
     : grid::Menu{"Game translations"_i18n, MenuFlag_None}, m_rows{std::move(rows)} {
         title::Init();
         SetActions(
             std::make_pair(Button::B, Action{"Back"_i18n, [this]() { SetPop(); }}),
-            std::make_pair(Button::A, Action{"Open"_i18n, [this]() { Choose(); }})
+            std::make_pair(Button::A, Action{"Open"_i18n, [this]() { Choose(); }}),
+            std::make_pair(Button::START, Action{"Options"_i18n, [this]() { Options(); }})
         );
         SetUpdateAll();
         OnLayoutChange(m_list, grid::LayoutType_Grid);
-        SetTitleSubHeading(silent.empty() ? "Ukrainian translations for the installed games"_i18n : "No answer from"_i18n + " " + silent);
+        SetSilent(silent);
         SetIndex(0);
     }
 
@@ -158,6 +208,43 @@ private:
         App::Push<Page>(row.game.app_id, row.game.GetName(), row.version, row.tabs);
     }
 
+    // the sites that did not answer the last read
+    void SetSilent(const std::string& silent) {
+        m_silent = silent.empty() ? std::string{} : "No answer from"_i18n + " " + silent;
+        SetTitleSubHeading(m_silent.empty() ? "Ukrainian translations for the installed games"_i18n : m_silent);
+    }
+
+    void Options() {
+        auto options = std::make_unique<Sidebar>("Game translations"_i18n, Sidebar::Side::RIGHT);
+        ON_SCOPE_EXIT(App::Push(std::move(options)));
+        options->Add<SidebarEntryCallback>("Update translations"_i18n, [this]() { Reread(true); }, true)->SetIcon(ActionIcon::Save);
+        options->Add<SidebarEntryCallback>("Refresh the list"_i18n, [this]() { Reread(false); }, true)->SetIcon(ActionIcon::Refresh);
+    }
+
+    // asks the sites again; with `update`, then updates what has a newer build
+    void Reread(bool update) {
+        mods::ForgetCatalogs();
+        ReadInBox([this, update, token = GetToken()](Found& found) {
+            if (token.stop_requested()) {
+                return;
+            }
+            if (found.rows.empty()) {
+                SetPop(); // once the message about it is closed
+                return;
+            }
+            for (auto& row : m_rows) {
+                game::FreeEntry(App::GetVg(), row.game);
+            }
+            m_rows = std::move(found.rows);
+            SetSilent(found.catalogs.silent);
+            SetIndex(std::min<s64>(m_index, m_rows.size() - 1));
+            SetUpdateAll();
+            if (update) {
+                UpdateAll();
+            }
+        });
+    }
+
     // the button is there only when an installed translation has a newer build
     void SetUpdateAll() {
         if (std::ranges::any_of(m_rows, [](const auto& r) { return mods::MarkOfGame(r.marks) == Mark::Update; })) {
@@ -184,6 +271,11 @@ private:
                 list.insert(list.end(), pending.begin(), pending.end());
             }
         }
+        if (list.empty()) {
+            // a site that did not answer may have a newer build: do not say that all is up to date
+            App::Notify(m_silent.empty() ? "Everything is up to date."_i18n : m_silent);
+            return;
+        }
         App::Push<OptionBox>("Updates are available:"_i18n + names, "Back"_i18n, "Update"_i18n, 1, [this, list](auto op) {
             if (op && *op == 1) {
                 // the box of the updates can be minimized, so this page may be gone when it closes
@@ -197,34 +289,10 @@ private:
     }
 
     std::vector<Row> m_rows;
+    std::string m_silent; // "No answer from …", empty when every site answered
     s64 m_index{};
     std::unique_ptr<List> m_list{};
 };
-
-struct Found {
-    std::vector<Row> rows;
-    std::set<std::string> updates;
-    mods::Catalogs catalogs;
-};
-
-Result Read(ProgressBox* pbox, Found& found) {
-    R_TRY(mods::ReadCatalogs(pbox, found.catalogs));
-    std::vector<game::Entry> games;
-    R_TRY(games_transfer::ScanInstalled(pbox, games));
-    for (auto& e : games) {
-        R_TRY(pbox->ShouldExitResult());
-        const auto it = found.catalogs.games.find(e.app_id);
-        if (it == found.catalogs.games.end()) {
-            continue;
-        }
-        const auto installed = Passports(it->first);
-        Row row{.game = std::move(e), .version = mods::InstalledVersion(it->first), .tabs = mods::Group(std::move(it->second))};
-        mods::SortTabs(row.tabs, installed, row.version);
-        ReadMarks(row, installed, &found.updates);
-        found.rows.push_back(std::move(row));
-    }
-    R_SUCCEED();
-}
 
 // the check of one run: the catalogs, then (on a worker) the installed games, then the news
 struct Check {
@@ -372,26 +440,10 @@ void StopCheck() {
 }
 
 void Open() {
-    net::RequireConnection([] {
-        auto found = std::make_shared<Found>();
-        App::Push<ProgressBox>(0, "Reading"_i18n, "Game translations"_i18n, [=](ProgressBox* pbox) -> Result {
-            return Read(pbox, *found);
-        }, [=](Result rc) {
-            if (rc == Result_TransferCancelled) {
-                return;
-            }
-            if (R_FAILED(rc)) {
-                App::PushErrorBox(rc, "The catalog of translations cannot be read."_i18n);
-                return;
-            }
-            const auto& silent = found->catalogs.silent;
-            mods::RememberUpdates(std::move(found->updates), !silent.empty());
-            if (found->rows.empty()) {
-                App::Push<OptionBox>("There are no translations for the installed games."_i18n, "OK"_i18n);
-                return;
-            }
-            App::Push<ListPage>(std::move(found->rows), silent);
-        }, 1, PRIO_PREEMPTIVE, 1024 * 128, false);
+    ReadInBox([](Found& found) {
+        if (!found.rows.empty()) {
+            App::Push<ListPage>(std::move(found.rows), found.catalogs.silent);
+        }
     });
 }
 

@@ -2,6 +2,7 @@
 
 #include "ui/menus/grid_menu_base.hpp"
 #include "ui/list.hpp"
+#include "content_changes.hpp"
 #include "title_info.hpp"
 #include "fs.hpp"
 #include "option.hpp"
@@ -207,6 +208,10 @@ private:
     // screen was on top (the USB install over this list) changes it, and the list rescans when it gets the focus back
     u64 m_records_fp{};
     static auto RecordsFingerprint() -> u64;
+    ContentWatch m_content{}; // installs and transfers since the list was read
+
+    // the badges and sizes of the mods, read again
+    void ReadModFolders();
     bool m_pdm_initialized{};
     // applied while scanning, so there is no second copy of the list to keep
     // in sync with selection, sizes and deletes.

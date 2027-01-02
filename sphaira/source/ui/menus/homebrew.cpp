@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "log.hpp"
 #include "fs.hpp"
 #include "frame_pacing.hpp"
@@ -37,6 +38,7 @@ Menu* g_menu{};
 constinit UEvent g_change_uevent;
 
 void SignalChange() {
+    NoteContentChange(); // an app was installed or removed
     ueventSignal(&g_change_uevent);
 }
 

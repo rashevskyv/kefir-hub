@@ -10,6 +10,7 @@
 #include "title_folder.hpp"
 #include "title_info.hpp"
 #include "app.hpp"
+#include "content_changes.hpp"
 #include "defines.hpp"
 #include "evman.hpp"
 #include "forced_language.hpp"
@@ -190,6 +191,7 @@ Result SwitchOn(Job& job) {
 }
 
 Result WriteMod(ui::ProgressBox* pbox, Job& job) {
+    ON_SCOPE_EXIT(NoteContentChange());
 #ifdef __SWITCH2__
     if (job.loader) {
         return WriteLoaderMod(pbox, job);

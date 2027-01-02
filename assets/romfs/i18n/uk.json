@@ -5158,5 +5158,7 @@
   "Wi-Fi is turned off.": "Wi-Fi вимкнено.",
   "Wi-Fi was off. The Hub turned it on.": "Wi-Fi був вимкнений. Hub увімкнув його.",
   "Wi-Fi is turned off on the console.\n\nTurn it on (or plug in a LAN adapter), then try again.": "На консолі вимкнено Wi-Fi.\n\nУвімкніть його (або підключіть LAN-адаптер) і спробуйте знову.",
-  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Консоль використовує файли в /atmosphere/contents, поки працюють системні модулі та моди. Вимкніть модуль і перезавантажте консоль або внесіть зміни в папку на ПК: через кардридер чи режим USB у hekate."
+  "The console uses files in /atmosphere/contents while system modules and mods run. Turn the module off and restart, or change the folder on a PC: with a card reader or the hekate USB mode.": "Консоль використовує файли в /atmosphere/contents, поки працюють системні модулі та моди. Вимкніть модуль і перезавантажте консоль або внесіть зміни в папку на ПК: через кардридер чи режим USB у hekate.",
+  "Update translations": "Оновити переклади",
+  "Refresh the list": "Оновити список"
 }
